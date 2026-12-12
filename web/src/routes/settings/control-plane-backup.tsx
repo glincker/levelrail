@@ -3,6 +3,7 @@ import { DatabaseGlassIcon } from '@thesvg/ui-react'
 import { ControlPlaneBackupsCard } from '../../components/ControlPlaneBackupsCard'
 import { ControlPlaneDrCard } from '../../components/ControlPlaneDrCard'
 import { ArchivesCard } from '../../components/ArchivesCard'
+import { ControlPlaneStandbyCard } from '../../components/ControlPlaneStandbyCard'
 import { PageHeader } from '@/components/shell/PageHeader'
 
 // This instance's own database, distinct from routes/backups/index.tsx's
@@ -30,6 +31,7 @@ function ControlPlaneBackupPage() {
       </div>
       <ControlPlaneBackupsCard />
       <ControlPlaneDrCard />
+      <ControlPlaneStandbyCard />
       <ArchivesCard />
     </div>
   )

@@ -6,4 +6,6 @@ import "net/http"
 func (rt *Router) registerAdoptRoutes(mux *http.ServeMux) {
 	// ref: c1ab608243f6
 	mux.HandleFunc("GET /api/v1/migration/adopt/discovery", rt.requireAbility(AbilityRoot, rt.handleAdoptDiscovery))
+	mux.HandleFunc("GET /api/v1/migration/adopt/folders", rt.requireAbility(AbilityRoot, rt.handleAdoptFolderScan))
+	mux.HandleFunc("POST /api/v1/migration/adopt/folders/apply", rt.requireAbility(AbilityRoot, rt.handleAdoptFolderApply))
 }

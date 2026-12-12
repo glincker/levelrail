@@ -1,0 +1,11 @@
+{
+  "title": "Start after",
+  "description": "After a reboot or restart this app waits until these are ready, for up to {{seconds}} seconds, then starts anyway.",
+  "empty": "No other apps or databases yet.",
+  "state": {
+    "stopped": "stopped",
+    "missing": "missing"
+  },
+  "saved": "Start order saved",
+  "failed": "Start order change failed"
+}

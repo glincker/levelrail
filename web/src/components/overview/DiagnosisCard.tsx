@@ -170,13 +170,15 @@ export function DiagnosisCard({
               invalidateKey={invalidateKey}
             />
           ) : null}
-          <Link
-            to="/apps/$name/logs"
-            params={{ name: appName }}
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            {t('diagnosis.openLogs')}
-          </Link>
+          {topActions.some((a) => a.type === 'logs') ? null : (
+            <Link
+              to="/apps/$name/logs"
+              params={{ name: appName }}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {t('diagnosis.openLogs')}
+            </Link>
+          )}
           {deployId &&
           latest?.id === deployId &&
           deployHasBuild(latest.source) ? (

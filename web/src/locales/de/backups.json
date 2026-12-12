@@ -178,7 +178,8 @@
     "protectEverything": "Alles schützen",
     "lastVerified": "Letzte verifizierte Wiederherstellung",
     "nextRun": "Nächster Lauf",
-    "storage": "Belegter Speicher"
+    "storage": "Belegter Speicher",
+    "singleCopy": "Nur eine Kopie"
   },
   "coverage": {
     "state": {
@@ -191,7 +192,19 @@
     "lastBackup": "Letztes Backup",
     "lastRestore": "Verifizierte Wiederherstellung",
     "nextRun": "Nächster Lauf",
-    "size": "Größe"
+    "size": "Größe",
+    "copies": "Kopien",
+    "lastDrill": "Letzte Übung",
+    "unknownPlace": "Unbekanntes Ziel",
+    "copyStatus": {
+      "pending": "{{name}}: wartet",
+      "copying": "{{name}}: wird kopiert",
+      "failed": "{{name}}: Kopie fehlgeschlagen"
+    },
+    "drill": {
+      "passed": "Bestanden {{date}}",
+      "failed": "Fehlgeschlagen {{date}}"
+    }
   },
   "row": {
     "kind": {
@@ -468,7 +481,12 @@
     "truncated": "Die Liste wurde gekürzt. Öffnen Sie ein Unterverzeichnis, um den Rest zu sehen.",
     "download": "{{name}} herunterladen",
     "delete": "{{name}} löschen",
-    "confirm": "Bestätigen"
+    "confirm": "Bestätigen",
+    "edit": "{{name}} bearbeiten",
+    "editing": "Bearbeite /{{path}}",
+    "editorLabel": "Inhalt von {{path}}",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
   },
   "composeDb": {
     "title": "Datenbank-Backups",
@@ -828,5 +846,20 @@
         "three": "Als Netzwerkfreigabe registrieren und dann testen."
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "SQLite-Datenbank",
+    "pathLabel": "Datenbankdatei",
+    "pathHint": "Pfad innerhalb des Volumes. Geplante Backups kopieren diese Datei konsistent.",
+    "savePath": "Pfad speichern",
+    "saved": "Gespeichert.",
+    "toggle": "Bei Änderungen häufig kopieren",
+    "toggleHint": "Kopiert die Datenbank auch zwischen geplanten Backups, nur wenn sie sich geändert hat.",
+    "lossWindow_one": "Bei einer Wiederherstellung können Schreibvorgänge von bis zu {{count}} Minute verloren gehen.",
+    "lossWindow_other": "Bei einer Wiederherstellung können Schreibvorgänge von bis zu {{count}} Minuten verloren gehen.",
+    "lastCopy": "Letzte Kopie",
+    "noCopy": "Noch keine Kopie",
+    "size": "Größe",
+    "lastError": "Letzte Kopie fehlgeschlagen: {{error}}"
   }
 }

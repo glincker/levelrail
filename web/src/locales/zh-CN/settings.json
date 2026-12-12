@@ -188,6 +188,11 @@
     "alertHistory": "告警历史条目"
   },
   "tokens": {
+    "scopeChip": {
+      "platform": "平台",
+      "team": "团队：{{name}}",
+      "project": "项目：{{name}}"
+    },
     "tableLabel": "API 令牌",
     "lastIp": "最近 IP",
     "server": "服务器",
@@ -1766,6 +1771,24 @@
       "enabled": "备份到 \"{{name}}\" 的卷现在使用增量备份。",
       "disabled": "备份到 \"{{name}}\" 的卷现在使用完整副本。",
       "createLabel": "增量卷备份（加密并去重）"
+    },
+    "peer": {
+      "title": "备份到另一台 Levelrail",
+      "description": "加密的备份副本也可以发送到你的第二台服务器。",
+      "sendTitle": "将备份发送到另一台服务器",
+      "name": "目标名称",
+      "code": "另一台服务器的配对码",
+      "add": "配对并添加目标",
+      "added": "配对成功，已添加为备份目标。",
+      "receiveTitle": "接收另一台服务器的备份",
+      "url": "另一台服务器访问本机所用的地址",
+      "createCode": "生成配对码",
+      "expires": "仅可使用一次，{{time}} 过期。",
+      "revoke": "撤销",
+      "revokeTitle": "撤销 {{name}}？",
+      "revokeConsequence": "该服务器将无法再读写本机。已存储的文件会保留。",
+      "revokeDelete": "撤销并删除文件",
+      "revokeDeleteConsequence": "该服务器将无法再在此读写，它在此服务器上存储的所有备份都会被删除。"
     }
   },
   "certificatesPage": {
@@ -1881,6 +1904,17 @@
       "confirm": "重置",
       "stepUp": "请确认是你本人以重置双重验证",
       "done": "已重置 {{email}} 的双重验证"
+    },
+    "invites": {
+      "empty": "没有待处理的邀请",
+      "emptyBody": "邀请团队成员，为其开通独立账号。",
+      "dates": "发送于 {{sent}} · 到期 {{expires}}",
+      "expired": "已过期",
+      "pending": "待接受",
+      "copyLink": "复制链接",
+      "copied": "邀请链接已复制。",
+      "linkGone": "链接仅在创建邀请时显示。请撤销后重新邀请。",
+      "revoke": "撤销"
     }
   },
   "cliAccessPage": {
@@ -4649,5 +4683,26 @@
       "disconnectTitle": "要断开 {{account}} 吗？",
       "disconnectEffect": "从此账户选择的应用在重新登录前将无法克隆。"
     }
+  },
+  "privateAccess": {
+    "title": "私有访问",
+    "description": "通过本机的 Tailscale 或 WireGuard 地址访问仪表盘和所选应用,并确认没有公开内容发生变化。不会存储任何密钥或令牌。",
+    "none": "此主机上未找到 Tailscale 或 WireGuard 接口。不会更改任何内容。",
+    "address": "私有地址:",
+    "dashboard": "仪表盘:",
+    "dashboardOff": "仪表盘未监听此地址。",
+    "publicNow": "当前可从互联网访问:{{count}}",
+    "moveTitle": "仅将这些应用绑定到私有地址",
+    "disabled": "移动应用已关闭。",
+    "openSettings": "打开运行时设置",
+    "apply": "绑定到私有地址",
+    "applied": "应用已绑定到私有地址",
+    "nothingNew": "没有新的内容变为公开。",
+    "newPublic": "有新的内容变为公开,请检查列表。",
+    "removed": "不再公开:{{count}}",
+    "reboundTitle": "已移至私有地址",
+    "stale": "地址已消失",
+    "revert": "还原",
+    "reverted": "已恢复之前的绑定"
   }
 }

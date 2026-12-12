@@ -104,5 +104,10 @@
     "channelName": "所有者邮箱",
     "done": "邮件告警已开启",
     "failed": "无法设置邮件告警"
+  },
+  "preview": {
+    "title": "过去 24 小时的{{label}}",
+    "threshold": "阈值 {{value}}",
+    "crossed": "{{total}} 个点中有 {{count}} 个越过阈值"
   }
 }

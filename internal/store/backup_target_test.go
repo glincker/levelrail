@@ -216,6 +216,7 @@ func TestRetireBackupTarget_BlockedByOtherUsers(t *testing.T) {
 	cases := map[string]string{
 		"bucket":      `INSERT INTO storage_buckets (id, name, target_id, prefix, created_at) VALUES ('b1', 'media', '%s', 'p/', 'now')`,
 		"dr":          `UPDATE control_plane_dr_settings SET escrow_target_id = '%s' WHERE id = 1`,
+		"standby":     `INSERT INTO runtime_settings (key, value, actor, updated_at) VALUES ('cp_standby.target', '%s', '', 'now')`,
 		"copy":        `UPDATE backup_copy_settings SET target_id = '%s' WHERE id = 1`,
 		"predepl":     `INSERT INTO app_predeploy_snapshot_settings (app, mode, target_id) VALUES ('web', 'on', '%s')`,
 		"drtarget":    `INSERT OR IGNORE INTO control_plane_dr_settings (id) VALUES (1); UPDATE control_plane_dr_settings SET target_id = '%s' WHERE id = 1`,

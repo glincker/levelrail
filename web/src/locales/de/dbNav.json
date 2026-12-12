@@ -32,8 +32,7 @@
     "privateToast": "Datenbank ist privat",
     "publishedToast": "Datenbank veröffentlicht",
     "failedToast": "Erreichbarkeit konnte nicht geändert werden",
-    "linkedTitle": "Wer sich verbindet",
-    "linkApp": "App verknüpfen"
+    "linkedTitle": "Wer sich verbindet"
   },
   "credentials": {
     "title": "Zugangsdaten",

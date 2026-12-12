@@ -527,7 +527,11 @@ func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error
 			"MONGO_INITDB_ROOT_USERNAME": c.mongoCreds.Username,
 			"MONGO_INITDB_ROOT_PASSWORD": c.mongoCreds.Password,
 		}
-		return c.reconcileEngine(ctx, desired, env, mongoCommand(c.tls), mongoDataPath, mongoContainerPort, c.tls, c.engineParamsSpec(desired))
+		command := mongoCommand(c.tls)
+		if desired.OplogTargetID != "" {
+			command = mongoOplogCommand(containerName(c.dbName), command)
+		}
+		return c.reconcileEngine(ctx, desired, env, command, mongoDataPath, mongoContainerPort, c.tls, c.engineParamsSpec(desired))
 
 	case store.EngineDocumentDB:
 		return c.reconcileDocumentDB(ctx, desired)
@@ -596,6 +600,9 @@ func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error
 
 	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
 		return c.reconcileSearchEngine(ctx, desired)
+
+	case store.EngineNATS:
+		return c.reconcileNATS(ctx, desired)
 
 	case store.EngineDynamoDB:
 		if desired.PubliclyAccessible && desired.PublicBindAddress != "" && desired.PublicBindAddress != bindaddr.Private {
@@ -693,6 +700,9 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 	// set still reconciles as it always has.
 	pitrActive := SupportsPITR(desired.Engine) && desired.PITREnabled
 	binlogActive := pitrActive && isMySQLFamily(desired.Engine)
+	// Oplog capture shares the PITR label so toggling it replaces the container.
+	oplogActive := desired.Engine == store.EngineMongoDB && desired.OplogTargetID != ""
+	captureLabel := pitrActive || oplogActive
 
 	c.prov.Start(dbprovision.StepDockerCheck, "checking Docker")
 	state, err := c.runtime.InspectByName(ctx, target)
@@ -749,7 +759,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		Env:     env,
 		Command: command,
 		Volumes: []docker.VolumeMount{{Name: volName, ContainerPath: dataPath}},
-		Labels:  map[string]string{pitrLabelKey: pitrLabelValue(pitrActive)},
+		Labels:  map[string]string{pitrLabelKey: pitrLabelValue(captureLabel)},
 	}
 	if dataPath == "" {
 		// No persistence (Memcached): no data volume to create or mount.
@@ -911,7 +921,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		}
 		justDeployed = true
 
-	case labelsKnown && pitrEnabledFromLabel(state.Labels) != pitrActive:
+	case labelsKnown && pitrEnabledFromLabel(state.Labels) != captureLabel:
 		// Toggling PITREnabled: pitrLabelKey's own doc comment explains
 		// why a label, not a live command/env diff, is what detects this.
 		// Same sequential replace as an image change: the container needs

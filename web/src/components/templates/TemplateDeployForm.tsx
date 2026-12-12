@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { recordRecentTemplate } from '../../queries/templateFavorites'
 import { DraftBanner } from '../DraftBanner'
 import { useDraft } from '../../hooks/useDraft'
 import { useNavigate } from '@tanstack/react-router'
@@ -119,6 +121,7 @@ export function TemplateDeployForm({
   const { t } = useTranslation('templates')
   const navigate = useNavigate()
   const install = useInstallTemplate(manifest.id)
+  const queryClient = useQueryClient()
   const prompts = manifest.env ?? []
   const projects = useProjectListOptional().data ?? []
   const groups = groupEnvPrompts(prompts)
@@ -175,6 +178,7 @@ export function TemplateDeployForm({
       {
         onSuccess: (res) => {
           draft.clearOnSuccess()
+          void recordRecentTemplate(queryClient, manifest.id)
           toast.add({
             title: t('form.success', { app: res.app_id }),
             type: 'success',

@@ -42,5 +42,11 @@
     "search": "Begriffe suchen",
     "searchLabel": "Glossar durchsuchen",
     "empty": "Keine Begriffe gefunden."
+  },
+  "index": {
+    "title": "Dokumentation",
+    "description": "Jede mit dieser Steuerungsebene mitgelieferte Anleitung, durchsuchbar und ohne Internetverbindung lesbar. Wählen Sie unten eine Aufgabe oder suchen Sie oben.",
+    "more_one": "{{count}} weitere Anleitung",
+    "more_other": "{{count}} weitere Anleitungen"
   }
 }

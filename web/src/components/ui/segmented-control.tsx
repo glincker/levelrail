@@ -85,7 +85,7 @@ export function SegmentedControl<T extends string>({
         <label
           key={o.value}
           className={cn(
-            'relative z-10 flex items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring',
+            'relative z-10 flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring',
             o.value === value
               ? 'text-background'
               : 'text-muted-foreground hover:text-foreground',

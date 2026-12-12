@@ -348,6 +348,18 @@ A `NodeDrain` carries `status` (`running`, `succeeded`, `failed`), an `error`, t
 - Otherwise idempotent: deleting an already-deleted node ID succeeds.
 - Closes the node's live agent session, so a deleted node's agent is disconnected.
 
+## Wake a sleeping server {#wake-on-lan}
+
+A home server that sleeps or is powered off can be woken from the dashboard or the CLI. The control plane sends a Wake on LAN packet, so it must sit on the same network as the server, and the server needs Wake on LAN turned on in its firmware.
+
+```
+levelrail-cli nodes wake NODE --set-mac aa:bb:cc:dd:ee:ff --broadcast 192.168.1.255
+levelrail-cli nodes wake NODE
+levelrail-cli nodes wake NODE --status
+```
+
+The broadcast address must be a private LAN address or 255.255.255.255. The dashboard shows a Wake button on an offline server, and the status shows when it came up after the packet. The UDP port is a runtime setting (default 9).
+
 ## Troubleshooting
 
 <AccordionGroup>

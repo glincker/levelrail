@@ -17,7 +17,7 @@ func TestDowngradeMessage(t *testing.T) {
 			in: GuardInput{BinaryVersion: "v0.3.0", BinarySchema: 120, DBSchema: 125, DBVersion: "v0.4.1",
 				Program: "levelrail", InstallerCommand: "curl -fsSL https://example.test/install.sh | sudo"},
 			want: []string{"v0.3.0, schema 120", "schema 125", "last run by v0.4.1", "forward-only", "data is intact",
-				"curl -fsSL https://example.test/install.sh | sudo LEVELRAIL_VERSION=v0.4.1 sh -s upgrade", "sudo levelrail restore-snapshot --list"},
+				"curl -fsSL https://example.test/install.sh | sudo LEVELRAIL_VERSION=v0.4.1 sh -s upgrade", "sudo levelrail restore-snapshot --list", "sudo levelrail restore-snapshot <name>", "changed since the upgrade is lost"},
 		},
 		{
 			name: "unknown last version points at the newest release",

@@ -33,7 +33,8 @@
     "Create": "Erstellen",
     "Ask": "Nicht gefunden?",
     "Page actions": "Page actions",
-    "Jump": "Jump to"
+    "Jump": "Jump to",
+    "Problems": "Braucht Aufmerksamkeit"
   },
   "kind": {
     "app": "Apps",
@@ -130,6 +131,7 @@
       "nav-databases": "Verwaltete Datenbanken: erstellen, verbinden und überwachen.",
       "action-create-database": "Eine neue verwaltete Datenbank bereitstellen.",
       "nav-backups": "Backup-Zeitpläne und Wiederherstellungspunkte für Ihre Daten.",
+      "nav-launch": "Öffnen Sie Ihre Apps mit einem Tippen.",
       "nav-assets": "Laden Sie Dateien in Ihren eigenen Bucket hoch, kopieren Sie URLs und sehen Sie, was es kostet.",
       "nav-pages": "Statische Websites veröffentlichen: Ordner ablegen, zurückrollen, Domains und Routen setzen.",
       "nav-domains": "Domains, Zertifikate und Routing für Ihre Apps.",
@@ -340,5 +342,10 @@
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
     "uncordoned": "Uncordoned \"{{name}}\"."
+  },
+  "problems": {
+    "open": "Öffnen",
+    "restart": "App neu starten",
+    "keywords": "Problem Fehler Warnung beheben"
   }
 }

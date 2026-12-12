@@ -93,6 +93,7 @@ const ENGINE_TRAITS: Record<string, EngineTraits> = {
   documentdb: { family: 'document', port: 10260, compat: null },
   clickhouse: { family: 'analytics', port: 8123, compat: null },
   memcached: { family: 'keyvalue', port: 11211, compat: null, backup: 'none' },
+  nats: { family: 'other', port: 4222, compat: null, backup: 'snapshot' },
   meilisearch: {
     family: 'search',
     port: 7700,

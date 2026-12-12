@@ -24,11 +24,15 @@ const ComposeDbBackupsCard = lazy(() =>
 // has no bind mounts, so this stays byte-identical to before that
 // feature existed for every app that doesn't use it.
 export const Route = createFileRoute('/apps/$name/volumes')({
+  // Optional: preselects the volume in the files and growth sections.
+  validateSearch: (search: Record<string, unknown>): { volume?: string } =>
+    typeof search.volume === 'string' ? { volume: search.volume } : {},
   component: VolumesSection,
 })
 
 function VolumesSection() {
   const { name } = Route.useParams()
+  const { volume } = Route.useSearch()
   const { data: app } = useApp(name)
 
   return (
@@ -38,8 +42,22 @@ function VolumesSection() {
       <Suspense fallback={null}>
         <ComposeDbBackupsCard appName={name} />
       </Suspense>
-      <AppVolumeFilesSection appName={name} volumes={app.volumes} />
-      <AppVolumeGrowSection appName={name} volumes={app.volumes} />
+      <div id="volume-files" className="scroll-mt-24">
+        <AppVolumeFilesSection
+          key={`files-${volume ?? ''}`}
+          appName={name}
+          volumes={app.volumes}
+          initialVolume={volume}
+        />
+      </div>
+      <div id="volume-grow" className="scroll-mt-24">
+        <AppVolumeGrowSection
+          key={`grow-${volume ?? ''}`}
+          appName={name}
+          volumes={app.volumes}
+          initialVolume={volume}
+        />
+      </div>
       <AppShareMountsSection appName={name} />
       <AppBindMountsSection bindMounts={app.bind_mounts} />
     </div>

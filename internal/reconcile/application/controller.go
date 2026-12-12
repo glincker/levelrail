@@ -24,6 +24,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/integrations"
 	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -251,17 +252,20 @@ type Controller struct {
 	meshDNSAddr            string                       // empty is valid: no mesh DNS server is running, or it hasn't resolved a container-reachable address, see WithMeshDNSAddr
 	meshDNSFn              func(nodeID string) []string // nil falls back to meshDNSAddr, see WithMeshDNSFunc
 	meshDB                 *MeshDatabaseConfig
-	meshZone               string               // empty is valid: resolveDatabaseField falls back to the database's container name, see WithMeshZone
-	nodeGPU                NodeGPUChecker       // nil is valid: no GPU placement check, see WithNodeGPU
-	storageTargets         StorageTargetStore   // nil is valid: a service with no StorageTargetID never needs one, see WithStorageTargets
-	projectEnv             ProjectEnvStore      // nil is valid: project vars are just skipped, see WithProjectEnv
-	orgEnv                 OrganizationEnvStore // nil is valid: organization vars are just skipped, see WithOrganizationEnv
-	environmentEnv         EnvironmentEnvLister // nil is valid: environment vars are just skipped, see WithEnvironmentEnv
-	appIntegrations        AppIntegrationStore  // nil is valid: attached-integration env vars are just skipped, see WithAppIntegrations
-	bucketBindings         BucketBindingStore   // nil is valid: bound buckets are just skipped, see WithBucketBindings
-	gateway                ObjectGateway        // built-in object storage
-	modelAttachments       ModelAttachmentStore // nil is valid: attached models are just skipped
-	appEmailEnv            AppEmailEnv          // nil is valid: no SMTP_* env is injected
+	meshZone               string                      // empty is valid: resolveDatabaseField falls back to the database's container name, see WithMeshZone
+	localNodeID            string                      // empty falls back to meshDB.LocalNodeID, see WithLocalNodeID
+	mountNote              string                      // set per pass when requireMount was skipped on a remote node
+	mountCheck             func(hostPath string) error // nil falls back to bindmount.CheckMounted, see WithMountCheck
+	nodeGPU                NodeGPUChecker              // nil is valid: no GPU placement check, see WithNodeGPU
+	storageTargets         StorageTargetStore          // nil is valid: a service with no StorageTargetID never needs one, see WithStorageTargets
+	projectEnv             ProjectEnvStore             // nil is valid: project vars are just skipped, see WithProjectEnv
+	orgEnv                 OrganizationEnvStore        // nil is valid: organization vars are just skipped, see WithOrganizationEnv
+	environmentEnv         EnvironmentEnvLister        // nil is valid: environment vars are just skipped, see WithEnvironmentEnv
+	appIntegrations        AppIntegrationStore         // nil is valid: attached-integration env vars are just skipped, see WithAppIntegrations
+	bucketBindings         BucketBindingStore          // nil is valid: bound buckets are just skipped, see WithBucketBindings
+	gateway                ObjectGateway               // built-in object storage
+	modelAttachments       ModelAttachmentStore        // nil is valid: attached models are just skipped
+	appEmailEnv            AppEmailEnv                 // nil is valid: no SMTP_* env is injected
 	modelBaseURL           func(store.Model) string
 	networkPrefix          string // empty falls back to defaultNetworkPrefix, see WithNetworkPrefix
 	pullTokens             func(image string) (string, bool, error)
@@ -319,46 +323,54 @@ type Controller struct {
 	elevatedCaps         func(context.Context) bool                    // nil fails closed: no elevated capability is applied, see WithElevatedCaps
 	hostNetworkGrant     func(context.Context) bool                    // nil fails closed, see WithHostGrants
 	devicesGrant         func(context.Context) bool                    // nil fails closed, see WithHostGrants
-	dockerAPI            DockerAPISockets                              // nil fails closed: no docker_api grant is applied, see WithDockerAPI
-	policySwept          sync.Map                                      // container IDs already brought to the desired restart policy
-	applied              AppliedConfigRecorder                         // nil is valid: pending changes just aren't tracked
-	lastHeldUntil        time.Time
-	now                  func() time.Time // nil uses time.Now; tests step a fake clock
-	unconfirmedMu        sync.Mutex
-	unconfirmed          map[string]*store.AppliedConfig // created but not yet proven ready, by container name
-	createdResolved      map[string]string               // resolved env and file fingerprint of new containers, guarded by unconfirmedMu
-	pinnedPortRetry      time.Duration                   // see WithPinnedPortRetry
-	reviveWatch          time.Duration                   // see WithReviveWatch
-	handoffMu            sync.Mutex                      // parallel replica starts share handoffFailed
-	handoffFailed        map[string]time.Time            // target name to the time its next pinned-port handoff may run
-	pendingReady         *PendingReadiness               // nil keeps the blocking readiness wait, see WithReadinessRequeue
-	readinessRequeue     time.Duration
-	deferReadiness       bool              // this run uses pendingReady: set per run from the strategy
-	retained             RetainedDeploys   // nil means no service is a retained deploy URL
-	restartBackoff       *RestartBackoff   // nil disables crash restart backoff, see WithRestartBackoff
-	meshPaths            meshpath.Resolver // nil is valid: remote ports stay on loopback, see WithMeshPaths
-	meshRetry            func(context.Context) time.Duration
-	meshWaitMu           sync.Mutex
-	meshWaitStreak       int
-	gateDefaults         *deploysafety.Effective // nil: one readiness pass is enough, see WithStabilityGate
-	gateSource           DeploySafetySource
-	gateRecorder         GateRecorder
-	gateTick             time.Duration
-	drain                *DrainTracker
-	sidecarsOn           bool // the service declares sidecars, so removing an app container also removes its companions
-	pinner               RollbackPinner
-	exitRecorder         ExitRecorder                        // nil is valid: exits are only reported, not captured
-	startupWatch         time.Duration                       // see WithStartupWatch
-	nodeRecovering       bool                                // see WithNodeRecovering
-	dependsOnTimeout     func(context.Context) time.Duration // nil waits forever, see WithDependsOnTimeout
-	dependsOnMu          sync.Mutex
-	dependsOnSince       map[string]dependencyWait // first pass a service waited on a dependency
-	volumeWrites         volumeWriteMemo           // last volume write check per container, see probeVolumeWrites
-	replicaIndexes       replicaIndexFilter        // zero value runs every replica, see WithReplicaIndexes
-	keptIdx              []int                     // committed replica indexes on this node outside its plan, spared whatever the release until the spread commits
-	spreadTargets        []string                  // this pass's targets, for FinishSpread
-	spreadDesired        *store.DesiredService     // this pass's desired state, for FinishSpread
-	hookPending          bool                      // a deferred post-deploy hook waits for FinishSpread
+	deviceGrants         DeviceGrantLister                             // nil attaches no device, see WithDeviceGrants
+	deviceNode           string
+	deviceFS             dockerguard.DeviceFS
+	// deviceSkips holds why granted devices were left out of this pass.
+	deviceSkips      []string
+	dockerAPI        DockerAPISockets      // nil fails closed: no docker_api grant is applied, see WithDockerAPI
+	policySwept      sync.Map              // container IDs already brought to the desired restart policy
+	applied          AppliedConfigRecorder // nil is valid: pending changes just aren't tracked
+	lastHeldUntil    time.Time
+	now              func() time.Time // nil uses time.Now; tests step a fake clock
+	unconfirmedMu    sync.Mutex
+	unconfirmed      map[string]*store.AppliedConfig // created but not yet proven ready, by container name
+	createdResolved  map[string]string               // resolved env and file fingerprint of new containers, guarded by unconfirmedMu
+	pinnedPortRetry  time.Duration                   // see WithPinnedPortRetry
+	reviveWatch      time.Duration                   // see WithReviveWatch
+	handoffMu        sync.Mutex                      // parallel replica starts share handoffFailed
+	handoffFailed    map[string]time.Time            // target name to the time its next pinned-port handoff may run
+	pendingReady     *PendingReadiness               // nil keeps the blocking readiness wait, see WithReadinessRequeue
+	readinessRequeue time.Duration
+	deferReadiness   bool              // this run uses pendingReady: set per run from the strategy
+	retained         RetainedDeploys   // nil means no service is a retained deploy URL
+	restartBackoff   *RestartBackoff   // nil disables crash restart backoff, see WithRestartBackoff
+	meshPaths        meshpath.Resolver // nil is valid: remote ports stay on loopback, see WithMeshPaths
+	meshRetry        func(context.Context) time.Duration
+	meshWaitMu       sync.Mutex
+	meshWaitStreak   int
+	gateDefaults     *deploysafety.Effective // nil: one readiness pass is enough, see WithStabilityGate
+	gateSource       DeploySafetySource
+	gateRecorder     GateRecorder
+	gateTick         time.Duration
+	drain            *DrainTracker
+	sidecarsOn       bool // the service declares sidecars, so removing an app container also removes its companions
+	pinner           RollbackPinner
+	exitRecorder     ExitRecorder                        // nil is valid: exits are only reported, not captured
+	startupWatch     time.Duration                       // see WithStartupWatch
+	nodeRecovering   bool                                // see WithNodeRecovering
+	dependsOnTimeout func(context.Context) time.Duration // nil waits forever, see WithDependsOnTimeout
+	dependsOnMu      sync.Mutex
+	dependsOnSince   map[string]dependencyWait // first pass a service waited on a dependency
+	startAfter       StartAfter                // nil ignores start-after, see WithStartAfter
+	startAfterLimit  func(context.Context) time.Duration
+	startAfterSince  time.Time             // guarded by dependsOnMu
+	volumeWrites     volumeWriteMemo       // last volume write check per container, see probeVolumeWrites
+	replicaIndexes   replicaIndexFilter    // zero value runs every replica, see WithReplicaIndexes
+	keptIdx          []int                 // committed replica indexes on this node outside its plan, spared whatever the release until the spread commits
+	spreadTargets    []string              // this pass's targets, for FinishSpread
+	spreadDesired    *store.DesiredService // this pass's desired state, for FinishSpread
+	hookPending      bool                  // a deferred post-deploy hook waits for FinishSpread
 }
 
 // Option configures optional Controller behavior.
@@ -706,7 +718,20 @@ const ReasonMaintenanceHold = "MaintenanceHold"
 func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	ctx = c.fenced(ctx)
 	started, err := c.store.GetDesiredService(ctx, c.serviceName)
+	c.deviceSkips = nil
+	c.mountNote = ""
 	result, rerr := c.reconcileDesired(ctx, started, err)
+	if c.mountNote != "" {
+		result.Conditions = append(result.Conditions, reconcile.Condition{
+			Type: "BindMount", Status: reconcile.ConditionUnknown, Reason: ReasonBindMountRemoteNodeUnchecked, Message: c.mountNote,
+		})
+	}
+	if len(c.deviceSkips) > 0 {
+		result.Conditions = append(result.Conditions, reconcile.Condition{
+			Type: "DeviceAccess", Status: reconcile.ConditionFalse, Reason: "DeviceUnavailable",
+			Message: strings.Join(c.deviceSkips, "; "),
+		})
+	}
 	if err != nil || started == nil {
 		return result, rerr
 	}
@@ -741,6 +766,10 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	}
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("application/%s: get desired service: %w", c.serviceName, err)
+	}
+
+	if err := c.dropRevokedDevices(ctx, desired); err != nil {
+		return notReady("DeviceRevokeFailed", err), fmt.Errorf("application/%s: revoke device: %w", c.serviceName, err)
 	}
 
 	// A maintenance hold wins over everything else: the holder (a mail
@@ -830,12 +859,26 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return *blocked, nil
 	}
 
+	if blocked := c.startAfterBlock(ctx, desired); blocked != nil {
+		return *blocked, nil
+	}
+
 	if blocked := c.gpuPlacementBlock(ctx, desired); blocked != nil {
+		return *blocked, nil
+	}
+
+	if blocked := c.mountBlock(desired); blocked != nil {
 		return *blocked, nil
 	}
 
 	if blocked := c.meshWaitBlock(ctx, desired); blocked != nil {
 		return *blocked, nil
+	}
+
+	// A failed read leaves the running containers alone rather than recreating them without devices.
+	desired, err = c.withDeviceGrants(ctx, desired)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("application/%s: %w", c.serviceName, err)
 	}
 
 	// Defensive, not redundant: store.SaveDesiredService already
@@ -2375,7 +2418,7 @@ func (c *Controller) resolveDatabaseField(ctx context.Context, appNodeID, dbName
 		}
 		return c.secretResolver.Resolve(ctx, dbName, database.TLSCertEnvKey)
 	case "direct_url":
-		return c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, port, urlTLS)
+		return mongoDirectURL(desiredDB)(c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, port, urlTLS))
 	case "database":
 		return dbName, nil
 	case "username":
@@ -2385,9 +2428,9 @@ func (c *Controller) resolveDatabaseField(ctx context.Context, appNodeID, dbName
 	case "url", "read_url":
 		if pooled {
 			// Client to pooler stays inside the namespace bridge, no TLS there.
-			return c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, poolerPort, false)
+			return mongoDirectURL(desiredDB)(c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, poolerPort, false))
 		}
-		return c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, port, urlTLS)
+		return mongoDirectURL(desiredDB)(c.resolveDatabaseURL(ctx, dbName, desiredDB.Engine, host, port, urlTLS))
 	default:
 		return "", fmt.Errorf("unsupported database field %q", field)
 	}
@@ -2409,6 +2452,17 @@ func (c *Controller) databaseTLSEnabled(ctx context.Context, dbName, engine stri
 		return false, fmt.Errorf("check tls material for database %q: %w", dbName, err)
 	}
 	return exists, nil
+}
+
+// mongoDirectURL adds directConnection while a database runs as a replica set, so
+// clients that cannot resolve its member name still connect.
+func mongoDirectURL(db *store.DesiredDatabase) func(string, error) (string, error) {
+	return func(u string, err error) (string, error) {
+		if err != nil || db.Engine != store.EngineMongoDB || db.OplogTargetID == "" {
+			return u, err
+		}
+		return u + "&directConnection=true", nil
+	}
 }
 
 // databaseTLSOptional reports whether dbName serves TLS next to its plain port.
@@ -2482,6 +2536,18 @@ func (c *Controller) resolveDatabaseURL(ctx context.Context, dbName, engine, hos
 	if engine == store.EngineMemcached {
 		// Memcached clients take a host:port server list, no scheme.
 		return fmt.Sprintf("%s:%d", host, port), nil
+	}
+	if engine == store.EngineNATS {
+		password, err := c.resolveDatabasePassword(ctx, dbName, engine)
+		if err != nil {
+			return "", err
+		}
+		scheme := "nats"
+		if tlsEnabled {
+			scheme = "tls"
+		}
+		u := url.URL{Scheme: scheme, User: url.UserPassword(dbName, password), Host: fmt.Sprintf("%s:%d", host, port)}
+		return u.String(), nil
 	}
 	if store.IsSearchEngine(engine) {
 		// The API key travels in its own variable (field "password"), not the URL.

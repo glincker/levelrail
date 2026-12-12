@@ -230,6 +230,10 @@ func (c *CopyRunner) verifyCopy(ctx context.Context, dst Destination, key, want 
 }
 
 func (c *CopyRunner) writeManifest(ctx context.Context, dst Destination, item store.BackupCopy, hist store.BackupHistory, sum string) error {
+	// The manifest is plaintext metadata that nothing reads back, so a peer never gets one.
+	if dst.IsPeer() {
+		return nil
+	}
 	raw, err := json.Marshal(CopyManifest{
 		HistoryID: hist.ID, Resource: item.ResourceName, ResourceKind: item.ResourceKind, ObjectKey: item.ObjectKey,
 		SizeBytes: item.BackupSize, ChecksumSHA256: sum, Codec: hist.Codec, ManifestDigest: hist.ManifestDigest,

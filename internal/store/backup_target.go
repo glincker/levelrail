@@ -39,6 +39,8 @@ type BackupTarget struct {
 	EncryptDumps bool
 	// IncrementalVolumes sends new volume backups to a restic repository.
 	IncrementalVolumes bool
+	// Peer marks another instance's backup space; only encrypted objects go there.
+	Peer bool
 }
 
 // BackupTargetSecretsKey is the internal/secrets serviceName a backup
@@ -58,9 +60,9 @@ func BackupTargetSecretsKey(targetID string) string {
 // a round trip to discover what ID got assigned.
 func (db *DB) SaveBackupTarget(ctx context.Context, t BackupTarget) error {
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO backup_targets (id, name, provider, endpoint, region, bucket, created_at, encrypt_dumps, incremental_volumes)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, t.ID, t.Name, t.Provider, t.Endpoint, t.Region, t.Bucket, t.CreatedAt, t.EncryptDumps, t.IncrementalVolumes)
+		INSERT INTO backup_targets (id, name, provider, endpoint, region, bucket, created_at, encrypt_dumps, incremental_volumes, peer)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, t.ID, t.Name, t.Provider, t.Endpoint, t.Region, t.Bucket, t.CreatedAt, t.EncryptDumps, t.IncrementalVolumes, t.Peer)
 	if err != nil {
 		return fmt.Errorf("store: save backup target %q: %w", t.ID, err)
 	}
@@ -72,10 +74,10 @@ func (db *DB) SaveBackupTarget(ctx context.Context, t BackupTarget) error {
 func (db *DB) GetBackupTarget(ctx context.Context, id string) (BackupTarget, error) {
 	var t BackupTarget
 	err := db.QueryRowContext(ctx, `
-		SELECT id, name, provider, endpoint, region, bucket, created_at, encrypt_dumps, incremental_volumes
+		SELECT id, name, provider, endpoint, region, bucket, created_at, encrypt_dumps, incremental_volumes, peer
 		FROM backup_targets
 		WHERE id = ? AND deleted_at = ''
-	`, id).Scan(&t.ID, &t.Name, &t.Provider, &t.Endpoint, &t.Region, &t.Bucket, &t.CreatedAt, &t.EncryptDumps, &t.IncrementalVolumes)
+	`, id).Scan(&t.ID, &t.Name, &t.Provider, &t.Endpoint, &t.Region, &t.Bucket, &t.CreatedAt, &t.EncryptDumps, &t.IncrementalVolumes, &t.Peer)
 	if errors.Is(err, sql.ErrNoRows) {
 		return BackupTarget{}, ErrBackupTargetNotFound
 	}
@@ -89,7 +91,7 @@ func (db *DB) GetBackupTarget(ctx context.Context, id string) (BackupTarget, err
 // order, the same order a settings page listing them would want).
 func (db *DB) ListBackupTargets(ctx context.Context) ([]BackupTarget, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, name, provider, endpoint, region, bucket, created_at, encrypt_dumps, incremental_volumes
+		SELECT id, name, provider, endpoint, region, bucket, created_at, encrypt_dumps, incremental_volumes, peer
 		FROM backup_targets
 		WHERE deleted_at = '' AND provider <> 'builtin'
 		ORDER BY created_at
@@ -104,7 +106,7 @@ func (db *DB) ListBackupTargets(ctx context.Context) ([]BackupTarget, error) {
 	var out []BackupTarget
 	for rows.Next() {
 		var t BackupTarget
-		if err := rows.Scan(&t.ID, &t.Name, &t.Provider, &t.Endpoint, &t.Region, &t.Bucket, &t.CreatedAt, &t.EncryptDumps, &t.IncrementalVolumes); err != nil {
+		if err := rows.Scan(&t.ID, &t.Name, &t.Provider, &t.Endpoint, &t.Region, &t.Bucket, &t.CreatedAt, &t.EncryptDumps, &t.IncrementalVolumes, &t.Peer); err != nil {
 			return nil, fmt.Errorf("store: scan backup target row: %w", err)
 		}
 		out = append(out, t)

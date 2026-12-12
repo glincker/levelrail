@@ -14,7 +14,12 @@ import {
   type PolicyMode,
   type PolicyRuleId,
 } from '../../queries/deployPolicies'
-import { VALUED_RULES, isNumericRule, type RuleInputs } from './policyRules'
+import {
+  OPTIONAL_LIMIT_RULES,
+  VALUED_RULES,
+  isNumericRule,
+  type RuleInputs,
+} from './policyRules'
 
 const MODES: PolicyMode[] = ['off', 'warn', 'enforce']
 
@@ -25,6 +30,7 @@ const PLACEHOLDER_KEYS = {
   max_memory_mb: 'rules.max_memory_mb.placeholder',
   max_cpu: 'rules.max_cpu.placeholder',
   max_replicas: 'rules.max_replicas.placeholder',
+  require_recent_backup: 'rules.require_recent_backup.placeholder',
 } as const
 
 interface Props {
@@ -50,7 +56,10 @@ export function PolicyRuleEditor({
     <ul className="divide-y rounded-lg border">
       {POLICY_RULE_IDS.map((id) => {
         const title = t(`rules.${id}.title`)
-        const hasValue = isNumericRule(id) || VALUED_RULES.includes(id)
+        const hasValue =
+          isNumericRule(id) ||
+          OPTIONAL_LIMIT_RULES.includes(id) ||
+          VALUED_RULES.includes(id)
         const mode = modes[id] ?? 'off'
         return (
           <li
@@ -93,7 +102,11 @@ export function PolicyRuleEditor({
                   aria-label={t('valueLabel', { rule: title })}
                   className="w-48"
                   disabled={disabled}
-                  inputMode={isNumericRule(id) ? 'decimal' : 'text'}
+                  inputMode={
+                    isNumericRule(id) || OPTIONAL_LIMIT_RULES.includes(id)
+                      ? 'decimal'
+                      : 'text'
+                  }
                   placeholder={t(
                     PLACEHOLDER_KEYS[id as keyof typeof PLACEHOLDER_KEYS],
                   )}

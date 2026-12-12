@@ -68,7 +68,9 @@
     "ciDeploy": "CI-Deploy-Vertrauen",
     "ciTemplates": "CI-Pipeline-Dateien",
     "healthProbe": "Health-Probe",
-    "sleep": "Ruhezustand bei Leerlauf"
+    "sleep": "Ruhezustand bei Leerlauf",
+    "startAfter": "Start nach",
+    "devices": "Geräte"
   },
   "chips": {
     "on": "An",
@@ -210,6 +212,10 @@
       "deploy": "Letztes Deployment fehlgeschlagen",
       "log": "Fehler in den Logs",
       "condition": "Nicht bereit"
+    },
+    "history": {
+      "title": "Neustartverlauf",
+      "unknown": "Exit-Code nicht erfasst"
     },
     "charts": {
       "title": "Letzte 24 Stunden",

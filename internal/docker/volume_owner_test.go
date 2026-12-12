@@ -75,3 +75,13 @@ func TestClient_Create_Live_NewVolumeWritableByNonRootImage(t *testing.T) {
 		t.Fatalf("exec touch failed, volume is not writable by the non-root user: %v (%s)", err, out)
 	}
 }
+
+func TestResolveImageUser_NumericGroupZero(t *testing.T) {
+	uid, gid, err := (&Client{}).resolveImageUser(context.Background(), "", "1000:0")
+	if err != nil || uid != 1000 || gid != 0 {
+		t.Fatalf("resolveImageUser(1000:0) = %d,%d,%v, want 1000,0,nil", uid, gid, err)
+	}
+	if _, _, err := (&Client{}).resolveImageUser(context.Background(), "", "1000:-1"); err == nil {
+		t.Fatal("a negative group must still be refused")
+	}
+}

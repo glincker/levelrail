@@ -7,6 +7,7 @@ import { isDemoFinalError } from '../lib/apiError'
 import { useDeployServiceTemplateNow } from '../queries/serviceTemplates'
 import { appKeys, setAppProject } from '../queries/apps'
 import type { ComposeDeployResponse } from '../queries/compose'
+import { recordRecentTemplate } from '../queries/templateFavorites'
 
 export interface DeployedTemplate {
   templateId: string
@@ -46,6 +47,7 @@ export function useDeployTemplateNow(
   function deploy(templateId: string) {
     deployNow.mutate(templateId, {
       onSuccess: (result) => {
+        void recordRecentTemplate(queryClient, templateId)
         if (options.projectId) void fileUnder(result, options.projectId)
         onDeployed?.()
         if (options.showResult) {

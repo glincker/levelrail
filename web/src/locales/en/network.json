@@ -183,7 +183,9 @@
       "ok": "No errors seen",
       "errors": "Errors",
       "unknown": "Unknown"
-    }
+    },
+    "graphLabel": "Graph of calls between apps. The table below has the figures.",
+    "edgeSummary": "{{from}} calls {{to}}: {{state}}"
   },
   "serviceMapLink": "Service map"
 }

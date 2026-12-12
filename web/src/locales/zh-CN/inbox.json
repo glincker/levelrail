@@ -123,7 +123,16 @@
     },
     "deleted_other": "已删除 {{count}} 项。",
     "undo": "撤销",
-    "deleteError": "无法删除。没有移除任何内容。"
+    "deleteError": "无法删除。没有移除任何内容。",
+    "row": {
+      "named": "{{action}}：{{title}}",
+      "review": "查看",
+      "dismiss": "忽略",
+      "redeployLastGood": "重新部署上一个正常版本",
+      "confirmRedeploy": "确认重新部署",
+      "confirmRetry": "确认重试",
+      "pendingApproval": "{{app}} 的重新部署正在等待审批。"
+    }
   },
   "certCard": {
     "domain": "域名",

@@ -27,6 +27,7 @@ import { DrainNodeDialog } from './DrainNodeDialog'
 import { NodeCertBadge } from './NodeCertBadge'
 import { NodeNeverConnectedBadge } from './NodeNeverConnected'
 import { NodeCPUCell, NodeMemoryCell } from './NodeUtilizationCells'
+import { NodeTrends } from './nodes/NodeTrends'
 import { formatDateTime } from '@/lib/formatDate'
 
 // Connectivity and cordon are independent axes: nothing writes status
@@ -132,6 +133,7 @@ export function NodesTable({
           <span className="grid min-w-0 gap-2">
             <NodeCPUCell usage={usageByNodeId.get(node.id)} />
             <NodeMemoryCell usage={usageByNodeId.get(node.id)} />
+            <NodeTrends nodeId={node.id} />
           </span>
         ),
       },

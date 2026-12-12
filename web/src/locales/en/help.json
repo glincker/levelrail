@@ -1,4 +1,10 @@
 {
+  "index": {
+    "title": "Documentation",
+    "description": "Every guide bundled with this control plane, searchable and readable without an internet connection. Pick a task below, or search above.",
+    "more_one": "{{count}} more guide",
+    "more_other": "{{count}} more guides"
+  },
   "nav": {
     "pinned": "Pinned",
     "recentlyViewed": "Recently viewed",

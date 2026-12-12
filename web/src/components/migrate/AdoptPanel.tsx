@@ -11,6 +11,7 @@ import {
   type AdoptContainer,
   type AdoptNote,
 } from '../../queries/adoptDiscovery'
+import { AdoptFolders } from './AdoptFolders'
 
 function ContainerRow({ container }: { container: AdoptContainer }) {
   const { t } = useTranslation('migrate')
@@ -140,6 +141,15 @@ function CandidateCard({ candidate }: { candidate: AdoptCandidate }) {
 }
 
 export function AdoptPanel() {
+  return (
+    <div className="space-y-8">
+      <AdoptFolders />
+      <HostContainers />
+    </div>
+  )
+}
+
+function HostContainers() {
   const { t } = useTranslation('migrate')
   const q = useAdoptDiscovery()
   if (q.isPending) return <Skeleton className="h-40 w-full rounded-lg" />

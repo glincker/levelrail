@@ -9,8 +9,10 @@ import type { PipelineRunRow } from '../types/pipelineOverview'
 import { PipelineStatusIcon } from './PipelineStatusBadge'
 import { formatDateTime } from '@/lib/formatDate'
 
+// Below md a row is a wrapped card with the run name first; from md it is a grid line.
 const GRID =
-  'grid grid-cols-[minmax(7rem,9rem)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_5rem] items-center gap-3 px-4'
+  'md:grid md:grid-cols-[minmax(7rem,9rem)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_5rem] md:items-center md:gap-3 md:px-4'
+const ROW = `flex flex-wrap items-center gap-x-3 gap-y-1 px-3 ${GRID}`
 
 function StatusCell({ row }: { row: PipelineRunRow }) {
   const label = row.hold_pending
@@ -35,10 +37,10 @@ function RunRow({ row }: { row: PipelineRunRow }) {
     <Link
       to="/apps/$name/pipelines/runs/$runId"
       params={{ name: row.app, runId: row.id }}
-      className={`${GRID} border-b border-border py-2 text-sm hover:bg-muted/50`}
+      className={`${ROW} border-b border-border py-2 text-sm hover:bg-muted/50`}
     >
       <StatusCell row={row} />
-      <span className="truncate text-foreground">
+      <span className="order-first basis-full break-words text-foreground md:order-none md:basis-auto md:truncate">
         <span className="font-medium">{row.app}</span> / {row.pipeline} #
         {row.number}
       </span>
@@ -83,7 +85,7 @@ export function PipelineOverviewTable({
         className="h-[60vh] overflow-auto rounded-lg border border-border bg-card"
       >
         <div
-          className={`${GRID} sticky top-0 z-10 border-b border-border bg-card py-2 text-[13px] font-medium text-muted-foreground`}
+          className={`${GRID} sticky top-0 z-10 hidden border-b border-border bg-card py-2 text-[13px] font-medium text-muted-foreground`}
         >
           <span>Status</span>
           <span>Run</span>

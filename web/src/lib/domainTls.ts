@@ -6,6 +6,12 @@ export const TLS_WARN_DAYS = (() => {
   return Number.isFinite(n) && n > 0 ? n : 14
 })()
 
+// Days that fill the expiry bar; the usual public certificate lifetime.
+export const TLS_BAR_DAYS = (() => {
+  const n = Number(import.meta.env.VITE_DOMAIN_TLS_BAR_DAYS)
+  return Number.isFinite(n) && n > 0 ? n : 90
+})()
+
 export function tlsTone(daysLeft: number, warnDays = TLS_WARN_DAYS): TlsTone {
   if (daysLeft < 0) return 'error'
   return daysLeft < warnDays ? 'warn' : 'ok'

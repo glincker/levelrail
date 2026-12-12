@@ -1,0 +1,39 @@
+{
+  "title": "Pontos de restauração",
+  "description": "Captura juntos os deploys mais recentes e os backups de cada volume de app e banco de dados, e devolve o projeto inteiro a esse momento. Valores secretos nunca são guardados aqui.",
+  "labelPlaceholder": "Rótulo, por exemplo antes da migração",
+  "create": "Criar ponto de restauração",
+  "creating": "Criando",
+  "empty": "Ainda não há pontos de restauração.",
+  "restore": "Restaurar",
+  "restoring": "Restaurando",
+  "delete": "Excluir ponto de restauração",
+  "restoreTitle": "Restaurar este projeto?",
+  "restoreDescription": "Cada app, banco de dados e volume do ponto volta ao momento em que foi criado.",
+  "restoreStops": "O projeto é parado durante a restauração e depois iniciado de novo.",
+  "restoreSafety": "Um ponto de segurança é criado antes, para que esta restauração também possa ser desfeita.",
+  "items_one": "{{count}} item",
+  "items_other": "{{count}} itens",
+  "restoreStatus": "Restauração: {{status}}",
+  "status": {
+    "running": "Em andamento",
+    "ready": "Pronto",
+    "partial": "Parcial",
+    "failed": "Falhou",
+    "succeeded": "Concluído"
+  },
+  "schedule": {
+    "title": "Pontos de restauração agendados",
+    "enabled": "Agendamento ativo",
+    "interval": "Frequência",
+    "preset": {
+      "hourly": "A cada hora",
+      "daily": "Todo dia às 03:00",
+      "weekly": "Todo domingo às 03:00"
+    },
+    "keep": "Manter",
+    "save": "Salvar agendamento",
+    "next": "Próxima execução {{when}}",
+    "lastFailed": "A última execução falhou: {{error}}"
+  }
+}

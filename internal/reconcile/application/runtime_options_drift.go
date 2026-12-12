@@ -21,6 +21,10 @@ func runtimeOptionsBaseKey(desired *store.DesiredService) string {
 	if len(desired.GrantedCaps) > 0 {
 		k += "|caps:" + strings.Join(desired.GrantedCaps, ",")
 	}
+	// Same for admin granted devices.
+	if len(desired.AdminDevices) > 0 {
+		k += "|devices:" + strings.Join(desired.AdminDevices, ",")
+	}
 	return k
 }
 

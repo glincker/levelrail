@@ -473,6 +473,9 @@ type RoutesOptions struct {
 	// PreviewWildcard requests one DNS-01 wildcard certificate for the preview
 	// domain. Ignored without a DNSProvider.
 	PreviewWildcard PreviewWildcard
+	// LANDomain requests one DNS-01 wildcard certificate for names that resolve
+	// to a private address. Ignored without a DNSProvider.
+	LANDomain string
 	// AdminListen overrides Caddy's admin API bind address. Empty keeps
 	// Caddy's own default (localhost:2019).
 	AdminListen string
@@ -808,6 +811,9 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		subjects := allHosts
 		if opts.ACMEEnabled {
 			subjects = opts.PreviewWildcard.certSubjects(allHosts, opts.DNSProvider != nil)
+			var lanHosts []string
+			subjects, lanHosts = lanSubjects(subjects, opts.LANDomain, opts.DNSProvider != nil)
+			opts.DNS01Hosts = append(slices.Clone(opts.DNS01Hosts), lanHosts...)
 		}
 		wildcardHosts, regularHosts := splitWildcardHosts(subjects)
 		switch {

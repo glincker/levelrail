@@ -194,6 +194,11 @@
     "alertHistory": "Alert history entries"
   },
   "tokens": {
+    "scopeChip": {
+      "platform": "Platform",
+      "team": "Team: {{name}}",
+      "project": "Project: {{name}}"
+    },
     "tableLabel": "API tokens",
     "lastIp": "Last IP",
     "server": "Server",
@@ -1785,6 +1790,24 @@
       "enabled": "Volume backups to \"{{name}}\" are now incremental.",
       "disabled": "Volume backups to \"{{name}}\" are now full copies.",
       "createLabel": "Incremental volume backups (encrypted and deduplicated)"
+    },
+    "peer": {
+      "title": "Back up to another Levelrail",
+      "description": "Encrypted backup copies can also go to a second server you control.",
+      "sendTitle": "Send backups to another server",
+      "name": "Target name",
+      "code": "Pairing code from the other server",
+      "add": "Pair and add target",
+      "added": "Server paired. It is now a backup target.",
+      "receiveTitle": "Receive backups from another server",
+      "url": "Address the other server uses to reach this one",
+      "createCode": "Create pairing code",
+      "expires": "Single use. Expires {{time}}.",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke {{name}}?",
+      "revokeConsequence": "The server can no longer read or write here. Files it already stored are kept.",
+      "revokeDelete": "Revoke and delete files",
+      "revokeDeleteConsequence": "The server can no longer read or write here, and every backup it stored on this server is deleted."
     }
   },
   "certificatesPage": {
@@ -1911,6 +1934,17 @@
       "confirm": "Reset two-factor",
       "stepUp": "confirm it is you to reset two-factor authentication",
       "done": "Two-factor authentication reset for {{email}}"
+    },
+    "invites": {
+      "empty": "No pending invites",
+      "emptyBody": "Invite a teammate to give them their own account.",
+      "dates": "Sent {{sent}} · Expires {{expires}}",
+      "expired": "Expired",
+      "pending": "Pending",
+      "copyLink": "Copy link",
+      "copied": "Invite link copied.",
+      "linkGone": "The link was only shown when the invite was created. Revoke and invite again.",
+      "revoke": "Revoke"
     }
   },
   "cliAccessPage": {
@@ -4699,5 +4733,26 @@
       "disconnectTitle": "Disconnect {{account}}?",
       "disconnectEffect": "Apps picked from this account stop cloning until it signs in again."
     }
+  },
+  "privateAccess": {
+    "title": "Private access",
+    "description": "Reach the dashboard and chosen apps over a local Tailscale or WireGuard address, and see that nothing public changed. No keys or tokens are stored.",
+    "none": "No Tailscale or WireGuard interface was found on this host. Nothing is changed.",
+    "address": "Private address:",
+    "dashboard": "Dashboard:",
+    "dashboardOff": "The dashboard does not listen on this address.",
+    "publicNow": "Reachable from the internet now: {{count}}",
+    "moveTitle": "Bind these apps to the private address only",
+    "disabled": "Moving apps is off.",
+    "openSettings": "Open runtime settings",
+    "apply": "Bind to private address",
+    "applied": "Apps bound to the private address",
+    "nothingNew": "Nothing new became public.",
+    "newPublic": "Something new became public, review the list.",
+    "removed": "No longer public: {{count}}",
+    "reboundTitle": "Moved to the private address",
+    "stale": "Address gone",
+    "revert": "Revert",
+    "reverted": "Restored the previous bind"
   }
 }

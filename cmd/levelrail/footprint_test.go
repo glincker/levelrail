@@ -67,6 +67,8 @@ func TestFootprintPhase(t *testing.T) {
 	t.Setenv("APP_INGRESS_HTTP_ADDR", "127.0.0.1:0")
 	t.Setenv("APP_INGRESS_HTTPS_ADDR", "127.0.0.1:0")
 	t.Setenv("APP_AGENT_ADDR", "127.0.0.1:0")
+	// A host daemon adds pooled connection goroutines that differ per machine.
+	t.Setenv("DOCKER_HOST", "unix:///nonexistent.sock")
 	runErr := make(chan error, 1)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

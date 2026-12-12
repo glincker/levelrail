@@ -25,8 +25,10 @@ export interface HttpsStatus {
   hint?: HttpsHint
   dashboard_url?: string
   default_email?: string
-  // Enable response only: self-dial of ports 80 and 443 (a hint, not proof).
+  // Self-dial of ports 80 and 443 (a hint, not proof) and a DNS lookup;
+  // sent by the enable response and by ?preflight=true.
   preflight?: { port: number; reachable: boolean }[]
+  dns_ok?: boolean
 }
 
 export interface EnableHttpsRequest {
@@ -56,6 +58,24 @@ export function httpsStatusQueryOptions() {
     queryFn: fetchHttpsStatus,
     refetchInterval: (query) =>
       query.state.data?.state === 'pending' ? HTTPS_PENDING_POLL_MS : false,
+  })
+}
+
+export async function fetchHttpsPreflight(): Promise<HttpsStatus> {
+  const res = await fetch('/api/v1/settings/ingress/https?preflight=true')
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `https preflight failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as HttpsStatus
+}
+
+export function httpsPreflightQueryOptions() {
+  return queryOptions({
+    queryKey: [...httpsStatusKey, 'preflight'] as const,
+    queryFn: fetchHttpsPreflight,
   })
 }
 

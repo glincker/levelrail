@@ -125,5 +125,11 @@
     "waitingTitle_other": "{{count}} agentes de IA aguardando login",
     "waitingDescription": "Aprove só um agente que você iniciou. Peça o código que ele mostra.",
     "enterCode": "Inserir um código"
+  },
+  "budget": {
+    "deploys": "Deploys hoje: {{used}} de {{cap}}",
+    "deletes": "Exclusões hoje: {{used}} de {{cap}}",
+    "noCap": "sem limite",
+    "save": "Salvar limites"
   }
 }

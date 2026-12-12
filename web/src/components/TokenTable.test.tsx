@@ -192,4 +192,10 @@ describe('TokenTable', () => {
     renderTable([token({})])
     expect(screen.queryByText(/Networks: \d/)).not.toBeInTheDocument()
   })
+
+  it('shows team and project scope chips', () => {
+    renderTable([token({ scope: { team_id: 'team_a', project_id: 'prj_1' } })])
+    expect(screen.getByText('Team: team_a')).toBeInTheDocument()
+    expect(screen.getByText('Project: prj_1')).toBeInTheDocument()
+  })
 })

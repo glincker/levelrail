@@ -28,6 +28,7 @@ import {
 import { Breadcrumbs } from '../../../components/Breadcrumbs'
 import { DeleteProjectDialog } from '../../../components/DeleteProjectDialog'
 import { CloneProjectDialog } from '../../../components/projects/CloneProjectDialog'
+import { RestorePointsCard } from '../../../components/projects/RestorePointsCard'
 import { ExportProjectDialog } from '../../../components/projects/ExportProjectDialog'
 import { PauseResumeProjectButton } from '../../../components/PauseResumeProjectButton'
 import { MoveToOrganizationDialog } from '../../../components/MoveToOrganizationDialog'
@@ -222,6 +223,7 @@ function ProjectDetailPage() {
       <ProjectEnvironmentsPanel projectId={project.id} />
       <QuotaCard scope="project" scopeId={project.id} />
       <ProjectSpendCard projectId={project.id} projectName={project.name} />
+      <RestorePointsCard projectId={project.id} projectName={project.name} />
       <ProjectEnvEditor projectId={project.id} />
       <SharedEnvSecretsCard scope="project" id={project.id} />
     </div>

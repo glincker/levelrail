@@ -1,0 +1,17 @@
+{
+  "browse": "Procurar arquivos",
+  "title": "Arquivos neste backup",
+  "description": "Copia um arquivo de volta para o volume em uso. Restaurar exige a capacidade de root.",
+  "up": "Subir",
+  "loading": "Lendo o backup. Backups grandes levam um tempo.",
+  "empty": "Esta pasta está vazia.",
+  "restore": "Restaurar",
+  "restoreLabel": "Restaurar {{path}}",
+  "truncated": "Só os primeiros itens desta pasta são exibidos.",
+  "exists": "{{path}} já existe no volume.",
+  "replace": "Substituir",
+  "restored": "{{path}} restaurado.",
+  "downloadFolder": "Baixar pasta",
+  "download": "Baixar",
+  "downloadLabel": "Baixar a pasta {{path}}"
+}

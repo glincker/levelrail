@@ -16,6 +16,8 @@ import {
   type ExportFormat,
 } from '../../queries/envProtection'
 import { useEnvEditorState } from '../../hooks/useEnvEditorState'
+import { envFileTooLarge, useEnvFileDrop } from '../../hooks/useEnvFileDrop'
+import { parseEnvBlock } from '../../lib/envParse'
 import { useRevealedValues } from '../../hooks/useRevealedValues'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
 import {
@@ -246,9 +248,35 @@ export function EnvironmentEditor({
   }
 
   const importFile = (text: string) => {
-    const merged = `${rowsToDotenv(state.rows, revealed.values)}\n${text}`
-    state.replaceRows(applyDotenv(state.rows, merged, revealed.values))
+    const base =
+      mode === 'bulk' ? bulkText : rowsToDotenv(state.rows, revealed.values)
+    state.replaceRows(
+      applyDotenv(state.rows, `${base}\n${text}`, revealed.values),
+    )
+    setMode('table')
   }
+
+  // Size is checked before reading; contents are never logged or echoed.
+  const readEnvFile = (file: File, review: boolean) => {
+    if (envFileTooLarge(file)) {
+      toast.add({ title: t('drop.tooLarge'), type: 'error' })
+      return
+    }
+    void file.text().then((text) => {
+      if (parseEnvBlock(text).length === 0) {
+        toast.add({ title: t('drop.noVariables'), type: 'error' })
+        return
+      }
+      importFile(text)
+      if (review) {
+        setSaveError(null)
+        setReviewOpen(true)
+      }
+    })
+  }
+  const drop = useEnvFileDrop((file) => {
+    readEnvFile(file, true)
+  })
 
   const save = async () => {
     setSaving(true)
@@ -299,7 +327,10 @@ export function EnvironmentEditor({
   )
 
   return (
-    <Card>
+    <Card
+      {...drop.handlers}
+      className={drop.over ? 'ring-2 ring-ring' : undefined}
+    >
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-1">
@@ -320,7 +351,9 @@ export function EnvironmentEditor({
             setAdding({})
           }}
           onToggleMode={toggleMode}
-          onImport={importFile}
+          onImport={(file) => {
+            readEnvFile(file, false)
+          }}
           onExport={runExport}
           onWriteOnly={setWriteOnly}
           onReview={() => {
@@ -329,6 +362,12 @@ export function EnvironmentEditor({
           }}
           onDiscard={state.discard}
         />
+        <p
+          role="status"
+          className={`text-xs ${drop.over ? 'font-medium text-foreground' : 'text-muted-foreground'}`}
+        >
+          {drop.over ? t('drop.release') : t('drop.hint')}
+        </p>
         <EnvPolicyNotice settings={policy} />
         {focusNote ? (
           <p role="status" className="text-sm text-warning">

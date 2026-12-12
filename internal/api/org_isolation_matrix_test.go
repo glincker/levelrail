@@ -197,7 +197,7 @@ func orgProbe(rt *Router, paths []string, mutate func(*http.Request)) map[string
 // answers 403 (TestTeamAuthzMatrix_TenantInstanceRoutesClosed proves it).
 // A new family must be added here after its tenant stance is reviewed.
 var orgInstanceFamilies = strings.Fields(`
-addons agent-update agents ai alert-defaults alert-history alert-maintenance-windows alert-routes alert-silences alert-templates analysis app-types apply apps
+addons agent-activity agent-update agents ai alert-defaults alert-history alert-maintenance-windows alert-routes alert-silences alert-templates analysis app-types apply apps
 apps-metrics apps-summary archives assets audit-log backup-targets backups benchmarks bitbucket-app build build-cache build-guardrails builders
 build-limits builds cdn certificates changelog ci cleanup cloud cloud-accounts clusters compliance compose connections control-plane costs dashboards database-catalog
 database-engines database-migrations database-versions databases deploy-policies deploy-targets deployments deploys diagnose dns dockerhub doctor domains
@@ -206,11 +206,11 @@ firewall-rules fixes flags forgejo-app frameworks function-invocations function-
 git-providers git-sources gitea-app github-app gitlab-app go-live gpus health-presets hub iac iam images import imports inbox incidents ingress
 instance integrations invites jobs loadbalancers local-mode log-archive log-drains logs mail maintenance mcp me mesh migration migrations
 mobile model-cache model-catalog model-endpoints models monitors network network-shares node-drains node-moves node-pools
-node-providers node-provisions nodes notification-channels connection-profiles pairings provider-pool secrets observability onboarding openapi.json organizations package-registries pages
+node-providers node-provisions nodes notification-channels connection-profiles pairings peer-backups provider-pool secrets observability onboarding openapi.json organizations package-registries pages
 pipeline-runs pipelines plugin-keys plugin-marketplace plugin-panels plugins preflight preview-groups previews private-networks
 project-templates projects prometheus template-upgrades recently-deleted registries registry registry-credentials registry-vendors resilience roles scheduled-maintenance scim
 search secret-rotation security service-templates settings setup silences ssh-node-provisions slo sso stack-templates stacks
-service-map static-sites status-page status-reasons storage storage-env-keys supply-chain system tags teams templates tokens topology updates usage users`)
+service-map static-sites status-page status-reasons storage storage-env-keys supply-chain system tags teams templates tokens topology unused-report updates usage users`)
 
 func orgRouteClass(key, pattern string) string {
 	_, path, _ := strings.Cut(key, " ")
@@ -825,4 +825,23 @@ func TestOrgIsolation_ReviewFixes(t *testing.T) {
 	check("L4 whitespace name", code != http.StatusBadRequest, fmt.Sprintf("%d", code))
 
 	orgCases(t, "ReviewFixes", leaks, checked)
+}
+
+// TestOrgIsolation_PrivateAccessListsOnlyCallerApps: the private access page
+// names the caller's own apps and never another org's.
+func TestOrgIsolation_PrivateAccessListsOnlyCallerApps(t *testing.T) {
+	f := newOrgFixture(t)
+	for _, c := range []*http.Cookie{f.dual, f.bOwner} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/system/private-access", nil)
+		req.AddCookie(c)
+		f.rt.Handler().ServeHTTP(rec, req)
+		body := rec.Body.String()
+		if c == f.dual && strings.Contains(body, appB) {
+			t.Fatalf("org A member sees org B app: %s", body)
+		}
+		if c == f.bOwner && strings.Contains(body, appA) {
+			t.Fatalf("org B owner sees org A app: %s", body)
+		}
+	}
 }

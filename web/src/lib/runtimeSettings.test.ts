@@ -8,6 +8,7 @@ import {
   parseCategory,
   splitMatches,
   settingItemId,
+  settingUnit,
 } from './runtimeSettings'
 
 function setting(over: Partial<RuntimeSetting>): RuntimeSetting {
@@ -47,6 +48,11 @@ describe('runtimeSettings helpers', () => {
     expect(needsConfirm(weak, false)).toBe(true)
     expect(needsConfirm(weak, true)).toBe(false)
     expect(needsConfirm(setting({}), false)).toBe(false)
+  })
+
+  it('keeps a shared short id for its owning key only', () => {
+    expect(settingItemId('cleanup.enabled')).toBe('enabled')
+    expect(settingItemId('ups.enabled')).toBe('upsEnabled')
   })
 
   it('derives a camel-cased item id after the category prefix', () => {
@@ -107,5 +113,16 @@ describe('category and highlight helpers', () => {
       { text: 'TRUST', match: true },
     ])
     expect(splitMatches('abc', '  ')).toEqual([{ text: 'abc', match: false }])
+  })
+})
+
+describe('settingUnit', () => {
+  it.each([
+    ['disk.low_free_mb', 'mb'],
+    ['api.rate_limit_read_rpm', 'perMinute'],
+    ['api.max_body_bytes', 'bytes'],
+    ['deploy.max_concurrent', null],
+  ])('reads the unit of %s', (key, unit) => {
+    expect(settingUnit({ key, kind: 'int' } as RuntimeSetting)).toBe(unit)
   })
 })

@@ -35,6 +35,7 @@ const TAGLINE_KEYS = {
   qdrant: 'picker.taglines.qdrant',
   typesense: 'picker.taglines.typesense',
   memcached: 'picker.taglines.memcached',
+  nats: 'picker.taglines.nats',
 } as const
 
 const FAMILY_KEYS = {

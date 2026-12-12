@@ -280,6 +280,7 @@ func loadBuilder(ctx context.Context, logger *slog.Logger, db *store.DB, telemet
 		deploy.WithCanaryPolicyStore(db),
 		deploy.WithRolloutPolicyStore(db),
 		deploy.WithJobStore(db),
+		deploy.WithStartAfterStore(db),
 		deploy.WithOrderedStore(db),
 		deploy.WithRegistryCredentialHostMatch(registryHostMatch(func() *runtimesettings.Service { return runtimesettings.New(db, os.LookupEnv) })),
 		deploy.WithAttemptRecorder(db),

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -8,6 +9,17 @@ import storageListEn from '../../locales/en/storageList.json'
 import { jsonResponse } from '../../test/newSurfacesI18n'
 import { StorageItemList } from './StorageItemList'
 
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link: ({
+    children,
+    params,
+  }: {
+    children: ReactNode
+    params: { name: string }
+  }) => <a href={`/databases/${params.name}`}>{children}</a>,
+}))
+
 function mockApi(inventory: object) {
   vi.stubGlobal(
     'fetch',
@@ -15,7 +27,11 @@ function mockApi(inventory: object) {
       Promise.resolve(
         input.includes('/system/storage/inventory')
           ? jsonResponse(inventory)
-          : jsonResponse({ node: 'local', images: [] }),
+          : input === '/api/v1/apps'
+            ? jsonResponse([])
+            : input === '/api/v1/databases'
+              ? jsonResponse([{ name: 'main', engine: 'postgres' }])
+              : jsonResponse({ node: 'local', images: [] }),
       ),
     ),
   )
@@ -63,6 +79,30 @@ describe('StorageItemList', () => {
       await screen.findByText('Remote nodes are not listed yet'),
     ).toBeTruthy()
     expect(screen.queryByRole('list')).toBeNull()
+  })
+
+  it('names the database that owns a volume', async () => {
+    mockApi({
+      node: 'local',
+      unsupported: false,
+      containers: [],
+      volumes: [
+        {
+          name: 'db-main',
+          size_bytes: 2048,
+          in_use: true,
+          is_database: true,
+          orphaned: false,
+          protected: true,
+          database: 'main',
+        },
+      ],
+    })
+    renderList()
+    expect(await screen.findByRole('link', { name: 'main' })).toHaveAttribute(
+      'href',
+      '/databases/main',
+    )
   })
 
   it('lists a database volume as protected with its reason and switches view', async () => {

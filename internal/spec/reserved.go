@@ -25,7 +25,7 @@ var reservedNames = map[string]bool{
 	"heartbeat-jobs": true, "token-lifecycle": true, "secretconnections": true, "secretproviders": true, "ddns": true,
 	"vault": true, "email-settings": true, "mail-system-email": true, "ai-assistant": true,
 	"cloudflare-tunnel": true, "cloudflare-dns": true, "google-cloud-dns": true, "route53-dns": true,
-	"builtin-registry": true, "traffic-export": true,
+	"builtin-registry": true, "traffic-export": true, "ups-settings": true,
 	"dns-digitalocean": true, "dns-hetzner": true, "dns-azure": true, "dns-porkbun": true, "dns-desec": true,
 	"dns-godaddy": true, "dns-namecheap": true, "dns-cloudflare": true, "dns-route53": true, "dns-googleclouddns": true,
 }
@@ -49,4 +49,10 @@ func IsReservedName(name string) bool {
 // ReservedNameCovers reports whether a namespace literal is reserved exactly or falls under a reserved prefix.
 func ReservedNameCovers(lit string) bool {
 	return IsReservedName(lit)
+}
+
+// IsInternalSecretOwner reports whether a secret owner is a control plane namespace
+// (underscore or slash scoped, or reserved) rather than an app a user manages.
+func IsInternalSecretOwner(owner string) bool {
+	return strings.HasPrefix(owner, "_") || strings.Contains(owner, "/") || IsReservedName(owner)
 }

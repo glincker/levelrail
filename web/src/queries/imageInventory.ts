@@ -1,9 +1,4 @@
-import {
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export type ImageRole = 'live' | 'rollback_target' | 'recent' | 'history'
@@ -54,32 +49,6 @@ export interface ImageInventory {
   signatures: { mode: 'off' | 'enforce'; configured: boolean }
 }
 
-export interface ImageLayer {
-  id: string
-  created_by: string
-  size_bytes: number
-  created_at: string
-}
-
-export interface ImageLayers {
-  layers: ImageLayer[]
-  size_bytes: number
-}
-
-export interface ImageRemoveRequest {
-  ids: string[]
-  dryRun: boolean
-  includeUnmanagedUnused: boolean
-}
-
-export interface ImageGCResult {
-  dry_run: boolean
-  candidates: ImageEntry[]
-  removed: string[]
-  failed: { id: string; error: string }[]
-  reclaimed_bytes: number
-}
-
 export type ImageVerifyStatus =
   'verified' | 'unsigned' | 'failed' | 'not_configured' | 'no_registry_digest'
 
@@ -91,8 +60,6 @@ export interface ImageVerifyResult {
 export const imageKeys = {
   all: ['image-inventory'] as const,
   list: (node: string) => ['image-inventory', 'list', node] as const,
-  layers: (node: string, id: string) =>
-    ['image-inventory', 'layers', node, id] as const,
 }
 
 async function json<T>(res: Response, what: string): Promise<T> {
@@ -120,64 +87,6 @@ export function imageInventoryQueryOptions(node: string) {
 
 export function useImageInventory(node: string) {
   return useQuery(imageInventoryQueryOptions(node))
-}
-
-export function useImageLayers(node: string, id: string | null) {
-  return useQuery({
-    queryKey: imageKeys.layers(node, id ?? ''),
-    enabled: id !== null,
-    queryFn: async ({ signal }) =>
-      json<ImageLayers>(
-        await fetch(
-          `/api/v1/images/layers?node=${encodeURIComponent(node)}&id=${encodeURIComponent(id ?? '')}`,
-          { signal },
-        ),
-        'fetch image layers',
-      ),
-  })
-}
-
-export function useImageGC(node: string) {
-  const qc = useQueryClient()
-  return useMutation({
-    meta: { errorToast: false },
-    mutationFn: async (dryRun: boolean): Promise<ImageGCResult> =>
-      json<ImageGCResult>(
-        await fetch('/api/v1/images/gc', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ node, dry_run: dryRun }),
-        }),
-        'image cleanup',
-      ),
-    onSuccess: (res) => {
-      if (!res.dry_run) void qc.invalidateQueries({ queryKey: imageKeys.all })
-    },
-  })
-}
-
-export function useImageRemove(node: string) {
-  const qc = useQueryClient()
-  return useMutation({
-    meta: { errorToast: false },
-    mutationFn: async (req: ImageRemoveRequest): Promise<ImageGCResult> =>
-      json<ImageGCResult>(
-        await fetch('/api/v1/images/remove', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            node,
-            ids: req.ids,
-            dry_run: req.dryRun,
-            include_unmanaged_unused: req.includeUnmanagedUnused,
-          }),
-        }),
-        'image removal',
-      ),
-    onSuccess: (res) => {
-      if (!res.dry_run) void qc.invalidateQueries({ queryKey: imageKeys.all })
-    },
-  })
 }
 
 export interface ImageSignaturePolicyResult {
@@ -208,20 +117,6 @@ export function useValidateSignaturePolicy() {
           body: JSON.stringify(ref ? { ref } : {}),
         }),
         'validate signature policy',
-      ),
-  })
-}
-
-export function useVerifyImage(node: string) {
-  return useMutation({
-    mutationFn: async (id: string): Promise<ImageVerifyResult> =>
-      json<ImageVerifyResult>(
-        await fetch('/api/v1/images/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ node, id }),
-        }),
-        'verify image',
       ),
   })
 }

@@ -1,0 +1,16 @@
+version: "3.7"
+services:
+  app_proxy:
+    environment:
+      APP_HOST: btc-rpc-explorer_web_1
+      APP_PORT: 3002
+  web:
+    image: getumbrel/btc-rpc-explorer:3.4.0
+    restart: on-failure
+    environment:
+      BTCEXP_BITCOIND_HOST: $APP_BITCOIN_NODE_IP
+      BTCEXP_BITCOIND_PORT: $APP_BITCOIN_RPC_PORT
+      BTCEXP_HOST: 0.0.0.0
+      BTCEXP_PORT: 3002
+    volumes:
+      - ${APP_DATA_DIR}/data:/data

@@ -24,6 +24,7 @@ import { firstFailureLine } from '../lib/logSteps'
 import type { LineRange } from '../lib/logPermalink'
 import { toast } from './ui/toast'
 import { LogToolbar } from './LogToolbar'
+import { LogLevelStrip } from './LogLevelStrip'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 import { LOG_EMPTY_MESSAGE } from '../lib/logMessages'
 
@@ -351,6 +352,13 @@ export function LogTerminal({
         onJumpToError={handleJumpToError}
         wrap={wrap}
         onWrapChange={setWrap}
+      />
+      <LogLevelStrip
+        lines={lines}
+        onJump={(id) => {
+          pauseTracked()
+          jumpTo(id, 'center')
+        }}
       />
       {goneLine !== null ? (
         <p role="status" className="text-xs text-muted-foreground">

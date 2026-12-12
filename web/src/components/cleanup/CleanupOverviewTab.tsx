@@ -12,6 +12,7 @@ import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import type { CleanupCategory } from '../../types/cleanup'
 import { CleanupHero } from './CleanupHero'
 import { CleanupTargetRow } from './CleanupTargetRow'
+import { UnusedReportPanel } from './UnusedReportPanel'
 import { useReclaimable } from './useReclaimable'
 
 export function CleanupOverviewTab() {
@@ -102,6 +103,7 @@ export function CleanupOverviewTab() {
           setReviewOnly(true)
         }}
       />
+      <UnusedReportPanel />
       {!isRoot ? (
         <p className="text-sm text-muted-foreground">{t('readOnly')}</p>
       ) : null}

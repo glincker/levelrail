@@ -125,5 +125,11 @@
     "waitingTitle_other": "{{count}} 件の AI エージェントがサインイン待ち",
     "waitingDescription": "自分で起動したエージェントだけを承認してください。表示されているコードを確認してください。",
     "enterCode": "コードを入力"
+  },
+  "budget": {
+    "deploys": "本日のデプロイ: {{used}} / {{cap}}",
+    "deletes": "本日の削除: {{used}} / {{cap}}",
+    "noCap": "上限なし",
+    "save": "上限を保存"
   }
 }

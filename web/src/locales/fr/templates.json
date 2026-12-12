@@ -93,6 +93,8 @@
       "show": "Afficher les kits de démarrage"
     },
     "card": {
+      "favorite": "Ajouter {{name}} aux favoris",
+      "recent": "Récent",
       "deploy": "Déployer",
       "deployNeedsSetup": "Déployer (configuration requise)",
       "deploying": "Déploiement...",

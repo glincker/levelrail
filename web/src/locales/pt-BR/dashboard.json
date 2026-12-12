@@ -249,7 +249,8 @@
     "view": {
       "grid": "Visualização em grade",
       "list": "Visualização em lista"
-    }
+    },
+    "open": "Abrir {{domain}}"
   },
   "widgets": {
     "attention": "Precisa de você",

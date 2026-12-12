@@ -37,4 +37,6 @@ export type SettingsCardKey =
   | 'imageRetention'
   | 'appExpiry'
   | 'restartSchedule'
+  | 'startAfter'
+  | 'devices'
   | 'ciTemplates'

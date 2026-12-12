@@ -111,3 +111,49 @@ func TestPushRecipients_ThroughSender(t *testing.T) {
 		t.Errorf("hits = %v, want only the root account to receive", hits)
 	}
 }
+
+func TestPushRecipients_ApprovalDenies(t *testing.T) {
+	f := newTeamFixture(t)
+	ctx := context.Background()
+	if err := f.db.SaveDesiredService(ctx, store.DesiredService{Name: "plain-web", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	viewer := storeUserWithAbilitiesForTest(t, f.db, "viewer@default.test", []string{"read"})
+	writer := storeUserWithAbilitiesForTest(t, f.db, "writer@default.test", []string{"read", "write"})
+	admin := storeUserWithAbilitiesForTest(t, f.db, "admin@default.test", []string{"read", "write", "deploy"})
+	other := storeUserWithAbilitiesForTest(t, f.db, "other@default.test", []string{"read", "write", "deploy"})
+	member := storeUserWithAbilitiesForTest(t, f.db, "member@default.test", []string{"read", "write", "deploy"})
+	if err := f.db.RemoveTeamMember(ctx, store.DefaultTeamID, member.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.db.AddTeamMember(ctx, store.DefaultTeamID, member.ID, store.TeamRoleDeveloper); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "plain-db", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	policy := NewPushRecipients(f.db)
+	aud := alerting.PushAudience{AppName: "plain-web", DeployOnly: true, ExcludeUserID: other.ID}
+
+	for _, tc := range []struct {
+		name string
+		user string
+		aud  alerting.PushAudience
+		want bool
+	}{
+		{"deployer", admin.ID, aud, true},
+		{"viewer cannot decide", viewer.ID, aud, false},
+		{"writer cannot decide", writer.ID, aud, false},
+		{"requester left out", other.ID, aud, false},
+		{"other team app", admin.ID, alerting.PushAudience{AppName: appB, DeployOnly: true}, false},
+		{"plain member cannot decide", member.ID, aud, false},
+		{"database admin", admin.ID, alerting.PushAudience{AppName: "plain-db", DeployOnly: true, Database: true}, true},
+		{"database plain member", member.ID, alerting.PushAudience{AppName: "plain-db", DeployOnly: true, Database: true}, false},
+		{"database of another team", admin.ID, alerting.PushAudience{AppName: dbA, DeployOnly: true, Database: true}, false},
+		{"no owner sends nothing", admin.ID, alerting.PushAudience{AppName: "gone", DeployOnly: true}, false},
+	} {
+		if got := policy.AllowPush(ctx, tc.user, tc.aud); got != tc.want {
+			t.Errorf("%s: AllowPush = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}

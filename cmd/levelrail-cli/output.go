@@ -855,7 +855,9 @@ func printSystemDoctorFixes(out io.Writer, checks []doctorCheckResource) {
 			_, _ = fmt.Fprintf(out, "    automatic fix available (%s), apply with: doctor --fix\n", c.FixID)
 		}
 		if c.Fix != "" {
-			_, _ = fmt.Fprintf(out, "    %s\n", c.Fix)
+			for _, line := range strings.Split(c.Fix, "\n") {
+				_, _ = fmt.Fprintf(out, "    %s\n", line)
+			}
 		}
 	}
 }

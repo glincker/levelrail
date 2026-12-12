@@ -125,5 +125,11 @@
     "waitingTitle_other": "{{count}} 个 AI 代理等待登录",
     "waitingDescription": "只批准你自己启动的代理。向它询问显示的代码。",
     "enterCode": "输入代码"
+  },
+  "budget": {
+    "deploys": "今日部署：{{used}} / {{cap}}",
+    "deletes": "今日删除：{{used}} / {{cap}}",
+    "noCap": "无上限",
+    "save": "保存上限"
   }
 }

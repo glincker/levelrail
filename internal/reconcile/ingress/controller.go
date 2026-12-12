@@ -4,7 +4,9 @@
 package ingress
 
 import (
+	"bytes"
 	"context"
+	"encoding/pem"
 	"fmt"
 	"log/slog"
 	"net"
@@ -16,6 +18,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/canary"
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/docker"
@@ -321,6 +324,8 @@ type Controller struct {
 	stableSleepRoutes func(context.Context) bool
 	// previewWildcard is read every pass so previews.domain changes apply without a restart; nil means off.
 	previewWildcard func(context.Context) PreviewWildcardState
+	// lanDomain is read every pass; nil or empty means off.
+	lanDomain func(context.Context) string
 	// fallbackCerts returns the ingress.fallback_certs mode; nil means eager.
 	fallbackCerts func(context.Context) string
 	// issueWildcardDNS reports whether a fallback host may order its certificate at creation; nil means yes.
@@ -667,6 +672,24 @@ func (c *Controller) previewWildcardFor(ctx context.Context, hasDNS bool) ingres
 		return ingress.PreviewWildcard{Domain: st.Domain, Keep: st.Keep, Hosts: st.Hosts}
 	}
 	return ingress.PreviewWildcard{}
+}
+
+// WithLANDomain supplies the live ingress.lan_domain value, resolved on each pass.
+func WithLANDomain(fn func(context.Context) string) Option {
+	return func(c *Controller) { c.lanDomain = fn }
+}
+
+// lanDomainFor returns the LAN domain, recording why no wildcard is requested when DNS-01 is not possible.
+func (c *Controller) lanDomainFor(ctx context.Context, hasDNS bool) string {
+	if c.lanDomain == nil {
+		return ""
+	}
+	domain := c.lanDomain(ctx)
+	if domain != "" && !hasDNS {
+		c.issues.note("*."+domain, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+			"DNS provider credential missing: names under the LAN domain need DNS-01 for a trusted certificate")
+	}
+	return domain
 }
 
 // WithFallbackCerts supplies the live ingress.fallback_certs mode, resolved on each pass.
@@ -1380,6 +1403,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		DNS01AllHosts:        c.dns01AllHostsOn(ctx),
 		PreviewWildcard:      c.previewWildcardFor(ctx, dnsProvider != nil),
 		DNS01Hosts:           c.perHostDNS01(ctx, claimedHosts),
+		LANDomain:            c.lanDomainFor(ctx, dnsProvider != nil),
 		TLSCertificates:      tlsCertOverrides,
 		RequestStats:         c.requestStats,
 		HostApps:             appHostOwners(claimedHosts),
@@ -2148,6 +2172,7 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 		return nil, err
 	}
 	if len(rows) == 0 {
+		c.publishCustomCerts(ctx, nil)
 		return nil, nil
 	}
 	if c.tlsCertSecrets == nil {
@@ -2155,6 +2180,7 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 			c.issues.note(row.Domain, store.DomainCondCustomCertUnresolved, store.DomainConditionDegraded,
 				"a custom certificate is uploaded but no master key is set, so automatic issuance is used instead")
 		}
+		c.publishCustomCerts(ctx, nil)
 		return nil, nil
 	}
 
@@ -2178,7 +2204,54 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 		}
 		overrides = append(overrides, ingress.TLSCertificateOverride{Host: row.Domain, CertPEM: certPEM, KeyPEM: keyPEM})
 	}
+	c.publishCustomCerts(ctx, overrides)
 	return overrides, nil
+}
+
+// publishCustomCerts mirrors the public chain of each served upload into cert
+// storage, so status reads report it instead of the automatic certificate.
+func (c *Controller) publishCustomCerts(ctx context.Context, overrides []ingress.TLSCertificateOverride) {
+	if c.certStore == nil {
+		return
+	}
+	warn := func(err error) {
+		c.logger.WarnContext(ctx, "ingress: publish custom certificate status failed", slog.String("error", err.Error()))
+	}
+	keep := make(map[string]bool, len(overrides))
+	for _, o := range overrides {
+		key := alerting.CustomCertStorageKey(o.Host)
+		keep[key] = true
+		chain := publicChain(o.CertPEM)
+		if v, err := c.certStore.GetCertStorageValue(ctx, key); err == nil && bytes.Equal(v.Value, chain) {
+			continue
+		}
+		if err := c.certStore.SaveCertStorageValue(ctx, key, chain); err != nil {
+			warn(err)
+		}
+	}
+	keys, err := c.certStore.ListCertStorageKeys(ctx, alerting.CustomCertStoragePrefix, true)
+	if err != nil {
+		warn(err)
+		return
+	}
+	for _, key := range keys {
+		if !keep[key] {
+			if err := c.certStore.DeleteCertStorageValue(ctx, key); err != nil {
+				warn(err)
+			}
+		}
+	}
+}
+
+// publicChain keeps only CERTIFICATE blocks, so a key pasted with the chain is never copied.
+func publicChain(certPEM string) []byte {
+	var out []byte
+	for block, rest := pem.Decode([]byte(certPEM)); block != nil; block, rest = pem.Decode(rest) {
+		if block.Type == "CERTIFICATE" {
+			out = append(out, pem.EncodeToMemory(block)...)
+		}
+	}
+	return out
 }
 
 func notReady(reason string, err error) reconcile.Result {

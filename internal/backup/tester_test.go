@@ -12,18 +12,17 @@ import (
 // uploader_test.go already establishes for this package's S3-compatible
 // tests.
 func TestS3Tester_Test_Success(t *testing.T) {
-	srv, rec := fakeS3Server(t, http.StatusOK, "")
+	srv, rec := fakeS3Server(t, http.StatusOK, "<ListBucketResult><Name>levelrail-backups</Name></ListBucketResult>")
 	dest := testDestination(srv)
 
 	var tester S3Tester
 	if err := tester.Test(context.Background(), dest); err != nil {
 		t.Fatalf("Test() error = %v", err)
 	}
-	if rec.method != http.MethodHead {
-		t.Errorf("method = %q, want %q", rec.method, http.MethodHead)
+	if rec.method != http.MethodGet {
+		t.Errorf("last method = %q, want the listing %q", rec.method, http.MethodGet)
 	}
-	// aws-sdk-go-v2/service/s3 v1.113.4 started sending HeadBucket's
-	// path with a trailing slash; S3 and compatible providers treat
+	// The SDK sends a bucket-root path with or without a trailing slash; S3 and compatible providers treat
 	// /bucket and /bucket/ identically at the bucket root.
 	if rec.path != "/levelrail-backups" && rec.path != "/levelrail-backups/" {
 		t.Errorf("path = %q, want /levelrail-backups or /levelrail-backups/", rec.path)

@@ -94,9 +94,11 @@ const (
 
 // dnsOpts controls one applyDomainDNS call.
 type dnsOpts struct {
-	Mode     string
-	Replace  bool
-	CanWrite bool
+	// LANAddress forces a private A record, for the wildcard written before the LAN domain is saved.
+	LANAddress string
+	Mode       string
+	Replace    bool
+	CanWrite   bool
 }
 
 func dnsAutomationBudget() time.Duration {
@@ -207,7 +209,7 @@ func (p publicZoneProvider) ListZones(ctx context.Context) ([]dnszones.Zone, err
 }
 
 // desiredDNSRecord decides the record that points domain at this server.
-func (rt *Router) desiredDNSRecord(ctx context.Context, s store.IngressSettings, t *dnsTarget, domain string) (dnsrecords.Desired, error) {
+func (rt *Router) desiredDNSRecord(ctx context.Context, s store.IngressSettings, t *dnsTarget, domain, lanAddress string) (dnsrecords.Desired, error) {
 	ttl := time.Duration(s.DNSTTLSeconds) * time.Second
 	if ttl == 0 {
 		ttl = dnsAutoTTLDefault
@@ -216,6 +218,16 @@ func (rt *Router) desiredDNSRecord(ctx context.Context, s store.IngressSettings,
 		}
 	}
 	d := dnsrecords.Desired{Name: dnsrecords.RelativeName(domain, t.Zone), TTL: ttl}
+	if lanAddress == "" {
+		var err error
+		if lanAddress, err = rt.lanAddressFor(ctx, domain); err != nil {
+			return dnsrecords.Desired{}, err
+		}
+	}
+	if lanAddress != "" {
+		d.Type, d.Value = "A", lanAddress
+		return d, nil
+	}
 	typ, val, err := rt.serverDNSTarget(ctx, s)
 	if err != nil {
 		return dnsrecords.Desired{}, err
@@ -301,13 +313,13 @@ func (rt *Router) applyDomainDNS(ctx context.Context, r *http.Request, app, doma
 		res.DNS, res.Message = dnsResultError, "internal error"
 		return res, nil
 	}
-	desired, err := rt.desiredDNSRecord(ctx, settings, target, domain)
+	desired, err := rt.desiredDNSRecord(ctx, settings, target, domain, opts.LANAddress)
 	if err != nil {
 		res.Message = err.Error()
 		return res, nil
 	}
 	res.Record = recordResource(desired)
-	res.Proxied = rt.appDNSProxied(ctx, app, settings) && target.Proxy != nil && desired.Type != "TXT"
+	res.Proxied = rt.appDNSProxied(ctx, app, settings) && target.Proxy != nil && desired.Type != "TXT" && !isPrivateRecordValue(desired.Value)
 
 	existing, err := target.Manager.GetRecords(ctx, target.Zone)
 	if err != nil {

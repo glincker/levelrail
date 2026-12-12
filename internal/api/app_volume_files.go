@@ -2,8 +2,6 @@ package api
 
 import (
 	"archive/tar"
-	"bufio"
-	"compress/gzip"
 	"context"
 	"errors"
 	"fmt"
@@ -16,6 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/mailcert"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/volumefiles"
 )
@@ -42,6 +41,8 @@ type volumeFileWriteResource struct {
 type volumeFileRestoreRequest struct {
 	BackupID string `json:"backup_id"`
 	Path     string `json:"path"`
+	// Overwrite must be set to replace a file that is already in the volume.
+	Overwrite bool `json:"overwrite"`
 }
 
 // volumeFileTarget resolves the app's node and the Docker volume, writing the error response on failure.
@@ -194,7 +195,7 @@ func volumeFileMessage(e error) string {
 	case errors.Is(e, volumefiles.ErrWindowsNode):
 		return "volume files are not supported on Windows nodes yet, because volumes live inside the Docker Desktop VM"
 	}
-	return fmt.Sprintf("file exceeds the %d MB upload limit", volumefiles.MaxUploadBytes()>>20)
+	return "file exceeds the upload limit"
 }
 
 // withReadSensitive also demands read:sensitive: an edit can overwrite or expose file contents.
@@ -247,7 +248,7 @@ func (rt *Router) handleListVolumeFiles(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 	}
-	entries, truncated, err := node.VolumeList(r.Context(), dockerVolume, dir, volumefiles.EffectiveLimit(limit))
+	entries, truncated, err := node.VolumeList(r.Context(), dockerVolume, dir, rt.volumeListCap(r.Context(), limit))
 	if err != nil {
 		rt.writeVolumeFileError(w, "api: list volume files failed", err, slog.String("name", r.PathValue("name")))
 		return
@@ -303,7 +304,7 @@ func (rt *Router) handlePutVolumeFile(w http.ResponseWriter, r *http.Request) {
 	if !rt.guardVolumePath(w, r, node, dockerVolume, p) {
 		return
 	}
-	limit := volumefiles.MaxUploadBytes()
+	limit := rt.volumeUploadCap(r.Context())
 	if r.ContentLength > limit {
 		writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("file exceeds the %d MB upload limit", limit>>20))
 		return
@@ -376,6 +377,17 @@ func (rt *Router) handleRestoreVolumeFile(w http.ResponseWriter, r *http.Request
 	if !rt.guardVolumePath(w, r, node, dockerVolume, rel) {
 		return
 	}
+	if !req.Overwrite {
+		exists, err := volumePathExists(r.Context(), node, dockerVolume, rel)
+		if err != nil {
+			rt.writeVolumeFileError(w, "api: restore volume file: check target failed", err, slog.String("name", name))
+			return
+		}
+		if exists {
+			writeError(w, http.StatusConflict, msgVolumeFileExists)
+			return
+		}
+	}
 	stream, err := rt.backupDownloader.Download(r.Context(), req.BackupID)
 	if err != nil {
 		rt.internalError(w, "api: restore volume file: download backup failed", err, slog.String("backup_id", req.BackupID))
@@ -391,7 +403,7 @@ func (rt *Router) handleRestoreVolumeFile(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: restore volume file: read backup failed", err, slog.String("backup_id", req.BackupID))
 		return
 	}
-	limit := volumefiles.MaxUploadBytes()
+	limit := rt.volumeUploadCap(r.Context())
 	cr := &countingReader{r: entry}
 	if err := node.VolumeWrite(r.Context(), dockerVolume, rel, cr, limit); err != nil {
 		st := rt.writeVolumeFileError(w, "api: restore volume file failed", err, slog.String("name", name))
@@ -415,19 +427,12 @@ func (c *countingReader) Read(p []byte) (int, error) {
 
 var errTarEntryMissing = errors.New("api: file not found in backup archive")
 
-// tarEntry returns a reader positioned on the regular file rel inside a (possibly gzipped) volume archive.
+// tarEntry returns a reader positioned on the regular file rel inside a volume archive.
 func tarEntry(r io.Reader, rel string) (io.Reader, error) {
-	br := bufio.NewReader(r)
-	if magic, err := br.Peek(2); err == nil && magic[0] == 0x1f && magic[1] == 0x8b {
-		gz, gerr := gzip.NewReader(br)
-		if gerr != nil {
-			return nil, gerr
-		}
-		r = gz
-	} else {
-		r = br
+	tr, err := volumeArchive(r)
+	if err != nil {
+		return nil, err
 	}
-	tr := tar.NewReader(r)
 	for {
 		hdr, err := tr.Next()
 		if errors.Is(err, io.EOF) {
@@ -439,8 +444,22 @@ func tarEntry(r io.Reader, rel string) (io.Reader, error) {
 		if hdr.Typeflag != tar.TypeReg {
 			continue
 		}
-		if strings.TrimPrefix(path.Clean("/"+hdr.Name), "/") == rel {
+		if archiveName(hdr.Name) == rel {
 			return tr, nil
 		}
 	}
+}
+
+// volumeUploadCap reads the live setting so a changed cap applies to the next upload.
+func (rt *Router) volumeUploadCap(ctx context.Context) int64 {
+	return int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyVolumeFileMaxUploadMB)) << 20
+}
+
+// volumeListCap clamps a requested listing size to the live setting.
+func (rt *Router) volumeListCap(ctx context.Context, requested int) int {
+	limit := rt.runtimeSettings.Limit(ctx, runtimesettings.KeyVolumeFileListLimit)
+	if requested > 0 && requested < limit {
+		return requested
+	}
+	return limit
 }

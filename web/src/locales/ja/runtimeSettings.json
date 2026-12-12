@@ -269,7 +269,6 @@
     "on": "オン",
     "off": "オフ",
     "listLabel": "{{title}}、1行につき1項目",
-    "listPlaceholder": "/srv/apps",
     "save": "保存",
     "saving": "保存中",
     "reset": "デフォルトに戻す",
@@ -367,5 +366,17 @@
   },
   "category": {
     "weaker": "{{count}} 件が緩和"
+  },
+  "units": {
+    "bytes": "バイト",
+    "mb": "MB",
+    "kbPerSec": "KB/秒",
+    "percent": "%",
+    "seconds": "秒",
+    "minutes": "分",
+    "hours": "時間",
+    "days": "日",
+    "perMinute": "毎分",
+    "perHour": "毎時"
   }
 }

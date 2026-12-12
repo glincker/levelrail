@@ -1,0 +1,14 @@
+{
+  "title": "Lanceur",
+  "description": "Ouvrez vos applications en un geste.",
+  "search": "Rechercher des applications",
+  "open": "Ouvrir",
+  "openApp": "Ouvrir {{name}}",
+  "manageApp": "Gérer {{name}}",
+  "noAddress": "Aucune adresse web",
+  "noMatch": "Aucune application ne correspond à votre recherche.",
+  "emptyTitle": "Aucune application",
+  "emptyBody": "Déployez une application et elle apparaîtra ici.",
+  "loadFailed": "Impossible de charger vos applications.",
+  "more": "Afficher plus"
+}

@@ -108,5 +108,36 @@
     "waiting": "ソースは {{healthy}} の間、正常かつ変更なしです。プロモーションには {{required}} が必要で、残り {{remaining}} です。",
     "unhealthy": "ソースは現在正常ではありません。プロモーションには {{required}} の継続した正常稼働が必要です。",
     "override": "必要時間の前にプロモーションする（監査に記録されます）"
+  },
+  "compare": {
+    "title": "環境を比較",
+    "pickTitle": "2つの環境を選択",
+    "labelA": "A",
+    "labelB": "B",
+    "selectPlaceholder": "環境を選択",
+    "pickHint": "上で A と B の環境を選ぶと、異なる環境変数が表示されます。",
+    "sameTitle": "異なる2つの環境を選択してください",
+    "sameHint": "A と B が同じ環境のため、比較する内容がありません。",
+    "drift": "環境変数の差分",
+    "onlyDiff": "差分のみ",
+    "noDiff": "{{a}} と {{b}} の間に差分のある環境変数はありません。",
+    "tableLabel": "環境変数の並列比較",
+    "key": "キー",
+    "actions": "操作",
+    "missing": "未設定",
+    "empty": "（空）",
+    "secretHidden": "シークレットは表示されません",
+    "copyTo": "{{name}} にコピー",
+    "confirm": "確認",
+    "copyAria": "{{key}} を {{name}} にコピー",
+    "confirmAria": "{{name}} の {{key}} の上書きを確認",
+    "copied": "{{key}} を {{name}} にコピーしました。",
+    "copyFailed": "{{key}} をコピーできませんでした。",
+    "status": {
+      "only_in_a": "{{a}} のみ",
+      "only_in_b": "{{b}} のみ",
+      "changed": "変更あり",
+      "masked": "シークレット"
+    }
   }
 }

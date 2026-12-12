@@ -25,5 +25,8 @@
       "settings": "Sets defaults: {{keys}}",
       "safe": "Nothing is deleted and your own choices stay."
     }
+  },
+  "apps": {
+    "open": "Open {{domain}}"
   }
 }

@@ -144,7 +144,16 @@
     "deleted_many": "{{count}} элементов удалено.",
     "deleted_other": "{{count}} элемента удалено.",
     "undo": "Отменить",
-    "deleteError": "Не удалось удалить. Ничего не было удалено."
+    "deleteError": "Не удалось удалить. Ничего не было удалено.",
+    "row": {
+      "named": "{{action}}: {{title}}",
+      "review": "Проверить",
+      "dismiss": "Скрыть",
+      "redeployLastGood": "Развернуть последнюю рабочую",
+      "confirmRedeploy": "Подтвердить развёртывание",
+      "confirmRetry": "Подтвердить повтор",
+      "pendingApproval": "Повторное развёртывание {{app}} ожидает одобрения."
+    }
   },
   "certCard": {
     "domain": "Домен",

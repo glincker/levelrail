@@ -108,9 +108,11 @@ function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
     <>
       <DataListRow
         leading={<UserGlassIcon className="size-5" />}
-        title={
-          <span className="flex items-center gap-1.5">
-            <span className="truncate">{user.email}</span>
+        wrapStatus
+        title={user.email}
+        subtitle={subtitle}
+        status={
+          <div className="flex flex-wrap items-center gap-1 sm:justify-end">
             {user.is_first_user ? (
               <Badge variant="outline">{t('usersPage.table.firstUser')}</Badge>
             ) : null}
@@ -127,11 +129,6 @@ function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
                 {t('usersPage.table.mustChangePassword')}
               </Badge>
             ) : null}
-          </span>
-        }
-        subtitle={subtitle}
-        status={
-          <div className="flex flex-wrap items-center justify-end gap-1">
             {user.role ? (
               <Badge
                 variant={user.role === 'admin' ? 'destructive' : 'outline'}

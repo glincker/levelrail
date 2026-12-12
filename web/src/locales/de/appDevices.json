@@ -1,0 +1,23 @@
+{
+  "title": "Geräte",
+  "description": "USB-Funkmodule, Kameras und GPU-Render-Knoten, die diese App nutzen kann. Eine Änderung erstellt den Container neu.",
+  "empty": "Keine Geräte freigegeben.",
+  "grant": "Freigeben",
+  "revoke": "Entziehen",
+  "inactive": "Inaktiv",
+  "stillAttached": "Widerrufen, noch verbunden",
+  "unsupported": "Geräte können nur Apps freigegeben werden, die auf diesem Server laufen.",
+  "pathLabel": "Gerätepfad",
+  "adminOnly": "Nur ein Instanzadministrator kann Geräte freigeben oder entziehen.",
+  "confirmTitle": "Dieses Gerät freigeben?",
+  "confirmDescription": "Die App {{app}} kann dieses Gerät lesen und beschreiben.",
+  "cancel": "Abbrechen",
+  "granted": "Gerät freigegeben",
+  "revoked": "Gerät entzogen",
+  "failed": "Geräteänderung fehlgeschlagen",
+  "class": {
+    "serial": "Seriell",
+    "video": "Video",
+    "gpu-render": "GPU-Rendering"
+  }
+}

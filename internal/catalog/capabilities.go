@@ -34,6 +34,13 @@ const (
 	CapClassPrivileged  = "privileged"
 )
 
+// hostRequirementChecks mirrors the sysctl checks internal/hostdiag can evaluate; a test keeps them in step. Not imported to keep that package off the catalog fan-in.
+var hostRequirementChecks = map[string]bool{
+	"vm.max_map_count":              true,
+	"fs.inotify.max_user_watches":   true,
+	"fs.inotify.max_user_instances": true,
+}
+
 // kernelModuleName keeps a module name safe to join into a /sys/module path.
 var kernelModuleName = regexp.MustCompile(`^[a-z0-9_]{1,40}$`)
 
@@ -113,6 +120,11 @@ func (m Manifest) validateCapabilityShape() []error {
 	for _, mod := range m.RequiresKernelModules {
 		if !kernelModuleName.MatchString(mod) {
 			errs = append(errs, fmt.Errorf("requires_kernel_modules: %q must be lowercase letters, digits and underscores", mod))
+		}
+	}
+	for i, h := range m.HostRequirements {
+		if !hostRequirementChecks[h.Check] || h.Min <= 0 {
+			errs = append(errs, fmt.Errorf("host_requirements[%d]: check %q must be a known kernel setting and min above zero", i, h.Check))
 		}
 	}
 	seen := map[string]bool{}

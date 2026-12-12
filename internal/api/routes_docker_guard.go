@@ -57,4 +57,10 @@ func (rt *Router) registerDockerGuardRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/mesh/settings", rt.requireAbility(AbilityRead, rt.handleGetMeshSettings))
 	// Turning the mesh on or off changes how every node talks to this host, so AbilityRoot.
 	mux.HandleFunc("PUT /api/v1/mesh/settings", rt.requireAbility(AbilityRoot, rt.handleUpdateMeshSettings))
+	// Detects a local Tailscale or WireGuard link and the public exposure before and after; read only.
+	mux.HandleFunc("GET /api/v1/system/private-access", rt.requireAbility(AbilityRead, rt.handleGetPrivateAccess))
+	// Moves chosen apps' direct ports onto the private address, which changes who can reach them, so AbilityRoot.
+	mux.HandleFunc("POST /api/v1/system/private-access/apply", rt.requireAbility(AbilityRoot, rt.handleApplyPrivateAccess))
+	// Puts apps back on the bind they had before an apply, so AbilityRoot like apply.
+	mux.HandleFunc("POST /api/v1/system/private-access/revert", rt.requireAbility(AbilityRoot, rt.handleRevertPrivateAccess))
 }

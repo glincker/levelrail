@@ -27,8 +27,13 @@ export interface DatabaseGrowth {
   series: GrowthSeries[]
 }
 
-export function useDatabaseGrowth(name: string, days: GrowthRange) {
+export function useDatabaseGrowth(
+  name: string,
+  days: GrowthRange,
+  options?: { retry?: boolean; staleTime?: number },
+) {
   return useQuery({
+    ...options,
     queryKey: ['databases', name, 'growth', days],
     queryFn: async (): Promise<DatabaseGrowth> => {
       const res = await fetch(

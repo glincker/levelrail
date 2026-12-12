@@ -76,6 +76,11 @@
     "require_provenance_commit_match": {
       "title": "Require provenance to match the commit",
       "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
+    },
+    "require_recent_backup": {
+      "title": "要求近期备份",
+      "hint": "带有卷或已关联数据库的应用，需要在时间窗口内有一次成功的备份。小时数留空则使用服务器默认值。",
+      "placeholder": "24"
     }
   },
   "save": "保存策略",

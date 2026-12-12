@@ -12,6 +12,9 @@ export const VALUED_RULES: PolicyRuleId[] = [
   'required_labels',
 ]
 
+/** Rules whose limit is optional: empty falls back to the server setting. */
+export const OPTIONAL_LIMIT_RULES: PolicyRuleId[] = ['require_recent_backup']
+
 export function isNumericRule(id: PolicyRuleId): boolean {
   return NUMERIC.includes(id)
 }
@@ -26,7 +29,9 @@ export function inputsFromRules(rules: PolicyRules): RuleInputs {
     if (!r) continue
     out[id] = isNumericRule(id)
       ? String(r.limit ?? '')
-      : (r.values ?? []).join(', ')
+      : OPTIONAL_LIMIT_RULES.includes(id)
+        ? String(r.limit ?? '')
+        : (r.values ?? []).join(', ')
   }
   return out
 }
@@ -42,6 +47,14 @@ export function rulesFromInputs(
     if (!mode || mode === 'off') continue
     const raw = (inputs[id] ?? '').trim()
     if (isNumericRule(id)) {
+      const n = Number(raw)
+      if (!Number.isFinite(n) || n <= 0) return { badRule: id }
+      rules[id] = { mode, limit: n }
+    } else if (OPTIONAL_LIMIT_RULES.includes(id)) {
+      if (raw === '') {
+        rules[id] = { mode }
+        continue
+      }
       const n = Number(raw)
       if (!Number.isFinite(n) || n <= 0) return { badRule: id }
       rules[id] = { mode, limit: n }

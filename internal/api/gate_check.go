@@ -47,6 +47,15 @@ func (rt *Router) handleGateCheck(w http.ResponseWriter, r *http.Request) {
 		rt.gateRefuse(w, r, req, nil, gateReasonHTTPSRequired)
 		return
 	}
+	if protected.login != nil {
+		if token, ok := guestLinkToken(req.uri); ok {
+			rt.guestExchange(w, r, req, *protected.login, token)
+			return
+		}
+		if rt.guestAllow(w, r, req, *protected.login) {
+			return
+		}
+	}
 	if req.token != "" {
 		rt.gateExchange(w, r, req)
 		return

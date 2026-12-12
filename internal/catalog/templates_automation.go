@@ -70,6 +70,7 @@ func automationTemplates() []Template {
 			ID:                     "node-red",
 			Name:                   "Node-RED",
 			Slogan:                 "A flow-based visual editor for wiring together hardware, APIs, and online services.",
+			Description:            "Sign in as admin with the generated NODERED password from the app environment.",
 			Category:               "Automation",
 			DocumentationURL:       "https://nodered.org/docs/getting-started/docker",
 			RecommendedMemoryBytes: 268435456, // 256Mi
@@ -77,6 +78,12 @@ func automationTemplates() []Template {
   nodered:
     image: nodered/node-red:4.1.15-22
     ports: ["1880:1880"]
+    command: ["--settings", "/etc/node-red/settings.js"]
+    environment:
+      NODE_RED_PASSWORD: $SERVICE_PASSWORD_NODERED
+    configs:
+      - source: nodered_settings
+        target: /etc/node-red/settings.js
     volumes:
       - nodered_data:/data
     healthcheck:
@@ -84,6 +91,20 @@ func automationTemplates() []Template {
       interval: 10s
       timeout: 5s
       retries: 3
+volumes:
+  nodered_data:
+configs:
+  nodered_settings:
+    content: |
+      const bcrypt = require(require.resolve("bcryptjs", { paths: ["/usr/src/node-red"] }));
+      if (!process.env.NODE_RED_PASSWORD) throw new Error("NODE_RED_PASSWORD is not set");
+      module.exports = {
+        flowFile: "flows.json",
+        adminAuth: {
+          type: "credentials",
+          users: [{ username: "admin", password: bcrypt.hashSync(process.env.NODE_RED_PASSWORD, 10), permissions: "*" }],
+        },
+      };
 `,
 		},
 	}

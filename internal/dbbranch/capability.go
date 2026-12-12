@@ -96,6 +96,8 @@ func CapabilityFor(engine string, h Hints) Capability {
 		return refused(engine, "restore into a fresh server is not proven for this engine")
 	case "meilisearch", "qdrant", "typesense":
 		return refused(engine, "index data is rebuilt from its source of truth")
+	case "nats":
+		return refused(engine, "restore into a fresh server is not proven for this engine")
 	case "memcached":
 		return refused(engine, "no persistent state to branch")
 	}

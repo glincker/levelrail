@@ -94,7 +94,7 @@ No fields.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `spec.backup` | object | no | Scheduled backups of the database to an existing backup target. Removing the block does not clear a live schedule. |
-| `spec.engine` | `postgres`, `redis`, `mysql`, `mongodb`, `documentdb`, `dynamodb`, `mariadb`, `keydb`, `clickhouse`, `dragonfly`, `valkey`, `meilisearch`, `qdrant`, `typesense`, `memcached` | yes | Database engine. |
+| `spec.engine` | `postgres`, `redis`, `mysql`, `mongodb`, `documentdb`, `dynamodb`, `mariadb`, `keydb`, `clickhouse`, `dragonfly`, `valkey`, `meilisearch`, `qdrant`, `typesense`, `memcached`, `nats` | yes | Database engine. |
 | `spec.pooler` | object | no | Connection pooler in front of the database. |
 | `spec.project` | string | no | Name of the project the database belongs to. |
 | `spec.version` | string | no | Engine version. |
@@ -151,6 +151,7 @@ No fields.
 | `spec.service.runtime` | object | no | Allowlisted docker run options. |
 | `spec.service.security` | object | no | Per-service container hardening overrides. |
 | `spec.service.sidecars` | list of object | no | Companion containers that start before the app container and stop after it, with the app's volumes, restarting with the app. |
+| `spec.service.startAfter` | list of string | no | Apps or managed databases that must be ready before this service starts, for example database:main or app:api. |
 | `spec.service.static` | object | no | Serving options for a static site. |
 | `spec.service.strategy` | `rolling`, `recreate`, `blue-green`, `canary` | no | Deploy strategy. Canary promotes through blue-green once the canary passes. |
 | `spec.service.tolerations` | list of object | no | Node taints this service may be placed despite. |
@@ -205,7 +206,7 @@ No fields.
 | `spec.restartCountThreshold` | integer | no | Restarts within restartWindow that fire a crashloop alert. Also the consecutive failed runs for scheduled_task_failure and failed backups for database_backup_failing. |
 | `spec.restartWindow` | string | no | Window the restart count is measured over. |
 | `spec.threshold` | number | no | Value the metric is compared against. |
-| `spec.type` | `audit_chain_broken`, `backup_copy_behind`, `backup_failed`, `backup_missing`, `budget_threshold`, `cert_expiring`, `cert_expiry`, `cert_renewal_stalled`, `cleanup_failing`, `control_plane_backup_stale`, `crashloop`, `database_backup_failing`, `database_backup_stale`, `database_connections_high`, `database_disk_high`, `database_down`, `deploy_failed`, `dns_credential_failing`, `domain_health`, `domain_not_resolving`, `domain_registration_expiry`, `domain_traffic_drop`, `email_delivery_failing`, `export_behind`, `log_archive_stale`, `log_level_rate`, `log_pattern`, `monitor_down`, `monitor_unknown`, `node_cert_expiring`, `node_disk_space`, `node_host_guardrail`, `node_offline`, `node_resource_usage`, `oom_killed`, `parked_domain_cert_expiry`, `patch_status`, `pooler_saturated`, `query_watch`, `registry_refresh_failing`, `restore_drill_failed`, `scheduled_task_failure`, `scheduled_task_missed`, `scheduled_task_running_long`, `slo_burn`, `threshold`, `version_skew` | yes | Kind of alert rule. Decides which other fields apply, such as metric, comparator and threshold for a threshold rule. |
+| `spec.type` | `audit_chain_broken`, `backup_copy_behind`, `backup_failed`, `backup_missing`, `budget_threshold`, `cert_expiring`, `cert_expiry`, `cert_renewal_stalled`, `cleanup_failing`, `control_plane_backup_stale`, `crashloop`, `database_backup_failing`, `database_backup_stale`, `database_connections_high`, `database_disk_high`, `database_down`, `deploy_failed`, `dns_credential_failing`, `domain_health`, `domain_not_resolving`, `domain_registration_expiry`, `domain_traffic_drop`, `email_delivery_failing`, `export_behind`, `log_archive_stale`, `log_level_rate`, `log_pattern`, `monitor_down`, `monitor_unknown`, `node_cert_expiring`, `node_disk_space`, `node_host_guardrail`, `node_offline`, `node_resource_usage`, `oom_killed`, `parked_domain_cert_expiry`, `patch_status`, `pooler_saturated`, `query_watch`, `registry_refresh_failing`, `restore_drill_failed`, `scheduled_task_failure`, `scheduled_task_missed`, `scheduled_task_running_long`, `slo_burn`, `threshold`, `ups_on_battery`, `version_skew` | yes | Kind of alert rule. Decides which other fields apply, such as metric, comparator and threshold for a threshold rule. |
 
 ## CronJob
 

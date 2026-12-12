@@ -55,6 +55,12 @@
     "useAutomatic": "Use automatic detection",
     "convert": "Convert to secret"
   },
+  "drop": {
+    "hint": "Drag an env file onto this card to review its variables before saving.",
+    "release": "Release to review the variables in this file.",
+    "tooLarge": "That file is too large to import.",
+    "noVariables": "No variables found in that file."
+  },
   "toolbar": {
     "add": "Add variable",
     "bulk": "Edit as .env",

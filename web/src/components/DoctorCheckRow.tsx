@@ -47,12 +47,14 @@ export function DoctorCheckRow({
     <div className="py-2.5 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-medium text-foreground">{check.name}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="font-medium wrap-anywhere text-foreground">
+            {check.name}
+          </p>
+          <p className="mt-0.5 text-xs wrap-anywhere text-muted-foreground">
             {check.message}
           </p>
           {check.evidence ? (
-            <p className="mt-0.5 whitespace-pre-line break-words font-mono text-xs text-muted-foreground">
+            <p className="mt-0.5 whitespace-pre-line wrap-anywhere font-mono text-xs text-muted-foreground">
               {check.evidence}
             </p>
           ) : null}

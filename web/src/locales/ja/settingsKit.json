@@ -67,7 +67,9 @@
     "ciDeploy": "CI デプロイの信頼設定",
     "ciTemplates": "CI パイプラインファイル",
     "healthProbe": "ヘルスプローブ",
-    "sleep": "アイドル時にスリープ"
+    "sleep": "アイドル時にスリープ",
+    "startAfter": "起動順序",
+    "devices": "デバイス"
   },
   "chips": {
     "on": "オン",
@@ -206,6 +208,10 @@
       "deploy": "直近のデプロイが失敗",
       "log": "ログにエラー",
       "condition": "準備できていません"
+    },
+    "history": {
+      "title": "再起動の履歴",
+      "unknown": "終了コードは未取得"
     },
     "charts": {
       "title": "過去 24 時間",

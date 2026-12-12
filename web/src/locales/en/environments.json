@@ -109,5 +109,36 @@
     "waiting": "The source has been healthy and unchanged for {{healthy}}. Promotion needs {{required}}, {{remaining}} left.",
     "unhealthy": "The source is not healthy right now. Promotion needs {{required}} of continuous health.",
     "override": "Promote before the minimum healthy time (audited)"
+  },
+  "compare": {
+    "title": "Compare environments",
+    "pickTitle": "Pick two environments",
+    "labelA": "A",
+    "labelB": "B",
+    "selectPlaceholder": "Select an environment",
+    "pickHint": "Choose an environment for A and B above to see which env vars differ.",
+    "sameTitle": "Pick two different environments",
+    "sameHint": "A and B are the same environment, there is nothing to compare.",
+    "drift": "Env var drift",
+    "onlyDiff": "Only differences",
+    "noDiff": "No env var keys differ between {{a}} and {{b}}.",
+    "tableLabel": "Env vars side by side",
+    "key": "Key",
+    "actions": "Actions",
+    "missing": "Not set",
+    "empty": "(empty)",
+    "secretHidden": "Secret, not shown",
+    "copyTo": "Copy to {{name}}",
+    "confirm": "Confirm",
+    "copyAria": "Copy {{key}} to {{name}}",
+    "confirmAria": "Confirm overwriting {{key}} in {{name}}",
+    "copied": "Copied {{key}} to {{name}}.",
+    "copyFailed": "Could not copy {{key}}.",
+    "status": {
+      "only_in_a": "Only in {{a}}",
+      "only_in_b": "Only in {{b}}",
+      "changed": "Changed",
+      "masked": "Secret"
+    }
   }
 }

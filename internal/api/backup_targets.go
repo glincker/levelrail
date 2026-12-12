@@ -660,6 +660,9 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: update backup target: load failed", err, slog.String("id", id))
 		return
 	}
+	if rt.refuseStandbyTargetChange(w, r, id) {
+		return
+	}
 	var req updateBackupTargetRequest
 	if !decodeReq(w, r, &req) {
 		return
@@ -768,6 +771,9 @@ func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id,
 	// A built-in bucket's hidden row goes only with its bucket.
 	if rt.isHiddenTarget(r.Context(), id) {
 		writeError(w, http.StatusNotFound, noun+" not found")
+		return
+	}
+	if rt.refuseStandbyTargetChange(w, r, id) {
 		return
 	}
 	res, err := rt.backupTargets.RetireBackupTarget(r.Context(), id)
@@ -948,6 +954,14 @@ func backupTargetTestErrorMessage(err error) string {
 		case http.StatusNotFound:
 			return "bucket not found at the configured endpoint: check the bucket name, region, and endpoint"
 		}
+	}
+	if errors.Is(err, backup.ErrNotS3Endpoint) {
+		return "the endpoint did not answer like an S3 API: check that it is the S3 API address and port, not a web console"
+	}
+	var opErr *net.OpError
+	var dnsErr *net.DNSError
+	if errors.As(err, &opErr) || errors.As(err, &dnsErr) || errors.Is(err, context.DeadlineExceeded) {
+		return "could not reach backup target: no answer from the endpoint, check its host and port"
 	}
 	return fmt.Sprintf("could not reach backup target: %s", err.Error())
 }

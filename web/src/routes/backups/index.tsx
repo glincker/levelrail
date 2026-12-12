@@ -21,11 +21,15 @@ import { PostureCard } from '../../components/backups/PostureCard'
 import { DrillTimeline } from '../../components/backups/DrillTimeline'
 import { FirstRunSetup } from '../../components/backups/FirstRunSetup'
 import { OrphanedDataPanel } from '../../components/backups/OrphanedDataPanel'
-import { ProtectAllDialog } from '../../components/backups/ProtectAllDialog'
 import { RecentActivity } from '../../components/backups/RecentActivity'
 import { SameDiskBanner } from '../../components/backups/SameDiskBanner'
 import { StorageSafetyCard } from '../../components/backups/StorageSafetyCard'
 
+const ProtectAllDialog = lazy(() =>
+  import('../../components/backups/ProtectAllDialog').then((m) => ({
+    default: m.ProtectAllDialog,
+  })),
+)
 const ReadinessSection = lazy(() =>
   import('../../components/backups/ReadinessSection').then((m) => ({
     default: m.ReadinessSection,
@@ -48,6 +52,9 @@ function BackupsPage() {
   const { t } = useTranslation('backups')
   const coverage = useBackupCoverage()
   const [protectOpen, setProtectOpen] = useState(false)
+  // Stays mounted once opened so the close animation runs.
+  const [protectSeen, setProtectSeen] = useState(false)
+  if (protectOpen && !protectSeen) setProtectSeen(true)
   const [restoreOpen, setRestoreOpen] = useState(false)
   const data = coverage.data
   const hasTargets = (data?.targets.length ?? 0) > 0
@@ -182,14 +189,16 @@ function BackupsPage() {
         />
       ) : null}
 
-      {data ? (
-        <ProtectAllDialog
-          open={protectOpen}
-          onOpenChange={setProtectOpen}
-          targets={data.targets}
-          defaults={data.defaults}
-          scratchCount={data.summary.scratch}
-        />
+      {data && protectSeen ? (
+        <Suspense fallback={null}>
+          <ProtectAllDialog
+            open={protectOpen}
+            onOpenChange={setProtectOpen}
+            targets={data.targets}
+            defaults={data.defaults}
+            scratchCount={data.summary.scratch}
+          />
+        </Suspense>
       ) : null}
     </PageTemplate>
   )

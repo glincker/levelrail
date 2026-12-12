@@ -232,6 +232,14 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 		if r.TargetID == "" {
 			r.TargetID = h.TargetID
 		}
+		if store.IsContinuousCopy(h.ObjectKey) {
+			// Stored data, but not a scheduled backup or attempt.
+			if h.Status == store.BackupStatusSucceeded {
+				r.BackupCount++
+				r.TotalBytes += h.SizeBytes
+			}
+			continue
+		}
 		s := summarizeBackup(h)
 		if r.LastAttempt == nil {
 			r.LastAttempt = &s

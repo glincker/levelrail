@@ -1,6 +1,10 @@
 package api
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/glincker/levelrail/internal/peerbackup"
+)
 
 // registerSettingsRoutes registers the email, observability, DNS, vault, registries, static sites and firewall routes.
 func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
@@ -189,6 +193,18 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/backup-targets/{id}", rt.requireAbility(AbilityRead, rt.handleGetBackupTarget))
 	mux.HandleFunc("PUT /api/v1/backup-targets/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleUpdateBackupTarget))
 	mux.HandleFunc("DELETE /api/v1/backup-targets/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteBackupTarget))
+	// Pairs with another instance using its code and saves it as an encrypted backup target.
+	mux.HandleFunc("POST /api/v1/backup-targets/pair-peer", rt.requireAbility(AbilityWriteSensitive, rt.handlePairPeerBackupTarget))
+	// Creates a single use, expiring code that lets another instance store backups here. Root only.
+	mux.HandleFunc("POST /api/v1/peer-backups/codes", rt.requireAbility(AbilityRoot, rt.handleCreatePeerBackupCode))
+	// Lists the instances allowed to store backups here.
+	mux.HandleFunc("GET /api/v1/peer-backups/clients", rt.requireAbility(AbilityRoot, rt.handleListPeerBackupClients))
+	// Revokes an instance's storage credential; files it stored are kept.
+	mux.HandleFunc("DELETE /api/v1/peer-backups/clients/{id}", rt.requireAbility(AbilityRoot, rt.handleDeletePeerBackupClient))
+	// Trades a pairing code for a storage only credential. Unauthenticated, rate limited per IP.
+	mux.HandleFunc("POST /api/v1/peer-backups/pair", rt.handleRedeemPeerBackupCode)
+	// Not an API route for users: peers authenticate with their own basic auth credential.
+	mux.Handle(peerbackup.Prefix, http.HandlerFunc(rt.handlePeerBackupFiles))
 	mux.HandleFunc("GET /api/v1/backup-targets/{id}/encryption", rt.requireAbility(AbilityRead, rt.handleGetBackupTargetEncryption))
 	mux.HandleFunc("PUT /api/v1/backup-targets/{id}/encryption", rt.requireAbility(AbilityRoot, rt.handleSetBackupTargetEncryption))
 	mux.HandleFunc("PUT /api/v1/backup-targets/{id}/incremental-volumes", rt.requireAbility(AbilityWriteSensitive, rt.handleSetBackupTargetIncremental))

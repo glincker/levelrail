@@ -177,7 +177,8 @@
     "protectEverything": "すべてを保護",
     "lastVerified": "最終の検証済みリストア",
     "nextRun": "次回の実行",
-    "storage": "使用中のストレージ"
+    "storage": "使用中のストレージ",
+    "singleCopy": "コピーが1つだけ"
   },
   "coverage": {
     "state": {
@@ -190,7 +191,19 @@
     "lastBackup": "最終バックアップ",
     "lastRestore": "検証済みリストア",
     "nextRun": "次回の実行",
-    "size": "サイズ"
+    "size": "サイズ",
+    "copies": "コピー数",
+    "lastDrill": "直近の復元テスト",
+    "unknownPlace": "不明な保存先",
+    "copyStatus": {
+      "pending": "{{name}}: 待機中",
+      "copying": "{{name}}: コピー中",
+      "failed": "{{name}}: コピー失敗"
+    },
+    "drill": {
+      "passed": "成功 {{date}}",
+      "failed": "失敗 {{date}}"
+    }
   },
   "row": {
     "kind": {
@@ -459,7 +472,12 @@
     "truncated": "一覧が切り詰められています。残りを見るには、サブディレクトリを開いてください。",
     "download": "{{name}}をダウンロード",
     "delete": "{{name}}を削除",
-    "confirm": "確認"
+    "confirm": "確認",
+    "edit": "{{name}} を編集",
+    "editing": "/{{path}} を編集中",
+    "editorLabel": "{{path}} の内容",
+    "save": "保存",
+    "cancel": "キャンセル"
   },
   "composeDb": {
     "title": "データベースのバックアップ",
@@ -819,5 +837,20 @@
         "three": "ネットワーク共有として登録してからテストします。"
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "SQLite データベース",
+    "pathLabel": "データベースファイル",
+    "pathHint": "ボリューム内のパス。定期バックアップはこのファイルを整合性を保ってコピーします。",
+    "savePath": "パスを保存",
+    "saved": "保存しました。",
+    "toggle": "変更時に頻繁にコピーする",
+    "toggleHint": "定期バックアップの間にも、変更があった場合のみデータベースをコピーします。",
+    "lossWindow_one": "復元時に最大 {{count}} 分間の書き込みが失われる可能性があります。",
+    "lossWindow_other": "復元時に最大 {{count}} 分間の書き込みが失われる可能性があります。",
+    "lastCopy": "最後のコピー",
+    "noCopy": "コピーはまだありません",
+    "size": "サイズ",
+    "lastError": "最後のコピーに失敗しました: {{error}}"
   }
 }

@@ -885,7 +885,8 @@
       "meilisearch": "Tippfehlertolerante Volltextsuche mit sofortigen Ergebnissen über eine HTTP-API.",
       "qdrant": "Vektordatenbank für Embeddings, semantische Suche und RAG-Abruf.",
       "typesense": "Schnelle, tippfehlertolerante Suchmaschine mit Facetten und Geosuche.",
-      "memcached": "Einfacher In-Memory-Cache für Sitzungen und Abfrageergebnisse. Nichts wird auf der Festplatte gehalten."
+      "memcached": "Einfacher In-Memory-Cache für Sitzungen und Abfrageergebnisse. Nichts wird auf der Festplatte gehalten.",
+      "nats": "Message-Broker mit dauerhaften Streams. Passwortgeschützt."
     },
     "chips": {
       "port": "Port {{port}}",
@@ -938,7 +939,10 @@
     "viewTable": "Tabelle",
     "viewCards": "Karten",
     "connect": "Verbinden",
-    "explorer": "Explorer"
+    "explorer": "Explorer",
+    "colData": "Datengröße",
+    "sizeTrend": "Datengröße von {{name}}, letzte 7 Tage",
+    "sizeChange": "{{change}} in 7 Tagen"
   },
   "detail": {
     "backupNow": "Jetzt sichern",
@@ -1121,15 +1125,14 @@
     "description": "Verbinden Sie eine App, um die Verbindungszeichenfolge dieser Datenbank als Umgebungsvariable einzuspeisen. Sie ist im Ruhezustand verschlüsselt, wird nie protokolliert und folgt der Rotation der Zugangsdaten beim nächsten Start der App.",
     "empty": "Noch keine App ist mit dieser Datenbank verbunden.",
     "appLabel": "App",
-    "appPlaceholder": "App wählen",
     "noApps": "Es gibt noch keine Apps zum Verbinden.",
-    "connect": "Verbinden",
-    "connecting": "Wird verbunden...",
     "envVar": "Umgebungsvariable",
     "toastConnected": "App verbunden.",
     "toastConnectedBody": "{{app}} erhält die Verbindungszeichenfolge beim nächsten Start als {{envVar}}.",
     "toastFailed": "Die App konnte nicht verbunden werden.",
-    "loadFailed": "Verbundene Apps konnten nicht geladen werden."
+    "loadFailed": "Verbundene Apps konnten nicht geladen werden.",
+    "connectApp": "{{app}} verbinden",
+    "showMore": "{{count}} weitere anzeigen"
   },
   "banner": {
     "title": "Datenbanken",
@@ -1194,6 +1197,7 @@
       "qdrant": "Vektorsuche",
       "typesense": "Suchmaschine",
       "memcached": "In-Memory-Cache",
+      "nats": "Message-Broker",
       "documentdb": "MongoDB-kompatibel, auf Postgres"
     },
     "secretsWarning": "Es ist kein Master-Schlüssel für Secrets konfiguriert, daher wird diese Datenbank erstellt, startet aber erst, wenn einer vorhanden ist.",

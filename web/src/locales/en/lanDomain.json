@@ -1,0 +1,24 @@
+{
+  "title": "Trusted HTTPS on your local network",
+  "description": "Apps and the dashboard under one name get a publicly trusted certificate and resolve to this server's private address. No ports need to be open to the internet.",
+  "domainLabel": "LAN domain",
+  "domainPlaceholder": "home.example.com",
+  "addressLabel": "Private address",
+  "preview": "Preview record",
+  "plan": "{{type}} {{name}} points to {{value}}",
+  "confirm": "Create it and turn on",
+  "replace": "Replace the existing record",
+  "loading": "Loading LAN domain",
+  "readOnly": "Only an account with the root ability can change the LAN domain.",
+  "rebindingNote": "If names do not resolve at home, your router may block public DNS answers with private addresses (DNS rebinding protection). Allow this domain in the router settings.",
+  "on": {
+    "record": "*.{{domain}} points to {{address}}",
+    "disable": "Turn off"
+  },
+  "certificate": {
+    "ok": "Certificate ok",
+    "failing": "Certificate failing",
+    "unknown": "Certificate pending",
+    "not_applicable": "No certificate"
+  }
+}

@@ -4,6 +4,7 @@
     "time": "时间",
     "actor": "操作者",
     "agent": "Agent",
+    "noAgent": "无",
     "client": "客户端",
     "ability": "权限",
     "method": "方法",

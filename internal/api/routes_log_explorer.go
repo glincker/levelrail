@@ -6,6 +6,7 @@ import "net/http"
 // aggregation. Saved queries are per caller (or shared by an AbilityWrite
 // holder); signatures reuse the app read boundary of /apps/{name}/logs.
 func (rt *Router) registerLogExplorerRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /api/v1/logs/search", rt.requireAbility(AbilityRead, rt.handleSearchAllLogs))
 	mux.HandleFunc("GET /api/v1/logs/queries", rt.requireAbility(AbilityRead, rt.handleListSavedLogQueries))
 	mux.HandleFunc("POST /api/v1/logs/queries", rt.requireAbility(AbilityWrite, rt.handleCreateSavedLogQuery))
 	mux.HandleFunc("PUT /api/v1/logs/queries/{id}", rt.requireAbility(AbilityWrite, rt.handleUpdateSavedLogQuery))

@@ -1,0 +1,22 @@
+{
+  "title": "Cópia de reserva",
+  "description": "Mantém uma cópia criptografada e atual do banco de dados deste plano de controle em um segundo destino de backup. A chave mestra nunca é incluída.",
+  "off": "Desativada",
+  "not_configured": "Não configurada",
+  "pending": "Aguardando a primeira cópia",
+  "fresh": "Atualizada",
+  "stale": "Desatualizada",
+  "failed": "Com falha",
+  "target": "Destino",
+  "none": "Desativada",
+  "interval": "Intervalo (por exemplo 5m)",
+  "staleAfter": "Desatualizada após (por exemplo 30m)",
+  "save": "Salvar",
+  "saved": "Cópia de reserva salva",
+  "lastSync": "Última confirmação de atualidade: {{age}}",
+  "never": "Ainda não confirmada",
+  "object": "Objeto: {{key}} ({{kb}} KB)",
+  "noTargets": "Primeiro adicione um destino de backup em Configurações, Armazenamento.",
+  "restoreHint": "Restaure com \"restore --from s3://BUCKET/KEY --identity FILE\" no servidor.",
+  "oldCopies": "Desativar a cópia ou trocar o destino não apaga as cópias já gravadas no destino anterior."
+}

@@ -1,0 +1,4 @@
+manifestVersion: 1
+id: vaultwarden
+name: Vaultwarden
+port: 8085

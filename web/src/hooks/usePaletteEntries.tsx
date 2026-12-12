@@ -37,6 +37,7 @@ import { useCachedResourceItems } from '../components/resourcePaletteItems'
 import type { usePaletteSearch } from './usePaletteSearch'
 
 const STATIC_SEARCH_GROUPS = new Set([
+  'Problems',
   'Actions',
   'Navigate',
   'Settings',
@@ -270,6 +271,11 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
           },
         ]
       })
+      push(
+        'problems',
+        groupLabel('Problems'),
+        baseItemsIdle.filter((i) => i.group === 'Problems'),
+      )
       push('Suggested', groupLabel('Suggested'), [...suggested, ...quick])
       push(
         'savedSearches',
@@ -310,7 +316,7 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
           run: () => applyQuery?.(q2),
         })),
       )
-      pushStatic(baseItemsIdle)
+      pushStatic(baseItemsIdle.filter((i) => i.group !== 'Problems'))
       return out
     }
 

@@ -28,11 +28,12 @@ func toAppVolumeResources(svc store.DesiredService) []appVolumeResource {
 	return out
 }
 
-// Bind mounts are set only via compose import, so this resource is response-only.
+// Bind mounts come from compose import or an app spec, so this resource is response-only.
 type appBindMountResource struct {
 	HostPath      string `json:"host_path"`
 	ContainerPath string `json:"container_path"`
 	ReadOnly      bool   `json:"read_only,omitempty"`
+	RequireMount  bool   `json:"require_mount,omitempty"`
 }
 
 // toAppBindMountResources is toAppVolumeResources' bind-mount
@@ -44,7 +45,7 @@ func toAppBindMountResources(svc store.DesiredService) []appBindMountResource {
 	}
 	out := make([]appBindMountResource, len(svc.BindMounts))
 	for i, m := range svc.BindMounts {
-		out[i] = appBindMountResource{HostPath: m.HostPath, ContainerPath: m.ContainerPath, ReadOnly: m.ReadOnly}
+		out[i] = appBindMountResource{HostPath: m.HostPath, ContainerPath: m.ContainerPath, ReadOnly: m.ReadOnly, RequireMount: m.RequireMount}
 	}
 	return out
 }

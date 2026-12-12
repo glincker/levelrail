@@ -19,6 +19,12 @@ type PushAudience struct {
 	RootOnly bool
 	// UserID limits the audience to one account.
 	UserID string
+	// DeployOnly narrows to users who can decide an approval: admins and owners with deploy.
+	DeployOnly bool
+	// Database says AppName names a database, so its owner applies.
+	Database bool
+	// ExcludeUserID drops one account, such as the requester of an approval.
+	ExcludeUserID string
 	// ProjectID is the project of the channel carrying the notice; empty for any.
 	ProjectID string
 }

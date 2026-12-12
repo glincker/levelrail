@@ -1,0 +1,39 @@
+{
+  "title": "Wiederherstellungspunkte",
+  "description": "Hält die neuesten Deploys und die Backups aller App-Volumes und Datenbanken zusammen fest und setzt das ganze Projekt auf diesen Zeitpunkt zurück. Geheime Werte werden hier nie gespeichert.",
+  "labelPlaceholder": "Bezeichnung, zum Beispiel vor der Migration",
+  "create": "Wiederherstellungspunkt erstellen",
+  "creating": "Wird erstellt",
+  "empty": "Noch keine Wiederherstellungspunkte.",
+  "restore": "Wiederherstellen",
+  "restoring": "Wird wiederhergestellt",
+  "delete": "Wiederherstellungspunkt löschen",
+  "restoreTitle": "Dieses Projekt wiederherstellen?",
+  "restoreDescription": "Jede App, Datenbank und jedes Volume des Punkts wird auf den Zeitpunkt der Erstellung zurückgesetzt.",
+  "restoreStops": "Das Projekt wird während der Wiederherstellung gestoppt und danach wieder gestartet.",
+  "restoreSafety": "Zuerst wird ein Sicherheitspunkt erstellt, damit sich diese Wiederherstellung selbst rückgängig machen lässt.",
+  "items_one": "{{count}} Element",
+  "items_other": "{{count}} Elemente",
+  "restoreStatus": "Wiederherstellung: {{status}}",
+  "status": {
+    "running": "Läuft",
+    "ready": "Bereit",
+    "partial": "Teilweise",
+    "failed": "Fehlgeschlagen",
+    "succeeded": "Fertig"
+  },
+  "schedule": {
+    "title": "Geplante Wiederherstellungspunkte",
+    "enabled": "Zeitplan aktiv",
+    "interval": "Wie oft",
+    "preset": {
+      "hourly": "Jede Stunde",
+      "daily": "Täglich um 03:00",
+      "weekly": "Sonntags um 03:00"
+    },
+    "keep": "Behalten",
+    "save": "Zeitplan speichern",
+    "next": "Nächster Lauf {{when}}",
+    "lastFailed": "Letzter Lauf fehlgeschlagen: {{error}}"
+  }
+}

@@ -218,9 +218,8 @@ type appResource struct {
 	// EnvVersion is response-only: send it back as expected_version on env apply.
 	EnvVersion int `json:"env_version,omitempty"`
 	// Volumes are this app's named Docker volumes (store.DesiredService.
-	// Volumes), response-only like NodeID/ProjectID above: declared
-	// through app.yaml's volumes: field, not settable through this
-	// endpoint. See app_volume_backups.go/app_volume_restore.go for the
+	// Volumes), read-only except on create, which stores them before the
+	// first container exists; later changes use PUT .../volumes. See app_volume_backups.go/app_volume_restore.go for the
 	// backup/restore/schedule endpoints each one supports.
 	Volumes []appVolumeResource `json:"volumes,omitempty"`
 	// BindMounts are this app's bind-mounted host directories

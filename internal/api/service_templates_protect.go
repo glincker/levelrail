@@ -89,6 +89,8 @@ type templateInstallResponse struct {
 	Protection *templateProtectReport `json:"protection,omitempty"`
 	// ManagedDatabase names the managed database created for this install.
 	ManagedDatabase string `json:"managed_database,omitempty"`
+	// HostWarnings lists unmet host requirements on the local node; the install still went ahead.
+	HostWarnings []string `json:"host_warnings,omitempty"`
 }
 
 type templateInstallPlanResponse struct {

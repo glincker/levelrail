@@ -1,0 +1,23 @@
+{
+  "title": "Devices",
+  "description": "USB radios, cameras and GPU render nodes this app can use. A change recreates the container.",
+  "empty": "No devices granted.",
+  "grant": "Grant",
+  "revoke": "Revoke",
+  "inactive": "Inactive",
+  "stillAttached": "Revoked, still attached",
+  "unsupported": "Devices can only be granted to apps that run on this server.",
+  "pathLabel": "Device path",
+  "adminOnly": "Only an instance admin can grant or revoke a device.",
+  "confirmTitle": "Grant this device?",
+  "confirmDescription": "The app {{app}} will be able to read and write this device.",
+  "cancel": "Cancel",
+  "granted": "Device granted",
+  "revoked": "Device revoked",
+  "failed": "Device change failed",
+  "class": {
+    "serial": "Serial",
+    "video": "Video",
+    "gpu-render": "GPU render"
+  }
+}

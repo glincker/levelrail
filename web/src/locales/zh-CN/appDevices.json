@@ -1,0 +1,23 @@
+{
+  "title": "设备",
+  "description": "此应用可使用的 USB 无线电、摄像头和 GPU 渲染节点。更改会重新创建容器。",
+  "empty": "尚未授予任何设备。",
+  "grant": "授予",
+  "revoke": "撤销",
+  "inactive": "未生效",
+  "stillAttached": "已撤销，仍在挂载",
+  "unsupported": "只能向运行在本服务器上的应用授予设备。",
+  "pathLabel": "设备路径",
+  "adminOnly": "只有实例管理员可以授予或撤销设备。",
+  "confirmTitle": "授予此设备？",
+  "confirmDescription": "应用 {{app}} 将能够读写此设备。",
+  "cancel": "取消",
+  "granted": "已授予设备",
+  "revoked": "已撤销设备",
+  "failed": "设备更改失败",
+  "class": {
+    "serial": "串口",
+    "video": "视频",
+    "gpu-render": "GPU 渲染"
+  }
+}

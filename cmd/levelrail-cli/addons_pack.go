@@ -42,10 +42,19 @@ func runAddonsPack(prog string, args []string, stdout, stderr io.Writer) int {
 
 // parsePackArgs accepts flags before or after the single pack path.
 func parsePackArgs(fs *flag.FlagSet, args []string) (string, bool) {
+	pos, ok := parseInterleaved(fs, args, 1)
+	if !ok {
+		return "", false
+	}
+	return pos[0], true
+}
+
+// parseInterleaved accepts flags before or after exactly n positionals.
+func parseInterleaved(fs *flag.FlagSet, args []string, n int) ([]string, bool) {
 	var pos []string
 	for len(args) > 0 {
 		if err := fs.Parse(args); err != nil {
-			return "", false
+			return nil, false
 		}
 		args = fs.Args()
 		if len(args) > 0 {
@@ -53,10 +62,7 @@ func parsePackArgs(fs *flag.FlagSet, args []string) (string, bool) {
 			args = args[1:]
 		}
 	}
-	if len(pos) != 1 {
-		return "", false
-	}
-	return pos[0], true
+	return pos, len(pos) == n
 }
 
 func runAddonsPackSign(prog string, args []string, stdout, stderr io.Writer) int {

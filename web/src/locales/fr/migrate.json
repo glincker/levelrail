@@ -299,6 +299,31 @@
       "no_restart": "Il n'a pas de politique de redémarrage et ne reviendra pas après un reboot.",
       "other_platform": "{{subject}} semble le gérer et pourrait le recréer ou le supprimer.",
       "engine_guess": "Le moteur de base de données ({{subject}}) est déduit du seul nom de l'image."
+    },
+    "folders": {
+      "title": "Dossiers Compose sur ce serveur",
+      "intro": "Indiquez un dossier de projets Compose. L'application est créée arrêtée et ses volumes sont copiés ; les fichiers et données d'origine ne sont pas modifiés.",
+      "path": "Dossier sur le serveur",
+      "find": "Chercher des projets",
+      "empty": "Aucun projet Compose dans ce dossier.",
+      "truncated": "L'analyse a atteint sa limite. Indiquez un dossier plus précis.",
+      "running": "Encore en cours d'exécution, arrêtez-le d'abord",
+      "copy": "Copié",
+      "reuse": "Utilisé sur place",
+      "missing": "Aucune donnée trouvée",
+      "envNames": "Noms des variables d'environnement ({{n}}), les valeurs ne sont pas affichées",
+      "blockers": "Pourquoi il ne peut pas être importé",
+      "appName": "Nom de l'application",
+      "reviewed": "J'ai vérifié ce qui ne sera pas repris",
+      "move": "Importer",
+      "moving": "Copie des données",
+      "moved": "Créée à l'arrêt. Vérifiez-la, puis démarrez-la.",
+      "open": "Ouvrir l'application",
+      "status": {
+        "copied": "Copié",
+        "missing": "Aucune donnée trouvée",
+        "failed": "Échec de la copie, voir le journal du serveur"
+      }
     }
   },
   "start": {

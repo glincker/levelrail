@@ -25,8 +25,6 @@
     "dashboardUrlFailed": "Impossible d'enregistrer l'URL du tableau de bord.",
     "failedTitle": "Impossible d'obtenir un certificat",
     "enableFailed": "Impossible d'activer HTTPS.",
-    "preflightTitle": "Les ports 80 ou 443 sont peut-être fermés",
-    "preflightBody": "Ce serveur n'a pas pu se joindre lui-même sur le port {{ports}} à son adresse publique. Let's Encrypt doit atteindre le port 80 (et 443 pour les renouvellements) depuis Internet. Ouvrez-les dans votre pare-feu cloud ou lancez l'étape de pare-feu de la configuration. Cette vérification peut être erronée derrière certains routeurs, attendez donc le certificat avant de changer quoi que ce soit.",
     "noHostnameKnownIp": "L'adresse IP publique de ce serveur est {{ip}}, mais il n'a pas encore de nom d'hôte sans DNS. Définissez APP_PUBLIC_HOST sur cette IP et redémarrez, ou utilisez votre propre domaine ci-dessous."
   },
   "hint": {
@@ -207,5 +205,19 @@
       "range": "\"{{entry}}\" : les ports doivent être compris entre 1 et 65535",
       "duplicate": "\"{{entry}}\" est listé deux fois"
     }
+  },
+  "preflight": {
+    "title": "Vérifications avant un certificat",
+    "scope": "Vérifié uniquement depuis ce serveur, donc un pare-feu cloud peut encore bloquer l'accès depuis Internet.",
+    "dns": "Le nom DNS pointe ici",
+    "port": "Le port {{port}} répond",
+    "state": {
+      "pass": "Réussi",
+      "warn": "Aucune réponse",
+      "fail": "Échec",
+      "unchecked": "Non vérifié"
+    },
+    "dnsFix": "Faites pointer le nom vers l'adresse IP publique de ce serveur, puis relancez la vérification.",
+    "portFix": "Ouvrez le TCP {{port}} dans le pare-feu de l'hôte et dans le groupe de sécurité de votre fournisseur cloud. Certains routeurs bloquent cette auto-vérification."
   }
 }

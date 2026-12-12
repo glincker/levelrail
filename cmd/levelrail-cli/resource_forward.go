@@ -158,6 +158,7 @@ unless -r is given, which copies a whole directory tree one file at a time.
 Flags:
   -r, --recursive        copy a directory and everything under it
   --from-backup string   restore the remote path from this backup id instead of uploading
+  --overwrite            with --from-backup, replace a file that already exists
   --json                 print the transfer result as JSON and nothing else
 %[2]s`, prog, commonFlagsHelp)
 }
@@ -179,9 +180,10 @@ func parseRemoteSpec(s string) (remoteSpec, bool) {
 
 func runCp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var backupID *string
-	var recursive *bool
+	var recursive, overwrite *bool
 	c, code, ok := parseCLICall(prog, "cp", cpUsage(prog), expandShortFlags(args), stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		backupID = fs.String("from-backup", "", "restore the remote path from this backup id")
+		overwrite = fs.Bool("overwrite", false, "with --from-backup, replace a file that already exists")
 		recursive = fs.Bool("recursive", false, "copy a directory tree")
 		fs.BoolVar(recursive, "r", false, "copy a directory tree (short)")
 	})
@@ -195,7 +197,7 @@ func runCp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 		if !isRemote {
 			return c.invalid("--from-backup needs one remote target like web/data:conf/app.ini")
 		}
-		res, err := c.client.RestoreVolumeFile(ctx, r.App, r.Volume, *backupID, r.Path)
+		res, err := c.client.RestoreVolumeFile(ctx, r.App, r.Volume, *backupID, r.Path, *overwrite)
 		if err != nil {
 			return c.fail(fmt.Errorf("restore %s from backup %s: %w", r.Path, *backupID, err))
 		}

@@ -2,11 +2,19 @@ package ingress
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
+	"encoding/pem"
 	"errors"
 	"log/slog"
+	"math/big"
+	"path/filepath"
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
@@ -168,4 +176,50 @@ func TestController_Reconcile_DomainTLSCert_StoreListError_FailsReconcile(t *tes
 	if _, err := c.Reconcile(context.Background()); err == nil {
 		t.Fatal("Reconcile() error = nil, want an error when ListDomainTLSCerts fails")
 	}
+}
+
+func TestController_DomainTLSCert_StatusReportsTheServedUpload(t *testing.T) {
+	ctx := context.Background()
+	const host = "web.example.com"
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "certs.db"))
+	if err != nil {
+		t.Fatalf("store.Open() error = %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+
+	leaf := func(life time.Duration) (string, time.Time) {
+		key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tmpl := &x509.Certificate{SerialNumber: big.NewInt(1), DNSNames: []string{host}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(life)}
+		der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})), tmpl.NotAfter.UTC().Truncate(time.Second)
+	}
+	auto, autoEnd := leaf(12 * time.Hour)
+	uploaded, uploadedEnd := leaf(40 * 24 * time.Hour)
+	if err := db.SaveCertStorageValue(ctx, "certificates/local/"+host+"/"+host+".crt", []byte(auto)); err != nil {
+		t.Fatal(err)
+	}
+
+	st := &fakeStore{tlsCerts: []store.DomainTLSCert{{Domain: host}}}
+	c := New(st, newFakeRuntime(), &fakeApplier{}, WithLogger(slog.New(slog.DiscardHandler)),
+		WithCertStore(db), WithDomainTLSCertSecrets(newFakePEMResolverFor(host, uploaded, "key-pem")))
+
+	check := func(want time.Time) {
+		t.Helper()
+		if _, err := c.domainTLSCertOverrides(ctx); err != nil {
+			t.Fatal(err)
+		}
+		got, err := alerting.ListCertificates(ctx, db, 0, time.Now(), nil)
+		if err != nil || len(got) != 1 || !got[0].NotAfter.Equal(want) {
+			t.Fatalf("ListCertificates() = %+v, %v, want one expiring %v", got, err, want)
+		}
+	}
+	check(uploadedEnd)
+	st.tlsCerts = nil
+	check(autoEnd)
 }

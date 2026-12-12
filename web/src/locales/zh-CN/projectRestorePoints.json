@@ -1,0 +1,38 @@
+{
+  "title": "还原点",
+  "description": "一次性记录最新的部署以及每个应用卷和数据库的备份,并可将整个项目回滚到该时刻。这里不会保存任何机密值。",
+  "labelPlaceholder": "标签,例如迁移之前",
+  "create": "创建还原点",
+  "creating": "创建中",
+  "empty": "还没有还原点。",
+  "restore": "还原",
+  "restoring": "还原中",
+  "delete": "删除还原点",
+  "restoreTitle": "还原此项目?",
+  "restoreDescription": "还原点中的每个应用、数据库和卷都会回到创建时的状态。",
+  "restoreStops": "还原期间项目会停止,完成后再次启动。",
+  "restoreSafety": "会先创建一个安全还原点,这样本次还原本身也可以撤销。",
+  "items_other": "{{count}} 项",
+  "restoreStatus": "还原:{{status}}",
+  "status": {
+    "running": "进行中",
+    "ready": "就绪",
+    "partial": "部分",
+    "failed": "失败",
+    "succeeded": "完成"
+  },
+  "schedule": {
+    "title": "定时还原点",
+    "enabled": "启用计划",
+    "interval": "频率",
+    "preset": {
+      "hourly": "每小时",
+      "daily": "每天 03:00",
+      "weekly": "每周日 03:00"
+    },
+    "keep": "保留数量",
+    "save": "保存计划",
+    "next": "下次运行 {{when}}",
+    "lastFailed": "上次运行失败：{{error}}"
+  }
+}

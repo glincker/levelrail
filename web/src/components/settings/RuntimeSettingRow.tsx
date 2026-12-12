@@ -23,6 +23,7 @@ import { toast } from '@/components/ui/toast'
 import {
   draftOf,
   settingItemId,
+  settingUnit,
   toWrite,
   valueLabelKey,
 } from '../../lib/runtimeSettings'
@@ -152,6 +153,7 @@ export function RuntimeSettingRow({
 
   const intInvalid = setting.kind === 'int' && !INT_RE.test(draft.trim())
   const unchanged = draft === draftOf(setting.value)
+  const unit = settingUnit(setting)
 
   const badges = (
     <>
@@ -183,6 +185,7 @@ export function RuntimeSettingRow({
 
   return (
     <SettingRow
+      className="py-2.5"
       title={<HighlightedText text={title} query={highlight} />}
       description={
         <span className="line-clamp-1">
@@ -256,6 +259,17 @@ export function RuntimeSettingRow({
                 disabled={!canEdit || busy}
                 aria-label={title}
                 aria-invalid={intInvalid}
+                className="w-28"
+                onChange={(e) => {
+                  setDraft(e.target.value)
+                }}
+              />
+            ) : setting.kind === 'string' ? (
+              <Input
+                id={fieldId}
+                value={draft}
+                disabled={!canEdit || busy}
+                aria-label={title}
                 onChange={(e) => {
                   setDraft(e.target.value)
                 }}
@@ -267,12 +281,16 @@ export function RuntimeSettingRow({
                 value={draft}
                 disabled={!canEdit || busy}
                 aria-label={t('row.listLabel', { title })}
-                placeholder={t('row.listPlaceholder')}
                 onChange={(e) => {
                   setDraft(e.target.value)
                 }}
               />
             )}
+            {unit ? (
+              <Badge variant="muted" className="self-center">
+                {t(`units.${unit}`)}
+              </Badge>
+            ) : null}
             {canEdit ? (
               <Button
                 type="button"

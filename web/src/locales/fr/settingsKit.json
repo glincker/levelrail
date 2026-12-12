@@ -69,7 +69,9 @@
     "ciDeploy": "Confiance de déploiement CI",
     "ciTemplates": "Fichiers de pipeline CI",
     "healthProbe": "Sonde de santé",
-    "sleep": "Veille en cas d'inactivité"
+    "sleep": "Veille en cas d'inactivité",
+    "startAfter": "Démarrer après",
+    "devices": "Périphériques"
   },
   "chips": {
     "on": "Activé",
@@ -217,6 +219,10 @@
       "deploy": "Le dernier déploiement a échoué",
       "log": "Erreur dans les journaux",
       "condition": "Pas prête"
+    },
+    "history": {
+      "title": "Historique des redémarrages",
+      "unknown": "Code de sortie non relevé"
     },
     "charts": {
       "title": "Dernières 24 heures",

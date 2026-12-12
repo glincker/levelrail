@@ -24,9 +24,12 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 | `require_image_digest` | none | `policy_image_digest_required` |
 | `require_resource_limits` | none | `policy_resource_limits_required` |
 | `require_provenance_commit_match` | none | `policy_provenance_commit_mismatch`, `policy_provenance_lookup_failed`, `policy_provenance_missing` |
+| `require_recent_backup` | window in hours (optional, default is the setting `policy.backup_window_hours`, 24) | `policy_recent_backup_required` |
 | `require_image_signature` | none (signers are the setting `policy.image_trusted_signers`) | `policy_image_signature_required`, `policy_image_signature_unverifiable` |
 
-`forbid_latest_tag` flags an image with no tag or the `latest` tag; a digest pin passes. `require_image_digest` needs `name@sha256:digest`. `require_resource_limits` needs both a memory and a CPU limit. All three are off until you set a mode. A backup requirement is not available yet.
+`forbid_latest_tag` flags an image with no tag or the `latest` tag; a digest pin passes. `require_image_digest` needs `name@sha256:digest`. `require_resource_limits` needs both a memory and a CPU limit. All three are off until you set a mode.
+
+`require_recent_backup` refuses a deploy of an app that has data but no successful backup inside the window. Data means each writable named volume the app owns and the attached managed database. An app with neither is unaffected. The window is the rule's limit in hours, or the runtime setting `policy.backup_window_hours` when the limit is empty. A running or failed backup does not count, and a backup history that cannot be read counts as no backup. The message names what is missing and tells you to create a backup from the app's Backups tab, then deploy again. It also applies to scheduled deploys, PR comment commands and the dry run. It is off until you set a mode.
 
 `require_image_signature` accepts only an image pinned by digest whose signature matches a trusted signer: `key:<base64 DER ECDSA key>` (cosign key signatures) or `keyless:<issuer>|<identity>` (exact match, Sigstore bundle attached through the registry referrers API). Anything that cannot be verified is refused with a typed reason (no trusted signers, not pinned, registry unreachable, trust root unavailable, timeout). Registries are read anonymously, and locally built images carry no signature, so scope the rule to deploys of prebuilt images. Keyless checks against real cosign output are not yet proven on a live registry.
 
@@ -38,6 +41,8 @@ A ceiling treats a missing limit as exceeding it, so an app with no memory limit
 
 - Preflight reports every violation as a check with its `code` and a `fix`: enforce is a fail, warn is a warning.
 - A deploy that breaks an enforced rule is refused with HTTP 422, code `policy_violation` and a `violations` list, each with a stable `code`, a `message` and a `next_action`.
+- Applying a compose file (`POST /api/v1/apps/{name}/compose`, including stacks, template installs and git deploys) runs the same gate for every service it adds or changes. A revision that changes nothing is not gated, an approved hold is not gated again, and `override_policy` and `override_policy_reason` query parameters work as on the deploy endpoint.
+- Cloning an app, cloning an environment or a project, importing from another platform and starting a canary run the rules about the spec itself (image, tags, limits, host mounts, replicas). The new copy has empty volumes and no backup history, so `require_recent_backup` is skipped for these. Restoring a recently deleted app is not gated, because it is recovery and comes back suspended. A canary promote and the multi service spec deploy are not gated separately.
 - Creating an app, or changing its image with a plain `PUT /api/v1/apps/{name}`, runs the same gate. This covers `apply`, which writes apps that way. An override is never accepted there, so a file cannot weaken a guardrail; use the deploy endpoint with `override_policy` instead.
 - `diff` and `apply --dry-run` show the findings on each app that would be created or get a new image: warn mode adds a warning line, enforce mode makes the item an error so the apply does not start.
 - Rollbacks skip policy so restoring a known state is never blocked.

@@ -200,6 +200,11 @@
     "alertHistory": "Entradas do histórico de alertas"
   },
   "tokens": {
+    "scopeChip": {
+      "platform": "Plataforma",
+      "team": "Equipe: {{name}}",
+      "project": "Projeto: {{name}}"
+    },
     "tableLabel": "Tokens de API",
     "lastIp": "Último IP",
     "server": "Servidor",
@@ -1802,6 +1807,24 @@
       "enabled": "Os backups de volume para \"{{name}}\" agora são incrementais.",
       "disabled": "Os backups de volume para \"{{name}}\" agora são cópias completas.",
       "createLabel": "Backups incrementais de volume (criptografados e deduplicados)"
+    },
+    "peer": {
+      "title": "Fazer backup em outro Levelrail",
+      "description": "Cópias criptografadas também podem ir para um segundo servidor seu.",
+      "sendTitle": "Enviar backups para outro servidor",
+      "name": "Nome do destino",
+      "code": "Código de pareamento do outro servidor",
+      "add": "Parear e adicionar destino",
+      "added": "Servidor pareado. Agora é um destino de backup.",
+      "receiveTitle": "Receber backups de outro servidor",
+      "url": "Endereço que o outro servidor usa para chegar a este",
+      "createCode": "Criar código de pareamento",
+      "expires": "Uso único. Expira em {{time}}.",
+      "revoke": "Revogar",
+      "revokeTitle": "Revogar {{name}}?",
+      "revokeConsequence": "O servidor não poderá mais ler nem gravar aqui. Os arquivos já armazenados são mantidos.",
+      "revokeDelete": "Revogar e excluir arquivos",
+      "revokeDeleteConsequence": "O servidor não poderá mais ler nem gravar aqui, e todos os backups que ele armazenou neste servidor serão excluídos."
     }
   },
   "certificatesPage": {
@@ -1939,6 +1962,17 @@
       "confirm": "Redefinir duas etapas",
       "stepUp": "confirme que é você para redefinir a verificação em duas etapas",
       "done": "Verificação em duas etapas redefinida para {{email}}"
+    },
+    "invites": {
+      "empty": "Nenhum convite pendente",
+      "emptyBody": "Convide um colega para dar a ele uma conta própria.",
+      "dates": "Enviado {{sent}} · Expira {{expires}}",
+      "expired": "Expirado",
+      "pending": "Pendente",
+      "copyLink": "Copiar link",
+      "copied": "Link do convite copiado.",
+      "linkGone": "O link só foi exibido na criação. Revogue e convide novamente.",
+      "revoke": "Revogar"
     }
   },
   "cliAccessPage": {
@@ -4745,5 +4779,26 @@
       "disconnectTitle": "Desconectar {{account}}?",
       "disconnectEffect": "Os apps escolhidos desta conta param de clonar até que ela entre novamente."
     }
+  },
+  "privateAccess": {
+    "title": "Acesso privado",
+    "description": "Acesse o painel e apps escolhidos por um endereço local do Tailscale ou WireGuard e confirme que nada público mudou. Nenhuma chave ou token é armazenado.",
+    "none": "Nenhuma interface Tailscale ou WireGuard foi encontrada neste host. Nada é alterado.",
+    "address": "Endereço privado:",
+    "dashboard": "Painel:",
+    "dashboardOff": "O painel não escuta neste endereço.",
+    "publicNow": "Acessíveis pela internet agora: {{count}}",
+    "moveTitle": "Vincular estes apps apenas ao endereço privado",
+    "disabled": "Mover apps está desativado.",
+    "openSettings": "Abrir configurações de execução",
+    "apply": "Vincular ao endereço privado",
+    "applied": "Apps vinculados ao endereço privado",
+    "nothingNew": "Nada novo ficou público.",
+    "newPublic": "Algo novo ficou público, revise a lista.",
+    "removed": "Não são mais públicos: {{count}}",
+    "reboundTitle": "Movidos para o endereço privado",
+    "stale": "Endereço ausente",
+    "revert": "Reverter",
+    "reverted": "Vínculo anterior restaurado"
   }
 }

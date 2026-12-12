@@ -109,5 +109,36 @@
     "waiting": "La source est en bon état et inchangée depuis {{healthy}}. La promotion exige {{required}}, il reste {{remaining}}.",
     "unhealthy": "La source n’est pas en bon état actuellement. La promotion exige {{required}} de bon état continu.",
     "override": "Promouvoir avant la durée minimale (journalisé)"
+  },
+  "compare": {
+    "title": "Comparer les environnements",
+    "pickTitle": "Choisissez deux environnements",
+    "labelA": "A",
+    "labelB": "B",
+    "selectPlaceholder": "Sélectionner un environnement",
+    "pickHint": "Choisissez ci-dessus un environnement pour A et B afin de voir les variables différentes.",
+    "sameTitle": "Choisissez deux environnements différents",
+    "sameHint": "A et B sont le même environnement, il n’y a rien à comparer.",
+    "drift": "Écarts de variables",
+    "onlyDiff": "Différences uniquement",
+    "noDiff": "Aucune variable ne diffère entre {{a}} et {{b}}.",
+    "tableLabel": "Variables côte à côte",
+    "key": "Clé",
+    "actions": "Actions",
+    "missing": "Non défini",
+    "empty": "(vide)",
+    "secretHidden": "Secret, non affiché",
+    "copyTo": "Copier vers {{name}}",
+    "confirm": "Confirmer",
+    "copyAria": "Copier {{key}} vers {{name}}",
+    "confirmAria": "Confirmer l’écrasement de {{key}} dans {{name}}",
+    "copied": "{{key}} copié vers {{name}}.",
+    "copyFailed": "Impossible de copier {{key}}.",
+    "status": {
+      "only_in_a": "Seulement dans {{a}}",
+      "only_in_b": "Seulement dans {{b}}",
+      "changed": "Modifié",
+      "masked": "Secret"
+    }
   }
 }

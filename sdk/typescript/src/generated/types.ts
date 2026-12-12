@@ -3,7 +3,7 @@
 export interface Schemas {
   "AcmeFailureResource": { "action": string; "at": string; "error": string; "reason": string; "renewal": boolean };
   "Affinity": { "apart"?: Array<Schemas["WorkloadTerm"]>; "node_preferred"?: Array<Schemas["WeightedNodeTerm"]>; "node_required"?: Array<Schemas["LabelTerm"]>; "together"?: Array<Schemas["WorkloadTerm"]> };
-  "AppBindMountResource": { "container_path": string; "host_path": string; "read_only"?: boolean };
+  "AppBindMountResource": { "container_path": string; "host_path": string; "read_only"?: boolean; "require_mount"?: boolean };
   "AppDatabaseEnvRef": { "database": string; "field": string };
   "AppDatabaseResource": { "app_name"?: string; "database_name": string; "env_var": string; "field": string };
   "AppHelperResource": { "exit_code"?: number; "image"?: string; "kind": string; "name": string; "oom_killed"?: boolean; "replica": number; "restart_count"?: number; "state": string };

@@ -271,6 +271,8 @@ type ServiceBindMount struct {
 	HostPath      string `json:"host_path"`
 	ContainerPath string `json:"container_path"`
 	ReadOnly      bool   `json:"read_only,omitempty"`
+	// RequireMount refuses to start the app while HostPath is not on a mounted disk.
+	RequireMount bool `json:"require_mount,omitempty"`
 }
 
 // Port protocols a PublishedPort may carry.

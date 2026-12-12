@@ -1,0 +1,25 @@
+{
+  "title": "Search all logs",
+  "queryLabel": "Search text",
+  "queryPlaceholder": "Search every app's logs",
+  "levelLabel": "Minimum level",
+  "anyLevel": "Any level",
+  "rangeLabel": "Time range",
+  "search": "Search",
+  "saveName": "Name this search",
+  "save": "Save",
+  "deleteSaved": "Delete saved search {{name}}",
+  "errorTitle": "Search failed",
+  "emptyTitle": "No matching lines",
+  "emptyDescription": "Try a wider time range or a different phrase.",
+  "summary": "Showing {{shown}} of {{total}} matching lines across {{apps}} apps.",
+  "skipped": "{{count}} apps could not be searched.",
+  "delete": "Delete",
+  "range": {
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "6h": "Last 6 hours",
+    "24h": "Last 24 hours",
+    "7d": "Last 7 days"
+  }
+}

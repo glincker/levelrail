@@ -24,6 +24,7 @@ import { RelativeTime } from './kit/RelativeTime'
 import { EditTokenNetworksDialog } from './tokens/EditTokenNetworksDialog'
 import { RotateTokenDialog } from './tokens/RotateTokenDialog'
 import { TokenExpiryCell } from './tokens/TokenExpiryCell'
+import { TokenScopeChips } from './tokens/TokenScopeChips'
 import { useTokenExpiryPolicy } from '../hooks/useTokenExpiryPolicy'
 import { RevokeTokenDialog } from './RevokeTokenDialog'
 import { isPlatformToken, TOKEN_ABILITY_BADGE_VARIANT } from '../types/token'
@@ -157,6 +158,7 @@ function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
       priority: 2,
       cell: (token) => (
         <div className="flex flex-wrap gap-1">
+          <TokenScopeChips scope={token.scope} />
           {token.access ? (
             <Badge
               variant={token.access === 'can_change' ? 'destructive' : 'muted'}
@@ -274,7 +276,7 @@ function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
         })}
         renderActions={(token) =>
           token.revoked_at ? null : (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button
                 variant="outline"
                 size="sm"

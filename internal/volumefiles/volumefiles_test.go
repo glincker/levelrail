@@ -222,10 +222,10 @@ func TestEnvLimits(t *testing.T) {
 	if MaxUploadBytes() != 2<<20 || ListLimit() != 5 {
 		t.Fatalf("env not honored: %d %d", MaxUploadBytes(), ListLimit())
 	}
-	if EffectiveMax(1024) != 1024 || EffectiveMax(0) != 2<<20 || EffectiveMax(1<<30) != 2<<20 {
+	if EffectiveMax(1024) != 1024 || EffectiveMax(0) != 2<<20 || EffectiveMax(1<<30) != 1<<30 || EffectiveMax(1<<40) != hardMaxUploadBytes {
 		t.Fatal("EffectiveMax")
 	}
-	if EffectiveLimit(3) != 3 || EffectiveLimit(0) != 5 || EffectiveLimit(99) != 5 {
+	if EffectiveLimit(3) != 3 || EffectiveLimit(0) != 5 || EffectiveLimit(99) != 99 {
 		t.Fatal("EffectiveLimit")
 	}
 }

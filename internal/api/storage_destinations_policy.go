@@ -198,6 +198,9 @@ func (rt *Router) updateAgentStorageDestination(w http.ResponseWriter, r *http.R
 		}
 		quota = *req.QuotaBytes
 	}
+	if rt.refuseStandbyTargetChange(w, r, existing.ID) {
+		return
+	}
 	if err := rt.backupTargets.UpdateBackupTarget(r.Context(), existing.ID, name, existing.Provider, existing.Endpoint, "", dir); err != nil {
 		rt.internalError(w, "update storage destination", err)
 		return

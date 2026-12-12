@@ -68,6 +68,14 @@
     "growth": "+{{size}} por dia",
     "full_one": "Cheio em cerca de {{count}} dia",
     "full_other": "Cheio em cerca de {{count}} dias",
-    "full_many": "Cheio em cerca de {{count}} dias"
+    "full_many": "Cheio em cerca de {{count}} dias",
+    "barLabel": "Quão cheio está {{name}}",
+    "isFull": "Cheio",
+    "overAlert": "Acima do nível de alerta",
+    "withinAlert": "Dentro do limite",
+    "grow": "Verificar espaço",
+    "growLabel": "Verificar a folga de crescimento de {{name}}",
+    "clean": "Limpar",
+    "cleanLabel": "Limpar arquivos em {{name}}"
   }
 }

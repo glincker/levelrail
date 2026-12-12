@@ -1,0 +1,196 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { SearchGlassIcon } from '@thesvg/ui-react'
+import { Button } from '../ui/button'
+import { Input } from '../ui/input'
+import { NativeSelect } from '../ui/native-select'
+import { EmptyState } from '../ui/empty-state'
+import { TableSkeleton } from '../ui/table-skeleton'
+import {
+  useAllLogSearch,
+  type AllLogSearchParams,
+} from '../../queries/logSearchAll'
+import {
+  useDeleteLogQuery,
+  useSaveLogQuery,
+  useSavedLogQueries,
+} from '../../queries/logExplorer'
+import { formatDateTime } from '@/lib/formatDate'
+
+const RANGE_KEYS = ['15m', '1h', '6h', '24h', '7d'] as const
+type RangeKey = (typeof RANGE_KEYS)[number]
+const RANGES: Record<RangeKey, number> = {
+  '15m': 15 * 60_000,
+  '1h': 60 * 60_000,
+  '6h': 6 * 60 * 60_000,
+  '24h': 24 * 60 * 60_000,
+  '7d': 7 * 24 * 60 * 60_000,
+}
+const LEVELS = ['', 'debug', 'info', 'warn', 'error', 'fatal']
+
+export function LogSearchAllPage() {
+  const { t } = useTranslation('logSearchAll')
+  const [q, setQ] = useState('')
+  const [level, setLevel] = useState('')
+  const [range, setRange] = useState<RangeKey>('1h')
+  const [name, setName] = useState('')
+  const [submitted, setSubmitted] = useState<AllLogSearchParams | null>(null)
+  const result = useAllLogSearch(submitted)
+  const saved = useSavedLogQueries('')
+  const save = useSaveLogQuery('')
+  const del = useDeleteLogQuery('')
+
+  const run = () => {
+    const now = Date.now()
+    setSubmitted({
+      q,
+      level,
+      fromIso: new Date(now - RANGES[range]).toISOString(),
+      toIso: new Date(now).toISOString(),
+    })
+  }
+  const global = (saved.data ?? []).filter((s) => !s.app)
+
+  return (
+    <div className="flex flex-col gap-4 p-6">
+      <h1 className="text-xl font-semibold">{t('title')}</h1>
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          run()
+        }}
+      >
+        <Input
+          className="max-w-md"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={t('queryPlaceholder')}
+          aria-label={t('queryLabel')}
+        />
+        <NativeSelect
+          value={level}
+          onChange={(e) => setLevel(e.target.value)}
+          aria-label={t('levelLabel')}
+        >
+          {LEVELS.map((l) => (
+            <option key={l} value={l}>
+              {l === '' ? t('anyLevel') : l}
+            </option>
+          ))}
+        </NativeSelect>
+        <NativeSelect
+          value={range}
+          onChange={(e) => setRange(e.target.value as RangeKey)}
+          aria-label={t('rangeLabel')}
+        >
+          {RANGE_KEYS.map((r) => (
+            <option key={r} value={r}>
+              {t(`range.${r}`)}
+            </option>
+          ))}
+        </NativeSelect>
+        <Button type="submit">{t('search')}</Button>
+      </form>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {global.map((s) => (
+          <span key={s.id} className="inline-flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setQ(s.spec.q ?? '')
+                setLevel(s.spec.level ?? '')
+                setRange(RANGE_KEYS.find((k) => k === s.spec.range) ?? '1h')
+              }}
+            >
+              {s.name}
+            </Button>
+            {s.mine ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => del.mutate(s.id)}
+                aria-label={t('deleteSaved', { name: s.name })}
+              >
+                {t('delete')}
+              </Button>
+            ) : null}
+          </span>
+        ))}
+        <Input
+          className="w-48"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={t('saveName')}
+          aria-label={t('saveName')}
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={name.trim() === '' || save.isPending}
+          onClick={() =>
+            save.mutate(
+              { name: name.trim(), spec: { q, level, range } },
+              { onSuccess: () => setName('') },
+            )
+          }
+        >
+          {t('save')}
+        </Button>
+      </div>
+
+      {result.isFetching ? <TableSkeleton columnCount={4} /> : null}
+      {result.isError ? (
+        <EmptyState
+          kind="error"
+          icon={<SearchGlassIcon className="size-6" />}
+          title={t('errorTitle')}
+          description={result.error.message}
+        />
+      ) : null}
+      {result.data && !result.isFetching ? (
+        result.data.entries.length === 0 ? (
+          <EmptyState
+            kind="no-results"
+            icon={<SearchGlassIcon className="size-6" />}
+            title={t('emptyTitle')}
+            description={t('emptyDescription')}
+          />
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">
+              {t('summary', {
+                shown: result.data.entries.length,
+                total: result.data.total,
+                apps: result.data.apps_searched,
+              })}
+              {result.data.apps_skipped > 0
+                ? ` ${t('skipped', { count: result.data.apps_skipped })}`
+                : ''}
+            </p>
+            <ul className="divide-y divide-border rounded-lg border border-border font-mono text-xs">
+              {result.data.entries.map((e, i) => (
+                <li
+                  key={`${e.timestamp}-${e.app}-${i}`}
+                  className="flex gap-3 px-3 py-1.5"
+                >
+                  <span className="shrink-0 text-muted-foreground">
+                    {formatDateTime(e.timestamp)}
+                  </span>
+                  <span className="shrink-0 font-semibold">{e.app}</span>
+                  <span className="min-w-0 break-all">{e.message}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      ) : null}
+    </div>
+  )
+}
+
+// ref: 47a7001f8896
+
+// ref: e8a636e5ae28

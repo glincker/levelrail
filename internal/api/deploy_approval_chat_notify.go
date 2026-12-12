@@ -17,8 +17,8 @@ type ApprovalChatNotifier interface {
 	SendApprovalRequest(ctx context.Context, c alerting.NotificationChannel, info alerting.ApprovalRequestInfo) error
 }
 
-// notifyApprovalRequested posts a to every enabled notification channel
-// that opted into InteractiveApprovals (Slack/Discord only): best
+// notifyApprovalRequested posts a to every enabled browser push channel and
+// every channel that opted into InteractiveApprovals: best
 // effort, logged not returned, the same "a notification failing to send
 // must never affect the real operation" reasoning
 // alerting.DeployDispatcher.Dispatch's own doc comment gives for a
@@ -37,9 +37,13 @@ func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApp
 	info := alerting.ApprovalRequestInfo{
 		ApprovalID: a.ID, ServiceName: a.ServiceName, Action: a.Action,
 		Image: a.Image, RequestedBy: a.RequestedByName, EnvironmentID: a.EnvironmentID,
+		RequesterUserID: a.RequesterUserID,
 	}
+	// Channels of one project share browsers, so one push per project is enough.
+	pushed := map[string]bool{}
 	for _, c := range channels {
-		if !c.Enabled || !c.InteractiveApprovals {
+		push := c.Kind == alerting.NotifyWebpush
+		if !c.Enabled || (!c.InteractiveApprovals && !push) || (push && pushed[c.ProjectID]) {
 			continue
 		}
 		if ok, err := rt.channelServesApproval(ctx, c.ProjectID, a); err != nil {
@@ -48,6 +52,7 @@ func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApp
 		} else if !ok {
 			continue
 		}
+		pushed[c.ProjectID] = pushed[c.ProjectID] || push
 		if c.Kind == alerting.NotifyEmail {
 			rt.emailApprovalRequest(ctx, c, a)
 			continue

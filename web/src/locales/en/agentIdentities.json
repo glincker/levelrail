@@ -125,5 +125,11 @@
     "waitingTitle_other": "{{count}} AI agents waiting to sign in",
     "waitingDescription": "Approve only an agent you started. Ask it for the code it shows.",
     "enterCode": "Enter a code"
+  },
+  "budget": {
+    "deploys": "Deploys today: {{used}} of {{cap}}",
+    "deletes": "Deletes today: {{used}} of {{cap}}",
+    "noCap": "no cap",
+    "save": "Save caps"
   }
 }

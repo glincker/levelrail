@@ -25,6 +25,12 @@
     "refresh": "更新"
   },
   "logToolbar": {
+    "strip": {
+      "label": "この行内のエラーと警告",
+      "bar": "{{from}} 行目から {{to}} 行目: エラー {{errors}}、警告 {{warnings}}。移動します。",
+      "errors": "エラー {{n}}",
+      "warnings": "警告 {{n}}"
+    },
     "level": "ログレベル",
     "levels": {
       "all": "すべて",

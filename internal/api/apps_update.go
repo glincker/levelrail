@@ -144,6 +144,8 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		}
 		gate := desired
 		gate.ProjectID, gate.EnvironmentID = existing.ProjectID, existing.EnvironmentID
+		// The request carries no data; the saved volumes and database decide the backup rule.
+		gate.Volumes, gate.DatabaseAttachment = existing.Volumes, existing.DatabaseAttachment
 		if !rt.policyAdmit(w, r, gate) {
 			return
 		}

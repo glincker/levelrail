@@ -98,7 +98,7 @@ func toDesiredService(name, image string, svc spec.Service) (store.DesiredServic
 
 	for _, v := range svc.Volumes {
 		if v.HostPath != "" {
-			d.BindMounts = append(d.BindMounts, store.ServiceBindMount{HostPath: v.HostPath, ContainerPath: v.Path, ReadOnly: v.ReadOnly})
+			d.BindMounts = append(d.BindMounts, store.ServiceBindMount{HostPath: v.HostPath, ContainerPath: v.Path, ReadOnly: v.ReadOnly, RequireMount: v.RequireMount})
 			continue
 		}
 		d.Volumes = append(d.Volumes, store.ServiceVolume{Name: volumeName(name, v.Name), ContainerPath: v.Path})

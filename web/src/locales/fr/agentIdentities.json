@@ -125,5 +125,11 @@
     "waitingTitle_other": "{{count}} agents IA attendent de se connecter",
     "waitingDescription": "N'approuvez qu'un agent que vous avez lancé. Demandez-lui le code qu'il affiche.",
     "enterCode": "Saisir un code"
+  },
+  "budget": {
+    "deploys": "Déploiements aujourd'hui : {{used}} sur {{cap}}",
+    "deletes": "Suppressions aujourd'hui : {{used}} sur {{cap}}",
+    "noCap": "aucune limite",
+    "save": "Enregistrer les limites"
   }
 }

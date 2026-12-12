@@ -8,6 +8,7 @@ const glass = (name: NavIconName) => <NavGlassIcon name={name} />
 
 export type GlobalTo =
   | '/'
+  | '/launch'
   | '/status'
   | '/incidents'
   | '/apps'
@@ -170,6 +171,12 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         exact: true,
         // Status is reached from the dashboard status strip.
         alsoActive: ['/status'],
+      },
+      {
+        id: 'launch',
+        label: 'Launcher',
+        to: '/launch',
+        icon: glass('LayoutGrid'),
       },
       {
         id: 'projects',

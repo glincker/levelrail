@@ -235,3 +235,30 @@ func (db *DB) DeleteMaintenanceWindow(ctx context.Context, id string) error {
 	}
 	return nil
 }
+
+// Occurrences returns up to limit runs still open at or after from and starting before until,
+// on the same wall clock rules as StateAt.
+func (w MaintenanceWindow) Occurrences(from, until time.Time, limit int) ([]WindowState, error) {
+	sched, err := cronexpr.Parse(w.Cron)
+	if err != nil {
+		return nil, fmt.Errorf("cron: %w", err)
+	}
+	loc, err := time.LoadLocation(w.tz())
+	if err != nil {
+		return nil, fmt.Errorf("timezone %q: %w", w.Timezone, err)
+	}
+	local := from.In(loc)
+	cursor := time.Date(local.Year(), local.Month(), local.Day(), local.Hour(), local.Minute(), local.Second(), 0, time.UTC).Add(-w.Duration)
+	toReal := func(t time.Time) time.Time {
+		return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), 0, loc)
+	}
+	var out []WindowState
+	for len(out) < limit {
+		cursor = sched.Next(cursor)
+		if cursor.IsZero() || !toReal(cursor).Before(until) {
+			break
+		}
+		out = append(out, WindowState{Start: toReal(cursor), End: toReal(cursor.Add(w.Duration))})
+	}
+	return out, nil
+}

@@ -30,14 +30,6 @@ export const ITEM_KINDS: readonly ItemKind[] = [
   'buildCache',
 ]
 
-const FILTERS: readonly StorageFilter[] = [
-  'appData',
-  'images',
-  'buildCache',
-  'containersLogs',
-  'other',
-]
-
 // Server text is shown as is; the other codes are translated by the list.
 export type ReasonCode =
   | 'text'
@@ -64,6 +56,7 @@ export interface StorageItemRow {
   mono: boolean
   bytes: number | null
   ownerApp: string | null
+  ownerDatabase?: string
   reason: ItemReason
   tone: 'neutral' | 'amber'
   protected: boolean
@@ -83,10 +76,6 @@ export interface ItemGroup {
 
 export function parseView(raw: string | undefined): ItemView {
   return raw === 'app' ? 'app' : 'type'
-}
-
-export function parseFilter(raw: string | undefined): StorageFilter | null {
-  return FILTERS.find((f) => f === raw) ?? null
 }
 
 function shortId(id: string): string {
@@ -167,6 +156,7 @@ export function buildItemRows(input: {
       mono: true,
       bytes: v.size_bytes ?? null,
       ownerApp: v.owner_app ?? null,
+      ownerDatabase: v.database,
       reason: volumeReason(v, dbLocked),
       tone: dbLocked ? 'amber' : 'neutral',
       protected: v.protected,
@@ -217,7 +207,8 @@ export function filterRows(
     return (
       r.name.toLowerCase().includes(q) ||
       r.id.toLowerCase().includes(q) ||
-      (r.ownerApp ?? '').toLowerCase().includes(q)
+      (r.ownerApp ?? '').toLowerCase().includes(q) ||
+      (r.ownerDatabase ?? '').toLowerCase().includes(q)
     )
   })
 }

@@ -738,6 +738,15 @@
     "download": "Download file",
     "staticHint": "This is a static site, so the pipeline publishes your built folder with the Levelrail CLI. No image is built."
   },
+  "approvalPrompt": {
+    "title": "Deploy approval",
+    "checking": "Loading the request...",
+    "loadError": "Could not load this request. You may not have access to it.",
+    "decided": "This request has already been decided or has expired.",
+    "body": "Requested by {{name}}. Nothing changes until you choose.",
+    "later": "Later",
+    "close": "Close"
+  },
   "approvalBanner": {
     "approved": "Approved: {{app}} now targets {{image}}.",
     "approveError": "Could not approve.",

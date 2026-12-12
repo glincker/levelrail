@@ -4,6 +4,7 @@
     "time": "日時",
     "actor": "実行者",
     "agent": "エージェント",
+    "noAgent": "なし",
     "client": "クライアント",
     "ability": "権限",
     "method": "メソッド",

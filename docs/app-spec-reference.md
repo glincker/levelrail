@@ -73,6 +73,7 @@ services:
       allow:
         - { host: api.stripe.com, port: 443 }
     dependsOn: [worker]     # start order across sibling services
+    startAfter: ["database:main"] # wait for other apps or databases, also after a reboot
 databases:
   main:
     engine: postgres          # postgres | redis | mysql | mongodb | mariadb | keydb | clickhouse | dragonfly | valkey
@@ -123,6 +124,7 @@ A prebuilt image needs no build block: `image: ghcr.io/your-org/web:1.0` on the 
 | `next` | `Next` | no | none | Next.js options. See [`Next`](#next). |
 | `autoscale` | `Autoscale` | no | none | Scales replicas on CPU, memory or request load between a minimum and maximum. Cannot be combined with `replicas`. See [`Autoscale`](#autoscale). |
 | `dependsOn` | list of string | no | none | Sibling `services:` keys this service waits on: the reconciler does not create this service's container until every named dependency has at least one running container. Start order only, real Docker Compose's own default `depends_on:` semantic (`service_started`), not a wait for the dependency's own readiness or health check. Each entry must name a real sibling service with a single running container (not `static` or `compose`), and a cycle between services fails validation. |
+| `startAfter` | list of string | no | none | `app:<name>` or `database:<name>` entries that must be running and ready before this service starts, including after a server reboot. Only a service that is not already running is held, and only for `apps.start_after_timeout` (default 5 minutes), after which it starts anyway. A cycle is rejected. Omit the field to keep what the dashboard or CLI saved, set `[]` to clear it. |
 | `tolerations` | list of `Toleration` | no | none | Lets the service land on nodes carrying matching taints. Each entry has `key`, `operator` (`Equal` or `Exists`), `value` and `effect` (`NoSchedule`, `PreferNoSchedule`, `NoExecute`). Without a matching entry a tainted node is skipped. |
 | `affinity` | `Affinity` | no | none | Steers placement by node labels and by the workloads on each node: `node_required` and `node_preferred` match node labels, `together` pulls the service next to named workloads, `apart` keeps it away from them. Omitted keeps plain resource-aware placement. |
 | `workload` | string | no | `replicated` | `replicated`, `per-node` or `ordered`. `per-node` runs one replica on every eligible node (a DaemonSet style service). `ordered` is reserved: validation accepts it, but the reconciler does not read it yet, so it still runs as `replicated`. See [`Workload`](#workload). |
@@ -169,6 +171,7 @@ Exactly one of `name` or `hostPath` must be set:
 | `hostPath` | string | conditional | none | An absolute path on the host to bind-mount. Rejected if relative or under a protected system path (see Validation below). |
 | `path` | string | yes | none | The container-side mount path. |
 | `readOnly` | boolean | no | `false` | Mounts read-only inside the container. Only meaningful with `hostPath`; rejected on a named volume. |
+| `requireMount` | boolean | no | `false` | Refuses to start the app while `hostPath` is not on a mounted disk other than the root filesystem, so an unmounted external drive never gets an empty folder. Checked on every reconcile pass (Linux only, a no-op elsewhere); an unmount later raises a not-ready alert without stopping the app. A path with a symlink in it is not followed and fails the check. The container then gets restart policy `no` and Levelrail starts it once the check passes. |
 
 `apps create --file` attaches named volumes only. A `hostPath` entry is refused before the app is created, with a message naming the alternative. For a host bind mount on a new app, use a compose file with `apps deploy-compose <name> --file`, for example `- /srv/cfg:/usr/share/nginx/html:ro` (the `:ro` suffix mounts it read-only).
 

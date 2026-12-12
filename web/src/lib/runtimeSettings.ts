@@ -63,14 +63,64 @@ export function needsConfirm(
   return !(setting.kind === 'bool' && next === true)
 }
 
-/** settingItemId maps a registry key to its locale item id: the segment after the category prefix, camel-cased. */
-export function settingItemId(key: string): string {
-  const rest = key.includes('.') ? key.slice(key.indexOf('.') + 1) : key
-  return rest
+// Several categories reuse a short id; its locale item belongs to one key only.
+export const SHARED_ITEM_OWNERS: Record<string, string> = {
+  enabled: 'cleanup.enabled',
+  interval: 'cleanup.interval',
+  maxBodyBytes: 'api.max_body_bytes',
+  maxConcurrent: 'deploy.max_concurrent',
+  memoryLimitMb: 'builds.memory_limit_mb',
+  statusTimeout: 'games.status_timeout',
+  uploadMaxBytes: 'assets.upload_max_bytes',
+}
+
+function camelId(path: string): string {
+  return path
     .split(/[._-]+/)
     .filter((p) => p !== '')
     .map((p, i) => (i === 0 ? p : p.charAt(0).toUpperCase() + p.slice(1)))
     .join('')
+}
+
+export type SettingUnit =
+  | 'bytes'
+  | 'mb'
+  | 'kbPerSec'
+  | 'percent'
+  | 'seconds'
+  | 'minutes'
+  | 'hours'
+  | 'days'
+  | 'perMinute'
+  | 'perHour'
+
+// Registry keys end in their unit; the first match wins.
+const UNIT_SUFFIXES: [RegExp, SettingUnit][] = [
+  [/_kb_per_sec$/, 'kbPerSec'],
+  [/(_rpm|_per_minute)$/, 'perMinute'],
+  [/_per_hour$/, 'perHour'],
+  [/_bytes$/, 'bytes'],
+  [/_mb$/, 'mb'],
+  [/(_percent|_pct)$/, 'percent'],
+  [/_seconds$/, 'seconds'],
+  [/_minutes$/, 'minutes'],
+  [/_hours$/, 'hours'],
+  [/_days$/, 'days'],
+]
+
+/** settingUnit reads the unit from an int setting's key, or null when it has none. */
+export function settingUnit(setting: RuntimeSetting): SettingUnit | null {
+  if (setting.kind !== 'int') return null
+  return UNIT_SUFFIXES.find(([re]) => re.test(setting.key))?.[1] ?? null
+}
+
+/** settingItemId maps a registry key to its locale item id: the segment after the category prefix, camel-cased. */
+export function settingItemId(key: string): string {
+  const rest = key.includes('.') ? key.slice(key.indexOf('.') + 1) : key
+  const id = camelId(rest)
+  const owner = SHARED_ITEM_OWNERS[id]
+  // A non-owner gets its full-key id, so it never borrows another setting's text.
+  return owner && owner !== key ? camelId(key) : id
 }
 
 export interface RuntimeSettingFilter {

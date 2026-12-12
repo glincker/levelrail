@@ -251,6 +251,7 @@
       "description": "Fires while outbound emails keep failing to send.",
       "action": "Check the email provider's settings and recent delivery errors, then send a test email."
     },
+    "ups_on_battery": {"label": "UPS on battery", "description": "Fires while the UPS reports that the server is running on battery.", "action": "Check the power supply. Ordered stop, when on, acts only once the battery runs low."},
     "cleanup_failing": {
       "label": "Data cleanup failing",
       "description": "Fires while scheduled or manual data cleanup runs keep failing.",

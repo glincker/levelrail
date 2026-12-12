@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ArrowLeftRightGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import {
   environmentListQueryOptions,
   useEnvironments,
@@ -69,6 +70,7 @@ function EnvironmentComparePage() {
   const { a, b } = Route.useSearch()
   const navigate = Route.useNavigate()
   const { data: environments } = useEnvironments(id)
+  const { t } = useTranslation('environments')
 
   return (
     <PageTemplate
@@ -76,17 +78,17 @@ function EnvironmentComparePage() {
       title={
         <span className="flex items-center gap-2">
           <ArrowLeftRightGlassIcon className="size-5 text-muted-foreground" />
-          Compare environments
+          {t('compare.title')}
         </span>
       }
     >
       <Card>
         <CardHeader>
-          <CardTitle>Pick two environments</CardTitle>
+          <CardTitle>{t('compare.pickTitle')}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap items-end gap-3">
           <EnvironmentPicker
-            label="A"
+            label={t('compare.labelA')}
             environments={environments}
             value={a}
             onChange={(value) => {
@@ -94,7 +96,7 @@ function EnvironmentComparePage() {
             }}
           />
           <EnvironmentPicker
-            label="B"
+            label={t('compare.labelB')}
             environments={environments}
             value={b}
             onChange={(value) => {
@@ -107,14 +109,14 @@ function EnvironmentComparePage() {
       {!a || !b ? (
         <EmptyState
           icon={<ArrowLeftRightGlassIcon className="size-6" />}
-          title="Pick two environments to compare"
-          description="Choose an environment for A and B above to see which env var keys drift between them."
+          title={t('compare.pickTitle')}
+          description={t('compare.pickHint')}
         />
       ) : a === b ? (
         <EmptyState
           icon={<ArrowLeftRightGlassIcon className="size-6" />}
-          title="Pick two different environments"
-          description="A and B are the same environment right now; there's nothing to compare."
+          title={t('compare.sameTitle')}
+          description={t('compare.sameHint')}
         />
       ) : (
         <EnvironmentCompareLoaded projectId={id} a={a} b={b} />
@@ -134,6 +136,7 @@ function EnvironmentPicker({
   value: string | undefined
   onChange: (value: string) => void
 }) {
+  const { t } = useTranslation('environments')
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[13px] font-medium text-muted-foreground">
@@ -147,8 +150,8 @@ function EnvironmentPicker({
           }
         }}
       >
-        <SelectTrigger className="w-48">
-          <SelectValue placeholder="Select an environment" />
+        <SelectTrigger className="w-48" aria-label={label}>
+          <SelectValue placeholder={t('compare.selectPlaceholder')} />
         </SelectTrigger>
         <SelectContent>
           {environments.map((env) => (

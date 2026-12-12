@@ -183,7 +183,9 @@
       "ok": "Aucune erreur vue",
       "errors": "Erreurs",
       "unknown": "Inconnu"
-    }
+    },
+    "graphLabel": "Graphe des appels entre applications. Le tableau ci-dessous donne les chiffres.",
+    "edgeSummary": "{{from}} appelle {{to}} : {{state}}"
   },
   "serviceMapLink": "Carte des services"
 }

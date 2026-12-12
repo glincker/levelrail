@@ -76,6 +76,11 @@
     "require_provenance_commit_match": {
       "title": "Require provenance to match the commit",
       "hint": "Git built images whose attestation names another commit are blocked. Images without provenance pass."
+    },
+    "require_recent_backup": {
+      "title": "Exiger une sauvegarde récente",
+      "hint": "Les apps avec un volume ou une base de données rattachée ont besoin d'une sauvegarde réussie dans la fenêtre. Laissez les heures vides pour la valeur du serveur.",
+      "placeholder": "24"
     }
   },
   "save": "Enregistrer la politique",

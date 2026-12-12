@@ -1,0 +1,39 @@
+{
+  "title": "Restore points",
+  "description": "Capture the latest deploys and the backups of every app volume and database together, and roll the whole project back to that moment. Secret values are never stored here.",
+  "labelPlaceholder": "Label, for example before the migration",
+  "create": "Create restore point",
+  "creating": "Creating",
+  "empty": "No restore points yet.",
+  "restore": "Restore",
+  "restoring": "Restoring",
+  "delete": "Delete restore point",
+  "restoreTitle": "Restore this project?",
+  "restoreDescription": "Every app, database and volume in the point is returned to the moment it was taken.",
+  "restoreStops": "The project is stopped while it is restored, then started again.",
+  "restoreSafety": "A safety restore point is taken first, so this restore can itself be undone.",
+  "items_one": "{{count}} item",
+  "items_other": "{{count}} items",
+  "restoreStatus": "Restore {{status}}",
+  "status": {
+    "running": "Running",
+    "ready": "Ready",
+    "partial": "Partial",
+    "failed": "Failed",
+    "succeeded": "Done"
+  },
+  "schedule": {
+    "title": "Scheduled restore points",
+    "enabled": "Schedule enabled",
+    "interval": "How often",
+    "preset": {
+      "hourly": "Every hour",
+      "daily": "Every day at 03:00",
+      "weekly": "Every Sunday at 03:00"
+    },
+    "keep": "Keep",
+    "save": "Save schedule",
+    "next": "Next run {{when}}",
+    "lastFailed": "Last run failed: {{error}}"
+  }
+}

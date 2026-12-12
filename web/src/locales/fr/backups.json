@@ -179,7 +179,8 @@
     "protectEverything": "Tout protéger",
     "lastVerified": "Dernière restauration vérifiée",
     "nextRun": "Prochaine exécution",
-    "storage": "Stockage utilisé"
+    "storage": "Stockage utilisé",
+    "singleCopy": "Une seule copie"
   },
   "coverage": {
     "state": {
@@ -192,7 +193,19 @@
     "lastBackup": "Dernière sauvegarde",
     "lastRestore": "Restauration vérifiée",
     "nextRun": "Prochaine exécution",
-    "size": "Taille"
+    "size": "Taille",
+    "copies": "Copies",
+    "lastDrill": "Dernier test",
+    "unknownPlace": "Destination inconnue",
+    "copyStatus": {
+      "pending": "{{name}} : en attente",
+      "copying": "{{name}} : copie en cours",
+      "failed": "{{name}} : échec de la copie"
+    },
+    "drill": {
+      "passed": "Réussi {{date}}",
+      "failed": "Échoué {{date}}"
+    }
   },
   "row": {
     "kind": {
@@ -477,7 +490,12 @@
     "truncated": "Liste tronquée. Ouvrez un sous-répertoire pour voir le reste.",
     "download": "Télécharger {{name}}",
     "delete": "Supprimer {{name}}",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "edit": "Modifier {{name}}",
+    "editing": "Modification de /{{path}}",
+    "editorLabel": "Contenu de {{path}}",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
   },
   "composeDb": {
     "title": "Sauvegardes de bases de données",
@@ -837,5 +855,21 @@
         "three": "Enregistrez-le comme partage réseau, puis testez-le."
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "Base de données SQLite",
+    "pathLabel": "Fichier de base de données",
+    "pathHint": "Chemin dans le volume. Les sauvegardes planifiées copient ce fichier de manière cohérente.",
+    "savePath": "Enregistrer le chemin",
+    "saved": "Enregistré.",
+    "toggle": "Copier souvent en cas de modification",
+    "toggleHint": "Copie aussi la base entre les sauvegardes planifiées, uniquement si elle a changé.",
+    "lossWindow_one": "Une restauration peut perdre jusqu'à {{count}} minute d'écritures.",
+    "lossWindow_other": "Une restauration peut perdre jusqu'à {{count}} minutes d'écritures.",
+    "lastCopy": "Dernière copie",
+    "noCopy": "Aucune copie pour l'instant",
+    "size": "Taille",
+    "lastError": "La dernière copie a échoué : {{error}}",
+    "lossWindow_many": "Une restauration peut perdre jusqu'à {{count}} minutes d'écritures."
   }
 }

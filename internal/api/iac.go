@@ -81,8 +81,12 @@ func (rt *Router) belowRootOpts(r *http.Request, opts iac.Options) iac.Options {
 }
 
 func (rt *Router) iacDoer(r *http.Request) iac.Doer {
+	return &loopbackDoer{h: rt.loopbackHandler(), orig: r}
+}
+
+func (rt *Router) loopbackHandler() http.Handler {
 	rt.iac.once.Do(func() { rt.iac.h = rt.Handler() })
-	return &loopbackDoer{h: rt.iac.h, orig: r}
+	return rt.iac.h
 }
 
 func decodeIaCRequest(w http.ResponseWriter, r *http.Request) (iacRequest, bool) {

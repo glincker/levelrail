@@ -183,7 +183,9 @@
       "ok": "エラー未検出",
       "errors": "エラー",
       "unknown": "不明"
-    }
+    },
+    "graphLabel": "アプリ間の呼び出しグラフです。数値は下の表にあります。",
+    "edgeSummary": "{{from}} が {{to}} を呼び出し: {{state}}"
   },
   "serviceMapLink": "サービスマップ"
 }

@@ -104,5 +104,10 @@
     "channelName": "Owner email",
     "done": "Email alerts are on",
     "failed": "Could not set up email alerts"
+  },
+  "preview": {
+    "title": "{{label}} in the last 24 hours",
+    "threshold": "Threshold {{value}}",
+    "crossed": "{{count}} of {{total}} points crossed the threshold"
   }
 }

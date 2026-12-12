@@ -1,4 +1,5 @@
 {
+  "shareOfBusiest": "{{name}}: proporción respecto a la fila con más tráfico",
   "title": "Tráfico",
   "subtitle": "Tasa, errores y duración de las peticiones servidas por el ingress, sin cambios en la app.",
   "windowLabel": "Ventana de tiempo",

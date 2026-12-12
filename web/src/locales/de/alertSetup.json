@@ -104,5 +104,10 @@
     "channelName": "E-Mail des Besitzers",
     "done": "E-Mail-Alarme sind aktiv",
     "failed": "E-Mail-Alarme konnten nicht eingerichtet werden"
+  },
+  "preview": {
+    "title": "{{label}} in den letzten 24 Stunden",
+    "threshold": "Schwellwert {{value}}",
+    "crossed": "{{count}} von {{total}} Punkten haben den Schwellwert überschritten"
   }
 }

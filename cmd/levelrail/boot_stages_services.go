@@ -562,6 +562,9 @@ func (s *bootState) startReconciler() {
 			domain, confirmed, keep, hosts := s.apiRouter.PreviewWildcardState(c)
 			return ingressreconcile.PreviewWildcardState{Domain: domain, Confirmed: confirmed, Keep: keep, Hosts: hosts}
 		},
+		lanDomain: func(c context.Context) string {
+			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressLANDomain)
+		},
 		fallbackCerts: func(c context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressFallbackCerts)
 		},
@@ -583,10 +586,14 @@ func (s *bootState) startReconciler() {
 		devicesGrant: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyTemplatesCapDevices)
 		},
+		startAfterTimeout: func(c context.Context) time.Duration {
+			return s.apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyAppsStartAfterTimeout)
+		},
 		dependsOnTimeout: func(c context.Context) time.Duration {
 			return s.apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyComposeDependsOnTimeout)
 		},
 	}
+	startUPS(ctx, s.apiRouter, sourceDeps)
 	s.setupDNS01Check()
 	sourceDeps.lanes = reconcile.NewLanes()
 	sourceDeps.spreadNodes = s.spreadNodes

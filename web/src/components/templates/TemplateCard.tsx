@@ -4,6 +4,7 @@ import {
   DatabaseGlassIcon,
   RocketGlassIcon,
   ServerGlassIcon,
+  StarGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,6 +12,7 @@ import { ResourceBanner } from '@/components/ui/resource-card'
 import { cn } from '@/lib/utils'
 import { formatBytes } from '../../lib/format'
 import { memoryTier } from '../../lib/templateCatalogView'
+import { useTemplateFavorites } from '../../queries/templateFavorites'
 import { categoryStyle } from '../../lib/templateCategoryStyle'
 import { STARTER_STACKS } from '../../lib/templateStacks'
 import type { ServiceTemplateListItem } from '../../queries/serviceTemplates'
@@ -55,6 +57,32 @@ function MemoryChip({ bytes }: { bytes: number }) {
   )
 }
 
+function FavoriteButton({ template }: { template: ServiceTemplateListItem }) {
+  const { t } = useTranslation('templates')
+  const { doc, toggle } = useTemplateFavorites()
+  if (!doc) return null
+  const starred = doc.favorites.includes(template.id)
+  return (
+    <button
+      type="button"
+      aria-pressed={starred}
+      aria-label={t('marketplace.card.favorite', { name: template.name })}
+      title={t('marketplace.card.favorite', { name: template.name })}
+      onClick={() => {
+        toggle(template.id)
+      }}
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-md p-1.5 pointer-coarse:min-h-10 pointer-coarse:min-w-10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+        starred
+          ? 'bg-primary/10 text-tone-warning'
+          : 'text-foreground/40 hover:text-foreground',
+      )}
+    >
+      <StarGlassIcon size="1.4em" aria-hidden="true" />
+    </button>
+  )
+}
+
 function DeployButton({
   template,
   onDeployNow,
@@ -91,8 +119,14 @@ function DeployButton({
 function Chips({ template }: { template: ServiceTemplateListItem }) {
   const { t } = useTranslation('templates')
   const services = STARTER_STACKS[template.id]?.services ?? 0
+  const { doc } = useTemplateFavorites()
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {doc?.recent.includes(template.id) && (
+        <Badge variant="outline" className="text-xs">
+          {t('marketplace.card.recent')}
+        </Badge>
+      )}
       {template.verified && <TemplateVerifiedBadge className="text-xs" />}
       {services > 1 && (
         <Badge variant="outline" className="text-xs">
@@ -184,6 +218,7 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
         <div className="hidden shrink-0 sm:block">
           <Chips template={template} />
         </div>
+        <FavoriteButton template={template} />
         {isCustom ? (
           <DeleteCustomTemplateDialog id={template.id} name={template.name} />
         ) : null}
@@ -199,6 +234,7 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
       <ResourceBanner seed={template.category} className="h-8" />
       <div className="flex items-start gap-2 px-4">
         <div className="min-w-0 flex-1">{heading}</div>
+        <FavoriteButton template={template} />
         {isCustom ? (
           <DeleteCustomTemplateDialog id={template.id} name={template.name} />
         ) : null}

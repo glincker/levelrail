@@ -247,6 +247,7 @@ type Pipeline struct {
 	autoscaleCeiling int
 	canaryPolicies   CanaryPolicyStore  // nil is valid: strategy: canary and canary: are then ignored
 	rolloutPolicies  RolloutPolicyStore // nil is valid: rollout: is then ignored
+	startAfter       StartAfterStore    // nil is valid: startAfter: is then ignored
 	jobs             JobStore           // nil is valid: the jobs: list is then ignored
 
 	buildCache BuildCacheProvider // nil is valid: builds use only the local and registry caches

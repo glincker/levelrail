@@ -7,6 +7,7 @@ import {
   DownloadGlassIcon,
   FileGlassIcon,
   FolderGlassIcon,
+  PencilGlassIcon,
   TrashGlassIcon,
   UploadGlassIcon,
 } from '@thesvg/ui-react'
@@ -19,6 +20,10 @@ import {
   volumeFileDownloadURL,
 } from '../queries/volumeFiles'
 import type { AppVolume } from '../types/appDetail'
+import { VolumeFileEditor } from './VolumeFileEditor'
+
+// Text edits go through the whole-file PUT, so keep them to small files.
+const EDIT_MAX_BYTES = 256 * 1024
 
 function parentOf(dir: string): string {
   const parts = dir.split('/').filter(Boolean)
@@ -35,6 +40,7 @@ function FilesBrowser({
   const { t } = useTranslation('backups')
   const [dir, setDir] = useState('')
   const [confirming, setConfirming] = useState<string | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const { data, isLoading, error } = useVolumeFiles(appName, volumeName, dir)
   const upload = useUploadVolumeFile(appName, volumeName)
@@ -85,6 +91,14 @@ function FilesBrowser({
           {failure.message}
         </p>
       ) : null}
+      {editing ? (
+        <VolumeFileEditor
+          appName={appName}
+          volumeName={volumeName}
+          path={editing}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
       {isLoading ? (
         <p className="text-sm text-muted-foreground">
           {t('volumeFiles.loading')}
@@ -129,6 +143,16 @@ function FilesBrowser({
                   >
                     <DownloadGlassIcon aria-hidden className="size-5" />
                   </a>
+                  {e.size <= EDIT_MAX_BYTES ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={t('volumeFiles.edit', { name: e.name })}
+                      onClick={() => setEditing(e.path)}
+                    >
+                      <PencilGlassIcon size="1.4em" aria-hidden />
+                    </Button>
+                  ) : null}
                   <Button
                     variant={confirming === e.path ? 'destructive' : 'ghost'}
                     size="sm"
@@ -163,13 +187,15 @@ function FilesBrowser({
 export function AppVolumeFilesSection({
   appName,
   volumes,
+  initialVolume = '',
 }: {
   appName: string
   volumes: AppVolume[] | null | undefined
+  initialVolume?: string
 }) {
   const { t } = useTranslation('backups')
   const list = volumes ?? []
-  const [picked, setPicked] = useState('')
+  const [picked, setPicked] = useState(initialVolume)
   if (list.length === 0) return null
   const current = list.find((v) => v.name === picked) ?? list[0]
   if (!current) return null

@@ -1,4 +1,5 @@
 {
+  "shareOfBusiest": "{{name}}：占最繁忙行的比例",
   "title": "流量",
   "subtitle": "通过入口提供服务的请求的速率、错误和耗时，无需改动应用。",
   "windowLabel": "时间范围",

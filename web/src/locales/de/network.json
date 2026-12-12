@@ -183,7 +183,9 @@
       "ok": "Keine Fehler gesehen",
       "errors": "Fehler",
       "unknown": "Unbekannt"
-    }
+    },
+    "graphLabel": "Diagramm der Aufrufe zwischen Apps. Die Zahlen stehen in der Tabelle darunter.",
+    "edgeSummary": "{{from}} ruft {{to}} auf: {{state}}"
   },
   "serviceMapLink": "Service-Karte"
 }

@@ -35,6 +35,7 @@ import (
 // per the project's Docker Engine API only rule.
 type Client struct {
 	volSizes volumeSizeCache
+	devices  sync.Map
 
 	cli *dockerclient.Client
 
@@ -837,6 +838,34 @@ func buildHostConfig(spec ContainerSpec, portBindings nat.PortMap) *container.Ho
 	return hostConfig
 }
 
+// DeviceInspector reports the device nodes a container was created with.
+type DeviceInspector interface {
+	InspectDevices(ctx context.Context, id string) ([]string, error)
+}
+
+// InspectDevices returns the in-container paths of HostConfig.Devices. They are fixed
+// for a container's lifetime, so each ID is read once.
+func (c *Client) InspectDevices(ctx context.Context, id string) ([]string, error) {
+	if v, ok := c.devices.Load(id); ok {
+		return v.([]string), nil
+	}
+	resp, err := c.cli.ContainerInspect(ctx, id)
+	if cerrdefs.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("docker: inspect devices of %q: %w", id, err)
+	}
+	var out []string
+	if resp.HostConfig != nil {
+		for _, d := range resp.HostConfig.Devices {
+			out = append(out, d.PathInContainer)
+		}
+	}
+	c.devices.Store(id, out)
+	return out, nil
+}
+
 // toDeviceMapping parses "host[:container[:perms]]"; perms default to rwm.
 func toDeviceMapping(d string) container.DeviceMapping {
 	parts := strings.SplitN(d, ":", 3)
@@ -1454,12 +1483,16 @@ func (c *Client) Events(ctx context.Context) (<-chan Event, <-chan error) {
 				if action == "" || isHolderEvent(msg.Actor.Attributes) {
 					continue // not a lifecycle action a controller needs
 				}
-				select {
-				case out <- Event{
+				ev := Event{
 					Action:        action,
 					ContainerName: msg.Actor.Attributes["name"],
 					Time:          eventTime(msg),
-				}:
+				}
+				if code, err := strconv.Atoi(msg.Actor.Attributes["exitCode"]); err == nil && action == EventDie {
+					ev.ExitCode, ev.HasExitCode = code, true
+				}
+				select {
+				case out <- ev:
 				case <-ctx.Done():
 					return
 				}

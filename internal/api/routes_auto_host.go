@@ -10,6 +10,11 @@ func (rt *Router) registerAutoHostRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/expiry", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppExpiry))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/expiry", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppExpiry))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/expiry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleClearAppExpiry))
+	mux.HandleFunc("GET /api/v1/apps/{name}/start-after", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppStartAfter))
+	mux.HandleFunc("GET /api/v1/apps/{name}/devices", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppDevices))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/devices", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleGrantAppDevice))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/devices", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRevokeAppDevice))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/start-after", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppStartAfter))
 	mux.HandleFunc("GET /api/v1/apps/{name}/restart-schedule", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppRestartSchedule))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/restart-schedule", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetAppRestartSchedule))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/restart-schedule", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleClearAppRestartSchedule))
@@ -17,4 +22,5 @@ func (rt *Router) registerAutoHostRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/auto-host", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetAppAutoHost))
 	mux.HandleFunc("GET /api/v1/certificates/budget", rt.requireAbility(AbilityRead, rt.handleGetCertBudget))
 	mux.HandleFunc("GET /api/v1/doctor/reachability", rt.requireAbility(AbilityRead, rt.handleDoctorReachability))
+	mux.HandleFunc("GET /api/v1/doctor/host-readiness", rt.requireAbility(AbilityRoot, rt.handleDoctorHostReadiness))
 }

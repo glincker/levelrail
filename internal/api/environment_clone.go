@@ -320,6 +320,16 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusConflict, "compose app name conflicts: "+strings.Join(stackConflicts, "; ")+"; choose another environment name")
 		return
 	}
+	// Checked before anything is created so a refusal leaves no partial environment.
+	gate := make([]store.DesiredService, 0, len(source))
+	for _, svc := range source {
+		c := cloneDesiredService(svc, newNames[svc.Name], nil)
+		c.ProjectID, c.EnvironmentID = env.ProjectID, ""
+		gate = append(gate, c)
+	}
+	if !rt.policyGateNewApps(w, r, gate) {
+		return
+	}
 	// Every new name is locked up front in one sorted pass, so two clones never wait on each other.
 	defer lockCloneNames(newNames, stacks)()
 	created, err := rt.createClonedStacks(r.Context(), stacks, env.ProjectID)

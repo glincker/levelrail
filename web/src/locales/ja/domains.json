@@ -314,7 +314,12 @@
       "expiredAgo_other": "{{count}} 日前に期限切れ",
       "fallback": "信頼されない証明書",
       "fallbackHint": "公開証明書を発行できず、一時的なローカル証明書を使用中のため、ブラウザーに警告が表示されます。DNS がこのサーバーを指したら証明書を更新してください。",
-      "expiryLine": "{{date}}、{{days}}"
+      "expiryLine": "{{date}}、{{days}}",
+      "renew": "更新",
+      "renewLabel": "{{domain}} の証明書を更新",
+      "renewTitle": "{{domain}} の証明書を更新しますか?",
+      "renewConsequence": "保存済みの証明書を削除し、新しい証明書を要求します。発行されるまで HTTPS が一時的に失敗することがあります。",
+      "renewRequested": "{{domain}} の更新を要求しました"
     },
     "visibility": {
       "toggle": "{{domain}} の検索エンジンによるインデックスを許可",
@@ -1880,5 +1885,24 @@
     "unavailable": "先にプラットフォームのプライマリドメインを設定してください。サインインページはそこから配信されます。",
     "bypass": "このアプリにはドメイン以外にも開いているポートがあります。そのポートではサインインを求められません。",
     "badgeInherited": "アプリのサインインを継承"
+  },
+  "guestLink": {
+    "title": "ゲストリンク",
+    "description": "このアプリだけに招待します。ダッシュボードにはアクセスできません。",
+    "label": "誰に渡すか",
+    "expires": "有効期間",
+    "duration": {
+      "1d": "1日",
+      "7d": "7日",
+      "30d": "30日"
+    },
+    "create": "リンクを作成",
+    "once": "このリンクは今コピーしてください。再表示はされません。",
+    "copy": "コピー",
+    "copied": "リンクをコピーしました",
+    "until": "{{date}} まで",
+    "revoke": "取り消す",
+    "revokeTitle": "{{label}} のリンクを取り消しますか？",
+    "revokeConsequence": "このリンクを使っている人はすぐにサインアウトされます。"
   }
 }

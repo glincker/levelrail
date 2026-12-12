@@ -18,6 +18,7 @@ import { CordonNodeDialog } from '../CordonNodeDialog'
 import { DeleteNodeDialog } from '../DeleteNodeDialog'
 import { DrainNodeDialog } from '../DrainNodeDialog'
 import { DestroyServerAction } from './DestroyServerAction'
+import { WakeButton } from './WakeButton'
 
 // Same action bar shape as the app page: the common actions inline, Delete
 // behind the overflow menu so it never carries the weight of Drain.
@@ -58,6 +59,7 @@ export function NodeDetailHeader({
               <Badge variant="info">{t('row.thisServer')}</Badge>
             ) : null}
             <ProviderWarningChip node={node} />
+            <WakeButton node={node} />
             <CordonNodeDialog node={node} />
             <DrainNodeDialog node={node} />
             <DestroyServerAction nodeId={node.id} />

@@ -162,6 +162,28 @@ The API is `GET/PUT/DELETE /api/v1/settings/google-cloud-dns`.
 
 Credentials are envelope-encrypted at rest and never returned by GET: responses report only whether a credential is present.
 
+## Trusted HTTPS on your local network
+
+For a home server that should not be reachable from the internet. You need a
+domain whose DNS is managed by a connected [DNS provider](#wildcard-domains-dns-01-providers).
+Pick a subdomain such as `home.example.com`:
+
+```sh
+levelrail-cli domains lan set home.example.com            # preview
+levelrail-cli domains lan set home.example.com --confirm  # apply
+levelrail-cli domains lan status
+```
+
+The same is on the dashboard's ingress settings page. Levelrail creates
+`*.home.example.com` pointing at this server's private address and issues one
+wildcard certificate over DNS-01, so ports 80 and 443 stay closed to the
+internet. Set the apps base domain or the dashboard domain to a name under it to
+serve those on your network. Pass `--address` if the detected address is wrong
+(for example when Levelrail runs in a container).
+
+Some routers drop public DNS answers that contain private addresses (DNS
+rebinding protection). Allow your domain in the router if names do not resolve.
+
 ## Next steps
 
 <CardGroup cols={2}>

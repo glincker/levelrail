@@ -16,7 +16,7 @@ Then [attach it to an app](#attach-a-database-to-an-app) and [take a backup](/da
 
 ## What this covers
 
-Create a Postgres, Redis, Valkey, MySQL, MongoDB, MariaDB, Dragonfly, ClickHouse, Meilisearch, Qdrant, Typesense, or Memcached database from the dashboard, the CLI, or the API. Levelrail runs it, generates its credentials, and can back it up on a schedule. A database is managed like an app, minus the build step and domain routing. It has its own data volume that survives redeploys and its own lifecycle (stop, start, upgrade, restore).
+Create a Postgres, Redis, Valkey, MySQL, MongoDB, MariaDB, Dragonfly, ClickHouse, Meilisearch, Qdrant, Typesense, Memcached, or NATS JetStream database from the dashboard, the CLI, or the API. Levelrail runs it, generates its credentials, and can back it up on a schedule. A database is managed like an app, minus the build step and domain routing. It has its own data volume that survives redeploys and its own lifecycle (stop, start, upgrade, restore).
 
 | I want to | Go to |
 | --- | --- |
@@ -110,6 +110,7 @@ A failed step marks every later step as skipped. Retry starts a new attempt; the
 | Qdrant | `qdrant` | `v1.19` | off; switch with `PUT /api/v1/databases/{name}/tls` |
 | Typesense | `typesense` | `30.2` | off; switch with `PUT /api/v1/databases/{name}/tls` |
 | Memcached | `memcached` | `1.6` | no |
+| NATS JetStream | `nats` | `2.15-alpine` | off; switch with `PUT /api/v1/databases/{name}/tls` |
 
 Valkey is a Redis-protocol fork (`valkey/valkey` image, tags such as `7`, `8`, `9`). It runs exactly like Redis here: passwordless on the private network, RDB snapshots on `/data`, the same backup, restore and verify path, the key-value viewer, and the same `redis://` connection URL for apps.
 
@@ -145,6 +146,22 @@ The plain and pgvector images are built on different Debian releases, so a datab
 
 - Plain to pgvector: `databases major-upgrade <name> --version 17-pgvector` (dump and restore, works for the same major too), or restore a backup into a new database with `--version 17-pgvector`.
 - pgvector back to plain: refused.
+
+### NATS JetStream
+
+<Warning>
+Not yet live-verified. The reconciler, connection values, backup and restore paths were tested against a fake Docker client only. Run a backup and restore it on a scratch database before relying on them.
+</Warning>
+
+A message broker with JetStream (durable streams) on the `nats` image. Only pinned `-alpine` tags are accepted, such as `2.15-alpine`, and downgrades are refused. Authentication is always on: the user is the database name and the password is generated and stored encrypted like other database credentials. The server refuses to start without one. It is private by default.
+
+Apps get `NATS_URL` (`nats://<user>:<password>@<host>:4222`, or `tls://` with TLS on), `NATS_USER`, `NATS_PASSWORD`, `NATS_HOST` and `NATS_PORT`. There is no `database` field. With TLS on the certificate is self-signed, so give clients the `tls_ca` value.
+
+A backup is a gzip tar of the JetStream directory taken while the server runs. Messages published during the copy can be missing, so pause publishers when you need an exact copy. A restore unpacks the archive next to the live store, then restarts the server, which swaps it in. Backup drills and database branches are not available for NATS.
+
+```bash
+levelrail-cli databases create --name events --engine nats --version 2.15-alpine
+```
 
 ### Search, vector and cache engines
 
@@ -214,7 +231,7 @@ This flow attaches at most one database per app. If an app needs more than one, 
 | `env_var` | no | `DATABASE_URL` | Env var the value is injected as. |
 | `field` | no | `url` | The full connection string. Others: `host`, `port`, `username`, `password`, `database`. |
 
-Fields are validated against the engine before saving: Redis, Valkey, KeyDB, Dragonfly, Meilisearch, Qdrant, Typesense, and Memcached do not support `username` or `database`, and Memcached has no `password`. `DELETE /api/v1/apps/{name}/database` stops injecting the env var into newly created containers and does not touch containers already running.
+Fields are validated against the engine before saving: Redis, Valkey, KeyDB, Dragonfly, Meilisearch, Qdrant, Typesense, and Memcached do not support `username` or `database`, and Memcached has no `password`. NATS has no `database`. `DELETE /api/v1/apps/{name}/database` stops injecting the env var into newly created containers and does not touch containers already running.
 
 On the dashboard, use the **Database** card on the app's Overview page. Its "Env var / field options" disclosure covers anything past the URL default.
 

@@ -32,6 +32,7 @@ type BindMount struct {
 	HostPath      string
 	ContainerPath string
 	ReadOnly      bool
+	RequireMount  bool
 }
 
 // Port is an extra host-published port.
@@ -440,6 +441,15 @@ func writeService(b *strings.Builder, s Service, vars []envVar) {
 				spec += ":ro"
 			}
 			fmt.Fprintf(b, "      - %s\n", ys(spec))
+		}
+		var req []string
+		for _, m := range bm {
+			if m.RequireMount {
+				req = append(req, ys(m.HostPath))
+			}
+		}
+		if len(req) > 0 {
+			fmt.Fprintf(b, "    x-levelrail-require-mount: [%s]\n", strings.Join(req, ", "))
 		}
 	}
 	if s.Health != nil {

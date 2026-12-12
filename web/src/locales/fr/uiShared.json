@@ -25,6 +25,12 @@
     "refresh": "Actualiser"
   },
   "logToolbar": {
+    "strip": {
+      "label": "Erreurs et avertissements dans ces lignes",
+      "bar": "Lignes {{from}} à {{to}} : erreurs {{errors}}, avertissements {{warnings}}. Y aller.",
+      "errors": "Erreurs {{n}}",
+      "warnings": "Avertissements {{n}}"
+    },
     "level": "Niveau de log",
     "levels": {
       "all": "Tous",

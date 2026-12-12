@@ -1719,6 +1719,54 @@ func (c *Client) SetAppLoginGate(ctx context.Context, name string, req SetAppLog
 	return out, err
 }
 
+// GuestLinkResource mirrors one entry of /api/v1/apps/{name}/guest-links.
+type GuestLinkResource struct {
+	ID         string     `json:"id"`
+	App        string     `json:"app"`
+	Label      string     `json:"label"`
+	CreatedBy  string     `json:"created_by"`
+	CreatedAt  time.Time  `json:"created_at"`
+	ExpiresAt  time.Time  `json:"expires_at"`
+	RevokedAt  *time.Time `json:"revoked_at,omitempty"`
+	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
+	Status     string     `json:"status"`
+}
+
+// CreateGuestLinkRequest is the POST body; ExpiresIn is required.
+type CreateGuestLinkRequest struct {
+	Label     string `json:"label"`
+	ExpiresIn string `json:"expires_in"`
+}
+
+// CreatedGuestLink carries the secret URL, returned only once.
+type CreatedGuestLink struct {
+	GuestLinkResource
+	URL string `json:"url"`
+}
+
+func guestLinksPath(name string) string {
+	return "/api/v1/apps/" + PathEscape(name) + "/guest-links"
+}
+
+// ListGuestLinks calls GET /api/v1/apps/{name}/guest-links.
+func (c *Client) ListGuestLinks(ctx context.Context, name string) ([]GuestLinkResource, error) {
+	var out []GuestLinkResource
+	err := c.do(ctx, http.MethodGet, guestLinksPath(name), nil, &out)
+	return out, err
+}
+
+// CreateGuestLink calls POST /api/v1/apps/{name}/guest-links.
+func (c *Client) CreateGuestLink(ctx context.Context, name string, req CreateGuestLinkRequest) (CreatedGuestLink, error) {
+	var out CreatedGuestLink
+	err := c.do(ctx, http.MethodPost, guestLinksPath(name), req, &out)
+	return out, err
+}
+
+// RevokeGuestLink calls DELETE /api/v1/apps/{name}/guest-links/{id}.
+func (c *Client) RevokeGuestLink(ctx context.Context, name, id string) error {
+	return c.do(ctx, http.MethodDelete, guestLinksPath(name)+"/"+PathEscape(id), nil, nil)
+}
+
 func domainAuthGatePath(name, domain string) string {
 	return "/api/v1/apps/" + PathEscape(name) + "/domains/" + PathEscape(domain) + "/auth-gate"
 }
@@ -5548,4 +5596,36 @@ type GitHubAppPendingInstallationResource struct {
 	InstallationID int64  `json:"installation_id"`
 	AccountLogin   string `json:"account_login"`
 	AccountType    string `json:"account_type"`
+}
+
+// NodeWakeResource is GET /api/v1/nodes/{id}/wake.
+type NodeWakeResource struct {
+	NodeID     string `json:"node_id"`
+	MAC        string `json:"mac"`
+	Broadcast  string `json:"broadcast,omitempty"`
+	LastWakeAt string `json:"last_wake_at,omitempty"`
+	CameUpAt   string `json:"came_up_at,omitempty"`
+	Configured bool   `json:"configured"`
+	Online     bool   `json:"online"`
+}
+
+// GetNodeWake calls GET /api/v1/nodes/{id}/wake.
+func (c *Client) GetNodeWake(ctx context.Context, id string) (NodeWakeResource, error) {
+	var out NodeWakeResource
+	err := c.do(ctx, http.MethodGet, nodePath(id)+"/wake", nil, &out)
+	return out, err
+}
+
+// SetNodeWake calls PUT /api/v1/nodes/{id}/wake; an empty mac removes the settings.
+func (c *Client) SetNodeWake(ctx context.Context, id, mac, broadcast string) (NodeWakeResource, error) {
+	var out NodeWakeResource
+	err := c.do(ctx, http.MethodPut, nodePath(id)+"/wake", map[string]string{"mac": mac, "broadcast": broadcast}, &out)
+	return out, err
+}
+
+// WakeNode calls POST /api/v1/nodes/{id}/wake.
+func (c *Client) WakeNode(ctx context.Context, id string) (NodeWakeResource, error) {
+	var out NodeWakeResource
+	err := c.do(ctx, http.MethodPost, nodePath(id)+"/wake", nil, &out)
+	return out, err
 }

@@ -183,7 +183,9 @@
       "ok": "未发现错误",
       "errors": "有错误",
       "unknown": "未知"
-    }
+    },
+    "graphLabel": "应用间调用关系图。具体数值见下方表格。",
+    "edgeSummary": "{{from}} 调用 {{to}}：{{state}}"
   },
   "serviceMapLink": "服务地图"
 }

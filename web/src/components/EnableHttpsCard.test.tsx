@@ -155,4 +155,19 @@ describe('EnableHttpsCard', () => {
       screen.getByRole('button', { name: 'Try again' }),
     ).toBeInTheDocument()
   })
+
+  it('lights DNS and ports, and says not checked without a result', async () => {
+    stubStatus({
+      state: 'off',
+      suggested_domain: '203-0-113-5.sslip.io',
+      staging: false,
+      dns_ok: true,
+      preflight: [{ port: 80, reachable: false }],
+    })
+    renderCard()
+    expect(await screen.findByText('Passed')).toBeInTheDocument()
+    expect(screen.getByText('No answer')).toBeInTheDocument()
+    expect(screen.getByText('Not checked')).toBeInTheDocument()
+    expect(screen.getByText(/Open TCP 80/)).toBeInTheDocument()
+  })
 })

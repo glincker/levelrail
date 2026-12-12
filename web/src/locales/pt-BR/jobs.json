@@ -15,7 +15,8 @@
     "lastRun": "Última execução",
     "nextRun": "Próxima execução",
     "enabled": "Ativado",
-    "actions": "Ações"
+    "actions": "Ações",
+    "recent": "Execuções recentes"
   },
   "mode": {
     "fresh": "Container novo",
@@ -316,5 +317,9 @@
     "hint": "Executa sempre que o job escolhido deste app é concluído com sucesso.",
     "after": "Após {{name}}",
     "onSuccess": "Após sucesso"
+  },
+  "dots": {
+    "label": "Execuções recentes de {{name}}",
+    "run": "{{status}}, {{time}}. Ver log"
   }
 }

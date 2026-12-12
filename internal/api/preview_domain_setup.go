@@ -327,22 +327,27 @@ func (rt *Router) previewDomainCertState(ctx context.Context, domain string) str
 
 // auditPreviewDomain writes a named audit row for a preview domain change.
 func (rt *Router) auditPreviewDomain(r *http.Request, action, domain string, status int) {
+	rt.auditNamedChange(r, action, previewDomainAuditPath+"#"+domain, status)
+}
+
+// auditNamedChange writes a root audit row under a named action.
+func (rt *Router) auditNamedChange(r *http.Request, action, path string, status int) {
 	if rt.auditLog == nil {
 		return
 	}
 	a := rt.accessActor(r)
 	id, err := store.NewAuditEntryID()
 	if err != nil {
-		rt.logger.Warn("api: preview domain audit id failed", slog.String("error", err.Error()))
+		rt.logger.Warn("api: audit id failed", slog.String("error", err.Error()))
 		return
 	}
 	entry := store.AuditEntry{
 		ID: id, ActorType: a.kind, ActorID: a.id, ActorName: a.name,
-		Ability: AbilityRoot, Method: r.Method, Path: previewDomainAuditPath + "#" + domain, StatusCode: status,
+		Ability: AbilityRoot, Method: r.Method, Path: path, StatusCode: status,
 		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
 		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: action,
 	}
 	if err := rt.auditLog.SaveAuditEntry(r.Context(), entry); err != nil && !errors.Is(err, context.Canceled) {
-		rt.logger.Warn("api: preview domain audit save failed", slog.String("error", err.Error()))
+		rt.logger.Warn("api: audit save failed", slog.String("error", err.Error()))
 	}
 }

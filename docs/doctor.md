@@ -66,6 +66,7 @@ One or more checks failed. See above.
 | `GET /api/v1/system/doctor/stream` | Server-sent events, one `check` event per finished check, then `fixes` and `done` |
 | `POST /api/v1/system/doctor/checks/{id}/run` | Re-run one check |
 | `POST /api/v1/fixes/{id}/apply` | Apply a fix (root, audit logged) |
+| `GET /api/v1/doctor/host-readiness` | Host kernel settings, clock sync and OS support date (root, read only) |
 
 ## Checks
 
@@ -106,6 +107,10 @@ One or more checks failed. See above.
 | | `agent_version_skew` | Agents older than the minimum this control plane supports |
 | | `wireguard`, `udp_port`, `public_address` | Mesh readiness, only when a remote node exists |
 | Hardware | GPU and network share checks | GPU attach and placement, NAS client tools |
+
+### Host readiness
+
+Linux hosts only; other platforms skip these checks. `host_readiness` reads `vm.max_map_count`, `fs.inotify.max_user_watches`, `fs.inotify.max_user_instances`, the clock sync marker and the OS release against a support date table. Search engines such as OpenSearch need `vm.max_map_count` of 262144, and file sync apps need many inotify watches. The check only shows the command to run, for example `sudo sysctl -w vm.max_map_count=262144` plus a line in `/etc/sysctl.d/`; it never changes the host. The floors are runtime settings under `doctor.host_*`. A template that sets `host_requirements` also shows a warning in the install response (`host_warnings`) when the local host does not meet them; the install still goes ahead.
 
 Fixes never delete user data or volumes. The cleanup fix removes only unreferenced Docker data and keeps rollback targets; anything destructive is a manual step.
 

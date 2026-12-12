@@ -588,11 +588,13 @@
     "nav": {
       "update-center": "Central de atualizações",
       "build-server": "Servidor de build",
+      "launch": "Lançador",
       "dashboard": "Painel",
       "incidents": "Incidentes",
       "status": "Status",
       "apps": "Apps",
       "deployments": "Deploys",
+      "schedules": "Agendamentos",
       "projects": "Projetos",
       "templates": "Templates",
       "tags": "Tags",
@@ -1162,7 +1164,9 @@
       "imageRetention": "Apaga imagens antigas deste app, mantendo a quantidade escolhida.",
       "appExpiry": "Para o app na data escolhida e o apaga após um período de carência.",
       "restartSchedule": "Reinicia o app em um agendamento cron ou por intervalo.",
-      "ciTemplates": "Entrega um arquivo de pipeline pronto para o seu CI."
+      "ciTemplates": "Entrega um arquivo de pipeline pronto para o seu CI.",
+      "startAfter": "Aguarda outros apps ou bancos de dados antes de iniciar este app.",
+      "devices": "Dá ao app um rádio USB, uma câmera ou um nó de renderização de GPU."
     }
   },
   "cardSkeleton": {
@@ -1793,5 +1797,14 @@
       "title": "Decisões pausadas, motor reiniciando",
       "body": "As alocações existentes permanecem como estão. Nenhum node é esvaziado e nenhuma nova alocação remota é feita até que o motor externo volte."
     }
+  },
+  "calendarFeed": {
+    "title": "Feed de calendário",
+    "description": "Janelas de manutenção e expiração de certificados em qualquer aplicativo de calendário.",
+    "create": "Criar link",
+    "replace": "Novo link",
+    "revoke": "Revogar",
+    "linkLabel": "Link do feed de calendário",
+    "shownOnce": "Copie agora, ele é exibido apenas uma vez. Qualquer pessoa com este link pode ler seu feed."
   }
 }

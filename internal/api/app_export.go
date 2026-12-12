@@ -163,7 +163,7 @@ func (rt *Router) exportInput(ctx context.Context, appName string, svcs []store.
 			e.Volumes = append(e.Volumes, appexport.Volume{Name: v.Name, ContainerPath: v.ContainerPath})
 		}
 		for _, m := range s.BindMounts {
-			e.BindMounts = append(e.BindMounts, appexport.BindMount{HostPath: m.HostPath, ContainerPath: m.ContainerPath, ReadOnly: m.ReadOnly})
+			e.BindMounts = append(e.BindMounts, appexport.BindMount{HostPath: m.HostPath, ContainerPath: m.ContainerPath, ReadOnly: m.ReadOnly, RequireMount: m.RequireMount})
 		}
 		for _, p := range s.PublishedPorts {
 			e.Ports = append(e.Ports, appexport.Port{HostPort: p.HostPort, ContainerPort: p.ContainerPort, Protocol: p.Protocol})

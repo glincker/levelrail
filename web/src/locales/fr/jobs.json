@@ -15,7 +15,8 @@
     "lastRun": "Dernière exécution",
     "nextRun": "Prochaine exécution",
     "enabled": "Activé",
-    "actions": "Actions"
+    "actions": "Actions",
+    "recent": "Exécutions récentes"
   },
   "mode": {
     "fresh": "Conteneur neuf",
@@ -316,5 +317,9 @@
     "hint": "S'exécute à chaque réussite de la tâche choisie de cette application.",
     "after": "Après {{name}}",
     "onSuccess": "Après réussite"
+  },
+  "dots": {
+    "label": "Exécutions récentes de {{name}}",
+    "run": "{{status}}, {{time}}. Voir le journal"
   }
 }

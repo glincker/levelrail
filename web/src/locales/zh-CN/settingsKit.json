@@ -67,7 +67,9 @@
     "ciDeploy": "CI 部署信任",
     "ciTemplates": "CI 流水线文件",
     "healthProbe": "健康探针",
-    "sleep": "空闲时休眠"
+    "sleep": "空闲时休眠",
+    "startAfter": "启动顺序",
+    "devices": "设备"
   },
   "chips": {
     "on": "开启",
@@ -206,6 +208,10 @@
       "deploy": "最近一次部署失败",
       "log": "日志中有错误",
       "condition": "未就绪"
+    },
+    "history": {
+      "title": "重启历史",
+      "unknown": "未获取到退出代码"
     },
     "charts": {
       "title": "过去 24 小时",

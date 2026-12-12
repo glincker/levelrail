@@ -196,5 +196,18 @@
     "timeline": "Chronologie des exécutions",
     "loadMore": "Charger plus",
     "loadingMore": "Chargement..."
+  },
+  "unused": {
+    "title": "Éléments inutilisés",
+    "noDelete": "Cette liste informe seulement. Rien n'est supprimé.",
+    "stopped_one": "Arrêtée depuis {{count}} jour",
+    "stopped_other": "Arrêtée depuis {{count}} jours",
+    "reason": {
+      "app_stopped": "L'app est arrêtée",
+      "app_deleted": "L'app a été supprimée",
+      "no_reference": "Rien n'y fait référence"
+    },
+    "empty": "Rien d'inutilisé pour le moment.",
+    "error": "Impossible de charger le rapport des éléments inutilisés."
   }
 }

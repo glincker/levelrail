@@ -177,7 +177,8 @@
     "protectEverything": "保护所有资源",
     "lastVerified": "上次验证的恢复",
     "nextRun": "下次运行",
-    "storage": "已用存储"
+    "storage": "已用存储",
+    "singleCopy": "仅有一份副本"
   },
   "coverage": {
     "state": {
@@ -190,7 +191,19 @@
     "lastBackup": "上次备份",
     "lastRestore": "已验证的恢复",
     "nextRun": "下次运行",
-    "size": "大小"
+    "size": "大小",
+    "copies": "副本数",
+    "lastDrill": "最近一次演练",
+    "unknownPlace": "未知目标",
+    "copyStatus": {
+      "pending": "{{name}}：等待中",
+      "copying": "{{name}}：复制中",
+      "failed": "{{name}}：复制失败"
+    },
+    "drill": {
+      "passed": "通过 {{date}}",
+      "failed": "失败 {{date}}"
+    }
   },
   "row": {
     "kind": {
@@ -459,7 +472,12 @@
     "truncated": "列表已被截断。请打开子目录查看其余内容。",
     "download": "下载 {{name}}",
     "delete": "删除 {{name}}",
-    "confirm": "确认"
+    "confirm": "确认",
+    "edit": "编辑 {{name}}",
+    "editing": "正在编辑 /{{path}}",
+    "editorLabel": "{{path}} 的内容",
+    "save": "保存",
+    "cancel": "取消"
   },
   "composeDb": {
     "title": "数据库备份",
@@ -832,5 +850,20 @@
         "three": "将其注册为网络共享，然后测试。"
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "SQLite 数据库",
+    "pathLabel": "数据库文件",
+    "pathHint": "卷内路径。定时备份会以一致的方式复制此文件。",
+    "savePath": "保存路径",
+    "saved": "已保存。",
+    "toggle": "有变更时频繁复制",
+    "toggleHint": "在定时备份之间也会复制数据库，仅在内容变化时进行。",
+    "lossWindow_one": "恢复时最多可能丢失 {{count}} 分钟的写入。",
+    "lossWindow_other": "恢复时最多可能丢失 {{count}} 分钟的写入。",
+    "lastCopy": "上次复制",
+    "noCopy": "尚无副本",
+    "size": "大小",
+    "lastError": "上次复制失败：{{error}}"
   }
 }

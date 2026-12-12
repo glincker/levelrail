@@ -44,6 +44,13 @@ self.addEventListener('push', (event) => {
   // The action only opens the app; the signed in user confirms the write there.
   const ackUrl = safeTarget(payload.ackUrl) ? payload.ackUrl : undefined
 
+  const approveUrl = safeTarget(payload.approveUrl) ? payload.approveUrl : undefined
+  const rejectUrl = safeTarget(payload.rejectUrl) ? payload.rejectUrl : undefined
+  const actions = []
+  if (ackUrl) actions.push({ action: 'ack', title: 'Acknowledge' })
+  if (approveUrl) actions.push({ action: 'approve', title: 'Approve' })
+  if (rejectUrl) actions.push({ action: 'reject', title: 'Reject' })
+
   event.waitUntil(
     self.registration.showNotification(payload.title || 'Levelrail', {
       body: payload.body || '',
@@ -52,8 +59,8 @@ self.addEventListener('push', (event) => {
       tag: tagged ? payload.tag : defaultTag,
       // A replaced notification is otherwise silent.
       renotify: true,
-      data: { url: payload.url, ackUrl },
-      actions: ackUrl ? [{ action: 'ack', title: 'Acknowledge' }] : [],
+      data: { url: payload.url, ackUrl, approveUrl, rejectUrl },
+      actions,
     }),
   )
 })
@@ -61,7 +68,12 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const data = event.notification.data
-  const target = safeTarget(event.action === 'ack' ? data?.ackUrl : data?.url)
+  const byAction = {
+    ack: data?.ackUrl,
+    approve: data?.approveUrl,
+    reject: data?.rejectUrl,
+  }
+  const target = safeTarget(byAction[event.action] ?? data?.url)
   event.waitUntil(
     self.clients
       .matchAll({ type: 'window', includeUncontrolled: true })

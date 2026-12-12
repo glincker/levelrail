@@ -206,6 +206,9 @@ func (rt *Router) handleSetRuntimeSetting(w http.ResponseWriter, r *http.Request
 			return
 		}
 	}
+	if key == runtimesettings.KeyCPStandbyTarget && rt.refuseStandbyTargetValue(w, r, req.Value) {
+		return
+	}
 	before, err := rt.runtimeSettings.Get(r.Context(), key)
 	if err != nil {
 		rt.writeSettingError(w, "api: set runtime setting", err)
@@ -248,6 +251,11 @@ func (rt *Router) handleResetRuntimeSetting(w http.ResponseWriter, r *http.Reque
 		if rt.refuseLastSignerWrite(w, r, nil) {
 			return
 		}
+	}
+	// A reset skips the write guard, and would leave the wildcard record behind.
+	if key == runtimesettings.KeyIngressLANDomain {
+		writeJSON(w, http.StatusBadRequest, runtimeSettingError{Error: msgLANDomainManaged, Code: errCodeInvalidValue, Field: "value"})
+		return
 	}
 	before, err := rt.runtimeSettings.Get(r.Context(), key)
 	if err != nil {

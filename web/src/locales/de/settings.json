@@ -555,6 +555,17 @@
       "confirm": "Zwei-Faktor zurücksetzen",
       "stepUp": "Bestätige deine Identität, um die Zwei-Faktor-Authentifizierung zurückzusetzen",
       "done": "Zwei-Faktor für {{email}} zurückgesetzt"
+    },
+    "invites": {
+      "empty": "Keine offenen Einladungen",
+      "emptyBody": "Lade jemanden ein, um ein eigenes Konto zu geben.",
+      "dates": "Gesendet {{sent}} · Läuft ab {{expires}}",
+      "expired": "Abgelaufen",
+      "pending": "Ausstehend",
+      "copyLink": "Link kopieren",
+      "copied": "Einladungslink kopiert.",
+      "linkGone": "Der Link wurde nur beim Erstellen angezeigt. Widerrufen und neu einladen.",
+      "revoke": "Widerrufen"
     }
   },
   "accountPage": {
@@ -1155,6 +1166,11 @@
     "gravatarStop": "Turn off Gravatar"
   },
   "tokens": {
+    "scopeChip": {
+      "platform": "Plattform",
+      "team": "Team: {{name}}",
+      "project": "Projekt: {{name}}"
+    },
     "revoke": "Revoke",
     "rowActions": "Actions for {{name}}"
   },
@@ -1234,6 +1250,24 @@
       "statusBody": "Läufe, Abdeckung und Wiederherstellungsübungen findest du auf der Seite Backups.",
       "statusLink": "Backups öffnen",
       "docs": "Dokumentation"
+    },
+    "peer": {
+      "title": "Auf ein anderes Levelrail sichern",
+      "description": "Verschlüsselte Backup-Kopien können zusätzlich auf einen zweiten eigenen Server gehen.",
+      "sendTitle": "Backups an einen anderen Server senden",
+      "name": "Name des Ziels",
+      "code": "Kopplungscode vom anderen Server",
+      "add": "Koppeln und Ziel hinzufügen",
+      "added": "Server gekoppelt. Er ist jetzt ein Backup-Ziel.",
+      "receiveTitle": "Backups von einem anderen Server empfangen",
+      "url": "Adresse, unter der der andere Server diesen erreicht",
+      "createCode": "Kopplungscode erstellen",
+      "expires": "Einmal verwendbar. Läuft ab: {{time}}.",
+      "revoke": "Widerrufen",
+      "revokeTitle": "{{name}} widerrufen?",
+      "revokeConsequence": "Der Server kann hier nicht mehr lesen oder schreiben. Bereits gespeicherte Dateien bleiben erhalten.",
+      "revokeDelete": "Widerrufen und Dateien löschen",
+      "revokeDeleteConsequence": "Der Server kann hier weder lesen noch schreiben, und alle Sicherungen, die er auf diesem Server abgelegt hat, werden gelöscht."
     }
   },
   "localBackupStatus": {
@@ -1377,5 +1411,26 @@
       "addShare": "Freigabe hinzufügen",
       "addNode": "Als Node hinzufügen"
     }
+  },
+  "privateAccess": {
+    "title": "Privater Zugang",
+    "description": "Dashboard und ausgewählte Apps über eine lokale Tailscale- oder WireGuard-Adresse erreichen und prüfen, dass nichts Öffentliches geändert wurde. Es werden keine Schlüssel oder Tokens gespeichert.",
+    "none": "Auf diesem Host wurde keine Tailscale- oder WireGuard-Schnittstelle gefunden. Nichts wird geändert.",
+    "address": "Private Adresse:",
+    "dashboard": "Dashboard:",
+    "dashboardOff": "Das Dashboard lauscht nicht auf dieser Adresse.",
+    "publicNow": "Jetzt aus dem Internet erreichbar: {{count}}",
+    "moveTitle": "Diese Apps nur an die private Adresse binden",
+    "disabled": "Das Verschieben von Apps ist aus.",
+    "openSettings": "Laufzeiteinstellungen öffnen",
+    "apply": "An private Adresse binden",
+    "applied": "Apps an die private Adresse gebunden",
+    "nothingNew": "Nichts Neues wurde öffentlich.",
+    "newPublic": "Etwas Neues wurde öffentlich, bitte die Liste prüfen.",
+    "removed": "Nicht mehr öffentlich: {{count}}",
+    "reboundTitle": "Auf die private Adresse verschoben",
+    "stale": "Adresse fehlt",
+    "revert": "Zurücksetzen",
+    "reverted": "Vorherige Bindung wiederhergestellt"
   }
 }

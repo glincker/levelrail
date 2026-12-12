@@ -104,5 +104,10 @@
     "channelName": "E-mail do proprietário",
     "done": "Os alertas por e-mail estão ativos",
     "failed": "Não foi possível configurar os alertas por e-mail"
+  },
+  "preview": {
+    "title": "{{label}} nas últimas 24 horas",
+    "threshold": "Limite {{value}}",
+    "crossed": "{{count}} de {{total}} pontos cruzaram o limite"
   }
 }

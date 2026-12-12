@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { AuditLogTable } from './AuditLogTable'
@@ -63,5 +63,16 @@ describe('AuditLogTable', () => {
       entry({ ability: 'write', method: 'PUT', path: '/api/v1/apps/web' }),
     ])
     expect(screen.getByText('write')).toBeInTheDocument()
+  })
+
+  it('asks for more when the list is scrolled to its end', () => {
+    const onEndReached = vi.fn()
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <AuditLogTable entries={[entry({})]} onEndReached={onEndReached} />
+      </I18nextProvider>,
+    )
+    fireEvent.scroll(screen.getByText('Automatic TLS'))
+    expect(onEndReached).toHaveBeenCalled()
   })
 })

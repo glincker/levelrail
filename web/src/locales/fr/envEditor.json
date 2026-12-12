@@ -258,5 +258,11 @@
     "hint": "S'applique aux aperçus créés à partir de maintenant. Retirez un nom pour le copier à nouveau.",
     "current": "Exclues actuellement :",
     "none": "Chaque variable est copiée dans les nouveaux aperçus."
+  },
+  "drop": {
+    "hint": "Faites glisser un fichier d'environnement sur cette carte pour examiner ses variables avant l'enregistrement.",
+    "release": "Relâchez pour examiner les variables de ce fichier.",
+    "tooLarge": "Ce fichier est trop volumineux pour être importé.",
+    "noVariables": "Aucune variable n'a été trouvée dans ce fichier."
   }
 }

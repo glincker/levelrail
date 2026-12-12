@@ -207,6 +207,8 @@ func runAgents(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runAgentsSkills(prog, args[1:], stdout, stderr, lookupEnv)
 	case "login":
 		return runAgentsLogin(prog, args[1:], stdout, stderr, lookupEnv)
+	case "budget":
+		return runAgentsBudget(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "list", "show", "create", "token", "suspend", "resume", "revoke", "production":
 		return runAgentsIdentity(prog, sub, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	default:

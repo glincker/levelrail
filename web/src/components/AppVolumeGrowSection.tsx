@@ -87,13 +87,15 @@ function GrowForm({ appName, volume }: { appName: string; volume: string }) {
 export function AppVolumeGrowSection({
   appName,
   volumes,
+  initialVolume = '',
 }: {
   appName: string
   volumes: AppVolume[] | null | undefined
+  initialVolume?: string
 }) {
   const { t } = useTranslation('backups')
   const list = volumes ?? []
-  const [picked, setPicked] = useState('')
+  const [picked, setPicked] = useState(initialVolume)
   const current = list.find((v) => v.name === picked) ?? list[0]
   if (!current) return null
 

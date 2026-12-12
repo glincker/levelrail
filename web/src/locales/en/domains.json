@@ -318,7 +318,12 @@
       "expiredAgo_other": "Expired {{count}} days ago",
       "fallback": "Untrusted certificate",
       "fallbackHint": "Browsers will warn: a public certificate could not be issued and a temporary local one is in use. Renew the certificate once DNS points here.",
-      "expiryLine": "{{date}}, {{days}}"
+      "expiryLine": "{{date}}, {{days}}",
+      "renew": "Renew",
+      "renewLabel": "Renew certificate for {{domain}}",
+      "renewTitle": "Renew the certificate for {{domain}}?",
+      "renewConsequence": "The stored certificate is removed and a new one requested. HTTPS can fail briefly until it is issued.",
+      "renewRequested": "Renewal requested for {{domain}}"
     },
     "visibility": {
       "toggle": "Allow search engines to index {{domain}}",
@@ -1904,5 +1909,24 @@
     "unavailable": "Set the platform primary domain first. The sign-in page is served from it.",
     "bypass": "This app also has ports open outside its domains. Those ports do not ask for sign-in.",
     "badgeInherited": "Sign-in inherited from app"
+  },
+  "guestLink": {
+    "title": "Guest links",
+    "description": "Invite someone to this app only. They get no dashboard access.",
+    "label": "Who is it for",
+    "expires": "Expires after",
+    "duration": {
+      "1d": "1 day",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "create": "Create link",
+    "once": "Copy this link now. It is not shown again.",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "until": "until {{date}}",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke the link for {{label}}?",
+    "revokeConsequence": "Anyone using this link is signed out at once."
   }
 }

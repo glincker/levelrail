@@ -108,5 +108,36 @@
     "waiting": "来源已健康且无变更 {{healthy}}。提升需要 {{required}}，还剩 {{remaining}}。",
     "unhealthy": "来源当前不健康。提升需要连续健康 {{required}}。",
     "override": "在最短健康时间之前提升（会记入审计）"
+  },
+  "compare": {
+    "title": "比较环境",
+    "pickTitle": "选择两个环境",
+    "labelA": "A",
+    "labelB": "B",
+    "selectPlaceholder": "选择环境",
+    "pickHint": "在上方为 A 和 B 选择环境，查看哪些环境变量不同。",
+    "sameTitle": "请选择两个不同的环境",
+    "sameHint": "A 和 B 是同一个环境，没有可比较的内容。",
+    "drift": "环境变量差异",
+    "onlyDiff": "仅显示差异",
+    "noDiff": "{{a}} 与 {{b}} 之间没有不同的环境变量。",
+    "tableLabel": "环境变量并排对比",
+    "key": "键",
+    "actions": "操作",
+    "missing": "未设置",
+    "empty": "（空）",
+    "secretHidden": "密钥值不显示",
+    "copyTo": "复制到 {{name}}",
+    "confirm": "确认",
+    "copyAria": "将 {{key}} 复制到 {{name}}",
+    "confirmAria": "确认覆盖 {{name}} 中的 {{key}}",
+    "copied": "已将 {{key}} 复制到 {{name}}。",
+    "copyFailed": "无法复制 {{key}}。",
+    "status": {
+      "only_in_a": "仅在 {{a}}",
+      "only_in_b": "仅在 {{b}}",
+      "changed": "已更改",
+      "masked": "密钥"
+    }
   }
 }

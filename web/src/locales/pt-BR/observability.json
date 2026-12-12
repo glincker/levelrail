@@ -251,6 +251,7 @@
       "description": "Dispara enquanto os e-mails de saída continuam falhando no envio.",
       "action": "Verifique as configurações do provedor de e-mail e os erros de entrega recentes e depois envie um e-mail de teste."
     },
+    "ups_on_battery": {"label": "Nobreak na bateria", "description": "Dispara enquanto o nobreak informa que está usando a bateria.", "action": "Verifique a energia. A parada ordenada só age quando a bateria está fraca."},
     "cleanup_failing": {
       "label": "Limpeza de dados falhando",
       "description": "Dispara enquanto as execuções de limpeza de dados agendadas ou manuais continuam falhando.",

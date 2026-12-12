@@ -402,6 +402,7 @@ func scanBackupHistoryRows(rows *sql.Rows) ([]BackupHistory, error) {
 // accidentally match a database row, however this schema evolves later.
 func (db *DB) ListServiceVolumeBackupHistory(ctx context.Context, serviceName, volumeName string, limit int, before *time.Time) ([]BackupHistory, error) {
 	legacy := legacyBackupsAllowed(ctx)
+	hidden := hiddenCopyMarker(ctx)
 	var (
 		rows *sql.Rows
 		err  error
@@ -412,18 +413,20 @@ func (db *DB) ListServiceVolumeBackupHistory(ctx context.Context, serviceName, v
 			FROM backup_history
 			WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND started_at < ?
 			AND (instance_id = COALESCE((SELECT instance_id FROM service_instances WHERE name = ?), '-') OR (? AND instance_id = ''))
+			AND (? = '' OR instr(object_key, ?) = 0)
 			ORDER BY started_at DESC
 			LIMIT ?
-		`, BackupResourceKindVolume, serviceName, volumeName, before.UTC().Format(time.RFC3339), serviceName, legacy, limit)
+		`, BackupResourceKindVolume, serviceName, volumeName, before.UTC().Format(time.RFC3339), serviceName, legacy, hidden, hidden, limit)
 	} else {
 		rows, err = db.QueryContext(ctx, `
 			SELECT id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id
 			FROM backup_history
 			WHERE resource_kind = ? AND service_name = ? AND volume_name = ?
 			AND (instance_id = COALESCE((SELECT instance_id FROM service_instances WHERE name = ?), '-') OR (? AND instance_id = ''))
+			AND (? = '' OR instr(object_key, ?) = 0)
 			ORDER BY started_at DESC
 			LIMIT ?
-		`, BackupResourceKindVolume, serviceName, volumeName, serviceName, legacy, limit)
+		`, BackupResourceKindVolume, serviceName, volumeName, serviceName, legacy, hidden, hidden, limit)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("store: list backup history for service %q volume %q: %w", serviceName, volumeName, err)
@@ -444,6 +447,15 @@ func (db *DB) ListServiceVolumeBackupHistory(ctx context.Context, serviceName, v
 // comment for the count/age semantics), scoped to serviceName/volumeName
 // and resource_kind = 'volume' instead of a single database_name.
 func (db *DB) PruneServiceVolumeBackupHistory(ctx context.Context, serviceName, volumeName string, keep int, olderThan time.Time) ([]PrunedBackup, error) {
+	return db.pruneVolumeHistory(ctx, serviceName, volumeName, keep, olderThan, false)
+}
+
+// PruneContinuousVolumeBackups keeps the newest keep short-interval copies of a volume.
+func (db *DB) PruneContinuousVolumeBackups(ctx context.Context, serviceName, volumeName string, keep int) ([]PrunedBackup, error) {
+	return db.pruneVolumeHistory(ctx, serviceName, volumeName, keep, time.Time{}, true)
+}
+
+func (db *DB) pruneVolumeHistory(ctx context.Context, serviceName, volumeName string, keep int, olderThan time.Time, continuous bool) ([]PrunedBackup, error) {
 	defer db.noteChange(ChangeBackups)
 	countActive := keep > 0
 	ageActive := !olderThan.IsZero()
@@ -463,18 +475,20 @@ func (db *DB) PruneServiceVolumeBackupHistory(ctx context.Context, serviceName, 
 		SELECT id, target_id, object_key FROM backup_history
 		WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND status = ?
 		AND id NOT IN (SELECT history_id FROM backup_pins)
+		AND (instr(object_key, ?) > 0) = ?
 		AND (
 			(? AND id NOT IN (
 				SELECT id FROM backup_history
 				WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND status = ?
 				AND id NOT IN (SELECT history_id FROM backup_pins)
+				AND (instr(object_key, ?) > 0) = ?
 				ORDER BY started_at DESC
 				LIMIT ?
 			))
 			OR (? AND started_at < ?)
 		)
-	`, BackupResourceKindVolume, serviceName, volumeName, BackupStatusSucceeded,
-		countActive, BackupResourceKindVolume, serviceName, volumeName, BackupStatusSucceeded, keep,
+	`, BackupResourceKindVolume, serviceName, volumeName, BackupStatusSucceeded, ContinuousCopyMarker, continuous,
+		countActive, BackupResourceKindVolume, serviceName, volumeName, BackupStatusSucceeded, ContinuousCopyMarker, continuous, keep,
 		ageActive, olderThan.UTC().Format(time.RFC3339))
 	if err != nil {
 		return nil, fmt.Errorf("store: prune backup history for service %q volume %q: select stale rows: %w", serviceName, volumeName, err)

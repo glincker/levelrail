@@ -93,6 +93,8 @@
       "show": "Mostrar kits de inicio"
     },
     "card": {
+      "favorite": "Marcar {{name}} como favorita",
+      "recent": "Reciente",
       "deploy": "Desplegar",
       "deployNeedsSetup": "Desplegar (requiere configuración)",
       "deploying": "Desplegando...",

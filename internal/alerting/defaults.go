@@ -107,6 +107,7 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 		{"email-delivery-failing", "Outbound email is failing", KindEmailDeliveryFailing, SeverityWarning},
 		{"database-query-watch", "A watched database query condition holds", KindQueryWatch, SeverityWarning},
 		{"cleanup-failing", "Data cleanup is failing", KindCleanupFailing, SeverityWarning},
+		{"ups-on-battery", "Running on UPS battery", KindUPSOnBattery, SeverityWarning},
 		{"node-cert-expiring", "Node certificate expiring", KindNodeCertExpiring, SeverityWarning},
 		{"backup-copy-behind", "Backup copy is behind", KindBackupCopyBehind, SeverityWarning},
 		{"backup-size-anomaly", "A backup is far smaller than usual", KindBackupSizeAnomaly, SeverityWarning},

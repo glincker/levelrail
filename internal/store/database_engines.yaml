@@ -54,3 +54,6 @@ engines:
   - id: memcached
     label: Memcached
     default_version: "1.6"
+  - id: nats
+    label: NATS JetStream
+    default_version: "2.15-alpine"

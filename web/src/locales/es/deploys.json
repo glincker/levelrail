@@ -738,6 +738,15 @@
     "download": "Descargar archivo",
     "staticHint": "Es un sitio estático, así que el pipeline publica tu carpeta compilada con la CLI de Levelrail. No se construye ninguna imagen."
   },
+  "approvalPrompt": {
+    "title": "Aprobación de despliegue",
+    "checking": "Cargando la solicitud...",
+    "loadError": "No se pudo cargar esta solicitud. Puede que no tengas acceso.",
+    "decided": "Esta solicitud ya se resolvió o ha caducado.",
+    "body": "Solicitado por {{name}}. Nada cambia hasta que elijas.",
+    "later": "Más tarde",
+    "close": "Cerrar"
+  },
   "approvalBanner": {
     "approved": "Aprobado: {{app}} ahora apunta a {{image}}.",
     "approveError": "No se pudo aprobar.",

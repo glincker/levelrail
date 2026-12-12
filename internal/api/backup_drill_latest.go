@@ -161,7 +161,7 @@ func (rt *Router) latestDrillBackup(w http.ResponseWriter, r *http.Request, req 
 		return "", store.BackupHistory{}, false
 	}
 	for _, h := range rows {
-		if h.Status != store.BackupStatusSucceeded {
+		if h.Status != store.BackupStatusSucceeded || store.IsContinuousCopy(h.ObjectKey) {
 			continue
 		}
 		// Rows the caller may not drill are skipped before any status body, so they stay invisible.

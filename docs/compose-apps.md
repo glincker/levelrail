@@ -155,6 +155,10 @@ These keys widen a container's access to the host, so a compose file that sets a
 - a bind mount of the Docker socket (`docker.sock`, `podman.sock` or `containerd.sock`) from any path, plus system paths such as `/`, `/etc` and `/var/lib/docker`
 - top-level and per-service `secrets:` and `configs:`
 
+## Bind mounts on an external disk
+
+If a bind mount points at an external disk and the disk is not mounted, Docker creates an empty folder and the app writes into it. In a compose file, list the host paths on the service with `x-levelrail-require-mount: [/mnt/disk/data]` (each entry must be a bind mount host path of that service). In an app spec, set `requireMount: true` on the `hostPath` volume. The app then refuses to start with `path X is not a mounted disk, mount it or turn off require_mount`, and the same alert appears if the disk is unmounted later (a running app is not stopped). The check is Linux only. It reads the host's mount table through PID 1 and checks every part of the path for symlinks, so a link anywhere in the path fails the check. If Levelrail runs with its own private mount view (the systemd unit's private `/tmp`, or inside Docker) and the host table cannot be read, the app is held back with a message instead of guessing. Apps placed on a remote node are not checked and show a `BindMountRemoteNodeUnchecked` condition.
+
 ## Status and per-service control
 
 `levelrail-cli compose status <app>` and the **Compose stack** card on the app's **Services** tab show:

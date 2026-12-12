@@ -1619,6 +1619,12 @@ type VolumeBackupScheduleResource struct {
 	RetainDays  int    `json:"retain_days,omitempty"`
 	SqlitePath  string `json:"sqlite_path,omitempty"`
 	Paused      bool   `json:"paused,omitempty"`
+
+	Continuous                bool   `json:"continuous,omitempty"`
+	ContinuousIntervalSeconds int    `json:"continuous_interval_seconds,omitempty"`
+	ContinuousLastCopyAt      string `json:"continuous_last_copy_at,omitempty"`
+	ContinuousLastBytes       int64  `json:"continuous_last_bytes,omitempty"`
+	ContinuousLastError       string `json:"continuous_last_error,omitempty"`
 }
 
 // SetVolumeBackupScheduleRequest mirrors internal/api's
@@ -1629,6 +1635,7 @@ type SetVolumeBackupScheduleRequest struct {
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
 	SqlitePath string `json:"sqlite_path,omitempty"`
+	Continuous *bool  `json:"continuous,omitempty"`
 }
 
 // CloneRestoreResource mirrors internal/api's cloneRestoreResource
@@ -4807,8 +4814,9 @@ type HTTPSStatusResource struct {
 	DashboardURL     string     `json:"dashboard_url,omitempty"`
 	DefaultEmail     string     `json:"default_email,omitempty"`
 	Notice           string     `json:"notice,omitempty"`
-	// Preflight is set on the enable response only.
+	// Preflight is set on the enable response, or by GET ?preflight=true.
 	Preflight []HTTPSPreflightPort `json:"preflight,omitempty"`
+	DNSOK     *bool                `json:"dns_ok,omitempty"`
 }
 
 // HTTPSPreflightPort is one self-dial result; false is a hint, not proof.
@@ -5377,4 +5385,26 @@ type DeployBisectResource struct {
 	Suspects  []BisectRelease `json:"suspects,omitempty"`
 	Remaining int             `json:"remaining"`
 	StepsLeft int             `json:"steps_left"`
+}
+
+// OplogGap is a span of MongoDB history that was never captured.
+type OplogGap struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// OplogCaptureResource mirrors internal/api's oplogCaptureResource.
+type OplogCaptureResource struct {
+	Engine           string           `json:"engine"`
+	Enabled          bool             `json:"enabled"`
+	EnabledAt        string           `json:"enabled_at,omitempty"`
+	TargetID         string           `json:"target_id,omitempty"`
+	RetentionDays    int              `json:"retention_days,omitempty"`
+	RestoreAvailable bool             `json:"restore_available"`
+	CapturedStart    string           `json:"captured_start,omitempty"`
+	CapturedEnd      string           `json:"captured_end,omitempty"`
+	Gaps             []OplogGap       `json:"gaps,omitempty"`
+	WindowError      string           `json:"window_error,omitempty"`
+	Shipping         *WALShipResource `json:"shipping,omitempty"`
+	Notice           string           `json:"notice,omitempty"`
 }

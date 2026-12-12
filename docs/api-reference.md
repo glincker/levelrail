@@ -142,6 +142,14 @@ System endpoints for:
 | POST | /api/v1/system/encryption-keys/drill | AbilityRoot | handleKeyDrill |
 | POST | /api/v1/system/encryption-keys/escrow-check | AbilityRoot | handleKeyEscrowCheck |
 | GET | /api/v1/system/core | AbilityRead | handleCoreStatus |
+| GET | /api/v1/system/ups | AbilityRead | handleGetUPS |
+| PUT | /api/v1/system/ups/password | AbilityRoot | handleSetUPSPassword |
+| POST | /api/v1/system/ups/restore | AbilityRoot | handleRestoreUPS |
+| GET | /api/v1/system/control-plane-standby | AbilityRoot | handleGetControlPlaneStandby |
+| PUT | /api/v1/system/control-plane-standby | AbilityRoot | handleSetControlPlaneStandby |
+| GET | /api/v1/system/private-access | AbilityRead | handleGetPrivateAccess |
+| POST | /api/v1/system/private-access/apply | AbilityRoot | handleApplyPrivateAccess |
+| POST | /api/v1/system/private-access/revert | AbilityRoot | handleRevertPrivateAccess |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -924,8 +932,17 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/shares | AbilityRead | handleListAppShares |
 | PUT | /api/v1/apps/{name}/shares | AbilityWriteSensitive | handleSetAppShares |
 | POST | /api/v1/apps/{name}/shares/check | AbilityWriteSensitive | handleCheckAppShares |
+| GET | /api/v1/apps/{name}/start-after | AbilityRead | handleGetAppStartAfter |
+| PUT | /api/v1/apps/{name}/start-after | AbilityWrite | handleSetAppStartAfter |
+| GET | /api/v1/apps/{name}/restarts | AbilityRead | handleListAppRestarts |
 | GET | /api/v1/apps/{name}/login-gate | AbilityRead | handleGetAppLoginGate |
 | PUT | /api/v1/apps/{name}/login-gate | AbilityRoot | handleSetAppLoginGate |
+| GET | /api/v1/apps/{name}/devices | AbilityRead | handleListAppDevices |
+| PUT | /api/v1/apps/{name}/devices | AbilityRoot | handleGrantAppDevice |
+| DELETE | /api/v1/apps/{name}/devices | AbilityRoot | handleRevokeAppDevice |
+| GET | /api/v1/apps/{name}/guest-links | AbilityRoot | handleListGuestLinks |
+| POST | /api/v1/apps/{name}/guest-links | AbilityRoot | handleCreateGuestLink |
+| DELETE | /api/v1/apps/{name}/guest-links/{id} | AbilityRoot | handleRevokeGuestLink |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1186,6 +1203,9 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/copies | AbilityRead | handleListDatabaseCopies |
 | POST | /api/v1/databases/{name}/copies | AbilityRoot | handleAddDatabaseCopy |
 | DELETE | /api/v1/databases/{name}/copies/{node} | AbilityRoot | handleRemoveDatabaseCopy |
+| POST | /api/v1/databases/{name}/oplog-capture | AbilityWriteSensitive | handleEnableOplogCapture |
+| DELETE | /api/v1/databases/{name}/oplog-capture | AbilityWriteSensitive | handleDisableOplogCapture |
+| GET | /api/v1/databases/{name}/oplog-capture | AbilityRead | handleGetOplogCapture |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
@@ -1286,6 +1306,13 @@ Endpoints for:
 | PUT | /api/v1/environments/{id}/defaults | AbilityWrite | handleSetEnvironmentDefaults |
 | DELETE | /api/v1/environments/{id}/defaults | AbilityWrite | handleDeleteEnvironmentDefaults |
 | PATCH | /api/v1/projects/{id} | AbilityWrite | handleRenameProject |
+| POST | /api/v1/projects/{id}/restore-points | AbilityWriteSensitive | handleCreateRestorePoint |
+| GET | /api/v1/projects/{id}/restore-points | AbilityRead | handleListRestorePoints |
+| GET | /api/v1/projects/{id}/restore-points/{pointId} | AbilityRead | handleGetRestorePoint |
+| POST | /api/v1/projects/{id}/restore-points/{pointId}/restore | AbilityRoot | handleRestoreRestorePoint |
+| DELETE | /api/v1/projects/{id}/restore-points/{pointId} | AbilityWriteSensitive | handleDeleteRestorePoint |
+| GET | /api/v1/projects/{id}/restore-schedule | AbilityRead | handleGetRestoreSchedule |
+| PUT | /api/v1/projects/{id}/restore-schedule | AbilityWriteSensitive | handlePutRestoreSchedule |
 
 ## Nodes
 
@@ -1367,6 +1394,9 @@ Endpoints for:
 | GET | /api/v1/nodes/{id}/ssh-host-key | AbilityRoot | handleGetNodeSSHHostKey |
 | POST | /api/v1/nodes/{id}/ssh-host-key/accept | AbilityRoot | handleAcceptNodeSSHHostKey |
 | POST | /api/v1/nodes/{id}/release | AbilityRoot | handleReleaseNode |
+| GET | /api/v1/nodes/{id}/wake | AbilityRoot | handleGetNodeWake |
+| PUT | /api/v1/nodes/{id}/wake | AbilityRoot | handleSetNodeWake |
+| POST | /api/v1/nodes/{id}/wake | AbilityRoot | handleWakeNode |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -1516,6 +1546,9 @@ Endpoints for:
 | GET | /api/v1/certificates/ct-watch | AbilityRead | handleGetCTWatch |
 | POST | /api/v1/certificates/ct-watch/run | AbilityRoot | handleRunCTWatch |
 | GET | /api/v1/settings/cloudflare-tunnel/logs | AbilityRoot | handleCloudflareTunnelLogs |
+| GET | /api/v1/settings/ingress/lan | AbilityRead | handleGetLANDomain |
+| POST | /api/v1/settings/ingress/lan/setup | AbilityRoot | handleSetupLANDomain |
+| DELETE | /api/v1/settings/ingress/lan | AbilityRoot | handleDisableLANDomain |
 
 </Accordion>
 
@@ -1628,6 +1661,7 @@ Endpoints for:
 | GET | /api/v1/backup-targets/local-status | AbilityRead | handleLocalBackupStatus |
 | GET | /api/v1/domains/{domain}/tls-check | AbilityRead | handleDomainTLSCheck |
 | PUT | /api/v1/backup-targets/{id}/incremental-volumes | AbilityWriteSensitive | handleSetBackupTargetIncremental |
+| POST | /api/v1/backup-targets/pair-peer | AbilityWriteSensitive | handlePairPeerBackupTarget |
 
 ## Built-in Container Registry
 
@@ -1758,7 +1792,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/volumes/{volume}/files/content | AbilityReadSensitive | handleDownloadVolumeFile |
 | PUT | /api/v1/apps/{name}/volumes/{volume}/files/content | AbilityWrite | handlePutVolumeFile |
 | DELETE | /api/v1/apps/{name}/volumes/{volume}/files/content | AbilityWrite | handleDeleteVolumeFile |
-| POST | /api/v1/apps/{name}/volumes/{volume}/files/restore | AbilityWrite | handleRestoreVolumeFile |
+| POST | /api/v1/apps/{name}/volumes/{volume}/files/restore | AbilityRoot | handleRestoreVolumeFile |
 | GET | /api/v1/apps/{name}/volumes/{volume}/export | AbilityWriteSensitive | handleExportVolume |
 | POST | /api/v1/apps/{name}/volumes/{volume}/import | AbilityWriteSensitive | handleImportVolume |
 | POST | /api/v1/apps/{name}/volumes/{volume}/backup-schedule/pause | AbilityWriteSensitive | handlePauseVolumeBackupSchedule |
@@ -1768,6 +1802,7 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinVolumeBackup |
 | POST | /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview | AbilityRead | handleRetentionPreview |
 | POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
+| GET | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files | AbilityReadSensitive | handleListVolumeBackupFiles |
 
 ## App Storage / Database Attach
 
@@ -2986,11 +3021,30 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/setup/access | AbilityRoot | handleUpdateAccessSetup |
 | POST | /api/v1/setup/access/apply | AbilityRoot | handleApplyAccessSetup |
 | GET | /api/v1/storage/volume-usage | AbilityRead | handleVolumeUsage |
+| GET | /api/v1/calendar-feed | AbilityRead | handleGetCalendarFeed |
+| POST | /api/v1/calendar-feed | AbilityRead | handleCreateCalendarFeed |
+| DELETE | /api/v1/calendar-feed | AbilityRead | handleRevokeCalendarFeed |
+| GET | /api/v1/hooks/calendar/{token} | Public | handlePublicCalendarFeed |
 | GET | /api/v1/me/preferences/layout | Public | handleGetMeLayout |
 | PUT | /api/v1/me/preferences/layout | Public | handlePutMeLayout |
 | DELETE | /api/v1/me/preferences/layout | Public | handleDeleteMeLayout |
+| GET | /api/v1/me/preferences/template-favorites | Public | handleGetMeTemplateFavorites |
+| PUT | /api/v1/me/preferences/template-favorites | Public | handlePutMeTemplateFavorites |
 | GET | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscoverPlan |
 | POST | /api/v1/network-shares/discover | AbilityRoot | handleNASDiscover |
+| GET | /api/v1/schedules | AbilityRead | handleScheduleOverview |
+| POST | /api/v1/peer-backups/codes | AbilityRoot | handleCreatePeerBackupCode |
+| GET | /api/v1/peer-backups/clients | AbilityRoot | handleListPeerBackupClients |
+| DELETE | /api/v1/peer-backups/clients/{id} | AbilityRoot | handleDeletePeerBackupClient |
+| POST | /api/v1/peer-backups/pair | Public | handleRedeemPeerBackupCode |
+| GET | /api/v1/migration/adopt/folders | AbilityRoot | handleAdoptFolderScan |
+| POST | /api/v1/migration/adopt/folders/apply | AbilityRoot | handleAdoptFolderApply |
+| GET | /api/v1/agent-activity | AbilityRoot | handleListAgentActivity |
+| GET | /api/v1/logs/search | AbilityRead | handleSearchAllLogs |
+| GET | /api/v1/agents/{id}/budget | Session | handleGetAgentBudget |
+| PUT | /api/v1/agents/{id}/budget | Session | handlePutAgentBudget |
+| GET | /api/v1/doctor/host-readiness | AbilityRoot | handleDoctorHostReadiness |
+| GET | /api/v1/unused-report | AbilityRead | handleUnusedReport |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

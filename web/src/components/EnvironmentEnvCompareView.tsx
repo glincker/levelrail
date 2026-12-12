@@ -1,30 +1,40 @@
-import {
-  ArrowRightGlassIcon,
-  InfoGlassIcon,
-  LockGlassIcon,
-} from '@thesvg/ui-react'
+import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { InfoGlassIcon, LockGlassIcon } from '@thesvg/ui-react'
 import type {
   EnvironmentCompare,
-  EnvironmentEnvDiffEntry,
   EnvironmentEnvDiffStatus,
 } from '../types/environmentCompare'
+import { environmentCompareKeys } from '../queries/environmentCompare'
+import {
+  environmentEnvQueryKey,
+  fetchEnvironmentEnv,
+  setEnvironmentEnv,
+} from '../queries/environmentEnv'
+import {
+  buildCompareRows,
+  type CompareRow,
+} from '../lib/environmentCompareRows'
+import { PromoteAllDialog } from './PromoteAllDialog'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { PromoteAllDialog } from './PromoteAllDialog'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { toast } from '@/components/ui/toast'
+import { cn } from '@/lib/utils'
 
-// Human labels/variants for environmentEnvDiffEntry.status
-// (internal/api/environment_compare.go), the same "one map per field"
-// convention DeployCompareView.tsx's own CHANGE_FIELD_LABEL/
-// ENV_CHANGE_STATUS_LABEL already establish for its sibling feature.
-const DIFF_STATUS_LABEL: Record<EnvironmentEnvDiffStatus, string> = {
-  only_in_a: 'Only in A',
-  only_in_b: 'Only in B',
-  changed: 'Changed',
-  masked: 'Secret (masked)',
-}
-
-const DIFF_STATUS_VARIANT: Record<
+const STATUS_VARIANT: Record<
   EnvironmentEnvDiffStatus,
   'success' | 'destructive' | 'warning' | 'outline'
 > = {
@@ -34,15 +44,10 @@ const DIFF_STATUS_VARIANT: Record<
   masked: 'outline',
 }
 
-// EnvironmentEnvCompareView renders GET .../environments/compare's
-// drift report: which env var keys differ between two of a project's
-// environments, visually following DeployCompareView.tsx's own
-// diff-table pattern (DeployCompareEnvChangesCard) for consistency,
-// rather than inventing a new look for this sibling feature. A
-// secret-marked key never shows a value, on either side: see
-// internal/api/environment_compare.go's own doc comment for exactly
-// when such a key still appears (added/removed/masked) versus not at
-// all (same value, both plain).
+type Side = 'a' | 'b'
+
+// Side-by-side env vars of two environments. Secret values never leave the
+// server, so secret rows show a lock and offer no copy.
 export function EnvironmentEnvCompareView({
   compare,
   projectId,
@@ -50,31 +55,180 @@ export function EnvironmentEnvCompareView({
   compare: EnvironmentCompare
   projectId: string
 }) {
+  const { t } = useTranslation('environments')
+  const queryClient = useQueryClient()
+  const [onlyDiff, setOnlyDiff] = useState(true)
+  const [pending, setPending] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const nameA = compare.a.environment.name
+  const nameB = compare.b.environment.name
+  const rows = buildCompareRows(compare)
+  const shown = onlyDiff ? rows.filter((r) => r.status !== null) : rows
+
+  async function copy(row: CompareRow, to: Side) {
+    const value = to === 'b' ? row.a?.value : row.b?.value
+    const target = to === 'b' ? compare.b.environment : compare.a.environment
+    if (value === undefined) return
+    setBusy(true)
+    try {
+      // The PUT replaces the whole set; placeholders keep their stored value.
+      const current = await fetchEnvironmentEnv(target.id)
+      const updated = await setEnvironmentEnv(target.id, {
+        ...current,
+        [row.key]: value,
+      })
+      queryClient.setQueryData(environmentEnvQueryKey(target.id), updated)
+      await queryClient.invalidateQueries({
+        queryKey: environmentCompareKeys.compare(
+          projectId,
+          compare.a.environment.id,
+          compare.b.environment.id,
+        ),
+      })
+      toast.add({
+        title: t('compare.copied', { key: row.key, name: target.name }),
+        type: 'success',
+      })
+    } catch (err) {
+      toast.add({
+        title: t('compare.copyFailed', { key: row.key }),
+        description: err instanceof Error ? err.message : undefined,
+        type: 'error',
+      })
+    } finally {
+      setBusy(false)
+      setPending(null)
+    }
+  }
+
+  function copyButton(row: CompareRow, to: Side) {
+    if (!(to === 'b' ? row.canCopyToB : row.canCopyToA)) return null
+    const name = to === 'b' ? nameB : nameA
+    const id = `${to}:${row.key}`
+    const confirming = pending === id
+    return (
+      <Button
+        type="button"
+        size="sm"
+        variant={confirming ? 'default' : 'outline'}
+        disabled={busy}
+        aria-label={t(confirming ? 'compare.confirmAria' : 'compare.copyAria', {
+          key: row.key,
+          name,
+        })}
+        onClick={() => {
+          if (confirming) void copy(row, to)
+          else setPending(id)
+        }}
+        onBlur={() => {
+          setPending((p) => (p === id ? null : p))
+        }}
+      >
+        {confirming ? t('compare.confirm') : t('compare.copyTo', { name })}
+      </Button>
+    )
+  }
+
+  function cell(row: CompareRow, side: Side) {
+    const entry = row[side]
+    const differs = row.status !== null && row.status !== 'masked'
+    return (
+      <TableCell
+        className={cn(
+          'max-w-64 whitespace-normal break-all font-mono text-xs',
+          differs && 'bg-warning/10',
+        )}
+      >
+        {entry === undefined ? (
+          <span className="text-muted-foreground">{t('compare.missing')}</span>
+        ) : entry.secret ? (
+          <span className="inline-flex items-center gap-1 text-muted-foreground">
+            <LockGlassIcon className="size-4" aria-hidden="true" />
+            {t('compare.secretHidden')}
+          </span>
+        ) : (
+          entry.value || (
+            <span className="text-muted-foreground">{t('compare.empty')}</span>
+          )
+        )}
+      </TableCell>
+    )
+  }
+
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-          <CardTitle>Env var drift</CardTitle>
-          <PromoteAllDialog
-            projectId={projectId}
-            from={compare.a.environment.id}
-            to={compare.b.environment.id}
-            fromName={compare.a.environment.name}
-            toName={compare.b.environment.name}
-          />
+          <CardTitle>{t('compare.drift')}</CardTitle>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="compare-only-diff"
+                checked={onlyDiff}
+                onCheckedChange={(v) => {
+                  setOnlyDiff(v === true)
+                }}
+              />
+              <Label htmlFor="compare-only-diff" className="text-sm">
+                {t('compare.onlyDiff')}
+              </Label>
+            </div>
+            <PromoteAllDialog
+              projectId={projectId}
+              from={compare.a.environment.id}
+              to={compare.b.environment.id}
+              fromName={nameA}
+              toName={nameB}
+            />
+          </div>
         </CardHeader>
         <CardContent>
-          {compare.diff.length === 0 ? (
+          {shown.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No env var keys differ between {compare.a.environment.name} and{' '}
-              {compare.b.environment.name}.
+              {t('compare.noDiff', { a: nameA, b: nameB })}
             </p>
           ) : (
-            <ul className="space-y-2">
-              {compare.diff.map((d) => (
-                <EnvironmentEnvDiffRow key={d.key} entry={d} />
-              ))}
-            </ul>
+            <div className="overflow-x-auto">
+              <Table aria-label={t('compare.tableLabel')}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('compare.key')}</TableHead>
+                    <TableHead>{nameA}</TableHead>
+                    <TableHead>{nameB}</TableHead>
+                    <TableHead>
+                      <span className="sr-only">{t('compare.actions')}</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {shown.map((row) => (
+                    <TableRow key={row.key}>
+                      <TableCell className="whitespace-normal font-mono text-xs font-medium">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="break-all">{row.key}</span>
+                          {row.status ? (
+                            <Badge variant={STATUS_VARIANT[row.status]}>
+                              {t(`compare.status.${row.status}`, {
+                                a: nameA,
+                                b: nameB,
+                              })}
+                            </Badge>
+                          ) : null}
+                        </span>
+                      </TableCell>
+                      {cell(row, 'a')}
+                      {cell(row, 'b')}
+                      <TableCell>
+                        <span className="flex justify-end gap-2">
+                          {copyButton(row, 'b')}
+                          {copyButton(row, 'a')}
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -84,42 +238,5 @@ export function EnvironmentEnvCompareView({
         <AlertDescription>{compare.note}</AlertDescription>
       </Alert>
     </div>
-  )
-}
-
-function EnvironmentEnvDiffRow({ entry }: { entry: EnvironmentEnvDiffEntry }) {
-  return (
-    <li className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="flex w-40 shrink-0 items-center gap-1 font-mono text-xs font-medium text-foreground">
-        {entry.secret ? (
-          <LockGlassIcon
-            className="size-5 shrink-0 text-muted-foreground"
-            aria-label="Secret value"
-          />
-        ) : null}
-        <span className="truncate">{entry.key}</span>
-      </span>
-      <Badge variant={DIFF_STATUS_VARIANT[entry.status]}>
-        {DIFF_STATUS_LABEL[entry.status]}
-      </Badge>
-      {entry.secret ? (
-        <span className="text-xs text-muted-foreground/70">
-          value not shown
-        </span>
-      ) : (
-        <>
-          <span className="truncate font-mono text-xs text-muted-foreground">
-            {entry.a || '(none)'}
-          </span>
-          <ArrowRightGlassIcon
-            className="size-5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <span className="truncate font-mono text-xs text-foreground">
-            {entry.b || '(none)'}
-          </span>
-        </>
-      )}
-    </li>
   )
 }

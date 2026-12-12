@@ -553,6 +553,17 @@
       "confirm": "リセットする",
       "stepUp": "二要素認証をリセットするには本人確認が必要です",
       "done": "{{email}} の二要素認証をリセットしました"
+    },
+    "invites": {
+      "empty": "保留中の招待はありません",
+      "emptyBody": "チームメンバーを招待して専用アカウントを発行します。",
+      "dates": "送信 {{sent}} · 期限 {{expires}}",
+      "expired": "期限切れ",
+      "pending": "保留中",
+      "copyLink": "リンクをコピー",
+      "copied": "招待リンクをコピーしました。",
+      "linkGone": "リンクは招待作成時にのみ表示されます。取り消して再度招待してください。",
+      "revoke": "取り消し"
     }
   },
   "accountPage": {
@@ -1153,6 +1164,11 @@
     "gravatarStop": "Turn off Gravatar"
   },
   "tokens": {
+    "scopeChip": {
+      "platform": "プラットフォーム",
+      "team": "チーム: {{name}}",
+      "project": "プロジェクト: {{name}}"
+    },
     "revoke": "Revoke",
     "rowActions": "Actions for {{name}}"
   },
@@ -1232,6 +1248,24 @@
       "statusBody": "実行履歴、カバレッジ、復元訓練はバックアップページで確認できます。",
       "statusLink": "バックアップを開く",
       "docs": "ドキュメント"
+    },
+    "peer": {
+      "title": "別の Levelrail にバックアップ",
+      "description": "暗号化したバックアップのコピーを、自分で管理する 2 台目のサーバーにも送れます。",
+      "sendTitle": "別のサーバーにバックアップを送る",
+      "name": "保存先の名前",
+      "code": "相手サーバーのペアリングコード",
+      "add": "ペアリングして追加",
+      "added": "ペアリングしました。バックアップ保存先として使えます。",
+      "receiveTitle": "別のサーバーからバックアップを受け取る",
+      "url": "相手サーバーがこのサーバーに接続するアドレス",
+      "createCode": "ペアリングコードを作成",
+      "expires": "1 回限り有効です。有効期限: {{time}}",
+      "revoke": "取り消す",
+      "revokeTitle": "{{name}} を取り消しますか？",
+      "revokeConsequence": "このサーバーは読み書きできなくなります。保存済みのファイルは残ります。",
+      "revokeDelete": "取り消してファイルを削除",
+      "revokeDeleteConsequence": "このサーバーは読み書きできなくなり、ここに保存されたすべてのバックアップが削除されます。"
     }
   },
   "localBackupStatus": {
@@ -1374,5 +1408,26 @@
       "addShare": "共有を追加",
       "addNode": "ノードとして追加"
     }
+  },
+  "privateAccess": {
+    "title": "プライベートアクセス",
+    "description": "ローカルの Tailscale または WireGuard アドレスでダッシュボードと選んだアプリに接続し、公開状態が変わっていないことを確認します。鍵やトークンは保存しません。",
+    "none": "このホストに Tailscale または WireGuard のインターフェースが見つかりません。何も変更されません。",
+    "address": "プライベートアドレス:",
+    "dashboard": "ダッシュボード:",
+    "dashboardOff": "ダッシュボードはこのアドレスで待ち受けていません。",
+    "publicNow": "現在インターネットから到達可能: {{count}}",
+    "moveTitle": "これらのアプリをプライベートアドレスのみにバインド",
+    "disabled": "アプリの移動はオフです。",
+    "openSettings": "ランタイム設定を開く",
+    "apply": "プライベートアドレスにバインド",
+    "applied": "アプリをプライベートアドレスにバインドしました",
+    "nothingNew": "新たに公開されたものはありません。",
+    "newPublic": "新たに公開されたものがあります。一覧を確認してください。",
+    "removed": "公開されなくなった数: {{count}}",
+    "reboundTitle": "プライベートアドレスへ移動済み",
+    "stale": "アドレスなし",
+    "revert": "元に戻す",
+    "reverted": "以前のバインドを復元しました"
   }
 }

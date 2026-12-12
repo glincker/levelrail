@@ -132,7 +132,9 @@ apps.env_apply_on_set
 apps.max_replicas_per_service
 apps.resources_max_io_bps
 apps.resources_max_net_mbit
+apps.restart_history_keep
 apps.size_presets
+apps.start_after_timeout
 apps.summary_cache_max_entries
 apps.summary_cache_seconds
 apps.summary_timeout
@@ -180,6 +182,8 @@ backup.hook_timeout_seconds
 backup.local_keep
 backup.local_min_free_mb
 backup.local_root
+backup.peer_max_concurrent_uploads
+backup.peer_quota_mib
 backup.repo_check_interval_hours
 backup.repo_check_subsets
 backup.restic_image
@@ -193,6 +197,11 @@ backup.sftp_max_entries
 backup.sftp_scan_per_minute
 backup.size_anomaly_baseline
 backup.size_anomaly_percent
+backup.sqlite_continuous_concurrency
+backup.sqlite_continuous_interval
+backup.sqlite_continuous_keep
+backup.sqlite_continuous_max_mb
+backup.sqlite_continuous_timeout
 backup.upload_kb_per_sec
 backup.webdav_allow_private_networks
 backup.webdav_header_timeout
@@ -201,6 +210,8 @@ backup.webdav_max_depth
 backup.webdav_max_entries
 backup.webdav_max_response_bytes
 backup.webdav_request_timeout
+backups.browse_max_concurrent
+backups.browse_timeout
 backups.compose_restore_timeout
 backups.documentdb_tool_image
 backups.drill_interval_hours
@@ -209,6 +220,7 @@ backups.drill_reserved_scheduled
 backups.drill_retention_days
 backups.drill_timeout
 backups.drill_trend_keep
+backups.folder_download_max_mb
 backups.readiness_max_backup_age_hours
 backups.readiness_max_copy_lag_hours
 backups.readiness_max_running_hours
@@ -428,6 +440,9 @@ cp_backup.interval
 cp_backup.min_free_mb
 cp_backup.retain
 cp_dr.drill_target_minutes
+cp_standby.interval
+cp_standby.stale_after
+cp_standby.target
 credential_expiry.reminder_interval
 credential_expiry.reminder_windows_days
 credential_expiry.rotation_grace
@@ -615,6 +630,10 @@ docker.log_read_max_seconds
 docker.log_reader_max_age_minutes
 doctor.cert_store_min_free_mb
 doctor.fd_warn_pct
+doctor.host_eol_warn_days
+doctor.host_min_inotify_instances
+doctor.host_min_inotify_watches
+doctor.host_min_map_count
 doctor.low_memory_mb
 doctor.reachability_dialback_allow_private
 doctor.reachability_dialback_url
@@ -772,6 +791,8 @@ ingress.cloudflare_ips_timeout
 ingress.dns01_all_hosts
 ingress.fallback_certs
 ingress.issue_for_wildcard_dns_hosts
+ingress.lan_address
+ingress.lan_domain
 ingress.max_body_bytes
 ingress.max_requests_per_ip
 ingress.proxy_cert_wait
@@ -906,6 +927,7 @@ nodes.protected_taint_keys
 nodes.scale_in
 nodes.scale_in_idle_minutes
 nodes.stale_route_max_age
+nodes.wake_udp_port
 observability.hardware_disk_bad_sectors_warn
 observability.hardware_disk_temp_warn_celsius
 observability.hardware_nvme_media_errors_warn
@@ -977,6 +999,7 @@ pipelines.test_reports.max_failures
 pipelines.test_reports.max_files
 placement.affinity_max_terms
 placement.replica_spread_node_wait
+policy.backup_window_hours
 policy.image_signature_cache_minutes
 policy.image_signature_timeout_seconds
 policy.image_trusted_signers
@@ -995,6 +1018,8 @@ previews.domain_reserved_labels
 previews.domain_wildcard_state_ttl
 previews.migrate_timeout
 previews.migrate_wait
+privateaccess.enabled
+privateaccess.interface
 profile.gravatar_cache_max
 profile.gravatar_cache_ttl
 profile.gravatar_enabled
@@ -1010,6 +1035,13 @@ projects.default_environment_name
 projects.import_max_bytes
 projects.import_max_concurrent
 projects.import_max_concurrent_global
+projects.restore_point_poll_seconds
+projects.restore_point_timeout_seconds
+projects.restore_points_max
+projects.restore_schedule_min_interval_minutes
+projects.restore_schedule_parallel
+projects.restore_schedule_tick_seconds
+projects.restore_schedules
 provider_pool.adoption_history
 provider_pool.call_timeout
 provider_pool.min_refresh_gap
@@ -1121,6 +1153,8 @@ runtime.ulimit_bytes_max
 runtime.ulimit_count_max
 scheduled_tasks.history_keep
 scheduled_tasks.max_output_bytes
+schedules.overview_days
+schedules.overview_per_item
 secrets.drill_failed_names_max
 secrets.provider_cache_ttl_seconds
 secrets.provider_max_response_kib
@@ -1141,6 +1175,7 @@ security.audit_sensitive_reads
 security.bind_allowed_roots
 security.bind_block_credential_dirs
 security.docker_guard_max_items
+security.guest_link_max_sessions
 security.log_leak_alerts
 security.log_leak_flush_interval
 security.log_leak_max_pending
@@ -1257,6 +1292,9 @@ telemetry.disk_budget_mb
 telemetry.disk_budget_warn_days
 telemetry.log_budget_mb
 telemetry.log_budget_warn_pct
+telemetry.log_search_all_max_apps
+telemetry.log_search_all_max_rows
+telemetry.log_search_all_max_window
 telemetry.logs_retention
 telemetry.metrics_retention
 telemetry.retention_batch_pause
@@ -1293,6 +1331,7 @@ tokens.system_rotation_lead_minutes
 tokens.unused_alert_days
 ui.mode
 ui.outbound_utm
+unused.idle_days
 updates.announcements
 updates.announcements_clock_skew
 updates.announcements_dev_keys
@@ -1316,6 +1355,19 @@ updates.restore_points_keep
 updates.restore_points_max_mb
 upgrade.soak_seconds
 upgrade.verify_backup
+ups.confirm_readings
+ups.enabled
+ups.host
+ups.name
+ups.nodes
+ups.poll_interval
+ups.port
+ups.restore_delay
+ups.shutdown_charge_percent
+ups.shutdown_enabled
+ups.shutdown_runtime
+ups.stage_wait
+ups.username
 vault.allow_private_address
 vault.legacy_allowed_prefixes
 views.filter_max_keys
@@ -1323,6 +1375,8 @@ views.filter_value_max_bytes
 views.max_per_user
 views.name_max_chars
 volumes.backup_stale_intervals
+volumes.file_list_limit
+volumes.file_max_upload_mb
 volumes.forecast_warn_days
 volumes.growth_alert_per_day
 volumes.import_overwrite

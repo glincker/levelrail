@@ -232,6 +232,10 @@ func validateFormat(engine string, header, tail []byte, totalBytes int64) (bool,
 		if !bytes.Contains(tail, []byte("-- Dump completed")) {
 			return false, "dump completion trailer not found at the end of the downloaded object: the dump is truncated"
 		}
+	case store.EngineNATS:
+		if len(header) < 2 || header[0] != 0x1f || header[1] != 0x8b {
+			return false, "gzip header not found at the start of the downloaded object: not a JetStream archive"
+		}
 	case store.EngineMeilisearch:
 		if len(header) < 2 || header[0] != 0x1f || header[1] != 0x8b {
 			return false, "gzip header not found at the start of the downloaded object: not a Meilisearch dump"

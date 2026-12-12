@@ -205,3 +205,48 @@ func (c *Client) SearchAppLogs(ctx context.Context, name string, s LogSearch) (L
 	}
 	return getJSON[LogSearchResource](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/logs?"+q.Encode())
 }
+
+// AllLogSearch filters one search across every readable app.
+type AllLogSearch struct {
+	Text  string
+	Level string
+	Apps  []string
+	From  time.Time
+	To    time.Time
+	Limit int
+}
+
+// AllLogEntry is one matching line with the app it came from.
+type AllLogEntry struct {
+	App string `json:"app"`
+	LogSearchEntry
+}
+
+// AllLogSearchResource mirrors internal/api's allLogsResponse.
+type AllLogSearchResource struct {
+	Entries      []AllLogEntry `json:"entries"`
+	Total        int           `json:"total"`
+	AppsSearched int           `json:"apps_searched"`
+	AppsSkipped  int           `json:"apps_skipped"`
+	Truncated    bool          `json:"truncated"`
+}
+
+// SearchAllLogs calls GET /api/v1/logs/search.
+func (c *Client) SearchAllLogs(ctx context.Context, s AllLogSearch) (AllLogSearchResource, error) {
+	q := url.Values{}
+	q.Set("from", s.From.UTC().Format(time.RFC3339))
+	q.Set("to", s.To.UTC().Format(time.RFC3339))
+	if s.Text != "" {
+		q.Set("q", s.Text)
+	}
+	if s.Level != "" {
+		q.Set("level", s.Level)
+	}
+	for _, a := range s.Apps {
+		q.Add("app", a)
+	}
+	if s.Limit > 0 {
+		q.Set("limit", strconv.Itoa(s.Limit))
+	}
+	return getJSON[AllLogSearchResource](ctx, c, "/api/v1/logs/search?"+q.Encode())
+}

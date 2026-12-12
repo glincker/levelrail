@@ -59,6 +59,8 @@
     "imageRetention": "Image retention",
     "appExpiry": "App expiry",
     "restartSchedule": "Restart schedule",
+    "startAfter": "Start after",
+    "devices": "Devices",
     "scheduled": "Scheduled deploys",
     "cancelSuperseded": "Cancel superseded deploys",
     "preview": "Deploy previews",
@@ -210,6 +212,10 @@
       "deploy": "Last deploy failed",
       "log": "Error in the logs",
       "condition": "Not ready"
+    },
+    "history": {
+      "title": "Restart history",
+      "unknown": "Exit code not seen"
     },
     "charts": {
       "title": "Last 24 hours",

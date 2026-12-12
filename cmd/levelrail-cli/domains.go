@@ -98,6 +98,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsConnect(prog, args[1:], stdout, stderr, lookupEnv)
 	case "preview-domain":
 		return runDomainsPreviewDomain(prog, args[1:], stdout, stderr, lookupEnv)
+	case "lan":
+		return runDomainsLAN(prog, args[1:], stdout, stderr, lookupEnv)
 	case "headers":
 		return runDomainsHeaders(prog, args[1:], stdout, stderr, lookupEnv)
 	case "forwarders":
@@ -177,6 +179,7 @@ func domainsUsage(prog string) string {
   %[1]s domains base-wildcard [--confirm] [flags]  point *.<base domain> at this server (preview by default)
   %[1]s domains connect <domain> [flags]        set DNS through your provider approval page, no token
   %[1]s domains preview-domain <verb> [flags]   one wildcard domain for every preview: status, set, clear
+  %[1]s domains lan <verb> [flags]              trusted HTTPS names on your local network: status, set, clear
   %[1]s domains park <app> <domain> [flags]     take a domain off an app but keep it registered
   %[1]s domains move <domain> --from A --to B   hand a domain to another app (collision check, --confirm)
   %[1]s domains parked <verb> [flags]           list, attach or delete parked domains

@@ -667,3 +667,27 @@ func TestHandleDeployCompose_Quota_ProjectGrowthRefused(t *testing.T) {
 		t.Errorf("refused growth changed resources to %+v", svc.Resources)
 	}
 }
+
+// x-levelrail-require-mount must survive the real compose route into the stored bind mount.
+func TestHandleDeployCompose_RequireMountLabelStored(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+
+	yml := bindMountComposeYAML + "    x-levelrail-require-mount: [/srv/myapp/data]\n"
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/myapp/compose", yml))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d; body = %s", rec.Code, rec.Body.String())
+	}
+	var got composeDeployResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	svc, err := db.GetDesiredService(context.Background(), got.Services[0].Name)
+	if err != nil {
+		t.Fatalf("GetDesiredService() error = %v", err)
+	}
+	if len(svc.BindMounts) != 1 || !svc.BindMounts[0].RequireMount {
+		t.Errorf("BindMounts = %+v, want RequireMount set", svc.BindMounts)
+	}
+}

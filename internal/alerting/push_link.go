@@ -20,6 +20,9 @@ type PushLink struct {
 	Tag string
 	// AckURL opens a confirm step in the dashboard; empty hides the action.
 	AckURL string
+	// ApproveURL and RejectURL open a confirm step; neither decides anything.
+	ApproveURL string
+	RejectURL  string
 }
 
 type pushLinkKey struct{}
@@ -94,6 +97,15 @@ func deployPushLink(t DeployTarget, ev DeployOutcome) PushLink {
 		path += "/" + url.PathEscape(ev.AttemptID) + "/logs"
 	}
 	return PushLink{URL: path, Tag: pushTag("deploy", t.ID, t.ChannelID, ev.AppName)}
+}
+
+// approvalPushLink carries only the approval id: deciding still needs a signed in, authorized user.
+func approvalPushLink(approvalID string) PushLink {
+	path := "/approvals?approval=" + url.QueryEscape(approvalID)
+	return PushLink{
+		URL: path, Tag: pushTag("approval", approvalID),
+		ApproveURL: path + "&decide=approve", RejectURL: path + "&decide=reject",
+	}
 }
 
 // withAck adds the acknowledge deep link of a firing rule; opening it writes nothing.

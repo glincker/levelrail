@@ -27,7 +27,7 @@ HTTPS gratuito, bases de datos gestionadas, entornos de vista previa, rollbacks 
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/hero-day-night.webp" alt="Levelrail: tu servidor, tu propia nube. Sitios web, aplicaciones y bases de datos en servidores que son tuyos" width="720"></picture></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="Levelrail: your server, own your cloud. levelrail.com going from night to day and back while an app deploys" width="100%"></a></p>
 
 <p><b>Instala el servidor en Linux</b>, o <a href="https://demo.levelrail.com">prueba la demo en vivo</a>:</p>
 ```sh
@@ -42,24 +42,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 ## Un vistazo rápido al panel
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Recorrido por el panel de Levelrail: resumen de la flota, registro de compilación de un despliegue, tráfico de una app, catálogo de plantillas y coste de uso" width="680"></picture></p>
-
-<table>
-  <tr>
-    <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/new-app-wizard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-new-app-wizard-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-new-app-wizard-light.webp" alt="Panel de Levelrail: despliega desde cualquier origen" width="100%"></picture></a><br />
-      <strong>Despliega desde cualquier origen</strong><br />Un repositorio, una plantilla, una imagen o una carpeta.
-    </td>
-    <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/app-metrics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-app-metrics-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-app-metrics-light.webp" alt="Panel de Levelrail: métricas en vivo, integradas" width="100%"></picture></a><br />
-      <strong>Métricas en vivo, integradas</strong><br />CPU, memoria, red y disco, con los despliegues marcados.
-    </td>
-    <td width="33%" align="center" valign="top">
-      <a href="../../docs/assets/screenshots/domains-list.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-domains-list-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/gallery-domains-list-light.webp" alt="Panel de Levelrail: dominios con HTTPS" width="100%"></picture></a><br />
-      <strong>Dominios con HTTPS</strong><br />Los certificados se emiten y renuevan por ti.
-    </td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Recorrido por el panel de Levelrail: resumen de la flota, registro de compilación de un despliegue, tráfico de una app, catálogo de plantillas y coste de uso" width="100%"></picture></p>
 
 ## ¿Qué es Levelrail?
 
@@ -516,8 +499,6 @@ Sí. Pega un token en el [Cloudflare Tunnel](../../docs/cloudflare-tunnel.md) in
 ### ¿Funciona con Kubernetes y la nube?
 
 Puede usar clústeres de Kubernetes existentes como destinos de despliegue y crear nodos en las cuentas de nube que ya tienes. [Estado de las funciones](../../docs/feature-status.md) muestra en qué punto está cada función.
-
-<p align="center"><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_content=bottom"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="levelrail.com: your server, own your cloud" width="720"></a></p>
 
 ## Comunidad
 

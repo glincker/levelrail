@@ -22,6 +22,7 @@ import { useAbilities } from '@/hooks/useAbilities'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import { DeleteProjectDialog } from './DeleteProjectDialog'
 import { CloneProjectDialog } from './projects/CloneProjectDialog'
+import { ProjectHealthLine } from './projects/ProjectHealth'
 import { useRenameProject } from '../queries/projects'
 import type { ProjectResource } from '../types/projectDetail'
 
@@ -83,11 +84,14 @@ export function ProjectCard({
           ) : null
         }
         meta={
-          <time dateTime={project.created_at}>
-            {t('projectsPage.card.created', {
-              when: formatRelativeTime(project.created_at),
-            })}
-          </time>
+          <>
+            <time dateTime={project.created_at}>
+              {t('projectsPage.card.created', {
+                when: formatRelativeTime(project.created_at),
+              })}
+            </time>
+            <ProjectHealthLine projectId={project.id} />
+          </>
         }
         menu={
           <DropdownMenu>

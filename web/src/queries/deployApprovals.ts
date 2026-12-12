@@ -61,6 +61,28 @@ export async function fetchDeployApprovals(
   return body.approvals ?? []
 }
 
+// One request by id, for the confirm step a push notification opens.
+export function useDeployApproval(id: string) {
+  return useQuery({
+    queryKey: deployApprovalKeys.detail(id),
+    queryFn: async () => {
+      const res = await fetch(
+        `/api/v1/deploy-approvals/${encodeURIComponent(id)}`,
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(
+            res,
+            `get deploy approval failed: ${res.status}`,
+          ),
+        )
+      }
+      return (await res.json()) as DeployApprovalResource
+    },
+  })
+}
+
 export function deployApprovalListQueryOptions(
   status = 'pending',
   service?: string,

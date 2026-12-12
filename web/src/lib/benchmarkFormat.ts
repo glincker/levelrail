@@ -36,6 +36,45 @@ export function metricKeys(results: BenchmarkResult[]): string[] {
   return [...set].sort()
 }
 
+export interface StepPoint {
+  step: number
+  rps: number
+  p50?: number
+  p95?: number
+  p99?: number
+}
+
+export type StepKind = 'concurrency' | 'rate'
+
+const STEP_SERIES: Record<string, { prefix: string; kind: StepKind }> = {
+  'ingress-concurrency': { prefix: 'c', kind: 'concurrency' },
+  'ingress-steady': { prefix: 'step', kind: 'rate' },
+}
+
+export function stepSeries(
+  result: BenchmarkResult | undefined,
+): { kind: StepKind; points: StepPoint[] } | null {
+  const spec = result ? STEP_SERIES[result.scenario] : undefined
+  if (!spec) return null
+  const metrics = result?.metrics ?? {}
+  const pattern = new RegExp(`^${spec.prefix}(\\d+)_rps$`)
+  const points: StepPoint[] = []
+  for (const [key, rps] of Object.entries(metrics)) {
+    const step = pattern.exec(key)?.[1]
+    if (!step) continue
+    const base = `${spec.prefix}${step}_`
+    points.push({
+      step: Number(step),
+      rps,
+      p50: metrics[`${base}p50_ms`],
+      p95: metrics[`${base}p95_ms`],
+      p99: metrics[`${base}p99_ms`],
+    })
+  }
+  if (points.length === 0) return null
+  return { kind: spec.kind, points: points.sort((a, b) => a.step - b.step) }
+}
+
 export function resultsByGroup(
   results: BenchmarkResult[],
   groups: Record<string, BenchmarkGroup>,

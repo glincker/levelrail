@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { GraphHubGlassIcon } from '@thesvg/ui-react'
@@ -12,6 +13,10 @@ import {
   parseServiceMapSearch,
   SERVICE_MAP_WINDOWS,
 } from '../../types/serviceMap'
+
+const ServiceMapGraph = lazy(
+  () => import('../../components/network/ServiceMapGraph'),
+)
 
 export const Route = createFileRoute('/network/service-map')({
   validateSearch: parseServiceMapSearch,
@@ -56,7 +61,14 @@ function ServiceMapPage() {
       ) : !map.data ? (
         <Skeleton className="h-64 w-full" />
       ) : (
-        <ServiceMapTable map={map.data} />
+        <>
+          {map.data.edges.length > 0 ? (
+            <Suspense fallback={<Skeleton className="h-48 w-full" />}>
+              <ServiceMapGraph map={map.data} />
+            </Suspense>
+          ) : null}
+          <ServiceMapTable map={map.data} />
+        </>
       )}
     </div>
   )

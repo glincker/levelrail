@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -17,9 +18,13 @@ import { StatusPill, type Tone } from '@/components/kit'
 import { LazyCleanUpDockerDialog } from '../LazyCleanUpDockerDialog'
 import type { AttentionItem } from '../../lib/attention'
 import { attentionHref, type AttentionLevel } from '../../lib/attentionSummary'
-import { SilenceMenu } from '../attention/SilenceMenu'
 import { unsnoozeNow } from './snoozeStore'
 import { useAttentionSummary } from './useAttentionSummary'
+
+// Only needed once the popover shows an issue.
+const SilenceMenu = lazy(() =>
+  import('../attention/SilenceMenu').then((m) => ({ default: m.SilenceMenu })),
+)
 
 const LEVEL_TONE: Record<AttentionLevel, Tone> = {
   ok: 'success',
@@ -63,11 +68,13 @@ function IssueRow({ issue }: { issue: AttentionItem }) {
               {t('shell.status.view')}
             </Button>
           )}
-          <SilenceMenu
-            issueKey={issue.id}
-            severity={issue.severity}
-            title={issue.title}
-          />
+          <Suspense fallback={null}>
+            <SilenceMenu
+              issueKey={issue.id}
+              severity={issue.severity}
+              title={issue.title}
+            />
+          </Suspense>
         </div>
       </div>
     </li>

@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { BroomGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { CheckLight } from '@/components/kit'
+import { CopyCommand } from '@/components/settings/CopyCommand'
+import { useBrand } from '@/hooks/useBrand'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -28,9 +31,11 @@ export function NodeNeverConnectedAlert({ node }: { node: NodeResource }) {
   const { t } = useTranslation('nodes')
   const navigate = useNavigate()
   const deleteNode = useDeleteNode()
+  const brand = useBrand()
   if (!isNeverConnected(node)) {
     return null
   }
+  const agent = `${brand.ShortName.toLowerCase()}-agent`
   return (
     <Alert>
       <TriangleAlertGlassIcon
@@ -38,7 +43,37 @@ export function NodeNeverConnectedAlert({ node }: { node: NodeResource }) {
         aria-hidden="true"
       />
       <AlertTitle>{t('neverConnected.title')}</AlertTitle>
-      <AlertDescription>{t('neverConnected.description')}</AlertDescription>
+      <AlertDescription>
+        <ul className="mt-1 space-y-2">
+          <CheckLight
+            state="pass"
+            label={t('neverConnected.token')}
+            stateText={t('neverConnected.tokenState')}
+          >
+            {t('neverConnected.tokenFix')}
+          </CheckLight>
+          <CheckLight
+            state="fail"
+            label={t('neverConnected.agent')}
+            stateText={t('neverConnected.agentState')}
+          >
+            {t('neverConnected.agentFix')}
+          </CheckLight>
+          <CheckLight
+            state="unchecked"
+            label={t('neverConnected.host')}
+            stateText={t('neverConnected.hostState')}
+          >
+            {t('neverConnected.hostFix')}
+          </CheckLight>
+        </ul>
+      </AlertDescription>
+      <div className="mt-3 min-w-0">
+        <CopyCommand
+          label={t('neverConnected.logs')}
+          command={`journalctl -u ${agent} -n 50 || docker logs --tail 50 ${agent}`}
+        />
+      </div>
       <div className="mt-3 flex items-center gap-3">
         <Button
           type="button"

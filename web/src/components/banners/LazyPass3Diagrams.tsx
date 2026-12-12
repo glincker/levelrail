@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 
 type Size = 'hero' | 'compact'
 
-const ImagesDiagram = lazy(() => import('./ImagesDiagram'))
 const RegistryDiagram = lazy(() => import('./RegistryDiagram'))
 const DnsDiagram = lazy(() => import('./DnsDiagram'))
 const PrivateNetworksDiagram = lazy(() => import('./PrivateNetworksDiagram'))
@@ -11,14 +10,6 @@ const CdnDiagram = lazy(() => import('./CdnDiagram'))
 const TopologyDiagram = lazy(() => import('./TopologyDiagram'))
 const CloudProvidersDiagram = lazy(() => import('./CloudProvidersDiagram'))
 const StatusDiagram = lazy(() => import('./StatusDiagram'))
-
-export function LazyImagesDiagram({ size }: { size: Size }) {
-  return (
-    <Suspense fallback={null}>
-      <ImagesDiagram size={size} />
-    </Suspense>
-  )
-}
 
 export function LazyRegistryDiagram({ size }: { size: Size }) {
   return (

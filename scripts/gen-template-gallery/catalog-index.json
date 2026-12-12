@@ -47656,6 +47656,385 @@
    }
   },
   {
+   "id": "media-bundle",
+   "aliases": [],
+   "name": "Media server bundle",
+   "slogan": "Jellyfin, Sonarr, Radarr, Bazarr, Prowlarr, qBittorrent and Jellyseerr sharing one media folder.",
+   "description": "Every app that handles files sees the same folder at /data. Set the download path in qBittorrent to /data/downloads, the library folders in Sonarr and Radarr to /data/tv and /data/movies, and add the same two folders in Jellyfin. qBittorrent prints a temporary admin password in its log on first start. The torrent peer port is not published. Each app can get a public address when deployed, and Jellyfin, Sonarr, Radarr, Bazarr, Prowlarr and Jellyseerr let the first visitor become the admin (Bazarr has no login until you turn it on), so open each one and set a password right away.",
+   "first_run": [],
+   "category": "Media",
+   "status": "active",
+   "documentation_url": "https://jellyfin.org/docs/",
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "maintainers"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "published",
+    "arm64": "published"
+   },
+   "images": [
+    {
+     "service": "bazarr",
+     "image": "lscr.io/linuxserver/bazarr",
+     "tag": "1.5.1",
+     "source_class": "rebuilder",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "jellyfin",
+     "image": "lscr.io/linuxserver/jellyfin",
+     "tag": "10.11.8",
+     "source_class": "rebuilder",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "jellyseerr",
+     "image": "fallenbagel/jellyseerr",
+     "tag": "2.7.3",
+     "source_class": "community",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "prowlarr",
+     "image": "lscr.io/linuxserver/prowlarr",
+     "tag": "2.6.5",
+     "source_class": "rebuilder",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "qbittorrent",
+     "image": "lscr.io/linuxserver/qbittorrent",
+     "tag": "5.0.3",
+     "source_class": "rebuilder",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "radarr",
+     "image": "lscr.io/linuxserver/radarr",
+     "tag": "6.4.4",
+     "source_class": "rebuilder",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "sonarr",
+     "image": "lscr.io/linuxserver/sonarr",
+     "tag": "4.0.12",
+     "source_class": "rebuilder",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "volume-owner",
+     "image": "busybox",
+     "tag": "1.37",
+     "source_class": "official",
+     "platforms": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 4096,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "bazarr",
+     "image": "lscr.io/linuxserver/bazarr:1.5.1",
+     "ports": [
+      6767
+     ],
+     "volumes": [
+      "bazarr_config -> /config",
+      "media -> /data"
+     ]
+    },
+    {
+     "name": "jellyfin",
+     "image": "lscr.io/linuxserver/jellyfin:10.11.8",
+     "ports": [
+      8096
+     ],
+     "volumes": [
+      "jellyfin_config -> /config",
+      "media -> /data"
+     ]
+    },
+    {
+     "name": "jellyseerr",
+     "image": "fallenbagel/jellyseerr:2.7.3",
+     "ports": [
+      5055
+     ],
+     "volumes": [
+      "jellyseerr_config -> /app/config"
+     ]
+    },
+    {
+     "name": "prowlarr",
+     "image": "lscr.io/linuxserver/prowlarr:2.6.5",
+     "ports": [
+      9696
+     ],
+     "volumes": [
+      "prowlarr_config -> /config"
+     ]
+    },
+    {
+     "name": "qbittorrent",
+     "image": "lscr.io/linuxserver/qbittorrent:5.0.3",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "qbittorrent_config -> /config",
+      "media -> /data"
+     ]
+    },
+    {
+     "name": "radarr",
+     "image": "lscr.io/linuxserver/radarr:6.4.4",
+     "ports": [
+      7878
+     ],
+     "volumes": [
+      "radarr_config -> /config",
+      "media -> /data"
+     ]
+    },
+    {
+     "name": "sonarr",
+     "image": "lscr.io/linuxserver/sonarr:4.0.12",
+     "ports": [
+      8989
+     ],
+     "volumes": [
+      "sonarr_config -> /config",
+      "media -> /data"
+     ]
+    },
+    {
+     "name": "volume-owner",
+     "image": "busybox:1.37",
+     "ports": [],
+     "volumes": [
+      "media -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "bazarr",
+     "name": "PGID",
+     "kind": "preset"
+    },
+    {
+     "service": "bazarr",
+     "name": "PUID",
+     "kind": "preset"
+    },
+    {
+     "service": "bazarr",
+     "name": "TZ",
+     "kind": "preset"
+    },
+    {
+     "service": "jellyfin",
+     "name": "PGID",
+     "kind": "preset"
+    },
+    {
+     "service": "jellyfin",
+     "name": "PUID",
+     "kind": "preset"
+    },
+    {
+     "service": "jellyfin",
+     "name": "TZ",
+     "kind": "preset"
+    },
+    {
+     "service": "prowlarr",
+     "name": "PGID",
+     "kind": "preset"
+    },
+    {
+     "service": "prowlarr",
+     "name": "PUID",
+     "kind": "preset"
+    },
+    {
+     "service": "prowlarr",
+     "name": "TZ",
+     "kind": "preset"
+    },
+    {
+     "service": "qbittorrent",
+     "name": "PGID",
+     "kind": "preset"
+    },
+    {
+     "service": "qbittorrent",
+     "name": "PUID",
+     "kind": "preset"
+    },
+    {
+     "service": "qbittorrent",
+     "name": "TZ",
+     "kind": "preset"
+    },
+    {
+     "service": "radarr",
+     "name": "PGID",
+     "kind": "preset"
+    },
+    {
+     "service": "radarr",
+     "name": "PUID",
+     "kind": "preset"
+    },
+    {
+     "service": "radarr",
+     "name": "TZ",
+     "kind": "preset"
+    },
+    {
+     "service": "sonarr",
+     "name": "PGID",
+     "kind": "preset"
+    },
+    {
+     "service": "sonarr",
+     "name": "PUID",
+     "kind": "preset"
+    },
+    {
+     "service": "sonarr",
+     "name": "TZ",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "volume-owner"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "bazarr",
+       "jellyfin",
+       "jellyseerr",
+       "prowlarr",
+       "qbittorrent",
+       "radarr",
+       "sonarr",
+       "volume-owner"
+      ],
+      "detail": "bazarr_config, jellyfin_config, jellyseerr_config, media, prowlarr_config, qbittorrent_config, radarr_config, sonarr_config",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "mediamtx",
    "aliases": [],
    "name": "MediaMTX",
@@ -56130,7 +56509,7 @@
    "aliases": [],
    "name": "Node-RED",
    "slogan": "A flow-based visual editor for wiring together hardware, APIs, and online services.",
-   "description": "A flow-based visual editor for wiring together hardware, APIs, and online services. Runs as a single container from the node-red image, listening on port 1880 and keeps its data in named volumes.",
+   "description": "Sign in as admin with the generated NODERED password from the app environment.",
    "first_run": [],
    "category": "Automation",
    "status": "active",
@@ -56187,7 +56566,13 @@
      ]
     }
    ],
-   "env": [],
+   "env": [
+    {
+     "service": "nodered",
+     "name": "NODE_RED_PASSWORD",
+     "kind": "generated"
+    }
+   ],
    "requirements": {
     "level": "standard",
     "findings": [
@@ -56199,6 +56584,15 @@
       ],
       "detail": "1880:1880",
       "message": "Publishes ports directly on the host"
+     },
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "nodered"
+      ],
+      "detail": "NODE_RED_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
      },
      {
       "code": "persistent_data",
@@ -56214,6 +56608,10 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",
@@ -79281,6 +79679,228 @@
        "slskd"
       ],
       "detail": "app",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "smart-home-bundle",
+   "aliases": [],
+   "name": "Smart home bundle",
+   "slogan": "Home Assistant, Mosquitto and Node-RED sharing one media folder.",
+   "description": "Home Assistant and Node-RED see the same folder at /media. Inside the bundle the MQTT broker is reached at the host name mosquitto on port 1883, with the generated user and password from the app environment. The broker port is not published, and USB radios are not passed through. Node-RED signs in as admin with the generated NODERED password. Home Assistant can get a public address and lets the first visitor become the owner, so create your account right away.",
+   "first_run": [],
+   "category": "Automation",
+   "status": "active",
+   "documentation_url": "https://www.home-assistant.io/docs/",
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "maintainers"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "published",
+    "arm64": "published"
+   },
+   "images": [
+    {
+     "service": "home-assistant",
+     "image": "ghcr.io/home-assistant/home-assistant",
+     "tag": "2025.10.2",
+     "source_class": "community",
+     "platforms": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "mosquitto",
+     "image": "eclipse-mosquitto",
+     "tag": "2.0.20",
+     "source_class": "official",
+     "platforms": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/s390x"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "nodered",
+     "image": "nodered/node-red",
+     "tag": "4.1.15-22",
+     "source_class": "community",
+     "platforms": [
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "volume-owner",
+     "image": "busybox",
+     "tag": "1.37",
+     "source_class": "official",
+     "platforms": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "home-assistant",
+     "image": "ghcr.io/home-assistant/home-assistant:2025.10.2",
+     "ports": [
+      8123
+     ],
+     "volumes": [
+      "home_assistant_config -> /config",
+      "media -> /media"
+     ]
+    },
+    {
+     "name": "mosquitto",
+     "image": "eclipse-mosquitto:2.0.20",
+     "ports": [
+      1883
+     ],
+     "volumes": [
+      "mosquitto_data -> /mosquitto/data"
+     ]
+    },
+    {
+     "name": "nodered",
+     "image": "nodered/node-red:4.1.15-22",
+     "ports": [
+      1880
+     ],
+     "volumes": [
+      "nodered_data -> /data",
+      "media -> /media"
+     ]
+    },
+    {
+     "name": "volume-owner",
+     "image": "busybox:1.37",
+     "ports": [],
+     "volumes": [
+      "media -> /media"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "mosquitto",
+     "name": "MQTT_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "mosquitto",
+     "name": "MQTT_USER",
+     "kind": "generated"
+    },
+    {
+     "service": "nodered",
+     "name": "NODE_RED_PASSWORD",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "mosquitto",
+       "nodered"
+      ],
+      "detail": "MQTT_PASSWORD, MQTT_USER, NODE_RED_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "volume-owner"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "home-assistant",
+       "mosquitto",
+       "nodered",
+       "volume-owner"
+      ],
+      "detail": "home_assistant_config, media, mosquitto_data, nodered_data",
       "message": "Stores data in named volumes"
      }
     ],

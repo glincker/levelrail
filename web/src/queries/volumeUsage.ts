@@ -10,6 +10,7 @@ export interface VolumeUsage {
   used_bytes?: number
   budget_bytes?: number
   percent?: number
+  alert_percent?: number
   growth_bytes_per_day?: number
   days_until_full?: number
 }

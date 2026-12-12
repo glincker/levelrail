@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/placement"
+	"github.com/glincker/levelrail/internal/startorder"
 )
 
 // egressHostLike restricts egress.allow hosts to a hostname or IPv4
@@ -109,6 +110,9 @@ func (s *Spec) Validate() error {
 func (svc *Service) validate(name string) error {
 	if err := svc.validateProcesses(name); err != nil {
 		return err
+	}
+	if _, err := startorder.ParseAll(svc.StartAfter); err != nil {
+		return fmt.Errorf("spec: service %q: startAfter: %w", name, err)
 	}
 	if _, err := ParseRestartPolicy(svc.Restart); err != nil {
 		return fmt.Errorf("spec: service %q: %w", name, err)
@@ -387,6 +391,9 @@ func (svc *Service) validateVolumes(name string) error {
 			if v.ReadOnly {
 				return fmt.Errorf("spec: service %q: volume %q: readOnly is only meaningful alongside hostPath", name, v.Name)
 			}
+			if v.RequireMount {
+				return fmt.Errorf("spec: service %q: volume %q: requireMount is only meaningful alongside hostPath", name, v.Name)
+			}
 			if !nameLike.MatchString(v.Name) {
 				return fmt.Errorf("spec: service %q: volume name %q must be lowercase alphanumeric and hyphens, starting with a letter", name, v.Name)
 			}
@@ -529,7 +536,7 @@ func detectDependsOnCycle(services map[string]Service) error {
 var supportedSpecEngineOrder = []string{
 	EnginePostgres, EngineRedis, EngineMySQL, EngineMongoDB, EngineDocumentDB, EngineDynamoDB, EngineMariaDB,
 	EngineKeyDB, EngineClickHouse, EngineDragonfly, EngineValkey,
-	EngineMeilisearch, EngineQdrant, EngineTypesense, EngineMemcached,
+	EngineMeilisearch, EngineQdrant, EngineTypesense, EngineMemcached, EngineNATS,
 }
 
 var supportedSpecEngines = func() map[string]bool {

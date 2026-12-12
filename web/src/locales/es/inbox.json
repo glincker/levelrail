@@ -130,7 +130,16 @@
     "deleted_one": "{{count}} elemento eliminado.",
     "deleted_other": "{{count}} elementos eliminados.",
     "undo": "Deshacer",
-    "deleteError": "No se pudo eliminar. No se quitó nada."
+    "deleteError": "No se pudo eliminar. No se quitó nada.",
+    "row": {
+      "named": "{{action}}: {{title}}",
+      "review": "Revisar",
+      "dismiss": "Descartar",
+      "redeployLastGood": "Redesplegar última correcta",
+      "confirmRedeploy": "Confirmar redespliegue",
+      "confirmRetry": "Confirmar reintento",
+      "pendingApproval": "El redespliegue de {{app}} está pendiente de aprobación."
+    }
   },
   "certCard": {
     "domain": "Dominio",

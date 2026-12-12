@@ -227,6 +227,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runDomains(prog, args[1:], stdout, stderr, lookupEnv)
 	case "sleep":
 		return runSleep(prog, args[1:], stdout, stderr, lookupEnv)
+	case "schedules":
+		return runSchedules(prog, args[1:], stdout, stderr, lookupEnv)
 	case "backups":
 		return runBackups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pitr":
@@ -347,6 +349,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runCDN(prog, args[1:], stdout, stderr, lookupEnv)
 	case "instance":
 		return runInstance(prog, args[1:], stdout, stderr, lookupEnv)
+	case "calendar":
+		return runCalendar(prog, args[1:], stdout, stderr, lookupEnv)
 	case "maintenance":
 		return runMaintenance(prog, args[1:], stdout, stderr, lookupEnv)
 	case "policy":
@@ -381,6 +385,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runChangelog(prog, args[1:], stdout, stderr, lookupEnv)
 	case "ai-control":
 		return runAIControl(prog, args[1:], stdout, stderr, lookupEnv)
+	case "agent-activity":
+		return runAgentActivity(prog, args[1:], stdout, stderr, lookupEnv)
 	case "audit-log":
 		return runAuditLog(prog, args[1:], stdout, stderr, lookupEnv)
 	case "audit-verify":
@@ -411,6 +417,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runGoLiveChecklist(prog, args[1:], stdout, stderr, lookupEnv)
 	case "doctor":
 		return runDoctor(prog, args[1:], stdout, stderr, lookupEnv)
+	case "unused":
+		return runUnused(prog, args[1:], stdout, stderr, lookupEnv)
 	case "theme":
 		return runTheme(prog, args[1:], stdout, stderr, lookupEnv)
 	case "swap":
@@ -481,6 +489,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSystemPrune(prog, args[1:], stdout, stderr, lookupEnv)
 	case "network":
 		return runNetwork(prog, args[1:], stdout, stderr, lookupEnv)
+	case "private-access":
+		return runPrivateAccess(prog, args[1:], stdout, stderr, lookupEnv)
 	case "docker-guard":
 		return runDockerGuard(prog, args[1:], stdout, stderr, lookupEnv)
 	case "advisor":
@@ -665,6 +675,7 @@ Usage:
   %[1]s app-types list|apply|check [flags]                      admin-defined app types and spec conformance checks
   %[1]s instance show [flags]                                  Instance ID, fingerprint, Backup set ID and pin status of the server
   %[1]s maintenance list|create|delete [flags]              scheduled maintenance windows with banner, status page and optional deploy freeze
+  %[1]s calendar status|create|revoke                      private .ics link with maintenance windows and certificate expiry
   %[1]s cdn overview [--window 1h]                          fleet traffic, edge cache hit rate and per-node request share
   %[1]s apps tag <name> <tag> [flags]                          attach a tag (by name) to an app
   %[1]s apps untag <name> <tag> [flags]                        detach a tag (by name) from an app
@@ -690,6 +701,7 @@ Usage:
   %[1]s ai-control status|set|revoke-agents [flags]           what agents and AI may do: off, observe, operate, admin
   %[1]s network mesh status|enable|disable [flags]            the WireGuard mesh between nodes
   %[1]s docker-guard status|set [flags]                       the Docker API allowlist proxy: off, audit, enforce
+  %[1]s private-access status|check|revert [flags]       Tailscale or WireGuard link, app URLs on it, and what is public
   %[1]s audit-log [flags]                                     who changed what, --format csv to export
   %[1]s audit-verify [flags]                                  check the audit log for edited, removed or cut-off entries
   %[1]s audit-anchor-key [flags]                              print the public key that verifies signed audit anchors
@@ -744,6 +756,7 @@ Usage:
   %[1]s search <query...> [--kind K] [flags]                  find apps, databases, nodes, templates, settings and actions; search saved list|add|rm keeps queries
   %[1]s views list|save|delete|apply [--list L] [flags]       saved list filters for apps, databases, domains, builds and deployments, private or shared with your team
   %[1]s janitor <status|run|policy> [flags]                   automatic cleanup of unused images, build cache, volumes and old deploy attempts
+  %[1]s unused [flags]                                        stopped apps, unreferenced secrets and dead domains (read only)
   %[1]s disk gc [--apply] [--if-needed] [flags]               preview or remove unused images and idle build cache, reclaimable bytes by category
   %[1]s system-prune [flags]                               remove stopped containers, dangling images, and unused volumes/build cache, fleet-wide
   %[1]s volumes export|import <app> <volume> [flags]          move a volume out of or into Levelrail as a tar.gz
@@ -779,8 +792,9 @@ Usage:
   %[1]s import gap DIR [--json]   offline: compare a recording with what the importer reads, see "%[1]s import gap -h"
   %[1]s import config [dir] [--out FILE] [--strict] [--json]   offline: propose an app.yaml from Procfile, app.json and vercel.json, see "%[1]s import config -h"
   %[1]s import compose-ref [dir] [--write DIR] [--json]   offline: emit documents for the image services of compose files, see "%[1]s import compose-ref -h"
-  %[1]s import deploy-yml|portainer|railway|do-app|cloud-run|fly|netlify FILE [--write DIR] [--json]   offline: emit documents from a deploy.yml, a Portainer stack, a railway.json/railway.toml, a .do/app.yaml, a Cloud Run service YAML, a fly.toml or a netlify.toml, see "%[1]s import railway -h"
+  %[1]s import deploy-yml|portainer|railway|do-app|cloud-run|fly|netlify|quadlet|swarm FILE [--write DIR] [--json]   offline: emit documents from a deploy.yml, a Portainer stack, a railway.json/railway.toml, a .do/app.yaml, a Cloud Run service YAML, a fly.toml, a netlify.toml, Podman Quadlet units or a Swarm stack file, see "%[1]s import railway -h"
   %[1]s import adopt discover [name] [flags]   read-only preview of containers on this host that are not managed here, see "%[1]s import adopt -h"
+  %[1]s import adopt folders <path> | move <path> <project> --yes   move compose projects from a folder on this server in, with their data
   %[1]s import takeover plan|run|status|rollback [flags]   move this server's ports 80 and 443 from the old proxy to the built-in ingress, see "%[1]s import takeover -h"
   %[1]s link [<app>]                                      remember an app for this directory, so deploy, logs and env need no app name
   %[1]s commands search <words>                           find the right command, also "%[1]s help <words>"

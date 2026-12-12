@@ -251,6 +251,7 @@
       "description": "出站邮件持续发送失败时触发。",
       "action": "检查邮件提供商的设置和最近的投递错误,然后发送一封测试邮件。"
     },
+    "ups_on_battery": {"label": "UPS 正在使用电池", "description": "当 UPS 报告正在使用电池供电时触发。", "action": "请检查供电。仅当电池电量不足时才会按顺序停止。"},
     "cleanup_failing": {
       "label": "数据清理失败",
       "description": "计划或手动的数据清理运行持续失败时触发。",

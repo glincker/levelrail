@@ -12,6 +12,7 @@ import type palette from '../locales/en/palette.json'
 import type paletteSettings from '../locales/en/paletteSettings.json'
 import type projectExport from '../locales/en/projectExport.json'
 import type projectClone from '../locales/en/projectClone.json'
+import type projectRestorePoints from '../locales/en/projectRestorePoints.json'
 import type slowRequests from '../locales/en/slowRequests.json'
 import type hotSpots from '../locales/en/hotSpots.json'
 import type buildLogs from '../locales/en/buildLogs.json'
@@ -25,6 +26,8 @@ import type settings from '../locales/en/settings.json'
 import type dashboard from '../locales/en/dashboard.json'
 import type recovery from '../locales/en/recovery.json'
 import type auditLog from '../locales/en/auditLog.json'
+import type logSearchAll from '../locales/en/logSearchAll.json'
+import type schedules from '../locales/en/schedules.json'
 import type streams from '../locales/en/streams.json'
 import type networkProxy from '../locales/en/networkProxy.json'
 import type privateNetworks from '../locales/en/privateNetworks.json'
@@ -49,6 +52,7 @@ import type iacForm from '../locales/en/iacForm.json'
 import type stackSync from '../locales/en/stackSync.json'
 import type statusPage from '../locales/en/statusPage.json'
 import type assets from '../locales/en/assets.json'
+import type launch from '../locales/en/launch.json'
 import type pagesSites from '../locales/en/pagesSites.json'
 import type appPages from '../locales/en/appPages.json'
 import type integrations from '../locales/en/integrations.json'
@@ -61,6 +65,7 @@ import type gitSource from '../locales/en/gitSource.json'
 import type gitConnect from '../locales/en/gitConnect.json'
 import type certBudget from '../locales/en/certBudget.json'
 import type appRows from '../locales/en/appRows.json'
+import type projectHealth from '../locales/en/projectHealth.json'
 import type tokensNotices from '../locales/en/tokensNotices.json'
 import type tokenList from '../locales/en/tokenList.json'
 import type firstRun from '../locales/en/firstRun.json'
@@ -97,6 +102,7 @@ import type dbBranches from '../locales/en/dbBranches.json'
 import type dbBackupSetup from '../locales/en/dbBackupSetup.json'
 import type dbExplorerStrip from '../locales/en/dbExplorerStrip.json'
 import type databaseUpgrades from '../locales/en/databaseUpgrades.json'
+import type oplog from '../locales/en/oplog.json'
 import type updateCenter from '../locales/en/updateCenter.json'
 import type databaseVersions from '../locales/en/databaseVersions.json'
 import type iam from '../locales/en/iam.json'
@@ -120,10 +126,12 @@ import type deployContexts from '../locales/en/deployContexts.json'
 import type restorePreview from '../locales/en/restorePreview.json'
 import type dbOverview from '../locales/en/dbOverview.json'
 import type previewDomain from '../locales/en/previewDomain.json'
+import type lanDomain from '../locales/en/lanDomain.json'
 import type accessSetup from '../locales/en/accessSetup.json'
 import type appEmail from '../locales/en/appEmail.json'
 import type backups from '../locales/en/backups.json'
 import type backupPins from '../locales/en/backupPins.json'
+import type snapshotBrowser from '../locales/en/snapshotBrowser.json'
 import type alertEscalation from '../locales/en/alertEscalation.json'
 import type actionConfirm from '../locales/en/actionConfirm.json'
 import type alertRunbook from '../locales/en/alertRunbook.json'
@@ -172,6 +180,7 @@ import type sidebarCustomize from '../locales/en/sidebarCustomize.json'
 import type inbox from '../locales/en/inbox.json'
 import type alertRouting from '../locales/en/alertRouting.json'
 import type controlPlaneReplica from '../locales/en/controlPlaneReplica.json'
+import type controlPlaneStandby from '../locales/en/controlPlaneStandby.json'
 import type autoscale from '../locales/en/autoscale.json'
 import type envEditor from '../locales/en/envEditor.json'
 import type envContract from '../locales/en/envContract.json'
@@ -221,6 +230,9 @@ import type demo from '../locales/en/demo.json'
 import type statePlaceholders from '../locales/en/statePlaceholders.json'
 import type secretScan from '../locales/en/secretScan.json'
 import type appExpiry from '../locales/en/appExpiry.json'
+import type appStartAfter from '../locales/en/appStartAfter.json'
+import type appDevices from '../locales/en/appDevices.json'
+import type ups from '../locales/en/ups.json'
 import type tokenExpiry from '../locales/en/tokenExpiry.json'
 import type agentIdentities from '../locales/en/agentIdentities.json'
 import type appRestartSchedule from '../locales/en/appRestartSchedule.json'
@@ -245,6 +257,8 @@ declare module 'i18next' {
       dashboard: typeof dashboard
       recovery: typeof recovery
       auditLog: typeof auditLog
+      logSearchAll: typeof logSearchAll
+      schedules: typeof schedules
       streams: typeof streams
       networkProxy: typeof networkProxy
       privateNetworks: typeof privateNetworks
@@ -269,6 +283,7 @@ declare module 'i18next' {
       stackSync: typeof stackSync
       statusPage: typeof statusPage
       assets: typeof assets
+      launch: typeof launch
       pagesSites: typeof pagesSites
       appPages: typeof appPages
       integrations: typeof integrations
@@ -279,6 +294,7 @@ declare module 'i18next' {
       relatedLinks: typeof relatedLinks
       certBudget: typeof certBudget
       appRows: typeof appRows
+      projectHealth: typeof projectHealth
       tokensNotices: typeof tokensNotices
       tokenList: typeof tokenList
       firstRun: typeof firstRun
@@ -315,6 +331,7 @@ declare module 'i18next' {
       dbBackupSetup: typeof dbBackupSetup
       dbExplorerStrip: typeof dbExplorerStrip
       databaseUpgrades: typeof databaseUpgrades
+      oplog: typeof oplog
       updateCenter: typeof updateCenter
       databaseVersions: typeof databaseVersions
       iam: typeof iam
@@ -336,9 +353,11 @@ declare module 'i18next' {
       restorePreview: typeof restorePreview
       dbOverview: typeof dbOverview
       previewDomain: typeof previewDomain
+      lanDomain: typeof lanDomain
       accessSetup: typeof accessSetup
       appEmail: typeof appEmail
       backupPins: typeof backupPins
+      snapshotBrowser: typeof snapshotBrowser
       alertEscalation: typeof alertEscalation
       actionConfirm: typeof actionConfirm
       alertRunbook: typeof alertRunbook
@@ -377,6 +396,7 @@ declare module 'i18next' {
       inbox: typeof inbox
       alertRouting: typeof alertRouting
       controlPlaneReplica: typeof controlPlaneReplica
+      controlPlaneStandby: typeof controlPlaneStandby
       autoscale: typeof autoscale
       envEditor: typeof envEditor
       envContract: typeof envContract
@@ -424,6 +444,9 @@ declare module 'i18next' {
       statePlaceholders: typeof statePlaceholders
       secretScan: typeof secretScan
       appExpiry: typeof appExpiry
+      appStartAfter: typeof appStartAfter
+      appDevices: typeof appDevices
+      ups: typeof ups
       tokenExpiry: typeof tokenExpiry
       agentIdentities: typeof agentIdentities
       appRestartSchedule: typeof appRestartSchedule
@@ -465,6 +488,7 @@ declare module 'i18next' {
       gitConnect: typeof gitConnect
       projectExport: typeof projectExport
       projectClone: typeof projectClone
+      projectRestorePoints: typeof projectRestorePoints
       slowRequests: typeof slowRequests
       hotSpots: typeof hotSpots
       buildLogs: typeof buildLogs

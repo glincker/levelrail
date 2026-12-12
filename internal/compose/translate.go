@@ -121,6 +121,7 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 					HostPath:      v.HostPath,
 					ContainerPath: v.ContainerPath,
 					ReadOnly:      v.ReadOnly,
+					RequireMount:  slices.Contains(svc.RequireMount, v.HostPath),
 				})
 				continue
 			}

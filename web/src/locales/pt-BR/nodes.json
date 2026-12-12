@@ -5,7 +5,17 @@
     "description": "O token de adesão já foi usado, então o agent não consegue tentar de novo sozinho. Verifique os logs do agent no host (por exemplo, o diretório de identidade pode não ser gravável), depois limpe este node e registre-o novamente com um novo token de adesão. Um node que nunca conecta também é removido automaticamente depois de um tempo.",
     "cleanUp": "Limpar node",
     "cleaningUp": "Limpando",
-    "cleanedUp": "{{name}} removido, o nome está livre novamente"
+    "cleanedUp": "{{name}} removido, o nome está livre novamente",
+    "token": "Token de entrada",
+    "tokenState": "Usado",
+    "tokenFix": "O agent não pode tentar de novo com ele. Limpe o node e registre-o de novo com um novo token.",
+    "agent": "Conexão do agent",
+    "agentState": "Nunca conectou",
+    "agentFix": "Um node que nunca conecta também é removido automaticamente depois de um tempo.",
+    "host": "Diretório de identidade no host",
+    "hostState": "Não verificado",
+    "hostFix": "O servidor não consegue ver o host. Leia os logs do agent, por exemplo, de um diretório sem permissão de escrita.",
+    "logs": "Logs do agent, executar no node"
   },
   "join": {
     "trigger": "Adicionar node",
@@ -347,6 +357,13 @@
       "no_peer": "nenhum peer configurado",
       "unknown": "desconhecido"
     }
+  },
+  "trend": {
+    "cpu": "CPU",
+    "memory": "Memória",
+    "disk": "Disco",
+    "label": "{{metric}} nas últimas 6 horas",
+    "empty": "{{metric}}: ainda sem histórico"
   },
   "list": {
     "title": "Nodes",
@@ -1463,5 +1480,18 @@
     "destroyed": "Destroyed at provider",
     "suspended": "Suspended",
     "since": "Not seen since {{when}}"
+  },
+  "wake": {
+    "trigger": "Acordar",
+    "title": "Acordar {{name}}",
+    "description": "Envia um pacote Wake on LAN a partir deste plano de controle. Ele deve estar na mesma rede do servidor, e o servidor precisa ter Wake on LAN ativado no firmware.",
+    "confirm": "Enviar pacote de ativação",
+    "saveAndWake": "Salvar e acordar",
+    "sending": "Enviando",
+    "sent": "Pacote de ativação enviado. O servidor aparece online quando se reportar.",
+    "macLabel": "Endereço MAC do servidor",
+    "macPlaceholder": "aa:bb:cc:dd:ee:ff",
+    "lastWake": "Último despertar {{at}}",
+    "target": "Vai acordar {{mac}}"
   }
 }

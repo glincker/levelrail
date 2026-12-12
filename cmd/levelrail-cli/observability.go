@@ -367,3 +367,43 @@ func printFailureContext(w io.Writer, r apiclient.FailureContextResource) {
 	}
 	_, _ = fmt.Fprintf(w, "# last %d of %d lines (%s)\n", len(r.Lines), r.TotalLines, r.LinesSource)
 }
+
+func logsFindCommand() apiCmd {
+	var s apiclient.AllLogSearch
+	var tr timeRangeFlags
+	var apps stringList
+	return apiCmd{
+		label: "logs find",
+		usage: logsUsage,
+		args:  0,
+		setup: func(fs *flag.FlagSet) {
+			fs.StringVar(&s.Text, "q", "", "full text phrase")
+			fs.StringVar(&s.Level, "level", "", "minimum level: trace, debug, info, warn, error, fatal")
+			fs.Var(&apps, "app", "limit to this app, repeatable (default every app you can read)")
+			fs.StringVar(&tr.since, "since", "", "how far back (default 1h)")
+			fs.StringVar(&tr.from, "from", "", "RFC3339 window start")
+			fs.StringVar(&tr.to, "to", "", "RFC3339 window end (default now)")
+			fs.IntVar(&s.Limit, "limit", 200, "newest N matches across apps")
+		},
+		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
+			from, to, err := resolveTimeRange(tr, time.Now())
+			if err != nil {
+				return nil, nil, err
+			}
+			s.From, s.To, s.Apps = from, to, apps
+			res, err := c.SearchAllLogs(ctx, s)
+			return res, func(w io.Writer) { printAllLogSearch(w, res) }, err
+		},
+	}
+}
+
+func printAllLogSearch(w io.Writer, r apiclient.AllLogSearchResource) {
+	for _, e := range r.Entries {
+		_, _ = fmt.Fprintf(w, "%s %s %s %s\n", e.Timestamp.UTC().Format(time.RFC3339), e.App, e.Stream, e.Message)
+	}
+	_, _ = fmt.Fprintf(w, "# showing %d of %d matching lines across %d apps", len(r.Entries), r.Total, r.AppsSearched)
+	if r.AppsSkipped > 0 {
+		_, _ = fmt.Fprintf(w, ", %d skipped", r.AppsSkipped)
+	}
+	_, _ = fmt.Fprintln(w)
+}

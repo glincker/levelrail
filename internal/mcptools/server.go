@@ -70,6 +70,7 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 	registerPromoteTools(server, client)
 	registerNotificationTools(server, client)
 	registerAuditTools(server, client)
+	registerAgentActivityTools(server, client)
 	registerAccountTools(server, client)
 	registerIAMTools(server, client)
 	registerRoleTools(server, client)
@@ -105,6 +106,7 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 	registerPlanTools(server, client)
 	registerLogArchiveTools(server, client)
 	registerQueryLogsTool(server, client)
+	registerSearchAllLogsTool(server, client)
 	registerLogSignaturesTool(server, client)
 	registerBuildCacheTools(server, client)
 	registerJanitorTools(server, client)
@@ -126,6 +128,7 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 	registerMigrateTools(server, client)
 	registerIdentityTools(server, client)
 	registerAppSleepTools(server, client)
+	registerSurface174Tools(server, client)
 
 	registerPrompts(server, opts)
 	registerResources(server, client)

@@ -33,6 +33,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsDeployCompose(prog, args[1:], stdout, stderr, lookupEnv)
 	case "detect":
 		return runAppsDetect(prog, args[1:], stdout, stderr, lookupEnv)
+	case "from-run":
+		return runAppsFromRun(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "init":
 		return runAppsInit(prog, args[1:], stdout, stderr, lookupEnv)
 	case "validate":
@@ -57,6 +59,12 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsFreeze(prog, args[1:], stdout, stderr, lookupEnv)
 	case "expiry":
 		return runAppsExpiry(prog, args[1:], stdout, stderr, lookupEnv)
+	case "start-after":
+		return runAppsStartAfter(prog, args[1:], stdout, stderr, lookupEnv)
+	case "devices":
+		return runAppsDevices(prog, args[1:], stdout, stderr, lookupEnv)
+	case "restart-history":
+		return runAppsRestartHistory(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restart-schedule":
 		return runAppsRestartSchedule(prog, args[1:], stdout, stderr, lookupEnv)
 	case "protect", "unprotect":
@@ -91,6 +99,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsGameStatus(prog, args[1:], stdout, stderr, lookupEnv)
 	case "login-gate":
 		return runAppsLoginGate(prog, args[1:], stdout, stderr, lookupEnv)
+	case "guest-link":
+		return runAppsGuestLink(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cdn":
 		return runAppsCDN(prog, args[1:], stdout, stderr, lookupEnv)
 	case "abuse":
@@ -385,6 +395,9 @@ func appsUsage(prog string) string {
   %[1]s apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix
   %[1]s apps skew <name> [flags]      show skew protection and the held previous release
   %[1]s apps expiry <name> [--at TIME|--in DUR|--clear]   stop an app at a date, delete it after a grace period
+  %[1]s apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
+  %[1]s apps devices <name> [--grant|--revoke PATH]   give an app a USB, video or GPU device (admin)
+  %[1]s apps restart-history <name>     when the container restarted, exit code, out of memory
   %[1]s apps restart-schedule <name> [--schedule EXPR|--clear]   restart an app on a cron or interval schedule
   %[1]s apps maintenance show|set|clear <app> [flags]   maintenance page on every domain of the app, all or none
   %[1]s apps deploy <name> [flags]   deploy an image to an existing app
@@ -392,6 +405,7 @@ func appsUsage(prog string) string {
   %[1]s apps github-actions get|set|start|finish <name> [flags]   what the GitHub Actions deploy action reports back (deployment, check run)
   %[1]s apps wait <name> [flags]        poll until a deploy attempt actually converges, exit accordingly (a CI gate for "apps deploy")
   %[1]s apps deploy-compose <name> --file compose.yaml [flags]   deploy a Docker Compose file as an app
+  %[1]s apps from-run [TEXT|--file F|-] [--create [--yes]] [flags]   preview a docker run line or compose snippet as a plan, optionally create the app
   %[1]s apps init [--file app.yaml] [flags]   write a starter app.yaml from the embedded schema, offline
   %[1]s apps detect [path] [--json]            detect language, framework, build, port offline
   %[1]s apps validate --file <app.yaml|compose.yaml> [flags]   locally parse and validate a spec file, no API call
@@ -415,6 +429,7 @@ func appsUsage(prog string) string {
   %[1]s apps urls <name> [flags]   where the app can be reached now: ports, local and LAN addresses, domains, internal DNS name
   %[1]s apps game-status <name> [flags]   game server online state, players, latency and the address players join
   %[1]s apps login-gate get|enable|disable <name> [flags]   require sign-in on every domain of an app
+  %[1]s apps guest-link list|create|revoke <name> [flags]    invite someone to one signed-in app
   %[1]s apps cdn get|set|resync <name> [flags]    per app Cloudflare proxy setting, with a safe re-sync of existing DNS records
   %[1]s apps abuse get|set|dry-run <name> [flags]   per app rate limit and deny lists, log_only first, with a replay of recent traffic
   %[1]s apps access <name> [--slow-ms N] [--min-status N] [flags]   recent edge requests with request and trace ids

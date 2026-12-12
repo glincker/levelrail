@@ -140,6 +140,9 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 	if held, err := p.holdForLock(ctx, req, desired); held || err != nil {
 		return held, err
 	}
+	if err := p.saveStartAfter(ctx, req); err != nil {
+		return false, err
+	}
 	written, err := p.persistFileSecrets(ctx, &desired)
 	if err != nil {
 		return false, err

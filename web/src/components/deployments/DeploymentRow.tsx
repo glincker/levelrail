@@ -6,10 +6,12 @@ import {
   UndoGlassIcon,
 } from '@thesvg/ui-react'
 import { RelativeTime, StatusPill } from '@/components/kit'
+import { DurationBar } from '@/components/kit/DurationBar'
 import { cn } from '@/lib/utils'
 import type { Deployment } from '../../types/deployment'
 import {
   durationLabel,
+  durationMs,
   headline,
   initials,
   isProduction,
@@ -21,7 +23,15 @@ import {
   subtitle,
 } from '../../lib/deploymentPresentation'
 
-export function StatusCell({ d, now }: { d: Deployment; now: number }) {
+export function StatusCell({
+  d,
+  now,
+  maxMs = 0,
+}: {
+  d: Deployment
+  now: number
+  maxMs?: number
+}) {
   const v = statusView(d.status)
   const Icon = v.icon
   const dur = durationLabel(d, now)
@@ -43,8 +53,9 @@ export function StatusCell({ d, now }: { d: Deployment; now: number }) {
         }
       />
       {dur && (
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+        <span className="flex flex-col gap-1 font-mono text-xs text-muted-foreground tabular-nums">
           {dur}
+          <DurationBar value={durationMs(d, now) ?? 0} max={maxMs} />
         </span>
       )}
       {steps && <span className="text-xs text-muted-foreground">{steps}</span>}

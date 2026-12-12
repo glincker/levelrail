@@ -37,6 +37,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesCordon(prog, rest, stdout, stderr, lookupEnv)
 	case "set-labels":
 		return runNodesSetLabels(prog, rest, stdout, stderr, lookupEnv)
+	case "wake":
+		return runNodesWake(prog, rest, stdout, stderr, lookupEnv)
 	case "uncordon":
 		return runNodesUncordon(prog, rest, stdout, stderr, lookupEnv)
 	case "drain":

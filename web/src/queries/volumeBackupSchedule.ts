@@ -24,6 +24,12 @@ export interface VolumeBackupScheduleRecord {
   schedule?: string
   retain?: number
   retain_days?: number
+  sqlite_path?: string
+  continuous?: boolean
+  continuous_interval_seconds?: number
+  continuous_last_copy_at?: string
+  continuous_last_bytes?: number
+  continuous_last_error?: string
 }
 
 export interface SetVolumeBackupScheduleRequest {
@@ -31,7 +37,12 @@ export interface SetVolumeBackupScheduleRequest {
   schedule: string
   retain?: number
   retain_days?: number
+  sqlite_path?: string
+  // Left out keeps the current setting.
+  continuous?: boolean
 }
+
+const COPY_POLL_INTERVAL_MS = 30_000
 
 export const volumeBackupScheduleKeys = {
   detail: (appName: string, volumeName: string) =>
@@ -73,7 +84,12 @@ export function volumeBackupScheduleQueryOptions(
 // app detail page, the same reasoning every other backup-related hook in
 // this codebase already follows.
 export function useVolumeBackupSchedule(appName: string, volumeName: string) {
-  return useQuery(volumeBackupScheduleQueryOptions(appName, volumeName))
+  return useQuery({
+    ...volumeBackupScheduleQueryOptions(appName, volumeName),
+    // Only short-interval copies change often enough to poll for.
+    refetchInterval: (query) =>
+      query.state.data?.continuous ? COPY_POLL_INTERVAL_MS : false,
+  })
 }
 
 export async function setVolumeBackupSchedule(

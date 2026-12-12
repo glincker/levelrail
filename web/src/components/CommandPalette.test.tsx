@@ -8,6 +8,7 @@ import settings from '../locales/en/settings.json'
 import paletteSettings from '../locales/en/paletteSettings.json'
 import type { SearchHit } from '../queries/search'
 import { appListQueryOptions } from '../queries/apps'
+import type { AttentionItem } from '../lib/attention'
 import { CommandPalette } from './CommandPalette'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -17,6 +18,7 @@ const setTheme = vi.fn()
 const restartApp = vi.fn()
 const onOpenChange = vi.fn()
 const router = { routesByPath: {} }
+let problems: AttentionItem[] = []
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
@@ -66,6 +68,10 @@ vi.mock('../hooks/useExperimental', () => ({
 }))
 vi.mock('./ThemeProvider', () => ({
   useTheme: () => ({ theme: 'light', setTheme }),
+}))
+// The shell header chip owns these queries, so the palette only reads them.
+vi.mock('./shell/useAttentionSummary', () => ({
+  useAttentionSummary: () => ({ visible: problems }),
 }))
 vi.mock('../hooks/usePaletteAppActions', () => ({
   usePaletteAppActions: () => ({ restartApp, redeployApp: vi.fn() }),
@@ -126,6 +132,7 @@ function searchCalls(): string[] {
 }
 
 beforeEach(() => {
+  problems = []
   experimentalOn = ['ai-chat']
   searchHits = []
   templateRows = []
@@ -350,6 +357,24 @@ describe('CommandPalette', () => {
       ),
     ).toBe(true)
     expect(searchCalls()).toHaveLength(0)
+  })
+
+  it('lists a current problem and opens its fix', async () => {
+    problems = [
+      {
+        id: 'p1',
+        severity: 'critical',
+        title: 'web is crash looping',
+        detail: 'Restarted 5 times',
+        target: { kind: 'app', name: 'web' },
+        fix: { label: 'Open logs', to: '/apps/web/logs' },
+      },
+    ]
+    const user = userEvent.setup()
+    renderPalette()
+    await openResults(user)
+    await user.click(screen.getByRole('option', { name: /crash looping/ }))
+    expect(navigate).toHaveBeenCalledWith({ to: '/apps/web/logs' })
   })
 
   it('navigates from a static action by clicking', async () => {

@@ -146,6 +146,8 @@ type Service struct {
 	Node string
 	// VolumeOverlap is x-levelrail-volume-overlap: true lets old and new releases overlap on a writable volume.
 	VolumeOverlap *bool
+	// RequireMount is x-levelrail-require-mount, see bindmount.RequireMounted.
+	RequireMount stringList
 	// DependsOnHealthy lists the DependsOn entries declared with
 	// condition: service_healthy, which wait for readiness, not just start.
 	DependsOnHealthy []string
@@ -488,6 +490,7 @@ func validateStrategies(f *File) []error {
 		if err := ValidateNodeRef(f.Services[name].Node); err != nil {
 			errs = append(errs, fmt.Errorf("service %q: x-levelrail-node: %w", name, err))
 		}
+		errs = append(errs, validateRequireMount(name, f.Services[name])...)
 		switch f.Services[name].Strategy {
 		case "", spec.StrategyBlueGreen, spec.StrategyRecreate, spec.StrategyRolling:
 		default:
@@ -508,4 +511,23 @@ func sharedFromRaw(vols map[string]rawTopVolume) map[string]bool {
 		}
 	}
 	return out
+}
+
+// validateRequireMount rejects a x-levelrail-require-mount entry that names no
+// bind mount of the service, so a typo cannot silently leave the guard off.
+func validateRequireMount(name string, svc Service) []error {
+	var errs []error
+	for _, p := range svc.RequireMount {
+		found := false
+		for _, v := range svc.Volumes {
+			if v.HostPath == p {
+				found = true
+				break
+			}
+		}
+		if !found {
+			errs = append(errs, fmt.Errorf("service %q: x-levelrail-require-mount: %q is not a bind mount host path of this service", name, p))
+		}
+	}
+	return errs
 }

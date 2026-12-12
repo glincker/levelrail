@@ -1,0 +1,69 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { useUploadVolumeFile, useVolumeFileText } from '../queries/volumeFiles'
+
+export function VolumeFileEditor({
+  appName,
+  volumeName,
+  path,
+  onClose,
+}: {
+  appName: string
+  volumeName: string
+  path: string
+  onClose: () => void
+}) {
+  const { t } = useTranslation('backups')
+  const { data, isLoading, error } = useVolumeFileText(
+    appName,
+    volumeName,
+    path,
+    true,
+  )
+  const save = useUploadVolumeFile(appName, volumeName)
+  const [edited, setEdited] = useState<string | null>(null)
+  const text = edited ?? data ?? ''
+  const failure = error ?? save.error
+
+  return (
+    <div className="space-y-2 rounded-lg border p-3">
+      <p className="truncate font-mono text-xs text-muted-foreground">
+        {t('volumeFiles.editing', { path })}
+      </p>
+      {failure ? (
+        <p role="alert" className="text-sm text-destructive">
+          {failure.message}
+        </p>
+      ) : null}
+      <Textarea
+        aria-label={t('volumeFiles.editorLabel', { path })}
+        className="min-h-48 font-mono text-xs"
+        spellCheck={false}
+        disabled={isLoading || data === undefined}
+        value={text}
+        onChange={(e) => setEdited(e.target.value)}
+      />
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" size="sm" onClick={onClose}>
+          {t('volumeFiles.cancel')}
+        </Button>
+        <Button
+          size="sm"
+          disabled={save.isPending || data === undefined}
+          onClick={() =>
+            save.mutate(
+              { path, file: new File([text], 'edit.txt') },
+              { onSuccess: onClose },
+            )
+          }
+        >
+          {t('volumeFiles.save')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+// ref: cf6cc9cb893a

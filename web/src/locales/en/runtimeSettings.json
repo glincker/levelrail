@@ -263,13 +263,24 @@
       "description": "How long the app containers view waits for a node's live inspect (health, restarts, networks, mounts), from 1s to 2m. When it runs out the view still answers, with those fields marked unavailable. The next request uses a changed value."
     }
   },
+  "units": {
+    "bytes": "bytes",
+    "mb": "MB",
+    "kbPerSec": "KB/s",
+    "percent": "%",
+    "seconds": "seconds",
+    "minutes": "minutes",
+    "hours": "hours",
+    "days": "days",
+    "perMinute": "per minute",
+    "perHour": "per hour"
+  },
   "row": {
     "defaultHint": "Default: {{value}}",
     "updatedBy": "Saved by {{actor}}",
     "on": "On",
     "off": "Off",
     "listLabel": "{{title}}, one entry per line",
-    "listPlaceholder": "/srv/apps",
     "save": "Save",
     "saving": "Saving",
     "reset": "Reset to default",

@@ -1,0 +1,22 @@
+{
+  "title": "Standby-Kopie",
+  "description": "Hält eine aktuelle verschlüsselte Kopie der Datenbank dieser Steuerungsebene auf einem zweiten Sicherungsziel. Der Hauptschlüssel ist nie enthalten.",
+  "off": "Aus",
+  "not_configured": "Nicht konfiguriert",
+  "pending": "Warten auf die erste Kopie",
+  "fresh": "Aktuell",
+  "stale": "Veraltet",
+  "failed": "Fehlgeschlagen",
+  "target": "Ziel",
+  "none": "Aus",
+  "interval": "Intervall (zum Beispiel 5m)",
+  "staleAfter": "Veraltet nach (zum Beispiel 30m)",
+  "save": "Speichern",
+  "saved": "Standby-Kopie gespeichert",
+  "lastSync": "Zuletzt als aktuell bestätigt: {{age}}",
+  "never": "Noch nicht bestätigt",
+  "object": "Objekt: {{key}} ({{kb}} KB)",
+  "noTargets": "Legen Sie zuerst unter Einstellungen, Speicher ein Sicherungsziel an.",
+  "restoreHint": "Wiederherstellen mit \"restore --from s3://BUCKET/KEY --identity FILE\" auf dem Server.",
+  "oldCopies": "Das Deaktivieren oder Wechseln des Ziels löscht keine Kopien, die bereits auf dem alten Ziel liegen."
+}

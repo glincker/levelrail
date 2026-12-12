@@ -269,7 +269,6 @@
     "on": "Activé",
     "off": "Désactivé",
     "listLabel": "{{title}}, une entrée par ligne",
-    "listPlaceholder": "/srv/apps",
     "save": "Enregistrer",
     "saving": "Enregistrement",
     "reset": "Rétablir par défaut",
@@ -373,5 +372,17 @@
   },
   "category": {
     "weaker": "{{count}} affaiblis"
+  },
+  "units": {
+    "bytes": "octets",
+    "mb": "Mo",
+    "kbPerSec": "Ko/s",
+    "percent": "%",
+    "seconds": "secondes",
+    "minutes": "minutes",
+    "hours": "heures",
+    "days": "jours",
+    "perMinute": "par minute",
+    "perHour": "par heure"
   }
 }

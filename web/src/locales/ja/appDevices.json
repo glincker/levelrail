@@ -1,0 +1,23 @@
+{
+  "title": "デバイス",
+  "description": "このアプリが使えるUSB無線、カメラ、GPUレンダーノードです。変更するとコンテナーが再作成されます。",
+  "empty": "許可されたデバイスはありません。",
+  "grant": "許可",
+  "revoke": "取り消し",
+  "inactive": "無効",
+  "stillAttached": "取り消し済み、まだ接続中",
+  "unsupported": "デバイスを許可できるのは、このサーバーで動くアプリだけです。",
+  "pathLabel": "デバイスのパス",
+  "adminOnly": "デバイスの許可と取り消しはインスタンス管理者だけが行えます。",
+  "confirmTitle": "このデバイスを許可しますか？",
+  "confirmDescription": "アプリ {{app}} はこのデバイスを読み書きできるようになります。",
+  "cancel": "キャンセル",
+  "granted": "デバイスを許可しました",
+  "revoked": "デバイスを取り消しました",
+  "failed": "デバイスの変更に失敗しました",
+  "class": {
+    "serial": "シリアル",
+    "video": "ビデオ",
+    "gpu-render": "GPUレンダー"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Points de restauration",
+  "description": "Capture ensemble les derniers déploiements et les sauvegardes de chaque volume d'app et base de données, et ramène tout le projet à cet instant. Les valeurs secrètes ne sont jamais stockées ici.",
+  "labelPlaceholder": "Libellé, par exemple avant la migration",
+  "create": "Créer un point de restauration",
+  "creating": "Création",
+  "empty": "Aucun point de restauration pour le moment.",
+  "restore": "Restaurer",
+  "restoring": "Restauration",
+  "delete": "Supprimer le point de restauration",
+  "restoreTitle": "Restaurer ce projet ?",
+  "restoreDescription": "Chaque app, base de données et volume du point revient à l'instant de sa création.",
+  "restoreStops": "Le projet est arrêté pendant la restauration, puis redémarré.",
+  "restoreSafety": "Un point de sécurité est créé d'abord, pour que cette restauration puisse elle-même être annulée.",
+  "items_one": "{{count}} élément",
+  "items_other": "{{count}} éléments",
+  "restoreStatus": "Restauration : {{status}}",
+  "status": {
+    "running": "En cours",
+    "ready": "Prêt",
+    "partial": "Partiel",
+    "failed": "Échec",
+    "succeeded": "Terminé"
+  },
+  "schedule": {
+    "title": "Points de restauration planifiés",
+    "enabled": "Planification active",
+    "interval": "Fréquence",
+    "preset": {
+      "hourly": "Toutes les heures",
+      "daily": "Chaque jour à 03:00",
+      "weekly": "Chaque dimanche à 03:00"
+    },
+    "keep": "Conserver",
+    "save": "Enregistrer la planification",
+    "next": "Prochaine exécution {{when}}",
+    "lastFailed": "La dernière exécution a échoué : {{error}}"
+  }
+}

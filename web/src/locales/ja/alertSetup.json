@@ -104,5 +104,10 @@
     "channelName": "オーナーのメール",
     "done": "メールアラートをオンにしました",
     "failed": "メールアラートを設定できませんでした"
+  },
+  "preview": {
+    "title": "過去24時間の{{label}}",
+    "threshold": "しきい値 {{value}}",
+    "crossed": "{{total}}点中{{count}}点がしきい値を超えました"
   }
 }

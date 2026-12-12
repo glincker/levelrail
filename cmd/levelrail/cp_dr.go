@@ -39,12 +39,36 @@ func setupControlPlaneDR(ctx context.Context, logger *slog.Logger, db *store.DB,
 	resticKeys := func() ([]byte, error) { return resticRepositoryPasswords(ctx, db, secretsManager) }
 	router.SetControlPlaneDR(svc, escrowMaterialReader(masterKeyFilePath, dataDir, os.Getenv, resticKeys))
 	go svc.Run(ctx)
+	if rs := router.RuntimeSettings(); rs != nil {
+		svc.Standby = &cpbackup.Standby{Svc: svc, DBPath: filepath.Join(dataDir, storeFilename), Config: func(ctx context.Context) cpbackup.StandbyConfig {
+			c := rs.CPStandby(ctx)
+			return cpbackup.StandbyConfig{TargetID: c.TargetID, Interval: c.Interval, StaleAfter: c.StaleAfter}
+		}, Allowed: standbyTargetAllowed(db)}
+		standby := svc.Standby
+		startWhenConfigured(ctx, cpbackup.StandbyWakeInterval,
+			func(c context.Context) bool { return rs.CPStandby(c).TargetID != "" },
+			func() { go standby.Run(ctx) })
+	}
 	if interval := cpbackup.ReplicaInterval(os.LookupEnv); interval > 0 {
 		svc.Replica = &cpbackup.Replicator{Svc: svc, DBPath: filepath.Join(dataDir, storeFilename), Interval: interval}
 		go svc.Replica.Run(ctx)
 		logger.Info("control plane continuous replica enabled", slog.Duration("interval", interval))
 	}
 	return svc
+}
+
+// standbyTargetAllowed keeps built-in buckets, which live on this server, out of the standby copy.
+func standbyTargetAllowed(db *store.DB) func(context.Context, string) error {
+	return func(ctx context.Context, id string) error {
+		t, err := db.GetBackupTarget(ctx, id)
+		if err != nil {
+			return fmt.Errorf("load backup target: %w", err)
+		}
+		if t.Provider == store.ProviderBuiltin {
+			return errors.New("built-in buckets cannot hold the standby copy")
+		}
+		return nil
+	}
 }
 
 func drillIdentities(logger *slog.Logger) []age.Identity {

@@ -69,6 +69,9 @@ func (rt *Router) handleSetBackupTargetIncremental(w http.ResponseWriter, r *htt
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return
 	}
+	if rt.refuseStandbyTargetChange(w, r, id) {
+		return
+	}
 	current, err := rt.userBackupTarget(r.Context(), id)
 	if errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "backup target not found")

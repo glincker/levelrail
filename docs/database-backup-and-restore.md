@@ -190,7 +190,7 @@ Over the API, `GET /api/v1/backups/readiness` returns the report, `GET /api/v1/b
 
 ## Point-in-time restore
 
-Every restore above is snapshot-based: it returns the database to the moment a specific backup (a logical dump) was taken. Point-in-time restore can put a Postgres, MySQL or MariaDB database back to any exact timestamp inside its recoverable window. Postgres replays its write-ahead log, either [into a new database](#postgres-into-a-new-database) or in place. MySQL and MariaDB replay their binary log and restore into a new database, see [MySQL and MariaDB](#mysql-and-mariadb). MongoDB has no point-in-time restore: it is not a replica set here, so there is no oplog to replay. Use [backups](#backups) and restore into a new database.
+Every restore above is snapshot-based: it returns the database to the moment a specific backup (a logical dump) was taken. Point-in-time restore can put a Postgres, MySQL or MariaDB database back to any exact timestamp inside its recoverable window. Postgres replays its write-ahead log, either [into a new database](#postgres-into-a-new-database) or in place. MySQL and MariaDB replay their binary log and restore into a new database, see [MySQL and MariaDB](#mysql-and-mariadb). MongoDB replays its captured oplog onto a backup, into a new database, see [MongoDB](#mongodb).
 
 <Warning>
 **Recoverable only from when you enable it, forward**
@@ -284,6 +284,21 @@ Limits:
 - The official MySQL image ships no `mysqlbinlog`. A MySQL restore starts a short-lived tools container from `APP_PITR_MYSQL_TOOLS_IMAGE` (default `percona/percona-server:8.4`), copies the binary log into it, and streams the converted SQL into the new database. The image must be pullable from the Docker host. MariaDB uses the reader in its own image.
 - Shipping covers databases on the control plane's own node only, and enabling needs an S3 compatible backup target, the same as Postgres.
 - Turning the binary log on recreates the database container once, over the same data.
+
+### MongoDB
+
+Switch capture on with `pitr oplog enable <database> --target ID`, then take a normal [backup](#backups). `pitr oplog status <database>` reports the range captured without a gap.
+
+```
+levelrail-cli pitr restore shop --base-backup BACKUP_ID --target-time 2026-12-11T10:30:00Z --restore-as shop-restore
+```
+
+The server restores that backup into a new database, then replays the captured oplog up to and including the target second. The dashboard offers the same on the database's oplog capture card.
+
+- The backup must be of the same database, succeeded, and taken after the captured range began. The target time must be after the backup finished and inside the captured range. A time outside it, or across a gap, is rejected before anything is created.
+- The source is never written to. An existing database, volume or container name is never reused.
+- If the restore fails, the new database is suspended, its volume removed and the attempt marked failed.
+- Only databases on the control plane's own node are supported.
 
 ### Why the database goes offline during a restore
 

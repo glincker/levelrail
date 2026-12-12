@@ -1,0 +1,40 @@
+name: nextcloud
+services:
+  nextcloud:
+    image: nextcloud:29.0.6
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "${WEBUI_PORT:-8080}:80"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: nextcloud-db-pass
+      NEXTCLOUD_ADMIN_USER: admin
+    volumes:
+      - /DATA/AppData/$AppID/html:/var/www/html
+      - /DATA/Documents:/var/www/html/data/documents:ro
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: nextcloud-root-pass
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: nextcloud-db-pass
+    volumes:
+      - /DATA/AppData/$AppID/db:/var/lib/mysql
+    x-casaos:
+      volumes:
+        - container: /var/lib/mysql
+          description:
+            en_us: Database files
+x-casaos:
+  main: nextcloud
+  category: Cloud
+  title:
+    en_us: Nextcloud
+  port_map: "8080"
+  index: /

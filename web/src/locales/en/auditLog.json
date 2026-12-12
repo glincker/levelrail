@@ -4,6 +4,7 @@
     "time": "Time",
     "actor": "Actor",
     "agent": "Agent",
+    "noAgent": "None",
     "client": "Client",
     "ability": "Ability",
     "method": "Method",

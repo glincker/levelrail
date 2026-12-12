@@ -80,6 +80,12 @@ export const SETTING_CARDS: Record<SettingsCardKey, Card> = {
   appExpiry: byName(
     async () => (await import('../AppExpiryCard')).AppExpiryCard,
   ),
+  devices: byName(
+    async () => (await import('../AppDevicesCard')).AppDevicesCard,
+  ),
+  startAfter: byName(
+    async () => (await import('../AppStartAfterCard')).AppStartAfterCard,
+  ),
   restartSchedule: byName(
     async () =>
       (await import('../AppRestartScheduleCard')).AppRestartScheduleCard,

@@ -580,11 +580,13 @@
       "more": "More"
     },
     "nav": {
+      "launch": "Launcher",
       "dashboard": "Dashboard",
       "incidents": "Incidents",
       "status": "Status",
       "apps": "Apps",
       "deployments": "Deployments",
+      "schedules": "Schedules",
       "projects": "Projects",
       "templates": "Templates",
       "tags": "Tags",
@@ -1154,6 +1156,8 @@
       "imageRetention": "Deletes older images of this app, keeping the number you choose.",
       "appExpiry": "Stops the app at a date you pick, then deletes it after a grace period.",
       "restartSchedule": "Restarts the app on a cron or interval schedule.",
+      "startAfter": "Waits for other apps or databases before this app starts.",
+      "devices": "Gives this app a USB radio, camera or GPU render node.",
       "ciTemplates": "Gives you a ready pipeline file for your CI system."
     }
   },
@@ -1783,5 +1787,14 @@
       "title": "Decisions paused, engine restarting",
       "body": "Existing placements stay as they are. No nodes are evacuated and no new remote placements are made until the external engine is back."
     }
+  },
+  "calendarFeed": {
+    "title": "Calendar feed",
+    "description": "Maintenance windows and certificate expiry in any calendar app.",
+    "create": "Create link",
+    "replace": "New link",
+    "revoke": "Revoke",
+    "linkLabel": "Calendar feed link",
+    "shownOnce": "Copy it now, it is shown only once. Anyone with this link can read your feed."
   }
 }

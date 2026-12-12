@@ -1,0 +1,39 @@
+{
+  "title": "Puntos de restauración",
+  "description": "Captura los últimos despliegues y las copias de cada volumen de app y base de datos a la vez, y devuelve todo el proyecto a ese momento. Aquí nunca se guardan valores secretos.",
+  "labelPlaceholder": "Etiqueta, por ejemplo antes de la migración",
+  "create": "Crear punto de restauración",
+  "creating": "Creando",
+  "empty": "Aún no hay puntos de restauración.",
+  "restore": "Restaurar",
+  "restoring": "Restaurando",
+  "delete": "Eliminar punto de restauración",
+  "restoreTitle": "¿Restaurar este proyecto?",
+  "restoreDescription": "Cada app, base de datos y volumen del punto vuelve al momento en que se creó.",
+  "restoreStops": "El proyecto se detiene mientras se restaura y luego se inicia de nuevo.",
+  "restoreSafety": "Antes se crea un punto de seguridad, así esta restauración también se puede deshacer.",
+  "items_one": "{{count}} elemento",
+  "items_other": "{{count}} elementos",
+  "restoreStatus": "Restauración: {{status}}",
+  "status": {
+    "running": "En curso",
+    "ready": "Listo",
+    "partial": "Parcial",
+    "failed": "Fallido",
+    "succeeded": "Hecho"
+  },
+  "schedule": {
+    "title": "Puntos de restauración programados",
+    "enabled": "Programación activa",
+    "interval": "Frecuencia",
+    "preset": {
+      "hourly": "Cada hora",
+      "daily": "Cada día a las 03:00",
+      "weekly": "Cada domingo a las 03:00"
+    },
+    "keep": "Conservar",
+    "save": "Guardar programación",
+    "next": "Próxima ejecución {{when}}",
+    "lastFailed": "La última ejecución falló: {{error}}"
+  }
+}

@@ -12,10 +12,10 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | Toolset | Tools | Est. tokens |
 | --- | ---: | ---: |
 | account | 5 | 315 |
-| alerts | 12 | 1141 |
-| apps | 22 | 2668 |
-| audit | 2 | 253 |
-| backups | 14 | 992 |
+| alerts | 12 | 1150 |
+| apps | 22 | 2713 |
+| audit | 3 | 479 |
+| backups | 15 | 1074 |
 | builds | 5 | 454 |
 | canary | 4 | 450 |
 | dashboards | 2 | 133 |
@@ -34,7 +34,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | imports | 1 | 183 |
 | inbox | 1 | 50 |
 | loadbalancer | 9 | 1110 |
-| logs | 13 | 1478 |
+| logs | 14 | 1700 |
 | metrics | 11 | 836 |
 | migrate | 8 | 489 |
 | models | 16 | 1858 |
@@ -51,11 +51,11 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | settings | 3 | 140 |
 | stacks | 4 | 438 |
 | storage | 5 | 549 |
-| system | 13 | 646 |
+| system | 15 | 745 |
 | teams | 2 | 88 |
 | templates | 2 | 118 |
 | webhooks | 1 | 124 |
-| **total** | **266** | **24349** |
+| **total** | **271** | **25032** |
 
 ## Default session (progressive disclosure)
 

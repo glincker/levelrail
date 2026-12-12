@@ -20,6 +20,7 @@ import {
 import { useVolumeRestoreHistory } from '../queries/volumeRestoreHistory'
 import { RestoreVolumeBackupDialog } from './RestoreVolumeBackupDialog'
 import { DeleteVolumeBackupDialog } from './DeleteBackupDialog'
+import { SnapshotBrowser } from './backups/SnapshotBrowser'
 import { VolumeCloneRestoreDialog } from './VolumeCloneRestoreDialog'
 import { VolumeCloneRestoreHistoryTable } from './VolumeCloneRestoreHistoryTable'
 import { VolumeBackupScheduleForm } from './VolumeBackupScheduleForm'
@@ -116,6 +117,11 @@ function VolumeBackupHistoryTable({
         <>
           <DownloadBackupLinkView
             href={volumeBackupDownloadURL(appName, volumeName, record.id)}
+          />
+          <SnapshotBrowser
+            appName={appName}
+            volumeName={volumeName}
+            backupId={record.id}
           />
           <RestoreVolumeBackupDialog
             appName={appName}

@@ -166,7 +166,8 @@ func (s *bootState) startAlerting() {
 	pushSender := s.pushSender
 	telemetryDB := s.telemetryDB
 	// WithRecorder also persists restarts as a container_restart_count sample for the metrics dashboard.
-	restartTracker := alerting.NewRestartTracker().WithRecorder(telemetryDB, logger)
+	restartTracker := alerting.NewRestartTracker().WithRecorder(telemetryDB, logger).
+		WithHistory(newRestartHistory(db, apiRouter.RuntimeSettings), logger)
 	s.crashBackoff(logger).SetIdleObserver(restartTracker.Forget)
 	apiRouter.SetRestartCounter(restartTracker)
 	go func() {
@@ -274,6 +275,7 @@ func (s *bootState) startAlerting() {
 		db, telemetryDB, func() alerting.VolumePolicy { return apiRouter.VolumeUsagePolicy(context.Background()) }, logger)
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)
+	alertingEngine.SetUPSPower(apiRouter)
 	alertingEngine.SetQueryWatches(apiRouter)
 	alertingEngine.SetDatabaseHealth(apiRouter)
 	alertingEngine.SetDatabaseAlerts(apiRouter, apiRouter.DatabaseAlertPolicy)
@@ -422,6 +424,13 @@ func (s *bootState) startSchedulers() {
 		startWhenWork(ctx, logger, "backups", hasScheduledBackups(db), func() {
 			startBackupDrills(ctx, logger, db, newBackupProtection(db, secretsManager, client, routedStorage(agentRegistry), backupRunner, logger), alertingEngine)
 			startBackupCopies(ctx, logger, db, secretsManager, routedStorage(agentRegistry))
+			startSqliteCopies(ctx, logger, &backup.SqliteContinuous{
+				Store: db, Runner: backupRunner, Local: client,
+				Deleter: routedStorage(agentRegistry), Tombstones: db, Logger: logger,
+				Settings: func(ctx context.Context) runtimesettings.BackupContinuous {
+					return s.apiRouter.RuntimeSettings().BackupContinuous(ctx)
+				},
+			}, db)
 			go func() {
 				if err := scheduler.Run(ctx, backupSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 					logger.Error("backup scheduler stopped", slog.String("error", err.Error()))
@@ -596,6 +605,11 @@ func (s *bootState) startSchedulers() {
 	go func() {
 		if err := apiRouter.RunLANOpenSweeper(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("network opening sweeper stopped", slog.String("error", err.Error()))
+		}
+	}()
+	go func() {
+		if err := apiRouter.RunProjectRestoreScheduler(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("restore point scheduler stopped", slog.String("error", err.Error()))
 		}
 	}()
 	apiRouter.StartPreviewSweeper(ctx, previewSweepInterval(logger))

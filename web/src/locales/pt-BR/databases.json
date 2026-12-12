@@ -892,7 +892,8 @@
       "meilisearch": "Busca de texto completo tolerante a erros de digitação com resultados instantâneos por uma API HTTP.",
       "qdrant": "Banco de dados de vetores para embeddings, busca semântica e recuperação para RAG.",
       "typesense": "Mecanismo de busca rápido e tolerante a erros de digitação, com facetas e busca geográfica.",
-      "memcached": "Cache simples em memória para sessões e resultados de consultas. Nada é mantido em disco."
+      "memcached": "Cache simples em memória para sessões e resultados de consultas. Nada é mantido em disco.",
+      "nats": "Broker de mensagens com streams duráveis. Protegido por senha."
     },
     "chips": {
       "port": "Porta {{port}}",
@@ -946,7 +947,10 @@
     "viewTable": "Tabela",
     "viewCards": "Cartões",
     "connect": "Conectar",
-    "explorer": "Explorador"
+    "explorer": "Explorador",
+    "colData": "Tamanho dos dados",
+    "sizeTrend": "Tamanho dos dados de {{name}}, últimos 7 dias",
+    "sizeChange": "{{change}} em 7 dias"
   },
   "detail": {
     "backupNow": "Fazer backup agora",
@@ -1129,15 +1133,14 @@
     "description": "Conecte um app para injetar a string de conexão deste banco de dados como uma variável de ambiente. Ela é criptografada em repouso, nunca registrada em log e acompanha a rotação de credenciais na próxima vez que o app iniciar.",
     "empty": "Nenhum app está conectado a este banco de dados ainda.",
     "appLabel": "App",
-    "appPlaceholder": "Escolha um app",
     "noApps": "Ainda não há apps para conectar.",
-    "connect": "Conectar",
-    "connecting": "Conectando...",
     "envVar": "Variável de ambiente",
     "toastConnected": "App conectado.",
     "toastConnectedBody": "{{app}} recebe a string de conexão como {{envVar}} na próxima inicialização.",
     "toastFailed": "Não foi possível conectar o app.",
-    "loadFailed": "Não foi possível carregar os apps conectados."
+    "loadFailed": "Não foi possível carregar os apps conectados.",
+    "connectApp": "Conectar {{app}}",
+    "showMore": "Mostrar mais {{count}}"
   },
   "banner": {
     "title": "Bancos de dados",
@@ -1202,6 +1205,7 @@
       "qdrant": "Busca de vetores",
       "typesense": "Mecanismo de busca",
       "memcached": "Cache em memória",
+      "nats": "Broker de mensagens",
       "documentdb": "Compatível com MongoDB, sobre Postgres"
     },
     "secretsWarning": "Nenhuma chave mestra de segredos está configurada, então este banco de dados é criado, mas não inicia até que uma seja.",

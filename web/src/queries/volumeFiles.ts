@@ -100,3 +100,22 @@ export function useDeleteVolumeFile(app: string, volume: string) {
       qc.invalidateQueries({ queryKey: volumeFileKeys.all(app, volume) }),
   })
 }
+
+export function useVolumeFileText(
+  app: string,
+  volume: string,
+  path: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: [...volumeFileKeys.all(app, volume), 'text', path],
+    enabled,
+    retry: false,
+    gcTime: 0,
+    queryFn: async () => {
+      const res = await fetch(volumeFileDownloadURL(app, volume, path))
+      if (!res.ok) return fail(res, 'read volume file')
+      return res.text()
+    },
+  })
+}

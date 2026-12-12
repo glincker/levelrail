@@ -150,6 +150,14 @@ export const SETTING_COMMANDS: Record<SettingId, Entry> = {
     (a) => [`apps expiry ${a}`],
     (a, v) => [`apps expiry ${a} --in ${val(v, 'in', 'DURATION')}`],
   ),
+  devices: set(
+    (a) => [`apps devices ${a}`],
+    (a, v) => [`apps devices ${a} --grant ${val(v, 'path', '/dev/ttyUSB0')}`],
+  ),
+  startAfter: set(
+    (a) => [`apps start-after ${a}`],
+    (a, v) => [`apps start-after ${a} --set ${val(v, 'set', 'database:NAME')}`],
+  ),
   restartSchedule: set(
     (a) => [`apps restart-schedule ${a}`],
     (a, v) => [

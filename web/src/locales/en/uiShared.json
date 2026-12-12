@@ -25,6 +25,12 @@
     "refresh": "Refresh"
   },
   "logToolbar": {
+    "strip": {
+      "label": "Errors and warnings in these lines",
+      "bar": "Lines {{from}} to {{to}}: errors {{errors}}, warnings {{warnings}}. Jump there.",
+      "errors": "Errors {{n}}",
+      "warnings": "Warnings {{n}}"
+    },
     "level": "Log level",
     "levels": {
       "all": "All",

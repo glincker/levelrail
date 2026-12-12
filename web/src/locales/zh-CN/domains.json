@@ -314,7 +314,12 @@
       "expiredAgo_other": "已过期 {{count}} 天",
       "fallback": "不受信任的证书",
       "fallbackHint": "浏览器会显示警告：无法签发公共证书，当前使用临时本地证书。待 DNS 指向本服务器后请续期证书。",
-      "expiryLine": "{{date}}，{{days}}"
+      "expiryLine": "{{date}}，{{days}}",
+      "renew": "续期",
+      "renewLabel": "为 {{domain}} 续期证书",
+      "renewTitle": "要为 {{domain}} 续期证书吗？",
+      "renewConsequence": "将删除已保存的证书并申请新证书。签发完成前 HTTPS 可能短暂失败。",
+      "renewRequested": "已为 {{domain}} 请求续期"
     },
     "visibility": {
       "toggle": "允许搜索引擎索引 {{domain}}",
@@ -1880,5 +1885,24 @@
     "unavailable": "请先设置平台主域名，登录页面由该域名提供。",
     "bypass": "此应用在域名之外还开放了端口，这些端口不要求登录。",
     "badgeInherited": "登录继承自应用"
+  },
+  "guestLink": {
+    "title": "访客链接",
+    "description": "仅邀请对方访问此应用，不授予控制台访问权限。",
+    "label": "给谁使用",
+    "expires": "有效期",
+    "duration": {
+      "1d": "1 天",
+      "7d": "7 天",
+      "30d": "30 天"
+    },
+    "create": "创建链接",
+    "once": "请立即复制此链接，之后不再显示。",
+    "copy": "复制",
+    "copied": "链接已复制",
+    "until": "有效至 {{date}}",
+    "revoke": "撤销",
+    "revokeTitle": "撤销给 {{label}} 的链接？",
+    "revokeConsequence": "正在使用此链接的人会立即退出登录。"
   }
 }

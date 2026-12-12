@@ -65,6 +65,14 @@
     "ofDisk": "占磁盘的 {{percent}}%",
     "growth": "每天增加 {{size}}",
     "full_one": "约 {{count}} 天后写满",
-    "full_other": "约 {{count}} 天后写满"
+    "full_other": "约 {{count}} 天后写满",
+    "barLabel": "{{name}} 的占用程度",
+    "isFull": "已满",
+    "overAlert": "高于告警阈值",
+    "withinAlert": "在限额内",
+    "grow": "检查增长空间",
+    "growLabel": "检查 {{name}} 的增长空间",
+    "clean": "清理",
+    "cleanLabel": "清理 {{name}} 中的文件"
   }
 }

@@ -144,7 +144,7 @@ func TestHelperSpecIsLockedDown(t *testing.T) {
 		if slices.Contains(spec.HardenedCapAdd, "SYS_ADMIN") || slices.Contains(spec.HardenedCapAdd, "NET_RAW") || slices.Contains(spec.HardenedCapAdd, "ALL") {
 			t.Fatalf("too many capabilities: %v", spec.HardenedCapAdd)
 		}
-		if readOnly && (len(spec.HardenedCapAdd) != 1 || spec.HardenedCapAdd[0] != "DAC_READ_SEARCH") {
+		if readOnly && (len(spec.HardenedCapAdd) != 1 || spec.HardenedCapAdd[0] != "DAC_OVERRIDE") {
 			t.Fatalf("export caps = %v", spec.HardenedCapAdd)
 		}
 		if spec.Volumes[0].ReadOnly != readOnly {

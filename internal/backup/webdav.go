@@ -188,6 +188,7 @@ type Prober interface {
 }
 
 type webDAV struct {
+	peer   bool
 	base   *url.URL
 	client *http.Client
 	user   string
@@ -217,6 +218,9 @@ func newWebDAV(dest Destination) (*webDAV, error) {
 	if err != nil {
 		return nil, err
 	}
+	if dest.Peer && base.Scheme != "https" {
+		return nil, ErrWebDAVBadEndpoint
+	}
 	c := netguard.NewClient()
 	tr, ok := c.Transport.(*http.Transport)
 	if !ok {
@@ -240,7 +244,7 @@ func newWebDAV(dest Destination) (*webDAV, error) {
 	tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: pool}
 	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return &webDAV{base: base, client: c, user: dest.AccessKeyID, pass: dest.SecretAccessKey,
-		idle: set.Idle, request: set.Request, set: set}, nil
+		idle: set.Idle, request: set.Request, set: set, peer: dest.IsPeer()}, nil
 }
 
 func (w *webDAV) url(key string) string {
@@ -371,6 +375,17 @@ func validWebDAVKey(key string) error {
 // Upload writes to a temporary name and moves it into place so a half written
 // object never appears under key. A reader that can seek is retried whole.
 func (w *webDAV) Upload(ctx context.Context, key string, r io.Reader) error {
+	if w.peer && !strings.HasPrefix(key, DrillObjectPrefix) {
+		sealed, err := requireSealed(r)
+		if err != nil {
+			return err
+		}
+		r = sealed
+	}
+	return w.upload(ctx, key, r)
+}
+
+func (w *webDAV) upload(ctx context.Context, key string, r io.Reader) error {
 	if err := validWebDAVKey(key); err != nil {
 		return err
 	}
@@ -623,7 +638,7 @@ func (w *webDAV) List(ctx context.Context, prefix string) ([]RemoteObject, error
 func (w *webDAV) Probe(ctx context.Context) (TestReport, error) {
 	start := time.Now()
 	key := ".levelrail-probe-" + strconv.FormatInt(start.UnixNano(), 36)
-	if err := w.Upload(ctx, key, strings.NewReader("ok")); err != nil {
+	if err := w.upload(ctx, key, strings.NewReader("ok")); err != nil {
 		return TestReport{}, err
 	}
 	rc, err := w.Download(ctx, key, 0)

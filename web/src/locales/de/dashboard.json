@@ -228,7 +228,8 @@
     "view": {
       "grid": "Rasteransicht",
       "list": "Listenansicht"
-    }
+    },
+    "open": "{{domain}} öffnen"
   },
   "widgets": {
     "attention": "Braucht Sie",

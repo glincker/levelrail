@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/glincker/levelrail/internal/accesslog"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
@@ -306,7 +307,7 @@ func (e *Engine) botVerdict(m Mode, reason Reason, req *Request, now time.Time) 
 // Record classifies a finished decision: it feeds the stats and, for denials
 // and rate limits, counts a strike toward an automatic ban.
 func (e *Engine) Record(req *Request, o Outcome, r Reason, now time.Time) {
-	e.Stats.Observe(Observation{At: now, Outcome: o, Reason: r, IP: req.IP, UA: req.UserAgent, Path: req.Path, Host: req.Host})
+	e.Stats.Observe(Observation{At: now, Outcome: o, Reason: r, IP: req.IP, UA: req.UserAgent, Path: accesslog.RedactSecretPath(req.Path), Host: req.Host})
 	if (o == OutcomeDenied || o == OutcomeRateLimited) && r != ReasonBan && e.settings.Load().BansEnabled {
 		e.Bans.Strike(req.IP, r.String(), now)
 	}

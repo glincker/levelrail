@@ -13,6 +13,7 @@ export function DataListRow({
   actions,
   menu,
   className,
+  wrapStatus,
 }: {
   leading?: ReactNode
   title: ReactNode
@@ -21,12 +22,15 @@ export function DataListRow({
   actions?: ReactNode
   menu?: ReactNode
   className?: string
+  /** Narrow screens: status chips drop to their own line under the title. */
+  wrapStatus?: boolean
 }) {
   return (
     <li
       data-slot="data-list-row"
       className={cn(
         'glinr-hairline flex items-center gap-3 px-1 py-2 first:border-t-0',
+        wrapStatus && 'max-sm:flex-wrap',
         className,
       )}
     >
@@ -43,7 +47,16 @@ export function DataListRow({
           </div>
         ) : null}
       </div>
-      {status ? <div className="shrink-0">{status}</div> : null}
+      {status ? (
+        <div
+          className={cn(
+            'shrink-0',
+            wrapStatus && 'max-sm:order-last max-sm:basis-full max-sm:pl-11',
+          )}
+        >
+          {status}
+        </div>
+      ) : null}
       {actions ? (
         <div className="flex shrink-0 items-center gap-1">{actions}</div>
       ) : null}

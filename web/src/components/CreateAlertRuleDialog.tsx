@@ -68,6 +68,7 @@ import {
 } from './BackupMissingFields'
 import type {} from '../types/alerts'
 import { isScheduledTaskKind } from '../types/alerts'
+import { AlertPreviewChart } from './AlertPreviewChart'
 import { SloRuleFields, type SloFormShape } from './SloRuleFields'
 import {
   ALERT_COMPARATOR_OPTIONS,
@@ -131,6 +132,9 @@ export function CreateAlertRuleDialog({
       defaultValues: ALERT_RULE_DEFAULT_VALUES,
     })
   const kind = watch('kind')
+  const previewMetric = watch('metric')
+  const previewComparator = watch('comparator')
+  const previewThreshold = watch('threshold')
   const selectedChannelId = watch('channelId')
   const backupResourceKind = watch('backupResourceKind')
   const sloObjective = watch('sloObjective')
@@ -477,6 +481,13 @@ export function CreateAlertRuleDialog({
                 />
                 <FieldError errors={[formState.errors.forDuration]} />
               </Field>
+
+              <AlertPreviewChart
+                appName={appName}
+                metric={previewMetric}
+                comparator={previewComparator}
+                threshold={previewThreshold as string | number | undefined}
+              />
             </>
           ) : isScheduledTaskKind(kind) ? (
             <>
@@ -555,6 +566,8 @@ export function CreateAlertRuleDialog({
             <AlertKindGuidance kind="email_delivery_failing" />
           ) : kind === 'cleanup_failing' ? (
             <AlertKindGuidance kind="cleanup_failing" />
+          ) : kind === 'ups_on_battery' ? (
+            <AlertKindGuidance kind="ups_on_battery" />
           ) : kind === 'deploy_duration_regression' ? (
             <p className="text-sm text-muted-foreground">
               {tRegression('hint')}

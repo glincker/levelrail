@@ -427,11 +427,13 @@
     "nav": {
       "update-center": "Centro de actualizaciones",
       "build-server": "Servidor de compilación",
+      "launch": "Lanzador",
       "dashboard": "Panel",
       "incidents": "Incidentes",
       "status": "Estado",
       "apps": "Aplicaciones",
       "deployments": "Despliegues",
+      "schedules": "Programaciones",
       "projects": "Proyectos",
       "templates": "Plantillas",
       "tags": "Etiquetas",
@@ -824,7 +826,9 @@
       "imageRetention": "Borra imágenes antiguas de esta app y conserva las que elijas.",
       "appExpiry": "Detiene la app en la fecha elegida y la borra tras un periodo de gracia.",
       "restartSchedule": "Reinicia la app según un horario cron o por intervalo.",
-      "ciTemplates": "Te da un archivo de pipeline listo para tu sistema CI."
+      "ciTemplates": "Te da un archivo de pipeline listo para tu sistema CI.",
+      "startAfter": "Espera a otras apps o bases de datos antes de iniciar esta app.",
+      "devices": "Da a la app una radio USB, una cámara o un nodo de render de GPU."
     }
   },
   "cardSkeleton": {
@@ -1783,5 +1787,14 @@
       "title": "Decisiones en pausa, reiniciando el motor",
       "body": "Las ubicaciones existentes se mantienen. No se evacúan nodos ni se crean nuevas ubicaciones remotas hasta que el motor externo vuelva."
     }
+  },
+  "calendarFeed": {
+    "title": "Fuente de calendario",
+    "description": "Ventanas de mantenimiento y caducidad de certificados en cualquier aplicación de calendario.",
+    "create": "Crear enlace",
+    "replace": "Nuevo enlace",
+    "revoke": "Revocar",
+    "linkLabel": "Enlace de la fuente de calendario",
+    "shownOnce": "Cópialo ahora, solo se muestra una vez. Cualquiera que tenga este enlace puede leer tu fuente."
   }
 }

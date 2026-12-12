@@ -6,6 +6,7 @@ import { backupTargetListQueryOptions } from '../../queries/backupTargets'
 import { BackupTargetTable } from '../../components/BackupTargetTable'
 import { LocalBackupStatusStrip } from '../../components/LocalBackupStatusStrip'
 import { BackupCopiesSection } from '../../components/BackupCopiesSection'
+import { PeerBackupCard } from '../../components/PeerBackupCard'
 import { CreateBackupTargetDialog } from '../../components/CreateBackupTargetDialog'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -60,6 +61,7 @@ function BackupTargetsPage() {
         action={<CreateBackupTargetDialog />}
       />
       {targets.length > 1 ? <BackupCopiesSection targets={targets} /> : null}
+      <PeerBackupCard />
     </PageTemplate>
   )
 }

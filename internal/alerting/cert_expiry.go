@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -26,6 +27,16 @@ const DefaultCertExpiryWarningWindow = 14 * 24 * time.Hour
 
 // DefaultCertRenewalStalledThreshold is how long NotAfter may stay unchanged in the warning window before renewal is reported stalled.
 const DefaultCertRenewalStalledThreshold = 6 * time.Hour
+
+// CustomCertStoragePrefix holds the public chain of every served uploaded
+// certificate. Certmagic never reads it, it exists for status reads only.
+const CustomCertStoragePrefix = certStorageCertsPrefix + "/levelrail_custom"
+
+// CustomCertStorageKey is the storage key for host's uploaded certificate.
+func CustomCertStorageKey(host string) string {
+	h := strings.Replace(strings.ToLower(host), "*", "wildcard_", 1)
+	return path.Join(CustomCertStoragePrefix, h, h+".crt")
+}
 
 // CertSource is redeclared here to avoid an import cycle, since internal/api imports this package.
 type CertSource interface {
@@ -90,6 +101,7 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 	}
 
 	out := make([]CertInfo, 0, len(keys))
+	uploaded := map[string]CertInfo{}
 	for _, key := range keys {
 		// Every certmagic site prefix also holds a ".key" and a ".json"
 		// entry alongside the ".crt" this loop wants.
@@ -111,7 +123,7 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 				slog.String("key", key), slog.String("error", err.Error()))
 			continue
 		}
-		out = append(out, CertInfo{
+		info := CertInfo{
 			Domain:    certDomain(cert, key),
 			SANs:      cert.DNSNames,
 			Issuer:    cert.Issuer.CommonName,
@@ -124,7 +136,22 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 
 			HasOCSPResponder: len(cert.OCSPServer) > 0,
 			Serial:           cert.SerialNumber.Text(16),
-		})
+		}
+		if strings.HasPrefix(key, CustomCertStoragePrefix+"/") {
+			info.Domain, info.Internal = storageKeyDomain(key), false
+			uploaded[info.Domain] = info
+			continue
+		}
+		out = append(out, info)
+	}
+
+	// An uploaded certificate is the one served, so it replaces the automatic one.
+	out = slices.DeleteFunc(out, func(i CertInfo) bool {
+		_, ok := uploaded[strings.ToLower(i.Domain)]
+		return ok
+	})
+	for _, info := range uploaded {
+		out = append(out, info)
 	}
 
 	sort.Slice(out, func(i, j int) bool { return out[i].Domain < out[j].Domain })

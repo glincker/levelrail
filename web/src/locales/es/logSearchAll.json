@@ -1,0 +1,25 @@
+{
+  "title": "Buscar en todos los registros",
+  "queryLabel": "Texto de búsqueda",
+  "queryPlaceholder": "Buscar en los registros de todas las apps",
+  "levelLabel": "Nivel mínimo",
+  "anyLevel": "Cualquier nivel",
+  "rangeLabel": "Intervalo de tiempo",
+  "search": "Buscar",
+  "saveName": "Nombre de la búsqueda",
+  "save": "Guardar",
+  "deleteSaved": "Eliminar la búsqueda guardada {{name}}",
+  "errorTitle": "La búsqueda falló",
+  "emptyTitle": "Sin líneas coincidentes",
+  "emptyDescription": "Prueba un intervalo mayor o otra frase.",
+  "summary": "Mostrando {{shown}} de {{total}} líneas coincidentes en {{apps}} apps.",
+  "skipped": "No se pudo buscar en {{count}} apps.",
+  "delete": "Eliminar",
+  "range": {
+    "15m": "Últimos 15 minutos",
+    "1h": "Última hora",
+    "6h": "Últimas 6 horas",
+    "24h": "Últimas 24 horas",
+    "7d": "Últimos 7 días"
+  }
+}

@@ -207,7 +207,8 @@
     "view": {
       "grid": "网格视图",
       "list": "列表视图"
-    }
+    },
+    "open": "打开 {{domain}}"
   },
   "widgets": {
     "attention": "需要你处理",

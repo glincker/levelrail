@@ -269,7 +269,6 @@
     "on": "Вкл",
     "off": "Выкл",
     "listLabel": "{{title}}, по одной записи на строку",
-    "listPlaceholder": "/srv/apps",
     "save": "Сохранить",
     "saving": "Сохранение",
     "reset": "Сбросить по умолчанию",
@@ -376,5 +375,17 @@
   },
   "category": {
     "weaker": "Ослаблено: {{count}}"
+  },
+  "units": {
+    "bytes": "байты",
+    "mb": "МБ",
+    "kbPerSec": "КБ/с",
+    "percent": "%",
+    "seconds": "секунды",
+    "minutes": "минуты",
+    "hours": "часы",
+    "days": "дни",
+    "perMinute": "в минуту",
+    "perHour": "в час"
   }
 }

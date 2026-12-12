@@ -211,6 +211,11 @@
           "items": { "type": "string", "minLength": 1 },
           "minItems": 1
         },
+        "startAfter": {
+          "description": "Apps or managed databases that must be ready before this service starts, for example database:main or app:api.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(app|database):[^: ,/]+$" }
+        },
         "restart": { "description": "Container restart policy: no, always, unless-stopped, on-failure or on-failure:N (N is accepted but ignored).", "type": "string" }
       }
     },
@@ -582,7 +587,8 @@
         "name": { "description": "Named Docker volume; set this or hostPath.", "type": "string", "minLength": 1 },
         "hostPath": { "description": "Host directory to bind mount; set this or name.", "type": "string", "minLength": 1 },
         "path": { "description": "Mount path inside the container.", "type": "string", "minLength": 1 },
-        "readOnly": { "description": "Mount a host bind read-only.", "type": "boolean" }
+        "readOnly": { "description": "Mount a host bind read-only.", "type": "boolean" },
+        "requireMount": { "description": "Refuse to start unless hostPath is on a mounted disk (Linux only).", "type": "boolean" }
       },
       "oneOf": [
         { "required": ["name"] },
@@ -776,7 +782,7 @@
       "required": ["engine"],
       "additionalProperties": false,
       "properties": {
-        "engine": { "description": "Database engine.", "enum": ["postgres", "redis", "mysql", "mongodb", "documentdb", "dynamodb", "mariadb", "keydb", "clickhouse", "dragonfly", "valkey", "meilisearch", "qdrant", "typesense", "memcached"] },
+        "engine": { "description": "Database engine.", "enum": ["postgres", "redis", "mysql", "mongodb", "documentdb", "dynamodb", "mariadb", "keydb", "clickhouse", "dragonfly", "valkey", "meilisearch", "qdrant", "typesense", "memcached", "nats"] },
         "version": { "description": "Engine version.", "type": "string", "minLength": 1 },
         "backup": { "description": "Backup schedule.", "$ref": "#/$defs/backup" },
         "ephemeralInPreviews": { "description": "Give each preview its own disposable instance.", "default": false, "type": "boolean" },

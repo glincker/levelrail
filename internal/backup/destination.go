@@ -50,6 +50,7 @@ func resolveTargetDestination(ctx context.Context, targets TargetGetter, secrets
 		Bucket:          target.Bucket,
 		AccessKeyID:     accessKeyID,
 		SecretAccessKey: secretAccessKey,
+		Peer:            target.Peer,
 	}), nil
 }
 

@@ -3,6 +3,8 @@ package api
 import (
 	"net/http"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/peerbackup"
 )
 
 const (
@@ -18,7 +20,7 @@ func (rt *Router) bodyLimitMiddleware(next http.Handler) http.Handler {
 		enginePrefix = rt.authEngine.Prefix()
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if isGitPushUpload(r.URL.Path) || isSourceUpload(r) || isAssetObjectUpload(r) || isVolumeImport(r) || isDatabaseImport(r) || isSourceMapUpload(r) {
+		if isGitPushUpload(r.URL.Path) || isSourceUpload(r) || isAssetObjectUpload(r) || isVolumeImport(r) || isDatabaseImport(r) || isSourceMapUpload(r) || isPeerBackupUpload(r) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -31,6 +33,11 @@ func (rt *Router) bodyLimitMiddleware(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// isPeerBackupUpload bodies are backup files, bounded by free disk after the peer's credential check.
+func isPeerBackupUpload(r *http.Request) bool {
+	return r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, peerbackup.Prefix)
 }
 
 // isGitPushUpload is the one route whose body (a pack) the handler bounds itself, after auth.
@@ -88,7 +95,8 @@ func isPreAuthPath(path, enginePrefix string) bool {
 	case strings.HasPrefix(path, "/api/v1/auth/"),
 		strings.HasPrefix(path, "/api/v1/invites/accept"),
 		strings.HasPrefix(path, "/api/v1/invites/preview"),
-		strings.HasPrefix(path, "/api/v1/team-invites/accept"):
+		strings.HasPrefix(path, "/api/v1/team-invites/accept"),
+		path == peerPairPath:
 		return true
 	}
 	return enginePrefix != "" && strings.HasPrefix(path, enginePrefix+"/")

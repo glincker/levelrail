@@ -1,0 +1,22 @@
+{
+  "title": "备用副本",
+  "description": "在第二个备份目标中保存此控制平面数据库的最新加密副本。主密钥永远不会包含在内。",
+  "off": "已关闭",
+  "not_configured": "未配置",
+  "pending": "等待第一次复制",
+  "fresh": "最新",
+  "stale": "已过期",
+  "failed": "失败",
+  "target": "目标",
+  "none": "关闭",
+  "interval": "间隔(例如 5m)",
+  "staleAfter": "超过多久视为过期(例如 30m)",
+  "save": "保存",
+  "saved": "备用副本设置已保存",
+  "lastSync": "上次确认最新: {{age}}",
+  "never": "尚未确认",
+  "object": "对象: {{key}}({{kb}} KB)",
+  "noTargets": "请先在“设置”的“存储”中添加备份目标。",
+  "restoreHint": "在服务器上使用 \"restore --from s3://BUCKET/KEY --identity FILE\" 进行恢复。",
+  "oldCopies": "关闭备用副本或更换目标不会删除已写入旧目标的副本。"
+}

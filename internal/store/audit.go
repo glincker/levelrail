@@ -184,6 +184,9 @@ type AuditEntryFilter struct {
 	Since, Until time.Time
 	// Actor matches actor_name exactly.
 	Actor string
+	// NonHumanOnly keeps rows not typed by a signed-in person: tokens, MCP and
+	// API clients, labeled agents and AI turns acting on someone's behalf.
+	NonHumanOnly bool
 }
 
 // AuditLikeLiteral escapes s for use inside an AuditEntryFilter.PathLike pattern.
@@ -256,6 +259,9 @@ func (db *DB) ListAuditEntries(ctx context.Context, limit int, before *time.Time
 	if filter.Action != "" {
 		conditions = append(conditions, `(action = ? OR action LIKE ? ESCAPE '\')`)
 		args = append(args, filter.Action, auditLikeEscaper.Replace(filter.Action)+".%")
+	}
+	if filter.NonHumanOnly {
+		conditions = append(conditions, `(actor_type = 'token' OR client_kind IN ('mcp', 'api') OR agent_name <> '' OR on_behalf_of <> '')`)
 	}
 	if filter.ActorType != "" {
 		conditions = append(conditions, "actor_type = ?")

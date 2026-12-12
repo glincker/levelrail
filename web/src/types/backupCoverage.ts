@@ -21,9 +21,20 @@ export interface CoverageRow {
   backup_count: number
   encrypted: boolean
   protection_level?: string
+  last_drill_at?: string
+  last_drill_status?: 'passed' | 'failed'
+  copies?: number
+  places?: CoveragePlace[]
+}
+
+export interface CoveragePlace {
+  target_id: string
+  role: 'primary' | 'second'
+  status: 'pending' | 'copying' | 'succeeded' | 'failed'
 }
 
 export interface CoverageSummary {
+  single_copy?: number
   total: number
   protected: number
   verified: number

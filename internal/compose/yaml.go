@@ -78,6 +78,8 @@ type rawService struct {
 	Node string `yaml:"x-levelrail-node"`
 	// VolumeOverlap is x-levelrail-volume-overlap: true lets old and new releases overlap on a writable volume.
 	VolumeOverlap *bool `yaml:"x-levelrail-volume-overlap"`
+	// RequireMount is x-levelrail-require-mount: host paths of this service's bind mounts that must be on a mounted disk.
+	RequireMount stringList `yaml:"x-levelrail-require-mount"`
 	// DependsOnHealthy is filled by Parse from depends_on's long form.
 	DependsOnHealthy []string `yaml:"-"`
 	// DependsOnCompleted is filled by Parse from depends_on's long form.

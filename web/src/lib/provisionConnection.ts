@@ -14,6 +14,7 @@ const ENGINE_PORTS: Record<string, { port: number; scheme: string }> = {
   valkey: { port: 6379, scheme: 'redis' },
   keydb: { port: 6379, scheme: 'redis' },
   dragonfly: { port: 6379, scheme: 'redis' },
+  nats: { port: 4222, scheme: 'nats' },
 }
 
 export function connectionFor(

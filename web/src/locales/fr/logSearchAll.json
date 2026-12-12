@@ -1,0 +1,25 @@
+{
+  "title": "Rechercher dans tous les journaux",
+  "queryLabel": "Texte recherché",
+  "queryPlaceholder": "Rechercher dans les journaux de toutes les apps",
+  "levelLabel": "Niveau minimal",
+  "anyLevel": "Tout niveau",
+  "rangeLabel": "Période",
+  "search": "Rechercher",
+  "saveName": "Nom de la recherche",
+  "save": "Enregistrer",
+  "deleteSaved": "Supprimer la recherche enregistrée {{name}}",
+  "errorTitle": "La recherche a échoué",
+  "emptyTitle": "Aucune ligne correspondante",
+  "emptyDescription": "Essayez une période plus large ou une autre expression.",
+  "summary": "{{shown}} sur {{total}} lignes correspondantes dans {{apps}} apps.",
+  "skipped": "{{count}} apps n'ont pas pu être interrogées.",
+  "delete": "Supprimer",
+  "range": {
+    "15m": "15 dernières minutes",
+    "1h": "Dernière heure",
+    "6h": "6 dernières heures",
+    "24h": "24 dernières heures",
+    "7d": "7 derniers jours"
+  }
+}

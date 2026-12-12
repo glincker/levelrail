@@ -99,6 +99,7 @@ import (
 	"github.com/glincker/levelrail/internal/search"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/sourcecache"
+	"github.com/glincker/levelrail/internal/wakeonlan"
 	"log/slog"
 	"net"
 	"net/http"
@@ -137,6 +138,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/edgefw"
 	"github.com/glincker/levelrail/internal/email"
 	"github.com/glincker/levelrail/internal/exposure"
@@ -146,6 +148,7 @@ import (
 	"github.com/glincker/levelrail/internal/heartbeat"
 	"github.com/glincker/levelrail/internal/imagelife"
 	"github.com/glincker/levelrail/internal/importplan"
+	"github.com/glincker/levelrail/internal/peerbackup"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/plugin"
@@ -210,29 +213,33 @@ type Router struct {
 	organizations          OrganizationStore
 	environments           EnvironmentStore
 	envProtect             envProtection
-	plugins                *plugin.Manager                     // plugin runtime, nil until SetPluginManager, see plugins.go
-	pluginFetch            plugin.FetchFunc                    // nil uses plugin.Fetch, overridable in tests
-	marketplace            *plugin.Marketplace                 // signed plugin index and one-click install, see plugins_marketplace.go
-	cliConsole             *cliConsoleState                    // web CLI console limits and config, see cli_console.go
-	mobile                 *mobileState                        // phone pairing rate limits, see mobile.go
-	cliPair                *cliPairState                       // CLI pairing rate limits, see cli_pairing.go
-	secrets                SecretSetter                        // nil is valid: a control plane with no master key configured serves everything except secret-setting
-	compliance             *compliance.Service                 // nil until SetCompliance: compliance routes answer 501
-	rotation               atomic.Pointer[secretRotationState] // nil until SetSecretRotation: rotation policy endpoints answer 501
-	composeSecrets         ComposeSecretStore                  // nil is valid: a compose file needing a generated secret fails loudly instead, see handleDeployCompose
-	crashBreaker           atomic.Pointer[CrashBreaker]
-	restartCounter         atomic.Pointer[RestartCounter]
-	telemetry              TelemetryQuerier // nil is valid: metrics/logs query routes return 501, same shape as secrets above
-	traces                 TraceStore       // nil is valid: trace routes answer 501
-	logPipelines           LogPipelineStore // nil is valid: log pipeline routes answer 501
-	logBudgets             LogBudgetStore   // nil is valid: log budget routes answer 501
-	logUsageCache          logUsageCache
-	telemetryStorage       telemetryStorageState // nil store: telemetry storage routes answer 501
-	traceKeys              traceKeyCache
-	errTrack               errorTrackingState
-	access                 AccessSource // nil is valid: the access route answers 501
-	fnInputs               functionInputs
-	requestSummaryWindow   time.Duration // 0 keeps defaultRequestSummaryWindow
+	plugins                *plugin.Manager     // plugin runtime, nil until SetPluginManager, see plugins.go
+	pluginFetch            plugin.FetchFunc    // nil uses plugin.Fetch, overridable in tests
+	marketplace            *plugin.Marketplace // signed plugin index and one-click install, see plugins_marketplace.go
+	cliConsole             *cliConsoleState    // web CLI console limits and config, see cli_console.go
+	mobile                 *mobileState        // phone pairing rate limits, see mobile.go
+	cliPair                *cliPairState       // CLI pairing rate limits, see cli_pairing.go
+	peerPair               *apiRateLimiter     // peer backup pairing redeems per IP, see peer_backup.go
+	// peerUploads shares per peer quota use between uploads; peerHTTP overrides the pairing client in tests.
+	peerUploads          *peerbackup.Tracker
+	peerHTTP             func() (*http.Client, error)
+	secrets              SecretSetter                        // nil is valid: a control plane with no master key configured serves everything except secret-setting
+	compliance           *compliance.Service                 // nil until SetCompliance: compliance routes answer 501
+	rotation             atomic.Pointer[secretRotationState] // nil until SetSecretRotation: rotation policy endpoints answer 501
+	composeSecrets       ComposeSecretStore                  // nil is valid: a compose file needing a generated secret fails loudly instead, see handleDeployCompose
+	crashBreaker         atomic.Pointer[CrashBreaker]
+	restartCounter       atomic.Pointer[RestartCounter]
+	telemetry            TelemetryQuerier // nil is valid: metrics/logs query routes return 501, same shape as secrets above
+	traces               TraceStore       // nil is valid: trace routes answer 501
+	logPipelines         LogPipelineStore // nil is valid: log pipeline routes answer 501
+	logBudgets           LogBudgetStore   // nil is valid: log budget routes answer 501
+	logUsageCache        logUsageCache
+	telemetryStorage     telemetryStorageState // nil store: telemetry storage routes answer 501
+	traceKeys            traceKeyCache
+	errTrack             errorTrackingState
+	access               AccessSource // nil is valid: the access route answers 501
+	fnInputs             functionInputs
+	requestSummaryWindow time.Duration // 0 keeps defaultRequestSummaryWindow
 	// requestLogThresholds are requestLoggingMiddleware's Warn/Error
 	// duration bands (request_logging.go). Zero fields mean "use the
 	// matching default", set via WithRequestLogThresholds;
@@ -293,8 +300,9 @@ type Router struct {
 	scaleInOnce             sync.Once
 	imageGuard              *rollbackref.Guard // nil is valid: no rollback image protection or integrity routes
 	pruneScan               func() hostdiag.PruneScan
-	localNodeID             string // "" means "not mesh-enabled", set via WithLocalNodeID; the one node HostDiskCollector/HostMemoryCollector's readings are real for
-	meshZone                string // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
+	deviceFS                *dockerguard.DeviceFS // nil reads the host, see app_devices.go
+	localNodeID             string                // "" means "not mesh-enabled", set via WithLocalNodeID; the one node HostDiskCollector/HostMemoryCollector's readings are real for
+	meshZone                string                // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
 	readiness               ReadinessProbes
 	pendingStages           func() []string
 	meshSettings            meshSettingsState     // see mesh_settings.go
@@ -362,21 +370,23 @@ type Router struct {
 	dnsWatcher              *dnsstatus.Watcher   // built lazily from the store; nil when it cannot persist
 	dnsWatcherOnce          sync.Once
 	ctWatch                 ctWatchState
-	domains                 DomainStore                 // always set, same shape as ingressSettings above: service_domains is always queryable, empty is a valid, non-error result
-	domainBasicAuth         DomainBasicAuthStore        // always set, same "core Store interface" shape as domains above
-	domainBasicAuthSecrets  DomainBasicAuthSecrets      // nil is valid: PUT/DELETE .../domains/{domain}/auth return 501, same shape as cloudflareTunnelSecrets above
-	domainMaintenance       DomainMaintenanceStore      // always set, same "core Store interface" shape as domainBasicAuth above; unlike it, no secrets dependency at all, so no nil/501 case
-	domainTLSCert           DomainTLSCertStore          // always set, same "core Store interface" shape as domainBasicAuth above
-	domainTLSCertSecrets    DomainTLSCertSecrets        // nil is valid: PUT/DELETE .../domains/{domain}/tls-cert return 501, same shape as domainBasicAuthSecrets above
-	registryPushRotateLocks sync.Map                    // app name to *sync.Mutex: one registry webhook rotation at a time per app
-	registryPushLocks       sync.Map                    // app name to *sync.Mutex: one registry push deploy in flight per app
-	mailCertLocks           sync.Map                    // app name to *sync.Mutex: one mail certificate install at a time per app
-	domainWAF               DomainWAFStore              // always set, same "core Store interface" shape as domainMaintenance above; no secrets dependency either
-	domainAuthGate          DomainAuthGateStore         // always set, core Store; the auth URL is not secret
-	gate                    GateStore                   // nil when the store lacks it: built-in gate requests fail closed
-	gateSecret              string                      // SetGate; empty refuses every gate check
-	gateSettings            GateSettings                // SetGate; zero fields fall back to defaults
-	gateEvents              gateEventCounter            // coalesced gate events awaiting flush
+	domains                 DomainStore            // always set, same shape as ingressSettings above: service_domains is always queryable, empty is a valid, non-error result
+	domainBasicAuth         DomainBasicAuthStore   // always set, same "core Store interface" shape as domains above
+	domainBasicAuthSecrets  DomainBasicAuthSecrets // nil is valid: PUT/DELETE .../domains/{domain}/auth return 501, same shape as cloudflareTunnelSecrets above
+	domainMaintenance       DomainMaintenanceStore // always set, same "core Store interface" shape as domainBasicAuth above; unlike it, no secrets dependency at all, so no nil/501 case
+	domainTLSCert           DomainTLSCertStore     // always set, same "core Store interface" shape as domainBasicAuth above
+	domainTLSCertSecrets    DomainTLSCertSecrets   // nil is valid: PUT/DELETE .../domains/{domain}/tls-cert return 501, same shape as domainBasicAuthSecrets above
+	registryPushRotateLocks sync.Map               // app name to *sync.Mutex: one registry webhook rotation at a time per app
+	registryPushLocks       sync.Map               // app name to *sync.Mutex: one registry push deploy in flight per app
+	mailCertLocks           sync.Map               // app name to *sync.Mutex: one mail certificate install at a time per app
+	domainWAF               DomainWAFStore         // always set, same "core Store interface" shape as domainMaintenance above; no secrets dependency either
+	domainAuthGate          DomainAuthGateStore    // always set, core Store; the auth URL is not secret
+	gate                    GateStore              // nil when the store lacks it: built-in gate requests fail closed
+	gateSecret              string                 // SetGate; empty refuses every gate check
+	gateSettings            GateSettings           // SetGate; zero fields fall back to defaults
+	gateEvents              gateEventCounter       // coalesced gate events awaiting flush
+	guestLimit              *apiRateLimiter        // guest link redemption, per client IP
+	guestLimitOnce          sync.Once
 	domainRedirect          DomainRedirectStore         // always set, same "core Store interface" shape as domainMaintenance above; no secrets dependency either
 	domainSearchVisibility  DomainSearchVisibilityStore // always set, core Store
 	domainLimits            DomainLimitsStore           // always set, core Store
@@ -646,6 +656,7 @@ type Router struct {
 	dataExport                   DataExportService               // nil is valid: export routes and GET /metrics return 501
 	cleanup                      *cleanup.Center                 // nil is valid: /api/v1/cleanup returns 501
 	eventWebhooks                EventWebhookService             // nil is valid: event webhook routes return 501
+	ups                          UPSController                   // nil is valid: the UPS routes report disabled
 	scheduledMaintenance         ScheduledMaintenanceStore       // nil is valid: scheduled maintenance routes return 501
 	registryCredentials          RegistryCredentialStore         // always set, same "core Store interface" shape as backupTargets above
 	registryRefresher            RegistryTokenRefresher          // nil is valid: registry presets return 501
@@ -670,9 +681,13 @@ type Router struct {
 	dbRotationOnce               sync.Once
 	dbRotationSvc                *dbrotate.Service
 	dbAccessTTL                  dbaccess.TTLLimits
-	backupHistory                BackupHistoryStore                                                                  // always set, same "core Store interface" shape as backupTargets above: listing backup history needs no runner configuration, only triggering a new one does
-	backupRunner                 BackupRunner                                                                        // nil is valid: POST /api/v1/databases/{name}/backups returns 501, same shape as backupSecrets above
-	backupDownloader             BackupDownloader                                                                    // nil is valid: GET .../backups/{historyId}/download returns 501, same shape as backupRunner above
+	backupHistory                BackupHistoryStore // always set, same "core Store interface" shape as backupTargets above: listing backup history needs no runner configuration, only triggering a new one does
+	backupRunner                 BackupRunner       // nil is valid: POST /api/v1/databases/{name}/backups returns 501, same shape as backupSecrets above
+	backupDownloader             BackupDownloader   // nil is valid: GET .../backups/{historyId}/download returns 501, same shape as backupRunner above
+	restorePointBootOnce         sync.Once
+	nodeWake                     NodeWakeStore // nil is valid: the wake routes return 501
+	wakeDial                     wakeonlan.Dialer
+	projectRestorePoints         ProjectRestorePointStore                                                            // nil is valid: the restore point routes return 501
 	predeploySnapshots           PredeploySnapshotStore                                                              // nil is valid: the snapshot routes return 501 and deploys skip the snapshot step
 	backupDeleter                BackupDeleter                                                                       // nil is valid: DELETE .../backups/{historyId} returns 501, same shape as backupDownloader above
 	backupVerifications          BackupVerificationStore                                                             // always set, same "core Store interface" shape as backupHistory above: listing verification attempts needs no runner configuration, only triggering a new one does
@@ -693,6 +708,7 @@ type Router struct {
 	pitrRestoreHistory           PITRRestoreHistoryStore                                                             // always set, same "core Store interface" shape as restoreHistory above
 	walShipStatus                WALShipStatusSource                                                                 // nil is valid: "pitr status" omits wal_ship
 	mysqlPITRRestoreRunner       MySQLPITRRestoreRunner                                                              // nil is valid: MySQL and MariaDB point-in-time restore returns 501
+	mongoPITRRestoreRunner       MongoPITRRestoreRunner                                                              // nil is valid: MongoDB point-in-time restore returns 501
 	pitrRestoreRunner            PITRRestoreRunner                                                                   // nil is valid: POST /api/v1/databases/{name}/pitr-restore returns 501, same shape as restoreRunner above
 	serviceVolumeBackupHistory   ServiceVolumeBackupHistoryStore                                                     // always set, same "core Store interface" shape as backupHistory above
 	serviceVolumeBackupSchedule  ServiceVolumeBackupScheduleStore                                                    // always set, same "core Store interface" shape as backupTargets above: reading a volume's schedule needs no runner configuration, only triggering a manual backup does
@@ -1104,6 +1120,8 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	}
 	rt := &Router{
 		predeploySnapshots:          predeployStoreOf(s),
+		projectRestorePoints:        projectRestorePointStoreOf(s),
+		nodeWake:                    nodeWakeStoreOf(s),
 		cloudConnRows:               cloudConnStoreOf(s),
 		k8sClusterRows:              k8sClusterStoreOf(s),
 		k8sDeploymentRows:           k8sDeploymentStoreOf(s),
@@ -1346,7 +1364,10 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	}
 	if ls, ok := any(s).(LoginLinkStore); ok {
 		rt.loginLinks = ls
-		rt.sessions.onRevokeAll = func(userID string) { rt.revokeLoginLinks(context.Background(), userID) }
+		rt.sessions.onRevokeAll = func(userID string) {
+			rt.revokeLoginLinks(context.Background(), userID)
+			rt.revokeCalendarFeed(context.Background(), userID)
+		}
 	}
 	rt.attachAuthEngine(s)
 	rt.attachSSO(s)
@@ -1354,6 +1375,8 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	rt.cliConsole = newCLIConsoleState()
 	rt.mobile = newMobileState()
 	rt.cliPair = newCLIPairState()
+	rt.peerPair = newAPIRateLimiter(envInt(envPeerPairPerMinute, 10))
+	rt.peerUploads = peerbackup.NewTracker()
 	if is, ok := s.(IdempotencyStore); ok {
 		rt.idempotency = is
 	}

@@ -828,6 +828,7 @@
               "self-host/n8n-postgres",
               "self-host/node-red",
               "self-host/prefect",
+              "self-host/smart-home-bundle",
               "self-host/temporal",
               "self-host/windmill"
             ]
@@ -1179,6 +1180,7 @@
               "self-host/lidarr",
               "self-host/lyrion",
               "self-host/manyfold",
+              "self-host/media-bundle",
               "self-host/mediamtx",
               "self-host/medusa",
               "self-host/metube",

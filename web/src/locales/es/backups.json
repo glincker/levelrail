@@ -178,7 +178,8 @@
     "protectEverything": "Proteger todo",
     "lastVerified": "Última restauración verificada",
     "nextRun": "Próxima ejecución",
-    "storage": "Almacenamiento usado"
+    "storage": "Almacenamiento usado",
+    "singleCopy": "Solo una copia"
   },
   "coverage": {
     "state": {
@@ -191,7 +192,19 @@
     "lastBackup": "Último respaldo",
     "lastRestore": "Restauración verificada",
     "nextRun": "Próxima ejecución",
-    "size": "Tamaño"
+    "size": "Tamaño",
+    "copies": "Copias",
+    "lastDrill": "Último simulacro",
+    "unknownPlace": "Destino desconocido",
+    "copyStatus": {
+      "pending": "{{name}}: en espera",
+      "copying": "{{name}}: copiando",
+      "failed": "{{name}}: error al copiar"
+    },
+    "drill": {
+      "passed": "Superado {{date}}",
+      "failed": "Fallido {{date}}"
+    }
   },
   "row": {
     "kind": {
@@ -468,7 +481,12 @@
     "truncated": "Lista truncada. Abre un subdirectorio para ver el resto.",
     "download": "Descargar {{name}}",
     "delete": "Eliminar {{name}}",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "edit": "Editar {{name}}",
+    "editing": "Editando /{{path}}",
+    "editorLabel": "Contenido de {{path}}",
+    "save": "Guardar",
+    "cancel": "Cancelar"
   },
   "composeDb": {
     "title": "Copias de seguridad de bases de datos",
@@ -843,5 +861,21 @@
         "three": "Regístrala como recurso compartido y pruébala."
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "Base de datos SQLite",
+    "pathLabel": "Archivo de base de datos",
+    "pathHint": "Ruta dentro del volumen. Las copias programadas copian este archivo de forma consistente.",
+    "savePath": "Guardar ruta",
+    "saved": "Guardado.",
+    "toggle": "Copiar a menudo cuando cambie",
+    "toggleHint": "También copia la base de datos entre copias programadas, solo si ha cambiado.",
+    "lossWindow_one": "Una restauración puede perder hasta {{count}} minuto de escrituras.",
+    "lossWindow_other": "Una restauración puede perder hasta {{count}} minutos de escrituras.",
+    "lastCopy": "Última copia",
+    "noCopy": "Aún no hay copia",
+    "size": "Tamaño",
+    "lastError": "La última copia falló: {{error}}",
+    "lossWindow_many": "Una restauración puede perder hasta {{count}} minutos de escrituras."
   }
 }

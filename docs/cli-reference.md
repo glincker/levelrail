@@ -252,6 +252,7 @@ levelrail-cli apps status <name> [flags]
 levelrail-cli apps overview [name ...] [flags]
 levelrail-cli apps network <name> [flags]
 levelrail-cli apps init [--file app.yaml] [--name NAME] [--image IMAGE | --build TYPE] [--port N] [--domain HOST] [--database ENGINE] [--force]
+levelrail-cli apps from-run [TEXT | --file PATH|-] [--name NAME] [--port N] [--env KEY=VALUE] [--create [--yes] [--allow-warnings]] [flags]
 levelrail-cli apps validate --file <app.yaml|compose.yaml> [flags]
 levelrail-cli apps validate-spec <app> --file PATH|- [flags]
 levelrail-cli apps listening-ports <app> [flags]
@@ -266,6 +267,7 @@ levelrail-cli apps delete <name> [flags]
 `apps tree <name>` prints what an app consists of: current deployment and last deploy (image tag, short digest, status), replicas with their reconcile conditions, domains, volumes, linked databases and the env key count (never values). `--watch` redraws every `--interval` (default 5s, or `LEVELRAIL_TREE_INTERVAL`) until Ctrl+C; `--json` prints the nested structure. Per-container rows are not shown because there is no per-app container endpoint.
 - `apps create --file` sends a service's `published_ports` (container_port, host_port, protocol tcp or udp). `apps get`, `apps list` and `apps deploy-compose` show them as `53/udp`, and `--json` carries `published_ports`. Refusals print the server message plus a hint.
 - `apps init` writes a starter `app.yaml` offline. Optional field names and hints are read from the embedded schema, and the result is validated before it is written. It refuses to overwrite a file unless `--force` is set.
+- `apps from-run` sends a pasted `docker run` line or compose snippet (argument, `--file` or `--file -` for stdin) to the same plan preview the dashboard uses and prints the plan and warnings; `--json` prints them as JSON. Nothing is created without `--create`, which asks first unless `--yes` is set. It refuses to create while the plan has blocking warnings or missing required env (`--env KEY=VALUE`); `--allow-warnings` overrides blocking warnings only. Host mounts, the Docker socket, privileged, capabilities, devices and host namespaces are always refused.
 - `apps validate-spec <app> --file PATH|-` sends the file to the server and checks it with the deploy-time rules, without deploying or saving. It prints one `error path: message` line per issue and exits 2 when invalid. Files over 1 MiB are rejected before any request. `--json` prints the raw response.
 - `apps listening-ports <app>` shows whether the running container listens on the configured port. It reads the container socket table, so it needs exec enabled for the app; otherwise the note column says why and the verdict is `unknown`.
 - `apps next-advisor <app>` checks the saved config of a Next.js app (shared cache, skew protection, build memory, web vitals) and prints one row per finding with its fix. It needs no build; for other apps it says Next.js was not detected. `--json` prints the raw response.
@@ -2580,6 +2582,14 @@ levelrail-cli docker-guard status
 levelrail-cli docker-guard set --mode off|audit|enforce
 ```
 The control plane reaches Docker through an allowlisting proxy. In `enforce` mode a request a rule denies gets a 403 and never reaches Docker. `audit` (the default) allows everything and logs and audits would-be denials. `off` removes the proxy and takes effect after a restart. `APP_DOCKER_GUARD` on the server overrides this setting. See [Docker access](/docker-access).
+
+## Private access
+
+```
+levelrail-cli private-access status
+levelrail-cli private-access check [--baseline FINGERPRINT]
+```
+Detects a local Tailscale or WireGuard interface and shows the dashboard and app URLs on its address. `check` lists every port and route reachable from the internet with a fingerprint of that list; pass it back as `--baseline` to see whether anything new became public. Both are read only. Moving an app's direct port onto the private address is `POST /api/v1/system/private-access/apply` or the Private access card in Settings, and needs `privateaccess.enabled`. No Tailscale or WireGuard keys are stored.
 
 ## Port forward
 

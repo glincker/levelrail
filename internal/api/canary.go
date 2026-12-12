@@ -247,6 +247,12 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, st, msg)
 		return
 	}
+	gated := clone
+	gated.ProjectID, gated.EnvironmentID = source.ProjectID, source.EnvironmentID
+	if !rt.policyGateNewApps(w, r, []store.DesiredService{gated}) {
+		rt.releaseImageRepoClaim(r.Context(), canaryName)
+		return
+	}
 	if err := rt.apps.SaveDesiredService(r.Context(), clone); err != nil {
 		rt.releaseImageRepoClaim(r.Context(), canaryName)
 		rt.internalError(w, "api: start canary: save clone", err, slog.String("name", name))

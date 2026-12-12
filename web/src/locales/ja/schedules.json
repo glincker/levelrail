@@ -1,0 +1,19 @@
+{
+  "title": "スケジュール",
+  "description_one": "今後 1 日の予定です。",
+  "description_other": "今後 {{count}} 日間の予定です。",
+  "error": "スケジュールを読み込めませんでした。",
+  "retry": "再試行",
+  "emptyTitle": "予定はありません",
+  "emptyDescription": "バックアップ、ジョブ、再起動、デプロイ、スリープ、メンテナンスがここに表示されます。",
+  "truncated": "一部のスケジュールは表示以上の実行があります。",
+  "kinds": {
+    "backup": "バックアップ",
+    "task": "ジョブ",
+    "restart": "再起動",
+    "deploy": "デプロイ",
+    "sleep": "スリープ",
+    "wake": "起動",
+    "maintenance": "メンテナンス"
+  }
+}

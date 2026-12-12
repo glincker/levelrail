@@ -32,8 +32,7 @@
     "privateToast": "データベースをプライベートにしました",
     "publishedToast": "データベースを公開しました",
     "failedToast": "公開レベルを変更できませんでした",
-    "linkedTitle": "接続しているもの",
-    "linkApp": "アプリをリンク"
+    "linkedTitle": "接続しているもの"
   },
   "credentials": {
     "title": "認証情報",

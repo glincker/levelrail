@@ -1,0 +1,14 @@
+{
+  "title": "启动台",
+  "description": "一键打开你的应用。",
+  "search": "搜索应用",
+  "open": "打开",
+  "openApp": "打开 {{name}}",
+  "manageApp": "管理 {{name}}",
+  "noAddress": "没有网址",
+  "noMatch": "没有匹配的应用。",
+  "emptyTitle": "还没有应用",
+  "emptyBody": "部署应用后会显示在这里。",
+  "loadFailed": "无法加载应用。",
+  "more": "显示更多"
+}

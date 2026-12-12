@@ -174,6 +174,10 @@ type Service struct {
 	// the reference and cycle checks.
 	DependsOn []string `yaml:"dependsOn,omitempty"`
 
+	// StartAfter lists "app:<name>" or "database:<name>" that must be ready
+	// before this service starts. Nil keeps what is stored, empty clears it.
+	StartAfter []string `yaml:"startAfter,omitempty"`
+
 	// Restart "no" or "on-failure[:N]" runs the service to completion, as in compose.
 	Restart string `yaml:"restart,omitempty"`
 
@@ -281,6 +285,9 @@ type Volume struct {
 	HostPath string `yaml:"hostPath,omitempty"`
 	Path     string `yaml:"path"`
 	ReadOnly bool   `yaml:"readOnly,omitempty"`
+	// RequireMount makes the reconciler refuse to start while HostPath is not
+	// on a mounted disk, so an unmounted drive never gets an empty folder.
+	RequireMount bool `yaml:"requireMount,omitempty"`
 }
 
 // Build input types: the app spec's build.type values, matching the
@@ -454,6 +461,7 @@ const (
 	EngineQdrant      = "qdrant"
 	EngineTypesense   = "typesense"
 	EngineMemcached   = "memcached"
+	EngineNATS        = "nats"
 )
 
 // Database is one entry under databases:.

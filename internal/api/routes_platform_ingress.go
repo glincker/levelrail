@@ -61,6 +61,10 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/auth", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleClearDomainBasicAuth))
 	mux.HandleFunc("GET /api/v1/apps/{name}/login-gate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppLoginGate))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/login-gate", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSetAppLoginGate))
+	// Guest links open one signed-in app, so only whoever may change its sign-in manages them.
+	mux.HandleFunc("GET /api/v1/apps/{name}/guest-links", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleListGuestLinks))
+	mux.HandleFunc("POST /api/v1/apps/{name}/guest-links", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreateGuestLink))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/guest-links/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRevokeGuestLink))
 	// Auth gate: same tiers as basic auth, it decides who reaches the host.
 	mux.HandleFunc("GET /api/v1/apps/{name}/domains/{domain}/auth-gate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDomainAuthGate))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/domains/{domain}/auth-gate", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleSetDomainAuthGate))
@@ -138,6 +142,9 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/dns/zone", rt.requireAbility(AbilityRead, rt.handleDNSZone))
 	mux.HandleFunc("POST /api/v1/settings/ingress/apps-base-domain/backfill", rt.requireAbility(AbilityRoot, rt.handleBackfillBaseDomain))
 	mux.HandleFunc("POST /api/v1/settings/ingress/apps-base-domain/wildcard", rt.requireAbility(AbilityRoot, rt.handleBaseDomainWildcard))
+	mux.HandleFunc("GET /api/v1/settings/ingress/lan", rt.requireAbility(AbilityRead, rt.handleGetLANDomain))
+	mux.HandleFunc("POST /api/v1/settings/ingress/lan/setup", rt.requireAbility(AbilityRoot, rt.handleSetupLANDomain))
+	mux.HandleFunc("DELETE /api/v1/settings/ingress/lan", rt.requireAbility(AbilityRoot, rt.handleDisableLANDomain))
 	mux.HandleFunc("GET /api/v1/settings/previews/domain/status", rt.requireAbility(AbilityRead, rt.handlePreviewDomainStatus))
 	mux.HandleFunc("POST /api/v1/settings/previews/domain/setup", rt.requireAbility(AbilityRoot, rt.handlePreviewDomainSetup))
 	mux.HandleFunc("DELETE /api/v1/settings/previews/domain", rt.requireAbility(AbilityRoot, rt.handlePreviewDomainDisable))

@@ -23,6 +23,7 @@ import (
 	"github.com/glincker/levelrail/internal/dbprovision"
 	"github.com/glincker/levelrail/internal/deployurls"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/experimental"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/janitor"
@@ -120,6 +121,8 @@ type dynamicSourceDeps struct {
 	staleRouteMaxAge func() time.Duration
 	// previewWildcard reads the live previews.domain and whether its wildcard record is confirmed.
 	previewWildcard func(context.Context) ingressreconcile.PreviewWildcardState
+	// lanDomain reads the live ingress.lan_domain setting.
+	lanDomain func(context.Context) string
 	// fallbackCerts reads the live ingress.fallback_certs mode.
 	fallbackCerts func(context.Context) string
 	// issueWildcardDNS reads the live ingress.issue_for_wildcard_dns_hosts setting.
@@ -137,6 +140,8 @@ type dynamicSourceDeps struct {
 	dockerAPI application.DockerAPISockets
 	// dependsOnTimeout reads the live compose depends_on wait limit.
 	dependsOnTimeout func(context.Context) time.Duration
+	// startAfterTimeout reads the live start-after wait limit.
+	startAfterTimeout func(context.Context) time.Duration
 	// spreadPlan picks replica nodes for apps under placement.replica_spread; nil keeps every replica home.
 	spreadPlan spreadPlanner
 	// spreadNodes outlives each pass so a hung node never gets a second call for the same app.
@@ -250,7 +255,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 		ingressOpts = append(ingressOpts, ingressreconcile.WithAppWake(deps.db, dashboardDialAddr(httpAddr()), appWakeToken()), ingressreconcile.WithSleepGate(appsleep.Routes))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
-		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithLANDomain(deps.lanDomain), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {
 			controllers = append(controllers, proxyroutesreconcile.New(deps.proxySyncer))
@@ -486,6 +491,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithExitRecorder(deps.db),
 		application.WithProbeLimits(probe.LimitsFromEnv(os.LookupEnv)),
 		application.WithNodeGPU(modelNodes{db: deps.db, localNodeID: localNodeIDOf(deps)}),
+		application.WithLocalNodeID(localNodeIDOf(deps)),
 		application.WithMeshPaths(newMeshPathResolver(deps.meshCfg, deps.db)),
 		application.WithMeshRetry(func(ctx context.Context) time.Duration {
 			if s := deps.settingsService(); s != nil {
@@ -512,11 +518,17 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 	if deps.hostNetworkGrant != nil || deps.devicesGrant != nil {
 		appOpts = append(appOpts, application.WithHostGrants(deps.hostNetworkGrant, deps.devicesGrant))
 	}
+	if deps.meshCfg != nil {
+		appOpts = append(appOpts, application.WithDeviceGrants(deps.db, deps.meshCfg.localNodeID, dockerguard.HostDeviceFS()))
+	}
 	if deps.dockerAPI != nil {
 		appOpts = append(appOpts, application.WithDockerAPI(deps.dockerAPI))
 	}
 	if deps.dependsOnTimeout != nil {
 		appOpts = append(appOpts, application.WithDependsOnTimeout(deps.dependsOnTimeout))
+	}
+	if deps.startAfterTimeout != nil {
+		appOpts = append(appOpts, application.WithStartAfter(startAfterResolver(deps), deps.startAfterTimeout))
 	}
 	if deps.retainedDeploys != nil {
 		appOpts = append(appOpts, application.WithRetainedDeploys(deps.retainedDeploys))
@@ -839,7 +851,7 @@ func databaseCredentialOpts(ctx context.Context, deps dynamicSourceDeps, desired
 		}
 		opts = append(opts, database.WithClickHouseExplorer(explorer, clickhouseExplorerSettings(deps)))
 		opts = append(opts, databaseTLSOpt(ctx, deps, desired.Name, desired.Engine)...)
-	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense:
+	case store.EngineMeilisearch, store.EngineQdrant, store.EngineTypesense, store.EngineNATS:
 		creds, err := apiKeyCredentialsFor(ctx, deps.secretsManager, desired.Name, desired.Engine)
 		if err != nil {
 			deps.logger.Warn("skipping api key for this reconcile pass",
@@ -988,4 +1000,17 @@ func (d dynamicSourceDeps) settingsService() *runtimesettings.Service {
 		return nil
 	}
 	return d.runtimeSettings()
+}
+
+func startAfterResolver(deps dynamicSourceDeps) application.StartAfterResolver {
+	return application.StartAfterResolver{
+		Store:      deps.db,
+		Conditions: deps.db,
+		Runtime: func(nodeID string) (docker.Runtime, error) {
+			return resolveNodeTransport(deps.runtime, deps.agentRegistry, runtimeNodeID(deps, nodeID))
+		},
+		DatabaseController: func(name string) string { return "database/" + name },
+		DatabaseContainer:  database.ContainerName,
+		Expand:             store.ExpandStartRefs,
+	}
 }

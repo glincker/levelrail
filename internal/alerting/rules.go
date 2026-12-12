@@ -90,6 +90,10 @@ const (
 	// has failed real runs in its look-back window (cleanup_failing.go).
 	KindCleanupFailing Kind = "cleanup_failing"
 
+	// KindUPSOnBattery is platform-wide: it fires while the UPS reports
+	// battery power (ups_on_battery.go).
+	KindUPSOnBattery Kind = "ups_on_battery"
+
 	// KindOOMKilled is per-app: it fires when the kernel OOM-kills the app
 	// RestartCountThreshold times inside RestartWindow (oom_killed.go).
 	KindOOMKilled Kind = "oom_killed"

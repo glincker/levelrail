@@ -25,6 +25,12 @@
     "refresh": "Aktualisieren"
   },
   "logToolbar": {
+    "strip": {
+      "label": "Fehler und Warnungen in diesen Zeilen",
+      "bar": "Zeilen {{from}} bis {{to}}: Fehler {{errors}}, Warnungen {{warnings}}. Dorthin springen.",
+      "errors": "Fehler {{n}}",
+      "warnings": "Warnungen {{n}}"
+    },
     "level": "Log-Stufe",
     "levels": {
       "all": "Alle",

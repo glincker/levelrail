@@ -281,6 +281,9 @@ func (ip *importInproc) handleApplyPlatformImport(w http.ResponseWriter, r *http
 	// An empty only list means every app, so an extras-only run skips the app import outright.
 	report := plan.Report
 	if !req.ExtrasOnly {
+		if !rt.policyGateNewApps(w, r, rt.importPolicyCandidates(r.Context(), plan.Apps)) {
+			return
+		}
 		report = platformimport.Apply(r.Context(), plan, &importApplier{rt: rt, providerRefs: rt.callerHasAbility(r, AbilityRoot)})
 	}
 	resp := platformImportResponse{Report: report}
@@ -416,6 +419,23 @@ func planToAppResource(p platformimport.AppPlan) appResource {
 		res.Health = &store.ServiceHealth{Readiness: probe}
 	}
 	return res
+}
+
+// importPolicyCandidates builds the specs an import would create, so foreign
+// images, host mounts and limits meet the deploy policy before anything is saved.
+func (rt *Router) importPolicyCandidates(ctx context.Context, apps []platformimport.AppPlan) []store.DesiredService {
+	out := make([]store.DesiredService, 0, len(apps))
+	for _, p := range apps {
+		d := planToAppResource(p).toDesiredService()
+		d.ProjectID, d.EnvironmentID = rt.importScope(ctx, p.Project, p.Environment)
+		for _, v := range p.Volumes {
+			if v.HostPath != "" {
+				d.BindMounts = append(d.BindMounts, store.ServiceBindMount{HostPath: v.HostPath, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly})
+			}
+		}
+		out = append(out, d)
+	}
+	return out
 }
 
 func (a *importApplier) CreateApp(ctx context.Context, p platformimport.AppPlan) ([]string, error) {
@@ -556,4 +576,35 @@ func (a *importApplier) CreateDatabase(ctx context.Context, p platformimport.Dat
 		}
 	}
 	return nil, nil
+}
+
+// importScope looks up the project and environment an import will place an app
+// in, without creating them: a missing one has no rules of its own yet.
+func (rt *Router) importScope(ctx context.Context, project, environment string) (string, string) {
+	if project == "" || rt.projects == nil {
+		return "", ""
+	}
+	list, err := rt.projects.ListProjects(ctx)
+	if err != nil {
+		return "", ""
+	}
+	for _, p := range list {
+		if !strings.EqualFold(p.Name, project) {
+			continue
+		}
+		if environment == "" || rt.environments == nil {
+			return p.ID, ""
+		}
+		envs, err := rt.environments.ListEnvironmentsByProject(ctx, p.ID)
+		if err != nil {
+			return p.ID, ""
+		}
+		for _, e := range envs {
+			if strings.EqualFold(e.Name, environment) {
+				return p.ID, e.ID
+			}
+		}
+		return p.ID, ""
+	}
+	return "", ""
 }

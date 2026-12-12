@@ -22,6 +22,7 @@ export type BrandIconName =
   | 'redis'
   | 'mysql'
   | 'mongodb'
+  | 'sqlite'
   | 'mariadb'
   | 'keydb'
   | 'dragonfly'
@@ -32,6 +33,7 @@ export type BrandIconName =
   | 'qdrant'
   | 'typesense'
   | 'memcached'
+  | 'nats'
   | 'dynamodb'
   | 'neon'
   | 'supabase'
@@ -194,6 +196,8 @@ export type BrandIconName =
   | 'amazon-eks'
   | 'azure-aks'
   | 'glinr'
+  | 'tailscale'
+  | 'wireguard'
   | 'synology'
   | 'truenas'
   | 'unraid'
@@ -221,6 +225,7 @@ const LOADERS: Record<
   redis: () => import('@thesvg/react/redis'),
   mysql: () => import('@thesvg/react/mysql'),
   mongodb: () => import('@thesvg/react/mongodb'),
+  sqlite: () => import('@thesvg/react/sqlite'),
   mariadb: () => import('@thesvg/react/mariadb'),
   keydb: () => import('@thesvg/react/keydb'),
   dragonfly: () => import('@thesvg/react/dragonfly'),
@@ -231,6 +236,7 @@ const LOADERS: Record<
   qdrant: () => import('@thesvg/react/qdrant'),
   typesense: () => import('@thesvg/react/typesense'),
   memcached: () => import('@thesvg/react/memcached'),
+  nats: () => import('@thesvg/react/natsdotio'),
   dynamodb: () => import('@thesvg/react/aws-amazon-dynamodb'),
   neon: () => import('@thesvg/react/neon'),
   supabase: () => import('@thesvg/react/supabase'),
@@ -396,6 +402,8 @@ const LOADERS: Record<
     import('@thesvg/react/aws-amazon-elastic-kubernetes-service'),
   'azure-aks': () => import('@thesvg/react/azure-kubernetes-services'),
   glinr: () => import('@thesvg/react/glinr'),
+  tailscale: () => import('@thesvg/react/tailscale'),
+  wireguard: () => import('@thesvg/react/wireguard'),
 }
 
 // All names in LOADERS, for callers that enumerate the available marks (a

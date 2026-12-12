@@ -1,0 +1,17 @@
+{
+  "browse": "Parcourir les fichiers",
+  "title": "Fichiers de cette sauvegarde",
+  "description": "Copie un fichier dans le volume actif. La restauration nécessite la capacité root.",
+  "up": "Remonter",
+  "loading": "Lecture de la sauvegarde. Les grosses sauvegardes prennent du temps.",
+  "empty": "Ce dossier est vide.",
+  "restore": "Restaurer",
+  "restoreLabel": "Restaurer {{path}}",
+  "truncated": "Seules les premières entrées de ce dossier sont affichées.",
+  "exists": "{{path}} existe déjà dans le volume.",
+  "replace": "Remplacer",
+  "restored": "{{path}} restauré.",
+  "downloadFolder": "Télécharger le dossier",
+  "download": "Télécharger",
+  "downloadLabel": "Télécharger le dossier {{path}}"
+}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CalendarGlassIcon, CirclePlusGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { CommandBlock } from '@/components/ui/code-block'
 import {
   Dialog,
   DialogContent,
@@ -30,7 +31,10 @@ import {
 } from '@/components/ui/responsive-table'
 import { toast } from '@/components/ui/toast'
 import {
+  useCalendarFeed,
+  useCreateCalendarFeed,
   useDeleteMaintenanceWindow,
+  useRevokeCalendarFeed,
   useMaintenanceWindows,
   useSaveMaintenanceWindow,
 } from '../queries/alertNoise'
@@ -312,6 +316,84 @@ const windowColumns: ResponsiveColumn<MaintenanceWindow>[] = [
   },
 ]
 
+// The link is only known right after creating it, so it lives in mutation state.
+function CalendarFeedRow() {
+  const { t } = useTranslation('common')
+  const feed = useCalendarFeed()
+  const create = useCreateCalendarFeed()
+  const revoke = useRevokeCalendarFeed()
+  const made = create.data
+  const link = made
+    ? made.url || `${window.location.origin}${made.path}`
+    : undefined
+  const active = feed.data?.active ?? false
+  const failure = feed.error ?? create.error ?? revoke.error
+
+  return (
+    <div className="space-y-2 rounded-lg border border-border p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <CalendarGlassIcon className="size-6 shrink-0" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{t('calendarFeed.title')}</p>
+            <p className="text-sm text-muted-foreground">
+              {t('calendarFeed.description')}
+            </p>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={create.isPending || feed.isLoading}
+            onClick={() => {
+              create.mutate()
+            }}
+          >
+            {t(active ? 'calendarFeed.replace' : 'calendarFeed.create')}
+          </Button>
+          {active ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              disabled={revoke.isPending}
+              onClick={() => {
+                revoke.mutate(undefined, {
+                  onSuccess: () => {
+                    create.reset()
+                  },
+                })
+              }}
+            >
+              {t('calendarFeed.revoke')}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+      {link ? (
+        <>
+          <CommandBlock
+            code={link}
+            prompt={false}
+            wrap
+            label={t('calendarFeed.linkLabel')}
+          />
+          <p className="text-sm text-muted-foreground">
+            {t('calendarFeed.shownOnce')}
+          </p>
+        </>
+      ) : null}
+      {failure ? (
+        <p role="alert" className="text-sm text-destructive">
+          {failure.message}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 export function MaintenanceWindowsPanel() {
   const { data, isLoading, error } = useMaintenanceWindows()
   const windows = data ?? []
@@ -350,6 +432,7 @@ export function MaintenanceWindowsPanel() {
           renderActions={(w) => <WindowActions window={w} />}
         />
       )}
+      <CalendarFeedRow />
     </section>
   )
 }

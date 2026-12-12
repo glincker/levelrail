@@ -468,13 +468,14 @@ func recordEarlyFailure(ctx context.Context, journal *selfupgrade.Journal, live 
 
 func recordAttempt(ctx context.Context, live string, journal *selfupgrade.Journal, logger *slog.Logger) {
 	if have, want, behind := schemaBehindBinary(ctx, live); behind {
-		logger.Warn("self-upgrade history deferred to next boot: the database is on an older schema than this binary",
+		logger.Info("self-upgrade history will be recorded on the next start; this is expected after an upgrade and not an error",
 			slog.Int("database_schema", have), slog.Int("binary_schema", want))
 		return
 	}
 	db, err := store.Open(ctx, live)
 	if err != nil {
-		logger.Warn("self-upgrade history deferred to next boot", slog.String("error", err.Error()))
+		logger.Info("self-upgrade history will be recorded on the next start; the database could not be opened yet",
+			slog.String("reason", err.Error()))
 		return
 	}
 	defer func() { _ = db.Close() }()

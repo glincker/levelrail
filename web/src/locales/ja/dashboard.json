@@ -207,7 +207,8 @@
     "view": {
       "grid": "グリッド表示",
       "list": "リスト表示"
-    }
+    },
+    "open": "{{domain}} を開く"
   },
   "widgets": {
     "attention": "要対応",

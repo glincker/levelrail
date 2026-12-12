@@ -49,6 +49,7 @@ export const ALERT_ROUTE_KINDS = Object.keys({
   budget_threshold: 0,
   cert_expiry: 0,
   cleanup_failing: 0,
+  ups_on_battery: 0,
   query_watch: 0,
   control_plane_backup_stale: 0,
   cpu_pressure: 0,

@@ -42,18 +42,23 @@ func TestRootChownWanted(t *testing.T) {
 		name           string
 		root           *tar.Header
 		empty, managed bool
+		explicit       bool
 		want           bool
 	}{
-		{"fresh root-owned", rootDir, true, false, true},
-		{"filled, not created by us", rootDir, false, false, false},
-		{"filled, created by us, unwritable", rootDir, false, true, true},
-		{"filled, created by us, world writable", &tar.Header{Typeflag: tar.TypeDir, Mode: 0o777}, false, true, false},
-		{"owned by another user", &tar.Header{Typeflag: tar.TypeDir, Uid: 1000, Gid: 1000, Mode: 0o755}, false, true, false},
-		{"not a directory", &tar.Header{Typeflag: tar.TypeReg}, true, true, false},
-		{"no header", nil, true, true, false},
+		{"fresh root-owned", rootDir, true, false, false, true},
+		{"filled, not created by us", rootDir, false, false, false, false},
+		{"filled, created by us, unwritable", rootDir, false, true, false, true},
+		{"filled, created by us, world writable", &tar.Header{Typeflag: tar.TypeDir, Mode: 0o777}, false, true, false, false},
+		{"owned by another user", &tar.Header{Typeflag: tar.TypeDir, Uid: 1000, Gid: 1000, Mode: 0o755}, false, true, false, false},
+		{"not a directory", &tar.Header{Typeflag: tar.TypeReg}, true, true, false, false},
+		{"no header", nil, true, true, false, false},
+		{"other owner, unwritable, explicit user", &tar.Header{Typeflag: tar.TypeDir, Uid: 10001, Gid: 10001, Mode: 0o755}, false, true, true, true},
+		{"other owner, writable by user", &tar.Header{Typeflag: tar.TypeDir, Uid: 10001, Gid: 1001, Mode: 0o775}, false, true, true, false},
+		{"other owner, unmanaged", &tar.Header{Typeflag: tar.TypeDir, Uid: 10001, Gid: 10001, Mode: 0o755}, false, false, true, false},
+		{"other owner, image default user", &tar.Header{Typeflag: tar.TypeDir, Uid: 10001, Gid: 10001, Mode: 0o755}, false, true, false, false},
 	}
 	for _, tt := range tests {
-		if got := rootChownWanted(tt.root, tt.empty, tt.managed, 1001, 1001); got != tt.want {
+		if got := rootChownWanted(tt.root, tt.empty, tt.managed, tt.explicit, 1001, 1001); got != tt.want {
 			t.Errorf("%s: rootChownWanted = %v, want %v", tt.name, got, tt.want)
 		}
 	}
@@ -63,6 +68,8 @@ func TestRootChownWanted(t *testing.T) {
 // container path to its tar stream and volumeLabels is what volume inspect returns.
 type fakeVolumeDaemon struct {
 	imageUser, containerUser string
+	containerLabels          string
+	others                   map[string]string // other container id -> its Config.User
 	users                    string
 	dirs                     map[string][]byte
 	volumeLabels             string
@@ -109,7 +116,19 @@ func (f *fakeVolumeDaemon) serve(t *testing.T) *Client {
 		case strings.Contains(p, "/images/") && strings.HasSuffix(p, "/json"):
 			_, _ = w.Write([]byte(`{"Id":"sha256:1","Config":{"User":"` + f.imageUser + `"}}`))
 		case strings.HasSuffix(p, "/containers/cid/json"):
-			_, _ = w.Write([]byte(`{"Id":"cid","Config":{"User":"` + f.containerUser + `"}}`))
+			labels := f.containerLabels
+			if labels == "" {
+				labels = `{"` + containerAppLabel + `":"web"}`
+			}
+			_, _ = w.Write([]byte(`{"Id":"cid","Config":{"User":"` + f.containerUser + `","Labels":` + labels + `}}`))
+		case strings.HasSuffix(p, "/containers/json"):
+			var ids []string
+			for id := range f.others {
+				ids = append(ids, `{"Id":"`+id+`","State":"running"}`)
+			}
+			_, _ = w.Write([]byte(`[` + strings.Join(ids, ",") + `]`))
+		case f.otherInspect(p) != "":
+			_, _ = w.Write([]byte(f.otherInspect(p)))
 		case strings.HasSuffix(p, "/containers/cid/archive"):
 			path := r.URL.Query().Get("path")
 			body, ok := f.dirs[path]
@@ -152,6 +171,15 @@ func (f *fakeVolumeDaemon) serve(t *testing.T) *Client {
 	return c
 }
 
+func (f *fakeVolumeDaemon) otherInspect(path string) string {
+	for id, user := range f.others {
+		if strings.HasSuffix(path, "/containers/"+id+"/json") {
+			return `{"Id":"` + id + `","Config":{"User":"` + user + `","Labels":{"` + containerAppLabel + `":"web"}}}`
+		}
+	}
+	return ""
+}
+
 func (f *fakeVolumeDaemon) chowned() string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -171,6 +199,7 @@ func TestChownFreshVolumes_ManagedFilledRootOwnedVolume(t *testing.T) {
 		want         bool
 	}{
 		{"created by levelrail", `{"` + VolumeOwnerAppLabel + `":"web"}`, true},
+		{"created for another app", `{"` + VolumeOwnerAppLabel + `":"other"}`, false},
 		{"not created by levelrail", `null`, false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -186,6 +215,39 @@ func TestChownFreshVolumes_ManagedFilledRootOwnedVolume(t *testing.T) {
 			got := strings.Contains(f.chowned(), `"1001:1001"`)
 			if got != tt.want {
 				t.Errorf("chowned to 1001:1001 = %v, want %v (create body %q)", got, tt.want, f.chowned())
+			}
+		})
+	}
+}
+
+// A root owned by a non-zero uid is re-chowned for an explicit user only when no
+// other user's container mounts the volume; the replaced container of the same
+// user does not block it.
+func TestChownFreshVolumes_SharedVolumeKeepsOwner(t *testing.T) {
+	for _, tt := range []struct {
+		name   string
+		others map[string]string
+		want   bool
+	}{
+		{"no other container", nil, true},
+		{"replaced container same user", map[string]string{"old": "1000"}, true},
+		{"sibling service other user", map[string]string{"pg": "999"}, false},
+		{"running sibling among replaced", map[string]string{"old": "1000", "pg": "999"}, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			f := &fakeVolumeDaemon{
+				containerUser: "1000", others: tt.others,
+				volumeLabels: `{"` + VolumeOwnerAppLabel + `":"web"}`,
+				dirs: map[string][]byte{"/data": tarOf(t,
+					&tar.Header{Name: "data/", Typeflag: tar.TypeDir, Mode: 0o700, Uid: 999, Gid: 999})},
+			}
+			c := f.serve(t)
+			vols := []VolumeMount{{Name: "app-data", ContainerPath: "/data"}}
+			if err := c.chownFreshVolumes(context.Background(), "cid", "img:1", "1000", vols); err != nil {
+				t.Fatalf("chownFreshVolumes() error = %v", err)
+			}
+			if got := strings.Contains(f.chowned(), `"1000:1000"`); got != tt.want {
+				t.Errorf("chowned = %v, want %v (body %q)", got, tt.want, f.chowned())
 			}
 		})
 	}

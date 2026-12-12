@@ -430,6 +430,9 @@ type Event struct {
 	Action        EventAction
 	ContainerName string
 	Time          time.Time
+	// ExitCode is meaningful only when HasExitCode is set (die events).
+	ExitCode    int
+	HasExitCode bool
 }
 
 // NetworkInfo is one Docker network, trimmed to what

@@ -1175,7 +1175,6 @@ POST /api/v1/apps/{name}/vitals/rotate-key
 POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview
 POST /api/v1/apps/{name}/volumes/{volume}/backup-schedule/pause
 POST /api/v1/apps/{name}/volumes/{volume}/backup-schedule/resume
-POST /api/v1/apps/{name}/volumes/{volume}/files/restore
 POST /api/v1/apps/{name}/volumes/{volume}/import
 POST /api/v1/apps/{name}/volumes/{volume}/restore-to
 POST /api/v1/apps/{name}/watch/stop

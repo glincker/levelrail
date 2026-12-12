@@ -1,0 +1,321 @@
+package api
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/cronexpr"
+)
+
+const (
+	scheduleKindBackup      = "backup"
+	scheduleKindTask        = "task"
+	scheduleKindRestart     = "restart"
+	scheduleKindDeploy      = "deploy"
+	scheduleKindSleep       = "sleep"
+	scheduleKindWake        = "wake"
+	scheduleKindMaintenance = "maintenance"
+
+	scheduleMaxDays = 31
+)
+
+type scheduleOverviewStore interface {
+	ListScheduledDatabases(ctx context.Context) ([]store.DesiredDatabase, error)
+	ListBaseBackupScheduledDatabases(ctx context.Context) ([]store.DesiredDatabase, error)
+	ListScheduledServiceVolumes(ctx context.Context) ([]store.ServiceVolumeBackupConfig, error)
+	ListScheduledComposeServices(ctx context.Context) ([]store.ComposeServiceBackup, error)
+	ListEnabledScheduledTasks(ctx context.Context) ([]store.ScheduledTask, error)
+	ListEnabledAppSchedules(ctx context.Context) ([]store.AppSchedule, error)
+	ListScheduledDeploys(ctx context.Context, serviceName string, statuses []string, limit int) ([]store.ScheduledDeploy, error)
+	ListDueAppRestartSchedules(ctx context.Context, now string, limit int) ([]store.AppRestartSchedule, error)
+}
+
+type scheduleEntry struct {
+	Kind         string   `json:"kind"`
+	ResourceType string   `json:"resource_type"`
+	Targets      []string `json:"targets"`
+	Label        string   `json:"label,omitempty"`
+	At           string   `json:"at"`
+	EndsAt       string   `json:"ends_at,omitempty"`
+	at           time.Time
+}
+
+type scheduleOverviewResponse struct {
+	From  string          `json:"from"`
+	To    string          `json:"to"`
+	Days  int             `json:"days"`
+	Items []scheduleEntry `json:"items"`
+	// Truncated means at least one schedule has more runs in range than were listed.
+	Truncated bool `json:"truncated"`
+}
+
+type scheduleBuilder struct {
+	now, end  time.Time
+	perItem   int
+	items     []scheduleEntry
+	truncated bool
+}
+
+func (b *scheduleBuilder) add(e scheduleEntry, at time.Time) {
+	// ref: d4d0db68b552
+	if e.Targets == nil {
+		e.Targets = []string{}
+	}
+	e.at, e.At = at, at.UTC().Format(time.RFC3339)
+	b.items = append(b.items, e)
+}
+
+// cron appends the runs of expr from first (zero means the next one) until the end of the range.
+func (b *scheduleBuilder) cron(e scheduleEntry, expr string, loc *time.Location, first time.Time) {
+	s, err := cronexpr.Parse(expr)
+	if expr == "" || err != nil {
+		return
+	}
+	t := first
+	if t.IsZero() {
+		t = cronexpr.NextInLocation(s, b.now, loc)
+	}
+	for n := 0; !t.IsZero() && t.Before(b.end); n++ {
+		if n == b.perItem {
+			b.truncated = true
+			return
+		}
+		b.add(e, t)
+		t = cronexpr.NextInLocation(s, t, loc)
+	}
+}
+
+func scheduleLocation(name string) *time.Location {
+	loc, err := time.LoadLocation(name)
+	if err != nil {
+		return time.UTC
+	}
+	return loc
+}
+
+func (rt *Router) scheduleSetting(ctx context.Context, key string, def int) int {
+	if rt.runtimeSettings == nil {
+		return def
+	}
+	if n := rt.runtimeSettings.Int(ctx, key); n > 0 {
+		return n
+	}
+	return def
+}
+
+// handleScheduleOverview lists upcoming backups, jobs, restarts, deploys, sleep and maintenance the caller can see.
+func (rt *Router) handleScheduleOverview(w http.ResponseWriter, r *http.Request) {
+	st, ok := rt.databases.(scheduleOverviewStore)
+	if !ok {
+		writeError(w, http.StatusNotImplemented, "the schedule timeline is not available")
+		return
+	}
+	days := rt.scheduleSetting(r.Context(), runtimesettings.KeyScheduleOverviewDays, 7)
+	if raw := r.URL.Query().Get("days"); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 1 || n > scheduleMaxDays {
+			writeError(w, http.StatusBadRequest, "days must be between 1 and "+strconv.Itoa(scheduleMaxDays))
+			return
+		}
+		days = n
+	}
+	now := time.Now().UTC()
+	b := &scheduleBuilder{now: now, end: now.Add(time.Duration(days) * 24 * time.Hour),
+		perItem: rt.scheduleSetting(r.Context(), runtimesettings.KeyScheduleOverviewPerItem, 25)}
+
+	canApp, _, err := rt.callerAppVisibility(r)
+	if err != nil {
+		rt.internalError(w, "api: schedules: app visibility", err)
+		return
+	}
+	canDB, err := rt.databaseVisibilityFilter(r)
+	if err != nil {
+		rt.internalError(w, "api: schedules: database visibility", err)
+		return
+	}
+	if err := errors.Join(
+		rt.addBackupSchedules(r.Context(), b, st, canApp, canDB),
+		rt.addAppSchedules(r.Context(), b, st, canApp),
+		rt.addMaintenanceSchedules(r, b, canApp),
+	); err != nil {
+		rt.internalError(w, "api: schedules", err)
+		return
+	}
+	if !rt.addSleepSchedules(w, r, b) {
+		return
+	}
+	slices.SortStableFunc(b.items, func(x, y scheduleEntry) int {
+		if c := x.at.Compare(y.at); c != 0 {
+			return c
+		}
+		return strings.Compare(x.Kind+strings.Join(x.Targets, ","), y.Kind+strings.Join(y.Targets, ","))
+	})
+	if b.items == nil {
+		b.items = []scheduleEntry{}
+	}
+	writeJSON(w, http.StatusOK, scheduleOverviewResponse{From: now.Format(time.RFC3339),
+		To: b.end.Format(time.RFC3339), Days: days, Items: b.items, Truncated: b.truncated})
+}
+
+func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st scheduleOverviewStore, canApp, canDB func(string) bool) error {
+	dbs, err := st.ListScheduledDatabases(ctx)
+	if err != nil {
+		return fmt.Errorf("database backups: %w", err)
+	}
+	// Backup crons run in the server's local time (internal/backup.Scheduler).
+	for _, d := range dbs {
+		if canDB(d.Name) {
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}}, d.BackupSchedule, time.Local, time.Time{})
+		}
+	}
+	base, err := st.ListBaseBackupScheduledDatabases(ctx)
+	if err != nil {
+		return fmt.Errorf("base backups: %w", err)
+	}
+	for _, d := range base {
+		if canDB(d.Name) && !d.BackupPaused {
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}, Label: "base"}, d.BaseBackupSchedule, time.Local, time.Time{})
+		}
+	}
+	vols, err := st.ListScheduledServiceVolumes(ctx)
+	if err != nil {
+		return fmt.Errorf("volume backups: %w", err)
+	}
+	for _, v := range vols {
+		if canApp(v.ServiceName) && !v.BackupPaused {
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{v.ServiceName}, Label: v.VolumeName}, v.BackupSchedule, time.Local, time.Time{})
+		}
+	}
+	compose, err := st.ListScheduledComposeServices(ctx)
+	if err != nil {
+		return fmt.Errorf("compose backups: %w", err)
+	}
+	for _, c := range compose {
+		if canApp(c.App) && c.Enabled && !c.BackupPaused {
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{c.App}, Label: c.Service}, c.BackupSchedule, time.Local, time.Time{})
+		}
+	}
+	return nil
+}
+
+func (rt *Router) addAppSchedules(ctx context.Context, b *scheduleBuilder, st scheduleOverviewStore, canApp func(string) bool) error {
+	tasks, err := st.ListEnabledScheduledTasks(ctx)
+	if err != nil {
+		return fmt.Errorf("jobs: %w", err)
+	}
+	for _, t := range tasks {
+		if canApp(t.ServiceName) {
+			b.cron(scheduleEntry{Kind: scheduleKindTask, ResourceType: "app", Targets: []string{t.ServiceName}, Label: t.Name}, t.Schedule, scheduleLocation(t.Timezone), time.Time{})
+		}
+	}
+	restarts, err := st.ListDueAppRestartSchedules(ctx, b.end.Format(time.RFC3339), 10000)
+	if err != nil {
+		return fmt.Errorf("restarts: %w", err)
+	}
+	for _, s := range restarts {
+		if !canApp(s.AppName) {
+			continue
+		}
+		next, perr := time.Parse(time.RFC3339, s.NextRunAt)
+		if perr != nil || next.Before(b.now) {
+			next = time.Time{}
+		}
+		b.cron(scheduleEntry{Kind: scheduleKindRestart, ResourceType: "app", Targets: []string{s.AppName}}, s.Schedule, scheduleLocation(s.Timezone), next)
+	}
+	deploys, err := st.ListEnabledAppSchedules(ctx)
+	if err != nil {
+		return fmt.Errorf("scheduled redeploys: %w", err)
+	}
+	for _, s := range deploys {
+		if !canApp(s.ServiceName) {
+			continue
+		}
+		e := scheduleEntry{Kind: scheduleKindDeploy, ResourceType: "app", Targets: []string{s.ServiceName}, Label: s.Branch}
+		if s.RunAt == nil {
+			b.cron(e, s.Cron, scheduleLocation(s.Timezone), time.Time{})
+		} else if s.CompletedAt == nil && s.RunAt.After(b.now) && s.RunAt.Before(b.end) {
+			b.add(e, *s.RunAt)
+		}
+	}
+	once, err := st.ListScheduledDeploys(ctx, "", []string{store.ScheduledDeployPending}, 0)
+	if err != nil {
+		return fmt.Errorf("scheduled deploys: %w", err)
+	}
+	for _, d := range once {
+		if canApp(d.ServiceName) && d.RunAt.After(b.now) && d.RunAt.Before(b.end) {
+			b.add(scheduleEntry{Kind: scheduleKindDeploy, ResourceType: "app", Targets: []string{d.ServiceName}, Label: d.Ref}, d.RunAt)
+		}
+	}
+	return nil
+}
+
+// addMaintenanceSchedules follows GET /api/v1/scheduled-maintenance: team tenants,
+// who cannot call it, only see windows on apps they can read.
+func (rt *Router) addMaintenanceSchedules(r *http.Request, b *scheduleBuilder, canApp func(string) bool) error {
+	st := rt.scheduledMaintenance
+	if st == nil {
+		return nil
+	}
+	principalType, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		return fmt.Errorf("maintenance caller: %w", err)
+	}
+	teams, err := rt.principalTeamScope(r.Context(), principalType, principalID)
+	if err != nil {
+		return fmt.Errorf("maintenance team scope: %w", err)
+	}
+	tenant := teams != nil && !teams.instance
+	windows, err := st.ListMaintenanceWindows(r.Context(), b.now)
+	if err != nil {
+		return fmt.Errorf("maintenance windows: %w", err)
+	}
+	for _, win := range windows {
+		appScoped := win.Scope == store.MaintenanceScopeApp
+		if !win.StartsAt.Before(b.end) || (appScoped && !canApp(win.Target)) || (!appScoped && tenant) {
+			continue
+		}
+		e := scheduleEntry{Kind: scheduleKindMaintenance, ResourceType: win.Scope, Label: win.Title}
+		if win.Target != "" {
+			e.Targets = []string{win.Target}
+		}
+		if !win.Ongoing {
+			e.EndsAt = win.EndsAt.UTC().Format(time.RFC3339)
+		}
+		start := win.StartsAt
+		if start.Before(b.now) {
+			start = b.now
+		}
+		b.add(e, start)
+	}
+	return nil
+}
+
+// addSleepSchedules lists only schedules whose every target the caller can read.
+func (rt *Router) addSleepSchedules(w http.ResponseWriter, r *http.Request, b *scheduleBuilder) bool {
+	st, ok := rt.databases.(sleepScheduleStore)
+	if !ok {
+		return true
+	}
+	list, ok := rt.visibleSchedules(w, r, st, AbilityRead)
+	if !ok {
+		return false
+	}
+	for _, s := range list {
+		if !s.Enabled {
+			continue
+		}
+		targets := append(slices.Clone(s.Apps), s.Databases...)
+		loc := scheduleLocation(s.Timezone)
+		b.cron(scheduleEntry{Kind: scheduleKindSleep, Targets: targets, Label: s.Name}, s.SleepCron, loc, time.Time{})
+		b.cron(scheduleEntry{Kind: scheduleKindWake, Targets: targets, Label: s.Name}, s.WakeCron, loc, time.Time{})
+	}
+	return true
+}

@@ -123,3 +123,35 @@ func TestWithAckOnlyForFiringRules(t *testing.T) {
 		}
 	}
 }
+
+type audienceCapture struct {
+	linkCapture
+	title string
+	aud   PushAudience
+}
+
+func (c *audienceCapture) Send(ctx context.Context, title, body string, aud PushAudience) error {
+	c.title, c.aud = title, aud
+	return c.linkCapture.Send(ctx, title, body, aud)
+}
+
+func TestApprovalPushCarriesOnlyTheID(t *testing.T) {
+	c := &audienceCapture{}
+	d := NewDeployDispatcher(newTestDB(t), nil, nil, c, nil)
+	info := ApprovalRequestInfo{ApprovalID: "dap_1", ServiceName: "web", Image: "key=hunter2",
+		RequestedBy: "hunter2", RequesterUserID: "user_1"}
+	if err := d.SendApprovalRequest(context.Background(), NotificationChannel{ID: "c1", Kind: NotifyWebpush}, info); err != nil {
+		t.Fatalf("SendApprovalRequest() error = %v", err)
+	}
+	want := PushLink{URL: "/approvals?approval=dap_1", Tag: c.link.Tag,
+		ApproveURL: "/approvals?approval=dap_1&decide=approve", RejectURL: "/approvals?approval=dap_1&decide=reject"}
+	if c.link != want {
+		t.Errorf("link = %+v", c.link)
+	}
+	if strings.Contains(c.title+c.body, "hunter2") {
+		t.Errorf("push leaks request text: %q %q", c.title, c.body)
+	}
+	if !c.aud.DeployOnly || c.aud.ExcludeUserID != "user_1" || c.aud.AppName != "web" {
+		t.Errorf("audience = %+v", c.aud)
+	}
+}

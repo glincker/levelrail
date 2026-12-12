@@ -35,6 +35,10 @@ func (j *Journal) WriteHeartbeat(id string, hb Heartbeat) error {
 	if err != nil {
 		return err
 	}
+	// The journal dir may not exist yet on the first beat of a fresh install.
+	if err := os.MkdirAll(j.Dir, 0o700); err != nil {
+		return fmt.Errorf("write heartbeat: %w", err)
+	}
 	tmp := j.hbPath(id) + ".tmp"
 	if err := os.WriteFile(tmp, raw, 0o600); err != nil {
 		return fmt.Errorf("write heartbeat: %w", err)

@@ -108,6 +108,7 @@ func (rt *Router) policyGate(w http.ResponseWriter, r *http.Request, svc store.D
 	if subj.Provenance != nil {
 		rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: appEventPolicyProvenance, Title: "Image provenance checked", Detail: subj.Provenance.Note()})
 	}
+	subj.Backup = rt.backupState(r.Context(), set, svc)
 	vs := policy.Evaluate(set, subj)
 	for _, v := range vs {
 		if !v.Blocks() {
@@ -368,7 +369,9 @@ func (rt *Router) handleCheckDeployPolicy(w http.ResponseWriter, r *http.Request
 		}
 		res.Checked++
 		set := policy.Merge(byScope[policy.ScopeOrg+"/"+policy.OrgScopeID], byScope[policy.ScopeProject+"/"+svc.ProjectID], byScope[policy.ScopeEnvironment+"/"+svc.EnvironmentID])
-		vs := policy.Evaluate(set, deployPolicySubject(svc))
+		subj := deployPolicySubject(svc)
+		subj.Backup = rt.backupState(r.Context(), set, svc)
+		vs := policy.Evaluate(set, subj)
 		if len(vs) == 0 {
 			continue
 		}

@@ -178,7 +178,8 @@
     "protectEverything": "Protect everything",
     "lastVerified": "Last verified restore",
     "nextRun": "Next run",
-    "storage": "Storage used"
+    "storage": "Storage used",
+    "singleCopy": "Only one copy"
   },
   "coverage": {
     "state": {
@@ -191,7 +192,19 @@
     "lastBackup": "Last backup",
     "lastRestore": "Verified restore",
     "nextRun": "Next run",
-    "size": "Size"
+    "size": "Size",
+    "copies": "Copies",
+    "lastDrill": "Last drill",
+    "unknownPlace": "Unknown destination",
+    "copyStatus": {
+      "pending": "{{name}}: waiting",
+      "copying": "{{name}}: copying",
+      "failed": "{{name}}: copy failed"
+    },
+    "drill": {
+      "passed": "Passed {{date}}",
+      "failed": "Failed {{date}}"
+    }
   },
   "row": {
     "kind": {
@@ -473,7 +486,12 @@
     "truncated": "Listing truncated. Open a subdirectory to see the rest.",
     "download": "Download {{name}}",
     "delete": "Delete {{name}}",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "edit": "Edit {{name}}",
+    "editing": "Editing /{{path}}",
+    "editorLabel": "Contents of {{path}}",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "composeDb": {
     "title": "Database backups",
@@ -843,5 +861,20 @@
         "three": "Register it as a network share, then test it."
       }
     }
+  },
+  "sqliteCopies": {
+    "title": "SQLite database",
+    "pathLabel": "Database file",
+    "pathHint": "Path inside the volume. Scheduled backups copy this file consistently.",
+    "savePath": "Save path",
+    "saved": "Saved.",
+    "toggle": "Copy often when it changes",
+    "toggleHint": "Also copies the database between scheduled backups, only when it changed.",
+    "lossWindow_one": "A restore can lose up to {{count}} minute of writes.",
+    "lossWindow_other": "A restore can lose up to {{count}} minutes of writes.",
+    "lastCopy": "Last copy",
+    "noCopy": "No copy yet",
+    "size": "Size",
+    "lastError": "Last copy failed: {{error}}"
   }
 }

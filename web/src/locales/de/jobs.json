@@ -15,7 +15,8 @@
     "lastRun": "Letzte Ausführung",
     "nextRun": "Nächste Ausführung",
     "enabled": "Aktiviert",
-    "actions": "Aktionen"
+    "actions": "Aktionen",
+    "recent": "Letzte Läufe"
   },
   "mode": {
     "fresh": "Neuer Container",
@@ -314,5 +315,9 @@
     "hint": "Läuft jedes Mal, wenn der gewählte Job dieser App erfolgreich ist.",
     "after": "Nach {{name}}",
     "onSuccess": "Nach Erfolg"
+  },
+  "dots": {
+    "label": "Letzte Läufe von {{name}}",
+    "run": "{{status}}, {{time}}. Log ansehen"
   }
 }

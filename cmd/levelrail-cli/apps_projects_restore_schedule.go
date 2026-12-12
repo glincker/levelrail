@@ -1,0 +1,62 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
+)
+
+// runAppsProjectsRestoreSchedule implements "projects restore-schedule get|set <project>".
+func runAppsProjectsRestoreSchedule(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 20756e7a51c4
+	if len(args) == 0 || (args[0] != "get" && args[0] != "set") {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s projects restore-schedule get <project>\n  %[1]s projects restore-schedule set <project> --cron EXPR --keep N [--disable]\n", prog)
+		return exitUsage
+	}
+	sub, rest := args[0], args[1:]
+	fs, tokenP, apiP, profileP, jsonP, outP, queryP := apiFlagSet(prog, "projects restore-schedule "+sub, "print as JSON", stderr)
+	var cron string
+	var keep int
+	var disable bool
+	if sub == "set" {
+		fs.StringVar(&cron, "cron", "", "5 field cron expression, for example \"0 3 * * *\"")
+		fs.IntVar(&keep, "keep", 0, "scheduled points to keep")
+		fs.BoolVar(&disable, "disable", false, "save the schedule switched off")
+	}
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenP, apiP, profileP, jsonP, outP, queryP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	if len(fs.Args()) != 1 {
+		_, _ = fmt.Fprintf(stderr, "%s: projects restore-schedule %s needs one project argument\n", prog, sub)
+		return exitUsage
+	}
+	if sub == "set" && (cron == "" || keep < 1) {
+		_, _ = fmt.Fprintf(stderr, "%s: --cron and --keep are required\n", prog)
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	ctx := context.Background()
+	project := resolveProjectID(client, fs.Args()[0])
+	var (
+		out apiclient.ProjectRestoreSchedule
+		err error
+	)
+	if sub == "get" {
+		out, err = client.GetProjectRestoreSchedule(ctx, project)
+	} else {
+		out, err = client.PutProjectRestoreSchedule(ctx, project, apiclient.PutProjectRestoreScheduleRequest{Enabled: !disable, Cron: cron, Keep: keep})
+	}
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore schedule %s: %w", sub, err))
+	}
+	if err := renderResult(stdout, of.Format, of.Query, out, func() {
+		_, _ = fmt.Fprintf(stdout, "enabled=%t cron=%q keep=%d next=%s last=%s %s\n", out.Enabled, out.Cron, out.Keep, out.NextRunAt, out.LastStatus, out.LastError)
+	}); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	return exitOK
+}

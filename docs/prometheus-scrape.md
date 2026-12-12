@@ -25,3 +25,7 @@ The `observability.metrics_scrape_enabled` runtime setting (default on) switches
 - Export destination health, labelled `destination`.
 
 Labels are limited to those names, so the series count tracks what you run and never grows with request paths or user input.
+
+## Grafana dashboard
+
+A ready made dashboard lives in `deploy/grafana/levelrail-overview.json`. Import it in Grafana, pick your Prometheus data source, and the deploy, reconcile, agent and per app, node and database panels fill in from this endpoint.

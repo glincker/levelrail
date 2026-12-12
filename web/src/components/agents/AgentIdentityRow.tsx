@@ -8,6 +8,7 @@ import {
   type AgentStatus,
 } from '../../queries/agentIdentities'
 import { TOKEN_ABILITY_BADGE_VARIANT } from '../../types/token'
+import { AgentBudgetControl } from './AgentBudgetControl'
 import { AgentIdentityActions, type AgentViewer } from './AgentIdentityActions'
 
 const STATUS_VARIANT: Record<AgentStatus, 'success' | 'warning' | 'muted'> = {
@@ -103,6 +104,9 @@ export function AgentIdentityRow({
             </span>
           ) : null}
         </div>
+        {agent.status === 'active' ? (
+          <AgentBudgetControl agentId={agent.id} />
+        ) : null}
         {waiting ? (
           <p className="text-xs text-muted-foreground">
             {viewer.userId === agent.owner_user_id

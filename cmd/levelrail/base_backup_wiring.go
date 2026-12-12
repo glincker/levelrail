@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
@@ -52,6 +53,9 @@ func newWALShipScheduler(db *store.DB, client *docker.Client, runner *backup.Run
 		Store:         db,
 		Shipper:       &backup.WALShipper{Runtime: client, Uploader: backup.S3Uploader{}, Lister: backup.S3Lister{}, Logger: logger},
 		BinlogShipper: &backup.BinlogShipper{Runtime: client, Uploader: backup.S3Uploader{}, Lister: backup.S3Lister{}, Logger: logger},
+		OplogShipper: &backup.OplogShipper{Runtime: client, Uploader: backup.S3Uploader{}, Lister: backup.S3Lister{}, Deleter: backup.S3Deleter{},
+			ChunkEntries: oplogChunkEntries(logger), ChunkTimeout: durationFromEnv("APP_PITR_OPLOG_CHUNK_TIMEOUT", 5*time.Minute, logger),
+		},
 		Resolve:       runner.ResolveDestination,
 		ContainerName: func(name string) string { return "db-" + name },
 		IsLocal:       isLocal,
@@ -91,6 +95,20 @@ func newMajorUpgradeRunner(db *store.DB, client *docker.Client, nudge func(), lo
 	}
 	time.AfterFunc(15*time.Second, func() { r.RecoverInterrupted(context.Background()) })
 	return r
+}
+
+// oplogChunkEntries reads the per chunk entry bound, zero meaning the built in default.
+func oplogChunkEntries(logger *slog.Logger) int {
+	raw := os.Getenv("APP_PITR_OPLOG_CHUNK_ENTRIES")
+	if raw == "" {
+		return 0
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil || n <= 0 {
+		logger.Warn("invalid APP_PITR_OPLOG_CHUNK_ENTRIES, using the default", slog.String("value", raw))
+		return 0
+	}
+	return n
 }
 
 // durationFromEnv parses a Go duration from env key, returning def when it is

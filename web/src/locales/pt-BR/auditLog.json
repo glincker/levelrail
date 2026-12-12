@@ -4,6 +4,7 @@
     "time": "Hora",
     "actor": "Autor",
     "agent": "Agent",
+    "noAgent": "Nenhum",
     "client": "Cliente",
     "ability": "Permissão",
     "method": "Método",

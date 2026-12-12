@@ -5,6 +5,9 @@
   "marketplace": {
     "empty": {
       "catalogTitle": "The catalogue is empty"
+    },
+    "card": {
+      "favorite": "Favourite {{name}}"
     }
   },
   "banner": {

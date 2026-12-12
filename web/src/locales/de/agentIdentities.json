@@ -125,5 +125,11 @@
     "waitingTitle_other": "{{count}} KI-Agenten warten auf Anmeldung",
     "waitingDescription": "Geben Sie nur einen Agenten frei, den Sie gestartet haben. Fragen Sie ihn nach seinem Code.",
     "enterCode": "Code eingeben"
+  },
+  "budget": {
+    "deploys": "Deployments heute: {{used}} von {{cap}}",
+    "deletes": "Löschungen heute: {{used}} von {{cap}}",
+    "noCap": "kein Limit",
+    "save": "Limits speichern"
   }
 }

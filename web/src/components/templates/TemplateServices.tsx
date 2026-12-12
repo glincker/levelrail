@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon, PlugGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
+import { AppLogo } from '@/components/apps/AppMetaChips'
 import { Badge } from '@/components/ui/badge'
 import { envKind, imagePin } from '../../lib/templateTrust'
 import type { EnvKind } from '../../lib/templateTrust'
@@ -43,6 +44,7 @@ export function TemplateServices({
               className="rounded-lg border border-border bg-card p-3"
             >
               <div className="flex flex-wrap items-center gap-2">
+                {s.image ? <AppLogo image={s.image} /> : null}
                 <span className="text-sm font-medium text-foreground">
                   {s.key}
                 </span>
