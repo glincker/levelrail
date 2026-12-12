@@ -7,8 +7,8 @@ environment name becomes a secret name listed in `SECRETS.md`.
 ## Podman Quadlet and systemd units
 
 ```sh
-levelrail import quadlet ~/.config/containers/systemd/ --write ./stack
-levelrail import quadlet web.container
+levelrail-cli import quadlet ~/.config/containers/systemd/ --write ./stack
+levelrail-cli import quadlet web.container
 ```
 
 A `.container` file maps `Image`, `ContainerName`, `PublishPort` (the container side),
@@ -20,7 +20,7 @@ capabilities and pods have no App field and are listed as notes. A unit whose im
 ## Docker Swarm stack files
 
 ```sh
-levelrail import swarm stack.yml
+levelrail-cli import swarm stack.yml
 ```
 
 Image, the first published port, `deploy.replicas`, memory and cpu limits map. Placement

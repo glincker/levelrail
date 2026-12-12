@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatDateTime } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
 import { ClockGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -73,7 +74,7 @@ function Editor({
       {current.enabled && current.next_run_at ? (
         <p className="text-xs text-muted-foreground">
           {t('schedule.next', {
-            when: new Date(current.next_run_at).toLocaleString(),
+            when: formatDateTime(current.next_run_at),
           })}
         </p>
       ) : null}

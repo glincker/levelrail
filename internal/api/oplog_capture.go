@@ -3,9 +3,7 @@ package api
 import (
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
-	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -95,10 +93,11 @@ func (rt *Router) handleEnableOplogCapture(w http.ResponseWriter, r *http.Reques
 	}
 	var req enableOplogCaptureRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxDecodeBodyBytes)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-			writeError(w, http.StatusBadRequest, msgInvalidRequestBody)
+		decoded, ok := decodeJSON[enableOplogCaptureRequest](w, r, maxDecodeBodyBytes, decodeAllowEmpty(), decodeMessage(msgInvalidRequestBody))
+		if !ok {
 			return
 		}
+		req = decoded
 	}
 	if req.RetentionDays < 0 || req.RetentionDays > maxOplogRetentionDays {
 		writeError(w, http.StatusBadRequest, "retention_days must be between 1 and "+strconv.Itoa(maxOplogRetentionDays))

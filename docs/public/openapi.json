@@ -101,6 +101,9 @@
           },
           "read_only": {
             "type": "boolean"
+          },
+          "require_mount": {
+            "type": "boolean"
           }
         },
         "required": [

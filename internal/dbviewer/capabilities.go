@@ -135,6 +135,7 @@ var capabilityRegistry = map[string]EngineCapabilities{
 	"qdrant":      {Engine: "qdrant", Kind: KindSearch, Capabilities: statsCaps()},
 	"typesense":   {Engine: "typesense", Kind: KindSearch, Capabilities: statsCaps()},
 	"memcached":   {Engine: "memcached", Kind: KindStats, Capabilities: statsCaps()},
+	"nats":        {Engine: "nats", Kind: KindStats, Planned: true, Capabilities: noneCaps()},
 	"dynamodb":    {Engine: "dynamodb", Kind: KindTable, Planned: true, Capabilities: tableCaps()},
 	"mongodb":     {Engine: "mongodb", Kind: KindDocument, Planned: true, Capabilities: documentCaps()},
 	"documentdb":  {Engine: "documentdb", Kind: KindDocument, Planned: true, Capabilities: documentCaps()},

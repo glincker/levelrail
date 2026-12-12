@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -127,9 +126,8 @@ func (rt *Router) handleAdoptFolderApply(w http.ResponseWriter, r *http.Request)
 	if !rt.adoptFolderCaller(w, r) {
 		return
 	}
-	var req adoptFolderApplyRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[adoptFolderApplyRequest](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	prepared, err := adopt.PrepareFolderProject(req.Path, req.Project, req.Name, adopt.FolderLimitsFromEnv())

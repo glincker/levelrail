@@ -41,7 +41,7 @@ func init() {
 	Register(Definition{
 		Key: KeyProjectRestoreSchedules, Category: CategoryObservability, Kind: KindString, Default: "{}", Apply: ApplyLive, CheckValue: checkRestoreSchedules,
 		Title:       "Scheduled project restore points",
-		Description: "JSON object of project id to enabled, cron and keep. Set it with levelrail projects restore-schedule or the project page, not by hand. The next check uses a changed value.",
+		Description: "JSON object of project id to enabled, cron and keep. Set it with levelrail-cli projects restore-schedule or the project page, not by hand. The next check uses a changed value.",
 	})
 	registerLimit(Definition{
 		Key: KeyProjectRestoreScheduleTickSec, Category: CategoryObservability, Default: "60", Apply: ApplyLive,

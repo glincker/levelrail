@@ -764,6 +764,10 @@ func (rt *Router) verifyRestorePointEnv(ctx context.Context, d iac.Doer, pt stor
 		if err := d.Do(ctx, http.MethodGet, "/api/v1/apps/"+url.PathEscape(it.Name)+"/env/revisions?limit="+strconv.Itoa(envRevisionsListMax), nil, &raw); err != nil {
 			return fmt.Errorf("read env revisions for %s: %w", it.Name, err)
 		}
+		// An empty body carries nothing to check; the env restore step still fails on a missing revision.
+		if len(raw) == 0 {
+			continue
+		}
 		var resp struct {
 			Revisions []envRevisionResource `json:"revisions"`
 		}

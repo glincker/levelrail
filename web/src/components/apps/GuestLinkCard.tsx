@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatDateTime } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
@@ -17,7 +18,7 @@ const DURATIONS = ['1d', '7d', '30d'] as const
 
 // Invites someone to this one app without giving them a dashboard account.
 export function GuestLinkCard({ appName }: { appName: string }) {
-  const { t, i18n } = useTranslation('domains')
+  const { t } = useTranslation('domains')
   const { data: gate } = useAppLoginGate(appName)
   const open = Boolean(gate?.enabled && !gate.inherited_from)
   const { data: links } = useGuestLinks(appName, open)
@@ -31,8 +32,7 @@ export function GuestLinkCard({ appName }: { appName: string }) {
   const fail = (err: Error) => toast.add({ title: err.message, type: 'error' })
   const url = create.data?.url
   const active = (links ?? []).filter((l) => l.status === 'active')
-  const date = (l: GuestLink) =>
-    new Date(l.expires_at).toLocaleString(i18n.language)
+  const date = (l: GuestLink) => formatDateTime(l.expires_at)
 
   return (
     <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">

@@ -369,7 +369,7 @@ any time (which also ends open sessions), and it is deleted with the app.
 It never signs anyone in to the dashboard or API.
 
 - Dashboard: open the app, then Network, then Guest links.
-- CLI: `levelrail apps guest-link create <app> --label Sam --expires-in 7d`,
+- CLI: `levelrail-cli apps guest-link create <app> --label Sam --expires-in 7d`,
   `list` and `revoke --id`.
 - API: `GET`, `POST` and `DELETE /api/v1/apps/{name}/guest-links`.
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatDateTime } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
 import {
   ArchiveRestoreGlassIcon,
@@ -85,7 +86,7 @@ export function RestorePointsCard({
               </Badge>
               <span className="text-sm">{p.label || p.id}</span>
               <span className="text-xs text-muted-foreground">
-                {new Date(p.created_at).toLocaleString()}
+                {formatDateTime(p.created_at)}
               </span>
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <DatabaseGlassIcon className="size-3" aria-hidden="true" />

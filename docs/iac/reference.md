@@ -94,7 +94,7 @@ No fields.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `spec.backup` | object | no | Scheduled backups of the database to an existing backup target. Removing the block does not clear a live schedule. |
-| `spec.engine` | `postgres`, `redis`, `mysql`, `mongodb`, `documentdb`, `dynamodb`, `mariadb`, `keydb`, `clickhouse`, `dragonfly`, `valkey`, `meilisearch`, `qdrant`, `typesense`, `memcached` | yes | Database engine. |
+| `spec.engine` | `postgres`, `redis`, `mysql`, `mongodb`, `documentdb`, `dynamodb`, `mariadb`, `keydb`, `clickhouse`, `dragonfly`, `valkey`, `meilisearch`, `qdrant`, `typesense`, `memcached`, `nats` | yes | Database engine. |
 | `spec.pooler` | object | no | Connection pooler in front of the database. |
 | `spec.project` | string | no | Name of the project the database belongs to. |
 | `spec.version` | string | no | Engine version. |

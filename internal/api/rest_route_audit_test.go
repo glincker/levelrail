@@ -288,6 +288,7 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/agents/{id}/revoke",
 		"POST /api/v1/agents/{id}/suspend",
 		"POST /api/v1/agents/{id}/token",
+		"PUT /api/v1/agents/{id}/budget",
 		"POST /api/v1/auth/sign-in-links",
 		"POST /api/v1/agents/sign-in/start",
 		"POST /api/v1/agents/sign-in/token",

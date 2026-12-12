@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { formatNumber } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
 import type { LogLine } from '../hooks/useLogStream'
 import { bucketLogLevels, type LevelBucket } from '../lib/logLevelBuckets'
@@ -87,10 +88,10 @@ export function LogLevelStrip({
         })}
       </div>
       <span className="text-tone-danger">
-        {t('logToolbar.strip.errors', { n: errors.toLocaleString() })}
+        {t('logToolbar.strip.errors', { n: formatNumber(errors) })}
       </span>
       <span className="text-tone-warning">
-        {t('logToolbar.strip.warnings', { n: warnings.toLocaleString() })}
+        {t('logToolbar.strip.warnings', { n: formatNumber(warnings) })}
       </span>
     </div>
   )

@@ -1,6 +1,7 @@
 // Fetchers for project restore points (internal/api/project_restore_points.go).
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { pollMs } from '../lib/pollTier'
 import { useApiMutation } from './useApiMutation'
 
 export type RestorePointItem = {
@@ -61,7 +62,7 @@ export function useRestorePoints(project: string) {
   return useQuery({
     ...restorePointListQueryOptions(project),
     refetchInterval: (query) =>
-      query.state.data?.some(isRestorePointBusy) ? 3000 : false,
+      query.state.data?.some(isRestorePointBusy) ? pollMs('live') : false,
   })
 }
 
