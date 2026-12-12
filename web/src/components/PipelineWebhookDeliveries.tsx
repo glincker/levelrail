@@ -20,6 +20,7 @@ const OUTCOME_VARIANT: Record<
   started: 'success',
   rejected: 'destructive',
   failed: 'destructive',
+  skipped: 'muted',
 }
 
 export function PipelineWebhookDeliveries({

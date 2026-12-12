@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestRun_AppsPromote_Preview(t *testing.T) {
@@ -198,5 +200,21 @@ func TestRun_AppsPromote_Help(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "apps promote") {
 		t.Errorf("stderr = %q, want usage text", stderr.String())
+	}
+}
+
+func TestRun_AppsPromote_PreviewShowsVulnerabilities(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(promotePreviewResource{
+			SourceApp: "web-staging", TargetApp: "web-prod",
+			Vulnerabilities: &apiclient.PromoteVuln{Counts: apiclient.VulnCounts{Critical: 2, Low: 1}, Fixable: 2, Threshold: "high", Blocked: true},
+		})
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "promote", "web-staging", "--to", "env_prod", "--preview", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "vulnerabilities: 2 critical, 0 high") || !strings.Contains(stdout, "above the high gate (use --force") {
+		t.Errorf("stdout = %q, want the severity counts and the gate hint", stdout)
 	}
 }

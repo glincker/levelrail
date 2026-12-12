@@ -110,6 +110,9 @@
     "unhealthy": "The source is not healthy right now. Promotion needs {{required}} of continuous health.",
     "override": "Promote before the minimum healthy time (audited)"
   },
+  "promoteVuln": {
+    "summary": "Latest scan: {{critical}} critical, {{high}} high, {{medium}} medium, {{low}} low."
+  },
   "compare": {
     "title": "Compare environments",
     "pickTitle": "Pick two environments",

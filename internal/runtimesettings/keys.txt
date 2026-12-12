@@ -1060,6 +1060,7 @@ projects.restore_schedule_min_interval_minutes
 projects.restore_schedule_parallel
 projects.restore_schedule_tick_seconds
 projects.restore_schedules
+promote.vuln_gate
 provider_pool.adoption_history
 provider_pool.call_timeout
 provider_pool.min_refresh_gap

@@ -109,6 +109,9 @@
     "unhealthy": "ソースは現在正常ではありません。プロモーションには {{required}} の継続した正常稼働が必要です。",
     "override": "必要時間の前にプロモーションする（監査に記録されます）"
   },
+  "promoteVuln": {
+    "summary": "最新のスキャン: 重大 {{critical}}、高 {{high}}、中 {{medium}}、低 {{low}}。"
+  },
   "compare": {
     "title": "環境を比較",
     "pickTitle": "2つの環境を選択",

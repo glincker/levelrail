@@ -110,6 +110,9 @@
     "unhealthy": "La source n’est pas en bon état actuellement. La promotion exige {{required}} de bon état continu.",
     "override": "Promouvoir avant la durée minimale (journalisé)"
   },
+  "promoteVuln": {
+    "summary": "Dernière analyse : {{critical}} critiques, {{high}} élevées, {{medium}} moyennes, {{low}} faibles."
+  },
   "compare": {
     "title": "Comparer les environnements",
     "pickTitle": "Choisissez deux environnements",

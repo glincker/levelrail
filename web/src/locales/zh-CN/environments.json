@@ -109,6 +109,9 @@
     "unhealthy": "来源当前不健康。提升需要连续健康 {{required}}。",
     "override": "在最短健康时间之前提升（会记入审计）"
   },
+  "promoteVuln": {
+    "summary": "最近一次扫描：严重 {{critical}}，高 {{high}}，中 {{medium}}，低 {{low}}。"
+  },
   "compare": {
     "title": "比较环境",
     "pickTitle": "选择两个环境",

@@ -345,7 +345,7 @@ export interface PipelineWebhookRequest {
 }
 
 export type PipelineWebhookOutcome =
-  'received' | 'started' | 'rejected' | 'failed'
+  'received' | 'started' | 'rejected' | 'failed' | 'skipped'
 
 export interface PipelineWebhookDelivery {
   id: string

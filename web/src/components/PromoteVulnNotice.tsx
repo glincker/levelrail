@@ -1,0 +1,19 @@
+import { useTranslation } from 'react-i18next'
+import type { PromoteVuln } from '../types/promote'
+
+// Severity counts of the image's latest scan; a refusal shows as a blocker with the force box.
+export function PromoteVulnNotice({ vuln }: { vuln: PromoteVuln }) {
+  const { t } = useTranslation('environments')
+  return (
+    <p className="text-xs text-muted-foreground">
+      {t('promoteVuln.summary', {
+        critical: vuln.counts.critical,
+        high: vuln.counts.high,
+        medium: vuln.counts.medium,
+        low: vuln.counts.low,
+      })}
+    </p>
+  )
+}
+
+// ref: 9ac332e31019

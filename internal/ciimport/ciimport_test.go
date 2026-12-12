@@ -318,3 +318,74 @@ func TestGitLabConvert(t *testing.T) {
 	wantRow(t, res, StatusUnsupported, "jobs.odd.extends")
 	wantRow(t, res, StatusPartial, "jobs.unit.needs")
 }
+
+func TestGitHubRunnerLabelsAndActions(t *testing.T) {
+	res, defs := convert(t, "github", "testdata/runners")
+	def := defs["build.yaml"]
+	if def == nil {
+		t.Fatalf("no build.yaml: %s", res.Report.Markdown())
+	}
+	lint, test := def.Jobs["lint"], def.Jobs["test"]
+	if lint.Image != "ubuntu:22.04" || len(lint.RunsOn) != 0 {
+		t.Errorf("hosted runner: image %q runs_on %v", lint.Image, lint.RunsOn)
+	}
+	if len(test.RunsOn) != 0 || len(test.Needs) != 1 || test.Needs[0] != "lint" {
+		t.Errorf("services must win over labels: runs_on %v needs %v", test.RunsOn, test.Needs)
+	}
+	if gpu := def.Jobs["gpu"]; len(gpu.RunsOn) != 1 || gpu.RunsOn[0] != "gpu" {
+		t.Errorf("self-hosted labels: %+v", gpu)
+	}
+	wantRow(t, res, StatusUnsupported, "test.runs-on")
+	if len(test.Matrix.Vars["shard"]) != 2 || len(test.Services) != 1 || test.Services[0].Image != "postgres:16" {
+		t.Errorf("matrix %+v services %+v", test.Matrix, test.Services)
+	}
+	if test.Steps[len(test.Steps)-1].Env["DB_HOST"] != "db" || def.Env["LOG_LEVEL"] != "info" {
+		t.Errorf("env lost: %+v %+v", test.Steps, def.Env)
+	}
+	wantRow(t, res, StatusPartial, "lint.runs-on")
+	wantRow(t, res, StatusPartial, "gpu.runs-on")
+	wantRow(t, res, StatusUnsupported, "actions/setup-node@v4")
+	wantRow(t, res, StatusUnsupported, "docker/setup-buildx-action@v3")
+	wantRow(t, res, StatusMapped, "actions/checkout@v4")
+	// Every uses: step that is not mapped must fail the converted job rather than pass silently.
+	for _, name := range []string{"lint", "test"} {
+		failing := 0
+		for _, s := range def.Jobs[name].Steps {
+			if strings.Contains(s.Run, "exit 1") {
+				failing++
+			}
+		}
+		if failing == 0 {
+			t.Errorf("job %s has no failing placeholder for its unmapped actions", name)
+		}
+	}
+}
+
+// TestDocsGitHubExample keeps the import guide's workflow example converting cleanly.
+func TestDocsGitHubExample(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "docs", "pipelines-import.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, after, ok := strings.Cut(string(raw), "```yaml\n# github-example\n")
+	if !ok {
+		t.Fatal("docs have no github-example block")
+	}
+	src, _, _ := strings.Cut(after, "```")
+	dir := filepath.Join(t.TempDir(), ".github", "workflows")
+	if err := os.MkdirAll(dir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	//nolint:gosec // G703: dir is a t.TempDir path
+	if err := os.WriteFile(filepath.Join(dir, "ci.yml"), []byte(src), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	res, defs := convert(t, "github", filepath.Dir(filepath.Dir(dir)))
+	def := defs["ci.yaml"]
+	if def == nil || len(def.Jobs["test"].RunsOn) != 1 || def.Jobs["test"].Needs[0] != "lint" {
+		t.Fatalf("example did not convert as documented: %s", res.Report.Markdown())
+	}
+	wantRow(t, res, StatusMapped, "actions/checkout@v4")
+	wantRow(t, res, StatusUnsupported, "actions/setup-node@v4")
+	wantRow(t, res, StatusPartial, "test.runs-on")
+}

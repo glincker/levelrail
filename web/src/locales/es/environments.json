@@ -110,6 +110,9 @@
     "unhealthy": "El origen no está en buen estado ahora. La promoción necesita {{required}} de buen estado continuo.",
     "override": "Promover antes del tiempo mínimo (queda auditado)"
   },
+  "promoteVuln": {
+    "summary": "Último análisis: {{critical}} críticas, {{high}} altas, {{medium}} medias, {{low}} bajas."
+  },
   "compare": {
     "title": "Comparar entornos",
     "pickTitle": "Elige dos entornos",

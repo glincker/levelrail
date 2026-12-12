@@ -85,7 +85,7 @@
     "enable": "Создать вебхук",
     "enabled": "Включен",
     "hmac": "Требовать подпись",
-    "hmacHint": "Отправители подписывают тело через HMAC SHA-256 и передают подпись в X-Hub-Signature-256, как GitHub.",
+    "hmacHint": "Отправители подписывают тело через HMAC SHA-256 и передают подпись в X-Hub-Signature-256, как GitHub. X-Gitea-Signature из Gitea и секретный токен GitLab тоже работают, поэтому push-вебхуки GitHub, GitLab и Gitea можно направлять сюда напрямую.",
     "url": "URL вебхука",
     "token": "Токен URL",
     "secret": "Секрет подписи",
@@ -114,7 +114,8 @@
       "received": "Получено",
       "started": "Запущен прогон",
       "rejected": "Отклонено",
-      "failed": "Ошибка"
+      "failed": "Ошибка",
+      "skipped": "Пропущено"
     }
   },
   "templates": {

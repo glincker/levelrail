@@ -50,7 +50,42 @@ Secrets are referenced by name only. The report lists the secrets to create on t
 | `actions/cache` | cache on the next run step |
 | `actions/upload-artifact`, `download-artifact` | artifact steps |
 
-Other actions, reusable workflows, other service options, permissions and Windows or macOS runners are unsupported. YAML aliases are rejected.
+| `runs-on: ubuntu-22.04` | job `image: ubuntu:22.04` (`ubuntu-latest` uses `--image`) |
+| `runs-on: [self-hosted, linux, gpu]` | `runs_on: [gpu]`, the labels a build node must carry (`self-hosted` and `linux` are dropped) |
+
+Other actions, reusable workflows, other service options, permissions and Windows or macOS runners are unsupported. YAML aliases are rejected. A job with `services` keeps no `runs_on` labels, because services run on the control plane's own node. The report says so.
+
+Every `uses:` step gets its own report row. Actions are never downloaded or run, so an unmapped one becomes a step that fails until you replace it with commands.
+
+```yaml
+# github-example
+name: ci
+on:
+  push:
+    branches: [main]
+jobs:
+  lint:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci && npm run lint
+  test:
+    runs-on: [self-hosted, linux, gpu]
+    needs: lint
+    strategy:
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm test -- --shard=${{ matrix.shard }}
+        env:
+          LOG_LEVEL: debug
+```
+
+Importing it maps `lint` and `test` with `needs`, the matrix and the step `env`. The report lists `actions/checkout` as mapped, `actions/setup-node@v4` as unsupported, and each `runs-on` as partial.
 
 ## Gitea and Forgejo
 

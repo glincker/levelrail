@@ -125,9 +125,21 @@ func printPromotePreviewHuman(w io.Writer, prev promotePreviewResource) {
 	if s := prev.Soak; s != nil {
 		_, _ = fmt.Fprintf(w, "\n%s\n", promoteSoakLine(*s))
 	}
+	if v := prev.Vulnerabilities; v != nil {
+		_, _ = fmt.Fprintf(w, "\n%s\n", promoteVulnLine(*v))
+	}
 	for _, b := range prev.Blockers {
 		_, _ = fmt.Fprintf(w, "blocked: %s (use --force to override)\n", b)
 	}
+}
+
+func promoteVulnLine(v apiclient.PromoteVuln) string {
+	c := v.Counts
+	line := fmt.Sprintf("vulnerabilities: %d critical, %d high, %d medium, %d low, %d unknown (%d fixable)", c.Critical, c.High, c.Medium, c.Low, c.Unknown, v.Fixable)
+	if v.Blocked {
+		return line + fmt.Sprintf(", above the %s gate (use --force to promote anyway)", v.Threshold)
+	}
+	return line
 }
 
 func promoteSoakLine(s apiclient.PromoteSoak) string {

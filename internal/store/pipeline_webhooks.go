@@ -24,6 +24,8 @@ const (
 	WebhookOutcomeStarted  = "started"
 	WebhookOutcomeRejected = "rejected"
 	WebhookOutcomeFailed   = "failed"
+	// WebhookOutcomeSkipped is a valid delivery that started nothing, such as a ping or a filtered branch.
+	WebhookOutcomeSkipped = "skipped"
 )
 
 // PipelineWebhookTrigger is a pipeline's inbound webhook. TokenHash is the

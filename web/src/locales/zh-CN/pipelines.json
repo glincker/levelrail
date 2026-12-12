@@ -85,7 +85,7 @@
     "enable": "创建 Webhook",
     "enabled": "已启用",
     "hmac": "要求签名",
-    "hmacHint": "调用方使用 HMAC SHA-256 对请求体签名,并以 X-Hub-Signature-256 发送,与 GitHub 一样。",
+    "hmacHint": "调用方使用 HMAC SHA-256 对请求体签名,并以 X-Hub-Signature-256 发送,与 GitHub 一样。Gitea 的 X-Gitea-Signature 和 GitLab 的密钥令牌头也可使用,因此 GitHub、GitLab 和 Gitea 的 push webhook 可以直接指向这里。",
     "url": "Webhook URL",
     "token": "URL 令牌",
     "secret": "签名密钥",
@@ -114,7 +114,8 @@
       "received": "已接收",
       "started": "已启动运行",
       "rejected": "已拒绝",
-      "failed": "失败"
+      "failed": "失败",
+      "skipped": "已跳过"
     }
   },
   "templates": {

@@ -85,7 +85,7 @@
     "enable": "Crear webhook",
     "enabled": "Activado",
     "hmac": "Exigir una firma",
-    "hmacHint": "Quien llama firma el cuerpo con HMAC SHA-256 y lo envía como X-Hub-Signature-256, igual que GitHub.",
+    "hmacHint": "Quien llama firma el cuerpo con HMAC SHA-256 y lo envía como X-Hub-Signature-256, igual que GitHub. También funcionan X-Gitea-Signature de Gitea y el token secreto de GitLab, así que los webhooks de push de GitHub, GitLab y Gitea pueden apuntar aquí directamente.",
     "url": "URL del webhook",
     "token": "Token de la URL",
     "secret": "Secreto de firma",
@@ -114,7 +114,8 @@
       "received": "Recibida",
       "started": "Inició una ejecución",
       "rejected": "Rechazada",
-      "failed": "Fallida"
+      "failed": "Fallida",
+      "skipped": "Omitido"
     }
   },
   "templates": {

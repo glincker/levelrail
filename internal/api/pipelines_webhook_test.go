@@ -328,3 +328,80 @@ func TestPipelineRefAndCommitInputChecks(t *testing.T) {
 		}
 	}
 }
+
+const forgeFilteredYAML = "version: 1\nname: ci\non:\n  webhook:\n    branches: [main]\n    tags: ['v*']\njobs:\n  t:\n    image: alpine\n    steps:\n      - run: echo hi\n"
+
+func TestPipelineWebhookForgePushPayloads(t *testing.T) {
+	e := newHookEnv(t)
+	now := time.Now().UTC()
+	if _, err := e.db.SavePipeline(context.Background(), store.Pipeline{ID: "p1", AppName: "web", Name: "ci", YAML: forgeFilteredYAML, Enabled: true, CreatedAt: now, UpdatedAt: now}); err != nil {
+		t.Fatal(err)
+	}
+	tr := e.createTrigger(t, false)
+	sha := strings.Repeat("a", 40)
+	push := func(ref string) string {
+		return `{"ref":"` + ref + `","after":"` + sha + `","checkout_sha":"` + sha + `"}`
+	}
+	cases := []struct {
+		name   string
+		hdr    map[string]string
+		body   string
+		status int
+		state  string
+		ref    string
+	}{
+		{"github main", map[string]string{"X-GitHub-Event": "push"}, push("refs/heads/main"), http.StatusAccepted, "started", "refs/heads/main"},
+		{"gitlab tag", map[string]string{"X-Gitlab-Event": "Tag Push Hook"}, push("refs/tags/v2.0.0"), http.StatusAccepted, "started", "refs/tags/v2.0.0"},
+		{"gitea main", map[string]string{"X-Gitea-Event": "push"}, push("refs/heads/main"), http.StatusAccepted, "started", "refs/heads/main"},
+		{"filtered branch", map[string]string{"X-GitHub-Event": "push"}, push("refs/heads/feature"), http.StatusOK, "skipped", ""},
+		{"filtered tag", map[string]string{"X-GitHub-Event": "push"}, push("refs/tags/nightly"), http.StatusOK, "skipped", ""},
+		{"ping", map[string]string{"X-GitHub-Event": "ping"}, `{"zen":"keep it simple"}`, http.StatusOK, "ignored", ""},
+		{"branch delete", map[string]string{"X-GitHub-Event": "push"}, `{"ref":"refs/heads/main","after":"` + strings.Repeat("0", 40) + `","deleted":true}`, http.StatusOK, "ignored", ""},
+	}
+	for _, c := range cases {
+		before := len(e.runner.opts)
+		rec := e.do(hookRequest(tr.Path, "application/json", c.body, c.hdr))
+		if rec.Code != c.status || !strings.Contains(rec.Body.String(), `"`+c.state+`"`) {
+			t.Fatalf("%s: %d %s", c.name, rec.Code, rec.Body.String())
+		}
+		started := len(e.runner.opts) - before
+		if (c.state == "started") != (started == 1) {
+			t.Fatalf("%s: started %d runs", c.name, started)
+		}
+		if c.ref != "" {
+			last := e.runner.opts[len(e.runner.opts)-1]
+			if last.Ref != c.ref || last.SHA != sha {
+				t.Fatalf("%s: ref/sha = %q %q", c.name, last.Ref, last.SHA)
+			}
+		}
+	}
+	list := e.do(authedRequest(t, e.cookie, http.MethodGet, "/api/v1/apps/web/pipelines/ci/webhook/deliveries", ""))
+	if !strings.Contains(list.Body.String(), `"outcome":"skipped"`) {
+		t.Fatalf("skipped deliveries must be listed: %s", list.Body.String())
+	}
+}
+
+func TestPipelineWebhookForgeSignatures(t *testing.T) {
+	e := newHookEnv(t)
+	tr := e.createTrigger(t, true)
+	secret := tr.Secret
+	body := `{"ref":"refs/heads/main","after":"` + strings.Repeat("b", 40) + `"}`
+	gitea := strings.TrimPrefix(hookSign(secret, body), "sha256=")
+	cases := []struct {
+		name   string
+		hdr    map[string]string
+		status int
+	}{
+		{"github signature", map[string]string{"X-GitHub-Event": "push", "X-Hub-Signature-256": hookSign(secret, body)}, http.StatusAccepted},
+		{"gitea signature", map[string]string{"X-Gitea-Event": "push", "X-Gitea-Signature": gitea}, http.StatusAccepted},
+		{"gitlab token", map[string]string{"X-Gitlab-Event": "Push Hook", "X-Gitlab-Token": secret}, http.StatusAccepted},
+		{"gitlab wrong token", map[string]string{"X-Gitlab-Event": "Push Hook", "X-Gitlab-Token": "nope"}, http.StatusUnauthorized},
+		{"gitea wrong signature", map[string]string{"X-Gitea-Event": "push", "X-Gitea-Signature": strings.Repeat("0", 64)}, http.StatusUnauthorized},
+		{"no credential", map[string]string{"X-GitHub-Event": "push"}, http.StatusUnauthorized},
+	}
+	for _, c := range cases {
+		if rec := e.do(hookRequest(tr.Path, "application/json", body, c.hdr)); rec.Code != c.status {
+			t.Fatalf("%s: %d %s", c.name, rec.Code, rec.Body.String())
+		}
+	}
+}

@@ -169,7 +169,7 @@ func printWebhook(out io.Writer, wh apiclient.PipelineWebhook) {
 	}
 	mode := "token only"
 	if wh.HMAC {
-		mode = "token + sha256 signature (X-Hub-Signature-256)"
+		mode = "token + signature (X-Hub-Signature-256, X-Gitea-Signature or X-Gitlab-Token)"
 	}
 	_, _ = fmt.Fprintf(out, "webhook %s, %s\nPOST %s\n", state, mode, wh.Path)
 	if wh.Token != "" {

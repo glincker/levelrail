@@ -3,6 +3,7 @@ package ciimport
 import (
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -14,6 +15,7 @@ import (
 var (
 	jobIDRe     = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]*$`)
 	ubuntuRe    = regexp.MustCompile(`^ubuntu-(\d\d\.\d\d)$`)
+	ghaLabelRe  = regexp.MustCompile(`^[a-z0-9][a-z0-9._/-]{0,62}$`)
 	runnerVarRe = regexp.MustCompile(`\b(GITHUB_[A-Z_]+|RUNNER_[A-Z_]+)\b|::(set-output|set-env|add-path|add-mask)`)
 	secretText  = regexp.MustCompile(`secrets\.[A-Za-z_]`)
 	hashFilesRe = regexp.MustCompile(`\$\{\{\s*hashFiles\(([^)]*)\)\s*\}\}`)
@@ -58,7 +60,7 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 		blockers = append(blockers, failStep(what, line))
 	}
 	var steps *yaml.Node
-	image, hasContainer, reusable := "", false, false
+	image, hasContainer, reusable, runsLine := "", false, false, p.line
 	for _, f := range pairs(p.val) {
 		name := path + "." + f.key
 		s, isScalar := scalar(f.val)
@@ -95,7 +97,8 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 				c.partial(f.line, name, "the container image is used")
 				continue
 			}
-			image = c.runsOn(f, name, block)
+			runsLine = f.line
+			image, job.RunsOn = c.runsOn(f, name, block)
 		case "container":
 			hasContainer = true
 			image = c.container(f, name, env, block)
@@ -149,6 +152,11 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 		image = c.image()
 	}
 	job.Image = image
+	if len(job.Services) > 0 && len(job.RunsOn) > 0 {
+		// Services stay on the control plane node, so labels cannot also place the job.
+		c.unsupported(runsLine, path+".runs-on", "services cannot be combined with runs_on, the labels were not applied")
+		job.RunsOn = nil
+	}
 	return job
 }
 
@@ -217,24 +225,51 @@ func healthOptions(o string) (cmd, rest string) {
 
 type blockFunc func(line int, what, note string)
 
-func (c *conv) runsOn(f pair, name string, block blockFunc) string {
+func (c *conv) runsOn(f pair, name string, block blockFunc) (string, []string) {
 	labels, ok := scalars(f.val)
-	if !ok || len(labels) != 1 {
-		c.unsupported(f.line, name, "runner labels and groups are not converted, set node or a runner pool by hand")
-		return c.image()
+	if !ok || len(labels) == 0 {
+		c.unsupported(f.line, name, "runner groups and expressions are not converted, set node or runs_on by hand")
+		return c.image(), nil
+	}
+	if len(labels) > 1 || strings.EqualFold(labels[0], "self-hosted") {
+		return c.runnerLabels(f, name, labels, block)
 	}
 	switch l := labels[0]; {
 	case l == "ubuntu-latest":
 		c.partial(f.line, name, "runs in "+c.image()+", which lacks the tools preinstalled on hosted runners")
 	case ubuntuRe.MatchString(l):
 		c.partial(f.line, name, "runs in the plain ubuntu image of that release, without preinstalled tools")
-		return "ubuntu:" + ubuntuRe.FindStringSubmatch(l)[1]
+		return "ubuntu:" + ubuntuRe.FindStringSubmatch(l)[1], nil
 	case strings.HasPrefix(l, "windows") || strings.HasPrefix(l, "macos"):
 		block(f.line, name, "only Linux containers are available")
 	default:
 		c.partial(f.line, name, "runner label is not converted, the default image is used")
 	}
-	return c.image()
+	return c.image(), nil
+}
+
+// runnerLabels maps a self-hosted label list to runs_on node labels. The
+// self-hosted and linux labels carry no information here, so they are dropped.
+func (c *conv) runnerLabels(f pair, name string, labels []string, block blockFunc) (string, []string) {
+	var out []string
+	for _, l := range labels {
+		switch low := strings.ToLower(l); {
+		case low == "self-hosted" || low == "linux":
+		case strings.HasPrefix(low, "windows") || strings.HasPrefix(low, "macos"):
+			block(f.line, name, "only Linux containers are available")
+			return c.image(), nil
+		case !ghaLabelRe.MatchString(low) || strings.Contains(low, "${{"):
+			c.unsupported(f.line, name+" runs-on "+l, "not a valid node label, add the label to the build node and runs_on by hand")
+		case !slices.Contains(out, low):
+			out = append(out, low)
+		}
+	}
+	if len(out) == 0 {
+		c.partial(f.line, name, "no custom runner labels, the default image runs on any node")
+		return c.image(), nil
+	}
+	c.partial(f.line, name, "labels became runs_on, add them to a build node or the job stays queued")
+	return c.image(), out
 }
 
 func (c *conv) container(f pair, name string, env scopeEnv, block blockFunc) string {

@@ -121,8 +121,12 @@ type Triggers struct {
 }
 
 // WebhookTrigger opts the pipeline into inbound webhook runs. The URL token
-// and signature mode are managed through the API, not the file.
-type WebhookTrigger struct{}
+// and signature mode are managed through the API, not the file. Branches and
+// Tags filter GitHub, GitLab and Gitea push events by the ref they moved.
+type WebhookTrigger struct {
+	Branches StringList `yaml:"branches,omitempty" json:"branches,omitempty"`
+	Tags     StringList `yaml:"tags,omitempty" json:"tags,omitempty"`
+}
 
 // MergeGroupTrigger filters merge queue events by the branch they merge into.
 type MergeGroupTrigger struct {

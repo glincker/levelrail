@@ -172,6 +172,38 @@ The status is `tolerance_unset` until all four `IDLE_TOL_*` variables are set on
 
 The same payload carries `boot_stages` (one entry per startup step with `duration_ms`) and `boot_total_ms`, the sum of those steps. `system health` prints them under the idle line. These numbers are unmeasured: no baseline row records boot time yet, and no real host has been timed.
 
+## Idle sample on a 2 vCPU VPS
+
+One idle sample of a release build (commit 8f3621539) on a 2 vCPU, 8 GB Ubuntu VPS, taken on 2026-12-12 between 22:16:37 and 22:18:37 UTC. It is a single 120 second window, not an average over days, and nothing is extrapolated to other app counts or hardware.
+
+| Measure | Value | How |
+| --- | --- | --- |
+| Control plane CPU | 0.85% of one core | `CPUUsageNSec` delta over the 120 second window |
+| Resident memory | 278200 kB (about 272 MiB) | `VmRSS` from `/proc/<pid>/status` at the end of the window |
+| Apps and containers | 5 apps (2 healthy, 3 asleep), 3 containers | `levelrail-cli apps list` and `docker ps` |
+| Server binary | 261333152 bytes (about 249 MiB) | file size, includes the embedded dashboard |
+| `/healthz` latency | 0.34 to 1.06 ms | `curl` timing from the same host |
+
+## Measure it yourself
+
+Run these on the host that runs Levelrail. Replace the unit name if yours differs.
+
+```bash
+# CPU: read twice, 120 seconds apart, then divide the delta by 120e9 ns
+systemctl show -p CPUUsageNSec levelrail
+sleep 120
+systemctl show -p CPUUsageNSec levelrail
+
+# Memory: resident set of the control plane process
+pid=$(systemctl show -p MainPID --value levelrail)
+grep VmRSS /proc/$pid/status
+
+# Latency: total time of one request to the health endpoint
+curl -s -o /dev/null -w '%{time_total}\n' http://127.0.0.1:8080/healthz
+```
+
+CPU percent of one core is the nanosecond delta divided by 120000000000, times 100. Numbers vary with the number of apps, which of them are running, the hardware and the release, so measure on your own server before sizing it.
+
 ## Caveats
 
 - One machine, one run per configuration. Expect run-to-run variance of roughly 10 to 15% on RSS and CPU.

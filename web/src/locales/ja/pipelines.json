@@ -85,7 +85,7 @@
     "enable": "Webhookを作成",
     "enabled": "有効",
     "hmac": "署名を必須にする",
-    "hmacHint": "呼び出し元はGitHubと同様に、ボディをHMAC SHA-256で署名し、X-Hub-Signature-256 として送信します。",
+    "hmacHint": "呼び出し元はGitHubと同様に、ボディをHMAC SHA-256で署名し、X-Hub-Signature-256 として送信します。GiteaのX-Gitea-SignatureとGitLabのシークレットトークンヘッダーも使えるため、GitHub、GitLab、Giteaのpush Webhookを直接指定できます。",
     "url": "WebhookのURL",
     "token": "URLトークン",
     "secret": "署名シークレット",
@@ -114,7 +114,8 @@
       "received": "受信済み",
       "started": "実行を開始しました",
       "rejected": "拒否",
-      "failed": "失敗"
+      "failed": "失敗",
+      "skipped": "スキップ"
     }
   },
   "templates": {

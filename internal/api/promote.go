@@ -36,6 +36,8 @@ type promotePreviewResource struct {
 	NeedsConfirmation   bool                 `json:"needs_confirmation"`
 	Frozen              bool                 `json:"frozen"`
 	FreezeReason        string               `json:"freeze_reason,omitempty"`
+	// Vulnerabilities is the image's latest finished scan, absent when it has none.
+	Vulnerabilities *promoteVuln `json:"vulnerabilities,omitempty"`
 	// Soak is set only when a minimum healthy time is configured.
 	Soak *PromoteSoak `json:"soak,omitempty"`
 }
@@ -68,6 +70,10 @@ func (rt *Router) handlePromotePreview(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		rt.internalError(w, "api: promote preview: check source failed", err, slog.String("name", name))
 		return
+	}
+	out.Vulnerabilities = rt.promoteVulnReport(r.Context(), res.source.Name, promoteImageRef(res.source), res.env.Protected)
+	if out.Vulnerabilities != nil && out.Vulnerabilities.Blocked {
+		blockers = append(blockers, out.Vulnerabilities.Reason)
 	}
 	out.Blockers = blockers
 	if out.Soak, err = rt.promoteSoak(r.Context(), res.source.Name); err != nil {
@@ -143,6 +149,7 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 			rt.internalError(w, "api: promote app: check source failed", err, slog.String("name", name))
 			return
 		}
+		blockers = append(blockers, rt.promoteVulnBlockers(r.Context(), res.source.Name, promoteImageRef(res.source), res.env.Protected)...)
 		if len(blockers) > 0 {
 			writeError(w, http.StatusConflict, strings.Join(blockers, "; ")+"; set force: true to promote anyway")
 			return

@@ -1458,6 +1458,18 @@ type PromotePreviewResource struct {
 	FreezeReason        string               `json:"freeze_reason,omitempty"`
 	// Soak is set only when a minimum healthy time is configured.
 	Soak *PromoteSoak `json:"soak,omitempty"`
+	// Vulnerabilities is the image's latest finished scan, absent when it has none.
+	Vulnerabilities *PromoteVuln `json:"vulnerabilities,omitempty"`
+}
+
+// PromoteVuln mirrors internal/api's promoteVuln.
+type PromoteVuln struct {
+	Scanner   string     `json:"scanner,omitempty"`
+	Counts    VulnCounts `json:"counts"`
+	Fixable   int        `json:"fixable"`
+	Threshold string     `json:"threshold"`
+	Blocked   bool       `json:"blocked"`
+	Reason    string     `json:"reason,omitempty"`
 }
 
 // PromoteSoak mirrors internal/api's PromoteSoak.

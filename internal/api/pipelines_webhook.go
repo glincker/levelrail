@@ -395,13 +395,27 @@ func (rt *Router) handlePipelineWebhook(w http.ResponseWriter, r *http.Request) 
 		reject(http.StatusBadRequest, "body is not valid JSON")
 		return
 	}
-	key := strings.TrimSpace(firstHeader(r, "Idempotency-Key", "X-GitHub-Delivery"))
+	key := strings.TrimSpace(firstHeader(r, "Idempotency-Key", "X-GitHub-Delivery", "X-Gitea-Delivery", "X-Gitlab-Event-UUID"))
 	if len(key) > maxIdempotencyKeyLen {
 		reject(http.StatusBadRequest, "idempotency key is too long")
 		return
 	}
 	d.IdempotencyKey, d.Outcome, d.Body = key, store.WebhookOutcomeReceived, body
-	rt.acceptPipelineDelivery(w, r, d)
+	fd := pipeline.ParseForgeDelivery(r.Header.Get, body)
+	if fd.Ignored != "" {
+		d.StatusCode, d.Outcome, d.Reason, d.Body = http.StatusOK, store.WebhookOutcomeSkipped, fd.Ignored, []byte{}
+		rt.recordPipelineDelivery(r, d)
+		writeJSON(w, http.StatusOK, map[string]any{"status": "ignored", "reason": fd.Ignored})
+		return
+	}
+	if fd.Push != nil {
+		var err error
+		if d.Query, err = withPushRef(d.Query, *fd.Push); err != nil {
+			reject(http.StatusBadRequest, err.Error())
+			return
+		}
+	}
+	rt.acceptPipelineDelivery(w, r, d, fd.Push)
 }
 
 func firstHeader(r *http.Request, names ...string) string {
@@ -413,12 +427,21 @@ func firstHeader(r *http.Request, names ...string) string {
 	return ""
 }
 
-// verifyPipelineSignature checks the GitHub-style sha256 HMAC. It returns
-// an empty string on success and the reason otherwise. Any failure to read
-// the secret fails closed.
+// verifyPipelineSignature checks the delivery against the signing secret. It
+// accepts the sha256 HMAC that GitHub and Gitea send and GitLab's plain secret
+// token. It returns an empty string on success and the reason otherwise. Any
+// failure to read the secret fails closed.
 func (rt *Router) verifyPipelineSignature(r *http.Request, pipelineID string, body []byte) string {
-	got, ok := strings.CutPrefix(r.Header.Get(pipelineSignatureHeader), "sha256=")
-	if !ok || got == "" {
+	// Gitea sends bare hex, GitHub needs the sha256= scheme.
+	got, hasScheme := strings.CutPrefix(r.Header.Get(pipelineSignatureHeader), "sha256=")
+	if r.Header.Get(pipelineSignatureHeader) != "" && !hasScheme {
+		return "missing " + pipelineSignatureHeader + " header"
+	}
+	if got == "" {
+		got = r.Header.Get("X-Gitea-Signature")
+	}
+	token := r.Header.Get("X-Gitlab-Token")
+	if got == "" && token == "" {
 		return "missing " + pipelineSignatureHeader + " header"
 	}
 	if rt.gitSourceSecrets == nil {
@@ -429,6 +452,12 @@ func (rt *Router) verifyPipelineSignature(r *http.Request, pipelineID string, bo
 		rt.logger.Error("api: pipeline webhook secret unavailable", "pipeline_id", pipelineID)
 		return "signature cannot be checked: shared secret unavailable"
 	}
+	if got == "" {
+		if subtle.ConstantTimeCompare([]byte(token), []byte(secret)) != 1 {
+			return "secret token does not match"
+		}
+		return ""
+	}
 	mac := hmac.New(sha256.New, []byte(secret))
 	mac.Write(body)
 	want := hex.EncodeToString(mac.Sum(nil))
@@ -438,7 +467,26 @@ func (rt *Router) verifyPipelineSignature(r *http.Request, pipelineID string, bo
 	return ""
 }
 
-func (rt *Router) acceptPipelineDelivery(w http.ResponseWriter, r *http.Request, d store.PipelineWebhookDelivery) {
+// withPushRef adds the pushed ref and commit to the query unless the caller set them,
+// so a replay of the stored delivery starts the same run.
+func withPushRef(rawQuery string, p pipeline.PushRef) (string, error) {
+	q, err := url.ParseQuery(rawQuery)
+	if err != nil {
+		return "", fmt.Errorf("%w: unreadable query string", pipeline.ErrInvalidInput)
+	}
+	if q.Get("ref") == "" {
+		q.Set("ref", p.Ref)
+	}
+	if q.Get("sha") == "" {
+		q.Set("sha", p.SHA)
+	}
+	if err := validatePipelineRefSHA(q.Get("ref"), q.Get("sha")); err != nil {
+		return "", err
+	}
+	return q.Encode(), nil
+}
+
+func (rt *Router) acceptPipelineDelivery(w http.ResponseWriter, r *http.Request, d store.PipelineWebhookDelivery, push *pipeline.PushRef) {
 	ctx := r.Context()
 	first, err := rt.pipelineExtras.AddPipelineWebhookDelivery(ctx, d)
 	if errors.Is(err, store.ErrPipelineDeliveryDuplicate) {
@@ -470,6 +518,14 @@ func (rt *Router) acceptPipelineDelivery(w http.ResponseWriter, r *http.Request,
 		finish(http.StatusConflict, store.WebhookOutcomeFailed, reason, "")
 		writeError(w, http.StatusConflict, reason)
 		return
+	}
+	if push != nil {
+		def, _ := pipeline.Validate([]byte(p.YAML))
+		if ok, why := def.On.Webhook.Accepts(*push); !ok {
+			finish(http.StatusOK, store.WebhookOutcomeSkipped, why, "")
+			writeJSON(w, http.StatusOK, map[string]any{"status": "skipped", "reason": why, "delivery_id": d.ID})
+			return
+		}
 	}
 	run, err := rt.startWebhookRun(r, p, d.Body, d.ContentType, d.Query, "webhook")
 	if err != nil {

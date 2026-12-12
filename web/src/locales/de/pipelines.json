@@ -85,7 +85,7 @@
     "enable": "Webhook erstellen",
     "enabled": "Aktiviert",
     "hmac": "Signatur verlangen",
-    "hmacHint": "Aufrufer signieren den Body mit HMAC SHA-256 und senden ihn als X-Hub-Signature-256, wie bei GitHub.",
+    "hmacHint": "Aufrufer signieren den Body mit HMAC SHA-256 und senden ihn als X-Hub-Signature-256, wie bei GitHub. Gitea mit X-Gitea-Signature und GitLab mit dem Secret-Token-Header funktionieren ebenfalls, daher können Push-Webhooks von GitHub, GitLab und Gitea direkt hierher zeigen.",
     "url": "Webhook-URL",
     "token": "URL-Token",
     "secret": "Signaturgeheimnis",
@@ -114,7 +114,8 @@
       "received": "Empfangen",
       "started": "Lauf gestartet",
       "rejected": "Abgelehnt",
-      "failed": "Fehlgeschlagen"
+      "failed": "Fehlgeschlagen",
+      "skipped": "Übersprungen"
     }
   },
   "templates": {
