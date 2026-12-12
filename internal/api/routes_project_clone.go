@@ -115,6 +115,9 @@ func (rt *Router) handleCloneProject(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, plan)
 		return
 	}
+	if !rt.policyGateNewApps(w, r, plan.services) {
+		return
+	}
 	if err := rt.applyProjectClone(r, plan); err != nil {
 		if errors.Is(err, errAppNameTaken) {
 			writeError(w, http.StatusConflict, err.Error())

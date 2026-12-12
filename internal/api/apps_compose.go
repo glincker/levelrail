@@ -98,8 +98,7 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	opts.node = node
-	q := r.URL.Query()
-	opts.policyOverride = policyOverride{PolicyOverride: q.Get("override_policy") == "true", PolicyReason: q.Get("override_policy_reason")}
+	opts.policyOverride = policyOverrideFromQuery(r)
 	resp, ok := rt.lockedComposeDeploy(w, r, name, body, opts)
 	if !ok {
 		return

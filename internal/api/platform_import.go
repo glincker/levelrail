@@ -281,6 +281,9 @@ func (ip *importInproc) handleApplyPlatformImport(w http.ResponseWriter, r *http
 	// An empty only list means every app, so an extras-only run skips the app import outright.
 	report := plan.Report
 	if !req.ExtrasOnly {
+		if !rt.policyGateNewApps(w, r, importPolicyCandidates(plan.Apps)) {
+			return
+		}
 		report = platformimport.Apply(r.Context(), plan, &importApplier{rt: rt, providerRefs: rt.callerHasAbility(r, AbilityRoot)})
 	}
 	resp := platformImportResponse{Report: report}
@@ -416,6 +419,22 @@ func planToAppResource(p platformimport.AppPlan) appResource {
 		res.Health = &store.ServiceHealth{Readiness: probe}
 	}
 	return res
+}
+
+// importPolicyCandidates builds the specs an import would create, so foreign
+// images, host mounts and limits meet the deploy policy before anything is saved.
+func importPolicyCandidates(apps []platformimport.AppPlan) []store.DesiredService {
+	out := make([]store.DesiredService, 0, len(apps))
+	for _, p := range apps {
+		d := planToAppResource(p).toDesiredService()
+		for _, v := range p.Volumes {
+			if v.HostPath != "" {
+				d.BindMounts = append(d.BindMounts, store.ServiceBindMount{HostPath: v.HostPath, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly})
+			}
+		}
+		out = append(out, d)
+	}
+	return out
 }
 
 func (a *importApplier) CreateApp(ctx context.Context, p platformimport.AppPlan) ([]string, error) {

@@ -43,3 +43,23 @@ func (rt *Router) composePolicyGate(w http.ResponseWriter, r *http.Request, prev
 	}
 	return true
 }
+
+// policyOverrideFromQuery reads the audited escape hatch the deploy endpoints take.
+func policyOverrideFromQuery(r *http.Request) policyOverride {
+	q := r.URL.Query()
+	return policyOverride{PolicyOverride: q.Get("override_policy") == "true", PolicyReason: q.Get("override_policy_reason")}
+}
+
+// policyGateNewApps gates apps a clone or import is about to create. Their
+// volumes start empty and have no backup history, so data is dropped from the
+// candidate: spec rules run, require_recent_backup can never deadlock a clone.
+func (rt *Router) policyGateNewApps(w http.ResponseWriter, r *http.Request, apps []store.DesiredService) bool {
+	o := policyOverrideFromQuery(r)
+	for _, svc := range apps {
+		svc.Volumes, svc.DatabaseAttachment = nil, nil
+		if _, ok := rt.policyGate(w, r, svc, o); !ok {
+			return false
+		}
+	}
+	return true
+}

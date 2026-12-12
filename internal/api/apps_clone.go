@@ -126,6 +126,10 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	clone.ProjectID = source.ProjectID
+	if !rt.policyGateNewApps(w, r, []store.DesiredService{clone}) {
+		rt.releaseImageRepoClaim(r.Context(), req.NewName)
+		return
+	}
 	if err := rt.apps.SaveDesiredService(r.Context(), clone); err != nil {
 		rt.releaseImageRepoClaim(r.Context(), req.NewName)
 		var domainTaken *store.ErrDomainTaken
