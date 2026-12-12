@@ -36,7 +36,6 @@ Level: **Standard**.
 
 What this template needs:
 
-- Publishes ports directly on the host (`home-assistant`, `mosquitto`, `nodered`): 1880:1880, 1883:1883, 8123:8123.
 - Passwords and keys are generated at deploy time (`mosquitto`, `nodered`): MQTT_PASSWORD, MQTT_USER, NODE_RED_PASSWORD.
 - No health check, so a deploy is judged by the process starting (`volume-owner`).
 - Stores data in named volumes (`home-assistant`, `mosquitto`, `nodered`, `volume-owner`): home_assistant_config, media, mosquitto_data, nodered_data.

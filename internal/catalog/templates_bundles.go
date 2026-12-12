@@ -21,7 +21,7 @@ func bundleTemplates() []Template {
       - media:/data
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:10.11.8
-    ports: ["8096:8096"]
+    ports: ["8096"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -39,7 +39,7 @@ func bundleTemplates() []Template {
       retries: 3
   sonarr:
     image: lscr.io/linuxserver/sonarr:4.0.12
-    ports: ["8989:8989"]
+    ports: ["8989"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -57,7 +57,7 @@ func bundleTemplates() []Template {
       retries: 3
   radarr:
     image: lscr.io/linuxserver/radarr:6.4.4
-    ports: ["7878:7878"]
+    ports: ["7878"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -75,7 +75,7 @@ func bundleTemplates() []Template {
       retries: 3
   bazarr:
     image: lscr.io/linuxserver/bazarr:1.5.1
-    ports: ["6767:6767"]
+    ports: ["6767"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -94,7 +94,7 @@ func bundleTemplates() []Template {
       start_period: 30s
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:5.0.3
-    ports: ["8080:8080"]
+    ports: ["8080"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -122,7 +122,7 @@ func bundleTemplates() []Template {
       start_period: 20s
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:2.6.5
-    ports: ["9696:9696"]
+    ports: ["9696"]
     environment:
       PUID: "1000"
       PGID: "1000"
@@ -136,7 +136,7 @@ func bundleTemplates() []Template {
       retries: 3
   jellyseerr:
     image: fallenbagel/jellyseerr:2.7.3
-    ports: ["5055:5055"]
+    ports: ["5055"]
     volumes:
       - jellyseerr_config:/app/config
     healthcheck:
@@ -173,7 +173,7 @@ volumes:
       - media:/media
   home-assistant:
     image: ghcr.io/home-assistant/home-assistant:2025.10.2
-    ports: ["8123:8123"]
+    ports: ["8123"]
     depends_on:
       volume-owner:
         condition: service_completed_successfully
@@ -187,7 +187,7 @@ volumes:
       retries: 3
   mosquitto:
     image: eclipse-mosquitto:2.0.20
-    ports: ["1883:1883"]
+    ports: ["1883"]
     environment:
       MQTT_USER: $SERVICE_USER_MQTT
       MQTT_PASSWORD: $SERVICE_PASSWORD_MQTT
@@ -202,7 +202,7 @@ volumes:
       start_period: 10s
   nodered:
     image: nodered/node-red:4.1.15-22
-    ports: ["1880:1880"]
+    ports: ["1880"]
     command: ["--settings", "/etc/node-red/settings.js"]
     environment:
       NODE_RED_PASSWORD: $SERVICE_PASSWORD_NODERED

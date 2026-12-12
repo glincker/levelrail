@@ -47982,21 +47982,6 @@
     "level": "standard",
     "findings": [
      {
-      "code": "published_ports",
-      "severity": "info",
-      "services": [
-       "bazarr",
-       "jellyfin",
-       "jellyseerr",
-       "prowlarr",
-       "qbittorrent",
-       "radarr",
-       "sonarr"
-      ],
-      "detail": "5055:5055, 6767:6767, 7878:7878, 8080:8080, 8096:8096, 8989:8989, 9696:9696",
-      "message": "Publishes ports directly on the host"
-     },
-     {
       "code": "no_healthcheck",
       "severity": "info",
       "services": [
@@ -79888,17 +79873,6 @@
    "requirements": {
     "level": "standard",
     "findings": [
-     {
-      "code": "published_ports",
-      "severity": "info",
-      "services": [
-       "home-assistant",
-       "mosquitto",
-       "nodered"
-      ],
-      "detail": "1880:1880, 1883:1883, 8123:8123",
-      "message": "Publishes ports directly on the host"
-     },
      {
       "code": "generated_secrets",
       "severity": "info",

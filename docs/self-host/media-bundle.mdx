@@ -55,7 +55,6 @@ Level: **Standard**.
 
 What this template needs:
 
-- Publishes ports directly on the host (`bazarr`, `jellyfin`, `jellyseerr`, `prowlarr`, `qbittorrent`, `radarr`, `sonarr`): 5055:5055, 6767:6767, 7878:7878, 8080:8080, 8096:8096, 8989:8989, 9696:9696.
 - No health check, so a deploy is judged by the process starting (`volume-owner`).
 - Stores data in named volumes (`bazarr`, `jellyfin`, `jellyseerr`, `prowlarr`, `qbittorrent`, `radarr`, `sonarr`, `volume-owner`): bazarr_config, jellyfin_config, jellyseerr_config, media, prowlarr_config, qbittorrent_config, radarr_config, sonarr_config.
 
