@@ -1,7 +1,9 @@
+import type { TFunction } from 'i18next'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import { useUnusedReport } from '../../queries/unusedReport'
 
 // Compact list of stopped apps, unreferenced secret names and dead domains. Nothing here deletes.
@@ -13,6 +15,17 @@ const LINK = `${NAME} flex min-h-11 items-center rounded-sm hover:underline focu
 const PLAIN = `${NAME} flex min-h-11 items-center`
 const REASON =
   '-mt-2 pb-2 text-muted-foreground sm:m-0 sm:shrink-0 sm:p-0 sm:text-right'
+
+function reasonLabel(t: TFunction<'cleanup'>, reason: string): string {
+  switch (reason) {
+    case 'app_stopped':
+      return t('unused.reason.app_stopped')
+    case 'app_deleted':
+      return t('unused.reason.app_deleted')
+    default:
+      return t('unused.reason.no_reference')
+  }
+}
 
 export function UnusedReportPanel() {
   const { t } = useTranslation('cleanup')
@@ -28,7 +41,7 @@ export function UnusedReportPanel() {
         <p className="text-sm text-muted-foreground">{t('unused.noDelete')}</p>
       </CardHeader>
       <CardContent className="text-sm">
-        {report.error ? (
+        {report.error || !data ? (
           <p role="alert" className="text-destructive">
             {t('unused.error')}
           </p>
@@ -58,7 +71,7 @@ export function UnusedReportPanel() {
                 <span className={PLAIN}>
                   {s.owner ? `${s.owner}/${s.name}` : s.name}
                 </span>
-                <span className={REASON}>{t(`unused.reason.${s.reason}`)}</span>
+                <span className={REASON}>{reasonLabel(t, s.reason)}</span>
               </li>
             ))}
             {data.routes.map((r) => (
@@ -66,11 +79,12 @@ export function UnusedReportPanel() {
                 <Link
                   to="/domains/$domain"
                   params={{ domain: r.domain }}
+                  search={{ app: r.app ?? STANDALONE_SCOPE }}
                   className={LINK}
                 >
                   {r.domain}
                 </Link>
-                <span className={REASON}>{t(`unused.reason.${r.reason}`)}</span>
+                <span className={REASON}>{reasonLabel(t, r.reason)}</span>
               </li>
             ))}
           </ul>
