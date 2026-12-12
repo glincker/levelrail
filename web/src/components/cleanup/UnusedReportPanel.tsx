@@ -1,8 +1,20 @@
 import { Link } from '@tanstack/react-router'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useUnusedReport } from '../../queries/unusedReport'
+
+function reasonLabel(t: TFunction<'cleanup'>, reason: string): string {
+  switch (reason) {
+    case 'app_stopped':
+      return t('unused.reason.app_stopped')
+    case 'app_deleted':
+      return t('unused.reason.app_deleted')
+    default:
+      return t('unused.reason.no_reference')
+  }
+}
 
 // Compact list of stopped apps, unreferenced secret names and dead domains. Nothing here deletes.
 export function UnusedReportPanel() {
@@ -43,7 +55,7 @@ export function UnusedReportPanel() {
               {s.owner ? `${s.owner}/${s.name}` : s.name}
             </span>
             <span className="text-muted-foreground">
-              {t(`unused.reason.${s.reason}`)}
+              {reasonLabel(t, s.reason)}
             </span>
           </div>
         ))}
@@ -55,12 +67,13 @@ export function UnusedReportPanel() {
             <Link
               to="/domains/$domain"
               params={{ domain: r.domain }}
+              search={{ app: r.app ?? undefined }}
               className="font-medium hover:underline"
             >
               {r.domain}
             </Link>
             <span className="text-muted-foreground">
-              {t(`unused.reason.${r.reason}`)}
+              {reasonLabel(t, r.reason)}
             </span>
           </div>
         ))}
