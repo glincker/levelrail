@@ -119,3 +119,21 @@ Token cost per mode and the budget tests.
 
 </Card>
 </CardGroup>
+
+## Hold over-budget actions for approval
+
+Each agent has an `on_exceed` setting next to its daily caps: `refuse` (default, the request gets a 429) or `hold`.
+Set it with `agents budget <id> --on-exceed hold` or `PUT /api/v1/agents/{id}/budget`.
+
+With `hold`, a deploy or delete past the cap does not run. It creates one entry in the normal deploy approvals queue and
+the call returns 202 with `approval_id` and a message. Repeating the call while it waits reuses the same approval. A person
+with the deploy ability (delete also needs write) approves or rejects it in the approvals queue. After an approval the agent
+retries the call once and it passes; the next retry past the cap is held again. Held, approved and denied each write an audit row.
+An agent token can never approve or reject, including its own hold.
+
+## Agent timeline and undo
+
+`agents timeline <id> [--since 24h] [--until ...] [--limit N] [--json]`, `GET /api/v1/agents/{id}/timeline` and the
+`list_agent_activity` MCP tool (`agent_id`) list what one agent did. A deploy, rollback, delete or config change carries a
+`risk` and, when a restore point or an earlier succeeded deploy is recorded, an `undo` call. Nothing is snapshotted for this.
+Config changes show risk but have no undo.

@@ -15,7 +15,7 @@ var Tree = map[string]*Node{
 	"link":             nil,
 	"commands":         {Subs: map[string]*Node{"search": nil}},
 	"mcp":              {Subs: map[string]*Node{"add": nil, "verify": nil}},
-	"agents":           {Subs: map[string]*Node{"list": nil, "show": nil, "create": nil, "token": nil, "suspend": nil, "resume": nil, "revoke": nil, "production": {Subs: map[string]*Node{"approve": nil, "remove": nil}}, "skills": {Subs: map[string]*Node{"install": nil, "list": nil}}}},
+	"agents":           {Subs: map[string]*Node{"list": nil, "show": nil, "create": nil, "token": nil, "suspend": nil, "resume": nil, "revoke": nil, "timeline": nil, "production": {Subs: map[string]*Node{"approve": nil, "remove": nil}}, "skills": {Subs: map[string]*Node{"install": nil, "list": nil}}}},
 	"up":               nil,
 	"open":             nil,
 	"next":             {Subs: map[string]*Node{"doctor": nil}},

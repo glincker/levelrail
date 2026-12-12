@@ -26,6 +26,9 @@ const (
 	// DeployApprovalActionReplay releases a deploy attempt parked as
 	// awaiting_approval; HeldAttemptID names it.
 	DeployApprovalActionReplay = "replay"
+	// DeployApprovalActionAgentHold parks an agent request that went over its daily cap;
+	// approving releases it for one retry of the same request.
+	DeployApprovalActionAgentHold = "agent_hold"
 )
 
 // Deploy approval statuses, DeployApproval.Status's valid values.
@@ -107,6 +110,12 @@ type DeployApproval struct {
 	HeldAttemptID string
 	// BatchID ties the approvals of one bulk environment promote together.
 	BatchID string
+	// HeldAgentID, HeldMethod and HeldPath name the over-cap agent request an agent_hold approval
+	// releases; HeldUsedAt is set once the agent retried it.
+	HeldAgentID string
+	HeldMethod  string
+	HeldPath    string
+	HeldUsedAt  string
 }
 
 // deployApprovalIDPrefix mirrors auditEntryIDPrefix's own "short,
@@ -135,14 +144,16 @@ func (db *DB) SaveDeployApproval(ctx context.Context, a DeployApproval) error {
 			requested_by_type, requested_by, requested_by_name,
 			approved_by_type, approved_by, approved_by_name, reason,
 			created_at, expires_at, decided_at, freeze_override, pull, include_env, promote_env,
-			requester_user_id, release_id, held_attempt_id, batch_id
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			requester_user_id, release_id, held_attempt_id, batch_id,
+			held_agent_id, held_method, held_path, held_used_at
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`, a.ID, a.ServiceName, a.SourceServiceName, a.EnvironmentID, a.Action, a.Image, a.Status,
 		a.RequestedByType, a.RequestedBy, a.RequestedByName,
 		a.ApprovedByType, a.ApprovedBy, a.ApprovedByName, a.Reason,
 		a.CreatedAt, a.ExpiresAt, a.DecidedAt, a.FreezeOverride, a.Pull, a.IncludeEnv, a.PromoteEnv,
 		sql.NullString{String: a.RequesterUserID, Valid: a.RequesterRecorded},
-		sql.NullString{String: a.ReleaseID, Valid: a.ReleaseID != ""}, a.HeldAttemptID, a.BatchID)
+		sql.NullString{String: a.ReleaseID, Valid: a.ReleaseID != ""}, a.HeldAttemptID, a.BatchID,
+		a.HeldAgentID, a.HeldMethod, a.HeldPath, a.HeldUsedAt)
 	if err != nil {
 		return fmt.Errorf("store: save deploy approval %q: %w", a.ID, err)
 	}
@@ -267,7 +278,8 @@ const deployApprovalSelect = `
 		requested_by_type, requested_by, requested_by_name,
 		approved_by_type, approved_by, approved_by_name, reason,
 		created_at, expires_at, decided_at, freeze_override, pull, include_env, promote_env,
-		requester_user_id, release_id, held_attempt_id, batch_id
+		requester_user_id, release_id, held_attempt_id, batch_id,
+		held_agent_id, held_method, held_path, held_used_at
 	FROM deploy_approvals
 `
 
@@ -283,8 +295,37 @@ func scanDeployApproval(s rowScanner) (DeployApproval, error) {
 		&a.ApprovedByType, &a.ApprovedBy, &a.ApprovedByName, &a.Reason,
 		&a.CreatedAt, &a.ExpiresAt, &a.DecidedAt, &a.FreezeOverride, &a.Pull, &a.IncludeEnv, &a.PromoteEnv,
 		&requester, &releaseID, &a.HeldAttemptID, &a.BatchID,
+		&a.HeldAgentID, &a.HeldMethod, &a.HeldPath, &a.HeldUsedAt,
 	)
 	a.ReleaseID = releaseID.String
 	a.RequesterUserID, a.RequesterRecorded = requester.String, requester.Valid
 	return a, err
+}
+
+// FindPendingAgentHold returns the pending hold of this agent for this exact request, so a retry
+// while it waits reuses one approval instead of piling up another.
+func (db *DB) FindPendingAgentHold(ctx context.Context, agentID, method, path, now string) (DeployApproval, bool, error) {
+	row := db.QueryRowContext(ctx, deployApprovalSelect+`WHERE action = ? AND status = ? AND held_agent_id = ? AND held_method = ? AND held_path = ? AND expires_at > ? ORDER BY created_at LIMIT 1`,
+		DeployApprovalActionAgentHold, DeployApprovalStatusPending, agentID, method, path, now)
+	a, err := scanDeployApproval(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return DeployApproval{}, false, nil
+	}
+	if err != nil {
+		return DeployApproval{}, false, fmt.Errorf("store: find pending agent hold: %w", err)
+	}
+	return a, true, nil
+}
+
+// UseApprovedAgentHold marks one approved, unexpired hold for this exact request as used and reports
+// whether there was one. The single UPDATE keeps two racing retries from sharing one approval.
+func (db *DB) UseApprovedAgentHold(ctx context.Context, agentID, method, path, now string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
+	res, err := db.ExecContext(ctx, `
+		UPDATE deploy_approvals SET held_used_at = ?
+		WHERE id = (SELECT id FROM deploy_approvals
+			WHERE action = ? AND status = ? AND held_used_at = '' AND held_agent_id = ? AND held_method = ? AND held_path = ? AND expires_at > ?
+			ORDER BY created_at LIMIT 1) AND held_used_at = ''
+	`, now, DeployApprovalActionAgentHold, DeployApprovalStatusApproved, agentID, method, path, now)
+	return deployApprovalAffected(res, err, "use agent hold", agentID)
 }

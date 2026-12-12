@@ -299,14 +299,20 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 	}
 	status := http.StatusForbidden
 	if allowed {
-		if reason, err = rt.agentBudgetRefusal(ctx, rec, newAgentRequest(r, required)); err != nil {
-			rt.internalError(w, "api: agent budget check failed", err, slog.String("token_id", rec.ID))
+		verdict, berr := rt.agentBudgetRefusal(ctx, rec, newAgentRequest(r, required))
+		if berr != nil {
+			rt.internalError(w, "api: agent budget check failed", berr, slog.String("token_id", rec.ID))
 			return true
 		}
-		if reason == "" {
+		if verdict.Held != nil {
+			rt.recordAudit(withAgentName(ctx, rec.AgentName), r, required, "token", rec.ID, rec.Name, http.StatusAccepted)
+			writeJSON(w, http.StatusAccepted, newHeldActionResponse(*verdict.Held))
+			return true
+		}
+		if verdict.Reason == "" {
 			return false
 		}
-		status = http.StatusTooManyRequests
+		reason, status = verdict.Reason, http.StatusTooManyRequests
 	}
 	rt.recordAudit(withAgentName(ctx, rec.AgentName), r, required, "token", rec.ID, rec.Name, status)
 	writeError(w, status, reason)

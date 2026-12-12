@@ -20,13 +20,21 @@ type AgentBudget struct {
 	MaxDeletesPerDay int
 	UsedDeploys      int
 	UsedDeletes      int
+	// OnExceed is what happens to an action past its cap: refuse (default) or hold for approval.
+	OnExceed string
 }
+
+// Agent over-cap behaviours.
+const (
+	AgentOnExceedRefuse = "refuse"
+	AgentOnExceedHold   = "hold"
+)
 
 // GetAgentBudget returns the caps and the counts for the given UTC day.
 func (db *DB) GetAgentBudget(ctx context.Context, id, day string) (AgentBudget, error) {
 	// ref: de0b998b355d
 	var b AgentBudget
-	err := db.QueryRowContext(ctx, `SELECT max_deploys_per_day, max_deletes_per_day FROM agents WHERE id = ?`, id).Scan(&b.MaxDeploysPerDay, &b.MaxDeletesPerDay)
+	err := db.QueryRowContext(ctx, `SELECT max_deploys_per_day, max_deletes_per_day, on_exceed FROM agents WHERE id = ?`, id).Scan(&b.MaxDeploysPerDay, &b.MaxDeletesPerDay, &b.OnExceed)
 	if errors.Is(err, sql.ErrNoRows) {
 		return AgentBudget{}, ErrAgentNotFound
 	}
@@ -87,4 +95,19 @@ func (db *DB) ConsumeAgentAction(ctx context.Context, id, day, kind string, limi
 		_, _ = db.ExecContext(ctx, `DELETE FROM agent_action_counts WHERE agent_id = ? AND day < ?`, id, day)
 	}
 	return n > 0, nil
+}
+
+// SetAgentOnExceed stores what happens to an action past the agent's cap.
+func (db *DB) SetAgentOnExceed(ctx context.Context, id, onExceed string) error {
+	if onExceed != AgentOnExceedRefuse && onExceed != AgentOnExceedHold {
+		return fmt.Errorf("store: on_exceed must be %q or %q", AgentOnExceedRefuse, AgentOnExceedHold)
+	}
+	res, err := db.ExecContext(ctx, `UPDATE agents SET on_exceed = ? WHERE id = ?`, onExceed, id)
+	if err != nil {
+		return fmt.Errorf("store: set agent on_exceed %q: %w", id, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrAgentNotFound
+	}
+	return nil
 }

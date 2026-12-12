@@ -4592,6 +4592,9 @@ func auditLogQuery(opts ListAuditLogOptions) url.Values {
 	if opts.Agent != "" {
 		q.Set("agent", opts.Agent)
 	}
+	if opts.AgentID != "" {
+		q.Set("agent_id", opts.AgentID)
+	}
 	if opts.Resource != "" {
 		q.Set("resource", opts.Resource)
 	}

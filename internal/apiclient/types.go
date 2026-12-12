@@ -4381,6 +4381,7 @@ type ListAuditLogOptions struct {
 	Search     string // case-insensitive substring across actor, ability, method, path, remote addr
 	FailedOnly bool   // only entries with status_code >= 400
 	Agent      string // only entries made with a token labeled with this agent name
+	AgentID    string // only entries made with this agent's tokens
 	Resource   string // "domain:<name>", "zone:<name>" or "app:<name>"
 	Actions    string // comma separated action prefixes, e.g. "dns_record.,domain."
 	Since      string // RFC3339, inclusive lower bound on created_at

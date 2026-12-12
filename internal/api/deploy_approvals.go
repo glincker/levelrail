@@ -305,6 +305,13 @@ func (rt *Router) loadDecidableApprovalAs(ctx context.Context, id, deciderType, 
 	if deciderType == a.RequestedByType && deciderID == a.RequestedBy {
 		return store.DeployApproval{}, errSameApprover
 	}
+	if err := rt.checkHoldDecider(ctx, a, deciderType, deciderID); err != nil {
+		return store.DeployApproval{}, err
+	}
+	if a.Action == store.DeployApprovalActionAgentHold {
+		// The agent's own owner may release it: the gate is the cap, not a second person.
+		return a, nil
+	}
 	reqHuman := a.RequesterUserID
 	if !a.RequesterRecorded {
 		reqHuman, err = rt.approvalHuman(ctx, a.RequestedByType, a.RequestedBy)
@@ -381,6 +388,10 @@ func (rt *Router) handleApproveDeployApproval(w http.ResponseWriter, r *http.Req
 		return
 	}
 
+	if a.Action == store.DeployApprovalActionAgentHold && a.Image == store.AgentActionDelete && !rt.callerHasAbility(r, AbilityWrite) {
+		writeError(w, http.StatusForbidden, "releasing a held delete needs the write ability")
+		return
+	}
 	deciderType, deciderID, deciderName, _ := rt.currentActor(r)
 	resp, err := rt.applyAndDecideApproval(r.Context(), a, deciderType, deciderID, deciderName)
 	if err != nil {
@@ -464,6 +475,9 @@ func (rt *Router) releaseApprovalClaim(ctx context.Context, id, claimedAt, why s
 
 // applyClaimedApproval runs a's gated change; the caller holds its claim.
 func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApproval) (deployApprovalDecisionResponse, error) {
+	if a.Action == store.DeployApprovalActionAgentHold {
+		return rt.applyHeldAgentApproval(ctx, a)
+	}
 	if a.Action == store.DeployApprovalActionMoveApp || a.Action == store.DeployApprovalActionMoveDatabase {
 		return rt.applyMoveApproval(ctx, a)
 	}
@@ -647,6 +661,9 @@ func (rt *Router) rejectApproval(ctx context.Context, id, deciderType, deciderID
 	final, err := rt.deployApprovals.GetDeployApproval(ctx, id)
 	if err != nil {
 		return deployApprovalResource{}, fmt.Errorf("api: reject deploy approval: reload failed: %w", err)
+	}
+	if final.Action == store.DeployApprovalActionAgentHold {
+		rt.auditSystemEvent(ctx, "agent:"+final.RequestedByName, "agent.action.denied", fmt.Sprintf("%s %s denied by %s (%s)", final.HeldMethod, final.HeldPath, deciderName, id))
 	}
 	why := "Rejected"
 	if reason != "" {

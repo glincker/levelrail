@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2816 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2817 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1375,6 +1375,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/agents/{id}/resume", Ability: "Session", Group: "Other", Handler: "handleResumeAgent", Description: ""},
 	{Method: "POST", Path: "/api/v1/agents/{id}/revoke", Ability: "Session", Group: "Other", Handler: "handleRevokeAgent", Description: ""},
 	{Method: "POST", Path: "/api/v1/agents/{id}/suspend", Ability: "Session", Group: "Other", Handler: "handleSuspendAgent", Description: ""},
+	{Method: "GET", Path: "/api/v1/agents/{id}/timeline", Ability: "Session", Group: "Other", Handler: "handleGetAgentTimeline", Description: "Returns everything one agent did, newest first, with an undo for each risky action that has one."},
 	{Method: "POST", Path: "/api/v1/agents/{id}/token", Ability: "Session", Group: "Other", Handler: "handleIssueAgentToken", Description: ""},
 	{Method: "GET", Path: "/api/v1/ai/sessions", Ability: "AbilityRoot", Group: "Other", Handler: "handleListAIChatSessions", Description: ""},
 	{Method: "POST", Path: "/api/v1/ai/sessions", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateAIChatSession", Description: "AI assistant chat sessions (ai_chat.go): AbilityRoot throughout, not a lower tier, because a confirmed message can execute any mutating tool the platform exposes (deploy, rollback, restart, and so on) once a human approves it, the same blast radius as the scoped token itself would need to reach those actions directly."},

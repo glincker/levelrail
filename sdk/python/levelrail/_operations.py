@@ -956,6 +956,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetAgent": Operation("GET", "/api/v1/agents/{id}", False, False),
     "handleGetAgentBudget": Operation("GET", "/api/v1/agents/{id}/budget", False, False),
     "handleGetAgentSignIn": Operation("GET", "/api/v1/agents/sign-in/requests/{user_code}", False, False),
+    "handleGetAgentTimeline": Operation("GET", "/api/v1/agents/{id}/timeline", False, False),
     "handleGetAlertDefaultsSettings": Operation("GET", "/api/v1/alert-defaults/settings", False, False),
     "handleGetAnalysisReport": Operation("GET", "/api/v1/analysis/reports/{id}", False, False),
     "handleGetApp": Operation("GET", "/api/v1/apps/{name}", False, False),

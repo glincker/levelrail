@@ -18,6 +18,7 @@ type AgentBudgetStore interface {
 	GetAgentBudget(ctx context.Context, id, day string) (store.AgentBudget, error)
 	SetAgentBudget(ctx context.Context, id string, maxDeploys, maxDeletes int) error
 	ConsumeAgentAction(ctx context.Context, id, day, kind string, limit int) (bool, error)
+	SetAgentOnExceed(ctx context.Context, id, onExceed string) error
 }
 
 type agentBudgetResource struct {
@@ -27,11 +28,22 @@ type agentBudgetResource struct {
 	UsedDeletes      int    `json:"used_deletes"`
 	Day              string `json:"day"`
 	ResetsAt         string `json:"resets_at"`
+	// OnExceed is refuse (answer 429) or hold (park the request as an approval).
+	OnExceed string `json:"on_exceed"`
 }
 
 type agentBudgetRequest struct {
 	MaxDeploysPerDay int `json:"max_deploys_per_day"`
 	MaxDeletesPerDay int `json:"max_deletes_per_day"`
+	// OnExceed is optional: empty keeps the current choice.
+	OnExceed string `json:"on_exceed,omitempty"`
+}
+
+// agentBudgetVerdict is the outcome of counting one agent action: allowed (zero value),
+// refused with a reason, or held as the approval named in Held.
+type agentBudgetVerdict struct {
+	Reason string
+	Held   *store.DeployApproval
 }
 
 // agentDeployRoutes are the changes that count as one deploy against an agent's daily cap.
@@ -61,19 +73,19 @@ func (rt *Router) agentBudgets() (AgentBudgetStore, bool) {
 	return b, ok
 }
 
-// agentBudgetRefusal counts a linked agent's deploy or delete and returns why it is held
-// once the day's cap is used up, or "" when it may proceed.
-func (rt *Router) agentBudgetRefusal(ctx context.Context, rec *store.APIToken, req agentRequest) (string, error) {
+// agentBudgetRefusal counts a linked agent's deploy or delete. Past the day's cap it refuses, or
+// holds the request for approval when the agent is set to hold; an approved hold lets one retry through.
+func (rt *Router) agentBudgetRefusal(ctx context.Context, rec *store.APIToken, req agentRequest) (agentBudgetVerdict, error) {
 	kind := agentActionKind(req)
 	budgets, ok := rt.agentBudgets()
 	if kind == "" || rec.AgentID == "" || !ok {
-		return "", nil
+		return agentBudgetVerdict{}, nil
 	}
 	now := time.Now()
 	day := agentBudgetDay(now)
 	b, err := budgets.GetAgentBudget(ctx, rec.AgentID, day)
 	if err != nil {
-		return "", fmt.Errorf("api: read agent budget: %w", err)
+		return agentBudgetVerdict{}, fmt.Errorf("api: read agent budget: %w", err)
 	}
 	limit := b.MaxDeploysPerDay
 	if kind == store.AgentActionDelete {
@@ -81,12 +93,51 @@ func (rt *Router) agentBudgetRefusal(ctx context.Context, rec *store.APIToken, r
 	}
 	allowed, err := budgets.ConsumeAgentAction(ctx, rec.AgentID, day, kind, limit)
 	if err != nil {
-		return "", fmt.Errorf("api: count agent action: %w", err)
+		return agentBudgetVerdict{}, fmt.Errorf("api: count agent action: %w", err)
 	}
 	if allowed {
-		return "", nil
+		return agentBudgetVerdict{}, nil
 	}
-	return fmt.Sprintf("this agent reached its daily cap of %d %ss: its owner can raise the cap or wait until 00:00 UTC", limit, kind), nil
+	if b.OnExceed == store.AgentOnExceedHold && rt.deployApprovals != nil {
+		return rt.holdOrRelease(ctx, rec, req, kind, limit)
+	}
+	return agentBudgetVerdict{Reason: fmt.Sprintf("this agent reached its daily cap of %d %ss: its owner can raise the cap or wait until 00:00 UTC", limit, kind)}, nil
+}
+
+// holdOrRelease lets an approved hold through once, reuses a pending one, or parks a new one.
+func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req agentRequest, kind string, limit int) (agentBudgetVerdict, error) {
+	now := store.FormatAuditTime(time.Now())
+	used, err := rt.deployApprovals.UseApprovedAgentHold(ctx, rec.AgentID, req.Method, req.Path, now)
+	if err != nil || used {
+		return agentBudgetVerdict{}, err
+	}
+	if pending, found, err := rt.deployApprovals.FindPendingAgentHold(ctx, rec.AgentID, req.Method, req.Path, now); err != nil || found {
+		return agentBudgetVerdict{Held: &pending}, err
+	}
+	id, err := store.NewDeployApprovalID()
+	if err != nil {
+		return agentBudgetVerdict{}, fmt.Errorf("api: hold agent action: %w", err)
+	}
+	human, err := rt.approvalHuman(ctx, store.PrincipalTypeToken, rec.ID)
+	if err != nil {
+		return agentBudgetVerdict{}, fmt.Errorf("api: hold agent action: resolve requester: %w", err)
+	}
+	t := time.Now().UTC()
+	a := store.DeployApproval{
+		ID: id, ServiceName: req.ResourceName, Action: store.DeployApprovalActionAgentHold, Image: kind,
+		Status:          store.DeployApprovalStatusPending,
+		RequestedByType: store.PrincipalTypeToken, RequestedBy: rec.ID, RequestedByName: rec.Name,
+		RequesterUserID: human, RequesterRecorded: true,
+		CreatedAt: store.FormatAuditTime(t), ExpiresAt: store.FormatAuditTime(t.Add(rt.effectiveDeployApprovalTTL())),
+		Reason:      fmt.Sprintf("over the daily cap of %d %ss", limit, kind),
+		HeldAgentID: rec.AgentID, HeldMethod: req.Method, HeldPath: req.Path,
+	}
+	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
+		return agentBudgetVerdict{}, fmt.Errorf("api: hold agent action: %w", err)
+	}
+	rt.notifyApprovalRequested(ctx, a)
+	rt.auditSystemEvent(ctx, "agent:"+rec.AgentName, "agent.action.held", fmt.Sprintf("%s %s held as %s", req.Method, req.Path, id))
+	return agentBudgetVerdict{Held: &a}, nil
 }
 
 func agentBudgetResourceFor(b store.AgentBudget, now time.Time) agentBudgetResource {
@@ -94,7 +145,7 @@ func agentBudgetResourceFor(b store.AgentBudget, now time.Time) agentBudgetResou
 	return agentBudgetResource{
 		MaxDeploysPerDay: b.MaxDeploysPerDay, MaxDeletesPerDay: b.MaxDeletesPerDay,
 		UsedDeploys: b.UsedDeploys, UsedDeletes: b.UsedDeletes,
-		Day: agentBudgetDay(now), ResetsAt: next.Format(time.RFC3339),
+		Day: agentBudgetDay(now), ResetsAt: next.Format(time.RFC3339), OnExceed: b.OnExceed,
 	}
 }
 
@@ -121,6 +172,10 @@ func (rt *Router) handlePutAgentBudget(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "caps must be whole numbers of 0 or more")
 		return
 	}
+	if req.OnExceed != "" && req.OnExceed != store.AgentOnExceedRefuse && req.OnExceed != store.AgentOnExceedHold {
+		writeError(w, http.StatusBadRequest, "on_exceed must be refuse or hold")
+		return
+	}
 	a, ok := rt.loadAgentFor(w, r)
 	budgets, has := rt.agentBudgets()
 	if !ok || !has {
@@ -130,6 +185,12 @@ func (rt *Router) handlePutAgentBudget(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: set agent budget failed", err)
 		return
 	}
+	if req.OnExceed != "" {
+		if err := budgets.SetAgentOnExceed(r.Context(), a.ID, req.OnExceed); err != nil {
+			rt.internalError(w, "api: set agent on_exceed failed", err)
+			return
+		}
+	}
 	rt.auditAgent(r, auditAgentBudgetSet, *a, http.StatusOK)
 	now := time.Now()
 	b, err := budgets.GetAgentBudget(r.Context(), a.ID, agentBudgetDay(now))
@@ -138,4 +199,48 @@ func (rt *Router) handlePutAgentBudget(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, agentBudgetResourceFor(b, now))
+}
+
+// heldActionResponse is the 202 body an over-cap agent request gets when its agent is set to hold.
+type heldActionResponse struct {
+	Held       bool   `json:"held"`
+	ApprovalID string `json:"approval_id"`
+	Status     string `json:"status"`
+	Message    string `json:"message"`
+}
+
+func newHeldActionResponse(a store.DeployApproval) heldActionResponse {
+	return heldActionResponse{
+		Held: true, ApprovalID: a.ID, Status: a.Status,
+		Message: "not executed: the agent is over its daily cap, so this request waits for approval; once a person approves " + a.ID + ", send the same request again",
+	}
+}
+
+var errHoldNeedsPerson = &deployApprovalDecisionError{http.StatusForbidden, "a held agent action can only be decided by a signed in person or a non-agent API token, never by an agent or a chat channel"}
+
+// checkHoldDecider stops an agent token, or a chat actor, from deciding a held agent action.
+func (rt *Router) checkHoldDecider(ctx context.Context, a store.DeployApproval, deciderType, deciderID string) error {
+	if a.Action != store.DeployApprovalActionAgentHold {
+		return nil
+	}
+	switch deciderType {
+	case store.PrincipalTypeUser:
+		return nil
+	case store.PrincipalTypeToken:
+		rec, err := rt.tokens.GetAPITokenByID(ctx, deciderID)
+		if err != nil {
+			return fmt.Errorf("api: resolve hold decider: %w", err)
+		}
+		if rec.AgentName != "" || rec.AgentID != "" {
+			return errHoldNeedsPerson
+		}
+		return nil
+	}
+	return errHoldNeedsPerson
+}
+
+// applyHeldAgentApproval releases a hold: nothing runs here, the agent's retry of the same request is let through once.
+func (rt *Router) applyHeldAgentApproval(ctx context.Context, a store.DeployApproval) (deployApprovalDecisionResponse, error) {
+	rt.auditSystemEvent(ctx, "agent:"+a.RequestedByName, "agent.action.approved", fmt.Sprintf("%s %s released by %s (%s)", a.HeldMethod, a.HeldPath, a.ApprovedByName, a.ID))
+	return deployApprovalDecisionResponse{}, nil
 }

@@ -39,6 +39,7 @@ export const operations = {
   handleResumeAgent: ["POST","/api/v1/agents/{id}/resume",1,0],
   handleRevokeAgent: ["POST","/api/v1/agents/{id}/revoke",1,0],
   handleSuspendAgent: ["POST","/api/v1/agents/{id}/suspend",1,0],
+  handleGetAgentTimeline: ["GET","/api/v1/agents/{id}/timeline",0,0],
   handleIssueAgentToken: ["POST","/api/v1/agents/{id}/token",1,0],
   handleListAIChatSessions: ["GET","/api/v1/ai/sessions",0,0],
   handleCreateAIChatSession: ["POST","/api/v1/ai/sessions",1,0],

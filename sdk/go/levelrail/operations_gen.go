@@ -948,6 +948,7 @@ var Operations = map[string]Operation{
 	"handleGetAgent":                           {Method: "GET", Path: "/api/v1/agents/{id}", HasBody: false, Stream: false},
 	"handleGetAgentBudget":                     {Method: "GET", Path: "/api/v1/agents/{id}/budget", HasBody: false, Stream: false},
 	"handleGetAgentSignIn":                     {Method: "GET", Path: "/api/v1/agents/sign-in/requests/{user_code}", HasBody: false, Stream: false},
+	"handleGetAgentTimeline":                   {Method: "GET", Path: "/api/v1/agents/{id}/timeline", HasBody: false, Stream: false},
 	"handleGetAlertDefaultsSettings":           {Method: "GET", Path: "/api/v1/alert-defaults/settings", HasBody: false, Stream: false},
 	"handleGetAnalysisReport":                  {Method: "GET", Path: "/api/v1/analysis/reports/{id}", HasBody: false, Stream: false},
 	"handleGetApp":                             {Method: "GET", Path: "/api/v1/apps/{name}", HasBody: false, Stream: false},

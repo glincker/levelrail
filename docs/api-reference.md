@@ -3045,6 +3045,7 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/agents/{id}/budget | Session | handlePutAgentBudget |
 | GET | /api/v1/doctor/host-readiness | AbilityRoot | handleDoctorHostReadiness |
 | GET | /api/v1/unused-report | AbilityRead | handleUnusedReport |
+| GET | /api/v1/agents/{id}/timeline | Session | handleGetAgentTimeline |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

@@ -241,6 +241,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"DELETE /api/v1/auth/passkeys/{id}":                                                     "caller-owned or auth-only resource",
 	"GET /api/v1/agents/{id}":                                                               "caller-owned or auth-only resource: handleGetAgent",
 	"GET /api/v1/agents/{id}/budget":                                                        "root or owner session only: handleGetAgentBudget",
+	"GET /api/v1/agents/{id}/timeline":                                                      "root or owner session only: handleGetAgentTimeline",
 	"PUT /api/v1/agents/{id}/budget":                                                        "root or owner session only: handlePutAgentBudget",
 	"POST /api/v1/agents/{id}/production":                                                   "caller-owned or auth-only resource: handleAgentProduction",
 	"POST /api/v1/agents/{id}/resume":                                                       "caller-owned or auth-only resource: handleResumeAgent",
