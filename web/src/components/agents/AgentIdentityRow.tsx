@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { RelativeTime } from '../kit'
 import {
   AGENT_CLIENT_KINDS,
@@ -8,6 +10,7 @@ import {
   type AgentStatus,
 } from '../../queries/agentIdentities'
 import { TOKEN_ABILITY_BADGE_VARIANT } from '../../types/token'
+import { AgentTimeline } from './AgentTimeline'
 import { AgentBudgetControl } from './AgentBudgetControl'
 import { AgentIdentityActions, type AgentViewer } from './AgentIdentityActions'
 
@@ -38,6 +41,7 @@ export function AgentIdentityRow({
   apiURL: string
 }>) {
   const { t } = useTranslation('agentIdentities')
+  const [showTimeline, setShowTimeline] = useState(false)
   const kind = AGENT_CLIENT_KINDS.find((k) => k === agent.client_kind)
   const waiting =
     agent.status === 'active' &&
@@ -106,6 +110,17 @@ export function AgentIdentityRow({
         </div>
         {agent.status === 'active' ? (
           <AgentBudgetControl agentId={agent.id} />
+        ) : null}
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-expanded={showTimeline}
+          onClick={() => setShowTimeline((v) => !v)}
+        >
+          {t('timeline.toggle')}
+        </Button>
+        {showTimeline ? (
+          <AgentTimeline agentId={agent.id} name={agent.name} />
         ) : null}
         {waiting ? (
           <p className="text-xs text-muted-foreground">

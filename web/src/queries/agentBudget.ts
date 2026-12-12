@@ -9,6 +9,14 @@ export interface AgentBudget {
   used_deletes: number
   day: string
   resets_at: string
+  on_exceed: AgentOnExceed
+}
+
+export const AGENT_ON_EXCEED = ['refuse', 'hold'] as const
+export type AgentOnExceed = (typeof AGENT_ON_EXCEED)[number]
+
+export function isAgentOnExceed(v: unknown): v is AgentOnExceed {
+  return AGENT_ON_EXCEED.some((o) => o === v)
 }
 
 export const agentBudgetKeys = {
@@ -41,6 +49,7 @@ export function useSetAgentBudget(id: string) {
     fn: async (caps: {
       max_deploys_per_day: number
       max_deletes_per_day: number
+      on_exceed?: AgentOnExceed
     }): Promise<AgentBudget> => {
       const res = await fetch(path(id), {
         method: 'PUT',

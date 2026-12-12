@@ -14,6 +14,8 @@ import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { DeployApprovalStatusBadge } from '@/components/deploy/DeployApprovalStatusBadge'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { isAgentHeld } from '../../lib/agentOperator'
 import {
   Select,
   SelectContent,
@@ -62,6 +64,27 @@ const STATUS_FILTER_VALUES = [
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
+}
+
+function RequestedBy({
+  approval,
+}: Readonly<{ approval: DeployApprovalResource }>) {
+  const { t } = useTranslation('agentIdentities')
+  if (!isAgentHeld(approval)) return <>{approval.requested_by_name}</>
+  return (
+    <span className="flex flex-col gap-0.5">
+      <span className="flex items-center gap-1.5">
+        {approval.requested_by_name}
+        <Badge variant="warning">{t('held.label')}</Badge>
+      </span>
+      <span className="text-xs text-muted-foreground">
+        {t('held.context', {
+          agent: approval.requested_by_name,
+          reason: approval.reason,
+        })}
+      </span>
+    </span>
+  )
 }
 
 const COLUMNS: ResponsiveColumn<DeployApprovalResource>[] = [
@@ -117,7 +140,7 @@ const COLUMNS: ResponsiveColumn<DeployApprovalResource>[] = [
     id: 'requestedBy',
     header: 'Requested by',
     priority: 3,
-    cell: (a) => a.requested_by_name,
+    cell: (a) => <RequestedBy approval={a} />,
   },
   {
     id: 'created',
