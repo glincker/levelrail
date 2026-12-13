@@ -156,3 +156,28 @@ func TestDeriveSignInRecovery(t *testing.T) {
 		})
 	}
 }
+
+func TestConnectNodeStep(t *testing.T) {
+	cases := []struct {
+		name  string
+		nodes int
+		want  State
+	}{
+		{"only the control plane host", 0, StateTodo},
+		{"one remote node joined", 1, StateDone},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			g := Derive(Input{RemoteNodes: c.nodes})
+			for _, s := range g.Steps {
+				if s.ID == StepConnectNode {
+					if s.State != c.want || !s.Optional || s.Href != "/nodes" {
+						t.Fatalf("step = %+v, want state %s", s, c.want)
+					}
+					return
+				}
+			}
+			t.Fatal("connect_node step missing")
+		})
+	}
+}

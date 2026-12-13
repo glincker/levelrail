@@ -51,7 +51,7 @@ type BetaFeatureStore interface {
 }
 
 // LoadBetaFeatures applies stored Settings switches at startup; a feature never
-// switched in Settings follows the active server profile.
+// switched in Settings follows the active server profile or its default.
 func LoadBetaFeatures(ctx context.Context, s BetaFeatureStore) error {
 	stored, err := s.ListBetaFeatures(ctx)
 	if err != nil {
@@ -64,7 +64,7 @@ func LoadBetaFeatures(ctx context.Context, s BetaFeatureStore) error {
 	for _, f := range experimental.All() {
 		on, chosen := stored[string(f)]
 		if !chosen {
-			on = slices.Contains(byProfile, f) || (experimental.EnvSeedsOnly(f) && experimental.EnabledByEnv(f))
+			on = slices.Contains(byProfile, f) || (experimental.EnvSeedsOnly(f) && experimental.EnabledByEnv(f)) || experimental.DefaultOn(f)
 		}
 		experimental.ApplyAtBoot(f, on)
 	}

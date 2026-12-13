@@ -2,9 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ExternalLinkGlassIcon, GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { useAppNetwork } from '../queries/appNetwork'
-import { BetaBadge } from './BetaBadge'
 import { DnsProviderPicker } from './DnsProviderPicker'
-import { FREE_PROVIDER_HOST } from '../lib/freeDnsHost'
 import { FallbackBetaNote } from './FallbackBetaNote'
 
 /** AutomaticDomainRow shows the zero-config hostname Levelrail assigned, so the Domains page agrees with the Overview. */
@@ -24,9 +22,6 @@ export function AutomaticDomainRow({ appName }: { appName: string }) {
         />
         <span className="font-mono text-foreground">{host}</span>
         <Badge variant="muted">{t('automaticDomain.badge')}</Badge>
-        {FREE_PROVIDER_HOST.test(host) ? (
-          <BetaBadge hint={t('automaticDomain.betaHint')} />
-        ) : null}
         <a
           href={url}
           target="_blank"

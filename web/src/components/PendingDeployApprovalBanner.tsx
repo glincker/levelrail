@@ -12,6 +12,7 @@ import {
 import { ApiError } from '../lib/apiError'
 import { digestOfImage, unpinnedImage } from '../lib/imageDigest'
 import { PinnedDigestBadge } from './PinnedDigestBadge'
+import { PromoteVulnNotice } from './PromoteVulnNotice'
 import { canDecideApproval } from '../lib/deployApprovalStatus'
 
 // PendingDeployApprovalBanner surfaces a blocked deploy/promote directly
@@ -129,6 +130,9 @@ export function PendingDeployApprovalBanner({ appName }: { appName: string }) {
               name: approval.requested_by_name,
             })}
           </p>
+          {approval.vulnerabilities ? (
+            <PromoteVulnNotice vuln={approval.vulnerabilities} />
+          ) : null}
           {(approval.approvals_required ?? 0) > 1 ? (
             <p className="text-muted-foreground">
               {t('approvalBanner.progress', {

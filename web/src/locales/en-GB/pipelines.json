@@ -4,5 +4,14 @@
     "empty": "This run stored no artefacts. Add artifacts: [path] to a job to keep its output for later jobs and for download.",
     "emptyTitle": "No artefacts",
     "loadFailed": "Artefacts could not be loaded"
+  },
+  "definitionGraph": {
+    "title": "Job graph",
+    "description": "Read only view of the jobs in this file and what each one needs. Edit the YAML above to change it.",
+    "needs": "Needs",
+    "noDeps": "No dependencies",
+    "stage": "Stage",
+    "steps": "Steps",
+    "empty": "Add a job to see the graph."
   }
 }

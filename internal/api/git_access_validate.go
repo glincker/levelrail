@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"github.com/glincker/levelrail/internal/gitsshkey"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -85,8 +86,8 @@ func (rt *Router) handleValidateGitSourceAccess(w http.ResponseWriter, r *http.R
 		return
 	}
 	res := gitAccessResult{Checks: []gitAccessCheck{}, Branch: gs.Branch}
-	if err := build.ValidatePublicRepoURL(gs.RepoURL); err != nil {
-		res.fail("repo_url", "the repository URL is not a valid https or git URL", gitAccessFix{
+	if err := validateGitAccessRepoURL(gs.RepoURL); err != nil {
+		res.fail("repo_url", "the repository URL is not a valid https or ssh URL", gitAccessFix{
 			Kind: fixit.KindManual, Code: gitFixBadRepoURL, Hint: "Edit the repository URL in the git source and use an https URL."})
 		res.add("credential", gitCheckSkip, "skipped")
 		res.add("access", gitCheckSkip, "skipped")
@@ -118,6 +119,15 @@ func (rt *Router) handleValidateGitSourceAccess(w http.ResponseWriter, r *http.R
 	res.add("access", gitCheckPass, "the branch was read with this credential")
 	res.OK = true
 	writeJSON(w, http.StatusOK, res)
+}
+
+// validateGitAccessRepoURL accepts http(s) URLs and ssh forms (ssh://, user@host:path) with a valid host.
+func validateGitAccessRepoURL(repoURL string) error {
+	if gitsshkey.IsSSHURL(repoURL) {
+		_, err := gitsshkey.Host(repoURL)
+		return err
+	}
+	return build.ValidatePublicRepoURL(repoURL)
 }
 
 func (rt *Router) gitAccessCredential(ctx context.Context, name, repoURL string) (token, kind string) {

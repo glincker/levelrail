@@ -81,6 +81,11 @@
       "title": "Aktuelles Backup verlangen",
       "hint": "Apps mit Volume oder angehängter Datenbank brauchen ein erfolgreiches Backup innerhalb des Zeitfensters. Stunden leer lassen für den Serverstandard.",
       "placeholder": "24"
+    },
+    "require_proven_restore": {
+      "title": "Nachgewiesene Wiederherstellung verlangen",
+      "hint": "Apps mit Volume oder angehängter Datenbank brauchen innerhalb des Zeitfensters einen bestandenen Wiederherstellungs-Drill. Stunden leer lassen, um den Serverstandard zu nutzen.",
+      "placeholder": "168"
     }
   },
   "save": "Richtlinie speichern",

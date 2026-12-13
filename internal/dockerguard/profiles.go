@@ -108,6 +108,7 @@ const (
 	scopeContainer
 	scopeExec
 	scopeCreate
+	scopeSandbox
 )
 
 type profileEndpoint struct {
@@ -134,6 +135,7 @@ var profileAllowlist = []profileEndpoint{
 	{http.MethodPost, "/containers/*/start", scopeContainer, bodyNone, true},
 	{http.MethodPost, "/containers/*/stop", scopeContainer, bodyNone, true},
 	{http.MethodPost, "/containers/*/restart", scopeContainer, bodyNone, true},
+	{http.MethodDelete, "/containers/*", scopeSandbox, bodyNone, true},
 	{http.MethodPost, "/containers/*/exec", scopeContainer, bodyExecCreate, true},
 	{http.MethodPost, "/exec/*/start", scopeExec, bodyNone, true},
 	{http.MethodPost, "/exec/*/resize", scopeExec, bodyNone, true},
@@ -252,6 +254,14 @@ func (g *ProfileGuard) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			g.deny(w, RuleProfileScope, "container is not part of this project")
 			return
 		}
+	case scopeSandbox:
+		if !g.ownsSandbox(r.Context(), segs[1]) {
+			g.deny(w, RuleProfileScope, "only sandbox containers created through this socket can be removed")
+			return
+		}
+		q := r.URL.Query()
+		q.Del("link")
+		r.URL.RawQuery = q.Encode()
 	case scopeExec:
 		if !g.ownsExec(r.Context(), segs[1]) {
 			g.deny(w, RuleProfileScope, "exec is not part of this project")
@@ -330,6 +340,19 @@ func (g *ProfileGuard) ownsContainer(ctx context.Context, ref string) bool {
 		return info.Config.Labels[g.spec.LabelKey] != ""
 	}
 	return info.Config.Labels[g.spec.LabelKey] == g.spec.Project
+}
+
+// ownsSandbox is stricter than ownsContainer: the app's own services carry the
+// project label too, so removal also needs the name prefix create enforces.
+func (g *ProfileGuard) ownsSandbox(ctx context.Context, ref string) bool {
+	var info struct {
+		Name   string
+		Config struct{ Labels map[string]string } `json:"Config"`
+	}
+	if !g.getJSON(ctx, "/containers/"+url.PathEscape(ref)+"/json", &info) {
+		return false
+	}
+	return info.Config.Labels[g.spec.LabelKey] == g.spec.Project && strings.HasPrefix(info.Name, "/"+g.spec.Service+"-dapi-")
 }
 
 // scopeCondition is the label filter every list and event call is pinned to.
@@ -440,10 +463,16 @@ func (s ProfileSpec) validateProfileCreate(req container.CreateRequest, names []
 	}
 	hc := req.HostConfig
 	if hc == nil {
-		return out
+		return append(out, violation(RuleProfileCreate, "HostConfig.NetworkMode must name this app's network"))
 	}
 	if !s.networkAllowed(string(hc.NetworkMode)) {
 		out = append(out, violation(RuleProfileCreate, "HostConfig.NetworkMode %q is not this app's network", hc.NetworkMode))
+	}
+	if len(hc.Links) > 0 {
+		out = append(out, violation(RuleProfileCreate, "HostConfig.Links is not allowed through a docker api grant"))
+	}
+	if hc.Runtime != "" {
+		out = append(out, violation(RuleProfileCreate, "HostConfig.Runtime is not allowed through a docker api grant"))
 	}
 	if len(hc.Binds) > 0 {
 		out = append(out, violation(RuleProfileCreate, "HostConfig.Binds is not allowed through a docker api grant"))
@@ -460,9 +489,6 @@ func (s ProfileSpec) validateProfileCreate(req container.CreateRequest, names []
 }
 
 func (s ProfileSpec) networkAllowed(name string) bool {
-	switch strings.ToLower(strings.TrimSpace(name)) {
-	case "", "default", "bridge":
-		return true
-	}
-	return name == s.Network
+	// Empty, default and bridge all mean the shared bridge, where another app's sandbox could be reached.
+	return name != "" && name == s.Network
 }

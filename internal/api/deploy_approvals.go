@@ -56,6 +56,12 @@ type deployApprovalResource struct {
 	// environment needs more than one distinct approver; omitted otherwise.
 	ApprovalsRequired int `json:"approvals_required,omitempty"`
 	ApprovalsReceived int `json:"approvals_received,omitempty"`
+	// HeldAgentID, HeldMethod and HeldPath show an approver which agent request a hold releases (never the body).
+	HeldAgentID string `json:"held_agent_id,omitempty"`
+	HeldMethod  string `json:"held_method,omitempty"`
+	HeldPath    string `json:"held_path,omitempty"`
+	// Vulnerabilities is why the vulnerability gate held a promote for review.
+	Vulnerabilities *promoteVuln `json:"vulnerabilities,omitempty"`
 }
 
 func toDeployApprovalResource(a store.DeployApproval) deployApprovalResource {
@@ -66,6 +72,7 @@ func toDeployApprovalResource(a store.DeployApproval) deployApprovalResource {
 		ApprovedByType: a.ApprovedByType, ApprovedBy: a.ApprovedBy, ApprovedByName: a.ApprovedByName,
 		Reason: a.Reason, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt, DecidedAt: a.DecidedAt,
 		FreezeOverride: a.FreezeOverride, Pull: a.Pull, IncludeEnv: a.IncludeEnv,
+		HeldAgentID: a.HeldAgentID, HeldMethod: a.HeldMethod, HeldPath: a.HeldPath,
 	}
 }
 
@@ -305,6 +312,13 @@ func (rt *Router) loadDecidableApprovalAs(ctx context.Context, id, deciderType, 
 	if deciderType == a.RequestedByType && deciderID == a.RequestedBy {
 		return store.DeployApproval{}, errSameApprover
 	}
+	if err := rt.checkHoldDecider(ctx, a, deciderType, deciderID); err != nil {
+		return store.DeployApproval{}, err
+	}
+	if a.Action == store.DeployApprovalActionAgentHold {
+		// The agent's own owner may release it: the gate is the cap, not a second person.
+		return a, nil
+	}
 	reqHuman := a.RequesterUserID
 	if !a.RequesterRecorded {
 		reqHuman, err = rt.approvalHuman(ctx, a.RequestedByType, a.RequestedBy)
@@ -363,6 +377,10 @@ func (rt *Router) loadDecidableApproval(w http.ResponseWriter, r *http.Request, 
 		rt.writeApprovalDecideError(w, "api: load deploy approval failed", id, err)
 		return store.DeployApproval{}, false
 	}
+	if a.Action == store.DeployApprovalActionAgentHold && !rt.heldDeciderAllowed(r, a) {
+		rt.writeApprovalDecideError(w, "api: load deploy approval failed", id, errHoldNeedsOwner)
+		return store.DeployApproval{}, false
+	}
 	return a, true
 }
 
@@ -381,6 +399,10 @@ func (rt *Router) handleApproveDeployApproval(w http.ResponseWriter, r *http.Req
 		return
 	}
 
+	if a.Action == store.DeployApprovalActionAgentHold && a.Image == store.AgentActionDelete && !rt.callerHasAbility(r, AbilityWrite) {
+		writeError(w, http.StatusForbidden, "releasing a held delete needs the write ability")
+		return
+	}
 	deciderType, deciderID, deciderName, _ := rt.currentActor(r)
 	resp, err := rt.applyAndDecideApproval(r.Context(), a, deciderType, deciderID, deciderName)
 	if err != nil {
@@ -430,6 +452,10 @@ func (rt *Router) applyAndDecideApproval(ctx context.Context, a store.DeployAppr
 		// Deploy the digest every approver saw, not whatever the tag points at now.
 		a.Image = gate.image
 	}
+	if a.Action == store.DeployApprovalActionAgentHold {
+		// The audit of a release names who released it, which only the claim knows.
+		a.ApprovedByType, a.ApprovedBy, a.ApprovedByName = deciderType, deciderID, deciderName
+	}
 	resp, err := rt.applyClaimedApproval(ctx, a)
 	if gate.multi {
 		rt.auditRelease(ctx, a, deciderType, deciderID, err)
@@ -464,6 +490,9 @@ func (rt *Router) releaseApprovalClaim(ctx context.Context, id, claimedAt, why s
 
 // applyClaimedApproval runs a's gated change; the caller holds its claim.
 func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApproval) (deployApprovalDecisionResponse, error) {
+	if a.Action == store.DeployApprovalActionAgentHold {
+		return rt.applyHeldAgentApproval(ctx, a)
+	}
 	if a.Action == store.DeployApprovalActionMoveApp || a.Action == store.DeployApprovalActionMoveDatabase {
 		return rt.applyMoveApproval(ctx, a)
 	}
@@ -647,6 +676,9 @@ func (rt *Router) rejectApproval(ctx context.Context, id, deciderType, deciderID
 	final, err := rt.deployApprovals.GetDeployApproval(ctx, id)
 	if err != nil {
 		return deployApprovalResource{}, fmt.Errorf("api: reject deploy approval: reload failed: %w", err)
+	}
+	if final.Action == store.DeployApprovalActionAgentHold {
+		rt.auditSystemEvent(ctx, "agent:"+final.RequestedByName, "agent.action.denied", fmt.Sprintf("%s %s denied by %s (%s)", final.HeldMethod, final.HeldPath, deciderName, id))
 	}
 	why := "Rejected"
 	if reason != "" {

@@ -149,7 +149,7 @@ DEBUG: GET http://10.0.0.5:8080/api/v1/apps -> 200 OK (42ms)
 
 ## Experimental command groups
 
-Some groups are off by default and stay hidden from `--help` and shell completion until the shell you run the CLI from sets `APP_EXPERIMENTAL`. This page marks them. The keys are `ai-chat` (`ai`, `settings ai-assistant`), `ai-models` (`models`), `load-balancer` (`lb`), `iac` (`apply`, `diff`, `export`) and `cloudflare-tunnel` (`cloudflare-tunnel`). See [Experimental features](/experimental-features).
+Some groups are off by default and stay hidden from `--help` and shell completion until the shell you run the CLI from sets `APP_EXPERIMENTAL`. This page marks them. The keys are `ai-chat` (`ai`, `settings ai-assistant`), `ai-models` (`models`), `load-balancer` (`lb`) and `cloudflare-tunnel` (`cloudflare-tunnel`). See [Experimental features](/experimental-features).
 
 ## Web CLI console: host diagnostics
 
@@ -272,6 +272,7 @@ levelrail-cli apps delete <name> [flags]
 - `apps listening-ports <app>` shows whether the running container listens on the configured port. It reads the container socket table, so it needs exec enabled for the app; otherwise the note column says why and the verdict is `unknown`.
 - `apps next-advisor <app>` checks the saved config of a Next.js app (shared cache, skew protection, build memory, web vitals) and prints one row per finding with its fix. It needs no build; for other apps it says Next.js was not detected. `--json` prints the raw response.
 - `apps validate` parses and validates an app.yaml or a Docker Compose file locally, with no API call and no deploy. It prints the detected format, service count, and every non-blocking `notices` entry a real deploy would also surface.
+- `apps drill <app>` restore-drills every volume and database the app owns on its newest succeeded backup and exits `1` if any drill fails or has no backup. `--timeout` caps the wait (default 30 minutes). See [Prove your backups work](/prove-your-backups-work).
 - `apps delete` removes an app and stops its containers; if the node is unreachable the delete is reported as pending and retried. DNS records Levelrail created for the app's domains are kept unless you pass `--remove-dns`; with it they are deleted at once, or when the undo window ends. It then prints the undo command, `apps restore <name>`, and the restore deadline when the server lists one. `apps purge <name> --confirm <name>` ends the undo window now, erasing the saved config, parked secrets and kept history so the name is free (root only). `apps restore <name>` brings a deleted app back, stopped, within the undo window (`retention.recently_deleted_days`); secret values come back, but the deploy source, deploy token, log drain, integrations and build hooks do not: `apps delete` lists them before you rely on the undo and `apps restore` prints the command to recreate each. `env restore <app> <revision> --confirm <app>` restores an earlier env revision as a new revision, so history is kept. `env revisions <app>` lists the revisions and `env revisions diff <app> <from> <to>` compares two by variable name; values are never printed.
 - `apps expiry <app>` shows an app's expiry. `--at TIME` (RFC 3339) or `--in 72h` sets it, within the max horizon setting. A notice is written to the audit log first, the app is stopped at the expiry, and deleted only after the grace period (`deploy.app_expiry_grace_hours`, default 7 days) and only when an operator has turned on `deploy.app_expiry_delete_enabled` (off by default; until then expired apps are only stopped). Starting the app again after its expiry stop keeps it for good. With `--delete-data`, the person or token that set it must still hold write:sensitive at delete time, or the app is kept. A control plane restore marks already stopped expiries kept. Apps with volumes, bind mounts, linked databases or dependent apps are only stopped and kept unless `--delete-data --confirm <app>` is set. A protected app, an app in a protected environment (setting an expiry there is refused), or one started again after its expiry is never deleted. An expiry belongs to one life of the app name, so a recreated app never inherits it. Setting needs write ability on the app, `--delete-data` also needs write:sensitive and an app on the control plane's own node. `--clear` needs deploy ability and always cancels a pending delete; a stopped app stays stopped until `apps start`.
 - `apps restart-schedule <app>` shows an app's scheduled restart. `--schedule EXPR` sets it: a 5 field cron (`0 3 * * *`, with `--timezone`, default UTC) or `@every 24h`. Restarts must be at least `deploy.restart_schedule_min_interval` apart (default 1h, never under 5m), and one sweep restarts at most `deploy.restart_schedule_max_per_sweep` apps per control plane. Each run uses the same restart path as `apps restart`, so the rollout strategy, health gating and disruption budget apply, and multi replica apps roll. A stopped app, an app in a protected environment, during a deploy freeze, with a running deploy, on an offline node or over its disruption budget is skipped (recorded with the reason, the next regular run is kept) and never forced or started. A failed restart is retried after `deploy.restart_schedule_failure_backoff` (default 15m, doubled per failure up to 24h, never later than the next regular run). Set, clear and each run, skip or failure are written to the audit log. The schedule belongs to one life of the app name, so a recreated app never inherits it. Setting and `--clear` need deploy ability on the app, like `apps restart`, because a restart also applies staged environment edits. Saving the schedule again never moves the next run closer than the minimum interval after the last run.
@@ -284,7 +285,7 @@ levelrail-cli apps deploy-compose <name> --file compose.yaml [flags]
 levelrail-cli apps deploy-spec <name> --file app.yaml --repo-url <url> --ref <ref> [flags]
 levelrail-cli apps builds trigger <name> --repo URL --ref REF [flags]
 levelrail-cli apps rollback <name> [--image IMAGE | --release RELEASE_ID] [flags]
-levelrail-cli apps promote <name> --to ENVIRONMENT_ID [--target NAME] [--release RELEASE_ID] [--preview] [flags]
+levelrail-cli apps promote <name> --to ENVIRONMENT_ID|next [--target NAME] [--release RELEASE_ID] [--preview] [flags]
 levelrail-cli apps wait <name> [--attempt-id ID] [--timeout 5m] [--poll-interval 3s] [flags]
 levelrail-cli apps restart <name> [--service S] [flags]
 levelrail-cli apps apply <name> [flags]
@@ -310,7 +311,7 @@ levelrail-cli apps moves get <name> <id> [flags]
 - `apps wait` polls until a deploy attempt converges and exits 0 on success, 5 if it converged as a failure, 6 on timeout. On success it says what happened: `rolled out`, `already up to date` (the deploy changed nothing) or `last rollout: restarted (no new deployment was created)`; `--json` carries the same as `outcome`.
 - `apps deploy-spec` fans an app.yaml's `services:` map out into independent builds under one app; `apps group` shows a service's siblings under the same multi-service app.
 - `apps builds trigger` builds an image from a git source and deploys it to an existing app.
-- `apps promote` promotes the app's image onto a sibling app in another environment. `--release` promotes a specific release id from `releases list` instead of the one the app is bound to. When the `deploys.promote_min_healthy` runtime setting is set, an early promotion is refused with the time left; `--override-soak` promotes anyway and is audited.
+- `apps promote` promotes the app's image onto a sibling app in another environment. `--release` promotes a specific release id from `releases list` instead of the one the app is bound to. When the `deploys.promote_min_healthy` runtime setting is set, an early promotion is refused with the time left; `--override-soak` promotes anyway and is audited. `--preview` also prints the image's scan findings by severity; the `promote.vuln_gate` runtime setting can refuse a promote into a protected environment above a severity, and `--force` overrides it. With `promote.vuln_gate_action` set to `hold` the promote goes to the approvers with the findings instead.
 - `apps rollback --release ID` redeploys that release by its digest pinned ref and retargets the binding. Both `--release` flags need `APP_RELEASE_BINDINGS=on` on the server and answer 404 for a release that does not belong to the app.
 - `apps apply` restarts an app so saved env, secret and config changes reach the running container; it does nothing when nothing is pending.
 - `apps scale` changes the replica count and/or the deploy strategy. Changing `--io-read`, `--io-write` or `--net-mbit` recreates the running container so the limits apply (a single replica restarts briefly); the command prints a note when that happens. With `service=count` pairs it sets replicas per service of a multi-service app; every key is checked before anything changes, then services are updated one at a time. If an update fails, the services already changed are set back to their previous counts (best effort, each rollback is reported), so it is not atomic. `apps restart --service S` recreates one service.
@@ -540,6 +541,7 @@ levelrail-cli apps build-cache remove <name>|--global
 ```
 levelrail-cli apps env import <name> --file .env [--dry-run] [--keep-existing] [--all-secrets|--all-plain] [--secret-pattern GLOBS] [--strict] [--apply|--no-apply] [flags]
 levelrail-cli apps env export <name> [--out FILE] [--reveal] [--format dotenv|json] [flags]
+levelrail-cli apps env list <name> [flags]
 levelrail-cli apps env get <name> <KEY> [--reveal] [flags]
 levelrail-cli apps env diff <app-a> <app-b> [flags]
 levelrail-cli apps env convert-to-secret <name> <KEY> [flags]
@@ -671,6 +673,7 @@ levelrail-cli apps projects env-set <id> --var KEY=VALUE [--var KEY=VALUE ...] [
 levelrail-cli apps projects topology <id> [flags]
 levelrail-cli apps projects apps <id> [flags]
 levelrail-cli apps projects databases <id> [flags]
+levelrail-cli apps environments ladder <project-id> [flags]
 levelrail-cli apps environments create <project-id> --name NAME [--protected] [flags]
 levelrail-cli apps environments list <project-id> [flags]
 levelrail-cli apps environments update <id> --protected=true|false [flags]
@@ -717,7 +720,8 @@ Tags are arbitrary labels for organizing and filtering apps and databases, alway
 levelrail-cli pipelines list <app> [flags]
 levelrail-cli pipelines get <app> <name> [flags]
 levelrail-cli pipelines validate <file> [--json]
-levelrail-cli pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]
+levelrail-cli pipelines import github|gitea|forgejo|woodpecker|drone|gitlab|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]
+levelrail-cli pipelines project retention <project> [--keep-runs N] [--keep-days N] [--clear]
 levelrail-cli pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]
 levelrail-cli pipelines delete <app> <name> [flags]
 levelrail-cli pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow] [flags]
@@ -732,6 +736,7 @@ levelrail-cli pipelines triggers <app> [flags]
 levelrail-cli pipelines triggers <app> <pipeline> [--enable [--hmac]|--disable|--rotate|--delete|--deliveries|--replay ID] [flags]
 levelrail-cli pipelines templates [<id>] [--out FILE] [--create APP [--name N]] [flags]
 levelrail-cli pipelines fixes <app> <run-id> [--apply KIND --job J [--rerun]] [flags]
+levelrail-cli pipelines fix-request <app> <run-id> [--show] [flags]
 levelrail-cli pipelines insights <app> <pipeline> [flags]
 levelrail-cli pipelines oidc [flags]
 levelrail-cli pipelines oidc rotate-key [--retire-after D] [flags]
@@ -790,7 +795,7 @@ levelrail-cli preview image <app> <deployment-id> --file F [flags]
 ## Databases
 
 ```
-levelrail-cli databases create --name NAME --engine ENGINE [--version VERSION] [flags]
+levelrail-cli databases create --name NAME --engine ENGINE [--version VERSION] [--no-wait] [flags]
 levelrail-cli databases create --interactive
 levelrail-cli databases list [flags]
 levelrail-cli databases get <name> [flags]
@@ -1629,7 +1634,7 @@ A boolean, plus an optional gradual rollout percentage, that the app's own code 
 
 ## Apply, diff and export {#apply-diff-and-export}
 
-Experimental: requires `APP_EXPERIMENTAL=iac`. See [Platform as code](/platform-as-code) for the document format, secrets handling, prune rules and CI use.
+Experimental, on by default (switch it off in Settings, Beta features). See [Platform as code](/platform-as-code) for the document format, secrets handling, prune rules and CI use.
 
 ```
 levelrail-cli apply -f file|dir|- [--dry-run] [--exit-code] [--summary] [--prune --source NAME] [--project P] [--yes] [--secret K=env:VAR] [--var NAME=VALUE] [--values FILE.yaml] [--var-file PATH] [--allow-env NAME[,NAME...]] [--no-deploy] [--continue-on-error] [--wait [--ready-timeout D] [--ready-interval D]] [flags]
@@ -1682,6 +1687,7 @@ levelrail-cli nodes lost <id> [--dry-run] [--yes] [flags]
 levelrail-cli nodes failure-resolve <id> app|database NAME --wait|--restore [--target NODE-ID] [flags]
 levelrail-cli nodes move app|database NAME [--to NODE-ID] [--wait] [flags]
 levelrail-cli nodes labels <id> [key=value ...] [flags]
+levelrail-cli nodes label <id> <amd64|arm64|key[=value]|-key> ... [flags]
 levelrail-cli nodes taint <id> [key[=value]:Effect ...] [flags]
 levelrail-cli nodes placement app|database NAME [key=value ...] [flags]
 levelrail-cli nodes connectivity [flags]

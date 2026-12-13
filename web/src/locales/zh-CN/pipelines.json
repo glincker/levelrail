@@ -54,6 +54,18 @@
     "rerun": "重新运行",
     "payloadValue": "{{size}}({{type}}),以 PIPELINE_WEBHOOK_PAYLOAD 的形式提供给作业,绝不会被执行"
   },
+  "report": {
+    "reported": "已报告给 {{provider}}",
+    "reportedState": "已报告给 {{provider}}({{state}})",
+    "notReported": "未能报告给 {{provider}}",
+    "providerFallback": "Git 提供方",
+    "state": {
+      "pending": "等待中",
+      "success": "成功",
+      "failure": "失败",
+      "error": "错误"
+    }
+  },
   "failure": {
     "title": "此次运行失败的原因",
     "job": "作业 {{job}} 失败",
@@ -85,7 +97,7 @@
     "enable": "创建 Webhook",
     "enabled": "已启用",
     "hmac": "要求签名",
-    "hmacHint": "调用方使用 HMAC SHA-256 对请求体签名,并以 X-Hub-Signature-256 发送,与 GitHub 一样。",
+    "hmacHint": "调用方使用 HMAC SHA-256 对请求体签名,并以 X-Hub-Signature-256 发送,与 GitHub 一样。Gitea 的 X-Gitea-Signature 和 GitLab 的密钥令牌头也可使用,因此 GitHub、GitLab 和 Gitea 的 push webhook 可以直接指向这里。",
     "url": "Webhook URL",
     "token": "URL 令牌",
     "secret": "签名密钥",
@@ -114,7 +126,8 @@
       "received": "已接收",
       "started": "已启动运行",
       "rejected": "已拒绝",
-      "failed": "失败"
+      "failed": "失败",
+      "skipped": "已跳过"
     }
   },
   "templates": {
@@ -155,7 +168,12 @@
     },
     "applied": "流水线已更新。",
     "startedRun": "新的运行已开始。",
-    "job": "作业 {{job}}"
+    "job": "作业 {{job}}",
+    "request": {
+      "button": "准备修复请求",
+      "copied": "修复请求已复制，请交给你的智能体。",
+      "copyFailed": "修复请求已生成，但无法复制。"
+    }
   },
   "insights": {
     "title": "可靠性与耗时",
@@ -172,7 +190,15 @@
     "diffTitle": "最近一次运行与上次完全通过的运行对比",
     "before": "之前",
     "now": "现在",
-    "change": "变化"
+    "change": "变化",
+    "trendTitle": "运行时长",
+    "trendLabel": "最近 {{count}} 次运行的时长,从旧到新。红色柱表示失败。",
+    "trendSlower": "最新一次运行比中位数慢 {{percent}}%",
+    "trendFaster": "最新一次运行比中位数快 {{percent}}%",
+    "runCost": "预计费用:{{cost}}(计算 {{minutes}} 分钟)",
+    "costTrend": "这些运行的预计费用:{{cost}},每计算分钟 {{rate}}",
+    "stepsTitle": "失败或不稳定的步骤",
+    "step": "步骤"
   },
   "holdGate": {
     "body": "尚未运行任何内容,也未读取任何密钥。只有在你审查过拉取请求的变更后才批准。",
@@ -187,6 +213,8 @@
   },
   "runView": {
     "jobsLabel": "作业",
+    "environment": "环境 {{name}}",
+    "heldForApproval": "等待批准",
     "stage": "阶段 {{stage}}",
     "node": "节点 {{node}}",
     "nodeWhy": "节点 {{node}}:{{why}}",
@@ -288,7 +316,10 @@
     "errored": "错误 {{value}}",
     "skipped": "跳过 {{value}}",
     "truncated": "由于达到报告上限，结果不完整。",
-    "noDetail": "未保存失败信息。"
+    "noDetail": "未保存失败信息。",
+    "coverage": "覆盖率",
+    "coverageLines": "{{total}} 行中覆盖 {{covered}} 行",
+    "coverageBranches": "分支 {{value}}%"
   },
   "testHistory": {
     "title": "测试历史：{{name}}",
@@ -321,5 +352,14 @@
       "errored": "错误",
       "skipped": "跳过"
     }
+  },
+  "definitionGraph": {
+    "title": "任务图",
+    "description": "只读显示此文件中的任务及其依赖。如需修改,请编辑上方的 YAML。",
+    "needs": "依赖",
+    "noDeps": "无依赖",
+    "stage": "阶段",
+    "steps": "步骤",
+    "empty": "添加任务后即可查看图。"
   }
 }

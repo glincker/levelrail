@@ -25,6 +25,7 @@ func spendUsage(prog string) string {
   %[1]s spend caps rm app|project NAME
   %[1]s spend caps dry-run app|project NAME
   %[1]s spend caps override app NAME --reason TEXT
+  %[1]s spend caps revoke app NAME
   %[1]s spend caps paused
   %[1]s spend caps resume app NAME --reason TEXT
 
@@ -60,7 +61,7 @@ func runSpendCapsVerb(prog string, args []string, stdout, stderr io.Writer, look
 		return exitUsage
 	}
 	switch args[0] {
-	case "list", "status", "set", "rm", "dry-run", "override", "paused", "resume":
+	case "list", "status", "set", "rm", "dry-run", "override", "revoke", "paused", "resume":
 		return runSpendCaps(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: unknown spend caps subcommand %q\n\n", prog, args[0])
@@ -100,7 +101,7 @@ func runSpendCaps(prog, verb string, args []string, stdout, stderr io.Writer, lo
 	if verb == "paused" {
 		return spendCapsPaused(ctx, client, stdout, stderr, jsonOut, of)
 	}
-	if len(rest) != 2 || (rest[0] != spendScopeApp && rest[0] != spendScopeProject) || ((verb == "override" || verb == "resume") && rest[0] != spendScopeApp) {
+	if len(rest) != 2 || (rest[0] != spendScopeApp && rest[0] != spendScopeProject) || ((verb == "override" || verb == "revoke" || verb == "resume") && rest[0] != spendScopeApp) {
 		_, _ = fmt.Fprint(stderr, spendUsage(prog))
 		return exitUsage
 	}
@@ -134,6 +135,14 @@ func runSpendCaps(prog, verb string, args []string, stdout, stderr io.Writer, lo
 			if g.Override != nil {
 				_, _ = fmt.Fprintf(stdout, "deploys of %s are allowed until %s\n", name, g.Override.ExpiresAt.Format("2006-01-02 15:04 MST"))
 			}
+		})
+	case "revoke":
+		g, err := client.RevokeSpendOverride(ctx, name)
+		if err != nil {
+			return fail("revoke", err)
+		}
+		return writeScheduledTaskResult(stdout, stderr, of, g, func() {
+			_, _ = fmt.Fprintf(stdout, "deploy override of %s revoked\n", name)
 		})
 	case "dry-run":
 		var res apiclient.SpendDryRun

@@ -40,6 +40,7 @@ func TestAssessGroup(t *testing.T) {
 		{"node", "web-1", GroupNodes},
 		{"token_expired", "", GroupTokens},
 		{"backup_unprotected", "", GroupBackups},
+		{"backup_restore_unproven", "", GroupBackups},
 		{"control_plane_dr", "", GroupBackups},
 		{"exposure_n_tcp_80", "coolify-proxy", "exposure:coolify-proxy"},
 		{"exposure_n_tcp_80", "", GroupExposure},

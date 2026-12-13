@@ -467,6 +467,7 @@
         "tags": "Теги",
         "variables": "Переменные",
         "sources": "Источники",
+        "gitWriteback": "Запись в Git",
         "pipelines": "Пайплайны",
         "approvals": "Подтверждения",
         "databases": "Базы данных",

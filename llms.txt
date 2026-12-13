@@ -27,6 +27,7 @@ Stable, powerful, lightweight, self-hosted deployment platform. Star it on GitHu
 
 - [Agent skill](skills/levelrail/SKILL.md): deploy, wait, diagnose and roll back with the CLI or MCP
 - [MCP server](https://docs.levelrail.com/mcp): tools, modes and token budget
+- [MCP listings and client config](https://docs.levelrail.com/mcp-listings): registry files, `levelrail-cli mcp print-config <claude-code|cursor|vscode|codex>` for ready snippets (stdio or remote HTTP, token by env reference)
 - [CLI reference](https://docs.levelrail.com/cli-reference)
 - CLI on npm: `npx levelrail-cli <command>` or `npm install --global levelrail-cli` ([package](https://www.npmjs.com/package/levelrail-cli)). Client only, never the server (the server uses install.sh on Linux). [Install guide](https://docs.levelrail.com/installing#use-the-cli-from-npm)
 - [App spec reference](https://docs.levelrail.com/app-spec-reference)

@@ -1,4 +1,7 @@
-# Migrate from Podman Quadlet or Docker Swarm
+---
+title: "Migrate from Podman Quadlet or Docker Swarm"
+description: "Import Podman Quadlet units and Docker Swarm stack files offline into reviewable Levelrail documents, with secret names listed and no secret values read."
+---
 
 Both imports are offline. They read the file, print reviewable Levelrail documents and
 write nothing unless you pass `--write DIR`. Secret values are never read: every

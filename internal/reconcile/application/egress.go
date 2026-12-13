@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/egressdeny"
 	"github.com/glincker/levelrail/internal/reconcile"
 	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -51,6 +52,10 @@ const egressSidecarSuffix = "-egress"
 // silently stale.
 const egressTargetIDLabelKey = appspec.ReservedLabelPrefix + "egress-target-id"
 
+// egressTargetStartLabelKey records the app's start time: a plain restart keeps the container ID
+// but gives it a new network namespace, so the ID alone cannot prove the sidecar is still attached.
+const egressTargetStartLabelKey = appspec.ReservedLabelPrefix + "egress-target-started"
+
 // egressAllowEnv/egressResolveIntervalEnv name the env vars
 // egressBootScript reads at container start and on every resolve loop
 // iteration.
@@ -66,6 +71,12 @@ const (
 const egressDefaultResolveIntervalSeconds = "30"
 
 const egressIPSetName = "levelrail_egress"
+
+// The drop sets expire entries so a flood of junk destinations cannot fill them for good.
+const (
+	egressDeniedTTLEnv            = "LEVELRAIL_EGRESS_DENIED_TTL_SECONDS"
+	egressDefaultDeniedTTLSeconds = "3600"
+)
 
 // defaultEgressReadyBudget bounds how long waitEgressReady waits, after
 // starting a freshly (re)created sidecar, for egressReadyMarkerPath to
@@ -104,14 +115,53 @@ const egressBootScript = `set -e
 IPSET=` + egressIPSetName + `
 ipset create "$IPSET" hash:ip,port -exist
 ipset create "${IPSET}_tmp" hash:ip,port -exist
+ipset create ` + egressdeny.SetName + ` hash:ip,port counters timeout "${` + egressDeniedTTLEnv + `:-` + egressDefaultDeniedTTLSeconds + `}" maxelem 1024 -exist
+
+# DNS may only reach the resolvers this container is configured with (127.0.0.11 passes through lo).
+NS4=""
+NS6=""
+for ns in $(awk '$1=="nameserver"{print $2}' /etc/resolv.conf 2>/dev/null); do
+  case "$ns" in
+    *:*) NS6="$NS6 ${ns%%%*}" ;;
+    *) NS4="$NS4 $ns" ;;
+  esac
+done
 
 iptables -F OUTPUT
 iptables -P OUTPUT DROP
 iptables -A OUTPUT -o lo -j ACCEPT
 iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-iptables -A OUTPUT -p udp --dport 53 -j ACCEPT
-iptables -A OUTPUT -p tcp --dport 53 -j ACCEPT
+for ns in $NS4; do
+  iptables -A OUTPUT -d "$ns" -p udp --dport 53 -j ACCEPT
+  iptables -A OUTPUT -d "$ns" -p tcp --dport 53 -j ACCEPT
+done
 iptables -A OUTPUT -m set --match-set "$IPSET" dst,dst -j ACCEPT
+iptables -A OUTPUT -j SET --add-set ` + egressdeny.SetName + ` dst,dst --exist
+
+# Global IPv6 address (scope 00) or a default route means v6 traffic could leave.
+has_global_v6() {
+  awk '$6!="lo" && $4=="00" {f=1} END{exit !f}' /proc/net/if_inet6 2>/dev/null && return 0
+  ip -6 route show default 2>/dev/null | grep -q . && return 0
+  return 1
+}
+
+# IPv6 has no allowlist (the set above is IPv4 only), so only loopback, replies and DNS pass.
+# Without an IPv6 filter table the script fails closed when the netns could still reach IPv6.
+if ip6tables -L OUTPUT >/dev/null 2>&1; then
+  ipset create ` + egressdeny.SetName6 + ` hash:ip,port family inet6 counters timeout "${` + egressDeniedTTLEnv + `:-` + egressDefaultDeniedTTLSeconds + `}" maxelem 1024 -exist
+  ip6tables -F OUTPUT
+  ip6tables -P OUTPUT DROP
+  ip6tables -A OUTPUT -o lo -j ACCEPT
+  ip6tables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+  for ns in $NS6; do
+    ip6tables -A OUTPUT -d "$ns" -p udp --dport 53 -j ACCEPT
+    ip6tables -A OUTPUT -d "$ns" -p tcp --dport 53 -j ACCEPT
+  done
+  ip6tables -A OUTPUT -j SET --add-set ` + egressdeny.SetName6 + ` dst,dst --exist
+elif has_global_v6; then
+  echo "egress: IPv6 is reachable but ip6tables is unusable, refusing to start" >&2
+  exit 1
+fi
 
 resolve_allowlist() {
   ipset flush "${IPSET}_tmp"
@@ -182,7 +232,7 @@ func egressAllowEnvValue(allow []store.ServiceEgressAllow) string {
 // appContainerID so those rules apply to the app container's own traffic,
 // not the sidecar's (a sidecar on its own netns would only restrict
 // itself).
-func egressSidecarSpec(target, appContainerID string, policy *store.ServiceEgressPolicy) docker.ContainerSpec {
+func egressSidecarSpec(target, appContainerID, appStarted string, policy *store.ServiceEgressPolicy) docker.ContainerSpec {
 	return docker.ContainerSpec{
 		Name:        egressSidecarName(target),
 		Image:       egressImage,
@@ -194,7 +244,7 @@ func egressSidecarSpec(target, appContainerID string, policy *store.ServiceEgres
 			egressAllowEnv:           egressAllowEnvValue(policy.Allow),
 			egressResolveIntervalEnv: egressDefaultResolveIntervalSeconds,
 		},
-		Labels: map[string]string{egressTargetIDLabelKey: appContainerID},
+		Labels: map[string]string{egressTargetIDLabelKey: appContainerID, egressTargetStartLabelKey: appStarted},
 	}
 }
 
@@ -249,6 +299,10 @@ func (c *Controller) appendEgressCondition(ctx context.Context, result reconcile
 // egressBootScript's own doc comment for the resulting, documented,
 // unrestricted-egress startup window this ordering can't avoid).
 func (c *Controller) reconcileEgress(ctx context.Context, targets []string, desired *store.DesiredService) reconcile.Condition {
+	// An allowlisted app recreated earlier in this pass must be re-read, or the sidecar keeps the old container id.
+	if desired.Egress != nil && desired.Egress.Mode == store.EgressModeAllowlist {
+		c.invalidateSnapshot()
+	}
 	existing, err := c.egressSidecars(ctx)
 	if err != nil {
 		return egressNotReady("PolicyApplyFailed", err)
@@ -297,8 +351,9 @@ func (c *Controller) reconcileEgressWith(ctx context.Context, existing []docker.
 
 	allApplied := true
 	var pending []string
+	policy, brokerAdded := c.withBrokerHosts(ctx, desired.Egress)
 	for _, target := range targets {
-		applied, err := c.ensureEgressSidecar(ctx, target, existingByName[egressSidecarName(target)], desired.Egress)
+		applied, err := c.ensureEgressSidecar(ctx, target, existingByName[egressSidecarName(target)], policy)
 		if err != nil && firstErr == nil {
 			firstErr = err
 		}
@@ -317,7 +372,11 @@ func (c *Controller) reconcileEgressWith(ctx context.Context, existing []docker.
 			Message: "waiting for the app container to be running and its egress sidecar to confirm enforcement rules are installed for: " + strings.Join(pending, ", "),
 		}
 	}
-	return reconcile.Condition{Type: "EgressPolicyReady", Status: reconcile.ConditionTrue, Reason: "PoliciesApplied"}
+	cond := reconcile.Condition{Type: "EgressPolicyReady", Status: reconcile.ConditionTrue, Reason: "PoliciesApplied"}
+	if len(brokerAdded) > 0 {
+		cond.Message = "credential broker upstreams also allowed: " + strings.Join(brokerAdded, ", ")
+	}
+	return cond
 }
 
 // effectiveEgressReadyBudget returns c.egressReadyBudget
@@ -424,7 +483,8 @@ func (c *Controller) ensureEgressSidecar(ctx context.Context, target string, exi
 
 	sidecarName := egressSidecarName(target)
 	if existing.Name == sidecarName {
-		if existing.Running && existing.Labels[egressTargetIDLabelKey] == appState.ID {
+		started := c.appStartStamp(ctx, target)
+		if existing.Running && existing.Labels[egressTargetIDLabelKey] == appState.ID && existing.Labels[egressTargetStartLabelKey] == started {
 			ready, err := c.checkEgressRulesInstalled(ctx, existing.ID)
 			if err != nil {
 				return false, fmt.Errorf("check egress sidecar %q ready: %w", sidecarName, err)
@@ -439,7 +499,8 @@ func (c *Controller) ensureEgressSidecar(ctx context.Context, target string, exi
 		}
 	}
 
-	spec := egressSidecarSpec(target, appState.ID, policy)
+	spec := egressSidecarSpec(target, appState.ID, c.appStartStamp(ctx, target), policy)
+	spec.Labels[egressdeny.AppLabelKey] = c.serviceName
 	id, err := c.createContainer(ctx, spec)
 	if err != nil {
 		return false, fmt.Errorf("create egress sidecar %q: %w", sidecarName, err)

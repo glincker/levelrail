@@ -1,7 +1,6 @@
 ---
-title: "Resource advisor (beta)"
-tag: "Beta"
-description: "The beta resource advisor suggests memory and CPU limits, flags idle apps, memory growth and disk pressure, and sizes database settings from local telemetry."
+title: "Resource advisor"
+description: "The resource advisor suggests memory and CPU limits, flags idle apps, memory growth and disk pressure, and sizes database settings from local telemetry."
 "og:url": "https://docs.levelrail.com/resource-advisor"
 ---
 
@@ -22,7 +21,7 @@ levelrail-cli advisor enable
 ## Where it shows up
 
 - **Infrastructure, Resource advisor**: every finding, grouped by resource or ordered by estimated saving, with a summary of warnings, applicable changes and memory to reclaim.
-- **Resources tab of an app or database**: the **Optimise** panel lists that resource's findings. The evidence is collapsed (usage against the limit, the p95 line and the suggested value), and there is a **Review and apply** button. The cost comparison sits underneath, also collapsed. With the beta off, the panel shows the plain limit suggestion instead.
+- **Resources tab of an app or database**: the **Optimise** panel lists that resource's findings. The evidence is collapsed (usage against the limit, the p95 line and the suggested value), and there is a **Review and apply** button. The cost comparison sits underneath, also collapsed. With the advisor off, the panel shows the plain limit suggestion instead.
 - **Overview of an app or database**: one line pointing at the Optimise panel when there is advice.
 - **Dashboard**: a summary tile linking to the advisor page.
 - **Attention feed**: each warning is its own item, and suggestions come as one roll-up marked as recommendations rather than incidents.
@@ -57,7 +56,7 @@ Dismiss hides a finding until you restore it. Snooze hides it for a while (7 day
 
 ## Automatic apply
 
-Off by default. Switch on the `advisor.auto_apply` [runtime setting](/runtime-settings#deploys) (the beta must be on too). Once a minute the control plane then right-sizes at most one existing app memory or CPU limit.
+Off by default. Switch on the `advisor.auto_apply` [runtime setting](/runtime-settings#deploys) (the advisor must be on too). Once a minute the control plane then right-sizes at most one existing app memory or CPU limit.
 
 - Only apps that already have a limit. Adding a first limit, databases and sleep stay manual.
 - Needs `advisor.auto_min_data_hours` of history. A limit is never lowered below the observed peak plus the advisor headroom. Samples must cover most of that history; a few bursts far apart are not enough.
@@ -73,7 +72,7 @@ levelrail-cli advisor auto web --opt-out   # never change this app
 
 ## Who sees what
 
-Reading findings needs the `read` ability. Findings are filtered to the apps and databases the caller can read, including team scope and IAM visibility. Server-level findings (disk, host memory, consolidation) need `root`. Applying, dismissing or snoozing needs `write` on the route and on the resource itself; turning on sleep when idle needs `deploy` on the app. Switching the beta needs `root`.
+Reading findings needs the `read` ability. Findings are filtered to the apps and databases the caller can read, including team scope and IAM visibility. Server-level findings (disk, host memory, consolidation) need `root`. Applying, dismissing or snoozing needs `write` on the route and on the resource itself; turning on sleep when idle needs `deploy` on the app. Switching the advisor on or off needs `root`.
 
 ## How each rule works
 
@@ -172,7 +171,7 @@ Findings carry `kind`, `severity` (`info`, `suggest`, `warn`), `resource`, `titl
 
 ### Advisor page shows "Not enabled" or no findings appear
 
-Likely cause: The resource advisor beta feature is turned off.
+Likely cause: The resource advisor is turned off.
 
 How to confirm: Check Settings > Beta features to see if "Resource advisor" is enabled. Or run `levelrail-cli advisor enable --json | grep enabled`.
 

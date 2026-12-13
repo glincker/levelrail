@@ -201,5 +201,62 @@
     },
     "empty": "Nothing unused right now.",
     "error": "Could not load the unused report."
+  },
+  "disk": {
+    "title": "Disk",
+    "used": "{{used}} used of {{total}}",
+    "barLabel": "{{used}}% used, {{free}}% free",
+    "marker": "Cleanup starts under {{percent}}% free",
+    "state": {
+      "healthy": "Healthy",
+      "soon": "Cleaning soon",
+      "over": "Over threshold"
+    },
+    "line": {
+      "healthy": "{{free}} free ({{percent}}%). Cleanup starts under {{threshold}}% free.",
+      "soon": "{{free}} free ({{percent}}%), close to the {{threshold}}% trigger. Cleanup will start soon.",
+      "over": "Only {{percent}}% free ({{free}}), under the {{threshold}}% trigger. Cleanup is due."
+    },
+    "auto": {
+      "title": "Automatic cleanup",
+      "hint": "Clean unused data when free space drops under the limit",
+      "low": "Start under (% free)",
+      "target": "Clean until (% free)",
+      "save": "Save limits",
+      "saved": "Cleanup limits saved",
+      "saveError": "Could not save: {{message}}",
+      "invalid": "Use whole numbers: start between 1 and 90, and clean-until above it, up to 95."
+    },
+    "breakdown": {
+      "title": "What cleanup holds",
+      "mode": {
+        "auto": "Auto",
+        "preview": "Preview",
+        "manual": "Manual"
+      },
+      "reclaimable": "{{size}} reclaimable",
+      "stored": "{{size}} stored",
+      "wouldFree_one": "would free {{size}} ({{count}} item)",
+      "wouldFree_other": "would free {{size}} ({{count}} items)",
+      "preview": "Preview",
+      "clean": "Clean now",
+      "previewError": "Preview failed: {{message}}",
+      "cleanError": "Cleanup failed: {{message}}",
+      "cleaned": "Freed {{size}}",
+      "confirmTitle": "Clean {{category}} now?",
+      "confirmBody_one": "This removes {{count}} item and frees about {{size}}.",
+      "confirmBody_other": "This removes {{count}} items and frees about {{size}}."
+    },
+    "recent": {
+      "title": "Recently removed",
+      "empty": "Nothing has been removed yet",
+      "loading": "Loading history",
+      "row": "Freed {{size}}, {{when}}",
+      "failed": "Failed, {{when}}"
+    },
+    "chip": {
+      "label": "Disk {{percent}}% used",
+      "title": "Disk is over the cleanup threshold, open the cleanup center"
+    }
   }
 }

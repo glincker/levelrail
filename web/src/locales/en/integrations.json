@@ -323,5 +323,13 @@
   },
   "logDrain": {
     "advanced": "Advanced"
+  },
+  "agentListing": {
+    "title": "Add to your coding agent",
+    "description": "Copy a ready config for the MCP server. The token is an environment variable reference, never a value.",
+    "client": "Client",
+    "stdio": "Local server (stdio)",
+    "http": "Remote endpoint (HTTP, needs the mcp-http feature)",
+    "hint": "Print the same snippet with: {{cli}} mcp print-config {{client}}"
   }
 }

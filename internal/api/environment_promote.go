@@ -34,6 +34,9 @@ type environmentPromoteApp struct {
 	ToImage   string `json:"to_image,omitempty"`
 	Status    string `json:"status"`
 	Reason    string `json:"reason,omitempty"`
+	// Vulnerabilities is the source image's latest finished scan, preview only.
+	Vulnerabilities *promoteVuln `json:"vulnerabilities,omitempty"`
+	SBOMURL         string       `json:"sbom_url,omitempty"`
 }
 
 type environmentPromotePreview struct {
@@ -194,9 +197,11 @@ func (rt *Router) handleEnvironmentPromotePreview(w http.ResponseWriter, r *http
 				Apps: rows, EnvDiff: diffEffectiveEnv(effA, effB),
 				NeedsApproval: plan.to.Protected, NeedsConfirmation: promoteNeedsConfirmation(plan.to, false),
 			}
-			for _, row := range rows {
+			for i, row := range rows {
 				if row.Status == bulkPromoteChanged {
 					out.Changed++
+					rows[i].Vulnerabilities = rt.promoteVulnReport(r.Context(), row.SourceApp, row.FromImage, plan.to.Protected)
+					rows[i].SBOMURL = rt.promoteSBOMURL(r.Context(), row.SourceApp, row.FromImage)
 				}
 			}
 			writeJSON(w, http.StatusOK, out)
@@ -207,7 +212,7 @@ func (rt *Router) handleEnvironmentPromotePreview(w http.ResponseWriter, r *http
 }
 
 // bulkPromoteGate says why one pair may not be promoted, or "".
-func (rt *Router) bulkPromoteGate(r *http.Request, req environmentPromoteRequest, src, dst store.DesiredService) (string, error) {
+func (rt *Router) bulkPromoteGate(r *http.Request, req environmentPromoteRequest, src, dst store.DesiredService, protected bool) (string, error) {
 	denied, err := rt.firstDeniedRef(r, AbilityDeploy, []resourceRef{appRef(dst.Name)})
 	if err != nil {
 		return "", err
@@ -220,6 +225,7 @@ func (rt *Router) bulkPromoteGate(r *http.Request, req environmentPromoteRequest
 		if err != nil {
 			return "", err
 		}
+		blockers = append(blockers, rt.promoteVulnBlockers(r.Context(), src.Name, promoteImageRef(src), protected)...)
 		if len(blockers) > 0 {
 			return strings.Join(blockers, "; "), nil
 		}
@@ -275,7 +281,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			continue
 		}
 		src, dst := pairByNames(plan.pairs, row.SourceApp)
-		reason, err := rt.bulkPromoteGate(r, req, src, dst)
+		reason, err := rt.bulkPromoteGate(r, req, src, dst, plan.to.Protected)
 		if err != nil {
 			rt.internalError(w, "api: bulk promote: gate failed", err, slog.String("source", src.Name))
 			return

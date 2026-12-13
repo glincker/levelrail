@@ -16,7 +16,7 @@ import (
 func storageBucketsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s storage buckets list [--app NAME]                  list buckets
-  %[1]s storage buckets create --name N [--destination ID] [--app NAME] [--env-prefix P] [--public] [--quota-mb N] [--expire-days N]
+  %[1]s storage buckets create --name N [--destination ID] [--app NAME] [--env-prefix P] [--public] [--quota-mb N] [--expire-days N] [--no-wait]
   %[1]s storage buckets update <id> [--public=true|false] [--quota-mb N] [--expire-days N]
   %[1]s storage buckets delete <id> [--purge]              remove a bucket, --purge also deletes its files
   %[1]s storage buckets bind <id> --app NAME [--env-prefix P]   inject its S3 env vars into an app at next container start
@@ -118,7 +118,7 @@ func runBucketsList(prog string, args []string, stdout, stderr io.Writer, lookup
 
 func runBucketsCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var name, dest, app, envPrefix string
-	var public bool
+	var public, noWait bool
 	var quotaMB int64
 	var days int
 	c, code, ok := parseCLICall(prog, "storage buckets create", storageBucketsUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
@@ -129,6 +129,7 @@ func runBucketsCreate(prog string, args []string, stdout, stderr io.Writer, look
 		fs.BoolVar(&public, "public", false, "serve files without authentication")
 		fs.Int64Var(&quotaMB, "quota-mb", 0, "size limit in MB, 0 for none")
 		fs.IntVar(&days, "expire-days", 0, "delete files older than this many days, 0 for never")
+		fs.BoolVar(&noWait, "no-wait", false, "return as soon as the bucket is recorded instead of waiting until it is ready")
 	})
 	if !ok {
 		return code
@@ -142,8 +143,26 @@ func runBucketsCreate(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return c.fail(fmt.Errorf("create bucket %q: %w", name, err))
 	}
+	confirmedReady := false
+	if !noWait && b.State == bucketStatePending {
+		progress := io.Writer(stderr)
+		if c.jsonOut {
+			progress = io.Discard
+		}
+		final, werr := waitBucketReady(context.Background(), c.client, b, prog, progress, isTerminal(os.Stderr), lookupEnv)
+		if werr != nil {
+			return c.fail(werr)
+		}
+		b.State, b.StateReason = final.State, final.StateReason
+		confirmedReady = final.State == bucketStateReady
+	}
 	return c.render(b, func() {
-		_, _ = fmt.Fprintf(stdout, "bucket %q created (id %s)\n", b.Name, b.ID)
+		// Only claim readiness when the wait actually saw it.
+		verb := "created"
+		if confirmedReady {
+			verb = "created, ready"
+		}
+		_, _ = fmt.Fprintf(stdout, "bucket %q %s (id %s)\n", b.Name, verb, b.ID)
 		if len(b.EnvKeys) > 0 {
 			_, _ = fmt.Fprintf(stdout, "bound to %s; env vars %s arrive at the next container start\n", app, strings.Join(b.EnvKeys, ", "))
 		}
@@ -414,4 +433,60 @@ func runBucketsSweep(prog string, args []string, stdout, stderr io.Writer, looku
 		return c.fail(fmt.Errorf("sweep bucket %q: %w", id, err))
 	}
 	return c.render(res, func() { _, _ = fmt.Fprintf(stdout, "removed %d files (%d bytes)\n", res.Deleted, res.Bytes) })
+}
+
+const (
+	bucketStatePending = "pending"
+	bucketStateReady   = "ready"
+	bucketStateFailed  = "failed"
+)
+
+// bucketLister is the one client call the readiness wait needs.
+type bucketLister interface {
+	ListStorageBuckets(ctx context.Context, app string) ([]apiclient.StorageBucket, error)
+}
+
+// waitBucketReady polls the bucket list until the controller settles the bucket.
+// The poll and timeout come from the same env keys the database wait uses.
+func waitBucketReady(ctx context.Context, client bucketLister, b apiclient.StorageBucket, prog string, w io.Writer, tty bool, lookupEnv func(string) (string, bool)) (apiclient.StorageBucket, error) {
+	poll := envDurationOr(lookupEnv, envProvisionPoll, provisionPollDefault)
+	timeout := envDurationOr(lookupEnv, envProvisionTimeout, provisionTimeoutDefault)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	frames := []string{"|", "/", "-", "\\"}
+	for tick := 0; ; tick++ {
+		items, err := client.ListStorageBuckets(ctx, "")
+		if err == nil {
+			for _, it := range items {
+				if it.ID != b.ID {
+					continue
+				}
+				switch it.State {
+				case bucketStateReady, "":
+					if tty {
+						_, _ = fmt.Fprint(w, "\r\033[K")
+					}
+					return it, nil
+				case bucketStateFailed:
+					if tty {
+						_, _ = fmt.Fprint(w, "\r\033[K")
+					}
+					return it, newValidationError("bucket %q failed to become ready: %s", b.Name, it.StateReason)
+				}
+			}
+		}
+		if tty {
+			_, _ = fmt.Fprintf(w, "\r%s waiting for bucket %q to be ready", frames[tick%len(frames)], b.Name)
+		} else {
+			_, _ = fmt.Fprintf(w, "waiting for bucket %q to be ready\n", b.Name)
+		}
+		select {
+		case <-ctx.Done():
+			if tty {
+				_, _ = fmt.Fprint(w, "\r\033[K")
+			}
+			return b, newValidationError("timed out after %s waiting for bucket %q to be ready; check later with \"%s storage buckets list\"", timeout, b.Name, prog)
+		case <-time.After(poll):
+		}
+	}
 }

@@ -77,6 +77,16 @@ func IsSSHURL(repoURL string) bool {
 	return err == nil && ep.Protocol == "ssh"
 }
 
+// User returns the login an ssh repo URL names (ssh://user@host/... or
+// user@host:path), defaulting to "git" as every major forge expects.
+func User(repoURL string) string {
+	ep, err := transport.NewEndpoint(strings.TrimSpace(repoURL))
+	if err != nil || ep.Protocol != "ssh" || ep.User == "" || strings.ContainsAny(ep.User, " \t\r\n/\\:") {
+		return "git"
+	}
+	return ep.User
+}
+
 // Host returns the host:port an SSH repo URL dials, defaulting to port 22.
 // It uses go-git's own endpoint parser so the scanner and the cloner always
 // agree on the target.

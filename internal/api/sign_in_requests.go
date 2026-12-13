@@ -194,13 +194,15 @@ func (rt *Router) handleRevealLoginCode(w http.ResponseWriter, r *http.Request) 
 }
 
 type trustedDeviceResource struct {
-	ID         string    `json:"id"`
-	Label      string    `json:"label"`
-	IP         string    `json:"ip"`
-	CreatedAt  time.Time `json:"created_at"`
-	LastUsedAt time.Time `json:"last_used_at"`
-	ExpiresAt  time.Time `json:"expires_at"`
-	Current    bool      `json:"current"`
+	ID    string `json:"id"`
+	Label string `json:"label"`
+	// DeviceClass is derived from the label: desktop, mobile or cli.
+	DeviceClass string    `json:"device_class,omitempty"`
+	IP          string    `json:"ip"`
+	CreatedAt   time.Time `json:"created_at"`
+	LastUsedAt  time.Time `json:"last_used_at"`
+	ExpiresAt   time.Time `json:"expires_at"`
+	Current     bool      `json:"current"`
 }
 
 type trustedDevicesResponse struct {
@@ -361,7 +363,7 @@ func (rt *Router) handleListTrustedDevices(w http.ResponseWriter, r *http.Reques
 	current, _ := cookieHash(r, trustedCookie)
 	out := trustedDevicesResponse{Devices: []trustedDeviceResource{}}
 	for _, d := range list {
-		out.Devices = append(out.Devices, trustedDeviceResource{ID: d.ID, Label: safeSignInText(d.Label), IP: safeSignInIP(d.IP), CreatedAt: d.CreatedAt,
+		out.Devices = append(out.Devices, trustedDeviceResource{ID: d.ID, Label: safeSignInText(d.Label), DeviceClass: deviceClassFromLabel(safeSignInText(d.Label)), IP: safeSignInIP(d.IP), CreatedAt: d.CreatedAt,
 			LastUsedAt: d.LastUsedAt, ExpiresAt: d.ExpiresAt, Current: current != "" && current == d.TokenHash})
 	}
 	writeJSON(w, http.StatusOK, out)

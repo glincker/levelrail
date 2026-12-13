@@ -19,6 +19,10 @@ type IsolatedNetworkOptions struct {
 	// Recreate replaces an existing network whose settings differ. Docker cannot
 	// change these in place, so attached containers are disconnected first.
 	Recreate bool
+	// ReplaceInternal replaces an existing gateway-less network when this one has a
+	// gateway, without touching other differences. It heals a mode change made while
+	// the control plane was down.
+	ReplaceInternal bool
 	// Pooled takes the subnet from the configured network pool.
 	Pooled bool
 }
@@ -36,7 +40,8 @@ func (c *Client) EnsureIsolatedNetwork(ctx context.Context, name string, opts Is
 	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
 	switch {
 	case err == nil:
-		if opts.matches(inspect) || !opts.Recreate {
+		replace := opts.Recreate || (opts.ReplaceInternal && inspect.Internal && !opts.Internal)
+		if opts.matches(inspect) || !replace {
 			return inspect.ID, false, nil
 		}
 		if err := c.removeNetwork(ctx, name, false); err != nil {

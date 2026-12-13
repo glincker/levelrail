@@ -12,7 +12,7 @@ Stacks sit on top of [platform as code](/platform-as-code). They use the same YA
 <Warning>
 **Experimental**
 
-Stacks are off by default. Set `APP_EXPERIMENTAL=iac` on the control plane, and in the shell where you run `levelrail-cli` or the MCP server, to turn them on. See [Experimental features](/experimental-features).
+Stacks follow the `iac` switch, which is on by default and can be switched off in Settings, Beta features. See [Experimental features](/experimental-features).
 </Warning>
 
 ## What a stack is

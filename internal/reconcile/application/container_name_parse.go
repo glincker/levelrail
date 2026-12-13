@@ -6,7 +6,7 @@ import "strings"
 // accepting every shape the controller produces: ContainerName, replica
 // suffixes and egress sidecars. ok is false for any other name.
 func ParseContainerName(name string) (service string, ok bool) {
-	base := strings.TrimSuffix(name, egressSidecarSuffix)
+	base := strings.TrimSuffix(strings.TrimSuffix(name, brokerSidecarSuffix), egressSidecarSuffix)
 	if svc, _, ok := strings.Cut(base, processSep); ok && svc != "" {
 		return svc, true
 	}

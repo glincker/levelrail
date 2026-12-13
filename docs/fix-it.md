@@ -29,6 +29,7 @@ Every fix also states its risk (`safe`, `restarts`, `exposes`), whether it can b
 | `mesh.udp_port.holder` | UDP port available | guided | Names the process or container holding the mesh UDP port and the command to stop it. The port is fixed, so there is no pick-another-port tier yet. |
 | `disk.reclaim` | Disk space (the low-disk banner) | auto | Previews unused containers, dangling images, anonymous volumes, build cache, and orphaned networks with sizes, then prunes them. Rollback images are kept. |
 | `docker.network_pool.prune` | App network pool | auto | Removes orphaned app networks to free subnets. |
+| `alerts.defaults.create` | Default alert rules | auto | Creates the shipped alert rules for node disk space, node offline, failed deploys and expiring certificates, only for kinds no rule covers yet. Thresholds come from the same env defaults and settings as the first-boot defaults. It adds no channel and sends nothing. Undo by deleting the listed rule ids. |
 
 ## Loop protection
 

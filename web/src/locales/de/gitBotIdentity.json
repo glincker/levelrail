@@ -1,0 +1,14 @@
+{
+  "title": "Bot-Identität für Git-Commits",
+  "description": "Der Autor der Commits und Pull Requests, die Levelrail in ein verbundenes Repository schreibt. Jedes Repository kann eine eigene Identität haben. Commits landen immer auf einem Branch, und ein Schreibzugriff eines Agenten kann zur Freigabe angehalten werden.",
+  "name": "Name",
+  "email": "E-Mail",
+  "overrides": "Identität pro Repository",
+  "noOverrides": "Keine Abweichungen. Jedes Repository nutzt die Identität oben.",
+  "repo": "Repository",
+  "repoPlaceholder": "owner/repo",
+  "add": "Hinzufügen",
+  "remove": "Entfernen",
+  "save": "Speichern",
+  "saveFailed": "Die Identität konnte nicht gespeichert werden"
+}

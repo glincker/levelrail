@@ -25,7 +25,7 @@ About 223 MB of RAM when idle, measured on a 1 vCPU Ampere A1 VM on 2026-11-18 (
 
 ## How do I deploy with git push?
 
-Connect a repository from GitHub, GitLab, Bitbucket, Gitea or Forgejo and each push deploys. To push straight to your own server as a git remote, turn on Git push deploy in Settings, Beta features. That remote is beta and off by default. See [Git push deploy](/git-push-deploy) and [Git integrations](/git-integrations).
+Connect a repository from GitHub, GitLab, Bitbucket, Gitea or Forgejo and each push deploys. To push straight to your own server as a git remote, use Git push deploy (on by default, Settings, Beta features). That remote is beta. See [Git push deploy](/git-push-deploy) and [Git integrations](/git-integrations).
 
 ## How do preview environments per pull request work?
 
@@ -73,7 +73,7 @@ Passwords, passkeys, TOTP, OAuth with 20 providers plus generic OIDC (beta), IAM
 
 ## Does it work with coding agents?
 
-Yes. The MCP server exposes 259 tools, with a small core list by default and more through toolsets. Writes need explicit approval. The `levelrail-cli` command line and HTTP API cover the same operations. See [MCP](/mcp) and [CLI reference](/cli-reference).
+Yes. The MCP server exposes 271 tools, with a small core list by default and more through toolsets. Writes need explicit approval. The `levelrail-cli` command line and HTTP API cover the same operations. See [MCP](/mcp) and [CLI reference](/cli-reference).
 
 ## What does stable, beta and experimental mean?
 

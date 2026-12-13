@@ -80,14 +80,16 @@ type SecurityPolicyUpdate struct {
 
 // Session mirrors internal/api's sessionResource.
 type Session struct {
-	ID         string    `json:"id"`
-	Browser    string    `json:"browser"`
-	IP         string    `json:"ip"`
-	Network    string    `json:"network"`
-	CreatedAt  time.Time `json:"created_at"`
-	LastSeenAt time.Time `json:"last_seen_at"`
-	ExpiresAt  time.Time `json:"expires_at"`
-	Current    bool      `json:"current"`
+	ID      string `json:"id"`
+	Browser string `json:"browser"`
+	IP      string `json:"ip"`
+	Network string `json:"network"`
+	// DeviceClass is desktop, tablet, mobile, cli or api; absent on older servers.
+	DeviceClass string    `json:"device_class,omitempty"`
+	CreatedAt   time.Time `json:"created_at"`
+	LastSeenAt  time.Time `json:"last_seen_at"`
+	ExpiresAt   time.Time `json:"expires_at"`
+	Current     bool      `json:"current"`
 	// Binding is the coarse sign-in fingerprint and last change; absent on older servers.
 	Binding *SessionBinding `json:"binding,omitempty"`
 }

@@ -33,6 +33,21 @@ func TestSummarizeAppConditions(t *testing.T) {
 			want: appStatusSummary{Label: "Attention needed", Variant: "destructive", Reason: "PolicyApplyFailed"},
 		},
 		{
+			name: "readiness pending reads as starting, not failed",
+			conditions: []reconcile.Condition{
+				{Type: "Ready", Status: reconcile.ConditionFalse, Reason: "ReadinessPending", Message: "waiting"},
+			},
+			want: appStatusSummary{Label: "Starting", Variant: "muted", Reason: "ReadinessPending"},
+		},
+		{
+			name: "a real failure still wins over a pending probe",
+			conditions: []reconcile.Condition{
+				{Type: "Ready", Status: reconcile.ConditionFalse, Reason: "ReadinessPending"},
+				{Type: "EgressPolicyReady", Status: reconcile.ConditionFalse, Reason: "PolicyApplyFailed"},
+			},
+			want: appStatusSummary{Label: "Attention needed", Variant: "destructive", Reason: "PolicyApplyFailed"},
+		},
+		{
 			name: "a stopped deploy copy reads as stopped",
 			conditions: []reconcile.Condition{
 				{Type: "Ready", Status: reconcile.ConditionUnknown, Reason: "RetainedDeployStopped"},

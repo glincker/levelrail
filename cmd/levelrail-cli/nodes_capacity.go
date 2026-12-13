@@ -93,11 +93,46 @@ func printNodeCleanup(out io.Writer, r apiclient.NodeCleanupResult) {
 		}
 		_, _ = fmt.Fprintf(out, "%-20s %10s  %d item(s)%s\n", c.Name, formatRecommendationBytes(c.Bytes), len(c.Items), note)
 	}
+	candidates, removable := 0, 0
+	for _, c := range r.Preview.Classes {
+		if !c.Deletable {
+			continue
+		}
+		for _, it := range c.Items {
+			switch it.Action {
+			case "would_remove", "removed":
+				candidates++
+				removable++
+			case "kept":
+				if it.Detail != "" && it.Detail != "kept for rollback" {
+					candidates++
+					_, _ = fmt.Fprintf(out, "skipped %s  (%s): %s\n", it.Name, c.Name, it.Detail)
+				}
+			}
+		}
+	}
+	_, _ = fmt.Fprintf(out, "%d candidates, %d removable\n", candidates, removable)
 	if r.DryRun {
 		_, _ = fmt.Fprintf(out, "Would free about %s. Run again with --yes to remove.\n", formatRecommendationBytes(r.Preview.TotalBytes))
 		return
 	}
-	_, _ = fmt.Fprintf(out, "Freed %s.\n", formatRecommendationBytes(r.FreedBytes))
+	removed := 0
+	for _, c := range r.Preview.Classes {
+		for _, it := range c.Items {
+			if it.Action != "removed" {
+				continue
+			}
+			removed++
+			_, _ = fmt.Fprintf(out, "removed %s  %s  (%s)\n", humanBytes(it.SizeBytes), it.Name, c.Name)
+		}
+	}
+	if removed == 0 && r.FreedBytes <= 0 && candidates > 0 {
+		_, _ = fmt.Fprintf(out, "Nothing was removed: all %d candidate(s) were skipped, see the reasons above.\n", candidates)
+	} else if removed == 0 && r.FreedBytes <= 0 {
+		_, _ = fmt.Fprintln(out, "Nothing was removed: no safe candidates were found.")
+	} else {
+		_, _ = fmt.Fprintf(out, "Freed %s across %d item(s).\n", humanBytes(r.FreedBytes), removed)
+	}
 	if r.Error != "" {
 		_, _ = fmt.Fprintf(out, "Partly failed: %s\n", r.Error)
 	}

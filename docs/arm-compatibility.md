@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 188 unknown, of 667 templates.
+464 listed, 15 amd64 only, 195 unknown, of 674 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -85,6 +85,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `cassandra` | unknown | not tested |
 | `castopod` | listed | not tested |
 | `changedetection` | listed | pass |
+| `chartdb` | unknown | not tested |
 | `chatwoot` | listed | not tested |
 | `checkmate` | listed | not tested |
 | `chhoto-url` | listed | not tested |
@@ -125,6 +126,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `deluge` | listed | not tested |
 | `dex` | unknown | not tested |
 | `dgraph` | listed | not tested |
+| `dillinger` | unknown | not tested |
 | `directus` | listed | pass |
 | `diun` | listed | not tested |
 | `docker-registry` | listed | pass |
@@ -228,6 +230,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `healthchecks` | listed | not tested |
 | `hedgedoc` | listed | not tested |
 | `heimdall` | listed | pass |
+| `hermes-agent` | unknown | not tested |
 | `hertzbeat` | unknown | not tested |
 | `heyform` | listed | not tested |
 | `hollama` | unknown | not tested |
@@ -276,6 +279,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `karakeep` | listed | not tested |
 | `karma` | unknown | not tested |
 | `kavita` | listed | pass |
+| `keila` | unknown | not tested |
 | `kellnr` | unknown | not tested |
 | `kener` | unknown | not tested |
 | `kestra` | unknown | not tested |
@@ -553,6 +557,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `shelfmark` | unknown | not tested |
 | `shiori` | listed | pass |
 | `shlink` | listed | not tested |
+| `sickchill` | unknown | not tested |
 | `sickgear` | listed | not tested |
 | `sillytavern` | unknown | not tested |
 | `silverbullet` | listed | pass |
@@ -595,6 +600,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `supertokens` | listed | not tested |
 | `sure` | listed | not tested |
 | `surrealdb` | unknown | not tested |
+| `suwayomi` | unknown | not tested |
 | `svix` | unknown | not tested |
 | `swagger-editor` | listed | not tested |
 | `swagger-ui` | unknown | not tested |
@@ -675,6 +681,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `wikijs` | listed | not tested |
 | `windmill` | listed | not tested |
 | `wiremock` | unknown | not tested |
+| `wishlist` | unknown | not tested |
 | `wizarr` | listed | not tested |
 | `woodpecker` | listed | fail |
 | `wordpress` | listed | pass |

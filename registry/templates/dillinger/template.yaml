@@ -1,0 +1,59 @@
+id: dillinger
+name: Dillinger
+slogan: An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image.
+description: An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image.
+category: Productivity
+documentation_url: https://docs.linuxserver.io/images/docker-dillinger/
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: dillinger
+    name: Dillinger
+    description: An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image.
+    icon: file-text
+    category: Productivity
+    documentation_url: https://docs.linuxserver.io/images/docker-dillinger/
+    source_repo: https://github.com/joemccann/dillinger
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/joemccann/dillinger/blob/master/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run: []
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: TZ
+          label: Time zone
+          description: IANA time zone for dates and logs.
+          default: Etc/UTC
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: dillinger
+          port: 8080
+          description: Public address of Dillinger.
+    healthcheck:
+        service: dillinger
+        port: 8080
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

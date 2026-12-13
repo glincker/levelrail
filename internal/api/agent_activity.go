@@ -14,6 +14,9 @@ type agentActivityEntryResource struct {
 	auditLogEntryResource
 	ApprovalID       string `json:"approval_id,omitempty"`
 	ApprovalDecision string `json:"approval_decision,omitempty"`
+	// Risk and Undo mark a deploy, rollback, delete or config change and the recorded way back.
+	Risk string             `json:"risk,omitempty"`
+	Undo *agentUndoResource `json:"undo,omitempty"`
 }
 
 // handleListAgentActivity returns the audit rows made by tokens, MCP and API clients and AI agents, newest first, taking the audit log's own filters.
@@ -29,7 +32,9 @@ func (rt *Router) handleListAgentActivity(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: list agent activity failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, toAgentActivity(entries))
+	rows := toAgentActivity(entries)
+	rt.addTimelineUndo(r.Context(), rows)
+	writeJSON(w, http.StatusOK, rows)
 }
 
 func toAgentActivity(entries []store.AuditEntry) []agentActivityEntryResource {

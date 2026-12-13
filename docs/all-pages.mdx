@@ -33,6 +33,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Desktop runtime (managed VM)](/desktop-runtime): Run Levelrail in a private Linux VM on your Mac. Experimental, Apple silicon first. Apps run isolated from your files, with no host Docker install.
 - [Desktop app](/desktop-app): A small macOS and Windows app that watches your Levelrail servers from the tray and opens each dashboard in its own window. Built from the open repository, with unsigned CI builds.
 - [Getting started](/getting-started): Install Levelrail on a Linux server with one command, open the dashboard, deploy a template and a Git app, then add a domain with HTTPS in about ten minutes.
+- [First week checklist](/first-week): Seven things to set up in your first week with Levelrail before you rely on it: master key backup, HTTPS, a domain, secrets, a database with backups, an alert and a control plane backup.
+- [Concepts](/concepts): The words Levelrail uses, in one screen: control plane, node, app, deploy, template, domain, secret, environment and project, with how they fit together.
 - [Zero to HTTPS](/zero-to-https): From the install command to a trusted HTTPS address, first on a test address and then on your own domain, with what each failure means.
 - [One command quickstart](/quickstart-one-command): Deploy a project with `levelrail-cli up`, which infers the name, port and build, then keep every advanced flag when you need it.
 - [Deploy a Docker app to your own server](/tutorials/deploy-a-docker-app): Deploy a Docker image to your own Linux server with Levelrail, attach a custom domain, ship a second version, and roll back in one command. About 10 minutes.
@@ -283,12 +285,13 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Use any CI](/use-any-ci): Build with GitLab CI, CircleCI, Jenkins, Buildkite or any other CI, and let Levelrail host. Templates, exit codes and safe retries.
 - [Pipelines](/pipelines): Define CI/CD pipelines as YAML with triggers, jobs, matrix builds, approvals, and deploys, and run them on your own nodes.
 - [Pipelines: OIDC federation](/pipelines-oidc): Mint short-lived OIDC tokens for pipeline jobs, and wire AWS, GCP, or Vault to trust them without a long-lived credential.
-- [Pipelines: import from other CI](/pipelines-import): Convert GitHub Actions workflows and declarative Jenkinsfiles into pipeline files, with a report that accounts for every construct.
+- [Pipelines quickstart](/pipelines-quickstart): Pick a starter template, lint it on your laptop, keep it at project level, apply it to an app and watch the run.
+- [Pipelines: import from other CI](/pipelines-import): Convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone, GitLab CI and declarative Jenkins files into pipeline files, with a report that accounts for every construct.
 - [Git integrations](/git-integrations): Connect GitHub, GitLab, Bitbucket or Gitea for automatic git-triggered deploys, per-pull-request preview environments, and webhook history with replay.
 - [Azure DevOps](/azure-devops): Deploy from Azure Repos with a personal access token and a push service hook.
 - [Git reliability](/git-reliability): What the control plane caches and polls, what connection and webhook statuses mean, the variables behind them, and how to recover a push that did not deploy.
 - [Wait for CI before deploying](/ci-gate): Hold an automatic git deploy until the commit's CI checks conclude. Works with GitHub and GitLab, and the push is answered at once while the wait runs in the background.
-- [Deploy with git push](/git-push-deploy): Push a branch to a git remote on your own server and it builds and deploys that exact commit. A beta feature, off by default, with a per-app token.
+- [Deploy with git push](/git-push-deploy): Push a branch to a git remote on your own server and it builds and deploys that exact commit. On by default, with a per-app token.
 - [Import a repository](/import-a-repo): Go from a git repository to a running app in a few steps, with detection that tells you what it found and why, and a plan to review before anything is created.
 - [Monorepos](/monorepos): Detect workspaces, run one service per package from a single repository, and redeploy only the services a push actually changed.
 
@@ -332,7 +335,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Cost estimate](/cost-estimate): How the app cost estimate of what this would cost elsewhere is calculated, its assumptions, and the env vars that correct the reference rates for your region.
 - [Usage and cost](/usage-and-cost): Cost showback per app, project, environment and team, how your own prices and server bills are allocated by measured usage, budgets with alerts and CSV export.
 - [Cost explorer and budgets](/cost-explorer): Explore cost by app, project, tag, node or kind, see a month end forecast, and set budgets that alert at thresholds or pause and throttle apps.
+- [Resource advisor](/resource-advisor): The resource advisor suggests memory and CPU limits, flags idle apps, memory growth and disk pressure, and sizes database settings from local telemetry.
 - [Spend caps](/spend-caps): Set a monthly egress and cost limit per app, get alerts at 50, 80 and 100 percent, and choose whether the app is throttled or paused when the limit is reached.
+- [Cleanup center](/cleanup-center): Keep control plane data bounded with per-data-type retention, a scheduled cleanup with preview mode, floors for security data, and an exportable run history.
 - [Integrations](/integrations): Attach curated third-party tools (PostHog, Sentry, Datadog, and more) to an app, injecting their env vars automatically at deploy time.
 - [Cloud integrations](/cloud-integrations): What works today with AWS, Google Cloud, Azure, Cloudflare, DigitalOcean and Hetzner for nodes, DNS, backups, registries and events, and what is not built.
 - [Rolling back the control plane](/rollback): How to roll the control plane back to a previous release: what the dashboard shows and what you run on the server.
@@ -343,6 +348,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Host pressure guard (beta)](/host-pressure): How Levelrail notices a host running out of CPU or memory, holds new builds until it recovers, and tells you what to change.
 - [Chaos test coverage](/chaos-coverage): Which failure scenarios have a test, what each test asserts, and whether it runs under -short with a fake Docker client or live against a real daemon.
 - [Observability: metrics, logs, and alerts](/observability): Node-local metrics, logs, and alerts with federated queries, no central ingestion.
+- [Log archive](/log-archive): Ship container logs to a storage destination as gzip compressed NDJSON on a schedule, per app or for every app, so logs outlive the node-local store.
 - [Alert rules and notification channels](/alert-rules-and-channels): Create alert rules, silence noise, review alert history, set SLO burn-rate alerts and send notifications to email, Slack, Discord, webhooks or push.
 - [Metrics, capacity forecast and retention](/metrics-reference): Which metrics are collected, request metrics, route and referrer breakdowns, fleet capacity forecast, health score, rollups, retention and delivery metrics.
 - [Export logs, metrics and traces](/telemetry-export): Send telemetry to Grafana, Datadog, Axiom, Honeycomb, Better Stack or any OTLP endpoint, set up log drains, view traces and database slow queries.
@@ -364,6 +370,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 - [Working with AI agents](/agents): Connect an AI coding agent to your instance, scope its token, and give it the instructions it needs to deploy safely.
 - [Set up your coding agent](/coding-agents): MCP config and a paste-ready deploy prompt for Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Zed and Grok.
+- [Agent runtimes](/agent-runtimes): How the OpenClaw and Hermes Agent templates run private by default, what guardrails they carry, and how an agent gets a scoped Docker socket for its own sandbox containers.
 - [AI control](/ai-control): Set what AI agents and agent tokens may do on your instance, from off to admin, with a server-side limit by environment kind, plus pause and revoke controls.
 
 ### Templates and catalog
@@ -375,6 +382,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Template catalog](/template-catalog): Every service in Levelrail's one-click template catalog, grouped by category, generated straight from the Go source
 - [Deploy to Levelrail button](/deploy-button): Add a Deploy to Levelrail button to your project's README so readers can launch it on their own server, with every URL parameter, limits and copy-paste snippets
 - [Template status](/templates-status): Measured pass rate of the one-click template catalog from the local smoke run
+- [Run Adminer on Levelrail](/templates/adminer): Deploy Adminer from the template catalog: command, ports, required settings and when it was last proven.
+- [Run BookStack on Levelrail](/templates/bookstack): Deploy BookStack from the template catalog: command, ports, required settings and when it was last proven.
+- [Run Changedetection.io on Levelrail](/templates/changedetection): Deploy Changedetection.io from the template catalog: command, ports, required settings and when it was last proven.
 - [Catalog index](/catalog-index): The versioned JSON file that describes every template in the Levelrail catalog, used by the docs, the marketing site and a future catalog API.
 - [Add a template](/add-a-template): List your product or an open source app in the Levelrail template catalog with a pull request. Listing is free and the rules are the same for everyone.
 - [Arm64 compatibility](/arm-compatibility): Which one-click templates list a linux/arm64 image, for Raspberry Pi and Arm VMs, generated from the registry scan.
@@ -390,6 +400,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [IaC in CI](/iac/ci): Plan on every pull request and apply on merge, with the CLI or the stack Action. Copy blocks for GitHub Actions and notes for any other CI.
 - [GitHub Action for IaC](/iac/github-action): Plan on every pull request with one sticky comment, apply on the protected branch with the reviewed plan hash, and read the exit code as an output.
 - [Git sync for stacks](/iac/git-sync): Keep a stack in step with a git branch. Set the sync, rotate a webhook secret, add the GitHub or GitLab webhook, and choose what a push may change.
+- [Export an app to git](/iac/git-export): Write one app as a levelrail.yaml file to a branch of a connected repository as the bot identity, with a read-only comparison against the file already there.
 - [Connect a cloud account](/iac/cloud-connect): Give Levelrail a scoped Oracle Cloud credential. A guided bootstrap from your own machine, or paste one you made. Root and tenancy admin credentials are never accepted.
 - [IaC resource kinds](/iac/resources): Each resource kind with a worked example and the rules that do not fit a field table. The field list itself is the generated reference.
 - [Cron jobs and alert rules in files](/iac/cron-and-alerts): Keep an app's scheduled commands and alert rules in your repository as CronJob and AlertRule documents, then plan, apply, export and prune them.
@@ -405,19 +416,17 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 - [AI assistant integration: levelrail-mcp](/ai-assistant): Run levelrail-mcp over stdio for a local client or over the network for a remote MCP assistant, and how to scope the API token it uses.
 - [MCP tools, token budget and write mode](/mcp): The levelrail-mcp tool listing, token budget, read-only diagnostic tools, confirm-gated write tools behind --allow-write, and the prompt injection threat model.
+- [MCP listings and client config](/mcp-listings): What is ready to list Levelrail's MCP server in agent registries and marketplaces, what needs an owner account, and how to print a ready config for your client.
 - [Connect an AI assistant safely](/mcp-safe-setup): Wire Claude or another MCP client to Levelrail with a read-only token by default, know what each scope allows, what is audited, and how to revoke access.
 - [MCP recipes](/mcp-recipes): Real conversations with an AI assistant connected to the MCP server, showing what you ask, which prompts and tools run, and what comes back.
 - [In-app AI assistant chat](/ai-assistant-chat): The in-app AI assistant with your own key for Anthropic, OpenAI compatible, Gemini or self-hosted models, behind the ai-chat experimental flag.
 - [AI models](/ai-models): Run Ollama, vLLM or llama.cpp models on NVIDIA GPU nodes, or small GGUF models on CPU with hard limits, behind an OpenAI-compatible endpoint.
 - [Load balancing across replicas](/load-balancing): Balance traffic across an app's replicas with health checks, retries, sticky sessions, weights, graceful cutovers, live upstream status and config export.
 - [Leave anytime](/leave-anytime): Export an app as plain Docker Compose plus an env template, so moving off Levelrail never needs Levelrail.
-- [Resource advisor (beta)](/resource-advisor): The beta resource advisor suggests memory and CPU limits, flags idle apps, memory growth and disk pressure, and sizes database settings from local telemetry.
 - [Cloud connections (preview)](/cloud-connections): Store named cloud account connections on your own control plane, reference credentials from your own vault, and run read-only health checks. Preview, off by default.
 - [CLI console (beta)](/cli-console): The beta CLI console runs the platform CLI from the dashboard over a WebSocket, with step-up confirmation, a command allowlist and an audit row per line.
 - [Feature flags](/feature-flags): Toggle behavior in a running app without a redeploy, with per-app flags, percentage rollouts and a simple evaluate endpoint.
-- [Log archive](/log-archive): Ship container logs to a storage destination as gzip compressed NDJSON on a schedule, per app or for every app, so logs outlive the node-local store.
 - [Automatic cleanup](/janitor): Reclaim disk on the control plane node on a schedule, with preview and quarantine before anything is deleted.
-- [Cleanup center](/cleanup-center): Keep control plane data bounded with per-data-type retention, a scheduled cleanup with preview mode, floors for security data, and an exportable run history.
 - [Unified search](/search): One search over apps, databases, nodes, domains, templates, settings and actions, filtered by what you are allowed to see.
 
 ## Migrate
@@ -486,6 +495,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [MCP tool surface](/mcp-tool-surface): Estimated model context cost of the Levelrail MCP tool list, by toolset, so you can choose which toolsets to enable.
 - [Agent tooling audit](/agent-tooling-audit): Size, overlap and annotation audit of the levelrail-mcp tool surface, with the token budget test that keeps it from regressing.
 - [Plan before apply](/agent-plan-before-apply): How an AI agent or script asks what an apply would do, reads a machine readable plan, and branches on stable error codes before anything changes.
+- [Git write-back](/git-writeback): Read files from a connected repository and commit changes to a branch or pull request under a bot identity, with a secret scan and an audit entry on every write.
 - [Shared Go kit](/kit): Standard-library-only Go module with networking, scheduling, parsing and system helper packages.
 - [Terraform and OpenTofu provider](/terraform-provider): Manage projects, environments, apps, domains, databases and shared env variables from Terraform or OpenTofu, with import support and what is not covered.
 

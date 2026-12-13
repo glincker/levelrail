@@ -65,7 +65,7 @@ func pgSchemaSQL(limit int, outline bool) string {
 	return `SELECT json_agg(t ORDER BY t.schema, t.name) FROM (
 SELECT (row_number() OVER (ORDER BY n.nspname, c.relname) - 1) / ` + strconv.Itoa(chunk) + ` AS chunk, n.nspname AS schema, c.relname AS name,
   CASE c.relkind WHEN 'r' THEN 'table' WHEN 'p' THEN 'table' WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized_view' ELSE 'foreign_table' END AS kind,
-  GREATEST(c.reltuples, 0)::bigint AS row_estimate,
+  c.reltuples::bigint AS row_estimate,
   CASE WHEN c.relkind IN ('r','p','m') THEN pg_total_relation_size(c.oid) ELSE 0 END::bigint AS size_bytes,
   ` + cols + ` AS columns,
   ` + idx + ` AS indexes

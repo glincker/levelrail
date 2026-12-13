@@ -121,8 +121,12 @@ type Triggers struct {
 }
 
 // WebhookTrigger opts the pipeline into inbound webhook runs. The URL token
-// and signature mode are managed through the API, not the file.
-type WebhookTrigger struct{}
+// and signature mode are managed through the API, not the file. Branches and
+// Tags filter GitHub, GitLab and Gitea push events by the ref they moved.
+type WebhookTrigger struct {
+	Branches StringList `yaml:"branches,omitempty" json:"branches,omitempty"`
+	Tags     StringList `yaml:"tags,omitempty" json:"tags,omitempty"`
+}
 
 // MergeGroupTrigger filters merge queue events by the branch they merge into.
 type MergeGroupTrigger struct {
@@ -213,6 +217,10 @@ type Matrix struct {
 	Vars    map[string]StringList `yaml:",inline" json:"vars,omitempty"`
 	Include []map[string]string   `yaml:"include,omitempty" json:"include,omitempty"`
 	Exclude []map[string]string   `yaml:"exclude,omitempty" json:"exclude,omitempty"`
+	// FailFast skips the instances not yet started once one instance fails.
+	FailFast bool `yaml:"fail_fast,omitempty" json:"fail_fast,omitempty"`
+	// MaxParallel caps how many instances of the job run at once; 0 means no cap.
+	MaxParallel int `yaml:"max_parallel,omitempty" json:"max_parallel,omitempty"`
 }
 
 // Resources caps a job container. Memory uses Kubernetes-style suffixes.
@@ -270,6 +278,9 @@ type Job struct {
 	If    string     `yaml:"if,omitempty" json:"if,omitempty"`
 	Image string     `yaml:"image,omitempty" json:"image,omitempty"`
 	Node  string     `yaml:"node,omitempty" json:"node,omitempty"`
+	// Environment names the project environment the job deploys to. A protected
+	// one holds the job for approval first, and secrets then reach only the steps that name them.
+	Environment string `yaml:"environment,omitempty" json:"environment,omitempty"`
 	// RunsOn lists node labels ("key" or "key=value") a job without node requires.
 	RunsOn StringList        `yaml:"runs_on,omitempty" json:"runs_on,omitempty"`
 	Env    map[string]string `yaml:"env,omitempty" json:"env,omitempty"`

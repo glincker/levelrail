@@ -113,6 +113,21 @@ func TestOpenModeKeepsBridgeAndTurnsICCOff(t *testing.T) {
 	}
 }
 
+func TestOpenModeAfterRestartReplacesGatewaylessNetwork(t *testing.T) {
+	h := newHarness(t)
+	h.dk.existingInternal = true
+	rec := hostRecord()
+	if err := h.m.start(context.Background(), rec, h.m.inst(rec.Name)); err != nil {
+		t.Fatal(err)
+	}
+	if h.dk.existingInternal {
+		t.Fatal("gateway-less network survived a switch to open mode across a restart")
+	}
+	if !h.dk.isolated[0].ReplaceInternal || h.dk.isolated[0].Recreate {
+		t.Fatalf("open mode network options = %+v", h.dk.isolated[0])
+	}
+}
+
 func TestEgressModeDefaultsToOpen(t *testing.T) {
 	get := func(map[string]string) func(string) (string, bool) {
 		return func(string) (string, bool) { return "", false }
@@ -156,5 +171,23 @@ func TestPrivateDirsAreChownedToTheContainerUser(t *testing.T) {
 	st, err := os.Stat(h.m.egressDir())
 	if err != nil || st.Mode().Perm() != 0o700 {
 		t.Fatalf("egress dir = %v, %v", st, err)
+	}
+}
+
+func TestEgressModeFollowsLiveSettingAndFailsClosed(t *testing.T) {
+	h := newHarness(t)
+	cur := ""
+	h.m.SetEgressModeSource(func() string { return cur })
+	for _, tc := range []struct{ set, want string }{
+		{"", EgressProxy},
+		{"proxy", EgressProxy},
+		{"garbage", EgressProxy},
+		{" OPEN ", EgressOpen},
+		{"proxy", EgressProxy},
+	} {
+		cur = tc.set
+		if got := h.m.EgressMode(); got != tc.want {
+			t.Fatalf("setting %q: mode = %q, want %q", tc.set, got, tc.want)
+		}
 	}
 }

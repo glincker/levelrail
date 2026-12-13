@@ -207,7 +207,7 @@
   },
   "egress": {
     "openTitle": "Los hosts declarados no se aplican",
-    "openBody": "Los plugins que declaran hosts de salida actualmente comparten una red general. Define APP_PLUGIN_EGRESS_MODE=proxy para restringir cada plugin a los hosts que declaró.",
+    "openBody": "Los plugins que declaran hosts de salida actualmente comparten una red general. Define plugins.egress_mode=proxy para restringir cada plugin a los hosts que declaró.",
     "summary": {
       "none": "Sin conexiones denegadas",
       "last": "última {{when}}",

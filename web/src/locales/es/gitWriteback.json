@@ -1,0 +1,99 @@
+{
+  "title": "Escritura en Git",
+  "description": "Edite un archivo de un repositorio conectado y guárdelo como commit en una rama, con un pull request si lo desea.",
+  "repo": {
+    "label": "Repositorio",
+    "change": "Cambiar",
+    "pick": "Elija un repositorio"
+  },
+  "tree": {
+    "title": "Archivos",
+    "root": "Raíz del repositorio",
+    "up": "Subir una carpeta",
+    "empty": "Esta carpeta está vacía.",
+    "loading": "Cargando archivos",
+    "label": "Archivos del repositorio",
+    "open": "Abrir {{name}}"
+  },
+  "file": {
+    "none": "Elija un archivo para editar.",
+    "notFound": "Ese archivo ya no está en esta rama.",
+    "loadFailed": "No se pudo cargar el archivo.",
+    "loading": "Cargando archivo",
+    "contentLabel": "Contenido del archivo",
+    "unchanged": "Todavía no hay cambios.",
+    "changed": "Editado"
+  },
+  "form": {
+    "message": "Mensaje del commit",
+    "branch": "Rama",
+    "base": "Rama base",
+    "basePlaceholder": "Rama predeterminada",
+    "baseHint": "Déjelo vacío para usar la rama predeterminada del repositorio.",
+    "prTitle": "Título del pull request",
+    "author": "Commits como {{name}} <{{email}}>",
+    "limits": "Hasta {{files}} archivos, {{bytes}} bytes cada uno.",
+    "commitPr": "Confirmar y abrir PR",
+    "commitOnly": "Solo confirmar",
+    "committing": "Confirmando"
+  },
+  "result": {
+    "title": "Confirmado en {{branch}}",
+    "commit": "Ver el commit",
+    "pr": "Abrir el pull request n.º {{number}}",
+    "another": "Editar otro archivo"
+  },
+  "held": {
+    "title": "Esperando aprobación",
+    "body": "Una persona aprobadora debe autorizar este commit antes de que se aplique. Todavía no se ha escrito nada.",
+    "link": "Abrir aprobaciones"
+  },
+  "needsApp": {
+    "title": "La GitHub App necesita acceso de escritura",
+    "body": "Los commits y los pull requests necesitan permiso de escritura para el contenido y los pull requests. Acepte la actualización de permisos en GitHub y vuelva a intentarlo.",
+    "settings": "Abrir la configuración de la GitHub App",
+    "docs": "Leer la guía",
+    "deployKey": "Una deploy key con acceso de escritura también funciona en lugar de la App."
+  },
+  "refused": {
+    "title": "Commit rechazado",
+    "findings": "Posibles credenciales encontradas",
+    "findingLine": "{{path}} línea {{line}} ({{rule}})",
+    "findingsNote": "Los valores coincidentes nunca se muestran. Elimine el secreto y vuelva a intentarlo.",
+    "codes": {
+      "no_changes": "No hay cambios en el archivo.",
+      "too_many_files": "Hay demasiados archivos en un commit.",
+      "file_too_large": "El archivo es demasiado grande.",
+      "bad_path": "Esa ruta no está permitida.",
+      "duplicate_path": "La misma ruta aparece dos veces.",
+      "binary_content": "No se puede confirmar contenido binario aquí.",
+      "bad_branch": "Ese nombre de rama no es válido.",
+      "default_branch": "No se permiten commits en la rama predeterminada. Use una rama nueva.",
+      "no_message": "Se necesita un mensaje de commit.",
+      "secret_found": "Se encontró una credencial en el archivo."
+    }
+  },
+  "error": {
+    "title": "No se pudo completar la solicitud"
+  },
+  "export": {
+    "action": "Exportar a git...",
+    "title": "Exportar {{name}} a git",
+    "description": "Escribe la app como archivo en una rama nueva, como el bot. Los valores de entorno quedan como marcadores.",
+    "repo": "Repositorio (owner/name)",
+    "path": "Archivo",
+    "driftOnly": "Solo comparar, no escribir",
+    "openPr": "Abrir un pull request",
+    "run": "Exportar",
+    "compare": "Comparar",
+    "state": {
+      "missing": "El archivo todavía no existe.",
+      "same": "El archivo ya coincide con la app en ejecución.",
+      "differs": "El archivo difiere de la app en ejecución.",
+      "unreadable": "No se pudo leer el archivo existente."
+    },
+    "committed": "Se hizo commit de {{sha}} en {{branch}}.",
+    "nothing": "Nada que confirmar, el archivo ya coincide.",
+    "held": "En espera de aprobación."
+  }
+}

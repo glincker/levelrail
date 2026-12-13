@@ -325,10 +325,10 @@ func TestBetaFeatures_ToggleFromSettings(t *testing.T) {
 		t.Fatalf("disable = %d", rec.Code)
 	}
 	rec = httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodPut, "/api/v1/settings/beta-features/iac", nil)
+	req := httptest.NewRequest(http.MethodPut, "/api/v1/settings/beta-features/load-balancer", nil)
 	req.AddCookie(cookie)
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/beta-features/iac", `{"enabled":true}`))
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"pending_restart":true`) || experimental.Enabled(experimental.IaC) {
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/beta-features/load-balancer", `{"enabled":true}`))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"pending_restart":true`) || experimental.Enabled(experimental.LoadBalancer) {
 		t.Fatalf("startup wired feature = %d %s", rec.Code, rec.Body.String())
 	}
 	rec = httptest.NewRecorder()
@@ -338,7 +338,7 @@ func TestBetaFeatures_ToggleFromSettings(t *testing.T) {
 		t.Fatalf("list = %s", rec.Body.String())
 	}
 	for _, f := range list {
-		if f.EnabledBy != betaSourceOff {
+		if f.EnabledBy != betaSourceOff && !experimental.DefaultOn(experimental.Feature(f.ID)) {
 			t.Fatalf("%s source = %s, want off", f.ID, f.EnabledBy)
 		}
 	}

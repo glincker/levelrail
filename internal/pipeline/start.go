@@ -57,7 +57,7 @@ func (e *Engine) Start(ctx context.Context, p store.Pipeline, opt StartOptions) 
 		ev.Branch = opt.BaseBranch
 	}
 	if !def.On.Matches(ev) && opt.Trigger != TriggerSchedule {
-		return store.PipelineRun{}, fmt.Errorf("pipeline: %q does not accept %s triggers", p.Name, opt.Trigger)
+		return store.PipelineRun{}, fmt.Errorf("pipeline: %q does not accept %s triggers%s", p.Name, opt.Trigger, triggerHint(opt.Trigger))
 	}
 	inputs, err := ResolveParameters(def, opt.Inputs, e.cfg.MaxInputBytes)
 	if err != nil {
@@ -218,4 +218,15 @@ func (s *Scheduler) Run(ctx context.Context, interval time.Duration) error {
 			}
 		}
 	}
+}
+
+// triggerHint tells the author the YAML that enables a refused trigger.
+func triggerHint(kind string) string {
+	switch kind {
+	case TriggerAPI:
+		return "; add this to the pipeline file to allow token runs: on: { api: true }"
+	case TriggerManual:
+		return "; add this to the pipeline file to allow it: on: { manual: {} }"
+	}
+	return ""
 }

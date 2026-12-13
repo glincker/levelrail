@@ -96,4 +96,31 @@ export function buildClientConfig(
   return JSON.stringify(doc, null, 2) + '\n'
 }
 
+/** buildRemoteClientConfig renders the streamable HTTP entry; keep in sync with remoteMCPJSON in cmd/levelrail-cli/mcp_printconfig.go. */
+export function buildRemoteClientConfig(
+  client: AgentClientId,
+  serverKey: string,
+  apiURL: string,
+): string {
+  const url = `${apiURL.replace(/\/+$/, '')}/mcp`
+  if (client === 'codex') {
+    return [
+      `[mcp_servers.${serverKey}]`,
+      `url = ${JSON.stringify(url)}`,
+      `bearer_token_env_var = ${JSON.stringify(AGENT_TOKEN_ENV)}`,
+      '',
+    ].join('\n')
+  }
+  const ref = client === 'claude-code' ? '${' : '${env:'
+  const entry: Record<string, unknown> = {
+    headers: { Authorization: `Bearer ${ref}${AGENT_TOKEN_ENV}}` },
+    ...(client === 'claude-code' || client === 'vscode'
+      ? { type: 'http' }
+      : {}),
+    url,
+  }
+  const key = client === 'vscode' ? 'servers' : 'mcpServers'
+  return JSON.stringify({ [key]: { [serverKey]: entry } }, null, 2) + '\n'
+}
+
 // ref: 68461bc89aaf

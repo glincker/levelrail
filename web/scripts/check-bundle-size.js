@@ -144,7 +144,7 @@ if (firstLoad > FIRST_LOAD_BUDGET_BYTES) {
 
 if (failed) {
   console.error(
-    '[check-bundle-size] one or more chunks exceed the size budget. Split large routes with dynamic import() and see web/vite.config.ts.',
+    '[check-bundle-size] one or more chunks exceed the size budget. Fix: split large routes with dynamic import() (see web/vite.config.ts), then run: cd web && npm run build && npm run check-bundle-size. Report: node scripts/bundle-report.js',
   )
   process.exit(1)
 }

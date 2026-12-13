@@ -1,0 +1,14 @@
+{
+  "title": "Identidade do bot para commits do git",
+  "description": "O autor dos commits e pull requests que o Levelrail grava em um repositório conectado. Cada repositório pode ter sua própria identidade. Os commits sempre vão para uma branch, e uma gravação de um agente pode ficar retida para aprovação.",
+  "name": "Nome",
+  "email": "E-mail",
+  "overrides": "Identidade por repositório",
+  "noOverrides": "Sem exceções. Todos os repositórios usam a identidade acima.",
+  "repo": "Repositório",
+  "repoPlaceholder": "owner/repo",
+  "add": "Adicionar",
+  "remove": "Remover",
+  "save": "Salvar",
+  "saveFailed": "Não foi possível salvar a identidade"
+}

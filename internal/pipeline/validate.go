@@ -20,6 +20,9 @@ type Issue struct {
 	Path    string `json:"path"`
 	Line    int    `json:"line"`
 	Message string `json:"message"`
+	// Severity is error or warning. Rule names the check, empty only on a hand built Issue.
+	Severity string `json:"severity,omitempty"`
+	Rule     string `json:"rule,omitempty"`
 }
 
 func (i Issue) String() string {
@@ -35,6 +38,15 @@ var yamlLineRe = regexp.MustCompile(`line (\d+)`)
 // semantic checks (needs graph, conditions, step arguments, cron
 // expressions). The definition is non-nil only when there are no issues.
 func Validate(data []byte) (*Definition, []Issue) {
+	def, issues := validate(data)
+	for i := range issues {
+		issues[i].Severity = SeverityError
+		issues[i].Rule = ruleFor(issues[i].Path)
+	}
+	return def, issues
+}
+
+func validate(data []byte) (*Definition, []Issue) {
 	var root yaml.Node
 	if err := yaml.NewDecoder(bytes.NewReader(data)).Decode(&root); err != nil {
 		line := 0
@@ -141,6 +153,9 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 		if _, err := job.Matrix.Expand(); err != nil {
 			add(jp+".matrix", err.Error())
 		}
+		if job.Matrix != nil && (job.Matrix.MaxParallel < 0 || job.Matrix.MaxParallel > MaxMatrixCombinations) {
+			add(jp+".matrix.max_parallel", fmt.Sprintf("must be between 0 and %d", MaxMatrixCombinations))
+		}
 		if msg := parallelProblem(job); msg != "" {
 			add(jp+".parallel", msg)
 		}
@@ -224,6 +239,14 @@ func stepIssues(root *yaml.Node, jp string, job *Job) []Issue {
 	}
 	if needsContainer && job.Image == "" {
 		add(jp+".image", "image is required when a job has steps that run in a container")
+	}
+	if job.Environment != "" {
+		for _, t := range mapText(job.Env) {
+			if secretRefRe.MatchString(t) {
+				add(jp+".env", "a job with an environment passes secrets per step, name them under the step's secrets or env")
+				break
+			}
+		}
 	}
 	return issues
 }
@@ -331,8 +354,8 @@ func artifactIssues(root *yaml.Node, jp string, job *Job) []Issue {
 		}
 	}
 	for i, r := range job.Reports {
-		if r.Type != ReportJUnit {
-			add(fmt.Sprintf("%s.reports.%d.type", jp, i), "report type must be junit")
+		if r.Type != ReportJUnit && r.Type != ReportCoverage {
+			add(fmt.Sprintf("%s.reports.%d.type", jp, i), "report type must be junit or coverage")
 		}
 		if _, _, err := splitReportPath(r.Path); err != nil {
 			add(fmt.Sprintf("%s.reports.%d.path", jp, i), err.Error())

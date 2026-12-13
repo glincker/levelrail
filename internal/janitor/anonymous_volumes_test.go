@@ -121,3 +121,10 @@ func TestAnonymousVolumes_PressureDryRunDeletesNothing(t *testing.T) {
 		t.Fatalf("dry run deleted: pruned=%d removed=%v", d.pruned, removed)
 	}
 }
+
+func TestAnonymousVolumes_DryRunMatchesRealRunWhenDeletionOff(t *testing.T) {
+	_, res, _ := runAnon(t, func(*Policy) {}, Options{Trigger: TriggerManual, DryRun: true})
+	if it := anonItem(t, res); it.Action != ActionKept {
+		t.Fatalf("dry run promised removal that a real run skips: %+v", it)
+	}
+}

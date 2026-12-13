@@ -110,6 +110,10 @@
     "unhealthy": "Die Quelle ist derzeit nicht gesund. Für die Promotion sind {{required}} durchgehend gesunder Zustand nötig.",
     "override": "Vor Ablauf der Mindestzeit promoten (wird protokolliert)"
   },
+  "promoteVuln": {
+    "summary": "Letzter Scan: {{critical}} kritisch, {{high}} hoch, {{medium}} mittel, {{low}} niedrig.",
+    "held": "Zur Prüfung zurückgehalten: Das Schwachstellen-Gate gibt diese Promotion an die Freigebenden."
+  },
   "compare": {
     "title": "Umgebungen vergleichen",
     "pickTitle": "Zwei Umgebungen wählen",
@@ -140,5 +144,8 @@
       "changed": "Geändert",
       "masked": "Geheimnis"
     }
+  },
+  "promoteSbom": {
+    "link": "SBOM dieses Images herunterladen"
   }
 }

@@ -170,7 +170,7 @@ on:
 | `tag` | a tag matching a pattern is pushed |
 | `merge_group` | GitHub's merge queue asks for checks on a queued group |
 | `schedule` | a five-field cron expression comes due (missed runs are not replayed) |
-| `manual` | someone starts it from the dashboard or CLI, with the declared parameters |
+| `manual` | someone starts it from the dashboard or a CLI login session, with the declared parameters. API tokens and CI need `api: true` |
 | `api` | an API token starts it |
 | `webhook` | another system POSTs to the pipeline's secret webhook URL |
 
@@ -216,7 +216,9 @@ levelrail-cli pipelines triggers my-app ship --rotate
 
 The URL is `POST /api/v1/hooks/pipeline/{pipeline-id}/{token}`. It needs no session: the token is the credential. It is shown once when created or rotated and only its sha256 is stored, so a lost token is replaced with **Rotate**, which invalidates the old URL at once. A wrong token, an unknown pipeline, and a disabled trigger all answer the same 404.
 
-- **Signatures.** With `--hmac` the caller must also send `X-Hub-Signature-256: sha256=<hex>`, the HMAC SHA-256 of the raw body under the signing secret (shown once, held in the encrypted secrets store). This is the same scheme GitHub uses, so GitHub webhooks can point at the URL directly.
+- **Signatures.** With `--hmac` the caller must also send `X-Hub-Signature-256: sha256=<hex>`, the HMAC SHA-256 of the raw body under the signing secret (shown once, held in the encrypted secrets store). This is the same scheme GitHub uses, so GitHub webhooks can point at the URL directly. Gitea and Forgejo's `X-Gitea-Signature` (bare hex) and GitLab's `X-Gitlab-Token` (the signing secret as the token) are accepted too.
+- **Push events.** A GitHub, GitLab, Gitea, or Forgejo push webhook is recognised by its event header. The pushed `ref` and commit set the run's ref and sha. Pings, other event types, and branch or tag deletions answer `200` with `"status": "ignored"` and start nothing.
+- **Branch and tag filters.** `webhook: { branches: [main, "release/*"], tags: ["v*"] }` limits which pushes run. With neither set every delivery runs. Once either is set, a push whose kind has no matching list is answered `200` with `"status": "skipped"`. Skipped and ignored deliveries show in the history with the reason. Scheduled runs (`on.schedule`) and tag pushes through the app's git webhook (`on.tag`) are separate triggers and are not affected.
 - **Body.** The body must be `application/json` (valid JSON), `application/x-www-form-urlencoded`, or `text/plain`, and at most `APP_PIPELINE_WEBHOOK_MAX_BODY` bytes (65536). It is stored on the run and exposed to jobs as `PIPELINE_WEBHOOK_PAYLOAD` and `PIPELINE_WEBHOOK_CONTENT_TYPE`. It is data only: it is never interpolated into a script or executed.
 - **Parameters.** Query-string values set declared parameters (`?environment=production`). `ref` and `sha` set the run's ref and commit.
 - **Retries.** Send an `Idempotency-Key` header (GitHub's `X-GitHub-Delivery` also works). A repeated key returns the first run with `"status": "duplicate"` and starts nothing.
@@ -258,7 +260,7 @@ GitHub's merge queue sends a `merge_group` webhook when it wants checks on a que
 
 A run posts its state to the provider that hosts the app's repository as a commit status named after the brand short name and the pipeline (`<short name>/pipeline/<name>`): `pending` when it starts, then `success`, `failure`, or `error` (cancelled). The status links to the run page when a dashboard URL is set under Settings. Providers: GitHub commit statuses, GitLab commit statuses, Gitea statuses, and Bitbucket build statuses.
 
-Reporting is on by default when the app has a connected git source and provider credentials. Turn it off per pipeline with `report_status: false`, per app with `levelrail-cli apps git-source settings my-app --report-status=false` (or the app's Source page), or for the whole server with `APP_GIT_STATUS_ENABLED=false`. A failed post (a rate limit, a revoked token) never fails or delays the run: the run records a warning and the runs list shows it in the **Forge status** column. Runs list the last status they posted as a link to the commit.
+Reporting is on by default when the app has a connected git source and provider credentials, and a run started by a webhook posts it like any other run. Turn it off for every run with the live setting `pipelines.post_commit_status` (Settings, Deploys), per pipeline with `report_status: false`, per app with `levelrail-cli apps git-source settings my-app --report-status=false` (or the app's Source page), or for the whole server with `APP_GIT_STATUS_ENABLED=false`. A failed post (a rate limit, a revoked token) never fails or delays the run: the run records a warning, the run page shows it next to the commit, `levelrail-cli pipelines runs` shows it in the REPORTED column, and the runs list shows it in the **Forge status** column. The post uses the credentials of the connected provider and never logs them. Runs list the last status they posted as a link to the commit.
 
 ```yaml
 report_status: true
@@ -316,7 +318,7 @@ jobs:
       - run: go test ./...
 ```
 
-A job with `runs_on` never runs on the control plane. If no build node carries the labels, the job fails and names them. If matching nodes exist but none can take it now (offline, cordoned, low disk), it stays queued with that reason until one can, or until you cancel the run.
+A job with `runs_on` never runs on the control plane. If no build node carries the labels, the job fails and names them. If matching nodes exist but none can take it now (offline, cordoned, low disk), it stays queued with that reason until one can, or until you cancel the run. The job's reason shows its queue position. When several projects wait for the same nodes they take turns, so one busy project does not hold the line. Add labels with `levelrail-cli nodes label <id> arm64 gpu team=ci` (a bare `amd64` or `arm64` sets `arch`).
 
 `levelrail-cli nodes build-pool <node> trusted|untrusted|none` sets the `pool` label. Nothing changes until at least one node is `untrusted`. From then on:
 
@@ -544,6 +546,7 @@ When `build` succeeds, the listed paths are archived out of its workspace and st
 - **Storage.** Archives live under `APP_PIPELINE_ARTIFACT_DIR` (default `<data dir>/pipeline-artifacts`), one gzip tar per job, with a sha256 recorded when stored and checked again while every restore and download streams. A mismatch fails the restore or download instead of serving damaged files.
 - **Limits.** `APP_PIPELINE_ARTIFACT_MAX_BYTES` (256 MiB) caps one stored archive, `APP_PIPELINE_ARTIFACT_MAX_RUN_BYTES` (1 GiB) all archives of a run, `APP_PIPELINE_ARTIFACT_MAX_UNPACKED_BYTES` (1 GiB) what an archive may expand to, and `APP_PIPELINE_ARTIFACT_MAX_ENTRIES` (100000) the files, directories and links in one archive. Caps are enforced while the bytes stream, so a job that goes over stops early and leaves no partial file.
 - **Retention.** `APP_PIPELINE_ARTIFACT_RETENTION` (168h) after the upload. Expired archives, and archives of pruned runs, are deleted.
+- **Keep the newest runs.** Off by default. Set `retention.pipeline_artifact_keep_runs` and `retention.pipeline_artifact_keep_days` (runtime settings, live) for every project, or give one project its own values with `levelrail-cli pipelines project retention <project> --keep-runs 10 --keep-days 30` (`--clear` returns to the defaults, `PUT /api/v1/projects/{id}/artifact-retention` is the same call). A project's own values replace the defaults, and 0 means no limit on that axis. The cleanup center target `deploys.pipeline_artifacts` applies them. It starts in `preview`, so the first runs only report what they would remove, with the size, until an administrator switches it to `on`.
 - **Safety.** Every entry of the tar is checked as it streams. Absolute or `..` names, entries outside the declared path, symlinks or hard links that point outside the workspace, writes through a symlink, device, pipe and sparse entries, or a value of a secret the job used are rejected, and the job fails with the reason instead of reporting success without its artifacts. Permissions are normalised (setuid, setgid and sticky bits are dropped) and extended attributes are not kept.
 - **Download.** The run page lists each artifact with its size and checksum, and `levelrail-cli pipelines artifacts my-app <run-id> --download build` fetches one. The server streams the file from disk with its `Content-Length` and an `X-Content-SHA256` header, and the CLI writes to a temporary file, checks the hash, and only then renames it into place. Downloads need the `read` ability.
 
@@ -561,6 +564,24 @@ jobs:
 ```
 
 JUnit XML files are read after the job, also when it failed. The path is relative to the workspace, wildcards work in the file name only, and absolute paths, `..` and symlinks are refused. The run page, `levelrail-cli pipelines` run output and the job's GitHub check run show the counts. Failed cases are stored with their message after the job's secrets are masked. Fork pull requests and public repositories never quote failures in a check run. A report never changes the job result; problems show up as warnings.
+
+#### Coverage summaries
+
+```yaml
+jobs:
+  test:
+    image: golang:1.23
+    reports:
+      - type: junit
+        path: reports/unit.xml
+      - type: coverage
+        path: reports/coverage.out
+    steps:
+      - run: go test -coverprofile=reports/coverage.out ./...
+```
+
+A `coverage` report is read like a test report: after the job, also when it failed, with the same path rules and size limits. The format is detected from the file: Cobertura XML, JaCoCo XML, LCOV (`lcov.info`) or a Go cover profile. Only totals are kept, never file names or source: covered and total lines, covered and total branches where the format has them, and the line percentage. Several coverage files in one job are added together. A file that is none of these formats, or that has a DTD, becomes a warning and never changes the job result. The run page shows the percentage next to the test counts, and `levelrail-cli pipelines` run output prints a `coverage:` line.
+
 
 Limits are live settings: `pipelines.test_reports.max_bytes`, `max_files`, `max_cases`, `max_failures` and `check_failures`. Files with a document type declaration are refused.
 
@@ -648,6 +669,20 @@ jobs:
       - uses: build
 ```
 
+Two optional keys shape how the matrix runs. `fail_fast: true` skips the instances that have not started yet as soon as one instance fails (instances already running finish, and the run still fails). `max_parallel: 2` runs at most two instances of that job at once, on top of the global job limit. Neither is set by default, so every instance starts as soon as it can. A job with `continue_on_error` never triggers `fail_fast`.
+
+```yaml
+jobs:
+  test:
+    image: golang:1.23
+    matrix:
+      go: ["1.22", "1.23", "1.24"]
+      fail_fast: true
+      max_parallel: 2
+    steps:
+      - run: go test ./...
+```
+
 ### Strict stage graph (version 2)
 
 Set `version: 2` to opt into a strict stage graph. Stages run in the order listed, jobs inside a stage run in parallel, and `needs` still works for finer ordering inside or across earlier stages. Validation then requires a `stages` list, a `stage` on every job, no empty stage, and no `needs` that points at a later stage. Files with `version: 1` behave exactly as before.
@@ -709,6 +744,12 @@ A step can publish an output by printing a line of the form `::set-output name=k
 Secrets come from the app's existing secrets (`PUT /api/v1/apps/{name}/secrets/{key}`, or **Environment** in the dashboard). Use <span v-pre>`${{ secrets.NAME }}`</span> in a step, or list names under a step's `secrets:` to export them as environment variables. Values are sent to the container through standard input, not command arguments, and are masked (`***`) in stored logs. A missing secret fails the step before it runs.
 
 Pipeline steps can read every secret of their own app, so treat write access to a pipeline as write access to those secrets.
+
+### Environments, approval and secret scope
+
+Set `environment: production` on a job to say which project environment it deploys to. When that environment is protected, the job waits for an approval from someone with the deploy ability before its first step, and the container is not started until then. An environment that is not protected runs straight through. A name the project does not have also waits, so a typo cannot skip the gate. Set the ladder up once with `levelrail apps environments ladder <project-id>`.
+
+A job with an environment passes secrets per step: only the steps that list a secret under `secrets:` or use <span v-pre>`${{ secrets.NAME }}`</span> receive it. Putting a secret reference in the job's `env:` is a validation error. To ship an image you already built, promote it with `levelrail apps promote <app> --to next`, which pins the recorded digest and never rebuilds.
 
 ### Cloud credentials via OIDC
 
@@ -782,7 +823,7 @@ levelrail-cli pipelines fixes web <run-id> --apply add_retries --job test --reru
 levelrail-cli pipelines insights web ci
 ```
 
-`GET /api/v1/apps/{name}/pipeline-runs/{id}/fixes` lists suggestions and `POST .../fixes/apply` applies one (`kind`, `job`, `rerun`). `GET /api/v1/apps/{name}/pipelines/{pname}/insights` returns, over the last 30 finished runs, each job's failure rate, median time and latest time, plus a timing diff of the newest run against the latest earlier run where everything passed. A job is flagged **flaky** when it both passed and failed on the same commit, passed only after a retry, or flips between pass and fail often at a failure rate that is neither rare nor constant.
+`GET /api/v1/apps/{name}/pipeline-runs/{id}/fixes` lists suggestions and `POST .../fixes/apply` applies one (`kind`, `job`, `rerun`). `POST .../fix-request` (CLI: `pipelines fix-request <app> <run-id>`, run page: "Prepare fix request") assembles the context of a failed run for an agent: the last lines of the failing step output, the definition, the commit and the matched known fixes. It is stored on the run, `GET .../fix-request` (or `--show`) reads it back, and `explain_pipeline_run` includes it over MCP. It makes no change to the repo; opening a change from it goes through the git commit and pull request routes, which keep their own approval. `GET /api/v1/apps/{name}/pipelines/{pname}/insights` returns, over the last 30 finished runs, each job's failure rate, median time and latest time, plus a timing diff of the newest run against the latest earlier run where everything passed. A job is flagged **flaky** when it both passed and failed on the same commit, passed only after a retry, or flips between pass and fail often at a failure rate that is neither rare nor constant.
 
 ## Step cache
 
@@ -807,6 +848,8 @@ The key is a hash of the step, the job image, the variable names the step sees, 
 An exact hit restores `paths` and skips the step. A `restore_keys` match restores the newest older entry and still runs the step, then saves the result under the new key. A miss runs the step. A successful run saves `paths`. A job reports `hit`, `partial` or `miss` in the run view, the stream and the CLI follow output.
 
 Pull request runs and runs held for approval only read the cache and never write it. Entries are scoped per app and never shared across apps. Size and age are the runtime settings `pipelines.step_cache.max_bytes` and `pipelines.step_cache.ttl`. `levelrail-cli pipelines cache <app>` lists entries and `--clear` removes them.
+
+Job `cache:` volumes (the directories a job mounts between runs) have their own cap. The runtime setting `pipelines.cache_volume_max_mb` (default 0, no cap) limits the total size of all job cache volumes on the control plane node. After a run finishes, the oldest volumes that no container uses are removed until the total fits; a removed cache is rebuilt by the next run. `levelrail-cli pipelines cache-volumes` lists them, and `--prune` shows what an eviction would remove (add `--apply` to remove). The same is `GET /api/v1/pipelines/cache-volumes` and `POST /api/v1/pipelines/cache-volumes/prune` (a body without `dry_run` is a dry run). Oldest means oldest created, not least recently used.
 
 ## Retry and cancel one job
 
@@ -842,6 +885,10 @@ Runs report to GitHub as check runs, one for the run and one per job. When the G
 `pipelines.pr_comment` (off by default) keeps one comment per pull request with stages, durations and a short redacted excerpt of the first failed job (`pipelines.pr_comment_excerpt_lines`). Only runs started by the `pull_request` trigger get an excerpt, and only when the repository is private or the run has no secrets (`on.pull_request.secrets: none`). If the visibility cannot be read, there is no excerpt. Fork pull requests never get one. A re-run of a pull request run keeps its pull request trust level. Run links require sign in.
 
 `pipelines.status_links` (off by default) allows a status link for one run: `POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link` returns it once, and `DELETE` on the same path revokes every link of the run. It shows run and job status only, expires after `pipelines.status_link_ttl`, and only a hash of the token is stored.
+
+## Estimated cost
+
+Set the runtime setting `pipelines.cost_per_compute_minute_micros` (Settings, or `levelrail settings set`) to the price of one compute minute in millionths of your currency, for example 2000 for 0.002. Each run then shows an estimate of its summed job time times that rate, and pipeline insights add the cost of the runs in the window. The default is 0, which hides the estimate. A change applies to the next view and prices past runs too, because the estimate is computed on read.
 
 ## Permissions
 

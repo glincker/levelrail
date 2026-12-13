@@ -110,6 +110,10 @@
     "unhealthy": "La source n’est pas en bon état actuellement. La promotion exige {{required}} de bon état continu.",
     "override": "Promouvoir avant la durée minimale (journalisé)"
   },
+  "promoteVuln": {
+    "summary": "Dernière analyse : {{critical}} critiques, {{high}} élevées, {{medium}} moyennes, {{low}} faibles.",
+    "held": "En attente de revue : la barrière de vulnérabilités envoie cette promotion aux approbateurs."
+  },
   "compare": {
     "title": "Comparer les environnements",
     "pickTitle": "Choisissez deux environnements",
@@ -140,5 +144,8 @@
       "changed": "Modifié",
       "masked": "Secret"
     }
+  },
+  "promoteSbom": {
+    "link": "Télécharger le SBOM de cette image"
   }
 }

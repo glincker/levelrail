@@ -1,5 +1,6 @@
 import type common from '../locales/en/common.json'
 import type gitRepos from '../locales/en/gitRepos.json'
+import type gitWriteback from '../locales/en/gitWriteback.json'
 import type firewall from '../locales/en/firewall.json'
 import type storageBuckets from '../locales/en/storageBuckets.json'
 import type storageCli from '../locales/en/storageCli.json'
@@ -13,6 +14,8 @@ import type paletteSettings from '../locales/en/paletteSettings.json'
 import type projectExport from '../locales/en/projectExport.json'
 import type projectClone from '../locales/en/projectClone.json'
 import type projectRestorePoints from '../locales/en/projectRestorePoints.json'
+import type gitBotIdentity from '../locales/en/gitBotIdentity.json'
+import type projectArtifactRetention from '../locales/en/projectArtifactRetention.json'
 import type slowRequests from '../locales/en/slowRequests.json'
 import type hotSpots from '../locales/en/hotSpots.json'
 import type buildLogs from '../locales/en/buildLogs.json'
@@ -131,6 +134,7 @@ import type accessSetup from '../locales/en/accessSetup.json'
 import type appEmail from '../locales/en/appEmail.json'
 import type backups from '../locales/en/backups.json'
 import type backupPins from '../locales/en/backupPins.json'
+import type restoreProof from '../locales/en/restoreProof.json'
 import type snapshotBrowser from '../locales/en/snapshotBrowser.json'
 import type alertEscalation from '../locales/en/alertEscalation.json'
 import type actionConfirm from '../locales/en/actionConfirm.json'
@@ -252,6 +256,7 @@ declare module 'i18next' {
     resources: {
       common: typeof common
       gitRepos: typeof gitRepos
+      gitWriteback: typeof gitWriteback
       deploys: typeof deploys
       settings: typeof settings
       dashboard: typeof dashboard
@@ -357,6 +362,7 @@ declare module 'i18next' {
       accessSetup: typeof accessSetup
       appEmail: typeof appEmail
       backupPins: typeof backupPins
+      restoreProof: typeof restoreProof
       snapshotBrowser: typeof snapshotBrowser
       alertEscalation: typeof alertEscalation
       actionConfirm: typeof actionConfirm
@@ -489,6 +495,8 @@ declare module 'i18next' {
       projectExport: typeof projectExport
       projectClone: typeof projectClone
       projectRestorePoints: typeof projectRestorePoints
+      gitBotIdentity: typeof gitBotIdentity
+      projectArtifactRetention: typeof projectArtifactRetention
       slowRequests: typeof slowRequests
       hotSpots: typeof hotSpots
       buildLogs: typeof buildLogs

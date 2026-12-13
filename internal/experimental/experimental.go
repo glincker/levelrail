@@ -96,6 +96,7 @@ var (
 	loaded  bool
 	runtime = map[Feature]bool{}
 	desired = map[Feature]bool{}
+	chosen  = map[Feature]bool{}
 )
 
 // load must be called with mu held. Unknown keys are ignored so a typo never
@@ -129,7 +130,7 @@ func Enabled(f Feature) bool {
 	mu.Lock()
 	defer mu.Unlock()
 	load()
-	return enabled[f] || runtime[f]
+	return enabled[f] || runtime[f] || (DefaultOn(f) && !chosen[f])
 }
 
 // EnabledList returns the enabled features, sorted.
@@ -154,6 +155,11 @@ func Set(fs ...Feature) {
 	loaded = true
 	runtime = map[Feature]bool{}
 	desired = map[Feature]bool{}
+	// Every feature counts as chosen so a test sees exactly the set it passed.
+	chosen = map[Feature]bool{}
+	for _, f := range All() {
+		chosen[f] = true
+	}
 }
 
 // Reset forgets the cached environment, for tests.
@@ -163,6 +169,7 @@ func Reset() {
 	enabled, loaded = nil, false
 	runtime = map[Feature]bool{}
 	desired = map[Feature]bool{}
+	chosen = map[Feature]bool{}
 }
 
 // DisabledMessage is the operator-facing text for a gated surface.

@@ -226,18 +226,14 @@ func containerSummaryName(cs container.Summary) string {
 // daemon whose name is not in keep, using a direct list-then-remove
 // sequence (each already-stopped container removed individually) rather.
 func (c *Client) PruneContainers(ctx context.Context, keep []string) (PruneContainersResult, error) {
-	f := filters.NewArgs()
-	f.Add("status", "exited")
-	f.Add("status", "created")
-	c.instanceLabelFilter(f)
-	summaries, err := c.cli.ContainerList(ctx, container.ListOptions{All: true, Size: true, Filters: f})
+	summaries, err := c.prunableContainers(ctx, keep)
 	if err != nil {
-		return PruneContainersResult{}, fmt.Errorf("docker: list stopped containers: %w", err)
+		return PruneContainersResult{}, err
 	}
 
 	var result PruneContainersResult
 	var firstErr error
-	for _, cs := range stoppedNotKept(summaries, keep) {
+	for _, cs := range summaries {
 		if err := c.cli.ContainerRemove(ctx, cs.ID, container.RemoveOptions{}); err != nil {
 			if firstErr == nil {
 				firstErr = fmt.Errorf("remove stopped container %s: %w", containerSummaryName(cs), err)
@@ -250,6 +246,39 @@ func (c *Client) PruneContainers(ctx context.Context, keep []string) (PruneConta
 		}
 	}
 	return result, firstErr
+}
+
+// prunableContainers is the one selection both the dry run and the real run
+// use, so the preview can never list a container the run would not remove.
+func (c *Client) prunableContainers(ctx context.Context, keep []string) ([]container.Summary, error) {
+	f := filters.NewArgs()
+	f.Add("status", "exited")
+	f.Add("status", "created")
+	c.instanceLabelFilter(f)
+	summaries, err := c.cli.ContainerList(ctx, container.ListOptions{All: true, Size: true, Filters: f})
+	if err != nil {
+		return nil, fmt.Errorf("docker: list stopped containers: %w", err)
+	}
+	return stoppedNotKept(summaries, keep), nil
+}
+
+// PlannedContainer is one container a prune would remove.
+type PlannedContainer struct {
+	Name      string
+	SizeBytes int64
+}
+
+// PlanContainerPrune lists exactly the containers PruneContainers would remove.
+func (c *Client) PlanContainerPrune(ctx context.Context, keep []string) ([]PlannedContainer, error) {
+	summaries, err := c.prunableContainers(ctx, keep)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]PlannedContainer, 0, len(summaries))
+	for _, cs := range summaries {
+		out = append(out, PlannedContainer{Name: containerSummaryName(cs), SizeBytes: max(cs.SizeRw, 0)})
+	}
+	return out, nil
 }
 
 // PruneImagesResult is one PruneDanglingImages call's outcome.

@@ -30,7 +30,19 @@ type PipelineTestReport struct {
 	Truncated  bool                  `json:"truncated,omitempty"`
 	Failures   []PipelineTestFailure `json:"failures,omitempty"`
 	Warnings   []string              `json:"warnings,omitempty"`
-	CreatedAt  time.Time             `json:"-"`
+	// Coverage is the summed totals of the job's coverage reports, nil when it declared none.
+	Coverage  *PipelineCoverage `json:"coverage,omitempty"`
+	CreatedAt time.Time         `json:"-"`
+}
+
+// PipelineCoverage is a coverage summary: counts only, never file names or source.
+type PipelineCoverage struct {
+	Format          string  `json:"format"`
+	LinesCovered    int64   `json:"lines_covered"`
+	LinesTotal      int64   `json:"lines_total"`
+	BranchesCovered int64   `json:"branches_covered,omitempty"`
+	BranchesTotal   int64   `json:"branches_total,omitempty"`
+	Percent         float64 `json:"percent"`
 }
 
 // SavePipelineTestReport stores or replaces a job's report.
@@ -44,10 +56,18 @@ func (db *DB) SavePipelineTestReport(ctx context.Context, r PipelineTestReport) 
 	if err != nil {
 		return fmt.Errorf("store: encode test warnings: %w", err)
 	}
+	coverage := ""
+	if r.Coverage != nil {
+		cb, err := json.Marshal(r.Coverage)
+		if err != nil {
+			return fmt.Errorf("store: encode test coverage: %w", err)
+		}
+		coverage = string(cb)
+	}
 	_, err = db.ExecContext(ctx, `INSERT OR REPLACE INTO pipeline_test_reports
-		(run_id, job_key, files, total, failed, errored, skipped, duration_ms, truncated, failures_json, warnings_json, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		r.RunID, r.JobKey, r.Files, r.Total, r.Failed, r.Errored, r.Skipped, r.DurationMS, r.Truncated, string(failures), string(warnings), r.CreatedAt.UTC().Format(time.RFC3339Nano))
+		(run_id, job_key, files, total, failed, errored, skipped, duration_ms, truncated, failures_json, warnings_json, coverage_json, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		r.RunID, r.JobKey, r.Files, r.Total, r.Failed, r.Errored, r.Skipped, r.DurationMS, r.Truncated, string(failures), string(warnings), coverage, r.CreatedAt.UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		return fmt.Errorf("store: save test report: %w", err)
 	}
@@ -56,7 +76,7 @@ func (db *DB) SavePipelineTestReport(ctx context.Context, r PipelineTestReport) 
 
 // ListPipelineTestReports returns a run's reports keyed by job key.
 func (db *DB) ListPipelineTestReports(ctx context.Context, runID string) (map[string]PipelineTestReport, error) {
-	rows, err := db.QueryContext(ctx, `SELECT job_key, files, total, failed, errored, skipped, duration_ms, truncated, failures_json, warnings_json
+	rows, err := db.QueryContext(ctx, `SELECT job_key, files, total, failed, errored, skipped, duration_ms, truncated, failures_json, warnings_json, coverage_json
 		FROM pipeline_test_reports WHERE run_id = ?`, runID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list test reports: %w", err)
@@ -65,8 +85,8 @@ func (db *DB) ListPipelineTestReports(ctx context.Context, runID string) (map[st
 	out := map[string]PipelineTestReport{}
 	for rows.Next() {
 		r := PipelineTestReport{RunID: runID}
-		var failures, warnings string
-		if err := rows.Scan(&r.JobKey, &r.Files, &r.Total, &r.Failed, &r.Errored, &r.Skipped, &r.DurationMS, &r.Truncated, &failures, &warnings); err != nil {
+		var failures, warnings, coverage string
+		if err := rows.Scan(&r.JobKey, &r.Files, &r.Total, &r.Failed, &r.Errored, &r.Skipped, &r.DurationMS, &r.Truncated, &failures, &warnings, &coverage); err != nil {
 			return nil, fmt.Errorf("store: scan test report: %w", err)
 		}
 		if err := json.Unmarshal([]byte(failures), &r.Failures); err != nil {
@@ -74,6 +94,12 @@ func (db *DB) ListPipelineTestReports(ctx context.Context, runID string) (map[st
 		}
 		if err := json.Unmarshal([]byte(warnings), &r.Warnings); err != nil {
 			return nil, fmt.Errorf("store: decode test warnings: %w", err)
+		}
+		if coverage != "" {
+			r.Coverage = &PipelineCoverage{}
+			if err := json.Unmarshal([]byte(coverage), r.Coverage); err != nil {
+				return nil, fmt.Errorf("store: decode test coverage: %w", err)
+			}
 		}
 		out[r.JobKey] = r
 	}

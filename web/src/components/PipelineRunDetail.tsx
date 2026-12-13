@@ -25,10 +25,11 @@ import { usePipelineRunEvents } from '../hooks/usePipelineRunEvents'
 import { rerunFailedState } from '../lib/pipelineRunActions'
 import { withLiveStatus } from '../lib/pipelineRunEvents'
 import type { PipelineApproval, PipelineRun } from '../types/pipelines'
-import { formatDuration } from '../lib/pipelineStatus'
+import { formatCostMicros, formatDuration } from '../lib/pipelineStatus'
 import { PipelineRunGraph } from './PipelineRunGraph'
 import { PipelineArtifactsPanel } from './PipelineArtifactsPanel'
 import { PipelineFailureSummary } from './PipelineFailureSummary'
+import { PipelineFixRequest } from './PipelineFixRequest'
 import { PipelineFixes } from './PipelineFixes'
 import { PipelineActionButton } from './PipelineActionButton'
 import { PipelineHoldGate } from './PipelineHoldGate'
@@ -136,6 +137,14 @@ function RunHeader({ app, run }: { app: string; run: PipelineRun }) {
             ? ` (${formatDuration(run.started_at, run.finished_at)})`
             : ''}
         </p>
+        {run.cost_micros ? (
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t('insights.runCost', {
+              cost: formatCostMicros(run.cost_micros),
+              minutes: ((run.compute_seconds ?? 0) / 60).toFixed(1),
+            })}
+          </p>
+        ) : null}
         {run.reason ? (
           <p className="mt-1 text-sm text-muted-foreground">{run.reason}</p>
         ) : null}
@@ -278,6 +287,7 @@ export function PipelineRunDetail({
       ))}
       <PipelineFailureSummary run={run} onOpen={(key) => onPick(key)} />
       <PipelineFixes app={app} run={run} />
+      <PipelineFixRequest app={app} run={run} />
       {jobs.length > 0 ? (
         <PipelineRunGraph
           jobs={jobs}

@@ -110,6 +110,10 @@
     "unhealthy": "The source is not healthy right now. Promotion needs {{required}} of continuous health.",
     "override": "Promote before the minimum healthy time (audited)"
   },
+  "promoteVuln": {
+    "summary": "Latest scan: {{critical}} critical, {{high}} high, {{medium}} medium, {{low}} low.",
+    "held": "Held for review: the vulnerability gate sends this promote to the approvers."
+  },
   "compare": {
     "title": "Compare environments",
     "pickTitle": "Pick two environments",
@@ -140,5 +144,8 @@
       "changed": "Changed",
       "masked": "Secret"
     }
+  },
+  "promoteSbom": {
+    "link": "Download the SBOM of this image"
   }
 }

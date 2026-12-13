@@ -36,7 +36,7 @@ func TestBetaFeatures_ListDescribesEveryGatedFeature(t *testing.T) {
 		maturity   string
 	}{
 		{"load-balancer", true, true, experimental.MaturityExperimental},
-		{"iac", true, true, experimental.MaturityExperimental},
+		{"ai-models", true, true, experimental.MaturityExperimental},
 		{"resource-advisor", true, false, experimental.MaturityBeta},
 		{"ai-chat", true, false, experimental.MaturityBeta},
 		{"canvas", true, false, experimental.MaturityBeta},

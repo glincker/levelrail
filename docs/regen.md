@@ -1,4 +1,7 @@
-# Regenerating generated files
+---
+title: "Regenerate generated files with scripts/regen"
+description: "Run one command to see which generated files your change affects, rebuild them from the manifest, and keep the Levelrail repository and CI in sync."
+---
 
 `scripts/regen` is the one entry point for every generated file. It reads `scripts/regen/manifest.yaml`, which lists each generator with its inputs, outputs and the exact command that fixes it.
 

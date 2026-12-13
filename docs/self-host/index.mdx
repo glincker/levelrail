@@ -4,7 +4,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 "og:url": "https://docs.levelrail.com/self-host"
 ---
 
-667 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
+674 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
 
 ## AI
 
@@ -18,6 +18,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [Docling Serve](/self-host/docling-serve): An API server that converts PDFs, Office files and images into Markdown, JSON or text for RAG pipelines, using the Docling library on CPU. MIT licensed. The image is about 5 GB, the interactive UI is at /ui and the API docs at /docs. There is no login, so keep it private or behind an auth proxy.
 - [Flowise](/self-host/flowise): Drag-and-drop builder for LLM chatbots, agents, and RAG flows, with an API for each flow.
 - [Flowise (Postgres + Qdrant)](/self-host/flowise-postgres): Flowise with a Postgres record manager, a Redis cache, and a Qdrant vector store, for production RAG flows.
+- [Hermes Agent](/self-host/hermes-agent): A self-hosted AI agent from Nous Research that runs a gateway for chat platforms and an OpenAI compatible API server. The API port is not reachable from the network, it binds only to a random loopback port that the Levelrail proxy uses, and every request needs the generated API key. The memory figure is an advisory, not a measurement, and the container is capped at 4 GiB. Add the provider key as a Levelrail secret.
 - [Hollama](/self-host/hollama): A minimal web chat client for Ollama and OpenAI compatible servers. MIT licensed. Add the address of your model server in settings.
 - [Jupyter GPU Notebook](/self-host/jupyter-gpu): JupyterLab with a CUDA-ready data science stack for training and experimenting with models.
 - [Kokoro TTS](/self-host/kokoro-fastapi): A CPU text-to-speech server with an OpenAI-compatible /v1/audio/speech API, built on the Kokoro model. Apache-2.0 licensed. The image is about 3 GB and there is no login, so keep it on a private network or behind an auth proxy.
@@ -45,7 +46,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [Ollama: Qwen 2.5 7B](/self-host/ollama-qwen): Alibaba's Qwen 2.5 7B model, served locally through Ollama's HTTP API.
 - [Open Notebook](/self-host/open-notebook): An open source, self-hosted alternative to NotebookLM for researching with your own sources, with podcasts and chat. Add model provider keys in the app after install.
 - [Open WebUI](/self-host/open-webui): A self-hosted chat interface for running local large language models through Ollama.
-- [OpenClaw](/self-host/openclaw): A self-hosted personal AI agent gateway that connects chat apps and tools to the model provider you choose. Recommended container limit is 2 GiB. Measured use is 0.9 to 1.3 GiB, so a Levelrail VM needs at least 4096 MiB. The gateway trusts the ingress proxy through gateway.trustedProxies, written once to openclaw.json in the data volume.
+- [OpenClaw](/self-host/openclaw): A self-hosted personal AI agent gateway that connects chat apps and tools to the model provider you choose. The gateway port is not reachable from the network, it binds only to a random loopback port that the Levelrail proxy uses, so it is reachable only through the Levelrail address or the private network. Recommended container limit is 2 GiB. Measured use is 0.9 to 1.3 GiB, so a Levelrail VM needs at least 4096 MiB. The gateway trusts the ingress proxy through gateway.trustedProxies, written once to openclaw.json in the data volume.
 - [OpenHands](/self-host/openhands): The OpenHands agent canvas, a web workspace for running AI software agents on your own server, with an editor and browser tool in one container. MIT licensed. Bring your own model provider key, set in the app after sign in.
 - [Paperless-AI](/self-host/paperless-ai): Adds automatic tagging, titles and document chat to a Paperless-ngx server using your choice of AI provider. MIT licensed. A setup wizard collects the Paperless address and token.
 - [Perplexica](/self-host/perplexica): An AI answer engine that searches the web and cites sources, with its own SearXNG bundled.
@@ -92,6 +93,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [HortusFox](/self-host/hortusfox): A collaborative plant management app for home gardens and plant collections.
 - [Huginn](/self-host/huginn): A tool that builds agents which watch the web and act for you, such as tracking a page, filtering a feed or sending an email when something changes. This image bundles its own MySQL, so it is one container.
 - [Joomla](/self-host/joomla): A long-established CMS with a large extension ecosystem for business sites, portals, and communities.
+- [Keila](/self-host/keila): A newsletter tool for subscriber lists, campaigns and signup forms, with a visual editor and a PostgreSQL backend. The first admin is created from the email and password you set at deploy time, and open sign-up is off. Add your SMTP server details to send mail.
 - [Kutt](/self-host/kutt): A modern URL shortener with custom domains, link analytics and an API, backed by Postgres and Redis.
 - [LinkStack](/self-host/linkstack): A self hosted link in bio page builder with a web setup wizard and a data volume. Finish the setup on first visit, because the first visitor creates the admin account.
 - [Lowcoder](/self-host/lowcoder): An open-source low-code platform for building internal apps, dashboards, and workflows with drag-and-drop.
@@ -117,6 +119,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [ThingsBoard](/self-host/thingsboard): An IoT platform to collect, store and visualise device data, in one container with its own PostgreSQL.
 - [Vvveb CMS](/self-host/vvveb): A CMS for building websites, blogs, and ecommerce stores.
 - [Webtop](/self-host/webtop): A full Linux desktop in your browser, running as a container with a login.
+- [Wishlist](/self-host/wishlist): A self-hosted wishlist app for families and friends. Users add items with links and prices, and others can reserve gifts without the owner seeing. Runs in one container with SQLite and stores image uploads in a volume. The first account becomes the admin.
 - [Wizarr](/self-host/wizarr): An invitation and onboarding manager for Jellyfin, Plex and Emby servers. MIT licensed. On first open, create the admin account, then connect your media server.
 - [WordPress](/self-host/wordpress): The world's most widely used content management system, self-hosted with its own database.
 - [YOURLS](/self-host/yourls): A self-hosted URL shortener with custom keywords, click statistics and a plugin system. Runs with a bundled MariaDB database. The admin login is the user and password you set in the install form.
@@ -210,6 +213,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [ArangoDB](/self-host/arangodb): A multi model database for documents, graphs and key value data with a web interface, a generated root password and a data volume. Source available under the BSL for the community line.
 - [Baserow](/self-host/baserow): A no-code database and spreadsheet hybrid you can build internal tools and apps on top of.
 - [Bytebase](/self-host/bytebase): A database schema change and migration tool with review workflows built in.
+- [ChartDB](/self-host/chartdb): A browser based database diagram editor. Paste a schema query result and it draws the entity diagram, then exports SQL for several dialects. The app is static and keeps diagrams in the browser, so the container holds no data.
 - [Chroma](/self-host/chroma): A developer-friendly embedding database for AI applications, served over a simple HTTP API. Open to anyone who can reach it, so reach it from other services in this project at chroma:8000, or attach a domain only behind Basic Auth. Not published on the host.
 - [ClickHouse](/self-host/clickhouse): A columnar database built for fast analytical queries over large datasets.
 - [CloudBeaver](/self-host/cloudbeaver): A web-based database manager for browsing and querying Postgres, MySQL, SQLite and more.
@@ -490,11 +494,13 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Radarr](/self-host/radarr): Watches your favorite indexers for movies and automatically grabs, sorts, and renames them.
 - [RomM](/self-host/romm): A self-hosted retro game library manager. It scans your ROM collection, matches metadata and cover art, and lets you browse, search and play games in the browser. Runs with a bundled MariaDB database. On first open, the setup page asks you to create the admin login.
 - [Shelfmark](/self-host/shelfmark): A web app to search for books and audiobooks and send them to your library folders.
+- [SickChill](/self-host/sickchill): A TV show manager that tracks series, searches indexers, hands downloads to a client and renames finished episodes. Configuration lives in a named volume. This uses the LinuxServer.io image.
 - [SickGear](/self-host/sickgear): An automatic TV show downloader and library manager with a modern web UI.
 - [slskd](/self-host/slskd): A modern web client and server for the Soulseek peer to peer network, with a REST API.
 - [Sonarr](/self-host/sonarr): Watches your favorite indexers for new TV episodes and automatically grabs, sorts, and renames them.
 - [Stash](/self-host/stash): A self hosted organiser and player for your personal video library, with tags and scraping.
 - [Stump](/self-host/stump): A comics, manga and digital book server with a web reader and OPDS support.
+- [Suwayomi](/self-host/suwayomi): A self-hosted manga reader and library server with extension sources, downloads and a web reader. Settings, the library and downloads live in one named volume. It starts without a login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it.
 - [Tdarr](/self-host/tdarr): Automated media transcoding, health checks, and library-wide format standardization.
 - [Transmission](/self-host/transmission): A fast, lightweight BitTorrent client with a simple web interface.
 - [TubeSync](/self-host/tubesync): Syncs chosen video channels and playlists to local storage on a schedule and keeps media library files tidy.
@@ -584,6 +590,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Chhoto URL](/self-host/chhoto-url): A very small self-hosted URL shortener with a simple web UI.
 - [CommaFeed](/self-host/commafeed): A fast self-hosted RSS reader with a clean web client and keyboard shortcuts. It uses an embedded database kept on a volume.
 - [ConvertX](/self-host/convertx-app): A self-hosted online file converter supporting over a thousand formats.
+- [Dillinger](/self-host/dillinger): An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image.
 - [Docmost](/self-host/docmost): An open-source, Notion-style collaborative wiki and documentation workspace.
 - [Documenso](/self-host/documenso): An open-source document signing platform, a self-hosted alternative to DocuSign.
 - [DocuSeal](/self-host/docuseal): A free, open-source document signing tool, a lighter alternative to DocuSign.

@@ -49,8 +49,10 @@ func (jr *jobRun) stepScope(ctx context.Context, step Step, texts ...string) (Sc
 	all := append([]string{}, texts...)
 	all = append(all, mapText(step.Env)...)
 	all = append(all, mapText(step.With)...)
-	all = append(all, mapText(jr.jd.Env)...)
-	all = append(all, mapText(jr.def.Env)...)
+	if jr.jd.Environment == "" {
+		all = append(all, mapText(jr.jd.Env)...)
+		all = append(all, mapText(jr.def.Env)...)
+	}
 	for _, t := range all {
 		for _, m := range secretRefRe.FindAllStringSubmatch(t, -1) {
 			names[m[1]] = true

@@ -149,10 +149,10 @@ func TestPublishedSchemaFileIsCurrent(t *testing.T) {
 	}
 	got, err := os.ReadFile(publishedSchemaPath)
 	if err != nil {
-		t.Fatalf("read published schema: %v (run with IAC_UPDATE_SCHEMA=1 to write it)", err)
+		t.Fatalf("read published schema: %v (fix: IAC_UPDATE_SCHEMA=1 go test -run TestPublishedSchemaFileIsCurrent ./internal/iac/)", err)
 	}
 	if string(got) != string(want) {
-		t.Fatal("docs/schemas/resources.schema.json is stale; run: IAC_UPDATE_SCHEMA=1 go test -run TestPublishedSchemaFileIsCurrent ./internal/iac/")
+		t.Fatal("docs/schemas/resources.schema.json is stale. Fix: IAC_UPDATE_SCHEMA=1 go test -run TestPublishedSchemaFileIsCurrent ./internal/iac/")
 	}
 }
 

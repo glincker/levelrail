@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/pipeline"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -21,7 +22,7 @@ type pipelineStatusReporter struct{ rt *Router }
 
 func (p pipelineStatusReporter) ReportRun(ctx context.Context, req pipeline.ReportRequest) (pipeline.ReportReceipt, error) {
 	rt := p.rt
-	if !gitStatusEnabled() || rt.gitSources == nil {
+	if !gitStatusEnabled() || rt.gitSources == nil || !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyPipelinePostStatus) {
 		return pipeline.ReportReceipt{}, pipeline.ErrNoReportTarget
 	}
 	gs, err := rt.gitSources.GetGitSource(ctx, req.App)

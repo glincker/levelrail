@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
+	"time"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/fixit"
 )
@@ -83,7 +86,7 @@ func (rt *Router) housekeepingFixes() []fixit.Fix {
 			},
 		}),
 	}
-	fixes = append(fixes, rt.controlPlaneDRFix(), rt.tlsMinVersionFix())
+	fixes = append(fixes, rt.controlPlaneDRFix(), rt.tlsMinVersionFix(), rt.defaultAlertsFix())
 	fixes = append(fixes, rt.drillTargetFixes()...)
 	if rt.authLib.tokens != nil {
 		eng := rt.authLib.tokens
@@ -99,4 +102,116 @@ func (rt *Router) housekeepingFixes() []fixit.Fix {
 		}))
 	}
 	return fixes
+}
+
+const (
+	defaultAlertsFixID = "alerts.defaults.create"
+	// defaultAlertsCreatedKey remembers which rule ids this fix made, so only those are ever offered for removal.
+	defaultAlertsCreatedKey = "alerts_defaults_created"
+)
+
+// ruleLister reads every rule, including user-made platform-wide ones filed under an app.
+type ruleLister interface {
+	ListRules(ctx context.Context) ([]alerting.Rule, error)
+}
+
+// defaultAlertGroups are the event kinds the fix covers; a user rule of any kind in a group counts as coverage.
+var defaultAlertGroups = [][]alerting.Kind{
+	{alerting.KindNodeDiskSpace},
+	{alerting.KindNodeOffline},
+	{alerting.KindDeployFailed},
+	{alerting.KindCertExpiry, alerting.KindCertExpiring},
+}
+
+// missingDefaultAlerts returns the shipped default specs for groups with no rule yet.
+// Specs and their thresholds come from the same env-seeded config the first-boot seeder uses.
+func (rt *Router) missingDefaultAlerts(ctx context.Context) ([]alerting.DefaultRuleSpec, error) {
+	lister, ok := rt.alertRules.(ruleLister)
+	if !ok {
+		return nil, fixit.ErrCannotFixHere
+	}
+	have, err := lister.ListRules(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("fixit: list alert rules: %w", err)
+	}
+	specs := alerting.DefaultRuleSpecs(alerting.DefaultsConfigFromEnv(os.Getenv))
+	var out []alerting.DefaultRuleSpec
+	for _, group := range defaultAlertGroups {
+		if alertGroupCovered(have, group) {
+			continue
+		}
+		for _, sp := range specs {
+			if sp.Rule.Kind == group[0] {
+				out = append(out, sp)
+				break
+			}
+		}
+	}
+	return out, nil
+}
+
+func alertGroupCovered(have []alerting.Rule, group []alerting.Kind) bool {
+	for _, r := range have {
+		for _, k := range group {
+			if r.Kind == k {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// defaultAlertsFix creates the missing default rules for disk, node offline, deploy failed and certificate expiry.
+// It adds no channel and sends nothing; the rules record to the alert history and inbox like seeded ones.
+func (rt *Router) defaultAlertsFix() fixit.Fix {
+	return fixit.Fix{
+		ID: defaultAlertsFixID, CheckID: "default_alert_rules", Subject: "alerts", Kind: fixit.KindAuto,
+		Title: "Create default alert rules",
+		Why:   "Without rules for disk usage, offline nodes, failed deploys and expiring certificates, those problems go unnoticed.",
+		Risk:  fixit.RiskSafe, Reversible: true, Needs: AbilityRoot,
+		Detect: func(ctx context.Context) (fixit.Applicability, error) {
+			a := fixit.Applicability{Changes: []fixit.Change{}}
+			missing, err := rt.missingDefaultAlerts(ctx)
+			if err != nil || len(missing) == 0 {
+				return a, nil
+			}
+			a.Failing = true
+			ids := make([]string, 0, len(missing))
+			for _, sp := range missing {
+				ids = append(ids, sp.Key)
+				a.Changes = append(a.Changes, fixit.Change{Label: "Create alert rule: " + sp.Rule.Name, Detail: "undo by deleting rule " + sp.Key})
+			}
+			a.Detail = fmt.Sprintf("%d default alert rules are missing", len(missing))
+			a.Signature = "default_alert_rules:" + fmt.Sprint(ids)
+			return a, nil
+		},
+		Run: func(ctx context.Context, in fixit.Input) error {
+			missing, err := rt.missingDefaultAlerts(ctx)
+			if err != nil {
+				return err
+			}
+			var created []string
+			for _, sp := range missing {
+				r := sp.Rule
+				r.ID, r.ResourceID, r.Enabled = sp.Key, alerting.DefaultRuleResource, true
+				if err := rt.alertRules.SaveRule(ctx, r); err != nil {
+					return fmt.Errorf("fixit: create alert rule %q: %w", sp.Key, err)
+				}
+				created = append(created, sp.Key)
+			}
+			return rt.recordDefaultAlertsCreated(ctx, created, in.Actor)
+		},
+	}
+}
+
+func (rt *Router) recordDefaultAlertsCreated(ctx context.Context, ids []string, actor string) error {
+	if rt.fixit.store == nil || len(ids) == 0 {
+		return nil
+	}
+	prev, _, err := rt.fixit.store.GetFixitSetting(ctx, defaultAlertsCreatedKey)
+	if err != nil {
+		return fmt.Errorf("fixit: read created rules: %w", err)
+	}
+	all := append(strings.Fields(prev), ids...)
+	return rt.fixit.store.SetFixitSetting(ctx, defaultAlertsCreatedKey, strings.Join(all, " "), actor, time.Now())
 }

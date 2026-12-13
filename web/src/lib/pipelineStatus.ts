@@ -56,3 +56,8 @@ export function stepLink(pageUrl: string, job: string, step?: number): string {
   }
   return url.toString()
 }
+
+/** Formats millionths of a currency unit for a cost estimate. */
+export function formatCostMicros(micros: number): string {
+  return (micros / 1e6).toFixed(4)
+}

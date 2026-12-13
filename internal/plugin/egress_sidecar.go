@@ -40,12 +40,41 @@ type egressEntry struct {
 	hosts []string
 }
 
-// EgressMode reports the active mode, "open" unless proxy was asked for.
+// SetEgressModeSource makes the mode follow a live setting. Without a source
+// the startup config decides, which is how the package tests run.
+func (m *Manager) SetEgressModeSource(fn func() string) {
+	m.egMu.Lock()
+	m.egModeFn = fn
+	m.egMu.Unlock()
+}
+
+// ResolveEgressMode maps a configured value to a mode. Only an explicit open
+// turns enforcement off, so a blank or unknown value never weakens it.
+func ResolveEgressMode(v string) string {
+	if strings.EqualFold(strings.TrimSpace(v), EgressOpen) {
+		return EgressOpen
+	}
+	return EgressProxy
+}
+
+// EgressMode reports the active mode. With a live source it is "proxy" unless
+// the setting says open; without one it is "open" unless the config asked for proxy.
 func (m *Manager) EgressMode() string {
+	m.egMu.Lock()
+	fn := m.egModeFn
+	m.egMu.Unlock()
+	if fn != nil {
+		return ResolveEgressMode(fn())
+	}
 	if m.cfg.EgressMode == EgressProxy {
 		return EgressProxy
 	}
 	return EgressOpen
+}
+
+// EgressSidecarStatus reports the active mode and whether a sidecar image is configured.
+func (m *Manager) EgressSidecarStatus() (mode string, usable bool) {
+	return m.EgressMode(), strings.TrimSpace(m.cfg.EgressImage) != ""
 }
 
 func (m *Manager) proxyMode() bool { return m.EgressMode() == EgressProxy }
@@ -54,7 +83,10 @@ func (m *Manager) pluginsNetwork() string { return m.cfg.Namespace + "-plugins" 
 
 func (m *Manager) egressNetwork() string { return m.cfg.Namespace + "-plugin-egress" }
 
-func (m *Manager) egressName() string { return m.cfg.Namespace + "-egress-proxy" }
+func (m *Manager) egressName() string { return EgressSidecarName(m.cfg.Namespace) }
+
+// EgressSidecarName is the proxy container's name, which the Docker guard needs to scope its bind exemption.
+func EgressSidecarName(namespace string) string { return namespace + "-egress-proxy" }
 
 func (m *Manager) egressDir() string { return filepath.Join(m.cfg.DataDir, "plugins", ".egress") }
 
@@ -65,16 +97,31 @@ func (m *Manager) egressSocket() string { return filepath.Join(m.egressDir(), eg
 // existing network is never touched, so a default upgrade changes nothing.
 func (m *Manager) ensurePluginNetwork(ctx context.Context) error {
 	opts := docker.IsolatedNetworkOptions{DisableICC: true}
-	if m.proxyMode() {
+	proxy := m.proxyMode()
+	if proxy {
 		// ICC stays on in proxy mode because the sidecar lives on this network;
 		// per-plugin credentials, not the bridge, keep plugins apart at the proxy.
 		opts = docker.IsolatedNetworkOptions{Internal: true, Recreate: true}
+	}
+	m.egMu.Lock()
+	wasProxy := m.egWasProxy
+	m.egWasProxy = proxy
+	firstPass := !m.egNetChecked
+	m.egNetChecked = true
+	m.egMu.Unlock()
+	if !proxy {
+		// After a restart the previous mode is unknown, so an open mode drops a gateway-less network.
+		opts.ReplaceInternal = true
+	}
+	// Leaving proxy mode must replace the gateway-less network, or plugins stay offline.
+	if !proxy && wasProxy {
+		opts.Recreate = true
 	}
 	_, recreated, err := m.docker.EnsureIsolatedNetwork(ctx, m.pluginsNetwork(), opts)
 	if err != nil {
 		return err
 	}
-	if recreated && m.proxyMode() {
+	if recreated && (proxy || wasProxy || firstPass) {
 		m.resetAfterNetworkReplace(ctx)
 	}
 	return nil
@@ -127,7 +174,7 @@ func (m *Manager) sidecarSpec() docker.ContainerSpec {
 // ensureSidecar makes the proxy container exist and run on both networks.
 func (m *Manager) ensureSidecar(ctx context.Context) error {
 	if strings.TrimSpace(m.cfg.EgressImage) == "" {
-		return fmt.Errorf("%w: set %s", ErrEgressUnavailable, EnvEgressImage)
+		return fmt.Errorf("%w: set %s or switch plugins.egress_mode to open", ErrEgressUnavailable, EnvEgressImage)
 	}
 	if err := m.ensurePluginNetwork(ctx); err != nil {
 		return fmt.Errorf("ensure plugin network: %w", err)

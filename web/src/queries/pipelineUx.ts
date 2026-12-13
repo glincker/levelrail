@@ -55,9 +55,34 @@ export interface PipelineJobDelta {
   delta_percent: number
 }
 
+export interface PipelineStepInsight {
+  job: string
+  step: string
+  runs: number
+  failures: number
+  failure_rate: number
+  p50_seconds: number
+  flaky: boolean
+  flaky_reason?: string
+}
+
+export interface PipelineRunPoint {
+  run_id: string
+  number: number
+  status: string
+  duration_seconds: number
+  compute_seconds: number
+  cost_micros?: number
+}
+
 export interface PipelineInsights {
   window: number
   jobs: PipelineJobInsight[]
+  steps: PipelineStepInsight[]
+  trend: PipelineRunPoint[]
+  trend_percent: number
+  rate_micros?: number
+  cost_micros?: number
   diff_run_id?: string
   diff_base_run_id?: string
   diff: PipelineJobDelta[]
@@ -129,6 +154,26 @@ export function usePipelineInsights(app: string, name: string) {
       requestJson<PipelineInsights>(
         `${base(app)}/pipelines/${encodeURIComponent(name)}/insights`,
         'fetch pipeline insights',
+      ),
+  })
+}
+
+export interface PipelineFixRequest {
+  run_id: string
+  job?: string
+  step?: string
+  log_tail: string[]
+  definition: string
+  known_fixes: PipelineFix[]
+}
+
+export function useProposePipelineFix(app: string, runId: string) {
+  return useMutation({
+    mutationFn: () =>
+      requestJson<PipelineFixRequest>(
+        `${base(app)}/pipeline-runs/${encodeURIComponent(runId)}/fix-request`,
+        'prepare pipeline fix request',
+        { method: 'POST' },
       ),
   })
 }

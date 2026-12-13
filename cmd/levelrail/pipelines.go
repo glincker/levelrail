@@ -24,6 +24,7 @@ import (
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/cleanup"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/gitsshkey"
@@ -82,17 +83,22 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) {
 	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil)}
 	cfg := pipeline.Config{
-		Store:    db,
-		Actions:  acts,
-		Ops:      apiRouter,
-		Source:   acts,
-		Placer:   placer,
-		NodePool: pipelinePoolCheck(db),
+		Store:                db,
+		Actions:              acts,
+		Ops:                  apiRouter,
+		Source:               acts,
+		EnvironmentProtected: pipelineEnvironmentProtected(db),
+		Placer:               placer,
+		QueueOrder:           pipelineQueueOrder(db),
+		NodePool:             pipelinePoolCheck(db),
 		ForkOnControlPlane: func(ctx context.Context) bool {
 			return acts.settings.Bool(ctx, runtimesettings.KeyPipelineForkControlPlane)
 		},
 		IsLocalNode: func(nodeID string) bool {
 			return nodeID == readLocalNodeID(agentDataDir)
+		},
+		CacheVolumeLimit: func(ctx context.Context) int64 {
+			return int64(acts.settings.Int(ctx, runtimesettings.KeyPipelineCacheVolumeMaxMB)) << 20
 		},
 		RestrictedPidsLimit: func(ctx context.Context) int64 {
 			return int64(acts.settings.Int(ctx, runtimesettings.KeyPipelineRestrictedPids))
@@ -162,11 +168,14 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	}
 	engine := pipeline.New(cfg)
 	apiRouter.SetPipelines(db, engine)
+	apiRouter.SetPipelineCacheVolumes(engine)
 	if stepCache != nil {
 		apiRouter.SetPipelineStepCache(stepCache)
 	}
 	if artifacts != nil {
 		apiRouter.SetPipelineArtifactFiles(artifacts)
+		apiRouter.SetArtifactRetention(db)
+		cleanup.Default.Register(cleanup.PipelineArtifactTarget(artifactRetention{db: db, files: artifacts}, apiRouter.RuntimeSettings()))
 	}
 	apiRouter.SetPipelineWebhookLimits(int64(envInt("APP_PIPELINE_WEBHOOK_MAX_BODY", 0)), envInt("APP_PIPELINE_WEBHOOK_DELIVERIES_KEEP", 0))
 	apiRouter.SetPipelineEvents(engine)
@@ -724,4 +733,22 @@ func (n archiveNode) CopyToContainer(ctx context.Context, containerID, dir strin
 		return docker.ErrArchiveUnsupported
 	}
 	return ar.CopyToContainer(ctx, containerID, dir, content, maxBytes)
+}
+
+// ListVolumesByPrefix and RemoveVolume pass through so the job cache cap and
+// the volume cleanup see the node's docker client, not just the Runtime subset.
+func (n archiveNode) ListVolumesByPrefix(ctx context.Context, prefix string) ([]docker.NamedVolume, error) {
+	l, ok := n.Runtime.(pipeline.CacheVolumeRuntime)
+	if !ok {
+		return nil, pipeline.ErrCacheVolumesUnsupported
+	}
+	return l.ListVolumesByPrefix(ctx, prefix)
+}
+
+func (n archiveNode) RemoveVolume(ctx context.Context, name string) error {
+	r, ok := n.Runtime.(pipeline.VolumeRemover)
+	if !ok {
+		return pipeline.ErrCacheVolumesUnsupported
+	}
+	return r.RemoveVolume(ctx, name)
 }

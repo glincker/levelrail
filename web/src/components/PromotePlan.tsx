@@ -6,6 +6,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import type { PromotePreviewResource } from '../types/promote'
 import type { PromoteOptions } from '../lib/promoteOptions'
 import { PromoteSoakNotice } from './PromoteSoakNotice'
+import { PromoteSbomLink } from './PromoteSbomLink'
+import { PromoteVulnNotice } from './PromoteVulnNotice'
 
 function KeyList({ label, keys }: { label: string; keys: string[] }) {
   if (keys.length === 0) return null
@@ -94,6 +96,10 @@ export function PromotePlan({
           </AlertDescription>
         </Alert>
       ) : null}
+      {preview.vulnerabilities ? (
+        <PromoteVulnNotice vuln={preview.vulnerabilities} />
+      ) : null}
+      <PromoteSbomLink href={preview.sbom_url} />
       {preview.soak ? (
         <PromoteSoakNotice
           soak={preview.soak}

@@ -62,7 +62,8 @@ func (db *DB) UpsertLogArchivePolicy(ctx context.Context, p LogArchivePolicy) er
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO log_archive_policies (id, app_name, target_id, enabled, interval_seconds, retention_days, watermark_ns, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-		ON CONFLICT(app_name) DO UPDATE SET target_id = excluded.target_id, enabled = excluded.enabled,
+		ON CONFLICT(app_name) DO UPDATE SET last_error = CASE WHEN log_archive_policies.target_id <> excluded.target_id THEN '' ELSE last_error END,
+			target_id = excluded.target_id, enabled = excluded.enabled,
 			interval_seconds = excluded.interval_seconds, retention_days = excluded.retention_days
 	`, p.ID, p.AppName, p.TargetID, boolInt(p.Enabled), p.IntervalSeconds, p.RetentionDays, p.WatermarkNs, p.CreatedAt)
 	if err != nil {

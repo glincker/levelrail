@@ -146,7 +146,9 @@
       "checkAgain": "Verificar novamente",
       "chartLabel": "Consultas permitidas e bloqueadas ao longo do tempo",
       "columns": {
-        "time": "Horário"
+        "time": "Horário",
+        "destination": "Destino",
+        "count": "Total"
       },
       "window": "Consultas salvas mais recentes, mantidas por {{hours}} h.",
       "empty": {
@@ -162,7 +164,10 @@
           "title": "Nada seria bloqueado",
           "body": "Todas as consultas salvas estão na lista de permissões."
         }
-      }
+      },
+      "deniedCount": "Conexões negadas: {{total}}",
+      "deniedHint": "Descartadas pelo endereço de destino, não importa como o app resolve nomes.",
+      "deniedTitle": "Conexões negadas"
     }
   },
   "serviceMap": {

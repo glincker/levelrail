@@ -2086,6 +2086,13 @@
       "deviceRemoved": "Dispositivo confiável removido",
       "canApprove": "Pode aprovar logins",
       "signedInAt": "Login feito",
+      "deviceClass": {
+        "desktop": "Computador",
+        "tablet": "Tablet",
+        "mobile": "Celular",
+        "cli": "CLI",
+        "api": "API"
+      },
       "networks_one": "{{count}} rede",
       "networks_many": "{{count}} redes",
       "networks_other": "{{count}} redes",

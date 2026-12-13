@@ -14,6 +14,7 @@ const (
 	StepSecurityReview StepID = "security_review"
 	StepPublicAddress  StepID = "public_address"
 	StepGitProvider    StepID = "git_provider"
+	StepConnectNode    StepID = "connect_node"
 	StepFirstApp       StepID = "first_app"
 	StepAccess         StepID = "access"
 	StepFirstDatabase  StepID = "first_database"
@@ -85,6 +86,8 @@ type Input struct {
 	GitConnected  bool
 	Apps          int
 	Databases     int
+	// RemoteNodes counts joined nodes other than the control plane host.
+	RemoteNodes int
 	// AgentConnected means a live agent token has been used at least once.
 	AgentConnected       bool
 	Domains              []DomainTLS
@@ -153,6 +156,7 @@ type stepMeta struct {
 }
 
 var catalog = []stepMeta{
+	{id: StepConnectNode, title: "Connect a second server", optional: true, minutes: 5, href: "/nodes"},
 	{id: StepFirstApp, title: "Deploy your first app", minutes: 5, href: "/apps"},
 	{id: StepAccess, title: "Choose how this server is reached", minutes: 5, href: "/domains"},
 	{id: StepFirstDatabase, title: "Create your first database", optional: true, minutes: 3, href: "/databases"},
@@ -216,6 +220,8 @@ func derive(id StepID, in Input) verdict {
 		return verdict{state: StateTodo}
 	case StepGitProvider:
 		return flag(in.GitConnected)
+	case StepConnectNode:
+		return flag(in.RemoteNodes > 0)
 	case StepFirstApp:
 		return flag(in.Apps > 0)
 	case StepFirstDatabase:

@@ -86,3 +86,27 @@ func TestComputeInsights(t *testing.T) {
 		}
 	}
 }
+
+func TestComputeInsightsTrendAndFlakySteps(t *testing.T) {
+	step := func(name, st string, d int64, attempt int) StepSample {
+		return StepSample{Name: name, Status: st, DurationSeconds: d, Attempt: attempt}
+	}
+	job := func(st string, steps ...StepSample) []JobSample {
+		return []JobSample{{Key: "ci", Status: st, Attempt: 1, Steps: steps}}
+	}
+	runs := []RunSample{
+		{RunID: "r3", Number: 3, CommitSHA: "c3", Status: sampleOK, DurationSeconds: 150, Jobs: job(sampleOK, step("lint", sampleOK, 5, 1), step("e2e", sampleOK, 100, 2))},
+		{RunID: "r2", Number: 2, CommitSHA: "c2", Status: sampleFailed, DurationSeconds: 60, Jobs: job(sampleFailed, step("lint", sampleOK, 5, 1), step("e2e", sampleFailed, 50, 1))},
+		{RunID: "r1", Number: 1, CommitSHA: "c1", Status: sampleOK, DurationSeconds: 100, Jobs: job(sampleOK, step("lint", sampleOK, 5, 1), step("e2e", sampleOK, 90, 1))},
+	}
+	got := ComputeInsights(runs)
+	if len(got.Trend) != 3 || got.Trend[0].RunID != "r1" || got.Trend[2].RunID != "r3" {
+		t.Fatalf("trend must be oldest first: %+v", got.Trend)
+	}
+	if got.TrendPercent != 50 {
+		t.Fatalf("trend percent = %v, want 50 against the one earlier succeeded run", got.TrendPercent)
+	}
+	if len(got.Steps) != 1 || got.Steps[0].Step != "e2e" || !got.Steps[0].Flaky {
+		t.Fatalf("want only e2e listed as flaky, got %+v", got.Steps)
+	}
+}

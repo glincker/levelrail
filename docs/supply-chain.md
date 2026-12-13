@@ -160,3 +160,5 @@ SBOM documents live in `DataDir/supplychain/<app>/<deploy>.sbom.json`, never in 
 | `APP_SCAN_OVERRIDE_TTL` | `1h` | How long an armed override stays valid. |
 | `APP_SBOM_KEEP_PER_APP` | `20` | SBOM documents kept per app. |
 | `APP_SCAN_SWEEP_INTERVAL` | `1h` | How often the cleanup sweep runs. |
+
+The promote preview (`GET /api/v1/apps/{name}/promote/preview` and the environment promote preview) carries `sbom_url` when a stored SBOM exists for the image being promoted. It points at the SBOM download of the newest succeeded deploy that ran that image.

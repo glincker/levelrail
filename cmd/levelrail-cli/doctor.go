@@ -15,6 +15,8 @@ import (
 type doctorOutput struct {
 	OK      bool                            `json:"ok"`
 	Checks  []apiclient.DoctorCheckResource `json:"checks"`
+	DryRun  bool                            `json:"dry_run"`
+	Plan    []apiclient.Fix                 `json:"plan"`
 	Applied []apiclient.FixResult           `json:"applied"`
 	Skipped []doctorSkippedFix              `json:"skipped"`
 	doctorExtras
@@ -58,8 +60,9 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "doctor", "print the doctor report as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, doctorUsage(prog)) }
-	fix := fs.Bool("fix", false, "apply safe automatic fixes after printing the plan")
-	yes := fs.Bool("yes", false, "with --fix: apply without asking for confirmation")
+	fix := fs.Bool("fix", false, "print the plan of safe automatic fixes and change nothing (add --apply to run it)")
+	apply := fs.Bool("apply", false, "with --fix: apply the plan (asks first on a terminal)")
+	yes := fs.Bool("yes", false, "with --fix --apply: apply without asking for confirmation")
 	local := fs.Bool("local", false, "run only the local checks (Docker, disk, ports), never contact a control plane")
 	failOn := fs.String("fail-on", "", "exit 1 when any check has this status or worse: `fail` or warn (default: fail only in table output)")
 	only := fs.String("only", "", "run only these comma-separated check ids or codes")
@@ -121,7 +124,7 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return code
 	}
 
-	out, err := applyDoctorFixes(ctx, client, report, *yes, stderr)
+	out, err := applyDoctorFixes(ctx, client, report, *apply, *yes, stderr)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%v", err))
 	}
@@ -233,9 +236,9 @@ func finishDoctorExtras(stdout, stderr io.Writer, of outputFlags, data any, repo
 	return exitOK
 }
 
-// applyDoctorFixes previews every auto fix the report offers, applies only the safe ones after confirmation, then re-runs the report.
-func applyDoctorFixes(ctx context.Context, client *Client, report systemDoctorResource, yes bool, stderr io.Writer) (doctorOutput, error) {
-	out := doctorOutput{OK: report.OK, Checks: report.Checks, Applied: []apiclient.FixResult{}, Skipped: []doctorSkippedFix{}}
+// applyDoctorFixes previews every auto fix the report offers. Without apply it stops at the plan; with apply it runs only the safe ones after confirmation, then re-runs the report.
+func applyDoctorFixes(ctx context.Context, client *Client, report systemDoctorResource, apply, yes bool, stderr io.Writer) (doctorOutput, error) {
+	out := doctorOutput{OK: report.OK, Checks: report.Checks, DryRun: !apply, Plan: []apiclient.Fix{}, Applied: []apiclient.FixResult{}, Skipped: []doctorSkippedFix{}}
 	var plan []apiclient.Fix
 	seen := map[string]bool{}
 	for _, c := range report.Checks {
@@ -265,10 +268,15 @@ func applyDoctorFixes(ctx context.Context, client *Client, report systemDoctorRe
 		_, _ = fmt.Fprintln(stderr, "no safe automatic fixes to apply")
 		return out, nil
 	}
+	out.Plan = plan
 	_, _ = fmt.Fprintf(stderr, "plan: %d safe fix(es)\n", len(plan))
 	for _, f := range plan {
 		printFixDetail(stderr, f)
 		_, _ = fmt.Fprintln(stderr)
+	}
+	if !apply {
+		_, _ = fmt.Fprintln(stderr, "dry run: nothing was changed. Run again with --fix --apply to apply this plan.")
+		return out, nil
 	}
 	if !yes {
 		if err := confirmDoctorFix(stderr, len(plan)); err != nil {
@@ -336,8 +344,9 @@ Exit code is 0 if every check is ok or warn, 1 if any check fails.
 takes comma-separated check ids. JSON carries a summary with counts per status.
 
 Flags:
-  --fix                     apply safe automatic fixes: prints the plan first and asks to confirm
-  --yes                     with --fix, apply without asking
+  --fix                     print the plan of safe automatic fixes and change nothing (dry run)
+  --apply                   with --fix, apply the plan: prints each action, asks to confirm, re-runs the checks
+  --yes                     with --fix --apply, apply without asking
   --bundle                  write a redacted support zip (versions, checks, settings, node state) for a bug report
   --bundle-path string      with --bundle: output file (default: levelrail-doctor-bundle-<time>.zip)
   --fail-on string          exit 1 when a check has this status or worse: fail or warn

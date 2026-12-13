@@ -19,6 +19,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appsUsage(prog))
 		return exitOK
+	case "drill":
+		return runAppsDrill(prog, args[1:], stdout, stderr, lookupEnv)
 	case "create":
 		return runAppsCreate(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "list":
@@ -264,7 +266,7 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	case "move-env":
 		return runAppsMoveEnv(prog, args[1:], stdout, stderr, lookupEnv)
 	case "set-environment":
-		return runAppsSetEnvironment(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+		return runAppsSetEnvironment(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as above
 	case "clear-environment":
 		return runAppsClearEnvironment(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "set-project":
@@ -353,6 +355,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsBuckets(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "badge":
 		return runAppsBadge(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "broker":
+		return runAppsBroker(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "egress":
 		return runAppsEgress(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "kafka":
@@ -390,6 +394,7 @@ func appsUsage(prog string) string {
   %[1]s apps create [flags]         create an app (existing image, git build, --file, or --interactive)
   %[1]s apps list [flags]             list apps
   %[1]s apps get <name> [flags]       show one app
+  %[1]s apps drill <app> [flags]      restore the newest backup of every volume and database into a scratch copy and check it
   %[1]s apps validate-spec <app> --file PATH|- [flags]   check an app.yaml on the server without deploying
   %[1]s apps listening-ports <app> [flags]   show which ports the running container listens on
   %[1]s apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix
@@ -553,6 +558,7 @@ func appsUsage(prog string) string {
   %[1]s apps untag <name> <tag> [flags]   detach a tag (by name) from an app
   %[1]s apps files <ls|set|rm> <name> [flags]   manage an app's inline config files
   %[1]s apps alert-history|buckets|badge <name> [flags]   read the app's alert history, bound buckets or badge settings
+  %[1]s apps broker <verb> [flags]        list/set/remove an app's credential broker routes
   %[1]s apps egress <verb> [flags]        get/set/clear an app's outbound network allowlist
   %[1]s apps kafka <name> [flags]         topics and consumer group lag of a Kafka cluster app
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes

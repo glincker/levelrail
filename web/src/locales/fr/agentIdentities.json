@@ -130,6 +130,42 @@
     "deploys": "Déploiements aujourd'hui : {{used}} sur {{cap}}",
     "deletes": "Suppressions aujourd'hui : {{used}} sur {{cap}}",
     "noCap": "aucune limite",
-    "save": "Enregistrer les limites"
+    "save": "Enregistrer les limites",
+    "onExceed": "Quand une limite est atteinte",
+    "onExceedOption": {
+      "refuse": "Refuser l'action",
+      "hold": "Suspendre en attente d'approbation"
+    },
+    "onExceedHint": {
+      "refuse": "L'agent reçoit une erreur et l'action n'est pas exécutée.",
+      "hold": "L'action reste dans Approbations jusqu'à ce qu'un admin la libère ou la refuse."
+    },
+    "resets": "Les compteurs sont réinitialisés {{time}}."
+  },
+  "timeline": {
+    "toggle": "Chronologie",
+    "title": "Chronologie de {{name}}",
+    "rangeLabel": "Filtrer par période",
+    "empty": "Rien n'a été enregistré pour cet agent sur cette période.",
+    "loading": "Chargement de la chronologie...",
+    "loadOlder": "Charger les entrées plus anciennes",
+    "failed": "Impossible de charger la chronologie.",
+    "action": "{{method}} {{path}}",
+    "status": "Statut {{code}}",
+    "risk": {
+      "deploy": "Déploiement",
+      "rollback": "Rollback",
+      "delete": "Suppression",
+      "config": "Modification de configuration"
+    },
+    "undo": {
+      "rollback": "Annuler le déploiement",
+      "restore": "Restaurer"
+    },
+    "undoFor": "{{undo}} pour {{action}}"
+  },
+  "held": {
+    "label": "Agent suspendu",
+    "context": "{{agent}} a atteint sa limite : {{reason}}"
   }
 }

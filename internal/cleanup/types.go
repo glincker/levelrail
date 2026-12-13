@@ -153,6 +153,8 @@ type Meta struct {
 	// ReadOnly marks a target whose policy and runs live elsewhere (the janitor); Link says where.
 	ReadOnly bool
 	Link     string
+	// RunsAtZero lets runs proceed when the policy value is 0, for targets whose limits also live elsewhere.
+	RunsAtZero bool
 }
 
 // Target is one kind of data the center can clean.

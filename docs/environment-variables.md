@@ -129,6 +129,13 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_IMAGE_CONFIG_SCAN` | [`deploy.image_config_scan`](/runtime-settings#security) | `false` |
 | `APP_DESKTOP_SESSION_TTL` | [`desktop.session_ttl`](/runtime-settings#security) | `12h` |
 | `APP_DOCTOR_SECRET_REF_MAX_CHECKS` | [`doctor.secret_ref_max_checks`](/runtime-settings#security) | `50` |
+| `LEVELRAIL_EGRESS_BROKER_IMAGE` | [`egress.broker_image`](/runtime-settings#security) | empty |
+| `LEVELRAIL_EGRESS_BROKER_MEMORY_MIB` | [`egress.broker_memory_mib`](/runtime-settings#security) | `384` |
+| `LEVELRAIL_EGRESS_BROKER_PORT` | [`egress.broker_port`](/runtime-settings#security) | `18400` |
+| `LEVELRAIL_EGRESS_DENIAL_ALERT_WINDOW_MINUTES` | [`egress.denial_alert_window_minutes`](/runtime-settings#security) | `60` |
+| `LEVELRAIL_EGRESS_DENIAL_COLLECT_SECONDS` | [`egress.denial_collect_seconds`](/runtime-settings#security) | `60` |
+| `LEVELRAIL_EGRESS_DENIAL_MAX_ROWS` | [`egress.denial_max_rows`](/runtime-settings#security) | `10000` |
+| `LEVELRAIL_EGRESS_DENIAL_RETENTION_HOURS` | [`egress.denial_retention_hours`](/runtime-settings#security) | `72` |
 | `APP_EMAIL_APP_TEST_PER_HOUR` | [`email.app_test_per_hour`](/runtime-settings#security) | `10` |
 | `APP_ENV_CONTRACT_MODE` | [`env.contract.mode`](/runtime-settings#security) | `warn` |
 | `APP_ENV_DANGEROUS_KEYS_MODE` | [`env.dangerous_keys_mode`](/runtime-settings#security) | `refuse` |
@@ -164,10 +171,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ORGS_STRICT_ISOLATION` | [`orgs.strict_isolation`](/runtime-settings#security) | `false` |
 | `APP_PIPELINE_STATUS_LINK_TTL` | [`pipelines.status_link_ttl`](/runtime-settings#security) | `24h` |
 | `APP_PIPELINE_STATUS_LINKS` | [`pipelines.status_links`](/runtime-settings#security) | `false` |
+| `APP_PLUGIN_EGRESS_MODE` | [`plugins.egress_mode`](/runtime-settings#security) | `proxy` |
 | `APP_POLICY_BACKUP_WINDOW_HOURS` | [`policy.backup_window_hours`](/runtime-settings#security) | `24` |
 | `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` | [`policy.image_signature_cache_minutes`](/runtime-settings#security) | `10` |
 | `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` | [`policy.image_signature_timeout_seconds`](/runtime-settings#security) | `15` |
 | `APP_POLICY_IMAGE_TRUSTED_SIGNERS` | [`policy.image_trusted_signers`](/runtime-settings#security) | empty |
+| `APP_POLICY_PROVEN_RESTORE_WINDOW_HOURS` | [`policy.proven_restore_window_hours`](/runtime-settings#security) | `168` |
 | `APP_PROFILE_GRAVATAR_CACHE_MAX` | [`profile.gravatar_cache_max`](/runtime-settings#security) | `256` |
 | `APP_PROFILE_GRAVATAR_CACHE_TTL` | [`profile.gravatar_cache_ttl`](/runtime-settings#security) | `1h` |
 | `APP_PROFILE_GRAVATAR_ENABLED` | [`profile.gravatar_enabled`](/runtime-settings#security) | `false` |
@@ -643,6 +652,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REPAIR_VERIFY_TIMEOUT_SECONDS` | [`fixit.repair_verify_timeout_seconds`](/runtime-settings#deploys) | `900` |
 | `APP_GIT_ACCESS_CACHE_TTL_SECONDS` | [`git.access_cache_ttl_seconds`](/runtime-settings#deploys) | `60` |
 | `APP_GIT_ACCESS_NAMES_MAX` | [`git.access_names_max`](/runtime-settings#deploys) | `25` |
+| `APP_GIT_AUTHOR_EMAIL` | [`git.author_email`](/runtime-settings#deploys) | `levelrail-bot@users.noreply.github.com` |
+| `APP_GIT_AUTHOR_NAME` | [`git.author_name`](/runtime-settings#deploys) | `levelrail-bot` |
+| `APP_GIT_AUTHOR_OVERRIDES` | [`git.author_overrides`](/runtime-settings#deploys) | empty |
 | `APP_DEPGRAPH_MAX_MANIFEST_KB` | [`git.depgraph.max_manifest_kb`](/runtime-settings#deploys) | `64` |
 | `APP_DEPGRAPH_MAX_MEMBERS` | [`git.depgraph.max_members`](/runtime-settings#deploys) | `200` |
 | `APP_DEPGRAPH_TIMEOUT_SECONDS` | [`git.depgraph.timeout_seconds`](/runtime-settings#deploys) | `15` |
@@ -661,11 +673,15 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_GIT_TRIGGER_PATTERN_MAX_LENGTH` | [`git.trigger_pattern_max_length`](/runtime-settings#deploys) | `128` |
 | `APP_GIT_TRIGGER_PATTERNS_MAX` | [`git.trigger_patterns_max`](/runtime-settings#deploys) | `32` |
 | `APP_GIT_TRIGGER_REF_MAX_BYTES` | [`git.trigger_ref_max_bytes`](/runtime-settings#deploys) | `1024` |
+| `APP_GIT_WRITEBACK_BRANCH_PREFIX` | [`git.writeback_branch_prefix`](/runtime-settings#deploys) | `levelrail/` |
+| `APP_GIT_WRITEBACK_MAX_FILE_BYTES` | [`git.writeback_max_file_bytes`](/runtime-settings#deploys) | `524288` |
+| `APP_GIT_WRITEBACK_MAX_FILES` | [`git.writeback_max_files`](/runtime-settings#deploys) | `20` |
 | `APP_IAC_APPLY_ENABLED` | [`iac.apply_enabled`](/runtime-settings#deploys) | `true` |
 | `APP_IAC_COMPOSE_MAX_FILE_KB` | [`iac.compose_max_file_kb`](/runtime-settings#deploys) | `256` |
 | `APP_IAC_COMPOSE_MAX_FILES` | [`iac.compose_max_files`](/runtime-settings#deploys) | `20` |
 | `APP_IAC_COMPOSE_MAX_TOTAL_KB` | [`iac.compose_max_total_kb`](/runtime-settings#deploys) | `2048` |
 | `APP_IAC_COMPOSE_REFS` | [`iac.compose_refs`](/runtime-settings#deploys) | `false` |
+| `APP_IAC_DRIFT_CHECK_INTERVAL_SECONDS` | [`iac.drift_check_interval_seconds`](/runtime-settings#deploys) | `0` |
 | `APP_IAC_PLAN_VALUE_MAX` | [`iac.plan_value_max`](/runtime-settings#deploys) | `120` |
 | `APP_IMAGES_INTEGRITY_INTERVAL` | [`images.integrity_interval`](/runtime-settings#deploys) | `1h` |
 | `APP_IMAGE_KEEP_PER_APP` | [`images.keep_per_app`](/runtime-settings#deploys) | `3` |
@@ -691,11 +707,13 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODE_JOIN_TOKEN_TTL_MINUTES` | [`nodes.join_token_ttl_minutes`](/runtime-settings#deploys) | `15` |
 | `APP_PAGES_PREVIEW_MAX_PER_SITE` | [`pages.preview_max_per_site`](/runtime-settings#deploys) | `20` |
 | `APP_PAGES_SERVING_WAIT` | [`pages.serving_wait`](/runtime-settings#deploys) | `8s` |
+| `APP_PIPELINE_CACHE_VOLUME_MAX_MB` | [`pipelines.cache_volume_max_mb`](/runtime-settings#deploys) | `0` |
 | `APP_PIPELINE_CHECK_RUNS` | [`pipelines.check_runs`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_FINALLY_TIMEOUT` | [`pipelines.finally_timeout`](/runtime-settings#deploys) | `10m0s` |
 | `APP_PIPELINE_FORK_RUNS_ON_CONTROL_PLANE` | [`pipelines.fork_runs_on_control_plane`](/runtime-settings#deploys) | `false` |
 | `APP_PIPELINE_MAX_PARALLEL` | [`pipelines.max_parallel`](/runtime-settings#deploys) | `16` |
 | `APP_PIPELINE_PLACEMENT_SHARED_SLOTS` | [`pipelines.placement.shared_slots`](/runtime-settings#deploys) | `true` |
+| `APP_PIPELINE_POST_COMMIT_STATUS` | [`pipelines.post_commit_status`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_PR_COMMENT` | [`pipelines.pr_comment`](/runtime-settings#deploys) | `false` |
 | `APP_PIPELINE_PR_COMMENT_EXCERPT_LINES` | [`pipelines.pr_comment_excerpt_lines`](/runtime-settings#deploys) | `15` |
 | `APP_PIPELINE_REPORT_RETRY_AFTER` | [`pipelines.report_retry_after`](/runtime-settings#deploys) | `1m` |
@@ -796,6 +814,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_STACK_SYNC_MIN_FREE_MB` | [`stacks.sync_min_free_mb`](/runtime-settings#deploys) | `2048` |
 | `APP_STACK_SYNC_MIN_INTERVAL_SECONDS` | [`stacks.sync_min_interval_seconds`](/runtime-settings#deploys) | `60` |
 | `APP_STACK_SYNC_REFRESH_MIN_SECONDS` | [`stacks.sync_refresh_min_seconds`](/runtime-settings#deploys) | `30` |
+| `APP_STACK_SYNC_REPORT_STATUS` | [`stacks.sync_report_status`](/runtime-settings#deploys) | `true` |
 | `APP_SYNC_SPARSE_WATCH_INTERVAL` | [`stacks.sync_sparse_watch_ms`](/runtime-settings#deploys) | `500` |
 | `APP_STACK_SYNC_TICK_SECONDS` | [`stacks.sync_tick_seconds`](/runtime-settings#deploys) | `60` |
 | `APP_STACK_SYNC_WEBHOOK_MAX_BODY_KB` | [`stacks.sync_webhook_max_body_kb`](/runtime-settings#deploys) | `64` |
@@ -1753,7 +1772,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `APP_PLUGIN_EGRESS_MODE` | `open` | `open` keeps the shared plugin network and shows a dashboard warning that declared hosts are not enforced. `proxy` runs the allowlisting sidecar and gives plugins a network with no gateway. Control plane. |
+| `APP_PLUGIN_EGRESS_MODE` | `proxy` | Starting value of the `plugins.egress_mode` setting, changeable live. `open` keeps the shared plugin network and shows a dashboard warning that declared hosts are not enforced. `proxy` runs the allowlisting sidecar and gives plugins a network with no gateway. Control plane. |
 | `APP_PG_POOLER_IMAGE` | `edoburu/pgbouncer:v1.26.1-p0` | Postgres pooler image. Keep it pinned to a tag or digest. Control plane. See [Postgres pooler](/postgres-pooler). |
 | `APP_PLUGIN_EGRESS_IMAGE` | matching release image | Image that runs the `plugin-egress` sidecar in proxy mode. Required for development builds. Control plane. |
 | `APP_PLUGIN_EGRESS_CONNECT_TIMEOUT` | `10s` | Time limit for opening an outbound connection for a plugin. Control plane. |

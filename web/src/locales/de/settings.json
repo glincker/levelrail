@@ -608,6 +608,13 @@
       "deviceRemoved": "Vertrauenswürdiges Gerät entfernt",
       "canApprove": "Kann Anmeldungen genehmigen",
       "signedInAt": "Angemeldet",
+      "deviceClass": {
+        "desktop": "Desktop",
+        "tablet": "Tablet",
+        "mobile": "Mobil",
+        "cli": "CLI",
+        "api": "API"
+      },
       "networks_one": "{{count}} Netzwerk",
       "networks_other": "{{count}} Netzwerke",
       "tone": {

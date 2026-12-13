@@ -443,6 +443,7 @@
         "tags": "标签",
         "variables": "变量",
         "sources": "来源",
+        "gitWriteback": "Git 回写",
         "pipelines": "流水线",
         "approvals": "审批",
         "databases": "数据库",

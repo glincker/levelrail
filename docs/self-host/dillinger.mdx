@@ -1,0 +1,67 @@
+---
+title: "Self-host Dillinger with Docker"
+sidebarTitle: "Dillinger"
+description: "An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image."
+"og:url": "https://docs.levelrail.com/self-host/dillinger"
+---
+
+An online Markdown editor with live preview, document export to HTML and PDF, and optional cloud storage links. Documents are saved in the browser. This uses the LinuxServer.io image.
+
+This page describes the Levelrail template for Dillinger (Productivity). It deploys the services below as one Docker Compose app on your own server. Project site: https://docs.linuxserver.io/images/docker-dillinger/.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `dillinger` | `ghcr.io/linuxserver/dillinger:3.39.1` | 8080 | `config -&#62; /config` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `dillinger` | `PGID` | Preset in the template |
+| `dillinger` | `PUID` | Preset in the template |
+| `dillinger` | `TZ` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`dillinger`): config.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Dillinger with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Dillinger. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy dillinger --name my-dillinger
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Productivity templates
+
+- [AFFiNE](/self-host/affine)
+- [AppFlowy](/self-host/appflowy)
+- [ArchiveBox](/self-host/archivebox)
+- [Baby Buddy](/self-host/babybuddy)
+- [Baikal](/self-host/baikal)
+
+All templates are listed in the [self-host gallery](/self-host).

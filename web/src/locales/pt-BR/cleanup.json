@@ -209,5 +209,62 @@
     },
     "empty": "Nada sem uso no momento.",
     "error": "Não foi possível carregar o relatório de itens sem uso."
+  },
+  "disk": {
+    "title": "Disco",
+    "used": "{{used}} usados de {{total}}",
+    "barLabel": "{{used}}% usado, {{free}}% livre",
+    "marker": "A limpeza começa abaixo de {{percent}}% livre",
+    "state": {
+      "healthy": "Saudável",
+      "soon": "Limpeza em breve",
+      "over": "Acima do limite"
+    },
+    "line": {
+      "healthy": "{{free}} livres ({{percent}}%). A limpeza começa abaixo de {{threshold}}% livre.",
+      "soon": "{{free}} livres ({{percent}}%), perto do gatilho de {{threshold}}%. A limpeza começará em breve.",
+      "over": "Só {{percent}}% livre ({{free}}), abaixo do gatilho de {{threshold}}%. A limpeza é necessária."
+    },
+    "auto": {
+      "title": "Limpeza automática",
+      "hint": "Limpa dados sem uso quando o espaço livre cai abaixo do limite",
+      "low": "Iniciar abaixo de (% livre)",
+      "target": "Limpar até (% livre)",
+      "save": "Salvar limites",
+      "saved": "Limites salvos",
+      "saveError": "Não foi possível salvar: {{message}}",
+      "invalid": "Use números inteiros: início entre 1 e 90, e meta acima dele, até 95."
+    },
+    "breakdown": {
+      "title": "O que a limpeza guarda",
+      "mode": {
+        "auto": "Auto",
+        "preview": "Prévia",
+        "manual": "Manual"
+      },
+      "reclaimable": "{{size}} recuperáveis",
+      "stored": "{{size}} armazenados",
+      "wouldFree_one": "liberaria {{size}} ({{count}} item)",
+      "wouldFree_other": "liberaria {{size}} ({{count}} itens)",
+      "preview": "Prévia",
+      "clean": "Limpar agora",
+      "previewError": "Falha na prévia: {{message}}",
+      "cleanError": "Falha na limpeza: {{message}}",
+      "cleaned": "{{size}} liberados",
+      "confirmTitle": "Limpar {{category}} agora?",
+      "confirmBody_one": "Isso remove {{count}} item e libera cerca de {{size}}.",
+      "confirmBody_other": "Isso remove {{count}} itens e libera cerca de {{size}}."
+    },
+    "recent": {
+      "title": "Removido recentemente",
+      "empty": "Nada foi removido ainda",
+      "loading": "Carregando histórico",
+      "row": "{{size}} liberados, {{when}}",
+      "failed": "Falhou, {{when}}"
+    },
+    "chip": {
+      "label": "Disco {{percent}}% usado",
+      "title": "O disco passou do limite de limpeza, abrir a central de limpeza"
+    }
   }
 }

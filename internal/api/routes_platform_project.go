@@ -109,6 +109,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// scoped to a project, tagged onto a service via its own app route.
 	mux.HandleFunc("GET /api/v1/projects/{id}/environments", rt.requireAbility(AbilityRead, rt.handleListEnvironments))
 	mux.HandleFunc("POST /api/v1/projects/{id}/environments", rt.requireAbility(AbilityWrite, rt.handleCreateEnvironment))
+	mux.HandleFunc("POST /api/v1/projects/{id}/environments/ladder", rt.requireAbility(AbilityWrite, rt.handleCreateEnvironmentLadder))
 	// Cross-environment env var drift check (environment_compare.go):
 	// resolved effective env vars for two of this project's environments,
 	// secret values always redacted.

@@ -4,6 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { toast } from '@/components/ui/toast'
 import { GitProviderPage } from '@/components/settings/GitProviderPage'
 import { GitHubAppConnectionCard } from '../../components/GitHubAppConnectionCard'
+import { GitBotIdentityCard } from '@/components/settings/GitBotIdentityCard'
 import { GitHubAppConfirmInstallation } from '../../components/GitHubAppConfirmInstallation'
 import { githubAppStatusQueryOptions } from '../../queries/githubApp'
 import { ingressSettingsQueryOptions } from '../../queries/domains'
@@ -88,6 +89,7 @@ function GitHubAppSettingsPage() {
         />
       ) : null}
       <GitHubAppConnectionCard />
+      <GitBotIdentityCard />
     </GitProviderPage>
   )
 }

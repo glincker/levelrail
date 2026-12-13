@@ -104,10 +104,11 @@ func restExemptionSet(groups map[string][]string) map[string]string {
 
 // Routes that need no audit_log row; each group states why, checked against its handler.
 var restExemptions = restExemptionSet(map[string][]string{
-	"dry run of a bulk sleep or wake, persists nothing":                      {"POST /api/v1/sleep/bulk/plan"},
-	"retention preview, lists what a prune would delete and deletes nothing": {"POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview"},
-	"action link inspect, verifies a signed token and changes nothing":       {"POST /api/v1/apps/{name}/action-links/inspect"},
-	"volume grow check, compares a size with free disk and changes nothing":  {"POST /api/v1/apps/{name}/volumes/{volume}/growth-check"},
+	"pipeline graph, computes edges of a posted definition and persists nothing": {"POST /api/v1/pipelines/graph"},
+	"dry run of a bulk sleep or wake, persists nothing":                          {"POST /api/v1/sleep/bulk/plan"},
+	"retention preview, lists what a prune would delete and deletes nothing":     {"POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview"},
+	"action link inspect, verifies a signed token and changes nothing":           {"POST /api/v1/apps/{name}/action-links/inspect"},
+	"volume grow check, compares a size with free disk and changes nothing":      {"POST /api/v1/apps/{name}/volumes/{volume}/growth-check"},
 	"public webhook or ingest authenticated by its own token, signature or DSN, not an operator mutation": {
 		"POST /api/v1/hooks/image-update/{name}/{token}",
 		"POST /api/v1/hooks/pipeline/{id}/{token}",
@@ -342,11 +343,11 @@ func TestRESTMutatingRoutesAreAudited(t *testing.T) {
 	sort.Strings(stale)
 	if len(unaudited) > 0 {
 		t.Errorf("mutating routes that are not audited and not exempt:\n  %s\nGate each with rt.requireAbility* at a non-read ability, call recordAudit in the handler, "+
-			"or add the exact key to restExemptions in rest_route_audit_test.go with a reason.",
+			"or add the exact key to restExemptions in rest_route_audit_test.go with a reason. Re-run: go test ./internal/api -run TestRESTMutatingRoutesAreAudited",
 			strings.Join(unaudited, "\n  "))
 	}
 	if len(stale) > 0 {
-		t.Errorf("exemption entries match no route (remove them):\n  %s", strings.Join(stale, "\n  "))
+		t.Errorf("exemption entries match no route. Fix: remove them from restExemptions in rest_route_audit_test.go, then run: go test ./internal/api -run TestRESTMutatingRoutesAreAudited\n  %s", strings.Join(stale, "\n  "))
 	}
 	for k, r := range restExemptions {
 		if strings.TrimSpace(r) == "" {

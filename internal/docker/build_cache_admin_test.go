@@ -36,3 +36,15 @@ func TestPlanBuildCachePrune(t *testing.T) {
 		})
 	}
 }
+
+func TestParseBuildCacheParentsAcceptsSpacedKey(t *testing.T) {
+	t.Parallel()
+	body := []byte(`{"BuildCache":[{"ID":"child","Type":"regular"," Parents":["p1","p2"]},{"ID":"plain","Parents":["p3"]},{"ID":"none"}]}`)
+	got, err := parseBuildCacheParents(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got["child"]) != 2 || got["child"][0] != "p1" || len(got["plain"]) != 1 || len(got["none"]) != 0 {
+		t.Fatalf("parents = %v", got)
+	}
+}

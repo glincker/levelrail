@@ -54,6 +54,18 @@
     "rerun": "再実行",
     "payloadValue": "{{size}}({{type}})。ジョブからは PIPELINE_WEBHOOK_PAYLOAD として参照でき、実行されることはありません"
   },
+  "report": {
+    "reported": "{{provider}}に報告済み",
+    "reportedState": "{{provider}}に報告済み({{state}})",
+    "notReported": "{{provider}}に報告できませんでした",
+    "providerFallback": "Git プロバイダー",
+    "state": {
+      "pending": "保留中",
+      "success": "成功",
+      "failure": "失敗",
+      "error": "エラー"
+    }
+  },
   "failure": {
     "title": "この実行が失敗した理由",
     "job": "ジョブ {{job}} が失敗しました",
@@ -85,7 +97,7 @@
     "enable": "Webhookを作成",
     "enabled": "有効",
     "hmac": "署名を必須にする",
-    "hmacHint": "呼び出し元はGitHubと同様に、ボディをHMAC SHA-256で署名し、X-Hub-Signature-256 として送信します。",
+    "hmacHint": "呼び出し元はGitHubと同様に、ボディをHMAC SHA-256で署名し、X-Hub-Signature-256 として送信します。GiteaのX-Gitea-SignatureとGitLabのシークレットトークンヘッダーも使えるため、GitHub、GitLab、Giteaのpush Webhookを直接指定できます。",
     "url": "WebhookのURL",
     "token": "URLトークン",
     "secret": "署名シークレット",
@@ -114,7 +126,8 @@
       "received": "受信済み",
       "started": "実行を開始しました",
       "rejected": "拒否",
-      "failed": "失敗"
+      "failed": "失敗",
+      "skipped": "スキップ"
     }
   },
   "templates": {
@@ -155,7 +168,12 @@
     },
     "applied": "パイプラインを更新しました。",
     "startedRun": "新しい実行を開始しました。",
-    "job": "ジョブ {{job}}"
+    "job": "ジョブ {{job}}",
+    "request": {
+      "button": "修正リクエストを作成",
+      "copied": "修正リクエストをコピーしました。エージェントに渡してください。",
+      "copyFailed": "修正リクエストは作成されましたが、コピーできませんでした。"
+    }
   },
   "insights": {
     "title": "信頼性と所要時間",
@@ -172,7 +190,15 @@
     "diffTitle": "最新の実行と、直近で完全に成功した実行との比較",
     "before": "以前",
     "now": "現在",
-    "change": "変化"
+    "change": "変化",
+    "trendTitle": "実行時間",
+    "trendLabel": "直近{{count}}回の実行時間(古い順)。赤い棒は失敗です。",
+    "trendSlower": "最新の実行は中央値より{{percent}}%遅いです",
+    "trendFaster": "最新の実行は中央値より{{percent}}%速いです",
+    "runCost": "推定コスト: {{cost}} (計算時間 {{minutes}} 分)",
+    "costTrend": "これらの実行の推定コスト: {{cost}} (計算1分あたり {{rate}})",
+    "stepsTitle": "失敗または不安定なステップ",
+    "step": "ステップ"
   },
   "holdGate": {
     "body": "まだ何も実行されておらず、シークレットも読み取られていません。プルリクエストの変更内容を確認した場合にのみ承認してください。",
@@ -187,6 +213,8 @@
   },
   "runView": {
     "jobsLabel": "ジョブ",
+    "environment": "環境 {{name}}",
+    "heldForApproval": "承認待ち",
     "stage": "ステージ {{stage}}",
     "node": "ノード {{node}}",
     "nodeWhy": "ノード {{node}}: {{why}}",
@@ -288,7 +316,10 @@
     "errored": "エラー {{value}}",
     "skipped": "スキップ {{value}}",
     "truncated": "レポートの上限に達したため、結果は一部のみです。",
-    "noDetail": "失敗メッセージは保存されていません。"
+    "noDetail": "失敗メッセージは保存されていません。",
+    "coverage": "カバレッジ",
+    "coverageLines": "{{total}} 行中 {{covered}} 行",
+    "coverageBranches": "分岐 {{value}}%"
   },
   "testHistory": {
     "title": "テスト履歴: {{name}}",
@@ -321,5 +352,14 @@
       "errored": "エラー",
       "skipped": "スキップ"
     }
+  },
+  "definitionGraph": {
+    "title": "ジョブグラフ",
+    "description": "このファイルのジョブと依存関係を読み取り専用で表示します。変更するには上の YAML を編集してください。",
+    "needs": "依存",
+    "noDeps": "依存なし",
+    "stage": "ステージ",
+    "steps": "ステップ",
+    "empty": "ジョブを追加するとグラフが表示されます。"
   }
 }

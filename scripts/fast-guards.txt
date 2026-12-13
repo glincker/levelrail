@@ -1,0 +1,7 @@
+# Cheap internal/api guard tests that fail on routine feature work, one name per line.
+# scripts/test-engine fast runs them first so a push learns about them in seconds.
+TestDecodeJSONGuardNoNewRawIdiom
+TestDoctorExplainCoversRegistry
+TestEveryDockerGuardDoctorCodeHasAnExplanation
+TestDoctorCTAGuard_EveryWarnHasNextStep
+TestAPIReferenceCoversEveryRoute

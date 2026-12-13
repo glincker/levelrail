@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE coverage [<!ENTITY x SYSTEM "file:///etc/passwd">]>
+<coverage lines-valid="1" lines-covered="1"/>

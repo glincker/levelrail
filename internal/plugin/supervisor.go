@@ -84,7 +84,12 @@ func (m *Manager) Running(name string) bool {
 	return in != nil && in.connected() != nil
 }
 
-func (m *Manager) containerName(name string) string { return m.cfg.Namespace + "-plugin-" + name }
+// ContainerNamePrefix is the plugin container name prefix, which the Docker guard needs to scope run dir binds.
+func ContainerNamePrefix(namespace string) string { return namespace + "-plugin-" }
+
+func (m *Manager) containerName(name string) string {
+	return ContainerNamePrefix(m.cfg.Namespace) + name
+}
 
 func (m *Manager) labelKey() string { return m.cfg.Namespace + ".plugin" }
 
@@ -267,11 +272,12 @@ func (m *Manager) containerSpec(rec Record) docker.ContainerSpec {
 		Resources: &docker.Resources{
 			MemoryBytes: m.cfg.MemoryBytes, SwapMemoryBytes: m.cfg.MemoryBytes, NanoCPUs: m.cfg.NanoCPUs,
 		},
-		BindMounts: []docker.BindMount{{HostPath: m.runDir(rec.Name), ContainerPath: containerSocketDir}},
-		Labels:     map[string]string{m.labelKey(): rec.Name},
-		Hardened:   true,
-		User:       strconv.Itoa(uid) + ":" + strconv.Itoa(gid),
-		PidsLimit:  m.cfg.PidsLimit,
+		BindMounts:    []docker.BindMount{{HostPath: m.runDir(rec.Name), ContainerPath: containerSocketDir}},
+		Labels:        map[string]string{m.labelKey(): rec.Name},
+		Hardened:      true,
+		PluginRunBind: true,
+		User:          strconv.Itoa(uid) + ":" + strconv.Itoa(gid),
+		PidsLimit:     m.cfg.PidsLimit,
 	}
 	if len(rec.OutboundHosts) == 0 {
 		spec.NetworkMode = "none"

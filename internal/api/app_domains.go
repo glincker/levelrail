@@ -52,6 +52,8 @@ type editDomainsResponse struct {
 	// counts those the caller may not read.
 	EnvSkipped       []string `json:"env_skipped,omitempty"`
 	EnvSkippedHidden int      `json:"env_skipped_hidden,omitempty"`
+	// Hints are non-blocking DNS and port suggestions for each added domain.
+	Hints []domainAddHint `json:"hints,omitempty"`
 }
 
 // errDomainNotSet marks a remove of a domain the app does not have.
@@ -170,6 +172,8 @@ func (rt *Router) handleEditAppDomains(w http.ResponseWriter, r *http.Request) {
 	resp := editDomainsResponse{App: name, Domains: next, Changed: changed, EnvSkipped: envReport.Skipped, EnvSkippedHidden: envReport.SkippedHidden}
 	if changed {
 		rt.automateDomainChanges(r, name, req, before, next, &resp)
+		added, _ := sliceDiff(before, next)
+		resp.Hints = rt.domainAddHints(r.Context(), r, name, added)
 		rt.changes.Publish(changeDomains, name)
 	}
 	writeJSON(w, http.StatusOK, resp)

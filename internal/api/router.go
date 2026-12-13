@@ -190,6 +190,7 @@ type Router struct {
 	auth                   AuthStore
 	tokens                 TokenStore
 	stackDrift             stackDriftToken
+	iacDrift               stackDriftToken
 	nodes                  NodeStore
 	doctorLookupHost       func(ctx context.Context, host string) ([]string, error) // nil uses the system resolver
 	agentCAFingerprint     string                                                   // empty: join tokens are returned without a CA pin
@@ -213,6 +214,7 @@ type Router struct {
 	organizations          OrganizationStore
 	environments           EnvironmentStore
 	envProtect             envProtection
+	egressDenials          EgressDenialReader
 	plugins                *plugin.Manager     // plugin runtime, nil until SetPluginManager, see plugins.go
 	pluginFetch            plugin.FetchFunc    // nil uses plugin.Fetch, overridable in tests
 	marketplace            *plugin.Marketplace // signed plugin index and one-click install, see plugins_marketplace.go
@@ -223,6 +225,7 @@ type Router struct {
 	// peerUploads shares per peer quota use between uploads; peerHTTP overrides the pairing client in tests.
 	peerUploads          *peerbackup.Tracker
 	peerHTTP             func() (*http.Client, error)
+	appBrokers           AppBrokerStore                      // nil is valid: broker routes return 501
 	secrets              SecretSetter                        // nil is valid: a control plane with no master key configured serves everything except secret-setting
 	compliance           *compliance.Service                 // nil until SetCompliance: compliance routes answer 501
 	rotation             atomic.Pointer[secretRotationState] // nil until SetSecretRotation: rotation policy endpoints answer 501
@@ -818,6 +821,7 @@ type Router struct {
 	takeover                     takeoverService          // port takeover test seams, zero value is ready
 	githubAppSecrets             GitHubAppSecrets         // nil is valid: every github-app route that needs it (register/start, callback, installed, repos, branches) returns 501, same shape as backupSecrets above
 	githubAppClient              GitHubAppClient          // always set (NewRouter defaults it to a real *githubapp.Client, which needs no configuration to construct), overridable in this package's own tests the same way fetch is
+	gitWriteback                 gitWritebackConnector    // nil means the connected GitHub App; tests inject a fake provider
 	githubAppState               *pendingState            // always set (NewRouter constructs one unconditionally); purely in-memory bookkeeping, see pendingState's own doc comment
 	githubAppManifestConfig      githubapp.ManifestConfig // always set, defaulted to githubapp.DefaultManifestConfig() in NewRouter, overridable via WithGitHubAppManifestConfig: the permissions/events a fresh App registration requests
 	gitConns                     GitConnectionsStore      // always set: GitLab, Bitbucket and Gitea connections, many per provider
@@ -899,11 +903,13 @@ type Router struct {
 	pipelineStore                PipelineStore                                              // nil is valid: pipeline routes return 501 (WithPipelines)
 	pipelineRunner               PipelineRunner                                             // nil is valid: run/cancel/rerun return 501
 	pipelineExtras               PipelineExtraStore                                         // nil is valid: artifact and webhook trigger routes return 501
+	artifactRetention            ArtifactRetentionStore                                     // nil is valid: the per-project artifact routes return 501
 	pipelineArtifactFiles        PipelineArtifactFiles                                      // nil is valid: artifact downloads return 501
 	pipelineWebhookMaxBody       int64                                                      // inbound pipeline webhook body cap in bytes, 0 means the default
 	pipelineWebhookKeep          int                                                        // deliveries kept per pipeline, 0 means the default
 	pipelineEvents               PipelineEvents                                             // nil is valid: git events start no pipelines
 	forgeDeployments             ForgeDeploymentStore                                       // nil is valid: app deploys are not reported to git forges
+	pipelineCacheVolumes         PipelineCacheVolumes                                       // nil is valid: cache volume routes return 501
 	pipelineStepCache            pipeline.StepCache                                         // nil is valid: step cache routes return 501
 	pipelineSync                 *pipelineSyncWiring                                        // nil is valid: pushes do not sync pipeline files and the sync routes return 501
 	oidcJWKS                     OIDCJWKSProvider                                           // nil is valid: GET /.well-known/jwks.json returns 404, no pipeline job can mint an oidc token either (internal/pipeline.Config.OIDCIssuer is left unset by cmd wiring in that case)

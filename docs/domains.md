@@ -22,6 +22,10 @@ Open an app, go to Domains and choose Guided setup.
 
 The stepper uses the existing domain, server-address and certificate status endpoints. It adds none.
 
+## Hints when you add a domain
+
+Adding a domain through the API or `apps domains add` also returns a `hints` list. Each entry holds a DNS preview and a port suggestion. If the domain does not point at this server yet, the hint names the record to add (type, name and value). The port hint names the container port found from the running container or the image's `EXPOSE` line, and the CLI prints it when it differs from the saved port. Hints never block the add and never change the saved port.
+
 ## Next step
 
 [Go live on your domain](/go-live) checks the firewall, DNS and certificate in order.

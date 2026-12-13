@@ -17,6 +17,7 @@ export interface PromoteAppPlan {
   to_image: string
   status: PromoteAppStatus
   reason?: string
+  sbom_url?: string
 }
 
 export interface PromoteEnvDiff {

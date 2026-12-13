@@ -32,6 +32,7 @@ const EXPECTED_GLOBAL = [
   '/tags',
   '/variables',
   '/sources',
+  '/git-writeback',
   '/databases',
   '/backups',
   '/assets',

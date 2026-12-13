@@ -14,7 +14,16 @@ func printTestReport(out io.Writer, r *apiclient.PipelineTestReport) {
 	if r == nil {
 		return
 	}
-	_, _ = fmt.Fprintf(out, "    tests: %d total, %d failed, %d errors, %d skipped (%d files)\n", r.Total, r.Failed, r.Errored, r.Skipped, r.Files)
+	if r.Total > 0 || r.Coverage == nil {
+		_, _ = fmt.Fprintf(out, "    tests: %d total, %d failed, %d errors, %d skipped (%d files)\n", r.Total, r.Failed, r.Errored, r.Skipped, r.Files)
+	}
+	if c := r.Coverage; c != nil {
+		_, _ = fmt.Fprintf(out, "    coverage: %.1f%% of %d lines (%s)", c.Percent, c.LinesTotal, terminalSafe(c.Format))
+		if c.BranchesTotal > 0 {
+			_, _ = fmt.Fprintf(out, ", branches %.1f%%", float64(c.BranchesCovered)*100/float64(c.BranchesTotal))
+		}
+		_, _ = fmt.Fprintln(out)
+	}
 	if r.Truncated {
 		_, _ = fmt.Fprintln(out, "    tests: incomplete, over a report limit")
 	}

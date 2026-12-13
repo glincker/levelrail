@@ -130,6 +130,42 @@
     "deploys": "Deployments heute: {{used}} von {{cap}}",
     "deletes": "Löschungen heute: {{used}} von {{cap}}",
     "noCap": "kein Limit",
-    "save": "Limits speichern"
+    "save": "Limits speichern",
+    "onExceed": "Wenn ein Limit erreicht ist",
+    "onExceedOption": {
+      "refuse": "Aktion ablehnen",
+      "hold": "Zur Freigabe zurückhalten"
+    },
+    "onExceedHint": {
+      "refuse": "Der Agent erhält einen Fehler und die Aktion wird nicht ausgeführt.",
+      "hold": "Die Aktion wartet unter Freigaben, bis ein Admin sie freigibt oder ablehnt."
+    },
+    "resets": "Die Zähler werden {{time}} zurückgesetzt."
+  },
+  "timeline": {
+    "toggle": "Zeitverlauf",
+    "title": "Zeitverlauf für {{name}}",
+    "rangeLabel": "Nach Zeitraum filtern",
+    "empty": "Für diesen Agenten wurde in diesem Zeitraum nichts aufgezeichnet.",
+    "loading": "Zeitverlauf wird geladen...",
+    "loadOlder": "Ältere Einträge laden",
+    "failed": "Der Zeitverlauf konnte nicht geladen werden.",
+    "action": "{{method}} {{path}}",
+    "status": "Status {{code}}",
+    "risk": {
+      "deploy": "Deployment",
+      "rollback": "Rollback",
+      "delete": "Löschen",
+      "config": "Konfigurationsänderung"
+    },
+    "undo": {
+      "rollback": "Zurückrollen",
+      "restore": "Wiederherstellen"
+    },
+    "undoFor": "{{undo}} für {{action}}"
+  },
+  "held": {
+    "label": "Agent angehalten",
+    "context": "{{agent}} hat sein Limit erreicht: {{reason}}"
   }
 }

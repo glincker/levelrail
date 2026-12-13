@@ -47,8 +47,9 @@ Exit code is 0 if every check is ok or warn, 1 if any check fails.
 takes comma-separated check ids. JSON carries a summary with counts per status.
 
 Flags:
-  --fix                     apply safe automatic fixes: prints the plan first and asks to confirm
-  --yes                     with --fix, apply without asking
+  --fix                     print the plan of safe automatic fixes and change nothing (dry run)
+  --apply                   with --fix, apply the plan: prints each action, asks to confirm, re-runs the checks
+  --yes                     with --fix --apply, apply without asking
   --bundle                  write a redacted support zip (versions, checks, settings, node state) for a bug report
   --bundle-path string      with --bundle: output file (default: levelrail-doctor-bundle-<time>.zip)
   --fail-on string          exit 1 when a check has this status or worse: fail or warn

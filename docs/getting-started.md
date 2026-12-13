@@ -377,6 +377,8 @@ levelrail-cli setup next
 levelrail-cli setup skip teammate
 ```
 
+The checklist includes an optional `connect_node` step (dashboard `/nodes`, CLI `levelrail-cli nodes join-token`) that is done once a second server has joined.
+
 Set up backups before anything else. Your control plane database and `master.key` are the two things you cannot recreate. The shortest path is [First backup in 5 minutes](/backups-and-storage#first-backup-in-5-minutes).
 
 ## What next

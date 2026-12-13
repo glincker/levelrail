@@ -156,6 +156,7 @@
       "nav-templates": "Katalog fertiger Dienste, die Sie mit wenigen Klicks deployen können.",
       "nav-variables": "Wo gemeinsame Variablen liegen: Organisationen, Projekte und Apps, mit Anzahlen.",
       "nav-sources": "Verbundene Git-Anbieter und ihr Status.",
+      "nav-git-writeback": "Eine Datei in einem verbundenen Repository bearbeiten und in einen Branch oder Pull Request committen.",
       "nav-tags": "Labels zum Gruppieren und Filtern von Apps. Umbenennen, löschen oder sehen, was jedes Tag abdeckt.",
       "nav-scanning": "Standardrichtlinie für Schwachstellen-Scans und Deploy-Gate der Instanz.",
       "nav-bootstrap": "Skripte, die als Root auf neu bereitgestellten Cloud-Nodes laufen.",

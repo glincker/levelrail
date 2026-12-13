@@ -44,10 +44,17 @@ func newestSuccess(rows []store.BackupHistory) time.Time {
 // rule is off. A history read error leaves that resource unprotected, so the
 // rule fails closed.
 func (rt *Router) backupState(ctx context.Context, set policy.Set, svc store.DesiredService) *policy.BackupState {
-	if !backupRuleOn(set) {
+	proofOn := provenRestoreRuleOn(set)
+	if !backupRuleOn(set) && !proofOn {
 		return nil
 	}
 	st := &policy.BackupState{Now: time.Now()}
+	if proofOn {
+		rt.provenRestoreState(ctx, st, svc)
+	}
+	if !backupRuleOn(set) {
+		return st
+	}
 	if rs := rt.RuntimeSettings(); rs != nil {
 		st.WindowHours = float64(rs.Int(ctx, runtimesettings.KeyPolicyBackupWindowHours))
 	}

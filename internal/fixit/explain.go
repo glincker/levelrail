@@ -38,7 +38,7 @@ func ex(id, plain, why, next, fixID string, kind Kind) Explanation {
 
 const (
 	nextFixButton = "Press Fix on this check in Doctor. "
-	nextCLIFix    = "From a terminal, levelrail-cli doctor --fix does the same."
+	nextCLIFix    = "From a terminal, levelrail-cli doctor --fix --apply does the same."
 )
 
 var explainTable = buildExplainTable()
@@ -120,6 +120,8 @@ func buildExplainTable() map[string]Explanation {
 			"Leave them to be removed once idle, or destroy them from the nodes page, then press Re-check.", "", KindManual),
 		ex("build_driver", "The build engine is set to Buildah but the buildah program is missing or too old.", "Builds on the control plane fail until it is installed.",
 			"Install buildah 1.24 or newer, or set the build engine back to BuildKit in Settings and restart.", "", KindManual),
+		ex("default_alert_rules", "Some default alert rules for disk usage, offline nodes, failed deploys or expiring certificates are missing.", "Those problems go unnoticed until something breaks.",
+			nextFixButton+"It creates only the missing rules and adds no channel.", "alerts.defaults.create", KindAuto),
 		ex("database_audit_health", "Some database explorer audit events were dropped or failed to write.", "The audit trail has gaps for that period.",
 			"Raise the audit queue size in Settings, check the control plane disk, then press Re-check.", "", KindManual),
 		ex("database_alerts", "One or more databases are crash looping, running out of connections, filling their disk or missing a backup.", "The affected database may stop accepting work or lose its recovery point.",
@@ -272,6 +274,8 @@ func buildExplainTable() map[string]Explanation {
 			"Press Fix on this check to see which program holds the port and the guided step to free it.", "mesh.udp_port.holder", KindGuided),
 		ex("public_address", "Other nodes do not know this host's public address.", "They cannot connect back to it.",
 			nextFixButton+"It offers the detected addresses to choose from.", "mesh.public_address.set", KindAuto),
+		ex("plugin_egress", "Plugins run in proxy egress mode but no sidecar image is set.", "Plugins that need the network stay down.",
+			"Set the sidecar image, or change the plugins.egress_mode setting to open in Settings.", "", KindGuided),
 		ex("scanner_image", "The vulnerability scanner image is referenced by a tag only.", "A moved tag could change the tool that judges your images.",
 			"Set APP_SCANNER_IMAGE to the image with an @sha256: digest, or unset it to use the pinned default.", "", KindGuided),
 		ex("telemetry_budget", "Stored metrics, logs and traces are near or over their disk budget.", "A small server can fill its disk with telemetry.",

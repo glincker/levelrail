@@ -16,6 +16,7 @@ const (
 	KindSetup           = "setup"
 	KindArtifactRestore = "artifact-restore"
 	KindArtifactCollect = "artifact-collect"
+	KindEnvironmentGate = "environment-gate"
 )
 
 // plannedStep maps a stored step row to a definition step (Def is -1 for
@@ -34,6 +35,9 @@ type plannedStep struct {
 // artifact collect step last when the job declares artifacts.
 func planSteps(def *Definition, name string, j *Job) []plannedStep {
 	var out []plannedStep
+	if j.Environment != "" {
+		out = append(out, plannedStep{Kind: KindEnvironmentGate, Name: "Environment " + j.Environment, Def: -1})
+	}
 	setup := false
 	for i, s := range j.Steps {
 		if s.NeedsContainer() && !setup {

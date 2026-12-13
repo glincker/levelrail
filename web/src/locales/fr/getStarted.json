@@ -89,6 +89,12 @@
       "why": "Les dépôts liés vous offrent des déploiements automatiques et un historique de déploiements rattaché aux commits.",
       "cta": "Connecter git"
     },
+    "connect_node": {
+      "title": "Connecter un second serveur",
+      "what": "Ajoutez une autre machine pour répartir applications et bases de données entre serveurs.",
+      "why": "Répartir la charge évite qu'une seule panne arrête tout.",
+      "cta": "Connecter un serveur"
+    },
     "first_app": {
       "title": "Déployer votre première app",
       "titleLive": "Votre première app est en cours d'exécution",

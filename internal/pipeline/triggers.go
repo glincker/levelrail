@@ -36,7 +36,7 @@ func (t *Triggers) UnmarshalYAML(n *yaml.Node) error {
 		case "schedule":
 			err = val.Decode(&t.Schedule)
 		case "api":
-			err = val.Decode(&t.API)
+			err = decodeAPITrigger(val, &t.API)
 		case "webhook":
 			t.Webhook = &WebhookTrigger{}
 			err = decodeUnlessNull(val, isNull, t.Webhook)
@@ -60,4 +60,17 @@ func decodeUnlessNull(val *yaml.Node, isNull bool, out any) error {
 // IsEmpty reports whether no trigger is configured.
 func (t Triggers) IsEmpty() bool {
 	return t.Push == nil && t.PullRequest == nil && t.Tag == nil && t.MergeGroup == nil && t.Manual == nil && len(t.Schedule) == 0 && !t.API && t.Webhook == nil
+}
+
+// decodeAPITrigger accepts api: true and api: {} (an empty map means enabled,
+// like the other triggers) and rejects a non-empty map with a clear message.
+func decodeAPITrigger(val *yaml.Node, out *bool) error {
+	if val.Kind == yaml.MappingNode {
+		if len(val.Content) > 0 {
+			return fmt.Errorf("line %d: on.api takes true or {} and has no options", val.Line)
+		}
+		*out = true
+		return nil
+	}
+	return val.Decode(out)
 }

@@ -143,6 +143,8 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/volumes/{volume}/backup-policy", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetVolumeBackupPolicy))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleRetentionPreview))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/restore-to", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleVolumeRestoreTo))
+	// Restore proof of one app: newest passed restore drill of each volume and database.
+	mux.HandleFunc("GET /api/v1/apps/{name}/restore-proof", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppRestoreProof))
 	mux.HandleFunc("POST /api/v1/apps/{name}/restore-to-node", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleAppRestoreToNode))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/backups", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleTriggerVolumeBackup))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backups", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListVolumeBackupHistory))
@@ -269,6 +271,10 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/egress-policy", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppEgressPolicy))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/egress-policy", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetAppEgressPolicy))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/egress-policy", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleClearAppEgressPolicy))
+	// Credential broker routes: AbilityWriteSensitive, they decide which upstream receives a stored secret.
+	mux.HandleFunc("GET /api/v1/apps/{name}/credential-brokers", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppBrokers))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/credential-brokers", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetAppBroker))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/credential-brokers/{route}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDeleteAppBroker))
 	mux.HandleFunc("GET /api/v1/apps/{name}/health", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppHealth))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/health", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppHealth))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/health", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleClearAppHealth))

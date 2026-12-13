@@ -456,6 +456,7 @@
         "tags": "Tags",
         "variables": "Variáveis",
         "sources": "Origens",
+        "gitWriteback": "Escrita no Git",
         "pipelines": "Pipelines",
         "approvals": "Aprovações",
         "databases": "Bancos de dados",

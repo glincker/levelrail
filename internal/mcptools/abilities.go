@@ -34,6 +34,9 @@ var deployTierTools = map[string]struct{}{
 	"set_app_sleep": {},
 }
 
+// writeSensitiveTools are write tools whose API route needs write:sensitive, so a plain write token cannot call them.
+var writeSensitiveTools = map[string]struct{}{"git_file_put": {}, "git_pr_open": {}, "git_export_app": {}}
+
 // rootTierTools are read tools whose API route needs the root ability, so a read token cannot call them.
 var rootTierTools = map[string]struct{}{
 	"get_security_reachability": {}, "list_export_destinations": {},
@@ -60,6 +63,9 @@ func requiredAbilities(name string, m Meta) []string {
 	}
 	if _, ok := deployTierTools[name]; ok {
 		return []string{abilityDeploy}
+	}
+	if _, ok := writeSensitiveTools[name]; ok {
+		return []string{abilityWriteSensitive}
 	}
 	return []string{abilityWrite, abilityWriteSensitive}
 }

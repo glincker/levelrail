@@ -782,3 +782,7 @@ above after the first runs on the new layout.
 The api shard balance is noisy run to run (a shard's summed test time varied by
 up to 30% between runs with the same assignment), so the gain from weights is
 smaller than the spread.
+
+## Fast local tier
+
+`scripts/test-engine` is the one entry point for selection: `impact` (dependency-graph package selection, same walk CI uses), `shard` (duration-weighted split from `scripts/ci-test-weights.txt`), `weights` (rebuild the weights from CI results) and `fast`. The pre-push hook runs `test-engine fast` first: `go vet` on changed packages, the guard tests named in `scripts/fast-guards.txt`, and vitest related to changed web files. It prints seconds per step, skips merge commits and is disabled with `LEVELRAIL_PUSH_FAST_TIER=off`.

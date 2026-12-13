@@ -254,7 +254,7 @@ It is routed by the same ingress and gets the same TLS treatment as any other do
 - Toggle it per server (not per app) with the **Automatic app hostnames** setting on the Domains page, or `levelrail-cli settings ingress set --fallback-domains=false`. It is not a runtime setting, so `settings runtime set ingress.fallback_domains` answers unknown setting and points here.
 - It needs a public IPv4 address (detected or `APP_PUBLIC_HOST`). With a private address, a hostname, or detection turned off there is nothing to build, and the Network tab says so.
 
-The automatic hostname is a test address, and the dashboard labels it beta. Use your own domain for production.
+The automatic hostname is a test address, and the dashboard labels it as one. It was verified with real Let's Encrypt issuance on a public server (2026-10-05, again on 1.5.15). It depends on a free public wildcard DNS service, so it is not recommended for production traffic. Use your own domain for production.
 
 - It works only while your resolver answers for sslip.io. Some routers and DNS filters block it or drop private-looking answers (DNS rebind protection). Run `dig <name>` before assuming the app is down.
 - sslip.io maps a name to an IP, never to a port. When ingress cannot own 80 and 443 and listens on fallback ports such as 8081 and 8443, the URL carries the port (`https://<name>:8443`). The dashboard, CLI and API print it that way.

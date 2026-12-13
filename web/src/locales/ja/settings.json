@@ -606,6 +606,13 @@
       "deviceRemoved": "信頼済みデバイスを削除しました",
       "canApprove": "サインインを承認できます",
       "signedInAt": "サインイン日時",
+      "deviceClass": {
+        "desktop": "デスクトップ",
+        "tablet": "タブレット",
+        "mobile": "モバイル",
+        "cli": "CLI",
+        "api": "API"
+      },
       "networks_one": "{{count}} ネットワーク",
       "networks_other": "{{count}} ネットワーク",
       "tone": {

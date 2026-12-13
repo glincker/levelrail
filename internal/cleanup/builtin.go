@@ -37,8 +37,10 @@ type BuiltinDeps struct {
 	Retention RetentionStore
 	// RegistryTags enables the built-in registry targets; nil skips them.
 	RegistryTags RegistryTags
-	Settings     Settings
-	Now          func() time.Time
+	// PipelineArtifacts enables the pipeline artifact retention target; nil skips it.
+	PipelineArtifacts PipelineArtifactSource
+	Settings          Settings
+	Now               func() time.Time
 }
 
 // Built-in target ids.
@@ -96,6 +98,11 @@ func RegisterBuiltins(r *Registry, d BuiltinDeps) {
 	}
 	if d.RegistryTags != nil {
 		for _, t := range registryTargets(d) {
+			r.Register(t)
+		}
+	}
+	if d.PipelineArtifacts != nil {
+		for _, t := range pipelineArtifactTargets(d) {
 			r.Register(t)
 		}
 	}

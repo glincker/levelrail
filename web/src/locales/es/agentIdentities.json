@@ -130,6 +130,42 @@
     "deploys": "Despliegues hoy: {{used}} de {{cap}}",
     "deletes": "Eliminaciones hoy: {{used}} de {{cap}}",
     "noCap": "sin límite",
-    "save": "Guardar límites"
+    "save": "Guardar límites",
+    "onExceed": "Cuando se alcanza un límite",
+    "onExceedOption": {
+      "refuse": "Rechazar la acción",
+      "hold": "Retener para aprobación"
+    },
+    "onExceedHint": {
+      "refuse": "El agente recibe un error y la acción no se ejecuta.",
+      "hold": "La acción espera en Aprobaciones hasta que un administrador la libere o la rechace."
+    },
+    "resets": "Los contadores se reinician {{time}}."
+  },
+  "timeline": {
+    "toggle": "Cronología",
+    "title": "Cronología de {{name}}",
+    "rangeLabel": "Filtrar por rango de tiempo",
+    "empty": "No hay nada registrado para este agente en este rango.",
+    "loading": "Cargando cronología...",
+    "loadOlder": "Cargar entradas anteriores",
+    "failed": "No se pudo cargar la cronología.",
+    "action": "{{method}} {{path}}",
+    "status": "Estado {{code}}",
+    "risk": {
+      "deploy": "Despliegue",
+      "rollback": "Rollback",
+      "delete": "Eliminar",
+      "config": "Cambio de configuración"
+    },
+    "undo": {
+      "rollback": "Revertir",
+      "restore": "Restaurar"
+    },
+    "undoFor": "{{undo}} para {{action}}"
+  },
+  "held": {
+    "label": "Agente retenido",
+    "context": "{{agent}} alcanzó su límite: {{reason}}"
   }
 }

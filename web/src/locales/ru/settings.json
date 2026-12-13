@@ -2129,6 +2129,13 @@
       "deviceRemoved": "Доверенное устройство удалено",
       "canApprove": "Может подтверждать входы",
       "signedInAt": "Вход",
+      "deviceClass": {
+        "desktop": "Компьютер",
+        "tablet": "Планшет",
+        "mobile": "Телефон",
+        "cli": "CLI",
+        "api": "API"
+      },
       "networks_one": "{{count}} сеть",
       "networks_few": "{{count}} сети",
       "networks_many": "{{count}} сетей",

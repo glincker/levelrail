@@ -89,6 +89,12 @@
       "why": "Repositórios vinculados dão deploys automáticos e um histórico de deploys ligado aos commits.",
       "cta": "Conectar git"
     },
+    "connect_node": {
+      "title": "Conectar um segundo servidor",
+      "what": "Adicione outra máquina para distribuir apps e bancos de dados entre servidores.",
+      "why": "Distribuir a carga evita que uma única falha derrube tudo.",
+      "cta": "Conectar um servidor"
+    },
     "first_app": {
       "title": "Faça deploy do seu primeiro app",
       "titleLive": "Seu primeiro app está em execução",

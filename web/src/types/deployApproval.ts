@@ -1,3 +1,4 @@
+import type { PromoteVuln } from './promote'
 // Wire types for internal/api's deploy_approvals.go: the two-person
 // approval gate a deploy/promote into a protected environment now goes
 // through, replacing the old same-actor confirm-flag gate. Field names
@@ -32,6 +33,12 @@ export interface DeployApprovalResource {
   // Set when the environment needs more than one distinct approver.
   approvals_required?: number
   approvals_received?: number
+  // Set on a held agent action: which agent, and the request a release lets through.
+  held_agent_id?: string
+  held_method?: string
+  held_path?: string
+  // Set when the vulnerability gate held a promote for the approvers.
+  vulnerabilities?: PromoteVuln
 }
 
 export interface DeployApprovalListResult {

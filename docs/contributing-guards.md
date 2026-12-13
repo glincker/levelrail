@@ -6,6 +6,10 @@ description: For contributors. The repo-wide guard tests and scripts, what each 
 
 Most of these checks scan the whole tree, so a scoped test run does not reach them. If you touch the area in the first column, run the command in the third before you push. CI mechanics are in [CI](/ci), and the system the guards protect is described in [Architecture](/architecture).
 
+## One command for your whole diff
+
+`scripts/check-local.sh` runs lint, the tests for changed Go packages, web typecheck and vitest for changed web files, and the guards from preflight below, with one PASS, FAIL or SKIP line per lane. Use `--fast` to skip lint and typecheck.
+
 ## Preflight: run only the guards your diff needs
 
 `scripts/preflight.sh` maps the files you changed to the fast guards below and runs just those, in parallel where safe, printing one line per guard (ran or skipped, pass or fail, seconds). It exits non-zero on a failure. The `pre-push` hook runs it, and agents and contributors should run it before pushing.

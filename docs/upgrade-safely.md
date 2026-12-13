@@ -6,6 +6,16 @@ description: "Upgrade a running Levelrail server with pre-flight checks, a data 
 
 This is the runbook for moving a running server to a newer release. The self-update verifies the release, snapshots your data, tries the migrations on a copy, and puts the old binary and data back by itself when the new release does not become healthy.
 
+## The short version
+
+1. Preview: `levelrail-cli upgrade --plan` (changes nothing).
+2. Back up: take a control plane snapshot and keep `master.key` somewhere safe.
+3. Upgrade: `levelrail-cli upgrade --apply`, or `sudo levelrail self-upgrade --to vX.Y.Z` on the server.
+4. Verify: `levelrail-cli doctor`, then open the dashboard.
+5. Go back: the upgrade rolls back by itself if the new release is not healthy. For a manual rollback see [Rolling back the control plane](/rollback#which-rollback-command-do-i-use).
+
+The rest of this page explains each step.
+
 ## Before you start
 
 1. Open Settings > Updates, or run `levelrail-cli upgrade --plan`. Read the breaking changes between your version and the target. Ones that need acknowledgement block the upgrade until you tick them (dashboard) or pass their ids with `--ack-breaking`.
@@ -53,6 +63,8 @@ sudo systemctl stop levelrail
 sudo levelrail restore-db <data dir>/control-plane-backups/<backup file>
 sudo systemctl start levelrail
 ```
+
+Verified: the restore point and the pre migration snapshot were taken on a real test server during two upgrades on 2026-12-12. Not verified on a real host: the automatic restore after a failed verification (harness only) and a systemd restart with agent reconnection. See [Feature status](/feature-status).
 
 The upgrade prints the exact backup file name. `levelrail-cli upgrade` (no flags) also takes a backup, prints how to restore it and exits non-zero if the backup fails, unless you pass `--skip-backup`.
 

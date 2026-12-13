@@ -17,7 +17,7 @@ func TestRuntimeToggle(t *testing.T) {
 		{"off by default", "", ResourceAdvisor, false, false},
 		{"settings turns it on", "", ResourceAdvisor, true, true},
 		{"env wins over settings off", "resource-advisor", ResourceAdvisor, false, true},
-		{"non toggleable ignores settings", "", IaC, true, false},
+		{"non toggleable ignores settings", "", Plugins, true, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -64,23 +64,51 @@ func TestToggleableListAndMessage(t *testing.T) {
 func TestPendingForStartupWiredFeature(t *testing.T) {
 	Set()
 	defer Reset()
-	if Pending(IaC) {
+	if Pending(Plugins) {
 		t.Fatal("nothing saved yet")
 	}
-	SetRuntime(IaC, true)
-	if Enabled(IaC) || !Pending(IaC) {
-		t.Fatalf("saved on must wait for restart: enabled=%v pending=%v", Enabled(IaC), Pending(IaC))
+	SetRuntime(Plugins, true)
+	if Enabled(Plugins) || !Pending(Plugins) {
+		t.Fatalf("saved on must wait for restart: enabled=%v pending=%v", Enabled(Plugins), Pending(Plugins))
 	}
-	ApplyAtBoot(IaC, true)
-	if !Enabled(IaC) || Pending(IaC) {
+	ApplyAtBoot(Plugins, true)
+	if !Enabled(Plugins) || Pending(Plugins) {
 		t.Fatal("boot applies the saved choice")
 	}
-	SetRuntime(IaC, false)
-	if !Enabled(IaC) || !Pending(IaC) {
+	SetRuntime(Plugins, false)
+	if !Enabled(Plugins) || !Pending(Plugins) {
 		t.Fatal("switching off also waits for restart")
 	}
 	SetRuntime(AIChat, true)
 	if !Enabled(AIChat) || Pending(AIChat) {
 		t.Fatal("live features apply at once")
+	}
+}
+
+func TestDefaultOnSwitchableOff(t *testing.T) {
+	defaultOn[ResourceAdvisor] = true
+	defer delete(defaultOn, ResourceAdvisor)
+	t.Setenv(EnvVar, "")
+	Reset()
+	defer Reset()
+	if !Enabled(ResourceAdvisor) {
+		t.Fatal("default on feature should be on with no choice")
+	}
+	SetRuntime(ResourceAdvisor, false)
+	if Enabled(ResourceAdvisor) {
+		t.Fatal("a Settings off choice must win over the default")
+	}
+	SetRuntime(ResourceAdvisor, true)
+	if !Enabled(ResourceAdvisor) {
+		t.Fatal("switching back on must work")
+	}
+	if Enabled(Plugins) {
+		t.Fatal("a feature outside defaultOn stays off")
+	}
+	defaultOn[Plugins] = true
+	defer delete(defaultOn, Plugins)
+	Reset()
+	if Enabled(Plugins) {
+		t.Fatal("a non toggleable feature is never default on")
 	}
 }

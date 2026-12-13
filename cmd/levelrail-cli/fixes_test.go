@@ -30,3 +30,15 @@ func TestRun_FixesListAndApply(t *testing.T) {
 		t.Errorf("apply output %q paths %v", out, paths)
 	}
 }
+
+func TestRun_FixesPreviewHealthyCheck(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"id":"disk.reclaim","kind":"auto","state":"healthy","risk":"safe","title":"Clean up","failing":false,"detail":"","changes":[],"attempts":[]}`))
+	}))
+	defer srv.Close()
+	out, _ := runCLIExpectOK(t, []string{"fixes", "preview", "disk.reclaim", "--api-url", srv.URL})
+	if !strings.Contains(out, "check: nothing to fix") {
+		t.Errorf("preview output %q", out)
+	}
+}

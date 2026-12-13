@@ -1063,6 +1063,9 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 	if !jsonOut && !isAPI && errors.As(err, &ce) && (ce.Why != "" || len(ce.Next) > 0) {
 		why, guided, formatted = ce.Why, ce.Next, true
 	}
+	if isAPI && !jsonOut {
+		msg = withErrorCode(msg, apiErr.Code)
+	}
 	if formatted {
 		_, _ = io.WriteString(stderr, errorHeadLine(st, msg))
 	} else {
@@ -1103,6 +1106,14 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 		}
 	}
 	return exitCodeForError(err)
+}
+
+// withErrorCode shows the API refusal code beside the message so scripts and people can name it.
+func withErrorCode(msg, code string) string {
+	if code == "" || strings.Contains(msg, code) {
+		return msg
+	}
+	return msg + " (" + code + ")"
 }
 
 func appsCreateUsage(prog string) string {

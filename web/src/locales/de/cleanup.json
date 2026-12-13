@@ -201,5 +201,62 @@
     },
     "empty": "Derzeit ist nichts ungenutzt.",
     "error": "Der Bericht über ungenutzte Elemente konnte nicht geladen werden."
+  },
+  "disk": {
+    "title": "Speicher",
+    "used": "{{used}} von {{total}} belegt",
+    "barLabel": "{{used}}% belegt, {{free}}% frei",
+    "marker": "Bereinigung startet unter {{percent}}% frei",
+    "state": {
+      "healthy": "In Ordnung",
+      "soon": "Bereinigung bald",
+      "over": "Über dem Grenzwert"
+    },
+    "line": {
+      "healthy": "{{free}} frei ({{percent}}%). Die Bereinigung startet unter {{threshold}}% frei.",
+      "soon": "{{free}} frei ({{percent}}%), nahe am Auslöser von {{threshold}}%. Die Bereinigung startet bald.",
+      "over": "Nur {{percent}}% frei ({{free}}), unter dem Auslöser von {{threshold}}%. Die Bereinigung ist fällig."
+    },
+    "auto": {
+      "title": "Automatische Bereinigung",
+      "hint": "Ungenutzte Daten bereinigen, wenn der freie Platz unter die Grenze fällt",
+      "low": "Start unter (% frei)",
+      "target": "Bereinigen bis (% frei)",
+      "save": "Grenzen speichern",
+      "saved": "Grenzen gespeichert",
+      "saveError": "Speichern fehlgeschlagen: {{message}}",
+      "invalid": "Ganze Zahlen verwenden: Start zwischen 1 und 90, Ziel darüber, höchstens 95."
+    },
+    "breakdown": {
+      "title": "Was die Bereinigung hält",
+      "mode": {
+        "auto": "Auto",
+        "preview": "Vorschau",
+        "manual": "Manuell"
+      },
+      "reclaimable": "{{size}} freigebbar",
+      "stored": "{{size}} gespeichert",
+      "wouldFree_one": "würde {{size}} freigeben ({{count}} Eintrag)",
+      "wouldFree_other": "würde {{size}} freigeben ({{count}} Einträge)",
+      "preview": "Vorschau",
+      "clean": "Jetzt bereinigen",
+      "previewError": "Vorschau fehlgeschlagen: {{message}}",
+      "cleanError": "Bereinigung fehlgeschlagen: {{message}}",
+      "cleaned": "{{size}} freigegeben",
+      "confirmTitle": "{{category}} jetzt bereinigen?",
+      "confirmBody_one": "Das entfernt {{count}} Eintrag und gibt etwa {{size}} frei.",
+      "confirmBody_other": "Das entfernt {{count}} Einträge und gibt etwa {{size}} frei."
+    },
+    "recent": {
+      "title": "Zuletzt entfernt",
+      "empty": "Noch nichts entfernt",
+      "loading": "Verlauf wird geladen",
+      "row": "{{size}} freigegeben, {{when}}",
+      "failed": "Fehlgeschlagen, {{when}}"
+    },
+    "chip": {
+      "label": "Speicher {{percent}}% belegt",
+      "title": "Der Speicher liegt über dem Grenzwert, Bereinigungscenter öffnen"
+    }
   }
 }

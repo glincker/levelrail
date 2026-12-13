@@ -16,6 +16,7 @@ import (
 func (e *Engine) schedule(ctx context.Context, run store.PipelineRun, def *Definition, jobs []store.PipelineJob) error {
 	st := e.cfg.Store
 	now := e.cfg.Now()
+	tripped, inFlight := matrixState(def, jobs)
 	for i := range jobs {
 		j := jobs[i]
 		jd := def.Jobs[baseJobName(j.Key)]
@@ -27,6 +28,13 @@ func (e *Engine) schedule(ctx context.Context, run store.PipelineRun, def *Defin
 			ready, err := needsDone(j, jobs)
 			if err != nil || !ready {
 				if err != nil {
+					return err
+				}
+				continue
+			}
+			base := baseJobName(j.Key)
+			if by, hit := tripped[base]; hit {
+				if err := st.SetPipelineJobStatus(ctx, j.ID, store.PipelineStatusSkipped, "matrix fail_fast: "+by+" failed", "", 0, nil, &now); err != nil {
 					return err
 				}
 				continue
@@ -49,6 +57,10 @@ func (e *Engine) schedule(ctx context.Context, run store.PipelineRun, def *Defin
 				}
 				continue
 			}
+			if m := jd.Matrix; m != nil && m.MaxParallel > 0 && inFlight[base] >= m.MaxParallel {
+				continue
+			}
+			inFlight[base]++
 			e.launch(ctx, run, def, j, true)
 		case store.PipelineStatusRunning:
 			e.launch(ctx, run, def, j, false)
@@ -59,6 +71,28 @@ func (e *Engine) schedule(ctx context.Context, run store.PipelineRun, def *Defin
 		}
 	}
 	return nil
+}
+
+// matrixState reports, per matrix job, the first failed instance of a fail_fast
+// matrix and how many instances are running now.
+func matrixState(def *Definition, jobs []store.PipelineJob) (tripped map[string]string, inFlight map[string]int) {
+	tripped, inFlight = map[string]string{}, map[string]int{}
+	for _, j := range jobs {
+		base := baseJobName(j.Key)
+		jd := def.Jobs[base]
+		if jd == nil || jd.Matrix == nil {
+			continue
+		}
+		switch {
+		case j.Status == store.PipelineStatusRunning:
+			inFlight[base]++
+		case j.Status == store.PipelineStatusFailed && jd.Matrix.FailFast && !jd.ContinueOnError:
+			if _, seen := tripped[base]; !seen {
+				tripped[base] = j.Key
+			}
+		}
+	}
+	return tripped, inFlight
 }
 
 func needsDone(j store.PipelineJob, all []store.PipelineJob) (bool, error) {

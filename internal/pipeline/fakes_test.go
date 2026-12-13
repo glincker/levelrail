@@ -235,6 +235,7 @@ func (f fakeSecrets) Resolve(_ context.Context, _, key string) (string, error) {
 }
 
 type harness struct {
+	envProtected       func(ctx context.Context, app, environment string) (bool, bool)
 	forkOnControlPlane bool
 	t                  *testing.T
 	db                 *store.DB
@@ -264,8 +265,9 @@ func newHarnessWithArtifacts(t *testing.T, h func(string) execResult, arts *Arti
 
 func (h *harness) newEngine() *Engine {
 	return New(Config{
-		ForkOnControlPlane: func(context.Context) bool { return h.forkOnControlPlane },
-		Store:              h.db, Actions: h.act, Secrets: fakeSecrets{"TOKEN": "s3cr3t-value"}, NamePrefix: "t", Artifacts: h.artifacts, StepCache: h.stepCache, StepCacheLimits: h.stepCacheLimits(),
+		ForkOnControlPlane:   func(context.Context) bool { return h.forkOnControlPlane },
+		EnvironmentProtected: h.envProtected,
+		Store:                h.db, Actions: h.act, Secrets: fakeSecrets{"TOKEN": "s3cr3t-value"}, NamePrefix: "t", Artifacts: h.artifacts, StepCache: h.stepCache, StepCacheLimits: h.stepCacheLimits(),
 		Runtime: func(string) (Runtime, error) { return h.rt, nil },
 		NewID: func() string {
 			h.mu.Lock()

@@ -323,5 +323,13 @@
   },
   "logDrain": {
     "advanced": "Avancé"
+  },
+  "agentListing": {
+    "title": "Ajouter à votre agent de code",
+    "description": "Copiez une configuration prête pour le serveur MCP. Le jeton est une référence à une variable d'environnement, jamais une valeur.",
+    "client": "Client",
+    "stdio": "Serveur local (stdio)",
+    "http": "Point d'accès distant (HTTP, nécessite la fonction mcp-http)",
+    "hint": "Affichez le même extrait avec : {{cli}} mcp print-config {{client}}"
   }
 }

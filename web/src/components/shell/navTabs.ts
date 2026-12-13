@@ -22,6 +22,7 @@ export type NavTabId =
   | 'dns'
   | 'domains'
   | 'firewall'
+  | 'gitWriteback'
   | 'iam'
   | 'images'
   | 'imageScanning'
@@ -86,6 +87,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
       { id: 'apps', to: '/apps' },
       { id: 'variables', to: '/variables' },
       { id: 'sources', to: '/sources' },
+      { id: 'gitWriteback', to: '/git-writeback' },
       { id: 'tags', to: '/tags' },
     ],
   },

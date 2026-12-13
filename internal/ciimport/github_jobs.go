@@ -3,6 +3,8 @@ package ciimport
 import (
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -13,6 +15,7 @@ import (
 var (
 	jobIDRe     = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]*$`)
 	ubuntuRe    = regexp.MustCompile(`^ubuntu-(\d\d\.\d\d)$`)
+	ghaLabelRe  = regexp.MustCompile(`^[a-z0-9][a-z0-9._/-]{0,62}$`)
 	runnerVarRe = regexp.MustCompile(`\b(GITHUB_[A-Z_]+|RUNNER_[A-Z_]+)\b|::(set-output|set-env|add-path|add-mask)`)
 	secretText  = regexp.MustCompile(`secrets\.[A-Za-z_]`)
 	hashFilesRe = regexp.MustCompile(`\$\{\{\s*hashFiles\(([^)]*)\)\s*\}\}`)
@@ -57,7 +60,7 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 		blockers = append(blockers, failStep(what, line))
 	}
 	var steps *yaml.Node
-	image, hasContainer, reusable := "", false, false
+	image, hasContainer, reusable, runsLine := "", false, false, p.line
 	for _, f := range pairs(p.val) {
 		name := path + "." + f.key
 		s, isScalar := scalar(f.val)
@@ -94,7 +97,8 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 				c.partial(f.line, name, "the container image is used")
 				continue
 			}
-			image = c.runsOn(f, name, block)
+			runsLine = f.line
+			image, job.RunsOn = c.runsOn(f, name, block)
 		case "container":
 			hasContainer = true
 			image = c.container(f, name, env, block)
@@ -114,6 +118,8 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 			}
 		case "strategy":
 			c.strategy(f, name, job, block)
+		case "services":
+			job.Services = c.githubServices(f, name, env)
 		case "environment":
 			gates = append(gates, pipeline.Step{Name: "approve environment", Uses: pipeline.KindApproval})
 			c.partial(f.line, name, "replaced by an approval step, environment secrets and rules are not carried over")
@@ -146,29 +152,124 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 		image = c.image()
 	}
 	job.Image = image
+	if len(job.Services) > 0 && len(job.RunsOn) > 0 {
+		// Services stay on the control plane node, so labels cannot also place the job.
+		c.unsupported(runsLine, path+".runs-on", "services cannot be combined with runs_on, the labels were not applied")
+		job.RunsOn = nil
+	}
 	return job
+}
+
+// githubServices converts service containers. Ports are not published because
+// steps reach a service by its name on the job network; options other than
+// --health-cmd are left out and reported.
+func (c *conv) githubServices(f pair, name string, env scopeEnv) []pipeline.Service {
+	if f.val.Kind != yaml.MappingNode {
+		c.unsupported(f.line, name, "services must be a mapping")
+		return nil
+	}
+	var out []pipeline.Service
+	for _, sp := range pairs(f.val) {
+		sname := name + "." + sp.key
+		svc := pipeline.Service{Name: sp.key}
+		img, isStr := scalar(sp.val)
+		if isStr {
+			svc.Image = img
+		}
+		for _, p := range pairs(sp.val) {
+			switch p.key {
+			case "image":
+				svc.Image, _ = scalar(p.val)
+			case "env":
+				svc.Env = c.githubEnv(p, sname+".env", env)
+			case "ports":
+				c.partial(p.line, sname+".ports", "not published, reach the service by its name on the job network")
+			case "options":
+				o, _ := scalar(p.val)
+				cmd, rest := healthOptions(o)
+				if cmd != "" {
+					svc.Health = &pipeline.ServiceHealth{Command: cmd}
+				}
+				if rest != "" {
+					c.unsupported(p.line, sname+".options", "only --health-cmd is converted, left out: "+rest)
+				} else {
+					c.mapped(p.line, sname+".options", "")
+				}
+			default:
+				c.unsupported(p.line, sname+"."+p.key, "no equivalent")
+			}
+		}
+		v, bad := c.text(svc.Image, env, false)
+		if v == "" || len(bad) > 0 || strings.Contains(v, "secrets.") || !identRe.MatchString(strings.ReplaceAll(sp.key, "-", "_")) {
+			c.unsupported(sp.line, sname, "service not converted, image or name could not be resolved")
+			continue
+		}
+		svc.Image = v
+		c.mapped(sp.line, sname, "")
+		out = append(out, svc)
+	}
+	return out
+}
+
+var healthCmdRe = regexp.MustCompile(`--health-cmd(?:=|\s+)("[^"]*"|'[^']*'|\S+)`)
+
+// healthOptions pulls --health-cmd out of a docker options string and returns
+// the remaining text.
+func healthOptions(o string) (cmd, rest string) {
+	if m := healthCmdRe.FindStringSubmatch(o); m != nil {
+		cmd = strings.Trim(m[1], `"'`)
+		o = strings.Replace(o, m[0], "", 1)
+	}
+	return cmd, strings.TrimSpace(o)
 }
 
 type blockFunc func(line int, what, note string)
 
-func (c *conv) runsOn(f pair, name string, block blockFunc) string {
+func (c *conv) runsOn(f pair, name string, block blockFunc) (string, []string) {
 	labels, ok := scalars(f.val)
-	if !ok || len(labels) != 1 {
-		c.unsupported(f.line, name, "runner labels and groups are not converted, set node or a runner pool by hand")
-		return c.image()
+	if !ok || len(labels) == 0 {
+		c.unsupported(f.line, name, "runner groups and expressions are not converted, set node or runs_on by hand")
+		return c.image(), nil
+	}
+	if len(labels) > 1 || strings.EqualFold(labels[0], "self-hosted") {
+		return c.runnerLabels(f, name, labels, block)
 	}
 	switch l := labels[0]; {
 	case l == "ubuntu-latest":
 		c.partial(f.line, name, "runs in "+c.image()+", which lacks the tools preinstalled on hosted runners")
 	case ubuntuRe.MatchString(l):
 		c.partial(f.line, name, "runs in the plain ubuntu image of that release, without preinstalled tools")
-		return "ubuntu:" + ubuntuRe.FindStringSubmatch(l)[1]
+		return "ubuntu:" + ubuntuRe.FindStringSubmatch(l)[1], nil
 	case strings.HasPrefix(l, "windows") || strings.HasPrefix(l, "macos"):
 		block(f.line, name, "only Linux containers are available")
 	default:
 		c.partial(f.line, name, "runner label is not converted, the default image is used")
 	}
-	return c.image()
+	return c.image(), nil
+}
+
+// runnerLabels maps a self-hosted label list to runs_on node labels. The
+// self-hosted and linux labels carry no information here, so they are dropped.
+func (c *conv) runnerLabels(f pair, name string, labels []string, block blockFunc) (string, []string) {
+	var out []string
+	for _, l := range labels {
+		switch low := strings.ToLower(l); {
+		case low == "self-hosted" || low == "linux":
+		case strings.HasPrefix(low, "windows") || strings.HasPrefix(low, "macos"):
+			block(f.line, name, "only Linux containers are available")
+			return c.image(), nil
+		case !ghaLabelRe.MatchString(low) || strings.Contains(low, "${{"):
+			c.unsupported(f.line, name+" runs-on "+l, "not a valid node label, add the label to the build node and runs_on by hand")
+		case !slices.Contains(out, low):
+			out = append(out, low)
+		}
+	}
+	if len(out) == 0 {
+		c.partial(f.line, name, "no custom runner labels, the default image runs on any node")
+		return c.image(), nil
+	}
+	c.partial(f.line, name, "labels became runs_on, add them to a build node or the job stays queued")
+	return c.image(), out
 }
 
 func (c *conv) container(f pair, name string, env scopeEnv, block blockFunc) string {
@@ -196,8 +297,39 @@ func (c *conv) container(f pair, name string, env scopeEnv, block blockFunc) str
 }
 
 func (c *conv) strategy(f pair, name string, job *pipeline.Job, block blockFunc) {
+	// GitHub cancels the rest of a matrix on the first failure unless told not to.
+	failFast, maxPar := true, 0
+	defer func() {
+		if job.Matrix != nil {
+			job.Matrix.FailFast, job.Matrix.MaxParallel = failFast, maxPar
+		}
+	}()
 	for _, p := range pairs(f.val) {
-		if p.key != "matrix" {
+		switch p.key {
+		case "matrix":
+		case "fail-fast":
+			s, _ := scalar(p.val)
+			if s != "true" && s != "false" {
+				c.unsupported(p.line, name+".fail-fast", "expressions have no equivalent, fail_fast is on")
+			} else {
+				failFast = s == "true"
+				if failFast {
+					c.partial(p.line, name+".fail-fast", "instances not started yet are skipped, running ones are not cancelled")
+				} else {
+					c.mapped(p.line, name+".fail-fast", "")
+				}
+			}
+			continue
+		case "max-parallel":
+			n, err := strconv.Atoi(strings.TrimSpace(func() string { v, _ := scalar(p.val); return v }()))
+			if err != nil || n < 1 {
+				c.unsupported(p.line, name+".max-parallel", "not a whole number, no cap is set")
+			} else {
+				maxPar = n
+				c.mapped(p.line, name+".max-parallel", "")
+			}
+			continue
+		default:
 			c.unsupported(p.line, name+"."+p.key, "no equivalent")
 			continue
 		}

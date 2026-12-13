@@ -14,6 +14,8 @@ export function PipelineTestReportPanel({
     0,
   )
 
+  const cov = report.coverage
+
   return (
     <section
       aria-label={t('testReport.title')}
@@ -39,6 +41,37 @@ export function PipelineTestReportPanel({
           {t('testReport.skipped', { value: report.skipped })}
         </Badge>
       </div>
+      {cov ? (
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">
+              {t('testReport.coverage')} {cov.percent.toFixed(1)}%
+            </span>
+            <span>
+              {t('testReport.coverageLines', {
+                covered: cov.lines_covered,
+                total: cov.lines_total,
+              })}
+            </span>
+            {cov.branches_total ? (
+              <span>
+                {t('testReport.coverageBranches', {
+                  value: (
+                    ((cov.branches_covered ?? 0) * 100) /
+                    cov.branches_total
+                  ).toFixed(1),
+                })}
+              </span>
+            ) : null}
+          </div>
+          <progress
+            aria-label={t('testReport.coverage')}
+            max={100}
+            value={Math.min(cov.percent, 100)}
+            className="h-1.5 w-full overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+          />
+        </div>
+      ) : null}
       {report.truncated ? (
         <p className="text-xs text-muted-foreground">
           {t('testReport.truncated')}

@@ -15,6 +15,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { cancelJobState, retryJobState } from '../lib/pipelineRunActions'
+import { jobEnvironment } from '../lib/pipelineEnvironment'
 import { jobMeta, type LiveRunState } from '../lib/pipelineRunEvents'
 import {
   useCancelPipelineJob,
@@ -54,6 +55,7 @@ export function PipelineJobList({
       >
         {jobs.map((j) => {
           const meta = jobMeta(run.view?.stages, live, j.key)
+          const env = jobEnvironment(j)
           return (
             <li
               key={j.key}
@@ -71,6 +73,16 @@ export function PipelineJobList({
                 {j.key}
               </button>
               <PipelineStatusBadge status={j.status} />
+              {env ? (
+                <Badge variant={env.held ? 'warning' : 'accent'}>
+                  {t('runView.environment', { name: env.name })}
+                  {env.held ? (
+                    <span className="font-normal">
+                      {t('runView.heldForApproval')}
+                    </span>
+                  ) : null}
+                </Badge>
+              ) : null}
               {meta.stage ? (
                 <Badge variant="outline">
                   {t('runView.stage', { stage: meta.stage })}

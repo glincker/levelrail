@@ -81,6 +81,11 @@
       "title": "Require a recent backup",
       "hint": "Apps with a volume or an attached database need a successful backup inside the window. Leave the hours empty to use the server default.",
       "placeholder": "24"
+    },
+    "require_proven_restore": {
+      "title": "Require a proven restore",
+      "hint": "Apps with a volume or an attached database need a passed restore drill inside the window. Leave the hours empty to use the server default.",
+      "placeholder": "168"
     }
   },
   "save": "Save policy",

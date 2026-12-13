@@ -54,6 +54,18 @@
     "rerun": "Rerun",
     "payloadValue": "{{size}} ({{type}}), available to jobs as PIPELINE_WEBHOOK_PAYLOAD, never executed"
   },
+  "report": {
+    "reported": "Reported to {{provider}}",
+    "reportedState": "Reported to {{provider}} ({{state}})",
+    "notReported": "Not reported to {{provider}}",
+    "providerFallback": "the git provider",
+    "state": {
+      "pending": "pending",
+      "success": "success",
+      "failure": "failure",
+      "error": "error"
+    }
+  },
   "failure": {
     "title": "Why this run failed",
     "job": "Job {{job}} failed",
@@ -85,7 +97,7 @@
     "enable": "Create webhook",
     "enabled": "Enabled",
     "hmac": "Require a signature",
-    "hmacHint": "Callers sign the body with HMAC SHA-256 and send it as X-Hub-Signature-256, like GitHub.",
+    "hmacHint": "Callers sign the body with HMAC SHA-256 and send it as X-Hub-Signature-256, like GitHub. Gitea's X-Gitea-Signature and GitLab's secret token header also work, so GitHub, GitLab and Gitea push webhooks can point here directly.",
     "url": "Webhook URL",
     "token": "URL token",
     "secret": "Signing secret",
@@ -114,7 +126,8 @@
       "received": "Received",
       "started": "Started a run",
       "rejected": "Rejected",
-      "failed": "Failed"
+      "failed": "Failed",
+      "skipped": "Skipped"
     }
   },
   "templates": {
@@ -155,7 +168,12 @@
     },
     "applied": "Pipeline updated.",
     "startedRun": "New run started.",
-    "job": "Job {{job}}"
+    "job": "Job {{job}}",
+    "request": {
+      "button": "Prepare fix request",
+      "copied": "Fix request copied. Hand it to your agent.",
+      "copyFailed": "The fix request is ready but could not be copied."
+    }
   },
   "insights": {
     "title": "Reliability and timing",
@@ -172,7 +190,15 @@
     "diffTitle": "Latest run against the last fully passing run",
     "before": "Before",
     "now": "Now",
-    "change": "Change"
+    "change": "Change",
+    "trendTitle": "Run duration",
+    "trendLabel": "Duration of the last {{count}} runs, oldest first. Red bars failed.",
+    "trendSlower": "Latest run is {{percent}}% slower than the median",
+    "trendFaster": "Latest run is {{percent}}% faster than the median",
+    "runCost": "Estimated cost: {{cost}} ({{minutes}} compute min)",
+    "costTrend": "Estimated cost of these runs: {{cost}} at {{rate}} per compute minute",
+    "stepsTitle": "Steps that failed or are flaky",
+    "step": "Step"
   },
   "holdGate": {
     "body": "Nothing has run and no secret has been read. Approve only if you have reviewed the pull request's changes.",
@@ -187,6 +213,8 @@
   },
   "runView": {
     "jobsLabel": "Jobs",
+    "environment": "Environment {{name}}",
+    "heldForApproval": "Held for approval",
     "stage": "Stage {{stage}}",
     "node": "Node {{node}}",
     "nodeWhy": "Node {{node}}: {{why}}",
@@ -288,7 +316,10 @@
     "errored": "{{value}} errors",
     "skipped": "{{value}} skipped",
     "truncated": "These results are incomplete because a report limit was reached.",
-    "noDetail": "No failure message was kept."
+    "noDetail": "No failure message was kept.",
+    "coverage": "Coverage",
+    "coverageLines": "{{covered}} of {{total}} lines",
+    "coverageBranches": "Branches {{value}}%"
   },
   "testHistory": {
     "title": "Test history: {{name}}",
@@ -321,5 +352,14 @@
       "errored": "Errored",
       "skipped": "Skipped"
     }
+  },
+  "definitionGraph": {
+    "title": "Job graph",
+    "description": "Read only view of the jobs in this file and what each one needs. Edit the YAML above to change it.",
+    "needs": "Needs",
+    "noDeps": "No dependencies",
+    "stage": "Stage",
+    "steps": "Steps",
+    "empty": "Add a job to see the graph."
   }
 }

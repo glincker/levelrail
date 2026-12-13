@@ -110,6 +110,10 @@
     "unhealthy": "A origem não está saudável agora. A promoção exige {{required}} de saúde contínua.",
     "override": "Promover antes do tempo mínimo (fica auditado)"
   },
+  "promoteVuln": {
+    "summary": "Última varredura: {{critical}} críticas, {{high}} altas, {{medium}} médias, {{low}} baixas.",
+    "held": "Retido para revisão: o portão de vulnerabilidades envia esta promoção aos aprovadores."
+  },
   "compare": {
     "title": "Comparar ambientes",
     "pickTitle": "Escolha dois ambientes",
@@ -140,5 +144,8 @@
       "changed": "Alterada",
       "masked": "Segredo"
     }
+  },
+  "promoteSbom": {
+    "link": "Baixar o SBOM desta imagem"
   }
 }

@@ -506,13 +506,13 @@ func main() {
 	}
 	if *check {
 		if docStale {
-			fmt.Fprintf(os.Stderr, "%s is stale: run go run ./scripts/gen-api-reference\n", *docPath)
+			fmt.Fprintf(os.Stderr, "%s is stale. Fix: go run ./scripts/gen-api-reference\n", *docPath)
 		}
 		if openAPIStale {
-			fmt.Fprintf(os.Stderr, "%s is stale: run go run ./scripts/gen-api-reference\n", *openAPIPath)
+			fmt.Fprintf(os.Stderr, "%s is stale. Fix: go run ./scripts/gen-api-reference\n", *openAPIPath)
 		}
 		if specStale {
-			fmt.Fprintf(os.Stderr, "%s is stale: run go run ./scripts/gen-api-reference\n", *specPath)
+			fmt.Fprintf(os.Stderr, "%s is stale. Fix: go run ./scripts/gen-api-reference\n", *specPath)
 		}
 		os.Exit(1)
 	}

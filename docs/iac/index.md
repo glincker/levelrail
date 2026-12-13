@@ -1,13 +1,12 @@
 ---
 title: "IaC quickstart"
-tag: "Experimental"
 description: Describe an app and a database as YAML, preview the change, apply it, and export what exists. Five minutes.
 "og:url": "https://docs.levelrail.com/iac"
 ---
 
-<Warning>
-Set `APP_EXPERIMENTAL=iac` on the control plane and in your shell until v1.1.0. See [Experimental features](/experimental-features).
-</Warning>
+<Note>
+The `iac` toggle is still off by default. Turn it on in Settings, Beta features, or set `APP_EXPERIMENTAL=iac` on the control plane and in your shell. See [Experimental features](/experimental-features).
+</Note>
 
 ## 1. Write one file
 

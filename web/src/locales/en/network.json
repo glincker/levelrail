@@ -146,7 +146,9 @@
       "checkAgain": "Check again",
       "chartLabel": "Allowed and blocked lookups over time",
       "columns": {
-        "time": "Time"
+        "time": "Time",
+        "destination": "Destination",
+        "count": "Count"
       },
       "window": "Newest saved lookups, kept {{hours}} h.",
       "empty": {
@@ -162,7 +164,10 @@
           "title": "Nothing would be blocked",
           "body": "Every saved lookup is on the allowlist."
         }
-      }
+      },
+      "deniedCount": "Denied connections: {{total}}",
+      "deniedHint": "Dropped by destination address, whatever the app uses to resolve names.",
+      "deniedTitle": "Denied connections"
     }
   },
   "serviceMap": {

@@ -133,10 +133,15 @@ type Config struct {
 	// RunEnv returns extra environment variables for a run's steps, for
 	// example the preview environment a pull request run belongs to. Optional.
 	RunEnv func(ctx context.Context, run store.PipelineRun) map[string]string
+	// EnvironmentProtected reports whether a job's environment needs approval before it runs.
+	// Nil, or an environment the project does not have, counts as protected.
+	EnvironmentProtected func(ctx context.Context, app, environment string) (protected, found bool)
 	// ForkOnControlPlane lets fork pull request runs use the control plane; nil refuses.
 	ForkOnControlPlane func(ctx context.Context) bool
 	// IsLocalNode reports whether a node ID is the control plane's own host.
 	IsLocalNode func(nodeID string) bool
+	// CacheVolumeLimit is the byte cap on job cache volumes; 0 or nil means no cap.
+	CacheVolumeLimit func(ctx context.Context) int64
 	// RestrictedPidsLimit caps processes in isolated jobs; nil uses the default.
 	RestrictedPidsLimit func(ctx context.Context) int64
 	// Services runs job service containers on the local daemon; nil refuses jobs that declare services.
@@ -183,6 +188,8 @@ type Config struct {
 
 	// Placer chooses a node for jobs that name none; nil keeps them on the control plane.
 	Placer Placer
+	// QueueOrder, when set, orders the active runs each tick so contended nodes go fairly. Nil keeps oldest first.
+	QueueOrder func(ctx context.Context, runs []store.PipelineRun) []store.PipelineRun
 	// NodePool, when set, refuses a node whose pool does not fit the run's trust.
 	NodePool func(ctx context.Context, nodeID string, isolated bool) error
 

@@ -49,7 +49,7 @@ Subcommands: bind, create, delete, get, list, ls, presign, put, rm, rotate-key, 
 ```
 Usage:
   levelrail-cli storage buckets list [--app NAME]                  list buckets
-  levelrail-cli storage buckets create --name N [--destination ID] [--app NAME] [--env-prefix P] [--public] [--quota-mb N] [--expire-days N]
+  levelrail-cli storage buckets create --name N [--destination ID] [--app NAME] [--env-prefix P] [--public] [--quota-mb N] [--expire-days N] [--no-wait]
   levelrail-cli storage buckets update <id> [--public=true|false] [--quota-mb N] [--expire-days N]
   levelrail-cli storage buckets delete <id> [--purge]              remove a bucket, --purge also deletes its files
   levelrail-cli storage buckets bind <id> --app NAME [--env-prefix P]   inject its S3 env vars into an app at next container start

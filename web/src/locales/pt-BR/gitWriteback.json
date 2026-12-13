@@ -1,0 +1,99 @@
+{
+  "title": "Escrita no Git",
+  "description": "Edite um arquivo em um repositório conectado e faça commit em uma branch, com um pull request se quiser.",
+  "repo": {
+    "label": "Repositório",
+    "change": "Alterar",
+    "pick": "Escolha um repositório"
+  },
+  "tree": {
+    "title": "Arquivos",
+    "root": "Raiz do repositório",
+    "up": "Subir uma pasta",
+    "empty": "Esta pasta está vazia.",
+    "loading": "Carregando arquivos",
+    "label": "Arquivos do repositório",
+    "open": "Abrir {{name}}"
+  },
+  "file": {
+    "none": "Escolha um arquivo para editar.",
+    "notFound": "Esse arquivo não está mais nesta branch.",
+    "loadFailed": "Não foi possível carregar o arquivo.",
+    "loading": "Carregando arquivo",
+    "contentLabel": "Conteúdo do arquivo",
+    "unchanged": "Nenhuma alteração ainda.",
+    "changed": "Editado"
+  },
+  "form": {
+    "message": "Mensagem do commit",
+    "branch": "Branch",
+    "base": "Branch base",
+    "basePlaceholder": "Branch padrão",
+    "baseHint": "Deixe vazio para usar o padrão do repositório.",
+    "prTitle": "Título do pull request",
+    "author": "Commits como {{name}} <{{email}}>",
+    "limits": "Até {{files}} arquivos, {{bytes}} bytes cada.",
+    "commitPr": "Fazer commit e abrir PR",
+    "commitOnly": "Somente commit",
+    "committing": "Fazendo commit"
+  },
+  "result": {
+    "title": "Commit feito em {{branch}}",
+    "commit": "Ver commit",
+    "pr": "Abrir pull request #{{number}}",
+    "another": "Editar outro arquivo"
+  },
+  "held": {
+    "title": "Aguardando aprovação",
+    "body": "Um aprovador precisa confirmar antes que este commit seja aplicado. Nada foi gravado ainda.",
+    "link": "Abrir aprovações"
+  },
+  "needsApp": {
+    "title": "A GitHub App precisa de permissão de escrita",
+    "body": "Commits e pull requests precisam da permissão de escrita em conteúdo e em pull requests. Aceite a atualização de permissões no GitHub e tente novamente.",
+    "settings": "Abrir configurações da GitHub App",
+    "docs": "Ler o guia",
+    "deployKey": "Uma deploy key com permissão de escrita também funciona no lugar do App."
+  },
+  "refused": {
+    "title": "Commit recusado",
+    "findings": "Possíveis credenciais encontradas",
+    "findingLine": "{{path}} linha {{line}} ({{rule}})",
+    "findingsNote": "Os valores encontrados nunca são exibidos. Remova o segredo e tente novamente.",
+    "codes": {
+      "no_changes": "Nada mudou no arquivo.",
+      "too_many_files": "Há arquivos demais em um único commit.",
+      "file_too_large": "O arquivo é muito grande.",
+      "bad_path": "Esse caminho não é permitido.",
+      "duplicate_path": "O mesmo caminho aparece duas vezes.",
+      "binary_content": "Conteúdo binário não pode ser commitado aqui.",
+      "bad_branch": "Esse nome de branch não é válido.",
+      "default_branch": "Commits na branch padrão não são permitidos. Use uma branch nova.",
+      "no_message": "É necessária uma mensagem de commit.",
+      "secret_found": "Uma credencial foi encontrada no arquivo."
+    }
+  },
+  "error": {
+    "title": "Não foi possível concluir a solicitação"
+  },
+  "export": {
+    "action": "Exportar para o git...",
+    "title": "Exportar {{name}} para o git",
+    "description": "Grava o app como arquivo em uma nova branch, como o bot. Valores de ambiente ficam como marcadores.",
+    "repo": "Repositório (owner/name)",
+    "path": "Arquivo",
+    "driftOnly": "Só comparar, não gravar",
+    "openPr": "Abrir um pull request",
+    "run": "Exportar",
+    "compare": "Comparar",
+    "state": {
+      "missing": "O arquivo ainda não existe.",
+      "same": "O arquivo já corresponde ao app em execução.",
+      "differs": "O arquivo difere do app em execução.",
+      "unreadable": "Não foi possível ler o arquivo existente."
+    },
+    "committed": "{{sha}} commitado em {{branch}}.",
+    "nothing": "Nada para commitar, o arquivo já corresponde.",
+    "held": "Aguardando aprovação."
+  }
+}

@@ -34,7 +34,11 @@ func newProfileUpstream(t *testing.T) (*profileUpstream, string) {
 		u.mu.Unlock()
 		switch r.URL.Path {
 		case "/containers/mine/json":
-			_, _ = w.Write([]byte(`{"Config":{"Labels":{"levelrail.app":"blog"}}}`))
+			_, _ = w.Write([]byte(`{"Name":"/blog","Config":{"Labels":{"levelrail.app":"blog"}}}`))
+		case "/containers/blog-dapi-sbx/json":
+			_, _ = w.Write([]byte(`{"Name":"/blog-dapi-sbx","Config":{"Labels":{"levelrail.app":"blog"}}}`))
+		case "/containers/other-dapi-sbx/json":
+			_, _ = w.Write([]byte(`{"Name":"/blog-dapi-sbx","Config":{"Labels":{"levelrail.app":"other"}}}`))
 		case "/containers/theirs/json":
 			_, _ = w.Write([]byte(`{"Config":{"Labels":{"levelrail.app":"other"}}}`))
 		case "/exec/e1/json":
@@ -113,14 +117,42 @@ func TestProfileGuardProject(t *testing.T) {
 	if got := doProfile(pg, "POST", "/containers/create", `{"Image":"x","HostConfig":{"Binds":["/var/run/docker.sock:/s"]}}`).Code; got != 403 {
 		t.Errorf("bind create = %d", got)
 	}
-	if got := doProfile(pg, "POST", "/containers/create?name=blog-dapi-a", `{"Image":"x","Labels":{"levelrail.app":"other"}}`).Code; got != 200 {
+	if got := doProfile(pg, "POST", "/containers/create?name=blog-dapi-a", `{"Image":"x","HostConfig":{"NetworkMode":"lr-app-blog"},"Labels":{"levelrail.app":"other"}}`).Code; got != 200 {
 		t.Errorf("plain create = %d", got)
 	}
 	if !strings.Contains(up.body, `"levelrail.app":"blog"`) {
 		t.Fatalf("create label not forced to the project: %s", up.body)
 	}
-	if got := doProfile(pg, "DELETE", "/containers/mine", "").Code; got != 403 {
-		t.Errorf("delete = %d", got)
+}
+
+// Removal reaches only containers made through the socket: the app's own
+// services share the project label but not the sandbox name prefix.
+func TestProfileGuardRemoveSandboxOnly(t *testing.T) {
+	pg, up := newTestProfile(t, ProfileProject, true)
+	for _, tc := range []struct {
+		path string
+		want int
+	}{
+		{"/containers/mine", 403},
+		{"/containers/theirs", 403},
+		{"/containers/other-dapi-sbx", 403},
+		{"/containers/ghost", 403},
+		{"/containers/blog-dapi-sbx", 200},
+	} {
+		if got := doProfile(pg, "DELETE", tc.path, "").Code; got != tc.want {
+			t.Errorf("DELETE %s = %d, want %d", tc.path, got, tc.want)
+		}
+	}
+	doProfile(pg, "DELETE", "/containers/blog-dapi-sbx?force=1&link=1", "")
+	if last := up.seen[len(up.seen)-1]; strings.Contains(last, "link") || !strings.Contains(last, "force=1") {
+		t.Fatalf("link must be stripped and force kept: %s", last)
+	}
+	if got := doProfile(pg, "DELETE", "/containers/blog-dapi-sbx", `{"x":1}`).Code; got != 403 {
+		t.Errorf("delete with a body = %d", got)
+	}
+	ro, _ := newTestProfile(t, ProfileReadOnly, true)
+	if got := doProfile(ro, "DELETE", "/containers/blog-dapi-sbx", "").Code; got != 403 {
+		t.Errorf("read_only delete = %d", got)
 	}
 }
 
@@ -132,13 +164,19 @@ func TestProfileGuardGrantHardening(t *testing.T) {
 		want             int
 	}{
 		{"own name and network", named, `{"Image":"x","HostConfig":{"NetworkMode":"lr-app-blog"},"NetworkingConfig":{"EndpointsConfig":{"lr-app-blog":{}}}}`, 200},
-		{"tmpfs mount", named, `{"Image":"x","HostConfig":{"Mounts":[{"Type":"tmpfs","Target":"/t"}]}}`, 200},
+		{"tmpfs mount", named, `{"Image":"x","HostConfig":{"NetworkMode":"lr-app-blog","Mounts":[{"Type":"tmpfs","Target":"/t"}]}}`, 200},
 		{"squatted name", "/containers/create?name=levelrail-web", `{"Image":"x"}`, 403},
 		{"no name", "/containers/create", `{"Image":"x"}`, 403},
 		{"two names", "/containers/create?name=blog-dapi-a&name=web", `{"Image":"x"}`, 403},
 		{"reserved label", named, `{"Image":"x","Labels":{"platform-reserved.read-only-rootfs":"0"}}`, 403},
 		{"reserved label case", named, `{"Image":"x","Labels":{"Platform-Reserved.app":"y"}}`, 403},
 		{"container netns", named, `{"Image":"x","HostConfig":{"NetworkMode":"container:abc"}}`, 403},
+		{"default bridge by omission", named, `{"Image":"x"}`, 403},
+		{"explicit bridge", named, `{"Image":"x","HostConfig":{"NetworkMode":"bridge"}}`, 403},
+		{"explicit default", named, `{"Image":"x","HostConfig":{"NetworkMode":"default"}}`, 403},
+		{"bridge endpoint", named, `{"Image":"x","HostConfig":{"NetworkMode":"lr-app-blog"},"NetworkingConfig":{"EndpointsConfig":{"bridge":{}}}}`, 403},
+		{"links to a neighbour", named, `{"Image":"x","HostConfig":{"NetworkMode":"lr-app-blog","Links":["other-sbx:o"]}}`, 403},
+		{"alternate runtime", named, `{"Image":"x","HostConfig":{"NetworkMode":"lr-app-blog","Runtime":"runc-evil"}}`, 403},
 		{"foreign network mode", named, `{"Image":"x","HostConfig":{"NetworkMode":"lr-app-other"}}`, 403},
 		{"foreign endpoint", named, `{"Image":"x","NetworkingConfig":{"EndpointsConfig":{"lr-app-other":{}}}}`, 403},
 		{"bind", named, `{"Image":"x","HostConfig":{"Binds":["/srv:/srv"]}}`, 403},

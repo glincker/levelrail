@@ -146,7 +146,9 @@
       "checkAgain": "重新检查",
       "chartLabel": "按时间显示允许和拦截的查询",
       "columns": {
-        "time": "时间"
+        "time": "时间",
+        "destination": "目标",
+        "count": "次数"
       },
       "window": "最近保存的查询，保留 {{hours}} 小时。",
       "empty": {
@@ -162,7 +164,10 @@
           "title": "没有会被拦截的内容",
           "body": "所有保存的查询都在允许列表中。"
         }
-      }
+      },
+      "deniedCount": "被拒绝的连接：{{total}}",
+      "deniedHint": "按目标地址丢弃，与应用如何解析名称无关。",
+      "deniedTitle": "被拒绝的连接"
     }
   },
   "serviceMap": {

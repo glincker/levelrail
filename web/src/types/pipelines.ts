@@ -84,6 +84,15 @@ export interface PipelineTestFailure {
   detail?: string
 }
 
+export interface PipelineCoverage {
+  format: string
+  lines_covered: number
+  lines_total: number
+  branches_covered?: number
+  branches_total?: number
+  percent: number
+}
+
 export interface PipelineTestReport {
   files: number
   total: number
@@ -94,6 +103,7 @@ export interface PipelineTestReport {
   truncated?: boolean
   failures?: PipelineTestFailure[]
   warnings?: string[]
+  coverage?: PipelineCoverage
 }
 
 export interface PipelineApproval {
@@ -135,6 +145,9 @@ export interface PipelineRun {
   report?: PipelineRunReport
   isolation?: 'restricted' | 'fork'
   pr_number?: number
+  compute_seconds?: number
+  // cost_micros is the estimate in millionths, absent when no rate is set.
+  cost_micros?: number
   // view is the additive shared run model: stages with node and cache info.
   view?: PipelineRunView
 }
@@ -332,7 +345,7 @@ export interface PipelineWebhookRequest {
 }
 
 export type PipelineWebhookOutcome =
-  'received' | 'started' | 'rejected' | 'failed'
+  'received' | 'started' | 'rejected' | 'failed' | 'skipped'
 
 export interface PipelineWebhookDelivery {
   id: string
@@ -345,4 +358,18 @@ export interface PipelineWebhookDelivery {
   content_type?: string
   body_bytes: number
   replayable: boolean
+}
+
+export interface PipelineGraphNode {
+  key: string
+  name: string
+  stage?: string
+  depth: number
+  needs: string[]
+  steps: string[]
+}
+
+export interface PipelineDefinitionGraphData {
+  stages: string[]
+  nodes: PipelineGraphNode[]
 }

@@ -29,6 +29,14 @@ func runGit(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		return exitOK
 	case "remote":
 		return runGitRemote(prog, args[1:], stdout, stderr, lookupEnv)
+	case "file":
+		return runGitFile(prog, args[1:], stdout, stderr, lookupEnv)
+	case "commit":
+		return runGitCommit(prog, args[1:], stdout, stderr, lookupEnv)
+	case "pr":
+		return runGitPR(prog, args[1:], stdout, stderr, lookupEnv)
+	case "export":
+		return runGitExport(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown git subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, gitUsage(prog))
@@ -43,6 +51,8 @@ func gitUsage(prog string) string {
   %[1]s git remote rotate <app> [flags]         issue a new token, the old one stops working at once; --apply updates the repo's remote
   %[1]s git remote branch <app> <branch> [flags]   choose the branch that deploys (default main)
   %[1]s git remote revoke <app> [flags]         turn the remote off and invalidate its token
+
+  %[1]s git file get|put, git commit, git pr open   write to a connected repository through a branch and pull request ("%[1]s git file -h")
 
 Run "%[1]s git remote <subcommand> -h" for a subcommand's own flags.
 `, prog)
@@ -126,7 +136,11 @@ func runGitRemoteIssue(prog, verb string, args []string, stdout, stderr io.Write
 	if *applyFlag {
 		serverHost := ""
 		if helper {
-			serverHost = hostOf(client.BaseURL())
+			// The API may be reached through a tunnel or private address; the server states its own public host.
+			serverHost = hostOf(g.PublicURL)
+			if serverHost == "" {
+				serverHost = hostOf(client.BaseURL())
+			}
 			if serverHost == "" {
 				serverHost = "-"
 			}
@@ -187,7 +201,7 @@ func applyGitRemote(ctx context.Context, dir, name, rawURL, username, token, hel
 	if helperHost != "" {
 		// A helper sends the token to whatever host the URL names, so it must be this server.
 		if u.Host != helperHost {
-			return "", errors.New("remote URL host does not match the configured server")
+			return "", fmt.Errorf("remote URL host %q does not match the server host %q; set the server public URL in settings, or point --api-url at the public host", u.Host, helperHost)
 		}
 		if username == "" {
 			username = "git"

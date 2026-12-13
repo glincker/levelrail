@@ -85,11 +85,14 @@ export const approvalPolicyStepUp = {
   app: 'security-policy',
 } as const
 
+export type DeviceClass = 'desktop' | 'tablet' | 'mobile' | 'cli' | 'api'
+
 export interface SessionEntry {
   id: string
   browser: string
   ip: string
   network: string
+  device_class?: DeviceClass
   created_at: string
   last_seen_at: string
   expires_at: string

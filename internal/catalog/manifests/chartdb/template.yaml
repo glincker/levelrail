@@ -1,0 +1,23 @@
+id: chartdb
+name: ChartDB
+description: A browser based database diagram editor. Paste a schema query result and it draws the entity diagram, then exports SQL for several dialects. The app is static and keeps diagrams in the browser, so the container holds no data.
+icon: database
+category: Database Tools
+documentation_url: https://github.com/chartdb/chartdb
+source_repo: https://github.com/chartdb/chartdb
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/chartdb/chartdb/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 67108864
+domains:
+  - service: chartdb
+    port: 80
+    description: Public address of ChartDB.
+healthcheck:
+  service: chartdb
+  port: 80
+  path: /

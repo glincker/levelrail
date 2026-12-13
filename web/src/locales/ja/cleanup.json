@@ -192,5 +192,60 @@
     },
     "empty": "現在、未使用の項目はありません。",
     "error": "未使用レポートを読み込めませんでした。"
+  },
+  "disk": {
+    "title": "ディスク",
+    "used": "{{total}} 中 {{used}} 使用",
+    "barLabel": "使用 {{used}}%、空き {{free}}%",
+    "marker": "空きが {{percent}}% 未満で整理を開始",
+    "state": {
+      "healthy": "正常",
+      "soon": "まもなく整理",
+      "over": "しきい値超過"
+    },
+    "line": {
+      "healthy": "空き {{free}}（{{percent}}%）。空きが {{threshold}}% 未満になると整理を開始します。",
+      "soon": "空き {{free}}（{{percent}}%）、しきい値 {{threshold}}% に近づいています。まもなく整理を開始します。",
+      "over": "空きは {{percent}}%（{{free}}）のみで、しきい値 {{threshold}}% を下回っています。整理が必要です。"
+    },
+    "auto": {
+      "title": "自動整理",
+      "hint": "空き容量が上限を下回ったら未使用データを整理します",
+      "low": "開始する空き率（%）",
+      "target": "整理後の空き率（%）",
+      "save": "上限を保存",
+      "saved": "上限を保存しました",
+      "saveError": "保存できませんでした: {{message}}",
+      "invalid": "整数で入力してください。開始は 1 から 90、整理後はそれより大きく 95 までです。"
+    },
+    "breakdown": {
+      "title": "整理の対象",
+      "mode": {
+        "auto": "自動",
+        "preview": "プレビュー",
+        "manual": "手動"
+      },
+      "reclaimable": "{{size}} を回収可能",
+      "stored": "{{size}} を保存中",
+      "wouldFree_other": "{{size}} を解放できます（{{count}} 件）",
+      "preview": "プレビュー",
+      "clean": "今すぐ整理",
+      "previewError": "プレビューに失敗しました: {{message}}",
+      "cleanError": "整理に失敗しました: {{message}}",
+      "cleaned": "{{size}} を解放しました",
+      "confirmTitle": "{{category}} を今すぐ整理しますか？",
+      "confirmBody_other": "{{count}} 件を削除し、約 {{size}} を解放します。"
+    },
+    "recent": {
+      "title": "最近削除したもの",
+      "empty": "まだ何も削除していません",
+      "loading": "履歴を読み込み中",
+      "row": "{{size}} を解放、{{when}}",
+      "failed": "失敗、{{when}}"
+    },
+    "chip": {
+      "label": "ディスク使用 {{percent}}%",
+      "title": "ディスクが整理のしきい値を超えています。整理センターを開く"
+    }
   }
 }

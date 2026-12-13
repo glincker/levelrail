@@ -54,6 +54,18 @@
     "rerun": "Reejecución",
     "payloadValue": "{{size}} ({{type}}), disponible para los jobs como PIPELINE_WEBHOOK_PAYLOAD, nunca se ejecuta"
   },
+  "report": {
+    "reported": "Informado a {{provider}}",
+    "reportedState": "Informado a {{provider}} ({{state}})",
+    "notReported": "No informado a {{provider}}",
+    "providerFallback": "el proveedor de git",
+    "state": {
+      "pending": "pendiente",
+      "success": "correcto",
+      "failure": "fallido",
+      "error": "error"
+    }
+  },
   "failure": {
     "title": "Por qué falló esta ejecución",
     "job": "El job {{job}} falló",
@@ -85,7 +97,7 @@
     "enable": "Crear webhook",
     "enabled": "Activado",
     "hmac": "Exigir una firma",
-    "hmacHint": "Quien llama firma el cuerpo con HMAC SHA-256 y lo envía como X-Hub-Signature-256, igual que GitHub.",
+    "hmacHint": "Quien llama firma el cuerpo con HMAC SHA-256 y lo envía como X-Hub-Signature-256, igual que GitHub. También funcionan X-Gitea-Signature de Gitea y el token secreto de GitLab, así que los webhooks de push de GitHub, GitLab y Gitea pueden apuntar aquí directamente.",
     "url": "URL del webhook",
     "token": "Token de la URL",
     "secret": "Secreto de firma",
@@ -114,7 +126,8 @@
       "received": "Recibida",
       "started": "Inició una ejecución",
       "rejected": "Rechazada",
-      "failed": "Fallida"
+      "failed": "Fallida",
+      "skipped": "Omitido"
     }
   },
   "templates": {
@@ -155,7 +168,12 @@
     },
     "applied": "Pipeline actualizado.",
     "startedRun": "Nueva ejecución iniciada.",
-    "job": "Job {{job}}"
+    "job": "Job {{job}}",
+    "request": {
+      "button": "Preparar solicitud de arreglo",
+      "copied": "Solicitud copiada. Entrégala a tu agente.",
+      "copyFailed": "La solicitud está lista pero no se pudo copiar."
+    }
   },
   "insights": {
     "title": "Fiabilidad y tiempos",
@@ -172,7 +190,15 @@
     "diffTitle": "Última ejecución frente a la última que pasó por completo",
     "before": "Antes",
     "now": "Ahora",
-    "change": "Cambio"
+    "change": "Cambio",
+    "trendTitle": "Duración de la ejecución",
+    "trendLabel": "Duración de las últimas {{count}} ejecuciones, de la más antigua a la más reciente. Las barras rojas fallaron.",
+    "trendSlower": "La última ejecución es un {{percent}}% más lenta que la mediana",
+    "trendFaster": "La última ejecución es un {{percent}}% más rápida que la mediana",
+    "runCost": "Coste estimado: {{cost}} ({{minutes}} min de computo)",
+    "costTrend": "Coste estimado de estas ejecuciones: {{cost}} a {{rate}} por minuto de computo",
+    "stepsTitle": "Pasos que fallaron o son inestables",
+    "step": "Paso"
   },
   "holdGate": {
     "body": "No se ha ejecutado nada y no se ha leído ningún secreto. Aprueba solo si has revisado los cambios del pull request.",
@@ -187,6 +213,8 @@
   },
   "runView": {
     "jobsLabel": "Jobs",
+    "environment": "Entorno {{name}}",
+    "heldForApproval": "En espera de aprobación",
     "stage": "Etapa {{stage}}",
     "node": "Nodo {{node}}",
     "nodeWhy": "Nodo {{node}}: {{why}}",
@@ -288,7 +316,10 @@
     "errored": "{{value}} errores",
     "skipped": "{{value}} omitidas",
     "truncated": "Estos resultados están incompletos porque se alcanzó un límite del informe.",
-    "noDetail": "No se guardó ningún mensaje de fallo."
+    "noDetail": "No se guardó ningún mensaje de fallo.",
+    "coverage": "Cobertura",
+    "coverageLines": "{{covered}} de {{total}} líneas",
+    "coverageBranches": "Ramas {{value}}%"
   },
   "testHistory": {
     "title": "Historial de pruebas: {{name}}",
@@ -321,5 +352,14 @@
       "errored": "Error",
       "skipped": "Omitida"
     }
+  },
+  "definitionGraph": {
+    "title": "Grafo de jobs",
+    "description": "Vista de solo lectura de los jobs de este archivo y lo que necesita cada uno. Edita el YAML de arriba para cambiarlo.",
+    "needs": "Necesita",
+    "noDeps": "Sin dependencias",
+    "stage": "Etapa",
+    "steps": "Pasos",
+    "empty": "Anade un job para ver el grafo."
   }
 }

@@ -130,6 +130,42 @@
     "deploys": "Deploys today: {{used}} of {{cap}}",
     "deletes": "Deletes today: {{used}} of {{cap}}",
     "noCap": "no cap",
-    "save": "Save caps"
+    "save": "Save caps",
+    "onExceed": "When a cap is hit",
+    "onExceedOption": {
+      "refuse": "Refuse the action",
+      "hold": "Hold for approval"
+    },
+    "onExceedHint": {
+      "refuse": "The agent gets an error and the action does not run.",
+      "hold": "The action waits in Approvals until an admin releases or denies it."
+    },
+    "resets": "Counts reset {{time}}."
+  },
+  "timeline": {
+    "toggle": "Timeline",
+    "title": "Timeline for {{name}}",
+    "rangeLabel": "Filter by time range",
+    "empty": "Nothing recorded for this agent in this range.",
+    "loading": "Loading timeline...",
+    "loadOlder": "Load older entries",
+    "failed": "Could not load the timeline.",
+    "action": "{{method}} {{path}}",
+    "status": "Status {{code}}",
+    "risk": {
+      "deploy": "Deploy",
+      "rollback": "Rollback",
+      "delete": "Delete",
+      "config": "Config change"
+    },
+    "undo": {
+      "rollback": "Roll back",
+      "restore": "Restore"
+    },
+    "undoFor": "{{undo}} for {{action}}"
+  },
+  "held": {
+    "label": "Agent held",
+    "context": "{{agent}} hit its cap: {{reason}}"
   }
 }

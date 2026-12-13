@@ -146,7 +146,9 @@
       "checkAgain": "Comprobar de nuevo",
       "chartLabel": "Consultas permitidas y bloqueadas en el tiempo",
       "columns": {
-        "time": "Hora"
+        "time": "Hora",
+        "destination": "Destino",
+        "count": "Total"
       },
       "window": "Consultas guardadas más recientes, se conservan {{hours}} h.",
       "empty": {
@@ -162,7 +164,10 @@
           "title": "Nada se bloquearía",
           "body": "Todas las consultas guardadas están en la lista de permitidos."
         }
-      }
+      },
+      "deniedCount": "Conexiones denegadas: {{total}}",
+      "deniedHint": "Descartadas por dirección de destino, sin importar cómo la app resuelve nombres.",
+      "deniedTitle": "Conexiones denegadas"
     }
   },
   "serviceMap": {

@@ -35,7 +35,9 @@ type Engine struct {
 	// nodeJobs counts running jobs per node for placement.
 	nodeJobs map[string]int
 	ticks    int
-	idle     atomic.Bool
+	// waitSeq counts jobs that waited for a node so far this tick, which is their queue position.
+	waitSeq int
+	idle    atomic.Bool
 
 	// oidcRequests backs the runtime OIDC token request endpoint (see
 	// oidc_request.go): one entry per running job that opted into oidc,
@@ -114,6 +116,10 @@ func (e *Engine) Tick(ctx context.Context) error {
 		return fmt.Errorf("pipeline: list active runs: %w", err)
 	}
 	e.idle.Store(len(runs) == 0)
+	if e.cfg.QueueOrder != nil && len(runs) > 1 {
+		runs = e.cfg.QueueOrder(ctx, runs)
+	}
+	e.waitSeq = 0
 	var errs []error
 	for _, r := range runs {
 		if err := e.advance(ctx, r); err != nil {
@@ -283,6 +289,7 @@ func (e *Engine) maybeFinish(ctx context.Context, run store.PipelineRun, def *De
 		}
 	}
 	e.cleanupRun(ctx, run, jobs)
+	e.enforceCacheCap(ctx)
 	if run.CancelRequested {
 		if run.Reason == reasonTimeout {
 			return e.finishRun(ctx, run, store.PipelineStatusFailed, "run timed out after "+time.Duration(def.Timeout).String())

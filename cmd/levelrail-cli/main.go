@@ -744,6 +744,7 @@ Usage:
   %[1]s port-forward <app|db/name> [LOCAL:]REMOTE              friendly alias over the app and database tunnels
   %[1]s cp <app/volume:path> <local>                           copy a file to or from an app volume
   %[1]s mcp add <client> [--yes] [--dry-run]                  add the MCP server to a client config, token by env reference
+  %[1]s mcp install <client> [--write] [--url URL]            print or merge the remote MCP entry for claude-desktop, cursor, vscode, claude-code
   %[1]s docs [--format markdown|json] [--out-dir DIR]        dump the command tree with help text, offline
   %[1]s api <path> [-X METHOD] [-f key=value] [--input FILE]  call any API route with your profile
   %[1]s api-docs [flags]                                      every registered HTTP route, the same data as Settings > API explorer

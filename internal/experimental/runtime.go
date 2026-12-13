@@ -3,8 +3,15 @@ package experimental
 // Toggleable reports whether f applies the moment it is switched, with no
 // restart (the mcp-http gate is checked per request). Every other feature is saved at once but wired at startup.
 func Toggleable(f Feature) bool {
-	return f == ResourceAdvisor || f == AIChat || f == CLIConsole || f == MobileAPI || f == SAMLSCIM || f == GitPush || f == Canvas || f == TrafficAnalytics || f == MacOSAgent || f == MCPHTTP || f == DynamoDB || f == Mail
+	return f == ResourceAdvisor || f == AIChat || f == CLIConsole || f == MobileAPI || f == SAMLSCIM || f == GitPush || f == IaC || f == Canvas || f == TrafficAnalytics || f == MacOSAgent || f == MCPHTTP || f == DynamoDB || f == Mail
 }
+
+// defaultOn lists live toggles that are on until Settings switches them off.
+// A feature joins it only after its proof is recorded; a stored choice always wins.
+var defaultOn = map[Feature]bool{GitPush: true, IaC: true}
+
+// DefaultOn reports whether f is on until a Settings choice says otherwise.
+func DefaultOn(f Feature) bool { return defaultOn[f] && Toggleable(f) }
 
 // ToggleableList returns every feature Settings may switch, sorted.
 func ToggleableList() []Feature {
@@ -36,6 +43,7 @@ func SetRuntime(f Feature, on bool) {
 	defer mu.Unlock()
 	dropEnvDefault(f)
 	desired[f] = on
+	chosen[f] = true
 	if Toggleable(f) {
 		runtime[f] = on
 	}
@@ -48,6 +56,7 @@ func ApplyAtBoot(f Feature, on bool) {
 	defer mu.Unlock()
 	dropEnvDefault(f)
 	desired[f] = on
+	chosen[f] = true
 	runtime[f] = on
 }
 
@@ -77,6 +86,7 @@ func ApplyRemote(on map[Feature]bool) {
 	defer mu.Unlock()
 	for _, f := range All() {
 		dropEnvDefault(f)
+		chosen[f] = true
 		runtime[f] = on[f]
 	}
 }

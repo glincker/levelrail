@@ -1,0 +1,4 @@
+mode: set
+example.com/x/a.go:3.10,5.2 2 1
+example.com/x/a.go:7.10,9.2 3 0
+example.com/x/b.go:3.10,5.2 5 4

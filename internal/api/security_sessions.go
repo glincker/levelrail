@@ -23,6 +23,8 @@ type sessionResource struct {
 	LastSeenAt time.Time `json:"last_seen_at"`
 	ExpiresAt  time.Time `json:"expires_at"`
 	Current    bool      `json:"current"`
+	// DeviceClass is desktop, tablet, mobile, cli or api.
+	DeviceClass string `json:"device_class,omitempty"`
 	// CanApprove is whether this session was used recently enough to count as
 	// someone who can approve a new browser (APP_AUTH_APPROVER_SESSION_FRESH_FOR).
 	CanApprove bool `json:"can_approve"`
@@ -97,7 +99,7 @@ func (rt *Router) handleListSecuritySessions(w http.ResponseWriter, r *http.Requ
 	}
 	out := securitySessionsResponse{UserID: target, Self: self, Sessions: []sessionResource{}, TrustedDevices: []trustedDeviceResource{}, Tokens: []tokenResource{}}
 	for _, v := range views {
-		out.Sessions = append(out.Sessions, sessionResource{ID: v.ID, Browser: browserLabel(v.UserAgent), IP: safeSignInIP(v.IP), Network: ipNetworkPrefix(v.IP),
+		out.Sessions = append(out.Sessions, sessionResource{ID: v.ID, Browser: browserLabel(v.UserAgent), DeviceClass: deviceClassFromUserAgent(v.UserAgent), IP: safeSignInIP(v.IP), Network: ipNetworkPrefix(v.IP),
 			CreatedAt: v.CreatedAt, LastSeenAt: v.LastSeenAt, ExpiresAt: v.ExpiresAt, Current: v.Current,
 			CanApprove: rt.codeLogin.approverFreshness <= 0 || now.Sub(v.LastSeenAt) <= rt.codeLogin.approverFreshness,
 			Binding:    sessionBindingView(v.ID, v.UserAgent, v.IP)})
@@ -109,7 +111,7 @@ func (rt *Router) handleListSecuritySessions(w http.ResponseWriter, r *http.Requ
 	}
 	cookie, _ := cookieHash(r, trustedCookie)
 	for _, d := range devices {
-		out.TrustedDevices = append(out.TrustedDevices, trustedDeviceResource{ID: d.ID, Label: safeSignInText(d.Label), IP: safeSignInIP(d.IP), CreatedAt: d.CreatedAt,
+		out.TrustedDevices = append(out.TrustedDevices, trustedDeviceResource{ID: d.ID, Label: safeSignInText(d.Label), DeviceClass: deviceClassFromLabel(safeSignInText(d.Label)), IP: safeSignInIP(d.IP), CreatedAt: d.CreatedAt,
 			LastUsedAt: d.LastUsedAt, ExpiresAt: d.ExpiresAt, Current: self && cookie != "" && cookie == d.TokenHash})
 	}
 	tokens, err := rt.libraryListTokens(ctx, target, false)

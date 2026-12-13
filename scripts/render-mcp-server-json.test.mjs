@@ -31,3 +31,14 @@ test('the generated package carries the same mcpName and bin as server.json', ()
   assert.ok(script.includes(`"name": "${template.packages[0].identifier}"`))
   assert.ok(script.includes('"bin": { "levelrail-mcp":'))
 })
+
+test('the remote entry keeps the token secret and the host a variable', () => {
+  const remote = template.remotes[0]
+  assert.equal(remote.type, 'streamable-http')
+  assert.match(remote.url, /^https:\/\/\{levelrail_host\}\/mcp$/)
+  assert.ok(remote.variables.levelrail_host.isRequired)
+  const auth = remote.headers.find((h) => h.name === 'Authorization')
+  assert.equal(auth.isSecret, true)
+  assert.ok(auth.variables.api_token.isSecret)
+  assert.doesNotMatch(JSON.stringify(template), /lr_[a-z0-9]{16,}/i)
+})

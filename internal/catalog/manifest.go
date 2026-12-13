@@ -51,6 +51,8 @@ type Manifest struct {
 	ConsoleCommand []string `yaml:"console_command" json:"console_command,omitempty"`
 	// Capabilities declares every elevated compose key the template uses, each with a reason.
 	Capabilities []ManifestCapability `yaml:"capabilities" json:"capabilities,omitempty"`
+	// AgentRuntime is set on AI agent runtime templates (see agent_runtime.go).
+	AgentRuntime *AgentRuntime `yaml:"agent_runtime,omitempty" json:"agent_runtime,omitempty"`
 	// RequiresKernelModules names host kernel modules that must already be loaded; the container is never given SYS_MODULE to load them.
 	RequiresKernelModules []string `yaml:"requires_kernel_modules" json:"-"`
 	// HostRequirements lists kernel settings the host must meet for the app to run well; unmet ones warn at install, never block.

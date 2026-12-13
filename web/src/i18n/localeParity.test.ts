@@ -32,10 +32,16 @@ describe.each(languages)('en/%s key parity', (lang) => {
   const result = checkLanguage(lang)
 
   it('has no English keys missing beyond the baseline', () => {
-    expect(result.unlisted).toEqual([])
+    expect(
+      result.unlisted,
+      'Add the missing keys to the locale file, or list them in missingBaseline/<lang>.json. Then run: cd web && npx vitest run src/i18n/localeParity.test.ts',
+    ).toEqual([])
   })
 
   it('keeps the baseline free of entries that are now fixed', () => {
-    expect(result.stale).toEqual([])
+    expect(
+      result.stale,
+      'Remove these fixed entries from missingBaseline/<lang>.json. Then run: cd web && npx vitest run src/i18n/localeParity.test.ts',
+    ).toEqual([])
   })
 })

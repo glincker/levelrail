@@ -36,6 +36,10 @@ type promotePreviewResource struct {
 	NeedsConfirmation   bool                 `json:"needs_confirmation"`
 	Frozen              bool                 `json:"frozen"`
 	FreezeReason        string               `json:"freeze_reason,omitempty"`
+	// Vulnerabilities is the image's latest finished scan, absent when it has none.
+	Vulnerabilities *promoteVuln `json:"vulnerabilities,omitempty"`
+	// SBOMURL downloads the image's stored SBOM, absent when none was generated.
+	SBOMURL string `json:"sbom_url,omitempty"`
 	// Soak is set only when a minimum healthy time is configured.
 	Soak *PromoteSoak `json:"soak,omitempty"`
 }
@@ -68,6 +72,11 @@ func (rt *Router) handlePromotePreview(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		rt.internalError(w, "api: promote preview: check source failed", err, slog.String("name", name))
 		return
+	}
+	out.Vulnerabilities = rt.promoteVulnReport(r.Context(), res.source.Name, promoteImageRef(res.source), res.env.Protected)
+	out.SBOMURL = rt.promoteSBOMURL(r.Context(), res.source.Name, promoteImageRef(res.source))
+	if out.Vulnerabilities != nil && out.Vulnerabilities.Blocked {
+		blockers = append(blockers, out.Vulnerabilities.Reason)
 	}
 	out.Blockers = blockers
 	if out.Soak, err = rt.promoteSoak(r.Context(), res.source.Name); err != nil {
@@ -143,6 +152,7 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 			rt.internalError(w, "api: promote app: check source failed", err, slog.String("name", name))
 			return
 		}
+		blockers = append(blockers, rt.promoteVulnBlockers(r.Context(), res.source.Name, promoteImageRef(res.source), res.env.Protected)...)
 		if len(blockers) > 0 {
 			writeError(w, http.StatusConflict, strings.Join(blockers, "; ")+"; set force: true to promote anyway")
 			return
@@ -291,6 +301,18 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 		writeError(w, http.StatusBadRequest, "to is required")
 		return promoteResolution{}, false
 	}
+	if envID == promoteNextEnvironment {
+		next, msg := rt.nextEnvironment(r, *source)
+		if next == "" {
+			if msg == "" {
+				rt.internalError(w, "api: resolve promotion: list environments failed", errors.New("list failed"), slog.String("name", sourceName))
+				return promoteResolution{}, false
+			}
+			writeError(w, http.StatusBadRequest, msg)
+			return promoteResolution{}, false
+		}
+		envID = next
+	}
 	if !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusBadRequest, "unknown environment: "+envID), environmentRef(envID)) {
 		return promoteResolution{}, false
 	}
@@ -343,6 +365,7 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 	}
 	switch len(candidates) {
 	case 0:
+		skipIdempotencyRecord(r)
 		writeError(w, http.StatusNotFound, "no app tagged with environment "+envID+" found in this project; specify ?target=<app-name>")
 		return promoteResolution{}, false
 	case 1:

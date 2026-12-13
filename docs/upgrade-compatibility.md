@@ -6,6 +6,12 @@ description: "Every release must upgrade cleanly from the previous minor's lates
 
 Every release must upgrade cleanly from the previous minor's latest patch, with the data it left behind. Patch releases carry no destructive migrations.
 
+## For operators
+
+Each release is tested to upgrade from the latest patch of the previous minor, with the data that release left behind. Patch releases carry no destructive migrations. If you are several minors behind, run `levelrail-cli upgrade --plan` first: it lists the breaking changes between your version and the target and blocks on the ones that need acknowledgement. See [Upgrade safely](/upgrade-safely) for the full runbook and [Upgrade history](/upgrade-history) for what your server has already run.
+
+The sections below describe how this is enforced in the repository.
+
 ## The rule
 
 Migrations newer than the baseline in `internal/store/migrations_baseline.txt` (the highest migration shipped in the last stable release) must be additive. `go test ./internal/store` fails on:

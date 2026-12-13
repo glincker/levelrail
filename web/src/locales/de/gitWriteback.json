@@ -1,0 +1,99 @@
+{
+  "title": "Git-Rückschreibung",
+  "description": "Bearbeiten Sie eine Datei in einem verbundenen Repository und committen Sie sie in einen Branch, bei Bedarf mit einem Pull Request.",
+  "repo": {
+    "label": "Repository",
+    "change": "Ändern",
+    "pick": "Repository auswählen"
+  },
+  "tree": {
+    "title": "Dateien",
+    "root": "Repository-Stammordner",
+    "up": "Einen Ordner nach oben",
+    "empty": "Dieser Ordner ist leer.",
+    "loading": "Dateien werden geladen",
+    "label": "Dateien im Repository",
+    "open": "{{name}} öffnen"
+  },
+  "file": {
+    "none": "Wählen Sie eine Datei zum Bearbeiten aus.",
+    "notFound": "Diese Datei ist auf diesem Branch nicht mehr vorhanden.",
+    "loadFailed": "Die Datei konnte nicht geladen werden.",
+    "loading": "Datei wird geladen",
+    "contentLabel": "Dateiinhalt",
+    "unchanged": "Noch keine Änderungen.",
+    "changed": "Bearbeitet"
+  },
+  "form": {
+    "message": "Commit-Nachricht",
+    "branch": "Branch",
+    "base": "Basis-Branch",
+    "basePlaceholder": "Standard-Branch",
+    "baseHint": "Leer lassen, um den Standard-Branch des Repositorys zu verwenden.",
+    "prTitle": "Titel des Pull Requests",
+    "author": "Commits als {{name}} <{{email}}>",
+    "limits": "Bis zu {{files}} Dateien, jeweils {{bytes}} Bytes.",
+    "commitPr": "Committen und PR öffnen",
+    "commitOnly": "Nur committen",
+    "committing": "Wird committet"
+  },
+  "result": {
+    "title": "In {{branch}} committet",
+    "commit": "Commit anzeigen",
+    "pr": "Pull Request #{{number}} öffnen",
+    "another": "Eine weitere Datei bearbeiten"
+  },
+  "held": {
+    "title": "Warten auf Freigabe",
+    "body": "Eine freigebende Person muss diesen Commit bestätigen, bevor er übernommen wird. Bisher wurde nichts geschrieben.",
+    "link": "Freigaben öffnen"
+  },
+  "needsApp": {
+    "title": "Die GitHub App benötigt Schreibzugriff",
+    "body": "Commits und Pull Requests benötigen die Berechtigung zum Schreiben von Inhalten und Pull Requests. Akzeptieren Sie die Aktualisierung der Berechtigungen auf GitHub und versuchen Sie es dann erneut.",
+    "settings": "GitHub-App-Einstellungen öffnen",
+    "docs": "Anleitung lesen",
+    "deployKey": "Ein Deploy Key mit Schreibzugriff funktioniert auch anstelle der App."
+  },
+  "refused": {
+    "title": "Commit abgelehnt",
+    "findings": "Mögliche Zugangsdaten gefunden",
+    "findingLine": "{{path}} Zeile {{line}} ({{rule}})",
+    "findingsNote": "Gefundene Werte werden nie angezeigt. Entfernen Sie das Geheimnis und versuchen Sie es erneut.",
+    "codes": {
+      "no_changes": "In der Datei hat sich nichts geändert.",
+      "too_many_files": "Zu viele Dateien in einem Commit.",
+      "file_too_large": "Die Datei ist zu groß.",
+      "bad_path": "Dieser Pfad ist nicht erlaubt.",
+      "duplicate_path": "Derselbe Pfad taucht zweimal auf.",
+      "binary_content": "Binäre Inhalte können hier nicht committet werden.",
+      "bad_branch": "Dieser Branch-Name ist nicht gültig.",
+      "default_branch": "Commits auf den Standard-Branch sind nicht erlaubt. Verwenden Sie einen neuen Branch.",
+      "no_message": "Eine Commit-Nachricht ist erforderlich.",
+      "secret_found": "In der Datei wurden Zugangsdaten gefunden."
+    }
+  },
+  "error": {
+    "title": "Die Anfrage konnte nicht abgeschlossen werden"
+  },
+  "export": {
+    "action": "In Git exportieren...",
+    "title": "{{name}} nach Git exportieren",
+    "description": "Schreibt die App als Datei auf einen neuen Branch, als Bot. Env-Werte bleiben Platzhalter.",
+    "repo": "Repository (owner/name)",
+    "path": "Datei",
+    "driftOnly": "Nur vergleichen, nichts schreiben",
+    "openPr": "Pull Request öffnen",
+    "run": "Exportieren",
+    "compare": "Vergleichen",
+    "state": {
+      "missing": "Die Datei existiert noch nicht.",
+      "same": "Die Datei stimmt bereits mit der laufenden App überein.",
+      "differs": "Die Datei weicht von der laufenden App ab.",
+      "unreadable": "Die vorhandene Datei konnte nicht gelesen werden."
+    },
+    "committed": "{{sha}} auf {{branch}} committet.",
+    "nothing": "Nichts zu committen, die Datei stimmt bereits überein.",
+    "held": "Zur Freigabe zurückgehalten."
+  }
+}

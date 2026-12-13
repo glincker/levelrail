@@ -13,7 +13,10 @@ export const VALUED_RULES: PolicyRuleId[] = [
 ]
 
 /** Rules whose limit is optional: empty falls back to the server setting. */
-export const OPTIONAL_LIMIT_RULES: PolicyRuleId[] = ['require_recent_backup']
+export const OPTIONAL_LIMIT_RULES: PolicyRuleId[] = [
+  'require_recent_backup',
+  'require_proven_restore',
+]
 
 export function isNumericRule(id: PolicyRuleId): boolean {
   return NUMERIC.includes(id)

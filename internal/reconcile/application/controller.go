@@ -266,6 +266,10 @@ type Controller struct {
 	gateway                ObjectGateway               // built-in object storage
 	modelAttachments       ModelAttachmentStore        // nil is valid: attached models are just skipped
 	appEmailEnv            AppEmailEnv                 // nil is valid: no SMTP_* env is injected
+	brokerSrc              BrokerSource                // nil is valid: no credential broker, see WithCredentialBroker
+	brokerSettings         BrokerSettings
+	brokerMemMiB           func(ctx context.Context) int
+	broker                 *brokerState
 	modelBaseURL           func(store.Model) string
 	networkPrefix          string // empty falls back to defaultNetworkPrefix, see WithNetworkPrefix
 	pullTokens             func(image string) (string, bool, error)
@@ -965,6 +969,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	} else {
 		c.reviveLastReady(ctx, targets, desired)
 	}
+	result.Conditions = append(result.Conditions, c.reconcileBroker(ctx, targets))
 	return c.appendVolumeWriteCondition(c.appendEgressCondition(ctx, result, targets, desired), targets), err
 }
 
@@ -1005,6 +1010,9 @@ func (c *Controller) Teardown(ctx context.Context) error {
 		return err
 	}
 	if err := c.removeAllSidecars(ctx); err != nil {
+		return err
+	}
+	if err := c.removeAllBrokerSidecars(ctx); err != nil {
 		return err
 	}
 	return c.removeAllEgressSidecars(ctx)
@@ -1936,7 +1944,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	hasAppIntegrations := c.appIntegrations != nil
 	hasBucketBindings := c.bucketBindings != nil
 	hasDatabaseEnv := len(desired.DatabaseEnv) > 0 || desired.DatabaseAttachment != nil
-	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv && c.modelAttachments == nil && c.appEmailEnv == nil {
+	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv && c.modelAttachments == nil && c.appEmailEnv == nil && c.brokerSrc == nil {
 		return desired.Env, nil
 	}
 
@@ -1993,6 +2001,10 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 		}
 	}
 
+	brokerVars, err := c.brokerEnv(ctx)
+	if err != nil {
+		return nil, err
+	}
 	for k, v := range desired.Env {
 		env[k] = v
 	}
@@ -2076,6 +2088,13 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 		for k, v := range databaseEnv {
 			env[k] = v
 		}
+	}
+
+	if err := c.dropBrokeredSecrets(ctx, env, desired); err != nil {
+		return nil, err
+	}
+	for k, v := range brokerVars {
+		env[k] = v
 	}
 
 	return env, nil

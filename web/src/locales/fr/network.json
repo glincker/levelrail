@@ -146,7 +146,9 @@
       "checkAgain": "Vérifier à nouveau",
       "chartLabel": "Requêtes autorisées et bloquées dans le temps",
       "columns": {
-        "time": "Heure"
+        "time": "Heure",
+        "destination": "Destination",
+        "count": "Nombre"
       },
       "window": "Dernières requêtes enregistrées, conservées {{hours}} h.",
       "empty": {
@@ -162,7 +164,10 @@
           "title": "Rien ne serait bloqué",
           "body": "Toutes les requêtes enregistrées sont dans la liste autorisée."
         }
-      }
+      },
+      "deniedCount": "Connexions refusées : {{total}}",
+      "deniedHint": "Abandonnées selon l'adresse de destination, quelle que soit la façon dont l'app résout les noms.",
+      "deniedTitle": "Connexions refusées"
     }
   },
   "serviceMap": {

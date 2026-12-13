@@ -323,5 +323,13 @@
   },
   "logDrain": {
     "advanced": "Avanzado"
+  },
+  "agentListing": {
+    "title": "Añadir a tu agente de código",
+    "description": "Copia una configuración lista para el servidor MCP. El token es una referencia a una variable de entorno, nunca un valor.",
+    "client": "Cliente",
+    "stdio": "Servidor local (stdio)",
+    "http": "Endpoint remoto (HTTP, requiere la función mcp-http)",
+    "hint": "Imprime el mismo fragmento con: {{cli}} mcp print-config {{client}}"
   }
 }

@@ -2022,6 +2022,13 @@
       "deviceRemoved": "已移除受信任的设备",
       "canApprove": "可以批准登录",
       "signedInAt": "登录时间",
+      "deviceClass": {
+        "desktop": "桌面",
+        "tablet": "平板",
+        "mobile": "手机",
+        "cli": "CLI",
+        "api": "API"
+      },
       "networks_other": "{{count}} 个网络",
       "tone": {
         "live": "正在活跃",

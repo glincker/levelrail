@@ -15,6 +15,8 @@ const (
 	EventDatabasesDelete            = "databases.delete"
 	EventGitConnectionsExpiring     = "git_connections.expiring"
 	EventGitConnectionsReauthNeeded = "git_connections.reauth_needed"
+	EventIacDriftCleared            = "iac.drift_cleared"
+	EventIacDriftDetected           = "iac.drift_detected"
 	EventSettingsUpdate             = "settings.update"
 	EventStacksApplied              = "stacks.applied"
 	EventStacksApplyFailed          = "stacks.apply_failed"
@@ -50,6 +52,8 @@ var EventTypes = []string{
 	EventDatabasesDelete,
 	EventGitConnectionsExpiring,
 	EventGitConnectionsReauthNeeded,
+	EventIacDriftCleared,
+	EventIacDriftDetected,
 	EventSettingsUpdate,
 	EventStacksApplied,
 	EventStacksApplyFailed,

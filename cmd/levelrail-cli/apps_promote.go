@@ -125,9 +125,24 @@ func printPromotePreviewHuman(w io.Writer, prev promotePreviewResource) {
 	if s := prev.Soak; s != nil {
 		_, _ = fmt.Fprintf(w, "\n%s\n", promoteSoakLine(*s))
 	}
+	if v := prev.Vulnerabilities; v != nil {
+		_, _ = fmt.Fprintf(w, "\n%s\n", promoteVulnLine(*v))
+	}
 	for _, b := range prev.Blockers {
 		_, _ = fmt.Fprintf(w, "blocked: %s (use --force to override)\n", b)
 	}
+}
+
+func promoteVulnLine(v apiclient.PromoteVuln) string {
+	c := v.Counts
+	line := fmt.Sprintf("vulnerabilities: %d critical, %d high, %d medium, %d low, %d unknown (%d fixable)", c.Critical, c.High, c.Medium, c.Low, c.Unknown, v.Fixable)
+	if v.Blocked {
+		return line + fmt.Sprintf(", above the %s gate (use --force to promote anyway)", v.Threshold)
+	}
+	if v.Held {
+		return line + fmt.Sprintf(", above the %s gate (held for the approvers)", v.Threshold)
+	}
+	return line
 }
 
 func promoteSoakLine(s apiclient.PromoteSoak) string {
@@ -163,11 +178,16 @@ it, the same "only the image tag is compared" honesty
 ports, domains, and other service configuration are never part of this
 diff.
 
+Use --to next for the environment after <name>'s own one (see "%[1]s apps
+environments ladder"). It fails when there is none or no app is tagged
+with it; nothing is created for you. The image is moved by its recorded
+digest, not rebuilt.
+
 If ENVIRONMENT_ID is protected, this fails unless --confirm is set or
 you type "yes" at the interactive prompt.
 
 Flags:
-  --to string             destination environment ID (required)
+  --to string             destination environment ID, or "next" (required)
   --target string        target app name, to disambiguate multiple apps in --to
   --confirm                  confirm promoting into a protected environment, skipping the interactive prompt
   --yes, -y                  same as --confirm

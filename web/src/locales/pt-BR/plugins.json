@@ -207,7 +207,7 @@
   },
   "egress": {
     "openTitle": "Os hosts declarados não são impostos",
-    "openBody": "Plugins que declaram hosts de saída compartilham uma rede geral. Defina APP_PLUGIN_EGRESS_MODE=proxy para restringir cada plugin aos hosts que ele declarou.",
+    "openBody": "Plugins que declaram hosts de saída compartilham uma rede geral. Defina plugins.egress_mode=proxy para restringir cada plugin aos hosts que ele declarou.",
     "summary": {
       "none": "Nenhuma conexão negada",
       "last": "última {{when}}",

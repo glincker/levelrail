@@ -1,0 +1,60 @@
+id: sickchill
+name: SickChill
+slogan: A TV show manager that tracks series, searches indexers, hands downloads to a client and renames finished episodes. Configuration lives in a named volume. This uses the LinuxServer.io image.
+description: A TV show manager that tracks series, searches indexers, hands downloads to a client and renames finished episodes. Configuration lives in a named volume. This uses the LinuxServer.io image.
+category: Media
+documentation_url: https://docs.linuxserver.io/images/docker-sickchill/
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: sickchill
+    name: SickChill
+    description: A TV show manager that tracks series, searches indexers, hands downloads to a client and renames finished episodes. Configuration lives in a named volume. This uses the LinuxServer.io image.
+    icon: music-notes
+    category: Media
+    documentation_url: https://docs.linuxserver.io/images/docker-sickchill/
+    source_repo: https://github.com/SickChill/sickchill
+    license: GPL-3.0-only
+    license_class: copyleft
+    license_url: https://github.com/SickChill/sickchill/blob/master/LICENSE.md
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open Config, then General, and set a web interface username and password before you share the address.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: TZ
+          label: Time zone
+          description: IANA time zone for dates and logs.
+          default: Etc/UTC
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: sickchill
+          port: 8081
+          description: Public address of SickChill.
+    healthcheck:
+        service: sickchill
+        port: 8081
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

@@ -350,6 +350,7 @@ func (rt *Router) auditRelease(ctx context.Context, a store.DeployApproval, deci
 // environment that needs more than one approver.
 func (rt *Router) withApproverCounts(ctx context.Context, a store.DeployApproval) deployApprovalResource {
 	res := toDeployApprovalResource(a)
+	res.Vulnerabilities = rt.approvalVulnReport(ctx, a)
 	vs, ok := rt.approvalVotes()
 	if !ok || a.Status != store.DeployApprovalStatusPending {
 		return res

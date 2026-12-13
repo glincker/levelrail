@@ -1,0 +1,65 @@
+---
+title: "Self-host Wishlist with Docker"
+sidebarTitle: "Wishlist"
+description: "A self-hosted wishlist app for families and friends. Users add items with links and prices, and others can reserve gifts without the owner seeing. Runs in one container with SQLite and stores image uploads in a volume. The first account becomes the admin."
+"og:url": "https://docs.levelrail.com/self-host/wishlist"
+---
+
+A self-hosted wishlist app for families and friends. Users add items with links and prices, and others can reserve gifts without the owner seeing. Runs in one container with SQLite and stores image uploads in a volume. The first account becomes the admin.
+
+This page describes the Levelrail template for Wishlist (Applications). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/cmintey/wishlist.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `wishlist` | `ghcr.io/cmintey/wishlist:v0.70.0` | 3280 | `uploads -&#62; /usr/src/app/uploads`<br />`data -&#62; /usr/src/app/data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `wishlist` | `ORIGIN` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`wishlist`): data, uploads.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Wishlist with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Wishlist. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy wishlist --name my-wishlist
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Applications templates
+
+- [Budibase](/self-host/budibase)
+- [Cleanuparr](/self-host/cleanuparr)
+- [Cockpit CMS](/self-host/cockpit-cms)
+- [Deluge](/self-host/deluge)
+- [Domoticz](/self-host/domoticz)
+
+All templates are listed in the [self-host gallery](/self-host).

@@ -63,7 +63,13 @@ describe('NavTabStrip', () => {
 
   it('shows sibling pages and marks the current one', () => {
     renderAt('/variables')
-    expect(labels()).toEqual(['Apps', 'Variables', 'Sources', 'Tags'])
+    expect(labels()).toEqual([
+      'Apps',
+      'Variables',
+      'Sources',
+      'Git write-back',
+      'Tags',
+    ])
     expect(current()).toEqual(['Variables'])
   })
 

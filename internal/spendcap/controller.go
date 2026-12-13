@@ -245,11 +245,16 @@ func (c *Controller) Status(ctx context.Context, app string) (Status, error) {
 	}
 	u := usage[app]
 	ev := Evaluate(cp, u)
+	// The next tick has not applied a new or changed cap yet; judge by the mode it will apply.
+	enforced := st.Enforced
+	if want := enforcedValue(ev.Desired); want != st.Enforced {
+		enforced = want
+	}
 	return Status{
 		Cap: cp, Period: Period(now), EgressBytes: u.EgressBytes, Cost: u.Cost,
 		EgressPct: ev.EgressPct, CostPct: ev.CostPct, Pct: ev.Pct,
 		Enforced: orNone(st.Enforced), ResetsAt: NextPeriodStart(now),
-		Condition: Conditions(cp, ev, st.Enforced, st.Nudged),
+		Condition: Conditions(cp, ev, enforced, st.Nudged),
 	}, nil
 }
 

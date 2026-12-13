@@ -15,7 +15,7 @@ Plugins run third-party code on your server, next to a control plane that holds 
 
 - It runs in a container with a read-only root filesystem, every Linux capability dropped, no new privileges, a process limit and memory and CPU limits. It runs as an unprivileged user and never gets the Docker socket.
 - Its only mount is a private socket directory. It has no access to the control plane database, the master key, your apps' files or other plugins.
-- With no declared outbound hosts it has no network at all. With declared hosts it joins a dedicated network that is separate from your apps, with container to container traffic switched off on a newly created network. By default (`APP_PLUGIN_EGRESS_MODE=open`) the declared hosts are shown at approval but not enforced per host, so treat such a plugin as able to reach the internet, and the dashboard says so. With `APP_PLUGIN_EGRESS_MODE=proxy` the network has no gateway and the plugin can only reach its declared hosts through an allowlisting proxy sidecar; see [Restricting plugin egress](#restricting-plugin-egress).
+- With no declared outbound hosts it has no network at all. With declared hosts it joins a dedicated network that is separate from your apps, with container to container traffic switched off on a newly created network. By default the declared hosts are enforced per host (setting `plugins.egress_mode`, default `proxy`). Only an explicit `open` (the setting, or `APP_PLUGIN_EGRESS_MODE=open` as the starting value) shows the hosts at approval without enforcing them, and then the dashboard says so and the plugin can reach the internet. In proxy mode the network has no gateway and the plugin can only reach its declared hosts through an allowlisting proxy sidecar; see [Restricting plugin egress](#restricting-plugin-egress).
 - It receives only the event being delivered, its own non-secret config, and the credential for that one call. The control plane sends the credential with each call and never stores it in the plugin. A plugin must not persist or log it.
 - It receives alert text under the `read` ability. Log excerpts reach it only if you also approved `read:sensitive`.
 - A broken plugin cannot block alerting: calls have a timeout, a concurrency limit and a circuit breaker, and a failing plugin is restarted with backoff.
@@ -195,23 +195,23 @@ levelrail-cli plugins marketplace sources add --url https://plugins.example.com/
 - More UI extension points. Plugins can add panels and CLI commands, but not whole pages or forms yet.
 - Auto-update. Upgrades are an explicit operator action.
 - CDN providers and other kinds, Route53 as a DNS plugin, and plugins on remote nodes.
-- Per-host network enforcement and a supply chain scan of the plugin image.
+- A supply chain scan of the plugin image.
 - Rootless Docker uid mapping for the socket directory.
 
 ## Restricting plugin egress
 
-Set `APP_PLUGIN_EGRESS_MODE=proxy` to enforce declared hosts. The control plane then runs a small proxy container (the same image, started as `plugin-egress`) and gives every plugin with declared hosts a private network that has no route out. Each plugin gets its own proxy credential and can reach only the hosts in its approved list, on port 443 unless the entry names a port. Names are resolved by the proxy and any internal, loopback, link-local or metadata address is refused even if the name points to it.
+Declared hosts are enforced by default (`plugins.egress_mode` is `proxy`; change it live in Settings, the API or `settings set`). An install that sets `APP_PLUGIN_EGRESS_MODE=open` keeps open until the setting is changed; one that sets nothing now enforces. The control plane then runs a small proxy container (the same image, started as `plugin-egress`) and gives every plugin with declared hosts a private network that has no route out. Each plugin gets its own proxy credential and can reach only the hosts in its approved list, on port 443 unless the entry names a port. Names are resolved by the proxy and any internal, loopback, link-local or metadata address is refused even if the name points to it.
 
 - Set `APP_PLUGIN_EGRESS_IMAGE` to the image that runs the proxy. Release builds default to the matching `ghcr.io/glincker/levelrail` tag; a development build must set it.
 - Fail closed: if the proxy is down or its image is missing, plugins that need the network stay stopped with the reason shown in their last error. They never fall back to the open network.
-- Switching to proxy mode replaces the plugin network once, so plugins with declared hosts restart.
+- Switching between modes replaces the plugin network once, so plugins with declared hosts restart.
 - Plugins must use their HTTP client's default proxy handling. A plugin that opens raw sockets, or ignores `HTTPS_PROXY`, cannot reach the network in proxy mode.
 - Refused requests are logged by the proxy (plugin, host, port, reason, no payload) and counted per plugin and reason.
 
 ### What each mode enforces
 
-- `open` (default): declared hosts are shown at approval but are not enforced. A plugin with declared hosts shares a network with a gateway and can reach the internet. No sidecar runs, so there are no denial counts.
-- `proxy`: the plugin network has no gateway. Every outbound request goes through the sidecar, which allows only the plugin's approved hosts (and ports), resolves names itself and refuses internal, loopback, link-local and metadata addresses. A plugin with no declared hosts has no network in either mode.
+- `open` (explicit opt out): declared hosts are shown at approval but are not enforced. A plugin with declared hosts shares a network with a gateway and can reach the internet. No sidecar runs, so there are no denial counts.
+- `proxy` (default): the plugin network has no gateway. Every outbound request goes through the sidecar, which allows only the plugin's approved hosts (and ports), resolves names itself and refuses internal, loopback, link-local and metadata addresses. A plugin with no declared hosts has no network in either mode.
 
 ### Reading denial counts
 

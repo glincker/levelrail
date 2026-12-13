@@ -60,7 +60,7 @@ func (rt *Router) refuseIfEmergencyLocked(w http.ResponseWriter, r *http.Request
 // internalTokenKept names the short-lived tokens the control plane mints for itself; a lock must not
 // break them. Everything else without an owner (CI exchange tokens, scrape tokens) is revoked.
 func internalTokenKept(t tokenResource) bool {
-	return t.Name == AIAssistantTokenName || t.Name == stackDriftTokenName || strings.HasPrefix(t.Name, stackSyncActorPrefix)
+	return t.Name == AIAssistantTokenName || t.Name == stackDriftTokenName || t.Name == iacDriftTokenName || strings.HasPrefix(t.Name, stackSyncActorPrefix)
 }
 
 type emergencyLockRequest struct {

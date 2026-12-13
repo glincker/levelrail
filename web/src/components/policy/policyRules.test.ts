@@ -9,6 +9,7 @@ const NEW_RULES = [
   'require_resource_limits',
   'require_image_signature',
   'require_recent_backup',
+  'require_proven_restore',
 ] as const
 
 describe('image and limit policy rules', () => {

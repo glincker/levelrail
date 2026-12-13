@@ -64,7 +64,7 @@ func formEndpointPath(app, name string) string {
 type formsBase struct{ URL, Source string }
 
 // formsBase picks the origin public posts should target: the app's own https domain, else
-// the configured dashboard URL, else this request's host (flagged local, it may be a bare IP).
+// the configured dashboard URL, else the control plane primary domain, else this request's host (flagged local, it may be a bare IP).
 func (rt *Router) formsBase(r *http.Request, app string) formsBase {
 	if svc, err := rt.apps.GetDesiredService(r.Context(), app); err == nil && svc != nil {
 		for _, d := range svc.Domains {
@@ -75,6 +75,11 @@ func (rt *Router) formsBase(r *http.Request, app string) formsBase {
 	}
 	if base := rt.dashboardURL(); base != "" {
 		return formsBase{URL: strings.TrimRight(base, "/"), Source: endpointSourcePublicURL}
+	}
+	if rt.ingressSettings != nil {
+		if base, err := rt.controlPlaneBaseURL(r.Context()); err == nil && base != "" {
+			return formsBase{URL: strings.TrimRight(base, "/"), Source: endpointSourcePublicURL}
+		}
 	}
 	scheme := "https://"
 	if host := strings.Split(r.Host, ":")[0]; host == "localhost" || host == "127.0.0.1" {

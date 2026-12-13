@@ -54,6 +54,18 @@
     "rerun": "Reexecução",
     "payloadValue": "{{size}} ({{type}}), disponível para os jobs como PIPELINE_WEBHOOK_PAYLOAD, nunca executado"
   },
+  "report": {
+    "reported": "Reportado ao {{provider}}",
+    "reportedState": "Reportado ao {{provider}} ({{state}})",
+    "notReported": "Não reportado ao {{provider}}",
+    "providerFallback": "o provedor git",
+    "state": {
+      "pending": "pendente",
+      "success": "sucesso",
+      "failure": "falha",
+      "error": "erro"
+    }
+  },
   "failure": {
     "title": "Por que esta execução falhou",
     "job": "O job {{job}} falhou",
@@ -85,7 +97,7 @@
     "enable": "Criar webhook",
     "enabled": "Ativado",
     "hmac": "Exigir uma assinatura",
-    "hmacHint": "Quem chama assina o corpo com HMAC SHA-256 e o envia como X-Hub-Signature-256, como o GitHub.",
+    "hmacHint": "Quem chama assina o corpo com HMAC SHA-256 e o envia como X-Hub-Signature-256, como o GitHub. O X-Gitea-Signature do Gitea e o token secreto do GitLab também funcionam, então webhooks de push do GitHub, GitLab e Gitea podem apontar direto para cá.",
     "url": "URL do webhook",
     "token": "Token da URL",
     "secret": "Segredo de assinatura",
@@ -114,7 +126,8 @@
       "received": "Recebido",
       "started": "Iniciou uma execução",
       "rejected": "Rejeitado",
-      "failed": "Falhou"
+      "failed": "Falhou",
+      "skipped": "Ignorado"
     }
   },
   "templates": {
@@ -155,7 +168,12 @@
     },
     "applied": "Pipeline atualizado.",
     "startedRun": "Nova execução iniciada.",
-    "job": "Job {{job}}"
+    "job": "Job {{job}}",
+    "request": {
+      "button": "Preparar pedido de correção",
+      "copied": "Pedido copiado. Entregue ao seu agente.",
+      "copyFailed": "O pedido está pronto, mas não foi possível copiá-lo."
+    }
   },
   "insights": {
     "title": "Confiabilidade e tempo",
@@ -172,7 +190,15 @@
     "diffTitle": "Última execução comparada à última que passou totalmente",
     "before": "Antes",
     "now": "Agora",
-    "change": "Mudança"
+    "change": "Mudança",
+    "trendTitle": "Duração da execução",
+    "trendLabel": "Duração das últimas {{count}} execuções, da mais antiga para a mais recente. Barras vermelhas falharam.",
+    "trendSlower": "A última execução está {{percent}}% mais lenta que a mediana",
+    "trendFaster": "A última execução está {{percent}}% mais rápida que a mediana",
+    "runCost": "Custo estimado: {{cost}} ({{minutes}} min de computacao)",
+    "costTrend": "Custo estimado destas execucoes: {{cost}} a {{rate}} por minuto de computacao",
+    "stepsTitle": "Etapas que falharam ou são instáveis",
+    "step": "Etapa"
   },
   "holdGate": {
     "body": "Nada foi executado e nenhum segredo foi lido. Aprove somente se você revisou as alterações do pull request.",
@@ -187,6 +213,8 @@
   },
   "runView": {
     "jobsLabel": "Jobs",
+    "environment": "Ambiente {{name}}",
+    "heldForApproval": "Aguardando aprovação",
     "stage": "Estágio {{stage}}",
     "node": "Nó {{node}}",
     "nodeWhy": "Nó {{node}}: {{why}}",
@@ -288,7 +316,10 @@
     "errored": "{{value}} erros",
     "skipped": "{{value}} ignorados",
     "truncated": "Estes resultados estão incompletos porque um limite do relatório foi atingido.",
-    "noDetail": "Nenhuma mensagem de falha foi guardada."
+    "noDetail": "Nenhuma mensagem de falha foi guardada.",
+    "coverage": "Cobertura",
+    "coverageLines": "{{covered}} de {{total}} linhas",
+    "coverageBranches": "Ramificações {{value}}%"
   },
   "testHistory": {
     "title": "Histórico de testes: {{name}}",
@@ -321,5 +352,14 @@
       "errored": "Erro",
       "skipped": "Ignorado"
     }
+  },
+  "definitionGraph": {
+    "title": "Grafo de jobs",
+    "description": "Visao somente leitura dos jobs deste arquivo e do que cada um precisa. Edite o YAML acima para alterar.",
+    "needs": "Precisa de",
+    "noDeps": "Sem dependencias",
+    "stage": "Etapa",
+    "steps": "Passos",
+    "empty": "Adicione um job para ver o grafo."
   }
 }

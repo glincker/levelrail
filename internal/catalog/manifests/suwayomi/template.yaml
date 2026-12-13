@@ -1,0 +1,30 @@
+id: suwayomi
+name: Suwayomi
+description: A self-hosted manga reader and library server with extension sources, downloads and a web reader. Settings, the library and downloads live in one named volume. It starts without a login, so turn on Levelrail sign-in (sign-in required) for its domain before you expose it.
+icon: book
+category: Media
+documentation_url: https://github.com/Suwayomi/Suwayomi-Server-docker
+source_repo: https://github.com/Suwayomi/Suwayomi-Server
+license: MPL-2.0
+license_class: copyleft
+license_url: https://github.com/Suwayomi/Suwayomi-Server/blob/master/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 1073741824
+first_run:
+  - Turn on Levelrail sign-in (sign-in required) for its domain before you share the address, then optionally enable an authentication mode under Settings, Server.
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for dates and logs.
+    default: Etc/UTC
+domains:
+  - service: suwayomi
+    port: 4567
+    description: Public address of Suwayomi.
+healthcheck:
+  service: suwayomi
+  port: 4567
+  path: /

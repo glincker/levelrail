@@ -1,0 +1,30 @@
+id: sickchill
+name: SickChill
+description: A TV show manager that tracks series, searches indexers, hands downloads to a client and renames finished episodes. Configuration lives in a named volume. This uses the LinuxServer.io image.
+icon: music-notes
+category: Media
+documentation_url: https://docs.linuxserver.io/images/docker-sickchill/
+source_repo: https://github.com/SickChill/sickchill
+license: GPL-3.0-only
+license_class: copyleft
+license_url: https://github.com/SickChill/sickchill/blob/master/LICENSE.md
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - Open Config, then General, and set a web interface username and password before you share the address.
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for dates and logs.
+    default: Etc/UTC
+domains:
+  - service: sickchill
+    port: 8081
+    description: Public address of SickChill.
+healthcheck:
+  service: sickchill
+  port: 8081
+  path: /

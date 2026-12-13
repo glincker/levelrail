@@ -63,10 +63,18 @@ export function MoveToEnvironmentDialog({
   const resolvedTarget =
     targetEnvironmentId === NO_ENVIRONMENT_VALUE ? '' : targetEnvironmentId
   const isNoop = (currentEnvironmentId ?? '') === resolvedTarget
+  // A protected target needs an explicit confirm, the same gate the CLI asks for.
+  const targetProtected = environments.some(
+    (e) => e.id === resolvedTarget && e.protected,
+  )
 
   function handleMove() {
     setAppEnvironment.mutate(
-      { name: appName, environmentId: resolvedTarget },
+      {
+        name: appName,
+        environmentId: resolvedTarget,
+        confirm: targetProtected,
+      },
       {
         onSuccess: () => {
           setOpen(false)
@@ -141,6 +149,17 @@ export function MoveToEnvironmentDialog({
           </div>
         )}
 
+        {targetProtected ? (
+          <p className="flex items-start gap-1.5 text-sm text-foreground">
+            <TriangleAlertGlassIcon
+              className="mt-0.5 size-6 shrink-0 text-tone-warning"
+              aria-hidden="true"
+            />
+            This environment is protected. Saving confirms tagging {appName}{' '}
+            into it.
+          </p>
+        ) : null}
+
         {setAppEnvironment.isError ? (
           <p className="flex items-start gap-1.5 text-sm text-destructive">
             <TriangleAlertGlassIcon
@@ -171,7 +190,11 @@ export function MoveToEnvironmentDialog({
             }
             onClick={handleMove}
           >
-            {setAppEnvironment.isPending ? 'Saving...' : 'Save'}
+            {setAppEnvironment.isPending
+              ? 'Saving...'
+              : targetProtected
+                ? 'Confirm and save'
+                : 'Save'}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -25,6 +25,27 @@ Many readiness and doctor findings come with a one-click or guided fix: see [Fix
 
 Every reconcile pass writes a status condition with a reason, so `apps status` usually names the problem directly. The dashboard shows the same data on the app's Overview page and on the [Status page](/status-page) (`/status`, with a badge in the sidebar). `attention` and the Status page list failing apps, offline nodes, expired or expiring certificates, and doctor warnings or failures, critical first. The CLI exits 1 when any item is critical. A node listed as offline has a connection history: `levelrail-cli nodes events <id>`.
 
+## Find it by what you see
+
+| What you see | Likely area | Go to |
+| --- | --- | --- |
+| A deploy is stuck or failed | Apps and deploys | [My deploy is stuck or failed](#my-deploy-is-stuck-or-failed) |
+| An app restarts over and over | Apps and deploys | [CrashLoopBackOff](#an-app-shows-crashloopbackoff) |
+| You upgraded and want to go back | Upgrades | [I upgraded and want to go back](#i-upgraded-and-want-to-go-back) |
+| A rollback target is missing | Upgrades | [A rollback target is missing](#a-rollback-target-is-missing) |
+| A database refuses connections | Databases | [A managed database won't accept connections](#a-managed-database-won-t-accept-connections) |
+| You cannot log in or the session drops | Login | [I can't log in](#i-can-t-log-in-or-my-session-keeps-dropping) |
+| Invite or reset emails have a link with no host | Login | [Emails with no host](#invite-or-password-reset-emails-contain-a-link-with-no-host) |
+| The browser warns about the certificate | Domains and TLS | [TLS certificate won't issue](#tls-certificate-won-t-issue) |
+| The domain does not resolve or the DNS check stays red | Domains and TLS | [My domain won't resolve](#my-domain-won-t-resolve-or-the-setup-wizard-s-dns-check-stay) |
+| A 502 or 504 from your domain | Domains and ingress | [Requests time out or return 502](/domains-and-ingress) |
+| Port 80 or 443 is taken | Ports | [Port 80 or 443 is already in use](#port-80-or-443-is-already-in-use) |
+| Ports are open on the server but unreachable | Ports | [Blocked by a firewall](#ports-80-443-are-open-on-the-server-but-blocked-by-a-firewal) |
+| `docker: permission denied` | Server | [Docker permission denied](#docker-permission-denied-when-the-control-plane-starts) |
+| The data directory is not writable | Server | [Data directory](#the-data-directory-isn-t-writable) |
+| A node is offline or will not enroll | Nodes | [A node shows offline](#a-node-shows-offline-or-won-t-enroll) |
+| A red "Can't reach the control plane" banner | Dashboard | [The banner](#can-t-reach-the-control-plane-banner) |
+
 ## Apps and deploys
 
 <AccordionGroup>
@@ -358,6 +379,18 @@ sudo rm -rf /usr/local/bin/levelrail.releases
 ```
 
 Adjust the paths if you set `LEVELRAIL_INSTALL_DIR`, `LEVELRAIL_COSIGN_BIN` or `LEVELRAIL_RELEASES_DIR`. Skip the `cosign` line if anything else on the host uses it.
+
+## What to send in a bug report
+
+Run these on the server and paste the output:
+
+```bash
+levelrail-cli doctor
+levelrail-cli attention
+journalctl -u levelrail -n 100 --no-pager
+```
+
+Remove tokens, passwords, API keys and anything from `master.key` before you post. Never attach `master.key` itself.
 
 ## Still stuck?
 

@@ -78,7 +78,7 @@ Omit `node_id` at creation to let the control plane pick a node, or pass it to c
 
 ### What happens when you create a database
 
-The dashboard (and `levelrail-cli databases create --wait`) shows each step. `levelrail-cli databases status <name>` prints the latest attempt, and the API serves it at `GET /api/v1/databases/{name}/provision` (live stream at `.../provision/stream`).
+`levelrail-cli databases create` waits for the database to be ready and prints each step; `--no-wait` returns right after it is recorded, and the wait follows `APP_CLI_PROVISION_POLL_INTERVAL` and `APP_CLI_PROVISION_WAIT_TIMEOUT`. The dashboard shows each step too. `levelrail-cli databases status <name>` prints the latest attempt, and the API serves it at `GET /api/v1/databases/{name}/provision` (live stream at `.../provision/stream`).
 
 1. Request accepted: the database is saved and queued.
 2. Check Docker: the node must answer. If it does not, the step fails with a Re-check Docker action.

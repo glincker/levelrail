@@ -661,6 +661,8 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/builds/{id}/retry | AbilityDeploy | handleRetryBuild |
 | GET | /api/v1/apps/{name}/pipeline-runs/{id}/fixes | AbilityRead | handleListPipelineRunFixes |
 | POST | /api/v1/apps/{name}/pipeline-runs/{id}/fixes/apply | AbilityDeploy | handleApplyPipelineRunFix |
+| GET | /api/v1/apps/{name}/pipeline-runs/{id}/fix-request | AbilityRead | handleGetPipelineRunFixRequest |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/fix-request | AbilityDeploy | handleProposePipelineRunFix |
 | GET | /api/v1/apps/{name}/pipelines/{pname}/insights | AbilityRead | handlePipelineInsights |
 | GET | /api/v1/apps/{name}/build-speed | AbilityRead | handleBuildSpeed |
 | GET | /api/v1/apps/{name}/ci/workflow | AbilityRead | handleGetCIWorkflow |
@@ -943,6 +945,17 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/guest-links | AbilityRoot | handleListGuestLinks |
 | POST | /api/v1/apps/{name}/guest-links | AbilityRoot | handleCreateGuestLink |
 | DELETE | /api/v1/apps/{name}/guest-links/{id} | AbilityRoot | handleRevokeGuestLink |
+| GET | /api/v1/apps/{name}/credential-brokers | AbilityRead | handleListAppBrokers |
+| PUT | /api/v1/apps/{name}/credential-brokers | AbilityWriteSensitive | handleSetAppBroker |
+| DELETE | /api/v1/apps/{name}/credential-brokers/{route} | AbilityWriteSensitive | handleDeleteAppBroker |
+| GET | /api/v1/apps/{name}/restore-proof | AbilityRead | handleAppRestoreProof |
+| GET | /api/v1/git/repos/{owner}/{repo}/file | AbilityReadSensitive | handleGitFileGet |
+| GET | /api/v1/git/repos/{owner}/{repo}/tree | AbilityReadSensitive | handleGitTree |
+| POST | /api/v1/git/repos/{owner}/{repo}/commits | AbilityWriteSensitive | handleGitCommit |
+| POST | /api/v1/git/repos/{owner}/{repo}/pulls | AbilityWriteSensitive | handleGitPullOpen |
+| GET | /api/v1/git/repos/{owner}/{repo}/author | AbilityReadSensitive | handleGitAuthor |
+| POST | /api/v1/apps/{name}/iac/export | AbilityWriteSensitive | handleAppIaCGitExport |
+| DELETE | /api/v1/apps/{name}/budget/override | AbilityRoot | handleSpendOverrideRevoke |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1313,6 +1326,15 @@ Endpoints for:
 | DELETE | /api/v1/projects/{id}/restore-points/{pointId} | AbilityWriteSensitive | handleDeleteRestorePoint |
 | GET | /api/v1/projects/{id}/restore-schedule | AbilityRead | handleGetRestoreSchedule |
 | PUT | /api/v1/projects/{id}/restore-schedule | AbilityWriteSensitive | handlePutRestoreSchedule |
+| GET | /api/v1/projects/{id}/artifact-retention | AbilityRead | handleGetArtifactRetention |
+| PUT | /api/v1/projects/{id}/artifact-retention | AbilityWrite | handleSetArtifactRetention |
+| DELETE | /api/v1/projects/{id}/artifact-retention | AbilityWrite | handleDeleteArtifactRetention |
+| GET | /api/v1/projects/{id}/pipelines | AbilityRead | handleListProjectPipelines |
+| GET | /api/v1/projects/{id}/pipelines/{pname} | AbilityRead | handleGetProjectPipeline |
+| PUT | /api/v1/projects/{id}/pipelines/{pname} | AbilityWrite | handlePutProjectPipeline |
+| DELETE | /api/v1/projects/{id}/pipelines/{pname} | AbilityWrite | handleDeleteProjectPipeline |
+| POST | /api/v1/projects/{id}/pipelines/{pname}/apply | AbilityDeploy | handleApplyProjectPipeline |
+| POST | /api/v1/projects/{id}/environments/ladder | AbilityWrite | handleCreateEnvironmentLadder |
 
 ## Nodes
 
@@ -3045,6 +3067,10 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/agents/{id}/budget | Session | handlePutAgentBudget |
 | GET | /api/v1/doctor/host-readiness | AbilityRoot | handleDoctorHostReadiness |
 | GET | /api/v1/unused-report | AbilityRead | handleUnusedReport |
+| GET | /api/v1/agents/{id}/timeline | Session | handleGetAgentTimeline |
+| POST | /api/v1/pipelines/graph | AbilityRead | handlePipelineGraph |
+| GET | /api/v1/pipelines/cache-volumes | AbilityRead | handleListPipelineCacheVolumes |
+| POST | /api/v1/pipelines/cache-volumes/prune | AbilityRoot | handlePrunePipelineCacheVolumes |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

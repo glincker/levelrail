@@ -187,12 +187,16 @@ export function createResources(op: Bind) {
       appEgressLog: op("handleAppEgressLog"),
       /** App Egress Report Requires `read`. GET /api/v1/apps/{name}/egress-report */
       appEgressReport: op("handleAppEgressReport"),
+      /** Exports one app as declarative documents, shows how the repository copy differs from live state, and commit... Requires `write:sensitive`. POST /api/v1/apps/{name}/iac/export */
+      appIaCGitExport: op("handleAppIaCGitExport"),
       /** App Listening Ports Requires `read`. GET /api/v1/apps/{name}/listening-ports */
       appListeningPorts: op("handleAppListeningPorts"),
       /** Read-only resource right-sizing suggestion (resource_recommendation.go): synthesizes the app's historical C... Requires `read`. GET /api/v1/apps/{name}/resource-recommendation */
       appResourceRecommendation: op("handleAppResourceRecommendation"),
       /** Returns every app in one call, so the dashboard avoids per-app fetches. Requires `read`. GET /api/v1/apps/resource-usage */
       appResourceUsage: op("handleAppResourceUsage"),
+      /** Restore proof of one app: newest passed restore drill of each volume and database. Requires `read`. GET /api/v1/apps/{name}/restore-proof */
+      appRestoreProof: op("handleAppRestoreProof"),
       /** App Restore To Node Requires `write:sensitive`. POST /api/v1/apps/{name}/restore-to-node */
       appRestoreToNode: op("handleAppRestoreToNode"),
       /** App Sleep History Requires `read`. GET /api/v1/apps/{name}/sleep/history */
@@ -385,6 +389,8 @@ export function createResources(op: Bind) {
       deleteAppBinding: op("handleDeleteAppBinding"),
       /** Deletes by opaque id, since branch names may contain '/'. Requires `write`. DELETE /api/v1/apps/{name}/branch-env/{id} */
       deleteAppBranchEnv: op("handleDeleteAppBranchEnv"),
+      /** Removes one credential broker route, restoring plain behavior for that upstream. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/credential-brokers/{route} */
+      deleteAppBroker: op("handleDeleteAppBroker"),
       /** Idempotent: removing an already-removed connection is not an error. Requires `write`. DELETE /api/v1/apps/{name}/connections/{env_var} */
       deleteAppConnection: op("handleDeleteAppConnection"),
       /** Delete App Context Requires `write`. DELETE /api/v1/apps/{name}/contexts */
@@ -729,6 +735,8 @@ export function createResources(op: Bind) {
       getPipeline: op("handleGetPipeline"),
       /** Get Pipeline Run Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id} */
       getPipelineRun: op("handleGetPipelineRun"),
+      /** Handles GET .../pipeline-runs/{id}/fix-request. Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id}/fix-request */
+      getPipelineRunFixRequest: op("handleGetPipelineRunFixRequest"),
       /** Handles GET .../pipeline-cache. Requires `read`. GET /api/v1/apps/{name}/pipeline-cache */
       getPipelineStepCache: op("handleGetPipelineStepCache"),
       /** Get Pipeline Sync Requires `read`. GET /api/v1/apps/{name}/pipeline-sync */
@@ -839,6 +847,8 @@ export function createResources(op: Bind) {
       listAppBindings: op("handleListAppBindings"),
       /** Branch-scoped env var overrides (apps_branch_env.go): a narrower, pattern-matched sibling of PUT/DELETE ...... Requires `read`. GET /api/v1/apps/{name}/branch-env */
       listAppBranchEnv: op("handleListAppBranchEnv"),
+      /** Credential broker routes: AbilityWriteSensitive, they decide which upstream receives a stored secret. Requires `read`. GET /api/v1/apps/{name}/credential-brokers */
+      listAppBrokers: op("handleListAppBrokers"),
       /** List App Buckets Requires `read`. GET /api/v1/apps/{name}/buckets */
       listAppBuckets: op("handleListAppBuckets"),
       /** Multi-connection app-to-database (apps_connections.go): the DatabaseEnv-map-backed sibling of PUT/DELETE ..... Requires `read`. GET /api/v1/apps/{name}/connections */
@@ -1043,6 +1053,8 @@ export function createResources(op: Bind) {
       promotePreview: op("handlePromotePreview"),
       /** Promote Split Requires `deploy`. POST /api/v1/apps/{name}/split/promote */
       promoteSplit: op("handlePromoteSplit"),
+      /** Handles POST .../pipeline-runs/{id}/fix-request: it assembles and stores the fix request of a failed run fo... Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/fix-request */
+      proposePipelineRunFix: op("handleProposePipelineRunFix"),
       /** Prune Preview Requires `write`. POST /api/v1/apps/{name}/preview/prune */
       prunePreview: op("handlePrunePreview"),
       /** 404s identically for unknown apps and disabled badges, so probers cannot tell them apart. GET /api/v1/apps/{name}/badge.svg */
@@ -1219,6 +1231,8 @@ export function createResources(op: Bind) {
       setAppAutoHost: op("handleSetAppAutoHost"),
       /** Branch-scoped env wins over the app's own env and unscoped preview overrides, and applies only when a previ... Requires `write:sensitive`. POST /api/v1/apps/{name}/branch-env */
       setAppBranchEnv: op("handleSetAppBranchEnv"),
+      /** Adds or replaces one credential broker route after the upstream and header pass the decider. Requires `write:sensitive`. PUT /api/v1/apps/{name}/credential-brokers */
+      setAppBroker: op("handleSetAppBroker"),
       /** An app's CPU and memory cap decides how much of the host its builds can take, so root only. Requires `root`. PUT /api/v1/apps/{name}/build-limits */
       setAppBuildLimits: op("handleSetAppBuildLimits"),
       /** Choosing where an app builds changes where its source and secrets are read, so deploy rights on the app. Requires `deploy`. PUT /api/v1/apps/{name}/build-runner */
@@ -1409,6 +1423,8 @@ export function createResources(op: Bind) {
       spendCapResume: op("handleSpendCapResume"),
       /** Spend Override Requires `root`. POST /api/v1/apps/{name}/budget/override */
       spendOverride: op("handleSpendOverride"),
+      /** Ends every deploy override of an app early. Requires `root`. DELETE /api/v1/apps/{name}/budget/override */
+      spendOverrideRevoke: op("handleSpendOverrideRevoke"),
       /** Starts a stopped app. Requires `deploy`. POST /api/v1/apps/{name}/compose/services/{service}/start */
       startApp: op("handleStartApp"),
       /** Starts a stopped app. Requires `deploy`. POST /api/v1/apps/{name}/start */

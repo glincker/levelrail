@@ -1,0 +1,41 @@
+name: build
+on:
+  push:
+    branches: [main]
+env:
+  LOG_LEVEL: info
+jobs:
+  lint:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci && npm run lint
+  test:
+    runs-on: [self-hosted, linux, gpu]
+    needs: lint
+    strategy:
+      matrix:
+        shard: [1, 2]
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: test
+        run: npm test -- --shard=${{ matrix.shard }}
+        env:
+          DB_HOST: db
+  gpu:
+    runs-on: [self-hosted, Linux, GPU]
+    steps:
+      - run: nvidia-smi
+  windows:
+    runs-on: [self-hosted, windows]
+    steps:
+      - run: echo hi

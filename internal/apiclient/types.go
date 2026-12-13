@@ -498,6 +498,8 @@ type DeployApprovalResource struct {
 	DecidedAt         string `json:"decided_at,omitempty"`
 	ApprovalsRequired int    `json:"approvals_required,omitempty"`
 	ApprovalsReceived int    `json:"approvals_received,omitempty"`
+	// Vulnerabilities is why the vulnerability gate held a promote for review.
+	Vulnerabilities *PromoteVuln `json:"vulnerabilities,omitempty"`
 }
 
 // DeployApprovalListResult mirrors internal/api's
@@ -1458,6 +1460,19 @@ type PromotePreviewResource struct {
 	FreezeReason        string               `json:"freeze_reason,omitempty"`
 	// Soak is set only when a minimum healthy time is configured.
 	Soak *PromoteSoak `json:"soak,omitempty"`
+	// Vulnerabilities is the image's latest finished scan, absent when it has none.
+	Vulnerabilities *PromoteVuln `json:"vulnerabilities,omitempty"`
+}
+
+// PromoteVuln mirrors internal/api's promoteVuln.
+type PromoteVuln struct {
+	Scanner   string     `json:"scanner,omitempty"`
+	Counts    VulnCounts `json:"counts"`
+	Fixable   int        `json:"fixable"`
+	Threshold string     `json:"threshold"`
+	Blocked   bool       `json:"blocked"`
+	Held      bool       `json:"held,omitempty"`
+	Reason    string     `json:"reason,omitempty"`
 }
 
 // PromoteSoak mirrors internal/api's PromoteSoak.
@@ -3328,6 +3343,7 @@ type EnvironmentCloneResultResource struct {
 // assignment.
 type SetAppEnvironmentRequest struct {
 	EnvironmentID string `json:"environment_id"`
+	Confirm       bool   `json:"confirm,omitempty"`
 }
 
 // EnvironmentEnvEntryResource mirrors internal/api's
@@ -4381,6 +4397,7 @@ type ListAuditLogOptions struct {
 	Search     string // case-insensitive substring across actor, ability, method, path, remote addr
 	FailedOnly bool   // only entries with status_code >= 400
 	Agent      string // only entries made with a token labeled with this agent name
+	AgentID    string // only entries made with this agent's tokens
 	Resource   string // "domain:<name>", "zone:<name>" or "app:<name>"
 	Actions    string // comma separated action prefixes, e.g. "dns_record.,domain."
 	Since      string // RFC3339, inclusive lower bound on created_at

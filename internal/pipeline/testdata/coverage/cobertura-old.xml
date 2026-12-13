@@ -1,0 +1,6 @@
+<coverage line-rate="0.5" branch-rate="0">
+  <packages><package name="p"><classes><class name="c" filename="c.py">
+    <methods><method name="m"><lines><line number="1" hits="1"/></lines></method></methods>
+    <lines><line number="1" hits="3"/><line number="2" hits="0"/><line number="3" hits="0"/><line number="4" hits="1"/></lines>
+  </class></classes></package></packages>
+</coverage>

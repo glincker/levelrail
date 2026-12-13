@@ -54,6 +54,7 @@ var toolsetDescriptions = map[string]string{
 	"account":             "Your identity, sessions and personal settings.",
 	"alerts":              "Alert rules, firing alerts, silences and noise review.",
 	"apps":                "App config, env, images, timeline and pending changes.",
+	"git":                 "Read repository files and commit changes to a branch or pull request.",
 	"audit":               "Audit log queries.",
 	"backups":             "Database and volume backups, drills and targets.",
 	"builds":              "Build history, logs and build cache.",

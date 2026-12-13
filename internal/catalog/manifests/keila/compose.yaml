@@ -1,0 +1,42 @@
+services:
+  keila:
+    image: pentacent/keila:0.40.2
+    # init creates the tables and the first admin once, then it is a no-op.
+    entrypoint: ["sh", "-c", "/opt/app/bin/keila eval 'Keila.ReleaseTasks.init()' && exec /opt/app/bin/keila start"]
+    ports: ["4000"]
+    environment:
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      DB_URL: postgres://keila:${DB_PASSWORD}@db/keila
+      URL_HOST: ${SERVICE_FQDN_KEILA:-localhost}
+      URL_SCHEMA: https
+      URL_PORT: "443"
+      KEILA_USER: ${ADMIN_EMAIL}
+      KEILA_PASSWORD: ${ADMIN_PASSWORD}
+      DISABLE_REGISTRATION: "true"
+      MAILER_SMTP_HOST: ${SMTP_HOST}
+      MAILER_SMTP_PORT: ${SMTP_PORT}
+      MAILER_SMTP_FROM_EMAIL: ${SMTP_FROM}
+      MAILER_SMTP_USER: ${SMTP_USER}
+      MAILER_SMTP_PASSWORD: ${SMTP_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:4000/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: keila
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: keila
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keila -d keila"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

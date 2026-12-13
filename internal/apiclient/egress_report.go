@@ -49,6 +49,18 @@ type EgressLog struct {
 	RetentionHours int               `json:"retention_hours"`
 	Message        string            `json:"message,omitempty"`
 	Records        []EgressLogRecord `json:"records"`
+	Denied         []EgressDenial    `json:"denied"`
+}
+
+// EgressDenial is one destination the app egress sidecar dropped.
+type EgressDenial struct {
+	Host      string    `json:"host"`
+	Port      int       `json:"port"`
+	Proto     string    `json:"proto"`
+	Verdict   string    `json:"verdict"`
+	Count     int64     `json:"count"`
+	FirstSeen time.Time `json:"first_seen"`
+	LastSeen  time.Time `json:"last_seen"`
 }
 
 // AppEgressLog calls GET /api/v1/apps/{name}/egress-log. A limit of 0 uses the server default.

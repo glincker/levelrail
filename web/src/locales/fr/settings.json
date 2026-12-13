@@ -617,6 +617,13 @@
       "deviceRemoved": "Appareil de confiance retiré",
       "canApprove": "Peut approuver les connexions",
       "signedInAt": "Connecté",
+      "deviceClass": {
+        "desktop": "Ordinateur",
+        "tablet": "Tablette",
+        "mobile": "Mobile",
+        "cli": "CLI",
+        "api": "API"
+      },
       "networks_one": "{{count}} réseau",
       "networks_other": "{{count}} réseaux",
       "networks_many": "{{count}} réseaux",

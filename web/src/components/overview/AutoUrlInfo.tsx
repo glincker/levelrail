@@ -33,7 +33,7 @@ export function AutoUrlInfo({ appName }: { appName: string }) {
         <InfoGlassIcon className="size-4.5" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 gap-2 text-xs">
-        {beta ? <p>{t('networkProxy:automaticDomain.betaHint')}</p> : null}
+        {beta ? <p>{t('networkProxy:automaticDomain.testHint')}</p> : null}
         {selfSigned ? <p>{t('networkProxy:automaticDomain.tlsNote')}</p> : null}
       </PopoverContent>
     </Popover>

@@ -39,3 +39,29 @@ func TestRun_PipelinesCacheShowAndClear(t *testing.T) {
 		t.Fatalf("calls = %v", calls)
 	}
 }
+
+func TestRun_PipelinesCacheVolumesListAndPrune(t *testing.T) {
+	var calls []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls = append(calls, r.Method+" "+r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodPost {
+			_, _ = w.Write([]byte(`{"dry_run":true,"limit_bytes":100,"total_bytes":300,"removed":[{"name":"t-plcache-a","size_bytes":200}],"freed_bytes":200,"over_bytes":0}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"volumes":[{"name":"t-plcache-a","size_bytes":200,"in_use":false,"created_at":"2026-01-01"}],"total_bytes":200}`))
+	}))
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	if got := run("cli", []string{"pipelines", "cache-volumes", "--api-url", srv.URL}, &stdout, &stderr, envMap()); got != exitOK || !strings.Contains(stdout.String(), "t-plcache-a") {
+		t.Fatalf("list: exit %d %q %q", got, stdout.String(), stderr.String())
+	}
+	stdout.Reset()
+	if got := run("cli", []string{"pipelines", "cache-volumes", "--prune", "--api-url", srv.URL}, &stdout, &stderr, envMap()); got != exitOK || !strings.Contains(stdout.String(), "would remove t-plcache-a") {
+		t.Fatalf("prune: exit %d %q %q", got, stdout.String(), stderr.String())
+	}
+	if strings.Join(calls, "|") != "GET /api/v1/pipelines/cache-volumes|POST /api/v1/pipelines/cache-volumes/prune" {
+		t.Fatalf("calls = %v", calls)
+	}
+}

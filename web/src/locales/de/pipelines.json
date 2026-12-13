@@ -54,6 +54,18 @@
     "rerun": "Wiederholung",
     "payloadValue": "{{size}} ({{type}}), für Jobs als PIPELINE_WEBHOOK_PAYLOAD verfügbar, wird nie ausgeführt"
   },
+  "report": {
+    "reported": "An {{provider}} gemeldet",
+    "reportedState": "An {{provider}} gemeldet ({{state}})",
+    "notReported": "Nicht an {{provider}} gemeldet",
+    "providerFallback": "den Git-Anbieter",
+    "state": {
+      "pending": "ausstehend",
+      "success": "erfolgreich",
+      "failure": "fehlgeschlagen",
+      "error": "Fehler"
+    }
+  },
   "failure": {
     "title": "Warum dieser Lauf fehlgeschlagen ist",
     "job": "Job {{job}} ist fehlgeschlagen",
@@ -85,7 +97,7 @@
     "enable": "Webhook erstellen",
     "enabled": "Aktiviert",
     "hmac": "Signatur verlangen",
-    "hmacHint": "Aufrufer signieren den Body mit HMAC SHA-256 und senden ihn als X-Hub-Signature-256, wie bei GitHub.",
+    "hmacHint": "Aufrufer signieren den Body mit HMAC SHA-256 und senden ihn als X-Hub-Signature-256, wie bei GitHub. Gitea mit X-Gitea-Signature und GitLab mit dem Secret-Token-Header funktionieren ebenfalls, daher können Push-Webhooks von GitHub, GitLab und Gitea direkt hierher zeigen.",
     "url": "Webhook-URL",
     "token": "URL-Token",
     "secret": "Signaturgeheimnis",
@@ -114,7 +126,8 @@
       "received": "Empfangen",
       "started": "Lauf gestartet",
       "rejected": "Abgelehnt",
-      "failed": "Fehlgeschlagen"
+      "failed": "Fehlgeschlagen",
+      "skipped": "Übersprungen"
     }
   },
   "templates": {
@@ -155,7 +168,12 @@
     },
     "applied": "Pipeline aktualisiert.",
     "startedRun": "Neuer Lauf gestartet.",
-    "job": "Job {{job}}"
+    "job": "Job {{job}}",
+    "request": {
+      "button": "Fehleranfrage vorbereiten",
+      "copied": "Fix-Anfrage kopiert. Übergib sie deinem Agenten.",
+      "copyFailed": "Die Fix-Anfrage ist bereit, konnte aber nicht kopiert werden."
+    }
   },
   "insights": {
     "title": "Zuverlässigkeit und Zeiten",
@@ -172,7 +190,15 @@
     "diffTitle": "Neuester Lauf gegenüber dem letzten vollständig erfolgreichen Lauf",
     "before": "Vorher",
     "now": "Jetzt",
-    "change": "Änderung"
+    "change": "Änderung",
+    "trendTitle": "Laufzeit",
+    "trendLabel": "Dauer der letzten {{count}} Läufe, älteste zuerst. Rote Balken sind fehlgeschlagen.",
+    "trendSlower": "Der letzte Lauf ist {{percent}}% langsamer als der Median",
+    "trendFaster": "Der letzte Lauf ist {{percent}}% schneller als der Median",
+    "runCost": "Geschaetzte Kosten: {{cost}} ({{minutes}} Rechenminuten)",
+    "costTrend": "Geschaetzte Kosten dieser Laeufe: {{cost}} bei {{rate}} pro Rechenminute",
+    "stepsTitle": "Fehlgeschlagene oder instabile Schritte",
+    "step": "Schritt"
   },
   "holdGate": {
     "body": "Es lief nichts und es wurde kein Secret gelesen. Genehmigen Sie nur, wenn Sie die Änderungen des Pull Requests geprüft haben.",
@@ -187,6 +213,8 @@
   },
   "runView": {
     "jobsLabel": "Jobs",
+    "environment": "Umgebung {{name}}",
+    "heldForApproval": "Wartet auf Freigabe",
     "stage": "Stage {{stage}}",
     "node": "Knoten {{node}}",
     "nodeWhy": "Knoten {{node}}: {{why}}",
@@ -288,7 +316,10 @@
     "errored": "{{value}} Fehler",
     "skipped": "{{value}} übersprungen",
     "truncated": "Diese Ergebnisse sind unvollständig, weil ein Berichtslimit erreicht wurde.",
-    "noDetail": "Es wurde keine Fehlermeldung gespeichert."
+    "noDetail": "Es wurde keine Fehlermeldung gespeichert.",
+    "coverage": "Abdeckung",
+    "coverageLines": "{{covered}} von {{total}} Zeilen",
+    "coverageBranches": "Zweige {{value}} %"
   },
   "testHistory": {
     "title": "Testverlauf: {{name}}",
@@ -321,5 +352,14 @@
       "errored": "Fehler",
       "skipped": "Übersprungen"
     }
+  },
+  "definitionGraph": {
+    "title": "Job-Graph",
+    "description": "Schreibgeschuetzte Ansicht der Jobs in dieser Datei und ihrer Abhaengigkeiten. Aendere das YAML oben, um sie zu bearbeiten.",
+    "needs": "Benoetigt",
+    "noDeps": "Keine Abhaengigkeiten",
+    "stage": "Stage",
+    "steps": "Schritte",
+    "empty": "Fuege einen Job hinzu, um den Graphen zu sehen."
   }
 }

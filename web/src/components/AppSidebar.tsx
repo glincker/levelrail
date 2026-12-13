@@ -91,7 +91,17 @@ export function AppSidebar() {
 
   // Keep the current page's entry visible in a long sidebar.
   useEffect(() => scheduleScrollActiveNavItem(), [pathname])
-  const { openMobile, isMobile } = useSidebar()
+  const { openMobile, isMobile, isTablet, state, setTabletOpen } = useSidebar()
+  // The tablet overlay closes on navigation and Escape; the outside tap is the scrim.
+  useEffect(() => setTabletOpen(false), [pathname, setTabletOpen])
+  useEffect(() => {
+    if (!isTablet || state !== 'expanded') return undefined
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTabletOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isTablet, state, setTabletOpen])
   useEffect(() => {
     if (!isMobile || !openMobile) return undefined
     return scheduleResetSidebarScroll()

@@ -209,5 +209,62 @@
     },
     "empty": "Rien d'inutilisé pour le moment.",
     "error": "Impossible de charger le rapport des éléments inutilisés."
+  },
+  "disk": {
+    "title": "Disque",
+    "used": "{{used}} utilisés sur {{total}}",
+    "barLabel": "{{used}}% utilisé, {{free}}% libre",
+    "marker": "Le nettoyage démarre sous {{percent}}% libre",
+    "state": {
+      "healthy": "Sain",
+      "soon": "Nettoyage bientôt",
+      "over": "Seuil dépassé"
+    },
+    "line": {
+      "healthy": "{{free}} libres ({{percent}}%). Le nettoyage démarre sous {{threshold}}% libre.",
+      "soon": "{{free}} libres ({{percent}}%), proche du seuil de {{threshold}}%. Le nettoyage va bientôt démarrer.",
+      "over": "Seulement {{percent}}% libre ({{free}}), sous le seuil de {{threshold}}%. Le nettoyage est dû."
+    },
+    "auto": {
+      "title": "Nettoyage automatique",
+      "hint": "Nettoie les données inutilisées quand l'espace libre passe sous la limite",
+      "low": "Démarrer sous (% libre)",
+      "target": "Nettoyer jusqu'à (% libre)",
+      "save": "Enregistrer les limites",
+      "saved": "Limites enregistrées",
+      "saveError": "Enregistrement impossible : {{message}}",
+      "invalid": "Utilisez des entiers : départ entre 1 et 90, objectif au-dessus, jusqu'à 95."
+    },
+    "breakdown": {
+      "title": "Ce que le nettoyage conserve",
+      "mode": {
+        "auto": "Auto",
+        "preview": "Aperçu",
+        "manual": "Manuel"
+      },
+      "reclaimable": "{{size}} récupérables",
+      "stored": "{{size}} stockés",
+      "wouldFree_one": "libérerait {{size}} ({{count}} élément)",
+      "wouldFree_other": "libérerait {{size}} ({{count}} éléments)",
+      "preview": "Aperçu",
+      "clean": "Nettoyer maintenant",
+      "previewError": "Échec de l'aperçu : {{message}}",
+      "cleanError": "Échec du nettoyage : {{message}}",
+      "cleaned": "{{size}} libérés",
+      "confirmTitle": "Nettoyer {{category}} maintenant ?",
+      "confirmBody_one": "Cela supprime {{count}} élément et libère environ {{size}}.",
+      "confirmBody_other": "Cela supprime {{count}} éléments et libère environ {{size}}."
+    },
+    "recent": {
+      "title": "Supprimé récemment",
+      "empty": "Rien n'a encore été supprimé",
+      "loading": "Chargement de l'historique",
+      "row": "{{size}} libérés, {{when}}",
+      "failed": "Échec, {{when}}"
+    },
+    "chip": {
+      "label": "Disque {{percent}}% utilisé",
+      "title": "Le disque dépasse le seuil de nettoyage, ouvrir le centre de nettoyage"
+    }
   }
 }

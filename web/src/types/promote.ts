@@ -34,8 +34,27 @@ export interface PromoteSoak {
   healthy: boolean
 }
 
+// The image's latest finished scan; absent when it was never scanned.
+export interface PromoteVuln {
+  scanner?: string
+  counts: {
+    critical: number
+    high: number
+    medium: number
+    low: number
+    unknown: number
+  }
+  fixable: number
+  threshold: string
+  blocked: boolean
+  held?: boolean
+  reason?: string
+}
+
 export interface PromotePreviewResource {
   soak?: PromoteSoak
+  vulnerabilities?: PromoteVuln
+  sbom_url?: string
   source_app: string
   target_app: string
   environment: EnvironmentResource

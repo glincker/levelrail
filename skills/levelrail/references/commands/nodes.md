@@ -28,6 +28,7 @@ Usage:
   levelrail-cli nodes moves [--kind K] [--resource N] [flags]                list node moves
   levelrail-cli nodes groups list | show <key=value[,key=value]> [flags]      device groups (label selectors)
   levelrail-cli nodes labels <id> [key=value ...] [flags]                    show or replace a node's labels
+  levelrail-cli nodes label <id> <amd64|arm64|key[=value]|-key> ...           add or remove labels a pipeline runs_on can match
   levelrail-cli nodes taint <id> [key[=value]:Effect ...] [--clear]          show or replace the taints that keep workloads off a node
   levelrail-cli nodes placement <app|database> <name> [key=value ...]        show or set which node labels a resource requires
   levelrail-cli nodes targets [flags]                                        deploy targets grouped by cloud account

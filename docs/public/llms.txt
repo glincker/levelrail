@@ -150,6 +150,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Monitors](https://docs.levelrail.com/monitors): experimental http and tcp uptime monitors with hourly rollups.
 - [AI models](https://docs.levelrail.com/ai-models): run Ollama, vLLM, or llama.cpp models on GPU nodes as a first-class resource.
 - [AI assistant integration: levelrail-mcp](https://docs.levelrail.com/ai-assistant): run the MCP server over stdio or the network for an AI assistant, and scope its API token.
+- [Agent runtimes](https://docs.levelrail.com/agent-runtimes): run OpenClaw and Hermes Agent private by default with egress, secret and memory guardrails and a scoped Docker socket.
 - [Working with AI agents](https://docs.levelrail.com/agents): connect an AI coding agent to your instance and scope its token safely.
 - [Integrations](https://docs.levelrail.com/integrations): attach curated third-party tools like PostHog, Sentry, and Datadog to an app.
 - [Templates and registry](https://docs.levelrail.com/templates-and-registry): the curated service catalog (660+ templates in the catalog: 574 catalog entries, 565 active, 9 deprecated, 346 with a recorded real-engine pass, 228 previews), searchable by name or category.

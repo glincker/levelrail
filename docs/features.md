@@ -35,7 +35,7 @@ Guide: [Deploying apps](/deploying-apps).
 | Build Center | See the build queue and cache, and cancel, retry or prune builds. | stable | Builds | `builds list`, `builds queue` | `/api/v1/builds` | [Docs](/build-center) |
 | Build servers | Send builds to other machines and keep them off the app server. | beta | Nodes | `builders add`, `builder join` | `/api/v1/builders` | [Docs](/build-node-routing) |
 | Pipelines | Run build and test jobs from a file in your repository, with approvals and artifacts. | stable | Pipelines | `pipelines run`, `pipelines logs` | `/api/v1/pipelines` | [Docs](/pipelines) |
-| Pipeline import | Convert GitHub Actions or Jenkins files into pipelines. | beta | none | `pipelines import github` | `/api/v1/pipelines` | [Docs](/pipelines-import) |
+| Pipeline import | Convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone, GitLab CI or Jenkins files into pipelines. | beta | none | `pipelines import github` | `/api/v1/pipelines` | [Docs](/pipelines-import) |
 | OIDC deploys from CI | CI jobs deploy with a short lived identity instead of a stored token. | beta | App, Source | `apps ci trust` | `/api/v1/ci` | [Docs](/pipelines-oidc) |
 | Rollouts and rollback | A new release takes traffic only after it is ready, and you can go back to an earlier one. | stable | App, Deploys | `rollback`, `rollout status` | `/api/v1/apps` | [Docs](/zero-downtime-deploys) |
 | Canary and split tests | Send a share of traffic to a new version before promoting it. | beta | App, Split testing | `apps canary start`, `apps split start` | `/api/v1/apps` | [Docs](/canary-deploys) |

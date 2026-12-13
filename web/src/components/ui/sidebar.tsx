@@ -30,7 +30,9 @@ const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const SIDEBAR_WIDTH = 'var(--nav-width)'
 const SIDEBAR_WIDTH_MOBILE = '18rem'
 const SIDEBAR_WIDTH_ICON = 'var(--nav-rail-w)'
-const SIDEBAR_OVERLAY_BREAKPOINT = 1024
+// Below 640 the nav is a sheet; 640 to 1099 it is a rail that expands as an overlay.
+const SIDEBAR_OVERLAY_BREAKPOINT = 640
+const SIDEBAR_TABLET_BREAKPOINT = 1100
 const SIDEBAR_STORAGE_KEY = 'sidebar_state'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
 
@@ -41,6 +43,8 @@ type SidebarContextProps = {
   openMobile: boolean
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
+  isTablet: boolean
+  setTabletOpen: (open: boolean) => void
   toggleSidebar: () => void
 }
 
@@ -78,7 +82,10 @@ function SidebarProvider({
   onOpenChange?: (open: boolean) => void
 }) {
   const isMobile = useIsMobile(SIDEBAR_OVERLAY_BREAKPOINT)
+  const isNarrow = useIsMobile(SIDEBAR_TABLET_BREAKPOINT)
+  const isTablet = isNarrow && !isMobile
   const [openMobile, setOpenMobile] = React.useState(false)
+  const [tabletOpen, setTabletOpen] = React.useState(false)
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -108,8 +115,11 @@ function SidebarProvider({
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
-    return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
-  }, [isMobile, setOpen, setOpenMobile])
+    if (isMobile) return setOpenMobile((open) => !open)
+    // Tablet toggles the overlay only, so the saved desktop choice is untouched.
+    if (isTablet) return setTabletOpen((open) => !open)
+    return setOpen((open) => !open)
+  }, [isMobile, isTablet, setOpen, setOpenMobile])
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
@@ -129,7 +139,7 @@ function SidebarProvider({
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
-  const state = open ? 'expanded' : 'collapsed'
+  const state = (isTablet ? tabletOpen : open) ? 'expanded' : 'collapsed'
 
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
@@ -137,11 +147,22 @@ function SidebarProvider({
       open,
       setOpen,
       isMobile,
+      isTablet,
+      setTabletOpen,
       openMobile,
       setOpenMobile,
       toggleSidebar,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar],
+    [
+      state,
+      open,
+      setOpen,
+      isMobile,
+      isTablet,
+      openMobile,
+      setOpenMobile,
+      toggleSidebar,
+    ],
   )
 
   return (
@@ -180,7 +201,14 @@ function Sidebar({
   variant?: 'sidebar' | 'floating' | 'inset'
   collapsible?: 'offcanvas' | 'icon' | 'none'
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const {
+    isMobile,
+    isTablet,
+    setTabletOpen,
+    state,
+    openMobile,
+    setOpenMobile,
+  } = useSidebar()
 
   if (collapsible === 'none') {
     return (
@@ -225,7 +253,7 @@ function Sidebar({
 
   return (
     <div
-      className="group peer hidden text-sidebar-foreground lg:block"
+      className="group peer hidden text-sidebar-foreground sm:block"
       data-state={state}
       data-collapsible={state === 'collapsed' ? collapsible : ''}
       data-variant={variant}
@@ -242,13 +270,24 @@ function Sidebar({
           variant === 'floating' || variant === 'inset'
             ? 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]'
             : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
+          // The tablet overlay floats above the content, so the gap stays rail wide.
+          isTablet && 'w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]',
         )}
       />
+      {isTablet && state === 'expanded' ? (
+        <div
+          aria-hidden="true"
+          data-slot="sidebar-scrim"
+          onClick={() => setTabletOpen(false)}
+          className="fixed inset-0 z-30 bg-background/60 backdrop-blur-[2px] motion-reduce:backdrop-blur-none"
+        />
+      ) : null}
       <div
         data-slot="sidebar-container"
         data-side={side}
         className={cn(
-          'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-150 ease-out motion-reduce:transition-none data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] lg:flex',
+          'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-150 ease-out motion-reduce:transition-none data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] sm:flex',
+          isTablet && state === 'expanded' && 'z-40',
           // Adjust the padding for floating and inset variants.
           variant === 'floating' || variant === 'inset'
             ? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]'

@@ -46,7 +46,8 @@ func ParseRunsOn(entries []string) (map[string]string, error) {
 
 // waitForNode keeps a job pending with the reason, so the next tick tries again.
 func (e *Engine) waitForNode(ctx context.Context, j store.PipelineJob, why string) {
-	reason := waitReasonPrefix + why
+	e.waitSeq++
+	reason := fmt.Sprintf("%s%s (queue position %d)", waitReasonPrefix, why, e.waitSeq)
 	if j.Reason == reason {
 		return
 	}

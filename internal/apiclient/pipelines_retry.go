@@ -201,3 +201,40 @@ func (c *Client) ClearPipelineStepCache(ctx context.Context, app string) (Pipeli
 	var out PipelineStepCacheCleared
 	return out, c.do(ctx, http.MethodDelete, pipelinePath(app, "pipeline-cache"), nil, &out)
 }
+
+// PipelineCacheVolume is one job cache volume on the control plane node.
+type PipelineCacheVolume struct {
+	Name      string `json:"name"`
+	PR        bool   `json:"pr"`
+	SizeBytes int64  `json:"size_bytes"`
+	CreatedAt string `json:"created_at"`
+	InUse     bool   `json:"in_use"`
+}
+
+// PipelineCacheVolumes lists the job cache volumes.
+type PipelineCacheVolumes struct {
+	Volumes    []PipelineCacheVolume `json:"volumes"`
+	TotalBytes int64                 `json:"total_bytes"`
+}
+
+// PipelineCacheVolumePrune is the outcome of a cache volume eviction pass.
+type PipelineCacheVolumePrune struct {
+	DryRun     bool                  `json:"dry_run"`
+	LimitBytes int64                 `json:"limit_bytes"`
+	TotalBytes int64                 `json:"total_bytes"`
+	Removed    []PipelineCacheVolume `json:"removed"`
+	FreedBytes int64                 `json:"freed_bytes"`
+	Over       int64                 `json:"over_bytes"`
+}
+
+// ListPipelineCacheVolumes calls GET /api/v1/pipelines/cache-volumes.
+func (c *Client) ListPipelineCacheVolumes(ctx context.Context) (PipelineCacheVolumes, error) {
+	var out PipelineCacheVolumes
+	return out, c.do(ctx, http.MethodGet, "/api/v1/pipelines/cache-volumes", nil, &out)
+}
+
+// PrunePipelineCacheVolumes calls POST /api/v1/pipelines/cache-volumes/prune.
+func (c *Client) PrunePipelineCacheVolumes(ctx context.Context, dryRun bool) (PipelineCacheVolumePrune, error) {
+	var out PipelineCacheVolumePrune
+	return out, c.do(ctx, http.MethodPost, "/api/v1/pipelines/cache-volumes/prune", map[string]bool{"dry_run": dryRun}, &out)
+}

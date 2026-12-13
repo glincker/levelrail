@@ -7,9 +7,10 @@ services:
             - sh
             - -c
             - |
-              [ -f /home/node/.openclaw/openclaw.json ] || printf '{gateway:{trustedProxies:["172.30.0.0/15"]}}\n' > /home/node/.openclaw/openclaw.json
+              [ -f /home/node/.openclaw/openclaw.json ] || printf '{gateway:{trustedProxies:["${TRUSTED_PROXY_CIDR}"]}}\n' > /home/node/.openclaw/openclaw.json
               exec node dist/index.js gateway --bind lan --port 18789 --allow-unconfigured
-        ports: ["18789:18789"]
+        ports: ["18789"]
+        mem_limit: 2g
         environment:
             OPENCLAW_GATEWAY_TOKEN: $SERVICE_HEX_32_GATEWAYTOKEN
             OPENCLAW_GATEWAY_PORT: "18789"

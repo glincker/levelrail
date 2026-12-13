@@ -52,28 +52,31 @@ type PipelineValidation struct {
 
 // PipelineRunResource mirrors internal/api's pipelineRunResource.
 type PipelineRunResource struct {
-	ID           string             `json:"id"`
-	PipelineID   string             `json:"pipeline_id"`
-	PipelineName string             `json:"pipeline_name"`
-	App          string             `json:"app"`
-	Number       int                `json:"number"`
-	Trigger      string             `json:"trigger"`
-	Actor        string             `json:"actor,omitempty"`
-	Ref          string             `json:"ref,omitempty"`
-	CommitSHA    string             `json:"commit_sha,omitempty"`
-	Inputs       map[string]string  `json:"inputs,omitempty"`
-	RerunNote    string             `json:"rerun_note,omitempty"`
-	PayloadBytes int                `json:"payload_bytes,omitempty"`
-	PayloadType  string             `json:"payload_type,omitempty"`
-	Status       string             `json:"status"`
-	Reason       string             `json:"reason,omitempty"`
-	CreatedAt    time.Time          `json:"created_at"`
-	StartedAt    *time.Time         `json:"started_at,omitempty"`
-	FinishedAt   *time.Time         `json:"finished_at,omitempty"`
-	Jobs         []PipelineJobView  `json:"jobs,omitempty"`
-	Approvals    []PipelineApproval `json:"approvals,omitempty"`
-	Hold         *PipelineHold      `json:"hold,omitempty"`
-	Report       *PipelineReport    `json:"report,omitempty"`
+	ID           string            `json:"id"`
+	PipelineID   string            `json:"pipeline_id"`
+	PipelineName string            `json:"pipeline_name"`
+	App          string            `json:"app"`
+	Number       int               `json:"number"`
+	Trigger      string            `json:"trigger"`
+	Actor        string            `json:"actor,omitempty"`
+	Ref          string            `json:"ref,omitempty"`
+	CommitSHA    string            `json:"commit_sha,omitempty"`
+	Inputs       map[string]string `json:"inputs,omitempty"`
+	RerunNote    string            `json:"rerun_note,omitempty"`
+	PayloadBytes int               `json:"payload_bytes,omitempty"`
+	PayloadType  string            `json:"payload_type,omitempty"`
+	Status       string            `json:"status"`
+	Reason       string            `json:"reason,omitempty"`
+	CreatedAt    time.Time         `json:"created_at"`
+	StartedAt    *time.Time        `json:"started_at,omitempty"`
+	FinishedAt   *time.Time        `json:"finished_at,omitempty"`
+	Jobs         []PipelineJobView `json:"jobs,omitempty"`
+	// ComputeSeconds sums the job run times; CostMicros is the estimate in millionths, absent when no rate is set.
+	ComputeSeconds int64              `json:"compute_seconds,omitempty"`
+	CostMicros     int64              `json:"cost_micros,omitempty"`
+	Approvals      []PipelineApproval `json:"approvals,omitempty"`
+	Hold           *PipelineHold      `json:"hold,omitempty"`
+	Report         *PipelineReport    `json:"report,omitempty"`
 }
 
 // PipelineReport mirrors internal/api's pipelineReport: the run's commit
@@ -114,6 +117,17 @@ type PipelineTestReport struct {
 	Truncated  bool                  `json:"truncated,omitempty"`
 	Failures   []PipelineTestFailure `json:"failures,omitempty"`
 	Warnings   []string              `json:"warnings,omitempty"`
+	Coverage   *PipelineCoverage     `json:"coverage,omitempty"`
+}
+
+// PipelineCoverage is the coverage summary a job's coverage reports added up to.
+type PipelineCoverage struct {
+	Format          string  `json:"format"`
+	LinesCovered    int64   `json:"lines_covered"`
+	LinesTotal      int64   `json:"lines_total"`
+	BranchesCovered int64   `json:"branches_covered,omitempty"`
+	BranchesTotal   int64   `json:"branches_total,omitempty"`
+	Percent         float64 `json:"percent"`
 }
 
 // PipelineTestFailure is one failed test case.
@@ -313,4 +327,76 @@ func (c *Client) RerunPipelineRun(ctx context.Context, app, id string) (Pipeline
 func (c *Client) DecidePipelineApproval(ctx context.Context, app, runID string, approvalID int64, decision, comment string) error {
 	body := map[string]string{"decision": decision, "comment": comment}
 	return c.do(ctx, http.MethodPost, pipelinePath(app, "pipeline-runs", runID, "approvals", fmt.Sprint(approvalID)), body, nil)
+}
+
+// ProjectPipelineResource mirrors internal/api's projectPipelineResource.
+type ProjectPipelineResource struct {
+	Project   string    `json:"project"`
+	Name      string    `json:"name"`
+	YAML      string    `json:"yaml,omitempty"`
+	Jobs      int       `json:"jobs"`
+	Valid     bool      `json:"valid"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+func projectPipelinePath(project string, parts ...string) string {
+	p := "/api/v1/projects/" + PathEscape(project) + "/pipelines"
+	for _, s := range parts {
+		p += "/" + PathEscape(s)
+	}
+	return p
+}
+
+// ListProjectPipelines calls GET /api/v1/projects/{project}/pipelines.
+func (c *Client) ListProjectPipelines(ctx context.Context, project string) ([]ProjectPipelineResource, error) {
+	var out []ProjectPipelineResource
+	return out, c.do(ctx, http.MethodGet, projectPipelinePath(project), nil, &out)
+}
+
+// SaveProjectPipeline calls PUT /api/v1/projects/{project}/pipelines/{name}.
+func (c *Client) SaveProjectPipeline(ctx context.Context, project, name, yamlText string) (ProjectPipelineResource, error) {
+	var out ProjectPipelineResource
+	return out, c.do(ctx, http.MethodPut, projectPipelinePath(project, name), PipelineSaveRequest{Name: name, YAML: yamlText}, &out)
+}
+
+// ApplyProjectPipeline calls POST /api/v1/projects/{project}/pipelines/{name}/apply.
+func (c *Client) ApplyProjectPipeline(ctx context.Context, project, name, app string) (PipelineResource, error) {
+	var out PipelineResource
+	return out, c.do(ctx, http.MethodPost, projectPipelinePath(project, name, "apply"), map[string]string{"app": app}, &out)
+}
+
+// DeleteProjectPipeline calls DELETE /api/v1/projects/{project}/pipelines/{name}.
+func (c *Client) DeleteProjectPipeline(ctx context.Context, project, name string) error {
+	return c.del(ctx, projectPipelinePath(project, name))
+}
+
+// ArtifactRetentionResource is a project's pipeline artifact limits; Own is false when the global defaults apply.
+type ArtifactRetentionResource struct {
+	ProjectID string `json:"project_id"`
+	KeepRuns  int    `json:"keep_runs"`
+	KeepDays  int    `json:"keep_days"`
+	Own       bool   `json:"own"`
+}
+
+func artifactRetentionPath(project string) string {
+	return "/api/v1/projects/" + PathEscape(project) + "/artifact-retention"
+}
+
+// GetArtifactRetention calls GET /api/v1/projects/{project}/artifact-retention.
+func (c *Client) GetArtifactRetention(ctx context.Context, project string) (ArtifactRetentionResource, error) {
+	var out ArtifactRetentionResource
+	return out, c.do(ctx, http.MethodGet, artifactRetentionPath(project), nil, &out)
+}
+
+// SetArtifactRetention calls PUT /api/v1/projects/{project}/artifact-retention.
+func (c *Client) SetArtifactRetention(ctx context.Context, project string, keepRuns, keepDays int) (ArtifactRetentionResource, error) {
+	var out ArtifactRetentionResource
+	body := map[string]int{"keep_runs": keepRuns, "keep_days": keepDays}
+	return out, c.do(ctx, http.MethodPut, artifactRetentionPath(project), body, &out)
+}
+
+// ClearArtifactRetention calls DELETE /api/v1/projects/{project}/artifact-retention.
+func (c *Client) ClearArtifactRetention(ctx context.Context, project string) error {
+	return c.del(ctx, artifactRetentionPath(project))
 }

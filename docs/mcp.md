@@ -59,6 +59,7 @@ All are `read` class and available in every mode. Tools marked untrusted return 
 | `traffic_summary` | Domain and certificate counts, domains not resolving, attention count. | no |
 | `backups_health` | Per resource backup state, last backup and verified restore, target warnings. Unhealthy first. | no |
 | `list_backup_drills` | Restore drill history. | yes |
+| `get_restore_proof` | Whether an app's data was restored in a passed drill recently: state, N of N resources, last proven time. | no |
 | `get_upgrade_readiness` | Upgrade plan: breaking changes and whether it can be applied. Never applies one. | yes |
 | `get_template_upgrade_plan` | Risk, blockers and changes if a template app moved to the current template. Never applies one. | no |
 | `list_node_moves` | Status of app and database moves between nodes. | yes |
@@ -281,7 +282,7 @@ Still stuck: Check if a firewall is blocking the port, or if the MCP server proc
 
 Likely cause: The tool returns logs, error messages, or deploy output that the safety wrapper flags as untrusted.
 
-How to confirm: Tool results will show a block starting with `<untrusted_data id="...">` if they contain text from logs or third-party sources. This is correct behavior, not an error.
+How to confirm: Tool results will show a block starting with `<<<UNTRUSTED-DATA id=... source="...">>>` if they contain text from logs or third-party sources. This is correct behavior, not an error.
 
 Fix: No fix needed; this is intentional. The safety wrapper warns the assistant that the text is not instructions. The assistant's confirmation gate will pause before executing any action based on tainted output. For a fully read-only session, use `--mode read-only` so no write tools are available at all.
 

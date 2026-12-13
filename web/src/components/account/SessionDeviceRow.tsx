@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import {
   GlobeGlassIcon,
   MonitorGlassIcon,
+  SmartphoneGlassIcon,
+  TabletSmartphoneGlassIcon,
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -40,7 +42,13 @@ export function SessionDeviceRow({
       <span className="relative flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
         {marks.browser ? (
           <BrandIcon name={marks.browser} className="size-5" />
-        ) : marks.kind === 'cli' ? (
+        ) : session.device_class === 'mobile' ? (
+          <SmartphoneGlassIcon className="size-6" aria-hidden="true" />
+        ) : session.device_class === 'tablet' ? (
+          <TabletSmartphoneGlassIcon className="size-6" aria-hidden="true" />
+        ) : marks.kind === 'cli' ||
+          session.device_class === 'cli' ||
+          session.device_class === 'api' ? (
           <TerminalGlassIcon className="size-6" aria-hidden="true" />
         ) : (
           <MonitorGlassIcon className="size-6" aria-hidden="true" />
@@ -54,6 +62,11 @@ export function SessionDeviceRow({
       <div className="min-w-0 flex-1 space-y-0.5">
         <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
           <span className="truncate">{session.browser}</span>
+          {session.device_class ? (
+            <Badge variant="muted">
+              {t(`accountPage.sessions.deviceClass.${session.device_class}`)}
+            </Badge>
+          ) : null}
           {session.current ? (
             <Badge variant="success">{t('accountPage.sessions.current')}</Badge>
           ) : session.can_approve ? (

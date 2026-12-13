@@ -35,7 +35,7 @@ func firstFailing(conditions []reconcile.Condition) (reconcile.Condition, bool) 
 	var first reconcile.Condition
 	found := false
 	for _, c := range conditions {
-		if c.Status != reconcile.ConditionFalse {
+		if c.Status != reconcile.ConditionFalse || isReadinessPending(c) {
 			continue
 		}
 		if c.Type == reconcile.ConditionTypeReady {
@@ -61,6 +61,9 @@ func summarizeAppConditions(conditions []reconcile.Condition) appStatusSummary {
 	if c, ok := firstFailing(conditions); ok {
 		return appStatusSummary{Label: "Attention needed", Variant: "destructive", Reason: c.Reason, Message: c.Message}
 	}
+	if readinessPending(conditions) {
+		return appStatusSummary{Label: "Starting", Variant: "muted", Reason: readinessPendingReason}
+	}
 	allTrue := true
 	for _, c := range conditions {
 		if c.Status != reconcile.ConditionTrue && !isOptionalFeatureUnconfigured(c) {
@@ -74,6 +77,23 @@ func summarizeAppConditions(conditions []reconcile.Condition) appStatusSummary {
 		return appStatusSummary{Label: "Not deployed", Variant: "muted", Reason: reasonAwaitingFirstBuild, Message: notDeployedHint}
 	}
 	return appStatusSummary{Label: "Reconciling", Variant: "muted"}
+}
+
+// The controller holds Ready False with this reason while a started container is inside its readiness budget.
+const readinessPendingReason = "ReadinessPending"
+
+// A pending probe is a normal grace window, not a failure: it must not read as Attention needed.
+func isReadinessPending(c reconcile.Condition) bool {
+	return c.Type == reconcile.ConditionTypeReady && c.Status == reconcile.ConditionFalse && c.Reason == readinessPendingReason
+}
+
+func readinessPending(conditions []reconcile.Condition) bool {
+	for _, c := range conditions {
+		if isReadinessPending(c) {
+			return true
+		}
+	}
+	return false
 }
 
 // The application controller reports this reason for an app whose image is still the pending placeholder.
