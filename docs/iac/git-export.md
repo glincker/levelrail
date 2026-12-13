@@ -32,7 +32,7 @@ levelrail git export web --repo acme/infra --path apps/web.yaml --pr
 
 ## API
 
-`POST /api/v1/apps/{name}/iac/export` with `repo` (owner/name), and optionally `path` (default `levelrail.yaml`), `base`, `branch`, `drift_only`, `open_pr`, `pr_title`. It needs the sensitive write ability. An agent token is held for approval when its operator controls say so.
+`POST /api/v1/apps/{name}/iac/export` with `repo` (owner/name), and optionally `path` (default `levelrail.yaml`), `base`, `branch`, `drift_only`, `open_pr`, `pr_title`. It needs the sensitive write ability. An agent token is held for approval when its operator controls say so. A held export waits in the approvals list and nothing reaches the repository until a person approves it. A real export writes one `git.commit` audit entry with the repository, branch, commit, path and pull request number, and never the file content.
 
 ## MCP
 
