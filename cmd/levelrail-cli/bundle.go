@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -13,6 +14,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/glincker/levelrail"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/bundle"
 	"github.com/glincker/levelrail/internal/selfupgrade"
@@ -220,7 +222,12 @@ func bundleApply(ctx context.Context, file, pin, rootFlag string, stdout, stderr
 	}
 	defer o.Close()
 	_, _ = fmt.Fprintf(stdout, "bundle ok: %s. signature: %s\n", o.M.Version, o.SignatureDetail)
-	args := []string{o.Dir + "/" + bundle.InstallName, "upgrade", "--bundle", copyPath}
+	script, which, err := bundleInstaller(o.Dir, dir, levelrail.InstallScript)
+	if err != nil {
+		return err
+	}
+	_, _ = fmt.Fprintf(stdout, "installer: %s\n", which)
+	args := []string{script, "upgrade", "--bundle", copyPath}
 	env := os.Environ()
 	if sg.TrustedRootPath != "" {
 		env = append(env, selfupgrade.EnvTrustedRoot+"="+sg.TrustedRootPath)
@@ -235,6 +242,25 @@ func bundleApply(ctx context.Context, file, pin, rootFlag string, stdout, stderr
 	cmd.Env = env
 	cmd.Stdout, cmd.Stderr, cmd.Stdin = stdout, stderr, os.Stdin
 	return cmd.Run()
+}
+
+// bundleInstaller returns the install.sh to run. The bundle's own script is
+// used only when it knows --bundle (a bundle from an older release does not);
+// otherwise the copy embedded in this CLI is written to the private directory.
+func bundleInstaller(bundleDir, privDir string, embedded []byte) (path, which string, err error) {
+	own := filepath.Join(bundleDir, bundle.InstallName)
+	data, err := os.ReadFile(own) //nolint:gosec // verified against the signed checksums by bundle.Open
+	if err != nil {
+		return "", "", fmt.Errorf("read bundle installer: %w", err)
+	}
+	if bytes.Contains(data, []byte("--bundle=*")) {
+		return own, "the bundle's own install.sh (verified)", nil
+	}
+	fallback := filepath.Join(privDir, "cli-install.sh")
+	if err := os.WriteFile(fallback, embedded, 0o700); err != nil { //nolint:gosec // private temp dir, run by sh
+		return "", "", fmt.Errorf("write embedded installer: %w", err)
+	}
+	return fallback, "the install.sh embedded in this CLI (the bundle's install.sh predates --bundle)", nil
 }
 
 func copyPrivate(src, dst string) error {

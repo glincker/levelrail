@@ -45,13 +45,15 @@ levelrail bundle verify file.tar --sigstore-trusted-root bundle.sigstore-root.js
 
 `LEVELRAIL_SIGSTORE_TRUSTED_ROOT` works too. With a root file no network is used. `bundle create` writes the creator's `trusted_root.json` next to the tar as `bundle.sigstore-root.json` and prints its sha256. This is trust material: carry it over a trusted channel, compare the sha256 on the offline host, and never take a root from the bundle itself, because a tampered bundle could bring its own. Without the flag, a cached root under `~/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json` or the data dir is used only when it is root-owned and not group or world writable.
 
+If the signature cannot be verified at all, fix the cause first (supply the trusted root above). As an explicit last resort, `APP_INSTALL_VERIFY=off` accepts the bundle on its checksums only. That removes the signature guarantee: anyone who can alter both the bundle and its checksums can install code of their choice, so use it only for a bundle you built yourself and carried over a channel you trust.
+
 ## Upgrade from it
 
 ```bash
 levelrail bundle apply file.tar
 ```
 
-This runs the same verification, loads the images and upgrades through the normal upgrade path.
+This runs the same verification, loads the images and upgrades through the normal upgrade path. It prints which installer it used: the bundle's own `install.sh` when that script supports `--bundle`, otherwise the copy embedded in the CLI (a bundle made from an older release ships a script without it).
 
 ## Use your own registry
 

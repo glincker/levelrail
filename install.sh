@@ -196,6 +196,8 @@ COEXIST_HTTPS_PORT="${LEVELRAIL_COEXIST_HTTPS_PORT:-8443}"
 DOMAIN_HINT="${LEVELRAIL_DOMAIN:-}"
 EMAIL_HINT="${LEVELRAIL_EMAIL:-}"
 REACH_STATE="skipped"
+# Set here so offline runs, which skip discovery, stay clean under set -u.
+PUBLIC_IP=""
 PUBLIC_HOST="${APP_PUBLIC_HOST:-}"
 PUBLIC_HOST_PINNED=0
 [ -z "$PUBLIC_HOST" ] || PUBLIC_HOST_PINNED=1
@@ -616,7 +618,7 @@ bundle_signature() {
 	if [ -z "$b_why" ]; then
 		cosign_verify_blob --bundle "$b_sig" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
 			--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$BUNDLE_DIR/checksums.txt" >/dev/null 2>&1 ||
-			fatal "cosign could not verify the bundle signature refusing to install. ${OFFLINE_ROOT_HINT} ${b_help} Set APP_INSTALL_VERIFY=off to accept the checksums only."
+			fatal "cosign could not verify the bundle signature refusing to install. ${OFFLINE_ROOT_HINT} ${b_help}"
 		BUNDLE_SIG_OK=1
 		log "Signature verified (cosign, keyless)."
 		bundle_images_index
