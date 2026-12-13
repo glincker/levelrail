@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -480,5 +482,113 @@ func TestRun_AppsSecretsBuildTime(t *testing.T) {
 	runCLIExpectOK(t, []string{"apps", "secrets", "build-time", "web", "NPM_TOKEN", "--enabled=false", "--api-url", srv.URL})
 	if gotBody["build_time"] != false {
 		t.Errorf("build_time = %v, want false", gotBody["build_time"])
+	}
+}
+
+// brokerSecretServer fakes the secret and broker endpoints; routeStatus is what saving the route returns.
+type brokerSecretServer struct {
+	existing    bool
+	heldRoute   bool
+	routeStatus int
+	secretPuts  []map[string]any
+	deletes     int
+}
+
+func (b *brokerSecretServer) start(t *testing.T) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case servePendingChanges(w, r, false):
+		case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/secrets"):
+			if b.existing {
+				_, _ = w.Write([]byte(`[{"key":"OPENAI_API_KEY","locked":false}]`))
+				return
+			}
+			_, _ = w.Write([]byte(`[]`))
+		case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/credential-brokers"):
+			if b.heldRoute {
+				_, _ = w.Write([]byte(`{"routes":[{"name":"openai","upstream":"https://api.openai.com/v1","header":"Authorization","stored_key":"OPENAI_API_KEY"}]}`))
+				return
+			}
+			_, _ = w.Write([]byte(`{"routes":[]}`))
+		case r.Method == http.MethodPut && strings.Contains(r.URL.Path, "/secrets/"):
+			var body map[string]any
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			b.secretPuts = append(b.secretPuts, body)
+			w.WriteHeader(http.StatusNoContent)
+		case r.Method == http.MethodPut && strings.HasSuffix(r.URL.Path, "/credential-brokers"):
+			w.WriteHeader(b.routeStatus)
+			if b.routeStatus == http.StatusOK {
+				_, _ = io.Copy(w, r.Body)
+				return
+			}
+			_, _ = w.Write([]byte(`{"error":"forbidden"}`))
+		case r.Method == http.MethodDelete:
+			b.deletes++
+			w.WriteHeader(http.StatusNoContent)
+		default:
+			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func brokerSetArgs(url string, extra ...string) []string {
+	return append([]string{"web", "OPENAI_API_KEY", "sk-test", "--broker", "openai", "--upstream", "https://api.openai.com/v1", "--api-url", url}, extra...)
+}
+
+func TestRun_AppsSecretsSetBroker_RouteFailure(t *testing.T) {
+	for _, tc := range []struct {
+		name               string
+		existing, held     bool
+		wantPuts, wantDels int
+		wantCode           int
+	}{
+		{"new key is stored undeclared then removed", false, false, 1, 1, exitAPIError},
+		{"existing key without a holding route is untouched", true, false, 0, 0, exitUsage},
+		{"existing key behind its route is kept", true, true, 1, 0, exitAPIError},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &brokerSecretServer{existing: tc.existing, heldRoute: tc.held, routeStatus: http.StatusForbidden}
+			srv := fake.start(t)
+			var o, e bytes.Buffer
+			code := runAppsSecretsSet("levelrail-cli-test", brokerSetArgs(srv.URL), &o, &e, envMap(), strings.NewReader(""))
+			if code != tc.wantCode || len(fake.secretPuts) != tc.wantPuts || fake.deletes != tc.wantDels {
+				t.Fatalf("code=%d puts=%d deletes=%d stderr=%q", code, len(fake.secretPuts), fake.deletes, e.String())
+			}
+			for _, p := range fake.secretPuts {
+				if p["declare_env"] != false {
+					t.Errorf("secret stored declared: %v", p)
+				}
+			}
+		})
+	}
+}
+
+func TestRun_AppsSecretsSetBroker_EnvFileIsUsage(t *testing.T) {
+	fake := &brokerSecretServer{routeStatus: http.StatusOK}
+	srv := fake.start(t)
+	var o, e bytes.Buffer
+	args := []string{"web", "--env-file", "x.env", "--broker", "openai", "--upstream", "https://api.openai.com/v1", "--api-url", srv.URL}
+	if code := runAppsSecretsSet("levelrail-cli-test", args, &o, &e, envMap(), strings.NewReader("")); code != exitUsage || len(fake.secretPuts) != 0 {
+		t.Fatalf("code=%d puts=%d", code, len(fake.secretPuts))
+	}
+}
+
+func TestRun_AppsSecretsSetBroker_ValueFromStdin(t *testing.T) {
+	fake := &brokerSecretServer{routeStatus: http.StatusOK}
+	srv := fake.start(t)
+	args := []string{"web", "OPENAI_API_KEY", "-", "--broker", "openai", "--upstream", "https://api.openai.com/v1", "--api-url", srv.URL}
+	var o, e bytes.Buffer
+	if code := runAppsSecretsSet("levelrail-cli-test", args, &o, &e, envMap(), strings.NewReader("sk-from-stdin\n")); code != exitOK {
+		t.Fatalf("code=%d stderr=%q", code, e.String())
+	}
+	if len(fake.secretPuts) != 1 || fake.secretPuts[0]["value"] != "sk-from-stdin" || fake.deletes != 0 {
+		t.Fatalf("puts=%v deletes=%d", fake.secretPuts, fake.deletes)
+	}
+	if strings.Contains(o.String()+e.String(), "sk-from-stdin") {
+		t.Error("value echoed")
 	}
 }

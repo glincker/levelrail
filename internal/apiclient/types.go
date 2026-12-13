@@ -2106,6 +2106,7 @@ type SetSecretRequest struct {
 	Value           string `json:"value"`
 	OverwriteLocked bool   `json:"overwrite_locked"`
 	BuildTime       *bool  `json:"build_time,omitempty"`
+	DeclareEnv      *bool  `json:"declare_env,omitempty"`
 }
 
 // SecretKeyResource mirrors internal/api's secretKeyResource

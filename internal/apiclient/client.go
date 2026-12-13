@@ -2341,6 +2341,15 @@ func (c *Client) SetSecretWithBuildTime(ctx context.Context, name, key, value st
 	return c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/secrets/"+PathEscape(key), SetSecretRequest{Value: value, OverwriteLocked: overwriteLocked, BuildTime: &buildTime}, nil)
 }
 
+// SetSecretUndeclared stores a value without declaring the key as env, so only a credential broker reads it.
+func (c *Client) SetSecretUndeclared(ctx context.Context, name, key, value string, overwriteLocked bool) error {
+	if err := PrecheckEnv(map[string]string{key: value}, true); err != nil {
+		return err
+	}
+	declare := false
+	return c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/secrets/"+PathEscape(key), SetSecretRequest{Value: value, OverwriteLocked: overwriteLocked, DeclareEnv: &declare}, nil)
+}
+
 // SetSecretBuildTime calls POST /api/v1/apps/{name}/secrets/{key}/build-time:
 // opts an existing secret in or out of build.secrets.
 func (c *Client) SetSecretBuildTime(ctx context.Context, name, key string, buildTime bool) error {
