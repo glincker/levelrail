@@ -54,11 +54,12 @@ func (rt *Router) handleListPipelineCacheVolumes(w http.ResponseWriter, r *http.
 	writeJSON(w, http.StatusOK, out)
 }
 
-// handlePrunePipelineCacheVolumes evicts old unused job cache volumes down to the cap.
 type pruneCacheVolumesBody struct {
 	DryRun *bool `json:"dry_run"`
 }
 
+// handlePrunePipelineCacheVolumes evicts old unused job cache volumes down to the cap.
+//
 // handlePrunePipelineCacheVolumes handles POST /api/v1/pipelines/cache-volumes/prune.
 // A body without dry_run is a dry run, so nothing is removed by accident.
 func (rt *Router) handlePrunePipelineCacheVolumes(w http.ResponseWriter, r *http.Request) {
