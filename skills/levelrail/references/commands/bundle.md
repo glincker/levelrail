@@ -9,9 +9,9 @@ Subcommands: apply, create, push, verify
 ```
 Usage:
   levelrail-cli bundle create --version X --arch amd64,arm64 --templates a,b,c --out file.tar [--push-to REGISTRY]
-  levelrail-cli bundle verify file.tar
-  levelrail-cli bundle apply file.tar
-  levelrail-cli bundle push file.tar --to REGISTRY [--arch amd64]
+  levelrail-cli bundle verify file.tar [--bundle-sha256 HEX]
+  levelrail-cli bundle apply file.tar [--bundle-sha256 HEX]
+  levelrail-cli bundle push file.tar --to REGISTRY [--arch amd64] [--bundle-sha256 HEX]
 
 An offline install bundle holds the release binaries, signed checksums,
 install.sh and the container images, all pinned by digest.
@@ -23,7 +23,12 @@ install.sh and the container images, all pinned by digest.
   push     load the images and push them to a private registry, then print
            the registry.mirror_prefix value to set
 
-Install on a new offline host with: sudo sh install.sh --bundle file.tar
+A bundle must be signed. Without a verifiable signature (or on a host without
+cosign) it is refused unless --bundle-sha256 (env LEVELRAIL_BUNDLE_SHA256)
+equals the sha256 printed by bundle create, taken over a separate channel. A
+host that already verified a signed release refuses an unsigned bundle always.
+
+Install on a new offline host with: sudo sh install.sh --bundle file.tar [--bundle-sha256 HEX]
 Caps: LEVELRAIL_BUNDLE_MAX_BYTES, LEVELRAIL_BUNDLE_MAX_FILE_BYTES, LEVELRAIL_BUNDLE_MAX_FILES.
 ```
 

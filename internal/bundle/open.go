@@ -2,10 +2,15 @@ package bundle
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/selfupgrade"
 )
@@ -17,6 +22,11 @@ type Opened struct {
 	// SignatureDetail says what the signature check did, including a plain
 	// notice when it could not run.
 	SignatureDetail string
+	// TarSHA256 is the hash of the whole tar as read once during Open.
+	TarSHA256 string
+	// SignatureVerified is true only when cosign verified checksums.txt, not
+	// when the operator's sha256 pin stood in for it.
+	SignatureVerified bool
 }
 
 // Close removes the extraction directory.
@@ -25,7 +35,10 @@ func (o *Opened) Close() { _ = os.RemoveAll(o.Dir) }
 // Open extracts a bundle and verifies it before anything is used: the
 // manifest hashes, the absence of extra files, checksums.txt for the binaries
 // and install.sh, and the signature over checksums.txt.
-func Open(ctx context.Context, tarPath string, lim Limits, sig selfupgrade.Signer) (*Opened, error) {
+//
+// An unsigned or unverifiable bundle is refused unless wantSHA, the sha256 of
+// the whole tar from a trusted channel, matches. A pinned host never accepts one.
+func Open(ctx context.Context, tarPath string, lim Limits, sig selfupgrade.Signer, wantSHA string) (*Opened, error) {
 	// ref: 006405d92188
 	f, err := os.Open(tarPath) //nolint:gosec // operator named this bundle
 	if err != nil {
@@ -41,8 +54,18 @@ func Open(ctx context.Context, tarPath string, lim Limits, sig selfupgrade.Signe
 	}
 	o := &Opened{Dir: dir}
 	fail := func(err error) (*Opened, error) { o.Close(); return nil, err }
-	if err := Extract(f, dir, lim); err != nil {
+	h := sha256.New()
+	tee := io.TeeReader(f, h)
+	if err := Extract(tee, dir, lim); err != nil {
 		return fail(err)
+	}
+	if _, err := io.Copy(io.Discard, tee); err != nil {
+		return fail(fmt.Errorf("read bundle: %w", err))
+	}
+	o.TarSHA256 = hex.EncodeToString(h.Sum(nil))
+	wantSHA = strings.ToLower(strings.TrimSpace(wantSHA))
+	if wantSHA != "" && wantSHA != o.TarSHA256 {
+		return fail(fmt.Errorf("bundle sha256 %s does not match the value you supplied (%s)", o.TarSHA256, wantSHA))
 	}
 	m, err := ReadManifest(filepath.Join(dir, ManifestName))
 	if err != nil {
@@ -66,12 +89,66 @@ func Open(ctx context.Context, tarPath string, lim Limits, sig selfupgrade.Signe
 	if _, err := os.Stat(sigPath); err != nil {
 		sigPath = ""
 	}
-	detail, err := sig.Verify(ctx, sums, sigPath)
+	// A bundle must be signed on this path, so auto means require. Only an
+	// explicit sha256 pin may stand in for a signature on an unpinned host.
+	autoMode := sig.Mode == "" || sig.Mode == selfupgrade.VerifyAuto
+	s := sig
+	if autoMode {
+		s.Mode = selfupgrade.VerifyRequire
+	}
+	prev := s.OnVerified
+	s.OnVerified = func() {
+		o.SignatureVerified = true
+		if prev != nil {
+			prev()
+		}
+	}
+	detail, err := s.Verify(ctx, sums, sigPath)
 	if err != nil {
-		return fail(err)
+		if !autoMode || wantSHA == "" || !errors.Is(err, selfupgrade.ErrSignatureRequired) {
+			return fail(fmt.Errorf("%w. Compare the sha256 printed by bundle create and pass it as --bundle-sha256 to accept an unsigned bundle", err))
+		}
+		detail = "signature not verified, trusted by the bundle sha256 you supplied"
+	}
+	if o.SignatureVerified {
+		extra, err := verifyImagesIndex(ctx, dir, m, s)
+		if err != nil {
+			return fail(err)
+		}
+		detail += extra
 	}
 	o.SignatureDetail = detail
 	return o, nil
+}
+
+// verifyImagesIndex checks the signed image id index offline and holds every
+// manifest image to it. Images it does not list (templates) are covered only
+// by the bundle sha256.
+func verifyImagesIndex(ctx context.Context, dir string, m *Manifest, s selfupgrade.Signer) (string, error) {
+	idxPath := filepath.Join(dir, ImagesIndexName)
+	if _, err := os.Stat(idxPath); err != nil {
+		return "; image ids are not signed in this bundle (older release), compare the bundle sha256", nil
+	}
+	sigPath := filepath.Join(dir, ImagesIndexSigName)
+	if _, err := os.Stat(sigPath); err != nil {
+		return "", fmt.Errorf("%s has no signature bundle, refusing the bundle", ImagesIndexName)
+	}
+	s.OnVerified = nil
+	if _, err := s.Verify(ctx, idxPath, sigPath); err != nil {
+		return "", fmt.Errorf("%s signature: %w", ImagesIndexName, err)
+	}
+	idx, err := ReadImagesIndex(idxPath)
+	if err != nil {
+		return "", err
+	}
+	n, err := idx.Check(m)
+	if err != nil {
+		return "", err
+	}
+	if n > 0 {
+		return fmt.Sprintf("; image ids verified, %d image(s) are not in the signed index, compare the bundle sha256", n), nil
+	}
+	return "; image ids verified", nil
 }
 
 func verifyFiles(dir string, m *Manifest) error {

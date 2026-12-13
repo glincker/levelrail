@@ -111,7 +111,12 @@
 #   --bundle FILE            install from an offline bundle made by
 #                            levelrail bundle create. No network is used and
 #                            every file is verified before an image is loaded.
+#   --bundle-sha256 HEX      sha256 of the whole bundle tar, from the output of
+#                            levelrail bundle create. A bundle must be signed;
+#                            only this value lets an unsigned one install, and
+#                            a host that verified a signed release never does.
 #   LEVELRAIL_BUNDLE_MAX_BYTES  largest bundle accepted (default 64 GiB)
+#   LEVELRAIL_BUNDLE_MAX_FILES  most entries accepted (default 4096)
 #   LEVELRAIL_INSTALL_CLI    0 skips installing levelrail-cli to /usr/local/bin
 #                            (default: installed from the same release)
 #   LEVELRAIL_PUBLIC_IP      skip public IP discovery
@@ -218,6 +223,15 @@ HEALTH_WAIT="${LEVELRAIL_HEALTH_WAIT:-60}"
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
 SIGNATURE_PIN="${DATA_DIR}/release-signature.pin"
 PIN_ESCAPE="Install cosign and retry, override once with APP_INSTALL_VERIFY=off, or clear the pin with: sudo ${BINARY_NAME} self-upgrade --unpin-signature"
+
+# Defined early: the offline bundle check runs before the rest of the script.
+signature_pinned() { [ -e "$SIGNATURE_PIN" ]; }
+
+# Fails closed once pinned: a stripped signature must not downgrade silently.
+signature_unavailable() {
+	! signature_pinned || fatal "$1, and this host only accepts signed releases since it verified one (${SIGNATURE_PIN}). ${PIN_ESCAPE}"
+}
+
 COSIGN_IDENTITY_REGEXP="^https://github\\.com/${REPO}/\\.github/workflows/release\\.yml@refs/(tags/v.*|heads/main)\$"
 COSIGN_OIDC_ISSUER="https://token.actions.githubusercontent.com"
 COSIGN_VERSION="v3.1.3"
@@ -329,12 +343,14 @@ BUNDLE_FILE=""
 BUNDLE_DIR=""
 BUNDLE_VERSION=""
 BUNDLE_SIG_OK=0
+BUNDLE_SHA256="${LEVELRAIL_BUNDLE_SHA256:-}"
+BUNDLE_IDX=""
 OFFLINE=0
 while [ "$#" -gt 0 ]; do
 	arg="$1"
 	shift
 	case "$arg" in
-	--http-port | --https-port | --domain | --email | --profile | --runtime | --template | --bundle)
+	--http-port | --https-port | --domain | --email | --profile | --runtime | --template | --bundle | --bundle-sha256)
 		[ "$#" -gt 0 ] || fatal "$arg needs a value"
 		arg="$arg=$1"
 		shift
@@ -369,6 +385,7 @@ while [ "$#" -gt 0 ]; do
 		BUNDLE_FILE="${arg#*=}"
 		OFFLINE=1
 		;;
+	--bundle-sha256=*) BUNDLE_SHA256="${arg#*=}" ;;
 	--email=*) EMAIL_HINT="${arg#*=}" ;;
 	--runtime=*)
 		RUNTIME_CHOICE="${arg#*=}"
@@ -479,15 +496,25 @@ bundle_arch() {
 bundle_open() {
 	[ -f "$BUNDLE_FILE" ] || fatal "bundle not found: $BUNDLE_FILE"
 	command -v tar >/dev/null 2>&1 || fatal "tar is required to open the bundle"
+	tar --version 2>/dev/null | grep -q 'GNU tar' || fatal "GNU tar is required to open the bundle safely (this host's tar is not GNU tar). Install it, or use: levelrail bundle apply"
 	command -v sha256sum >/dev/null 2>&1 || fatal "sha256sum is required to verify the bundle"
 	b_max="${LEVELRAIL_BUNDLE_MAX_BYTES:-68719476736}"
+	b_max_files="${LEVELRAIL_BUNDLE_MAX_FILES:-4096}"
 	b_size="$(wc -c <"$BUNDLE_FILE" | tr -d ' ')"
 	[ "$b_size" -le "$b_max" ] || fatal "bundle is ${b_size} bytes, over LEVELRAIL_BUNDLE_MAX_BYTES (${b_max})"
-	log "Bundle sha256: $(sha256sum "$BUNDLE_FILE" | awk '{ print $1 }') (compare it with the value printed by levelrail bundle create)"
-	b_list="$(tar -tvf "$BUNDLE_FILE" 2>/dev/null)" || fatal "cannot read ${BUNDLE_FILE} as a tar archive"
+	b_tar_sha="$(sha256sum "$BUNDLE_FILE" | awk '{ print $1 }')"
+	log "Bundle sha256: ${b_tar_sha} (compare it with the value printed by levelrail bundle create)"
+	if [ -n "$BUNDLE_SHA256" ]; then
+		b_want_sha="$(printf '%s' "$BUNDLE_SHA256" | tr 'A-F' 'a-f')"
+		[ "$b_want_sha" = "$b_tar_sha" ] || fatal "bundle sha256 ${b_tar_sha} does not match --bundle-sha256 (${b_want_sha}), refusing it"
+	fi
+	# One listing feeds every check below. --numeric-owner keeps the columns fixed.
+	b_list="$(tar --numeric-owner -tvf "$BUNDLE_FILE" 2>/dev/null)" || fatal "cannot read ${BUNDLE_FILE} as a tar archive"
+	b_count="$(printf '%s\n' "$b_list" | wc -l | tr -d ' ')"
+	[ "$b_count" -le "$b_max_files" ] || fatal "bundle holds ${b_count} entries, over LEVELRAIL_BUNDLE_MAX_FILES (${b_max_files})"
 	printf '%s\n' "$b_list" | awk 'substr($0, 1, 1) != "-" { bad = 1 } END { exit bad }' ||
 		fatal "bundle holds an entry that is not a plain file (directory, link or device), refusing it"
-	tar -tf "$BUNDLE_FILE" | awk '/^\// || /(^|\/)\.\.(\/|$)/ { bad = 1 } END { exit bad }' ||
+	printf '%s\n' "$b_list" | awk '{ for (i = 0; i < 5; i++) sub(/^[^ ]+ +/, ""); if ($0 ~ /^\// || $0 ~ /(^|\/)\.\.(\/|$)/) bad = 1 } END { exit bad }' ||
 		fatal "bundle holds an unsafe path (absolute or ..), refusing it"
 	b_total="$(printf '%s\n' "$b_list" | awk '{ s += $3 } END { print s + 0 }')"
 	[ "$b_total" -le "$b_max" ] || fatal "bundle content is ${b_total} bytes, over LEVELRAIL_BUNDLE_MAX_BYTES (${b_max})"
@@ -526,8 +553,9 @@ ${b_bad}"
 	log "Bundle ${BUNDLE_VERSION} verified."
 }
 
-# bundle_signature never skips quietly: cosign verifies the signed checksums
-# when present, otherwise it says plainly that nothing was checked.
+# bundle_signature fails closed: a bundle must carry a signature that cosign
+# verifies offline. Without one (no bundle, no cosign) it installs only when the
+# operator pinned the tar's sha256 and the host never verified a signed release.
 bundle_signature() {
 	b_sig="$BUNDLE_DIR/checksums.txt.sigstore.json"
 	b_help="Verify it on a connected machine: cosign verify-blob --bundle checksums.txt.sigstore.json --certificate-identity-regexp '${COSIGN_IDENTITY_REGEXP}' --certificate-oidc-issuer ${COSIGN_OIDC_ISSUER} checksums.txt"
@@ -535,21 +563,55 @@ bundle_signature() {
 		warn "SIGNATURE NOT VERIFIED: APP_INSTALL_VERIFY=off. ${b_help}"
 		return 0
 	fi
+	b_why=""
 	if [ ! -f "$b_sig" ]; then
-		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but the bundle carries no signature bundle"
-		warn "SIGNATURE NOT VERIFIED: the bundle carries no signature bundle, so only the checksums were compared. ${b_help}"
+		b_why="the bundle carries no signature bundle"
+	elif ! command -v cosign >/dev/null 2>&1; then
+		b_why="cosign is not installed on this host"
+	fi
+	if [ -z "$b_why" ]; then
+		cosign verify-blob --bundle "$b_sig" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
+			--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$BUNDLE_DIR/checksums.txt" >/dev/null 2>&1 ||
+			fatal "cosign could not verify the bundle signature (an offline host needs a cached Sigstore trust root), refusing to install. ${b_help} Set APP_INSTALL_VERIFY=off to accept the checksums only."
+		BUNDLE_SIG_OK=1
+		log "Signature verified (cosign, keyless)."
+		bundle_images_index
 		return 0
 	fi
-	if ! command -v cosign >/dev/null 2>&1; then
-		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but cosign is not installed"
-		warn "SIGNATURE NOT VERIFIED: cosign is not installed on this host. ${b_help}"
+	[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but ${b_why}"
+	signature_unavailable "$b_why"
+	if [ -n "$BUNDLE_SHA256" ]; then
+		warn "SIGNATURE NOT VERIFIED: ${b_why}. Installing because the bundle sha256 matches the --bundle-sha256 you supplied."
 		return 0
 	fi
-	cosign verify-blob --bundle "$b_sig" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
-		--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$BUNDLE_DIR/checksums.txt" >/dev/null 2>&1 ||
-		fatal "cosign could not verify the bundle signature (an offline host needs a cached Sigstore trust root), refusing to install. ${b_help} Set APP_INSTALL_VERIFY=off to accept the checksums only."
-	BUNDLE_SIG_OK=1
-	log "Signature verified (cosign, keyless)."
+	fatal "${b_why}, so this bundle cannot be authenticated, refusing to install. Pass the sha256 printed by levelrail bundle create as --bundle-sha256 HEX, or ${b_help}"
+}
+
+# bundle_images_index checks the signed image id index when the bundle has one
+# and keeps its ids for bundle_install_binary. Images it does not list
+# (templates) are covered only by the bundle sha256.
+bundle_images_index() {
+	[ -f "$BUNDLE_DIR/images.json" ] || {
+		warn "image ids are not signed in this bundle (older release), compare the bundle sha256"
+		return 0
+	}
+	[ -f "$BUNDLE_DIR/images.json.sigstore.json" ] || fatal "images.json has no signature bundle, refusing the bundle"
+	cosign verify-blob --bundle "$BUNDLE_DIR/images.json.sigstore.json" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
+		--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$BUNDLE_DIR/images.json" >/dev/null 2>&1 ||
+		fatal "cosign could not verify images.json, refusing to install"
+	BUNDLE_IDX="$(awk -F'"' '/^ *"ref":/ { r = $4 } /^ *"arch":/ { a = $4 } /^ *"id":/ { print r, a, $4 }' "$BUNDLE_DIR/images.json")"
+	log "Image ids verified against the signed index."
+}
+
+# bundle_check_tags refuses an image tar that would tag any name but the
+# expected one, because docker load applies the tar's own tags.
+bundle_check_tags() {
+	b_tags="$(tar -xOf "$1" manifest.json 2>/dev/null | grep -o '"RepoTags":\[[^]]*\]' | sed 's/^"RepoTags":\[//; s/\]$//' | tr ',' '\n' | tr -d '"' | grep -v '^$' || true)"
+	[ -n "$b_tags" ] || fatal "image file $(basename "$1") carries no RepoTag, refusing to load it"
+	b_exp="$(printf '%s' "$2" | sed 's|^docker.io/||; s|^library/||')"
+	printf '%s\n' "$b_tags" | sed 's|^docker.io/||; s|^library/||' | while read -r b_t; do
+		[ "$b_t" = "$b_exp" ] || exit 1
+	done || fatal "image file $(basename "$1") would tag a name other than ${2}, refusing to load it"
 }
 
 # bundle_image_id mirrors the Go side: sha256 of the comma joined layer ids.
@@ -572,6 +634,9 @@ bundle_install_binary() {
 	b_loaded=0
 	while read -r b_ref b_a b_id b_f; do
 		[ "$b_a" = "$b_arch" ] || continue
+		b_signed="$(printf '%s\n' "$BUNDLE_IDX" | awk -v r="$b_ref" -v a="$b_a" '$1 == r && $2 == a { print $3 }')"
+		[ -z "$b_signed" ] || [ "$b_signed" = "$b_id" ] || fatal "image ${b_ref} has a different id in the manifest than in the signed index, refusing it"
+		bundle_check_tags "$BUNDLE_DIR/$b_f" "$b_ref"
 		log "Loading ${b_ref}..."
 		"$b_ctr" load -i "$BUNDLE_DIR/$b_f" >/dev/null || fatal "${b_ctr} load failed for ${b_f}"
 		[ "$(bundle_image_id "$b_ctr" "$b_ref")" = "$b_id" ] || fatal "image ${b_ref} loaded with a different id than the manifest pins"
@@ -1352,13 +1417,6 @@ cosign_unavailable() {
 		fatal "$2"
 	fi
 	warn "$2. Continuing with SHA-256 checksum verification only (LEVELRAIL_NO_COSIGN=1 skips this step)."
-}
-
-signature_pinned() { [ -e "$SIGNATURE_PIN" ]; }
-
-# Fails closed once pinned: a stripped signature must not downgrade silently.
-signature_unavailable() {
-	! signature_pinned || fatal "$1, and this host only accepts signed releases since it verified one (${SIGNATURE_PIN}). ${PIN_ESCAPE}"
 }
 
 write_signature_pin() {

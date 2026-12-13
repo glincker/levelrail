@@ -12,7 +12,9 @@ An offline bundle is one tar file made on a connected machine. The air-gapped se
 levelrail bundle create --version X --arch amd64,arm64 --templates a,b,c --out file.tar
 ```
 
-Create downloads the release binaries with their checksums, signature bundle and attestation when published, then pulls every image by digest for each architecture. It refuses an image that is not pinned. The image list comes from the built-in catalog, the build service and the agent image, so it follows the release. Create prints the bundle sha256: keep it and compare it on the server.
+Create downloads the release binaries with their checksums, signature bundle and attestation when published, then pulls every image by digest for each architecture. It refuses an image that is not pinned. The image list comes from the built-in catalog, the build service and the agent image, so it follows the release. Releases also publish a signed `images.json` (agent and build service image ids). Create verifies it and copies it in, and fails if a pulled image does not match.
+
+Create prints the bundle sha256 at the end. Keep it and carry it to the server over a separate channel (not inside the bundle): it is the out-of-band value the installer compares.
 
 ## Install from it
 
@@ -22,7 +24,15 @@ Copy `file.tar` to the server and run:
 sh install.sh --bundle file.tar
 ```
 
-Nothing is downloaded. Before any image is loaded, the installer checks every file against the manifest, rejects extra files, unsafe paths and links, and checks the binaries and `install.sh` against `checksums.txt`. If cosign is installed it also verifies the signature on `checksums.txt` offline. If it is not, the installer says so and prints the command to verify elsewhere. Then it loads the images for this host, installs the binary and turns off update checks and the remote database catalog.
+A bundle must be signed. If the bundle has no signature bundle, or the server has no cosign, the install is refused unless you pass the sha256 that `bundle create` printed:
+
+```bash
+sh install.sh --bundle file.tar --bundle-sha256 HEX
+```
+
+`LEVELRAIL_BUNDLE_SHA256` works too. A server that has already verified a signed release never accepts an unsigned bundle, even with a matching sha256. `APP_INSTALL_VERIFY=require` ignores the sha256 and always needs the signature. The installer needs GNU tar.
+
+Nothing is downloaded. Before any image is loaded, the installer checks every file against the manifest, rejects extra files, unsafe paths and links, and checks the binaries and `install.sh` against `checksums.txt`. It verifies the signature on `checksums.txt` offline with cosign (and on `images.json` when present, holding every image id to it). Before each `docker load` it reads the image tar's own tags and refuses any tag other than the expected one. Then it loads the images for this host, installs the binary and turns off update checks and the remote database catalog.
 
 ## Upgrade from it
 
@@ -42,6 +52,6 @@ Push retags every image of one architecture under your registry and prints the `
 
 ## Limits
 
-`LEVELRAIL_BUNDLE_MAX_BYTES`, `LEVELRAIL_BUNDLE_MAX_FILE_BYTES` and `LEVELRAIL_BUNDLE_MAX_FILES` cap what is accepted. A bundle holds no secrets. The manifest is not signed, so images are protected by the digests recorded at create time and by comparing the bundle sha256.
+`LEVELRAIL_BUNDLE_MAX_BYTES`, `LEVELRAIL_BUNDLE_MAX_FILE_BYTES` and `LEVELRAIL_BUNDLE_MAX_FILES` cap what is accepted (bytes, bytes per file, entry count); install.sh reads the byte and entry caps too. A bundle holds no secrets. The manifest is not signed. Agent and build service images are checked against the signed `images.json`. Template images are not in it, so they are covered by the bundle sha256 only: always compare it. `bundle apply` copies the bundle once to a private temp file and verifies and installs from that copy.
 
 When the network is only partly blocked, an online install can fall back through other sources instead: see "Fallback sources" and "Image fallbacks" in [Install from mainland China](/install-from-china).

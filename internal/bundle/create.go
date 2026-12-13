@@ -81,6 +81,9 @@ func Create(ctx context.Context, o Options) (*Manifest, error) {
 			m.Images = append(m.Images, im)
 		}
 	}
+	if err := checkCreatedImages(m, stage); err != nil {
+		return nil, err
+	}
 	if err := m.Validate0(); err != nil {
 		return nil, err
 	}
@@ -148,6 +151,9 @@ func fetchRelease(ctx context.Context, o Options, tag, stage string, m *Manifest
 		return fmt.Errorf("install.sh: %w", err)
 	}
 	if err := add(InstallName, inst.BinaryPath); err != nil {
+		return err
+	}
+	if err := addImagesIndex(ctx, o, tag, stage, add, say); err != nil {
 		return err
 	}
 	// Older releases publish no attestation bundle; its absence is not an error.
@@ -292,4 +298,46 @@ func packOne(put func(string, int64, int64, io.Reader) error, stage, name string
 		return err
 	}
 	return put(name, 0o644, st.Size(), in)
+}
+
+// addImagesIndex downloads the signed image id index, verifies it and stores
+// both files. Older releases publish none, which is reported and allowed: the
+// bundle sha256 is then the only image check.
+func addImagesIndex(ctx context.Context, o Options, tag, stage string, add func(rel, src string) error, say func(string, ...any)) error {
+	idx, err := o.Fetcher.Fetch(ctx, tag, ImagesIndexName, filepath.Join(stage, "dl-images"))
+	if err != nil {
+		say("this release publishes no signed image index, images are checked against the bundle sha256 only")
+		return nil
+	}
+	sig, err := o.Fetcher.Fetch(ctx, tag, ImagesIndexSigName, filepath.Join(stage, "dl-images-sig"))
+	if err != nil {
+		return fmt.Errorf("%s is published without %s, refusing to bundle it: %w", ImagesIndexName, ImagesIndexSigName, err)
+	}
+	s := o.Signer
+	if s.Mode == "" || s.Mode == selfupgrade.VerifyAuto {
+		s.Mode = selfupgrade.VerifyRequire
+	}
+	s.OnVerified = nil
+	if _, err := s.Verify(ctx, idx.BinaryPath, sig.BinaryPath); err != nil {
+		return fmt.Errorf("%s signature: %w", ImagesIndexName, err)
+	}
+	if err := add(ImagesIndexName, idx.BinaryPath); err != nil {
+		return err
+	}
+	return add(ImagesIndexSigName, sig.BinaryPath)
+}
+
+// checkCreatedImages holds the pulled image ids to the signed index when the
+// bundle carries one, so a bad pull is caught on the connected machine.
+func checkCreatedImages(m *Manifest, stage string) error {
+	p := filepath.Join(stage, ImagesIndexName)
+	if _, err := os.Stat(p); err != nil {
+		return nil
+	}
+	idx, err := ReadImagesIndex(p)
+	if err != nil {
+		return err
+	}
+	_, err = idx.Check(m)
+	return err
 }

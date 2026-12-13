@@ -1205,6 +1205,39 @@ jobs:
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "mirrored=${{ steps.mirror.outcome == 'success' }}" >> "$GITHUB_OUTPUT"
 
+  sign-image-index:
+    name: Sign the release image id index
+    runs-on: ubuntu-latest
+    needs: [release, merge-image-levelrail-agent]
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !inputs.dry_run
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      # Offline bundles hold the images by id; this signed index lets them
+      # check an image against the release instead of their own manifest.
+      - name: Build and sign images.json
+        run: |
+          go run ./scripts/release-images-index --version "${{ env.RELEASE_TAG }}" --out images.json
+          cosign sign-blob --yes --bundle images.json.sigstore.json images.json
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ env.RELEASE_TAG }}" images.json images.json.sigstore.json --repo "${{ github.repository }}" --clobber
+
   release-notes:
     name: Write release notes
     if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'

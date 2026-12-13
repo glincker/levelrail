@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 
@@ -17,9 +18,9 @@ import (
 
 const bundleUsageText = `Usage:
   %[1]s bundle create --version X --arch amd64,arm64 --templates a,b,c --out file.tar [--push-to REGISTRY]
-  %[1]s bundle verify file.tar
-  %[1]s bundle apply file.tar
-  %[1]s bundle push file.tar --to REGISTRY [--arch amd64]
+  %[1]s bundle verify file.tar [--bundle-sha256 HEX]
+  %[1]s bundle apply file.tar [--bundle-sha256 HEX]
+  %[1]s bundle push file.tar --to REGISTRY [--arch amd64] [--bundle-sha256 HEX]
 
 An offline install bundle holds the release binaries, signed checksums,
 install.sh and the container images, all pinned by digest.
@@ -31,7 +32,12 @@ install.sh and the container images, all pinned by digest.
   push     load the images and push them to a private registry, then print
            the registry.mirror_prefix value to set
 
-Install on a new offline host with: sudo sh install.sh --bundle file.tar
+A bundle must be signed. Without a verifiable signature (or on a host without
+cosign) it is refused unless --bundle-sha256 (env LEVELRAIL_BUNDLE_SHA256)
+equals the sha256 printed by bundle create, taken over a separate channel. A
+host that already verified a signed release refuses an unsigned bundle always.
+
+Install on a new offline host with: sudo sh install.sh --bundle file.tar [--bundle-sha256 HEX]
 Caps: LEVELRAIL_BUNDLE_MAX_BYTES, LEVELRAIL_BUNDLE_MAX_FILE_BYTES, LEVELRAIL_BUNDLE_MAX_FILES.
 `
 
@@ -59,7 +65,9 @@ func runBundle(prog string, args []string, stdout, stderr io.Writer, lookup func
 	return exitOK
 }
 
-func bundleSigner(getenv func(string) string) selfupgrade.Signer {
+// bundleSigner builds the verifier. open is true when a bundle is being
+// installed or checked, where the host's signature pin must apply.
+func bundleSigner(getenv func(string) string, open bool) selfupgrade.Signer {
 	mode := getenv("APP_INSTALL_VERIFY")
 	if mode == "" {
 		mode = selfupgrade.VerifyAuto
@@ -68,8 +76,25 @@ func bundleSigner(getenv func(string) string) selfupgrade.Signer {
 	if b, err := brand.LoadEmbedded(); err == nil {
 		repo = b.RepoSlug()
 	}
-	return selfupgrade.Signer{Mode: mode, IdentityRegexp: selfupgrade.ReleaseIdentityRegexp(repo), Issuer: selfupgrade.CosignOIDCIssuer}
+	sg := selfupgrade.Signer{Mode: mode, IdentityRegexp: selfupgrade.ReleaseIdentityRegexp(repo), Issuer: selfupgrade.CosignOIDCIssuer}
+	if open {
+		dataDir := getenv("LEVELRAIL_DATA_DIR")
+		if dataDir == "" {
+			dataDir = getenv("APP_DATA_DIR")
+		}
+		if dataDir == "" {
+			dataDir = defaultBundleDataDir
+		}
+		// An unreadable pin counts as pinned, the safe side.
+		_, pinned, err := selfupgrade.ReadPin(dataDir)
+		sg.Pinned = pinned || err != nil
+		sg.TUFCacheDir = selfupgrade.TUFCacheDir(dataDir)
+	}
+	return sg
 }
+
+// defaultBundleDataDir matches the installer's LEVELRAIL_DATA_DIR default.
+const defaultBundleDataDir = "/var/lib/levelrail-data"
 
 func bundleCreate(ctx context.Context, prog string, args []string, stdout, stderr io.Writer, getenv func(string) string) error {
 	fs := flag.NewFlagSet(prog+" bundle create", flag.ContinueOnError)
@@ -96,15 +121,15 @@ func bundleCreate(ctx context.Context, prog string, args []string, stdout, stder
 	}
 	m, err := bundle.Create(ctx, bundle.Options{
 		Version: *version, Arch: archs, Templates: splitCSV(*templates), Out: *out,
-		Fetcher: selfupgrade.Fetcher{BaseURL: base}, Signer: bundleSigner(getenv), Run: bundle.ExecDocker, Progress: stderr,
+		Fetcher: selfupgrade.Fetcher{BaseURL: base}, Signer: bundleSigner(getenv, false), Run: bundle.ExecDocker, Progress: stderr,
 	})
 	if err != nil {
 		return err
 	}
 	sum, _ := bundle.HashFile(*out)
-	_, _ = fmt.Fprintf(stdout, "wrote %s: %s, %d images, %d files\nsha256 %s\nCompare this digest on the offline host before installing.\n", *out, m.Version, len(m.Images), len(m.Files), sum)
+	_, _ = fmt.Fprintf(stdout, "wrote %s: %s, %d images, %d files\nbundle sha256: %s\nCompare this value on the offline host over a separate channel, and pass it as --bundle-sha256 when the bundle is not signed or cosign is missing.\n", *out, m.Version, len(m.Images), len(m.Files), sum)
 	if *pushTo != "" {
-		return bundlePushFile(ctx, *out, archs[0], *pushTo, stdout, getenv)
+		return bundlePushFile(ctx, *out, archs[0], *pushTo, sum, stdout, getenv)
 	}
 	return nil
 }
@@ -114,6 +139,7 @@ func bundleOpenCmd(ctx context.Context, verb, prog string, args []string, stdout
 	fs.SetOutput(stderr)
 	to := fs.String("to", "", "push: registry host with an optional path")
 	arch := fs.String("arch", runtime.GOARCH, "push: architecture to push")
+	pin := fs.String("bundle-sha256", getenv("LEVELRAIL_BUNDLE_SHA256"), "sha256 of the whole tar, from the bundle create output")
 	// The file may come before the flags.
 	var file string
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
@@ -130,11 +156,11 @@ func bundleOpenCmd(ctx context.Context, verb, prog string, args []string, stdout
 	}
 	switch verb {
 	case "push":
-		return bundlePushFile(ctx, file, *arch, *to, stdout, getenv)
+		return bundlePushFile(ctx, file, *arch, *to, *pin, stdout, getenv)
 	case "apply":
-		return bundleApply(ctx, file, stdout, stderr, getenv)
+		return bundleApply(ctx, file, *pin, stdout, stderr, getenv)
 	}
-	o, err := bundle.Open(ctx, file, bundle.LimitsFromEnv(getenv), bundleSigner(getenv))
+	o, err := bundle.Open(ctx, file, bundle.LimitsFromEnv(getenv), bundleSigner(getenv, true), *pin)
 	if err != nil {
 		return err
 	}
@@ -143,8 +169,8 @@ func bundleOpenCmd(ctx context.Context, verb, prog string, args []string, stdout
 	return nil
 }
 
-func bundlePushFile(ctx context.Context, file, arch, registry string, stdout io.Writer, getenv func(string) string) error {
-	o, err := bundle.Open(ctx, file, bundle.LimitsFromEnv(getenv), bundleSigner(getenv))
+func bundlePushFile(ctx context.Context, file, arch, registry, pin string, stdout io.Writer, getenv func(string) string) error {
+	o, err := bundle.Open(ctx, file, bundle.LimitsFromEnv(getenv), bundleSigner(getenv, true), pin)
 	if err != nil {
 		return err
 	}
@@ -157,17 +183,53 @@ func bundlePushFile(ctx context.Context, file, arch, registry string, stdout io.
 	return nil
 }
 
-// bundleApply verifies here for a fast, plain error, then hands the upgrade to
-// the bundle's own install.sh, which verifies again and reuses the installer
-// upgrade path (backup, swap, health check, rollback) with no network.
-func bundleApply(ctx context.Context, file string, stdout, stderr io.Writer, getenv func(string) string) error {
-	o, err := bundle.Open(ctx, file, bundle.LimitsFromEnv(getenv), bundleSigner(getenv))
+// bundleApply copies the bundle once into a private temp file, verifies that
+// copy and has the bundle's own install.sh upgrade from the same copy, so the
+// bytes checked are the bytes installed. install.sh verifies again and reuses
+// the installer upgrade path (backup, swap, health check, rollback).
+func bundleApply(ctx context.Context, file, pin string, stdout, stderr io.Writer, getenv func(string) string) error {
+	dir, err := os.MkdirTemp("", "bundle-apply-")
+	if err != nil {
+		return fmt.Errorf("create private copy directory: %w", err)
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	copyPath := filepath.Join(dir, "bundle.tar")
+	if err := copyPrivate(file, copyPath); err != nil {
+		return err
+	}
+	o, err := bundle.Open(ctx, copyPath, bundle.LimitsFromEnv(getenv), bundleSigner(getenv, true), pin)
 	if err != nil {
 		return err
 	}
 	defer o.Close()
 	_, _ = fmt.Fprintf(stdout, "bundle ok: %s. signature: %s\n", o.M.Version, o.SignatureDetail)
-	cmd := exec.CommandContext(ctx, "sh", o.Dir+"/"+bundle.InstallName, "upgrade", "--bundle", file) //nolint:gosec // script was just verified against the signed checksums
+	args := []string{o.Dir + "/" + bundle.InstallName, "upgrade", "--bundle", copyPath}
+	env := os.Environ()
+	switch {
+	case o.SignatureVerified:
+		env = append(env, "APP_INSTALL_VERIFY=require")
+	case pin != "":
+		args = append(args, "--bundle-sha256", o.TarSHA256)
+	}
+	cmd := exec.CommandContext(ctx, "sh", args...) //nolint:gosec // script was just verified against the signed checksums
+	cmd.Env = env
 	cmd.Stdout, cmd.Stderr, cmd.Stdin = stdout, stderr, os.Stdin
 	return cmd.Run()
+}
+
+func copyPrivate(src, dst string) error {
+	in, err := os.Open(src) //nolint:gosec // operator named this bundle
+	if err != nil {
+		return fmt.Errorf("open bundle: %w", err)
+	}
+	defer func() { _ = in.Close() }()
+	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // fresh path in a private directory
+	if err != nil {
+		return fmt.Errorf("copy bundle: %w", err)
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		_ = out.Close()
+		return fmt.Errorf("copy bundle: %w", err)
+	}
+	return out.Close()
 }

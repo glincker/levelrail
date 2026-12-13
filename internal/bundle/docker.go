@@ -1,11 +1,15 @@
 package bundle
 
 import (
+	"archive/tar"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -43,7 +47,11 @@ func Load(ctx context.Context, run Runner, o *Opened, arch string) (int, error) 
 		if im.Arch != arch {
 			continue
 		}
-		if out, err := run(ctx, "load", "-i", filepath.Join(o.Dir, filepath.FromSlash(im.File))); err != nil {
+		tarPath := filepath.Join(o.Dir, filepath.FromSlash(im.File))
+		if err := CheckRepoTags(tarPath, im.Ref); err != nil {
+			return n, err
+		}
+		if out, err := run(ctx, "load", "-i", tarPath); err != nil {
 			return n, fmt.Errorf("docker load %s: %w: %s", im.File, err, strings.TrimSpace(string(out)))
 		}
 		got, err := imageID(ctx, run, im.Ref)
@@ -84,4 +92,56 @@ func Push(ctx context.Context, run Runner, o *Opened, arch, registry string) (st
 		}
 	}
 	return registry, nil
+}
+
+const maxImageManifestBytes = 4 << 20
+
+// normalizeRef drops the default registry and namespace docker omits when it
+// saves an image, so both spellings of one ref compare equal.
+func normalizeRef(ref string) string {
+	return strings.TrimPrefix(strings.TrimPrefix(ref, "docker.io/"), "library/")
+}
+
+// CheckRepoTags refuses an image tar that would tag anything but want. docker
+// load applies the tar's own tags, so a tar must not bring other names along.
+func CheckRepoTags(tarPath, want string) error {
+	f, err := os.Open(tarPath) //nolint:gosec // path is inside the bundle extraction directory
+	if err != nil {
+		return err
+	}
+	defer func() { _ = f.Close() }()
+	tr := tar.NewReader(f)
+	for {
+		hdr, err := tr.Next()
+		if errors.Is(err, io.EOF) {
+			return fmt.Errorf("image file %s has no manifest.json, refusing to load it", filepath.Base(tarPath))
+		}
+		if err != nil {
+			return fmt.Errorf("read image file %s: %w", filepath.Base(tarPath), err)
+		}
+		if hdr.Name != "manifest.json" {
+			continue
+		}
+		raw, err := io.ReadAll(io.LimitReader(tr, maxImageManifestBytes))
+		if err != nil {
+			return fmt.Errorf("read manifest.json in %s: %w", filepath.Base(tarPath), err)
+		}
+		var entries []struct {
+			RepoTags []string `json:"RepoTags"`
+		}
+		if err := json.Unmarshal(raw, &entries); err != nil || len(entries) == 0 {
+			return fmt.Errorf("image file %s has an unreadable manifest.json, refusing to load it", filepath.Base(tarPath))
+		}
+		for _, e := range entries {
+			if len(e.RepoTags) == 0 {
+				return fmt.Errorf("image file %s carries no RepoTag, refusing to load it", filepath.Base(tarPath))
+			}
+			for _, t := range e.RepoTags {
+				if normalizeRef(t) != normalizeRef(want) {
+					return fmt.Errorf("image file %s would tag %q, expected only %q, refusing to load it", filepath.Base(tarPath), t, want)
+				}
+			}
+		}
+		return nil
+	}
 }
