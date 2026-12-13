@@ -32,6 +32,8 @@ type CloudInitParams struct {
 	MeshEnabled bool
 	// RegistryMirrorPrefix is put in front of the default image's registry host; it never rewrites an explicit AgentImage.
 	RegistryMirrorPrefix string
+	// MirrorFallbacks is the ordered registry.mirror_fallbacks list; empty pulls the one image directly.
+	MirrorFallbacks []string
 	// DockerMirror picks the get.docker.com mirror (Aliyun or AzureChinaCloud); empty falls back to LEVELRAIL_DOCKER_MIRROR.
 	DockerMirror string
 }
@@ -104,7 +106,8 @@ func RenderCloudInit(p CloudInitParams) (string, error) {
 		meshFlags = " -e APP_MESH_ENABLED --cap-add NET_ADMIN --device /dev/net/tun"
 	}
 
-	unit := fmt.Sprintf(agentUnit, p.agentImage(), meshFlags, p.AgentName, p.DisplayName)
+	image := p.agentImage()
+	unit := fmt.Sprintf(agentUnit, image, meshFlags, p.AgentName, p.DisplayName, registrymirror.PullLine(image, p.MirrorFallbacks))
 	return fmt.Sprintf(cloudInitTemplate, indentBlock(envLines.String()), indentBlock(unit), p.AgentName, dockerCmd), nil
 }
 
@@ -117,7 +120,7 @@ Wants=network-online.target
 [Service]
 EnvironmentFile=/etc/%[3]s.env
 ExecStartPre=-/usr/bin/docker rm -f %[3]s
-ExecStartPre=/usr/bin/docker pull %[1]s
+ExecStartPre=%[5]s
 ExecStart=/usr/bin/docker run --rm --name %[3]s --user 0:0 --security-opt no-new-privileges --network host -v /var/run/docker.sock:/var/run/docker.sock -v /var/lib/%[3]s-data:/var/lib/%[3]s-data -e APP_CONTROL_PLANE_ADDR -e APP_JOIN_TOKEN -e APP_CA_FINGERPRINT -e APP_NODE_NAME -e APP_AGENT_IDENTITY_FILE%[2]s %[1]s
 Restart=on-failure
 RestartSec=5

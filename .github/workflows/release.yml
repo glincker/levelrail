@@ -697,7 +697,7 @@ jobs:
       - name: Download release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release download "${{ env.RELEASE_TAG }}" --repo "${{ github.repository }}" --pattern 'levelrail-cli-*' --dir dist
+        run: gh release download "${{ env.RELEASE_TAG }}" --repo "${{ github.repository }}" --pattern 'levelrail-cli-*' --pattern 'levelrail-linux-*' --pattern checksums.txt --pattern checksums.txt.sigstore.json --dir dist
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -727,7 +727,7 @@ jobs:
               ;;
           esac
           # Order matters: the forwarders depend on levelrail-cli.
-          for dir in npm-out/levelrail-cli-*/ npm-out/levelrail-cli/ npm-out/levelrail/ npm-out/levelrail-scoped/; do
+          for dir in npm-out/levelrail-cli-*/ npm-out/levelrail-server-linux-*/ npm-out/levelrail-cli/ npm-out/levelrail/ npm-out/levelrail-scoped/; do
             name=$(node -p "require('./${dir}package.json').name")
             version=$(node -p "require('./${dir}package.json').version")
             if npm view "${name}@${version}" version >/dev/null 2>&1; then
@@ -1576,6 +1576,34 @@ jobs:
           packages-dir: dist
           skip-existing: true
 
+  mirror-second-host:
+    name: Mirror release files to a second git host
+    needs: release
+    # Off until SECOND_HOST_MIRROR_ENABLED is "true" and SECOND_HOST_TOKEN plus
+    # SECOND_HOST_PACKAGE_URL are set; install.sh reads it as LEVELRAIL_SECOND_HOST_BASE_URL.
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !inputs.dry_run && vars.SECOND_HOST_MIRROR_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      HAS_SECOND_HOST: ${{ secrets.SECOND_HOST_TOKEN != '' && vars.SECOND_HOST_PACKAGE_URL != '' }}
+    steps:
+      - name: Upload release files
+        if: env.HAS_SECOND_HOST == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SECOND_HOST_TOKEN: ${{ secrets.SECOND_HOST_TOKEN }}
+          PACKAGE_URL: ${{ vars.SECOND_HOST_PACKAGE_URL }}
+        run: |
+          set -euo pipefail
+          # PACKAGE_URL is a GitLab generic package base: the files land at <base>/<tag>/<asset>.
+          gh release download "$RELEASE_TAG" --repo "${{ github.repository }}" --pattern 'levelrail-linux-*' --pattern checksums.txt --pattern checksums.txt.sigstore.json --dir dist
+          for f in dist/*; do
+            curl -fsS --retry 3 --header "PRIVATE-TOKEN: ${SECOND_HOST_TOKEN}" --upload-file "$f" "${PACKAGE_URL%/}/${RELEASE_TAG}/$(basename "$f")" >/dev/null
+          done
+
   mirror-quay:
     name: Mirror images to Quay.io
     needs: [image-channel, merge-image-levelrail, merge-image-levelrail-agent]
@@ -1589,7 +1617,7 @@ jobs:
       id-token: write
     env:
       HAS_QUAY: ${{ secrets.QUAY_USERNAME != '' && secrets.QUAY_PASSWORD != '' }}
-      QUAY_NAMESPACE: ${{ vars.QUAY_NAMESPACE || 'levelrail' }}
+      QUAY_NAMESPACE: ${{ vars.QUAY_NAMESPACE || 'glinr' }}
       TAGS: ${{ needs.image-channel.outputs.tags }}
       PRIMARY_TAG: ${{ needs.image-channel.outputs.primary_tag }}
     steps:

@@ -144,7 +144,7 @@ func (rt *Router) doctorCheckMirrorReachability(ctx context.Context) doctorCheck
 	return doctorCheckResource{
 		Code: code, Name: name, Status: doctorStatusWarn,
 		Message:  fmt.Sprintf("could not reach %s from this host", strings.Join(bad, ", ")),
-		Fix:      "If this network restricts these hosts (for example mainland China), set a registry mirror: the registry.mirror_prefix setting and the Docker daemon registry-mirrors option. Setup steps are on the install-from-china page.",
+		Fix:      "If this network restricts these hosts (for example mainland China), set a registry mirror: the registry.mirror_prefix or registry.mirror_fallbacks setting (docker.io, quay.io, then ghcr.io) and the Docker daemon registry-mirrors option. Setup steps are on the install-from-china page.",
 		DocsPath: "/install-from-china",
 	}
 }

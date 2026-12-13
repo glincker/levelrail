@@ -43,3 +43,5 @@ Push retags every image of one architecture under your registry and prints the `
 ## Limits
 
 `LEVELRAIL_BUNDLE_MAX_BYTES`, `LEVELRAIL_BUNDLE_MAX_FILE_BYTES` and `LEVELRAIL_BUNDLE_MAX_FILES` cap what is accepted. A bundle holds no secrets. The manifest is not signed, so images are protected by the digests recorded at create time and by comparing the bundle sha256.
+
+When the network is only partly blocked, an online install can fall back through other sources instead: see "Fallback sources" and "Image fallbacks" in [Install from mainland China](/install-from-china).

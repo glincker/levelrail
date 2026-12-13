@@ -94,6 +94,9 @@
 #                            signature has verified on this host, a pin under
 #                            the data dir makes auto refuse unsigned releases;
 #                            off still overrides it, with a warning.
+#   LEVELRAIL_SOURCE_FALLBACK=1  with LEVELRAIL_RELEASE_BASE_URL set, also try github.com, the
+#                            npm registry package and LEVELRAIL_SECOND_HOST_BASE_URL when
+#                            the mirror is unreachable. Verification failures never fall through.
 #   LEVELRAIL_RELEASE_BASE_URL  download release assets from this https mirror
 #                            directory instead of GitHub (LEVELRAIL_INSECURE_MIRROR=1
 #                            permits http, for tests only). With no
@@ -1193,13 +1196,62 @@ fetch_binary() {
 	[ "$NO_COSIGN" -eq 1 ] || [ "$VERIFY_MODE" = "off" ] || ensure_cosign "$cosign_strictness"
 	resolve_version
 	asset="levelrail-linux-${GOARCH}"
-	base_url="${LEVELRAIL_RELEASE_BASE_URL:-https://github.com/${REPO}/releases/download/${VERSION}}"
+	# Ordered sources: the operator mirror, GitHub, the npm package, then a
+	# second git host. Only a network failure moves to the next one.
+	sources=""
+	[ -z "${LEVELRAIL_RELEASE_BASE_URL:-}" ] || sources="${LEVELRAIL_RELEASE_BASE_URL}"
+	if [ -z "${LEVELRAIL_RELEASE_BASE_URL:-}" ] || [ "${LEVELRAIL_SOURCE_FALLBACK:-}" = "1" ]; then
+		sources="${sources} https://github.com/${REPO}/releases/download/${VERSION} npm:"
+		[ -z "${LEVELRAIL_SECOND_HOST_BASE_URL:-}" ] || sources="${sources} ${LEVELRAIL_SECOND_HOST_BASE_URL%/}/${VERSION}"
+	fi
+	for src in $sources; do
+		if fetch_from_source "$src" "$dest"; then
+			return
+		fi
+		warn "source ${src} was unreachable, trying the next one"
+	done
+	fatal "download failed from every source (${sources}). The release may not ship this binary; pick another with LEVELRAIL_VERSION, or set LEVELRAIL_RELEASE_BASE_URL to a mirror."
+}
+
+# npm_source_dir unpacks the release's npm platform package into $1 and prints
+# nothing; it fails only on a network or integrity problem with the tarball
+# transport (the sha512 the registry publishes), never on release verification.
+npm_source_dir() {
+	n_reg="${LEVELRAIL_NPM_REGISTRY:-https://registry.npmjs.org}"
+	n_meta="$(curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 60 \
+		"${n_reg%/}/levelrail-server-linux-${GOARCH}/${VERSION#v}" 2>/dev/null)" || return 1
+	n_want="$(printf '%s' "$n_meta" | sed -n 's/.*"integrity": *"sha512-\([A-Za-z0-9+\/=]*\)".*/\1/p' | head -n 1)"
+	n_url="$(printf '%s' "$n_meta" | sed -n 's/.*"tarball": *"\([^"]*\)".*/\1/p' | head -n 1)"
+	case "$n_url" in https://*) ;; *) return 1 ;; esac
+	[ -n "$n_want" ] || return 1
+	curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 600 -o "$1/pkg.tgz" "$n_url" 2>/dev/null || return 1
+	[ "$(openssl dgst -sha512 -binary "$1/pkg.tgz" | openssl base64 -A)" = "$n_want" ] || return 1
+	tar -xzf "$1/pkg.tgz" -C "$1" --strip-components=1 2>/dev/null || return 1
+	[ -s "$1/${asset}" ] && [ -s "$1/checksums.txt" ]
+}
+
+# fetch_from_source downloads checksums.txt, verifies the signature and then
+# the binary from one source ($1: https base, or "npm:"). It returns 1 only
+# when the source cannot be reached; every verification failure is fatal.
+fetch_from_source() {
+	base_url="$1"
+	dest="$2"
 	proto="$HTTPS_ONLY"
 	case "$base_url" in
-	https://*) ;;
+	npm:)
+		npm_tmp="${dest}.npm"
+		rm -rf "$npm_tmp"
+		mkdir -p "$npm_tmp"
+		npm_source_dir "$npm_tmp" || return 1
+		base_url="file://${npm_tmp}"
+		proto="=file"
+		src_label="the npm registry"
+		;;
+	https://*) src_label="$base_url" ;;
 	http://*)
 		[ "${LEVELRAIL_INSECURE_MIRROR:-}" = "1" ] || fatal "LEVELRAIL_RELEASE_BASE_URL must be https (LEVELRAIL_INSECURE_MIRROR=1 allows http for tests)"
 		proto="=http"
+		src_label="$base_url"
 		;;
 	*) fatal "LEVELRAIL_RELEASE_BASE_URL must start with https://" ;;
 	esac
@@ -1215,17 +1267,16 @@ fetch_binary() {
 		log "${VERSION} is already installed and its checksum matches, skipping the download."
 		cp "$BIN_PATH" "$dest"
 		SAME_BINARY=1
-		return
+		return 0
 	fi
-	log "Downloading ${asset} ${VERSION}..."
-	curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 300 -o "$dest" "${base_url}/${asset}" ||
-		fatal "download failed: ${base_url}/${asset}. The release may not ship this binary; pick another with LEVELRAIL_VERSION."
+	log "Downloading ${asset} ${VERSION} from ${src_label}..."
+	curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 300 -o "$dest" "${base_url}/${asset}" || return 1
 	if [ "$have_sums" -eq 0 ]; then
 		checksum_unavailable "no checksums.txt published for ${VERSION}"
 	elif [ -n "$expected" ]; then
 		actual="$(sha256sum "$dest" | awk '{ print $1 }')"
 		[ "$expected" = "$actual" ] || fatal "checksum mismatch for ${asset}: expected ${expected}, got ${actual}"
-		log "Checksum verified."
+		log "Checksum verified (source: ${src_label})."
 	else
 		checksum_unavailable "${asset} is not listed in checksums.txt for ${VERSION}"
 	fi

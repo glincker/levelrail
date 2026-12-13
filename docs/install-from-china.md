@@ -44,6 +44,10 @@ Copy `levelrail_*` binaries, `checksums.txt` and `checksums.txt.sigstore.json` b
 export LEVELRAIL_RELEASE_BASE_URL=https://downloads.example.com/levelrail
 ```
 
+### Fallback sources
+
+Set `LEVELRAIL_SOURCE_FALLBACK=1` next to the base URL and the installer also tries, in order, github.com, the `levelrail-server-linux-<arch>` package on registry.npmjs.org (`LEVELRAIL_NPM_REGISTRY` points it at a npm mirror) and `LEVELRAIL_SECOND_HOST_BASE_URL/<tag>/<asset>` on a second git host. It moves on only when a source is unreachable. The same `checksums.txt` and signature checks run on whichever source served the bytes, and a mismatch stops the install. The installer prints the source it used.
+
 ## 3. Install Docker through a mirror
 
 When Docker Engine is missing the installer runs the official get.docker.com script. Set `LEVELRAIL_DOCKER_MIRROR` to `Aliyun` or `AzureChinaCloud` to pass that script's `--mirror` option.
@@ -128,3 +132,7 @@ The doctor check "Release and image host reachability" tries github.com, ghcr.io
 - [Installing](/installing)
 - [Verify a release](/verify-a-release)
 - [Runtime settings](/runtime-settings)
+
+## Image fallbacks
+
+Set `registry.mirror_fallbacks` (env seed `APP_REGISTRY_MIRROR_FALLBACKS`) to an ordered list such as `docker.io/levelrail`, `quay.io/glinr`, `ghcr.io/glincker`. A node tries each entry for the agent image and tags the first success back to the expected name. The doctor reachability check names this setting when a host is blocked.
