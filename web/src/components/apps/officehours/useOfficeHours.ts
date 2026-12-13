@@ -69,3 +69,5 @@ export function useClearOfficeHours(name: string, action: ScheduleAction) {
     invalidate: [keyFor(name, action)],
   })
 }
+
+// ref: d2aee8c12016

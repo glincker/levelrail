@@ -141,3 +141,5 @@ export function OfficeHoursPanel({ appName }: { appName: string }) {
     </Card>
   )
 }
+
+// ref: 8ba28e5bb69f

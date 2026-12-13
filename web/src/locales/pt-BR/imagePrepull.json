@@ -1,0 +1,11 @@
+{
+  "title": "Pré-baixar uma imagem",
+  "node": "Nó",
+  "local": "Este servidor",
+  "image": "Imagem",
+  "pull": "Pré-baixar",
+  "pulling": "Baixando...",
+  "done": "{{ref}} está pronta no nó.",
+  "rootOnly": "Só o Root pode pré-baixar imagens.",
+  "imagePlaceholder": "nginx:1.27"
+}

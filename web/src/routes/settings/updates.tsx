@@ -21,6 +21,7 @@ import { ServerReadiness } from '../../components/settings/ServerReadiness'
 import { ReleaseHistory } from '../../components/settings/ReleaseHistory'
 import { UpgradeHistory } from '../../components/settings/UpgradeHistory'
 import { PostUpgradeVerify } from '../../components/settings/PostUpgradeVerify'
+import { MirrorHealthPanel } from '../../components/settings/updates/MirrorHealthPanel'
 import { UpdateStatusHeader } from '../../components/settings/updates/UpdateStatusHeader'
 import { AnnouncementsCard } from '../../components/announcements/AnnouncementsCard'
 import { AutoUpdatesCard } from '../../components/settings/updates/AutoUpdatesCard'
@@ -119,6 +120,7 @@ function UpdatesSettingsPage() {
         <LazySection title={t('quick.more.checks')}>
           <UpgradePreflight hideEdgeGuidance />
           <ServerReadiness />
+          <MirrorHealthPanel />
         </LazySection>
         <LazySection id={ROLLBACK_SECTION_ID} title={t('quick.more.restore')}>
           <ReleaseHistory />

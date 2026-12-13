@@ -1,0 +1,10 @@
+{
+  "label": "Segundo admin para acciones de riesgo",
+  "explainer": "Si está activo, los despliegues a producción y las restauraciones de este proyecto esperan la aprobación de un segundo admin.",
+  "pendingLink": "Aprobaciones pendientes",
+  "loading": "Cargando",
+  "noPermission": "Necesitas permiso para cambiar los ajustes.",
+  "loadError": "No se pudo cargar el ajuste.",
+  "saveError": "El cambio no se guardó.",
+  "retry": "Reintentar"
+}

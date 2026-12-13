@@ -147,3 +147,5 @@ export function AppLinksPanel({ appName }: { appName: string }) {
     </Card>
   )
 }
+
+// ref: 2bfa0d1346a5

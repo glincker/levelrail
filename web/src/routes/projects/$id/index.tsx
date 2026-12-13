@@ -35,6 +35,7 @@ import { PauseResumeProjectButton } from '../../../components/PauseResumeProject
 import { MoveToOrganizationDialog } from '../../../components/MoveToOrganizationDialog'
 import { RestartProjectButton } from '../../../components/RestartProjectButton'
 import { CanvasLink } from '../../../components/canvas/CanvasLink'
+import { RiskyApprovalsSwitch } from '../../../components/projects/riskyapprovals/RiskyApprovalsSwitch'
 import { QuotaCard } from '../../../components/teams/QuotaCard'
 import { ProjectSpendCard } from '../../../components/spend/ProjectSpendCard'
 import { ProjectEnvironmentsPanel } from '../../../components/ProjectEnvironmentsPanel'
@@ -226,6 +227,7 @@ function ProjectDetailPage() {
       <ProjectSpendCard projectId={project.id} projectName={project.name} />
       <RestorePointsCard projectId={project.id} projectName={project.name} />
       <ArtifactRetentionCard projectId={project.id} />
+      <RiskyApprovalsSwitch projectId={project.id} />
       <ProjectEnvEditor projectId={project.id} />
       <SharedEnvSecretsCard scope="project" id={project.id} />
     </div>

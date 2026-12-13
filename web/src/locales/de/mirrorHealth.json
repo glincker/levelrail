@@ -1,0 +1,13 @@
+{
+  "title": "Mirror-Status",
+  "channel": "Kanal {{channel}}",
+  "refresh": "Mirrors erneut prüfen",
+  "loadError": "Die Mirrors konnten nicht geprüft werden.",
+  "empty": "Keine Fallback-Mirrors eingerichtet.",
+  "latency": "{{ms}} ms",
+  "status": {
+    "ok": "Aktuell",
+    "behind": "Veraltet",
+    "down": "Nicht erreichbar"
+  }
+}

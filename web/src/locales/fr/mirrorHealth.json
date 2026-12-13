@@ -1,0 +1,13 @@
+{
+  "title": "État des miroirs",
+  "channel": "Canal {{channel}}",
+  "refresh": "Revérifier les miroirs",
+  "loadError": "Impossible de vérifier les miroirs.",
+  "empty": "Aucun miroir de secours configuré.",
+  "latency": "{{ms}} ms",
+  "status": {
+    "ok": "À jour",
+    "behind": "En retard",
+    "down": "Injoignable"
+  }
+}

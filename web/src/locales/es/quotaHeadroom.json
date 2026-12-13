@@ -1,0 +1,9 @@
+{
+  "room": "Cabe {{count}} más",
+  "memory": "{{amount}} MB libres",
+  "cpu": "{{amount}} núcleos libres",
+  "none": "Sin espacio",
+  "loading": "Cargando cuotas",
+  "error": "No se pudieron cargar las cuotas",
+  "retry": "Reintentar"
+}

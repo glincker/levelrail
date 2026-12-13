@@ -1,0 +1,8 @@
+{
+  "title": "Endpunkte",
+  "copy": "URL für {{name}} kopieren",
+  "loadError": "Die Endpunktliste konnte nicht geladen werden.",
+  "empty": "Keine Endpunkte aufgeführt.",
+  "authNone": "Kein Token",
+  "authToken": "Token"
+}

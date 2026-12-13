@@ -1,0 +1,9 @@
+{
+  "room": "Cabe mais {{count}}",
+  "memory": "{{amount}} MB livres",
+  "cpu": "{{amount}} núcleos livres",
+  "none": "Sem espaço",
+  "loading": "Carregando cotas",
+  "error": "Não foi possível carregar as cotas",
+  "retry": "Tentar de novo"
+}

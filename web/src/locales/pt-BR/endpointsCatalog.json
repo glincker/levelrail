@@ -1,0 +1,8 @@
+{
+  "title": "Endpoints",
+  "copy": "Copiar URL de {{name}}",
+  "loadError": "Não foi possível carregar a lista de endpoints.",
+  "empty": "Nenhum endpoint listado.",
+  "authNone": "Sem token",
+  "authToken": "Token"
+}

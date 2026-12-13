@@ -1,0 +1,11 @@
+{
+  "title": "Pre-pull an image",
+  "node": "Node",
+  "local": "This server",
+  "image": "Image",
+  "pull": "Pre-pull",
+  "pulling": "Pulling...",
+  "done": "{{ref}} is ready on the node.",
+  "rootOnly": "Only Root can pre-pull images.",
+  "imagePlaceholder": "nginx:1.27"
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Saúde dos mirrors",
+  "channel": "Canal {{channel}}",
+  "refresh": "Verificar mirrors de novo",
+  "loadError": "Não foi possível verificar os mirrors.",
+  "empty": "Nenhum mirror de reserva configurado.",
+  "latency": "{{ms}} ms",
+  "status": {
+    "ok": "Atualizado",
+    "behind": "Atrasado",
+    "down": "Inacessível"
+  }
+}

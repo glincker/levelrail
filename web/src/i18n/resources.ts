@@ -150,6 +150,11 @@ import type sleepBulk from '../locales/en/sleepBulk.json'
 import type appLinks from '../locales/en/appLinks.json'
 import type officeHours from '../locales/en/officeHours.json'
 import type fleetAudit from '../locales/en/fleetAudit.json'
+import type quotaHeadroom from '../locales/en/quotaHeadroom.json'
+import type riskyApprovals from '../locales/en/riskyApprovals.json'
+import type endpointsCatalog from '../locales/en/endpointsCatalog.json'
+import type imagePrepull from '../locales/en/imagePrepull.json'
+import type mirrorHealth from '../locales/en/mirrorHealth.json'
 import type forms from '../locales/en/forms.json'
 import type splitTesting from '../locales/en/splitTesting.json'
 import type scheduledDeploy from '../locales/en/scheduledDeploy.json'
@@ -381,6 +386,11 @@ declare module 'i18next' {
       appLinks: typeof appLinks
       officeHours: typeof officeHours
       fleetAudit: typeof fleetAudit
+      quotaHeadroom: typeof quotaHeadroom
+      riskyApprovals: typeof riskyApprovals
+      endpointsCatalog: typeof endpointsCatalog
+      imagePrepull: typeof imagePrepull
+      mirrorHealth: typeof mirrorHealth
       forms: typeof forms
       splitTesting: typeof splitTesting
       scheduledDeploy: typeof scheduledDeploy

@@ -1,0 +1,9 @@
+{
+  "room": "あと{{count}}件追加可能",
+  "memory": "空き {{amount}} MB",
+  "cpu": "空き {{amount}} コア",
+  "none": "空きなし",
+  "loading": "クォータを読み込み中",
+  "error": "クォータを読み込めませんでした",
+  "retry": "再試行"
+}

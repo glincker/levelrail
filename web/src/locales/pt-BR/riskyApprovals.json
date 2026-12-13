@@ -1,0 +1,10 @@
+{
+  "label": "Segundo admin para ações de risco",
+  "explainer": "Quando ativo, deploys em produção e restaurações deste projeto aguardam a aprovação de um segundo admin.",
+  "pendingLink": "Aprovações pendentes",
+  "loading": "Carregando",
+  "noPermission": "Você precisa de permissão para alterar as configurações.",
+  "loadError": "Não foi possível carregar a configuração.",
+  "saveError": "A alteração não foi salva.",
+  "retry": "Tentar de novo"
+}

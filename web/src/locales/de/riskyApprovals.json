@@ -1,0 +1,10 @@
+{
+  "label": "Zweiter Admin für riskante Aktionen",
+  "explainer": "Wenn aktiv, warten Produktions-Deploys und Wiederherstellungen dieses Projekts auf die Freigabe eines zweiten Admins.",
+  "pendingLink": "Offene Freigaben",
+  "loading": "Wird geladen",
+  "noPermission": "Dir fehlt die Berechtigung, Einstellungen zu ändern.",
+  "loadError": "Die Einstellung konnte nicht geladen werden.",
+  "saveError": "Die Änderung wurde nicht gespeichert.",
+  "retry": "Erneut versuchen"
+}

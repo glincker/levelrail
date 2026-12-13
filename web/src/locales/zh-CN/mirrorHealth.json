@@ -1,0 +1,13 @@
+{
+  "title": "镜像源状态",
+  "channel": "通道 {{channel}}",
+  "refresh": "重新检查镜像源",
+  "loadError": "无法检查镜像源。",
+  "empty": "未配置备用镜像源。",
+  "latency": "{{ms}} 毫秒",
+  "status": {
+    "ok": "最新",
+    "behind": "落后",
+    "down": "无法访问"
+  }
+}

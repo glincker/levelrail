@@ -1,0 +1,10 @@
+{
+  "label": "高风险操作需第二位管理员",
+  "explainer": "开启后，此项目的生产部署和恢复需等待第二位管理员批准。",
+  "pendingLink": "待审批",
+  "loading": "加载中",
+  "noPermission": "你没有修改设置的权限。",
+  "loadError": "无法加载该设置。",
+  "saveError": "更改未保存。",
+  "retry": "重试"
+}

@@ -30,6 +30,13 @@ export interface QuotaLiveUsage {
   total_apps: number
 }
 
+export interface QuotaHeadroom {
+  resource: QuotaResourceKey
+  // Memory is bytes and cpu is nano-CPUs, as the API stores them.
+  left: number
+  unlimited: boolean
+}
+
 export interface QuotaResource {
   scope: QuotaScope
   scope_id: string
@@ -40,6 +47,7 @@ export interface QuotaResource {
   live_usage?: QuotaLiveUsage
   warn_percent: number
   can_manage: boolean
+  headroom?: QuotaHeadroom[]
 }
 
 export const quotaKeys = {
