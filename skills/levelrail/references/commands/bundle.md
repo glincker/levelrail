@@ -9,7 +9,7 @@ Subcommands: apply, create, push, verify
 ```
 Usage:
   levelrail-cli bundle create --version X --arch amd64,arm64 --templates a,b,c --out file.tar [--push-to REGISTRY]
-  levelrail-cli bundle verify file.tar [--bundle-sha256 HEX] [--sigstore-trusted-root FILE]
+  levelrail-cli bundle verify file.tar [--bundle-sha256 HEX] [--sigstore-trusted-root FILE] [--host]
   levelrail-cli bundle apply file.tar [--bundle-sha256 HEX] [--sigstore-trusted-root FILE]
   levelrail-cli bundle push file.tar --to REGISTRY [--arch amd64] [--bundle-sha256 HEX]
 
@@ -18,7 +18,7 @@ install.sh and the container images, all pinned by digest.
 
   create   run on a connected machine (needs docker). Pulls every image by
            digest for each --arch and refuses an image it cannot pin
-  verify   check a bundle without installing it, no network
+  verify   check a bundle without installing it, no network (--host also checks architecture and free disk)
   apply    verify a bundle and upgrade this host from it, no network (root)
   push     load the images and push them to a private registry, then print
            the registry.mirror_prefix value to set

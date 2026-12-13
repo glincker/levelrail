@@ -17,12 +17,13 @@ import (
 	"github.com/glincker/levelrail"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/bundle"
+	"github.com/glincker/levelrail/internal/diskfree"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 )
 
 const bundleUsageText = `Usage:
   %[1]s bundle create --version X --arch amd64,arm64 --templates a,b,c --out file.tar [--push-to REGISTRY]
-  %[1]s bundle verify file.tar [--bundle-sha256 HEX] [--sigstore-trusted-root FILE]
+  %[1]s bundle verify file.tar [--bundle-sha256 HEX] [--sigstore-trusted-root FILE] [--host]
   %[1]s bundle apply file.tar [--bundle-sha256 HEX] [--sigstore-trusted-root FILE]
   %[1]s bundle push file.tar --to REGISTRY [--arch amd64] [--bundle-sha256 HEX]
 
@@ -31,7 +32,7 @@ install.sh and the container images, all pinned by digest.
 
   create   run on a connected machine (needs docker). Pulls every image by
            digest for each --arch and refuses an image it cannot pin
-  verify   check a bundle without installing it, no network
+  verify   check a bundle without installing it, no network (--host also checks architecture and free disk)
   apply    verify a bundle and upgrade this host from it, no network (root)
   push     load the images and push them to a private registry, then print
            the registry.mirror_prefix value to set
@@ -158,6 +159,7 @@ func bundleOpenCmd(ctx context.Context, verb, prog string, args []string, stdout
 	to := fs.String("to", "", "push: registry host with an optional path")
 	arch := fs.String("arch", runtime.GOARCH, "push: architecture to push")
 	rootFlag := fs.String("sigstore-trusted-root", "", "trusted_root.json for offline signature checks (env "+selfupgrade.EnvTrustedRoot+")")
+	hostCheckFlag := fs.Bool("host", false, "verify: also check architecture and free disk space on this host")
 	pin := fs.String("bundle-sha256", getenv("LEVELRAIL_BUNDLE_SHA256"), "sha256 of the whole tar, from the bundle create output")
 	// The file may come before the flags.
 	var file string
@@ -185,6 +187,13 @@ func bundleOpenCmd(ctx context.Context, verb, prog string, args []string, stdout
 	}
 	defer o.Close()
 	_, _ = fmt.Fprintf(stdout, "bundle ok: %s, %d images, %d files\nsignature: %s\n", o.M.Version, len(o.M.Images), len(o.M.Files), o.SignatureDetail)
+	if *hostCheckFlag {
+		info, derr := diskfree.Stat(filepath.Dir(file))
+		if derr != nil {
+			return fmt.Errorf("read free disk space: %w", derr)
+		}
+		return failedHostChecks(stdout, bundleHostChecks(o.M, bundleFileSize(file), info.Free, bundleDiskFactor(getenv), runtime.GOARCH))
+	}
 	return nil
 }
 

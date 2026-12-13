@@ -41,3 +41,13 @@ func (c *Client) SetAppStartAfter(ctx context.Context, name string, refs []strin
 	err := c.do(ctx, http.MethodPut, startAfterPath(name), map[string]any{"start_after": refs}, &out)
 	return out, err
 }
+
+// StartOrder is GET /api/v1/start-order.
+type StartOrder struct {
+	Stages [][]string `json:"stages"`
+}
+
+// GetStartOrder returns the install wide boot order.
+func (c *Client) GetStartOrder(ctx context.Context) (StartOrder, error) {
+	return getJSON[StartOrder](ctx, c, "/api/v1/start-order")
+}

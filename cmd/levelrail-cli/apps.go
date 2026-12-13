@@ -61,6 +61,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsFreeze(prog, args[1:], stdout, stderr, lookupEnv)
 	case "expiry":
 		return runAppsExpiry(prog, args[1:], stdout, stderr, lookupEnv)
+	case "start-order":
+		return runAppsStartOrder(prog, args[1:], stdout, stderr, lookupEnv)
 	case "start-after":
 		return runAppsStartAfter(prog, args[1:], stdout, stderr, lookupEnv)
 	case "devices":
@@ -404,6 +406,7 @@ func appsUsage(prog string) string {
   %[1]s apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix
   %[1]s apps skew <name> [flags]      show skew protection and the held previous release
   %[1]s apps expiry <name> [--at TIME|--in DUR|--clear]   stop an app at a date, delete it after a grace period
+  %[1]s apps start-order                           boot order of every app and database as ordered stages
   %[1]s apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
   %[1]s apps devices <name> [--grant|--revoke PATH]   give an app a USB, video or GPU device (admin)
   %[1]s apps restart-history <name>     when the container restarted, exit code, out of memory

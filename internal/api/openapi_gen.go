@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2852 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2853 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2337,6 +2337,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/sso/scim/tokens/{id}/rotate", Ability: "AbilityRoot", Group: "Other", Handler: "handleRotateSCIMToken", Description: "Mints a replacement with the same name, then revokes the old one."},
 	{Method: "GET", Path: "/api/v1/sso/settings", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetSSOSettings", Description: ""},
 	{Method: "PUT", Path: "/api/v1/sso/settings", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutSSOSettings", Description: "Toggles SSO enforcement and the SCIM default role."},
+	{Method: "GET", Path: "/api/v1/start-order", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetStartOrder", Description: "The install wide boot order as ordered stages."},
 	{Method: "GET", Path: "/api/v1/status-page", Ability: "AbilityRead", Group: "Other", Handler: "handleGetStatusPage", Description: ""},
 	{Method: "PUT", Path: "/api/v1/status-page", Ability: "AbilityWrite", Group: "Other", Handler: "handlePutStatusPage", Description: ""},
 	{Method: "GET", Path: "/api/v1/status-page/components", Ability: "AbilityRead", Group: "Other", Handler: "handleListStatusComponents", Description: ""},

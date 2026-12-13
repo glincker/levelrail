@@ -224852,6 +224852,84 @@
         "x-required-ability": "root"
       }
     },
+    "/api/v1/start-order": {
+      "get": {
+        "description": "The install wide boot order as ordered stages.\n\nRequires the `root` ability.",
+        "operationId": "handleGetStartOrder",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "root"
+            ]
+          }
+        ],
+        "summary": "The install wide boot order as ordered stages.",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "root"
+      }
+    },
     "/api/v1/static-sites": {
       "get": {
         "description": "Static sites (build.type: static): read-only dashboard visibility for sites served directly by embedded Caddy with no container, closing the gap flagged when static-site support (migration 0015) first landed. AbilityRead, the same passive-visibility boundary as handleListCertificates above: no create/update/delete route exists yet because the backend has no mutation path for a static site beyond internal/deploy.Pipeline's own git-push-triggered write.\n\nRequires the `read` ability.",

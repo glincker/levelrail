@@ -896,6 +896,7 @@ var DispatchedVerbs = []string{
 	"standby",
 	"start",
 	"start-after",
+	"start-order",
 	"state",
 	"static-ips",
 	"static-sites",

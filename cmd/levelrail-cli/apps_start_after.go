@@ -82,3 +82,26 @@ func runAppsStartAfter(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 	return exitOK
 }
+
+// runAppsStartOrder implements "apps start-order".
+func runAppsStartOrder(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	label := "apps start-order"
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps start-order [flags]\n\nPrints the boot order built from every start-after list, one stage per line.\n", prog)
+	}
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	res, err := client.GetStartOrder(context.Background())
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		for i, stage := range res.Stages {
+			_, _ = fmt.Fprintf(stdout, "%d  %s\n", i+1, strings.Join(stage, "  "))
+		}
+	})
+}

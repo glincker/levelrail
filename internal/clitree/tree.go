@@ -58,6 +58,7 @@ var Tree = map[string]*Node{
 		"expiry":                  nil,
 		"restart-history":         nil,
 		"restart-schedule":        nil,
+		"start-order":             nil,
 		"start-after":             nil,
 		"devices":                 nil,
 		"unprotect":               nil,

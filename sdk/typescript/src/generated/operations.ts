@@ -2530,6 +2530,7 @@ export const operations = {
   handleRefreshStackSync: ["POST","/api/v1/stacks/{name}/sync/refresh",1,0],
   handleRotateStackSyncWebhookSecret: ["POST","/api/v1/stacks/{name}/sync/webhook-secret/rotate",1,0],
   handleStackUnlock: ["POST","/api/v1/stacks/{name}/unlock",1,0],
+  handleGetStartOrder: ["GET","/api/v1/start-order",0,0],
   handleListStaticSites: ["GET","/api/v1/static-sites",0,0],
   handleCreateStaticSite: ["POST","/api/v1/static-sites",1,0],
   handleGetStaticSite: ["GET","/api/v1/static-sites/{name}",0,0],

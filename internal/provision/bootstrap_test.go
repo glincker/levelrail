@@ -7,7 +7,7 @@ import (
 )
 
 func TestBootstrapScriptAppendedAfterBuiltIn(t *testing.T) {
-	base := "#cloud-init\nwrite_files:\n  - path: /etc/a.env\n    content: |\n      X=1\nruncmd:\n  - systemctl enable --now docker\n"
+	base := "#cloud-config\nwrite_files:\n  - path: /etc/a.env\n    content: |\n      X=1\nruncmd:\n  - systemctl enable --now docker\n"
 	got, err := AppendBootstrapScript(base, "agent", "#!/bin/sh\necho 'hi: there'\n")
 	if err != nil {
 		t.Fatal(err)

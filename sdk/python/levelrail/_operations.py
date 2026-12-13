@@ -1322,6 +1322,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetStack": Operation("GET", "/api/v1/stacks/{name}", False, False),
     "handleGetStackSync": Operation("GET", "/api/v1/stacks/{name}/sync", False, False),
     "handleGetStackTemplate": Operation("GET", "/api/v1/stack-templates/{id}", False, False),
+    "handleGetStartOrder": Operation("GET", "/api/v1/start-order", False, False),
     "handleGetStaticRoutes": Operation("GET", "/api/v1/apps/{name}/static-routes", False, False),
     "handleGetStaticSite": Operation("GET", "/api/v1/static-sites/{name}", False, False),
     "handleGetStaticSiteHook": Operation("GET", "/api/v1/static-sites/{name}/hook", False, False),

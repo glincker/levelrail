@@ -129,7 +129,7 @@ RestartSec=5
 WantedBy=multi-user.target
 `
 
-const cloudInitTemplate = `#cloud-init
+const cloudInitTemplate = `#cloud-config
 write_files:
   - path: /etc/%[3]s.env
     permissions: '0600'

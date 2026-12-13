@@ -19,7 +19,7 @@ func TestRenderCloudInit(t *testing.T) {
 		t.Fatalf("RenderCloudInit: %v", err)
 	}
 	for _, want := range []string{
-		"#cloud-init",
+		"#cloud-config",
 		"APP_CONTROL_PLANE_ADDR=cp.example.com:9443",
 		"APP_JOIN_TOKEN=njt-secret",
 		"APP_CA_FINGERPRINT=abc123",

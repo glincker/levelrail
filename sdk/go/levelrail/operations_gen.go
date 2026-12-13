@@ -1314,6 +1314,7 @@ var Operations = map[string]Operation{
 	"handleGetStack":                           {Method: "GET", Path: "/api/v1/stacks/{name}", HasBody: false, Stream: false},
 	"handleGetStackSync":                       {Method: "GET", Path: "/api/v1/stacks/{name}/sync", HasBody: false, Stream: false},
 	"handleGetStackTemplate":                   {Method: "GET", Path: "/api/v1/stack-templates/{id}", HasBody: false, Stream: false},
+	"handleGetStartOrder":                      {Method: "GET", Path: "/api/v1/start-order", HasBody: false, Stream: false},
 	"handleGetStaticRoutes":                    {Method: "GET", Path: "/api/v1/apps/{name}/static-routes", HasBody: false, Stream: false},
 	"handleGetStaticSite":                      {Method: "GET", Path: "/api/v1/static-sites/{name}", HasBody: false, Stream: false},
 	"handleGetStaticSiteHook":                  {Method: "GET", Path: "/api/v1/static-sites/{name}/hook", HasBody: false, Stream: false},
