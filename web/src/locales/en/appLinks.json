@@ -1,0 +1,16 @@
+{
+  "title": "Links",
+  "count": "{{count}} of {{max}}",
+  "empty": "No links yet. Add a runbook, dashboard or status page for this app.",
+  "loadError": "Could not load links.",
+  "labelLabel": "Label",
+  "labelPlaceholder": "Runbook",
+  "urlLabel": "HTTPS URL",
+  "urlPlaceholder": "https://example.com/runbook",
+  "add": "Add link",
+  "remove": "Remove link {{label}}",
+  "limitReached": "Link limit reached. Remove one to add another.",
+  "notHttps": "Use an https:// URL.",
+  "added": "Link added",
+  "removed": "Link removed"
+}

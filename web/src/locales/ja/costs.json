@@ -183,8 +183,8 @@
     "error": "Could not load the monthly report."
   },
   "export": {
-    "label": "Export",
-    "csv": "Export CSV",
-    "json": "Export JSON"
+    "label": "エクスポート",
+    "csv": "CSVをエクスポート",
+    "json": "JSONをエクスポート"
   }
 }

@@ -1,0 +1,16 @@
+{
+  "title": "リンク",
+  "count": "{{count}} / {{max}}",
+  "empty": "リンクはまだありません。このアプリのランブック、ダッシュボード、ステータスページを追加してください。",
+  "loadError": "リンクを読み込めませんでした。",
+  "labelLabel": "ラベル",
+  "labelPlaceholder": "ランブック",
+  "urlLabel": "HTTPS URL",
+  "urlPlaceholder": "https://example.com/runbook",
+  "add": "リンクを追加",
+  "remove": "リンク {{label}} を削除",
+  "limitReached": "リンクの上限に達しました。追加するには1件削除してください。",
+  "notHttps": "https:// の URL を使用してください。",
+  "added": "リンクを追加しました",
+  "removed": "リンクを削除しました"
+}

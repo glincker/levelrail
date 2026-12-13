@@ -48,6 +48,7 @@ const EXPECTED_GLOBAL = [
   '/domains',
   '/dns',
   '/firewall',
+  '/fleet',
   '/loadbalancers',
   '/mail',
   '/storage',

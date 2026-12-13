@@ -1,0 +1,18 @@
+{
+  "title": "稼働時間",
+  "hint": "スケジュールに合わせてこのアプリを起動、停止します。5フィールドの cron または @every 24h を指定できます。",
+  "loadError": "スケジュールを読み込めませんでした。",
+  "timezoneLabel": "タイムゾーン",
+  "scheduleLabel": "{{action}}のスケジュール",
+  "action": {
+    "start": "起動",
+    "stop": "停止",
+    "restart": "再起動"
+  },
+  "save": "保存",
+  "clear": "クリア",
+  "next": "次回の実行 {{when}}",
+  "notSet": "未設定",
+  "saved": "スケジュールを保存しました",
+  "cleared": "スケジュールをクリアしました"
+}

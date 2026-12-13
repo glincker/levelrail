@@ -101,6 +101,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'fleet',
+    path: '/fleet',
+    area: 'apps',
+    titleKey: 'shell.nav.fleet',
+    icon: 'ShieldCheck',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+  },
+  {
     id: 'schedules',
     path: '/schedules',
     area: 'apps',

@@ -63,6 +63,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-clusters': 'kubernetes k8s k3s cluster kubeconfig namespace node pods',
   'nav-storage':
     'storage disk space images docker container registry layers prune cache volumes',
+  'nav-fleet':
+    'fleet audit port conflict memory limit health check floating tag replica start order boot',
   'nav-resources': 'resource cpu memory disk inventory all',
   'nav-resource-advisor': 'advisor rightsize cpu memory recommendation sizing',
   'nav-network': 'topology map graph nodes links',

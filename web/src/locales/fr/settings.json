@@ -1450,5 +1450,10 @@
     "stale": "Adresse absente",
     "revert": "Annuler",
     "reverted": "Liaison précédente rétablie"
+  },
+  "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    }
   }
 }

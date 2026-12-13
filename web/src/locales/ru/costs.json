@@ -186,8 +186,8 @@
     "error": "Could not load the monthly report."
   },
   "export": {
-    "label": "Export",
-    "csv": "Export CSV",
-    "json": "Export JSON"
+    "label": "Экспорт",
+    "csv": "Экспорт в CSV",
+    "json": "Экспорт в JSON"
   }
 }
