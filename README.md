@@ -503,6 +503,7 @@ It can use existing Kubernetes clusters as deploy targets and create nodes on cl
 If Levelrail saves you a weekend, a [star](https://github.com/glincker/levelrail) helps other self-hosters find it.
 
 <p>
+  <a href="https://quay.io/repository/glinr/levelrail"><img src="https://img.shields.io/badge/quay.io-glinr%2Flevelrail-40B4E5?logo=redhat&amp;logoColor=white" alt="Levelrail image on Quay.io"></a>
   <a href="https://hub.docker.com/r/levelrail/levelrail"><img src="https://img.shields.io/docker/pulls/levelrail/levelrail?logo=docker&amp;logoColor=white" alt="Docker Hub pulls"></a>
   <a href="https://github.com/glincker/levelrail/actions/workflows/ci.yml"><img src="https://github.com/glincker/levelrail/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="https://www.bestpractices.dev/projects/17503"><img src="https://img.shields.io/badge/OpenSSF-Best%20Practices-4c9a2a" alt="OpenSSF Best Practices" height="20"></a>

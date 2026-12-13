@@ -105,6 +105,8 @@ type InstallParams struct {
 	// MeshEnabled gives the agent container the TUN device and NET_ADMIN
 	// its WireGuard device needs; off keeps the original unprivileged run.
 	MeshEnabled bool
+	// MirrorFallbacks is the ordered registry.mirror_fallbacks list tried when pulling AgentImage.
+	MirrorFallbacks []string
 }
 
 // DetectedHost is what Provision learns about the remote machine before

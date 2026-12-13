@@ -44,7 +44,7 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 `
-	if got := renderAgentUnit(n, "IMG", " FLAGS"); got != wantUnit {
+	if got := renderAgentUnit(n, "IMG", " FLAGS", nil); got != wantUnit {
 		t.Errorf("unit mismatch:\n%s\nwant:\n%s", got, wantUnit)
 	}
 }

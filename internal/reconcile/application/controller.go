@@ -268,6 +268,7 @@ type Controller struct {
 	appEmailEnv            AppEmailEnv                 // nil is valid: no SMTP_* env is injected
 	brokerSrc              BrokerSource                // nil is valid: no credential broker, see WithCredentialBroker
 	brokerSettings         BrokerSettings
+	imageFallbacks         func(ctx context.Context) []string // nil is valid: no registry fallbacks, see WithImageMirrorFallbacks
 	brokerMemMiB           func(ctx context.Context) int
 	broker                 *brokerState
 	modelBaseURL           func(store.Model) string

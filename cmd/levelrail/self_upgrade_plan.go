@@ -4,7 +4,6 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/cpbackup"
@@ -67,12 +66,17 @@ func soakWindow(ctx context.Context, live string) time.Duration {
 	return time.Duration(secs) * time.Second
 }
 
-// fallbackReleaseURL reads the live fallback download setting; an unreadable database means no fallback.
-func fallbackReleaseURL(ctx context.Context, live string) string {
+// fallbackReleaseURLs reads the live ordered fallback download bases (the single legacy
+// setting first); an unreadable database means no fallback.
+func fallbackReleaseURLs(ctx context.Context, live string) []string {
 	db, err := store.Open(ctx, live)
 	if err != nil {
-		return ""
+		return nil
 	}
 	defer func() { _ = db.Close() }()
-	return strings.TrimSpace(runtimesettings.New(db, nil).String(ctx, runtimesettings.KeyUpdatesFallbackBaseURL))
+	var out []string
+	for _, e := range runtimesettings.FallbackMirrorsFrom(ctx, runtimesettings.New(db, nil)) {
+		out = append(out, e.Base)
+	}
+	return out
 }

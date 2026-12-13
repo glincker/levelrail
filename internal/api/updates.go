@@ -42,15 +42,15 @@ type fetchLatestReleaseFunc func(ctx context.Context) (*githubRelease, error)
 var fetchStableRelease = upgrade.FetchLatestStable
 
 func defaultFetchLatestRelease(ctx context.Context) (*githubRelease, error) {
-	return fetchLatestReleaseVia(ctx, "")
+	return fetchLatestReleaseVia(ctx)
 }
 
 // fetchLatestReleaseVia tries the releases API, the public release pages, then
 // the mirror listing when a mirror base is set.
-func fetchLatestReleaseVia(ctx context.Context, mirror string) (*githubRelease, error) {
+func fetchLatestReleaseVia(ctx context.Context, mirrors ...string) (*githubRelease, error) {
 	rel, err := fetchStableRelease(ctx, githubRepo)
 	if err != nil {
-		if found, ferr := discoverStableReleaseVia(ctx, mirror); ferr == nil {
+		if found, ferr := discoverStableReleaseVia(ctx, mirrors...); ferr == nil {
 			return found, nil
 		}
 		return nil, fmt.Errorf("api: fetch github releases: %w", err)

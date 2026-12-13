@@ -773,6 +773,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REGISTRY_DOCKERHUB_TAG_MAX_LIMIT` | [`registry.dockerhub.tag_max_limit`](/runtime-settings#deploys) | `100` |
 | `APP_REGISTRY_DOCKERHUB_TAG_PAGE_SIZE` | [`registry.dockerhub.tag_page_size`](/runtime-settings#deploys) | `25` |
 | `APP_REGISTRY_DOCKERHUB_USE_CREDENTIAL` | [`registry.dockerhub.use_credential`](/runtime-settings#deploys) | `true` |
+| `APP_REGISTRY_MIRROR_FALLBACKS` | [`registry.mirror_fallbacks`](/runtime-settings#deploys) | empty |
 | `APP_REGISTRY_MIRROR_PREFIX` | [`registry.mirror_prefix`](/runtime-settings#deploys) | empty |
 | `APP_RESOURCE_DESCRIPTION_MAX_CHARS` | [`resources.description_max_chars`](/runtime-settings#deploys) | `280` |
 | `APP_RESOURCE_NOTES_MAX_BYTES` | [`resources.notes_max_bytes`](/runtime-settings#deploys) | `65536` |
@@ -844,6 +845,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ANNOUNCEMENTS_MAX_TITLE` | [`updates.announcements_max_title`](/runtime-settings#deploys) | `120` |
 | `APP_ANNOUNCEMENTS_NEWSLETTER` | [`updates.announcements_newsletter`](/runtime-settings#deploys) | `true` |
 | `APP_ANNOUNCEMENTS_SNOOZE_MAX` | [`updates.announcements_snooze_max`](/runtime-settings#deploys) | `24h` |
+| `APP_UPDATES_FALLBACK_MIRRORS` | [`updates.fallback_mirrors`](/runtime-settings#deploys) | empty |
+| `APP_UPDATES_FALLBACK_MIRRORS_MAX` | [`updates.fallback_mirrors_max`](/runtime-settings#deploys) | `4` |
 | `APP_UPGRADE_RESTORE_POINTS` | [`updates.restore_points_keep`](/runtime-settings#deploys) | `3` |
 | `APP_UPGRADE_RESTORE_POINTS_MAX_MB` | [`updates.restore_points_max_mb`](/runtime-settings#deploys) | `2048` |
 | `APP_UPGRADE_SOAK_SECONDS` | [`upgrade.soak_seconds`](/runtime-settings#deploys) | `120` |

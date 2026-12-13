@@ -21,6 +21,7 @@ import (
 	"github.com/glincker/levelrail/internal/credbroker"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 	"github.com/glincker/levelrail/internal/secretmask"
 	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -81,6 +82,39 @@ func WithCredentialBroker(src BrokerSource, settings BrokerSettings) Option {
 		ctrl.brokerSrc, ctrl.brokerSettings = src, settings
 		ctrl.broker = &brokerState{salt: randomSalt(), pushed: map[string]string{}}
 	}
+}
+
+// WithImageMirrorFallbacks makes the broker image pull honour registry.mirror_fallbacks like first install.
+func WithImageMirrorFallbacks(fn func(ctx context.Context) []string) Option {
+	return func(ctrl *Controller) { ctrl.imageFallbacks = fn }
+}
+
+// brokerPullTimeout bounds the mirror pull of the broker image.
+var brokerPullTimeout = 3 * time.Minute
+
+// pullWithFallbacks pulls ref through the ordered fallback registries and tags the
+// winner back to ref. Any failure is left to Create, which pulls ref directly and reports the real error.
+func (c *Controller) pullWithFallbacks(ctx context.Context, ref string) {
+	if c.imageFallbacks == nil {
+		return
+	}
+	fallbacks := c.imageFallbacks(ctx)
+	puller, okPull := c.runtime.(docker.ImagePuller)
+	pinner, okTag := c.runtime.(docker.ImagePinner)
+	if len(fallbacks) == 0 || !okPull || !okTag {
+		return
+	}
+	// An image already on the host needs no pull, and a dead mirror must not stall the reconcile.
+	if insp, ok := c.runtime.(docker.ImageInspector); ok {
+		if id, err := insp.InspectImageID(ctx, ref); err == nil && id != "" {
+			return
+		}
+	}
+	ctx, cancel := context.WithTimeout(ctx, brokerPullTimeout)
+	defer cancel()
+	_ = registrymirror.PullFirst(ctx, ref, fallbacks,
+		func(ctx context.Context, r string) error { return puller.PullImage(ctx, r, nil) },
+		pinner.TagImage)
 }
 
 func randomSalt() []byte {
@@ -331,6 +365,7 @@ func (c *Controller) ensureBroker(ctx context.Context, target string, existing d
 		id = ""
 	}
 	if id == "" {
+		c.pullWithFallbacks(ctx, image)
 		spec, err := brokerSidecarSpec(target, app.ID, started, image, port, memMiB, cfgRoutes, cfg)
 		if err != nil {
 			return "BrokerApplyFailed", err

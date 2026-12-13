@@ -100,6 +100,9 @@ type Signer struct {
 	OnVerified func()
 	// TUFCacheDir keeps Sigstore trust metadata between runs; empty uses the default.
 	TUFCacheDir string
+	// TrustedRootPath is an operator supplied trusted_root.json. When set no
+	// TUF fetch happens, so verification works offline.
+	TrustedRootPath string
 	// Run executes an external cosign; when it and CosignPath are both unset
 	// the signature is verified in process.
 	Run func(ctx context.Context, name string, args ...string) ([]byte, error)
@@ -150,11 +153,19 @@ func (s Signer) Verify(ctx context.Context, checksumsPath, bundlePath string) (s
 			return exec.CommandContext(ctx, name, args...).CombinedOutput() //nolint:gosec // fixed verifier binary, argv only
 		}
 	}
-	out, err := run(ctx, bin, "verify-blob", "--bundle", bundlePath,
-		"--certificate-identity-regexp", s.IdentityRegexp,
+	args := []string{"verify-blob", "--bundle", bundlePath}
+	if s.TrustedRootPath != "" {
+		args = append(args, "--trusted-root", s.TrustedRootPath)
+	}
+	args = append(args, "--certificate-identity-regexp", s.IdentityRegexp,
 		"--certificate-oidc-issuer", s.Issuer, checksumsPath)
+	out, err := run(ctx, bin, args...)
 	if err != nil {
-		return "", fmt.Errorf("%w: %s", ErrSignatureInvalid, strings.TrimSpace(string(out)))
+		hint := ""
+		if s.TrustedRootPath == "" {
+			hint = ". " + OfflineHint
+		}
+		return "", fmt.Errorf("%w: %s%s", ErrSignatureInvalid, strings.TrimSpace(string(out)), hint)
 	}
 	if s.OnVerified != nil {
 		s.OnVerified()
@@ -163,10 +174,10 @@ func (s Signer) Verify(ctx context.Context, checksumsPath, bundlePath string) (s
 }
 
 func (s Signer) verifyInProcess(checksumsPath, bundlePath string) (string, error) {
-	err := verifyBundle(checksumsPath, bundlePath, s.IdentityRegexp, s.Issuer, s.TUFCacheDir)
+	err := verifyBundle(checksumsPath, bundlePath, s.IdentityRegexp, s.Issuer, s.TUFCacheDir, s.TrustedRootPath)
 	switch {
 	case errors.Is(err, errTrustRoot):
-		return s.unavailable("the Sigstore trust root could not be loaded")
+		return s.unavailable("the Sigstore trust root could not be loaded. " + OfflineHint)
 	case err != nil:
 		return "", fmt.Errorf("%w: %w", ErrSignatureInvalid, err)
 	}

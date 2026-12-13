@@ -1119,6 +1119,7 @@ registry.dockerhub.tag_max_limit
 registry.dockerhub.tag_page_size
 registry.dockerhub.use_credential
 registry.match_credentials_by_host
+registry.mirror_fallbacks
 registry.mirror_prefix
 registry.token_rate_limit_rpm
 request_inspector.default_duration
@@ -1374,6 +1375,8 @@ updates.announcements_newsletter
 updates.announcements_snooze_max
 updates.check_alert_after
 updates.check_backoff_max
+updates.fallback_mirrors
+updates.fallback_mirrors_max
 updates.fallback_release_base_url
 updates.offered_channels
 updates.restore_points_disk_share_pct

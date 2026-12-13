@@ -41,6 +41,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Levelrail vs other platforms](https://docs.levelrail.com/compared-with-other-approaches): comparison with managed platforms, self-hosted deploy platforms, Kubernetes platforms, Compose and scripts, and DIY stacks.
 - [Install with your AI agent](https://docs.levelrail.com/install-with-ai-agent): paste-ready prompts that install Levelrail and connect an agent over MCP.
 - [Installing](https://docs.levelrail.com/installing): one-command install on a Linux server, with the verify step.
+- [Offline install](https://docs.levelrail.com/offline-install): install or upgrade with no internet from one verified bundle.
 - [Zero to HTTPS](https://docs.levelrail.com/zero-to-https): from a fresh server to an app on a real domain with TLS.
 - [Add a node over SSH](https://docs.levelrail.com/add-node-over-ssh): grow from one server to several.
 - [All features](https://docs.levelrail.com/features): every feature by area with a stable, beta or experimental label.

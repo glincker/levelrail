@@ -94,6 +94,9 @@
 #                            signature has verified on this host, a pin under
 #                            the data dir makes auto refuse unsigned releases;
 #                            off still overrides it, with a warning.
+#   LEVELRAIL_SOURCE_FALLBACK=1  with LEVELRAIL_RELEASE_BASE_URL set, also try github.com, the
+#                            npm registry package and LEVELRAIL_FALLBACK_RELEASE_BASE_URL when
+#                            the mirror is unreachable. Verification failures never fall through.
 #   LEVELRAIL_RELEASE_BASE_URL  download release assets from this https mirror
 #                            directory instead of GitHub (LEVELRAIL_INSECURE_MIRROR=1
 #                            permits http, for tests only). With no
@@ -105,6 +108,21 @@
 #   LEVELRAIL_REGISTRY_MIRROR  registry host[/path] prefix, e.g. m.daocloud.io.
 #                            Seeds the registry.mirror_prefix runtime setting
 #                            through APP_REGISTRY_MIRROR_PREFIX in the drop-in
+#   --bundle FILE            install from an offline bundle made by
+#                            levelrail bundle create. No network is used and
+#                            every file is verified before an image is loaded.
+#   --bundle-sha256 HEX      sha256 of the whole bundle tar, from the output of
+#                            levelrail bundle create. A bundle must be signed;
+#                            only this value lets an unsigned one install, and
+#                            a host that verified a signed release never does.
+#   --sigstore-trusted-root FILE  trusted_root.json for signature checks on a host
+#                            that cannot reach Sigstore (env
+#                            LEVELRAIL_SIGSTORE_TRUSTED_ROOT). Get it from the
+#                            operator over a trusted channel, never from the
+#                            bundle. Without it a root-owned cached root
+#                            under ~/.sigstore or the data dir is used.
+#   LEVELRAIL_BUNDLE_MAX_BYTES  largest bundle accepted (default 64 GiB)
+#   LEVELRAIL_BUNDLE_MAX_FILES  most entries accepted (default 4096)
 #   LEVELRAIL_INSTALL_CLI    0 skips installing levelrail-cli to /usr/local/bin
 #                            (default: installed from the same release)
 #   LEVELRAIL_PUBLIC_IP      skip public IP discovery
@@ -178,6 +196,8 @@ COEXIST_HTTPS_PORT="${LEVELRAIL_COEXIST_HTTPS_PORT:-8443}"
 DOMAIN_HINT="${LEVELRAIL_DOMAIN:-}"
 EMAIL_HINT="${LEVELRAIL_EMAIL:-}"
 REACH_STATE="skipped"
+# Set here so offline runs, which skip discovery, stay clean under set -u.
+PUBLIC_IP=""
 PUBLIC_HOST="${APP_PUBLIC_HOST:-}"
 PUBLIC_HOST_PINNED=0
 [ -z "$PUBLIC_HOST" ] || PUBLIC_HOST_PINNED=1
@@ -211,6 +231,15 @@ HEALTH_WAIT="${LEVELRAIL_HEALTH_WAIT:-60}"
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
 SIGNATURE_PIN="${DATA_DIR}/release-signature.pin"
 PIN_ESCAPE="Install cosign and retry, override once with APP_INSTALL_VERIFY=off, or clear the pin with: sudo ${BINARY_NAME} self-upgrade --unpin-signature"
+
+# Defined early: the offline bundle check runs before the rest of the script.
+signature_pinned() { [ -e "$SIGNATURE_PIN" ]; }
+
+# Fails closed once pinned: a stripped signature must not downgrade silently.
+signature_unavailable() {
+	! signature_pinned || fatal "$1, and this host only accepts signed releases since it verified one (${SIGNATURE_PIN}). ${PIN_ESCAPE}"
+}
+
 COSIGN_IDENTITY_REGEXP="^https://github\\.com/${REPO}/\\.github/workflows/release\\.yml@refs/(tags/v.*|heads/main)\$"
 COSIGN_OIDC_ISSUER="https://token.actions.githubusercontent.com"
 COSIGN_VERSION="v3.1.3"
@@ -296,6 +325,7 @@ Usage: install.sh [install|check|upgrade|retain|install-cosign|uninstall|protect
   --no-swap  never offer swap (also LEVELRAIL_SWAP=0)
   --yes      accepted for scripts. The only prompt is the swap offer, and --yes does not answer it
   --no-cosign  do not install cosign (checksum-only verification)
+  --bundle   FILE: install from an offline bundle (levelrail bundle create), no network
   --email    with --domain: enable HTTPS (staging first) once healthy, DNS and
              ports 80/443 pass; otherwise print what failed and the next command
   --profile  minimal, standard (default) or suite: which optional subsystems start
@@ -317,11 +347,19 @@ DRY_RUN=0
 TEMPLATE_ID="${LEVELRAIL_TEMPLATE:-}"
 FORCE=0
 PURGE=0
+BUNDLE_FILE=""
+BUNDLE_DIR=""
+BUNDLE_VERSION=""
+BUNDLE_SIG_OK=0
+BUNDLE_SHA256="${LEVELRAIL_BUNDLE_SHA256:-}"
+BUNDLE_IDX=""
+SIGSTORE_ROOT="${LEVELRAIL_SIGSTORE_TRUSTED_ROOT:-}"
+OFFLINE=0
 while [ "$#" -gt 0 ]; do
 	arg="$1"
 	shift
 	case "$arg" in
-	--http-port | --https-port | --domain | --email | --profile | --runtime | --template)
+	--http-port | --https-port | --domain | --email | --profile | --runtime | --template | --bundle | --bundle-sha256 | --sigstore-trusted-root)
 		[ "$#" -gt 0 ] || fatal "$arg needs a value"
 		arg="$arg=$1"
 		shift
@@ -352,6 +390,12 @@ while [ "$#" -gt 0 ]; do
 		;;
 	--domain=*) DOMAIN_HINT="${arg#*=}" ;;
 	--template=*) TEMPLATE_ID="${arg#*=}" ;;
+	--bundle=*)
+		BUNDLE_FILE="${arg#*=}"
+		OFFLINE=1
+		;;
+	--bundle-sha256=*) BUNDLE_SHA256="${arg#*=}" ;;
+	--sigstore-trusted-root=*) SIGSTORE_ROOT="${arg#*=}" ;;
 	--email=*) EMAIL_HINT="${arg#*=}" ;;
 	--runtime=*)
 		RUNTIME_CHOICE="${arg#*=}"
@@ -447,6 +491,275 @@ esac
 case "${LEVELRAIL_VERSION:-}" in
 *[!A-Za-z0-9._+-]*) fatal "LEVELRAIL_VERSION may only contain letters, digits, dot, dash, plus and underscore" ;;
 esac
+
+# bundle_arch maps uname to the bundle's architecture names.
+bundle_arch() {
+	case "$(uname -m)" in
+	x86_64 | amd64) printf amd64 ;;
+	aarch64 | arm64) printf arm64 ;;
+	esac
+}
+
+# bundle_open verifies the whole bundle before anything is loaded or installed:
+# entry types and paths, manifest sha256 of every file, no extra files,
+# checksums.txt for the binaries and install.sh, then the signature.
+bundle_open() {
+	[ -f "$BUNDLE_FILE" ] || fatal "bundle not found: $BUNDLE_FILE"
+	command -v tar >/dev/null 2>&1 || fatal "tar is required to open the bundle"
+	tar --version 2>/dev/null | grep -q 'GNU tar' || fatal "GNU tar is required to open the bundle safely (this host's tar is not GNU tar). Install it, or use: levelrail bundle apply"
+	command -v sha256sum >/dev/null 2>&1 || fatal "sha256sum is required to verify the bundle"
+	b_max="${LEVELRAIL_BUNDLE_MAX_BYTES:-68719476736}"
+	b_max_files="${LEVELRAIL_BUNDLE_MAX_FILES:-4096}"
+	b_size="$(wc -c <"$BUNDLE_FILE" | tr -d ' ')"
+	[ "$b_size" -le "$b_max" ] || fatal "bundle is ${b_size} bytes, over LEVELRAIL_BUNDLE_MAX_BYTES (${b_max})"
+	b_tar_sha="$(sha256sum "$BUNDLE_FILE" | awk '{ print $1 }')"
+	log "Bundle sha256: ${b_tar_sha} (compare it with the value printed by levelrail bundle create)"
+	if [ -n "$BUNDLE_SHA256" ]; then
+		b_want_sha="$(printf '%s' "$BUNDLE_SHA256" | tr 'A-F' 'a-f')"
+		[ "$b_want_sha" = "$b_tar_sha" ] || fatal "bundle sha256 ${b_tar_sha} does not match --bundle-sha256 (${b_want_sha}), refusing it"
+	fi
+	# One listing feeds every check below. --numeric-owner keeps the columns fixed.
+	b_list="$(tar --numeric-owner -tvf "$BUNDLE_FILE" 2>/dev/null)" || fatal "cannot read ${BUNDLE_FILE} as a tar archive"
+	b_count="$(printf '%s\n' "$b_list" | wc -l | tr -d ' ')"
+	[ "$b_count" -le "$b_max_files" ] || fatal "bundle holds ${b_count} entries, over LEVELRAIL_BUNDLE_MAX_FILES (${b_max_files})"
+	printf '%s\n' "$b_list" | awk 'substr($0, 1, 1) != "-" { bad = 1 } END { exit bad }' ||
+		fatal "bundle holds an entry that is not a plain file (directory, link or device), refusing it"
+	printf '%s\n' "$b_list" | awk '{ for (i = 0; i < 5; i++) sub(/^[^ ]+ +/, ""); if ($0 ~ /^\// || $0 ~ /(^|\/)\.\.(\/|$)/) bad = 1 } END { exit bad }' ||
+		fatal "bundle holds an unsafe path (absolute or ..), refusing it"
+	b_total="$(printf '%s\n' "$b_list" | awk '{ s += $3 } END { print s + 0 }')"
+	[ "$b_total" -le "$b_max" ] || fatal "bundle content is ${b_total} bytes, over LEVELRAIL_BUNDLE_MAX_BYTES (${b_max})"
+	BUNDLE_DIR="$(mktemp -d)"
+	trap 'rm -rf "${BUNDLE_DIR:-}"' EXIT
+	tar -xf "$BUNDLE_FILE" -C "$BUNDLE_DIR" || fatal "could not extract ${BUNDLE_FILE}"
+	[ -f "$BUNDLE_DIR/manifest.json" ] || fatal "bundle has no manifest.json"
+	b_sums="$(awk -F'"' '/^ *"(path|file)":/ { p = $4 } /^ *"sha256":/ && p != "" { print $4 "  " p; p = "" }' "$BUNDLE_DIR/manifest.json")"
+	[ -n "$b_sums" ] || fatal "bundle manifest lists no files"
+	b_bad="$(printf '%s\n' "$b_sums" | (cd "$BUNDLE_DIR" && sha256sum -c 2>&1) | grep -v ': OK$' || true)"
+	[ -z "$b_bad" ] || fatal "bundle verification failed (sha256 mismatch or missing file), nothing was loaded or installed:
+${b_bad}"
+	(cd "$BUNDLE_DIR" && find . -type f | sed 's|^\./||' | sort) >"$BUNDLE_DIR/.found"
+	{
+		printf '%s\n' "$b_sums" | awk '{ print $2 }'
+		echo manifest.json
+	} | sort >"$BUNDLE_DIR/.listed"
+	b_extra="$(comm -13 "$BUNDLE_DIR/.listed" "$BUNDLE_DIR/.found" | grep -v '^\.\(found\|listed\)$' || true)"
+	rm -f "$BUNDLE_DIR/.found" "$BUNDLE_DIR/.listed"
+	[ -z "$b_extra" ] || fatal "bundle holds files its manifest does not list: ${b_extra}"
+	BUNDLE_VERSION="$(awk -F'"' '/^  "version":/ { print $4 }' "$BUNDLE_DIR/manifest.json")"
+	case "$BUNDLE_VERSION" in
+	"" | *[!A-Za-z0-9._+-]*) fatal "bundle manifest has no valid version" ;;
+	esac
+	b_arch="$(bundle_arch)"
+	[ -n "$b_arch" ] && [ -f "$BUNDLE_DIR/bin/levelrail-linux-${b_arch}" ] ||
+		fatal "this bundle has no binary for $(uname -m). Create it with --arch for this host."
+	[ -f "$BUNDLE_DIR/checksums.txt" ] || fatal "bundle has no checksums.txt"
+	for b_file in "$BUNDLE_DIR"/bin/* "$BUNDLE_DIR/install.sh"; do
+		b_name="$(basename "$b_file")"
+		b_want="$(awk -v n="$b_name" '$2 == n || $2 == "*" n { print $1 }' "$BUNDLE_DIR/checksums.txt")"
+		[ -n "$b_want" ] || fatal "${b_name} is not listed in the bundle's checksums.txt"
+		[ "$(sha256sum "$b_file" | awk '{ print $1 }')" = "$b_want" ] || fatal "${b_name} does not match the bundle's checksums.txt"
+	done
+	bundle_signature
+	log "Bundle ${BUNDLE_VERSION} verified."
+}
+
+# trusted_root_ok is true for a root file only root can have written.
+trusted_root_ok() {
+	[ -f "$1" ] && [ "$(stat -c %u "$1" 2>/dev/null)" = "0" ] && [ -z "$(find "$1" -maxdepth 0 -perm /022 2>/dev/null)" ]
+}
+
+# sigstore_root_resolve prints the trusted root file for offline cosign: the
+# operator's own file, else a root-owned cached one. It never reads the bundle.
+sigstore_root_resolve() {
+	[ -z "$SIGSTORE_ROOT" ] || {
+		[ -f "$SIGSTORE_ROOT" ] || fatal "--sigstore-trusted-root ${SIGSTORE_ROOT} is not a file"
+		printf '%s' "$SIGSTORE_ROOT"
+		return 0
+	}
+	for r_c in "${HOME:-/root}/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json" \
+		"${LEVELRAIL_DATA_DIR:-/var/lib/levelrail-data}/sigstore-tuf/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json"; do
+		if trusted_root_ok "$r_c"; then
+			printf '%s' "$r_c"
+			return 0
+		fi
+	done
+	return 0
+}
+
+# cosign_verify_blob runs cosign with the resolved trusted root so no TUF
+# refresh is attempted.
+cosign_verify_blob() {
+	cv_root="$(sigstore_root_resolve)"
+	if [ -n "$cv_root" ]; then
+		cosign verify-blob --trusted-root "$cv_root" "$@"
+	else
+		cosign verify-blob "$@"
+	fi
+}
+
+OFFLINE_ROOT_HINT="On a host that cannot reach Sigstore, supply a trusted root with LEVELRAIL_SIGSTORE_TRUSTED_ROOT=FILE or --sigstore-trusted-root FILE (trusted_root.json from a connected machine, carried over a trusted channel)."
+
+# bundle_signature fails closed: a bundle must carry a signature that cosign
+# verifies offline. Without one (no bundle, no cosign) it installs only when the
+# operator pinned the tar's sha256 and the host never verified a signed release.
+bundle_signature() {
+	b_sig="$BUNDLE_DIR/checksums.txt.sigstore.json"
+	b_help="Verify it on a connected machine: cosign verify-blob --bundle checksums.txt.sigstore.json --certificate-identity-regexp '${COSIGN_IDENTITY_REGEXP}' --certificate-oidc-issuer ${COSIGN_OIDC_ISSUER} checksums.txt"
+	if [ "$VERIFY_MODE" = "off" ]; then
+		warn "SIGNATURE NOT VERIFIED: APP_INSTALL_VERIFY=off. ${b_help}"
+		return 0
+	fi
+	b_why=""
+	if [ ! -f "$b_sig" ]; then
+		b_why="the bundle carries no signature bundle"
+	elif ! command -v cosign >/dev/null 2>&1; then
+		b_why="cosign is not installed on this host"
+	fi
+	# The CLI verified this exact tar and pins its sha256 (checked in bundle_open).
+	if [ "${LEVELRAIL_BUNDLE_PREVERIFIED:-}" = "1" ] && [ -n "$BUNDLE_SHA256" ]; then
+		BUNDLE_SIG_OK=1
+		log "Signature already verified by the levelrail CLI for this exact bundle (sha256 matched)."
+		bundle_images_index
+		return 0
+	fi
+	if [ -z "$b_why" ]; then
+		cosign_verify_blob --bundle "$b_sig" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
+			--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$BUNDLE_DIR/checksums.txt" >/dev/null 2>&1 ||
+			fatal "cosign could not verify the bundle signature refusing to install. ${OFFLINE_ROOT_HINT} ${b_help}"
+		BUNDLE_SIG_OK=1
+		log "Signature verified (cosign, keyless)."
+		bundle_images_index
+		return 0
+	fi
+	[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but ${b_why}"
+	signature_unavailable "$b_why"
+	if [ -n "$BUNDLE_SHA256" ]; then
+		warn "SIGNATURE NOT VERIFIED: ${b_why}. Installing because the bundle sha256 matches the --bundle-sha256 you supplied."
+		return 0
+	fi
+	fatal "${b_why}, so this bundle cannot be authenticated, refusing to install. Pass the sha256 printed by levelrail bundle create as --bundle-sha256 HEX, or ${b_help}"
+}
+
+# bundle_index_required is true when this bundle's release signs images.json
+# (1.7.5 and later). An unreadable version counts as new.
+bundle_index_required() {
+	b_v="${BUNDLE_VERSION#v}"
+	b_core="${b_v%%[-+]*}"
+	case "$b_core" in
+	[0-9]*.[0-9]*.[0-9]*) ;;
+	*) return 0 ;;
+	esac
+	b_maj="${b_core%%.*}"
+	b_rest="${b_core#*.}"
+	b_min="${b_rest%%.*}"
+	b_pat="${b_rest#*.}"
+	case "$b_maj$b_min$b_pat" in *[!0-9]*) return 0 ;; esac
+	[ "$b_maj" -gt 1 ] && return 0
+	[ "$b_maj" -lt 1 ] && return 1
+	[ "$b_min" -gt 7 ] && return 0
+	[ "$b_min" -lt 7 ] && return 1
+	[ "$b_pat" -ge 5 ]
+}
+
+# bundle_images_index checks the signed image id index when the bundle has one
+# and keeps its ids for bundle_install_binary. Images it does not list
+# (templates) are covered only by the bundle sha256.
+bundle_images_index() {
+	[ -f "$BUNDLE_DIR/images.json" ] || {
+		! bundle_index_required || fatal "the bundle has no images.json, which every release since 1.7.5 signs, refusing the bundle"
+		warn "image ids are not signed in this bundle (older release), compare the bundle sha256"
+		return 0
+	}
+	[ -f "$BUNDLE_DIR/images.json.sigstore.json" ] || fatal "images.json has no signature bundle, refusing the bundle"
+	if [ "${LEVELRAIL_BUNDLE_PREVERIFIED:-}" != "1" ]; then
+		cosign_verify_blob --bundle "$BUNDLE_DIR/images.json.sigstore.json" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
+			--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$BUNDLE_DIR/images.json" >/dev/null 2>&1 ||
+			fatal "cosign could not verify images.json, refusing to install. ${OFFLINE_ROOT_HINT}"
+	fi
+	BUNDLE_IDX="$(awk -F'"' '/^ *"ref":/ { r = $4 } /^ *"arch":/ { a = $4 } /^ *"id":/ { i = $4 } /^ *"config":/ { print r, a, i, $4 }' "$BUNDLE_DIR/images.json")"
+	[ -n "$BUNDLE_IDX" ] || fatal "images.json lists no images with a config digest, refusing the bundle"
+	log "Image ids verified against the signed index."
+}
+
+# bundle_check_tags refuses an image tar that would tag any name but the
+# expected one, because docker load applies the tar's own tags.
+bundle_check_tags() {
+	b_names="$(tar -tf "$1" 2>/dev/null | sed 's|/*$||; s|^\(\./\)*||')"
+	[ "$(printf '%s\n' "$b_names" | grep -c '^manifest\.json$')" = "1" ] && [ "$(tar -tf "$1" 2>/dev/null | grep -c '^manifest\.json$')" = "1" ] ||
+		fatal "image file $(basename "$1") has an ambiguous manifest.json entry, refusing to load it"
+	[ "$(tar -xOf "$1" manifest.json 2>/dev/null | grep -o '"Config":' | wc -l | tr -d ' ')" = "1" ] ||
+		fatal "image file $(basename "$1") needs exactly one image in its manifest.json, refusing to load it"
+	b_tags="$(tar -xOf "$1" manifest.json 2>/dev/null | grep -o '"RepoTags":\[[^]]*\]' | sed 's/^"RepoTags":\[//; s/\]$//' | tr ',' '\n' | tr -d '"' | grep -v '^$' || true)"
+	[ -n "$b_tags" ] || fatal "image file $(basename "$1") carries no RepoTag, refusing to load it"
+	b_exp="$(printf '%s' "$2" | sed 's|^docker.io/||; s|^library/||')"
+	printf '%s\n' "$b_tags" | sed 's|^docker.io/||; s|^library/||' | while read -r b_t; do
+		[ "$b_t" = "$b_exp" ] || exit 1
+	done || fatal "image file $(basename "$1") would tag a name other than ${2}, refusing to load it"
+}
+
+# bundle_check_all_tags checks every image for this arch ($1: manifest rows,
+# $2: arch) so a bad tar is refused before the first docker load.
+bundle_check_all_tags() {
+	while read -r c_ref c_a _ c_f; do
+		[ "$c_a" = "$2" ] || continue
+		bundle_check_tags "$BUNDLE_DIR/$c_f" "$c_ref"
+	done <<EOF_TAGS
+$1
+EOF_TAGS
+}
+
+# bundle_config_digest prints the sha256 of the config blob a saved image tar
+# names, hashed from the blob itself.
+bundle_config_digest() {
+	b_cfg="$(tar -xOf "$1" manifest.json 2>/dev/null | grep -o '"Config":"[^"]*"' | head -n 1 | cut -d'"' -f4)"
+	[ -n "$b_cfg" ] || return 1
+	printf 'sha256:%s' "$(tar -xOf "$1" "$b_cfg" 2>/dev/null | sha256sum | awk '{ print $1 }')"
+}
+
+# bundle_image_id mirrors the Go side: sha256 of the comma joined layer ids.
+bundle_image_id() {
+	b_layers="$("$1" image inspect --format '{{json .RootFS.Layers}}' "$2" 2>/dev/null | tr -d '[]" \n')" || return 1
+	[ -n "$b_layers" ] || return 1
+	printf 'sha256:%s' "$(printf '%s' "$b_layers" | sha256sum | awk '{ print $1 }')"
+}
+
+# bundle_install_binary loads the images for this architecture, checks each
+# against the manifest id, then copies the verified binary into place.
+bundle_install_binary() {
+	b_dest="$1"
+	b_arch="$(bundle_arch)"
+	b_ctr=docker
+	[ "$RUNTIME" != "podman" ] || b_ctr=podman
+	command -v "$b_ctr" >/dev/null 2>&1 ||
+		fatal "${b_ctr} is not installed and an offline install cannot download it. Install it first, then run again."
+	b_images="$(awk -F'"' '/^ *"ref":/ { r = $4 } /^ *"arch":/ { a = $4 } /^ *"id":/ { i = $4 } /^ *"file":/ { print r, a, i, $4 }' "$BUNDLE_DIR/manifest.json")"
+	bundle_check_all_tags "$b_images" "$b_arch"
+	b_loaded=0
+	while read -r b_ref b_a b_id b_f; do
+		[ "$b_a" = "$b_arch" ] || continue
+		b_signed="$(printf '%s\n' "$BUNDLE_IDX" | awk -v r="$b_ref" -v a="$b_a" '$1 == r && $2 == a { print $3 }')"
+		b_signed_cfg="$(printf '%s\n' "$BUNDLE_IDX" | awk -v r="$b_ref" -v a="$b_a" '$1 == r && $2 == a { print $4 }')"
+		[ -z "$b_signed" ] || [ "$b_signed" = "$b_id" ] || fatal "image ${b_ref} has a different id in the manifest than in the signed index, refusing it"
+		if [ -n "$b_signed_cfg" ]; then
+			[ "$(bundle_config_digest "$BUNDLE_DIR/$b_f")" = "$b_signed_cfg" ] || fatal "image ${b_ref} has a different config than the signed index pins, refusing to load it"
+		elif [ "$BUNDLE_SIG_OK" -eq 1 ] && [ -z "$BUNDLE_SHA256" ]; then
+			fatal "image ${b_ref} is not in the signed index, pass the sha256 printed by bundle create as --bundle-sha256 to accept it"
+		fi
+		log "Loading ${b_ref}..."
+		"$b_ctr" load -i "$BUNDLE_DIR/$b_f" >/dev/null || fatal "${b_ctr} load failed for ${b_f}"
+		[ "$(bundle_image_id "$b_ctr" "$b_ref")" = "$b_id" ] || fatal "image ${b_ref} loaded with a different id than the manifest pins"
+		b_loaded=$((b_loaded + 1))
+	done <<EOF_IMAGES
+$b_images
+EOF_IMAGES
+	[ "$b_loaded" -gt 0 ] || fatal "the bundle holds no images for ${b_arch}"
+	cp "$BUNDLE_DIR/bin/levelrail-linux-${b_arch}" "$b_dest"
+	VERSION="$BUNDLE_VERSION"
+	[ "$BUNDLE_SIG_OK" -eq 0 ] || write_signature_pin
+}
+
+# Verified before the root check on purpose: nothing below runs on a bad bundle.
+[ -z "$BUNDLE_FILE" ] || bundle_open
 
 # A dry run only prints, so it never needs root.
 NEED_ROOT=1
@@ -1019,6 +1332,7 @@ ensure_runtime() {
 
 ensure_docker() {
 	if ! command -v docker >/dev/null 2>&1; then
+		[ "$OFFLINE" -eq 0 ] || fatal "docker is not installed and an offline install cannot download it. Install Docker first, then run again."
 		log "Installing Docker via get.docker.com..."
 		curl -fsSL --proto "$HTTPS_ONLY" --tlsv1.2 --connect-timeout 10 --max-time 120 https://get.docker.com | sh -s -- ${DOCKER_MIRROR:+--mirror "$DOCKER_MIRROR"}
 	fi
@@ -1028,6 +1342,10 @@ ensure_docker() {
 SAME_BINARY=0
 fetch_binary() {
 	dest="$1"
+	if [ -n "$BUNDLE_FILE" ]; then
+		bundle_install_binary "$dest"
+		return
+	fi
 	if [ -n "${LEVELRAIL_BINARY_FILE:-}" ]; then
 		[ -f "$LEVELRAIL_BINARY_FILE" ] || fatal "LEVELRAIL_BINARY_FILE not found: $LEVELRAIL_BINARY_FILE"
 		log "Using local binary ${LEVELRAIL_BINARY_FILE}."
@@ -1051,13 +1369,72 @@ fetch_binary() {
 	[ "$NO_COSIGN" -eq 1 ] || [ "$VERIFY_MODE" = "off" ] || ensure_cosign "$cosign_strictness"
 	resolve_version
 	asset="levelrail-linux-${GOARCH}"
-	base_url="${LEVELRAIL_RELEASE_BASE_URL:-https://github.com/${REPO}/releases/download/${VERSION}}"
+	# Ordered sources: the operator mirror, GitHub, the npm package, then a
+	# second git host. Only a network failure moves to the next one.
+	sources=""
+	[ -z "${LEVELRAIL_RELEASE_BASE_URL:-}" ] || sources="${LEVELRAIL_RELEASE_BASE_URL}"
+	if [ -z "${LEVELRAIL_RELEASE_BASE_URL:-}" ] || [ "${LEVELRAIL_SOURCE_FALLBACK:-}" = "1" ]; then
+		sources="${sources} https://github.com/${REPO}/releases/download/${VERSION} npm:"
+		[ -z "${LEVELRAIL_FALLBACK_RELEASE_BASE_URL:-}" ] || sources="${sources} ${LEVELRAIL_FALLBACK_RELEASE_BASE_URL%/}/${VERSION}"
+	fi
+	SOURCE_INDEX=0
+	for src in $sources; do
+		if fetch_from_source "$src" "$dest"; then
+			return
+		fi
+		warn "source ${src} was unreachable, trying the next one"
+		SOURCE_INDEX=$((SOURCE_INDEX + 1))
+	done
+	fatal "download failed from every source (${sources}). The release may not ship this binary; pick another with LEVELRAIL_VERSION, or set LEVELRAIL_RELEASE_BASE_URL to a mirror."
+}
+
+# npm_source_dir unpacks the release's npm platform package into $1 and prints
+# nothing; it fails only on a network or integrity problem with the tarball
+# transport (the sha512 the registry publishes), never on release verification.
+npm_source_dir() {
+	n_reg="${LEVELRAIL_NPM_REGISTRY:-https://registry.npmjs.org}"
+	n_meta="$(curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 60 \
+		"${n_reg%/}/levelrail-server-linux-${GOARCH}/${VERSION#v}" 2>/dev/null)" || {
+		n_code="$(curl -s -o /dev/null -w '%{http_code}' --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 30 "${n_reg%/}/levelrail-server-linux-${GOARCH}/${VERSION#v}" 2>/dev/null || true)"
+		case "$n_code" in
+		404) warn "npm: package levelrail-server-linux-${GOARCH}@${VERSION#v} was not found on ${n_reg}" ;;
+		000 | "") warn "npm: ${n_reg} is unreachable (network or DNS)" ;;
+		*) warn "npm: ${n_reg} answered HTTP ${n_code} for levelrail-server-linux-${GOARCH}@${VERSION#v}" ;;
+		esac
+		return 1
+	}
+	n_want="$(printf '%s' "$n_meta" | sed -n 's/.*"integrity": *"sha512-\([A-Za-z0-9+\/=]*\)".*/\1/p' | head -n 1)"
+	n_url="$(printf '%s' "$n_meta" | sed -n 's/.*"tarball": *"\([^"]*\)".*/\1/p' | head -n 1)"
+	case "$n_url" in https://*) ;; *) warn "npm: the registry metadata has no https tarball url" && return 1 ;; esac
+	[ -n "$n_want" ] || { warn "npm: the registry metadata has no integrity value" && return 1; }
+	curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 600 -o "$1/pkg.tgz" "$n_url" 2>/dev/null || { warn "npm: the tarball download failed (unreachable)" && return 1; }
+	[ "$(openssl dgst -sha512 -binary "$1/pkg.tgz" | openssl base64 -A)" = "$n_want" ] || { warn "npm: the tarball integrity does not match the registry value" && return 1; }
+	tar -xzf "$1/pkg.tgz" -C "$1" --strip-components=1 2>/dev/null || { warn "npm: the tarball could not be unpacked" && return 1; }
+	[ -s "$1/${asset}" ] && [ -s "$1/checksums.txt" ] || { warn "npm: the package does not contain ${asset} and checksums.txt" && return 1; }
+}
+
+# fetch_from_source downloads checksums.txt, verifies the signature and then
+# the binary from one source ($1: https base, or "npm:"). It returns 1 only
+# when the source cannot be reached; every verification failure is fatal.
+fetch_from_source() {
+	base_url="$1"
+	dest="$2"
 	proto="$HTTPS_ONLY"
 	case "$base_url" in
-	https://*) ;;
+	npm:)
+		npm_tmp="${dest}.npm"
+		rm -rf "$npm_tmp"
+		mkdir -p "$npm_tmp"
+		npm_source_dir "$npm_tmp" || return 1
+		base_url="file://${npm_tmp}"
+		proto="=file"
+		src_label="the npm registry"
+		;;
+	https://*) src_label="$base_url" ;;
 	http://*)
 		[ "${LEVELRAIL_INSECURE_MIRROR:-}" = "1" ] || fatal "LEVELRAIL_RELEASE_BASE_URL must be https (LEVELRAIL_INSECURE_MIRROR=1 allows http for tests)"
 		proto="=http"
+		src_label="$base_url"
 		;;
 	*) fatal "LEVELRAIL_RELEASE_BASE_URL must start with https://" ;;
 	esac
@@ -1073,17 +1450,18 @@ fetch_binary() {
 		log "${VERSION} is already installed and its checksum matches, skipping the download."
 		cp "$BIN_PATH" "$dest"
 		SAME_BINARY=1
-		return
+		return 0
 	fi
-	log "Downloading ${asset} ${VERSION}..."
-	curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 300 -o "$dest" "${base_url}/${asset}" ||
-		fatal "download failed: ${base_url}/${asset}. The release may not ship this binary; pick another with LEVELRAIL_VERSION."
-	if [ "$have_sums" -eq 0 ]; then
+	log "Downloading ${asset} ${VERSION} from ${src_label}..."
+	curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 300 -o "$dest" "${base_url}/${asset}" || return 1
+	if [ "$have_sums" -eq 0 ] && [ "$VERIFY_MODE" = "auto" ] && [ "${SOURCE_INDEX:-0}" -gt 0 ]; then
+		fatal "no checksums.txt from ${src_label}, and a fallback source must be verified"
+	elif [ "$have_sums" -eq 0 ]; then
 		checksum_unavailable "no checksums.txt published for ${VERSION}"
 	elif [ -n "$expected" ]; then
 		actual="$(sha256sum "$dest" | awk '{ print $1 }')"
 		[ "$expected" = "$actual" ] || fatal "checksum mismatch for ${asset}: expected ${expected}, got ${actual}"
-		log "Checksum verified."
+		log "Checksum verified (source: ${src_label})."
 	else
 		checksum_unavailable "${asset} is not listed in checksums.txt for ${VERSION}"
 	fi
@@ -1161,13 +1539,6 @@ cosign_unavailable() {
 	warn "$2. Continuing with SHA-256 checksum verification only (LEVELRAIL_NO_COSIGN=1 skips this step)."
 }
 
-signature_pinned() { [ -e "$SIGNATURE_PIN" ]; }
-
-# Fails closed once pinned: a stripped signature must not downgrade silently.
-signature_unavailable() {
-	! signature_pinned || fatal "$1, and this host only accepts signed releases since it verified one (${SIGNATURE_PIN}). ${PIN_ESCAPE}"
-}
-
 write_signature_pin() {
 	signature_pinned && return 0
 	mkdir -p "$DATA_DIR"
@@ -1186,23 +1557,26 @@ verify_signature() {
 	base_url="$2"
 	proto="$3"
 	[ "$VERIFY_MODE" != "off" ] || return 0
+	# A fallback source is a weaker channel, so auto mode holds it to require.
+	mode="$VERIFY_MODE"
+	[ "$mode" != "auto" ] || [ "${SOURCE_INDEX:-0}" -eq 0 ] || mode="require"
 	if ! command -v cosign >/dev/null 2>&1; then
 		signature_unavailable "cosign is not installed"
-		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but cosign is not installed. Install it from https://docs.sigstore.dev/cosign/system_config/installation/ or unset APP_INSTALL_VERIFY."
+		[ "$mode" != "require" ] || fatal "APP_INSTALL_VERIFY=require but cosign is not installed. Install it from https://docs.sigstore.dev/cosign/system_config/installation/ or unset APP_INSTALL_VERIFY."
 		log "cosign not found: verifying the SHA-256 checksum only (install cosign to also verify the release signature)."
 		return 0
 	fi
 	bundle="${sums}.sigstore.json"
 	if ! curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 60 -o "$bundle" "${base_url}/checksums.txt.sigstore.json" 2>/dev/null; then
 		signature_unavailable "${VERSION} publishes no checksums.txt.sigstore.json"
-		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but ${VERSION} publishes no checksums.txt.sigstore.json"
+		[ "$mode" != "require" ] || fatal "a signature is required for ${src_label} but ${VERSION} publishes no checksums.txt.sigstore.json there"
 		warn "${VERSION} publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
 		return 0
 	fi
-	cosign verify-blob --bundle "$bundle" \
+	cosign_verify_blob --bundle "$bundle" \
 		--certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
 		--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$sums" >/dev/null 2>&1 ||
-		fatal "cosign signature verification of checksums.txt failed for ${VERSION}, refusing to install"
+		fatal "cosign signature verification of checksums.txt failed for ${VERSION}, refusing to install. ${OFFLINE_ROOT_HINT}"
 	log "Signature verified (cosign, keyless)."
 	write_signature_pin
 }
@@ -1304,6 +1678,7 @@ engine_download() {
 # install_engine fetches the optional decision engine pinned for this release,
 # best effort: any failure keeps what was there and the install continues.
 install_engine() {
+	[ "$OFFLINE" -eq 0 ] || return 0
 	ev="${LEVELRAIL_ENGINE_VERSION:-}"
 	if [ -z "$ev" ]; then
 		ev="$(curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 20 \
@@ -1361,7 +1736,7 @@ restore_engine() {
 
 install_binary() {
 	tmp_dir="$(mktemp -d)"
-	trap 'rm -rf "$tmp_dir"' EXIT
+	trap 'rm -rf "$tmp_dir" "${BUNDLE_DIR:-}"' EXIT
 	fetch_binary "$tmp_dir/$BINARY_NAME"
 	[ "$SAME_BINARY" -eq 1 ] || check_schema_compat "$tmp_dir/$BINARY_NAME"
 	mkdir -p "$INSTALL_DIR"
@@ -1570,6 +1945,8 @@ write_dropin() {
 		[ -z "$SERVER_PROFILE" ] || printf 'Environment=APP_SERVER_PROFILE=%s\n' "$SERVER_PROFILE"
 		[ -z "$REGISTRY_MIRROR" ] || printf 'Environment=APP_REGISTRY_MIRROR_PREFIX=%s\n' "$REGISTRY_MIRROR"
 		[ "$RUNTIME" != "podman" ] || printf 'Environment=APP_CONTAINER_RUNTIME_SOCKET=%s\n' "$PODMAN_SOCKET"
+		# An offline host must not wait on the remote database catalog or poll for updates.
+		[ "$OFFLINE" -eq 0 ] || printf 'Environment=APP_DB_CATALOG_REMOTE=off\nEnvironment=APP_UPDATE_CHECK_INTERVAL=%s\n' "${LEVELRAIL_OFFLINE_UPDATE_CHECK_INTERVAL:-8760h}"
 	} >"$DROPIN_PATH"
 }
 
@@ -1579,7 +1956,7 @@ ensure_dropin() {
 	if [ -f "$DROPIN_PATH" ] && [ "$HTTP_PORT_PINNED" -eq 0 ] && [ "$HTTPS_PORT_PINNED" -eq 0 ] &&
 		[ "$DASHBOARD_PORT_PINNED" -eq 0 ] && [ "$PUBLIC_HOST_PINNED" -eq 0 ] && [ "$COEXIST" -eq 0 ] &&
 		[ "$PROFILE_PINNED" -eq 0 ] && [ "$SETTINGS_CHANGED" -eq 0 ] && [ "$RUNTIME_PINNED" -eq 0 ] &&
-		[ "$REGISTRY_MIRROR_PINNED" -eq 0 ]; then
+		[ "$REGISTRY_MIRROR_PINNED" -eq 0 ] && [ "$OFFLINE" -eq 0 ]; then
 		return 0
 	fi
 	write_dropin
@@ -1688,6 +2065,7 @@ rollback_failed_upgrade() {
 }
 
 discover_public_ip() {
+	[ "$OFFLINE" -eq 0 ] || return 0
 	PUBLIC_IP="${LEVELRAIL_PUBLIC_IP:-}"
 	[ -z "$PUBLIC_IP" ] || return 0
 	case "$PUBLIC_HOST" in
@@ -1721,7 +2099,7 @@ start_temp_listener() {
 	# An empty directory keeps the probe listener from exposing the working directory.
 	TEMP_DIR="$(mktemp -d)" || return 1
 	mkdir -p "$TEMP_DIR/empty"
-	trap 'stop_temp_listener; rm -rf "${tmp_dir:-}"' EXIT
+	trap 'stop_temp_listener; rm -rf "${tmp_dir:-}" "${BUNDLE_DIR:-}"' EXIT
 	timeout 20 python3 -m http.server "$1" --bind 0.0.0.0 --directory "$TEMP_DIR/empty" >/dev/null 2>&1 &
 	TEMP_PID=$!
 	tries=0
@@ -1750,6 +2128,7 @@ stop_temp_listener() {
 # ACME server would. Curl exit 7 (refused) or 28 (timeout) means blocked;
 # anything else, TLS errors included, proves the TCP port is reachable.
 reachability_test() {
+	[ "$OFFLINE" -eq 0 ] || return 0
 	[ "${LEVELRAIL_SKIP_REACHABILITY:-0}" != "1" ] || return 0
 	if [ "$HTTP_PORT" != "80" ] || [ "$HTTPS_PORT" != "443" ]; then
 		log "Ingress is on ${HTTP_PORT}/${HTTPS_PORT}, not 80/443, so automatic ACME TLS is already off; skipping the reachability test."
@@ -1810,6 +2189,7 @@ print_cloud_rules() {
 # check passes. A failed check prints why and the command to run by hand; it
 # never retries and never fails the install.
 enable_https_after_healthy() {
+	[ "$OFFLINE" -eq 0 ] || return 0
 	[ -n "$DOMAIN_HINT" ] && [ -n "$EMAIL_HINT" ] || return 0
 	base="sudo APP_DATA_DIR=${DATA_DIR} ${BIN_PATH} enable-https --domain ${DOMAIN_HINT} --email ${EMAIL_HINT}"
 	problems=""
@@ -2218,6 +2598,10 @@ fetch_cli_script() {
 install_cli() {
 	cli_hint="download ${CLI_INSTALLER_URL}, verify it against checksums.txt, then run sudo sh install-cli.sh"
 	[ "${LEVELRAIL_INSTALL_CLI:-1}" != "0" ] || return 0
+	if [ "$OFFLINE" -eq 1 ]; then
+		log "Offline install: levelrail-cli is not downloaded. Install it from a connected machine."
+		return 0
+	fi
 	if [ -n "${LEVELRAIL_BINARY_FILE:-}${LEVELRAIL_BINARY_URL:-}" ]; then
 		# A local-binary install skips the CLI download; say so only when none is present.
 		if command -v levelrail-cli >/dev/null 2>&1; then
@@ -2402,7 +2786,7 @@ do_retain() {
 	detect_arch
 	[ -n "$GOARCH" ] || fatal "unsupported architecture: $(uname -m)"
 	tmp_dir="$(mktemp -d)"
-	trap 'rm -rf "$tmp_dir"' EXIT
+	trap 'rm -rf "$tmp_dir" "${BUNDLE_DIR:-}"' EXIT
 	fetch_binary "$tmp_dir/$BINARY_NAME"
 	schema=-1
 	probed="$(binary_schema "$tmp_dir/$BINARY_NAME")"

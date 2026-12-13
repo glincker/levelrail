@@ -123,6 +123,7 @@ func (rt *Router) provisionNode(ctx context.Context, in provisionInput) (store.N
 		MeshEnabled:      rt.mesh != nil,
 
 		RegistryMirrorPrefix: rt.registryMirrorPrefix(ctx),
+		MirrorFallbacks:      rt.registryMirrorFallbacks(ctx),
 	})
 	if err != nil {
 		return store.NodeProvision{}, provisionInternal("api: node provision: render cloud-init failed", err)

@@ -334,6 +334,15 @@ When both the releases API and github.com are blocked, set `updates.fallback_rel
 
 `tag` is the newest stable release and is the only required field. `published_at` is optional RFC 3339 time. `beta` and `edge` are optional and serve those channels; a stable tag in `beta`, a prerelease in `tag`, or any odd tag shape is refused. The listing only names a tag. The binary still comes from `<base>/<tag>/<asset>` and must pass the same checksum and signature checks, and a tag learned this way carries no release notes, so automatic updates stay within the same minor version. A result learned while the lookup is failing is marked stale and automatic updates hold. The release workflow could attach a `latest.json` asset to each release for mirror operators to copy; it does not today.
 
+### Ordered fallback mirrors
+
+`updates.fallback_mirrors` is an ordered list. Each entry is a download base, optionally followed by `|` and the URL of its `latest.json` when the listing is not served next to the release folders. When the primary check or download fails, the entries are tried in order, with `updates.fallback_release_base_url` always first and `updates.fallback_mirrors_max` capping the count. Every entry must be https without credentials, and every release taken from a mirror must carry a valid signature bundle, otherwise that mirror is skipped and the next one is tried. The default list is empty.
+
+```bash
+levelrail-cli settings runtime set updates.fallback_mirrors '["https://codeberg.org/glinr/levelrail/releases/download|https://codeberg.org/glinr/levelrail/raw/branch/mirror-meta/latest.json"]'
+```
+
+
 ## Troubleshooting
 
 ### Upgrade fails and rolls back automatically

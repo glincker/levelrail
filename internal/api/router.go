@@ -1311,7 +1311,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	// package's own tests, no Option needed.
 	rt.dnsRecordManager = rt.resolveDNSRecordManager
 	rt.fetchLatestRelease = func(ctx context.Context) (*githubRelease, error) {
-		return fetchLatestReleaseVia(ctx, rt.fallbackMirrorBase(ctx))
+		return fetchLatestReleaseVia(ctx, rt.fallbackMirrorEntries(ctx)...)
 	}
 	rt.fetch = rt.gitCheckout
 	rt.gitSourceFetch = rt.gitCheckoutWithToken

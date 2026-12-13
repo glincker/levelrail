@@ -697,7 +697,7 @@ jobs:
       - name: Download release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release download "${{ env.RELEASE_TAG }}" --repo "${{ github.repository }}" --pattern 'levelrail-cli-*' --dir dist
+        run: gh release download "${{ env.RELEASE_TAG }}" --repo "${{ github.repository }}" --pattern 'levelrail-cli-*' --pattern 'levelrail-linux-*' --pattern checksums.txt --pattern checksums.txt.sigstore.json --dir dist
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -727,7 +727,7 @@ jobs:
               ;;
           esac
           # Order matters: the forwarders depend on levelrail-cli.
-          for dir in npm-out/levelrail-cli-*/ npm-out/levelrail-cli/ npm-out/levelrail/ npm-out/levelrail-scoped/; do
+          for dir in npm-out/levelrail-cli-*/ npm-out/levelrail-server-linux-*/ npm-out/levelrail-cli/ npm-out/levelrail/ npm-out/levelrail-scoped/; do
             name=$(node -p "require('./${dir}package.json').name")
             version=$(node -p "require('./${dir}package.json').version")
             if npm view "${name}@${version}" version >/dev/null 2>&1; then
@@ -1205,6 +1205,39 @@ jobs:
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "mirrored=${{ steps.mirror.outcome == 'success' }}" >> "$GITHUB_OUTPUT"
 
+  sign-image-index:
+    name: Sign the release image id index
+    runs-on: ubuntu-latest
+    needs: [release, merge-image-levelrail-agent]
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !inputs.dry_run
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      # Offline bundles hold the images by id; this signed index lets them
+      # check an image against the release instead of their own manifest.
+      - name: Build and sign images.json
+        run: |
+          go run ./scripts/release-images-index --version "${{ env.RELEASE_TAG }}" --out images.json
+          cosign sign-blob --yes --bundle images.json.sigstore.json images.json
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ env.RELEASE_TAG }}" images.json images.json.sigstore.json --repo "${{ github.repository }}" --clobber
+
   release-notes:
     name: Write release notes
     if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
@@ -1576,6 +1609,57 @@ jobs:
           packages-dir: dist
           skip-existing: true
 
+  mirror-codeberg:
+    name: Mirror release to Codeberg
+    needs: release
+    # Skipped while CODEBERG_TOKEN or CODEBERG_OWNER is unset, and never fails a release.
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !inputs.dry_run && !cancelled()
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      HAS_CODEBERG: ${{ (secrets.CODEBERG_TOKEN != '' || vars.CODEBERG_AUDIENCE != '') && vars.CODEBERG_OWNER != '' }}
+    steps:
+      - name: Skip notice
+        if: env.HAS_CODEBERG != 'true'
+        run: echo "::notice::CODEBERG_TOKEN or CODEBERG_OWNER is not set, skipping the Codeberg mirror"
+
+      - name: Check out full history
+        if: env.HAS_CODEBERG == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Request a short-lived Codeberg token
+        if: env.HAS_CODEBERG == 'true' && vars.CODEBERG_AUDIENCE != ''
+        env:
+          AUDIENCE: ${{ vars.CODEBERG_AUDIENCE }}
+        run: |
+          set -euo pipefail
+          jwt="$(curl -fsS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${AUDIENCE}" | jq -r .value)" || jwt=""
+          if [ -n "$jwt" ] && [ "$jwt" != null ]; then
+            echo "::add-mask::${jwt}"
+            echo "CODEBERG_JWT=${jwt}" >>"$GITHUB_ENV"
+          else
+            echo "::warning::could not get an OIDC token, falling back to the stored token"
+          fi
+
+      - name: Mirror refs, release files and listing
+        if: env.HAS_CODEBERG == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+          CODEBERG_OWNER: ${{ vars.CODEBERG_OWNER }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh release download "$RELEASE_TAG" --repo "${{ github.repository }}" --pattern 'levelrail-linux-*' --pattern 'levelrail-cli-*' --pattern checksums.txt --pattern checksums.txt.sigstore.json --pattern images.json --pattern images.json.sigstore.json --dir dist
+          scripts/release/mirror-codeberg.sh all "$RELEASE_TAG" dist
+
   mirror-quay:
     name: Mirror images to Quay.io
     needs: [image-channel, merge-image-levelrail, merge-image-levelrail-agent]
@@ -1589,7 +1673,7 @@ jobs:
       id-token: write
     env:
       HAS_QUAY: ${{ secrets.QUAY_USERNAME != '' && secrets.QUAY_PASSWORD != '' }}
-      QUAY_NAMESPACE: ${{ vars.QUAY_NAMESPACE || 'levelrail' }}
+      QUAY_NAMESPACE: ${{ vars.QUAY_NAMESPACE || 'glinr' }}
       TAGS: ${{ needs.image-channel.outputs.tags }}
       PRIMARY_TAG: ${{ needs.image-channel.outputs.primary_tag }}
     steps:

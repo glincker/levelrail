@@ -272,6 +272,7 @@ func (rt *Router) prepareSSHProvision(ctx context.Context, name, role, fingerpri
 		NodeName:         name,
 		AgentImage:       registrymirror.Apply(sshProvisionAgentImage(rt.brand.AgentName()), rt.registryMirrorPrefix(ctx)),
 		MeshEnabled:      rt.mesh != nil,
+		MirrorFallbacks:  rt.registryMirrorFallbacks(ctx),
 	}
 	return rec, params, nil
 }
@@ -557,4 +558,9 @@ func randomSSHNodeProvisionID() (string, error) {
 // registryMirrorPrefix reads the live mirror setting, falling back to env then empty.
 func (rt *Router) registryMirrorPrefix(ctx context.Context) string {
 	return rt.imageSettings().String(ctx, runtimesettings.KeyRegistryMirrorPrefix)
+}
+
+// registryMirrorFallbacks reads the live ordered fallback registries for agent image pulls.
+func (rt *Router) registryMirrorFallbacks(ctx context.Context) []string {
+	return rt.imageSettings().List(ctx, runtimesettings.KeyRegistryMirrorFallbacks)
 }
