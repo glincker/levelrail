@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.7.4](https://github.com/glincker/levelrail/compare/v1.7.3...v1.7.4) (2026-12-13)
+
+
+### Features
+
+* **backup:** protect new volumes and verify incremental repositories ([6a7e895](https://github.com/glincker/levelrail/commit/6a7e895afdbc669507e914e67331e483f606f3e4))
+* incremental encrypted volume backups ([6a7e895](https://github.com/glincker/levelrail/commit/6a7e895afdbc669507e914e67331e483f606f3e4))
+* mode-ranked sidebar, dashboard, settings and templates ([6a7e895](https://github.com/glincker/levelrail/commit/6a7e895afdbc669507e914e67331e483f606f3e4))
+* per-account layout sync with API and CLI support ([6a7e895](https://github.com/glincker/levelrail/commit/6a7e895afdbc669507e914e67331e483f606f3e4))
+* usage modes and mode-aware setup ([6a7e895](https://github.com/glincker/levelrail/commit/6a7e895afdbc669507e914e67331e483f606f3e4))
+* use a NAS share as a backup destination ([6a7e895](https://github.com/glincker/levelrail/commit/6a7e895afdbc669507e914e67331e483f606f3e4))
+
+
+### Bug Fixes
+
+* register the template pages tool in the regen manifest ([#2021](https://github.com/glincker/levelrail/issues/2021)) ([34a6779](https://github.com/glincker/levelrail/commit/34a67797ef6dafd1834d43d7dd9335900a0d9f9b))
+
 ## [1.7.3](https://github.com/glincker/levelrail/compare/v1.7.2...v1.7.3) (2026-12-12)
 
 
