@@ -1436,5 +1436,10 @@
     "stale": "アドレスなし",
     "revert": "元に戻す",
     "reverted": "以前のバインドを復元しました"
+  },
+  "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    }
   }
 }

@@ -1,0 +1,18 @@
+{
+  "title": "Office hours",
+  "hint": "Start and stop this app on a schedule. A five field cron or @every 24h.",
+  "loadError": "Could not load the schedule.",
+  "timezoneLabel": "Timezone",
+  "scheduleLabel": "Schedule for {{action}}",
+  "action": {
+    "start": "Start",
+    "stop": "Stop",
+    "restart": "Restart"
+  },
+  "save": "Save",
+  "clear": "Clear",
+  "next": "Next run {{when}}",
+  "notSet": "Not set",
+  "saved": "Schedule saved",
+  "cleared": "Schedule cleared"
+}

@@ -588,6 +588,7 @@
       "apps": "Apps",
       "deployments": "Deployments",
       "schedules": "Schedules",
+      "fleet": "Fleet",
       "projects": "Projects",
       "templates": "Templates",
       "tags": "Tags",

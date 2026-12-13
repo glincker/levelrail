@@ -163,6 +163,7 @@
       "nav-clusters": "已连接的 Kubernetes 集群及其节点和命名空间。",
       "nav-storage": "你的节点上的磁盘用量：镜像、容器、卷和构建缓存，并可清理。",
       "nav-resources": "整个实例中的所有资源汇总在一个列表中。",
+      "nav-fleet": "检查应用的风险设置，并查看启动顺序。",
       "nav-resource-advisor": "针对 CPU 和内存的规格调整建议。",
       "nav-network": "节点、应用以及它们之间连接的拓扑。",
       "nav-cdn": "边缘的缓存、路由规则和重定向。",

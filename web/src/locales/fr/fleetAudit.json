@@ -1,0 +1,44 @@
+{
+  "title": "Flotte",
+  "subtitle": "Auditez chaque app pour repérer les réglages risqués et voyez leur ordre de démarrage.",
+  "tabs": {
+    "audit": "Audit de la flotte",
+    "order": "Ordre de démarrage"
+  },
+  "audit": {
+    "severity": "Gravité",
+    "finding": "Constat",
+    "app": "App",
+    "detail": "Détail",
+    "empty": "Aucun constat. Chaque app a une limite mémoire, un health check, un tag d'image fixé et aucun conflit de port.",
+    "loadError": "Impossible de charger l'audit de la flotte.",
+    "severities": {
+      "high": "Élevée",
+      "medium": "Moyenne",
+      "low": "Faible"
+    },
+    "kinds": {
+      "port_conflict": "Conflit de port hôte",
+      "no_memory_limit": "Aucune limite mémoire",
+      "no_health_check": "Aucun health check",
+      "floating_image_tag": "Tag d'image flottant",
+      "single_replica": "Réplica unique"
+    },
+    "fix": {
+      "port_conflict": "Changez l'un des ports hôtes",
+      "no_memory_limit": "Définissez une limite mémoire",
+      "no_health_check": "Ajoutez une sonde de disponibilité ou de vivacité",
+      "floating_image_tag": "Fixez l'image sur une version ou un digest",
+      "single_replica": "La perte d'un node la met hors service"
+    }
+  },
+  "order": {
+    "stage": "Étape",
+    "starts": "Démarrent ensemble",
+    "empty": "Aucune app à ordonner pour l'instant.",
+    "loadError": "Impossible de charger l'ordre de démarrage.",
+    "kinds": {
+      "database": "Base de données"
+    }
+  }
+}

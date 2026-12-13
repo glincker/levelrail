@@ -1,0 +1,44 @@
+{
+  "title": "フリート",
+  "subtitle": "すべてのアプリをリスクのある設定について監査し、起動順を確認します。",
+  "tabs": {
+    "audit": "フリート監査",
+    "order": "起動順"
+  },
+  "audit": {
+    "severity": "重大度",
+    "finding": "検出内容",
+    "app": "アプリ",
+    "detail": "詳細",
+    "empty": "検出事項はありません。すべてのアプリにメモリ上限、ヘルスチェック、固定されたイメージタグがあり、ポートの競合もありません。",
+    "loadError": "フリート監査を読み込めませんでした。",
+    "severities": {
+      "high": "高",
+      "medium": "中",
+      "low": "低"
+    },
+    "kinds": {
+      "port_conflict": "ホストポートの競合",
+      "no_memory_limit": "メモリ上限なし",
+      "no_health_check": "ヘルスチェックなし",
+      "floating_image_tag": "可変のイメージタグ",
+      "single_replica": "レプリカが1つ"
+    },
+    "fix": {
+      "port_conflict": "ホストポートの1つを変更してください",
+      "no_memory_limit": "メモリ上限を設定してください",
+      "no_health_check": "readiness または liveness プローブを追加してください",
+      "floating_image_tag": "イメージをバージョンまたはダイジェストで固定してください",
+      "single_replica": "ノードが失われると停止します"
+    }
+  },
+  "order": {
+    "stage": "ステージ",
+    "starts": "同時に起動",
+    "empty": "並べ替えるアプリはまだありません。",
+    "loadError": "起動順を読み込めませんでした。",
+    "kinds": {
+      "database": "データベース"
+    }
+  }
+}

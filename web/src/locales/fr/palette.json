@@ -163,6 +163,7 @@
       "nav-clusters": "Clusters Kubernetes connectés, leurs nœuds et namespaces.",
       "nav-storage": "Utilisation du disque sur vos nodes : images, conteneurs, volumes et cache de build, avec nettoyage.",
       "nav-resources": "Toutes les ressources de votre instance dans une seule liste.",
+      "nav-fleet": "Repérer les réglages risqués des apps et voir l'ordre de démarrage.",
       "nav-resource-advisor": "Suggestions de dimensionnement pour le CPU et la mémoire.",
       "nav-network": "Topologie des nodes, des apps et des liens entre eux.",
       "nav-cdn": "Caches, règles de routage et redirections en périphérie.",
