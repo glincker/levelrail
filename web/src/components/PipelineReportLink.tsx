@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon } from '@thesvg/ui-react'
 import type { PipelineRunReport } from '../types/pipelines'
 
@@ -12,10 +13,12 @@ const PROVIDER_LABEL: Record<string, string> = {
 // commit on the forge, or the reason the post failed. A failed post never
 // changes the run's own outcome.
 export function PipelineReportLink({ report }: { report?: PipelineRunReport }) {
+  const { t } = useTranslation('pipelines')
   if (!report || (!report.state && !report.warning)) {
     return <span className="text-muted-foreground">-</span>
   }
-  const provider = PROVIDER_LABEL[report.provider ?? ''] ?? 'the git provider'
+  const provider =
+    PROVIDER_LABEL[report.provider ?? ''] ?? t('report.providerFallback')
   if (report.warning) {
     return (
       <span
@@ -26,15 +29,21 @@ export function PipelineReportLink({ report }: { report?: PipelineRunReport }) {
           className="size-5 text-tone-danger"
           aria-hidden="true"
         />
-        Not reported to {provider}
+        {t('report.notReported', { provider })}
         <span className="sr-only">: {report.warning}</span>
       </span>
     )
   }
-  const label = `Reported to ${provider}`
   if (!report.url) {
-    return <span className="text-muted-foreground">{label}</span>
+    return (
+      <span className="text-muted-foreground">
+        {t('report.reported', { provider })}
+      </span>
+    )
   }
+  const state = report.state
+    ? t(`report.state.${report.state}`, { defaultValue: report.state })
+    : ''
   return (
     <a
       href={report.url}
@@ -42,7 +51,7 @@ export function PipelineReportLink({ report }: { report?: PipelineRunReport }) {
       rel="noreferrer noopener"
       className="underline underline-offset-2"
     >
-      {label} ({report.state})
+      {t('report.reportedState', { provider, state })}
     </a>
   )
 }

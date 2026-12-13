@@ -54,6 +54,18 @@
     "rerun": "再実行",
     "payloadValue": "{{size}}({{type}})。ジョブからは PIPELINE_WEBHOOK_PAYLOAD として参照でき、実行されることはありません"
   },
+  "report": {
+    "reported": "{{provider}}に報告済み",
+    "reportedState": "{{provider}}に報告済み({{state}})",
+    "notReported": "{{provider}}に報告できませんでした",
+    "providerFallback": "Git プロバイダー",
+    "state": {
+      "pending": "保留中",
+      "success": "成功",
+      "failure": "失敗",
+      "error": "エラー"
+    }
+  },
   "failure": {
     "title": "この実行が失敗した理由",
     "job": "ジョブ {{job}} が失敗しました",

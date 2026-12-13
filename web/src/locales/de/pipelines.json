@@ -54,6 +54,18 @@
     "rerun": "Wiederholung",
     "payloadValue": "{{size}} ({{type}}), für Jobs als PIPELINE_WEBHOOK_PAYLOAD verfügbar, wird nie ausgeführt"
   },
+  "report": {
+    "reported": "An {{provider}} gemeldet",
+    "reportedState": "An {{provider}} gemeldet ({{state}})",
+    "notReported": "Nicht an {{provider}} gemeldet",
+    "providerFallback": "den Git-Anbieter",
+    "state": {
+      "pending": "ausstehend",
+      "success": "erfolgreich",
+      "failure": "fehlgeschlagen",
+      "error": "Fehler"
+    }
+  },
   "failure": {
     "title": "Warum dieser Lauf fehlgeschlagen ist",
     "job": "Job {{job}} ist fehlgeschlagen",

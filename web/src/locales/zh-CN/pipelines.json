@@ -54,6 +54,18 @@
     "rerun": "重新运行",
     "payloadValue": "{{size}}({{type}}),以 PIPELINE_WEBHOOK_PAYLOAD 的形式提供给作业,绝不会被执行"
   },
+  "report": {
+    "reported": "已报告给 {{provider}}",
+    "reportedState": "已报告给 {{provider}}({{state}})",
+    "notReported": "未能报告给 {{provider}}",
+    "providerFallback": "Git 提供方",
+    "state": {
+      "pending": "等待中",
+      "success": "成功",
+      "failure": "失败",
+      "error": "错误"
+    }
+  },
   "failure": {
     "title": "此次运行失败的原因",
     "job": "作业 {{job}} 失败",
