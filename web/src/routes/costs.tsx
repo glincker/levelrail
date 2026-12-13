@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { CoinsGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { CostSectionTabs } from '@/components/shell/SectionTabGroups'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -94,6 +94,13 @@ function CostsPage() {
   const explore = useCostExplore({ groupBy, granularity, period, months })
   const forecast = useCostExplore(FORECAST_PARAMS)
   const data = explore.data
+  // Same filters as the view, so the file matches the chart; monthly view exports the last 30 days.
+  const exportHref = (format: 'csv' | 'json') =>
+    `/api/v1/costs/export?${new URLSearchParams({
+      group_by: groupBy,
+      period: granularity === 'daily' ? period : '30d',
+      format,
+    }).toString()}`
 
   return (
     <PageTemplate
@@ -135,6 +142,18 @@ function CostsPage() {
             render={(m) => t('months.count', { count: m })}
           />
         )}
+        <div className="flex gap-1" role="group" aria-label={t('export.label')}>
+          {(['csv', 'json'] as const).map((f) => (
+            <a
+              key={f}
+              className={buttonVariants({ size: 'sm', variant: 'outline' })}
+              href={exportHref(f)}
+              download={`costs.${f}`}
+            >
+              {t(`export.${f}`)}
+            </a>
+          ))}
+        </div>
       </div>
       {explore.isPending ? (
         <CostsSkeleton />

@@ -109,5 +109,12 @@
     "title": "{{label}} за последние 24 часа",
     "threshold": "Порог {{value}}",
     "crossed": "Точек выше порога: {{count}} из {{total}}"
+  },
+  "incidentTimeline": {
+    "title": "Incident timeline",
+    "window": "Time window",
+    "loading": "Loading",
+    "empty": "Nothing recorded in this window.",
+    "probable": "Probable cause (earliest event):"
   }
 }

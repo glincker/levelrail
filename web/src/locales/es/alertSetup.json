@@ -109,5 +109,12 @@
     "title": "{{label}} en las últimas 24 horas",
     "threshold": "Umbral {{value}}",
     "crossed": "{{count}} de {{total}} puntos cruzaron el umbral"
+  },
+  "incidentTimeline": {
+    "title": "Incident timeline",
+    "window": "Time window",
+    "loading": "Loading",
+    "empty": "Nothing recorded in this window.",
+    "probable": "Probable cause (earliest event):"
   }
 }

@@ -103,3 +103,19 @@ func (c *Client) UpdateCostBudget(ctx context.Context, id string, body map[strin
 func (c *Client) DeleteCostBudget(ctx context.Context, id string) error {
 	return c.del(ctx, "/api/v1/costs/budgets/"+PathEscape(id))
 }
+
+// CostExport is GET /api/v1/costs/export: flat chargeback rows.
+type CostExport struct {
+	Rows       []usagecost.ExportRow `json:"rows"`
+	Currency   string                `json:"currency"`
+	Configured bool                  `json:"configured"`
+}
+
+// ExportCosts calls GET /api/v1/costs/export.
+func (c *Client) ExportCosts(ctx context.Context, q CostExploreQuery) (CostExport, error) {
+	path := "/api/v1/costs/export"
+	if v := q.values(); len(v) > 0 {
+		path += "?" + v.Encode()
+	}
+	return getJSON[CostExport](ctx, c, path)
+}

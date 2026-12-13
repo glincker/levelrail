@@ -4,6 +4,7 @@ import { AlertRulesPanel } from '../../../components/AlertRulesPanel'
 import { AlertHistoryTable } from '../../../components/AlertHistoryTable'
 import { DeployNotifyTargetsPanel } from '../../../components/DeployNotifyTargetsPanel'
 import { AckAlertPrompt } from '../../../components/inbox/AckAlertPrompt'
+import { AppIncidentTimeline } from '../../../components/apps/AppIncidentTimeline'
 import { useApp } from '../../../queries/apps'
 
 // Former "alerts" tab, now a real deep-linkable route.
@@ -31,6 +32,7 @@ function AlertsSection() {
   return (
     <div className="flex flex-col gap-4">
       <AckAlertPrompt />
+      <AppIncidentTimeline appName={name} />
       <AlertRulesPanel appName={name} volumes={app?.volumes} />
       <DeployNotifyTargetsPanel appName={name} />
       <section className="space-y-3">

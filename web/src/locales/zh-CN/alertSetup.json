@@ -109,5 +109,12 @@
     "title": "过去 24 小时的{{label}}",
     "threshold": "阈值 {{value}}",
     "crossed": "{{total}} 个点中有 {{count}} 个越过阈值"
+  },
+  "incidentTimeline": {
+    "title": "Incident timeline",
+    "window": "Time window",
+    "loading": "Loading",
+    "empty": "Nothing recorded in this window.",
+    "probable": "Probable cause (earliest event):"
   }
 }

@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -53,6 +54,16 @@ func costExplorePeriods(q map[string][]string, now time.Time, monthly bool) (usa
 
 // handleCostExplore handles GET /api/v1/costs/explore.
 func (rt *Router) handleCostExplore(w http.ResponseWriter, r *http.Request) {
+	rt.serveCostExplore(w, r, false)
+}
+
+// handleCostExport handles GET /api/v1/costs/export: the explorer's groups as flat
+// chargeback rows, JSON by default or CSV with format=csv.
+func (rt *Router) handleCostExport(w http.ResponseWriter, r *http.Request) {
+	rt.serveCostExplore(w, r, true)
+}
+
+func (rt *Router) serveCostExplore(w http.ResponseWriter, r *http.Request, export bool) {
 	st := rt.usageStore()
 	if st == nil {
 		writeError(w, http.StatusNotImplemented, usageNotConfigured)
@@ -128,6 +139,19 @@ func (rt *Router) handleCostExplore(w http.ResponseWriter, r *http.Request) {
 		for k, v := range rt.usageScopeNames(ctx) {
 			labels[k] = v
 		}
+	}
+	if export {
+		rows := usagecost.ExportRows(exp, labels, settings.Currency, period)
+		if q.Get("format") == "csv" {
+			w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+			w.Header().Set("Content-Disposition", `attachment; filename="costs.csv"`)
+			if err := usagecost.WriteExportCSV(w, rows); err != nil {
+				rt.logger.Warn("api: cost export: write csv failed", slog.String("error", err.Error()))
+			}
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"rows": rows, "currency": settings.Currency, "configured": usageConfigured(settings, nodes)})
+		return
 	}
 	writeJSON(w, http.StatusOK, costExploreResponse{
 		Exploration: exp, Granularity: gran, Currency: settings.Currency, Period: period, Labels: labels,

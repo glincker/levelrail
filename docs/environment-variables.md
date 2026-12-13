@@ -405,6 +405,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ADVISOR_IDLE_HOURS` | [`advisor.idle_hours`](/runtime-settings#deploys) | `168` |
 | `APP_ADVISOR_NODE_PRICES` | [`advisor.node_prices`](/runtime-settings#deploys) | empty |
 | `APP_IMAGE_KEEP` | [`app.image_keep`](/runtime-settings#deploys) | `0` |
+| `APP_APPROVALS_RISKY_PROJECTS` | [`approvals.risky_projects`](/runtime-settings#deploys) | empty |
 | `APP_ENV_APPLY_ON_SET` | [`apps.env_apply_on_set`](/runtime-settings#deploys) | `false` |
 | `APP_MAX_REPLICAS_PER_SERVICE` | [`apps.max_replicas_per_service`](/runtime-settings#deploys) | `100` |
 | `APP_RESOURCES_MAX_IO_BPS` | [`apps.resources_max_io_bps`](/runtime-settings#deploys) | `0` |

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2857 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2859 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -381,6 +381,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/apps/{name}/image-retention", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetImageRetention", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/image-retention/preview", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePreviewImageRetention", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/images", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListImages", Description: "Previously-built image tags for this app's repo, so the deploy trigger form can offer a dropdown instead of a hand-typed tag (see ImageLister above). AbilityRead like every other passive view of an app's own state."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/incident-timeline", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetIncidentTimeline", Description: "Alerts, deploys, app events and node changes for one app in a time window, oldest first."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/ingress-limits", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppIngressLimits", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/ingress-limits", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutAppIngressLimits", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/integrations", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppIntegrations", Description: ""},
@@ -1675,6 +1676,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/costs/budgets/{id}/dry-run", Ability: "AbilityRead", Group: "Other", Handler: "handleCostBudgetDryRun", Description: ""},
 	{Method: "GET", Path: "/api/v1/costs/capped-apps", Ability: "AbilityRead", Group: "Other", Handler: "handleListSpendCapPaused", Description: ""},
 	{Method: "GET", Path: "/api/v1/costs/explore", Ability: "AbilityRead", Group: "Other", Handler: "handleCostExplore", Description: ""},
+	{Method: "GET", Path: "/api/v1/costs/export", Ability: "AbilityRead", Group: "Other", Handler: "handleCostExport", Description: "Chargeback rows per app, project or tag for a period, JSON or CSV."},
 	{Method: "GET", Path: "/api/v1/costs/monthly", Ability: "AbilityRead", Group: "Other", Handler: "handleCostMonthly", Description: "Returns the cost per project and app for one calendar month, as JSON or CSV."},
 	{Method: "GET", Path: "/api/v1/dashboards", Ability: "AbilityRead", Group: "Other", Handler: "handleListDashboards", Description: ""},
 	{Method: "POST", Path: "/api/v1/dashboards", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateDashboard", Description: ""},

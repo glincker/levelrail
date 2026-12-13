@@ -126,6 +126,7 @@ app_metrics.retention_hours
 app_metrics.scrape_interval
 app_metrics.scrape_timeout
 app_metrics.scrape_workers
+approvals.risky_projects
 apps.bundle_import_max_bytes
 apps.bundle_import_max_entries
 apps.bundle_import_max_entry_bytes
