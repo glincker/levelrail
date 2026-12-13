@@ -49,6 +49,9 @@ type Policy struct {
 	// KeepImages are glob patterns (path.Match) over an image's tags, repo
 	// digests and id. A matching image is never removed by a pass.
 	KeepImages []string `json:"keep_images"`
+
+	// strictCacheAge pins the build cache age limit for one pass; never persisted.
+	strictCacheAge bool
 }
 
 const (

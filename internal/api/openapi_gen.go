@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2846 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2849 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2764,6 +2764,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/system/db-space", Ability: "AbilityRead", Group: "System", Handler: "handleGetDBSpace", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/db-space/compact", Ability: "AbilityRoot", Group: "System", Handler: "handleCompactDB", Description: "VACUUM holds the single writer connection, so AbilityRoot, and it only runs on request."},
 	{Method: "GET", Path: "/api/v1/system/diagnostics-bundle", Ability: "AbilityRoot", Group: "System", Handler: "handleDiagnosticsBundle", Description: "Redacted support zip, the same one \"doctor --bundle\" writes. Root only, audited, one build at a time."},
+	{Method: "GET", Path: "/api/v1/system/disk-autopilot", Ability: "AbilityRead", Group: "System", Handler: "handleGetDiskAutopilot", Description: "Returns the autopilot settings, free space and last run."},
+	{Method: "PUT", Path: "/api/v1/system/disk-autopilot", Ability: "AbilityRoot", Group: "System", Handler: "handlePutDiskAutopilot", Description: "Turning it on or running it removes data from the host, so AbilityRoot."},
+	{Method: "POST", Path: "/api/v1/system/disk-autopilot/run", Ability: "AbilityRoot", Group: "System", Handler: "handleRunDiskAutopilot", Description: "Runs the autopilot now, or previews what it would remove."},
 	{Method: "POST", Path: "/api/v1/system/disk/gc", Ability: "AbilityRoot", Group: "System", Handler: "handleDiskGC", Description: "Frees disk space by removing unused images, containers and build cache."},
 	{Method: "GET", Path: "/api/v1/system/disk/history", Ability: "AbilityRead", Group: "System", Handler: "handleDiskHistory", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/docker-guard", Ability: "AbilityRead", Group: "System", Handler: "handleGetDockerGuard", Description: "Docker API guard status (Security settings page): AbilityRead like system/doctor."},

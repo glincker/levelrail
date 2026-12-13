@@ -349,7 +349,10 @@ type Router struct {
 	orphanedVolumes         OrphanedVolumeManager // nil is valid: GET/POST /system/volumes/orphaned* return 501, same shape as dockerPruner above
 	janitor                 *janitor.Engine       // nil is valid: /system/janitor* return 501, and the disk fix falls back to a plain prune
 	janitorStore            janitor.Store         // set with janitor
-	nodeGuard               *nodeGuardState       // nil is valid: node capacity routes return 501 and nothing is blocked
+	autopilot               *janitor.Autopilot    // built lazily over janitor
+	autopilotOnce           sync.Once
+	autopilotHooks          DiskAutopilotHooks
+	nodeGuard               *nodeGuardState // nil is valid: node capacity routes return 501 and nothing is blocked
 	nodePatchOnce           sync.Once
 	nodePatch               *nodePatcher             // built lazily on first use; tests set it before the first request
 	orphanReaper            *orphans.Reaper          // nil is valid: GET /system/orphans and POST /system/orphans/reap return 501

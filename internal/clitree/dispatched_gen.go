@@ -75,6 +75,7 @@ var DispatchedVerbs = []string{
 	"auto-rollback",
 	"auto-rollback-slo-burn",
 	"auto-update",
+	"autopilot",
 	"autoscale",
 	"avatar",
 	"aws",

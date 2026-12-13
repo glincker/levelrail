@@ -56,6 +56,7 @@ Usage:
   levelrail-cli nodes capacity-forecast <id> [flags]                        project disk/memory usage forward, roughly how many days until full
   levelrail-cli nodes capacity <node> [flags]                               show disk, inode, memory and swap headroom against thresholds
   levelrail-cli nodes cleanup <node> --dry-run|--yes [flags]                preview or run the safe cleanup on the control plane node
+  levelrail-cli nodes autopilot status|enable|disable|run [--dry-run]       disk cleanup autopilot for the control plane node
   levelrail-cli nodes mesh [flags]                                           show this control plane's live WireGuard mesh state and peers
   levelrail-cli nodes rotate-key <id> [flags]                                rotate a node's WireGuard key (local or remote)
   levelrail-cli nodes rejoin-mesh <id> [flags]                               force an immediate mesh resync for a peer that looks stuck
