@@ -544,6 +544,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CANARY_STAGES` | [`canary.stages`](/runtime-settings#deploys) | `10,25,50,100` |
 | `APP_CANARY_STICKY` | [`canary.sticky`](/runtime-settings#deploys) | `true` |
 | `APP_CANARY_TICK` | [`canary.tick`](/runtime-settings#deploys) | `15s` |
+| `LEVELRAIL_CATALOG_PROOF_FRESHNESS_DAYS` | [`catalog.proof_freshness_days`](/runtime-settings#deploys) | `30` |
 | `APP_CLOUD_DEFAULT_MONTHLY_COST_LIMIT` | [`cloud.default_monthly_cost_limit`](/runtime-settings#deploys) | `0` |
 | `APP_CLOUD_ENGINE_CPUS` | [`cloud.engine_cpus`](/runtime-settings#deploys) | `1` |
 | `APP_CLOUD_ENGINE_MEMORY_MB` | [`cloud.engine_memory_mb`](/runtime-settings#deploys) | `1024` |
@@ -1020,6 +1021,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DISK_USAGE_FETCH_TIMEOUT` | [`disk.usage_fetch_timeout`](/runtime-settings#observability) | `30s` |
 | `APP_DISK_USAGE_MAX_AGE_FACTOR` | [`disk.usage_max_age_factor`](/runtime-settings#observability) | `10` |
 | `LEVELRAIL_DNS_EGRESS_LOG_MAX_ROWS` | [`dns.egress_log_max_rows`](/runtime-settings#observability) | `50000` |
+| `LEVELRAIL_DNS_EGRESS_MAX_ENTRIES` | [`dns.egress_max_entries`](/runtime-settings#observability) | `256` |
 | `LEVELRAIL_DNS_EGRESS_MAX_PORT_SPAN` | [`dns.egress_max_port_span`](/runtime-settings#observability) | `1024` |
 | `LEVELRAIL_DNS_EGRESS_REPORT_MAX_NAMES` | [`dns.egress_report_max_names`](/runtime-settings#observability) | `500` |
 | `LEVELRAIL_DNS_INTERNAL_LABEL_MAX_LENGTH` | [`dns.internal_label_max_length`](/runtime-settings#observability) | `63` |
@@ -1195,6 +1197,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_STATUS_SUBSCRIBE_PER_HOUR` | [`status_page.subscribe_per_hour`](/runtime-settings#observability) | `5` |
 | `APP_STATUS_SUBSCRIBER_CONFIRM_HOURS` | [`status_page.subscriber_confirm_hours`](/runtime-settings#observability) | `48` |
 | `APP_STATUS_TEMPLATES_MAX` | [`status_page.templates_max`](/runtime-settings#observability) | `50` |
+| `APP_STATUS_HISTORY_DAYS` | [`statuspage.history_days`](/runtime-settings#observability) | `90` |
 | `APP_STORAGE_CRITICAL_FREE_PERCENT` | [`storage.critical_free_percent`](/runtime-settings#observability) | `5` |
 | `APP_STORAGE_LARGE_UNMANAGED_IMAGE_MB` | [`storage.large_unmanaged_image_mb`](/runtime-settings#observability) | `500` |
 | `APP_STORAGE_LOW_FREE_PERCENT` | [`storage.low_free_percent`](/runtime-settings#observability) | `15` |

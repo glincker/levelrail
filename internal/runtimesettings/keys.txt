@@ -604,6 +604,7 @@ dns.cache_max_ttl
 dns.cache_negative_max_ttl
 dns.container_fallback
 dns.egress_log_max_rows
+dns.egress_max_entries
 dns.egress_max_port_span
 dns.egress_report_max_names
 dns.forward_attempt_timeout
@@ -1272,6 +1273,7 @@ status_page.subscribe_cooldown_minutes
 status_page.subscribe_per_hour
 status_page.subscriber_confirm_hours
 status_page.templates_max
+statuspage.history_days
 storage.critical_free_percent
 storage.large_unmanaged_image_mb
 storage.low_free_percent

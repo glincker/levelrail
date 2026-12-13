@@ -107,7 +107,7 @@ Set on the control plane. Invalid values fall back to the default.
 | `APP_STATUS_GROUPS_MAX` | `30` | Most groups |
 | `APP_STATUS_LOGO_URL_MAX` | `512` | Longest logo and website URL |
 | `APP_STATUS_HISTORY_PAGE_SIZE` | `10` | Entries per history page |
-| `APP_STATUS_HISTORY_DAYS` | `90` | How far back the archive reaches |
+| `APP_STATUS_HISTORY_DAYS` | `90` | Seeds the live setting `statuspage.history_days`, how far back the archive reaches |
 
 ## Operating it
 

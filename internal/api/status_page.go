@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -75,6 +76,12 @@ func WithStatusPage(db StatusPageDB, cfg statuspage.Config, perMinute int) Optio
 		}
 		svc.SetMonitors(statusMonitorSource{rt})
 		svc.SetSleep(statusAppSource{rt})
+		svc.SetHistoryDays(func(ctx context.Context) int {
+			if rt.runtimeSettings == nil {
+				return runtimesettings.StatusHistoryDaysDefault
+			}
+			return rt.runtimeSettings.Int(ctx, runtimesettings.KeyStatusHistoryDays)
+		})
 		rt.statusPage, rt.statusView, rt.statusSampler = db, svc, svc
 		rt.statusLimiter = newAPIRateLimiter(perMinute)
 		if ts, ok := any(db).(statusTemplateStore); ok {

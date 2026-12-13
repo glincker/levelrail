@@ -17,7 +17,6 @@ type Tuning struct {
 	GroupsMax      int     // APP_STATUS_GROUPS_MAX
 	LogoURLMax     int     // APP_STATUS_LOGO_URL_MAX
 	HistoryPage    int     // APP_STATUS_HISTORY_PAGE_SIZE: entries per history page
-	HistoryDays    int     // APP_STATUS_HISTORY_DAYS: archive depth
 }
 
 // TuningFromEnv reads the knobs, falling back to the defaults for unset or invalid values.
@@ -31,7 +30,6 @@ func TuningFromEnv() Tuning {
 		GroupsMax:      envInt("APP_STATUS_GROUPS_MAX", 30),
 		LogoURLMax:     envInt("APP_STATUS_LOGO_URL_MAX", 512),
 		HistoryPage:    envInt("APP_STATUS_HISTORY_PAGE_SIZE", 10),
-		HistoryDays:    envInt("APP_STATUS_HISTORY_DAYS", UptimeDays),
 	}
 }
 
