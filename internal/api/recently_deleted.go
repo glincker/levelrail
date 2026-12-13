@@ -164,7 +164,8 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 		return
 	}
 	if kind == store.RecentlyDeletedApp {
-		if !rt.authorizeAppRestore(w, r, e) {
+		// A replayed approval has no session: the requester passed this check when parking it.
+		if r.Context().Value(riskyApprovedKey{}) == nil && !rt.authorizeAppRestore(w, r, e) {
 			return
 		}
 		var snap store.DesiredService
