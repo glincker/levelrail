@@ -25,6 +25,10 @@ Commits are authored and committed by a bot identity, not by whoever called the 
 | `git.author_email` | `levelrail-bot@users.noreply.github.com` |
 | `git.author_overrides` | none. One entry per repository: `owner/repo=Name <email>` |
 
+Set the identity under Settings, GitHub App, "Bot identity for git commits": a name and an email for every repository, plus an optional identity per repository. The same values are available as runtime settings, so the CLI and API can change them too. The `author` call and the repository page both show the identity a commit to that repository would use, so you can check an override before anyone commits.
+
+An override entry is `owner/repo=Name <email>`, and the match ignores case. A repository without an entry uses the default pair. An entry that does not parse is skipped, so the default applies. Use a noreply address so no mailbox is exposed.
+
 Other limits: `git.writeback_max_files` (20), `git.writeback_max_file_bytes` (512 KiB) and `git.writeback_branch_prefix` (`levelrail/`). Branches you name must start with the prefix.
 
 ## CLI
@@ -87,7 +91,7 @@ For `secret_found` the response lists `findings` with the rule, path, line and a
 
 ## Agents and approval
 
-A call made with an agent token is held for a person when that agent's operator controls are set to hold. The request waits in the approvals list like any other held agent action and runs once, as sent, after approval. Human sessions and plain tokens are not held.
+A call made with an agent token is held for a person when that agent's operator controls are set to hold. The request waits in the approvals list like any other held agent action and runs once, as sent, after approval. The commit still goes through the secret scan, the limits and the bot identity when it runs, and the audit entry names the agent. Human sessions and plain tokens are not held.
 
 ## Audit and tokens
 
