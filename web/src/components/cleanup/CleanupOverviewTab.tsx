@@ -10,6 +10,7 @@ import { groupTargets, previewTargets } from '../../lib/cleanup'
 import { useCleanupOverview } from '../../queries/cleanup'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import type { CleanupCategory } from '../../types/cleanup'
+import { CleanupDiskPanel } from './CleanupDiskPanel'
 import { CleanupHero } from './CleanupHero'
 import { CleanupTargetRow } from './CleanupTargetRow'
 import { UnusedReportPanel } from './UnusedReportPanel'
@@ -86,6 +87,7 @@ export function CleanupOverviewTab() {
 
   return (
     <div className="space-y-5">
+      <CleanupDiskPanel targets={targets} canEdit={isRoot} />
       <CleanupHero
         targets={targets}
         scheduler={overview.data.scheduler}

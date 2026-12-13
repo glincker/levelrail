@@ -1,3 +1,4 @@
+import { DiskChip } from './DiskChip'
 import { Suspense, lazy, useState, type ReactNode } from 'react'
 import {
   ChevronDownGlassIcon,
@@ -356,6 +357,7 @@ export function DashboardHome({
       <Suspense fallback={null}>
         <DashboardNotices />
       </Suspense>
+      <DiskChip />
       <ModeCard />
       <DashboardViews
         start={<StartView summary={summary} sample={sample} />}
