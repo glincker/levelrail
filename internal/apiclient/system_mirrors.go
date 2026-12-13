@@ -10,6 +10,10 @@ type MirrorHealth struct {
 	LatencyMS int64  `json:"latency_ms"`
 	Behind    bool   `json:"behind"`
 	Error     string `json:"error"`
+
+	LastServedAt        string `json:"last_served_at"`
+	ConsecutiveFailures int    `json:"consecutive_failures"`
+	FailoverState       string `json:"failover_state"`
 }
 
 // GetSystemMirrors calls GET /api/v1/system/mirrors.

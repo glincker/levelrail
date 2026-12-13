@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/kit/semver"
@@ -16,6 +17,52 @@ type mirrorHealth struct {
 	LatencyMS int64  `json:"latency_ms"`
 	Behind    bool   `json:"behind"`
 	Error     string `json:"error,omitempty"`
+	// LastServedAt is the last probe this mirror answered; ConsecutiveFailures counts probes failed since.
+	LastServedAt        string `json:"last_served_at,omitempty"`
+	ConsecutiveFailures int    `json:"consecutive_failures"`
+	// FailoverState is active (the first healthy mirror, used first), standby (healthy, next in line) or failed.
+	FailoverState string `json:"failover_state"`
+}
+
+type mirrorHistory struct {
+	lastOK   time.Time
+	failures int
+}
+
+var (
+	mirrorHistoryMu sync.Mutex
+	mirrorHistories = map[string]*mirrorHistory{}
+)
+
+// annotateMirrors folds the probe into per mirror history and derives the failover state.
+func annotateMirrors(rows []mirrorHealth) {
+	mirrorHistoryMu.Lock()
+	defer mirrorHistoryMu.Unlock()
+	active := false
+	for i := range rows {
+		h := mirrorHistories[rows[i].Entry]
+		if h == nil {
+			h = &mirrorHistory{}
+			mirrorHistories[rows[i].Entry] = h
+		}
+		if rows[i].OK {
+			h.lastOK, h.failures = time.Now().UTC(), 0
+		} else {
+			h.failures++
+		}
+		rows[i].ConsecutiveFailures = h.failures
+		if !h.lastOK.IsZero() {
+			rows[i].LastServedAt = h.lastOK.Format(time.RFC3339)
+		}
+		switch {
+		case !rows[i].OK:
+			rows[i].FailoverState = "failed"
+		case !active:
+			rows[i].FailoverState, active = "active", true
+		default:
+			rows[i].FailoverState = "standby"
+		}
+	}
 }
 
 // probeMirrors asks every entry for its newest tag and marks the ones that lag the
@@ -60,8 +107,7 @@ func probeMirrors(ctx context.Context, entries []string, channel string, timeout
 func (rt *Router) handleSystemMirrors(w http.ResponseWriter, r *http.Request) {
 	channel := rt.currentUpdateChannel(r.Context())
 	timeout := envDurationOr("LEVELRAIL_MIRROR_PROBE_TIMEOUT", 8*time.Second)
-	writeJSON(w, http.StatusOK, map[string]any{
-		"channel": channel,
-		"mirrors": probeMirrors(r.Context(), rt.fallbackMirrorEntries(r.Context()), channel, timeout),
-	})
+	rows := probeMirrors(r.Context(), rt.fallbackMirrorEntries(r.Context()), channel, timeout)
+	annotateMirrors(rows)
+	writeJSON(w, http.StatusOK, map[string]any{"channel": channel, "mirrors": rows})
 }

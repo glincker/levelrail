@@ -31,6 +31,8 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/databases/{name}/copies", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionAdmin, rt.handleAddDatabaseCopy))
 	mux.HandleFunc("DELETE /api/v1/databases/{name}/copies/{node}", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionAdmin, rt.handleRemoveDatabaseCopy))
 	mux.HandleFunc("POST /api/v1/databases/{name}/copies/{node}/promote", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionAdmin, rt.handlePromoteDatabaseReplica))
+	mux.HandleFunc("GET /api/v1/databases/{name}/replica/status", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleDatabaseReplicaStatus))
+	mux.HandleFunc("POST /api/v1/databases/{name}/replica/run", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionAdmin, rt.handleRunDatabasePromotion))
 
 	// Telemetry query, the database counterpart to
 	// GET /apps/{name}/metrics, /logs, /logs/stream above: same

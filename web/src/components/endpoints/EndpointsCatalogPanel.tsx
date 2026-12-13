@@ -68,7 +68,10 @@ export function EndpointsCatalogPanel() {
               >
                 <span className="w-20 font-medium">{e.name}</span>
                 <Badge variant="outline">{e.method}</Badge>
-                <code className="min-w-0 flex-1 truncate font-mono text-xs">
+                <code
+                  title={e.url}
+                  className="order-last min-w-0 basis-full truncate font-mono text-xs sm:order-none sm:flex-1 sm:basis-0"
+                >
                   {e.url}
                 </code>
                 <Badge variant={e.auth === 'none' ? 'muted' : 'outline'}>

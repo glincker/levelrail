@@ -55,7 +55,10 @@ export function MirrorHealthPanel() {
                 key={m.entry}
                 className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm"
               >
-                <code className="min-w-0 flex-1 truncate font-mono text-xs">
+                <code
+                  title={m.entry}
+                  className="min-w-0 flex-1 truncate font-mono text-xs"
+                >
                   {m.entry}
                 </code>
                 {m.tag ? (

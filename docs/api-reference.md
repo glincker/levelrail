@@ -1231,6 +1231,8 @@ Endpoints for:
 | DELETE | /api/v1/databases/{name}/oplog-capture | AbilityWriteSensitive | handleDisableOplogCapture |
 | GET | /api/v1/databases/{name}/oplog-capture | AbilityRead | handleGetOplogCapture |
 | POST | /api/v1/databases/{name}/copies/{node}/promote | AbilityRoot | handlePromoteDatabaseReplica |
+| GET | /api/v1/databases/{name}/replica/status | AbilityRead | handleDatabaseReplicaStatus |
+| POST | /api/v1/databases/{name}/replica/run | AbilityRoot | handleRunDatabasePromotion |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

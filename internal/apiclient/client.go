@@ -5095,6 +5095,9 @@ type RuntimeSettingsListResource struct {
 type RuntimeSettingWrite struct {
 	Value            any  `json:"value"`
 	ConfirmWeakening bool `json:"confirm_weakening,omitempty"`
+	// ExpectUpdatedAt and ExpectValue make the write compare-and-set; a mismatch is a 409.
+	ExpectUpdatedAt string `json:"expect_updated_at,omitempty"`
+	ExpectValue     any    `json:"expect_value,omitempty"`
 }
 
 // GetRuntimeSettings calls GET /api/v1/settings/runtime.
