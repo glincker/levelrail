@@ -93,24 +93,7 @@ func printNodeCleanup(out io.Writer, r apiclient.NodeCleanupResult) {
 		}
 		_, _ = fmt.Fprintf(out, "%-20s %10s  %d item(s)%s\n", c.Name, formatRecommendationBytes(c.Bytes), len(c.Items), note)
 	}
-	candidates, removable := 0, 0
-	for _, c := range r.Preview.Classes {
-		if !c.Deletable {
-			continue
-		}
-		for _, it := range c.Items {
-			switch it.Action {
-			case "would_remove", "removed":
-				candidates++
-				removable++
-			case "kept":
-				if it.Detail != "" && it.Detail != "kept for rollback" {
-					candidates++
-					_, _ = fmt.Fprintf(out, "skipped %s  (%s): %s\n", it.Name, c.Name, it.Detail)
-				}
-			}
-		}
-	}
+	candidates, removable := summarizeCleanup(out, r.Preview.Classes)
 	_, _ = fmt.Fprintf(out, "%d candidates, %d removable\n", candidates, removable)
 	if r.DryRun {
 		_, _ = fmt.Fprintf(out, "Would free about %s. Run again with --yes to remove.\n", formatRecommendationBytes(r.Preview.TotalBytes))
@@ -136,4 +119,29 @@ func printNodeCleanup(out io.Writer, r apiclient.NodeCleanupResult) {
 	if r.Error != "" {
 		_, _ = fmt.Fprintf(out, "Partly failed: %s\n", r.Error)
 	}
+}
+
+// summarizeCleanup counts deletable candidates and prints a reason for every skipped one,
+// so a pass that removed nothing never claims there was nothing to remove.
+func summarizeCleanup(out io.Writer, classes []apiclient.NodeCleanupClass) (candidates, removable int) {
+	for _, c := range classes {
+		if !c.Deletable {
+			continue
+		}
+		for _, it := range c.Items {
+			switch it.Action {
+			case "would_remove", "removed":
+				candidates++
+				removable++
+			case "kept":
+				candidates++
+				reason := it.Detail
+				if reason == "" {
+					reason = "kept by the safety rules"
+				}
+				_, _ = fmt.Fprintf(out, "skipped %s  (%s): %s\n", it.Name, c.Name, reason)
+			}
+		}
+	}
+	return candidates, removable
 }

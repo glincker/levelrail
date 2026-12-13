@@ -215,6 +215,10 @@ func (e *Engine) Run(ctx context.Context, opts Options) (Report, error) {
 			continue
 		}
 		res := s.run()
+		if res.Status == StatusSkipped && res.Reason == noPressure && rep.FreePercent >= 0 {
+			// Say the real numbers so 38% free never reads as disk pressure.
+			res.Reason = fmt.Sprintf("%s: %.0f%% free, budget %.0f%%", noPressure, rep.FreePercent, policy.DiskFreeBudgetPercent)
+		}
 		if res.Items == nil {
 			res.Items = []Item{}
 		}
