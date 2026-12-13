@@ -131,6 +131,14 @@ if ! scripts/check-migration-versions.sh; then
 	fail=1
 fi
 
+# Seconds-scale tier first so routine failures surface before the slow lanes start.
+if [ "$fail" -eq 0 ] && [ "${LEVELRAIL_PUSH_FAST_TIER:-on}" != off ] && [ -n "$base_ref" ]; then
+	echo "pre-push: fast tier (vet, guard tests, related web tests)"
+	if ! scripts/test-engine fast "$base_ref" 2>&1; then
+		fail=1
+	fi
+fi
+
 # Maps the changed files to the fast repo-wide guards (CLI tree, template logos,
 # generated files, fan-in, execgate, locales, docs, dashes). It replaces the
 # separate API reference check. LEVELRAIL_PUSH_PREFLIGHT=off is the documented

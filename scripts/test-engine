@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# One entry point for test selection, shared by the pre-push hook and CI so both agree.
+#   test-engine impact [base]     packages a diff affects (dependency graph, see affected-go-packages.sh)
+#   test-engine shard <i> <n>     test names of shard i of n from stdin, weighted by recorded seconds
+#   test-engine weights <json>... rebuild the weights file from gotestsum events
+#   test-engine fast [base]       seconds-scale tier: vet changed packages, named guards, related web tests
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+here=scripts
+
+cmd="${1:-}"
+[ "$#" -gt 0 ] && shift
+
+case "$cmd" in
+impact) exec "$here/affected-go-packages.sh" "$@" ;;
+shard) exec "$here/ci-shard-names.sh" "$@" ;;
+weights) exec "$here/refresh-test-weights.sh" "$@" ;;
+fast) ;;
+*)
+	echo "usage: test-engine impact|shard|weights|fast" >&2
+	exit 2
+	;;
+esac
+
+base="${1:-origin/main}"
+if [ -z "${LEVELRAIL_FAST_FORCE:-}" ] && [ "$(git rev-list --parents -n1 HEAD | wc -w | tr -d ' ')" -gt 2 ]; then
+	echo "fast tier: merge commit, skipped"
+	exit 0
+fi
+git rev-parse --verify --quiet "$base" >/dev/null || { echo "fast tier: base $base unknown, skipped"; exit 0; }
+changed="$(git diff --name-only --diff-filter=ACMR "$base...HEAD" 2>/dev/null)"
+[ -n "$changed" ] || { echo "fast tier: no changes"; exit 0; }
+
+fail=0
+timings=""
+step() { # <name> <cmd...>
+	local name="$1" t0 t1 rc=0
+	shift
+	t0=$(date +%s)
+	"$@" || rc=$?
+	t1=$(date +%s)
+	timings="$timings$((t1 - t0)) $name"$'\n'
+	[ "$rc" -eq 0 ] || { echo "fast tier: $name failed"; fail=1; }
+}
+
+go_files="$(printf '%s\n' "$changed" | grep '\.go$' || true)"
+if [ -n "$go_files" ]; then
+	pkgs=""
+	for d in $(printf '%s\n' "$go_files" | xargs -n1 dirname | sort -u); do
+		# Nested modules cannot be vetted from the root module.
+		[ -f "$d/go.mod" ] || case "$d" in kit* | coreapi*) continue ;; esac
+		pkgs="$pkgs ./$d"
+	done
+	# shellcheck disable=SC2086
+	[ -n "$pkgs" ] && step "go vet" go vet $pkgs
+	guards="$(grep -v '^#' "$here/fast-guards.txt" | grep -v '^$' | paste -sd'|' -)"
+	if [ -n "$guards" ]; then
+		step "guard tests" go test ./internal/api -short -run "^($guards)\$"
+	fi
+fi
+
+web_files="$(printf '%s\n' "$changed" | grep -E '^web/src/.*\.(ts|tsx)$' | grep -v routeTree.gen | sed 's#^web/##' || true)"
+if [ -n "$web_files" ] && [ -x web/node_modules/.bin/vitest ]; then
+	# shellcheck disable=SC2086
+	step "vitest related" bash -c "cd web && node_modules/.bin/vitest related --run $(echo $web_files)"
+fi
+
+printf '%s' "$timings" | sort -rn | awk '{ printf "fast tier: %ss %s%s\n", $1, substr($0, index($0, $2)), (NR == 1 ? " (slowest)" : "") }'
+[ "$fail" -eq 0 ] || exit 1
+echo "fast tier: ok"
