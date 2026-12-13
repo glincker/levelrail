@@ -134,3 +134,22 @@ func TestCostBudgets_RejectsBadInput(t *testing.T) {
 		}
 	}
 }
+
+func TestCostExport_CSVAndJSONRows(t *testing.T) {
+	f := newUsageFixture(t)
+	f.configureNode(t, 0)
+	rec := f.do(t, f.admin, http.MethodGet, "/api/v1/costs/export?period=30d&group_by=app&format=csv", "")
+	if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/csv") {
+		t.Fatalf("csv = %d %q", rec.Code, rec.Header().Get("Content-Type"))
+	}
+	if lines := strings.Split(strings.TrimSpace(rec.Body.String()), "\n"); len(lines) != 3 || !strings.HasPrefix(lines[0], "group,key,label,total") {
+		t.Fatalf("csv lines = %q", lines)
+	}
+	var out struct {
+		Rows []struct{ Key string } `json:"rows"`
+	}
+	rec = f.do(t, f.admin, http.MethodGet, "/api/v1/costs/export?period=30d&group_by=app", "")
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || len(out.Rows) != 2 {
+		t.Fatalf("json rows = %v, %v", out.Rows, err)
+	}
+}

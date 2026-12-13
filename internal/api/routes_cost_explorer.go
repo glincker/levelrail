@@ -7,10 +7,13 @@ import "net/http"
 func init() {
 	tenantRoutes["GET /api/v1/costs/explore"] = true
 	tenantRoutes["GET /api/v1/costs/monthly"] = true
+	tenantRoutes["GET /api/v1/costs/export"] = true
 }
 
 func (rt *Router) registerCostExplorerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/costs/explore", rt.requireAbility(AbilityRead, rt.handleCostExplore))
+	// Chargeback rows per app, project or tag for a period, JSON or CSV.
+	mux.HandleFunc("GET /api/v1/costs/export", rt.requireAbility(AbilityRead, rt.handleCostExport))
 	mux.HandleFunc("GET /api/v1/costs/monthly", rt.requireAbility(AbilityRead, rt.handleCostMonthly))
 	mux.HandleFunc("GET /api/v1/costs/app-caps", rt.requireAbility(AbilityRead, rt.handleListSpendCaps))
 	mux.HandleFunc("GET /api/v1/costs/budgets", rt.requireAbility(AbilityRead, rt.handleListCostBudgets))

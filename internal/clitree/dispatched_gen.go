@@ -443,6 +443,7 @@ var DispatchedVerbs = []string{
 	"import-metadata",
 	"in-place",
 	"inbox",
+	"incident",
 	"incidents",
 	"include",
 	"incremental",

@@ -167,6 +167,10 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 		if !rt.authorizeAppRestore(w, r, e) {
 			return
 		}
+		var snap store.DesiredService
+		if json.Unmarshal([]byte(e.Snapshot), &snap) == nil && rt.holdRiskyAction(w, r, snap.EnvironmentID, name, store.DeployApprovalActionRestoreApp) {
+			return
+		}
 		unlock := lockAppName(name)
 		// Re-read under the lock so a restore never applies an older snapshot beside newer parked secrets.
 		cur, lerr := rt.liveDeleted(r.Context(), kind, name)

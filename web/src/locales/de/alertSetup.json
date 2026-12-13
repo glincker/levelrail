@@ -109,5 +109,12 @@
     "title": "{{label}} in den letzten 24 Stunden",
     "threshold": "Schwellwert {{value}}",
     "crossed": "{{count}} von {{total}} Punkten haben den Schwellwert überschritten"
+  },
+  "incidentTimeline": {
+    "title": "Incident timeline",
+    "window": "Time window",
+    "loading": "Loading",
+    "empty": "Nothing recorded in this window.",
+    "probable": "Probable cause (earliest event):"
   }
 }

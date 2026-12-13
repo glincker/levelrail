@@ -499,6 +499,9 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 	if a.Action == store.DeployApprovalActionReplay {
 		return rt.applyReplayApproval(ctx, a)
 	}
+	if a.Action == store.DeployApprovalActionDeleteApp || a.Action == store.DeployApprovalActionRestoreApp {
+		return rt.applyRiskyApproval(ctx, a)
+	}
 	svc, err := rt.apps.GetDesiredService(ctx, a.ServiceName)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, "app " + a.ServiceName + " no longer exists"}

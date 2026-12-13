@@ -73,6 +73,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsRestartHistory(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restart-schedule":
 		return runAppsRestartSchedule(prog, args[1:], stdout, stderr, lookupEnv)
+	case "incident":
+		return runAppsIncident(prog, args[1:], stdout, stderr, lookupEnv)
 	case "links":
 		return runAppsLinks(prog, args[1:], stdout, stderr, lookupEnv)
 	case "office-hours":
@@ -419,6 +421,7 @@ func appsUsage(prog string) string {
   %[1]s apps restart-history <name>     when the container restarted, exit code, out of memory
   %[1]s apps restart-schedule <name> [--schedule EXPR|--clear]   restart an app on a cron or interval schedule
   %[1]s apps office-hours <name> [--stop EXPR --start EXPR|--clear]   stop an app on one schedule and start it on another
+  %[1]s apps incident <name> [--from 6h|TIME] [--to TIME]   alerts, deploys and node changes in one window, oldest first
   %[1]s apps links list|add|remove <name> ...   keep https links (runbook, dashboard) with an app
   %[1]s apps maintenance show|set|clear <app> [flags]   maintenance page on every domain of the app, all or none
   %[1]s apps deploy <name> [flags]   deploy an image to an existing app

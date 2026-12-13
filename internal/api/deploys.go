@@ -246,6 +246,9 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 	if !ok {
 		return
 	}
+	if !protected && rt.riskyDeployGate(r.Context(), env) {
+		protected = true
+	}
 	if protected {
 		approval, ok := rt.requestDeployApproval(w, r, env, existing.Name, "", store.DeployApprovalActionDeploy, req.Image, deployApprovalOptions{freezeOverride: note, pull: req.Pull, releaseID: req.releaseID})
 		if !ok {

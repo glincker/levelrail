@@ -14,6 +14,7 @@ import (
 func costsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s costs explore [--by app|project|tag|node|kind] [--granularity daily|monthly] [--period mtd|30d|last_month] [--months N]
+  %[1]s costs export [--by app|project|tag|node|kind] [--period mtd|30d|last_month] [--from DAY --to DAY] [--csv]
   %[1]s costs budgets list
   %[1]s costs budgets create --name N --scope project|tag|app --value V --monthly AMOUNT [--thresholds 50,80,100] [--action none|throttle|pause] [--throttle-rps N]
   %[1]s costs budgets set BUDGET-ID [any create flag]
@@ -37,6 +38,8 @@ func runCosts(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return exitOK
 	case "explore":
 		return runCostsExplore(prog, args[1:], stdout, stderr, lookupEnv)
+	case "export":
+		return runCostsExport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "budgets":
 		return runCostsBudgets(prog, args[1:], stdout, stderr, lookupEnv)
 	}

@@ -29,6 +29,10 @@ const (
 	// DeployApprovalActionAgentHold parks an agent request that went over its daily cap;
 	// approving releases it for one retry of the same request.
 	DeployApprovalActionAgentHold = "agent_hold"
+	// DeployApprovalActionDeleteApp and DeployApprovalActionRestoreApp gate an app delete or
+	// a restore from recently deleted in a project that opted in to second admin approval.
+	DeployApprovalActionDeleteApp  = "delete_app"
+	DeployApprovalActionRestoreApp = "restore_app"
 )
 
 // Deploy approval statuses, DeployApproval.Status's valid values.

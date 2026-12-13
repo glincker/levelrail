@@ -109,5 +109,12 @@
     "title": "{{label}} sur les dernières 24 heures",
     "threshold": "Seuil {{value}}",
     "crossed": "{{count}} points sur {{total}} ont franchi le seuil"
+  },
+  "incidentTimeline": {
+    "title": "Incident timeline",
+    "window": "Time window",
+    "loading": "Loading",
+    "empty": "Nothing recorded in this window.",
+    "probable": "Probable cause (earliest event):"
   }
 }
