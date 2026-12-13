@@ -116,9 +116,20 @@ func (rt *Router) candidatesFrom(ctx context.Context, inv placementInventory) ([
 			return nil, err
 		}
 	}
+	// Reservations are headroom: placement counts them like requested resources.
+	var reserved map[string]store.NodeReservation
+	if rs, ok := rt.multiNode.storeOrNil().(nodeReservationStore); ok {
+		var err error
+		if reserved, err = rs.SumNodeReservations(ctx); err != nil {
+			return nil, err
+		}
+	}
 	out := make([]placement.Candidate, 0, len(inv.nodes))
 	for _, n := range inv.nodes {
 		load, requested := inv.counts[n.ID], inv.requested[n.ID]
+		if res, ok := reserved[n.ID]; ok {
+			requested = requested.Add(placement.Resources{CPUMilli: res.CPUMilli, MemoryBytes: res.MemoryBytes})
+		}
 		if n.ID == rt.localNodeID {
 			load += inv.counts[""]
 			requested = requested.Add(inv.requested[""])

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2859 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2863 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -979,6 +979,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/databases/{name}/copies", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleListDatabaseCopies", Description: "Read copies in other zones. Adding or removing one puts the data on another node, so it is database admin."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/copies", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleAddDatabaseCopy", Description: "Adds a PostgreSQL read copy on a node in another zone."},
 	{Method: "DELETE", Path: "/api/v1/databases/{name}/copies/{node}", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleRemoveDatabaseCopy", Description: "Removes a read copy and its replication slot."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/copies/{node}/promote", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handlePromoteDatabaseReplica", Description: "Checks that a read replica can take over as writer and records the audited promotion request."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/credentials/reveal", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleRevealDatabaseCredentials", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/drill-schedule", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseDrillSchedule", Description: "Restore drill cadence of one database."},
 	{Method: "PUT", Path: "/api/v1/databases/{name}/drill-schedule", Ability: "AbilityWrite", Group: "Databases CRUD / Engines / Resources", Handler: "handleSetDatabaseDrillSchedule", Description: "Set the unattended restore drill cadence of one database."},
@@ -1340,6 +1341,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/nodes/{id}/reenroll-token", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleCreateNodeReenrollToken", Description: "Agent certificate lifecycle (node_cert.go, ADR 021)."},
 	{Method: "PUT", Path: "/api/v1/nodes/{id}/region", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSetNodeRegion", Description: ""},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/release", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleReleaseNode", Description: "Hands a node to another instance: it cordons and drains the node, revokes its certificate, clears the provider link and returns a signed record the receiving instance claims."},
+	{Method: "GET", Path: "/api/v1/nodes/{id}/reservations", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleListNodeReservations", Description: "Lists the CPU and memory a node keeps back from placement, by purpose."},
+	{Method: "DELETE", Path: "/api/v1/nodes/{id}/reservations/{purpose}", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleClearNodeReservation", Description: "Removes one named capacity reservation from a node."},
+	{Method: "PUT", Path: "/api/v1/nodes/{id}/reservations/{purpose}", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSetNodeReservation", Description: "Sets or replaces one named capacity reservation on a node, within the allowed share."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/resources", Ability: "AbilityRead", Group: "Nodes", Handler: "handleListNodeResources", Description: "Read, not root: rows are filtered by the caller's app and database policies; org tenants get 403."},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/revoke-cert", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleRevokeNodeCert", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/security", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeTrust", Description: "Trust panel (node_trust.go): what was verified and when."},

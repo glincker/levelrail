@@ -1601,6 +1601,8 @@ export function createResources(op: Bind) {
       acceptNodeSSHHostKey: op("handleAcceptNodeSSHHostKey"),
       /** Asks agents inside the warning window to renew, as a dry run unless told otherwise. Requires `root`. POST /api/v1/nodes/certificates/renew */
       bulkRenewNodeCertificates: op("handleBulkRenewNodeCertificates"),
+      /** Removes one named capacity reservation from a node. Requires `root`. DELETE /api/v1/nodes/{id}/reservations/{purpose} */
+      clearNodeReservation: op("handleClearNodeReservation"),
       /** Cordon Node Requires `root`. POST /api/v1/nodes/{id}/cordon */
       cordonNode: op("handleCordonNode"),
       /** Create Node Join Token Requires `root`. POST /api/v1/nodes/join-tokens */
@@ -1653,6 +1655,8 @@ export function createResources(op: Bind) {
       listNodeEvents: op("handleListNodeEvents"),
       /** List Node Patch Runs Requires `root`. GET /api/v1/nodes/{id}/patch/runs */
       listNodePatchRuns: op("handleListNodePatchRuns"),
+      /** Lists the CPU and memory a node keeps back from placement, by purpose. Requires `root`. GET /api/v1/nodes/{id}/reservations */
+      listNodeReservations: op("handleListNodeReservations"),
       /** Read, not root: rows are filtered by the caller's app and database policies; org tenants get 403. Requires `read`. GET /api/v1/nodes/{id}/resources */
       listNodeResources: op("handleListNodeResources"),
       /** List Node Security Events Requires `root`. GET /api/v1/nodes/{id}/security/events */
@@ -1727,6 +1731,8 @@ export function createResources(op: Bind) {
       setNodeLabels: op("handleSetNodeLabels"),
       /** Set Node Region Requires `root`. PUT /api/v1/nodes/{id}/region */
       setNodeRegion: op("handleSetNodeRegion"),
+      /** Sets or replaces one named capacity reservation on a node, within the allowed share. Requires `root`. PUT /api/v1/nodes/{id}/reservations/{purpose} */
+      setNodeReservation: op("handleSetNodeReservation"),
       /** Set Node Taints Requires `root`. PUT /api/v1/nodes/{id}/taints */
       setNodeTaints: op("handleSetNodeTaints"),
       /** Set Node Thresholds Requires `root`. PUT /api/v1/nodes/{id}/thresholds */

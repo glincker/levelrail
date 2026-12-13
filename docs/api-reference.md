@@ -1230,6 +1230,7 @@ Endpoints for:
 | POST | /api/v1/databases/{name}/oplog-capture | AbilityWriteSensitive | handleEnableOplogCapture |
 | DELETE | /api/v1/databases/{name}/oplog-capture | AbilityWriteSensitive | handleDisableOplogCapture |
 | GET | /api/v1/databases/{name}/oplog-capture | AbilityRead | handleGetOplogCapture |
+| POST | /api/v1/databases/{name}/copies/{node}/promote | AbilityRoot | handlePromoteDatabaseReplica |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
@@ -1430,6 +1431,9 @@ Endpoints for:
 | GET | /api/v1/nodes/{id}/wake | AbilityRoot | handleGetNodeWake |
 | PUT | /api/v1/nodes/{id}/wake | AbilityRoot | handleSetNodeWake |
 | POST | /api/v1/nodes/{id}/wake | AbilityRoot | handleWakeNode |
+| GET | /api/v1/nodes/{id}/reservations | AbilityRoot | handleListNodeReservations |
+| PUT | /api/v1/nodes/{id}/reservations/{purpose} | AbilityRoot | handleSetNodeReservation |
+| DELETE | /api/v1/nodes/{id}/reservations/{purpose} | AbilityRoot | handleClearNodeReservation |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 

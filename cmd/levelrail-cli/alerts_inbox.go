@@ -14,7 +14,7 @@ import (
 
 func alertsInboxUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s alerts inbox list [--unread] [--limit N]
+  %[1]s alerts inbox list [--unread] [--limit N] [--runbook]
   %[1]s alerts inbox count
   %[1]s alerts inbox read (--id ID)... | --all
   %[1]s alerts inbox prefs [--min-severity S] [--mute APP]... [--unmute APP]... [--digest on|off] [--digest-hour H] [--digest-channel ID]
@@ -44,7 +44,7 @@ func runAlertsInbox(prog string, args []string, stdout, stderr io.Writer, lookup
 }
 
 func inboxListCommand() apiCmd {
-	var unread bool
+	var unread, runbook bool
 	var limit int
 	return apiCmd{
 		label: "alerts inbox list",
@@ -52,15 +52,16 @@ func inboxListCommand() apiCmd {
 		setup: func(fs *flag.FlagSet) {
 			fs.BoolVar(&unread, "unread", false, "only unread items")
 			fs.IntVar(&limit, "limit", 50, "maximum rows (newest first)")
+			fs.BoolVar(&runbook, "runbook", false, "print the rule's runbook under each firing item")
 		},
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			list, err := c.ListInbox(ctx, unread, limit)
-			return list, func(w io.Writer) { printInbox(w, list) }, err
+			return list, func(w io.Writer) { printInbox(w, list, runbook) }, err
 		},
 	}
 }
 
-func printInbox(out io.Writer, list []apiclient.InboxItem) {
+func printInbox(out io.Writer, list []apiclient.InboxItem, withRunbook bool) {
 	if len(list) == 0 {
 		_, _ = fmt.Fprintln(out, "inbox is empty")
 		return
@@ -79,6 +80,15 @@ func printInbox(out io.Writer, list []apiclient.InboxItem) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", e.ID, e.At.Format(time.RFC3339), orDash(e.Severity), orDash(e.App), e.RuleName, event, mark)
 	}
 	_ = tw.Flush()
+	if !withRunbook {
+		return
+	}
+	for _, e := range list {
+		if e.Runbook == "" || e.Event == "resolved" {
+			continue
+		}
+		_, _ = fmt.Fprintf(out, "\nRunbook for %s (%s):\n%s\n", e.RuleName, e.ID, e.Runbook)
+	}
 }
 
 func inboxCountCommand() apiCmd {

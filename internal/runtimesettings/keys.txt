@@ -94,6 +94,7 @@ alerts.notify_on_sleep
 alerts.renotify_interval
 alerts.rule_action_cooldown_minutes
 alerts.rule_actions
+alerts.runbook_max_chars
 api.apps_metrics_max
 api.conditional_get
 api.conditional_get_max_bytes
@@ -532,6 +533,7 @@ databases.params_max_connections
 databases.params_max_memory_mb
 databases.pooler_default
 databases.pooler_image
+databases.promote_max_lag_seconds
 databases.schema_diff_max_objects
 databases.schema_diff_timeout_seconds
 databases.stats_interval_seconds
@@ -950,6 +952,7 @@ nodes.patch_poll_interval
 nodes.patch_preview_ttl
 nodes.patch_run_history
 nodes.protected_taint_keys
+nodes.reserve_max_percent
 nodes.scale_in
 nodes.scale_in_idle_minutes
 nodes.stale_route_max_age
