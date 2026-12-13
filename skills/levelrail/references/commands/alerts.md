@@ -58,7 +58,7 @@ Subcommands: count, list, prefs, read
 
 ```
 Usage:
-  levelrail-cli alerts inbox list [--unread] [--limit N]
+  levelrail-cli alerts inbox list [--unread] [--limit N] [--runbook]
   levelrail-cli alerts inbox count
   levelrail-cli alerts inbox read (--id ID)... | --all
   levelrail-cli alerts inbox prefs [--min-severity S] [--mute APP]... [--unmute APP]... [--digest on|off] [--digest-hour H] [--digest-channel ID]

@@ -34,6 +34,13 @@ func (rt *Router) handleGetStartOrder(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: start order: list apps", err)
 		return
 	}
+	canRead, _, err := rt.callerAppVisibility(r)
+	if err != nil {
+		rt.internalError(w, "api: start order: resolve caller", err)
+		return
+	}
+	// Hidden apps drop out of the graph so a scoped caller never sees their names.
+	shown := func(ref startorder.Ref) bool { return ref.Kind != startorder.KindApp || canRead(ref.Name) }
 	graph := startorder.Graph{}
 	seen := map[startorder.Ref]bool{}
 	var nodes []startorder.Ref
@@ -44,14 +51,23 @@ func (rt *Router) handleGetStartOrder(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	for _, s := range svcs {
-		add(startorder.App(s.Name))
+		if canRead(s.Name) {
+			add(startorder.App(s.Name))
+		}
 	}
 	for app, refs := range declared {
 		self := startorder.App(app)
-		graph[self] = refs
-		for _, ref := range refs {
-			add(ref)
+		if !shown(self) {
+			continue
 		}
+		var keep []startorder.Ref
+		for _, ref := range refs {
+			if shown(ref) {
+				keep = append(keep, ref)
+				add(ref)
+			}
+		}
+		graph[self] = keep
 	}
 	out := startOrderResource{Stages: [][]string{}}
 	for _, level := range graph.StartLevels(nodes) {

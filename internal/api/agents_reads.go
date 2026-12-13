@@ -15,6 +15,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/agents/{id}/budget",
 	"GET /api/v1/analysis/reports/{id}",
 	"GET /api/v1/apps-deploy-attempts",
+	"GET /api/v1/costs/export",
 	"GET /api/v1/apps-metrics",
 	"GET /api/v1/assets/buckets/{id}/assets",
 	"GET /api/v1/assets/buckets/{id}/urls",
@@ -120,6 +121,7 @@ var agentRefusedReads = routeSet(
 
 // agentOpenReads are reviewed plain reads that stay open to an agent without production reach.
 var agentOpenReads = routeSet(
+	"GET /api/v1/fleet-audit",
 	"GET /api/v1/audit-log/anchor-key",
 	"GET /api/v1/deploy-policies/signers",
 	"GET /api/v1/ai/usage",

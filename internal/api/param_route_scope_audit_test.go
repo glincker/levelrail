@@ -852,4 +852,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"PUT /api/v1/users/{id}/role":                                                           "requireAbility, handler checks scope: handleSetUserRole",
 	"PUT <cloudConnectionsPath>/{name}":                                                     "requireAbility, handler checks scope: handleUpdateCloudConnection",
 	"PUT <secretConnectionsPath>/{name}":                                                    "requireAbility, handler checks scope: handleUpdateSecretConnection",
+	"GET /api/v1/nodes/{id}/reservations":                                                   "node id; reservations are instance operator state gated by the root ability, no per org or per app reach",
+	"PUT /api/v1/nodes/{id}/reservations/{purpose}":                                         "node id; reservations are instance operator state gated by the root ability, no per org or per app reach",
+	"DELETE /api/v1/nodes/{id}/reservations/{purpose}":                                      "node id; reservations are instance operator state gated by the root ability, no per org or per app reach",
 }

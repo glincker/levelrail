@@ -9,8 +9,10 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -99,9 +101,6 @@ type ruleResource struct {
 	LastEvaluatedAt *time.Time `json:"last_evaluated_at,omitempty"`
 	LastValue       *float64   `json:"last_value,omitempty"`
 }
-
-// maxRunbookLen bounds the runbook text so a note cannot bloat every notification.
-const maxRunbookLen = 1000
 
 func toRuleResource(r alerting.Rule) ruleResource {
 	out := ruleResource{
@@ -198,9 +197,6 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 	}
 
 	runbook := strings.TrimSpace(a.Runbook)
-	if len(runbook) > maxRunbookLen {
-		return alerting.Rule{}, fmt.Errorf("runbook must be at most %d characters", maxRunbookLen)
-	}
 
 	action := strings.TrimSpace(a.Action)
 	if !alerting.ValidAction(action) {
@@ -362,6 +358,10 @@ func parseOptionalDuration(raw string) (time.Duration, error) {
 // validateAlertRuleReferences checks that scheduled_task_id belongs to appName and channel_id names a saved channel.
 // It writes the error response and returns false on failure.
 func (rt *Router) validateAlertRuleReferences(w http.ResponseWriter, r *http.Request, appName, op string, rule alerting.Rule) bool {
+	if limit := rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyAlertRunbookMaxChars); utf8.RuneCountInString(rule.Runbook) > limit {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("runbook must be at most %d characters", limit))
+		return false
+	}
 	if rule.ScheduledTaskID != "" {
 		task, err := rt.scheduledTasks.GetScheduledTask(r.Context(), rule.ScheduledTaskID)
 		if errors.Is(err, store.ErrScheduledTaskNotFound) || (err == nil && task.ServiceName != appName) {

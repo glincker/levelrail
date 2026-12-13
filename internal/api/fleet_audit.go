@@ -99,5 +99,17 @@ func (rt *Router) handleGetFleetAudit(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: fleet audit", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, buildFleetAudit(svcs))
+	canRead, _, err := rt.callerAppVisibility(r)
+	if err != nil {
+		rt.internalError(w, "api: fleet audit: resolve caller", err)
+		return
+	}
+	// A scoped caller must not learn app names or ports outside its reach.
+	visible := svcs[:0:0]
+	for _, s := range svcs {
+		if canRead(s.Name) {
+			visible = append(visible, s)
+		}
+	}
+	writeJSON(w, http.StatusOK, buildFleetAudit(visible))
 }
