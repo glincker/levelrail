@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2842 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2844 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2038,6 +2038,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/migration/adopt/discovery", Ability: "AbilityRoot", Group: "Other", Handler: "handleAdoptDiscovery", Description: "Lists containers on this host that could be adopted."},
 	{Method: "GET", Path: "/api/v1/migration/adopt/folders", Ability: "AbilityRoot", Group: "Other", Handler: "handleAdoptFolderScan", Description: "Lists the compose projects in a folder on this server."},
 	{Method: "POST", Path: "/api/v1/migration/adopt/folders/apply", Ability: "AbilityRoot", Group: "Other", Handler: "handleAdoptFolderApply", Description: "Saves one project as a stopped app and copies its named volumes."},
+	{Method: "POST", Path: "/api/v1/migration/adopt/in-place", Ability: "AbilityRoot", Group: "Other", Handler: "handleAdoptInPlace", Description: "Plans, or with apply records, in-place adoption of running stacks."},
+	{Method: "GET", Path: "/api/v1/migration/adopt/in-place/export", Ability: "AbilityRoot", Group: "Other", Handler: "handleAdoptInPlaceExport", Description: "Renders the move-back compose files of an adopted stack."},
 	{Method: "GET", Path: "/api/v1/migration/agent/sessions", Ability: "AbilityRead", Group: "Other", Handler: "handleListMigrationAgentSessions", Description: ""},
 	{Method: "POST", Path: "/api/v1/migration/agent/sessions", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleCreateMigrationAgentSession", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/migration/agent/sessions/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRevokeMigrationAgentSession", Description: ""},

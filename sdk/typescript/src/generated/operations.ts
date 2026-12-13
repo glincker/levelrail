@@ -1825,6 +1825,8 @@ export const operations = {
   handleAdoptDiscovery: ["GET","/api/v1/migration/adopt/discovery",0,0],
   handleAdoptFolderScan: ["GET","/api/v1/migration/adopt/folders",0,0],
   handleAdoptFolderApply: ["POST","/api/v1/migration/adopt/folders/apply",1,0],
+  handleAdoptInPlace: ["POST","/api/v1/migration/adopt/in-place",1,0],
+  handleAdoptInPlaceExport: ["GET","/api/v1/migration/adopt/in-place/export",0,0],
   handleListMigrationAgentSessions: ["GET","/api/v1/migration/agent/sessions",0,0],
   handleCreateMigrationAgentSession: ["POST","/api/v1/migration/agent/sessions",1,0],
   handleGetMigrationAgentSession: ["GET","/api/v1/migration/agent/sessions/{id}",0,0],

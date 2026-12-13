@@ -184,6 +184,8 @@ OPERATIONS: Dict[str, Operation] = {
     "handleAdoptExternalDatabase": Operation("POST", "/api/v1/external-databases/adopt", True, False),
     "handleAdoptFolderApply": Operation("POST", "/api/v1/migration/adopt/folders/apply", True, False),
     "handleAdoptFolderScan": Operation("GET", "/api/v1/migration/adopt/folders", False, False),
+    "handleAdoptInPlace": Operation("POST", "/api/v1/migration/adopt/in-place", True, False),
+    "handleAdoptInPlaceExport": Operation("GET", "/api/v1/migration/adopt/in-place/export", False, False),
     "handleAdoptProviderMachine": Operation("POST", "/api/v1/cloud-accounts/{id}/machines/{mid}/adopt", True, False),
     "handleAdoptProviderMachines": Operation("POST", "/api/v1/cloud-accounts/{id}/machines/adopt", True, False),
     "handleAdvisoryRefresh": Operation("POST", "/api/v1/apps/{name}/advisory-refresh", True, False),
