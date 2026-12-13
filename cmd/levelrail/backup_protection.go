@@ -160,7 +160,9 @@ func drillIntervalSetting(db *store.DB) func() time.Duration {
 // restore drill alert source.
 func startBackupDrills(ctx context.Context, logger *slog.Logger, db *store.DB, prot *backup.Protection, engine *alerting.Engine) {
 	rs := runtimesettings.New(db, nil)
-	engine.SetRestoreDrills(restoreDrillAlertSource{prot: prot})
+	engine.SetRestoreDrills(restoreDrillAlertSource{prot: prot, windowFn: func() time.Duration {
+		return time.Duration(rs.Int(context.Background(), runtimesettings.KeyBackupsDrillAlertWindowHours)) * time.Hour
+	}})
 	sched := &backup.DrillScheduler{
 		Store:      db,
 		Secrets:    prot.Secrets,
@@ -187,7 +189,10 @@ func startBackupDrills(ctx context.Context, logger *slog.Logger, db *store.DB, p
 	}()
 }
 
-type restoreDrillAlertSource struct{ prot *backup.Protection }
+type restoreDrillAlertSource struct {
+	prot     *backup.Protection
+	windowFn func() time.Duration
+}
 
 // RestoreDrillProblems implements alerting.RestoreDrillSource.
 func (s restoreDrillAlertSource) RestoreDrillProblems(ctx context.Context) ([]alerting.RestoreDrillProblem, error) {
@@ -199,6 +204,23 @@ func (s restoreDrillAlertSource) RestoreDrillProblems(ctx context.Context) ([]al
 	for _, f := range failed {
 		at, _ := time.Parse(time.RFC3339, f.At)
 		out = append(out, alerting.RestoreDrillProblem{Resource: f.Resource, Reason: f.Reason, At: at})
+	}
+	if s.windowFn == nil {
+		return out, nil
+	}
+	rows, err := s.prot.Health(ctx)
+	if err != nil {
+		return nil, err
+	}
+	now := time.Now()
+	failing := map[string]bool{}
+	for _, f := range failed {
+		failing[f.Resource] = true
+	}
+	for _, f := range backup.StaleDrills(rows, now, s.windowFn()) {
+		if !failing[f.Resource] {
+			out = append(out, alerting.RestoreDrillProblem{Resource: f.Resource, Reason: f.Reason, At: now})
+		}
 	}
 	return out, nil
 }

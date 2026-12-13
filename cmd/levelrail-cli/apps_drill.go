@@ -120,6 +120,9 @@ func printAppDrill(prog string, out io.Writer, res appDrillResult) {
 	}
 	if res.Proof != nil {
 		_, _ = fmt.Fprintf(out, "restore proof: %s (%d of %d resources)\n", res.Proof.State, res.Proof.Proven, res.Proof.Total)
+		if res.Proof.RPOSeconds > 0 {
+			_, _ = fmt.Fprintf(out, "newest backup is %s old (RPO)\n", (time.Duration(res.Proof.RPOSeconds) * time.Second).Round(time.Minute))
+		}
 	}
 }
 

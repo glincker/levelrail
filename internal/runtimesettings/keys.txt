@@ -214,6 +214,7 @@ backups.browse_max_concurrent
 backups.browse_timeout
 backups.compose_restore_timeout
 backups.documentdb_tool_image
+backups.drill_alert_window_hours
 backups.drill_interval_hours
 backups.drill_max_concurrent
 backups.drill_reserved_scheduled
