@@ -963,6 +963,9 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/budget/override | AbilityRoot | handleSpendOverrideRevoke |
 | GET | /api/v1/apps/{name}/status-page | AbilityRead | handleGetAppStatusPage |
 | PUT | /api/v1/apps/{name}/status-page | AbilityWrite | handleSetAppStatusPage |
+| GET | /api/v1/apps/{name}/links | AbilityRead | handleListAppLinks |
+| POST | /api/v1/apps/{name}/links | AbilityWrite | handleAddAppLink |
+| DELETE | /api/v1/apps/{name}/links/{id} | AbilityWrite | handleDeleteAppLink |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -3082,6 +3085,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/migration/adopt/in-place/export | AbilityRoot | handleAdoptInPlaceExport |
 | POST | /api/v1/images/prepull | AbilityRoot | handleImagePrepull |
 | GET | /api/v1/start-order | AbilityRoot | handleGetStartOrder |
+| GET | /api/v1/fleet-audit | AbilityRead | handleGetFleetAudit |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

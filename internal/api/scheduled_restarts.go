@@ -107,9 +107,9 @@ func RestartScheduleTick() time.Duration {
 }
 
 type appRestartScheduleStore interface {
-	GetAppRestartSchedule(ctx context.Context, app string) (*store.AppRestartSchedule, error)
+	GetAppRestartSchedule(ctx context.Context, app, action string) (*store.AppRestartSchedule, error)
 	SetAppRestartSchedule(ctx context.Context, s store.AppRestartSchedule) error
-	ClearAppRestartSchedule(ctx context.Context, app string) (bool, error)
+	ClearAppRestartSchedule(ctx context.Context, app, action string) (bool, error)
 	ListDueAppRestartSchedules(ctx context.Context, now string, limit int) ([]store.AppRestartSchedule, error)
 	RecordAppRestartRun(ctx context.Context, prev store.AppRestartSchedule, ranAt, status, reason string, failures int, next string) (bool, error)
 	RemoveAppRestartScheduleRow(ctx context.Context, s store.AppRestartSchedule) error
@@ -165,6 +165,19 @@ type appRestartScheduleResource struct {
 type setAppRestartScheduleRequest struct {
 	Schedule string `json:"schedule"`
 	Timezone string `json:"timezone"`
+	// Action is restart (default), stop or start; stop and start make office hours.
+	Action string `json:"action"`
+}
+
+// scheduleAction normalizes a requested action and reports whether it is known.
+func scheduleAction(a string) (string, bool) {
+	switch a = strings.ToLower(strings.TrimSpace(a)); a {
+	case "", store.AppScheduleActionRestart:
+		return store.AppScheduleActionRestart, true
+	case store.AppScheduleActionStop, store.AppScheduleActionStart:
+		return a, true
+	}
+	return "", false
 }
 
 func (rt *Router) toAppRestartScheduleResource(ctx context.Context, app string, s *store.AppRestartSchedule) appRestartScheduleResource {
@@ -196,7 +209,12 @@ func (rt *Router) handleGetAppRestartSchedule(w http.ResponseWriter, r *http.Req
 	if !ok {
 		return
 	}
-	s, err := st.GetAppRestartSchedule(r.Context(), svc.Name)
+	action, valid := scheduleAction(r.URL.Query().Get("action"))
+	if !valid {
+		writeError(w, http.StatusBadRequest, "action must be restart, stop or start")
+		return
+	}
+	s, err := st.GetAppRestartSchedule(r.Context(), svc.Name, action)
 	if err != nil {
 		rt.internalError(w, "api: get restart schedule", err, slog.String("name", svc.Name))
 		return
@@ -218,6 +236,11 @@ func (rt *Router) handleSetAppRestartSchedule(w http.ResponseWriter, r *http.Req
 	var req setAppRestartScheduleRequest
 	if err := decodeJSONBody(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	action, valid := scheduleAction(req.Action)
+	if !valid {
+		writeError(w, http.StatusBadRequest, "action must be restart, stop or start")
 		return
 	}
 	tz := strings.TrimSpace(req.Timezone)
@@ -260,7 +283,7 @@ func (rt *Router) handleSetAppRestartSchedule(w http.ResponseWriter, r *http.Req
 	}
 	nextRun := next(now)
 	// Re-saving must not pull the next run inside the floor of the last one.
-	if prev, perr := st.GetAppRestartSchedule(r.Context(), name); perr != nil {
+	if prev, perr := st.GetAppRestartSchedule(r.Context(), name, action); perr != nil {
 		rt.internalError(w, "api: set restart schedule: load current", perr, slog.String("name", name))
 		return
 	} else if prev != nil && prev.Incarnation == incarnation && prev.LastRunAt != "" {
@@ -268,14 +291,14 @@ func (rt *Router) handleSetAppRestartSchedule(w http.ResponseWriter, r *http.Req
 			nextRun = last.Add(floor)
 		}
 	}
-	s := store.AppRestartSchedule{AppName: name, Schedule: strings.TrimSpace(req.Schedule), Timezone: tz, Incarnation: incarnation,
+	s := store.AppRestartSchedule{AppName: name, Action: action, Schedule: strings.TrimSpace(req.Schedule), Timezone: tz, Incarnation: incarnation,
 		SetBy: rt.actorLabel(r), SetAt: now.Format(time.RFC3339), NextRunAt: nextRun.UTC().Format(time.RFC3339)}
 	if err := st.SetAppRestartSchedule(r.Context(), s); err != nil {
 		rt.internalError(w, "api: set restart schedule", err, slog.String("name", name))
 		return
 	}
-	rt.auditRestartScheduleChange(r, "app.restart_schedule.set", name, map[string]any{"app": name, "schedule": s.Schedule, "timezone": tz})
-	saved, err := st.GetAppRestartSchedule(r.Context(), name)
+	rt.auditRestartScheduleChange(r, "app.restart_schedule.set", name, map[string]any{"app": name, "action": action, "schedule": s.Schedule, "timezone": tz})
+	saved, err := st.GetAppRestartSchedule(r.Context(), name, action)
 	if err != nil {
 		rt.internalError(w, "api: set restart schedule: reload", err, slog.String("name", name))
 		return
@@ -291,13 +314,18 @@ func (rt *Router) handleClearAppRestartSchedule(w http.ResponseWriter, r *http.R
 	if !ok {
 		return
 	}
-	existed, err := st.ClearAppRestartSchedule(r.Context(), svc.Name)
+	action, valid := scheduleAction(r.URL.Query().Get("action"))
+	if !valid {
+		writeError(w, http.StatusBadRequest, "action must be restart, stop or start")
+		return
+	}
+	existed, err := st.ClearAppRestartSchedule(r.Context(), svc.Name, action)
 	if err != nil {
 		rt.internalError(w, "api: clear restart schedule", err, slog.String("name", svc.Name))
 		return
 	}
 	if existed {
-		rt.auditRestartScheduleChange(r, "app.restart_schedule.clear", svc.Name, map[string]any{"app": svc.Name})
+		rt.auditRestartScheduleChange(r, "app.restart_schedule.clear", svc.Name, map[string]any{"app": svc.Name, "action": action})
 	}
 	writeJSON(w, http.StatusOK, rt.toAppRestartScheduleResource(r.Context(), svc.Name, nil))
 }
@@ -367,8 +395,17 @@ func (rt *Router) sweepAppRestartSchedules(ctx context.Context, now time.Time, l
 
 // restartSkipReason says why the sweep must not restart svc now; a lookup
 // error leaves the row unchanged so the next sweep looks again.
-func (rt *Router) restartSkipReason(ctx context.Context, svc store.DesiredService, now time.Time) (string, error) {
-	if svc.Suspended {
+func (rt *Router) restartSkipReason(ctx context.Context, svc store.DesiredService, now time.Time, action string) (string, error) {
+	switch {
+	case action == store.AppScheduleActionStart && !svc.Suspended:
+		return "app is already running", nil
+	case action == store.AppScheduleActionStart:
+		if code, _, err := rt.wakeHold(ctx, svc.Name); err != nil || code != "" {
+			return "app is held down: " + code, err
+		}
+	case action == store.AppScheduleActionStop && svc.Suspended:
+		return "app is already stopped", nil
+	case svc.Suspended:
 		return "app is stopped", nil
 	}
 	if svc.EnvironmentID != "" {
@@ -408,7 +445,14 @@ func (rt *Router) restartSkipReason(ctx context.Context, svc store.DesiredServic
 	if err != nil {
 		return "", err
 	}
-	if derr := rt.checkDisruption(req, svc, disruptionRestart); derr != nil {
+	if action == store.AppScheduleActionStart {
+		return "", nil
+	}
+	disruption := disruptionRestart
+	if action == store.AppScheduleActionStop {
+		disruption = disruptionStop
+	}
+	if derr := rt.checkDisruption(req, svc, disruption); derr != nil {
 		return "disruption budget: " + derr.Error(), nil
 	}
 	return "", nil
@@ -454,7 +498,7 @@ func (rt *Router) runScheduledRestart(ctx context.Context, st appRestartSchedule
 		regular = now.Add(floor)
 	}
 	regularStamp := regular.UTC().Format(time.RFC3339)
-	reason, err := rt.restartSkipReason(ctx, *svc, now)
+	reason, err := rt.restartSkipReason(ctx, *svc, now, normalizeAction(s.Action))
 	if err != nil {
 		return false, rt.backOffRestartRow(ctx, st, s, now, regular, err)
 	}
@@ -471,7 +515,7 @@ func (rt *Router) runScheduledRestart(ctx context.Context, st appRestartSchedule
 	}
 	claimed := s
 	claimed.NextRunAt = regularStamp
-	if rerr := rt.restartService(ctx, s.AppName); rerr != nil {
+	if rerr := rt.runScheduledAction(ctx, *svc, normalizeAction(s.Action)); rerr != nil {
 		failures := s.Failures + 1
 		retry := now.Add(restartBackoff(rt.restartDuration(ctx, KeyRestartScheduleBackoff, restartBackoffBounds), failures))
 		if retry.After(regular) {
@@ -487,14 +531,58 @@ func (rt *Router) runScheduledRestart(ctx context.Context, st appRestartSchedule
 		rt.logger.Warn("api: restart schedule: record success failed", slog.String("name", s.AppName), slog.String("error", err.Error()))
 	}
 	if es := rt.appEvents(); es != nil {
-		if err := es.AddAppEvent(ctx, store.AppEvent{AppName: s.AppName, Kind: store.AppEventRestart, Title: "Restarted by schedule", Actor: "scheduled restart"}); err != nil {
+		kind, title := scheduledEventFor(normalizeAction(s.Action))
+		if err := es.AddAppEvent(ctx, store.AppEvent{AppName: s.AppName, Kind: kind, Title: title, Actor: "scheduled " + normalizeAction(s.Action)}); err != nil {
 			rt.logger.Warn("api: restart schedule: record app event failed", slog.String("name", s.AppName), slog.String("error", err.Error()))
 		}
 	}
 	rt.changes.Publish(changeApps, s.AppName)
 	rt.nudgeReconciler()
-	rt.recordRestartScheduleAudit(ctx, "app.restart_schedule.run", s.AppName, "")
+	rt.recordRestartScheduleAudit(ctx, "app.restart_schedule.run", s.AppName, scheduleRunDetail(normalizeAction(s.Action)))
 	return true, nil
+}
+
+func normalizeAction(a string) string {
+	if a == "" {
+		return store.AppScheduleActionRestart
+	}
+	return a
+}
+
+// scheduleRunDetail names the action in the audit detail only for office hours.
+func scheduleRunDetail(action string) string {
+	if action == store.AppScheduleActionRestart {
+		return ""
+	}
+	return action
+}
+
+func scheduledEventFor(action string) (string, string) {
+	switch action {
+	case store.AppScheduleActionStop:
+		return store.AppEventSuspend, "Stopped by office hours"
+	case store.AppScheduleActionStart:
+		return store.AppEventResume, "Started by office hours"
+	}
+	return store.AppEventRestart, "Restarted by schedule"
+}
+
+// runScheduledAction runs one claimed action through the same lifecycle calls as the manual stop, start and restart.
+func (rt *Router) runScheduledAction(ctx context.Context, svc store.DesiredService, action string) error {
+	switch action {
+	case store.AppScheduleActionStop:
+		if err := rt.apps.UpdateServiceSuspended(ctx, svc.Name, true); err != nil {
+			return err
+		}
+		return rt.endSleepOnHandStop(ctx, svc.Name)
+	case store.AppScheduleActionStart:
+		if err := rt.apps.UpdateServiceSuspended(ctx, svc.Name, false); err != nil {
+			return err
+		}
+		rt.recordInstantDeployAttempt(ctx, svc, svc.Image, store.DeployAttemptSourceStart)
+		return nil
+	}
+	return rt.restartService(ctx, svc.Name)
 }
 
 // backOffRestartRow pushes a row whose checks failed out by the failure

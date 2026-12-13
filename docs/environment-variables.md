@@ -776,6 +776,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REGISTRY_DOCKERHUB_USE_CREDENTIAL` | [`registry.dockerhub.use_credential`](/runtime-settings#deploys) | `true` |
 | `APP_REGISTRY_MIRROR_FALLBACKS` | [`registry.mirror_fallbacks`](/runtime-settings#deploys) | empty |
 | `APP_REGISTRY_MIRROR_PREFIX` | [`registry.mirror_prefix`](/runtime-settings#deploys) | empty |
+| `APP_LINKS_MAX` | [`resources.app_links_max`](/runtime-settings#deploys) | `10` |
 | `APP_RESOURCE_DESCRIPTION_MAX_CHARS` | [`resources.description_max_chars`](/runtime-settings#deploys) | `280` |
 | `APP_RESOURCE_NOTES_MAX_BYTES` | [`resources.notes_max_bytes`](/runtime-settings#deploys) | `65536` |
 | `APP_ROLLOUT_BUDGET_EXTRA` | [`rollout.budget_extra`](/runtime-settings#deploys) | `true` |

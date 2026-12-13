@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2853 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2857 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -401,6 +401,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/jobs/{id}/runs/{run}/rerun", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRerunScheduledTaskRun", Description: "Serves POST .../jobs/{id}/runs/{run}/rerun: one new one-off run of the past run's command with optional changes."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/kafka", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetKafkaView", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/keep", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleKeepTrialApp", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/links", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppLinks", Description: "Operator links shown with an app, https only."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/links", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAddAppLink", Description: "Adds one operator link to an app."},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/links/{id}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteAppLink", Description: "Removes one operator link from an app."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/listening-ports", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppListeningPorts", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/loadbalancer", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteLoadBalancer", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/loadbalancer", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetLoadBalancer", Description: ""},
@@ -1803,6 +1806,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/fixes", Ability: "AbilityRead", Group: "Other", Handler: "handleListFixes", Description: ""},
 	{Method: "POST", Path: "/api/v1/fixes/{id}/apply", Ability: "AbilityRoot", Group: "Other", Handler: "handleApplyFix", Description: "Fixes prune Docker data, write settings and re-verify host state, so AbilityRoot."},
 	{Method: "POST", Path: "/api/v1/fixes/{id}/preview", Ability: "AbilityRead", Group: "Other", Handler: "handlePreviewFix", Description: ""},
+	{Method: "GET", Path: "/api/v1/fleet-audit", Ability: "AbilityRead", Group: "Other", Handler: "handleGetFleetAudit", Description: "Host port map and apps missing limits, probes or a pinned image tag."},
 	{Method: "GET", Path: "/api/v1/forgejo-app/callback", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitConnectCallback", Description: "Returns the handler of GET /api/v1/{provider}-app/callback."},
 	{Method: "GET", Path: "/api/v1/forgejo-app/connect", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartGitConnect", Description: "Returns the handler of GET /api/v1/{provider}-app/connect: the redirect into the provider's OAuth2 authorization page for one connection."},
 	{Method: "OPTIONS", Path: "/api/v1/forms/{app}/{name}", Ability: "Public", Group: "Other", Handler: "handleFormPreflight", Description: ""},

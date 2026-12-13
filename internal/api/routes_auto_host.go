@@ -10,6 +10,8 @@ func (rt *Router) registerAutoHostRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/expiry", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppExpiry))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/expiry", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppExpiry))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/expiry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleClearAppExpiry))
+	// Host port map and apps missing limits, probes or a pinned image tag.
+	mux.HandleFunc("GET /api/v1/fleet-audit", rt.requireAbility(AbilityRead, rt.handleGetFleetAudit))
 	// The install wide boot order as ordered stages.
 	mux.HandleFunc("GET /api/v1/start-order", rt.requireAbility(AbilityRoot, rt.handleGetStartOrder))
 	mux.HandleFunc("GET /api/v1/apps/{name}/start-after", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppStartAfter))

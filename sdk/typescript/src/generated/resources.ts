@@ -167,6 +167,8 @@ export function createResources(op: Bind) {
       abortRollout: op("handleAbortRollout"),
       /** Replays the recent access log against a draft policy and counts what it would have blocked. Requires `read:sensitive`. POST /api/v1/apps/{name}/abuse/dry-run */
       abuseDryRun: op("handleAbuseDryRun"),
+      /** Adds one operator link to an app. Requires `write`. POST /api/v1/apps/{name}/links */
+      addAppLink: op("handleAddAppLink"),
       /** Advisory Refresh Requires `deploy`. POST /api/v1/apps/{name}/advisory-refresh */
       advisoryRefresh: op("handleAdvisoryRefresh"),
       /** Allow Secret Scan Requires `write`. POST /api/v1/apps/{name}/secret-scan/allow */
@@ -397,6 +399,8 @@ export function createResources(op: Bind) {
       deleteAppContext: op("handleDeleteAppContext"),
       /** Delete App File Requires `write:sensitive`. DELETE /api/v1/apps/{name}/files */
       deleteAppFile: op("handleDeleteAppFile"),
+      /** Removes one operator link from an app. Requires `write`. DELETE /api/v1/apps/{name}/links/{id} */
+      deleteAppLink: op("handleDeleteAppLink"),
       /** Delete App Protection Requires `write:sensitive`. DELETE /api/v1/apps/{name}/protection */
       deleteAppProtection: op("handleDeleteAppProtection"),
       /** Delete App Stream Requires `write:sensitive`. DELETE /api/v1/apps/{name}/streams/{id} */
@@ -865,6 +869,8 @@ export function createResources(op: Bind) {
       listAppFiles: op("handleListAppFiles"),
       /** List App Integrations Requires `read`. GET /api/v1/apps/{name}/integrations */
       listAppIntegrations: op("handleListAppIntegrations"),
+      /** Operator links shown with an app, https only. Requires `read`. GET /api/v1/apps/{name}/links */
+      listAppLinks: op("handleListAppLinks"),
       /** Lists the models attached to an app. Requires `read`. GET /api/v1/apps/{name}/models */
       listAppModels: op("handleListAppModels"),
       /** Lists the env var names app keeps out of previews, never values. Requires `read`. GET /api/v1/apps/{name}/preview-env-exclude */

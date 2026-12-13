@@ -1141,6 +1141,7 @@ request_inspector.replay_credentials
 request_inspector.replay_max_bytes
 request_inspector.replay_timeout
 request_inspector.retention
+resources.app_links_max
 resources.description_max_chars
 resources.notes_max_bytes
 retention.ai_history_days

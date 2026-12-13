@@ -568,6 +568,7 @@ var DispatchedVerbs = []string{
 	"observability",
 	"oci",
 	"off",
+	"office-hours",
 	"oidc",
 	"on",
 	"onboarding",
