@@ -1439,5 +1439,10 @@
     "stale": "Adresse fehlt",
     "revert": "Zurücksetzen",
     "reverted": "Vorherige Bindung wiederhergestellt"
+  },
+  "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    }
   }
 }

@@ -1,0 +1,18 @@
+{
+  "title": "Heures d'ouverture",
+  "hint": "Démarre et arrête cette app selon un horaire. Un cron à cinq champs ou @every 24h.",
+  "loadError": "Impossible de charger l'horaire.",
+  "timezoneLabel": "Fuseau horaire",
+  "scheduleLabel": "Horaire pour {{action}}",
+  "action": {
+    "start": "Démarrer",
+    "stop": "Arrêter",
+    "restart": "Redémarrer"
+  },
+  "save": "Enregistrer",
+  "clear": "Effacer",
+  "next": "Prochaine exécution {{when}}",
+  "notSet": "Non défini",
+  "saved": "Horaire enregistré",
+  "cleared": "Horaire effacé"
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Fleet",
+  "subtitle": "Audit every app for risky settings and see the order they start in.",
+  "tabs": { "audit": "Fleet audit", "order": "Start order" },
+  "audit": {
+    "severity": "Severity",
+    "finding": "Finding",
+    "app": "App",
+    "detail": "Detail",
+    "empty": "No findings. Every app has a memory limit, a health check, a pinned image tag and no port conflicts.",
+    "loadError": "Could not load the fleet audit.",
+    "severities": { "high": "High", "medium": "Medium", "low": "Low" },
+    "kinds": {
+      "port_conflict": "Host port conflict",
+      "no_memory_limit": "No memory limit",
+      "no_health_check": "No health check",
+      "floating_image_tag": "Floating image tag",
+      "single_replica": "Single replica"
+    },
+    "fix": {
+      "port_conflict": "Change one of the host ports",
+      "no_memory_limit": "Set a memory limit",
+      "no_health_check": "Add a readiness or liveness probe",
+      "floating_image_tag": "Pin the image to a version or digest",
+      "single_replica": "A node loss takes it down"
+    }
+  },
+  "order": {
+    "stage": "Stage",
+    "starts": "Starts together",
+    "empty": "No apps to order yet.",
+    "loadError": "Could not load the start order.",
+    "kinds": { "database": "Database" }
+  }
+}

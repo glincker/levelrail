@@ -147,6 +147,9 @@ import type sleepHistory from '../locales/en/sleepHistory.json'
 import type settingsKit from '../locales/en/settingsKit.json'
 import type sleepSchedules from '../locales/en/sleepSchedules.json'
 import type sleepBulk from '../locales/en/sleepBulk.json'
+import type appLinks from '../locales/en/appLinks.json'
+import type officeHours from '../locales/en/officeHours.json'
+import type fleetAudit from '../locales/en/fleetAudit.json'
 import type forms from '../locales/en/forms.json'
 import type splitTesting from '../locales/en/splitTesting.json'
 import type scheduledDeploy from '../locales/en/scheduledDeploy.json'
@@ -375,6 +378,9 @@ declare module 'i18next' {
       settingsKit: typeof settingsKit
       sleepSchedules: typeof sleepSchedules
       sleepBulk: typeof sleepBulk
+      appLinks: typeof appLinks
+      officeHours: typeof officeHours
+      fleetAudit: typeof fleetAudit
       forms: typeof forms
       splitTesting: typeof splitTesting
       scheduledDeploy: typeof scheduledDeploy

@@ -17,6 +17,8 @@ import { LaunchSuccessCard } from '../../../components/apps/LaunchSuccessCard'
 import { PendingChangesNotice } from '../../../components/apps/PendingChangesNotice'
 import { AppDriftBadge } from '../../../components/apps/AppDriftBadge'
 import { TemplateUpgradeBadge } from '../../../components/apps/TemplateUpgradeBadge'
+import { AppLinksPanel } from '../../../components/apps/links/AppLinksPanel'
+import { OfficeHoursPanel } from '../../../components/apps/officehours/OfficeHoursPanel'
 import { PanelHost } from '../../../components/plugins/PanelHost'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -92,6 +94,10 @@ function OverviewSection() {
           <KafkaViewPanel appName={name} />
         </Suspense>
       ) : null}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <AppLinksPanel appName={name} />
+        <OfficeHoursPanel appName={name} />
+      </div>
       <ResourceLabelsCard path="apps" name={name} />
       <PanelHost slot="app-detail" appId={name} />
     </div>

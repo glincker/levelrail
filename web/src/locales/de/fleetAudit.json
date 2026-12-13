@@ -1,0 +1,44 @@
+{
+  "title": "Flotte",
+  "subtitle": "Prüfe alle Apps auf riskante Einstellungen und sieh dir die Startreihenfolge.",
+  "tabs": {
+    "audit": "Flottenprüfung",
+    "order": "Startreihenfolge"
+  },
+  "audit": {
+    "severity": "Schweregrad",
+    "finding": "Befund",
+    "app": "App",
+    "detail": "Detail",
+    "empty": "Keine Befunde. Jede App hat ein Speicherlimit, einen Health-Check, einen fixierten Image-Tag und keine Portkonflikte.",
+    "loadError": "Die Flottenprüfung konnte nicht geladen werden.",
+    "severities": {
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig"
+    },
+    "kinds": {
+      "port_conflict": "Host-Portkonflikt",
+      "no_memory_limit": "Kein Speicherlimit",
+      "no_health_check": "Kein Health-Check",
+      "floating_image_tag": "Beweglicher Image-Tag",
+      "single_replica": "Einzelnes Replikat"
+    },
+    "fix": {
+      "port_conflict": "Ändere einen der Host-Ports",
+      "no_memory_limit": "Speicherlimit setzen",
+      "no_health_check": "Readiness- oder Liveness-Probe hinzufügen",
+      "floating_image_tag": "Image auf Version oder Digest fixieren",
+      "single_replica": "Bei Ausfall des Nodes fällt die App aus"
+    }
+  },
+  "order": {
+    "stage": "Stufe",
+    "starts": "Starten gemeinsam",
+    "empty": "Noch keine Apps zum Anordnen.",
+    "loadError": "Die Startreihenfolge konnte nicht geladen werden.",
+    "kinds": {
+      "database": "Datenbank"
+    }
+  }
+}

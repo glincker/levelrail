@@ -111,10 +111,10 @@
     "crossed": "{{total}}点中{{count}}点がしきい値を超えました"
   },
   "incidentTimeline": {
-    "title": "Incident timeline",
-    "window": "Time window",
-    "loading": "Loading",
-    "empty": "Nothing recorded in this window.",
-    "probable": "Probable cause (earliest event):"
+    "title": "インシデントのタイムライン",
+    "window": "期間",
+    "loading": "読み込み中",
+    "empty": "この期間に記録はありません。",
+    "probable": "推定される原因（最初のイベント）："
   }
 }

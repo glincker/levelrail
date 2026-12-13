@@ -111,10 +111,10 @@
     "crossed": "Точек выше порога: {{count}} из {{total}}"
   },
   "incidentTimeline": {
-    "title": "Incident timeline",
-    "window": "Time window",
-    "loading": "Loading",
-    "empty": "Nothing recorded in this window.",
-    "probable": "Probable cause (earliest event):"
+    "title": "Хронология инцидента",
+    "window": "Временной интервал",
+    "loading": "Загрузка",
+    "empty": "За этот интервал ничего не записано.",
+    "probable": "Вероятная причина (самое раннее событие):"
   }
 }
