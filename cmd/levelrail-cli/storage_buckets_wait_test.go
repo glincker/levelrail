@@ -71,8 +71,8 @@ func TestBucketsCreateWaitModes(t *testing.T) {
 		wantListed bool
 		wantOut    string
 	}{
-		{"wait by default", nil, true, "created"},
-		{"no-wait skips", []string{"--no-wait"}, false, "created"},
+		{"wait by default", nil, true, "created, ready (id"},
+		{"no-wait skips", []string{"--no-wait"}, false, "created (id"},
 		{"json stays clean", []string{"--json"}, true, `"state": "ready"`},
 	}
 	for _, tt := range tests {

@@ -1,0 +1,14 @@
+{
+  "title": "Identité du bot pour les commits git",
+  "description": "L'auteur des commits et des pull requests que Levelrail écrit dans un dépôt connecté. Chaque dépôt peut avoir sa propre identité. Les commits arrivent toujours sur une branche, et l'écriture d'un agent peut être retenue pour approbation.",
+  "name": "Nom",
+  "email": "E-mail",
+  "overrides": "Identité par dépôt",
+  "noOverrides": "Aucune exception. Tous les dépôts utilisent l'identité ci-dessus.",
+  "repo": "Dépôt",
+  "repoPlaceholder": "owner/repo",
+  "add": "Ajouter",
+  "remove": "Retirer",
+  "save": "Enregistrer",
+  "saveFailed": "Impossible d'enregistrer l'identité"
+}

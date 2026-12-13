@@ -54,6 +54,18 @@
     "rerun": "Повторный запуск",
     "payloadValue": "{{size}} ({{type}}), доступно задачам как PIPELINE_WEBHOOK_PAYLOAD, никогда не выполняется"
   },
+  "report": {
+    "reported": "Отправлено в {{provider}}",
+    "reportedState": "Отправлено в {{provider}} ({{state}})",
+    "notReported": "Не отправлено в {{provider}}",
+    "providerFallback": "git-провайдер",
+    "state": {
+      "pending": "ожидание",
+      "success": "успех",
+      "failure": "сбой",
+      "error": "ошибка"
+    }
+  },
   "failure": {
     "title": "Почему прогон завершился ошибкой",
     "job": "Задача {{job}} завершилась ошибкой",

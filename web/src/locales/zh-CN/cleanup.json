@@ -192,5 +192,60 @@
     },
     "empty": "目前没有未使用的项目。",
     "error": "无法加载未使用报告。"
+  },
+  "disk": {
+    "title": "磁盘",
+    "used": "已用 {{used}}，共 {{total}}",
+    "barLabel": "已用 {{used}}%，剩余 {{free}}%",
+    "marker": "剩余空间低于 {{percent}}% 时开始清理",
+    "state": {
+      "healthy": "正常",
+      "soon": "即将清理",
+      "over": "超过阈值"
+    },
+    "line": {
+      "healthy": "剩余 {{free}}（{{percent}}%）。剩余空间低于 {{threshold}}% 时开始清理。",
+      "soon": "剩余 {{free}}（{{percent}}%），接近 {{threshold}}% 的触发线。即将开始清理。",
+      "over": "仅剩 {{percent}}%（{{free}}），低于 {{threshold}}% 的触发线。需要清理。"
+    },
+    "auto": {
+      "title": "自动清理",
+      "hint": "剩余空间低于上限时清理未使用的数据",
+      "low": "低于此值开始（% 剩余）",
+      "target": "清理到（% 剩余）",
+      "save": "保存上限",
+      "saved": "已保存清理上限",
+      "saveError": "保存失败：{{message}}",
+      "invalid": "请输入整数：开始值在 1 到 90 之间，目标值需更大，最高 95。"
+    },
+    "breakdown": {
+      "title": "清理保留的内容",
+      "mode": {
+        "auto": "自动",
+        "preview": "预览",
+        "manual": "手动"
+      },
+      "reclaimable": "可回收 {{size}}",
+      "stored": "已存储 {{size}}",
+      "wouldFree_other": "将释放 {{size}}（{{count}} 项）",
+      "preview": "预览",
+      "clean": "立即清理",
+      "previewError": "预览失败：{{message}}",
+      "cleanError": "清理失败：{{message}}",
+      "cleaned": "已释放 {{size}}",
+      "confirmTitle": "现在清理{{category}}吗？",
+      "confirmBody_other": "这将删除 {{count}} 项，并释放约 {{size}}。"
+    },
+    "recent": {
+      "title": "最近删除",
+      "empty": "尚未删除任何内容",
+      "loading": "正在加载历史",
+      "row": "已释放 {{size}}，{{when}}",
+      "failed": "失败，{{when}}"
+    },
+    "chip": {
+      "label": "磁盘已用 {{percent}}%",
+      "title": "磁盘超过清理阈值，打开清理中心"
+    }
   }
 }

@@ -1,0 +1,14 @@
+{
+  "title": "Git コミットのボット ID",
+  "description": "Levelrail が接続済みリポジトリに書き込むコミットとプルリクエストの作成者です。リポジトリごとに別の ID を設定できます。コミットは常にブランチに入り、エージェントによる書き込みは承認待ちにできます。",
+  "name": "名前",
+  "email": "メール",
+  "overrides": "リポジトリごとの ID",
+  "noOverrides": "上書きはありません。すべてのリポジトリが上の ID を使います。",
+  "repo": "リポジトリ",
+  "repoPlaceholder": "owner/repo",
+  "add": "追加",
+  "remove": "削除",
+  "save": "保存",
+  "saveFailed": "ID を保存できませんでした"
+}

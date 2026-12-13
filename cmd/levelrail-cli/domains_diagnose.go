@@ -102,6 +102,8 @@ type domainsAddResult struct {
 	App     string                   `json:"app"`
 	Changed bool                     `json:"changed"`
 	Domains []domainsAddDomainResult `json:"domains"`
+	// Hints are the DNS and port suggestions from the add response.
+	Hints []apiclient.DomainAddHint `json:"hints,omitempty"`
 }
 
 type domainsAddDomainResult struct {
@@ -136,7 +138,7 @@ func runDomainsAdd(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("add domains to app %q, nothing was changed: %w", app, err))
 	}
-	result := domainsAddResult{App: app, Changed: edited.Changed}
+	result := domainsAddResult{App: app, Changed: edited.Changed, Hints: edited.Hints}
 	for _, d := range wanted {
 		entry := domainsAddDomainResult{Domain: d, Records: []apiclient.DoctorRecord{}}
 		for i := range edited.DNSResults {
@@ -154,6 +156,9 @@ func runDomainsAdd(prog string, args []string, stdout, stderr io.Writer, lookupE
 		for _, d := range result.Domains {
 			_, _ = fmt.Fprintf(stdout, "%s added to app %q\n", d.Domain, app)
 			printDomainsAddDNS(stdout, prog, d)
+		}
+		for _, line := range domainHintLines(result.Hints) {
+			_, _ = fmt.Fprintln(stdout, line)
 		}
 	})
 }

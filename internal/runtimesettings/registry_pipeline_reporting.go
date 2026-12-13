@@ -5,6 +5,7 @@ import "time"
 // Settings for reporting pipeline runs back to the git forge.
 const (
 	KeyPipelineCheckRuns       = "pipelines.check_runs"
+	KeyPipelinePostStatus      = "pipelines.post_commit_status"
 	KeyPipelinePRComment       = "pipelines.pr_comment"
 	KeyPipelinePRExcerptLines  = "pipelines.pr_comment_excerpt_lines"
 	KeyPipelineReportRetry     = "pipelines.report_retry_after"
@@ -20,6 +21,12 @@ func init() {
 		Env: "APP_PIPELINE_CHECK_RUNS", Apply: ApplyLive,
 		Title:       "Pipelines: GitHub check runs",
 		Description: "Reports runs and jobs as GitHub check runs when the GitHub App may write checks, and falls back to commit statuses when it may not. Applies to the next report.",
+	})
+	Register(Definition{
+		Key: KeyPipelinePostStatus, Category: CategoryDeploys, Kind: KindBool, Default: "true",
+		Env: "APP_PIPELINE_POST_COMMIT_STATUS", Apply: ApplyLive,
+		Title:       "Pipelines: post commit status",
+		Description: "Posts a commit status for every run that has a commit: pending at the start, success or failure at the end, linking to the run page. Only apps with a wired repository post anything. A failed post never fails the run, it is recorded on the run as a warning. Applies to the next report.",
 	})
 	Register(Definition{
 		Key: KeyPipelinePRComment, Category: CategoryDeploys, Kind: KindBool, Default: "false",

@@ -143,6 +143,7 @@ func runBucketsCreate(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return c.fail(fmt.Errorf("create bucket %q: %w", name, err))
 	}
+	confirmedReady := false
 	if !noWait && b.State == bucketStatePending {
 		progress := io.Writer(stderr)
 		if c.jsonOut {
@@ -153,9 +154,15 @@ func runBucketsCreate(prog string, args []string, stdout, stderr io.Writer, look
 			return c.fail(werr)
 		}
 		b.State, b.StateReason = final.State, final.StateReason
+		confirmedReady = final.State == bucketStateReady
 	}
 	return c.render(b, func() {
-		_, _ = fmt.Fprintf(stdout, "bucket %q created (id %s)\n", b.Name, b.ID)
+		// Only claim readiness when the wait actually saw it.
+		verb := "created"
+		if confirmedReady {
+			verb = "created, ready"
+		}
+		_, _ = fmt.Fprintf(stdout, "bucket %q %s (id %s)\n", b.Name, verb, b.ID)
 		if len(b.EnvKeys) > 0 {
 			_, _ = fmt.Fprintf(stdout, "bound to %s; env vars %s arrive at the next container start\n", app, strings.Join(b.EnvKeys, ", "))
 		}

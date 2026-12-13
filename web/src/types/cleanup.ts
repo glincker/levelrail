@@ -42,6 +42,8 @@ export interface CleanupTarget {
   last_run?: CleanupLastRun | null
   next_run?: string | null
   read_through?: boolean
+  /** Bytes the next run would free now; present once the server reports it. */
+  reclaimable_bytes?: number
 }
 
 export interface CleanupScheduler {

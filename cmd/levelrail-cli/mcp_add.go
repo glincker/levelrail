@@ -50,6 +50,7 @@ func mcpUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s mcp add <client> [--mode agent-core|read-only|standard|full] [--dry-run] [--yes] [--json]
   %[1]s mcp print-config <claude-code|cursor|vscode|codex> [--mode M] [--transport stdio|http|both] [--api-url URL] [--json]
+  %[1]s mcp install <claude-desktop|cursor|vscode|claude-code> [--url URL] [--token-env NAME] [--name N] [--write] [--yes] [--force] [--json]
   %[1]s mcp verify [client] [--api-url URL] [--token T] [--profile NAME] [--json]
 
 Adds the MCP server to a client's config file. Clients: %[2]s.
@@ -61,6 +62,11 @@ never written into the file.
 print-config prints a ready config snippet for the stdio server and for the remote
 HTTP endpoint (<api-url>/mcp, needs the mcp-http feature) and writes nothing. The
 token is always an environment variable reference.
+
+install prints the remote MCP entry for a desktop client and the user level file it belongs in
+(a dry run, no network). --write merges it into that file after showing a diff and keeping a
+timestamped backup; it never replaces a same name entry without --force. The token is only
+referenced by the variable named by --token-env (default LEVELRAIL_MCP_TOKEN), never read or printed.
 
 verify checks the configured client (every configured one when omitted): config
 entry, server binary, token, server reachability, abilities, mode and tool count.
@@ -123,6 +129,8 @@ func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		switch args[0] {
 		case "verify":
 			return runMCPVerify(prog, args[1:], stdout, stderr, lookupEnv)
+		case "install":
+			return runMCPInstall(prog, args[1:], stdout, stderr, lookupEnv)
 		case "print-config":
 			return runMCPPrintConfig(prog, args[1:], stdout, stderr, lookupEnv)
 		}

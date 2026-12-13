@@ -986,6 +986,7 @@ pipelines.fork_runs_on_control_plane
 pipelines.max_parallel
 pipelines.oidc_listen_port
 pipelines.placement.shared_slots
+pipelines.post_commit_status
 pipelines.pr_comment
 pipelines.pr_comment_excerpt_lines
 pipelines.report_retry_after
