@@ -3318,6 +3318,9 @@
     "pruneDone": "{{count}} registros removidos, {{size}} liberados"
   },
   "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    },
     "empty": {
       "title": "Nenhuma conta conectada",
       "description": {

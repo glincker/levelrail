@@ -14,6 +14,7 @@ const (
 )
 
 func init() {
+	// ref: 17f9815423a0
 	Register(Definition{
 		Key: KeyDNSEgressMaxEntries, Category: CategoryObservability, Kind: KindInt, Default: "256",
 		Env: "LEVELRAIL_DNS_EGRESS_MAX_ENTRIES", Apply: ApplyLive,

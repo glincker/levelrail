@@ -25,6 +25,7 @@ const (
 	KeyBackupsComposeRestoreTimeout  = "backups.compose_restore_timeout"
 	KeyBackupsScheduleRetainDefault  = "backups.schedule_retain_default"
 	KeyBackupsDrillIntervalHours     = "backups.drill_interval_hours"
+	KeyBackupsDrillAlertWindowHours  = "backups.drill_alert_window_hours"
 	KeyBackupsDrillRetentionDays     = "backups.drill_retention_days"
 	KeyBackupsDrillTimeout           = "backups.drill_timeout"
 	KeyBackupsDrillTrendKeep         = "backups.drill_trend_keep"
@@ -70,6 +71,12 @@ func init() {
 		Env: "APP_BACKUP_DRILL_INTERVAL_HOURS", Apply: ApplyLive, CheckValue: intRangeCheck(0, 8760),
 		Title:       "Restore drill interval",
 		Description: "Hours between scheduled restore drills of each backed up database or volume, from 0 to 8760. 0 turns scheduled drills off. A drill restores the newest backup into a throwaway target and records a pass or fail. The next scheduler pass uses a changed value.",
+	})
+	Register(Definition{
+		Key: KeyBackupsDrillAlertWindowHours, Category: CategoryRetention, Kind: KindInt, Default: "336",
+		Env: "APP_BACKUP_DRILL_ALERT_WINDOW_HOURS", Apply: ApplyLive, CheckValue: intRangeCheck(0, 8760),
+		Title:       "Restore drill overdue window",
+		Description: "Hours without a passed restore drill before a backed up database or volume counts as overdue for the restore_drill_failed alert rule, from 0 to 8760. 0 turns the overdue check off. A failed drill still alerts.",
 	})
 	Register(Definition{
 		Key: KeyBackupsScheduleRetainDefault, Category: CategoryRetention, Kind: KindInt, Default: "0",

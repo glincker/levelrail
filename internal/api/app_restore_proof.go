@@ -33,6 +33,8 @@ type restoreProofResource struct {
 	LastDrillAt    string `json:"last_drill_at,omitempty"`
 	LastDrillState string `json:"last_drill_status,omitempty"`
 	LatestBackupID string `json:"latest_backup_id,omitempty"`
+	// RPOSeconds is the age of the newest succeeded backup, the data a restore would lose.
+	RPOSeconds int64 `json:"rpo_seconds,omitempty"`
 }
 
 type restoreProofResponse struct {
@@ -42,6 +44,8 @@ type restoreProofResponse struct {
 	Total         int    `json:"total"`
 	LastProvenAt  string `json:"last_proven_at,omitempty"`
 	IntervalHours int    `json:"interval_hours"`
+	// RPOSeconds is the worst (largest) resource RPO of the app.
+	RPOSeconds int64 `json:"rpo_seconds,omitempty"`
 	// LocalOnly is true when every resource has only local backup targets, so the state is none, not never.
 	LocalOnly bool                   `json:"local_only,omitempty"`
 	Resources []restoreProofResource `json:"resources"`
@@ -76,6 +80,9 @@ func resourceProofState(h *backup.ResourceHealth, now time.Time, interval time.D
 	}
 	if h.LastBackup != nil {
 		out.LatestBackupID = h.LastBackup.ID
+		if d, ok := backup.RPO(*h, now); ok && d > 0 {
+			out.RPOSeconds = int64(d / time.Second)
+		}
 	}
 	var passed time.Time
 	if h.LastVerifiedRestore != nil {
@@ -180,6 +187,9 @@ func rollUpRestoreProof(app string, res []restoreProofResource, intervalHours in
 			continue
 		}
 		counted++
+		if r.RPOSeconds > out.RPOSeconds {
+			out.RPOSeconds = r.RPOSeconds
+		}
 		if proofRank(r.State) < proofRank(out.State) {
 			out.State = r.State
 		}

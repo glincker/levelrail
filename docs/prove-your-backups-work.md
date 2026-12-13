@@ -55,6 +55,8 @@ The `minio/minio` image is no longer pullable from Docker Hub. Two S3-compatible
 
 Every resource that has a succeeded backup is drilled on its newest backup once per drill interval (default `168` hours, one week; `0` turns scheduled drills off). Change it live in Settings under `backups.drill_interval_hours`; `APP_BACKUP_DRILL_INTERVAL_HOURS` only seeds the default. The result history is on the **Backups** page and in `levelrail-cli backups drill list`.
 
+The same rule also fires for a resource with a succeeded backup but no passed drill within `backups.drill_alert_window_hours` (default `336`, seeded by `APP_BACKUP_DRILL_ALERT_WINDOW_HOURS`, `0` turns the overdue check off), so a stopped scheduler is noticed too. The notice names the resource and never its contents.
+
 A failed drill fires the platform-wide `restore_drill_failed` alert rule. Create it under **Alerts** like any other rule; it resolves when the next drill of that resource passes. A resource also shows **Failing** on the Backups page until then.
 
 While any resource is failing, the drill history card shows a **Fix the failing restore drill** action. It re-checks the latest drill of every resource and, from the first failure's error, says which of these it is: rejected credentials (update the access key on the backup target), an unreachable destination (check the endpoint and use **Test connection**), a full host disk (use **Clean up unused Docker data**), a missing or damaged object (take a new backup), or something else (open the failed drill for its stage and error). **Re-check** clears it once the next drill passes. The same fix is listed by `levelrail-cli fixes list --subject backup`.
@@ -62,6 +64,8 @@ While any resource is failing, the drill history card shows a **Fix the failing 
 ## Prove one app's restore
 
 `levelrail-cli apps drill <app>` runs a restore drill for every volume and database the app owns, one after another, on each resource's newest succeeded backup. It exits `0` when every drill passes and `1` when any fails or has no backup to drill. `--timeout` (default 30 minutes) caps the wait, and `--json` prints `{app, passed, resources, proof}`.
+
+`levelrail-cli backups drill --all` does the same for every app with data on a remote target, one app after another, and exits `1` when any drill fails. Both print the age of the newest backup (the RPO), also returned as `rpo_seconds` by the restore proof API.
 
 `GET /api/v1/apps/{name}/restore-proof` and the **Last proven restore** card on the app overview report the result as one of `proven`, `stale` (the last pass is older than the drill interval), `failing` (the newest drill failed) or `never`, with `N of N resources` proven. The card has a **Run drill** button for admins. To refuse deploys of an app that has no recent proof, turn on the `require_proven_restore` rule in [Deploy policies](/deploy-policies).
 

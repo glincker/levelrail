@@ -210,6 +210,10 @@ The Gitea and Forgejo clients are exercised against throwaway local containers o
 
 The webhook secret is verified from the `X-Gitea-Signature` header (hex HMAC-SHA256 of the body), which both servers send.
 
+## Codeberg
+
+Codeberg runs Forgejo, so it uses the Forgejo connection with a fixed address. In the dashboard choose Add account, Forgejo, then Codeberg: the server URL field is hidden and `https://codeberg.org` is used. From the API or CLI, pass `provider: "codeberg"` (`git-providers add --type codeberg`); the server stores it as a Forgejo connection on `codeberg.org`, and any other `instance_url` is refused with 400 (use `forgejo` for a self-hosted server). OAuth2 application and access token flows are the same as Gitea and Forgejo above, with the application created under Codeberg, Settings, Applications and the callback shown in the dialog. Repository listing, clone, deploy on push, commit statuses and pull request comments follow the Forgejo path. Webhook deliveries are verified with the signature header `X-Hub-Signature-256`, or `X-Forgejo-Signature` and `X-Gitea-Signature` when it is absent, and either `X-Forgejo-Event` or `X-Gitea-Event-Type` names the event. Rate limits (HTTP 429) use the shared bounded retry, tuned by `APP_GIT_RATE_LIMIT_RETRIES`, `APP_GIT_RATE_LIMIT_MAX_WAIT` and `APP_GIT_RATE_LIMIT_BACKOFF`. The account must live on codeberg.org.
+
 ## Credential health, auto-renew and rotation
 
 Each connection says what kind of credential it holds. `credential_kind` is `oauth_auto_renew` when a refresh token is stored, and `static_token` for a pasted token. The connection also reports `auto_renew`, `expires_at`, `last_refresh_at`, `last_refresh_error` and `can_rotate`. None of these carry a secret.

@@ -50,6 +50,7 @@ type InPlaceResult struct {
 
 // PlanInPlace turns a discovery report into the records a real adopt would write.
 func PlanInPlace(rep Report) InPlacePlan {
+	// ref: e45ef34e1a50
 	p := InPlacePlan{Records: []Record{}, Skipped: []Note{}}
 	for _, c := range rep.Candidates {
 		if c.Kind == KindUnknown || len(c.Containers) == 0 {

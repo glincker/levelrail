@@ -18,6 +18,7 @@ var ErrTrustedRootUnsafe = fmt.Errorf("trusted root file is not root-owned or is
 
 // TrustedRootCandidates lists cached roots worth trying, most specific first.
 func TrustedRootCandidates(home, tufCacheDir string) []string {
+	// ref: e333de2b613e
 	var c []string
 	if home != "" {
 		c = append(c, filepath.Join(home, ".sigstore", "root", "tuf-repo-cdn.sigstore.dev", "targets", "trusted_root.json"))

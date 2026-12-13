@@ -30,6 +30,7 @@ const (
 	TriggerDiskFix          = "disk_fix"
 	TriggerNodeGuardrail    = "node_guardrail"
 	TriggerAutoReclaim      = "auto_reclaim"
+	TriggerAutopilot        = "autopilot"
 	historyKeep             = 200
 	maxAttemptsPerPass      = 500
 	maxVolumeRemovalsPerRun = 5
@@ -153,7 +154,9 @@ type Options struct {
 	Stages []Stage
 	// Items, when set, limits the pass to the listed items; it replaces Stages.
 	Items []ItemSelection
-	Actor *Actor
+	// StrictCacheAge keeps the build cache age limit even under disk pressure.
+	StrictCacheAge time.Duration
+	Actor          *Actor
 }
 
 func newID() string {
@@ -178,6 +181,10 @@ func (e *Engine) Run(ctx context.Context, opts Options) (Report, error) {
 		rep.Pressure = rep.FreePercent < policy.DiskFreeBudgetPercent
 	}
 	pressure := rep.Pressure || opts.Force
+	if opts.StrictCacheAge > 0 {
+		policy.BuildCacheMaxAgeHours = int((opts.StrictCacheAge + time.Hour - 1) / time.Hour)
+		policy.strictCacheAge = true
+	}
 	rep.Actor = opts.Actor
 	if rep.Actor == nil && opts.Trigger == TriggerScheduled {
 		rep.Actor = &Actor{Name: "scheduler", Kind: ActorSchedule}

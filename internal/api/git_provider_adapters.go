@@ -15,7 +15,7 @@ import (
 
 const (
 	errInternal         = "internal error"
-	errGitProviderOneOf = "provider must be one of gitlab, bitbucket, bitbucket_server, azure_devops, gitea, forgejo"
+	errGitProviderOneOf = "provider must be one of gitlab, bitbucket, bitbucket_server, azure_devops, gitea, forgejo, codeberg"
 )
 
 // GitConnSecrets is the internal/secrets.Manager surface the git provider

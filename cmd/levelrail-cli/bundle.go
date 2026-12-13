@@ -136,7 +136,8 @@ func bundleCreate(ctx context.Context, prog string, args []string, stdout, stder
 		return fmt.Errorf("--push-to serves one architecture per registry, pick one --arch")
 	}
 	m, err := bundle.Create(ctx, bundle.Options{
-		Version: *version, Arch: archs, Templates: splitCSV(*templates), Out: *out,
+		AgentName: b.AgentName(),
+		Version:   *version, Arch: archs, Templates: splitCSV(*templates), Out: *out,
 		Fetcher: selfupgrade.Fetcher{BaseURL: base}, Signer: bundleSigner(getenv, false, ""), Run: bundle.ExecDocker, Progress: stderr,
 	})
 	if err != nil {

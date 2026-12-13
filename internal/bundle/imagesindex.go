@@ -46,9 +46,9 @@ type ImagesIndex struct {
 
 // BuildImagesIndex pulls the release images (agent and build service) for each
 // architecture and records their ids. The release workflow signs the result.
-func BuildImagesIndex(ctx context.Context, run Runner, version string, archs []string) ([]byte, error) {
+func BuildImagesIndex(ctx context.Context, run Runner, agentName, version string, archs []string) ([]byte, error) {
 	// ref: 3b7c1e9a40d2
-	refs, err := ImageSet(version, nil)
+	refs, err := ImageSet(agentName, version, nil)
 	if err != nil {
 		return nil, err
 	}

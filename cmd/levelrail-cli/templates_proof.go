@@ -12,6 +12,7 @@ import (
 
 // runTemplatesProof lists every template with its proof state and age.
 func runTemplatesProof(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: e5f3bd855423
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates proof", "print the result as a JSON array to stdout and nothing else", stderr)
 	var status string
 	fs.StringVar(&status, "status", "", "only templates in this state: proven, stale, failed or none")

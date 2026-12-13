@@ -64,6 +64,12 @@ func (rt *Router) handleTestGitConnection(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	var perr string
+	req.Provider, req.InstanceURL, perr = applyForgePreset(req.Provider, req.InstanceURL)
+	if perr != "" {
+		writeError(w, http.StatusBadRequest, perr)
+		return
+	}
 	adapter, ok := rt.gitAdapter(strings.TrimSpace(req.Provider))
 	if !ok || adapter.publicClient {
 		writeError(w, http.StatusBadRequest, errGitProviderOneOf)

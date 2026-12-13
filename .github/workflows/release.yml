@@ -1613,7 +1613,7 @@ jobs:
     name: Mirror release to Codeberg
     needs: release
     # Skipped while CODEBERG_TOKEN or CODEBERG_OWNER is unset, and never fails a release.
-    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !inputs.dry_run && !cancelled()
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !inputs.dry_run && !cancelled() && needs.release.result == 'success'
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 30

@@ -40,6 +40,7 @@ type adoptHostView struct {
 }
 
 func (h adoptHostView) List(ctx context.Context) ([]docker.HostContainer, error) {
+	// ref: 069c87ab9706
 	_, hosts, err := h.rt.adoptHostContainers(ctx)
 	return hosts, err
 }

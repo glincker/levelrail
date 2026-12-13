@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"strings"
 	"time"
 
 	"filippo.io/age"
@@ -160,7 +161,12 @@ func drillIntervalSetting(db *store.DB) func() time.Duration {
 // restore drill alert source.
 func startBackupDrills(ctx context.Context, logger *slog.Logger, db *store.DB, prot *backup.Protection, engine *alerting.Engine) {
 	rs := runtimesettings.New(db, nil)
-	engine.SetRestoreDrills(restoreDrillAlertSource{prot: prot})
+	engine.SetRestoreDrills(restoreDrillAlertSource{prot: prot, windowFn: func() time.Duration {
+		return time.Duration(rs.Int(context.Background(), runtimesettings.KeyBackupsDrillAlertWindowHours)) * time.Hour
+	}, log: logger, skipTarget: func(id string) bool {
+		t, err := db.GetBackupTarget(context.Background(), id)
+		return err == nil && (strings.HasPrefix(t.Endpoint, backup.LocalEndpointScheme) || strings.HasPrefix(t.Endpoint, backup.AgentEndpointScheme))
+	}})
 	sched := &backup.DrillScheduler{
 		Store:      db,
 		Secrets:    prot.Secrets,
@@ -187,7 +193,13 @@ func startBackupDrills(ctx context.Context, logger *slog.Logger, db *store.DB, p
 	}()
 }
 
-type restoreDrillAlertSource struct{ prot *backup.Protection }
+type restoreDrillAlertSource struct {
+	prot     *backup.Protection
+	windowFn func() time.Duration
+	log      *slog.Logger
+	// skipTarget reports a target a drill cannot read back, so its rows never go stale.
+	skipTarget func(targetID string) bool
+}
 
 // RestoreDrillProblems implements alerting.RestoreDrillSource.
 func (s restoreDrillAlertSource) RestoreDrillProblems(ctx context.Context) ([]alerting.RestoreDrillProblem, error) {
@@ -199,6 +211,27 @@ func (s restoreDrillAlertSource) RestoreDrillProblems(ctx context.Context) ([]al
 	for _, f := range failed {
 		at, _ := time.Parse(time.RFC3339, f.At)
 		out = append(out, alerting.RestoreDrillProblem{Resource: f.Resource, Reason: f.Reason, At: at})
+	}
+	if s.windowFn == nil {
+		return out, nil
+	}
+	rows, err := s.prot.Health(ctx)
+	if err != nil {
+		// Known failed drills must still alert when the stale check cannot run.
+		if s.log != nil {
+			s.log.Warn("restore drill alerts: health read failed, reporting known failures only", slog.String("error", err.Error()))
+		}
+		return out, nil
+	}
+	now := time.Now()
+	failing := map[string]bool{}
+	for _, f := range failed {
+		failing[f.Resource] = true
+	}
+	for _, f := range backup.StaleDrills(rows, now, s.windowFn(), s.skipTarget) {
+		if !failing[f.Resource] {
+			out = append(out, alerting.RestoreDrillProblem{Resource: f.Resource, Reason: f.Reason, At: now})
+		}
 	}
 	return out, nil
 }

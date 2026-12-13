@@ -17,7 +17,9 @@ import (
 
 // Options drive Create.
 type Options struct {
-	Version   string
+	Version string
+	// AgentName is the brand agent image name, passed in so this package stays off the brand package.
+	AgentName string
 	Arch      []string
 	Templates []string
 	Out       string
@@ -53,7 +55,7 @@ func Create(ctx context.Context, o Options) (*Manifest, error) {
 	if o.Out == "" {
 		return nil, errors.New("--out is required")
 	}
-	refs, err := ImageSet(tag, o.Templates)
+	refs, err := ImageSet(o.AgentName, tag, o.Templates)
 	if err != nil {
 		return nil, err
 	}

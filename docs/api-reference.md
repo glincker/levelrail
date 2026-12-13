@@ -150,6 +150,9 @@ System endpoints for:
 | GET | /api/v1/system/private-access | AbilityRead | handleGetPrivateAccess |
 | POST | /api/v1/system/private-access/apply | AbilityRoot | handleApplyPrivateAccess |
 | POST | /api/v1/system/private-access/revert | AbilityRoot | handleRevertPrivateAccess |
+| GET | /api/v1/system/disk-autopilot | AbilityRead | handleGetDiskAutopilot |
+| PUT | /api/v1/system/disk-autopilot | AbilityRoot | handlePutDiskAutopilot |
+| POST | /api/v1/system/disk-autopilot/run | AbilityRoot | handleRunDiskAutopilot |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 

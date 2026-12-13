@@ -111,7 +111,11 @@ upload_assets() {
 	for name in levelrail-linux-amd64 levelrail-linux-arm64 levelrail-cli-linux-amd64 levelrail-cli-linux-arm64 \
 		checksums.txt checksums.txt.sigstore.json images.json images.json.sigstore.json; do
 		f="${dir}/${name}"
-		[ -f "$f" ] || continue
+		if [ ! -f "$f" ]; then
+			# The signed index files only exist from 1.7.5 on, so they may be absent.
+			case "$name" in images.json*) ;; *) warn "expected release file $name is missing" ;; esac
+			continue
+		fi
 		if printf '%s\n' "$have" | grep -Fxq "$name"; then echo "asset $name already present, skipped"; continue; fi
 		call -f -o /dev/null -X POST -F "attachment=@${f}" "${api}/releases/${id}/assets?name=${name}" || warn "upload of $name failed"
 	done
@@ -131,7 +135,14 @@ update_listing() {
 	now="${RELEASE_PUBLISHED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 	[ -f "$work/latest.json" ] || echo '{}' >"$work/latest.json"
 	case "$tag" in
-	*-*) new="$(jq --arg t "$tag" --arg a "$now" '.beta={tag:$t,published_at:$a}' "$work/latest.json")" ;;
+	*-*)
+		cur="$(jq -r '.beta.tag // empty' "$work/latest.json")"
+		if [ -n "$cur" ] && [ "$(printf '%s\n%s\n' "$cur" "$tag" | sort -V | tail -n1)" != "$tag" ]; then
+			echo "listing already names beta $cur, not moving back to $tag"
+			rm -rf "$work"
+			return
+		fi
+		new="$(jq --arg t "$tag" --arg a "$now" '.beta={tag:$t,published_at:$a}' "$work/latest.json")" ;;
 	*)
 		cur="$(jq -r '.tag // empty' "$work/latest.json")"
 		# A re-run of an older release must not move the listing backwards.
@@ -154,7 +165,7 @@ update_listing() {
 # Rebuilds the wiki from docs/*.md: front matter dropped, site style links turned into wiki links,
 # asset images pointed at the mirrored files. README.md becomes Home.
 update_wiki() {
-	local work wiki_url src base f name
+	local work wiki_url src base f name wbranch
 	src="${WIKI_SOURCE_DIR:-docs}"
 	[ -d "$src" ] || { echo "no $src directory, wiki skipped"; return; }
 	wiki_url="${CODEBERG_WIKI_GIT_URL:-${git_url%.git}.wiki.git}"
@@ -167,10 +178,12 @@ update_wiki() {
 		jq -n '{title:"Home",content_base64:("TGV2ZWxyYWlsIGRvY3MK"),message:"init wiki"}' |
 			call -o /dev/null -X POST -H 'Content-Type: application/json' --data @- "${api}/wiki/new" || warn "could not start the wiki"
 	fi
-	if git -C "$work" fetch -q wiki 2>/dev/null; then
-		git -C "$work" checkout -q -B main FETCH_HEAD
+	wbranch="$(git ls-remote --symref "$wiki_url" HEAD 2>/dev/null | awk '/^ref:/{sub("refs/heads/","",$2); print $2; exit}')"
+	wbranch="${wbranch:-main}"
+	if git -C "$work" fetch -q wiki 2>/dev/null && git -C "$work" rev-parse -q --verify FETCH_HEAD >/dev/null; then
+		git -C "$work" checkout -q -B "$wbranch" FETCH_HEAD
 	else
-		git -C "$work" checkout -q --orphan main
+		git -C "$work" checkout -q --orphan "$wbranch"
 	fi
 	find "$work" -maxdepth 1 -name '*.md' -type f -delete
 	for f in "$src"/*.md; do
@@ -185,7 +198,7 @@ update_wiki() {
 	git -C "$work" add -A
 	if git -C "$work" diff --cached --quiet; then rm -rf "$work"; echo "wiki already up to date"; return; fi
 	git -C "$work" -c user.name=release-bot -c user.email=release-bot@users.noreply.invalid commit -q -m "docs: wiki for ${tag}"
-	git -C "$work" push -q wiki "HEAD:refs/heads/main" || warn "push of the wiki failed"
+	git -C "$work" push -q wiki "HEAD:refs/heads/${wbranch}" || warn "push of the wiki failed"
 	rm -rf "$work"
 }
 

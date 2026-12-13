@@ -5,12 +5,15 @@ import (
 	"errors"
 	"log/slog"
 	"os"
+	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/keyreminder"
 )
+
+const diskAutopilotCheckEvery = 5 * time.Minute
 
 // startDiskGuard watches the data dir and Docker root, refuses risky operations below the critical floor and notifies on a drop.
 func startDiskGuard(ctx context.Context, logger *slog.Logger, dataDir string, channels *alerting.DB, notifier keyreminder.Notifier, router *api.Router, db api.NodeGuardrailStore) {
@@ -39,6 +42,13 @@ func startDiskGuard(ctx context.Context, logger *slog.Logger, dataDir string, ch
 	g.OnLow = router.ReclaimOnLowDisk
 	g.Cooldown = router.ReclaimCooldown
 	router.SetDiskGuard(g)
+	router.SetDiskAutopilotHooks(api.DiskAutopilotHooks{Notify: g.Notify, LastDigest: channels.AutopilotDigestAt, MarkDigest: channels.MarkAutopilotDigest})
+	if ap := router.DiskAutopilot(); ap != nil {
+		loopTicks(ctx, "disk autopilot", diskAutopilotCheckEvery, false, func() {
+			ap.Tick(ctx)
+			ap.DigestTick(ctx)
+		})
+	}
 	router.SetNodeGuardrails(db, g.Notify)
 	go router.RunNodeGuardrailWatcher(ctx)
 	go router.RunNodeScaleIn(ctx)

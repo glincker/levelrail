@@ -44,6 +44,7 @@ class H(BaseHTTPRequestHandler):
         p = urlparse(self.path)
         log.write("POST %s\n" % self.path); log.flush()
         if not self.auth_ok(): return self.send(401)
+        if p.path.endswith("/wiki/new"): return self.send(201, {})
         if p.path.endswith("/releases"):
             d = json.loads(body)
             r = {"id": len(releases) + 1, "tag_name": d["tag_name"], "assets": []}
@@ -70,12 +71,19 @@ git init -q -b main "$work/src"
 git -C "$work/src" -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m init
 git -C "$work/src" branch release/v1.2.3
 git -C "$work/src" tag v1.2.3
+mkdir "$work/src/docs"
+printf -- '---\ntitle: Home\n---\nSee [install](install.md) and ![x](/assets/a.png)\n' >"$work/src/docs/README.md"
+printf 'plain\n' >"$work/src/docs/install.md"
+git -C "$work/src" add docs
+git -C "$work/src" -c user.name=t -c user.email=t@example.invalid commit -q -m docs
+git init -q --bare "$work/wiki.git"
 git -C "$work/src" update-ref refs/pull/1/head HEAD
 
 mkdir "$work/dist"
-for f in levelrail-linux-amd64 checksums.txt checksums.txt.sigstore.json images.json; do echo "$f" >"$work/dist/$f"; done
+for f in levelrail-linux-amd64 levelrail-linux-arm64 levelrail-cli-linux-amd64 levelrail-cli-linux-arm64 checksums.txt checksums.txt.sigstore.json images.json; do echo "$f" >"$work/dist/$f"; done
 
 export CODEBERG_TOKEN=test-token CODEBERG_OWNER=glinr CODEBERG_HOST="http://127.0.0.1:${port}" CODEBERG_GIT_URL="file://$work/remote.git"
+export CODEBERG_WIKI_GIT_URL="file://$work/wiki.git"
 export RELEASE_PUBLISHED_AT=2026-01-02T03:04:05Z
 (cd "$work/src" && "$here/mirror-codeberg.sh" all v1.2.3 "$work/dist") >"$work/out1.txt" 2>&1 || { cat "$work/out1.txt"; exit 1; }
 (cd "$work/src" && "$here/mirror-codeberg.sh" all v1.2.3 "$work/dist") >"$work/out2.txt" 2>&1 || { cat "$work/out2.txt"; exit 1; }
@@ -88,8 +96,11 @@ done
 printf '%s\n' "$refs" | grep -q 'refs/pull' && fail "refs/pull leaked"
 [ "$(git -C "$work/remote.git" show mirror-meta:latest.json | jq -r .tag)" = v1.2.3 ] || fail "listing tag"
 [ "$(grep -c 'POST .*/releases$' "$work/requests.log")" = 1 ] || fail "release created more than once"
-[ "$(grep -c '/assets?name=' "$work/requests.log")" = 4 ] || fail "assets uploaded again or missing"
+[ "$(grep -c '/assets?name=' "$work/requests.log")" = 7 ] || fail "assets uploaded again or missing"
 if grep -q 'test-token' "$work/out1.txt" "$work/out2.txt"; then
 	grep -v '::add-mask::' "$work/out1.txt" "$work/out2.txt" | grep -q 'test-token' && fail "token echoed"
 fi
+git -C "$work/wiki.git" show main:Home.md | grep -q '^See \[install\](install)' || fail "wiki link not rewritten"
+git -C "$work/wiki.git" show main:Home.md | grep -q '^title:' && fail "wiki front matter kept"
+git -C "$work/wiki.git" show main:install.md >/dev/null || fail "wiki page missing"
 echo "mirror-codeberg: ok"

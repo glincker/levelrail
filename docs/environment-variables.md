@@ -1285,6 +1285,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_BROWSE_TIMEOUT` | [`backups.browse_timeout`](/runtime-settings#data-retention) | `2m` |
 | `APP_COMPOSE_RESTORE_TIMEOUT` | [`backups.compose_restore_timeout`](/runtime-settings#data-retention) | `2h` |
 | `APP_DOCUMENTDB_TOOL_IMAGE` | [`backups.documentdb_tool_image`](/runtime-settings#data-retention) | `mongo:8.0.13@sha256:cf340b1e5283843c63eb12999922f20c463ae31285f746d30f05dcc21cd1d47c` |
+| `APP_BACKUP_DRILL_ALERT_WINDOW_HOURS` | [`backups.drill_alert_window_hours`](/runtime-settings#data-retention) | `336` |
 | `APP_BACKUP_DRILL_INTERVAL_HOURS` | [`backups.drill_interval_hours`](/runtime-settings#data-retention) | `168` |
 | `APP_BACKUP_DRILL_MAX_CONCURRENT` | [`backups.drill_max_concurrent`](/runtime-settings#data-retention) | `2` |
 | `APP_BACKUP_DRILL_RESERVED_SCHEDULED` | [`backups.drill_reserved_scheduled`](/runtime-settings#data-retention) | `1` |
@@ -1318,6 +1319,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DATABASE_VOLUME_CHOWN_TIMEOUT` | [`databases.volume_chown_timeout`](/runtime-settings#data-retention) | `2m` |
 | `APP_DISK_AUTO_RECLAIM` | [`disk.auto_reclaim`](/runtime-settings#data-retention) | `false` |
 | `APP_DISK_AUTO_RECLAIM_COOLDOWN_MINUTES` | [`disk.auto_reclaim_cooldown_minutes`](/runtime-settings#data-retention) | `60` |
+| `APP_DISK_AUTOPILOT` | [`disk.autopilot`](/runtime-settings#data-retention) | `false` |
+| `APP_DISK_AUTOPILOT_CACHE_MAX_AGE_DAYS` | [`disk.autopilot_cache_max_age_days`](/runtime-settings#data-retention) | `7` |
+| `APP_DISK_AUTOPILOT_COOLDOWN_MINUTES` | [`disk.autopilot_cooldown_minutes`](/runtime-settings#data-retention) | `360` |
+| `APP_DISK_AUTOPILOT_DIGEST_INTERVAL_HOURS` | [`disk.autopilot_digest_interval_hours`](/runtime-settings#data-retention) | `168` |
+| `APP_DISK_AUTOPILOT_MAX_RECLAIM_MB` | [`disk.autopilot_max_reclaim_mb`](/runtime-settings#data-retention) | `5120` |
+| `APP_DISK_AUTOPILOT_THRESHOLD_FREE_PERCENT` | [`disk.autopilot_threshold_free_percent`](/runtime-settings#data-retention) | `12` |
 | `APP_ENV_REVISIONS_KEEP` | [`env.revisions_keep`](/runtime-settings#data-retention) | `20` |
 | `APP_IMAGES_REMOVE_MAX_PER_REQUEST` | [`images.remove_max_per_request`](/runtime-settings#data-retention) | `200` |
 | `APP_NODES_PATCH_RUN_HISTORY` | [`nodes.patch_run_history`](/runtime-settings#data-retention) | `20` |

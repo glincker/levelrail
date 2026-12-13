@@ -44,7 +44,7 @@ Flags:
 
 ## levelrail-cli import adopt
 
-Subcommands: discover, folders, move
+Subcommands: discover, folders, in-place, move
 
 ```
 usage: levelrail-cli import adopt discover [name] [flags]

@@ -9,6 +9,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/bundle"
 )
 
@@ -17,7 +18,11 @@ func main() {
 	arch := flag.String("arch", "amd64,arm64", "comma separated architectures")
 	out := flag.String("out", "images.json", "file to write")
 	flag.Parse()
-	b, err := bundle.BuildImagesIndex(context.Background(), bundle.ExecDocker, *version, strings.Split(*arch, ","))
+	br, err := brand.LoadEmbedded()
+	var b []byte
+	if err == nil {
+		b, err = bundle.BuildImagesIndex(context.Background(), bundle.ExecDocker, br.AgentName(), *version, strings.Split(*arch, ","))
+	}
 	if err == nil {
 		err = os.WriteFile(*out, append(b, '\n'), 0o644) //nolint:gosec // public release file
 	}

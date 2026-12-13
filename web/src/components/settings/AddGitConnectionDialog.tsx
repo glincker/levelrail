@@ -15,6 +15,7 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SecretInput } from '@/components/ui/secret-input'
 import { gitRedirectUri } from '../../lib/gitHost'
+import { presetsFor } from '../../lib/gitPresets'
 import { GitConnectGuide } from './GitConnectGuide'
 import { GitCredentialFields } from './GitCredentialFields'
 import {
@@ -80,17 +81,21 @@ export function AddGitConnectionDialog({
   const [clientSecret, setClientSecret] = useState('')
   const [token, setToken] = useState('')
   const [label, setLabel] = useState('')
+  const [presetId, setPresetId] = useState('')
+  const presets = presetsFor(provider)
+  const preset = presets.find((p) => p.id === presetId)
 
   const tokenAuth =
     provider === 'bitbucket_server' || provider === 'azure_devops'
   const reusing = !tokenAuth && source !== NEW_APP
   const needsInstance = provider !== 'bitbucket'
+  const effectiveInstance = preset ? preset.instanceUrl : instanceUrl
   const canSubmit = tokenAuth
-    ? token.trim() !== '' && instanceUrl.trim() !== ''
+    ? token.trim() !== '' && effectiveInstance.trim() !== ''
     : reusing ||
       (clientId.trim() !== '' &&
         clientSecret.trim() !== '' &&
-        (!needsInstance || instanceUrl.trim() !== ''))
+        (!needsInstance || effectiveInstance.trim() !== ''))
 
   function reset() {
     setSource(NEW_APP)
@@ -99,6 +104,7 @@ export function AddGitConnectionDialog({
     setClientSecret('')
     setToken('')
     setLabel('')
+    setPresetId('')
     create.reset()
     probe.reset()
   }
@@ -109,11 +115,13 @@ export function AddGitConnectionDialog({
         provider,
         label: label.trim() || undefined,
         ...(tokenAuth
-          ? { instance_url: instanceUrl.trim(), token: token.trim() }
+          ? { instance_url: effectiveInstance.trim(), token: token.trim() }
           : reusing
             ? { reuse_connection_id: source }
             : {
-                instance_url: needsInstance ? instanceUrl.trim() : undefined,
+                instance_url: needsInstance
+                  ? effectiveInstance.trim()
+                  : undefined,
                 client_id: clientId.trim(),
                 client_secret: clientSecret,
               }),
@@ -149,7 +157,7 @@ export function AddGitConnectionDialog({
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <BrandTile
-              name={BRAND_MARK[provider]}
+              name={preset ? preset.brand : BRAND_MARK[provider]}
               label={t(`gitConnections.add.title.${provider}`)}
               size="sm"
             />
@@ -211,7 +219,23 @@ export function AddGitConnectionDialog({
           ) : null}
           {reusing ? null : (
             <>
-              {needsInstance ? (
+              {presets.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {presets.map((p) => (
+                    <Button
+                      key={p.id}
+                      type="button"
+                      size="sm"
+                      variant={presetId === p.id ? 'default' : 'outline'}
+                      aria-pressed={presetId === p.id}
+                      onClick={() => setPresetId(presetId === p.id ? '' : p.id)}
+                    >
+                      {p.name}
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
+              {needsInstance && !preset ? (
                 <Field>
                   <FieldLabel htmlFor="git-conn-instance">
                     {t('gitConnections.add.instanceUrl')}
@@ -236,7 +260,7 @@ export function AddGitConnectionDialog({
               {tokenAuth ? null : (
                 <GitConnectGuide
                   provider={provider}
-                  baseUrl={instanceUrl}
+                  baseUrl={effectiveInstance}
                   onUseToken={onUseToken}
                 />
               )}
@@ -270,11 +294,11 @@ export function AddGitConnectionDialog({
               <Button
                 type="button"
                 variant="outline"
-                disabled={instanceUrl.trim() === '' || probe.isPending}
+                disabled={effectiveInstance.trim() === '' || probe.isPending}
                 onClick={() =>
                   probe.mutate({
                     provider,
-                    instance_url: instanceUrl.trim(),
+                    instance_url: effectiveInstance.trim(),
                     token: tokenAuth ? token.trim() || undefined : undefined,
                   })
                 }

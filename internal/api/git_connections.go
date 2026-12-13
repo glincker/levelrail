@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/gitprovider/forgepreset"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -94,7 +95,24 @@ func (rt *Router) gitConnectionResourceFor(ctx context.Context, c store.GitConne
 }
 
 func validGitProvider(p string) bool {
+	if pr, ok := forgepreset.Lookup(p); ok {
+		p = pr.Kind
+	}
 	return slices.Contains(connectionGitProviders, p)
+}
+
+// applyForgePreset maps a preset id such as "codeberg" to its provider kind and
+// fixed instance URL. Any other URL for a preset is refused; non-presets pass through.
+func applyForgePreset(provider, instanceURL string) (string, string, string) {
+	pr, ok := forgepreset.Lookup(provider)
+	if !ok {
+		return provider, instanceURL, ""
+	}
+	given := strings.TrimRight(strings.TrimSpace(instanceURL), "/")
+	if given != "" && !strings.EqualFold(given, pr.InstanceURL) {
+		return "", "", pr.Name + " has a fixed address (" + pr.InstanceURL + "); use provider forgejo for another server"
+	}
+	return pr.Kind, pr.InstanceURL, ""
 }
 
 // handleListGitConnections handles GET /api/v1/git-connections?provider=:
@@ -102,6 +120,9 @@ func validGitProvider(p string) bool {
 // the tier of the repository listings that connections feed.
 func (rt *Router) handleListGitConnections(w http.ResponseWriter, r *http.Request) {
 	provider := r.URL.Query().Get("provider")
+	if pr, ok := forgepreset.Lookup(provider); ok {
+		provider = pr.Kind
+	}
 	if provider != "" && provider != gitProviderGitHub && !validGitProvider(provider) {
 		writeError(w, http.StatusBadRequest, errGitProviderOneOf)
 		return
@@ -163,6 +184,12 @@ func (rt *Router) handleCreateGitConnection(w http.ResponseWriter, r *http.Reque
 	var req createGitConnectionRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	var perr string
+	req.Provider, req.InstanceURL, perr = applyForgePreset(req.Provider, req.InstanceURL)
+	if perr != "" {
+		writeError(w, http.StatusBadRequest, perr)
 		return
 	}
 	adapter, ok := rt.gitAdapter(strings.TrimSpace(req.Provider))

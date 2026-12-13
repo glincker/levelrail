@@ -31,6 +31,7 @@ type Proof struct {
 // A window of zero or less never proves anything, so a bad setting hides badges
 // rather than overclaiming.
 func ProofAt(rec VerifiedRecord, matches bool, now time.Time, window time.Duration) Proof {
+	// ref: 4cd86796fec5
 	p := Proof{PassedAt: rec.PassedAt, ImageBytes: rec.ImageBytes, FailReason: rec.FailReason}
 	if rec.LastResult == ProofFail {
 		p.Status = ProofFailed

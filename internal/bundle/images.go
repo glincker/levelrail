@@ -5,7 +5,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/build/buildkitd"
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/provision"
@@ -14,15 +13,11 @@ import (
 // ImageSet lists every image a host needs for this release and the chosen
 // templates. Each part reuses the registry that already owns its pin: the
 // agent image rule, the BuildKit pin and the template catalog.
-func ImageSet(version string, templateIDs []string) ([]string, error) {
+func ImageSet(agentName, version string, templateIDs []string) ([]string, error) {
 	// ref: 0584b795a1e3
-	b, err := brand.LoadEmbedded()
-	if err != nil {
-		return nil, fmt.Errorf("load brand: %w", err)
-	}
 	refs := map[string]bool{
-		provision.AgentImageRef(b.AgentName(), version): true,
-		buildkitd.DefaultImageRef:                       true,
+		provision.AgentImageRef(agentName, version): true,
+		buildkitd.DefaultImageRef:                   true,
 	}
 	byID := map[string]catalog.Template{}
 	for _, t := range catalog.Templates() {

@@ -11,6 +11,7 @@ import (
 
 // runAdoptInPlace implements "import adopt in-place": plan (default), apply, or export to move back.
 func runAdoptInPlace(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 24e6c82b636d
 	fs := flag.NewFlagSet(prog+" import adopt in-place", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, importAdoptUsage(prog)) }

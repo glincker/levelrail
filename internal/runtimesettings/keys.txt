@@ -214,6 +214,7 @@ backups.browse_max_concurrent
 backups.browse_timeout
 backups.compose_restore_timeout
 backups.documentdb_tool_image
+backups.drill_alert_window_hours
 backups.drill_interval_hours
 backups.drill_max_concurrent
 backups.drill_reserved_scheduled
@@ -589,6 +590,12 @@ deploys.worker_stable_seconds
 desktop.session_ttl
 disk.auto_reclaim
 disk.auto_reclaim_cooldown_minutes
+disk.autopilot
+disk.autopilot_cache_max_age_days
+disk.autopilot_cooldown_minutes
+disk.autopilot_digest_interval_hours
+disk.autopilot_max_reclaim_mb
+disk.autopilot_threshold_free_percent
 disk.critical_free_mb
 disk.forecast_min_days
 disk.forecast_window_days
