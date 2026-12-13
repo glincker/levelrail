@@ -115,9 +115,8 @@ func (rt *Router) handlePutProjectPipeline(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "name must be 1-64 characters: letters, digits, dash, underscore")
 		return
 	}
-	var req pipelineSaveRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[pipelineSaveRequest](w, r, pipelineBodyLimit)
+	if !ok {
 		return
 	}
 	if _, issues := pipeline.Validate([]byte(req.YAML)); len(issues) > 0 {
@@ -162,8 +161,11 @@ func (rt *Router) handleApplyProjectPipeline(w http.ResponseWriter, r *http.Requ
 	if !ok || !rt.pipelinesReady(w) {
 		return
 	}
-	var body applyProjectPipelineRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&body); err != nil || body.App == "" {
+	body, ok := decodeJSON[applyProjectPipelineRequest](w, r, pipelineBodyLimit, decodeMessage("app is required"))
+	if !ok {
+		return
+	}
+	if body.App == "" {
 		writeError(w, http.StatusBadRequest, "app is required")
 		return
 	}
@@ -227,9 +229,8 @@ func (rt *Router) handleApplyProjectPipeline(w http.ResponseWriter, r *http.Requ
 // handlePipelineGraph returns the jobs and needs edges of a definition for the
 // read-only graph. Nothing is saved.
 func (rt *Router) handlePipelineGraph(w http.ResponseWriter, r *http.Request) {
-	var req pipelineSaveRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[pipelineSaveRequest](w, r, pipelineBodyLimit)
+	if !ok {
 		return
 	}
 	def, issues := pipeline.Validate([]byte(req.YAML))

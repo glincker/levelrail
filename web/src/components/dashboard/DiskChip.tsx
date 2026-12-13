@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { HardDriveGlassIcon } from '@thesvg/ui-react'
+import { BlockStorageGlassIcon } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import { TONE } from '@/components/kit/tone'
 import { useDockerHealthPoll } from '../../queries/systemStatus'
@@ -42,7 +42,7 @@ export function DiskChip() {
         tone.text,
       )}
     >
-      <HardDriveGlassIcon aria-hidden="true" size="1.2em" />
+      <BlockStorageGlassIcon aria-hidden="true" size="1.2em" />
       {t('disk.chip.label', { percent: Math.round(disk.usedPercent) })}
     </Link>
   )

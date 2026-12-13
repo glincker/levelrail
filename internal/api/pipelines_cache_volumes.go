@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -56,7 +55,10 @@ func (rt *Router) handleListPipelineCacheVolumes(w http.ResponseWriter, r *http.
 }
 
 // handlePrunePipelineCacheVolumes evicts old unused job cache volumes down to the cap.
-//
+type pruneCacheVolumesBody struct {
+	DryRun *bool `json:"dry_run"`
+}
+
 // handlePrunePipelineCacheVolumes handles POST /api/v1/pipelines/cache-volumes/prune.
 // A body without dry_run is a dry run, so nothing is removed by accident.
 func (rt *Router) handlePrunePipelineCacheVolumes(w http.ResponseWriter, r *http.Request) {
@@ -64,12 +66,10 @@ func (rt *Router) handlePrunePipelineCacheVolumes(w http.ResponseWriter, r *http
 		writeError(w, http.StatusNotImplemented, "pipelines are not configured")
 		return
 	}
-	body := struct {
-		DryRun *bool `json:"dry_run"`
-	}{}
+	var body pruneCacheVolumesBody
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid JSON body")
+		var ok bool
+		if body, ok = decodeJSON[pruneCacheVolumesBody](w, r, 1<<10, decodeMessage("invalid JSON body")); !ok {
 			return
 		}
 	}

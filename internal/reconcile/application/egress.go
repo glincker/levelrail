@@ -299,8 +299,10 @@ func (c *Controller) appendEgressCondition(ctx context.Context, result reconcile
 // egressBootScript's own doc comment for the resulting, documented,
 // unrestricted-egress startup window this ordering can't avoid).
 func (c *Controller) reconcileEgress(ctx context.Context, targets []string, desired *store.DesiredService) reconcile.Condition {
-	// An app recreated earlier in this pass must be re-read, or the sidecar keeps the old container id.
-	c.invalidateSnapshot()
+	// An allowlisted app recreated earlier in this pass must be re-read, or the sidecar keeps the old container id.
+	if desired.Egress != nil && desired.Egress.Mode == store.EgressModeAllowlist {
+		c.invalidateSnapshot()
+	}
 	existing, err := c.egressSidecars(ctx)
 	if err != nil {
 		return egressNotReady("PolicyApplyFailed", err)

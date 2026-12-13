@@ -86,7 +86,7 @@ describe('GitBotIdentityCard', () => {
     const user = userEvent.setup()
     renderCard()
 
-    const name = (await screen.findAllByLabelText('Name'))[0]
+    const name = (await screen.findAllByLabelText('Name'))[0] as HTMLElement
     await user.clear(name)
     await user.type(name, 'Acme Bot')
     expect(screen.getByRole('button', { name: 'Add' })).toHaveProperty(
@@ -95,17 +95,17 @@ describe('GitBotIdentityCard', () => {
     )
     await user.type(screen.getByLabelText('Repository'), 'acme/web')
     const names = screen.getAllByLabelText('Name')
-    await user.type(names[1], 'Web Bot')
+    await user.type(names[1] as HTMLElement, 'Web Bot')
     const emails = screen.getAllByLabelText('Email')
-    await user.type(emails[1], 'web@acme.test')
+    await user.type(emails[1] as HTMLElement, 'web@acme.test')
     await user.click(screen.getByRole('button', { name: 'Add' }))
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     await waitFor(() => expect(puts).toHaveLength(2))
-    expect(puts[0].url).toContain('git.author_name')
-    expect(JSON.parse(puts[0].body)).toEqual({ value: 'Acme Bot' })
-    expect(puts[1].url).toContain('git.author_overrides')
-    expect(JSON.parse(puts[1].body)).toEqual({
+    expect(puts[0]?.url).toContain('git.author_name')
+    expect(JSON.parse(puts[0]?.body ?? '')).toEqual({ value: 'Acme Bot' })
+    expect(puts[1]?.url).toContain('git.author_overrides')
+    expect(JSON.parse(puts[1]?.body ?? '')).toEqual({
       value: ['acme/web=Web Bot <web@acme.test>'],
     })
   })

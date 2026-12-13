@@ -36,7 +36,7 @@ func TestDropBrokeredSecretsRemovesOverlap(t *testing.T) {
 	c := &Controller{serviceName: "web"}
 	WithCredentialBroker(fakeBrokerSrc{{Name: "a", SecretName: "TOKEN", KeyEnv: "OTHER"}}, func(context.Context) (string, int) { return "", 1 })(c)
 	env := map[string]string{"TOKEN": "real", "KEEP": "x"}
-	c.dropBrokeredSecrets(context.Background(), env, &store.DesiredService{SecretEnv: []store.SecretEnvRef{{Name: "TOKEN"}}})
+	_ = c.dropBrokeredSecrets(context.Background(), env, &store.DesiredService{SecretEnv: []store.SecretEnvRef{{Name: "TOKEN"}}})
 	if _, ok := env["TOKEN"]; ok || env["KEEP"] != "x" {
 		t.Errorf("env = %v", env)
 	}

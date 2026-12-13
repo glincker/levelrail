@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -80,9 +79,8 @@ func (rt *Router) handleSetAppBroker(w http.ResponseWriter, r *http.Request) {
 	if refuseReservedApp(w, app) {
 		return
 	}
-	var req brokerResource
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[brokerResource](w, r, 1<<16)
+	if !ok {
 		return
 	}
 	if !credbroker.NameRe.MatchString(req.Name) {
