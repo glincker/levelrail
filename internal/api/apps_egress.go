@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -100,8 +101,31 @@ func (rt *Router) handleSetAppEgressPolicy(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	rt.auditEgressPolicy(r, name, "egress_policy.set", policy)
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusOK, egressPolicyResourceFrom(name, policy))
+}
+
+// auditEgressPolicy names who changed where an app may connect, with host:port entries only.
+func (rt *Router) auditEgressPolicy(r *http.Request, app, action string, policy *store.ServiceEgressPolicy) {
+	ptype, pid, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		rt.logger.Warn("api: audit egress policy: resolve caller failed", slog.String("name", app), slog.String("error", err.Error()))
+		return
+	}
+	hosts := "unrestricted"
+	if policy != nil {
+		parts := make([]string, len(policy.Allow))
+		for i, a := range policy.Allow {
+			parts[i] = a.Host + ":" + strconv.Itoa(a.Port)
+			if a.PortEnd > a.Port {
+				parts[i] += "-" + strconv.Itoa(a.PortEnd)
+			}
+		}
+		hosts = strings.Join(parts, ",")
+	}
+	rt.auditSignIn(r.Context(), r, signInActor{kind: ptype, id: pid, name: pid}, action,
+		"/api/v1/apps/"+app+"/egress-policy allow="+hosts, http.StatusOK)
 }
 
 // checkEgressPolicy validates a requested policy and returns it, or the reason it is refused.
@@ -155,6 +179,7 @@ func (rt *Router) handleClearAppEgressPolicy(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	rt.auditEgressPolicy(r, name, "egress_policy.cleared", nil)
 	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)
 }

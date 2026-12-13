@@ -357,6 +357,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsBadge(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "broker":
 		return runAppsBroker(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "agent-safe":
+		return runAppsAgentSafe(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "egress":
 		return runAppsEgress(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "kafka":
@@ -560,6 +562,7 @@ func appsUsage(prog string) string {
   %[1]s apps alert-history|buckets|badge <name> [flags]   read the app's alert history, bound buckets or badge settings
   %[1]s apps broker <verb> [flags]        list/set/remove an app's credential broker routes
   %[1]s apps egress <verb> [flags]        get/set/clear an app's outbound network allowlist
+  %[1]s apps agent-safe <name> [flags]    allowlist plus credential broker for an AI agent, in one step
   %[1]s apps kafka <name> [flags]         topics and consumer group lag of a Kafka cluster app
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes
   %[1]s apps containers <name> [flags]    per replica container: state, image, ports, usage
