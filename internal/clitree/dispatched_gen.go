@@ -129,6 +129,7 @@ var DispatchedVerbs = []string{
 	"builds",
 	"builtin",
 	"bulk",
+	"bundle",
 	"bundles",
 	"bypass",
 	"cache",

@@ -651,6 +651,7 @@
               "security",
               "threat-model",
               "verify-a-release",
+              "offline-install",
               "docker-access",
               "compared-with-other-approaches",
               "comparison",

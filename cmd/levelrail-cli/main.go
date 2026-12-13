@@ -147,6 +147,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runVM(prog, args[1:], stdout, stderr, lookupEnv)
 	case "ports":
 		return runPorts(prog, args[1:], stdout, stderr, lookupEnv)
+	case "bundle":
+		return runBundle(prog, args[1:], stdout, stderr, lookupEnv)
 	case "launchd":
 		return runLaunchd(prog, args[1:], stdout, stderr, lookupEnv)
 	case "builders":

@@ -25,6 +25,7 @@ var Tree = map[string]*Node{
 	"vm":               {Subs: map[string]*Node{"init": nil, "start": nil, "recreate": nil, "login": nil, "stop": nil, "status": nil, "logs": nil, "shell": nil, "set": nil, "share": {Subs: map[string]*Node{"add": nil, "rm": nil, "list": nil}}, "export": nil, "reset": nil, "upgrade": nil, "uninstall": nil, "destroy": nil, "token": nil, "docker-context": nil, "recheck": nil, "watch": nil}},
 	"builders":         {Subs: map[string]*Node{"list": nil, "add": nil, "show": nil, "pause": nil, "resume": nil, "test": nil, "remove": nil}},
 	"builder":          {Subs: map[string]*Node{"join": nil, "start": nil, "stop": nil, "status": nil, "doctor": nil, "logout": nil}},
+	"bundle":           {Subs: map[string]*Node{"create": nil, "verify": nil, "apply": nil, "push": nil}},
 	"login":            nil,
 	"whoami":           nil,
 	"status-reasons":   nil,

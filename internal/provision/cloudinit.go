@@ -155,3 +155,9 @@ func indentBlock(s string) string {
 	}
 	return strings.Join(lines, "\n")
 }
+
+// AgentImageRef is the default agent image for a release, the one a bundle
+// pins so an offline host starts the agent without a pull.
+func AgentImageRef(agentName, version string) string {
+	return CloudInitParams{AgentName: agentName, AgentVersion: version}.agentImage()
+}

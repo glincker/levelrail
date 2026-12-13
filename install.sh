@@ -105,6 +105,10 @@
 #   LEVELRAIL_REGISTRY_MIRROR  registry host[/path] prefix, e.g. m.daocloud.io.
 #                            Seeds the registry.mirror_prefix runtime setting
 #                            through APP_REGISTRY_MIRROR_PREFIX in the drop-in
+#   --bundle FILE            install from an offline bundle made by
+#                            levelrail bundle create. No network is used and
+#                            every file is verified before an image is loaded.
+#   LEVELRAIL_BUNDLE_MAX_BYTES  largest bundle accepted (default 64 GiB)
 #   LEVELRAIL_INSTALL_CLI    0 skips installing levelrail-cli to /usr/local/bin
 #                            (default: installed from the same release)
 #   LEVELRAIL_PUBLIC_IP      skip public IP discovery
@@ -296,6 +300,7 @@ Usage: install.sh [install|check|upgrade|retain|install-cosign|uninstall|protect
   --no-swap  never offer swap (also LEVELRAIL_SWAP=0)
   --yes      accepted for scripts. The only prompt is the swap offer, and --yes does not answer it
   --no-cosign  do not install cosign (checksum-only verification)
+  --bundle   FILE: install from an offline bundle (levelrail bundle create), no network
   --email    with --domain: enable HTTPS (staging first) once healthy, DNS and
              ports 80/443 pass; otherwise print what failed and the next command
   --profile  minimal, standard (default) or suite: which optional subsystems start
@@ -317,11 +322,16 @@ DRY_RUN=0
 TEMPLATE_ID="${LEVELRAIL_TEMPLATE:-}"
 FORCE=0
 PURGE=0
+BUNDLE_FILE=""
+BUNDLE_DIR=""
+BUNDLE_VERSION=""
+BUNDLE_SIG_OK=0
+OFFLINE=0
 while [ "$#" -gt 0 ]; do
 	arg="$1"
 	shift
 	case "$arg" in
-	--http-port | --https-port | --domain | --email | --profile | --runtime | --template)
+	--http-port | --https-port | --domain | --email | --profile | --runtime | --template | --bundle)
 		[ "$#" -gt 0 ] || fatal "$arg needs a value"
 		arg="$arg=$1"
 		shift
@@ -352,6 +362,10 @@ while [ "$#" -gt 0 ]; do
 		;;
 	--domain=*) DOMAIN_HINT="${arg#*=}" ;;
 	--template=*) TEMPLATE_ID="${arg#*=}" ;;
+	--bundle=*)
+		BUNDLE_FILE="${arg#*=}"
+		OFFLINE=1
+		;;
 	--email=*) EMAIL_HINT="${arg#*=}" ;;
 	--runtime=*)
 		RUNTIME_CHOICE="${arg#*=}"
@@ -447,6 +461,129 @@ esac
 case "${LEVELRAIL_VERSION:-}" in
 *[!A-Za-z0-9._+-]*) fatal "LEVELRAIL_VERSION may only contain letters, digits, dot, dash, plus and underscore" ;;
 esac
+
+# bundle_arch maps uname to the bundle's architecture names.
+bundle_arch() {
+	case "$(uname -m)" in
+	x86_64 | amd64) printf amd64 ;;
+	aarch64 | arm64) printf arm64 ;;
+	esac
+}
+
+# bundle_open verifies the whole bundle before anything is loaded or installed:
+# entry types and paths, manifest sha256 of every file, no extra files,
+# checksums.txt for the binaries and install.sh, then the signature.
+bundle_open() {
+	[ -f "$BUNDLE_FILE" ] || fatal "bundle not found: $BUNDLE_FILE"
+	command -v tar >/dev/null 2>&1 || fatal "tar is required to open the bundle"
+	command -v sha256sum >/dev/null 2>&1 || fatal "sha256sum is required to verify the bundle"
+	b_max="${LEVELRAIL_BUNDLE_MAX_BYTES:-68719476736}"
+	b_size="$(wc -c <"$BUNDLE_FILE" | tr -d ' ')"
+	[ "$b_size" -le "$b_max" ] || fatal "bundle is ${b_size} bytes, over LEVELRAIL_BUNDLE_MAX_BYTES (${b_max})"
+	log "Bundle sha256: $(sha256sum "$BUNDLE_FILE" | awk '{ print $1 }') (compare it with the value printed by levelrail bundle create)"
+	b_list="$(tar -tvf "$BUNDLE_FILE" 2>/dev/null)" || fatal "cannot read ${BUNDLE_FILE} as a tar archive"
+	printf '%s\n' "$b_list" | awk 'substr($0, 1, 1) != "-" { bad = 1 } END { exit bad }' ||
+		fatal "bundle holds an entry that is not a plain file (directory, link or device), refusing it"
+	tar -tf "$BUNDLE_FILE" | awk '/^\// || /(^|\/)\.\.(\/|$)/ { bad = 1 } END { exit bad }' ||
+		fatal "bundle holds an unsafe path (absolute or ..), refusing it"
+	b_total="$(printf '%s\n' "$b_list" | awk '{ s += $3 } END { print s + 0 }')"
+	[ "$b_total" -le "$b_max" ] || fatal "bundle content is ${b_total} bytes, over LEVELRAIL_BUNDLE_MAX_BYTES (${b_max})"
+	BUNDLE_DIR="$(mktemp -d)"
+	trap 'rm -rf "${BUNDLE_DIR:-}"' EXIT
+	tar -xf "$BUNDLE_FILE" -C "$BUNDLE_DIR" || fatal "could not extract ${BUNDLE_FILE}"
+	[ -f "$BUNDLE_DIR/manifest.json" ] || fatal "bundle has no manifest.json"
+	b_sums="$(awk -F'"' '/^ *"(path|file)":/ { p = $4 } /^ *"sha256":/ && p != "" { print $4 "  " p; p = "" }' "$BUNDLE_DIR/manifest.json")"
+	[ -n "$b_sums" ] || fatal "bundle manifest lists no files"
+	b_bad="$(printf '%s\n' "$b_sums" | (cd "$BUNDLE_DIR" && sha256sum -c 2>&1) | grep -v ': OK$' || true)"
+	[ -z "$b_bad" ] || fatal "bundle verification failed (sha256 mismatch or missing file), nothing was loaded or installed:
+${b_bad}"
+	(cd "$BUNDLE_DIR" && find . -type f | sed 's|^\./||' | sort) >"$BUNDLE_DIR/.found"
+	{
+		printf '%s\n' "$b_sums" | awk '{ print $2 }'
+		echo manifest.json
+	} | sort >"$BUNDLE_DIR/.listed"
+	b_extra="$(comm -13 "$BUNDLE_DIR/.listed" "$BUNDLE_DIR/.found" | grep -v '^\.\(found\|listed\)$' || true)"
+	rm -f "$BUNDLE_DIR/.found" "$BUNDLE_DIR/.listed"
+	[ -z "$b_extra" ] || fatal "bundle holds files its manifest does not list: ${b_extra}"
+	BUNDLE_VERSION="$(awk -F'"' '/^  "version":/ { print $4 }' "$BUNDLE_DIR/manifest.json")"
+	case "$BUNDLE_VERSION" in
+	"" | *[!A-Za-z0-9._+-]*) fatal "bundle manifest has no valid version" ;;
+	esac
+	b_arch="$(bundle_arch)"
+	[ -n "$b_arch" ] && [ -f "$BUNDLE_DIR/bin/levelrail-linux-${b_arch}" ] ||
+		fatal "this bundle has no binary for $(uname -m). Create it with --arch for this host."
+	[ -f "$BUNDLE_DIR/checksums.txt" ] || fatal "bundle has no checksums.txt"
+	for b_file in "$BUNDLE_DIR"/bin/* "$BUNDLE_DIR/install.sh"; do
+		b_name="$(basename "$b_file")"
+		b_want="$(awk -v n="$b_name" '$2 == n || $2 == "*" n { print $1 }' "$BUNDLE_DIR/checksums.txt")"
+		[ -n "$b_want" ] || fatal "${b_name} is not listed in the bundle's checksums.txt"
+		[ "$(sha256sum "$b_file" | awk '{ print $1 }')" = "$b_want" ] || fatal "${b_name} does not match the bundle's checksums.txt"
+	done
+	bundle_signature
+	log "Bundle ${BUNDLE_VERSION} verified."
+}
+
+# bundle_signature never skips quietly: cosign verifies the signed checksums
+# when present, otherwise it says plainly that nothing was checked.
+bundle_signature() {
+	b_sig="$BUNDLE_DIR/checksums.txt.sigstore.json"
+	b_help="Verify it on a connected machine: cosign verify-blob --bundle checksums.txt.sigstore.json --certificate-identity-regexp '${COSIGN_IDENTITY_REGEXP}' --certificate-oidc-issuer ${COSIGN_OIDC_ISSUER} checksums.txt"
+	if [ "$VERIFY_MODE" = "off" ]; then
+		warn "SIGNATURE NOT VERIFIED: APP_INSTALL_VERIFY=off. ${b_help}"
+		return 0
+	fi
+	if [ ! -f "$b_sig" ]; then
+		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but the bundle carries no signature bundle"
+		warn "SIGNATURE NOT VERIFIED: the bundle carries no signature bundle, so only the checksums were compared. ${b_help}"
+		return 0
+	fi
+	if ! command -v cosign >/dev/null 2>&1; then
+		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but cosign is not installed"
+		warn "SIGNATURE NOT VERIFIED: cosign is not installed on this host. ${b_help}"
+		return 0
+	fi
+	cosign verify-blob --bundle "$b_sig" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
+		--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$BUNDLE_DIR/checksums.txt" >/dev/null 2>&1 ||
+		fatal "cosign could not verify the bundle signature (an offline host needs a cached Sigstore trust root), refusing to install. ${b_help} Set APP_INSTALL_VERIFY=off to accept the checksums only."
+	BUNDLE_SIG_OK=1
+	log "Signature verified (cosign, keyless)."
+}
+
+# bundle_image_id mirrors the Go side: sha256 of the comma joined layer ids.
+bundle_image_id() {
+	b_layers="$("$1" image inspect --format '{{json .RootFS.Layers}}' "$2" 2>/dev/null | tr -d '[]" \n')" || return 1
+	[ -n "$b_layers" ] || return 1
+	printf 'sha256:%s' "$(printf '%s' "$b_layers" | sha256sum | awk '{ print $1 }')"
+}
+
+# bundle_install_binary loads the images for this architecture, checks each
+# against the manifest id, then copies the verified binary into place.
+bundle_install_binary() {
+	b_dest="$1"
+	b_arch="$(bundle_arch)"
+	b_ctr=docker
+	[ "$RUNTIME" != "podman" ] || b_ctr=podman
+	command -v "$b_ctr" >/dev/null 2>&1 ||
+		fatal "${b_ctr} is not installed and an offline install cannot download it. Install it first, then run again."
+	b_images="$(awk -F'"' '/^ *"ref":/ { r = $4 } /^ *"arch":/ { a = $4 } /^ *"id":/ { i = $4 } /^ *"file":/ { print r, a, i, $4 }' "$BUNDLE_DIR/manifest.json")"
+	b_loaded=0
+	while read -r b_ref b_a b_id b_f; do
+		[ "$b_a" = "$b_arch" ] || continue
+		log "Loading ${b_ref}..."
+		"$b_ctr" load -i "$BUNDLE_DIR/$b_f" >/dev/null || fatal "${b_ctr} load failed for ${b_f}"
+		[ "$(bundle_image_id "$b_ctr" "$b_ref")" = "$b_id" ] || fatal "image ${b_ref} loaded with a different id than the manifest pins"
+		b_loaded=$((b_loaded + 1))
+	done <<EOF_IMAGES
+$b_images
+EOF_IMAGES
+	[ "$b_loaded" -gt 0 ] || fatal "the bundle holds no images for ${b_arch}"
+	cp "$BUNDLE_DIR/bin/levelrail-linux-${b_arch}" "$b_dest"
+	VERSION="$BUNDLE_VERSION"
+	[ "$BUNDLE_SIG_OK" -eq 0 ] || write_signature_pin
+}
+
+# Verified before the root check on purpose: nothing below runs on a bad bundle.
+[ -z "$BUNDLE_FILE" ] || bundle_open
 
 # A dry run only prints, so it never needs root.
 NEED_ROOT=1
@@ -1019,6 +1156,7 @@ ensure_runtime() {
 
 ensure_docker() {
 	if ! command -v docker >/dev/null 2>&1; then
+		[ "$OFFLINE" -eq 0 ] || fatal "docker is not installed and an offline install cannot download it. Install Docker first, then run again."
 		log "Installing Docker via get.docker.com..."
 		curl -fsSL --proto "$HTTPS_ONLY" --tlsv1.2 --connect-timeout 10 --max-time 120 https://get.docker.com | sh -s -- ${DOCKER_MIRROR:+--mirror "$DOCKER_MIRROR"}
 	fi
@@ -1028,6 +1166,10 @@ ensure_docker() {
 SAME_BINARY=0
 fetch_binary() {
 	dest="$1"
+	if [ -n "$BUNDLE_FILE" ]; then
+		bundle_install_binary "$dest"
+		return
+	fi
 	if [ -n "${LEVELRAIL_BINARY_FILE:-}" ]; then
 		[ -f "$LEVELRAIL_BINARY_FILE" ] || fatal "LEVELRAIL_BINARY_FILE not found: $LEVELRAIL_BINARY_FILE"
 		log "Using local binary ${LEVELRAIL_BINARY_FILE}."
@@ -1304,6 +1446,7 @@ engine_download() {
 # install_engine fetches the optional decision engine pinned for this release,
 # best effort: any failure keeps what was there and the install continues.
 install_engine() {
+	[ "$OFFLINE" -eq 0 ] || return 0
 	ev="${LEVELRAIL_ENGINE_VERSION:-}"
 	if [ -z "$ev" ]; then
 		ev="$(curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 20 \
@@ -1361,7 +1504,7 @@ restore_engine() {
 
 install_binary() {
 	tmp_dir="$(mktemp -d)"
-	trap 'rm -rf "$tmp_dir"' EXIT
+	trap 'rm -rf "$tmp_dir" "${BUNDLE_DIR:-}"' EXIT
 	fetch_binary "$tmp_dir/$BINARY_NAME"
 	[ "$SAME_BINARY" -eq 1 ] || check_schema_compat "$tmp_dir/$BINARY_NAME"
 	mkdir -p "$INSTALL_DIR"
@@ -1570,6 +1713,8 @@ write_dropin() {
 		[ -z "$SERVER_PROFILE" ] || printf 'Environment=APP_SERVER_PROFILE=%s\n' "$SERVER_PROFILE"
 		[ -z "$REGISTRY_MIRROR" ] || printf 'Environment=APP_REGISTRY_MIRROR_PREFIX=%s\n' "$REGISTRY_MIRROR"
 		[ "$RUNTIME" != "podman" ] || printf 'Environment=APP_CONTAINER_RUNTIME_SOCKET=%s\n' "$PODMAN_SOCKET"
+		# An offline host must not wait on the remote database catalog or poll for updates.
+		[ "$OFFLINE" -eq 0 ] || printf 'Environment=APP_DB_CATALOG_REMOTE=off\nEnvironment=APP_UPDATE_CHECK_INTERVAL=%s\n' "${LEVELRAIL_OFFLINE_UPDATE_CHECK_INTERVAL:-8760h}"
 	} >"$DROPIN_PATH"
 }
 
@@ -1579,7 +1724,7 @@ ensure_dropin() {
 	if [ -f "$DROPIN_PATH" ] && [ "$HTTP_PORT_PINNED" -eq 0 ] && [ "$HTTPS_PORT_PINNED" -eq 0 ] &&
 		[ "$DASHBOARD_PORT_PINNED" -eq 0 ] && [ "$PUBLIC_HOST_PINNED" -eq 0 ] && [ "$COEXIST" -eq 0 ] &&
 		[ "$PROFILE_PINNED" -eq 0 ] && [ "$SETTINGS_CHANGED" -eq 0 ] && [ "$RUNTIME_PINNED" -eq 0 ] &&
-		[ "$REGISTRY_MIRROR_PINNED" -eq 0 ]; then
+		[ "$REGISTRY_MIRROR_PINNED" -eq 0 ] && [ "$OFFLINE" -eq 0 ]; then
 		return 0
 	fi
 	write_dropin
@@ -1688,6 +1833,7 @@ rollback_failed_upgrade() {
 }
 
 discover_public_ip() {
+	[ "$OFFLINE" -eq 0 ] || return 0
 	PUBLIC_IP="${LEVELRAIL_PUBLIC_IP:-}"
 	[ -z "$PUBLIC_IP" ] || return 0
 	case "$PUBLIC_HOST" in
@@ -1721,7 +1867,7 @@ start_temp_listener() {
 	# An empty directory keeps the probe listener from exposing the working directory.
 	TEMP_DIR="$(mktemp -d)" || return 1
 	mkdir -p "$TEMP_DIR/empty"
-	trap 'stop_temp_listener; rm -rf "${tmp_dir:-}"' EXIT
+	trap 'stop_temp_listener; rm -rf "${tmp_dir:-}" "${BUNDLE_DIR:-}"' EXIT
 	timeout 20 python3 -m http.server "$1" --bind 0.0.0.0 --directory "$TEMP_DIR/empty" >/dev/null 2>&1 &
 	TEMP_PID=$!
 	tries=0
@@ -1750,6 +1896,7 @@ stop_temp_listener() {
 # ACME server would. Curl exit 7 (refused) or 28 (timeout) means blocked;
 # anything else, TLS errors included, proves the TCP port is reachable.
 reachability_test() {
+	[ "$OFFLINE" -eq 0 ] || return 0
 	[ "${LEVELRAIL_SKIP_REACHABILITY:-0}" != "1" ] || return 0
 	if [ "$HTTP_PORT" != "80" ] || [ "$HTTPS_PORT" != "443" ]; then
 		log "Ingress is on ${HTTP_PORT}/${HTTPS_PORT}, not 80/443, so automatic ACME TLS is already off; skipping the reachability test."
@@ -1810,6 +1957,7 @@ print_cloud_rules() {
 # check passes. A failed check prints why and the command to run by hand; it
 # never retries and never fails the install.
 enable_https_after_healthy() {
+	[ "$OFFLINE" -eq 0 ] || return 0
 	[ -n "$DOMAIN_HINT" ] && [ -n "$EMAIL_HINT" ] || return 0
 	base="sudo APP_DATA_DIR=${DATA_DIR} ${BIN_PATH} enable-https --domain ${DOMAIN_HINT} --email ${EMAIL_HINT}"
 	problems=""
@@ -2218,6 +2366,10 @@ fetch_cli_script() {
 install_cli() {
 	cli_hint="download ${CLI_INSTALLER_URL}, verify it against checksums.txt, then run sudo sh install-cli.sh"
 	[ "${LEVELRAIL_INSTALL_CLI:-1}" != "0" ] || return 0
+	if [ "$OFFLINE" -eq 1 ]; then
+		log "Offline install: levelrail-cli is not downloaded. Install it from a connected machine."
+		return 0
+	fi
 	if [ -n "${LEVELRAIL_BINARY_FILE:-}${LEVELRAIL_BINARY_URL:-}" ]; then
 		# A local-binary install skips the CLI download; say so only when none is present.
 		if command -v levelrail-cli >/dev/null 2>&1; then
@@ -2402,7 +2554,7 @@ do_retain() {
 	detect_arch
 	[ -n "$GOARCH" ] || fatal "unsupported architecture: $(uname -m)"
 	tmp_dir="$(mktemp -d)"
-	trap 'rm -rf "$tmp_dir"' EXIT
+	trap 'rm -rf "$tmp_dir" "${BUNDLE_DIR:-}"' EXIT
 	fetch_binary "$tmp_dir/$BINARY_NAME"
 	schema=-1
 	probed="$(binary_schema "$tmp_dir/$BINARY_NAME")"
