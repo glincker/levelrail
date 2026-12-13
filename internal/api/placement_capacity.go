@@ -128,9 +128,19 @@ func (rt *Router) candidatesFrom(ctx context.Context, inv placementInventory) ([
 			ID: n.ID, Name: n.Name, Labels: nodeLabels, Schedulable: n.Schedulable && rt.nodeBlockReason(ctx, n.ID) == "",
 			Online: n.Status == store.NodeStatusOnline, RelayOnly: roles[n.ID] == store.NodeRoleClusterAgent, Load: load,
 			Capacity: rt.usableCapacity(ctx, n.ID), Requested: requested, Taints: toPlacementTaints(taints[n.ID]),
+			Unreachable: !rt.hasTrafficPath(ctx, n.ID),
 		})
 	}
 	return out, nil
+}
+
+// hasTrafficPath is the reachability fact the placement decider filters on: local, tunneled or a usable mesh path.
+func (rt *Router) hasTrafficPath(ctx context.Context, nodeID string) bool {
+	if rt.meshPaths == nil || rt.isLocalNode(nodeID) || rt.viaAgentTunnel(nodeID) {
+		return true
+	}
+	path, err := rt.meshPaths.Path(ctx, nodeID)
+	return err == nil && (path.Local || path.Usable)
 }
 
 // withDomainLabels fills region, provider and zone from the node row unless

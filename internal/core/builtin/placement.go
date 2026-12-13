@@ -37,8 +37,11 @@ func (engine) Check(_ context.Context, r api.PlaceRequest) (api.Evaluation, erro
 	if len(cands) != 1 {
 		return api.Evaluation{}, errors.New("check takes exactly one candidate")
 	}
-	reason := placement.Filter(cands[0], req)
-	return api.Evaluation{NodeID: cands[0].ID, Eligible: reason == "", Reason: reason}, nil
+	// An explicit target is the operator's choice, so a missing traffic path warns elsewhere instead of refusing.
+	c := cands[0]
+	c.Unreachable = false
+	reason := placement.Filter(c, req)
+	return api.Evaluation{NodeID: c.ID, Eligible: reason == "", Reason: reason}, nil
 }
 
 func (e engine) Simulate(ctx context.Context, r api.SimRequest) (api.SimResult, error) {

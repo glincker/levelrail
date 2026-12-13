@@ -2796,18 +2796,20 @@ func (x *ScaleInCandidate) GetReason() string {
 }
 
 type Candidate struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NodeId        string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Labels        map[string]string      `protobuf:"bytes,3,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Schedulable   bool                   `protobuf:"varint,4,opt,name=schedulable,proto3" json:"schedulable,omitempty"`
-	Online        bool                   `protobuf:"varint,5,opt,name=online,proto3" json:"online,omitempty"`
-	RelayOnly     bool                   `protobuf:"varint,6,opt,name=relay_only,json=relayOnly,proto3" json:"relay_only,omitempty"`
-	Load          int64                  `protobuf:"varint,7,opt,name=load,proto3" json:"load,omitempty"`
-	Capacity      *PlaceCapacity         `protobuf:"bytes,8,opt,name=capacity,proto3" json:"capacity,omitempty"`
-	Requested     *PlaceResources        `protobuf:"bytes,9,opt,name=requested,proto3" json:"requested,omitempty"`
-	Taints        []*PlaceTaint          `protobuf:"bytes,10,rep,name=taints,proto3" json:"taints,omitempty"`
-	Workloads     []*LabelSet            `protobuf:"bytes,11,rep,name=workloads,proto3" json:"workloads,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	NodeId      string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	Name        string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Labels      map[string]string      `protobuf:"bytes,3,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Schedulable bool                   `protobuf:"varint,4,opt,name=schedulable,proto3" json:"schedulable,omitempty"`
+	Online      bool                   `protobuf:"varint,5,opt,name=online,proto3" json:"online,omitempty"`
+	RelayOnly   bool                   `protobuf:"varint,6,opt,name=relay_only,json=relayOnly,proto3" json:"relay_only,omitempty"`
+	Load        int64                  `protobuf:"varint,7,opt,name=load,proto3" json:"load,omitempty"`
+	Capacity    *PlaceCapacity         `protobuf:"bytes,8,opt,name=capacity,proto3" json:"capacity,omitempty"`
+	Requested   *PlaceResources        `protobuf:"bytes,9,opt,name=requested,proto3" json:"requested,omitempty"`
+	Taints      []*PlaceTaint          `protobuf:"bytes,10,rep,name=taints,proto3" json:"taints,omitempty"`
+	Workloads   []*LabelSet            `protobuf:"bytes,11,rep,name=workloads,proto3" json:"workloads,omitempty"`
+	// unreachable marks a node the control plane cannot route traffic to; older engines ignore it.
+	Unreachable   bool `protobuf:"varint,12,opt,name=unreachable,proto3" json:"unreachable,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2917,6 +2919,13 @@ func (x *Candidate) GetWorkloads() []*LabelSet {
 		return x.Workloads
 	}
 	return nil
+}
+
+func (x *Candidate) GetUnreachable() bool {
+	if x != nil {
+		return x.Unreachable
+	}
+	return false
 }
 
 type LabelSet struct {
@@ -4416,7 +4425,7 @@ const file_proto_core_v1_core_proto_rawDesc = "" +
 	"\x10ScaleInCandidate\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x12\n" +
 	"\x04pool\x18\x02 \x01(\tR\x04pool\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason\"\x93\x04\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xb5\x04\n" +
 	"\tCandidate\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12@\n" +
@@ -4430,7 +4439,8 @@ const file_proto_core_v1_core_proto_rawDesc = "" +
 	"\trequested\x18\t \x01(\v2!.levelrail.core.v1.PlaceResourcesR\trequested\x125\n" +
 	"\x06taints\x18\n" +
 	" \x03(\v2\x1d.levelrail.core.v1.PlaceTaintR\x06taints\x129\n" +
-	"\tworkloads\x18\v \x03(\v2\x1b.levelrail.core.v1.LabelSetR\tworkloads\x1a9\n" +
+	"\tworkloads\x18\v \x03(\v2\x1b.levelrail.core.v1.LabelSetR\tworkloads\x12 \n" +
+	"\vunreachable\x18\f \x01(\bR\vunreachable\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x86\x01\n" +

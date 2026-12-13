@@ -16,7 +16,7 @@ func PlaceRequest(cands []placement.Candidate, req placement.Request) api.PlaceR
 			RegionSpreadWeight: &regionWeight, ProviderSpreadWeight: &providerWeight}}
 	for _, c := range cands {
 		ac := api.Candidate{NodeID: c.ID, Labels: c.Labels, Name: c.Name, Schedulable: c.Schedulable, Online: c.Online, RelayOnly: c.RelayOnly,
-			Load: c.Load, Capacity: capToAPI(c.Capacity), Requested: resToAPI(c.Requested)}
+			Load: c.Load, Capacity: capToAPI(c.Capacity), Requested: resToAPI(c.Requested), Unreachable: c.Unreachable}
 		for _, w := range c.Workloads {
 			ac.Workloads = append(ac.Workloads, api.LabelSet{Labels: w})
 		}
@@ -47,7 +47,7 @@ func PlaceRequestToDomain(r api.PlaceRequest) ([]placement.Candidate, placement.
 	cands := make([]placement.Candidate, 0, len(r.Candidates))
 	for _, c := range r.Candidates {
 		pc := placement.Candidate{ID: c.NodeID, Name: c.Name, Labels: c.Labels, Schedulable: c.Schedulable, Online: c.Online, RelayOnly: c.RelayOnly,
-			Load: c.Load, Capacity: capToDomain(c.Capacity), Requested: resToDomain(c.Requested)}
+			Load: c.Load, Capacity: capToDomain(c.Capacity), Requested: resToDomain(c.Requested), Unreachable: c.Unreachable}
 		for _, w := range c.Workloads {
 			pc.Workloads = append(pc.Workloads, w.Labels)
 		}

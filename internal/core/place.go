@@ -48,6 +48,12 @@ func Spread(ctx context.Context, cands []placement.Candidate, req placement.Requ
 	if err != nil {
 		return placement.Decision{}, paused
 	}
+	// A decider that predates reachability may still pick a node nothing can route to; refuse it.
+	for _, c := range cands {
+		if c.ID == pick.NodeID && c.Unreachable {
+			return placement.Decision{}, fmt.Errorf("%w: %s", placement.ErrNoEligibleNode, placement.ReasonUnreachable)
+		}
+	}
 	return decide(pick, req)
 }
 

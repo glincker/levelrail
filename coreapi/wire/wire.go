@@ -915,6 +915,7 @@ func ToCandidate(x api.Candidate) *corev1.Candidate {
 		Requested:   ToPlaceResources(x.Requested),
 		Taints:      mapSlice(x.Taints, ToPlaceTaint),
 		Workloads:   mapSlice(x.Workloads, ToLabelSet),
+		Unreachable: x.Unreachable,
 	}
 }
 
@@ -935,6 +936,7 @@ func FromCandidate(p *corev1.Candidate) api.Candidate {
 		Requested:   FromPlaceResources(p.Requested),
 		Taints:      mapSlice(p.Taints, FromPlaceTaint),
 		Workloads:   mapSlice(p.Workloads, FromLabelSet),
+		Unreachable: p.Unreachable,
 	}
 }
 

@@ -34,6 +34,8 @@ type Candidate struct {
 	// Workloads are the labels of each workload already on the node, used by
 	// affinity rules. The caller leaves out the workload being placed.
 	Workloads []map[string]string
+	// Unreachable marks a node the control plane has no traffic path to, so it takes no new workload.
+	Unreachable bool
 }
 
 // Selector is a set of key=value pairs a node's labels must all carry.
@@ -146,6 +148,9 @@ func (d Decision) CapacityBlocked() bool {
 	return false
 }
 
+// ReasonUnreachable is why a node with no traffic path from the control plane is skipped.
+const ReasonUnreachable = "no traffic path from the control plane (mesh off and no agent tunnel)"
+
 // Filter returns why c may not take req, or "" when it may.
 func Filter(c Candidate, req Request) string {
 	switch {
@@ -157,6 +162,8 @@ func Filter(c Candidate, req Request) string {
 		return "cordoned"
 	case !c.Online:
 		return "offline"
+	case c.Unreachable:
+		return ReasonUnreachable
 	case !req.Selector.Matches(c.Labels):
 		return "labels do not match " + req.Selector.String()
 	}
