@@ -14,8 +14,8 @@ import (
 
 // net/http drops, without a response, any HTTP/1 request it reads after
 // Shutdown, which every config load calls on the old server. So a load first
-// parks new connections for the next server and lets the old one's pending
-// connections deliver their request.
+// parks new connections for the next server, lets the old one's pending
+// connections deliver their request and retires its kept-alive ones.
 
 const (
 	handoffWrapperName = "levelrail_handoff"
@@ -39,6 +39,11 @@ type handoffState struct {
 	hubs   map[string]*handoffHub
 	// pending holds connections handed to a server that have not sent a request yet.
 	pending map[string]time.Time
+	// active holds kept-alive connections by last request, until told to close.
+	active map[string]time.Time
+	// window is the reload drain; activity older than it is not waited for.
+	window    time.Duration
+	lastPrune time.Time
 }
 
 // handoffHub is shared by every generation of one listen address.
@@ -48,7 +53,7 @@ type handoffHub struct {
 }
 
 func newHandoffState() *handoffState {
-	s := &handoffState{hubs: map[string]*handoffHub{}, pending: map[string]time.Time{}}
+	s := &handoffState{hubs: map[string]*handoffHub{}, pending: map[string]time.Time{}, active: map[string]time.Time{}}
 	s.cond = sync.NewCond(&s.mu)
 	return s
 }
@@ -67,11 +72,19 @@ func (s *handoffState) wrap(inner net.Listener) net.Listener {
 	return l
 }
 
+// setWindow sets how long a connection's last request keeps it worth waiting for.
+func (s *handoffState) setWindow(d time.Duration) {
+	s.mu.Lock()
+	s.window = d
+	s.mu.Unlock()
+}
+
 // drain parks new connections and waits up to limit for pending ones to send a
-// request; the returned func resumes delivery.
+// request and recently active ones to be closed; the returned func resumes delivery.
 func (s *handoffState) drain(limit time.Duration) func() {
 	s.mu.Lock()
 	s.paused = true
+	s.window = limit
 	s.mu.Unlock()
 	for deadline := time.Now().Add(limit); s.waiting(limit) && time.Now().Before(deadline); {
 		time.Sleep(drainPollInterval)
@@ -93,13 +106,37 @@ func (s *handoffState) waiting(limit time.Duration) bool {
 			delete(s.pending, addr)
 		}
 	}
-	return len(s.pending) > 0
+	s.pruneActive(limit)
+	return len(s.pending) > 0 || len(s.active) > 0
 }
 
-func (s *handoffState) seen(remote string) {
+// pruneActive needs s.mu held.
+func (s *handoffState) pruneActive(limit time.Duration) {
+	for addr, at := range s.active {
+		if time.Since(at) >= limit {
+			delete(s.active, addr)
+		}
+	}
+	s.lastPrune = time.Now()
+}
+
+// seen records a request and reports whether its connection must close, which
+// is so while a load drains: the old server's idle close would race the next request.
+func (s *handoffState) seen(remote string, keepAlive bool) bool {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	delete(s.pending, remote)
-	s.mu.Unlock()
+	switch {
+	case s.paused:
+		delete(s.active, remote)
+		return true
+	case keepAlive && s.window > 0:
+		s.active[remote] = time.Now()
+		if time.Since(s.lastPrune) >= s.window {
+			s.pruneActive(s.window)
+		}
+	}
+	return false
 }
 
 type handoffListener struct {
@@ -218,9 +255,13 @@ func (handoffSeen) CaddyModule() caddy.ModuleInfo {
 	return caddy.ModuleInfo{ID: "http.handlers." + handoffSeenName, New: func() caddy.Module { return new(handoffSeen) }}
 }
 
-// ServeHTTP marks the connection as having delivered a request.
+// ServeHTTP marks the connection as having delivered a request. HTTP/3 has no
+// listener handoff and net/http turns Connection: close into a GOAWAY on HTTP/2.
 func (handoffSeen) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
-	handoff.seen(r.RemoteAddr)
+	keepAlive := r.ProtoMajor < 3 && !r.Close
+	if handoff.seen(r.RemoteAddr, keepAlive) && r.ProtoMajor < 3 {
+		w.Header().Set("Connection", "close")
+	}
 	return next.ServeHTTP(w, r)
 }
 

@@ -228,6 +228,7 @@ func (d *Driver) Apply(ctx context.Context, cfg *Config) error {
 	prev := d.lastGood
 	failedReset, failedAt, retryAfter := d.failedReset, d.failedAt, d.retryAfter
 	d.mu.Unlock()
+	handoff.setWindow(cfg.reloadDrain)
 	if cfg.reloadDrain > 0 && prev != nil {
 		defer handoff.drain(cfg.reloadDrain)()
 	}
