@@ -1320,6 +1320,27 @@ encryption every app secret uses, and are never printed back.
 Run "levelrail-cli apps integrations <subcommand> -h" for a subcommand's own flags.
 ```
 
+## levelrail-cli apps links
+
+Subcommands: add, list, remove
+
+```
+Usage:
+  levelrail-cli apps links list <app-name> [flags]
+  levelrail-cli apps links add <app-name> <label> <https-url> [flags]
+  levelrail-cli apps links remove <app-name> <link-id> [flags]
+
+Keeps operator links (runbook, dashboard, status page) with an app.
+Only https URLs are accepted. The most links per app is a runtime setting.
+
+Flags:
+  --token string          API token (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)
+  --api-url string        control plane base URL (default: LEVELRAIL_API_URL or APP_API_URL env var, then http://localhost:8080)
+  --profile string        named credentials profile to read
+  --json                  print the result as JSON to stdout, nothing else
+  -h, --help              show this help
+```
+
 ## levelrail-cli apps log-budget
 
 Subcommands: clear, get, set, trim

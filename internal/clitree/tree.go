@@ -60,7 +60,7 @@ var Tree = map[string]*Node{
 		"restart-schedule":        nil,
 		"office-hours":            nil,
 		"incident":                nil,
-		"links":                   nil,
+		"links":                   {Subs: map[string]*Node{"list": nil, "add": nil, "remove": nil}},
 		"audit":                   nil,
 		"start-order":             nil,
 		"start-after":             nil,
