@@ -151,28 +151,90 @@ func (d Decision) CapacityBlocked() bool {
 // ReasonUnreachable is why a node with no traffic path from the control plane is skipped.
 const ReasonUnreachable = "no traffic path from the control plane (mesh off and no agent tunnel)"
 
+// NamedFilter is one structural check. Reason returns "" when c passes.
+type NamedFilter struct {
+	Name   string
+	Reason func(c Candidate, req Request) string
+}
+
+// Filters is the ordered basic filter chain. Scoring stays out of it: a filter
+// only says yes or no with a reason, so the order never changes the outcome set.
+var Filters = []NamedFilter{
+	{"excluded", func(c Candidate, req Request) string {
+		if c.ID == req.Exclude {
+			return "excluded"
+		}
+		return ""
+	}},
+	{"relay-only", func(c Candidate, _ Request) string {
+		if c.RelayOnly {
+			return "cluster agent node"
+		}
+		return ""
+	}},
+	{"schedulable", func(c Candidate, _ Request) string {
+		if !c.Schedulable {
+			return "cordoned"
+		}
+		return ""
+	}},
+	{"online", func(c Candidate, _ Request) string {
+		if !c.Online {
+			return "offline"
+		}
+		return ""
+	}},
+	{"reachable", func(c Candidate, _ Request) string {
+		if c.Unreachable {
+			return ReasonUnreachable
+		}
+		return ""
+	}},
+	{"labels", func(c Candidate, req Request) string {
+		if !req.Selector.Matches(c.Labels) {
+			return "labels do not match " + req.Selector.String()
+		}
+		return ""
+	}},
+	{"taints", func(c Candidate, req Request) string {
+		if hard, _ := untolerated(c.Taints, req.Tolerations); len(hard) > 0 {
+			return taintReason(hard)
+		}
+		return ""
+	}},
+	{"node-affinity", func(c Candidate, req Request) string {
+		for _, t := range req.Affinity.NodeRequired {
+			if !t.Matches(c.Labels) {
+				return "node affinity not met: needs label " + t.String()
+			}
+		}
+		return ""
+	}},
+}
+
+// FilterVerdict is one filter's answer for one node.
+type FilterVerdict struct {
+	Filter string `json:"filter"`
+	Pass   bool   `json:"pass"`
+	Reason string `json:"reason,omitempty"`
+}
+
+// Verdicts runs every filter, not only up to the first failure, so an
+// operator sees all the reasons a node was skipped.
+func Verdicts(c Candidate, req Request) []FilterVerdict {
+	out := make([]FilterVerdict, 0, len(Filters))
+	for _, f := range Filters {
+		r := f.Reason(c, req)
+		out = append(out, FilterVerdict{Filter: f.Name, Pass: r == "", Reason: r})
+	}
+	return out
+}
+
 // Filter returns why c may not take req, or "" when it may.
 func Filter(c Candidate, req Request) string {
-	switch {
-	case c.ID == req.Exclude:
-		return "excluded"
-	case c.RelayOnly:
-		return "cluster agent node"
-	case !c.Schedulable:
-		return "cordoned"
-	case !c.Online:
-		return "offline"
-	case c.Unreachable:
-		return ReasonUnreachable
-	case !req.Selector.Matches(c.Labels):
-		return "labels do not match " + req.Selector.String()
-	}
-	if hard, _ := untolerated(c.Taints, req.Tolerations); len(hard) > 0 {
-		return taintReason(hard)
-	}
-	for _, t := range req.Affinity.NodeRequired {
-		if !t.Matches(c.Labels) {
-			return "node affinity not met: needs label " + t.String()
+	for _, f := range Filters {
+		if r := f.Reason(c, req); r != "" {
+			return r
 		}
 	}
 	return ""

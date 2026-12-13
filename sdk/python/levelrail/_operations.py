@@ -2671,6 +2671,8 @@ OPERATIONS: Dict[str, Operation] = {
     "handleSyncTemplateSource": Operation("POST", "/api/v1/templates/sources/{name}/sync", True, False),
     "handleSystemCache": Operation("GET", "/api/v1/system/cache", False, False),
     "handleSystemDoctor": Operation("GET", "/api/v1/system/doctor", False, False),
+    "handleSystemEndpoints": Operation("GET", "/api/v1/system/endpoints", False, False),
+    "handleSystemMirrors": Operation("GET", "/api/v1/system/mirrors", False, False),
     "handleSystemPrune": Operation("POST", "/api/v1/system/prune", True, False),
     "handleSystemRestart": Operation("POST", "/api/v1/system/restart", True, False),
     "handleSystemStatus": Operation("GET", "/api/v1/system/status", False, False),

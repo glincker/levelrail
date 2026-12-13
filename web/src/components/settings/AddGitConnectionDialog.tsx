@@ -230,7 +230,9 @@ export function AddGitConnectionDialog({
                       aria-pressed={presetId === p.id}
                       onClick={() => setPresetId(presetId === p.id ? '' : p.id)}
                     >
-                      {p.name}
+                      {t(`gitConnections.presets.${p.id}`, {
+                        defaultValue: p.name,
+                      })}
                     </Button>
                   ))}
                 </div>

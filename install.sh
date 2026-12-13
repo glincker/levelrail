@@ -1248,6 +1248,17 @@ preflight() {
 
 	if command -v curl >/dev/null 2>&1; then row curl ok "found"; else row curl FAIL "curl is required: apt-get install -y curl or dnf install -y curl"; fi
 
+	# Read-only reachability probe of the release host. A miss is only a warning,
+	# because an offline bundle install needs no network.
+	if [ -z "$BUNDLE_FILE" ] && command -v curl >/dev/null 2>&1; then
+		out_base="${LEVELRAIL_RELEASE_BASE_URL:-https://github.com/${REPO}/releases}"
+		if curl -fsSI --proto "$HTTPS_ONLY" --connect-timeout 5 --max-time 10 -o /dev/null "$out_base" 2>/dev/null; then
+			row outbound ok "release host reachable"
+		else
+			row outbound warn "release host not reachable, an online install will fail: use an offline bundle (levelrail-cli bundle create) or set LEVELRAIL_RELEASE_BASE_URL to a mirror"
+		fi
+	fi
+
 	resolve_runtime
 	runtime_rows
 	if [ "$RUNTIME" != "docker" ]; then

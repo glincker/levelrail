@@ -7,6 +7,10 @@ func (rt *Router) registerDockerGuardRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/system/docker-guard", rt.requireAbility(AbilityRead, rt.handleGetDockerGuard))
 	// Switching modes changes the host-protection boundary, so AbilityRoot.
 	mux.HandleFunc("PUT /api/v1/system/docker-guard", rt.requireAbility(AbilityRoot, rt.handleUpdateDockerGuard))
+	// Well known entry points of this server, AbilityRead like system/doctor.
+	mux.HandleFunc("GET /api/v1/system/endpoints", rt.requireAbility(AbilityRead, rt.handleSystemEndpoints))
+	// Fallback mirror health: newest tag each one answers and which lag, AbilityRead.
+	mux.HandleFunc("GET /api/v1/system/mirrors", rt.requireAbility(AbilityRead, rt.handleSystemMirrors))
 	mux.HandleFunc("GET /api/v1/system/janitor", rt.requireAbility(AbilityRead, rt.handleGetJanitor))
 	mux.HandleFunc("GET /api/v1/system/janitor/runs", rt.requireAbility(AbilityRead, rt.handleListJanitorRuns))
 	// The policy and a run decide what gets deleted from the host, so AbilityRoot.

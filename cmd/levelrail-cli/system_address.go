@@ -23,6 +23,10 @@ func runSystem(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runSystemUPS(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 	case "address":
 		return runSystemAddress(prog, args[1:], stdout, stderr, lookupEnv)
+	case "mirrors":
+		return runSystemMirrors(prog, args[1:], stdout, stderr, lookupEnv)
+	case "endpoints":
+		return runSystemEndpoints(prog, args[1:], stdout, stderr, lookupEnv)
 	case "engine":
 		return runSystemEngine(prog, args[1:], stdout, stderr, lookupEnv)
 	case "mode-suggestion":
@@ -56,6 +60,8 @@ func systemUsage(prog string) string {
   %[1]s system address --ipv4 IP [--ipv6 IP]     override the detected addresses
   %[1]s system address --clear                   go back to detection
   %[1]s system ups [--restore]                    battery state from the NUT server
+  %[1]s system mirrors                            check each fallback mirror and which ones lag
+  %[1]s system endpoints                          list this server's well known URLs
   %[1]s system engine                             which decision engine is in charge
   %[1]s system mode-suggestion                    where this instance appears to run, from local facts
   %[1]s system restart [--wait] [--yes]          restart the control plane process

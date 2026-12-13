@@ -2663,6 +2663,8 @@ var Operations = map[string]Operation{
 	"handleSyncTemplateSource":                 {Method: "POST", Path: "/api/v1/templates/sources/{name}/sync", HasBody: true, Stream: false},
 	"handleSystemCache":                        {Method: "GET", Path: "/api/v1/system/cache", HasBody: false, Stream: false},
 	"handleSystemDoctor":                       {Method: "GET", Path: "/api/v1/system/doctor", HasBody: false, Stream: false},
+	"handleSystemEndpoints":                    {Method: "GET", Path: "/api/v1/system/endpoints", HasBody: false, Stream: false},
+	"handleSystemMirrors":                      {Method: "GET", Path: "/api/v1/system/mirrors", HasBody: false, Stream: false},
 	"handleSystemPrune":                        {Method: "POST", Path: "/api/v1/system/prune", HasBody: true, Stream: false},
 	"handleSystemRestart":                      {Method: "POST", Path: "/api/v1/system/restart", HasBody: true, Stream: false},
 	"handleSystemStatus":                       {Method: "GET", Path: "/api/v1/system/status", HasBody: false, Stream: false},

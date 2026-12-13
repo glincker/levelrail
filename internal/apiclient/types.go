@@ -2763,6 +2763,7 @@ type CreateAlertRuleRequest struct {
 	EscalateChannelID   string            `json:"escalate_channel_id,omitempty"`
 	EscalateAfter       string            `json:"escalate_after,omitempty"`
 	Runbook             string            `json:"runbook,omitempty"`
+	Action              string            `json:"action,omitempty"`
 }
 
 // UpdateAlertRuleRequest is the same shape as CreateAlertRuleRequest:
@@ -4232,6 +4233,7 @@ type AlertRuleResource struct {
 	EscalateChannelID   string            `json:"escalate_channel_id,omitempty"`
 	EscalateAfter       string            `json:"escalate_after,omitempty"`
 	Runbook             string            `json:"runbook,omitempty"`
+	Action              string            `json:"action,omitempty"`
 	Silenced            bool              `json:"silenced,omitempty"`
 	SilencedBy          string            `json:"silenced_by,omitempty"`
 

@@ -43,6 +43,7 @@ const crashloopLogLookback = 15 * time.Minute
 // Engine evaluates enabled rules each tick and notifies only on firing or resolved transitions, never on repeats.
 type Engine struct {
 	routing *alertRouting
+	actions *ruleActions
 
 	cpuPolicy  func() CPUAlertPolicy
 	logHazards func(context.Context) ([]string, bool)
@@ -989,6 +990,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 				e.watchTracker.record(r.ID, watchIDs)
 			}
 			e.dispatch(ctx, next, false, certNotices, patchNotices, diskSpaceNotices, resourceUsageNotices, domainHealthNotices, nodeNotices, taskFailureNotice, backupMissingNoticeText, sloNotice, versionSkewNotice)
+			e.runRuleAction(ctx, next)
 			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource {
 				MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger)
 			}

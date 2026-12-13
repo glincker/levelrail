@@ -294,6 +294,23 @@ type quotaResource struct {
 	Live        *quotaLiveResource `json:"live_usage,omitempty"`
 	WarnPercent int                `json:"warn_percent"`
 	CanManage   bool               `json:"can_manage"`
+	// Headroom is what still fits under the effective limits, per dimension.
+	Headroom []quotaHeadroomResource `json:"headroom"`
+}
+
+type quotaHeadroomResource struct {
+	Resource  string `json:"resource"`
+	Left      int64  `json:"left"`
+	Unlimited bool   `json:"unlimited"`
+}
+
+func headroomResource(limits, used quota.Amounts) []quotaHeadroomResource {
+	rows := quota.Headroom(limits, used)
+	out := make([]quotaHeadroomResource, len(rows))
+	for i, r := range rows {
+		out[i] = quotaHeadroomResource{Resource: r.Resource, Left: r.Left, Unlimited: r.Unlimited}
+	}
+	return out
 }
 
 func limitsResource(a quota.Amounts) quotaLimitsResource {
@@ -402,6 +419,7 @@ func (rt *Router) buildQuotaResource(ctx context.Context, db quotaStore, scope, 
 		Scope: scope, ScopeID: scopeID, Name: rt.quotaScopeName(ctx, scope, scopeID),
 		Limits: limitsResource(explicit), Effective: limitsResource(effective),
 		Usage: usageResource(usage), Live: rt.quotaLiveUsage(ctx, db, scope, scopeID), WarnPercent: quotaWarnPercent(), CanManage: canManage,
+		Headroom: headroomResource(effective, usage),
 	}, nil
 }
 

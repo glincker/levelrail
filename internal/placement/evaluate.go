@@ -8,18 +8,20 @@ import (
 
 // Evaluation is how one node fared for one placement request.
 type Evaluation struct {
-	NodeID     string      `json:"node_id"`
-	Name       string      `json:"name"`
-	Zone       string      `json:"zone,omitempty"`
-	Region     string      `json:"region,omitempty"`
-	Provider   string      `json:"provider,omitempty"`
-	Eligible   bool        `json:"eligible"`
-	Reason     string      `json:"reason,omitempty"`
-	Capacity   bool        `json:"capacity_blocked,omitempty"`
-	Unverified bool        `json:"unverified,omitempty"`
-	Headroom   *int        `json:"headroom_permille,omitempty"`
-	Load       int         `json:"load"`
-	Dimensions []Dimension `json:"dimensions"`
+	NodeID   string `json:"node_id"`
+	Name     string `json:"name"`
+	Zone     string `json:"zone,omitempty"`
+	Region   string `json:"region,omitempty"`
+	Provider string `json:"provider,omitempty"`
+	Eligible bool   `json:"eligible"`
+	Reason   string `json:"reason,omitempty"`
+	// FailedFilters names every basic filter the node failed, not only the first.
+	FailedFilters []string    `json:"failed_filters,omitempty"`
+	Capacity      bool        `json:"capacity_blocked,omitempty"`
+	Unverified    bool        `json:"unverified,omitempty"`
+	Headroom      *int        `json:"headroom_permille,omitempty"`
+	Load          int         `json:"load"`
+	Dimensions    []Dimension `json:"dimensions"`
 	// SoftTaints and AffinityScore are set by the decision engine only.
 	SoftTaints    int `json:"untolerated_soft_taints,omitempty"`
 	AffinityScore int `json:"affinity_score,omitempty"`
@@ -39,6 +41,11 @@ func Evaluate(c Candidate, req Request) Evaluation {
 	}
 	if reason := Filter(c, req); reason != "" {
 		e.Reason = reason
+		for _, v := range Verdicts(c, req) {
+			if !v.Pass {
+				e.FailedFilters = append(e.FailedFilters, v.Filter)
+			}
+		}
 		return e
 	}
 	if reason := checkAffinity(c, req.Affinity, req.aff); reason != "" {

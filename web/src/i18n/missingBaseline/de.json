@@ -1200,6 +1200,7 @@
     "settings:gitConnections.empty.description.gitea",
     "settings:gitConnections.empty.description.gitlab",
     "settings:gitConnections.empty.title",
+    "settings:gitConnections.presets.codeberg",
     "settings:gitConnections.reconnect",
     "settings:gitConnections.rename.action",
     "settings:gitConnections.rename.cancel",

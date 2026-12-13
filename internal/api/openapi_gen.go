@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2849 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2851 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2780,6 +2780,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/system/encryption-keys/escrow-check", Ability: "AbilityRoot", Group: "System", Handler: "handleKeyEscrowCheck", Description: "Checks that a key backup exists and matches the active key."},
 	{Method: "PUT", Path: "/api/v1/system/encryption-keys/policy", Ability: "AbilityRoot", Group: "System", Handler: "handleUpdateKeyPolicy", Description: "Rotation rewrites every secret of an app, and the policy drives alerts: both AbilityRoot, rotation also needs step-up."},
 	{Method: "POST", Path: "/api/v1/system/encryption-keys/rotate", Ability: "AbilityRoot", Group: "System", Handler: "handleRotateDEK", Description: "Rotates the data encryption key for one app or all apps."},
+	{Method: "GET", Path: "/api/v1/system/endpoints", Ability: "AbilityRead", Group: "System", Handler: "handleSystemEndpoints", Description: "Well known entry points of this server, AbilityRead like system/doctor."},
 	{Method: "GET", Path: "/api/v1/system/footprint", Ability: "AbilityRead", Group: "System", Handler: "handleGetIdleFootprint", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/geoip", Ability: "AbilityRead", Group: "System", Handler: "handleGeoIPLookup", Description: "Active country sources and a test lookup for one address."},
 	{Method: "GET", Path: "/api/v1/system/images/integrity", Ability: "AbilityRoot", Group: "System", Handler: "handleGetImageIntegrity", Description: "Root: the result spans every app and names files on the host."},
@@ -2793,6 +2794,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/system/janitor/run", Ability: "AbilityRoot", Group: "System", Handler: "handleRunJanitor", Description: "Runs the cleanup job now, or previews what it would remove."},
 	{Method: "GET", Path: "/api/v1/system/janitor/runs", Ability: "AbilityRead", Group: "System", Handler: "handleListJanitorRuns", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/master-key/rotate", Ability: "AbilityRoot", Group: "System", Handler: "handleRotateMasterKey", Description: "Master key rotation re-wraps every stored DEK live: AbilityRoot, the same fleet-wide-blast-radius tier as prune above, not AbilityWrite (SecretSetter's own gate for a single app's values)."},
+	{Method: "GET", Path: "/api/v1/system/mirrors", Ability: "AbilityRead", Group: "System", Handler: "handleSystemMirrors", Description: "Fallback mirror health: newest tag each one answers and which lag, AbilityRead."},
 	{Method: "GET", Path: "/api/v1/system/mode-suggestion", Ability: "AbilityRoot", Group: "System", Handler: "handleGetModeSuggestion", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/networks", Ability: "AbilityRead", Group: "System", Handler: "handleGetSystemNetworks", Description: "Lists the networks this server uses and what is attached to them."},
 	{Method: "POST", Path: "/api/v1/system/networks/prune", Ability: "AbilityRoot", Group: "System", Handler: "handlePruneSystemNetworks", Description: "Removes Docker networks, so AbilityRoot."},

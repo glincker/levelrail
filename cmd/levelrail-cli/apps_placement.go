@@ -49,6 +49,9 @@ func printPlacementDecision(out io.Writer, title string, d apiclient.PlacementDe
 		switch {
 		case !e.Eligible:
 			result, detail = "refused", e.Reason
+			if len(e.FailedFilters) > 1 {
+				detail += " (failed filters: " + strings.Join(e.FailedFilters, ", ") + ")"
+			}
 		case e.Unverified:
 			result = "unverified"
 		}

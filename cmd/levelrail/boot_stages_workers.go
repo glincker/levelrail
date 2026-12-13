@@ -197,6 +197,7 @@ func (s *bootState) startAlerting() {
 	s.liveness().SetObserver(func(container, service string, unhealthy bool, failures int, at time.Time) {
 		appHealth.Record(container, service, unhealthy, failures, at)
 	})
+	alertingEngine.SetRuleActions(apiRouter, apiRouter.RuleActionsEnabled, apiRouter.RuleActionCooldown)
 	alertingEngine.SetAdvisoryWatch(apiRouter,
 		func(c context.Context) bool {
 			return apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyAlertsAdvisoryNotify)

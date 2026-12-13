@@ -153,6 +153,8 @@ System endpoints for:
 | GET | /api/v1/system/disk-autopilot | AbilityRead | handleGetDiskAutopilot |
 | PUT | /api/v1/system/disk-autopilot | AbilityRoot | handlePutDiskAutopilot |
 | POST | /api/v1/system/disk-autopilot/run | AbilityRoot | handleRunDiskAutopilot |
+| GET | /api/v1/system/endpoints | AbilityRead | handleSystemEndpoints |
+| GET | /api/v1/system/mirrors | AbilityRead | handleSystemMirrors |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 

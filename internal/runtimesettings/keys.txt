@@ -92,6 +92,8 @@ alerts.duration_regression_percent
 alerts.duration_regression_recent
 alerts.notify_on_sleep
 alerts.renotify_interval
+alerts.rule_action_cooldown_minutes
+alerts.rule_actions
 api.apps_metrics_max
 api.conditional_get
 api.conditional_get_max_bytes

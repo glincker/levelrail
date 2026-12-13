@@ -134,6 +134,8 @@ type Probes struct {
 	LocalIPs      func() []string
 	HasSystemd    func() bool
 	DockerPresent func() bool
+	// Reach dials one host:port, so a read-only report can say whether the network is open.
+	Reach func(ctx context.Context, target string) error
 }
 
 // DockerInfo is what the engine says about itself.
@@ -148,6 +150,8 @@ type Request struct {
 	DataDir       string
 	SelfProcesses []string
 	SocketPath    string
+	// OutboundTargets are host:port pairs to dial, none by default.
+	OutboundTargets []string
 }
 
 // Collect gathers Facts. A probe that fails leaves its field at the zero
@@ -199,6 +203,15 @@ func Collect(ctx context.Context, p Probes, req Request) Facts {
 	if p.MemoryMB != nil {
 		if mb, err := p.MemoryMB(); err == nil {
 			f.MemoryMB = mb
+		}
+	}
+	if p.Reach != nil {
+		for _, t := range req.OutboundTargets {
+			res := OutboundResult{Target: t, OK: true}
+			if err := p.Reach(ctx, t); err != nil {
+				res.OK, res.Error = false, err.Error()
+			}
+			f.Outbound = append(f.Outbound, res)
 		}
 	}
 	f.Firewall = collectFirewall(ctx, p)
@@ -278,6 +291,16 @@ func HostProbes() Probes {
 			return net.DefaultResolver.LookupHost(ctx, host)
 		},
 		LocalIPs: localIPs,
+		Reach: func(ctx context.Context, target string) error {
+			ctx, cancel := context.WithTimeout(ctx, dnsLookupTimeout)
+			defer cancel()
+			var d net.Dialer
+			conn, err := d.DialContext(ctx, "tcp", target)
+			if err == nil {
+				_ = conn.Close()
+			}
+			return err
+		},
 		HasSystemd: func() bool {
 			_, err := os.Stat("/run/systemd/system")
 			return err == nil

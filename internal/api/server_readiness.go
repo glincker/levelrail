@@ -65,6 +65,8 @@ func (rt *Router) handleServerReadiness(w http.ResponseWriter, r *http.Request) 
 		Domain:        domain,
 		DataDir:       rt.dataDir,
 		SelfProcesses: []string{rt.brand.BinaryName},
+		// The hosts the installer and image pulls use, so an air gapped box is flagged early.
+		OutboundTargets: []string{"github.com:443", "ghcr.io:443"},
 	})
 	report := serverready.Assess(facts, serverready.Thresholds{
 		MinDiskGB: envFloat("APP_READINESS_MIN_DISK_GB", 10), MinMemoryMB: int(envFloat("APP_READINESS_MIN_RAM_MB", 1024)),

@@ -125,3 +125,29 @@ func Lowest(all ...Amounts) Amounts {
 		Previews:    pick(func(a Amounts) int64 { return a.Previews }),
 	}
 }
+
+// Remaining is how much of one dimension is still free under a ceiling.
+type Remaining struct {
+	Resource  string
+	Left      int64
+	Unlimited bool
+}
+
+// Headroom returns the free amount per dimension. A dimension already over its
+// limit reports 0 left, never a negative number.
+func Headroom(limits, used Amounts) []Remaining {
+	out := make([]Remaining, 0, len(Resources))
+	for _, res := range Resources {
+		limit := limits.Get(res)
+		if limit <= 0 {
+			out = append(out, Remaining{Resource: res, Unlimited: true})
+			continue
+		}
+		left := limit - used.Get(res)
+		if left < 0 {
+			left = 0
+		}
+		out = append(out, Remaining{Resource: res, Left: left})
+	}
+	return out
+}

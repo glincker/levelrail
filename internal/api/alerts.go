@@ -84,6 +84,8 @@ type ruleResource struct {
 
 	// Runbook is a URL or short note shown in the notification and the Inbox item.
 	Runbook string `json:"runbook,omitempty"`
+	// Action runs once when the rule starts firing: restart_app, redeploy_app or run_cleanup.
+	Action string `json:"action,omitempty"`
 
 	// Response-only: set when an active silence or maintenance window
 	// currently mutes this rule.
@@ -128,6 +130,7 @@ func toRuleResource(r alerting.Rule) ruleResource {
 		FlapThreshold:         r.FlapThreshold,
 		EscalateChannelID:     r.EscalateChannelID,
 		Runbook:               r.Runbook,
+		Action:                r.Action,
 		Firing:                r.Firing,
 		PendingSince:          r.PendingSince,
 		FiringSince:           r.FiringSince,
@@ -199,8 +202,14 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 		return alerting.Rule{}, fmt.Errorf("runbook must be at most %d characters", maxRunbookLen)
 	}
 
+	action := strings.TrimSpace(a.Action)
+	if !alerting.ValidAction(action) {
+		return alerting.Rule{}, errors.New("action must be restart_app, redeploy_app or run_cleanup")
+	}
+
 	r := alerting.Rule{
 		Runbook:               runbook,
+		Action:                action,
 		Severity:              a.Severity,
 		Labels:                a.Labels,
 		ConsecutiveFailures:   a.ConsecutiveFailures,
@@ -474,6 +483,9 @@ func (rt *Router) handleCreateAlertRule(w http.ResponseWriter, r *http.Request) 
 	if !rt.validateAlertRuleReferences(w, r, name, "create alert rule", rule) {
 		return
 	}
+	if !rt.authorizeRuleAction(w, r, name, rule, "") {
+		return
+	}
 
 	if err := rt.alertRules.SaveRule(r.Context(), rule); err != nil {
 		rt.internalError(w, "api: create alert rule failed", err, slog.String("name", name), slog.String("rule_id", id))
@@ -556,6 +568,9 @@ func (rt *Router) handleUpdateAlertRule(w http.ResponseWriter, r *http.Request) 
 	}
 
 	if !rt.validateAlertRuleReferences(w, r, name, "update alert rule", rule) {
+		return
+	}
+	if !rt.authorizeRuleAction(w, r, name, rule, existing.Action) {
 		return
 	}
 

@@ -18,15 +18,16 @@ type PlacementDimension struct {
 
 // PlacementEvaluation is how one node fared in a placement decision.
 type PlacementEvaluation struct {
-	NodeID     string               `json:"node_id"`
-	Name       string               `json:"name"`
-	Eligible   bool                 `json:"eligible"`
-	Reason     string               `json:"reason,omitempty"`
-	Capacity   bool                 `json:"capacity_blocked,omitempty"`
-	Unverified bool                 `json:"unverified,omitempty"`
-	Headroom   *int                 `json:"headroom_permille,omitempty"`
-	Load       int                  `json:"load"`
-	Dimensions []PlacementDimension `json:"dimensions"`
+	NodeID        string               `json:"node_id"`
+	Name          string               `json:"name"`
+	Eligible      bool                 `json:"eligible"`
+	Reason        string               `json:"reason,omitempty"`
+	FailedFilters []string             `json:"failed_filters,omitempty"`
+	Capacity      bool                 `json:"capacity_blocked,omitempty"`
+	Unverified    bool                 `json:"unverified,omitempty"`
+	Headroom      *int                 `json:"headroom_permille,omitempty"`
+	Load          int                  `json:"load"`
+	Dimensions    []PlacementDimension `json:"dimensions"`
 }
 
 // PlacementPolicy is the operator's overcommit and headroom setting.

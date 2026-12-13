@@ -898,6 +898,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ALERTS_DIGEST_SCHEDULE` | [`alerts.digest_schedule`](/runtime-settings#observability) | `off` |
 | `APP_ALERTS_NOTIFY_ON_SLEEP` | [`alerts.notify_on_sleep`](/runtime-settings#observability) | `false` |
 | `APP_ALERTS_RENOTIFY_INTERVAL` | [`alerts.renotify_interval`](/runtime-settings#observability) | `0` |
+| `APP_ALERTS_RULE_ACTION_COOLDOWN_MINUTES` | [`alerts.rule_action_cooldown_minutes`](/runtime-settings#observability) | `30` |
+| `APP_ALERTS_RULE_ACTIONS` | [`alerts.rule_actions`](/runtime-settings#observability) | `false` |
 | `APP_APPS_METRICS_MAX` | [`api.apps_metrics_max`](/runtime-settings#observability) | `200` |
 | `LEVELRAIL_EXPENSIVE_READ_TTL_SECONDS` | [`api.expensive_read_ttl`](/runtime-settings#observability) | `0` |
 | `APP_API_ROUTE_STAT_BOUND` | [`api.route_stat_bound`](/runtime-settings#observability) | `1024` |
