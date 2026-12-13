@@ -32,7 +32,18 @@ sh install.sh --bundle file.tar --bundle-sha256 HEX
 
 `LEVELRAIL_BUNDLE_SHA256` works too. A server that has already verified a signed release never accepts an unsigned bundle, even with a matching sha256. `APP_INSTALL_VERIFY=require` ignores the sha256 and always needs the signature. The installer needs GNU tar.
 
-Nothing is downloaded. Before any image is loaded, the installer checks every file against the manifest, rejects extra files, unsafe paths and links, and checks the binaries and `install.sh` against `checksums.txt`. It verifies the signature on `checksums.txt` offline with cosign (and on `images.json` when present, holding every image id to it). Before each `docker load` it reads the image tar's own tags and refuses any tag other than the expected one. Then it loads the images for this host, installs the binary and turns off update checks and the remote database catalog.
+Nothing is downloaded. Before any image is loaded, the installer checks every file against the manifest, rejects extra files, unsafe paths and links, and checks the binaries and `install.sh` against `checksums.txt`. It verifies the signature on `checksums.txt` offline with cosign (and on `images.json` when present, holding every image id to it). Before the first `docker load` it reads every image tar's own tags and refuses any tag other than the expected one. Then it loads the images for this host, installs the binary and turns off update checks and the remote database catalog.
+
+## Offline signature checks need a trusted root
+
+cosign and the built-in verifier refresh the Sigstore trust root from the network on every run, so a host without internet fails even with a primed cache. Give it the root as a file instead:
+
+```bash
+sh install.sh --bundle file.tar --sigstore-trusted-root bundle.sigstore-root.json
+levelrail bundle verify file.tar --sigstore-trusted-root bundle.sigstore-root.json
+```
+
+`LEVELRAIL_SIGSTORE_TRUSTED_ROOT` works too. With a root file no network is used. `bundle create` writes the creator's `trusted_root.json` next to the tar as `bundle.sigstore-root.json` and prints its sha256. This is trust material: carry it over a trusted channel, compare the sha256 on the offline host, and never take a root from the bundle itself, because a tampered bundle could bring its own. Without the flag, a cached root under `~/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json` or the data dir is used only when it is root-owned and not group or world writable.
 
 ## Upgrade from it
 

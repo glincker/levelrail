@@ -115,6 +115,12 @@
 #                            levelrail bundle create. A bundle must be signed;
 #                            only this value lets an unsigned one install, and
 #                            a host that verified a signed release never does.
+#   --sigstore-trusted-root FILE  trusted_root.json for signature checks on a host
+#                            that cannot reach Sigstore (env
+#                            LEVELRAIL_SIGSTORE_TRUSTED_ROOT). Get it from the
+#                            operator over a trusted channel, never from the
+#                            bundle. Without it a root-owned cached root
+#                            under ~/.sigstore or the data dir is used.
 #   LEVELRAIL_BUNDLE_MAX_BYTES  largest bundle accepted (default 64 GiB)
 #   LEVELRAIL_BUNDLE_MAX_FILES  most entries accepted (default 4096)
 #   LEVELRAIL_INSTALL_CLI    0 skips installing levelrail-cli to /usr/local/bin
@@ -345,12 +351,13 @@ BUNDLE_VERSION=""
 BUNDLE_SIG_OK=0
 BUNDLE_SHA256="${LEVELRAIL_BUNDLE_SHA256:-}"
 BUNDLE_IDX=""
+SIGSTORE_ROOT="${LEVELRAIL_SIGSTORE_TRUSTED_ROOT:-}"
 OFFLINE=0
 while [ "$#" -gt 0 ]; do
 	arg="$1"
 	shift
 	case "$arg" in
-	--http-port | --https-port | --domain | --email | --profile | --runtime | --template | --bundle | --bundle-sha256)
+	--http-port | --https-port | --domain | --email | --profile | --runtime | --template | --bundle | --bundle-sha256 | --sigstore-trusted-root)
 		[ "$#" -gt 0 ] || fatal "$arg needs a value"
 		arg="$arg=$1"
 		shift
@@ -386,6 +393,7 @@ while [ "$#" -gt 0 ]; do
 		OFFLINE=1
 		;;
 	--bundle-sha256=*) BUNDLE_SHA256="${arg#*=}" ;;
+	--sigstore-trusted-root=*) SIGSTORE_ROOT="${arg#*=}" ;;
 	--email=*) EMAIL_HINT="${arg#*=}" ;;
 	--runtime=*)
 		RUNTIME_CHOICE="${arg#*=}"
@@ -553,6 +561,42 @@ ${b_bad}"
 	log "Bundle ${BUNDLE_VERSION} verified."
 }
 
+# trusted_root_ok is true for a root file only root can have written.
+trusted_root_ok() {
+	[ -f "$1" ] && [ "$(stat -c %u "$1" 2>/dev/null)" = "0" ] && [ -z "$(find "$1" -maxdepth 0 -perm /022 2>/dev/null)" ]
+}
+
+# sigstore_root_resolve prints the trusted root file for offline cosign: the
+# operator's own file, else a root-owned cached one. It never reads the bundle.
+sigstore_root_resolve() {
+	[ -z "$SIGSTORE_ROOT" ] || {
+		[ -f "$SIGSTORE_ROOT" ] || fatal "--sigstore-trusted-root ${SIGSTORE_ROOT} is not a file"
+		printf '%s' "$SIGSTORE_ROOT"
+		return 0
+	}
+	for r_c in "${HOME:-/root}/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json" \
+		"${LEVELRAIL_DATA_DIR:-/var/lib/levelrail-data}/sigstore-tuf/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json"; do
+		if trusted_root_ok "$r_c"; then
+			printf '%s' "$r_c"
+			return 0
+		fi
+	done
+	return 0
+}
+
+# cosign_verify_blob runs cosign with the resolved trusted root so no TUF
+# refresh is attempted.
+cosign_verify_blob() {
+	cv_root="$(sigstore_root_resolve)"
+	if [ -n "$cv_root" ]; then
+		cosign verify-blob --trusted-root "$cv_root" "$@"
+	else
+		cosign verify-blob "$@"
+	fi
+}
+
+OFFLINE_ROOT_HINT="On a host that cannot reach Sigstore, supply a trusted root with LEVELRAIL_SIGSTORE_TRUSTED_ROOT=FILE or --sigstore-trusted-root FILE (trusted_root.json from a connected machine, carried over a trusted channel)."
+
 # bundle_signature fails closed: a bundle must carry a signature that cosign
 # verifies offline. Without one (no bundle, no cosign) it installs only when the
 # operator pinned the tar's sha256 and the host never verified a signed release.
@@ -570,9 +614,9 @@ bundle_signature() {
 		b_why="cosign is not installed on this host"
 	fi
 	if [ -z "$b_why" ]; then
-		cosign verify-blob --bundle "$b_sig" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
+		cosign_verify_blob --bundle "$b_sig" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
 			--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$BUNDLE_DIR/checksums.txt" >/dev/null 2>&1 ||
-			fatal "cosign could not verify the bundle signature (an offline host needs a cached Sigstore trust root), refusing to install. ${b_help} Set APP_INSTALL_VERIFY=off to accept the checksums only."
+			fatal "cosign could not verify the bundle signature refusing to install. ${OFFLINE_ROOT_HINT} ${b_help} Set APP_INSTALL_VERIFY=off to accept the checksums only."
 		BUNDLE_SIG_OK=1
 		log "Signature verified (cosign, keyless)."
 		bundle_images_index
@@ -596,9 +640,9 @@ bundle_images_index() {
 		return 0
 	}
 	[ -f "$BUNDLE_DIR/images.json.sigstore.json" ] || fatal "images.json has no signature bundle, refusing the bundle"
-	cosign verify-blob --bundle "$BUNDLE_DIR/images.json.sigstore.json" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
+	cosign_verify_blob --bundle "$BUNDLE_DIR/images.json.sigstore.json" --certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
 		--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$BUNDLE_DIR/images.json" >/dev/null 2>&1 ||
-		fatal "cosign could not verify images.json, refusing to install"
+		fatal "cosign could not verify images.json, refusing to install. ${OFFLINE_ROOT_HINT}"
 	BUNDLE_IDX="$(awk -F'"' '/^ *"ref":/ { r = $4 } /^ *"arch":/ { a = $4 } /^ *"id":/ { print r, a, $4 }' "$BUNDLE_DIR/images.json")"
 	log "Image ids verified against the signed index."
 }
@@ -612,6 +656,17 @@ bundle_check_tags() {
 	printf '%s\n' "$b_tags" | sed 's|^docker.io/||; s|^library/||' | while read -r b_t; do
 		[ "$b_t" = "$b_exp" ] || exit 1
 	done || fatal "image file $(basename "$1") would tag a name other than ${2}, refusing to load it"
+}
+
+# bundle_check_all_tags checks every image for this arch ($1: manifest rows,
+# $2: arch) so a bad tar is refused before the first docker load.
+bundle_check_all_tags() {
+	while read -r c_ref c_a _ c_f; do
+		[ "$c_a" = "$2" ] || continue
+		bundle_check_tags "$BUNDLE_DIR/$c_f" "$c_ref"
+	done <<EOF_TAGS
+$1
+EOF_TAGS
 }
 
 # bundle_image_id mirrors the Go side: sha256 of the comma joined layer ids.
@@ -631,12 +686,12 @@ bundle_install_binary() {
 	command -v "$b_ctr" >/dev/null 2>&1 ||
 		fatal "${b_ctr} is not installed and an offline install cannot download it. Install it first, then run again."
 	b_images="$(awk -F'"' '/^ *"ref":/ { r = $4 } /^ *"arch":/ { a = $4 } /^ *"id":/ { i = $4 } /^ *"file":/ { print r, a, i, $4 }' "$BUNDLE_DIR/manifest.json")"
+	bundle_check_all_tags "$b_images" "$b_arch"
 	b_loaded=0
 	while read -r b_ref b_a b_id b_f; do
 		[ "$b_a" = "$b_arch" ] || continue
 		b_signed="$(printf '%s\n' "$BUNDLE_IDX" | awk -v r="$b_ref" -v a="$b_a" '$1 == r && $2 == a { print $3 }')"
 		[ -z "$b_signed" ] || [ "$b_signed" = "$b_id" ] || fatal "image ${b_ref} has a different id in the manifest than in the signed index, refusing it"
-		bundle_check_tags "$BUNDLE_DIR/$b_f" "$b_ref"
 		log "Loading ${b_ref}..."
 		"$b_ctr" load -i "$BUNDLE_DIR/$b_f" >/dev/null || fatal "${b_ctr} load failed for ${b_f}"
 		[ "$(bundle_image_id "$b_ctr" "$b_ref")" = "$b_id" ] || fatal "image ${b_ref} loaded with a different id than the manifest pins"
@@ -1284,15 +1339,23 @@ fetch_binary() {
 npm_source_dir() {
 	n_reg="${LEVELRAIL_NPM_REGISTRY:-https://registry.npmjs.org}"
 	n_meta="$(curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 60 \
-		"${n_reg%/}/levelrail-server-linux-${GOARCH}/${VERSION#v}" 2>/dev/null)" || return 1
+		"${n_reg%/}/levelrail-server-linux-${GOARCH}/${VERSION#v}" 2>/dev/null)" || {
+		n_code="$(curl -s -o /dev/null -w '%{http_code}' --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 30 "${n_reg%/}/levelrail-server-linux-${GOARCH}/${VERSION#v}" 2>/dev/null || true)"
+		case "$n_code" in
+		404) warn "npm: package levelrail-server-linux-${GOARCH}@${VERSION#v} was not found on ${n_reg}" ;;
+		000 | "") warn "npm: ${n_reg} is unreachable (network or DNS)" ;;
+		*) warn "npm: ${n_reg} answered HTTP ${n_code} for levelrail-server-linux-${GOARCH}@${VERSION#v}" ;;
+		esac
+		return 1
+	}
 	n_want="$(printf '%s' "$n_meta" | sed -n 's/.*"integrity": *"sha512-\([A-Za-z0-9+\/=]*\)".*/\1/p' | head -n 1)"
 	n_url="$(printf '%s' "$n_meta" | sed -n 's/.*"tarball": *"\([^"]*\)".*/\1/p' | head -n 1)"
-	case "$n_url" in https://*) ;; *) return 1 ;; esac
-	[ -n "$n_want" ] || return 1
-	curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 600 -o "$1/pkg.tgz" "$n_url" 2>/dev/null || return 1
-	[ "$(openssl dgst -sha512 -binary "$1/pkg.tgz" | openssl base64 -A)" = "$n_want" ] || return 1
-	tar -xzf "$1/pkg.tgz" -C "$1" --strip-components=1 2>/dev/null || return 1
-	[ -s "$1/${asset}" ] && [ -s "$1/checksums.txt" ]
+	case "$n_url" in https://*) ;; *) warn "npm: the registry metadata has no https tarball url" && return 1 ;; esac
+	[ -n "$n_want" ] || { warn "npm: the registry metadata has no integrity value" && return 1; }
+	curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 600 -o "$1/pkg.tgz" "$n_url" 2>/dev/null || { warn "npm: the tarball download failed (unreachable)" && return 1; }
+	[ "$(openssl dgst -sha512 -binary "$1/pkg.tgz" | openssl base64 -A)" = "$n_want" ] || { warn "npm: the tarball integrity does not match the registry value" && return 1; }
+	tar -xzf "$1/pkg.tgz" -C "$1" --strip-components=1 2>/dev/null || { warn "npm: the tarball could not be unpacked" && return 1; }
+	[ -s "$1/${asset}" ] && [ -s "$1/checksums.txt" ] || { warn "npm: the package does not contain ${asset} and checksums.txt" && return 1; }
 }
 
 # fetch_from_source downloads checksums.txt, verifies the signature and then
@@ -1450,10 +1513,10 @@ verify_signature() {
 		warn "${VERSION} publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
 		return 0
 	fi
-	cosign verify-blob --bundle "$bundle" \
+	cosign_verify_blob --bundle "$bundle" \
 		--certificate-identity-regexp "$COSIGN_IDENTITY_REGEXP" \
 		--certificate-oidc-issuer "$COSIGN_OIDC_ISSUER" "$sums" >/dev/null 2>&1 ||
-		fatal "cosign signature verification of checksums.txt failed for ${VERSION}, refusing to install"
+		fatal "cosign signature verification of checksums.txt failed for ${VERSION}, refusing to install. ${OFFLINE_ROOT_HINT}"
 	log "Signature verified (cosign, keyless)."
 	write_signature_pin
 }

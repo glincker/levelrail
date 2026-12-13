@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"flag"
 	"fmt"
 	"io"
@@ -18,8 +20,8 @@ import (
 
 const bundleUsageText = `Usage:
   %[1]s bundle create --version X --arch amd64,arm64 --templates a,b,c --out file.tar [--push-to REGISTRY]
-  %[1]s bundle verify file.tar [--bundle-sha256 HEX]
-  %[1]s bundle apply file.tar [--bundle-sha256 HEX]
+  %[1]s bundle verify file.tar [--bundle-sha256 HEX] [--sigstore-trusted-root FILE]
+  %[1]s bundle apply file.tar [--bundle-sha256 HEX] [--sigstore-trusted-root FILE]
   %[1]s bundle push file.tar --to REGISTRY [--arch amd64] [--bundle-sha256 HEX]
 
 An offline install bundle holds the release binaries, signed checksums,
@@ -36,6 +38,12 @@ A bundle must be signed. Without a verifiable signature (or on a host without
 cosign) it is refused unless --bundle-sha256 (env LEVELRAIL_BUNDLE_SHA256)
 equals the sha256 printed by bundle create, taken over a separate channel. A
 host that already verified a signed release refuses an unsigned bundle always.
+
+Offline signature checks need a Sigstore trusted root, because the default
+trust refresh reaches the network. Pass --sigstore-trusted-root FILE (env
+LEVELRAIL_SIGSTORE_TRUSTED_ROOT). bundle create writes the creator's root next
+to the tar as bundle.sigstore-root.json and prints its sha256; carry it over a
+trusted channel, never trust a root taken from the bundle itself.
 
 Install on a new offline host with: sudo sh install.sh --bundle file.tar [--bundle-sha256 HEX]
 Caps: LEVELRAIL_BUNDLE_MAX_BYTES, LEVELRAIL_BUNDLE_MAX_FILE_BYTES, LEVELRAIL_BUNDLE_MAX_FILES.
@@ -67,7 +75,7 @@ func runBundle(prog string, args []string, stdout, stderr io.Writer, lookup func
 
 // bundleSigner builds the verifier. open is true when a bundle is being
 // installed or checked, where the host's signature pin must apply.
-func bundleSigner(getenv func(string) string, open bool) selfupgrade.Signer {
+func bundleSigner(getenv func(string) string, open bool, rootFlag string) selfupgrade.Signer {
 	mode := getenv("APP_INSTALL_VERIFY")
 	if mode == "" {
 		mode = selfupgrade.VerifyAuto
@@ -89,6 +97,12 @@ func bundleSigner(getenv func(string) string, open bool) selfupgrade.Signer {
 		_, pinned, err := selfupgrade.ReadPin(dataDir)
 		sg.Pinned = pinned || err != nil
 		sg.TUFCacheDir = selfupgrade.TUFCacheDir(dataDir)
+		explicit := rootFlag
+		if explicit == "" {
+			explicit = getenv(selfupgrade.EnvTrustedRoot)
+		}
+		home, _ := os.UserHomeDir()
+		sg.TrustedRootPath = selfupgrade.ResolveTrustedRoot(explicit, home, sg.TUFCacheDir)
 	}
 	return sg
 }
@@ -121,15 +135,16 @@ func bundleCreate(ctx context.Context, prog string, args []string, stdout, stder
 	}
 	m, err := bundle.Create(ctx, bundle.Options{
 		Version: *version, Arch: archs, Templates: splitCSV(*templates), Out: *out,
-		Fetcher: selfupgrade.Fetcher{BaseURL: base}, Signer: bundleSigner(getenv, false), Run: bundle.ExecDocker, Progress: stderr,
+		Fetcher: selfupgrade.Fetcher{BaseURL: base}, Signer: bundleSigner(getenv, false, ""), Run: bundle.ExecDocker, Progress: stderr,
 	})
 	if err != nil {
 		return err
 	}
 	sum, _ := bundle.HashFile(*out)
 	_, _ = fmt.Fprintf(stdout, "wrote %s: %s, %d images, %d files\nbundle sha256: %s\nCompare this value on the offline host over a separate channel, and pass it as --bundle-sha256 when the bundle is not signed or cosign is missing.\n", *out, m.Version, len(m.Images), len(m.Files), sum)
+	exportTrustedRoot(*out, stdout)
 	if *pushTo != "" {
-		return bundlePushFile(ctx, *out, archs[0], *pushTo, sum, stdout, getenv)
+		return bundlePushFile(ctx, *out, archs[0], *pushTo, sum, "", stdout, getenv)
 	}
 	return nil
 }
@@ -139,6 +154,7 @@ func bundleOpenCmd(ctx context.Context, verb, prog string, args []string, stdout
 	fs.SetOutput(stderr)
 	to := fs.String("to", "", "push: registry host with an optional path")
 	arch := fs.String("arch", runtime.GOARCH, "push: architecture to push")
+	rootFlag := fs.String("sigstore-trusted-root", "", "trusted_root.json for offline signature checks (env "+selfupgrade.EnvTrustedRoot+")")
 	pin := fs.String("bundle-sha256", getenv("LEVELRAIL_BUNDLE_SHA256"), "sha256 of the whole tar, from the bundle create output")
 	// The file may come before the flags.
 	var file string
@@ -156,11 +172,11 @@ func bundleOpenCmd(ctx context.Context, verb, prog string, args []string, stdout
 	}
 	switch verb {
 	case "push":
-		return bundlePushFile(ctx, file, *arch, *to, *pin, stdout, getenv)
+		return bundlePushFile(ctx, file, *arch, *to, *pin, *rootFlag, stdout, getenv)
 	case "apply":
-		return bundleApply(ctx, file, *pin, stdout, stderr, getenv)
+		return bundleApply(ctx, file, *pin, *rootFlag, stdout, stderr, getenv)
 	}
-	o, err := bundle.Open(ctx, file, bundle.LimitsFromEnv(getenv), bundleSigner(getenv, true), *pin)
+	o, err := bundle.Open(ctx, file, bundle.LimitsFromEnv(getenv), bundleSigner(getenv, true, *rootFlag), *pin)
 	if err != nil {
 		return err
 	}
@@ -169,8 +185,8 @@ func bundleOpenCmd(ctx context.Context, verb, prog string, args []string, stdout
 	return nil
 }
 
-func bundlePushFile(ctx context.Context, file, arch, registry, pin string, stdout io.Writer, getenv func(string) string) error {
-	o, err := bundle.Open(ctx, file, bundle.LimitsFromEnv(getenv), bundleSigner(getenv, true), pin)
+func bundlePushFile(ctx context.Context, file, arch, registry, pin, rootFlag string, stdout io.Writer, getenv func(string) string) error {
+	o, err := bundle.Open(ctx, file, bundle.LimitsFromEnv(getenv), bundleSigner(getenv, true, rootFlag), pin)
 	if err != nil {
 		return err
 	}
@@ -187,7 +203,7 @@ func bundlePushFile(ctx context.Context, file, arch, registry, pin string, stdou
 // copy and has the bundle's own install.sh upgrade from the same copy, so the
 // bytes checked are the bytes installed. install.sh verifies again and reuses
 // the installer upgrade path (backup, swap, health check, rollback).
-func bundleApply(ctx context.Context, file, pin string, stdout, stderr io.Writer, getenv func(string) string) error {
+func bundleApply(ctx context.Context, file, pin, rootFlag string, stdout, stderr io.Writer, getenv func(string) string) error {
 	dir, err := os.MkdirTemp("", "bundle-apply-")
 	if err != nil {
 		return fmt.Errorf("create private copy directory: %w", err)
@@ -197,7 +213,8 @@ func bundleApply(ctx context.Context, file, pin string, stdout, stderr io.Writer
 	if err := copyPrivate(file, copyPath); err != nil {
 		return err
 	}
-	o, err := bundle.Open(ctx, copyPath, bundle.LimitsFromEnv(getenv), bundleSigner(getenv, true), pin)
+	sg := bundleSigner(getenv, true, rootFlag)
+	o, err := bundle.Open(ctx, copyPath, bundle.LimitsFromEnv(getenv), sg, pin)
 	if err != nil {
 		return err
 	}
@@ -205,6 +222,9 @@ func bundleApply(ctx context.Context, file, pin string, stdout, stderr io.Writer
 	_, _ = fmt.Fprintf(stdout, "bundle ok: %s. signature: %s\n", o.M.Version, o.SignatureDetail)
 	args := []string{o.Dir + "/" + bundle.InstallName, "upgrade", "--bundle", copyPath}
 	env := os.Environ()
+	if sg.TrustedRootPath != "" {
+		env = append(env, selfupgrade.EnvTrustedRoot+"="+sg.TrustedRootPath)
+	}
 	switch {
 	case o.SignatureVerified:
 		env = append(env, "APP_INSTALL_VERIFY=require")
@@ -232,4 +252,25 @@ func copyPrivate(src, dst string) error {
 		return fmt.Errorf("copy bundle: %w", err)
 	}
 	return out.Close()
+}
+
+// exportTrustedRoot copies the creator's cached trusted root next to the tar so
+// the operator can carry it separately. It is trust material, never put inside
+// the bundle, and the operator must pin its sha256 over a trusted channel.
+func exportTrustedRoot(out string, stdout io.Writer) {
+	home, _ := os.UserHomeDir()
+	for _, p := range selfupgrade.TrustedRootCandidates(home, "") {
+		data, err := os.ReadFile(p) //nolint:gosec // the creator's own Sigstore cache
+		if err != nil {
+			continue
+		}
+		dst := filepath.Join(filepath.Dir(out), "bundle.sigstore-root.json")
+		if err := os.WriteFile(dst, data, 0o644); err != nil { //nolint:gosec // public trust metadata
+			return
+		}
+		sum := sha256.Sum256(data)
+		_, _ = fmt.Fprintf(stdout, "wrote %s (sigstore trusted root)\ntrusted root sha256: %s\nThis is trust material: carry it to the offline host over a trusted channel, compare the sha256 there, and pass it as --sigstore-trusted-root. Never take it from the bundle.\n", dst, hex.EncodeToString(sum[:]))
+		return
+	}
+	_, _ = fmt.Fprintln(stdout, "no cached Sigstore trusted root found to export; copy trusted_root.json from a machine that ran cosign")
 }

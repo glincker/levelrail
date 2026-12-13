@@ -9,8 +9,8 @@ Subcommands: apply, create, push, verify
 ```
 Usage:
   levelrail-cli bundle create --version X --arch amd64,arm64 --templates a,b,c --out file.tar [--push-to REGISTRY]
-  levelrail-cli bundle verify file.tar [--bundle-sha256 HEX]
-  levelrail-cli bundle apply file.tar [--bundle-sha256 HEX]
+  levelrail-cli bundle verify file.tar [--bundle-sha256 HEX] [--sigstore-trusted-root FILE]
+  levelrail-cli bundle apply file.tar [--bundle-sha256 HEX] [--sigstore-trusted-root FILE]
   levelrail-cli bundle push file.tar --to REGISTRY [--arch amd64] [--bundle-sha256 HEX]
 
 An offline install bundle holds the release binaries, signed checksums,
@@ -27,6 +27,12 @@ A bundle must be signed. Without a verifiable signature (or on a host without
 cosign) it is refused unless --bundle-sha256 (env LEVELRAIL_BUNDLE_SHA256)
 equals the sha256 printed by bundle create, taken over a separate channel. A
 host that already verified a signed release refuses an unsigned bundle always.
+
+Offline signature checks need a Sigstore trusted root, because the default
+trust refresh reaches the network. Pass --sigstore-trusted-root FILE (env
+LEVELRAIL_SIGSTORE_TRUSTED_ROOT). bundle create writes the creator's root next
+to the tar as bundle.sigstore-root.json and prints its sha256; carry it over a
+trusted channel, never trust a root taken from the bundle itself.
 
 Install on a new offline host with: sudo sh install.sh --bundle file.tar [--bundle-sha256 HEX]
 Caps: LEVELRAIL_BUNDLE_MAX_BYTES, LEVELRAIL_BUNDLE_MAX_FILE_BYTES, LEVELRAIL_BUNDLE_MAX_FILES.
