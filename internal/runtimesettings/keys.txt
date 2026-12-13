@@ -533,6 +533,7 @@ databases.params_max_connections
 databases.params_max_memory_mb
 databases.pooler_default
 databases.pooler_image
+databases.promote_execute
 databases.promote_max_lag_seconds
 databases.schema_diff_max_objects
 databases.schema_diff_timeout_seconds

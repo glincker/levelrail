@@ -300,11 +300,14 @@ Subcommands: promote
 
 ```
 Usage:
+  levelrail-cli databases replica status <database>
+  levelrail-cli databases replica run <database>
   levelrail-cli databases replica promote <database> --node ID --fence holder-stopped|holder-lost [--dry-run] [flags]
 
 Checks that a PostgreSQL read replica can take over as the writer (it is streaming, its lag is within the
 databases.promote_max_lag_seconds setting, no other promotion waits) and records the request. --fence states that
 the current writer is stopped or lost, so it cannot write. --dry-run only prints the checks.
+"run" carries out the waiting request (needs the databases.promote_execute setting on); "status" shows the newest one.
 ```
 
 ## levelrail-cli databases saved-queries

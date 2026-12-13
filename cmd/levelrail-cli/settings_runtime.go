@@ -114,6 +114,8 @@ func runSettingsRuntimeSet(prog string, args []string, stdout, stderr io.Writer,
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings runtime set", "print the updated setting as JSON to stdout and nothing else", stderr)
 	var confirmWeakening bool
 	fs.BoolVar(&confirmWeakening, "confirm-weakening", false, "required to change a setting whose risk is weakens_security (the change is audited)")
+	var expect string
+	fs.StringVar(&expect, "expect", "", "only write if the setting still holds this value, or was last updated at this RFC 3339 time (else exit with a conflict)")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings runtime set KEY VALUE [flags]\n\nVALUE is true or false (bool), a Go duration such as 10m (duration), an integer\n(int), one of the allowed words (string) or a comma-separated list (string_list). Settings whose risk is\nweakens_security need --confirm-weakening.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
@@ -148,7 +150,16 @@ func runSettingsRuntimeSet(prog string, args []string, stdout, stderr io.Writer,
 		return exitValidation
 	}
 
-	updated, err := api.PutRuntimeSetting(ctx, key, runtimeSettingWrite{Value: value, ConfirmWeakening: weakening})
+	w := runtimeSettingWrite{Value: value, ConfirmWeakening: weakening}
+	if expect != "" {
+		if _, perr := time.Parse(time.RFC3339Nano, expect); perr == nil {
+			w.ExpectUpdatedAt = expect
+		} else if w.ExpectValue, perr = parseRuntimeSettingValue(current.Kind, expect, current.AllowedStrings); perr != nil {
+			_, _ = fmt.Fprintf(stderr, "%s: --expect: %v\n", prog, perr)
+			return exitValidation
+		}
+	}
+	updated, err := api.PutRuntimeSetting(ctx, key, w)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, runtimeSettingError(prog, "set", key, err))
 	}

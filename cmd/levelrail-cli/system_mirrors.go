@@ -35,7 +35,11 @@ func runSystemMirrors(prog string, args []string, stdout, stderr io.Writer, look
 			} else if m.Behind {
 				state += " (behind)"
 			}
-			_, _ = fmt.Fprintf(stdout, "%-48s %5dms  %s\n", m.Entry, m.LatencyMS, state)
+			served := m.LastServedAt
+			if served == "" {
+				served = "never"
+			}
+			_, _ = fmt.Fprintf(stdout, "%-48s %5dms  %-7s fails=%d last=%s  %s\n", m.Entry, m.LatencyMS, m.FailoverState, m.ConsecutiveFailures, served, state)
 		}
 	})
 }

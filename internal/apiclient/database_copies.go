@@ -90,3 +90,29 @@ func (c *Client) PromoteDatabaseReplica(ctx context.Context, name, nodeID, fence
 	err := c.do(ctx, http.MethodPost, "/api/v1/databases/"+PathEscape(name)+"/copies/"+PathEscape(nodeID)+"/promote", body, &out)
 	return out, err
 }
+
+// DatabasePromotionStatus is the newest replica promotion of a database.
+type DatabasePromotionStatus struct {
+	ID         string `json:"id"`
+	Database   string `json:"database"`
+	NodeID     string `json:"node_id"`
+	Zone       string `json:"zone"`
+	State      string `json:"state"`
+	FenceEpoch uint64 `json:"fence_epoch"`
+	Error      string `json:"error,omitempty"`
+	CreatedAt  string `json:"created_at,omitempty"`
+	StartedAt  string `json:"started_at,omitempty"`
+	FinishedAt string `json:"finished_at,omitempty"`
+}
+
+// GetDatabaseReplicaStatus calls GET /api/v1/databases/{name}/replica/status.
+func (c *Client) GetDatabaseReplicaStatus(ctx context.Context, name string) (DatabasePromotionStatus, error) {
+	return getJSON[DatabasePromotionStatus](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/replica/status")
+}
+
+// RunDatabasePromotion calls POST /api/v1/databases/{name}/replica/run.
+func (c *Client) RunDatabasePromotion(ctx context.Context, name string) (DatabasePromotionStatus, error) {
+	var out DatabasePromotionStatus
+	err := c.do(ctx, http.MethodPost, "/api/v1/databases/"+PathEscape(name)+"/replica/run", nil, &out)
+	return out, err
+}

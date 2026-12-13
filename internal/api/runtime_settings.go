@@ -7,8 +7,10 @@ import (
 	"github.com/glincker/levelrail/internal/netclient"
 	"log/slog"
 	"net/http"
+	"reflect"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -100,6 +102,36 @@ type runtimeOnboarding struct {
 type runtimeSettingRequest struct {
 	Value            json.RawMessage `json:"value"`
 	ConfirmWeakening bool            `json:"confirm_weakening"`
+	// ExpectUpdatedAt and ExpectValue are optional compare-and-set guards; a mismatch answers 409.
+	ExpectUpdatedAt string          `json:"expect_updated_at,omitempty"`
+	ExpectValue     json.RawMessage `json:"expect_value,omitempty"`
+}
+
+// runtimeSettingConflict is the 409 body of a failed compare-and-set, carrying the current setting.
+type runtimeSettingConflict struct {
+	Error   string                  `json:"error"`
+	Code    string                  `json:"code"`
+	Current runtimesettings.Setting `json:"current"`
+}
+
+// settingWriteMu makes the compare and the write one step.
+var settingWriteMu sync.Mutex
+
+// settingExpectationMet reports whether the optional guards match the current setting.
+func settingExpectationMet(cur runtimesettings.Setting, expectAt string, expectValue json.RawMessage) bool {
+	if expectAt != "" {
+		t, err := time.Parse(time.RFC3339Nano, expectAt)
+		if err != nil || cur.UpdatedAt == nil || !cur.UpdatedAt.Equal(t) {
+			return false
+		}
+	}
+	if len(expectValue) > 0 {
+		var a, b any
+		if json.Unmarshal(expectValue, &a) != nil || json.Unmarshal(cur.Value, &b) != nil || !reflect.DeepEqual(a, b) {
+			return false
+		}
+	}
+	return true
 }
 
 type runtimeSettingError struct {
@@ -209,9 +241,22 @@ func (rt *Router) handleSetRuntimeSetting(w http.ResponseWriter, r *http.Request
 	if key == runtimesettings.KeyCPStandbyTarget && rt.refuseStandbyTargetValue(w, r, req.Value) {
 		return
 	}
+	expectAt := req.ExpectUpdatedAt
+	if expectAt == "" {
+		expectAt = strings.Trim(r.Header.Get("If-Match"), `"`)
+	}
+	guarded := expectAt != "" || len(req.ExpectValue) > 0
+	if guarded {
+		settingWriteMu.Lock()
+		defer settingWriteMu.Unlock()
+	}
 	before, err := rt.runtimeSettings.Get(r.Context(), key)
 	if err != nil {
 		rt.writeSettingError(w, "api: set runtime setting", err)
+		return
+	}
+	if guarded && !settingExpectationMet(before, expectAt, req.ExpectValue) {
+		writeJSON(w, http.StatusConflict, runtimeSettingConflict{Error: "the setting changed since it was read", Code: "setting_conflict", Current: before})
 		return
 	}
 	if rt.refuseRootPasskeyEnable(w, r, key, req.Value) {

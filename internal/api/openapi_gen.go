@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2863 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2865 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1058,6 +1058,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/databases/{name}/redis/clients", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetRedisClients", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/redis/info", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetRedisInfo", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/redis/slowlog", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetRedisSlowlog", Description: ""},
+	{Method: "POST", Path: "/api/v1/databases/{name}/replica/run", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleRunDatabasePromotion", Description: "Carries out the open promotion request of a database."},
+	{Method: "GET", Path: "/api/v1/databases/{name}/replica/status", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseReplicaStatus", Description: "Returns the newest promotion of a database in any state."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/resource-recommendation", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseResourceRecommendation", Description: "Resource right-sizing, the database counterpart to GET /apps/{name}/resource-recommendation above (database_resource_recommendation.go)."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/restore-preview", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseRestorePreview", Description: "Restore preview: read-only size, age, target and overwrite scope of one restore."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/restore-test", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseRestoreTest", Description: ""},

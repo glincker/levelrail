@@ -3,6 +3,7 @@ package runtimesettings
 // Limits for replica promotion, node capacity reservations and alert runbooks. All apply live.
 const (
 	KeyDatabasePromoteMaxLagSeconds = "databases.promote_max_lag_seconds"
+	KeyDatabasePromoteExecute       = "databases.promote_execute"
 	KeyNodesReserveMaxPercent       = "nodes.reserve_max_percent"
 	KeyAlertRunbookMaxChars         = "alerts.runbook_max_chars"
 )
@@ -14,6 +15,11 @@ func init() {
 		Title:       "Replica promotion: most lag",
 		Description: "A read replica whose replication lag is above this many seconds, or unknown, cannot be promoted to primary. From 1 to 86400.",
 	}, 1, 86400)
+	Register(Definition{
+		Key: KeyDatabasePromoteExecute, Category: CategoryDeploys, Kind: KindBool, Default: "false", Apply: ApplyLive,
+		Title:       "Replica promotion: carry out requests",
+		Description: "When on, an operator can run a recorded replica promotion request. When off, a request is only recorded.",
+	})
 	registerLimit(Definition{
 		Key: KeyNodesReserveMaxPercent, Category: CategoryDeploys, Default: "50", Apply: ApplyLive,
 		Title:       "Node reservations: most reserved share",
