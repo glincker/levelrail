@@ -1143,6 +1143,8 @@ retention.expired_token_days
 retention.forge_status_days
 retention.max_rows_per_app
 retention.node_event_days
+retention.pipeline_artifact_keep_days
+retention.pipeline_artifact_keep_runs
 retention.probe_attempt_days
 retention.recently_deleted_days
 retention.registry_gc_min_mb

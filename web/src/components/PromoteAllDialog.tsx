@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { PromoteSbomLink } from './PromoteSbomLink'
 import { RocketGlassIcon } from '@thesvg/ui-react'
 import {
   Dialog,
@@ -135,6 +136,7 @@ export function PromoteAllDialog({
                         {a.reason}
                       </span>
                     ) : null}
+                    <PromoteSbomLink href={a.sbom_url} />
                   </li>
                 ))}
               </ul>

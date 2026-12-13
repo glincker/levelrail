@@ -71,6 +71,29 @@ type EditDomainsResult struct {
 	EnvironmentID string            `json:"environment_id,omitempty"`
 	DNSResults    []DomainDNSResult `json:"dns_results,omitempty"`
 	GoLive        []GoLiveResult    `json:"go_live,omitempty"`
+	Hints         []DomainAddHint   `json:"hints,omitempty"`
+}
+
+// DomainAddHint mirrors the api's domainAddHint.
+type DomainAddHint struct {
+	Domain string `json:"domain"`
+	DNS    *struct {
+		Status   string   `json:"status"`
+		Found    []string `json:"found,omitempty"`
+		Expected []string `json:"expected,omitempty"`
+		Record   *struct {
+			Type  string `json:"type"`
+			Name  string `json:"name"`
+			Value string `json:"value"`
+		} `json:"record,omitempty"`
+	} `json:"dns,omitempty"`
+	Port *struct {
+		Port         int    `json:"port"`
+		Source       string `json:"source"`
+		Saved        int    `json:"saved"`
+		Matches      bool   `json:"matches"`
+		Alternatives []int  `json:"alternatives,omitempty"`
+	} `json:"port,omitempty"`
 }
 
 // GetAppEnvironmentDomains calls GET /api/v1/apps/{name}/environment-domains.

@@ -94,6 +94,8 @@ type appsDomainsResult struct {
 	Changed bool     `json:"changed"`
 	// EnvironmentID is set when --env targeted an environment's own set.
 	EnvironmentID string `json:"environment_id,omitempty"`
+	// Hints are the DNS and port suggestions for the added domains.
+	Hints []apiclient.DomainAddHint `json:"hints,omitempty"`
 }
 
 func runAppsDomainsChange(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -142,7 +144,7 @@ func runAppsDomainsChange(prog, verb string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update domains for app %q: %w", name, err))
 	}
 	next := edited.Domains
-	result := appsDomainsResult{App: name, Domains: next, Changed: edited.Changed, EnvironmentID: edited.EnvironmentID}
+	result := appsDomainsResult{App: name, Domains: next, Changed: edited.Changed, EnvironmentID: edited.EnvironmentID, Hints: edited.Hints}
 	code := writeScheduledTaskResult(stdout, stderr, of, result, func() {
 		if !result.Changed {
 			_, _ = fmt.Fprintf(stdout, "no change: app %q domains are already as requested\n", name)
@@ -151,6 +153,9 @@ func runAppsDomainsChange(prog, verb string, args []string, stdout, stderr io.Wr
 		_, _ = fmt.Fprintf(stdout, "app %q domains: %s\n", name, strings.Join(next, ", "))
 		for _, d := range edited.DNSResults {
 			_, _ = fmt.Fprintf(stdout, "  dns %s: %s %s\n", d.Domain, d.DNS, d.Message)
+		}
+		for _, line := range domainHintLines(edited.Hints) {
+			_, _ = fmt.Fprintln(stdout, line)
 		}
 		_, _ = fmt.Fprint(stderr, undoHint(prog, domainUndoArgs(verb, name, envFlag, wanted)...))
 	})
@@ -194,6 +199,25 @@ func normalizeDomains(in []string) []string {
 		d = strings.ToLower(strings.TrimSpace(d))
 		if d != "" && !slices.Contains(out, d) {
 			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// domainHintLines renders the plain DNS and port lines printed after a domain add.
+func domainHintLines(hints []apiclient.DomainAddHint) []string {
+	var out []string
+	for _, h := range hints {
+		if d := h.DNS; d != nil && d.Record != nil && (d.Status == "mismatch" || d.Status == "missing") {
+			state := "does not resolve yet"
+			if d.Status == "mismatch" {
+				state = "points to " + strings.Join(d.Found, ", ")
+			}
+			out = append(out, fmt.Sprintf("DNS: %s %s, expected %s. Add record: %s %s -> %s",
+				h.Domain, state, strings.Join(d.Expected, ", "), d.Record.Type, d.Record.Name, d.Record.Value))
+		}
+		if p := h.Port; p != nil && !p.Matches {
+			out = append(out, fmt.Sprintf("Port: suggest %d (%s), saved port is %d", p.Port, p.Source, p.Saved))
 		}
 	}
 	return out

@@ -54,10 +54,10 @@ func savePipelinesToProject(c *pipelineCmd, client *Client, pos []string, nameOv
 	})
 }
 
-// runPipelinesProject handles `pipelines project list|apply|delete`.
+// runPipelinesProject handles `pipelines project list|apply|delete|retention`.
 func runPipelinesProject(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
-		_, _ = fmt.Fprintf(stderr, "%s: pipelines project needs list, apply or delete\n\n%s", prog, pipelinesUsage(prog))
+		_, _ = fmt.Fprintf(stderr, "%s: pipelines project needs list, apply, delete or retention\n\n%s", prog, pipelinesUsage(prog))
 		return exitUsage
 	}
 	c := newPipelineCmd(prog, "pipelines project "+args[0], "print the result as JSON", stdout, stderr)
@@ -92,6 +92,8 @@ func runPipelinesProject(prog string, args []string, stdout, stderr io.Writer, l
 		return c.write(of, p, func() {
 			_, _ = fmt.Fprintf(stdout, "pipeline %q applied to app %q; runs execute for that app\n", p.Name, pos[2])
 		})
+	case "retention":
+		return runPipelinesRetention(c, args[1:], lookupEnv)
 	case "delete":
 		client, pos, of, jsonOut, code, ok := c.parse(args[1:], 2, 2, lookupEnv)
 		if !ok {

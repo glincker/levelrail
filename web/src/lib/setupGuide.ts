@@ -6,6 +6,7 @@ export type SetupGuideStepId =
   | 'security_review'
   | 'public_address'
   | 'git_provider'
+  | 'connect_node'
   | 'first_app'
   | 'access'
   | 'first_database'

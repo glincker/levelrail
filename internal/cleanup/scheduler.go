@@ -140,7 +140,7 @@ func (c *Center) runScheduled(ctx context.Context, t Target) {
 	c.mu.Unlock()
 	mode := c.ModeOf(ctx, m)
 	days := c.cfg.Settings.Int(ctx, m.PolicySetting)
-	if days <= 0 || mode == ModeOff {
+	if (days <= 0 && !m.RunsAtZero) || mode == ModeOff {
 		return
 	}
 	if m.Floor > 0 && days < m.Floor {

@@ -38,6 +38,7 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines get <app> <name> [flags]                 show one pipeline and its definition
   %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
   %[1]s pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
+  %[1]s pipelines project retention <project> [--keep-runs N] [--keep-days N] [--clear]   show or set how many runs and days of artifacts the project keeps
   %[1]s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
   %[1]s pipelines import github|gitea|forgejo|woodpecker|drone|gitlab|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone, GitLab CI or Jenkins files locally (no API call)
   %[1]s pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]   create or update pipelines from a file, or every file in a repo's pipeline directory

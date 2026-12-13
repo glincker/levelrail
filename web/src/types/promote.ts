@@ -54,6 +54,7 @@ export interface PromoteVuln {
 export interface PromotePreviewResource {
   soak?: PromoteSoak
   vulnerabilities?: PromoteVuln
+  sbom_url?: string
   source_app: string
   target_app: string
   environment: EnvironmentResource

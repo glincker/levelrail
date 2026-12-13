@@ -2,16 +2,20 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 const (
-	envProvisionPoll    = "APP_CLI_PROVISION_POLL_INTERVAL"
-	envProvisionTimeout = "APP_CLI_PROVISION_WAIT_TIMEOUT"
+	provisionPollDefault    = time.Second
+	provisionTimeoutDefault = 15 * time.Minute
+	envProvisionPoll        = "APP_CLI_PROVISION_POLL_INTERVAL"
+	envProvisionTimeout     = "APP_CLI_PROVISION_WAIT_TIMEOUT"
 )
 
 func envDurationOr(lookupEnv func(string) (string, bool), key string, def time.Duration) time.Duration {
@@ -63,12 +67,17 @@ func printProvisionAttempt(w io.Writer, a apiclient.ProvisionAttemptResource) {
 
 // waitProvision prints each step change until the attempt is ready or failed.
 func waitProvision(ctx context.Context, client *Client, name string, w io.Writer, lookupEnv func(string) (string, bool)) int {
-	poll := envDurationOr(lookupEnv, envProvisionPoll, time.Second)
-	ctx, cancel := context.WithTimeout(ctx, envDurationOr(lookupEnv, envProvisionTimeout, 15*time.Minute))
+	poll := envDurationOr(lookupEnv, envProvisionPoll, provisionPollDefault)
+	ctx, cancel := context.WithTimeout(ctx, envDurationOr(lookupEnv, envProvisionTimeout, provisionTimeoutDefault))
 	defer cancel()
 	seen := map[string]string{}
 	for {
 		a, err := client.GetDatabaseProvision(ctx, name)
+		var apiErr *apiError
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound {
+			// No provision record means nothing to wait for on this control plane.
+			return exitOK
+		}
 		if err == nil {
 			for _, s := range a.Steps {
 				key := s.Status + "|" + s.Detail
@@ -89,7 +98,7 @@ func waitProvision(ctx context.Context, client *Client, name string, w io.Writer
 		}
 		select {
 		case <-ctx.Done():
-			_, _ = fmt.Fprintln(w, "timed out waiting for the database to become ready")
+			_, _ = fmt.Fprintf(w, "timed out waiting for database %q to become ready; check later with \"databases get %s\"\n", name, name)
 			return exitValidation
 		case <-time.After(poll):
 		}

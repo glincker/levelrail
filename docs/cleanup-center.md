@@ -34,12 +34,13 @@ Docker objects (stopped containers, images, build cache, orphaned volumes, old d
 | `deploys.probe_attempts` | Per-attempt readiness probe detail | `retention.probe_attempt_days` | 90 days | `APP_RETENTION_PROBE_ATTEMPT_DAYS` | none |
 | `deploys.app_history` | App lifecycle events, scheduled deploy history, last canary outcomes | `retention.app_history_days` | 90 days | `APP_RETENTION_APP_HISTORY_DAYS` | none |
 | `deploys.deploy_history` | Finished deploy attempts and their probe detail. Unfinished, pinned and the newest succeeded deploy of each app are kept | `retention.deploy_attempt_days` | 365 days | none | none |
+| `deploys.pipeline_artifacts` | Pipeline artifacts of runs beyond the newest N per project, or older than N days. A project can set its own limits | `retention.pipeline_artifact_keep_runs`, `retention.pipeline_artifact_keep_days` | off (0) | none | none |
 | `observability.node_events` | Node status changes and node security events | `retention.node_event_days` | 90 days | none | none |
 | `observability.usage_cost` | Daily cost showback snapshots | `retention.usage_cost_days` | 90 days | `APP_RETENTION_USAGE_COST_DAYS` | none |
 | `observability.status_incidents` | Resolved incidents and completed maintenance | `retention.status_incident_days` | 365 days | `APP_RETENTION_STATUS_INCIDENT_DAYS` | none |
 | `docker.containers`, `docker.images`, `docker.build_cache`, `docker.volumes`, `deploys.attempts` | Janitor stages, read only | the janitor policy | see [automatic cleanup](/janitor) | none | none |
 
-The seven rows from `auth.expired_credentials` down are `new` targets: they start in `preview`, so nothing is deleted until an administrator switches the target to `on`. They only remove finished or expired data: running restores and drills, live sessions, open or scheduled status incidents and chats with recent messages are always kept. Upgrade history is append-only by design and has no target, and finished pipeline runs are already pruned by the pipeline engine (newest 100 per pipeline, `APP_PIPELINE_KEEP_RUNS`).
+The rows from `auth.expired_credentials` down, and the pipeline artifact row, are `new` targets: they start in `preview`, so nothing is deleted until an administrator switches the target to `on`. They only remove finished or expired data: running restores and drills, live sessions, open or scheduled status incidents and chats with recent messages are always kept. Upgrade history is append-only by design and has no target, and finished pipeline runs are already pruned by the pipeline engine (newest 100 per pipeline, `APP_PIPELINE_KEEP_RUNS`).
 
 The janitor stages only report. Their usage comes from the last recorded janitor pass, their mode follows the janitor policy (off, preview while it is in dry run, on), and the page links to Settings, Cleanup, Disk for changes.
 

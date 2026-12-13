@@ -89,6 +89,12 @@
       "why": "Linked repositories give you automatic deploys and a deploy history tied to commits.",
       "cta": "Connect git"
     },
+    "connect_node": {
+      "title": "Connect a second server",
+      "what": "Join another machine so apps and databases can be placed across servers.",
+      "why": "Spreading work over more than one server keeps a single failure from taking everything down.",
+      "cta": "Connect a server"
+    },
     "first_app": {
       "title": "Deploy your first app",
       "titleLive": "Your first app is running",

@@ -36,6 +36,7 @@ type environmentPromoteApp struct {
 	Reason    string `json:"reason,omitempty"`
 	// Vulnerabilities is the source image's latest finished scan, preview only.
 	Vulnerabilities *promoteVuln `json:"vulnerabilities,omitempty"`
+	SBOMURL         string       `json:"sbom_url,omitempty"`
 }
 
 type environmentPromotePreview struct {
@@ -200,6 +201,7 @@ func (rt *Router) handleEnvironmentPromotePreview(w http.ResponseWriter, r *http
 				if row.Status == bulkPromoteChanged {
 					out.Changed++
 					rows[i].Vulnerabilities = rt.promoteVulnReport(r.Context(), row.SourceApp, row.FromImage, plan.to.Protected)
+					rows[i].SBOMURL = rt.promoteSBOMURL(r.Context(), row.SourceApp, row.FromImage)
 				}
 			}
 			writeJSON(w, http.StatusOK, out)

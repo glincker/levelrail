@@ -309,7 +309,7 @@ func (c *Center) Get(ctx context.Context, id string) (TargetView, error) {
 func (c *Center) windowFor(ctx context.Context, m Meta, days *int) (int, error) {
 	if days == nil {
 		d := c.cfg.Settings.Int(ctx, m.PolicySetting)
-		if d <= 0 {
+		if d <= 0 && !m.RunsAtZero {
 			return 0, ErrNoRetention
 		}
 		return d, nil

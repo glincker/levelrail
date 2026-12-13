@@ -903,6 +903,7 @@ type Router struct {
 	pipelineStore                PipelineStore                                              // nil is valid: pipeline routes return 501 (WithPipelines)
 	pipelineRunner               PipelineRunner                                             // nil is valid: run/cancel/rerun return 501
 	pipelineExtras               PipelineExtraStore                                         // nil is valid: artifact and webhook trigger routes return 501
+	artifactRetention            ArtifactRetentionStore                                     // nil is valid: the per-project artifact routes return 501
 	pipelineArtifactFiles        PipelineArtifactFiles                                      // nil is valid: artifact downloads return 501
 	pipelineWebhookMaxBody       int64                                                      // inbound pipeline webhook body cap in bytes, 0 means the default
 	pipelineWebhookKeep          int                                                        // deliveries kept per pipeline, 0 means the default

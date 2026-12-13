@@ -1,0 +1,10 @@
+{
+  "title": "Artefatos de pipeline mantidos",
+  "description": "A limpeza remove artefatos de execuções antigas além destes limites. 0 significa sem limite.",
+  "keepRuns": "Execuções recentes a manter",
+  "keepDays": "Dias a manter",
+  "save": "Salvar",
+  "clear": "Usar padrões",
+  "own": "Este projeto usa limites próprios.",
+  "inherited": "Usando os padrões globais: {{runs}} execuções, {{days}} dias (0 significa sem limite)."
+}

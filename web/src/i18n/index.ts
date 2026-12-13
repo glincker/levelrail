@@ -235,6 +235,7 @@ export const NAMESPACES = [
   'projectExport',
   'projectClone',
   'projectRestorePoints',
+  'projectArtifactRetention',
   'projectHealth',
   'certBudget',
   'appRows',

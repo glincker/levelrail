@@ -1326,6 +1326,9 @@ Endpoints for:
 | DELETE | /api/v1/projects/{id}/restore-points/{pointId} | AbilityWriteSensitive | handleDeleteRestorePoint |
 | GET | /api/v1/projects/{id}/restore-schedule | AbilityRead | handleGetRestoreSchedule |
 | PUT | /api/v1/projects/{id}/restore-schedule | AbilityWriteSensitive | handlePutRestoreSchedule |
+| GET | /api/v1/projects/{id}/artifact-retention | AbilityRead | handleGetArtifactRetention |
+| PUT | /api/v1/projects/{id}/artifact-retention | AbilityWrite | handleSetArtifactRetention |
+| DELETE | /api/v1/projects/{id}/artifact-retention | AbilityWrite | handleDeleteArtifactRetention |
 | GET | /api/v1/projects/{id}/pipelines | AbilityRead | handleListProjectPipelines |
 | GET | /api/v1/projects/{id}/pipelines/{pname} | AbilityRead | handleGetProjectPipeline |
 | PUT | /api/v1/projects/{id}/pipelines/{pname} | AbilityWrite | handlePutProjectPipeline |

@@ -89,6 +89,12 @@
       "why": "Los repositorios vinculados te dan despliegues automáticos y un historial de despliegues ligado a los commits.",
       "cta": "Conectar Git"
     },
+    "connect_node": {
+      "title": "Conectar un segundo servidor",
+      "what": "Une otra máquina para repartir apps y bases de datos entre servidores.",
+      "why": "Repartir la carga evita que un solo fallo lo detenga todo.",
+      "cta": "Conectar un servidor"
+    },
     "first_app": {
       "title": "Despliega tu primera aplicación",
       "titleLive": "Tu primera aplicación está en ejecución",

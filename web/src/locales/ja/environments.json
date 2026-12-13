@@ -143,5 +143,8 @@
       "changed": "変更あり",
       "masked": "シークレット"
     }
+  },
+  "promoteSbom": {
+    "link": "このイメージの SBOM をダウンロード"
   }
 }

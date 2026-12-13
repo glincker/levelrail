@@ -1,0 +1,10 @@
+{
+  "title": "Artefacts de pipeline conservés",
+  "description": "Le nettoyage supprime les artefacts des exécutions plus anciennes au-delà de ces limites. 0 signifie aucune limite.",
+  "keepRuns": "Exécutions récentes à garder",
+  "keepDays": "Jours de conservation",
+  "save": "Enregistrer",
+  "clear": "Utiliser les valeurs par défaut",
+  "own": "Ce projet utilise ses propres limites.",
+  "inherited": "Valeurs globales par défaut : {{runs}} exécutions, {{days}} jours (0 signifie aucune limite)."
+}

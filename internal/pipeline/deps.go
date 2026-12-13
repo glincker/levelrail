@@ -188,6 +188,8 @@ type Config struct {
 
 	// Placer chooses a node for jobs that name none; nil keeps them on the control plane.
 	Placer Placer
+	// QueueOrder, when set, orders the active runs each tick so contended nodes go fairly. Nil keeps oldest first.
+	QueueOrder func(ctx context.Context, runs []store.PipelineRun) []store.PipelineRun
 	// NodePool, when set, refuses a node whose pool does not fit the run's trust.
 	NodePool func(ctx context.Context, nodeID string, isolated bool) error
 

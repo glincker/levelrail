@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
 	"sort"
 	"strings"
 	"text/tabwriter"
@@ -209,6 +210,71 @@ func runNodesLabels(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitCodeForError(err)
 	}
 	return exitOK
+}
+
+// runNodesLabel implements "nodes label <id> <label>...": it adds to a node's labels where
+// "nodes labels" replaces them. A bare amd64 or arm64 sets arch, a bare word sets word=true, and
+// a leading "-" removes a key, so a runs_on entry can match.
+func runNodesLabel(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes label", "print labels as JSON", stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "label <id> <amd64|arm64|key[=value]|-key> ...", "Adds labels to a node, keeping the ones it has. A pipeline job's runs_on matches these."))
+	}
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	if fs.NArg() < 2 {
+		_, _ = fmt.Fprintf(stderr, "%s: nodes label needs a node id and at least one label\n", prog)
+		return exitUsage
+	}
+	id := fs.Arg(0)
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	ctx := context.Background()
+	cur, err := client.GetNodeLabels(ctx, id)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node labels %q: %w", id, err))
+	}
+	labels, perr := mergeNodeLabels(cur.Labels, fs.Args()[1:])
+	if perr != nil {
+		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, perr)
+		return exitUsage
+	}
+	res, err := client.SetNodeLabels(ctx, id, labels)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("node labels %q: %w", id, err))
+	}
+	if err := renderResult(stdout, of.Format, of.Query, res, func() { printKV(stdout, res.Labels, "no labels") }); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	return exitOK
+}
+
+// mergeNodeLabels applies label arguments on top of the current labels without changing them.
+func mergeNodeLabels(cur map[string]string, args []string) (map[string]string, error) {
+	out := make(map[string]string, len(cur)+len(args))
+	maps.Copy(out, cur)
+	for _, a := range args {
+		switch {
+		case strings.HasPrefix(a, "-") && len(a) > 1:
+			delete(out, a[1:])
+		case a == "amd64" || a == "arm64":
+			out["arch"] = a
+		case strings.Contains(a, "="):
+			m, err := placement.ParseLabels([]string{a})
+			if err != nil {
+				return nil, err
+			}
+			maps.Copy(out, m)
+		default:
+			out[a] = "true"
+		}
+	}
+	if err := placement.ValidateLabels(out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // runNodesPlacement implements "nodes placement <app|database> <name> [key=value ...] [--clear]".

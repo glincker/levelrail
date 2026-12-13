@@ -30,6 +30,8 @@ levelrail-cli storage buckets create --name uploads --app my-app
 
 The app gets these variables at its next container start: `S3_BUCKET`, `S3_PREFIX`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`. Pass `--env-prefix` to use another prefix than `S3`, for example when one app has several buckets.
 
+The command waits until the bucket is ready and exits nonzero if it fails or the wait times out. `--no-wait` returns right after the bucket is recorded. The wait uses `APP_CLI_PROVISION_POLL_INTERVAL` and `APP_CLI_PROVISION_WAIT_TIMEOUT`.
+
 `--quota-mb` sets a size limit for uploads made through the dashboard and the API. `--expire-days` deletes older files.
 
 ## Manage files and keys

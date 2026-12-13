@@ -144,5 +144,8 @@
       "changed": "Modifié",
       "masked": "Secret"
     }
+  },
+  "promoteSbom": {
+    "link": "Télécharger le SBOM de cette image"
   }
 }

@@ -63,9 +63,7 @@ func (rt *Router) buildFixRequest(ctx context.Context, run store.PipelineRun) (p
 	if len(req.Definition) > fixRequestDefinitionMax {
 		req.Definition = req.Definition[:fixRequestDefinitionMax]
 	}
-	if def, err := pipeline.Parse([]byte(run.Definition)); err == nil {
-		req.Pipeline = def.Name
-	}
+	req.Pipeline = rt.fixRequestPipelineName(ctx, run)
 	jobs, err := rt.pipelineStore.ListPipelineJobs(ctx, run.ID)
 	if err != nil {
 		return req, err
@@ -99,6 +97,40 @@ func (rt *Router) buildFixRequest(ctx context.Context, run store.PipelineRun) (p
 		req.Known = append(req.Known, pipeline.SuggestFixes(baseJobKey(j.Key), text+"\n"+j.Reason)...)
 	}
 	return req, nil
+}
+
+// fixRequestPipelineName prefers the stored pipeline's name; the definition's own name is the fallback.
+func (rt *Router) fixRequestPipelineName(ctx context.Context, run store.PipelineRun) string {
+	if rt.pipelineExtras != nil && run.PipelineID != "" {
+		if p, err := rt.pipelineExtras.GetPipeline(ctx, run.PipelineID); err == nil && p.Name != "" {
+			return p.Name
+		}
+	}
+	if def, err := pipeline.Parse([]byte(run.Definition)); err == nil {
+		return def.Name
+	}
+	return ""
+}
+
+// withPipelineName fills a blank pipeline in a stored request at read time, so old rows need no migration.
+func (rt *Router) withPipelineName(ctx context.Context, run store.PipelineRun, body string) string {
+	var m map[string]json.RawMessage
+	if json.Unmarshal([]byte(body), &m) != nil {
+		return body
+	}
+	if cur, ok := m["pipeline"]; ok && string(cur) != `""` && string(cur) != "null" {
+		return body
+	}
+	name := rt.fixRequestPipelineName(ctx, run)
+	if name == "" {
+		return body
+	}
+	m["pipeline"], _ = json.Marshal(name)
+	out, err := json.Marshal(m)
+	if err != nil {
+		return body
+	}
+	return string(out)
 }
 
 // handleProposePipelineRunFix handles POST .../pipeline-runs/{id}/fix-request:
@@ -159,5 +191,5 @@ func (rt *Router) handleGetPipelineRunFixRequest(w http.ResponseWriter, r *http.
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	_, _ = w.Write([]byte(body))
+	_, _ = w.Write([]byte(rt.withPipelineName(r.Context(), run, body)))
 }

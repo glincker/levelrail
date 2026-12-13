@@ -117,7 +117,7 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	fs := flag.NewFlagSet(prog+" databases create", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	var tokenFlag, apiURLFlag, profileFlag, name, engine, version, nodeID, existingVolume, tlsMode, authMode string
-	var jsonOut, interactive, wait bool
+	var jsonOut, interactive, wait, noWait bool
 	fs.StringVar(&name, "name", "", "database name (required)")
 	fs.StringVar(&engine, "engine", "", "database engine: "+strings.Join(supportedEngineParams, ", ")+" (required)")
 	fs.StringVar(&version, "version", "", "engine version, e.g. \"16\"; postgres also takes \"<major>-pgvector\", \"<major>-timescaledb\" or \"<major>-postgis\", e.g. \"17-timescaledb\" (optional: omit or \"latest\" to let the control plane pick the newest stable supported version)")
@@ -131,7 +131,8 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.BoolVar(&jsonOut, "json", false, "print the created database as JSON to stdout and nothing else")
 	outputFlagP, queryFlagP := bindOutputQueryFlags(fs)
 	fs.BoolVar(&interactive, "interactive", false, "run a step-by-step wizard instead of specifying flags: prompts for name, engine, version, resource limits, public access, and a backup schedule, then creates the database via the API")
-	fs.BoolVar(&wait, "wait", false, "after creating, print each provisioning step until the database is ready or fails")
+	fs.BoolVar(&wait, "wait", false, "wait for readiness (the default), printing each provisioning step")
+	fs.BoolVar(&noWait, "no-wait", false, "return as soon as the database is recorded instead of waiting until it is ready")
 	fs.BoolVar(&interactive, "i", false, "shorthand for --interactive")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, databasesCreateUsage(prog)) }
 
@@ -189,10 +190,14 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
-	if wait && !jsonOut {
-		return waitProvision(context.Background(), client, created.Name, stderr, lookupEnv)
+	if noWait && !wait {
+		return exitOK
 	}
-	return exitOK
+	progress := stderr
+	if jsonOut {
+		progress = io.Discard
+	}
+	return waitProvision(context.Background(), client, created.Name, progress, lookupEnv)
 }
 
 func databasesCreateUsage(prog string) string {
@@ -219,7 +224,8 @@ Flags:
                                     left behind (create is refused until you choose, when one exists)
   --tls string            redis, valkey, keydb: required (TLS port only), optional (TLS plus a plain private port) or off
   --password string       redis, valkey, keydb: auto (generate and seal a password) or none (default)
-  --wait                   after creating, print each provisioning step until the database is ready or fails
+  --wait                   wait until the database is ready or fails (the default), printing each step
+  --no-wait                return as soon as the database is recorded
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

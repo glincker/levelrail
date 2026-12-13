@@ -143,5 +143,8 @@
       "changed": "已更改",
       "masked": "密钥"
     }
+  },
+  "promoteSbom": {
+    "link": "下载此镜像的 SBOM"
   }
 }

@@ -370,3 +370,33 @@ func (c *Client) ApplyProjectPipeline(ctx context.Context, project, name, app st
 func (c *Client) DeleteProjectPipeline(ctx context.Context, project, name string) error {
 	return c.del(ctx, projectPipelinePath(project, name))
 }
+
+// ArtifactRetentionResource is a project's pipeline artifact limits; Own is false when the global defaults apply.
+type ArtifactRetentionResource struct {
+	ProjectID string `json:"project_id"`
+	KeepRuns  int    `json:"keep_runs"`
+	KeepDays  int    `json:"keep_days"`
+	Own       bool   `json:"own"`
+}
+
+func artifactRetentionPath(project string) string {
+	return "/api/v1/projects/" + PathEscape(project) + "/artifact-retention"
+}
+
+// GetArtifactRetention calls GET /api/v1/projects/{project}/artifact-retention.
+func (c *Client) GetArtifactRetention(ctx context.Context, project string) (ArtifactRetentionResource, error) {
+	var out ArtifactRetentionResource
+	return out, c.do(ctx, http.MethodGet, artifactRetentionPath(project), nil, &out)
+}
+
+// SetArtifactRetention calls PUT /api/v1/projects/{project}/artifact-retention.
+func (c *Client) SetArtifactRetention(ctx context.Context, project string, keepRuns, keepDays int) (ArtifactRetentionResource, error) {
+	var out ArtifactRetentionResource
+	body := map[string]int{"keep_runs": keepRuns, "keep_days": keepDays}
+	return out, c.do(ctx, http.MethodPut, artifactRetentionPath(project), body, &out)
+}
+
+// ClearArtifactRetention calls DELETE /api/v1/projects/{project}/artifact-retention.
+func (c *Client) ClearArtifactRetention(ctx context.Context, project string) error {
+	return c.del(ctx, artifactRetentionPath(project))
+}

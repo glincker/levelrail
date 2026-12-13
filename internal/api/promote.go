@@ -38,6 +38,8 @@ type promotePreviewResource struct {
 	FreezeReason        string               `json:"freeze_reason,omitempty"`
 	// Vulnerabilities is the image's latest finished scan, absent when it has none.
 	Vulnerabilities *promoteVuln `json:"vulnerabilities,omitempty"`
+	// SBOMURL downloads the image's stored SBOM, absent when none was generated.
+	SBOMURL string `json:"sbom_url,omitempty"`
 	// Soak is set only when a minimum healthy time is configured.
 	Soak *PromoteSoak `json:"soak,omitempty"`
 }
@@ -72,6 +74,7 @@ func (rt *Router) handlePromotePreview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out.Vulnerabilities = rt.promoteVulnReport(r.Context(), res.source.Name, promoteImageRef(res.source), res.env.Protected)
+	out.SBOMURL = rt.promoteSBOMURL(r.Context(), res.source.Name, promoteImageRef(res.source))
 	if out.Vulnerabilities != nil && out.Vulnerabilities.Blocked {
 		blockers = append(blockers, out.Vulnerabilities.Reason)
 	}

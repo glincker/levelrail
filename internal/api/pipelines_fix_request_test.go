@@ -75,3 +75,24 @@ func TestPipelineFixRequest(t *testing.T) {
 		t.Fatalf("cross-app read: %d", rec.Code)
 	}
 }
+
+func TestPipelineFixRequestBlankNameResolvedOnRead(t *testing.T) {
+	rt, db, _ := newPipelineRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedScheduledTaskApp(t, db, "web")
+	ctx := context.Background()
+	now := time.Now().UTC()
+	p, _ := db.SavePipeline(ctx, store.Pipeline{ID: "p1", AppName: "web", Name: "ci", YAML: apiPipelineYAML, Enabled: true, CreatedAt: now, UpdatedAt: now})
+	if _, err := db.CreatePipelineRun(ctx, store.PipelineRun{ID: "r1", PipelineID: p.ID, AppName: "web", TriggerKind: "manual", Ref: "main", Definition: apiPipelineYAML, CreatedAt: now}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SavePipelineFixRequest(ctx, "r1", `{"run_id":"r1","pipeline":""}`); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/pipeline-runs/r1/fix-request", ""))
+	var got pipelineFixRequest
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil || got.Pipeline != "ci" {
+		t.Fatalf("read: %d %s", rec.Code, rec.Body.String())
+	}
+}

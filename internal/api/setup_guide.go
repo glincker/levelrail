@@ -260,6 +260,18 @@ func (rt *Router) collectSetupGuideSource(ctx context.Context, in *setupguide.In
 	} else {
 		in.Apps = len(apps)
 	}
+	if rt.nodes != nil {
+		if nodes, err := rt.nodes.ListNodes(ctx); err != nil {
+			rt.logger.Warn("api: setup guide: list nodes failed", slog.String("error", err.Error()))
+			in.Unavailable[setupguide.StepConnectNode] = true
+		} else {
+			for _, n := range nodes {
+				if n.ID != rt.localNodeID && n.Status != store.NodeStatusPending {
+					in.RemoteNodes++
+				}
+			}
+		}
+	}
 	if dbs, err := rt.databases.ListDesiredDatabases(ctx); err != nil {
 		rt.logger.Warn("api: setup guide: list databases failed", slog.String("error", err.Error()))
 		in.Unavailable[setupguide.StepFirstDatabase] = true

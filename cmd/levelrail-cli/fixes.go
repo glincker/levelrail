@@ -107,7 +107,11 @@ func printFixes(out io.Writer, fixes []apiclient.Fix) {
 }
 
 func printFixDetail(out io.Writer, f apiclient.Fix) {
-	_, _ = fmt.Fprintf(out, "%s (%s, %s)\n%s\ncheck: %s\n", f.Title, f.Kind, f.Risk, f.Why, f.Detail)
+	check := f.Detail
+	if !f.Failing {
+		check = "nothing to fix"
+	}
+	_, _ = fmt.Fprintf(out, "%s (%s, %s)\n%s\ncheck: %s\n", f.Title, f.Kind, f.Risk, f.Why, check)
 	for _, c := range f.Changes {
 		_, _ = fmt.Fprintf(out, "  - %s %s\n", c.Label, c.Detail)
 	}

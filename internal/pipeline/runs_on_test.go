@@ -3,6 +3,7 @@ package pipeline
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -64,7 +65,7 @@ func TestPlacementWaitKeepsJobQueued(t *testing.T) {
 		}
 	}
 	j := h.jobs(run.ID)["a"]
-	if j.Status != store.PipelineStatusPending || !strings.Contains(j.Reason, "builder is offline") {
+	if j.Status != store.PipelineStatusPending || !strings.Contains(j.Reason, "builder is offline") || !strings.Contains(j.Reason, "queue position 1") {
 		t.Fatalf("job = %s %q", j.Status, j.Reason)
 	}
 	ready.Store(true)
@@ -86,5 +87,31 @@ func TestNamedNodeStillObeysPool(t *testing.T) {
 	run := h.start(h.save(y), StartOptions{})
 	if got := h.done(run.ID); got.Status != store.PipelineStatusFailed || !strings.Contains(h.dump(run.ID), "untrusted pool") {
 		t.Fatalf("run = %s\n%s", got.Status, h.dump(run.ID))
+	}
+}
+
+func TestQueueOrderSetsPositions(t *testing.T) {
+	t.Parallel()
+	h := placementHarness(t, func(context.Context, PlacementRequest) (Placement, error) {
+		return Placement{}, &WaitError{Reason: "all nodes are busy"}
+	})
+	h.e.cfg.QueueOrder = func(_ context.Context, runs []store.PipelineRun) []store.PipelineRun {
+		out := append([]store.PipelineRun(nil), runs...)
+		slices.Reverse(out)
+		return out
+	}
+	id := h.save(runsOnYAML)
+	first := h.start(id, StartOptions{})
+	second := h.start(id, StartOptions{})
+	for range 3 {
+		if err := h.e.Tick(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if r := h.jobs(second.ID)["a"].Reason; !strings.Contains(r, "queue position 1") {
+		t.Errorf("newer run goes first under the custom order, reason = %q", r)
+	}
+	if r := h.jobs(first.ID)["a"].Reason; !strings.Contains(r, "queue position 2") {
+		t.Errorf("older run reason = %q", r)
 	}
 }

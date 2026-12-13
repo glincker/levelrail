@@ -125,6 +125,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesTaint(prog, rest, stdout, stderr, lookupEnv)
 	case "groups":
 		return runNodesGroups(prog, rest, stdout, stderr, lookupEnv)
+	case "label":
+		return runNodesLabel(prog, rest, stdout, stderr, lookupEnv)
 	case "labels":
 		return runNodesLabels(prog, rest, stdout, stderr, lookupEnv)
 	case "targets":
@@ -182,6 +184,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes moves [--kind K] [--resource N] [flags]                list node moves
   %[1]s nodes groups list | show <key=value[,key=value]> [flags]      device groups (label selectors)
   %[1]s nodes labels <id> [key=value ...] [flags]                    show or replace a node's labels
+  %[1]s nodes label <id> <amd64|arm64|key[=value]|-key> ...           add or remove labels a pipeline runs_on can match
   %[1]s nodes taint <id> [key[=value]:Effect ...] [--clear]          show or replace the taints that keep workloads off a node
   %[1]s nodes placement <app|database> <name> [key=value ...]        show or set which node labels a resource requires
   %[1]s nodes targets [flags]                                        deploy targets grouped by cloud account

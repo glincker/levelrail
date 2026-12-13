@@ -8,6 +8,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -37,7 +38,7 @@ func pipelinePlacer(db *store.DB, agentRegistry *agent.Registry, hostReports *ag
 		}
 		pool := build.FilterPipelineNodes(nodes, req.RunsOn, req.Isolated)
 		if pool.Missing != "" {
-			return pipeline.Placement{}, errors.New(pool.Missing)
+			return pipeline.Placement{}, errors.New("no node matches: " + pool.Missing)
 		}
 		if !ok && !pool.Required {
 			return pipeline.Placement{Reason: "control plane: build placement is not configured"}, nil
@@ -127,5 +128,31 @@ func pipelinePoolCheck(db *store.DB) func(context.Context, string, bool) error {
 			return fmt.Errorf("check node pool: %w", err)
 		}
 		return build.CheckPipelineNode(labels, nodeID, isolated)
+	}
+}
+
+// pipelineQueueOrder shares contended nodes fairly: runs of different projects take turns.
+func pipelineQueueOrder(db *store.DB) func(context.Context, []store.PipelineRun) []store.PipelineRun {
+	return func(ctx context.Context, runs []store.PipelineRun) []store.PipelineRun {
+		projects := map[string]string{}
+		entries := make([]core.QueueEntry, len(runs))
+		byID := make(map[string]store.PipelineRun, len(runs))
+		for i, r := range runs {
+			g, seen := projects[r.AppName]
+			if !seen {
+				if svc, err := db.GetDesiredService(ctx, r.AppName); err == nil && svc != nil {
+					g = svc.ProjectID
+				}
+				projects[r.AppName] = g
+			}
+			entries[i] = core.QueueEntry{ID: r.ID, Group: g}
+			byID[r.ID] = r
+		}
+		ids := core.OrderQueue(ctx, entries)
+		out := make([]store.PipelineRun, 0, len(ids))
+		for _, id := range ids {
+			out = append(out, byID[id])
+		}
+		return out
 	}
 }

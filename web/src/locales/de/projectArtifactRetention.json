@@ -1,0 +1,10 @@
+{
+  "title": "Aufbewahrte Pipeline-Artefakte",
+  "description": "Die Bereinigung entfernt Pipeline-Artefakte älterer Läufe jenseits dieser Grenzen. 0 bedeutet keine Grenze.",
+  "keepRuns": "Neueste Läufe behalten",
+  "keepDays": "Tage behalten",
+  "save": "Speichern",
+  "clear": "Standard verwenden",
+  "own": "Dieses Projekt nutzt eigene Grenzen.",
+  "inherited": "Es gelten die globalen Standardwerte: {{runs}} Läufe, {{days}} Tage (0 bedeutet keine Grenze)."
+}

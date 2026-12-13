@@ -89,6 +89,12 @@
       "why": "Verknüpfte Repositorys geben Ihnen automatische Deployments und einen Deployment-Verlauf, der an Commits gebunden ist.",
       "cta": "Git verbinden"
     },
+    "connect_node": {
+      "title": "Zweiten Server verbinden",
+      "what": "Binde einen weiteren Rechner ein, damit Apps und Datenbanken auf mehrere Server verteilt werden können.",
+      "why": "Verteilte Last verhindert, dass ein einzelner Ausfall alles lahmlegt.",
+      "cta": "Server verbinden"
+    },
     "first_app": {
       "title": "Ihre erste App deployen",
       "titleLive": "Ihre erste App läuft",

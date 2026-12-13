@@ -43,6 +43,11 @@ func containerListeningPorts(ctx context.Context, rt docker.Runtime, id string) 
 	return parseListeningPorts(tables), true
 }
 
+// ListeningPorts is containerListeningPorts for callers outside the reconciler, such as domain hints.
+func ListeningPorts(ctx context.Context, rt docker.Runtime, id string) ([]int, bool) {
+	return containerListeningPorts(ctx, rt, id)
+}
+
 // parseListeningPorts lists the ports in LISTEN state (0A) in /proc/net/tcp
 // tables, kept local so the reconciler does not depend on the diagnose package.
 func parseListeningPorts(tables []string) []int {

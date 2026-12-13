@@ -24,6 +24,7 @@ import (
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/cleanup"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/gitsshkey"
@@ -88,6 +89,7 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		Source:               acts,
 		EnvironmentProtected: pipelineEnvironmentProtected(db),
 		Placer:               placer,
+		QueueOrder:           pipelineQueueOrder(db),
 		NodePool:             pipelinePoolCheck(db),
 		ForkOnControlPlane: func(ctx context.Context) bool {
 			return acts.settings.Bool(ctx, runtimesettings.KeyPipelineForkControlPlane)
@@ -172,6 +174,8 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	}
 	if artifacts != nil {
 		apiRouter.SetPipelineArtifactFiles(artifacts)
+		apiRouter.SetArtifactRetention(db)
+		cleanup.Default.Register(cleanup.PipelineArtifactTarget(artifactRetention{db: db, files: artifacts}, apiRouter.RuntimeSettings()))
 	}
 	apiRouter.SetPipelineWebhookLimits(int64(envInt("APP_PIPELINE_WEBHOOK_MAX_BODY", 0)), envInt("APP_PIPELINE_WEBHOOK_DELIVERIES_KEEP", 0))
 	apiRouter.SetPipelineEvents(engine)

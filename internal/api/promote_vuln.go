@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"fmt"
+	"net/url"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -45,6 +46,20 @@ func (rt *Router) promoteVulnReport(ctx context.Context, source, image string, p
 	if rt.supplyChain == nil || rt.deployAttempts == nil || image == "" {
 		return nil
 	}
+	ids := rt.promoteImageAttemptIDs(ctx, source, image)
+	recs := rt.supplyChainRecords(ctx, ids)
+	for _, id := range ids {
+		rec, ok := recs[id]
+		if !ok || rec.ScanStatus != supplychain.ScanOK || rec.Scan == nil {
+			continue
+		}
+		return rt.evaluatePromoteVuln(ctx, rec.Scan, protected)
+	}
+	return nil
+}
+
+// promoteImageAttemptIDs lists the newest succeeded deploys of source that ran image.
+func (rt *Router) promoteImageAttemptIDs(ctx context.Context, source, image string) []string {
 	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, source)
 	if err != nil {
 		return nil
@@ -58,15 +73,22 @@ func (rt *Router) promoteVulnReport(ctx context.Context, source, image string, p
 			}
 		}
 	}
+	return ids
+}
+
+// promoteSBOMURL links the newest stored SBOM of the image being promoted, or "" when there is none.
+func (rt *Router) promoteSBOMURL(ctx context.Context, source, image string) string {
+	if rt.supplyChain == nil || rt.deployAttempts == nil || image == "" {
+		return ""
+	}
+	ids := rt.promoteImageAttemptIDs(ctx, source, image)
 	recs := rt.supplyChainRecords(ctx, ids)
 	for _, id := range ids {
-		rec, ok := recs[id]
-		if !ok || rec.ScanStatus != supplychain.ScanOK || rec.Scan == nil {
-			continue
+		if rec, ok := recs[id]; ok && rec.SBOMBytes > 0 {
+			return "/api/v1/apps/" + url.PathEscape(source) + "/deployments/" + url.PathEscape(id) + "/sbom?download=true"
 		}
-		return rt.evaluatePromoteVuln(ctx, rec.Scan, protected)
 	}
-	return nil
+	return ""
 }
 
 // approvalVulnReport is the gate's view of a pending promote approval, only when the gate holds it.
