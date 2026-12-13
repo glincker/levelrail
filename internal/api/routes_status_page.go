@@ -4,6 +4,8 @@ import "net/http"
 
 func (rt *Router) registerStatusPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /public/status", rt.handlePublicStatusHTML)
+	mux.HandleFunc("GET /api/v1/apps/{name}/status-page", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppStatusPage))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/status-page", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppStatusPage))
 	mux.HandleFunc("GET /public/status.json", rt.handlePublicStatusJSON)
 	mux.HandleFunc("GET /public/status.rss", rt.handlePublicStatusRSS)
 	mux.HandleFunc("GET /public/status.atom", rt.handlePublicStatusAtom)

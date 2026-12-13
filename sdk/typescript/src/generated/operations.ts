@@ -713,6 +713,8 @@ export const operations = {
   handleLintStaticRoutes: ["POST","/api/v1/apps/{name}/static-routes/lint",1,0],
   handleTestStaticRoutes: ["POST","/api/v1/apps/{name}/static-routes/test",1,0],
   handleAppStatus: ["GET","/api/v1/apps/{name}/status",0,0],
+  handleGetAppStatusPage: ["GET","/api/v1/apps/{name}/status-page",0,0],
+  handleSetAppStatusPage: ["PUT","/api/v1/apps/{name}/status-page",1,0],
   StopAppPostapiv1appsnamestop: ["POST","/api/v1/apps/{name}/stop",1,0],
   handleSetAppStorage: ["PUT","/api/v1/apps/{name}/storage",1,0],
   handleClearAppStorage: ["DELETE","/api/v1/apps/{name}/storage",0,0],

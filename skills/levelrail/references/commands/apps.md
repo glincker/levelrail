@@ -51,6 +51,7 @@ Usage:
   levelrail-cli apps urls <name> [flags]   where the app can be reached now: ports, local and LAN addresses, domains, internal DNS name
   levelrail-cli apps game-status <name> [flags]   game server online state, players, latency and the address players join
   levelrail-cli apps login-gate get|enable|disable <name> [flags]   require sign-in on every domain of an app
+  levelrail-cli apps status-page <name> [--enable|--disable] [--title T] [flags]   publish an app on the public status page
   levelrail-cli apps guest-link list|create|revoke <name> [flags]    invite someone to one signed-in app
   levelrail-cli apps cdn get|set|resync <name> [flags]    per app Cloudflare proxy setting, with a safe re-sync of existing DNS records
   levelrail-cli apps abuse get|set|dry-run <name> [flags]   per app rate limit and deny lists, log_only first, with a replay of recent traffic
