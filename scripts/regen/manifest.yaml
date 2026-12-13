@@ -307,6 +307,13 @@ entries:
     fix: scripts/check-fanin.sh --update
     note: budget growth stays a deliberate human decision
 
+  - id: template-pages
+    kind: human
+    inputs: ["internal/catalog/**", "scripts/gen-template-pages/**"]
+    outputs: ["scripts/gen-template-pages/main.go"]
+    fix: go run ./scripts/gen-template-pages -proven YYYY-MM-DD <id>...
+    note: pages are written only for ids given with a proven date, so never regenerated wholesale
+
   - id: perf-budget
     kind: human
     inputs: ["web/src/**", "web/vite.config.ts"]
