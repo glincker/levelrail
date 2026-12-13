@@ -111,10 +111,10 @@
     "crossed": "{{total}} 个点中有 {{count}} 个越过阈值"
   },
   "incidentTimeline": {
-    "title": "Incident timeline",
-    "window": "Time window",
-    "loading": "Loading",
-    "empty": "Nothing recorded in this window.",
-    "probable": "Probable cause (earliest event):"
+    "title": "事件时间线",
+    "window": "时间范围",
+    "loading": "加载中",
+    "empty": "此时间范围内没有记录。",
+    "probable": "可能的原因（最早的事件）："
   }
 }

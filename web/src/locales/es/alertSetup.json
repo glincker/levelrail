@@ -111,10 +111,10 @@
     "crossed": "{{count}} de {{total}} puntos cruzaron el umbral"
   },
   "incidentTimeline": {
-    "title": "Incident timeline",
-    "window": "Time window",
-    "loading": "Loading",
-    "empty": "Nothing recorded in this window.",
-    "probable": "Probable cause (earliest event):"
+    "title": "Cronología del incidente",
+    "window": "Ventana de tiempo",
+    "loading": "Cargando",
+    "empty": "No hay nada registrado en esta ventana.",
+    "probable": "Causa probable (evento más temprano):"
   }
 }

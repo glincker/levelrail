@@ -185,7 +185,7 @@
   },
   "export": {
     "label": "Export",
-    "csv": "Export CSV",
-    "json": "Export JSON"
+    "csv": "CSV exportieren",
+    "json": "JSON exportieren"
   }
 }

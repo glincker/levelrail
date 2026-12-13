@@ -111,10 +111,10 @@
     "crossed": "{{count}} de {{total}} pontos cruzaram o limite"
   },
   "incidentTimeline": {
-    "title": "Incident timeline",
-    "window": "Time window",
-    "loading": "Loading",
-    "empty": "Nothing recorded in this window.",
-    "probable": "Probable cause (earliest event):"
+    "title": "Linha do tempo do incidente",
+    "window": "Janela de tempo",
+    "loading": "Carregando",
+    "empty": "Nada registrado nesta janela.",
+    "probable": "Causa provável (evento mais antigo):"
   }
 }
