@@ -3232,6 +3232,9 @@
     "pruneDone": "已删除 {{count}} 条记录，释放 {{size}}"
   },
   "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    },
     "empty": {
       "title": "尚未连接任何账户",
       "description": {

@@ -103,6 +103,9 @@
     }
   },
   "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    },
     "empty": {
       "description": {
         "gitlab": "Register a GitLab OAuth application, then authorise it. gitlab.com and self-managed instances can be connected side by side.",

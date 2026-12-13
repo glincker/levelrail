@@ -1574,6 +1574,9 @@
     }
   },
   "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    },
     "account": "Sesión iniciada como {{name}}",
     "accountUnknown": "Cuenta aún sin leer",
     "add": {
