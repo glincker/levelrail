@@ -3,8 +3,14 @@ import { BadgeCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
-/** TemplateVerifiedBadge marks a template that passed the last live smoke run. */
-export function TemplateVerifiedBadge({ className }: { className?: string }) {
+/** TemplateVerifiedBadge marks a template with a fresh live smoke pass, dated when known. */
+export function TemplateVerifiedBadge({
+  className,
+  date,
+}: {
+  className?: string
+  date?: string
+}) {
   const { t } = useTranslation('templates')
   return (
     <Badge
@@ -16,7 +22,7 @@ export function TemplateVerifiedBadge({ className }: { className?: string }) {
         className="size-4.5 text-tone-success"
         aria-hidden="true"
       />
-      {t('verified.badge')}
+      {date ? `${t('verified.badge')} ${date}` : t('verified.badge')}
     </Badge>
   )
 }

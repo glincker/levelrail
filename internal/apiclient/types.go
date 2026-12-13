@@ -1939,6 +1939,12 @@ type ServiceTemplateListItem struct {
 	RecommendedMemoryBytes int64  `json:"recommended_memory_bytes,omitempty"`
 	RequiresGPU            bool   `json:"requires_gpu,omitempty"`
 	Verified               bool   `json:"verified"`
+	ProvenOn               string `json:"proven_on,omitempty"`
+	ProofStatus            string `json:"proof_status,omitempty"`
+	PassedAt               string `json:"passed_at,omitempty"`
+	ProofAgeDays           int    `json:"proof_age_days,omitempty"`
+	ImageBytes             int64  `json:"image_bytes,omitempty"`
+	FailReason             string `json:"fail_reason,omitempty"`
 	TemplateFacts
 }
 

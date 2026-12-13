@@ -7,6 +7,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -25,6 +26,13 @@ type VerifiedRecord struct {
 	HTTPStatus int      `json:"http_status,omitempty"`
 	// RunURL links the CI run that produced the record; empty for historical local runs.
 	RunURL string `json:"run_url,omitempty"`
+	// PassedAt is the UTC date of the latest pass; empty for historical runs.
+	PassedAt   string `json:"passed_at,omitempty"`
+	ImageBytes int64  `json:"image_bytes,omitempty"`
+	// LastResult is the latest run outcome, pass or fail; empty means pass.
+	LastResult string `json:"last_result,omitempty"`
+	LastRunAt  string `json:"last_run_at,omitempty"`
+	FailReason string `json:"fail_reason,omitempty"`
 }
 
 var verifiedData = loadVerified()
@@ -119,6 +127,9 @@ type VerifiedRun struct {
 	Digest     string
 	HTTPStatus int
 	RunURL     string
+	// At and ImageBytes feed the dated proof ledger; zero values are omitted.
+	At         time.Time
+	ImageBytes int64
 }
 
 // RecordVerified merges one passed run for t into the file at path.
@@ -134,7 +145,12 @@ func RecordVerified(path string, t Template, run VerifiedRun) error {
 			return fmt.Errorf("read %s: %w", path, err)
 		}
 	}
-	rec := VerifiedRecord{Tag: PrimaryTag(t), Images: refs, Digest: run.Digest, HTTPStatus: run.HTTPStatus, RunURL: run.RunURL}
+	rec := VerifiedRecord{Tag: PrimaryTag(t), Images: refs, Digest: run.Digest, HTTPStatus: run.HTTPStatus, RunURL: run.RunURL, ImageBytes: run.ImageBytes}
+	if !run.At.IsZero() {
+		rec.PassedAt = run.At.UTC().Format(proofDateLayout)
+		rec.LastRunAt = rec.PassedAt
+		rec.LastResult = ProofPass
+	}
 	if old, ok := m[t.ID]; ok && strings.Join(old.Images, "\n") == strings.Join(refs, "\n") {
 		rec.Arches = old.Arches
 	}
@@ -160,4 +176,24 @@ func containsString(list []string, v string) bool {
 		}
 	}
 	return false
+}
+
+// RecordFailure notes a failed smoke run for id without dropping an earlier
+// pass: the pass fields stay, LastResult flips so the Proven badge goes away.
+func RecordFailure(path, id, reason string, at time.Time) error {
+	m := map[string]VerifiedRecord{}
+	if raw, err := os.ReadFile(path); err == nil { //nolint:gosec // path is a dev-tool flag
+		if err := json.Unmarshal(raw, &m); err != nil {
+			return fmt.Errorf("read %s: %w", path, err)
+		}
+	}
+	rec := m[id]
+	rec.LastResult, rec.FailReason = ProofFail, reason
+	rec.LastRunAt = at.UTC().Format(proofDateLayout)
+	m[id] = rec
+	out, err := json.MarshalIndent(m, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(out, '\n'), 0o644) //nolint:gosec // committed data, world-readable by design
 }

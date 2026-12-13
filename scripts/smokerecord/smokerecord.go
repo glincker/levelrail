@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/catalog"
 )
@@ -22,6 +23,9 @@ type Run struct {
 	RunURL     string
 	// Digests maps each pinned image ref to its registry digest.
 	Digests map[string]string
+	// At and ImageBytes extend the proof ledger; zero values are omitted.
+	At         time.Time
+	ImageBytes int64
 }
 
 // Apply updates the verified file and the lock file for t. The primary
@@ -39,6 +43,7 @@ func Apply(verifiedPath, lockPath string, t catalog.Template, run Run) error {
 	}
 	return catalog.RecordVerified(verifiedPath, t, catalog.VerifiedRun{
 		Arch: run.Arch, Digest: run.Digests[refs[0]], HTTPStatus: run.HTTPStatus, RunURL: run.RunURL,
+		At: run.At, ImageBytes: run.ImageBytes,
 	})
 }
 

@@ -127,7 +127,9 @@ function Chips({ template }: { template: ServiceTemplateListItem }) {
           {t('marketplace.card.recent')}
         </Badge>
       )}
-      {template.verified && <TemplateVerifiedBadge className="text-xs" />}
+      {template.proven_on && (
+        <TemplateVerifiedBadge className="text-xs" date={template.proven_on} />
+      )}
       {services > 1 && (
         <Badge variant="outline" className="text-xs">
           {t('marketplace.card.services', { count: services })}

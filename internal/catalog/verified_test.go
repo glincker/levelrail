@@ -13,6 +13,9 @@ func TestVerified_RecordsMatchCatalog(t *testing.T) {
 			t.Errorf("verified id %q is not in the catalog", id)
 			continue
 		}
+		if rec.LastResult == ProofFail && len(rec.Images) == 0 {
+			continue // failure-only record, no pass yet
+		}
 		if rec.Tag == "" || len(rec.Images) == 0 || len(rec.Arches) == 0 {
 			t.Errorf("verified %q needs tag, images and arches: %+v", id, rec)
 		}

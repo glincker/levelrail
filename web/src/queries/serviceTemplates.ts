@@ -51,6 +51,9 @@ export interface ServiceTemplateListItem extends TemplateFacts {
   has_volume?: boolean
   // Passed the last committed live smoke run (internal/catalog/verified.json).
   verified?: boolean
+  // Date of the latest live pass, present only inside the proof freshness window.
+  proven_on?: string
+  proof_status?: 'proven' | 'stale' | 'failed' | 'none'
 }
 
 export type LicenseClass =

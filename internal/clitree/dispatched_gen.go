@@ -642,6 +642,7 @@ var DispatchedVerbs = []string{
 	"projects",
 	"promote",
 	"prompt",
+	"proof",
 	"protect",
 	"protect-all",
 	"protection",

@@ -8,9 +8,11 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/compose"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -41,7 +43,38 @@ type serviceTemplateListItem struct {
 	HasVolume     bool `json:"has_volume,omitempty"`
 	// Verified marks a template that passed the last committed live smoke run.
 	Verified bool `json:"verified"`
+	// ProvenOn is the date of the latest pass, set only while it is inside the freshness window.
+	ProvenOn string `json:"proven_on,omitempty"`
+	// ProofStatus is proven, stale, failed or none; ProofAgeDays and ImageBytes come from the ledger.
+	ProofStatus  string `json:"proof_status"`
+	PassedAt     string `json:"passed_at,omitempty"`
+	ProofAgeDays int    `json:"proof_age_days,omitempty"`
+	ImageBytes   int64  `json:"image_bytes,omitempty"`
+	FailReason   string `json:"fail_reason,omitempty"`
 	templateFacts
+}
+
+// Proof freshness is a runtime setting so operators decide how old a pass may be.
+const (
+	keyProofFreshnessDays = "catalog.proof_freshness_days"
+	envProofFreshnessDays = "LEVELRAIL_CATALOG_PROOF_FRESHNESS_DAYS"
+)
+
+func init() {
+	runtimesettings.Register(runtimesettings.Definition{
+		Key: keyProofFreshnessDays, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindInt,
+		Default: "30", Env: envProofFreshnessDays, Apply: runtimesettings.ApplyLive,
+		Title:       "Template proof freshness",
+		Description: "How many days a passing live smoke run keeps a template's Proven badge. Older passes show no badge and the template stays listed. Applies live.",
+	})
+}
+
+func (rt *Router) proofWindow(ctx context.Context) time.Duration {
+	days := 30
+	if rt.runtimeSettings != nil {
+		days = rt.runtimeSettings.Int(ctx, keyProofFreshnessDays)
+	}
+	return time.Duration(days) * 24 * time.Hour
 }
 
 var templateDatabaseImage = regexp.MustCompile(`(?m)^\s*image:\s*["']?(?:[\w.\-]+/)*(postgres|postgis|mysql|mariadb|mongo|redis|valkey|clickhouse|timescaledb)\b`)
@@ -84,13 +117,25 @@ func (rt *Router) handleListServiceTemplates(w http.ResponseWriter, r *http.Requ
 	}
 	tpls := availableTemplates()
 	out := make([]serviceTemplateListItem, 0, len(tpls))
+	now, window := time.Now(), rt.proofWindow(r.Context())
 	for _, tpl := range tpls {
 		facts := factsFor(tpl.ID)
 		if !filter.keep(facts) {
 			continue
 		}
 		needsDB, hasVol := templateResourceHints(tpl.Compose)
+		proof := catalog.ProofFor(tpl, now, window)
+		provenOn := ""
+		if proof.Status == catalog.ProofProven {
+			provenOn = proof.PassedAt
+		}
 		out = append(out, serviceTemplateListItem{
+			ProvenOn:               provenOn,
+			ProofStatus:            proof.Status,
+			PassedAt:               proof.PassedAt,
+			ProofAgeDays:           proof.AgeDays,
+			ImageBytes:             proof.ImageBytes,
+			FailReason:             proof.FailReason,
 			ID:                     tpl.ID,
 			Name:                   tpl.Name,
 			Slogan:                 tpl.Slogan,
