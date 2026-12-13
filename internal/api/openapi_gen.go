@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2851 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2852 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1883,6 +1883,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/images", Ability: "AbilityRead", Group: "Other", Handler: "handleListImageInventory", Description: ""},
 	{Method: "POST", Path: "/api/v1/images/gc", Ability: "AbilityRoot", Group: "Other", Handler: "handleImageGC", Description: ""},
 	{Method: "GET", Path: "/api/v1/images/layers", Ability: "AbilityRead", Group: "Other", Handler: "handleImageLayerBreakdown", Description: ""},
+	{Method: "POST", Path: "/api/v1/images/prepull", Ability: "AbilityRoot", Group: "Other", Handler: "handleImagePrepull", Description: "Pre-pull an image onto a node ahead of a deploy."},
 	{Method: "POST", Path: "/api/v1/images/remove", Ability: "AbilityRoot", Group: "Other", Handler: "handleImageRemove", Description: ""},
 	{Method: "POST", Path: "/api/v1/images/signature-policy/validate", Ability: "AbilityWrite", Group: "Other", Handler: "handleValidateImageSignaturePolicy", Description: "Checks the configured signature policy and, with a ref, verifies one sample image."},
 	{Method: "POST", Path: "/api/v1/images/verify", Ability: "AbilityWrite", Group: "Other", Handler: "handleImageVerify", Description: ""},

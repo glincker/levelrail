@@ -14,6 +14,8 @@ type JoinCommands struct {
 	Docker string `json:"docker"`
 	Podman string `json:"podman"`
 	Binary string `json:"binary"`
+	// CloudInit is a first-boot cloud-config, set when the token was minted with a node name.
+	CloudInit string `json:"cloud_init,omitempty"`
 }
 
 // CreateNodeJoinTokenRequest optionally tailors the returned join commands.

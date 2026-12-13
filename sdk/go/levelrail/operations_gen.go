@@ -1405,6 +1405,7 @@ var Operations = map[string]Operation{
 	"handleIaCUnmanaged":                       {Method: "GET", Path: "/api/v1/iac/unmanaged", HasBody: false, Stream: false},
 	"handleImageGC":                            {Method: "POST", Path: "/api/v1/images/gc", HasBody: true, Stream: false},
 	"handleImageLayerBreakdown":                {Method: "GET", Path: "/api/v1/images/layers", HasBody: false, Stream: false},
+	"handleImagePrepull":                       {Method: "POST", Path: "/api/v1/images/prepull", HasBody: true, Stream: false},
 	"handleImageRemove":                        {Method: "POST", Path: "/api/v1/images/remove", HasBody: true, Stream: false},
 	"handleImageUpdateWebhook":                 {Method: "POST", Path: "/api/v1/hooks/image-update/{name}/{token}", HasBody: true, Stream: false},
 	"handleImageVerify":                        {Method: "POST", Path: "/api/v1/images/verify", HasBody: true, Stream: false},

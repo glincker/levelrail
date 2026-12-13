@@ -790,6 +790,7 @@ iac.secret_match_min_len
 iac.v1_hash_accepted
 images.integrity_interval
 images.keep_per_app
+images.max_pull_mb
 images.outside_cleanup_scan
 images.prune_schedule
 images.pull_concurrency

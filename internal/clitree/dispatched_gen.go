@@ -625,6 +625,7 @@ var DispatchedVerbs = []string{
 	"preferences",
 	"preflight",
 	"prefs",
+	"prepull",
 	"preset",
 	"presets",
 	"presign",

@@ -17,6 +17,7 @@ func imagesUsage(prog string) string {
   %[1]s images gc [--node N] [--keep N] [--min-age-hours H] [--apply]
   %[1]s images rm <image-id...> [--node N] [--dry-run] [--yes]
   %[1]s images prune --unmanaged [--node N] [--dry-run] [--yes]
+  %[1]s images prepull <repo[:tag]> [--node N]
   %[1]s images verify (<image-id> | --ref repo@sha256:...) [--node N]
   %[1]s images policy [--ref repo@sha256:...]
   %[1]s images lint <Dockerfile> [--fix]
@@ -30,6 +31,7 @@ Every image on a node with its size, which apps use it and why it is kept.
 gc previews by default and only removes images with --apply. Live images,
 rollback targets, the newest successful deploys of each app and images used
 by a container are never removed.
+prepull downloads a public image onto a node ahead of a deploy; a node that has it keeps it.
 integrity lists tracked images that vanished from the server and scheduled
 prune commands found on the host; --repair checks now and restores lost tags.
 rm removes the images you name and prune --unmanaged removes every image no
@@ -56,6 +58,8 @@ func runImages(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runImagesList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "layers":
 		return runImagesLayers(prog, args[1:], stdout, stderr, lookupEnv)
+	case "prepull":
+		return runImagesPrepull(prog, args[1:], stdout, stderr, lookupEnv)
 	case "gc":
 		return runImagesGC(prog, args[1:], stdout, stderr, lookupEnv)
 	case "rm":
@@ -381,4 +385,21 @@ func reclaimText(minBytes, maxBytes int64, exact bool) string {
 		return humanBytes(minBytes)
 	}
 	return humanBytes(minBytes) + " to " + humanBytes(maxBytes)
+}
+
+func runImagesPrepull(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	c, code, ok := parseImagesCall(prog, "images prepull", args, stderr, lookupEnv, nil)
+	if !ok {
+		return code
+	}
+	if len(c.rest) != 1 {
+		return usageError(stderr, prog, "images prepull takes one image reference")
+	}
+	res, err := c.client.PrepullImage(bg(), c.node, c.rest[0])
+	if err != nil {
+		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("image prepull: %w", err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, c.of, res, func() {
+		_, _ = fmt.Fprintf(stdout, "%s is on the node\n", res.Ref)
+	})
 }

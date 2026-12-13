@@ -3080,6 +3080,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/pipelines/cache-volumes/prune | AbilityRoot | handlePrunePipelineCacheVolumes |
 | POST | /api/v1/migration/adopt/in-place | AbilityRoot | handleAdoptInPlace |
 | GET | /api/v1/migration/adopt/in-place/export | AbilityRoot | handleAdoptInPlaceExport |
+| POST | /api/v1/images/prepull | AbilityRoot | handleImagePrepull |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

@@ -1664,6 +1664,7 @@ export const operations = {
   handleListImageInventory: ["GET","/api/v1/images",0,0],
   handleImageGC: ["POST","/api/v1/images/gc",1,0],
   handleImageLayerBreakdown: ["GET","/api/v1/images/layers",0,0],
+  handleImagePrepull: ["POST","/api/v1/images/prepull",1,0],
   handleImageRemove: ["POST","/api/v1/images/remove",1,0],
   handleValidateImageSignaturePolicy: ["POST","/api/v1/images/signature-policy/validate",1,0],
   handleImageVerify: ["POST","/api/v1/images/verify",1,0],

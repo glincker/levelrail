@@ -1413,6 +1413,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleIaCUnmanaged": Operation("GET", "/api/v1/iac/unmanaged", False, False),
     "handleImageGC": Operation("POST", "/api/v1/images/gc", True, False),
     "handleImageLayerBreakdown": Operation("GET", "/api/v1/images/layers", False, False),
+    "handleImagePrepull": Operation("POST", "/api/v1/images/prepull", True, False),
     "handleImageRemove": Operation("POST", "/api/v1/images/remove", True, False),
     "handleImageUpdateWebhook": Operation("POST", "/api/v1/hooks/image-update/{name}/{token}", True, False),
     "handleImageVerify": Operation("POST", "/api/v1/images/verify", True, False),

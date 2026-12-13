@@ -217,3 +217,17 @@ func (c *Client) RemoveImages(ctx context.Context, req ImageRemoveRequest) (Imag
 	err := c.do(ctx, http.MethodPost, "/api/v1/images/remove", req, &out)
 	return out, err
 }
+
+// ImagePrepullResource is the result of POST /api/v1/images/prepull.
+type ImagePrepullResource struct {
+	Node   string `json:"node"`
+	Ref    string `json:"ref"`
+	Pulled bool   `json:"pulled"`
+}
+
+// PrepullImage calls POST /api/v1/images/prepull.
+func (c *Client) PrepullImage(ctx context.Context, node, ref string) (ImagePrepullResource, error) {
+	var out ImagePrepullResource
+	err := c.do(ctx, http.MethodPost, "/api/v1/images/prepull", map[string]string{"node": node, "ref": ref}, &out)
+	return out, err
+}
