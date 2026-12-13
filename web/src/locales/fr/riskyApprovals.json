@@ -6,5 +6,6 @@
   "noPermission": "Vous n'avez pas la permission de modifier les réglages.",
   "loadError": "Impossible de charger le réglage.",
   "saveError": "La modification n'a pas été enregistrée.",
-  "retry": "Réessayer"
+  "retry": "Réessayer",
+  "conflict": "Modifié par quelqu'un d'autre, rechargé."
 }

@@ -6,5 +6,6 @@
   "noPermission": "Necesitas permiso para cambiar los ajustes.",
   "loadError": "No se pudo cargar el ajuste.",
   "saveError": "El cambio no se guardó.",
-  "retry": "Reintentar"
+  "retry": "Reintentar",
+  "conflict": "Otra persona lo cambió, recargado."
 }

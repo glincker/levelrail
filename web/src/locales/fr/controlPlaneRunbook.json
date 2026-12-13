@@ -1,0 +1,10 @@
+{
+  "title": "Runbook de reprise",
+  "description": "Guide de restauration pas à pas, construit à partir des apps, bases de données et sauvegardes de cette installation.",
+  "show": "Afficher",
+  "hide": "Masquer",
+  "copy": "Copier",
+  "copied": "Copié",
+  "loading": "Création du runbook...",
+  "generated": "Généré {{when}}"
+}

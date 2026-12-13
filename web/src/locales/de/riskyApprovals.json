@@ -6,5 +6,6 @@
   "noPermission": "Dir fehlt die Berechtigung, Einstellungen zu ändern.",
   "loadError": "Die Einstellung konnte nicht geladen werden.",
   "saveError": "Die Änderung wurde nicht gespeichert.",
-  "retry": "Erneut versuchen"
+  "retry": "Erneut versuchen",
+  "conflict": "Von jemand anderem geändert, neu geladen."
 }

@@ -1,0 +1,15 @@
+{
+  "title": "Job-Cache-Volumes",
+  "description": "Cache-Volumes, die zwischen Pipeline-Läufen auf diesem Node bleiben.",
+  "total_one": "{{count}} Volume, insgesamt {{size}}",
+  "total_other": "{{count}} Volumes, insgesamt {{size}}",
+  "loading": "Cache-Volumes werden geladen...",
+  "empty": "Noch keine Job-Cache-Volumes.",
+  "inUse": "In Benutzung",
+  "prune": "Auf Limit kürzen",
+  "pruneTitle": "Job-Cache-Volumes bereinigen?",
+  "pruneConsequence": "Alte ungenutzte Volumes werden entfernt, bis die Gesamtgröße ins Limit passt. Volumes in Benutzung bleiben, entfernte Caches werden beim nächsten Lauf neu aufgebaut.",
+  "rootOnly": "Nur Root kann Cache-Volumes bereinigen.",
+  "pruned_one": "{{count}} Volume entfernt, {{size}} freigegeben.",
+  "pruned_other": "{{count}} Volumes entfernt, {{size}} freigegeben."
+}

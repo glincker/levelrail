@@ -6,5 +6,6 @@
   "noPermission": "You need permission to change settings.",
   "loadError": "The setting could not be loaded.",
   "saveError": "The change was not saved.",
-  "retry": "Retry"
+  "retry": "Retry",
+  "conflict": "Changed by someone else, reloaded."
 }

@@ -1,0 +1,13 @@
+{
+  "title": "作业缓存卷",
+  "description": "此节点上在流水线运行之间保留的缓存卷。",
+  "total_other": "{{count}} 个卷,共 {{size}}",
+  "loading": "正在加载缓存卷...",
+  "empty": "还没有作业缓存卷。",
+  "inUse": "使用中",
+  "prune": "清理到上限",
+  "pruneTitle": "清理作业缓存卷?",
+  "pruneConsequence": "会删除旧的未使用卷,直到总大小符合上限。使用中的卷会保留,被删除的缓存会在下次运行时重建。",
+  "rootOnly": "只有 Root 可以清理缓存卷。",
+  "pruned_other": "已删除 {{count}} 个卷,释放 {{size}}。"
+}

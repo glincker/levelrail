@@ -6,6 +6,7 @@ import { AppBucketsCard } from '../../../components/storageBuckets/AppBucketsCar
 import { LogDrainCard } from '../../../components/LogDrainCard'
 import { DatabaseAttachmentCard } from '../../../components/DatabaseAttachmentCard'
 import { DatabaseConnectionsCard } from '../../../components/DatabaseConnectionsCard'
+import { CredentialBrokersPanel } from '../../../components/credentialBrokers/CredentialBrokersPanel'
 import { AppIntegrationsCard } from '../../../components/AppIntegrationsCard'
 
 // Below the fold, split out so the tab chunk stays within its budget.
@@ -35,6 +36,7 @@ function IntegrationsSection() {
   return (
     <div className="space-y-6">
       <AppIntegrationsCard appName={name} />
+      <CredentialBrokersPanel appName={name} />
       <StorageAttachmentCard app={app} />
       <AppBucketsCard app={app} />
       <LogDrainCard app={app} />

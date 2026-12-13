@@ -1,0 +1,10 @@
+{
+  "title": "Wiederherstellungs-Runbook",
+  "description": "Schritt-für-Schritt-Anleitung zur Wiederherstellung, erstellt aus den Apps, Datenbanken und Backups dieser Installation.",
+  "show": "Anzeigen",
+  "hide": "Ausblenden",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "loading": "Runbook wird erstellt...",
+  "generated": "Erstellt {{when}}"
+}

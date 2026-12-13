@@ -1,0 +1,21 @@
+{
+  "export": "CSV exportieren",
+  "exporting": "Exportiere...",
+  "move": "Domain verschieben",
+  "title": "Domain verschieben",
+  "description": "Prüfe zuerst, was sich ändert, und bestätige dann den Wechsel zu einer anderen App.",
+  "domain": "Domain",
+  "pickDomain": "Domain wählen",
+  "target": "Verschieben nach",
+  "pickTarget": "App wählen",
+  "check": "Prüfen",
+  "checking": "Prüfe...",
+  "needAbility": "Zum Verschieben brauchst du die Berechtigung write:sensitive.",
+  "planFallback": "Der Traffic für {{domain}} wechselt von {{from}} zu {{to}}.",
+  "done": "{{domain}} zeigt jetzt auf die neue App.",
+  "confirmTitle": "{{domain}} nach {{to}} verschieben?",
+  "confirmConsequence": "Der Traffic dieser Domain erreicht {{from}} sofort nicht mehr.",
+  "apply": "Verschiebung anwenden",
+  "confirmApply": "Verschiebung bestätigen",
+  "close": "Schließen"
+}

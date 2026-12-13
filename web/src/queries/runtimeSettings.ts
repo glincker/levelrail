@@ -102,6 +102,33 @@ async function throwIfConfirmation(res: Response) {
   }
 }
 
+// Thrown on a 409 setting_conflict; carries the setting as it is now so the caller can re-apply.
+export class SettingConflictError extends ApiError {
+  readonly current: RuntimeSetting
+  constructor(message: string, current: RuntimeSetting) {
+    super(409, message)
+    this.current = current
+  }
+}
+
+async function throwIfConflict(res: Response) {
+  if (res.status !== 409) return
+  const body = (await res
+    .clone()
+    .json()
+    .catch(() => null)) as {
+    code?: string
+    error?: string
+    current?: RuntimeSetting
+  } | null
+  if (body?.code === 'setting_conflict' && body.current) {
+    throw new SettingConflictError(
+      body.error ?? 'setting changed',
+      body.current,
+    )
+  }
+}
+
 export function useSetRuntimeSetting() {
   const invalidate = useInvalidate()
   return useMutation({
@@ -110,15 +137,23 @@ export function useSetRuntimeSetting() {
       key: string
       value: RuntimeSettingWrite
       confirmWeakening?: boolean
+      expectUpdatedAt?: string
+      expectValue?: RuntimeSettingWrite
     }) => {
       const res = await fetch(
         `${BASE}/${encodeURIComponent(v.key)}`,
         send('PUT', {
           value: v.value,
           ...(v.confirmWeakening ? { confirm_weakening: true } : {}),
+          ...(v.expectUpdatedAt
+            ? { expect_updated_at: v.expectUpdatedAt }
+            : v.expectValue !== undefined
+              ? { expect_value: v.expectValue }
+              : {}),
         }),
       )
       await throwIfConfirmation(res)
+      await throwIfConflict(res)
       return json<RuntimeSetting>(res, 'save setting')
     },
     onSuccess: invalidate,

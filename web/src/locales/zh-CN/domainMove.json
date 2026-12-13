@@ -1,0 +1,21 @@
+{
+  "export": "导出 CSV",
+  "exporting": "导出中...",
+  "move": "移动域名",
+  "title": "移动域名",
+  "description": "先查看会有哪些变化,再确认把域名切换到另一个应用。",
+  "domain": "域名",
+  "pickDomain": "选择域名",
+  "target": "移动到应用",
+  "pickTarget": "选择应用",
+  "check": "检查",
+  "checking": "检查中...",
+  "needAbility": "移动域名需要 write:sensitive 权限。",
+  "planFallback": "{{domain}} 的流量将从 {{from}} 切换到 {{to}}。",
+  "done": "{{domain}} 现已指向新的应用。",
+  "confirmTitle": "将 {{domain}} 移动到 {{to}}?",
+  "confirmConsequence": "该域名的流量会立即不再到达 {{from}}。",
+  "apply": "应用移动",
+  "confirmApply": "确认移动",
+  "close": "关闭"
+}

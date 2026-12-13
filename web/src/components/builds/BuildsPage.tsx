@@ -14,6 +14,7 @@ import { PageTemplate } from '../shell/PageTemplate'
 import { DeploymentsSectionTabs } from '../shell/SectionTabGroups'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useBuildCenter } from '../../queries/buildCenter'
+import { PipelineCacheVolumesCard } from '../pipelineCacheVolumes/PipelineCacheVolumesCard'
 import { BuildCachePanel } from './BuildCachePanel'
 import { BuildsTable } from './BuildsTable'
 import { ListKeyboardHint } from '../ListKeyboardHint'
@@ -261,6 +262,7 @@ export function BuildsPage() {
             <Suspense fallback={null}>
               <BuildCacheQuotaCard />
             </Suspense>
+            <PipelineCacheVolumesCard />
           </>
         )}
       </div>

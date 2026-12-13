@@ -10,8 +10,16 @@ export function RiskyApprovalsSwitch({
   projectId,
 }: Readonly<{ projectId: string }>) {
   const { t } = useTranslation('riskyApprovals')
-  const { isPending, error, enabled, toggle, saving, saveError, refetch } =
-    useRiskyApprovals(projectId)
+  const {
+    isPending,
+    error,
+    enabled,
+    toggle,
+    saving,
+    saveError,
+    refetch,
+    conflicted,
+  } = useRiskyApprovals(projectId)
 
   const denied = error instanceof ApiError && error.status === 403
   const deniedSave = saveError instanceof ApiError && saveError.status === 403
@@ -59,6 +67,11 @@ export function RiskyApprovalsSwitch({
           >
             {t('retry')}
           </Button>
+        )}
+        {conflicted && (
+          <span role="alert" className="text-xs text-muted-foreground">
+            {t('conflict')}
+          </span>
         )}
         {saveError && (
           <span role="alert" className="text-xs text-destructive">

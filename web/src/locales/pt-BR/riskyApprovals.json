@@ -6,5 +6,6 @@
   "noPermission": "Você precisa de permissão para alterar as configurações.",
   "loadError": "Não foi possível carregar a configuração.",
   "saveError": "A alteração não foi salva.",
-  "retry": "Tentar de novo"
+  "retry": "Tentar de novo",
+  "conflict": "Alterado por outra pessoa, recarregado."
 }

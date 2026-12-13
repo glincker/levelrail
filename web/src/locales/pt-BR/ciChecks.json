@@ -1,0 +1,6 @@
+{
+  "title": "Verificações obrigatórias",
+  "loading": "Carregando verificações...",
+  "empty": "Nenhuma pipeline informa ainda um status de pull request.",
+  "hint": "Marque-as como obrigatórias na proteção de branch para que um pull request espere a CI."
+}

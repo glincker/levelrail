@@ -1,0 +1,15 @@
+{
+  "title": "Job cache volumes",
+  "description": "Cache volumes kept between pipeline runs on this node.",
+  "total_one": "{{count}} volume, {{size}} in total",
+  "total_other": "{{count}} volumes, {{size}} in total",
+  "loading": "Loading cache volumes...",
+  "empty": "No job cache volumes yet.",
+  "inUse": "In use",
+  "prune": "Prune to cap",
+  "pruneTitle": "Prune job cache volumes?",
+  "pruneConsequence": "Old unused volumes are removed until the total fits the cap. Volumes in use are kept, and removed caches rebuild on the next run.",
+  "rootOnly": "Only Root can prune cache volumes.",
+  "pruned_one": "Removed {{count}} volume and freed {{size}}.",
+  "pruned_other": "Removed {{count}} volumes and freed {{size}}."
+}

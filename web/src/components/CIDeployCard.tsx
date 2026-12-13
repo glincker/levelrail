@@ -1,4 +1,5 @@
 import { EmptyState } from '@/components/ui/empty-state'
+import { RequiredChecksList } from './ciWorkflow/RequiredChecksList'
 import { useState } from 'react'
 import { CodeBlock } from '@/components/ui/code-block'
 import { useTranslation } from 'react-i18next'
@@ -275,6 +276,7 @@ export function CIDeployCard({ appName }: { appName: string }) {
         <CIProviderPicker provider={provider} onChange={setProvider} />
         <CITrustForm key={provider} appName={appName} provider={provider} />
         <WorkflowPanel appName={appName} provider={provider} />
+        <RequiredChecksList appName={appName} />
       </CardContent>
     </Card>
   )

@@ -6,5 +6,6 @@
   "noPermission": "你没有修改设置的权限。",
   "loadError": "无法加载该设置。",
   "saveError": "更改未保存。",
-  "retry": "重试"
+  "retry": "重试",
+  "conflict": "已被他人修改，已重新加载。"
 }

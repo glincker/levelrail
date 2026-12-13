@@ -36,6 +36,7 @@ const AddDomainsDialog = lazy(() =>
 )
 const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
 import { CopyListView } from '../../components/CopyListView'
+import { DomainTools } from '../../components/domainMove/DomainTools'
 import { PageTemplate } from '../../components/shell/PageTemplate'
 
 // The loader primes every query the page uses, so nothing fetches in a
@@ -192,6 +193,7 @@ function DomainsPage() {
               toolbar={
                 <>
                   <CopyListView resource="domains" partial={query !== ''} />
+                  <DomainTools domains={domains} apps={appChoices} />
                   <Suspense fallback={null}>
                     <SavedViewsMenu
                       list="domains"

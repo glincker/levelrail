@@ -1,0 +1,15 @@
+{
+  "title": "Volumes de cache des jobs",
+  "description": "Volumes de cache conservés entre les exécutions de pipeline sur ce nœud.",
+  "total_one": "{{count}} volume, {{size}} au total",
+  "total_other": "{{count}} volumes, {{size}} au total",
+  "loading": "Chargement des volumes de cache...",
+  "empty": "Aucun volume de cache de job pour l'instant.",
+  "inUse": "Utilisé",
+  "prune": "Réduire à la limite",
+  "pruneTitle": "Nettoyer les volumes de cache des jobs ?",
+  "pruneConsequence": "Les anciens volumes inutilisés sont supprimés jusqu'à passer sous la limite. Les volumes utilisés sont conservés et les caches supprimés se reconstruisent à la prochaine exécution.",
+  "rootOnly": "Seul Root peut nettoyer les volumes de cache.",
+  "pruned_one": "{{count}} volume supprimé, {{size}} libérés.",
+  "pruned_other": "{{count}} volumes supprimés, {{size}} libérés."
+}
