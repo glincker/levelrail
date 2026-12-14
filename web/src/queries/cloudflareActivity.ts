@@ -1,9 +1,18 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { cfRequest } from './cloudflareApi'
+import { useApiMutation } from './useApiMutation'
+import { useRuntimeSettings } from './runtimeSettings'
 
 // The only file that knows the activity route. Contract: GET
 // /api/v1/cloudflare/activity (list, csv) and /activity/{id} (drill-down).
 export const ACTIVITY_PAGE = 50
+export const PAGE_MAX_KEY = 'cloudflare.activity_page_max'
+export const SAVED_MAX_KEY = 'cloudflare.activity_saved_filters_max'
+export const EXPORT_MAX_KEY = 'cloudflare.activity_export_max_rows'
+export const ACTIVITY_RESULTS = ['ok', 'failed', 'partial'] as const
+export type ActivityResult = (typeof ACTIVITY_RESULTS)[number]
+export type ExportFormat = 'csv' | 'ndjson'
 const BASE = '/api/v1/cloudflare/activity'
 
 export const ACTIVITY_AREAS = [
@@ -47,6 +56,10 @@ export interface ActivityDetail {
 export interface ActivityFilter {
   areas: ActivityArea[]
   actor: string
+  zone?: string
+  action?: string
+  by?: string
+  result?: ActivityResult
   since?: string
   until?: string
   localOnly?: boolean
@@ -69,6 +82,10 @@ export function activityParams(
   if (f.areas.length > 0) p.set('area', f.areas.join(','))
   const actor = f.actor.trim()
   if (actor) p.set('actor', actor)
+  if (f.zone) p.set('zone', f.zone)
+  if (f.action) p.set('action', f.action)
+  if (f.by?.trim()) p.set('by', f.by.trim())
+  if (f.result) p.set('result', f.result)
   if (f.since) p.set('since', f.since)
   if (f.until) p.set('until', f.until)
   if (f.localOnly) p.set('source', 'local')
@@ -86,9 +103,10 @@ async function fail(res: Response, what: string): Promise<never> {
 
 async function fetchPage(
   f: ActivityFilter,
+  limit: number,
   cursor?: string,
 ): Promise<ActivityPage> {
-  const res = await fetch(`${BASE}?${activityParams(f, cursor, ACTIVITY_PAGE)}`)
+  const res = await fetch(`${BASE}?${activityParams(f, cursor, limit)}`)
   if (!res.ok) return fail(res, 'fetch activity')
   const body = (await res.json()) as Partial<ActivityPage>
   return {
@@ -102,11 +120,30 @@ export function isActivityAbsent(err: unknown): boolean {
   return err instanceof ApiError && (err.status === 404 || err.status === 501)
 }
 
-export function useCloudflareActivity(f: ActivityFilter) {
+// A runtime setting value, or the fallback when it is absent or not a positive int.
+export function positiveInt(value: unknown, fallback: number): number {
+  const n = Number(value)
+  return Number.isInteger(n) && n > 0 ? n : fallback
+}
+
+export function useActivityLimits() {
+  const { data } = useRuntimeSettings([PAGE_MAX_KEY, SAVED_MAX_KEY])
+  const get = (k: string) => data?.settings.find((s) => s.key === k)?.value
+  return {
+    pageMax: positiveInt(get(PAGE_MAX_KEY), ACTIVITY_PAGE),
+    savedMax: positiveInt(get(SAVED_MAX_KEY), 0),
+  }
+}
+
+export function useCloudflareActivity(
+  f: ActivityFilter,
+  pageMax: number = ACTIVITY_PAGE,
+) {
+  const limit = Math.min(ACTIVITY_PAGE, pageMax)
   return useInfiniteQuery({
-    queryKey: cloudflareActivityKeys.list(f),
+    queryKey: [...cloudflareActivityKeys.list(f), limit],
     initialPageParam: '',
-    queryFn: ({ pageParam }) => fetchPage(f, pageParam || undefined),
+    queryFn: ({ pageParam }) => fetchPage(f, limit, pageParam || undefined),
     getNextPageParam: (last) => last.next_cursor || undefined,
     retry: (n, err) => !isActivityAbsent(err) && n < 2,
   })
@@ -123,17 +160,72 @@ export function useActivityDetail(id: string) {
   })
 }
 
-export async function exportActivityCsv(
+// Streams from the export route; the server caps rows and flags a cut one.
+export async function exportActivity(
   f: ActivityFilter,
+  format: ExportFormat,
 ): Promise<{ blob: Blob; truncated: boolean }> {
   const p = activityParams(f)
-  p.set('format', 'csv')
-  const res = await fetch(`${BASE}?${p}`)
+  p.set('format', format)
+  const res = await fetch(`${BASE}/export?${p}`)
   if (!res.ok) return fail(res, 'export activity')
   return {
     blob: await res.blob(),
     truncated: res.headers.get('X-Levelrail-Truncated') === 'true',
   }
+}
+
+export interface SavedFilterQuery {
+  zone: string
+  action: string
+  by: string
+  result: ActivityResult | ''
+  since_days: number
+}
+
+export interface SavedFilter {
+  id: string
+  name: string
+  query: SavedFilterQuery
+}
+
+const FILTERS = `${BASE}/filters`
+export const savedFiltersKey = [...cloudflareActivityKeys.all, 'saved'] as const
+
+export function useSavedFilters() {
+  return useQuery({
+    queryKey: savedFiltersKey,
+    queryFn: async () => {
+      const body = await cfRequest<{ items?: SavedFilter[] }>(FILTERS, {
+        fallbackMessage: 'Could not load saved filters',
+      })
+      return body.items ?? []
+    },
+    retry: false,
+  })
+}
+
+export function useSaveFilter() {
+  return useApiMutation({
+    fn: (v: { name: string; query: SavedFilterQuery }) =>
+      cfRequest<SavedFilter>(FILTERS, {
+        method: 'POST',
+        body: v,
+        fallbackMessage: 'Could not save the filter',
+      }),
+    invalidate: [savedFiltersKey],
+  })
+}
+
+export function useDeleteSavedFilter() {
+  return useApiMutation({
+    fn: (id: string) =>
+      cfRequest<null>(`${FILTERS}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        fallbackMessage: 'Could not delete the filter',
+      }),
+    invalidate: [savedFiltersKey],
+  })
 }
 
 // ref: 69476044a2f9

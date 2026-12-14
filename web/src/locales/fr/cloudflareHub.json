@@ -458,7 +458,6 @@
     "actor": "Auteur",
     "from": "Du",
     "to": "Au",
-    "export": "Exporter en CSV",
     "truncated": "L'export a été coupé à la limite de lignes. Affine les filtres pour voir le reste.",
     "loadMore": "Charger plus",
     "loadError": "Impossible de charger l'activité",
@@ -481,6 +480,7 @@
       "1h": "1h",
       "24h": "24h",
       "7d": "7d",
+      "30d": "30 j",
       "custom": "Perso"
     },
     "col": {
@@ -526,6 +526,29 @@
       "cert_issue": "Certificat d’origine émis",
       "cert_revoke": "Certificat d’origine révoqué",
       "ssl_mode_set": "Mode SSL modifié"
+    },
+    "filters": {
+      "any": "Tous : {{label}}",
+      "zone": "Zone",
+      "action": "Action",
+      "by": "Par",
+      "result": "Résultat",
+      "clear": "Effacer les filtres",
+      "noMatches": "Aucun résultat",
+      "noMatchesBody": "Aucune activité ne correspond à ces filtres. Efface-les pour tout voir."
+    },
+    "exportMenu": {
+      "menu": "Exporter",
+      "csv": "CSV",
+      "ndjson": "NDJSON"
+    },
+    "saved": {
+      "menu": "Filtres enregistrés",
+      "none": "Aucun filtre enregistré.",
+      "delete": "Supprimer {{name}}",
+      "name": "Nom du filtre",
+      "save": "Enregistrer le filtre",
+      "cap": "Tu peux garder {{count}} filtres. Supprime-en un pour en enregistrer un autre."
     }
   },
   "grants": {
@@ -1184,5 +1207,17 @@
     "emptyBody": "Les domaines enregistrés chez Cloudflare apparaissent ici.",
     "unavailable": "Le registrar n'est pas disponible pour cette connexion.",
     "loadError": "Impossible de charger les domaines."
+  },
+  "driftAlerts": {
+    "title": "Alertes de dérive",
+    "minTotal": "Alerter à partir d'une dérive de",
+    "critical": "Types critiques",
+    "cooldown": "Délai de répétition (minutes)",
+    "routes": "Routes d'alerte",
+    "kind": {
+      "dns": "DNS",
+      "tunnel": "Tunnels",
+      "access": "Accès"
+    }
   }
 }

@@ -1,4 +1,11 @@
-import type { ActivityItem } from '../../../queries/cloudflareActivity'
+import {
+  ACTIVITY_AREAS,
+  ACTIVITY_RESULTS,
+  type ActivityArea,
+  type ActivityItem,
+  type ActivityResult,
+  type SavedFilterQuery,
+} from '../../../queries/cloudflareActivity'
 
 export const KNOWN_ACTIONS = [
   'cloudflare.dns.create',
@@ -100,3 +107,118 @@ export const STATUS_VARIANT = {
   partial: 'warning',
   failed: 'destructive',
 } as const
+
+export type ActivityRange = '1h' | '24h' | '7d' | '30d' | 'custom'
+export const ACTIVITY_RANGES: readonly ActivityRange[] = [
+  '1h',
+  '24h',
+  '7d',
+  '30d',
+  'custom',
+]
+
+export interface ActivityView {
+  area: ActivityArea | ''
+  zone: string
+  action: string
+  by: string
+  result: ActivityResult | ''
+  range: ActivityRange
+}
+
+export const DEFAULT_RANGE: ActivityRange = '24h'
+export const EMPTY_VIEW: ActivityView = {
+  area: '',
+  zone: '',
+  action: '',
+  by: '',
+  result: '',
+  range: DEFAULT_RANGE,
+}
+
+// Hub search keys; the route schema keeps the same list.
+export const ACTIVITY_URL_KEYS = [
+  'farea',
+  'fzone',
+  'faction',
+  'fby',
+  'fresult',
+  'frange',
+] as const
+
+const isOne = <T extends string>(
+  list: readonly T[],
+  v: string | null,
+): v is T => v !== null && (list as readonly string[]).includes(v)
+
+// Unknown values are dropped so a hand-edited link never breaks the tab.
+export function parseActivityUrl(search: string): ActivityView {
+  const p = new URLSearchParams(search)
+  const area = p.get('farea')
+  const result = p.get('fresult')
+  const range = p.get('frange')
+  return {
+    area: isOne(ACTIVITY_AREAS, area) ? area : '',
+    zone: p.get('fzone') ?? '',
+    action: p.get('faction') ?? '',
+    by: p.get('fby') ?? '',
+    result: isOne(ACTIVITY_RESULTS, result) ? result : '',
+    range:
+      range && isOne(ACTIVITY_RANGES, range) && range !== 'custom'
+        ? range
+        : DEFAULT_RANGE,
+  }
+}
+
+// Only non-default values are written, other hub params stay as they are.
+export function activityUrlSearch(search: string, v: ActivityView): string {
+  const p = new URLSearchParams(search)
+  for (const k of ACTIVITY_URL_KEYS) p.delete(k)
+  if (v.area) p.set('farea', v.area)
+  if (v.zone) p.set('fzone', v.zone)
+  if (v.action) p.set('faction', v.action)
+  if (v.by) p.set('fby', v.by)
+  if (v.result) p.set('fresult', v.result)
+  if (v.range !== DEFAULT_RANGE && v.range !== 'custom')
+    p.set('frange', v.range)
+  const out = p.toString()
+  return out ? `?${out}` : ''
+}
+
+export const hasActiveFilter = (v: ActivityView) =>
+  Boolean(v.area || v.zone || v.action || v.by || v.result) ||
+  v.range !== DEFAULT_RANGE
+
+const DAYS: Record<ActivityRange, number> = {
+  '1h': 1,
+  '24h': 1,
+  '7d': 7,
+  '30d': 30,
+  custom: 0,
+}
+
+export function toSavedQuery(v: ActivityView): SavedFilterQuery {
+  return {
+    zone: v.zone,
+    action: v.action,
+    by: v.by,
+    result: v.result,
+    since_days: DAYS[v.range],
+  }
+}
+
+export function fromSavedQuery(q: SavedFilterQuery): ActivityView {
+  const range: ActivityRange =
+    q.since_days <= 1 ? '24h' : q.since_days <= 7 ? '7d' : '30d'
+  return {
+    area: '',
+    zone: q.zone ?? '',
+    action: q.action ?? '',
+    by: q.by ?? '',
+    result: q.result ?? '',
+    range,
+  }
+}
+
+// Writers see the actor, everyone else gets a dash.
+export const actorLabel = (name: string) => name || '-'

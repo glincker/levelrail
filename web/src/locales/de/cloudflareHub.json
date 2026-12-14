@@ -458,7 +458,6 @@
     "actor": "Akteur",
     "from": "Von",
     "to": "Bis",
-    "export": "CSV exportieren",
     "truncated": "Der Export wurde am Zeilenlimit abgeschnitten. Grenze die Filter ein, um den Rest zu sehen.",
     "loadMore": "Mehr laden",
     "loadError": "Aktivität konnte nicht geladen werden",
@@ -481,6 +480,7 @@
       "1h": "1h",
       "24h": "24h",
       "7d": "7d",
+      "30d": "30 T",
       "custom": "Eigener"
     },
     "col": {
@@ -526,6 +526,29 @@
       "cert_issue": "Origin-Zertifikat ausgestellt",
       "cert_revoke": "Origin-Zertifikat widerrufen",
       "ssl_mode_set": "SSL-Modus geändert"
+    },
+    "filters": {
+      "any": "Beliebig: {{label}}",
+      "zone": "Zone",
+      "action": "Aktion",
+      "by": "Von",
+      "result": "Ergebnis",
+      "clear": "Filter zurücksetzen",
+      "noMatches": "Keine Treffer",
+      "noMatchesBody": "Keine Aktivität passt zu diesen Filtern. Setz sie zurück, um alles zu sehen."
+    },
+    "exportMenu": {
+      "menu": "Export",
+      "csv": "CSV",
+      "ndjson": "NDJSON"
+    },
+    "saved": {
+      "menu": "Gespeicherte Filter",
+      "none": "Noch keine gespeicherten Filter.",
+      "delete": "{{name}} löschen",
+      "name": "Filtername",
+      "save": "Aktuellen speichern",
+      "cap": "Du kannst {{count}} Filter speichern. Lösche einen, um einen weiteren zu speichern."
     }
   },
   "grants": {
@@ -1184,5 +1207,17 @@
     "emptyBody": "Bei Cloudflare registrierte Domains erscheinen hier.",
     "unavailable": "Der Registrar ist für diese Verbindung nicht verfügbar.",
     "loadError": "Die Domains konnten nicht geladen werden."
+  },
+  "driftAlerts": {
+    "title": "Drift-Warnungen",
+    "minTotal": "Warnen ab Drift von",
+    "critical": "Kritische Arten",
+    "cooldown": "Abkühlzeit (Minuten)",
+    "routes": "Alarmrouten",
+    "kind": {
+      "dns": "DNS",
+      "tunnel": "Tunnel",
+      "access": "Zugriff"
+    }
   }
 }

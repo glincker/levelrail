@@ -458,7 +458,6 @@
     "actor": "Actor",
     "from": "From",
     "to": "To",
-    "export": "Export CSV",
     "truncated": "Export was cut at the row limit. Narrow the filters for the rest.",
     "loadMore": "Load more",
     "loadError": "Could not load activity",
@@ -481,6 +480,7 @@
       "1h": "1h",
       "24h": "24h",
       "7d": "7d",
+      "30d": "30d",
       "custom": "Custom"
     },
     "col": {
@@ -526,6 +526,29 @@
       "cert_issue": "Issued an origin certificate",
       "cert_revoke": "Revoked an origin certificate",
       "ssl_mode_set": "Changed the SSL mode"
+    },
+    "filters": {
+      "any": "Any {{label}}",
+      "zone": "Zone",
+      "action": "Action",
+      "by": "By",
+      "result": "Result",
+      "clear": "Clear filters",
+      "noMatches": "No matches",
+      "noMatchesBody": "No activity fits these filters. Clear them to see everything."
+    },
+    "exportMenu": {
+      "menu": "Export",
+      "csv": "CSV",
+      "ndjson": "NDJSON"
+    },
+    "saved": {
+      "menu": "Saved filters",
+      "none": "No saved filters yet.",
+      "delete": "Delete {{name}}",
+      "name": "Filter name",
+      "save": "Save current",
+      "cap": "You can keep {{count}} saved filters. Delete one to save another."
     }
   },
   "grants": {
@@ -1184,5 +1207,17 @@
     "emptyBody": "Domains registered with Cloudflare show up here.",
     "unavailable": "The registrar is not available for this connection.",
     "loadError": "Could not load the domains."
+  },
+  "driftAlerts": {
+    "title": "Drift alerts",
+    "minTotal": "Alert at drift of",
+    "critical": "Critical kinds",
+    "cooldown": "Cooldown (minutes)",
+    "routes": "Alert routes",
+    "kind": {
+      "dns": "DNS",
+      "tunnel": "Tunnels",
+      "access": "Access"
+    }
   }
 }

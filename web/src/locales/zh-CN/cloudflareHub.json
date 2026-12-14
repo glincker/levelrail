@@ -458,7 +458,6 @@
     "actor": "操作者",
     "from": "开始",
     "to": "结束",
-    "export": "导出 CSV",
     "truncated": "导出在行数上限处被截断。缩小筛选范围以查看其余内容。",
     "loadMore": "加载更多",
     "loadError": "无法加载活动",
@@ -481,6 +480,7 @@
       "1h": "1h",
       "24h": "24h",
       "7d": "7d",
+      "30d": "30天",
       "custom": "自定义"
     },
     "col": {
@@ -526,6 +526,29 @@
       "cert_issue": "签发了源站证书",
       "cert_revoke": "吊销了源站证书",
       "ssl_mode_set": "更改了 SSL 模式"
+    },
+    "filters": {
+      "any": "任意{{label}}",
+      "zone": "区域",
+      "action": "操作",
+      "by": "操作者",
+      "result": "结果",
+      "clear": "清除筛选",
+      "noMatches": "没有匹配项",
+      "noMatchesBody": "没有符合这些筛选条件的活动。清除筛选即可查看全部。"
+    },
+    "exportMenu": {
+      "menu": "导出",
+      "csv": "CSV",
+      "ndjson": "NDJSON"
+    },
+    "saved": {
+      "menu": "已保存的筛选",
+      "none": "还没有已保存的筛选。",
+      "delete": "删除 {{name}}",
+      "name": "筛选名称",
+      "save": "保存当前筛选",
+      "cap": "最多可保存 {{count}} 个筛选。删除一个后才能再保存。"
     }
   },
   "grants": {
@@ -1184,5 +1207,17 @@
     "emptyBody": "在 Cloudflare 注册的域名会显示在这里。",
     "unavailable": "此连接无法使用注册商功能。",
     "loadError": "无法加载域名。"
+  },
+  "driftAlerts": {
+    "title": "漂移告警",
+    "minTotal": "漂移达到多少时告警",
+    "critical": "严重类型",
+    "cooldown": "冷却时间(分钟)",
+    "routes": "告警路由",
+    "kind": {
+      "dns": "DNS",
+      "tunnel": "隧道",
+      "access": "访问"
+    }
   }
 }

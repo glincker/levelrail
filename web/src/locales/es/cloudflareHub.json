@@ -458,7 +458,6 @@
     "actor": "Autor",
     "from": "Desde",
     "to": "Hasta",
-    "export": "Exportar CSV",
     "truncated": "La exportación se cortó en el límite de filas. Acota los filtros para ver el resto.",
     "loadMore": "Cargar más",
     "loadError": "No se pudo cargar la actividad",
@@ -481,6 +480,7 @@
       "1h": "1h",
       "24h": "24h",
       "7d": "7d",
+      "30d": "30 d",
       "custom": "Otro"
     },
     "col": {
@@ -526,6 +526,29 @@
       "cert_issue": "Emitió un certificado de origen",
       "cert_revoke": "Revocó un certificado de origen",
       "ssl_mode_set": "Cambió el modo SSL"
+    },
+    "filters": {
+      "any": "Cualquiera: {{label}}",
+      "zone": "Zona",
+      "action": "Acción",
+      "by": "Por",
+      "result": "Resultado",
+      "clear": "Quitar filtros",
+      "noMatches": "Sin coincidencias",
+      "noMatchesBody": "Ninguna actividad coincide con estos filtros. Quítalos para verlo todo."
+    },
+    "exportMenu": {
+      "menu": "Exportar",
+      "csv": "CSV",
+      "ndjson": "NDJSON"
+    },
+    "saved": {
+      "menu": "Filtros guardados",
+      "none": "Aún no hay filtros guardados.",
+      "delete": "Eliminar {{name}}",
+      "name": "Nombre del filtro",
+      "save": "Guardar el actual",
+      "cap": "Puedes guardar {{count}} filtros. Elimina uno para guardar otro."
     }
   },
   "grants": {
@@ -1184,5 +1207,17 @@
     "emptyBody": "Los dominios registrados en Cloudflare aparecen aquí.",
     "unavailable": "El registrador no está disponible para esta conexión.",
     "loadError": "No se pudieron cargar los dominios."
+  },
+  "driftAlerts": {
+    "title": "Alertas de deriva",
+    "minTotal": "Avisar con una deriva de",
+    "critical": "Tipos críticos",
+    "cooldown": "Espera entre avisos (minutos)",
+    "routes": "Rutas de alerta",
+    "kind": {
+      "dns": "DNS",
+      "tunnel": "Túneles",
+      "access": "Acceso"
+    }
   }
 }

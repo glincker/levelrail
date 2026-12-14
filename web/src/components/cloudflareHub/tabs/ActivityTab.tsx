@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -8,21 +8,41 @@ import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { formatDateTime } from '@/lib/formatDate'
-import { sinceForRange, type AuditRange } from '../../../queries/auditLog'
+import { sinceForRange } from '../../../queries/auditLog'
 import {
   ACTIVITY_AREAS,
-  exportActivityCsv,
+  exportActivity,
   isActivityAbsent,
+  useActivityLimits,
   useCloudflareActivity,
-  type ActivityArea,
   type ActivityItem,
+  type ExportFormat,
 } from '../../../queries/cloudflareActivity'
+import { useCloudflareZones } from '../../../queries/cloudflareZones'
+import { useCloudflareCan } from '../../../queries/cloudflareGrants'
+import {
+  ChipSelect,
+  ExportMenu,
+  ResultChips,
+  SavedFilters,
+} from '../activity/ActivityFilters'
 import { ActivitySheet } from '../activity/ActivitySheet'
-import { actionKey, actorsOf, STATUS_VARIANT } from '../activity/activityModel'
+import {
+  activityUrlSearch,
+  actionKey,
+  actorLabel,
+  actorsOf,
+  ACTIVITY_RANGES,
+  hasActiveFilter,
+  KNOWN_ACTIONS,
+  parseActivityUrl,
+  EMPTY_VIEW,
+  STATUS_VARIANT,
+  type ActivityView,
+} from '../activity/activityModel'
 import type { CloudflareTabProps } from '../tabRegistry'
 
-type Range = Extract<AuditRange, '1h' | '24h' | '7d'> | 'custom'
-const RANGES: readonly Range[] = ['1h', '24h', '7d', 'custom']
+const RANGES = ACTIVITY_RANGES
 
 const toIso = (local: string) =>
   local ? new Date(local).toISOString() : undefined
@@ -61,7 +81,7 @@ function Row({
           {t(`activity.status.${item.status}`)}
         </Badge>
         <span className="w-28 truncate text-xs text-muted-foreground">
-          {item.actor.name}
+          {actorLabel(item.actor.name)}
         </span>
       </button>
     </li>
@@ -70,24 +90,50 @@ function Row({
 
 export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
-  const [area, setArea] = useState<ActivityArea | ''>('')
-  const [actor, setActor] = useState('')
-  const [range, setRange] = useState<Range>('24h')
-  const [since, setSince] = useState<string | undefined>(() =>
-    sinceForRange('24h'),
+  // Deep links restore the filters; every change writes them back to the URL.
+  const [view, setView] = useState<ActivityView>(() =>
+    parseActivityUrl(window.location.search),
   )
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const { area, range } = view
+  const patch = (p: Partial<ActivityView>) => setView((v) => ({ ...v, ...p }))
+  useEffect(() => {
+    const next = activityUrlSearch(window.location.search, view)
+    if (next !== window.location.search) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${next}${window.location.hash}`,
+      )
+    }
+  }, [view])
   const [seen, setSeen] = useState<string[]>([])
   const [open, setOpen] = useState<ActivityItem | null>(null)
 
+  // Resolved when the range changes so "last 24h" stays stable between renders.
+  const since = useMemo(
+    () => (range === 'custom' ? undefined : sinceForRange(range)),
+    [range],
+  )
+  const actionLabel = (code: string) => {
+    const key = actionKey(code)
+    return key ? t(`activity.action.${key}`) : code
+  }
+  const canSeeBy = useCloudflareCan('edge.write')
+  const { pageMax, savedMax } = useActivityLimits()
+  const zones = useCloudflareZones(true)
   const filter = {
     areas: area ? [area] : [],
-    actor,
+    actor: '',
+    zone: view.zone,
+    action: view.action,
+    by: view.by,
+    result: view.result || undefined,
     since: range === 'custom' ? toIso(from) : since,
     until: range === 'custom' ? toIso(to) : undefined,
   }
-  const q = useCloudflareActivity(filter)
+  const q = useCloudflareActivity(filter, pageMax)
   const rows = useMemo(
     () => q.data?.pages.flatMap((p) => p.items) ?? [],
     [q.data],
@@ -98,14 +144,14 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
       ? lastPage.sources.cloudflare
       : ''
   const [exporting, setExporting] = useState(false)
-  const exportCsv = () => {
+  const runExport = (format: ExportFormat) => {
     setExporting(true)
-    exportActivityCsv(filter)
+    exportActivity(filter, format)
       .then(({ blob, truncated }) => {
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
-        a.download = 'cloudflare-activity.csv'
+        a.download = `cloudflare-activity.${format}`
         a.click()
         URL.revokeObjectURL(url)
         if (truncated)
@@ -119,9 +165,8 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
   const fresh = actorsOf(rows).filter((n) => !seen.includes(n))
   if (fresh.length > 0) setSeen([...seen, ...fresh].sort())
 
-  const pickRange = (r: Range) => {
-    setRange(r)
-    if (r !== 'custom') setSince(sinceForRange(r))
+  const clearFilters = () => {
+    setView(EMPTY_VIEW)
   }
 
   if (isActivityAbsent(q.error)) return null
@@ -141,7 +186,7 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
               size="sm"
               variant={area === a ? 'default' : 'ghost'}
               aria-pressed={area === a}
-              onClick={() => setArea(a)}
+              onClick={() => patch({ area: a })}
             >
               {t(`activity.areas.${a || 'all'}`)}
             </Button>
@@ -159,35 +204,62 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
               size="sm"
               variant={range === r ? 'default' : 'ghost'}
               aria-pressed={range === r}
-              onClick={() => pickRange(r)}
+              onClick={() => patch({ range: r })}
             >
               {t(`activity.ranges.${r}`)}
             </Button>
           ))}
         </div>
-        <Input
-          type="search"
-          list="cf-activity-actors"
-          aria-label={t('activity.actor')}
-          placeholder={t('activity.actor')}
-          value={actor}
-          onChange={(e) => setActor(e.target.value)}
-          className="w-44"
+        <ChipSelect
+          label={t('activity.filters.zone')}
+          value={view.zone}
+          options={(zones.data?.zones ?? []).map((z) => ({
+            value: z.id,
+            label: z.name,
+          }))}
+          onChange={(zone) => patch({ zone })}
         />
-        <datalist id="cf-activity-actors">
-          {seen.map((a) => (
-            <option key={a} value={a} />
-          ))}
-        </datalist>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={exporting}
-          onClick={exportCsv}
-        >
-          {t('activity.export')}
-        </Button>
+        <ChipSelect
+          label={t('activity.filters.action')}
+          value={view.action}
+          options={KNOWN_ACTIONS.map((c) => ({
+            value: c,
+            label: actionLabel(c),
+          }))}
+          onChange={(action) => patch({ action })}
+        />
+        {canSeeBy ? (
+          <ChipSelect
+            label={t('activity.filters.by')}
+            value={view.by}
+            options={[...new Set([...seen, ...(view.by ? [view.by] : [])])].map(
+              (n) => ({ value: n, label: n }),
+            )}
+            onChange={(by) => patch({ by })}
+          />
+        ) : null}
+        <ResultChips
+          value={view.result}
+          onChange={(result) => patch({ result })}
+        />
+        {hasActiveFilter(view) ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={clearFilters}
+          >
+            {t('activity.filters.clear')}
+          </Button>
+        ) : null}
+        <div className="ml-auto flex gap-2">
+          <SavedFilters
+            view={view}
+            savedMax={savedMax}
+            onApply={(v) => setView(v)}
+          />
+          <ExportMenu busy={exporting} onExport={runExport} />
+        </div>
         {range === 'custom' ? (
           <>
             <Input
@@ -222,6 +294,17 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
           icon={icon}
           title={t('activity.loadError')}
           description={q.error.message}
+        />
+      ) : rows.length === 0 && hasActiveFilter(view) ? (
+        <EmptyState
+          icon={icon}
+          title={t('activity.filters.noMatches')}
+          description={t('activity.filters.noMatchesBody')}
+          action={
+            <Button type="button" size="sm" onClick={clearFilters}>
+              {t('activity.filters.clear')}
+            </Button>
+          }
         />
       ) : rows.length === 0 ? (
         <EmptyState
