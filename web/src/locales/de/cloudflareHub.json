@@ -80,6 +80,7 @@
   "noActionReady": "Nichts zu ändern",
   "noActionUnknown": "Kein Bearbeitungslink verfügbar",
   "tabs": {
+    "grants": "Freigaben",
     "overview": "Übersicht",
     "token": "Token",
     "dns": "DNS",
@@ -489,6 +490,9 @@
       "not_connected": "Cloudflare ist nicht verbunden. Es wird nur die Levelrail-Aktivität gezeigt."
     },
     "action": {
+      "grant_create": "Cloudflare-Freigabe erstellt",
+      "grant_update": "Cloudflare-Freigabe geändert",
+      "grant_delete": "Cloudflare-Freigabe entfernt",
       "dns_create": "DNS-Eintrag erstellt",
       "dns_update": "DNS-Eintrag geändert",
       "dns_delete": "DNS-Eintrag gelöscht",
@@ -497,5 +501,100 @@
       "tunnel_hostnames": "Tunnel-Hostnamen geändert",
       "tunnel_run": "Tunnel-Start-Snippets abgerufen"
     }
+  },
+  "grants": {
+    "intro": "Teams erreichen Cloudflare nur über eine Freigabe. Ohne Freigaben hat nur root Zugriff.",
+    "add": "Freigabe hinzufügen",
+    "emptyTitle": "Noch keine Freigaben",
+    "emptyBody": "Nur root kann Cloudflare nutzen. Füge eine Freigabe hinzu, um ein Team zuzulassen.",
+    "denied": "Nur root oder wer die Freigabe-Aktion besitzt, kann Freigaben verwalten.",
+    "loadError": "Freigaben konnten nicht geladen werden",
+    "rootOnly": "Nur root, nie vergeben",
+    "editAria": "Freigabe für {{team}} bearbeiten",
+    "removeAria": "Freigabe für {{team}} entfernen",
+    "team": "Team",
+    "scopeLabel": "Wo es gilt",
+    "presets": "Schnellrollen",
+    "addTitle": "Freigabe hinzufügen",
+    "addBody": "Wähle Team, Bereich und erlaubte Aktionen. Du siehst eine Vorschau, bevor es gilt.",
+    "editTitle": "Freigabe bearbeiten",
+    "editBody": "Ändere, was {{team}} hier darf.",
+    "cancel": "Abbrechen",
+    "preview": "Vorschau",
+    "apply": "Freigabe anwenden",
+    "save": "Speichern",
+    "created": "Freigabe hinzugefügt",
+    "updated": "Freigabe aktualisiert",
+    "removed": "Freigabe entfernt",
+    "removeTitle": "Freigabe entfernen?",
+    "removeBody": "{{team}} verliert diesen Zugriff sofort.",
+    "removeConfirm": "Freigabe entfernen",
+    "openExisting": "Bestehende Freigabe öffnen",
+    "planTitle": "Was angelegt wird",
+    "planBody": "Noch wurde nichts angewendet.",
+    "preset": {
+      "viewer": "Betrachter",
+      "dnsEditor": "DNS-Bearbeiter",
+      "tunnelOperator": "Tunnel-Betreiber",
+      "edgeAdmin": "Edge-Admin"
+    },
+    "tier": {
+      "read": "Lesen",
+      "write": "Schreiben",
+      "sensitive": "Sensibel"
+    },
+    "scope": {
+      "account": "Ganzes Konto",
+      "zone": "Zone {{zone}}",
+      "areaAccount": {
+        "tunnels": "Tunnel",
+        "workers": "Workers",
+        "r2": "R2",
+        "access": "Access"
+      },
+      "areaZone": {
+        "dns": "DNS in Zone {{zone}}",
+        "edge": "Edge in Zone {{zone}}"
+      }
+    },
+    "action": {
+      "view": "Ansehen",
+      "dns_write": "DNS ändern",
+      "tunnels_write": "Tunnel verwalten",
+      "workers_write": "Workers verwalten",
+      "r2_write": "R2 verwalten",
+      "access_write": "Access verwalten",
+      "edge_write": "Edge-Einstellungen ändern",
+      "drift_resolve": "Abweichungen lösen",
+      "share": "Zugriff teilen",
+      "tokens_manage": "Token verwalten",
+      "registrar": "Registrar"
+    },
+    "locked": {
+      "default": "Nur root",
+      "tokens_manage": "Nur root, kann die Verbindung ersetzen",
+      "registrar": "Nur root, betrifft Domains und Kosten"
+    },
+    "expiry": {
+      "label": "Läuft ab",
+      "keep": "Beibehalten",
+      "never": "Nie",
+      "days": "{{count}} T",
+      "in": "Läuft {{when}} ab",
+      "expired": "Abgelaufen"
+    },
+    "err": {
+      "noEscalation": "Du kannst nur Aktionen freigeben, die du selbst besitzt.",
+      "missingGrant": "Dir fehlt die dafür nötige Freigabe.",
+      "forbidden": "Durch eine Verbotsrichtlinie blockiert.",
+      "teamNotFound": "Dieses Team gibt es nicht mehr.",
+      "invalidScope": "Dieser Bereich ist ungültig.",
+      "notGrantable": "Eine dieser Aktionen kann nicht vergeben werden."
+    }
+  },
+  "teamGrants": {
+    "title": "Cloudflare-Zugriff",
+    "empty": "Keine Cloudflare-Freigaben. Nur root hat Zugriff.",
+    "manage": "Freigaben verwalten"
   }
 }

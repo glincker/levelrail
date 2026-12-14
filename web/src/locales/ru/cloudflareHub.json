@@ -80,6 +80,7 @@
   "noActionReady": "Менять нечего",
   "noActionUnknown": "Ссылки на правку нет",
   "tabs": {
+    "grants": "Доступ",
     "overview": "Обзор",
     "token": "Токен",
     "dns": "DNS",
@@ -489,6 +490,9 @@
       "not_connected": "Cloudflare не подключён. Показана только активность Levelrail."
     },
     "action": {
+      "grant_create": "Создан доступ Cloudflare",
+      "grant_update": "Изменён доступ Cloudflare",
+      "grant_delete": "Удалён доступ Cloudflare",
       "dns_create": "Создана DNS-запись",
       "dns_update": "Изменена DNS-запись",
       "dns_delete": "Удалена DNS-запись",
@@ -497,5 +501,100 @@
       "tunnel_hostnames": "Изменены имена хостов туннеля",
       "tunnel_run": "Получены фрагменты запуска туннеля"
     }
+  },
+  "grants": {
+    "intro": "Команды работают с Cloudflare только через выданный доступ. Без доступов он есть только у root.",
+    "add": "Добавить доступ",
+    "emptyTitle": "Доступов пока нет",
+    "emptyBody": "Cloudflare доступен только root. Добавьте доступ, чтобы пустить команду.",
+    "denied": "Управлять доступами могут только root и владельцы действия «Делиться».",
+    "loadError": "Не удалось загрузить доступы",
+    "rootOnly": "Только root, не выдаётся",
+    "editAria": "Изменить доступ {{team}}",
+    "removeAria": "Удалить доступ {{team}}",
+    "team": "Команда",
+    "scopeLabel": "Область действия",
+    "presets": "Быстрые роли",
+    "addTitle": "Добавить доступ",
+    "addBody": "Выберите команду, область и разрешённые действия. Перед применением есть предпросмотр.",
+    "editTitle": "Изменить доступ",
+    "editBody": "Измените, что {{team}} может делать здесь.",
+    "cancel": "Отмена",
+    "preview": "Предпросмотр",
+    "apply": "Применить доступ",
+    "save": "Сохранить",
+    "created": "Доступ добавлен",
+    "updated": "Доступ обновлён",
+    "removed": "Доступ удалён",
+    "removeTitle": "Удалить этот доступ?",
+    "removeBody": "{{team}} сразу потеряет этот доступ.",
+    "removeConfirm": "Удалить доступ",
+    "openExisting": "Открыть существующий доступ",
+    "planTitle": "Что будет создано",
+    "planBody": "Пока ничего не применено.",
+    "preset": {
+      "viewer": "Наблюдатель",
+      "dnsEditor": "Редактор DNS",
+      "tunnelOperator": "Оператор туннелей",
+      "edgeAdmin": "Админ edge"
+    },
+    "tier": {
+      "read": "Чтение",
+      "write": "Запись",
+      "sensitive": "Критичные"
+    },
+    "scope": {
+      "account": "Весь аккаунт",
+      "zone": "Зона {{zone}}",
+      "areaAccount": {
+        "tunnels": "Туннели",
+        "workers": "Workers",
+        "r2": "R2",
+        "access": "Access"
+      },
+      "areaZone": {
+        "dns": "DNS в зоне {{zone}}",
+        "edge": "Edge в зоне {{zone}}"
+      }
+    },
+    "action": {
+      "view": "Просмотр",
+      "dns_write": "Менять DNS",
+      "tunnels_write": "Управлять туннелями",
+      "workers_write": "Управлять Workers",
+      "r2_write": "Управлять R2",
+      "access_write": "Управлять Access",
+      "edge_write": "Менять настройки edge",
+      "drift_resolve": "Устранять расхождения",
+      "share": "Делиться доступом",
+      "tokens_manage": "Управлять токеном",
+      "registrar": "Регистратор"
+    },
+    "locked": {
+      "default": "Только root",
+      "tokens_manage": "Только root, может заменить подключение",
+      "registrar": "Только root, затрагивает домены и оплату"
+    },
+    "expiry": {
+      "label": "Срок",
+      "keep": "Оставить",
+      "never": "Бессрочно",
+      "days": "{{count}} д",
+      "in": "Истекает {{when}}",
+      "expired": "Истёк"
+    },
+    "err": {
+      "noEscalation": "Можно выдавать только те действия, которые есть у вас.",
+      "missingGrant": "У вас нет нужного доступа.",
+      "forbidden": "Заблокировано политикой запрета.",
+      "teamNotFound": "Такой команды больше нет.",
+      "invalidScope": "Недопустимая область.",
+      "notGrantable": "Одно из этих действий нельзя выдать."
+    }
+  },
+  "teamGrants": {
+    "title": "Доступ к Cloudflare",
+    "empty": "Доступов к Cloudflare нет. Только у root.",
+    "manage": "Управлять доступами"
   }
 }

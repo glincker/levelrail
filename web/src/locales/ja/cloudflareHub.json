@@ -80,6 +80,7 @@
   "noActionReady": "変更の必要はありません",
   "noActionUnknown": "編集リンクがありません",
   "tabs": {
+    "grants": "権限",
     "overview": "概要",
     "token": "トークン",
     "dns": "DNS",
@@ -489,6 +490,9 @@
       "not_connected": "Cloudflareに接続されていません。Levelrailのアクティビティのみ表示しています。"
     },
     "action": {
+      "grant_create": "Cloudflare の権限を作成しました",
+      "grant_update": "Cloudflare の権限を更新しました",
+      "grant_delete": "Cloudflare の権限を削除しました",
       "dns_create": "DNSレコードを作成",
       "dns_update": "DNSレコードを更新",
       "dns_delete": "DNSレコードを削除",
@@ -497,5 +501,100 @@
       "tunnel_hostnames": "トンネルのホスト名を変更",
       "tunnel_run": "トンネルの実行スニペットを取得"
     }
+  },
+  "grants": {
+    "intro": "チームは権限を付与された範囲でのみ Cloudflare を操作できます。権限がなければ root だけが操作できます。",
+    "add": "権限を追加",
+    "emptyTitle": "権限はまだありません",
+    "emptyBody": "Cloudflare を使えるのは root だけです。チームに使わせるには権限を追加してください。",
+    "denied": "権限を管理できるのは root か共有アクションを持つ人だけです。",
+    "loadError": "権限を読み込めませんでした",
+    "rootOnly": "root 専用、付与不可",
+    "editAria": "{{team}} の権限を編集",
+    "removeAria": "{{team}} の権限を削除",
+    "team": "チーム",
+    "scopeLabel": "適用範囲",
+    "presets": "ロールの目安",
+    "addTitle": "権限を追加",
+    "addBody": "チーム、範囲、許可する操作を選びます。適用前にプレビューできます。",
+    "editTitle": "権限を編集",
+    "editBody": "{{team}} がここで行える操作を変更します。",
+    "cancel": "キャンセル",
+    "preview": "プレビュー",
+    "apply": "権限を適用",
+    "save": "保存",
+    "created": "権限を追加しました",
+    "updated": "権限を更新しました",
+    "removed": "権限を削除しました",
+    "removeTitle": "この権限を削除しますか?",
+    "removeBody": "{{team}} はこのアクセスをすぐに失います。",
+    "removeConfirm": "権限を削除",
+    "openExisting": "既存の権限を開く",
+    "planTitle": "作成される内容",
+    "planBody": "まだ何も適用されていません。",
+    "preset": {
+      "viewer": "閲覧者",
+      "dnsEditor": "DNS 編集者",
+      "tunnelOperator": "トンネル運用者",
+      "edgeAdmin": "エッジ管理者"
+    },
+    "tier": {
+      "read": "読み取り",
+      "write": "書き込み",
+      "sensitive": "重要"
+    },
+    "scope": {
+      "account": "アカウント全体",
+      "zone": "ゾーン {{zone}}",
+      "areaAccount": {
+        "tunnels": "トンネル",
+        "workers": "Workers",
+        "r2": "R2",
+        "access": "Access"
+      },
+      "areaZone": {
+        "dns": "ゾーン {{zone}} の DNS",
+        "edge": "ゾーン {{zone}} のエッジ"
+      }
+    },
+    "action": {
+      "view": "表示",
+      "dns_write": "DNS を変更",
+      "tunnels_write": "トンネルを管理",
+      "workers_write": "Workers を管理",
+      "r2_write": "R2 を管理",
+      "access_write": "Access を管理",
+      "edge_write": "エッジ設定を変更",
+      "drift_resolve": "ドリフトを解決",
+      "share": "アクセスを共有",
+      "tokens_manage": "トークンを管理",
+      "registrar": "レジストラ"
+    },
+    "locked": {
+      "default": "root のみ",
+      "tokens_manage": "root のみ、接続を置き換えられるため",
+      "registrar": "root のみ、ドメインと費用に関わるため"
+    },
+    "expiry": {
+      "label": "有効期限",
+      "keep": "そのまま",
+      "never": "期限なし",
+      "days": "{{count}}日",
+      "in": "{{when}}に期限切れ",
+      "expired": "期限切れ"
+    },
+    "err": {
+      "noEscalation": "自分が持っている操作だけを付与できます。",
+      "missingGrant": "この操作に必要な権限がありません。",
+      "forbidden": "拒否ポリシーによってブロックされています。",
+      "teamNotFound": "そのチームはもう存在しません。",
+      "invalidScope": "その範囲は無効です。",
+      "notGrantable": "これらの操作のうち付与できないものがあります。"
+    }
+  },
+  "teamGrants": {
+    "title": "Cloudflare のアクセス",
+    "empty": "Cloudflare の権限はありません。root だけがアクセスできます。",
+    "manage": "権限を管理"
   }
 }

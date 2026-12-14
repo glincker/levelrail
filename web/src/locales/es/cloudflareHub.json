@@ -80,6 +80,7 @@
   "noActionReady": "Nada que cambiar",
   "noActionUnknown": "No hay enlace de edición",
   "tabs": {
+    "grants": "Permisos",
     "overview": "Resumen",
     "token": "Token",
     "dns": "DNS",
@@ -489,6 +490,9 @@
       "not_connected": "Cloudflare no está conectado. Solo se muestra la actividad de Levelrail."
     },
     "action": {
+      "grant_create": "Creó un permiso de Cloudflare",
+      "grant_update": "Actualizó un permiso de Cloudflare",
+      "grant_delete": "Eliminó un permiso de Cloudflare",
       "dns_create": "Registro DNS creado",
       "dns_update": "Registro DNS actualizado",
       "dns_delete": "Registro DNS eliminado",
@@ -497,5 +501,100 @@
       "tunnel_hostnames": "Hostnames del túnel cambiados",
       "tunnel_run": "Fragmentos de ejecución del túnel obtenidos"
     }
+  },
+  "grants": {
+    "intro": "Los equipos solo llegan a Cloudflare con un permiso. Sin permisos, solo root tiene acceso.",
+    "add": "Añadir permiso",
+    "emptyTitle": "Aún no hay permisos",
+    "emptyBody": "Solo root puede usar Cloudflare. Añade un permiso para dar acceso a un equipo.",
+    "denied": "Solo root o quien tenga la acción de compartir puede gestionar permisos.",
+    "loadError": "No se pudieron cargar los permisos",
+    "rootOnly": "Solo root, nunca se concede",
+    "editAria": "Editar permiso de {{team}}",
+    "removeAria": "Quitar permiso de {{team}}",
+    "team": "Equipo",
+    "scopeLabel": "Dónde se aplica",
+    "presets": "Roles rápidos",
+    "addTitle": "Añadir un permiso",
+    "addBody": "Elige un equipo, un alcance y lo que puede hacer. Verás una vista previa antes de aplicar.",
+    "editTitle": "Editar permiso",
+    "editBody": "Cambia lo que {{team}} puede hacer aquí.",
+    "cancel": "Cancelar",
+    "preview": "Vista previa",
+    "apply": "Aplicar permiso",
+    "save": "Guardar",
+    "created": "Permiso añadido",
+    "updated": "Permiso actualizado",
+    "removed": "Permiso quitado",
+    "removeTitle": "¿Quitar este permiso?",
+    "removeBody": "{{team}} pierde este acceso de inmediato.",
+    "removeConfirm": "Quitar permiso",
+    "openExisting": "Abrir el permiso existente",
+    "planTitle": "Qué se creará",
+    "planBody": "Todavía no se aplicó nada.",
+    "preset": {
+      "viewer": "Lector",
+      "dnsEditor": "Editor DNS",
+      "tunnelOperator": "Operador de túneles",
+      "edgeAdmin": "Admin de edge"
+    },
+    "tier": {
+      "read": "Lectura",
+      "write": "Escritura",
+      "sensitive": "Sensible"
+    },
+    "scope": {
+      "account": "Toda la cuenta",
+      "zone": "Zona {{zone}}",
+      "areaAccount": {
+        "tunnels": "Túneles",
+        "workers": "Workers",
+        "r2": "R2",
+        "access": "Access"
+      },
+      "areaZone": {
+        "dns": "DNS en la zona {{zone}}",
+        "edge": "Edge en la zona {{zone}}"
+      }
+    },
+    "action": {
+      "view": "Ver",
+      "dns_write": "Cambiar DNS",
+      "tunnels_write": "Gestionar túneles",
+      "workers_write": "Gestionar Workers",
+      "r2_write": "Gestionar R2",
+      "access_write": "Gestionar Access",
+      "edge_write": "Cambiar ajustes de edge",
+      "drift_resolve": "Resolver desvíos",
+      "share": "Compartir acceso",
+      "tokens_manage": "Gestionar el token",
+      "registrar": "Registrador"
+    },
+    "locked": {
+      "default": "Solo root",
+      "tokens_manage": "Solo root, puede reemplazar la conexión",
+      "registrar": "Solo root, afecta dominios y costes"
+    },
+    "expiry": {
+      "label": "Caduca",
+      "keep": "Mantener",
+      "never": "Nunca",
+      "days": "{{count}} d",
+      "in": "Caduca {{when}}",
+      "expired": "Caducado"
+    },
+    "err": {
+      "noEscalation": "Solo puedes conceder acciones que tú mismo tienes.",
+      "missingGrant": "No tienes el permiso necesario.",
+      "forbidden": "Bloqueado por una política de denegación.",
+      "teamNotFound": "Ese equipo ya no existe.",
+      "invalidScope": "Ese alcance no es válido.",
+      "notGrantable": "Una de estas acciones no se puede conceder."
+    }
+  },
+  "teamGrants": {
+    "title": "Acceso a Cloudflare",
+    "empty": "Sin permisos de Cloudflare. Solo root tiene acceso.",
+    "manage": "Gestionar permisos"
   }
 }

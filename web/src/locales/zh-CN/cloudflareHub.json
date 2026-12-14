@@ -80,6 +80,7 @@
   "noActionReady": "无需更改",
   "noActionUnknown": "没有可用的编辑链接",
   "tabs": {
+    "grants": "授权",
     "overview": "概览",
     "token": "令牌",
     "dns": "DNS",
@@ -489,6 +490,9 @@
       "not_connected": "Cloudflare 未连接，仅显示 Levelrail 活动。"
     },
     "action": {
+      "grant_create": "创建了 Cloudflare 授权",
+      "grant_update": "更新了 Cloudflare 授权",
+      "grant_delete": "删除了 Cloudflare 授权",
       "dns_create": "创建了 DNS 记录",
       "dns_update": "更新了 DNS 记录",
       "dns_delete": "删除了 DNS 记录",
@@ -497,5 +501,100 @@
       "tunnel_hostnames": "更改了隧道主机名",
       "tunnel_run": "获取了隧道运行片段"
     }
+  },
+  "grants": {
+    "intro": "团队只能通过授权使用 Cloudflare。没有授权时只有 root 可以访问。",
+    "add": "添加授权",
+    "emptyTitle": "暂无授权",
+    "emptyBody": "只有 root 可以使用 Cloudflare。添加授权即可让团队使用。",
+    "denied": "只有 root 或拥有共享操作的人可以管理授权。",
+    "loadError": "无法加载授权",
+    "rootOnly": "仅 root,不可授予",
+    "editAria": "编辑 {{team}} 的授权",
+    "removeAria": "移除 {{team}} 的授权",
+    "team": "团队",
+    "scopeLabel": "适用范围",
+    "presets": "快速角色",
+    "addTitle": "添加授权",
+    "addBody": "选择团队、范围和允许的操作。应用前可预览。",
+    "editTitle": "编辑授权",
+    "editBody": "更改 {{team}} 在此可执行的操作。",
+    "cancel": "取消",
+    "preview": "预览",
+    "apply": "应用授权",
+    "save": "保存",
+    "created": "已添加授权",
+    "updated": "已更新授权",
+    "removed": "已移除授权",
+    "removeTitle": "移除此授权?",
+    "removeBody": "{{team}} 将立即失去此访问权限。",
+    "removeConfirm": "移除授权",
+    "openExisting": "打开现有授权",
+    "planTitle": "将创建的内容",
+    "planBody": "尚未应用任何更改。",
+    "preset": {
+      "viewer": "查看者",
+      "dnsEditor": "DNS 编辑者",
+      "tunnelOperator": "隧道操作员",
+      "edgeAdmin": "边缘管理员"
+    },
+    "tier": {
+      "read": "只读",
+      "write": "写入",
+      "sensitive": "敏感"
+    },
+    "scope": {
+      "account": "整个账户",
+      "zone": "区域 {{zone}}",
+      "areaAccount": {
+        "tunnels": "隧道",
+        "workers": "Workers",
+        "r2": "R2",
+        "access": "Access"
+      },
+      "areaZone": {
+        "dns": "区域 {{zone}} 的 DNS",
+        "edge": "区域 {{zone}} 的边缘"
+      }
+    },
+    "action": {
+      "view": "查看",
+      "dns_write": "修改 DNS",
+      "tunnels_write": "管理隧道",
+      "workers_write": "管理 Workers",
+      "r2_write": "管理 R2",
+      "access_write": "管理 Access",
+      "edge_write": "修改边缘设置",
+      "drift_resolve": "解决漂移",
+      "share": "共享访问",
+      "tokens_manage": "管理令牌",
+      "registrar": "域名注册"
+    },
+    "locked": {
+      "default": "仅 root",
+      "tokens_manage": "仅 root,可替换连接",
+      "registrar": "仅 root,涉及域名和费用"
+    },
+    "expiry": {
+      "label": "到期",
+      "keep": "保持",
+      "never": "永不",
+      "days": "{{count}} 天",
+      "in": "{{when}}到期",
+      "expired": "已过期"
+    },
+    "err": {
+      "noEscalation": "只能授予你自己拥有的操作。",
+      "missingGrant": "你没有所需的授权。",
+      "forbidden": "已被拒绝策略阻止。",
+      "teamNotFound": "该团队已不存在。",
+      "invalidScope": "该范围无效。",
+      "notGrantable": "其中一项操作无法授予。"
+    }
+  },
+  "teamGrants": {
+    "title": "Cloudflare 访问",
+    "empty": "没有 Cloudflare 授权。只有 root 可以访问。",
+    "manage": "管理授权"
   }
 }

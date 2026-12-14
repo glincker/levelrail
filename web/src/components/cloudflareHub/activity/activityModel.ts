@@ -8,6 +8,9 @@ export const KNOWN_ACTIONS = [
   'cloudflare.tunnel.delete',
   'cloudflare.tunnel.hostnames',
   'cloudflare.tunnel.run',
+  'cloudflare.grant.create',
+  'cloudflare.grant.update',
+  'cloudflare.grant.delete',
 ] as const
 
 export type ActionKey =
@@ -18,6 +21,9 @@ export type ActionKey =
   | 'tunnel_delete'
   | 'tunnel_hostnames'
   | 'tunnel_run'
+  | 'grant_create'
+  | 'grant_update'
+  | 'grant_delete'
 
 // Dots would nest in i18n keys, so codes map to flat ones; unknown codes show raw.
 export function actionKey(code: string): ActionKey | null {
@@ -61,12 +67,20 @@ export function diffOf(detail: Record<string, unknown>): DiffRow[] {
     .map((field) => ({ field, before: show(b[field]), after: show(a[field]) }))
 }
 
+// One level of nested objects (audit fields, sync counts) becomes key.sub rows.
 export function detailRows(
   detail: Record<string, unknown>,
 ): [string, string][] {
   return Object.entries(detail)
     .filter(([k]) => k !== 'before' && k !== 'after')
-    .map(([k, v]) => [k, show(v)])
+    .flatMap(([k, v]): [string, string][] =>
+      isObj(v) && Object.keys(v).length > 0
+        ? Object.entries(v).map(([sub, x]): [string, string] => [
+            `${k}.${sub}`,
+            show(x),
+          ])
+        : [[k, show(v)]],
+    )
 }
 
 export function actorsOf(rows: ActivityItem[]): string[] {

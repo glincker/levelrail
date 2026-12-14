@@ -80,6 +80,7 @@
   "noActionReady": "Nothing to change",
   "noActionUnknown": "No edit link available",
   "tabs": {
+    "grants": "Grants",
     "overview": "Overview",
     "token": "Token",
     "dns": "DNS",
@@ -489,6 +490,9 @@
       "not_connected": "Cloudflare is not connected. Showing Levelrail activity only."
     },
     "action": {
+      "grant_create": "Created a Cloudflare grant",
+      "grant_update": "Updated a Cloudflare grant",
+      "grant_delete": "Removed a Cloudflare grant",
       "dns_create": "Created a DNS record",
       "dns_update": "Updated a DNS record",
       "dns_delete": "Deleted a DNS record",
@@ -497,5 +501,100 @@
       "tunnel_hostnames": "Changed tunnel hostnames",
       "tunnel_run": "Fetched tunnel run snippets"
     }
+  },
+  "grants": {
+    "intro": "Teams only reach Cloudflare through a grant. With no grants, only root has access.",
+    "add": "Add grant",
+    "emptyTitle": "No grants yet",
+    "emptyBody": "Only root can use Cloudflare. Add a grant to let a team in.",
+    "denied": "Only root or a holder of the share action can manage grants.",
+    "loadError": "Could not load grants",
+    "rootOnly": "Root only, never granted",
+    "editAria": "Edit grant for {{team}}",
+    "removeAria": "Remove grant for {{team}}",
+    "team": "Team",
+    "scopeLabel": "Where it applies",
+    "presets": "Quick roles",
+    "addTitle": "Add a grant",
+    "addBody": "Pick a team, a scope and what it may do. Preview before it is applied.",
+    "editTitle": "Edit grant",
+    "editBody": "Change what {{team}} may do here.",
+    "cancel": "Cancel",
+    "preview": "Preview",
+    "apply": "Apply grant",
+    "save": "Save",
+    "created": "Grant added",
+    "updated": "Grant updated",
+    "removed": "Grant removed",
+    "removeTitle": "Remove this grant?",
+    "removeBody": "{{team}} loses this access at once.",
+    "removeConfirm": "Remove grant",
+    "openExisting": "Open the existing grant",
+    "planTitle": "What will be created",
+    "planBody": "Nothing is applied yet.",
+    "preset": {
+      "viewer": "Viewer",
+      "dnsEditor": "DNS editor",
+      "tunnelOperator": "Tunnel operator",
+      "edgeAdmin": "Edge admin"
+    },
+    "tier": {
+      "read": "Read",
+      "write": "Write",
+      "sensitive": "Sensitive"
+    },
+    "scope": {
+      "account": "Whole account",
+      "zone": "Zone {{zone}}",
+      "areaAccount": {
+        "tunnels": "Tunnels",
+        "workers": "Workers",
+        "r2": "R2",
+        "access": "Access"
+      },
+      "areaZone": {
+        "dns": "DNS in zone {{zone}}",
+        "edge": "Edge in zone {{zone}}"
+      }
+    },
+    "action": {
+      "view": "View",
+      "dns_write": "Change DNS",
+      "tunnels_write": "Manage tunnels",
+      "workers_write": "Manage Workers",
+      "r2_write": "Manage R2",
+      "access_write": "Manage Access",
+      "edge_write": "Change edge settings",
+      "drift_resolve": "Resolve drift",
+      "share": "Share access",
+      "tokens_manage": "Manage the token",
+      "registrar": "Registrar"
+    },
+    "locked": {
+      "default": "Root only",
+      "tokens_manage": "Root only, can replace the connection",
+      "registrar": "Root only, moves domains and money"
+    },
+    "expiry": {
+      "label": "Expires",
+      "keep": "Keep",
+      "never": "Never",
+      "days": "{{count}}d",
+      "in": "Expires {{when}}",
+      "expired": "Expired"
+    },
+    "err": {
+      "noEscalation": "You can only grant actions you hold yourself.",
+      "missingGrant": "You do not hold the grant needed for this.",
+      "forbidden": "Blocked by a deny policy.",
+      "teamNotFound": "That team no longer exists.",
+      "invalidScope": "That scope is not valid.",
+      "notGrantable": "One of these actions cannot be granted."
+    }
+  },
+  "teamGrants": {
+    "title": "Cloudflare access",
+    "empty": "No Cloudflare grants. Only root has access.",
+    "manage": "Manage grants"
   }
 }

@@ -80,6 +80,7 @@
   "noActionReady": "Rien à modifier",
   "noActionUnknown": "Aucun lien de modification disponible",
   "tabs": {
+    "grants": "Accès",
     "overview": "Aperçu",
     "token": "Jeton",
     "dns": "DNS",
@@ -489,6 +490,9 @@
       "not_connected": "Cloudflare n'est pas connecté. Seule l'activité Levelrail est affichée."
     },
     "action": {
+      "grant_create": "Accès Cloudflare créé",
+      "grant_update": "Accès Cloudflare modifié",
+      "grant_delete": "Accès Cloudflare supprimé",
       "dns_create": "Enregistrement DNS créé",
       "dns_update": "Enregistrement DNS modifié",
       "dns_delete": "Enregistrement DNS supprimé",
@@ -497,5 +501,100 @@
       "tunnel_hostnames": "Noms d'hôte du tunnel modifiés",
       "tunnel_run": "Extraits de lancement du tunnel récupérés"
     }
+  },
+  "grants": {
+    "intro": "Les équipes n'accèdent à Cloudflare que par un accès accordé. Sans accès, seul root peut agir.",
+    "add": "Ajouter un accès",
+    "emptyTitle": "Aucun accès accordé",
+    "emptyBody": "Seul root peut utiliser Cloudflare. Ajoutez un accès pour ouvrir à une équipe.",
+    "denied": "Seuls root ou un titulaire de l'action de partage peuvent gérer les accès.",
+    "loadError": "Impossible de charger les accès",
+    "rootOnly": "Root uniquement, jamais accordé",
+    "editAria": "Modifier l'accès de {{team}}",
+    "removeAria": "Retirer l'accès de {{team}}",
+    "team": "Équipe",
+    "scopeLabel": "Périmètre",
+    "presets": "Rôles rapides",
+    "addTitle": "Ajouter un accès",
+    "addBody": "Choisissez une équipe, un périmètre et les actions permises. Aperçu avant application.",
+    "editTitle": "Modifier l'accès",
+    "editBody": "Modifiez ce que {{team}} peut faire ici.",
+    "cancel": "Annuler",
+    "preview": "Aperçu",
+    "apply": "Appliquer l'accès",
+    "save": "Enregistrer",
+    "created": "Accès ajouté",
+    "updated": "Accès mis à jour",
+    "removed": "Accès retiré",
+    "removeTitle": "Retirer cet accès ?",
+    "removeBody": "{{team}} perd cet accès immédiatement.",
+    "removeConfirm": "Retirer l'accès",
+    "openExisting": "Ouvrir l'accès existant",
+    "planTitle": "Ce qui sera créé",
+    "planBody": "Rien n'est encore appliqué.",
+    "preset": {
+      "viewer": "Lecteur",
+      "dnsEditor": "Éditeur DNS",
+      "tunnelOperator": "Opérateur de tunnels",
+      "edgeAdmin": "Admin edge"
+    },
+    "tier": {
+      "read": "Lecture",
+      "write": "Écriture",
+      "sensitive": "Sensible"
+    },
+    "scope": {
+      "account": "Tout le compte",
+      "zone": "Zone {{zone}}",
+      "areaAccount": {
+        "tunnels": "Tunnels",
+        "workers": "Workers",
+        "r2": "R2",
+        "access": "Access"
+      },
+      "areaZone": {
+        "dns": "DNS de la zone {{zone}}",
+        "edge": "Edge de la zone {{zone}}"
+      }
+    },
+    "action": {
+      "view": "Voir",
+      "dns_write": "Modifier le DNS",
+      "tunnels_write": "Gérer les tunnels",
+      "workers_write": "Gérer les Workers",
+      "r2_write": "Gérer R2",
+      "access_write": "Gérer Access",
+      "edge_write": "Modifier les réglages edge",
+      "drift_resolve": "Résoudre les écarts",
+      "share": "Partager l'accès",
+      "tokens_manage": "Gérer le jeton",
+      "registrar": "Registrar"
+    },
+    "locked": {
+      "default": "Root uniquement",
+      "tokens_manage": "Root uniquement, peut remplacer la connexion",
+      "registrar": "Root uniquement, touche domaines et coûts"
+    },
+    "expiry": {
+      "label": "Expire",
+      "keep": "Garder",
+      "never": "Jamais",
+      "days": "{{count}} j",
+      "in": "Expire {{when}}",
+      "expired": "Expiré"
+    },
+    "err": {
+      "noEscalation": "Vous ne pouvez accorder que les actions que vous détenez.",
+      "missingGrant": "Il vous manque l'accès nécessaire.",
+      "forbidden": "Bloqué par une politique de refus.",
+      "teamNotFound": "Cette équipe n'existe plus.",
+      "invalidScope": "Ce périmètre n'est pas valide.",
+      "notGrantable": "L'une de ces actions ne peut pas être accordée."
+    }
+  },
+  "teamGrants": {
+    "title": "Accès Cloudflare",
+    "empty": "Aucun accès Cloudflare. Seul root a accès.",
+    "manage": "Gérer les accès"
   }
 }
