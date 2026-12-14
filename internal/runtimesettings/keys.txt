@@ -463,6 +463,9 @@ cloudflare.drift_alert_critical_kinds
 cloudflare.drift_alert_enabled
 cloudflare.drift_alert_min_total
 cloudflare.fanout_concurrency
+cloudflare.favicon_max_bytes
+cloudflare.favicon_negative_ttl_secs
+cloudflare.favicon_ttl_secs
 cloudflare.hub_read_cache_max_entries
 cloudflare.hub_read_cache_secs
 cloudflare.overview_section_timeout_secs

@@ -3218,6 +3218,7 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/cloudflare/activity/filters/{id} | Public | handleDeleteCloudflareActivityFilter |
 | GET | /api/v1/cloudflare/zones/{zone_id}/security | Public | handleGetCloudflareSecurity |
 | PUT | /api/v1/cloudflare/zones/{zone_id}/security | Public | handlePutCloudflareSecurity |
+| GET | /api/v1/cloudflare/zones/{zone_id}/favicon | Public | handleGetCloudflareZoneFavicon |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

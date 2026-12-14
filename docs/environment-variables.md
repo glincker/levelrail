@@ -296,6 +296,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CLOUDFLARE_DRIFT_ALERT_ENABLED` | [`cloudflare.drift_alert_enabled`](/runtime-settings#networking) | `false` |
 | `APP_CLOUDFLARE_DRIFT_ALERT_MIN_TOTAL` | [`cloudflare.drift_alert_min_total`](/runtime-settings#networking) | `1` |
 | `APP_CLOUDFLARE_FANOUT_CONCURRENCY` | [`cloudflare.fanout_concurrency`](/runtime-settings#networking) | `4` |
+| `APP_CLOUDFLARE_FAVICON_MAX_BYTES` | [`cloudflare.favicon_max_bytes`](/runtime-settings#networking) | `65536` |
+| `APP_CLOUDFLARE_FAVICON_NEGATIVE_TTL_SECS` | [`cloudflare.favicon_negative_ttl_secs`](/runtime-settings#networking) | `86400` |
+| `APP_CLOUDFLARE_FAVICON_TTL_SECS` | [`cloudflare.favicon_ttl_secs`](/runtime-settings#networking) | `604800` |
 | `APP_CLOUDFLARE_HUB_READ_CACHE_MAX_ENTRIES` | [`cloudflare.hub_read_cache_max_entries`](/runtime-settings#networking) | `1024` |
 | `APP_CLOUDFLARE_HUB_READ_CACHE_SECS` | [`cloudflare.hub_read_cache_secs`](/runtime-settings#networking) | `60` |
 | `APP_CLOUDFLARE_OVERVIEW_SECTION_TIMEOUT_SECS` | [`cloudflare.overview_section_timeout_secs`](/runtime-settings#networking) | `8` |

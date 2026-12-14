@@ -17,4 +17,6 @@ func (rt *Router) registerCloudflareCacheRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/cloudflare/zones/{zone_id}/cache/development-mode", rt.requireCloudflareAccess(store.CloudflareActionEdgeWrite, cloudflareCacheScope, rt.hubWrite(hubInvEdgeCache, rt.handlePutCloudflareDevMode)))
 	// Returns zone traffic as hourly or daily buckets with totals for a range of at most 30 days; answers 400 invalid_range otherwise.
 	mux.HandleFunc("GET /api/v1/cloudflare/zones/{zone_id}/analytics", rt.requireCloudflareAccess(store.CloudflareActionView, cloudflareCacheScope, rt.hubRead("analytics", rt.handleGetCloudflareAnalytics)))
+	// Serves a zone's own site icon, fetched by the server; the first call answers 404 favicon_pending and starts the fetch, a site without a usable icon answers 404 favicon_unavailable.
+	mux.HandleFunc("GET /api/v1/cloudflare/zones/{zone_id}/favicon", rt.requireCloudflareAccess(store.CloudflareActionView, cloudflareCacheScope, rt.handleGetCloudflareZoneFavicon))
 }

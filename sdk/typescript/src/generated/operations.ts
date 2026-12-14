@@ -1185,6 +1185,7 @@ export const operations = {
   handleGetCloudflareCache: ["GET","/api/v1/cloudflare/zones/{zone_id}/cache",0,0],
   handlePutCloudflareDevMode: ["PUT","/api/v1/cloudflare/zones/{zone_id}/cache/development-mode",1,0],
   handlePurgeCloudflareCache: ["POST","/api/v1/cloudflare/zones/{zone_id}/cache/purge",1,0],
+  handleGetCloudflareZoneFavicon: ["GET","/api/v1/cloudflare/zones/{zone_id}/favicon",0,0],
   handleGetCloudflareSecurity: ["GET","/api/v1/cloudflare/zones/{zone_id}/security",0,0],
   handlePutCloudflareSecurity: ["PUT","/api/v1/cloudflare/zones/{zone_id}/security",1,0],
   handlePutCloudflareSSLMode: ["PUT","/api/v1/cloudflare/zones/{zone_id}/ssl-mode",1,0],

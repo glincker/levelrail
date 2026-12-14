@@ -76,7 +76,12 @@ func (rt *Router) handleListCloudflareZones(w http.ResponseWriter, r *http.Reque
 		rt.cloudflareConsoleError(w, "api: list cloudflare zones", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, cloudflareZonesResponse{Zones: zones})
+	rows := make([]cloudflarehub.Zone, len(zones))
+	for i, z := range zones {
+		z.Favicon = faviconCached(z.Name)
+		rows[i] = z
+	}
+	writeJSON(w, http.StatusOK, cloudflareZonesResponse{Zones: rows})
 }
 
 func (rt *Router) handleGetCloudflareZone(w http.ResponseWriter, r *http.Request) {

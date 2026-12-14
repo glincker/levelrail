@@ -11,6 +11,9 @@ const (
 	KeyCloudflareBreakerFailures        = "cloudflare.breaker_failures"
 	KeyCloudflareBreakerCooldownSecs    = "cloudflare.breaker_cooldown_secs"
 	KeyCloudflareOverviewSectionTimeout = "cloudflare.overview_section_timeout_secs"
+	KeyCloudflareFaviconMaxBytes        = "cloudflare.favicon_max_bytes"
+	KeyCloudflareFaviconTTLSecs         = "cloudflare.favicon_ttl_secs"
+	KeyCloudflareFaviconNegativeTTLSecs = "cloudflare.favicon_negative_ttl_secs"
 )
 
 // CloudflareCacheKinds lists the data kinds the hub read layer keeps apart, with their default TTL in seconds.
@@ -46,6 +49,24 @@ func init() {
 			Description: "Seconds " + k.What + " are served from memory before Cloudflare is asked again, from 0 to 86400. 0 falls back to the hub read cache setting. A write to the same data clears it at once.",
 		})
 	}
+	Register(Definition{
+		Key: KeyCloudflareFaviconMaxBytes, Category: CategoryNetworking, Kind: KindInt, Default: "65536",
+		Env: "APP_CLOUDFLARE_FAVICON_MAX_BYTES", Apply: ApplyLive, CheckValue: intRangeCheck(1024, 1048576),
+		Title:       "Cloudflare zone icon size cap",
+		Description: "Largest site icon, in bytes, the server downloads for a zone, from 1024 to 1048576. A bigger icon is treated as missing.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareFaviconTTLSecs, Category: CategoryNetworking, Kind: KindInt, Default: "604800",
+		Env: "APP_CLOUDFLARE_FAVICON_TTL_SECS", Apply: ApplyLive, CheckValue: intRangeCheck(60, 2592000),
+		Title:       "Cloudflare zone icon keep time",
+		Description: "Seconds a fetched zone icon is kept before the site is asked again, from 60 to 2592000.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareFaviconNegativeTTLSecs, Category: CategoryNetworking, Kind: KindInt, Default: "86400",
+		Env: "APP_CLOUDFLARE_FAVICON_NEGATIVE_TTL_SECS", Apply: ApplyLive, CheckValue: intRangeCheck(60, 604800),
+		Title:       "Cloudflare zone icon retry delay",
+		Description: "Seconds before a zone whose icon could not be fetched is tried again, from 60 to 604800.",
+	})
 	Register(Definition{
 		Key: KeyCloudflareCacheStaleMaxSecs, Category: CategoryNetworking, Kind: KindInt, Default: "3600",
 		Env: "APP_CLOUDFLARE_CACHE_STALE_MAX_SECS", Apply: ApplyLive, CheckValue: intRangeCheck(0, 604800),

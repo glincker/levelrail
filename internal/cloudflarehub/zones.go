@@ -30,6 +30,8 @@ type Zone struct {
 	Plan        string       `json:"plan"`
 	NameServers []string     `json:"nameservers"`
 	Settings    ZoneSettings `json:"settings"`
+	// Favicon is true when the control plane holds the zone icon bytes.
+	Favicon bool `json:"favicon"`
 }
 
 // ZoneSettingsPatch holds the wanted values; nil leaves a setting alone.

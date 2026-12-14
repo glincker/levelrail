@@ -1119,6 +1119,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetCloudflareTunnelSettings": Operation("GET", "/api/v1/settings/cloudflare-tunnel", False, False),
     "handleGetCloudflareTunnelStatus": Operation("GET", "/api/v1/cloudflare/tunnels/{id}/status", False, False),
     "handleGetCloudflareZone": Operation("GET", "/api/v1/cloudflare/zones/{zone}", False, False),
+    "handleGetCloudflareZoneFavicon": Operation("GET", "/api/v1/cloudflare/zones/{zone_id}/favicon", False, False),
     "handleGetCodeLoginSettings": Operation("GET", "/api/v1/settings/auth/code-login", False, False),
     "handleGetCommitSigning": Operation("GET", "/api/v1/apps/{name}/commit-signing", False, False),
     "handleGetComposeRevision": Operation("GET", "/api/v1/apps/{name}/compose/revisions/{revision}", False, False),

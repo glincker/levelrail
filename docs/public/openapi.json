@@ -106631,6 +106631,67 @@
         ]
       }
     },
+    "/api/v1/cloudflare/zones/{zone_id}/favicon": {
+      "get": {
+        "description": "Serves a zone's own site icon, fetched by the server; the first call answers 404 favicon_pending and starts the fetch, a site without a usable icon answers 404 favicon_unavailable.\n\nNo authentication required.",
+        "operationId": "handleGetCloudflareZoneFavicon",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zone_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Serves a zone's own site icon, fetched by the server; the first call answers 404 favicon_pending and starts the fetch, a site without a usable icon answers 404 favicon_unavailable.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
     "/api/v1/cloudflare/zones/{zone_id}/security": {
       "get": {
         "description": "Returns a zone's ssl mode, always use https, hsts and minimum TLS version.\n\nNo authentication required.",

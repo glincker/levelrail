@@ -1111,6 +1111,7 @@ var Operations = map[string]Operation{
 	"handleGetCloudflareTunnelSettings":        {Method: "GET", Path: "/api/v1/settings/cloudflare-tunnel", HasBody: false, Stream: false},
 	"handleGetCloudflareTunnelStatus":          {Method: "GET", Path: "/api/v1/cloudflare/tunnels/{id}/status", HasBody: false, Stream: false},
 	"handleGetCloudflareZone":                  {Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}", HasBody: false, Stream: false},
+	"handleGetCloudflareZoneFavicon":           {Method: "GET", Path: "/api/v1/cloudflare/zones/{zone_id}/favicon", HasBody: false, Stream: false},
 	"handleGetCodeLoginSettings":               {Method: "GET", Path: "/api/v1/settings/auth/code-login", HasBody: false, Stream: false},
 	"handleGetCommitSigning":                   {Method: "GET", Path: "/api/v1/apps/{name}/commit-signing", HasBody: false, Stream: false},
 	"handleGetComposeRevision":                 {Method: "GET", Path: "/api/v1/apps/{name}/compose/revisions/{revision}", HasBody: false, Stream: false},
