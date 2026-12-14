@@ -171,6 +171,10 @@
         "title": "Políticas de despliegue",
         "description": "Barreras que se revisan antes de cada despliegue: registros, sondas, límites, montajes, etiquetas."
       },
+      "deploy-freezes": {
+        "title": "Congelaciones de despliegue",
+        "description": "Bloquea despliegues en una ventana de release o cada semana."
+      },
       "build-performance": {
         "title": "Rendimiento de compilación",
         "description": "Tiempo límite de compilación y cuántas se ejecutan a la vez."
@@ -222,6 +226,10 @@
       "cloudflare-tunnel": {
         "title": "Cloudflare Tunnel",
         "description": "Expone este plano de control sin abrir un puerto de entrada."
+      },
+      "cloudflare": {
+        "title": "Cloudflare",
+        "description": "Un token de API para DNS, túneles, R2, Pages, Workers y Access."
       },
       "vault": {
         "title": "Vault",

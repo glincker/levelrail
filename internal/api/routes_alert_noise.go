@@ -5,6 +5,7 @@ import "net/http"
 func (rt *Router) registerAlertNoiseRoutes(mux *http.ServeMux) {
 	rt.registerOnCallRoutes(mux)
 	rt.registerDeployFreezeRoutes(mux)
+	rt.registerCloudflareHubRoutes(mux)
 	rt.registerObsExplainRoutes(mux)
 	rt.registerAlertRoutingRoutes(mux)
 	rt.registerActionLinkRoutes(mux)

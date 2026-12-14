@@ -9,6 +9,7 @@ import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAbilities } from '@/hooks/useAbilities'
+import { WebhookAttempts } from '../webhookAttempts/WebhookAttempts'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import {
   BUCKET_EVENTS,
@@ -127,7 +128,12 @@ function WebhookRow({
           />
         ) : null}
       </div>
-      {open ? <Deliveries bucketId={bucketId} id={hook.id} /> : null}
+      {open ? (
+        <>
+          <Deliveries bucketId={bucketId} id={hook.id} />
+          <WebhookAttempts kind="bucket" targetId={hook.id} />
+        </>
+      ) : null}
     </li>
   )
 }

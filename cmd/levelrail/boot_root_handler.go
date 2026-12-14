@@ -17,6 +17,7 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/dbmask"
@@ -271,6 +272,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// Tunnel connector token above) goes through the same
 		// secretsManager, same nil-interface hazard.
 		opts = append(opts, api.WithCloudflareDNSSecrets(secretsManager))
+		opts = append(opts, api.WithCloudflareHub(cloudflarehub.New(db, secretsManager, nil)))
 		// Route53 DNS-01's access key pair (a second, independent ACME
 		// DNS-01 provider from Cloudflare DNS-01 above) goes through the
 		// same secretsManager, same nil-interface hazard.

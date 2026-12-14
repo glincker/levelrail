@@ -565,6 +565,10 @@
         "title": "部署策略",
         "description": "每次部署前检查的护栏：镜像仓库、探针、限制、挂载、标签。"
       },
+      "deploy-freezes": {
+        "title": "部署冻结",
+        "description": "在发布窗口或每周计划内阻止部署。"
+      },
       "build-performance": {
         "title": "构建性能",
         "description": "构建超时和同时运行的构建数量。"
@@ -616,6 +620,10 @@
       "cloudflare-tunnel": {
         "title": "Cloudflare Tunnel",
         "description": "无需开放入站端口即可暴露此控制平面。"
+      },
+      "cloudflare": {
+        "title": "Cloudflare",
+        "description": "一个 API 令牌,用于 DNS、隧道、R2、Pages、Workers 和 Access。"
       },
       "vault": {
         "title": "Vault",

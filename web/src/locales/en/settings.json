@@ -573,6 +573,10 @@
         "title": "Deploy policies",
         "description": "Guardrails checked before every deploy: registries, probes, limits, mounts, labels."
       },
+      "deploy-freezes": {
+        "title": "Deploy freezes",
+        "description": "Block deploys during a release window or on a weekly schedule."
+      },
       "build-performance": {
         "title": "Build performance",
         "description": "Build timeout and how many builds run at once."
@@ -624,6 +628,10 @@
       "cloudflare-tunnel": {
         "title": "Cloudflare Tunnel",
         "description": "Expose this control plane without opening an inbound port."
+      },
+      "cloudflare": {
+        "title": "Cloudflare",
+        "description": "One API token for DNS, tunnels, R2, Pages, Workers and Access."
       },
       "vault": {
         "title": "Vault",

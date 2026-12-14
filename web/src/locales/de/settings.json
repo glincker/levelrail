@@ -161,6 +161,10 @@
       "deploy-policies": {
         "title": "Deploy-Richtlinien"
       },
+      "deploy-freezes": {
+        "title": "Deploy-Sperren",
+        "description": "Deploys in einem Release-Fenster oder wöchentlich blockieren."
+      },
       "build-performance": {
         "title": "Build-Leistung",
         "description": "Build-Timeout und wie viele Builds gleichzeitig laufen."
@@ -208,6 +212,10 @@
       "cloudflare-tunnel": {
         "title": "Cloudflare Tunnel",
         "description": "Diese Control Plane ohne offenen eingehenden Port bereitstellen."
+      },
+      "cloudflare": {
+        "title": "Cloudflare",
+        "description": "Ein API-Token für DNS, Tunnel, R2, Pages, Workers und Access."
       },
       "vault": {
         "title": "Vault"

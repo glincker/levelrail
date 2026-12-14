@@ -97,7 +97,7 @@
 }
 
 .motion-sheet {
-  transition-property: opacity, translate, display, overlay;
+  transition-property: opacity, translate, scale, display, overlay;
   transition-behavior: allow-discrete;
   transition-duration: var(--glinr-dur-sheet);
   transition-timing-function: var(--glinr-ease-spring);
@@ -130,6 +130,7 @@
   .motion-sheet[data-starting-style],
   .motion-sheet[data-ending-style] {
     translate: 0 0;
+    scale: 1;
   }
   @starting-style {
     .motion-overlay[data-open] {

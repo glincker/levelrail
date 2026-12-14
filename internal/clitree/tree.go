@@ -341,7 +341,8 @@ var Tree = map[string]*Node{
 		"chat":     nil,
 		"sessions": {Subs: map[string]*Node{"list": nil, "get": nil, "delete": nil, "resolve": nil}},
 	}},
-	"freeze": {Subs: map[string]*Node{"list": nil, "create": nil, "delete": nil, "active": nil}},
+	"cloudflare": {Subs: map[string]*Node{"connect": nil, "status": nil, "scopes": nil, "test": nil, "disconnect": nil}},
+	"freeze":     {Subs: map[string]*Node{"list": nil, "create": nil, "delete": nil, "active": nil}},
 	"oncall": {Subs: map[string]*Node{
 		"now":       nil,
 		"schedules": {Subs: map[string]*Node{"list": nil, "create": nil, "delete": nil}},

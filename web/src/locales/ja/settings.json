@@ -161,6 +161,10 @@
       "deploy-policies": {
         "title": "deploy ポリシー"
       },
+      "deploy-freezes": {
+        "title": "デプロイ凍結",
+        "description": "リリース期間や毎週のスケジュールでデプロイを止めます。"
+      },
       "build-performance": {
         "title": "ビルド性能",
         "description": "ビルドのタイムアウトと同時実行数。"
@@ -208,6 +212,10 @@
       "cloudflare-tunnel": {
         "title": "Cloudflare Tunnel",
         "description": "受信ポートを開けずにこのコントロールプレーンを公開します。"
+      },
+      "cloudflare": {
+        "title": "Cloudflare",
+        "description": "DNS、トンネル、R2、Pages、Workers、Access 用の API トークン1つ。"
       },
       "vault": {
         "title": "Vault"

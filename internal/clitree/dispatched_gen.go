@@ -828,6 +828,7 @@ var DispatchedVerbs = []string{
 	"schema",
 	"scim",
 	"scope",
+	"scopes",
 	"scrape",
 	"search",
 	"search-visibility",

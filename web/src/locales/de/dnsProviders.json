@@ -194,5 +194,34 @@
     "cancel": "Abbrechen",
     "failed": "Der Record konnte nicht gelöscht werden.",
     "alias": "Alias auf {{target}}"
+  },
+  "guide": {
+    "beta": "Beta",
+    "title": "So erhältst du diesen Schlüssel",
+    "scopes": "Erforderliche Berechtigungen",
+    "ipAllowlist": "Anbieter akzeptiert nur Aufrufe von freigegebenen IP-Adressen",
+    "keyPage": "Schlüsselseite öffnen",
+    "docs": "Anbieter-Doku"
+  },
+  "validation": {
+    "title": "Prüfergebnis",
+    "outcome": {
+      "ok": "Gültig",
+      "invalid": "Ungültige Zugangsdaten",
+      "denied": "Zugriff verweigert",
+      "unreachable": "Nicht erreichbar",
+      "ip_blocked": "IP nicht erlaubt",
+      "not_eligible": "Konto nicht berechtigt",
+      "rate_limited": "Ratenlimit erreicht",
+      "error": "Fehler"
+    },
+    "missing": "Fehlende Berechtigungen",
+    "writeProven": "Schreibzugriff nachgewiesen",
+    "readOnly": "Bisher nur lesend",
+    "retryable": "Erneut versuchbar",
+    "expires": "Läuft ab",
+    "expired": "Abgelaufen",
+    "zones_one": "{{count}} Zone sichtbar",
+    "zones_other": "{{count}} Zonen sichtbar"
   }
 }

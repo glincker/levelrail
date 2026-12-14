@@ -21,6 +21,9 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { DnsHostTile } from '@/components/dns/DnsHostChip'
+import type { DnsValidation } from '@/queries/dnsProviderHelp'
+import { ProviderBetaBadge, ProviderGuide } from './ProviderGuide'
+import { ValidationBlock } from './ValidationBlock'
 import {
   cloudflareDnsSettingsQueryOptions,
   useDisconnectCloudflareDns,
@@ -89,7 +92,7 @@ function ProviderForm({
   setBusy,
 }: {
   id: ProviderId
-  onSaved: () => void
+  onSaved: (v: DnsValidation | null) => void
   busy: boolean
   setBusy: (b: boolean) => void
 }) {
@@ -102,6 +105,8 @@ function ProviderForm({
   const ncSettings = useQuery(dnsTokenProviderQueryOptions('namecheap'))
   const gd = useUpdateDnsTokenProvider('godaddy')
   const nc = useUpdateDnsTokenProvider('namecheap')
+  const gdCheck = useTestDnsTokenProvider('godaddy')
+  const ncCheck = useTestDnsTokenProvider('namecheap')
   const cf = useUpdateCloudflareDnsSettings()
   const r53 = useUpdateRoute53DnsSettings()
   const gcp = useUpdateGoogleCloudDns()
@@ -125,7 +130,9 @@ function ProviderForm({
             ? !!ncSettings.data?.has_key
             : !!gcpSettings.data?.has_key
 
-  const afterSave = () => {
+  const afterSave = (res?: {
+    verification?: { validation?: DnsValidation }
+  }) => {
     // Secrets leave component state the moment the server has them.
     setToken('')
     setKeyId('')
@@ -134,7 +141,18 @@ function ProviderForm({
     setParts({})
     setError(null)
     toast.add({ title: t('sheet.saved', { provider: label }), type: 'success' })
-    onSaved()
+    onSaved(res?.verification?.validation ?? null)
+  }
+  const checkUnsaved = (pid: TokenProviderId, credential: string) => {
+    setBusy(true)
+    ;(pid === 'godaddy' ? gdCheck : ncCheck).mutate(
+      { credential },
+      {
+        onSuccess: (r) => onSaved(r.validation ?? null),
+        onError: fail,
+        onSettled: () => setBusy(false),
+      },
+    )
   }
   const fail = (e: Error) =>
     setError(t('sheet.saveFailed', { error: e.message }))
@@ -321,6 +339,17 @@ function ProviderForm({
           {error}
         </p>
       ) : null}
+      {isTokenProviderId(id) && tokenCredential(id) ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          onClick={() => checkUnsaved(id, tokenCredential(id))}
+        >
+          {t('test.button')}
+        </Button>
+      ) : null}
       <Button type="submit" size="sm" disabled={busy || needsSecret}>
         {busy
           ? t('sheet.saving')
@@ -354,6 +383,7 @@ function TestPanel({
   const [policy, setPolicy] = useState('')
   const [steps, setSteps] = useState<Step[] | null>(null)
   const [running, setRunning] = useState(false)
+  const [validation, setValidation] = useState<DnsValidation | null>(null)
 
   const run = async () => {
     setRunning(true)
@@ -372,7 +402,11 @@ function TestPanel({
         ])
         onResult(r.ok ? null : (r.error ?? t('test.failed')))
       } else if (isTokenProviderId(id)) {
-        const r = await (id === 'godaddy' ? gdTest : ncTest).mutateAsync()
+        const zone = zones.find((z) => z.provider === id)?.name
+        const r = await (id === 'godaddy' ? gdTest : ncTest).mutateAsync(
+          zone ? { zone } : undefined,
+        )
+        setValidation(r.validation ?? null)
         setSteps([
           { key: 'credential', ok: r.ok, detail: r.ok ? undefined : r.error },
           {
@@ -454,6 +488,7 @@ function TestPanel({
           ))}
         </ul>
       ) : null}
+      {validation ? <ValidationBlock v={validation} /> : null}
       {steps && policy ? (
         <div className="space-y-1.5">
           <p className="text-xs text-muted-foreground">
@@ -496,6 +531,11 @@ export function ProviderSheet({
 }) {
   const { t } = useTranslation('dnsProviders')
   const [busy, setBusy] = useState(false)
+  // Keyed by provider so a result never shows on another provider's sheet.
+  const [saved, setSaved] = useState<{
+    id: ProviderId
+    v: DnsValidation
+  } | null>(null)
   const [confirm, setConfirm] = useState(false)
   const [zoneQuery, setZoneQuery] = useState('')
   const disconnectCf = useDisconnectCloudflareDns()
@@ -534,6 +574,7 @@ export function ProviderSheet({
                     provider={id === 'googleclouddns' ? 'googlecloud' : id}
                   />
                   {label}
+                  <ProviderBetaBadge id={id} />
                 </SheetTitle>
                 <SheetDescription>{t(`perm.${id}`)}</SheetDescription>
               </SheetHeader>
@@ -544,12 +585,16 @@ export function ProviderSheet({
                     : t('attention.noCredential')}
                 </p>
               ) : null}
+              <ProviderGuide id={id} />
               <ProviderForm
                 id={id}
-                onSaved={() => undefined}
+                onSaved={(v) => setSaved(v ? { id, v } : null)}
                 busy={busy}
                 setBusy={setBusy}
               />
+              {saved && saved.id === id ? (
+                <ValidationBlock v={saved.v} />
+              ) : null}
               {connected ? (
                 <>
                   <TestPanel

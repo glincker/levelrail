@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -79,14 +80,18 @@ func (rt *Router) resolveDNSZoneProviders(ctx context.Context) (map[string]dnszo
 		if err != nil {
 			return nil, fmt.Errorf("api: get cloudflare dns settings: %w", err)
 		}
+		var token string
 		if s.Enabled {
-			token, err := rt.cloudflareDNSTokenResolver.Resolve(ctx, store.CloudflareDNSSecretsKey(), store.CloudflareDNSTokenEnvKey)
+			token, err = rt.cloudflareDNSTokenResolver.Resolve(ctx, store.CloudflareDNSSecretsKey(), store.CloudflareDNSTokenEnvKey)
 			if err != nil {
 				return nil, fmt.Errorf("api: resolve cloudflare dns token: %w", err)
 			}
-			if token != "" {
-				out[dnszones.ProviderCloudflare] = dnszones.NewCloudflare(token)
-			}
+		}
+		if token == "" {
+			token = rt.hubTokenFallback(ctx, cloudflarehub.FeatureDNS)
+		}
+		if token != "" {
+			out[dnszones.ProviderCloudflare] = dnszones.NewCloudflare(token)
 		}
 	}
 	r53, err := rt.resolveRoute53ZoneProvider(ctx)
