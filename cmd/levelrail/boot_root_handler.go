@@ -27,6 +27,7 @@ import (
 	"github.com/glincker/levelrail/internal/email"
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/gpu"
+	"github.com/glincker/levelrail/internal/hetznerhub"
 	"github.com/glincker/levelrail/internal/hostdiag"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/nodefailure"
@@ -273,6 +274,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// secretsManager, same nil-interface hazard.
 		opts = append(opts, api.WithCloudflareDNSSecrets(secretsManager))
 		opts = append(opts, api.WithCloudflareHub(cloudflarehub.New(db, secretsManager, nil)))
+		opts = append(opts, api.WithHetznerHub(hetznerhub.New(secretsManager)))
 		// Route53 DNS-01's access key pair (a second, independent ACME
 		// DNS-01 provider from Cloudflare DNS-01 above) goes through the
 		// same secretsManager, same nil-interface hazard.

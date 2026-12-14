@@ -365,6 +365,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DOMAINS_WWW_MODE` | [`domains.www_mode`](/runtime-settings#networking) | `both` |
 | `APP_GAME_STATUS_CACHE` | [`games.status_cache`](/runtime-settings#networking) | `5s` |
 | `APP_GAME_STATUS_TIMEOUT` | [`games.status_timeout`](/runtime-settings#networking) | `3s` |
+| `APP_HETZNER_CACHE_TTL_SECS` | [`hetzner.cache_ttl_secs`](/runtime-settings#networking) | `60` |
 | `APP_INGRESS_BODY_READ_TIMEOUT_SECONDS` | [`ingress.body_read_timeout_seconds`](/runtime-settings#networking) | `1800` |
 | `APP_INGRESS_CA_RETRY_BACKOFF` | [`ingress.ca_switch_retry_base`](/runtime-settings#networking) | `1m` |
 | `APP_INGRESS_CA_RETRY_BACKOFF_MAX` | [`ingress.ca_switch_retry_max`](/runtime-settings#networking) | `1h` |

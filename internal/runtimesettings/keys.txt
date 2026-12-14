@@ -818,6 +818,7 @@ heartbeat.job_backoff_base
 heartbeat.job_backoff_max
 heartbeat.job_max_attempts
 heartbeat.job_queue
+hetzner.cache_ttl_secs
 host.no_swap_ram_threshold_mb
 host.pressure_avail_critical_percent
 host.pressure_avail_warn_percent

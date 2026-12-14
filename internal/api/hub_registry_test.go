@@ -44,7 +44,7 @@ func TestListHubsSummaryDegradedAndNoLeakForReadCaller(t *testing.T) {
 
 	rec := doPolicy(t, rt, cookie, http.MethodGet, "/api/v1/hubs", "")
 	var out hubListResponse
-	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 1 {
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 2 {
 		t.Fatalf("root %d: %s", rec.Code, rec.Body)
 	}
 	h := out.Hubs[0]
@@ -61,7 +61,7 @@ func TestListHubsSummaryDegradedAndNoLeakForReadCaller(t *testing.T) {
 	rec = httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, req)
 	out = hubListResponse{}
-	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 1 {
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 2 {
 		t.Fatalf("reader %d: %s", rec.Code, rec.Body)
 	}
 	if out.Hubs[0].Summary != nil || strings.Contains(rec.Body.String(), "summary") || strings.Contains(rec.Body.String(), "features") {
@@ -79,7 +79,7 @@ func TestListHubsCloudflareDisconnectedAndConnected(t *testing.T) {
 	get := func() hubListResponse {
 		rec := doPolicy(t, rt, cookie, http.MethodGet, "/api/v1/hubs", "")
 		var out hubListResponse
-		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 1 {
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 2 {
 			t.Fatalf("hubs %d: %s", rec.Code, rec.Body)
 		}
 		return out

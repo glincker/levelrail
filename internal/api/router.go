@@ -869,6 +869,7 @@ type Router struct {
 	route53DNSSecrets            Route53DNSSecrets                                          // nil is valid: PUT/DELETE /api/v1/settings/route53-dns return 501, same shape as cloudflareDNSSecrets above
 	cloudflareInventory          cloudflarehub.InventoryStore                               // nil is valid: the inventory routes return 501
 	cloudflareHub                CloudflareHubService                                       // nil is valid: /api/v1/cloudflare returns 501 and the DNS fallback is off
+	hetznerHub                   HetznerHubService                                          // nil is valid: /api/v1/hetzner returns 501
 	cloudflareDNSTokenResolver   CloudflareDNSTokenResolver                                 // nil is valid: dns-records routes return 501, same shape as cloudflareDNSSecrets above but resolves the plaintext token instead of just checking presence
 	route53DNSCredentialResolver Route53DNSCredentialResolver                               // nil is valid: dns-records routes return 501, same shape as cloudflareDNSTokenResolver above
 	dnsVerifyProvider            func(name string) dnszones.Provider                        // nil outside tests: a client is built from the submitted credential

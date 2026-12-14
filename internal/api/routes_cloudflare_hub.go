@@ -30,4 +30,5 @@ func (rt *Router) registerCloudflareHubRoutes(mux *http.ServeMux) {
 	rt.registerCloudflareProtectRoutes(mux)
 	rt.registerCloudflareGrantRoutes(mux)
 	rt.registerProviderHubRoutes(mux)
+	rt.registerHetznerHubRoutes(mux)
 }

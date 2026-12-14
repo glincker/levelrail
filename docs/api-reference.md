@@ -3226,6 +3226,11 @@ Routes that do not fit an existing group.
 | POST | /api/v1/me/quickstart/dismiss | Public | handleDismissMeQuickstart |
 | POST | /api/v1/me/quickstart/reset | Public | handleResetMeQuickstart |
 | GET | /api/v1/hubs/{id} | AbilityRead | handleGetProviderHub |
+| GET | /api/v1/hetzner | AbilityRoot | handleGetHetznerHub |
+| PUT | /api/v1/hetzner | AbilityRoot | handlePutHetznerHub |
+| POST | /api/v1/hetzner/recheck | AbilityRoot | handleRecheckHetznerHub |
+| DELETE | /api/v1/hetzner | AbilityRoot | handleDeleteHetznerHub |
+| GET | /api/v1/hetzner/inventory | AbilityRoot | handleHetznerInventory |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

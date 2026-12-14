@@ -190,6 +190,11 @@ var hubScopeSeq atomic.Uint64
 
 // hubRead puts one Cloudflare GET handler behind the read layer; it must sit inside the authorization gate.
 func (rt *Router) hubRead(kind string, h http.HandlerFunc) http.HandlerFunc {
+	return rt.hubReadTTL(kind, rt.hubTTL, h)
+}
+
+// hubReadTTL is hubRead with the freshness window of the kind supplied by the provider hub that owns it.
+func (rt *Router) hubReadTTL(kind string, ttlOf func(context.Context, string) time.Duration, h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		if !rt.hubLayerActive() {
@@ -197,7 +202,7 @@ func (rt *Router) hubRead(kind string, h http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		rt.applyHubGuard(ctx)
-		ttl := rt.hubTTL(ctx, kind)
+		ttl := ttlOf(ctx, kind)
 		key, ok := rt.hubKey(r)
 		if ttl <= 0 || !ok {
 			w.Header().Set(hubCacheHeader, hubCacheMiss)

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2997 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3002 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1971,6 +1971,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/heartbeat/{token}", Ability: "Public", Group: "Other", Handler: "handleHeartbeatPing", Description: "Heartbeat ping for a cron monitor, authenticated only by the secret token in the path. Answers 204 or a uniform 404."},
 	{Method: "GET", Path: "/api/v1/heartbeat/{token}/{signal}", Ability: "Public", Group: "Other", Handler: "handleHeartbeatPing", Description: "Heartbeat start or fail signal; a fail marks the monitor down at once."},
 	{Method: "POST", Path: "/api/v1/heartbeat/{token}/{signal}", Ability: "Public", Group: "Other", Handler: "handleHeartbeatPing", Description: "Heartbeat start or fail signal; a fail marks the monitor down at once."},
+	{Method: "DELETE", Path: "/api/v1/hetzner", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteHetznerHub", Description: "Disconnects Hetzner and deletes the stored token."},
+	{Method: "GET", Path: "/api/v1/hetzner", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetHetznerHub", Description: "Returns the Hetzner Cloud connection and the last token check, never the token."},
+	{Method: "PUT", Path: "/api/v1/hetzner", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutHetznerHub", Description: "Validates a Hetzner Cloud API token, stores it in the secrets manager and records which inventory it can read."},
+	{Method: "GET", Path: "/api/v1/hetzner/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleHetznerInventory", Description: "Lists servers, firewalls, volumes, floating IPs or primary IPs of the project (kind, limit, offset), served from a short cache."},
+	{Method: "POST", Path: "/api/v1/hetzner/recheck", Ability: "AbilityRoot", Group: "Other", Handler: "handleRecheckHetznerHub", Description: "Re-runs the read-only check of the stored Hetzner token."},
 	{Method: "GET", Path: "/api/v1/home/bundle", Ability: "AbilityRead", Group: "Other", Handler: "", Description: "Home bundle: fixed reads for the home page, each replayed as the caller with its own gates."},
 	{Method: "GET", Path: "/api/v1/hooks/calendar/{token}", Ability: "Public", Group: "Other", Handler: "handlePublicCalendarFeed", Description: "Serves the iCalendar behind a feed link."},
 	{Method: "GET", Path: "/api/v1/hooks/deploy-log-share/{token}", Ability: "Public", Group: "Other", Handler: "handlePublicDeployLogShare", Description: "Returns the masked deploy log behind a share link token."},

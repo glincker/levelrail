@@ -13,6 +13,7 @@ Usage:
   levelrail-cli hub list [--json]
   levelrail-cli hub get ID [--json]
   levelrail-cli hub cloudflare <subcommand>   same as levelrail-cli cloudflare ...
+  levelrail-cli hub hetzner <subcommand>   same as levelrail-cli hetzner ...
 ```
 
 ## levelrail-cli hub cloudflare
