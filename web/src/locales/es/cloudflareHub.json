@@ -1211,8 +1211,8 @@
     "loadError": "No se pudieron cargar los dominios."
   },
   "driftAlerts": {
-    "title": "Alertas de deriva",
-    "minTotal": "Avisar con una deriva de",
+    "title": "Alertas de desvíos",
+    "minTotal": "Avisar con desvíos de",
     "critical": "Tipos críticos",
     "cooldown": "Espera entre avisos (minutos)",
     "routes": "Webhooks de eventos",

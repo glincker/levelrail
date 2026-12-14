@@ -1211,8 +1211,8 @@
     "loadError": "Não foi possível carregar os domínios."
   },
   "driftAlerts": {
-    "title": "Alertas de drift",
-    "minTotal": "Alertar com drift de",
+    "title": "Alertas de desvios",
+    "minTotal": "Alertar com desvios de",
     "critical": "Tipos críticos",
     "cooldown": "Intervalo entre alertas (minutos)",
     "routes": "Webhooks de eventos",

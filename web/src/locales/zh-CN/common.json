@@ -1814,6 +1814,6 @@
     "degraded": "性能下降",
     "connect": "连接",
     "features": "功能:{{count}}",
-    "loadError": "无法加载中心状态,仅显示列表。"
+    "loadError": "无法加载服务中心状态,仅显示列表。"
   }
 }

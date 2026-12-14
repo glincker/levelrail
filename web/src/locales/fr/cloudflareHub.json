@@ -537,7 +537,7 @@
       "result": "Résultat",
       "clear": "Effacer les filtres",
       "noMatches": "Aucun résultat",
-      "noMatchesBody": "Aucune activité ne correspond à ces filtres. Efface-les pour tout voir."
+      "noMatchesBody": "Aucune activité ne correspond à ces filtres. Effacez-les pour tout voir."
     },
     "exportMenu": {
       "menu": "Exporter",
@@ -550,7 +550,7 @@
       "delete": "Supprimer {{name}}",
       "name": "Nom du filtre",
       "save": "Enregistrer le filtre",
-      "cap": "Tu peux garder {{count}} filtres. Supprime-en un pour en enregistrer un autre."
+      "cap": "Vous pouvez garder {{count}} filtres. Supprimez-en un pour en enregistrer un autre."
     }
   },
   "grants": {
@@ -1211,8 +1211,8 @@
     "loadError": "Impossible de charger les domaines."
   },
   "driftAlerts": {
-    "title": "Alertes de dérive",
-    "minTotal": "Alerter à partir d'une dérive de",
+    "title": "Alertes d'écarts",
+    "minTotal": "Alerter à partir d'un nombre d'écarts de",
     "critical": "Types critiques",
     "cooldown": "Délai de répétition (minutes)",
     "routes": "Webhooks d'événements",

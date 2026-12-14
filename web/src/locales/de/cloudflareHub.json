@@ -1211,8 +1211,8 @@
     "loadError": "Die Domains konnten nicht geladen werden."
   },
   "driftAlerts": {
-    "title": "Drift-Warnungen",
-    "minTotal": "Warnen ab Drift von",
+    "title": "Abweichungs-Warnungen",
+    "minTotal": "Warnen ab Abweichungen von",
     "critical": "Kritische Arten",
     "cooldown": "Abkühlzeit (Minuten)",
     "routes": "Event-Webhooks",
