@@ -9,6 +9,7 @@ export const EventType = {
   AppsUpdate: "apps.update",
   CleanupFailed: "cleanup.failed",
   CleanupRun: "cleanup.run",
+  CloudflareDrift: "cloudflare.drift",
   DatabasesCreate: "databases.create",
   DatabasesDelete: "databases.delete",
   GitConnectionsExpiring: "git_connections.expiring",
