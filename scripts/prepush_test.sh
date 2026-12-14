@@ -59,5 +59,15 @@ check "bg main refused" refused "$(refs refs/heads/main | bgbase F)"
 check "bg work pins remote sha" "$A" "$(printf 'refs/heads/w %s refs/heads/work/a %s\n' "$Z" "$A" | bgbase F)"
 check "bg new branch falls back" F "$(refs refs/heads/work/a | bgbase F)"
 
+# Bundle checks reuse the existing build: both scripts run, a ratchet failure fails.
+bw="$(mktemp -d)"
+mkdir -p "$bw/scripts"
+echo 'console.log("size")' >"$bw/scripts/check-bundle-size.js"
+echo 'console.log("report")' >"$bw/scripts/bundle-report.js"
+check "bundle runs both" "size report" "$(prepush_bundle_checks "$bw" | tr '\n' ' ' | sed 's/ $//')"
+echo 'process.exit(1)' >"$bw/scripts/bundle-report.js"
+prepush_bundle_checks "$bw" >/dev/null && { echo "FAIL: chunk ratchet failure passed"; fail=1; }
+rm -rf "$bw"
+
 [ "$fail" -eq 0 ] && echo "prepush_test: ok"
 exit "$fail"

@@ -356,8 +356,8 @@ fi
 # that only touches test files cannot change the bundle, so it skips the build.
 if [ "$fail" -eq 0 ] && [ "$ci_covers" -eq 0 ] && [ "${LEVELRAIL_PUSH_BUNDLE:-on}" != off ] && [ -d web/node_modules ]; then
 	if [ "$base_known" -eq 0 ] || printf '%s\n' "$all_changed" | prepush_needs_bundle; then
-		echo "pre-push: web build + bundle size budget"
-		if ! ( cd web && slot_run vite env NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=${LEVELRAIL_HOOK_NODE_HEAP_MB:-8192}}" node_modules/.bin/vite build >/dev/null && node scripts/check-bundle-size.js ) 2>&1; then
+		echo "pre-push: web build + bundle size and chunk budgets"
+		if ! ( cd web && slot_run vite env NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=${LEVELRAIL_HOOK_NODE_HEAP_MB:-8192}}" node_modules/.bin/vite build >/dev/null ) 2>&1 || ! prepush_bundle_checks web 2>&1; then
 			fail=1
 		fi
 	elif printf '%s\n' "$all_changed" | grep -q '^web/src/'; then

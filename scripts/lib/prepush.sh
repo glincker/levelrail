@@ -76,6 +76,12 @@ prepush_needs_bundle() { # reads stdin
 	return 1
 }
 
+# Both CI bundle checks over one existing build in $1 (the web dir): first load,
+# then the per-chunk ratchet. Never builds, so the web tier stays one vite run.
+prepush_bundle_checks() { # $1 = web dir with dist/ already built
+	(cd "$1" && node scripts/check-bundle-size.js && node scripts/bundle-report.js)
+}
+
 # "ready" when an open, non-draft, same-repo PR to main exists for the branch and
 # has no conflict, so its CI run really starts. Any gh error prints nothing.
 _prepush_pr_state() { # <branch>
