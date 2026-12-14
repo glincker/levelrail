@@ -719,6 +719,8 @@ domains.canonical
 domains.dns_wait_budget
 domains.dns_watch_interval_seconds
 domains.dns_watch_max_minutes
+domains.health_probe_timeout_secs
+domains.health_probe_ttl_secs
 domains.https_attempts_per_hour
 domains.limits_max_body_bytes
 domains.limits_max_timeout_seconds

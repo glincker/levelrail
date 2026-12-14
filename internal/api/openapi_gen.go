@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2990 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2991 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2820,6 +2820,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/domains/{domain}/tls-check", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainTLSCheck", Description: "One domain's activity timeline: audit rows plus certificate failures, cursor paginated by ?before. Visible to callers who can see its app. TLS 1.0 to 1.3 handshakes against the served domain."},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/verify", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainCutoverVerify", Description: "Read-only verifier for a domain that already moved: DNS, proxy, redirect, certificate, HSTS, response, www/apex."},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/watch", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainWatchSnapshot", Description: "AbilityRead: one domain's watcher snapshot, 404 when it is not watched or not visible."},
+	{Method: "GET", Path: "/api/v1/domains/{hostname}", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleGetDomainDetail", Description: "Reads one hostname as a single aggregate; each section is scoped to the caller inside the handler."},
 	{Method: "GET", Path: "/api/v1/registry-credentials", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleListRegistryCredentials", Description: "Registry credentials (registry_credentials.go): same ability tiers as backup targets just above, same reasoning (POST/PUT/DELETE handle live pull credentials)."},
 	{Method: "POST", Path: "/api/v1/registry-credentials", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleCreateRegistryCredential", Description: ""},
 	{Method: "POST", Path: "/api/v1/registry-credentials/dockerhub/test", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleProbeDockerHub", Description: ""},

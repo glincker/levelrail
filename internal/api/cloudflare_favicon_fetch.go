@@ -10,9 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
-	"net/netip"
 	"net/url"
 	"strings"
 	"syscall"
@@ -47,48 +45,16 @@ type faviconResult struct {
 	etag  string
 }
 
-func (f *faviconFetcher) control(_, address string, _ syscall.RawConn) error {
+func (f *faviconFetcher) control(network, address string, c syscall.RawConn) error {
 	// ref: 52e3f67eaed7
-	host, _, err := net.SplitHostPort(address)
-	if err != nil {
-		return err
-	}
-	ip, err := netip.ParseAddr(host)
-	if err != nil {
-		return err
-	}
-	return f.policy.Check(ip)
+	return policyDialControl(f.policy)(network, address, c)
 }
 
 func (f *faviconFetcher) client() *http.Client {
-	dialer := &net.Dialer{Timeout: faviconDialTimeout, Control: f.control}
-	conf := f.tlsConf
-	if conf == nil {
-		conf = &tls.Config{MinVersion: tls.VersionTLS12}
-	}
-	return &http.Client{
-		Timeout: faviconTotalTimeout,
-		Transport: &http.Transport{
-			Proxy: nil,
-			DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
-				if to, ok := f.remap[addr]; ok {
-					addr = to
-				}
-				return dialer.DialContext(ctx, network, addr)
-			},
-			TLSHandshakeTimeout: faviconDialTimeout,
-			TLSClientConfig:     conf,
-		},
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			if len(via) > faviconMaxRedirects {
-				return errors.New("favicon: too many redirects")
-			}
-			if req.URL.Scheme != "https" {
-				return errors.New("favicon: redirect leaves https")
-			}
-			return nil
-		},
-	}
+	return newGuardedClient(guardedClientConfig{
+		policy: f.policy, tlsConf: f.tlsConf, remap: f.remap,
+		dial: faviconDialTimeout, total: faviconTotalTimeout, maxRedirects: faviconMaxRedirects,
+	})
 }
 
 // fetch tries /favicon.ico and then the icon links of the home page. A nil result with an error is a negative answer.
@@ -152,7 +118,7 @@ func (f *faviconFetcher) get(ctx context.Context, c *http.Client, u *url.URL, li
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
-		return nil, nil, fmt.Errorf("favicon: status %d", resp.StatusCode)
+		return nil, nil, fmt.Errorf("%w: status %d", errFaviconRejected, resp.StatusCode)
 	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, int64(limit)+1))
 	if err != nil {
@@ -160,7 +126,7 @@ func (f *faviconFetcher) get(ctx context.Context, c *http.Client, u *url.URL, li
 	}
 	if len(data) > limit {
 		if !truncate {
-			return nil, nil, errors.New("favicon: too large")
+			return nil, nil, fmt.Errorf("%w: too large", errFaviconRejected)
 		}
 		data = data[:limit]
 	}

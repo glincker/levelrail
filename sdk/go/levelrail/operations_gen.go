@@ -1173,6 +1173,7 @@ var Operations = map[string]Operation{
 	"handleGetDomainAutomation":                {Method: "GET", Path: "/api/v1/settings/domain-automation", HasBody: false, Stream: false},
 	"handleGetDomainBasicAuth":                 {Method: "GET", Path: "/api/v1/apps/{name}/domains/{domain}/auth", HasBody: false, Stream: false},
 	"handleGetDomainCacheStats":                {Method: "GET", Path: "/api/v1/apps/{name}/domains/{domain}/cache/stats", HasBody: false, Stream: false},
+	"handleGetDomainDetail":                    {Method: "GET", Path: "/api/v1/domains/{hostname}", HasBody: false, Stream: false},
 	"handleGetDomainErrorPages":                {Method: "GET", Path: "/api/v1/apps/{name}/domains/{domain}/error-pages", HasBody: false, Stream: false},
 	"handleGetDomainLimits":                    {Method: "GET", Path: "/api/v1/apps/{name}/domains/{domain}/limits", HasBody: false, Stream: false},
 	"handleGetDomainMaintenance":               {Method: "GET", Path: "/api/v1/apps/{name}/domains/{domain}/maintenance", HasBody: false, Stream: false},

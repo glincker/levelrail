@@ -1851,6 +1851,8 @@ export function createResources(op: Bind) {
       domainsWatch: op("handleDomainsWatch"),
       /** Get Cert Requires `root`. POST /api/v1/domains/{domain}/cert */
       getCert: op("handleGetCert"),
+      /** Reads one hostname as a single aggregate; each section is scoped to the caller inside the handler. Requires `read`. GET /api/v1/domains/{hostname} */
+      getDomainDetail: op("handleGetDomainDetail"),
       /** List Automation Runs Requires `read`. GET /api/v1/domains/automation/runs */
       listAutomationRuns: op("handleListAutomationRuns"),
       /** List Domain Changes Requires `read`. GET /api/v1/domains/{domain}/changes */

@@ -1550,6 +1550,7 @@ export const operations = {
   handleDomainTLSCheck: ["GET","/api/v1/domains/{domain}/tls-check",0,0],
   handleDomainCutoverVerify: ["GET","/api/v1/domains/{domain}/verify",0,0],
   handleDomainWatchSnapshot: ["GET","/api/v1/domains/{domain}/watch",0,0],
+  handleGetDomainDetail: ["GET","/api/v1/domains/{hostname}",0,0],
   handleListAllEnvironments: ["GET","/api/v1/environments",0,0],
   handleCreateGlobalEnvironment: ["POST","/api/v1/environments",1,0],
   handleUpdateEnvironment: ["PATCH","/api/v1/environments/{id}",1,0],

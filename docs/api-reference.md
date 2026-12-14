@@ -1713,6 +1713,7 @@ Endpoints for:
 | POST | /api/v1/backup-targets/pair-peer | AbilityWriteSensitive | handlePairPeerBackupTarget |
 | POST | /api/v1/domains/attach | AbilityWrite | handleAttachDomain |
 | POST | /api/v1/domains/detach | AbilityWrite | handleDetachDomain |
+| GET | /api/v1/domains/{hostname} | AbilityRead | handleGetDomainDetail |
 
 ## Built-in Container Registry
 

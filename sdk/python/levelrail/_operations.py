@@ -1181,6 +1181,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetDomainAutomation": Operation("GET", "/api/v1/settings/domain-automation", False, False),
     "handleGetDomainBasicAuth": Operation("GET", "/api/v1/apps/{name}/domains/{domain}/auth", False, False),
     "handleGetDomainCacheStats": Operation("GET", "/api/v1/apps/{name}/domains/{domain}/cache/stats", False, False),
+    "handleGetDomainDetail": Operation("GET", "/api/v1/domains/{hostname}", False, False),
     "handleGetDomainErrorPages": Operation("GET", "/api/v1/apps/{name}/domains/{domain}/error-pages", False, False),
     "handleGetDomainLimits": Operation("GET", "/api/v1/apps/{name}/domains/{domain}/limits", False, False),
     "handleGetDomainMaintenance": Operation("GET", "/api/v1/apps/{name}/domains/{domain}/maintenance", False, False),

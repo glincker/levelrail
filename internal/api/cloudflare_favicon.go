@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -21,6 +22,7 @@ const (
 	defaultFaviconNegativeTTL = 86400
 	faviconCSP                = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
 	faviconSlotPoll           = 50 * time.Millisecond
+	faviconTransientCap       = 5 * time.Minute
 )
 
 // faviconEntry is a stored fetch outcome; a negative one keeps a failing site from being refetched.
@@ -32,6 +34,7 @@ type faviconEntry struct {
 var (
 	cloudflareFavicons  hubReadCache[faviconEntry]
 	faviconFlights      singleflight.Group
+	faviconInflight     sync.Map
 	faviconSlotMu       sync.Mutex
 	faviconSlotsInUse   int
 	cloudflareFaviconFx = &faviconFetcher{policy: platformimport.NetworkPolicy{}}
@@ -46,7 +49,7 @@ func faviconCached(zoneName string) bool {
 	return ok && !e.negative
 }
 
-// faviconSlot shares the Cloudflare fan-out cap so icon fetches never crowd out zone reads.
+// faviconSlot caps icon and health fetches at the Cloudflare fan-out limit with its own counter, separate from the cloudflarehub limiter.
 func faviconSlot(ctx context.Context) bool {
 	for {
 		faviconSlotMu.Lock()
@@ -70,28 +73,43 @@ func faviconRelease() {
 	faviconSlotMu.Unlock()
 }
 
-// startFaviconFetch runs one background fetch per zone and stores the outcome.
+// startFaviconFetch runs one background fetch per zone and stores the outcome. Only the first miss
+// starts a goroutine, so repeated requests never stack them.
 func (rt *Router) startFaviconFetch(ctx context.Context, zoneName string) {
 	key := faviconKey(zoneName)
+	if _, busy := faviconInflight.LoadOrStore(key, struct{}{}); busy {
+		return
+	}
 	maxBytes := rt.settingInt(ctx, runtimesettings.KeyCloudflareFaviconMaxBytes, defaultFaviconMaxBytes)
 	ttl := time.Duration(rt.settingInt(ctx, runtimesettings.KeyCloudflareFaviconTTLSecs, defaultFaviconTTLSecs)) * time.Second
 	negTTL := time.Duration(rt.settingInt(ctx, runtimesettings.KeyCloudflareFaviconNegativeTTLSecs, defaultFaviconNegativeTTL)) * time.Second
+	// A failure that says nothing about the site is retried after the breaker cooldown, at most 5 minutes.
+	cooldown := time.Duration(rt.settingInt(ctx, runtimesettings.KeyCloudflareBreakerCooldownSecs, defaultBreakerCooldownSec)) * time.Second
+	transientTTL := min(cooldown, faviconTransientCap)
 	maxEntries := rt.hubReadCacheMax(ctx)
 	fx := cloudflareFaviconFx
 	go func() {
+		defer faviconInflight.Delete(key)
 		_, _, _ = faviconFlights.Do(key, func() (any, error) {
-			bg, cancel := context.WithTimeout(context.Background(), faviconTotalTimeout+faviconSlotWait)
-			defer cancel()
-			if !faviconSlot(bg) {
+			slotCtx, cancelSlot := context.WithTimeout(context.Background(), faviconSlotWait)
+			ok := faviconSlot(slotCtx)
+			cancelSlot()
+			if !ok {
+				cloudflareFavicons.put(key, faviconEntry{negative: true}, transientTTL, maxEntries)
 				return nil, nil
 			}
 			defer faviconRelease()
-			res, err := fx.fetch(bg, key, maxBytes)
-			if err != nil {
+			fetchCtx, cancel := context.WithTimeout(context.Background(), faviconTotalTimeout)
+			defer cancel()
+			res, err := fx.fetch(fetchCtx, key, maxBytes)
+			switch {
+			case err == nil:
+				cloudflareFavicons.put(key, faviconEntry{res: res}, ttl, maxEntries)
+			case errors.Is(err, errFaviconRejected):
 				cloudflareFavicons.put(key, faviconEntry{negative: true}, negTTL, maxEntries)
-				return nil, nil
+			default:
+				cloudflareFavicons.put(key, faviconEntry{negative: true}, transientTTL, maxEntries)
 			}
-			cloudflareFavicons.put(key, faviconEntry{res: res}, ttl, maxEntries)
 			return nil, nil
 		})
 	}()

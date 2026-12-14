@@ -88,7 +88,7 @@ func TestValidateDestinationEndpoint(t *testing.T) {
 
 func TestPolicyBlocksEmbeddedRanges(t *testing.T) {
 	open := NetworkPolicy{AllowPrivate: true, AllowLoopback: true}
-	for _, a := range []string{"64:ff9b::a9fe:a9fe", "2002:a9fe:a9fe::1", "::a9fe:a9fe", "0.1.2.3"} {
+	for _, a := range []string{"64:ff9b::a9fe:a9fe", "2002:a9fe:a9fe::1", "::a9fe:a9fe", "0.1.2.3", "240.0.0.1", "2001::1", "64:ff9b:1::1"} {
 		if open.Check(netip.MustParseAddr(a)) == nil {
 			t.Errorf("%s allowed", a)
 		}
