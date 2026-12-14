@@ -11,7 +11,12 @@ import {
 
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { SheetOverlay, SheetPortal } from '@/components/ui/sheet'
+import {
+  SHEET_BASE,
+  SHEET_SIDE,
+  SheetOverlay,
+  SheetPortal,
+} from '@/components/ui/sheet'
 import {
   clampSheetWidth,
   readSheetWidth,
@@ -32,19 +37,6 @@ import {
 } from '@/components/ui/sheet-support'
 
 // Minimize, expand, resize, swipe and the control plate live here so the base Sheet stays small; sheet.tsx loads this file on first use.
-const SHEET_BASE =
-  'fixed z-50 bg-popover ring-1 ring-foreground/12 shadow-dialog motion-sheet flex flex-col gap-4 bg-clip-padding text-sm text-foreground data-ending-style:opacity-0 data-starting-style:opacity-0 data-[dragging]:transition-none'
-
-// Below sm a left or right sheet becomes a bottom sheet; from sm up it floats inset 12px.
-const SHEET_SIDE: Record<'top' | 'right' | 'bottom' | 'left', string> = {
-  bottom:
-    'inset-x-0 bottom-0 h-auto max-h-[90dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)] border-t data-ending-style:translate-y-[2.5rem] data-starting-style:translate-y-[2.5rem]',
-  top: 'inset-x-0 top-0 h-auto border-b data-ending-style:translate-y-[-2.5rem] data-starting-style:translate-y-[-2.5rem]',
-  left: 'inset-x-0 bottom-0 h-[88dvh] w-full translate-y-(--sheet-drag) [--sheet-drag:0px] overflow-hidden rounded-t-2xl ring-foreground/6 pb-[env(safe-area-inset-bottom)] data-ending-style:translate-y-full data-starting-style:translate-y-full sm:inset-y-3 sm:left-3 sm:right-auto sm:bottom-auto sm:h-[calc(100dvh-1.5rem)] sm:w-[calc(100%-1.5rem)] sm:max-w-(--glinr-sheet-w) sm:translate-y-0 sm:rounded-2xl sm:pb-0 sm:origin-left sm:data-ending-style:translate-x-[-1.5rem] sm:data-ending-style:translate-y-0 sm:data-ending-style:scale-[0.985] sm:data-starting-style:translate-x-[-2.5rem] sm:data-starting-style:translate-y-0 sm:data-starting-style:scale-[0.97]',
-  right:
-    'inset-x-0 bottom-0 h-[88dvh] w-full translate-y-(--sheet-drag) [--sheet-drag:0px] overflow-hidden rounded-t-2xl ring-foreground/6 pb-[env(safe-area-inset-bottom)] data-ending-style:translate-y-full data-starting-style:translate-y-full sm:inset-y-3 sm:right-3 sm:left-auto sm:bottom-auto sm:h-[calc(100dvh-1.5rem)] sm:w-[calc(100%-1.5rem)] sm:max-w-(--glinr-sheet-w) sm:translate-y-0 sm:rounded-2xl sm:pb-0 sm:origin-right sm:data-ending-style:translate-x-[1.5rem] sm:data-ending-style:translate-y-0 sm:data-ending-style:scale-[0.985] sm:data-starting-style:translate-x-[2.5rem] sm:data-starting-style:translate-y-0 sm:data-starting-style:scale-[0.97]',
-}
-
 // Expanded goes edge to edge from sm up: no gap, no curve, no width cap.
 const SHEET_FULL =
   'sm:inset-0 sm:h-dvh sm:w-full sm:max-w-none sm:rounded-none sm:ring-0'

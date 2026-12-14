@@ -75,16 +75,74 @@ function Sheet({
   )
 }
 
-const RichSheetContent = React.lazy(() => import('@/components/ui/sheet-rich'))
-// Fetch the control code while the browser is idle, so the first sheet opens without a gap.
-if (typeof window !== 'undefined')
-  window.setTimeout(() => void import('@/components/ui/sheet-rich'), 2000)
+export const SHEET_BASE =
+  'fixed z-50 bg-popover ring-1 ring-foreground/12 shadow-dialog motion-sheet flex flex-col gap-4 bg-clip-padding text-sm text-foreground data-ending-style:opacity-0 data-starting-style:opacity-0 data-[dragging]:transition-none'
 
-function SheetContent(props: React.ComponentProps<typeof RichSheetContent>) {
+// Below sm a left or right sheet becomes a bottom sheet; from sm up it floats inset 12px.
+export const SHEET_SIDE: Record<'top' | 'right' | 'bottom' | 'left', string> = {
+  bottom:
+    'inset-x-0 bottom-0 h-auto max-h-[90dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)] border-t data-ending-style:translate-y-[2.5rem] data-starting-style:translate-y-[2.5rem]',
+  top: 'inset-x-0 top-0 h-auto border-b data-ending-style:translate-y-[-2.5rem] data-starting-style:translate-y-[-2.5rem]',
+  left: 'inset-x-0 bottom-0 h-[88dvh] w-full translate-y-(--sheet-drag) [--sheet-drag:0px] overflow-hidden rounded-t-2xl ring-foreground/6 pb-[env(safe-area-inset-bottom)] data-ending-style:translate-y-full data-starting-style:translate-y-full sm:inset-y-3 sm:left-3 sm:right-auto sm:bottom-auto sm:h-[calc(100dvh-1.5rem)] sm:w-[calc(100%-1.5rem)] sm:max-w-(--glinr-sheet-w) sm:translate-y-0 sm:rounded-2xl sm:pb-0 sm:origin-left sm:data-ending-style:translate-x-[-1.5rem] sm:data-ending-style:translate-y-0 sm:data-ending-style:scale-[0.985] sm:data-starting-style:translate-x-[-2.5rem] sm:data-starting-style:translate-y-0 sm:data-starting-style:scale-[0.97]',
+  right:
+    'inset-x-0 bottom-0 h-[88dvh] w-full translate-y-(--sheet-drag) [--sheet-drag:0px] overflow-hidden rounded-t-2xl ring-foreground/6 pb-[env(safe-area-inset-bottom)] data-ending-style:translate-y-full data-starting-style:translate-y-full sm:inset-y-3 sm:right-3 sm:left-auto sm:bottom-auto sm:h-[calc(100dvh-1.5rem)] sm:w-[calc(100%-1.5rem)] sm:max-w-(--glinr-sheet-w) sm:translate-y-0 sm:rounded-2xl sm:pb-0 sm:origin-right sm:data-ending-style:translate-x-[1.5rem] sm:data-ending-style:translate-y-0 sm:data-ending-style:scale-[0.985] sm:data-starting-style:translate-x-[2.5rem] sm:data-starting-style:translate-y-0 sm:data-starting-style:scale-[0.97]',
+}
+
+type SheetContentProps = SheetPrimitive.Popup.Props & {
+  side?: 'top' | 'right' | 'bottom' | 'left'
+  showCloseButton?: boolean
+  // Keys the persisted width; defaults to the SheetTitle text.
+  sizeKey?: string
+}
+type RichComponent = React.ComponentType<SheetContentProps>
+
+// The control code (minimize, expand, resize, plate) loads on first use; until then the plain panel shows the content at once.
+let Rich: RichComponent | null = null
+export const loadRich = () =>
+  import('@/components/ui/sheet-rich').then((m) => {
+    Rich = m.default
+  })
+if (typeof window !== 'undefined')
+  window.setTimeout(() => void loadRich(), 2000)
+
+function SheetContent({
+  className,
+  children,
+  side = 'right',
+  showCloseButton: _showCloseButton,
+  sizeKey: _sizeKey,
+  ...props
+}: SheetContentProps) {
+  const [, rerender] = React.useReducer((n: number) => n + 1, 0)
+  React.useEffect(() => {
+    if (!Rich) void loadRich().then(rerender)
+  }, [])
+  if (Rich) {
+    const Loaded = Rich
+    return (
+      <Loaded
+        className={className}
+        side={side}
+        showCloseButton={_showCloseButton}
+        sizeKey={_sizeKey}
+        {...props}
+      >
+        {children}
+      </Loaded>
+    )
+  }
   return (
-    <React.Suspense fallback={null}>
-      <RichSheetContent {...props} />
-    </React.Suspense>
+    <SheetPortal>
+      <SheetOverlay />
+      <SheetPrimitive.Popup
+        data-slot="sheet-content"
+        data-side={side}
+        className={cn(SHEET_BASE, SHEET_SIDE[side], className)}
+        {...props}
+      >
+        {children}
+      </SheetPrimitive.Popup>
+    </SheetPortal>
   )
 }
 
