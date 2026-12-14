@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -126,11 +127,21 @@ func (db *DB) ListPipelineJobs(ctx context.Context, runID string) ([]PipelineJob
 	return jobs, nil
 }
 
+// The readers take a JSON array of run ids so one run and many share a query.
 func (db *DB) readPipelineJobs(ctx context.Context, runID string) ([]PipelineJob, error) {
+	return db.readPipelineJobsIn(ctx, singleRunJSON(runID))
+}
+
+func singleRunJSON(runID string) string {
+	raw, _ := json.Marshal([]string{runID})
+	return string(raw)
+}
+
+func (db *DB) readPipelineJobsIn(ctx context.Context, runsJSON string) ([]PipelineJob, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT id, run_id, job_key, display_name, stage, needs, matrix, node_id, outputs, cache_json, main_status, main_reason, status, reason, attempt, started_at, finished_at
-		FROM pipeline_jobs WHERE run_id = ? ORDER BY rowid
-	`, runID)
+		FROM pipeline_jobs WHERE run_id IN (SELECT value FROM json_each(?)) ORDER BY rowid
+	`, runsJSON)
 	if err != nil {
 		return nil, fmt.Errorf("store: list pipeline jobs: %w", err)
 	}
@@ -155,11 +166,15 @@ func (db *DB) readPipelineJobs(ctx context.Context, runID string) ([]PipelineJob
 }
 
 func (db *DB) readPipelineSteps(ctx context.Context, runID string) ([]PipelineStep, error) {
+	return db.readPipelineStepsIn(ctx, singleRunJSON(runID))
+}
+
+func (db *DB) readPipelineStepsIn(ctx context.Context, runsJSON string) ([]PipelineStep, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT s.job_id, s.idx, s.name, s.kind, s.status, s.reason, s.exit_code, s.attempt, s.started_at, s.finished_at
 		FROM pipeline_steps s JOIN pipeline_jobs j ON j.id = s.job_id
-		WHERE j.run_id = ? ORDER BY s.job_id, s.idx
-	`, runID)
+		WHERE j.run_id IN (SELECT value FROM json_each(?)) ORDER BY s.job_id, s.idx
+	`, runsJSON)
 	if err != nil {
 		return nil, fmt.Errorf("store: list pipeline steps: %w", err)
 	}

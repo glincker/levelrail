@@ -233,15 +233,19 @@ func (rt *Router) hubPipelines(ctx context.Context, canSee func(string) bool, f 
 		if err != nil {
 			return nil, time.Time{}, err
 		}
+		visible := make([]store.PipelineRunRow, 0, len(page))
 		for _, row := range page {
 			f.BeforeCreated, f.BeforeID = row.CreatedAt, row.ID
-			if !canSee(row.AppName) {
-				continue
+			if canSee(row.AppName) {
+				visible = append(visible, row)
 			}
-			jobs, err := rt.pipelineStore.ListPipelineJobs(ctx, row.ID)
-			if err != nil {
-				return nil, time.Time{}, err
-			}
+		}
+		jobsByRun, err := rt.pipelineJobsForRows(ctx, visible)
+		if err != nil {
+			return nil, time.Time{}, err
+		}
+		for _, row := range visible {
+			jobs := jobsByRun[row.ID]
 			view := runview.FromPipeline(store.PipelineRun{ID: row.ID, AppName: row.AppName, Status: row.Status, Reason: row.Reason,
 				StartedAt: row.StartedAt, FinishedAt: row.FinishedAt}, jobs, now)
 			view.Name = row.PipelineName
@@ -293,4 +297,29 @@ func (rt *Router) hubNodes(r *http.Request, visible hubqAccess) ([]buildRunnerRe
 	nodes := rt.buildRunnersView(r.Context()).Runners
 	hideUnseenLastBuilds(nodes, visible.canSee)
 	return nodes, nil
+}
+
+// pipelineJobBatcher loads the jobs of many runs in one call.
+type pipelineJobBatcher interface {
+	ListPipelineJobsForRuns(ctx context.Context, runIDs []string) (map[string][]store.PipelineJob, error)
+}
+
+// pipelineJobsForRows loads jobs for a page of runs with one batched call, falling back per run.
+func (rt *Router) pipelineJobsForRows(ctx context.Context, rows []store.PipelineRunRow) (map[string][]store.PipelineJob, error) {
+	ids := make([]string, len(rows))
+	for i, row := range rows {
+		ids[i] = row.ID
+	}
+	if b, ok := rt.pipelineStore.(pipelineJobBatcher); ok {
+		return b.ListPipelineJobsForRuns(ctx, ids)
+	}
+	out := make(map[string][]store.PipelineJob, len(ids))
+	for _, id := range ids {
+		jobs, err := rt.pipelineStore.ListPipelineJobs(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		out[id] = jobs
+	}
+	return out, nil
 }

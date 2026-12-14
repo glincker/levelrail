@@ -322,11 +322,12 @@ func (rt *Router) redactProductionApps(r *http.Request, apps []appListResource) 
 	if _, restricted := rt.restrictedAgent(r); !restricted {
 		return nil
 	}
+	kinds, err := rt.agentAppEnvironmentKinds(r.Context(), apps)
+	if err != nil {
+		return err
+	}
 	for i := range apps {
-		kind, err := rt.agentEnvironmentKind(r.Context(), "app", apps[i].Name)
-		if err != nil {
-			return err
-		}
+		kind := kinds[apps[i].Name]
 		if kind != agentProductionEnvKind {
 			continue
 		}
@@ -335,4 +336,41 @@ func (rt *Router) redactProductionApps(r *http.Request, apps []appListResource) 
 		a.Command, a.Hooks, a.Labels, a.LogDrain, a.PreviewEnvOverrides = nil, nil, nil, nil, nil
 	}
 	return nil
+}
+
+// appEnvironmentBatcher resolves the environment tags of many apps in one query.
+type appEnvironmentBatcher interface {
+	EnvironmentRefsOfApps(ctx context.Context, names []string) (map[string]*store.EnvironmentRef, error)
+}
+
+// agentAppEnvironmentKinds maps each listed app to its environment kind with one lookup per page.
+func (rt *Router) agentAppEnvironmentKinds(ctx context.Context, apps []appListResource) (map[string]string, error) {
+	out := make(map[string]string, len(apps))
+	b, ok := rt.aiControl.(appEnvironmentBatcher)
+	if !ok {
+		for _, a := range apps {
+			kind, err := rt.agentEnvironmentKind(ctx, "app", a.Name)
+			if err != nil {
+				return nil, err
+			}
+			out[a.Name] = kind
+		}
+		return out, nil
+	}
+	names := make([]string, len(apps))
+	for i, a := range apps {
+		names[i] = a.Name
+	}
+	refs, err := b.EnvironmentRefsOfApps(ctx, names)
+	if err != nil {
+		return nil, err
+	}
+	for _, n := range names {
+		if ref := refs[n]; ref != nil && ref.Kind != "" {
+			out[n] = ref.Kind
+		} else {
+			out[n] = aiControlKindCustom
+		}
+	}
+	return out, nil
 }

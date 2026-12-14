@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"slices"
 	"sort"
@@ -340,15 +339,47 @@ func (rt *Router) handleIAMPrincipals(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: iam principals failed", err)
 		return
 	}
-	for i := range all {
-		pol, err := rt.policies.ListPoliciesForPrincipal(r.Context(), all[i].Type, all[i].ID)
-		if err != nil {
-			rt.internalError(w, "api: iam principals: list policies failed", err, slog.String("principal_id", all[i].ID))
-			return
-		}
-		for _, p := range pol {
-			all[i].Policies = append(all[i].Policies, p.ID)
-		}
+	if err := rt.attachPrincipalPolicies(r.Context(), all); err != nil {
+		rt.internalError(w, "api: iam principals: list policies failed", err)
+		return
 	}
 	writeJSON(w, http.StatusOK, all)
+}
+
+// principalPolicyBatcher lists attached policy ids for many principals of one type in one query.
+type principalPolicyBatcher interface {
+	ListPolicyIDsForPrincipals(ctx context.Context, principalType string, principalIDs []string) (map[string][]string, error)
+}
+
+// attachPrincipalPolicies fills Policies with one query per principal type instead of one per row.
+func (rt *Router) attachPrincipalPolicies(ctx context.Context, all []iamPrincipal) error {
+	b, ok := rt.policies.(principalPolicyBatcher)
+	if !ok {
+		for i := range all {
+			pol, err := rt.policies.ListPoliciesForPrincipal(ctx, all[i].Type, all[i].ID)
+			if err != nil {
+				return err
+			}
+			for _, p := range pol {
+				all[i].Policies = append(all[i].Policies, p.ID)
+			}
+		}
+		return nil
+	}
+	ids := map[string][]string{}
+	for _, p := range all {
+		ids[p.Type] = append(ids[p.Type], p.ID)
+	}
+	for ptype, list := range ids {
+		byID, err := b.ListPolicyIDsForPrincipals(ctx, ptype, list)
+		if err != nil {
+			return err
+		}
+		for i := range all {
+			if all[i].Type == ptype {
+				all[i].Policies = append(all[i].Policies, byID[all[i].ID]...)
+			}
+		}
+	}
+	return nil
 }
