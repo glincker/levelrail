@@ -7,6 +7,7 @@ import (
 
 // Each action route is spelled out in full so a path search finds it; a path built from the action name would hide it.
 func actionTemplate(kind, action string) string {
+	// ref: 65298b1f5ea8
 	switch kind + " " + action {
 	case "compose start":
 		return "/api/v1/apps/%s/compose/services/%s/start"
