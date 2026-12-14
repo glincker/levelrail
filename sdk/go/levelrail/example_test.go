@@ -90,3 +90,19 @@ func ExampleWithIdempotencyKey() {
 	}
 	fmt.Println(deploy)
 }
+
+func ExampleIsCode() {
+	client := newExampleClient()
+	_, _, err := client.ListApps(context.Background(), levelrail.ListOptions{})
+	switch {
+	case err == nil:
+	case levelrail.IsCode(err, levelrail.ErrorCodeStepUpRequired):
+		fmt.Println("ask the user for a fresh step-up proof, then retry")
+	case levelrail.IsCode(err, levelrail.ErrorCodeNotFound):
+		fmt.Println("the resource does not exist")
+	case levelrail.IsCode(err, levelrail.ErrorCodeRateLimited):
+		fmt.Println("slow down and retry later")
+	default:
+		log.Print(err)
+	}
+}

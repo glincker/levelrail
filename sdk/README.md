@@ -149,3 +149,5 @@ Runnable Go examples are in [`go/levelrail/example_test.go`](go/levelrail/exampl
 ## Errors
 
 A non-2xx response becomes `*levelrail.APIError` in Go (`Status`, `Message`) and `APIError` in Python. Transport failures are wrapped without the request body or token.
+
+Stable codes are exported as typed constants: `levelrail.ErrorCode` with `levelrail.IsCode(err, code)` in Go, `ErrorCode` with `isErrorCode(err, code)` in TypeScript, and `levelrail.error_codes` with `is_code(err, code)` in Python. The full list with HTTP statuses is in [`fixtures/error-codes.json`](fixtures/error-codes.json). See `python/examples/handle_errors.py` for a complete handler.
