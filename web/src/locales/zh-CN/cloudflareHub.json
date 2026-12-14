@@ -90,7 +90,8 @@
     "activity": "活动",
     "certificates": "证书",
     "r2": "R2",
-    "access": "Access"
+    "access": "Access",
+    "workers": "Workers 和 Pages"
   },
   "tabsLabel": "Cloudflare 分区",
   "fixPermissions": "修复权限",
@@ -913,6 +914,64 @@
       "deny": "拒绝",
       "bypass": "绕过",
       "non_identity": "无需登录"
+    }
+  },
+  "workers": {
+    "unavailable": "Workers 和 Pages 不可用",
+    "unavailableBody": "此服务器不为已连接的账户提供 Workers 和 Pages。",
+    "noAccess": "你没有 Workers 和 Pages 的访问权限。",
+    "loadError": "无法加载 Workers 和 Pages。",
+    "retry": "重试",
+    "needsGrant": "需要 Workers 写入授权",
+    "readOnly": "只读",
+    "source": {
+      "unavailable": "Cloudflare 没有响应，列表可能不完整。",
+      "forbidden": "Cloudflare 令牌无法读取 Workers 和 Pages。",
+      "notConnected": "连接 Cloudflare 后即可查看 Workers 和 Pages。"
+    },
+    "workersTitle": "Workers",
+    "pagesTitle": "Pages",
+    "emptyWorkers": "还没有 Worker。用 Wrangler 部署后会显示在这里。",
+    "emptyPages": "还没有 Pages 项目。",
+    "deployments": "部署",
+    "routes": "路由",
+    "domains": "自定义域名",
+    "latest": "最新",
+    "noDeployments": "还没有部署。",
+    "productionBranch": "生产分支：{{branch}}",
+    "env": {
+      "production": "生产",
+      "preview": "预览"
+    },
+    "envLabel": "环境",
+    "status": {
+      "success": "成功",
+      "active": "活动",
+      "failure": "失败",
+      "failed": "失败",
+      "canceled": "已取消",
+      "building": "构建中",
+      "queued": "排队中",
+      "deploying": "部署中",
+      "initialize": "启动中"
+    },
+    "sheetDesc": "最近 50 次部署，最新的在前。可以回滚到任意更早的一次。",
+    "active": "当前",
+    "rollback": "回滚",
+    "deploymentsError": "无法加载部署。",
+    "checking": "正在检查回滚",
+    "plan": "回滚计划",
+    "critical": "关键",
+    "from": "当前线上",
+    "to": "回滚到",
+    "planBody": "确认后 {{name}} 会立即提供较早的部署。",
+    "back": "返回",
+    "rollbackConfirm": "立即回滚",
+    "rolledBack": "已回滚",
+    "err": {
+      "alreadyActive": "该部署已经是当前线上版本。",
+      "gone": "该部署已不存在，请刷新列表。",
+      "server": "Cloudflare 未能完成此操作，请稍后再试。"
     }
   }
 }

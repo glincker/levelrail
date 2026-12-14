@@ -108,6 +108,8 @@ export type BrandIconName =
   | 'auth0'
   | 'authentik'
   | 'cloudflare'
+  | 'cloudflare-workers'
+  | 'cloudflare-pages'
   | 'aws'
   | 'digitalocean'
   | 'hetzner'
@@ -311,6 +313,8 @@ const LOADERS: Record<
   auth0: () => import('@thesvg/react/auth0'),
   authentik: () => import('@thesvg/react/authentik'),
   cloudflare: () => import('@thesvg/react/cloudflare'),
+  'cloudflare-workers': () => import('@thesvg/react/cloudflare-workers'),
+  'cloudflare-pages': () => import('@thesvg/react/cloudflare-pages'),
   aws: () => import('@thesvg/react/aws'),
   digitalocean: () => import('@thesvg/react/digitalocean'),
   hetzner: () => import('@thesvg/react/hetzner'),

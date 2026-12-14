@@ -90,7 +90,8 @@
     "activity": "Activity",
     "certificates": "Certificates",
     "r2": "R2",
-    "access": "Access"
+    "access": "Access",
+    "workers": "Workers and Pages"
   },
   "tabsLabel": "Cloudflare sections",
   "fixPermissions": "Fix permissions",
@@ -913,6 +914,64 @@
       "deny": "Deny",
       "bypass": "Bypass",
       "non_identity": "No login"
+    }
+  },
+  "workers": {
+    "unavailable": "Workers and Pages are not available",
+    "unavailableBody": "This server does not offer Workers and Pages for the connected account.",
+    "noAccess": "You do not have access to Workers and Pages.",
+    "loadError": "Could not load Workers and Pages.",
+    "retry": "Retry",
+    "needsGrant": "Needs the Workers write grant",
+    "readOnly": "Read only",
+    "source": {
+      "unavailable": "Cloudflare did not answer, so this list may be incomplete.",
+      "forbidden": "The Cloudflare token cannot read Workers and Pages.",
+      "notConnected": "Connect Cloudflare to see Workers and Pages."
+    },
+    "workersTitle": "Workers",
+    "pagesTitle": "Pages",
+    "emptyWorkers": "No Workers yet. Deploy one with Wrangler and it shows up here.",
+    "emptyPages": "No Pages projects yet.",
+    "deployments": "Deployments",
+    "routes": "Routes",
+    "domains": "Custom domains",
+    "latest": "Latest",
+    "noDeployments": "No deployments yet.",
+    "productionBranch": "Production: {{branch}}",
+    "env": {
+      "production": "Production",
+      "preview": "Preview"
+    },
+    "envLabel": "Environment",
+    "status": {
+      "success": "Success",
+      "active": "Active",
+      "failure": "Failed",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "building": "Building",
+      "queued": "Queued",
+      "deploying": "Deploying",
+      "initialize": "Starting"
+    },
+    "sheetDesc": "The newest 50 deployments, newest first. Roll back to any earlier one.",
+    "active": "Active",
+    "rollback": "Roll back",
+    "deploymentsError": "Could not load deployments.",
+    "checking": "Checking the rollback",
+    "plan": "Rollback plan",
+    "critical": "Critical",
+    "from": "Now live",
+    "to": "Roll back to",
+    "planBody": "{{name}} serves the older deployment right after you confirm.",
+    "back": "Back",
+    "rollbackConfirm": "Roll back now",
+    "rolledBack": "Rolled back",
+    "err": {
+      "alreadyActive": "That deployment is already the live one.",
+      "gone": "That deployment no longer exists. Refresh the list.",
+      "server": "Cloudflare could not complete this. Try again in a moment."
     }
   }
 }

@@ -90,7 +90,8 @@
     "activity": "Aktivität",
     "certificates": "Zertifikate",
     "r2": "R2",
-    "access": "Access"
+    "access": "Access",
+    "workers": "Workers und Pages"
   },
   "tabsLabel": "Cloudflare-Bereiche",
   "fixPermissions": "Berechtigungen beheben",
@@ -913,6 +914,64 @@
       "deny": "Verweigern",
       "bypass": "Umgehen",
       "non_identity": "Ohne Login"
+    }
+  },
+  "workers": {
+    "unavailable": "Workers und Pages sind nicht verfügbar",
+    "unavailableBody": "Dieser Server bietet Workers und Pages für das verbundene Konto nicht an.",
+    "noAccess": "Du hast keinen Zugriff auf Workers und Pages.",
+    "loadError": "Workers und Pages konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "needsGrant": "Benötigt die Workers-Schreibberechtigung",
+    "readOnly": "Nur Lesen",
+    "source": {
+      "unavailable": "Cloudflare hat nicht geantwortet, die Liste ist eventuell unvollständig.",
+      "forbidden": "Das Cloudflare-Token kann Workers und Pages nicht lesen.",
+      "notConnected": "Verbinde Cloudflare, um Workers und Pages zu sehen."
+    },
+    "workersTitle": "Workers",
+    "pagesTitle": "Pages",
+    "emptyWorkers": "Noch keine Workers. Veröffentliche einen mit Wrangler, dann erscheint er hier.",
+    "emptyPages": "Noch keine Pages-Projekte.",
+    "deployments": "Deployments",
+    "routes": "Routen",
+    "domains": "Eigene Domains",
+    "latest": "Zuletzt",
+    "noDeployments": "Noch keine Deployments.",
+    "productionBranch": "Produktion: {{branch}}",
+    "env": {
+      "production": "Produktion",
+      "preview": "Vorschau"
+    },
+    "envLabel": "Umgebung",
+    "status": {
+      "success": "Erfolgreich",
+      "active": "Aktiv",
+      "failure": "Fehlgeschlagen",
+      "failed": "Fehlgeschlagen",
+      "canceled": "Abgebrochen",
+      "building": "Wird gebaut",
+      "queued": "In der Warteschlange",
+      "deploying": "Wird bereitgestellt",
+      "initialize": "Startet"
+    },
+    "sheetDesc": "Die neuesten 50 Deployments, neueste zuerst. Du kannst auf jedes frühere zurückgehen.",
+    "active": "Aktiv",
+    "rollback": "Zurückrollen",
+    "deploymentsError": "Deployments konnten nicht geladen werden.",
+    "checking": "Rollback wird geprüft",
+    "plan": "Rollback-Plan",
+    "critical": "Kritisch",
+    "from": "Jetzt live",
+    "to": "Zurück auf",
+    "planBody": "{{name}} liefert direkt nach der Bestätigung das ältere Deployment aus.",
+    "back": "Zurück",
+    "rollbackConfirm": "Jetzt zurückrollen",
+    "rolledBack": "Zurückgerollt",
+    "err": {
+      "alreadyActive": "Dieses Deployment ist bereits das aktive.",
+      "gone": "Dieses Deployment gibt es nicht mehr. Lade die Liste neu.",
+      "server": "Cloudflare konnte das nicht abschließen. Versuche es gleich noch einmal."
     }
   }
 }

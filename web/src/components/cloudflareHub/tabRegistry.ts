@@ -24,6 +24,7 @@ export interface CloudflareTab {
     | 'tabs.tunnels'
     | 'tabs.r2'
     | 'tabs.access'
+    | 'tabs.workers'
     | 'tabs.zones'
     | 'tabs.certificates'
     | 'tabs.drift'
@@ -71,6 +72,12 @@ export const CLOUDFLARE_TABS: readonly CloudflareTab[] = [
     labelKey: 'tabs.access',
     available: (hub) => hub.connected && hub.check?.valid === true,
     Component: lazy(() => import('./tabs/AccessTab')),
+  },
+  {
+    id: 'workers',
+    labelKey: 'tabs.workers',
+    available: (hub) => hub.connected && hub.check?.valid === true,
+    Component: lazy(() => import('./tabs/WorkersTab')),
   },
   {
     id: 'zones',

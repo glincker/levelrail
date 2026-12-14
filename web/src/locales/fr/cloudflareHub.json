@@ -90,7 +90,8 @@
     "activity": "Activité",
     "certificates": "Certificats",
     "r2": "R2",
-    "access": "Access"
+    "access": "Access",
+    "workers": "Workers et Pages"
   },
   "tabsLabel": "Sections Cloudflare",
   "fixPermissions": "Corriger les permissions",
@@ -913,6 +914,64 @@
       "deny": "Refuser",
       "bypass": "Contourner",
       "non_identity": "Sans connexion"
+    }
+  },
+  "workers": {
+    "unavailable": "Workers et Pages ne sont pas disponibles",
+    "unavailableBody": "Ce serveur ne propose pas Workers et Pages pour le compte connecté.",
+    "noAccess": "Vous n'avez pas accès à Workers et Pages.",
+    "loadError": "Impossible de charger Workers et Pages.",
+    "retry": "Réessayer",
+    "needsGrant": "Nécessite l'autorisation d'écriture Workers",
+    "readOnly": "Lecture seule",
+    "source": {
+      "unavailable": "Cloudflare n'a pas répondu, la liste peut être incomplète.",
+      "forbidden": "Le jeton Cloudflare ne peut pas lire Workers et Pages.",
+      "notConnected": "Connectez Cloudflare pour voir Workers et Pages."
+    },
+    "workersTitle": "Workers",
+    "pagesTitle": "Pages",
+    "emptyWorkers": "Aucun Worker pour l'instant. Déployez-en un avec Wrangler et il apparaîtra ici.",
+    "emptyPages": "Aucun projet Pages pour l'instant.",
+    "deployments": "Déploiements",
+    "routes": "Routes",
+    "domains": "Domaines personnalisés",
+    "latest": "Dernier",
+    "noDeployments": "Aucun déploiement pour l'instant.",
+    "productionBranch": "Production : {{branch}}",
+    "env": {
+      "production": "Production",
+      "preview": "Aperçu"
+    },
+    "envLabel": "Environnement",
+    "status": {
+      "success": "Réussi",
+      "active": "Actif",
+      "failure": "Échec",
+      "failed": "Échec",
+      "canceled": "Annulé",
+      "building": "En construction",
+      "queued": "En attente",
+      "deploying": "Déploiement",
+      "initialize": "Démarrage"
+    },
+    "sheetDesc": "Les 50 derniers déploiements, du plus récent au plus ancien. Revenez à n'importe quel précédent.",
+    "active": "Actif",
+    "rollback": "Revenir",
+    "deploymentsError": "Impossible de charger les déploiements.",
+    "checking": "Vérification du retour arrière",
+    "plan": "Plan de retour arrière",
+    "critical": "Critique",
+    "from": "En ligne maintenant",
+    "to": "Revenir à",
+    "planBody": "{{name}} sert l'ancien déploiement dès la confirmation.",
+    "back": "Retour",
+    "rollbackConfirm": "Revenir maintenant",
+    "rolledBack": "Retour arrière effectué",
+    "err": {
+      "alreadyActive": "Ce déploiement est déjà celui en ligne.",
+      "gone": "Ce déploiement n'existe plus. Actualisez la liste.",
+      "server": "Cloudflare n'a pas pu terminer l'opération. Réessayez dans un instant."
     }
   }
 }

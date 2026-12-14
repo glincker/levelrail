@@ -90,7 +90,8 @@
     "activity": "Actividad",
     "certificates": "Certificados",
     "r2": "R2",
-    "access": "Access"
+    "access": "Access",
+    "workers": "Workers y Pages"
   },
   "tabsLabel": "Secciones de Cloudflare",
   "fixPermissions": "Corregir permisos",
@@ -913,6 +914,64 @@
       "deny": "Denegar",
       "bypass": "Omitir",
       "non_identity": "Sin inicio de sesión"
+    }
+  },
+  "workers": {
+    "unavailable": "Workers y Pages no están disponibles",
+    "unavailableBody": "Este servidor no ofrece Workers y Pages para la cuenta conectada.",
+    "noAccess": "No tienes acceso a Workers y Pages.",
+    "loadError": "No se pudieron cargar Workers y Pages.",
+    "retry": "Reintentar",
+    "needsGrant": "Requiere el permiso de escritura de Workers",
+    "readOnly": "Solo lectura",
+    "source": {
+      "unavailable": "Cloudflare no respondió, así que la lista puede estar incompleta.",
+      "forbidden": "El token de Cloudflare no puede leer Workers y Pages.",
+      "notConnected": "Conecta Cloudflare para ver Workers y Pages."
+    },
+    "workersTitle": "Workers",
+    "pagesTitle": "Pages",
+    "emptyWorkers": "Aún no hay Workers. Despliega uno con Wrangler y aparecerá aquí.",
+    "emptyPages": "Aún no hay proyectos de Pages.",
+    "deployments": "Despliegues",
+    "routes": "Rutas",
+    "domains": "Dominios personalizados",
+    "latest": "Último",
+    "noDeployments": "Aún no hay despliegues.",
+    "productionBranch": "Producción: {{branch}}",
+    "env": {
+      "production": "Producción",
+      "preview": "Vista previa"
+    },
+    "envLabel": "Entorno",
+    "status": {
+      "success": "Correcto",
+      "active": "Activo",
+      "failure": "Falló",
+      "failed": "Falló",
+      "canceled": "Cancelado",
+      "building": "Compilando",
+      "queued": "En cola",
+      "deploying": "Desplegando",
+      "initialize": "Iniciando"
+    },
+    "sheetDesc": "Los 50 despliegues más recientes, el más nuevo primero. Vuelve a cualquiera anterior.",
+    "active": "Activo",
+    "rollback": "Revertir",
+    "deploymentsError": "No se pudieron cargar los despliegues.",
+    "checking": "Comprobando la reversión",
+    "plan": "Plan de reversión",
+    "critical": "Crítico",
+    "from": "Actualmente en vivo",
+    "to": "Revertir a",
+    "planBody": "{{name}} sirve el despliegue anterior justo después de confirmar.",
+    "back": "Atrás",
+    "rollbackConfirm": "Revertir ahora",
+    "rolledBack": "Revertido",
+    "err": {
+      "alreadyActive": "Ese despliegue ya es el activo.",
+      "gone": "Ese despliegue ya no existe. Actualiza la lista.",
+      "server": "Cloudflare no pudo completarlo. Inténtalo de nuevo en un momento."
     }
   }
 }

@@ -90,7 +90,8 @@
     "activity": "Активность",
     "certificates": "Сертификаты",
     "r2": "R2",
-    "access": "Access"
+    "access": "Access",
+    "workers": "Workers и Pages"
   },
   "tabsLabel": "Разделы Cloudflare",
   "fixPermissions": "Исправить права",
@@ -913,6 +914,64 @@
       "deny": "Запретить",
       "bypass": "Обход",
       "non_identity": "Без входа"
+    }
+  },
+  "workers": {
+    "unavailable": "Workers и Pages недоступны",
+    "unavailableBody": "Этот сервер не поддерживает Workers и Pages для подключённой учётной записи.",
+    "noAccess": "У вас нет доступа к Workers и Pages.",
+    "loadError": "Не удалось загрузить Workers и Pages.",
+    "retry": "Повторить",
+    "needsGrant": "Нужно право записи Workers",
+    "readOnly": "Только чтение",
+    "source": {
+      "unavailable": "Cloudflare не ответил, список может быть неполным.",
+      "forbidden": "Токен Cloudflare не может читать Workers и Pages.",
+      "notConnected": "Подключите Cloudflare, чтобы увидеть Workers и Pages."
+    },
+    "workersTitle": "Workers",
+    "pagesTitle": "Pages",
+    "emptyWorkers": "Workers пока нет. Разверните его через Wrangler, и он появится здесь.",
+    "emptyPages": "Проектов Pages пока нет.",
+    "deployments": "Развёртывания",
+    "routes": "Маршруты",
+    "domains": "Свои домены",
+    "latest": "Последнее",
+    "noDeployments": "Развёртываний пока нет.",
+    "productionBranch": "Прод: {{branch}}",
+    "env": {
+      "production": "Продакшен",
+      "preview": "Предпросмотр"
+    },
+    "envLabel": "Окружение",
+    "status": {
+      "success": "Успех",
+      "active": "Активно",
+      "failure": "Ошибка",
+      "failed": "Ошибка",
+      "canceled": "Отменено",
+      "building": "Сборка",
+      "queued": "В очереди",
+      "deploying": "Развёртывание",
+      "initialize": "Запуск"
+    },
+    "sheetDesc": "Последние 50 развёртываний, сначала новые. Можно откатиться к любому из них.",
+    "active": "Текущее",
+    "rollback": "Откатить",
+    "deploymentsError": "Не удалось загрузить развёртывания.",
+    "checking": "Проверяем откат",
+    "plan": "План отката",
+    "critical": "Критично",
+    "from": "Сейчас в работе",
+    "to": "Откатить к",
+    "planBody": "После подтверждения {{name}} сразу отдаёт старое развёртывание.",
+    "back": "Назад",
+    "rollbackConfirm": "Откатить сейчас",
+    "rolledBack": "Откат выполнен",
+    "err": {
+      "alreadyActive": "Это развёртывание уже активно.",
+      "gone": "Этого развёртывания больше нет. Обновите список.",
+      "server": "Cloudflare не смог выполнить это. Повторите чуть позже."
     }
   }
 }

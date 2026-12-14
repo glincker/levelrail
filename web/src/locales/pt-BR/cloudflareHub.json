@@ -90,7 +90,8 @@
     "activity": "Atividade",
     "certificates": "Certificados",
     "r2": "R2",
-    "access": "Access"
+    "access": "Access",
+    "workers": "Workers e Pages"
   },
   "tabsLabel": "Seções da Cloudflare",
   "fixPermissions": "Corrigir permissões",
@@ -913,6 +914,64 @@
       "deny": "Negar",
       "bypass": "Ignorar",
       "non_identity": "Sem login"
+    }
+  },
+  "workers": {
+    "unavailable": "Workers e Pages não estão disponíveis",
+    "unavailableBody": "Este servidor não oferece Workers e Pages para a conta conectada.",
+    "noAccess": "Você não tem acesso a Workers e Pages.",
+    "loadError": "Não foi possível carregar Workers e Pages.",
+    "retry": "Tentar de novo",
+    "needsGrant": "Requer a permissão de escrita de Workers",
+    "readOnly": "Somente leitura",
+    "source": {
+      "unavailable": "O Cloudflare não respondeu, então a lista pode estar incompleta.",
+      "forbidden": "O token do Cloudflare não consegue ler Workers e Pages.",
+      "notConnected": "Conecte o Cloudflare para ver Workers e Pages."
+    },
+    "workersTitle": "Workers",
+    "pagesTitle": "Pages",
+    "emptyWorkers": "Nenhum Worker ainda. Implante um com o Wrangler e ele aparece aqui.",
+    "emptyPages": "Nenhum projeto do Pages ainda.",
+    "deployments": "Implantações",
+    "routes": "Rotas",
+    "domains": "Domínios personalizados",
+    "latest": "Mais recente",
+    "noDeployments": "Nenhuma implantação ainda.",
+    "productionBranch": "Produção: {{branch}}",
+    "env": {
+      "production": "Produção",
+      "preview": "Pré-visualização"
+    },
+    "envLabel": "Ambiente",
+    "status": {
+      "success": "Sucesso",
+      "active": "Ativo",
+      "failure": "Falhou",
+      "failed": "Falhou",
+      "canceled": "Cancelado",
+      "building": "Compilando",
+      "queued": "Na fila",
+      "deploying": "Implantando",
+      "initialize": "Iniciando"
+    },
+    "sheetDesc": "As 50 implantações mais recentes, da mais nova para a mais antiga. Volte para qualquer anterior.",
+    "active": "Ativo",
+    "rollback": "Reverter",
+    "deploymentsError": "Não foi possível carregar as implantações.",
+    "checking": "Verificando a reversão",
+    "plan": "Plano de reversão",
+    "critical": "Crítico",
+    "from": "No ar agora",
+    "to": "Reverter para",
+    "planBody": "{{name}} serve a implantação anterior logo após a confirmação.",
+    "back": "Voltar",
+    "rollbackConfirm": "Reverter agora",
+    "rolledBack": "Revertido",
+    "err": {
+      "alreadyActive": "Essa implantação já é a ativa.",
+      "gone": "Essa implantação não existe mais. Atualize a lista.",
+      "server": "O Cloudflare não conseguiu concluir. Tente de novo em instantes."
     }
   }
 }

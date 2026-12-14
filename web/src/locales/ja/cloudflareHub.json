@@ -90,7 +90,8 @@
     "activity": "アクティビティ",
     "certificates": "証明書",
     "r2": "R2",
-    "access": "Access"
+    "access": "Access",
+    "workers": "Workers と Pages"
   },
   "tabsLabel": "Cloudflare のセクション",
   "fixPermissions": "権限を修正",
@@ -913,6 +914,64 @@
       "deny": "拒否",
       "bypass": "バイパス",
       "non_identity": "ログインなし"
+    }
+  },
+  "workers": {
+    "unavailable": "Workers と Pages は利用できません",
+    "unavailableBody": "このサーバーでは、接続中のアカウントの Workers と Pages を利用できません。",
+    "noAccess": "Workers と Pages にアクセスする権限がありません。",
+    "loadError": "Workers と Pages を読み込めませんでした。",
+    "retry": "再試行",
+    "needsGrant": "Workers の書き込み権限が必要です",
+    "readOnly": "読み取り専用",
+    "source": {
+      "unavailable": "Cloudflare から応答がないため、一覧が不完全な可能性があります。",
+      "forbidden": "Cloudflare トークンでは Workers と Pages を読み取れません。",
+      "notConnected": "Workers と Pages を表示するには Cloudflare を接続してください。"
+    },
+    "workersTitle": "Workers",
+    "pagesTitle": "Pages",
+    "emptyWorkers": "Worker はまだありません。Wrangler でデプロイするとここに表示されます。",
+    "emptyPages": "Pages プロジェクトはまだありません。",
+    "deployments": "デプロイ",
+    "routes": "ルート",
+    "domains": "カスタムドメイン",
+    "latest": "最新",
+    "noDeployments": "デプロイはまだありません。",
+    "productionBranch": "本番: {{branch}}",
+    "env": {
+      "production": "本番",
+      "preview": "プレビュー"
+    },
+    "envLabel": "環境",
+    "status": {
+      "success": "成功",
+      "active": "有効",
+      "failure": "失敗",
+      "failed": "失敗",
+      "canceled": "キャンセル",
+      "building": "ビルド中",
+      "queued": "待機中",
+      "deploying": "デプロイ中",
+      "initialize": "開始中"
+    },
+    "sheetDesc": "最新 50 件のデプロイを新しい順に表示します。以前のどれにでもロールバックできます。",
+    "active": "現在",
+    "rollback": "ロールバック",
+    "deploymentsError": "デプロイを読み込めませんでした。",
+    "checking": "ロールバックを確認中",
+    "plan": "ロールバック計画",
+    "critical": "重要",
+    "from": "現在の公開",
+    "to": "戻す先",
+    "planBody": "確定するとすぐに {{name}} は古いデプロイを配信します。",
+    "back": "戻る",
+    "rollbackConfirm": "今すぐロールバック",
+    "rolledBack": "ロールバックしました",
+    "err": {
+      "alreadyActive": "そのデプロイはすでに公開中です。",
+      "gone": "そのデプロイはもう存在しません。一覧を更新してください。",
+      "server": "Cloudflare が処理を完了できませんでした。しばらくしてからもう一度お試しください。"
     }
   }
 }
