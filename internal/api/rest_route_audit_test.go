@@ -113,6 +113,12 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/cloudflare/activity/filters",
 		"DELETE /api/v1/cloudflare/activity/filters/{id}",
 	},
+	"personal preference": {
+		"POST /api/v1/me/quickstart/skip",
+		"POST /api/v1/me/quickstart/unskip",
+		"POST /api/v1/me/quickstart/dismiss",
+		"POST /api/v1/me/quickstart/reset",
+	},
 	"dry run of a bulk sleep or wake, persists nothing":                      {"POST /api/v1/sleep/bulk/plan"},
 	"retention preview, lists what a prune would delete and deletes nothing": {"POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview"},
 	"action link inspect, verifies a signed token and changes nothing":       {"POST /api/v1/apps/{name}/action-links/inspect"},

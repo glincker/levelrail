@@ -1464,6 +1464,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_K8S_STATUS_POLL_INTERVAL` | [`k8s.status_poll_interval`](/runtime-settings#experimental) | `10s` |
 | `APP_K8S_WORKLOADS_PAGE_SIZE` | [`k8s.workloads_page_size`](/runtime-settings#experimental) | `100` |
 | `APP_ONBOARDING_ENABLED` | [`onboarding.enabled`](/runtime-settings#experimental) | `true` |
+| `APP_ONBOARDING_QUICKSTART_SAMPLE_TEMPLATE` | [`onboarding.quickstart_sample_template`](/runtime-settings#experimental) | `mazanoke` |
 | `APP_ONBOARDING_RESTORE_REMINDER_DAYS` | [`onboarding.restore_reminder_days`](/runtime-settings#experimental) | `7` |
 | `APP_PROVIDER_POOL_ADOPTION_HISTORY` | [`provider_pool.adoption_history`](/runtime-settings#experimental) | `50` |
 | `APP_PROVIDER_POOL_CALL_TIMEOUT` | [`provider_pool.call_timeout`](/runtime-settings#experimental) | `20s` |

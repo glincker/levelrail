@@ -3220,6 +3220,11 @@ Routes that do not fit an existing group.
 | GET | /api/v1/cloudflare/zones/{zone_id}/security | Public | handleGetCloudflareSecurity |
 | PUT | /api/v1/cloudflare/zones/{zone_id}/security | Public | handlePutCloudflareSecurity |
 | GET | /api/v1/cloudflare/zones/{zone_id}/favicon | Public | handleGetCloudflareZoneFavicon |
+| GET | /api/v1/me/quickstart | Public | handleGetMeQuickstart |
+| POST | /api/v1/me/quickstart/skip | Public | handleSkipMeQuickstart |
+| POST | /api/v1/me/quickstart/unskip | Public | handleUnskipMeQuickstart |
+| POST | /api/v1/me/quickstart/dismiss | Public | handleDismissMeQuickstart |
+| POST | /api/v1/me/quickstart/reset | Public | handleResetMeQuickstart |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

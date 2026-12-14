@@ -143,6 +143,7 @@ func (rt *Router) Handler() http.Handler {
 	mcpHTTP := rt.registerMCPHTTPRoutes(mux)
 	rt.registerAccountSelfRoutes(mux)
 	rt.registerMeOnboardingRoutes(mux)
+	rt.registerMeQuickstartRoutes(mux)
 	rt.registerMePreferencesRoutes(mux)
 
 	h := rt.stackLockMiddleware(capturePatternMiddleware(mux))

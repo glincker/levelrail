@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2991 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2996 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2144,6 +2144,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handleDeleteMeUIMode", Description: ""},
 	{Method: "GET", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handleGetMeUIMode", Description: ""},
 	{Method: "PUT", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handlePutMeUIMode", Description: ""},
+	{Method: "GET", Path: "/api/v1/me/quickstart", Ability: "Public", Group: "Other", Handler: "handleGetMeQuickstart", Description: "Returns the caller's first-deploy checklist, derived from live state."},
+	{Method: "POST", Path: "/api/v1/me/quickstart/dismiss", Ability: "Public", Group: "Other", Handler: "handleDismissMeQuickstart", Description: "Hides the quickstart for the caller."},
+	{Method: "POST", Path: "/api/v1/me/quickstart/reset", Ability: "Public", Group: "Other", Handler: "handleResetMeQuickstart", Description: "Clears the caller's skips and dismissal."},
+	{Method: "POST", Path: "/api/v1/me/quickstart/skip", Ability: "Public", Group: "Other", Handler: "handleSkipMeQuickstart", Description: "Hides one step for the caller."},
+	{Method: "POST", Path: "/api/v1/me/quickstart/unskip", Ability: "Public", Group: "Other", Handler: "handleUnskipMeQuickstart", Description: "Brings a skipped step back."},
 	{Method: "GET", Path: "/api/v1/mesh", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetMeshStatus", Description: "Mesh status and key rotation, same AbilityRoot boundary: WireGuard peer/handshake data and a node's own key material are fleet infrastructure, not app-scoped, matching every other node route above."},
 	{Method: "GET", Path: "/api/v1/mesh/connectivity", Ability: "AbilityRoot", Group: "Other", Handler: "handleMeshConnectivity", Description: ""},
 	{Method: "GET", Path: "/api/v1/mesh/settings", Ability: "AbilityRead", Group: "Other", Handler: "handleGetMeshSettings", Description: ""},

@@ -437,6 +437,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSetup(prog, args[1:], stdout, stderr, lookupEnv)
 	case "me":
 		return runMe(prog, args[1:], stdout, stderr, lookupEnv)
+	case "quickstart":
+		return runQuickstart(prog, args[1:], stdout, stderr, lookupEnv)
 	case "onboarding":
 		return runOnboarding(prog, args[1:], stdout, stderr, lookupEnv)
 	case "proxy":
@@ -744,6 +746,7 @@ Usage:
   %[1]s setup status|next|skip|undo|reset [flags]             the Get started checklist: what is left before production
   %[1]s me appearance [get|set <file|->|reset] [flags]       your dashboard look, synced to your account (reset needs --yes)
   %[1]s onboarding status|skip|reset [flags]                  your first-run flow (reset needs --yes)
+  %[1]s quickstart [show|skip ID|unskip ID|dismiss|reset]     your first-deploy checklist
   %[1]s proxy [--domain D] [--verify] [flags]                 put the dashboard behind the proxy that owns ports 80 and 443
   %[1]s proxy setup|install|status|apply|verify|disable [flags] let this server manage its routes in that proxy (Traefik)
   %[1]s explain <kind[.field]>                                 document a resource kind or field from the embedded schema

@@ -1314,6 +1314,9 @@
         "maintenance_enabled": {
           "type": "boolean"
         },
+        "managed_by": {
+          "type": "string"
+        },
         "managed_by_stack": {
           "type": "string"
         },
@@ -1329,6 +1332,9 @@
         "service_name": {
           "type": "string"
         },
+        "source": {
+          "type": "string"
+        },
         "target": {
           "type": "string"
         },
@@ -1340,9 +1346,13 @@
         },
         "waf_enabled": {
           "type": "boolean"
+        },
+        "zone_id": {
+          "type": "string"
         }
       },
       "required": [
+        "source",
         "domain",
         "service_name",
         "waf_enabled",
