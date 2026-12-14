@@ -2,8 +2,10 @@ package api
 
 import (
 	"context"
+	"errors"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/models"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -148,5 +150,36 @@ func TestAttachmentsForPoliciesOneBatchedCall(t *testing.T) {
 	}
 	if ca.rowCalls != 0 || ca.batchCalls != 1 || len(got["p1"]) != 1 {
 		t.Fatalf("row %d batch %d got %v", ca.rowCalls, ca.batchCalls, got)
+	}
+}
+
+type countingModels struct {
+	ModelService
+	listCalls, getCalls int
+}
+
+func (c *countingModels) List(context.Context) ([]models.View, error) {
+	c.listCalls++
+	return []models.View{{Model: store.Model{Name: "a"}}, {Model: store.Model{Name: "b"}}, {Model: store.Model{Name: "c"}}}, nil
+}
+
+func (c *countingModels) Get(context.Context, string) (models.View, error) {
+	c.getCalls++
+	return models.View{}, nil
+}
+
+func TestModelViewsForOneBatchedCall(t *testing.T) {
+	cm := &countingModels{}
+	rt := &Router{models: cm}
+	atts := []store.AppModelAttachment{{ModelName: "a"}, {ModelName: "b"}, {ModelName: "c"}}
+	got, err := rt.modelViewsFor(context.Background(), atts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cm.getCalls != 0 || cm.listCalls != 1 || len(got) != 3 {
+		t.Fatalf("get %d list %d got %d", cm.getCalls, cm.listCalls, len(got))
+	}
+	if _, err := rt.modelViewsFor(context.Background(), append(atts, store.AppModelAttachment{ModelName: "z"})); !errors.Is(err, store.ErrModelNotFound) {
+		t.Fatalf("missing model error %v", err)
 	}
 }
