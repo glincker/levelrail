@@ -81,29 +81,31 @@ func cloudflareActivityStatus(err error) string {
 }
 
 // cloudflareAuditActivity reads one page of the account audit log; it never fails the feed.
-func (rt *Router) cloudflareAuditActivity(ctx context.Context, q cloudflareActivityQuery, want int) ([]cloudflareActivityItem, string) {
+func (rt *Router) cloudflareAuditActivity(ctx context.Context, q cloudflareActivityQuery, want int) (activityBatch, string) {
 	c, acct, status := rt.cloudflareActivityConsole(ctx)
 	if c == nil {
-		return nil, status
+		return activityBatch{}, status
 	}
 	since, until := q.window()
-	qs := url.Values{"direction": {"desc"}, "per_page": {strconv.Itoa(min(want, cloudflareAuditPageMax))}}
+	asked := min(want, cloudflareAuditPageMax)
+	qs := url.Values{"direction": {"desc"}, "per_page": {strconv.Itoa(asked)}}
 	if !since.IsZero() {
 		qs.Set("since", since.UTC().Format(time.RFC3339))
 	}
 	if !until.IsZero() {
-		qs.Set("before", until.UTC().Format(time.RFC3339))
+		// The API takes whole seconds, so round up and let keep drop the overlap.
+		qs.Set("before", until.UTC().Truncate(time.Second).Add(time.Second).Format(time.RFC3339))
 	}
 	var logs []cloudflareAuditLog
 	if err := c.Do(ctx, "GET", "/accounts/"+url.PathEscape(acct)+"/audit_logs", qs, nil, &logs); err != nil {
 		rt.logger.Warn("api: cloudflare audit log read failed", "error", err.Error())
-		return nil, cloudflareActivityStatus(err)
+		return activityBatch{}, cloudflareActivityStatus(err)
 	}
 	out := make([]cloudflareActivityItem, 0, len(logs))
 	for _, l := range logs {
 		out = append(out, cloudflareLogItem(l))
 	}
-	return out, "ok"
+	return activityBatch{items: out, asked: asked}, "ok"
 }
 
 // cloudflareAuditDetail fetches one Cloudflare log entry by its raw id.

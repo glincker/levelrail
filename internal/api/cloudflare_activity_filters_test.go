@@ -258,3 +258,63 @@ func TestCloudflareActivitySavedFilterOwnershipAndMax(t *testing.T) {
 		t.Fatalf("over the max: %d %s", over.Code, over.Body)
 	}
 }
+
+func TestCloudflareActivityInputChecks(t *testing.T) {
+	f, _ := newActivityFixture(t)
+	cases := map[string]string{
+		"control in zone":   "zone=a%0Ab",
+		"control in action": "action=x%00y",
+		"control in by":     "by=a%1Fb",
+		"since after until": "since=2030-01-02T00:00:00Z&until=2030-01-01T00:00:00Z",
+	}
+	for name, qs := range cases {
+		for _, base := range []string{"/api/v1/cloudflare/activity?", "/api/v1/cloudflare/activity/export?"} {
+			if rec := f.asRoot(t, http.MethodGet, base+qs, ""); rec.Code != http.StatusBadRequest {
+				t.Errorf("%s on %s: status %d, want 400", name, base, rec.Code)
+			}
+		}
+	}
+	body := `{"name":"n","query":{"zone":"z\u0007"}}`
+	if rec := f.asRoot(t, http.MethodPost, "/api/v1/cloudflare/activity/filters", body); rec.Code != http.StatusBadRequest {
+		t.Errorf("saved filter with control char: status %d, want 400", rec.Code)
+	}
+}
+
+func TestCloudflareActivityPageBoundaryCut(t *testing.T) {
+	f, _ := newActivityFixture(t)
+	ctx := t.Context()
+	// An old sync run must not slip into a page whose audit source was cut short by the batch size.
+	id, err := f.db.StartHubSyncRun(ctx, cloudflareScope(), "batch", "full", time.Now().UTC().Add(-time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := cloudflareActivityQuery{areas: map[string]bool{}, localOnly: true}
+	items, more, _ := f.rt.collectCloudflareActivity(ctx, q, 2)
+	if !more || len(items) != 2 {
+		t.Fatalf("more=%v items=%d, want more with the two newest audit rows", more, len(items))
+	}
+	for _, it := range items {
+		if it.ID == "s_"+id {
+			t.Fatalf("sync run %s listed before audit rows that were never fetched", it.ID)
+		}
+	}
+}
+
+func TestCloudflareActivityScanCeilingSetsCursor(t *testing.T) {
+	f, tok := newActivityFixture(t)
+	ctx := t.Context()
+	now := time.Now().UTC().Truncate(time.Second)
+	// More hidden-zone rows than one chunk, newest, then nothing the member may see until the cap.
+	for i := range cloudflareActivityListChunk + 50 {
+		e := store.AuditEntry{ID: fmt.Sprintf("hid_%04d", i), ActorType: "session", ActorName: "x", Ability: AbilityRoot, Method: "POST",
+			Path: "/api/v1/cloudflare/zones/" + activityOtherZone + "/dns", StatusCode: 200, ClientKind: "api", Action: "cloudflare.dns.update",
+			CreatedAt: store.FormatAuditTime(now.Add(time.Hour - time.Duration(i)*time.Millisecond))}
+		if err := f.db.SaveAuditEntry(ctx, e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	page := decodeActivityPage(t, f.asMember(http.MethodGet, "/api/v1/cloudflare/activity?limit=1", tok))
+	if page.NextCursor == nil {
+		t.Fatal("scan hit its ceiling but next_cursor is null, so the caller would stop early")
+	}
+}

@@ -15,6 +15,9 @@ type CloudflareActivityFilter struct {
 	Since, Until time.Time
 	// Actor is a case-insensitive substring of the actor name.
 	Actor string
+	// Action is a case-insensitive substring of the action. Zone is the zone id in the request path.
+	// Result is "ok" or "failed"; it is a superset prefilter and the caller still checks each row.
+	Action, Zone, Result string
 	// ActionLikes and PathLikes OR together to narrow by area; empty means every hub row.
 	ActionLikes, PathLikes []string
 	Limit                  int
@@ -39,6 +42,7 @@ func (db *DB) ListCloudflareAuditEntries(ctx context.Context, f CloudflareActivi
 		args = append(args, "%"+auditLikeEscaper.Replace(strings.ToLower(f.Actor))+"%")
 	}
 	conds, args = appendAreaLikes(conds, args, f)
+	conds, args = appendActivityNarrowing(conds, args, f)
 	q := auditSelectColumns + ` WHERE ` + strings.Join(conds, " AND ") + ` ORDER BY created_at DESC, id DESC LIMIT ?`
 	args = append(args, f.Limit)
 	rows, err := db.QueryContext(ctx, q, args...)
@@ -55,6 +59,28 @@ func (db *DB) ListCloudflareAuditEntries(ctx context.Context, f CloudflareActivi
 		out = append(out, e)
 	}
 	return out, rows.Err()
+}
+
+// appendActivityNarrowing adds the action, zone and result filters. Action-less rows are matched on
+// "method path" because that is the action the feed shows for them.
+func appendActivityNarrowing(conds []string, args []any, f CloudflareActivityFilter) ([]string, []any) {
+	if f.Action != "" {
+		like := "%" + auditLikeEscaper.Replace(strings.ToLower(f.Action)) + "%"
+		conds = append(conds, `(LOWER(action) LIKE ? ESCAPE '\' OR (action = '' AND LOWER(method || ' ' || path) LIKE ? ESCAPE '\'))`)
+		args = append(args, like, like)
+	}
+	if f.Zone != "" {
+		base := "/api/v1/cloudflare/zones/" + f.Zone
+		conds = append(conds, `(path = ? OR path LIKE ? ESCAPE '\')`)
+		args = append(args, base, auditLikeEscaper.Replace(base)+"/%")
+	}
+	switch f.Result {
+	case "ok":
+		conds = append(conds, "status_code < 400")
+	case "failed":
+		conds = append(conds, "(status_code >= 400 OR detail LIKE '%failed%')")
+	}
+	return conds, args
 }
 
 func appendAreaLikes(conds []string, args []any, f CloudflareActivityFilter) ([]string, []any) {

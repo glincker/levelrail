@@ -86,6 +86,9 @@ func validActivityFilter(in activityFilterInput) string {
 		if utf8.RuneCountInString(s) > activityFilterTextMax {
 			return "query values are too long"
 		}
+		if strings.ContainsFunc(s, unicode.IsControl) {
+			return "query values must not contain control characters"
+		}
 	}
 	if q.Result != "" && q.Result != "ok" && q.Result != "failed" && q.Result != "partial" {
 		return "result must be ok, failed or partial"

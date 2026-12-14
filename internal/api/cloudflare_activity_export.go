@@ -60,45 +60,53 @@ func (rt *Router) handleExportCloudflareActivity(w http.ResponseWriter, r *http.
 		q.by = ""
 	}
 	maxRows := rt.settingInt(ctx, runtimesettings.KeyCloudflareActivityExportMaxRows, 10000)
-	items, more, _ := rt.activityRows(ctx, q, v, maxRows+1)
-	if more {
-		items = items[:maxRows]
-		w.Header().Set("X-Levelrail-Truncated", "true")
-	}
 	h := w.Header()
 	h.Set("Content-Disposition", `attachment; filename="cloudflare-activity.`+q.format+`"`)
 	flusher, _ := w.(http.Flusher)
-	flush := func(i int) {
-		if flusher != nil && (i+1)%activityExportFlushEvery == 0 {
-			flusher.Flush()
-		}
-	}
+	var write func(it cloudflareActivityItem) error
+	finish := func() {}
 	if q.format == activityExportNDJSON {
 		h.Set("Content-Type", "application/x-ndjson; charset=utf-8")
 		enc := json.NewEncoder(w)
-		for i, it := range items {
-			if enc.Encode(activityExportRow{ID: it.ID, At: it.At, By: it.By, Action: it.Action, Target: it.Target, ZoneID: it.ZoneID, Result: it.Result}) != nil {
-				return
+		write = func(it cloudflareActivityItem) error {
+			return enc.Encode(activityExportRow{ID: it.ID, At: it.At, By: it.By, Action: it.Action, Target: it.Target, ZoneID: it.ZoneID, Result: it.Result})
+		}
+	} else {
+		h.Set("Content-Type", "text/csv; charset=utf-8")
+		cw := csv.NewWriter(w)
+		_ = cw.Write(activityCSVColumns)
+		write = func(it cloudflareActivityItem) error {
+			row := []string{it.ID, it.At, it.By, it.Action, it.Target, it.ZoneID, it.Result}
+			for j := range row {
+				row[j] = csvSafeCell(row[j])
 			}
-			flush(i)
+			return cw.Write(row)
 		}
-		return
+		finish = cw.Flush
 	}
-	h.Set("Content-Type", "text/csv; charset=utf-8")
-	cw := csv.NewWriter(w)
-	_ = cw.Write(activityCSVColumns)
-	for i, it := range items {
-		row := []string{it.ID, it.At, it.By, it.Action, it.Target, it.ZoneID, it.Result}
-		for j := range row {
-			row[j] = csvSafeCell(row[j])
+	// Rows stream out as each keyset chunk is read, so memory stays flat. The truncation header is a
+	// trailer because the cap is only known once the scan ends.
+	h.Set("Trailer", "X-Levelrail-Truncated")
+	written, failed := 0, false
+	res, stopped := rt.scanActivity(ctx, q, v, cloudflareActivityChunk, maxRows*cloudflareActivityScanFactor, func(it cloudflareActivityItem) bool {
+		if written >= maxRows {
+			return false
 		}
-		if cw.Write(row) != nil {
-			return
+		if write(it) != nil {
+			failed = true
+			return false
 		}
-		if (i+1)%activityExportFlushEvery == 0 {
-			cw.Flush()
-			flush(i)
+		written++
+		if written%activityExportFlushEvery == 0 {
+			finish()
+			if flusher != nil {
+				flusher.Flush()
+			}
 		}
+		return true
+	})
+	finish()
+	if !failed && (stopped || res.capped) {
+		h.Set("X-Levelrail-Truncated", "true")
 	}
-	cw.Flush()
 }

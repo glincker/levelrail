@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -20,6 +21,9 @@ const (
 	cloudflareActivityBadReq       = "invalid_request"
 	// cloudflareActivityScanFactor bounds how far past a page the filters may dig for matching rows.
 	cloudflareActivityScanFactor = 20
+	// cloudflareActivityChunk is the keyset chunk an export reads; a list page reads a smaller one.
+	cloudflareActivityChunk     = 1000
+	cloudflareActivityListChunk = 200
 )
 
 const (
@@ -129,6 +133,14 @@ func parseCloudflareActivityQuery(r *http.Request, pageMax int) (cloudflareActiv
 			*dst = t
 		}
 	}
+	if !q.since.IsZero() && !q.until.IsZero() && q.since.After(q.until) {
+		return q, "since must not be after until"
+	}
+	for _, s := range []string{q.zone, q.action, q.by} {
+		if strings.ContainsFunc(s, unicode.IsControl) {
+			return q, "zone, action and by must not contain control characters"
+		}
+	}
 	if s := v.Get("limit"); s != "" {
 		n, err := strconv.Atoi(s)
 		if err != nil || n < 1 {
@@ -199,6 +211,9 @@ func (q cloudflareActivityQuery) keep(it cloudflareActivityItem) bool {
 	if !q.cursorAt.IsZero() && !it.when.Before(q.cursorAt) && (!it.when.Equal(q.cursorAt) || it.ID >= q.cursorID) {
 		return false
 	}
+	if !q.until.IsZero() && !it.when.Before(q.until) {
+		return false
+	}
 	if len(q.areas) > 0 && !q.areas[it.Area] {
 		return false
 	}
@@ -239,7 +254,9 @@ func writeCloudflareActivityError(w http.ResponseWriter, status int, code, msg s
 // activityViewer is what one request may see: which zones are hidden and whether actor names show.
 type activityViewer struct {
 	hidden func(zone string) bool
-	showBy bool
+	// areaHidden is true for an area the caller is denied account wide.
+	areaHidden func(area string) bool
+	showBy     bool
 }
 
 // cloudflareActivityViewer resolves the caller's zone denials and edge.write standing, the same rule
@@ -254,12 +271,22 @@ func (rt *Router) cloudflareActivityViewer(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: cloudflare activity: resolve caller", err)
 		return activityViewer{}, false
 	}
-	return activityViewer{hidden: hidden, showBy: c.can(store.CloudflareActionEdgeWrite, store.CloudflareScope{Area: "edge"})}, true
+	areaHidden := func(string) bool { return false }
+	if ptype, pid, _, err := rt.callerPrincipal(r); err == nil {
+		if policies, err := rt.cloudflarePoliciesFor(r.Context(), ptype, pid); err == nil {
+			areaHidden = func(area string) bool {
+				res := store.CloudflareScope{Area: area}
+				matched, allowed := evaluatePolicies(policies, AbilityRead, cloudflareIAMResource(res), cloudflareIAMAncestors(res)...)
+				return matched && !allowed
+			}
+		}
+	}
+	return activityViewer{hidden: hidden, areaHidden: areaHidden, showBy: c.can(store.CloudflareActionEdgeWrite, store.CloudflareScope{Area: "edge"})}, true
 }
 
 // visible reports whether a row may reach this caller; a row with no zone is account wide.
 func (v activityViewer) visible(it cloudflareActivityItem) bool {
-	return it.ZoneID == "" || !v.hidden(it.ZoneID)
+	return (it.ZoneID == "" || !v.hidden(it.ZoneID)) && !v.areaHidden(it.Area)
 }
 
 func (v activityViewer) project(it cloudflareActivityItem) cloudflareActivityItem {
@@ -269,27 +296,56 @@ func (v activityViewer) project(it cloudflareActivityItem) cloudflareActivityIte
 	return it
 }
 
-// activityRows returns up to need visible, matching rows newest first and whether more follow. It
-// widens the source fetch when filters drop rows, within a fixed multiple of the page.
-func (rt *Router) activityRows(ctx context.Context, q cloudflareActivityQuery, v activityViewer, need int) ([]cloudflareActivityItem, bool, map[string]string) {
-	want, ceiling := need, need*cloudflareActivityScanFactor
+// activityScan is the outcome of one keyset scan over the feed.
+type activityScan struct {
+	// capped is true when the scan stopped at its row cap with sources still holding older rows.
+	capped  bool
+	last    cloudflareActivityItem
+	sources map[string]string
+}
+
+// scanActivity walks the feed newest first in keyset chunks, calling emit for each visible matching
+// row until emit returns false, the sources run dry or maxScan raw rows have been read.
+func (rt *Router) scanActivity(ctx context.Context, q cloudflareActivityQuery, v activityViewer, chunk, maxScan int, emit func(cloudflareActivityItem) bool) (res activityScan, stopped bool) {
+	scanned := 0
 	for {
-		// One spare row covers the cursor row the sources return again and keep drops.
-		raw, sources := rt.collectCloudflareActivity(ctx, q, want+1)
-		out := make([]cloudflareActivityItem, 0, min(len(raw), need))
+		raw, more, sources := rt.collectCloudflareActivity(ctx, q, chunk)
+		res.sources = sources
 		for _, it := range raw {
-			if q.match(it) && v.visible(it) {
-				out = append(out, v.project(it))
+			scanned++
+			res.last = it
+			if q.match(it) && v.visible(it) && !emit(v.project(it)) {
+				return res, true
 			}
 		}
-		if len(out) >= need || len(raw) < want || want >= ceiling {
-			if len(out) > need {
-				out = out[:need]
-			}
-			return out, len(out) == need, sources
+		if len(raw) == 0 || !more {
+			return res, false
 		}
-		want = min(want*4, ceiling)
+		if scanned >= maxScan {
+			res.capped = true
+			return res, false
+		}
+		q.cursorAt, q.cursorID = res.last.when, res.last.ID
 	}
+}
+
+// activityRows returns up to need visible, matching rows newest first. more is true when rows may
+// follow; next is the cursor row to resume from, which is the last scanned row when the scan cap hit.
+func (rt *Router) activityRows(ctx context.Context, q cloudflareActivityQuery, v activityViewer, need, chunk int) (items []cloudflareActivityItem, more bool, next cloudflareActivityItem, sources map[string]string) {
+	items = make([]cloudflareActivityItem, 0, need)
+	res, stopped := rt.scanActivity(ctx, q, v, max(need+1, chunk), need*cloudflareActivityScanFactor, func(it cloudflareActivityItem) bool {
+		items = append(items, it)
+		return len(items) <= need
+	})
+	switch {
+	case stopped:
+		// The row that overflowed the page only proves more exist.
+		items = items[:need]
+		return items, true, items[need-1], res.sources
+	case res.capped:
+		return items, true, res.last, res.sources
+	}
+	return items, false, cloudflareActivityItem{}, res.sources
 }
 
 func (rt *Router) activityPageMax(ctx context.Context) int {
@@ -309,19 +365,29 @@ func (rt *Router) handleListCloudflareActivity(w http.ResponseWriter, r *http.Re
 	if !v.showBy {
 		q.by = ""
 	}
-	items, more, sources := rt.activityRows(r.Context(), q, v, q.limit+1)
+	items, more, last, sources := rt.activityRows(r.Context(), q, v, q.limit, cloudflareActivityListChunk)
 	var next *string
 	if more {
-		items = items[:q.limit]
-		c := encodeCloudflareActivityCursor(items[len(items)-1])
+		c := encodeCloudflareActivityCursor(last)
 		next = &c
 	}
 	writeJSON(w, http.StatusOK, cloudflareActivityList{Items: items, NextCursor: next, Sources: sources})
 }
 
-// collectCloudflareActivity merges every wanted source newest first; a failing source only sets its status.
-func (rt *Router) collectCloudflareActivity(ctx context.Context, q cloudflareActivityQuery, want int) ([]cloudflareActivityItem, map[string]string) {
-	var all []cloudflareActivityItem
+// activityBatch is what one source returned and how many rows it was asked for; a batch that came back
+// full may hold older rows that were never fetched.
+type activityBatch struct {
+	items []cloudflareActivityItem
+	asked int
+}
+
+func (b activityBatch) full() bool { return b.asked > 0 && len(b.items) >= b.asked }
+
+// collectCloudflareActivity merges every wanted source newest first; a failing source only sets its
+// status. The merged list is cut at the newest oldest-row of any full source, so the caller's cursor
+// never moves past rows that were not fetched. more is true when any source may hold older rows.
+func (rt *Router) collectCloudflareActivity(ctx context.Context, q cloudflareActivityQuery, want int) ([]cloudflareActivityItem, bool, map[string]string) {
+	var batches []activityBatch
 	sources := map[string]string{"levelrail": "ok", "cloudflare": "ok"}
 	if q.wants(activityAreaDNS, activityAreaTunnels, activityAreaProtect, activityAreaSync, activityAreaOther) {
 		got, err := rt.localActivity(ctx, q, want)
@@ -329,7 +395,7 @@ func (rt *Router) collectCloudflareActivity(ctx context.Context, q cloudflareAct
 			rt.logger.Warn("api: cloudflare activity local read failed", "error", err.Error())
 			sources["levelrail"] = "unavailable"
 		}
-		all = append(all, got...)
+		batches = append(batches, got...)
 	}
 	switch {
 	case q.localOnly:
@@ -337,11 +403,30 @@ func (rt *Router) collectCloudflareActivity(ctx context.Context, q cloudflareAct
 	case q.wants(activityAreaCloudflare):
 		got, status := rt.cloudflareAuditActivity(ctx, q, want)
 		sources["cloudflare"] = status
-		all = append(all, got...)
+		batches = append(batches, got)
+	}
+	var all []cloudflareActivityItem
+	var boundary time.Time
+	more := false
+	for _, b := range batches {
+		all = append(all, b.items...)
+		if !b.full() {
+			continue
+		}
+		more = true
+		oldest := b.items[0].when
+		for _, it := range b.items {
+			if it.when.Before(oldest) {
+				oldest = it.when
+			}
+		}
+		if oldest.After(boundary) {
+			boundary = oldest
+		}
 	}
 	kept := all[:0]
 	for _, it := range all {
-		if q.keep(it) {
+		if (boundary.IsZero() || !it.when.Before(boundary)) && q.keep(it) {
 			kept = append(kept, it)
 		}
 	}
@@ -351,18 +436,18 @@ func (rt *Router) collectCloudflareActivity(ctx context.Context, q cloudflareAct
 		}
 		return kept[i].ID > kept[j].ID
 	})
-	return kept, sources
+	return kept, more, sources
 }
 
-func (rt *Router) localActivity(ctx context.Context, q cloudflareActivityQuery, want int) ([]cloudflareActivityItem, error) {
+func (rt *Router) localActivity(ctx context.Context, q cloudflareActivityQuery, want int) ([]activityBatch, error) {
 	db := rt.cloudflareActivityStore()
 	if db == nil {
 		return nil, fmt.Errorf("audit store cannot list cloudflare activity")
 	}
 	since, until := q.window()
-	var out []cloudflareActivityItem
+	var out []activityBatch
 	if q.wants(activityAreaDNS, activityAreaTunnels, activityAreaProtect, activityAreaSync, activityAreaOther) {
-		f := store.CloudflareActivityFilter{Since: since, Until: until, Actor: q.by, Limit: want}
+		f := store.CloudflareActivityFilter{Since: since, Until: until, Actor: q.by, Action: q.action, Zone: q.zone, Result: q.result, Limit: want}
 		if !q.wants(activityAreaOther) {
 			for area := range q.areas {
 				if p, ok := activityAreaPatterns[area]; ok {
@@ -374,18 +459,22 @@ func (rt *Router) localActivity(ctx context.Context, q cloudflareActivityQuery, 
 		if err != nil {
 			return nil, err
 		}
+		b := activityBatch{asked: want}
 		for _, e := range rows {
-			out = append(out, auditActivityItem(e))
+			b.items = append(b.items, auditActivityItem(e))
 		}
+		out = append(out, b)
 	}
-	if q.wants(activityAreaSync) {
+	if q.wants(activityAreaSync) && q.zone == "" {
 		runs, err := db.ListHubSyncRuns(ctx, cloudflareScope(), since, until, want)
 		if err != nil {
 			return out, err
 		}
+		b := activityBatch{asked: want}
 		for _, run := range runs {
-			out = append(out, syncActivityItem(run))
+			b.items = append(b.items, syncActivityItem(run))
 		}
+		out = append(out, b)
 	}
 	return out, nil
 }

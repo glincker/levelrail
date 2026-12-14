@@ -350,7 +350,7 @@ func firstHost(hosts []string, fallback string) string {
 // overviewActivity takes the newest local rows only: the overview must not wait on Cloudflare's audit log.
 func (rt *Router) overviewActivity(ctx context.Context, d *overviewData, degraded *bool) {
 	q := cloudflareActivityQuery{areas: map[string]bool{}, limit: overviewActivityFetch, localOnly: true}
-	items, sources := rt.collectCloudflareActivity(ctx, q, overviewActivityFetch)
+	items, _, sources := rt.collectCloudflareActivity(ctx, q, overviewActivityFetch)
 	if sources["levelrail"] != "ok" {
 		*degraded = true
 	}
