@@ -3098,6 +3098,9 @@ Routes that do not fit an existing group.
 | GET | /api/v1/start-order | AbilityRoot | handleGetStartOrder |
 | GET | /api/v1/fleet-audit | AbilityRead | handleGetFleetAudit |
 | GET | /api/v1/costs/export | AbilityRead | handleCostExport |
+| GET | /api/v1/images/protected-tags | AbilityRead | handleListImageProtectedTags |
+| POST | /api/v1/images/protected-tags | AbilityWrite | handleAddImageProtectedTag |
+| DELETE | /api/v1/images/protected-tags | AbilityWrite | handleDeleteImageProtectedTag |
 | GET | /api/v1/costs/anomalies | AbilityRead | handleCostAnomalies |
 | GET | /api/v1/secrets/expiring | AbilityRoot | handleListExpiringSecrets |
 | POST | /mcp | Public |  |

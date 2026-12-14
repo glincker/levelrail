@@ -20,6 +20,9 @@ Usage:
   levelrail-cli images health
   levelrail-cli images integrity [--repair]
   levelrail-cli images status <app>
+  levelrail-cli images protect list
+  levelrail-cli images protect add <tag-glob> [--scope global|app:<name>|repo:<glob>]
+  levelrail-cli images protect remove <tag-glob> [--scope S]
   levelrail-cli images retention get <app>
   levelrail-cli images retention set <app> --keep N [--dry-run]
 
@@ -34,6 +37,9 @@ rm removes the images you name and prune --unmanaged removes every image no
 app owns and no container uses. Both print the plan and stop unless you pass
 --yes; --dry-run never removes. Images a container, a live app or a rollback
 needs are refused one by one.
+protect lists, adds and removes tag globs (such as prod, v1.* or latest) that
+retention, scheduled prune and registry prune never remove. gc previews name
+each skipped image and the pattern that protects it.
 retention keeps the newest N successful deploy images of one app, from 2 to
 1000; 0 follows the global setting. set --dry-run lists what the next cleanup
 would remove (count, size and names) and saves nothing.

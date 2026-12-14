@@ -72,3 +72,24 @@ func TestRun_ImagesRm_PlanWithoutYes(t *testing.T) {
 		t.Errorf("rm --yes body = %+v", gotBody)
 	}
 }
+
+func TestRun_ImagesProtect_AddAndList(t *testing.T) {
+	var gotBody apiclient.ImageProtectedTag
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			_ = json.NewDecoder(r.Body).Decode(&gotBody)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(apiclient.ImageProtectedTagsResource{Rules: []apiclient.ImageProtectedTag{{Scope: "app:web", Pattern: "prod"}}})
+	}))
+	defer srv.Close()
+
+	runCLIExpectOK(t, []string{"images", "protect", "add", "prod", "--scope", "app:web", "--api-url", srv.URL})
+	if gotBody.Pattern != "prod" || gotBody.Scope != "app:web" {
+		t.Errorf("body = %+v", gotBody)
+	}
+	stdout, _ := runCLIExpectOK(t, []string{"images", "protect", "list", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "app:web") || !strings.Contains(stdout, "prod") {
+		t.Errorf("stdout = %q", stdout)
+	}
+}

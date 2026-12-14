@@ -24,6 +24,9 @@ func imagesUsage(prog string) string {
   %[1]s images health
   %[1]s images integrity [--repair]
   %[1]s images status <app>
+  %[1]s images protect list
+  %[1]s images protect add <tag-glob> [--scope global|app:<name>|repo:<glob>]
+  %[1]s images protect remove <tag-glob> [--scope S]
   %[1]s images retention get <app>
   %[1]s images retention set <app> --keep N [--dry-run]
 
@@ -38,6 +41,9 @@ rm removes the images you name and prune --unmanaged removes every image no
 app owns and no container uses. Both print the plan and stop unless you pass
 --yes; --dry-run never removes. Images a container, a live app or a rollback
 needs are refused one by one.
+protect lists, adds and removes tag globs (such as prod, v1.* or latest) that
+retention, scheduled prune and registry prune never remove. gc previews name
+each skipped image and the pattern that protects it.
 retention keeps the newest N successful deploy images of one app, from 2 to
 1000; 0 follows the global setting. set --dry-run lists what the next cleanup
 would remove (count, size and names) and saves nothing.
@@ -78,6 +84,8 @@ func runImages(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runImagesHealth(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status":
 		return runImagesStatus(prog, args[1:], stdout, stderr, lookupEnv)
+	case "protect":
+		return runImagesProtect(prog, args[1:], stdout, stderr, lookupEnv)
 	case "retention":
 		return runImagesRetention(prog, args[1:], stdout, stderr, lookupEnv)
 	}
@@ -223,6 +231,9 @@ func runImagesGC(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 					shared += e.SharedBytes
 				}
 				_, _ = fmt.Fprintf(stdout, "would remove %s %s (%s)\n", shortImageID(e.ID), strings.Join(e.Tags, ","), humanBytes(e.SizeBytes))
+			}
+			for _, sk := range res.Skipped {
+				_, _ = fmt.Fprintf(stdout, "skipped %s %s: %s\n", shortImageID(sk.ID), strings.Join(sk.Tags, ","), sk.Reason)
 			}
 			_, _ = fmt.Fprintf(stdout, "%d images, %s would be freed. Run with --apply to remove them.\n", len(res.Candidates), reclaimText(total, total+shared, sharers < 2))
 			return

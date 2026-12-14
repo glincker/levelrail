@@ -401,6 +401,10 @@ func (rt *Router) handlePreviewImageRetention(w http.ResponseWriter, r *http.Req
 	}
 	ret := rt.imageRetentionDefaults()
 	entries := imagelife.Build(records, apps, ret.KeepPerApp, time.Duration(ret.MinAgeHrs)*time.Hour, time.Now())
+	if err := rt.protectImageTags(ctx, entries); err != nil {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
 	removing := map[string]bool{}
 	for _, e := range retentionSafeRemovals(imagelife.PlanGC(entries).Remove) {
 		if !entryApps(e)[svc.Name] {

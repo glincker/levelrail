@@ -799,6 +799,7 @@ images.integrity_interval
 images.keep_per_app
 images.max_pull_mb
 images.outside_cleanup_scan
+images.protected_tags
 images.prune_schedule
 images.pull_concurrency
 images.remove_max_per_request
