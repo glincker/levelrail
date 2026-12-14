@@ -46,7 +46,7 @@ Each row says what Levelrail does today. Rows marked "not yet verified on a real
 | ISR and revalidation | Built in | Runs inside your app. The cache survives redeploys with a volume, and [Redis shared cache](/nextjs-shared-cache) keeps replicas in step. Scheduled revalidation outside the app is not yet offered |
 | Skew protection | Built in | The previous release is held for a grace window after a cutover. See [skew protection](/nextjs-skew-protection). Not yet verified on a real host |
 | Previews | Per pull request | Per pull request, torn down on close, with optional basic auth. See [Preview environments](/preview-environments) |
-| Rollback | Instant | Back to the pinned image of a past deploy, no rebuild. See [Roll back](/deploying-apps#roll-back) |
+| Rollback | Instant | Back to the pinned image of a past deploy, no rebuild. See [Roll back](/deploying-apps-deploy-and-roll-back#roll-back) |
 | Cost model | Usage and seat pricing | The software is free under Apache 2.0. You pay for the servers you run it on |
 
 ## Deploy a Next.js app in about 10 minutes
