@@ -186,6 +186,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithDoctorMinCPUCount(doctorMinCPUCount(logger)),
 		api.WithDoctorAgentAdvertise(agentAdvertiseHost(), ingressPortFromAddr(agentAddr())),
 		api.WithDoctorDiskIOWarnLatency(doctorDiskIOWarnLatency(logger)),
+		replicaPromoteOption(db, client, agentRegistry),
 		api.WithExecRuntime(func(nodeID string) (docker.Runtime, error) {
 			return execNodeTransport(client, agentRegistry, nodeID)
 		}),

@@ -799,3 +799,9 @@ func copyHealth(senderState, lagBytes, primaryLag, copyAge string, maxLag int) s
 	}
 	return r
 }
+
+// CopyContainerName is the container of a replica in a zone.
+func CopyContainerName(db, zone string) string { return namesForCopy(db, zone).container }
+
+// CopyDataVolumeName is the data volume of a replica in a zone.
+func CopyDataVolumeName(db, zone string) string { return namesForCopy(db, zone).data }

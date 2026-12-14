@@ -106,3 +106,44 @@ func TestDatabaseCopyMeshPortRelease(t *testing.T) {
 		}
 	}
 }
+
+func TestPromoteDatabaseCopySwapsWriter(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredDatabase(ctx, DesiredDatabase{Name: "orders", Engine: EnginePostgres, Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AddDatabaseCopy(ctx, "orders", "a", "node-b", "b"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.FenceDatabaseWriter(ctx, "orders", 7); !errors.Is(err, ErrDatabaseFenceMoved) {
+		t.Fatalf("fence with a stale epoch: %v", err)
+	}
+	epoch, err := db.FenceDatabaseWriter(ctx, "orders", 1)
+	if err != nil || epoch != 2 {
+		t.Fatalf("fence = %d, %v", epoch, err)
+	}
+	if f, _ := db.GetDatabaseFence(ctx, "orders"); f.PrimaryEpoch == f.Epoch {
+		t.Fatalf("a writer is still allowed after the bump: %+v", f)
+	}
+	if err := db.PromoteDatabaseCopy(ctx, "orders", "node-b", 1); !errors.Is(err, ErrDatabaseFenceMoved) {
+		t.Fatalf("promote with a stale epoch: %v", err)
+	}
+	if d, _ := db.GetDesiredDatabase(ctx, "orders"); d.NodeID == "node-b" {
+		t.Fatalf("a refused promotion moved the database")
+	}
+	if err := db.PromoteDatabaseCopy(ctx, "orders", "node-b", epoch); err != nil {
+		t.Fatal(err)
+	}
+	if d, _ := db.GetDesiredDatabase(ctx, "orders"); d == nil || d.NodeID != "node-b" {
+		t.Fatalf("desired database did not move: %+v", d)
+	}
+	f, err := db.GetDatabaseFence(ctx, "orders")
+	if err != nil || f.PrimaryNodeID != "node-b" || f.PrimaryEpoch != 2 || f.Epoch != 2 {
+		t.Fatalf("fence after promote = %+v, %v", f, err)
+	}
+	copies, _ := db.ListDatabaseCopies(ctx, "orders")
+	if len(copies) != 2 || copies[1].Role != DatabaseCopyReplica || copies[1].State != DatabaseCopyNeedsReseed {
+		t.Fatalf("copies = %+v", copies)
+	}
+}
