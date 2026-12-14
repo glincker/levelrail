@@ -112,6 +112,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: false,
   },
   {
+    id: 'oncall',
+    path: '/oncall',
+    area: 'apps',
+    titleKey: 'shell.nav.oncall',
+    icon: 'Bell',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+  },
+  {
     id: 'schedules',
     path: '/schedules',
     area: 'apps',

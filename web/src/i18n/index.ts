@@ -116,6 +116,7 @@ export const NAMESPACES = [
   'appLinks',
   'officeHours',
   'fleetAudit',
+  'oncall',
   'credentialBrokers',
   'domainMove',
   'ciChecks',

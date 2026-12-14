@@ -164,6 +164,7 @@
       "nav-storage": "Speicherbelegung Ihrer Nodes: Images, Container, Volumes und Build-Cache, mit Bereinigung.",
       "nav-resources": "Jede Ressource Ihrer Instanz in einer Liste.",
       "nav-fleet": "Apps auf riskante Einstellungen prüfen und die Startreihenfolge sehen.",
+      "nav-oncall": "Wer gerade Bereitschaft hat, Rotationen und Vertretungen.",
       "nav-resource-advisor": "Vorschläge zur richtigen Dimensionierung von CPU und Arbeitsspeicher.",
       "nav-network": "Topologie von Nodes, Apps und den Verbindungen dazwischen.",
       "nav-cdn": "Caches, Routing-Regeln und Weiterleitungen am Edge.",
