@@ -247,6 +247,7 @@ func (rt *Router) buildWorkersList(ctx context.Context, acct string) workersList
 		scripts, err := wc.Workers(ctx, rt.settingInt(ctx, runtimesettings.KeyCloudflareWorkersListMaxScripts, defaultWorkersListMaxScripts))
 		if err != nil {
 			wState = certSourceState(err)
+			rt.logger.Warn("api: cloudflare workers list failed", "error", err.Error())
 		}
 		for _, s := range scripts {
 			out.Workers = append(out.Workers, toCloudflareWorkerView(s))
@@ -256,6 +257,7 @@ func (rt *Router) buildWorkersList(ctx context.Context, acct string) workersList
 		projects, err := pc.Pages(ctx)
 		if err != nil {
 			pState = certSourceState(err)
+			rt.logger.Warn("api: cloudflare pages list failed", "error", err.Error())
 		}
 		for _, p := range projects {
 			out.Pages = append(out.Pages, toCloudflarePagesView(p))

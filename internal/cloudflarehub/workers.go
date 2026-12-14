@@ -7,11 +7,18 @@ import (
 	"net/url"
 	"regexp"
 	"sort"
+	"strconv"
 	"time"
 )
 
 // DeploymentListMax is how many deployments a list answers, newest first.
 const DeploymentListMax = 50
+
+// Page sizes the Pages API accepts; larger values answer 400 "Invalid list options".
+const (
+	pagesProjectsPerPage    = 10
+	pagesDeploymentsPerPage = 25
+)
 
 // ErrDeploymentNotFound means the named deployment is not one of the script or project.
 var ErrDeploymentNotFound = errors.New("no such deployment")
@@ -288,7 +295,8 @@ func (w *WorkersClient) Pages(ctx context.Context) ([]PagesProject, error) {
 	if err := w.check(); err != nil {
 		return nil, err
 	}
-	raw, err := ListAll[cfPagesProject](ctx, w.C, w.acct("/pages/projects"), nil)
+	// The Pages projects API rejects the shared per_page default with a 400.
+	raw, err := ListAll[cfPagesProject](ctx, w.C, w.acct("/pages/projects"), url.Values{"per_page": {strconv.Itoa(pagesProjectsPerPage)}})
 	if err != nil {
 		return nil, err
 	}
@@ -318,13 +326,21 @@ func (w *WorkersClient) PagesDeployments(ctx context.Context, project, env strin
 	if err != nil {
 		return nil, err
 	}
-	q := url.Values{"per_page": {"100"}}
+	q := url.Values{"per_page": {strconv.Itoa(pagesDeploymentsPerPage)}}
 	if env != "" {
 		q.Set("env", env)
 	}
 	var raw []cfPagesDeployment
-	if err := w.C.Do(ctx, http.MethodGet, w.acct("/pages/projects/"+url.PathEscape(project)+"/deployments"), q, nil, &raw); err != nil {
-		return nil, err
+	for page := 1; len(raw) < DeploymentListMax; page++ {
+		q.Set("page", strconv.Itoa(page))
+		var batch []cfPagesDeployment
+		if err := w.C.Do(ctx, http.MethodGet, w.acct("/pages/projects/"+url.PathEscape(project)+"/deployments"), q, nil, &batch); err != nil {
+			return nil, err
+		}
+		raw = append(raw, batch...)
+		if len(batch) < pagesDeploymentsPerPage {
+			break
+		}
 	}
 	sort.SliceStable(raw, func(i, j int) bool { return newerFirst(raw[i].CreatedOn, raw[j].CreatedOn) })
 	out := make([]PagesDeployment, 0, len(raw))

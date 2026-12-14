@@ -36,6 +36,30 @@ func TestWorkersStopsOnRateLimitedBindings(t *testing.T) {
 	}
 }
 
+func TestPagesListUsesAcceptedPageSize(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("per_page") != "10" {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = fmt.Fprint(w, `{"success":false,"errors":[{"code":8000024,"message":"Invalid list options provided."}]}`)
+			return
+		}
+		name := "p1"
+		if r.URL.Query().Get("page") == "2" {
+			name = "p2"
+		}
+		_, _ = fmt.Fprint(w, `{"success":true,"result":[{"name":"`+name+`"}],"result_info":{"total_pages":2}}`)
+	}))
+	defer srv.Close()
+	wc := &WorkersClient{C: NewConsole("tok").WithBase(srv.URL), AccountID: "acc"}
+	got, err := wc.Pages(context.Background())
+	if err != nil {
+		t.Fatalf("Pages: %v", err)
+	}
+	if len(got) != 2 {
+		t.Fatalf("got %d projects, want 2 across both pages", len(got))
+	}
+}
+
 func TestValidDeploymentID(t *testing.T) {
 	for id, want := range map[string]bool{
 		"3f2b8c1e-aaaa-4bbb-8ccc-0123456789ab": true,
