@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithQueryI18n } from '../../../test/renderWithQuery'
 import type { CloudflareHub } from '../../../queries/cloudflareHub'
+import type { ZoneSecurity } from '../../../queries/cloudflareSecurity'
 import { buildPatch } from '../security/securityModel'
 import SecurityTab from './SecurityTab'
 
@@ -24,7 +25,7 @@ const json = (body: unknown, status = 200) =>
     headers: { 'Content-Type': 'application/json' },
   })
 
-const live = {
+const live: ZoneSecurity = {
   ssl: 'strict',
   always_https: true,
   hsts: {
