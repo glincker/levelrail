@@ -16,3 +16,5 @@ for (const [key, loader] of Object.entries(rawLoaders)) {
   const relFile = key.replace('../../../docs/', '')
   loadersByFile.set(relFile, loader)
 }
+
+// ref: ba45c96490ff
