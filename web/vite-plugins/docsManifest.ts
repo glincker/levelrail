@@ -301,6 +301,51 @@ const RESOLVED_PATH_INDEX_ID = `\0${PATH_INDEX_ID}`
 // everywhere: HelpLink/AppSidebar import the tiny path-index eagerly,
 // while /help's own routes load the full manifest through a dynamic
 // import, keeping it out of the always-loaded main bundle.
+const MAX_SHARED = 35
+const DICT_BASE = 128
+const MIN_TOKEN_USES = 3
+
+// Sorted paths stored as shared-prefix length plus a tail whose repeated words
+// become one char each, so the eager chunk grows slowly with the docs.
+export function encodePathIndex(paths: string[]): string {
+  let prev = ''
+  const rows = [...paths].sort().map((p) => {
+    let n = 0
+    while (
+      n < MAX_SHARED &&
+      n < prev.length &&
+      n < p.length &&
+      prev[n] === p[n]
+    )
+      n++
+    prev = p
+    return { n, tail: p.slice(n) }
+  })
+  const uses = new Map<string, number>()
+  for (const r of rows) {
+    for (const w of r.tail.split(/(?=[/-])/))
+      uses.set(w, (uses.get(w) ?? 0) + 1)
+  }
+  const dict = [...uses]
+    .filter(([w, c]) => w.length > 2 && c >= MIN_TOKEN_USES)
+    .sort((x, y) => y[1] * y[0].length - x[1] * x[0].length)
+    .map(([w]) => w)
+  const code = new Map(
+    dict.map((w, i) => [w, String.fromCharCode(DICT_BASE + i)]),
+  )
+  const lines = rows.map(
+    (r) =>
+      r.n.toString(36) +
+      r.tail
+        .split(/(?=[/-])/)
+        .map((w) => code.get(w) ?? w)
+        .join(''),
+  )
+  const d = JSON.stringify(dict)
+  const body = JSON.stringify(lines.join('\n'))
+  return `const d=${d};let p='';export default new Set(${body}.split('\\n').map((l)=>(p=p.slice(0,parseInt(l[0],36))+l.slice(1).replace(/[\\u0080-\\uffff]/g,(c)=>d[c.charCodeAt(0)-${DICT_BASE}]))))`
+}
+
 export function docsManifestPlugin(): Plugin {
   return {
     name: 'docs-manifest',
@@ -329,7 +374,7 @@ export function docsManifestPlugin(): Plugin {
       }
       if (id === RESOLVED_PATH_INDEX_ID) {
         const manifest = buildDocsManifest()
-        return `export default new Set(${JSON.stringify(Object.keys(manifest.pages))})`
+        return encodePathIndex(Object.keys(manifest.pages))
       }
       return undefined
     },
