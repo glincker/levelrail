@@ -459,6 +459,7 @@
     "actor": "Actor",
     "from": "From",
     "to": "To",
+    "rangeInvalid": "The start must be before the end.",
     "truncated": "Export was cut at the row limit. Narrow the filters for the rest.",
     "loadMore": "Load more",
     "loadError": "Could not load activity",
@@ -1214,7 +1215,7 @@
     "minTotal": "Alert at drift of",
     "critical": "Critical kinds",
     "cooldown": "Cooldown (minutes)",
-    "routes": "Alert routes",
+    "routes": "Event webhooks",
     "kind": {
       "dns": "DNS",
       "tunnel": "Tunnels",

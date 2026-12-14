@@ -103,7 +103,7 @@ export function DriftAlertsRow() {
         </>
       ) : null}
       <Link
-        to="/alerts"
+        to="/settings/event-webhooks"
         className="ml-auto text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
       >
         {t('driftAlerts.routes')}

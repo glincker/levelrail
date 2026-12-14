@@ -12,6 +12,7 @@ import { sinceForRange } from '../../../queries/auditLog'
 import {
   ACTIVITY_AREAS,
   exportActivity,
+  isRangeInverted,
   isActivityAbsent,
   useActivityLimits,
   useCloudflareActivity,
@@ -133,7 +134,8 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
     since: range === 'custom' ? toIso(from) : since,
     until: range === 'custom' ? toIso(to) : undefined,
   }
-  const q = useCloudflareActivity(filter, pageMax)
+  const rangeInvalid = isRangeInverted(filter)
+  const q = useCloudflareActivity(filter, pageMax, !rangeInvalid)
   const rows = useMemo(
     () => q.data?.pages.flatMap((p) => p.items) ?? [],
     [q.data],
@@ -145,6 +147,7 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
       : ''
   const [exporting, setExporting] = useState(false)
   const runExport = (format: ExportFormat) => {
+    if (rangeInvalid) return
     setExporting(true)
     exportActivity(filter, format)
       .then(({ blob, truncated }) => {
@@ -279,6 +282,11 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
           </>
         ) : null}
       </div>
+      {rangeInvalid ? (
+        <p role="alert" className="text-xs text-tone-danger-fg">
+          {t('activity.rangeInvalid')}
+        </p>
+      ) : null}
       {cfNote ? (
         <p className="text-xs text-muted-foreground">
           {t(`activity.cfNote.${cfNote}`, {
@@ -286,7 +294,7 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
           })}
         </p>
       ) : null}
-      {q.isPending ? (
+      {rangeInvalid ? null : q.isPending ? (
         <TableSkeleton columnCount={3} />
       ) : q.isError ? (
         <EmptyState

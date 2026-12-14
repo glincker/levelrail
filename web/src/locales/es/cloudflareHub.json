@@ -459,6 +459,7 @@
     "actor": "Autor",
     "from": "Desde",
     "to": "Hasta",
+    "rangeInvalid": "El inicio debe ser anterior al fin.",
     "truncated": "La exportación se cortó en el límite de filas. Acota los filtros para ver el resto.",
     "loadMore": "Cargar más",
     "loadError": "No se pudo cargar la actividad",
@@ -1214,7 +1215,7 @@
     "minTotal": "Avisar con una deriva de",
     "critical": "Tipos críticos",
     "cooldown": "Espera entre avisos (minutos)",
-    "routes": "Rutas de alerta",
+    "routes": "Webhooks de eventos",
     "kind": {
       "dns": "DNS",
       "tunnel": "Túneles",

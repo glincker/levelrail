@@ -459,6 +459,7 @@
     "actor": "Akteur",
     "from": "Von",
     "to": "Bis",
+    "rangeInvalid": "Der Beginn muss vor dem Ende liegen.",
     "truncated": "Der Export wurde am Zeilenlimit abgeschnitten. Grenze die Filter ein, um den Rest zu sehen.",
     "loadMore": "Mehr laden",
     "loadError": "Aktivität konnte nicht geladen werden",
@@ -1214,7 +1215,7 @@
     "minTotal": "Warnen ab Drift von",
     "critical": "Kritische Arten",
     "cooldown": "Abkühlzeit (Minuten)",
-    "routes": "Alarmrouten",
+    "routes": "Event-Webhooks",
     "kind": {
       "dns": "DNS",
       "tunnel": "Tunnel",

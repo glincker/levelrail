@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest'
-import { normalizeActivityItem } from './cloudflareActivity'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  activityParams,
+  exportActivity,
+  isRangeInverted,
+  normalizeActivityItem,
+} from './cloudflareActivity'
 
 const base = {
   id: 'a1',
@@ -14,14 +19,38 @@ describe('normalizeActivityItem', () => {
     expect(item.actor.name).toBe('ana')
     expect(item.status).toBe('failed')
   })
+})
 
-  it('reads the shipped shape (actor.name, status)', () => {
-    const item = normalizeActivityItem({
-      ...base,
-      actor: { name: 'bo', kind: 'user' },
-      status: 'partial',
-    })
-    expect(item.actor).toEqual({ name: 'bo', kind: 'user' })
-    expect(item.status).toBe('partial')
+describe('export truncation', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const run = async (headers: Record<string, string>) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(new Response('a,b', { status: 200, headers })),
+      ),
+    )
+    return exportActivity({ areas: [], actor: '' }, 'csv')
+  }
+
+  it('is truncated only when the flag is present', async () => {
+    expect((await run({ 'X-Levelrail-Truncated': 'true' })).truncated).toBe(
+      true,
+    )
+    expect((await run({})).truncated).toBe(false)
+  })
+})
+
+describe('filter validation', () => {
+  it('flags an inverted range and strips control characters', () => {
+    expect(
+      isRangeInverted({
+        since: '2026-12-02T00:00:00Z',
+        until: '2026-12-01T00:00:00Z',
+      }),
+    ).toBe(true)
+    expect(isRangeInverted({ since: '2026-12-01T00:00:00Z' })).toBe(false)
+    const p = activityParams({ areas: [], actor: '', by: 'a\u0007n\na' })
+    expect(p.get('by')).toBe('ana')
   })
 })

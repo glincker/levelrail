@@ -42,15 +42,12 @@ type RawActivityItem = Partial<ActivityItem> & {
   result?: ActivityItem['status']
 }
 
-// Old names (actor.name, status) drop once the backend matches the contract (by, result).
+// The API sends by and result only; the item keeps its actor and status shape for the views.
 export function normalizeActivityItem(raw: RawActivityItem): ActivityItem {
   return {
     ...(raw as ActivityItem),
-    actor: {
-      name: raw.by ?? raw.actor?.name ?? '',
-      kind: raw.actor?.kind ?? '',
-    },
-    status: raw.result ?? raw.status ?? 'ok',
+    actor: { name: raw.by ?? '', kind: raw.actor?.kind ?? '' },
+    status: raw.result ?? 'ok',
   }
 }
 
@@ -90,6 +87,18 @@ export const cloudflareActivityKeys = {
     [...cloudflareActivityKeys.all, 'detail', id] as const,
 }
 
+// Control characters are rejected by the API, so text filters are cleaned before sending.
+export function cleanFilterText(v: string): string {
+  // eslint-disable-next-line no-control-regex
+  return v.replace(/[\u0000-\u001f\u007f]/g, '').trim()
+}
+
+/** True when both bounds are set and the range runs backwards (the API answers 400). */
+export function isRangeInverted(f: Pick<ActivityFilter, 'since' | 'until'>) {
+  if (!f.since || !f.until) return false
+  return Date.parse(f.since) > Date.parse(f.until)
+}
+
 export function activityParams(
   f: ActivityFilter,
   cursor?: string,
@@ -97,11 +106,11 @@ export function activityParams(
 ): URLSearchParams {
   const p = new URLSearchParams()
   if (f.areas.length > 0) p.set('area', f.areas.join(','))
-  const actor = f.actor.trim()
+  const actor = cleanFilterText(f.actor)
   if (actor) p.set('actor', actor)
-  if (f.zone) p.set('zone', f.zone)
-  if (f.action) p.set('action', f.action)
-  if (f.by?.trim()) p.set('by', f.by.trim())
+  if (f.zone) p.set('zone', cleanFilterText(f.zone))
+  if (f.action) p.set('action', cleanFilterText(f.action))
+  if (f.by && cleanFilterText(f.by)) p.set('by', cleanFilterText(f.by))
   if (f.result) p.set('result', f.result)
   if (f.since) p.set('since', f.since)
   if (f.until) p.set('until', f.until)
@@ -159,10 +168,12 @@ export function useActivityLimits() {
 export function useCloudflareActivity(
   f: ActivityFilter,
   pageMax: number = ACTIVITY_PAGE,
+  enabled = true,
 ) {
   const limit = Math.min(ACTIVITY_PAGE, pageMax)
   return useInfiniteQuery({
     queryKey: [...cloudflareActivityKeys.list(f), limit],
+    enabled,
     initialPageParam: '',
     queryFn: ({ pageParam }) => fetchPage(f, limit, pageParam || undefined),
     getNextPageParam: (last) => last.next_cursor || undefined,
@@ -185,7 +196,8 @@ export function useActivityDetail(id: string) {
   })
 }
 
-// Streams from the export route; the server caps rows and flags a cut one.
+// The server flags a cut export in the X-Levelrail-Truncated trailer. fetch cannot read
+// trailers in most browsers, so a missing value means not truncated (a proxy may fold it into headers).
 export async function exportActivity(
   f: ActivityFilter,
   format: ExportFormat,

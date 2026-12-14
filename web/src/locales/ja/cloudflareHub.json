@@ -459,6 +459,7 @@
     "actor": "実行者",
     "from": "開始",
     "to": "終了",
+    "rangeInvalid": "開始は終了より前にしてください。",
     "truncated": "書き出しが行数の上限で途切れました。残りはフィルターを絞って確認してください。",
     "loadMore": "さらに読み込む",
     "loadError": "アクティビティを読み込めませんでした",
@@ -1214,7 +1215,7 @@
     "minTotal": "通知するドリフト件数",
     "critical": "重大な種類",
     "cooldown": "再通知の間隔(分)",
-    "routes": "通知ルート",
+    "routes": "イベント Webhook",
     "kind": {
       "dns": "DNS",
       "tunnel": "トンネル",

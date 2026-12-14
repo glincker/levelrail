@@ -459,6 +459,7 @@
     "actor": "操作者",
     "from": "开始",
     "to": "结束",
+    "rangeInvalid": "开始时间必须早于结束时间。",
     "truncated": "导出在行数上限处被截断。缩小筛选范围以查看其余内容。",
     "loadMore": "加载更多",
     "loadError": "无法加载活动",
@@ -1214,7 +1215,7 @@
     "minTotal": "漂移达到多少时告警",
     "critical": "严重类型",
     "cooldown": "冷却时间(分钟)",
-    "routes": "告警路由",
+    "routes": "事件 Webhook",
     "kind": {
       "dns": "DNS",
       "tunnel": "隧道",

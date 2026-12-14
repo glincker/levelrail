@@ -58,10 +58,9 @@ describe('DriftAlertsRow', () => {
     renderWithQueryI18n(<DriftAlertsRow />)
     expect(await screen.findByRole('switch')).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Critical kinds' })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Alert routes' })).toHaveAttribute(
-      'href',
-      '/alerts',
-    )
+    expect(
+      screen.getByRole('link', { name: 'Event webhooks' }),
+    ).toHaveAttribute('href', '/settings/event-webhooks')
   })
 
   it('saves a kind toggle and a stepper change live', async () => {
