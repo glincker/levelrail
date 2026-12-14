@@ -313,7 +313,7 @@ function RichSheetContent({
           <div
             data-slot="sheet-controls"
             className={cn(
-              'absolute top-0 right-0 z-30 flex items-center gap-0.5 rounded-tr-[inherit] rounded-bl-2xl bg-muted p-1.5 pr-2 pl-2 shadow-[-1px_1px_0_0_var(--glinr-sheet-notch-ring,oklch(1_0_0/0.06))]',
+              'absolute top-0 right-0 z-30 flex items-center gap-0.5 rounded-tr-[inherit] rounded-bl-2xl bg-muted p-1.5 pr-2 pl-2 shadow-[-1px_1px_0_0_oklch(1_0_0/0.06)]',
             )}
           >
             <PillButton label={t('sheet.minimize')} onClick={minimize}>
