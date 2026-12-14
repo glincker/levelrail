@@ -49,6 +49,9 @@ function json(body: unknown, status = 200) {
 
 function stubFetch(createStatus: number) {
   const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+    if (url.endsWith('/settings/ingress')) {
+      return Promise.resolve(json({ acme_enabled: false, hsts_enabled: false }))
+    }
     if (url.includes('/settings/ingress/https')) {
       return Promise.resolve(
         json({
