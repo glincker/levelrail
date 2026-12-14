@@ -583,6 +583,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runAI(prog, args[1:], stdout, stderr, lookupEnv)
 	case "environments":
 		return runEnvironments(prog, args[1:], stdout, stderr, lookupEnv)
+	case "summary", "catalog", "limits", "policy-tools", "mailtools":
+		return runParityWave1(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprint(stderr, unknownErrorBlock(stderr, prog, nil, args))
 		return exitUsage
@@ -725,6 +727,11 @@ Usage:
   %[1]s diagnose <app|database|domain|node> <name> [flags]    why isn't this running: ranked causes, evidence and next actions
   %[1]s attention [flags]                                     everything failing right now: apps, nodes, certificates, doctor checks
   %[1]s tui [--read-only] [flags]                             interactive terminal UI: apps, databases, deploys, logs, restart
+  %[1]s summary <area>               read-only roll-ups: backups, security, usage, slo, cloud, sleep and more
+  %[1]s catalog <list>               built-in templates, presets, schemas and field descriptors
+  %[1]s limits <kind>-show|set|clear <id>  resource limits per environment, project or team
+  %[1]s policy-tools validate|preview|match|versions|render   check access policies before attaching
+  %[1]s mailtools <subcommand>       mail template history, test sends, system email keys
   %[1]s advisor findings|summary|apply|dismiss|snooze [flags]  resource advice (beta): limits, idle apps, database tuning
   %[1]s resources list|tag|untag|views [flags]                 every app, database, node, domain, bucket and network in one list, tags, bulk tag with --dry-run, saved views
   %[1]s supply-chain gate show|set open|closed [flags]         scan gate behaviour when a scan fails

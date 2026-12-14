@@ -9,6 +9,11 @@ type Node struct {
 
 // Tree nests every CLI verb by hand; dispatched_gen.go lists the verbs and the CLI drift test compares both.
 var Tree = map[string]*Node{
+	"summary":          nil,
+	"catalog":          nil,
+	"limits":           nil,
+	"policy-tools":     nil,
+	"mailtools":        nil,
 	"deploy":           nil,
 	"docs":             nil,
 	"schema":           nil,
