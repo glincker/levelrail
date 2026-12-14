@@ -68,6 +68,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "image_import_busy", Source: "api", Why: "", Fix: ""},
 	{Code: "image_invalid", Source: "api", Why: "", Fix: ""},
 	{Code: "image_pull_failed", Source: "deploy", Why: "The image could not be pulled: it does not exist, the tag is wrong, or the registry denied access.", Fix: "Check the image name and tag, and add or refresh the registry credential if the registry is private."},
+	{Code: "image_signature_invalid", Source: "deploy", Why: "The project enforces image signatures and this image has no valid signature from a trusted key, so the deploy stopped before any container changed.", Fix: "Run levelrail-cli apps projects image-signing verify to see the reason, then sign the image with a trusted key or add the signing public key to the project policy. See docs/image-signing.md."},
 	{Code: "image_too_large", Source: "api", Why: "", Fix: ""},
 	{Code: "image_unsupported_type", Source: "api", Why: "", Fix: ""},
 	{Code: "image_url_blocked", Source: "api", Why: "", Fix: ""},
