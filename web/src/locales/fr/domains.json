@@ -1,0 +1,1932 @@
+{
+  "readOnlyNotice": "Vous avez un accès en lecture seule. Demandez à un administrateur l'accès au déploiement pour modifier ces paramètres.",
+  "authGate": {
+    "badgeOn": "Contrôle d'accès actif",
+    "badgeOff": "Aucun contrôle d'accès",
+    "setUp": "Ajouter un contrôle d'accès",
+    "manage": "Gérer",
+    "hide": "Masquer",
+    "description": "Chaque requête est d'abord vérifiée par votre service d'authentification. Une réponse 2xx la laisse passer ; toute autre réponse (comme une redirection vers votre page de connexion) est renvoyée telle quelle au visiteur. Les copies des en-têtes ci-dessous envoyées par le visiteur sont toujours supprimées, afin qu'elles ne puissent pas être falsifiées.",
+    "enabled": "Contrôle activé",
+    "urlLabel": "URL du service d'authentification",
+    "urlHelp": "http ou https, sans nom d'utilisateur ni mot de passe. Les adresses internes sont acceptées.",
+    "checkPathLabel": "Chemin de vérification",
+    "copyHeadersLabel": "En-têtes à transmettre à l'application",
+    "copyHeadersHelp": "Séparés par des virgules, 16 au maximum. Copiés depuis la réponse d'authentification uniquement si elle renvoie 2xx.",
+    "timeoutLabel": "Délai d'attente en secondes",
+    "timeoutHelp": "Laissez vide pour utiliser la valeur par défaut du serveur ({{seconds}} s). Si le service d'authentification est indisponible ou trop lent, les visiteurs reçoivent une erreur, jamais l'application.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "remove": "Supprimer le contrôle d'accès",
+    "removing": "Suppression...",
+    "errors": {
+      "urlRequired": "Saisissez l'URL de votre service d'authentification.",
+      "timeout": "Le délai d'attente doit être un nombre entier de secondes."
+    },
+    "providerLabel": "Qui vérifie les visiteurs",
+    "providerExternal": "Mon service d'authentification",
+    "providerBuiltin": "Connexion {{name}}",
+    "builtinHelp": "Les visiteurs se connectent avec leur compte {{name}} (y compris les clés d'accès et la double authentification), et seules les personnes ci-dessous peuvent passer. L'application reçoit X-User, X-Email et X-Name.",
+    "builtinUnavailable": "Définissez d'abord le domaine principal de la plateforme : les visiteurs sont redirigés vers le tableau de bord pour se connecter.",
+    "allowLabel": "Personnes autorisées",
+    "allowHelp": "Utilisateurs par e-mail, équipes ou rôles par nom.",
+    "allowEmpty": "Personne ne peut entrer tant que vous n'avez pas ajouté au moins un utilisateur, une équipe ou un rôle.",
+    "allowKindLabel": "Type de règle",
+    "allowKind": {
+      "user": "Utilisateur",
+      "team": "Équipe",
+      "role": "Rôle"
+    },
+    "allowPlaceholder": {
+      "user": "personne@exemple.com",
+      "team": "Nom de l'équipe",
+      "role": "Nom du rôle"
+    },
+    "allowAdd": "Ajouter",
+    "allowRemove": "Supprimer {{label}}",
+    "liveSessions_one": "{{count}} visiteur connecté",
+    "liveSessions_other": "{{count}} visiteurs connectés",
+    "revokeSessions": "Déconnecter tous les visiteurs",
+    "revoking": "Déconnexion...",
+    "revoked": "{{count}} visiteurs déconnectés.",
+    "extraHeadersLabel": "En-têtes supplémentaires à transmettre à l'application",
+    "accessLog": {
+      "title": "Journal d'accès",
+      "show": "Afficher le journal d'accès",
+      "hide": "Masquer le journal d'accès",
+      "rangeLabel": "Période",
+      "range": {
+        "1h": "Dernière heure",
+        "24h": "Dernières 24 heures",
+        "7d": "7 derniers jours"
+      },
+      "empty": "Aucune activité de connexion sur cette période.",
+      "loadError": "Impossible de charger le journal d'accès.",
+      "anonymous": "Non connecté",
+      "columns": {
+        "time": "Heure",
+        "user": "Utilisateur",
+        "decision": "Décision",
+        "reason": "Motif",
+        "ip": "IP",
+        "count": "Requêtes"
+      },
+      "decision": {
+        "allowed": "Autorisé",
+        "denied": "Refusé",
+        "login_redirect": "Redirigé vers la connexion",
+        "token_issued": "Lien de connexion émis",
+        "token_exchange": "Connecté",
+        "session_revoked": "Session terminée"
+      }
+    }
+  },
+  "wizard": {
+    "open": "Configuration guidée",
+    "close": "Fermer le guide",
+    "title": "Ajouter un domaine, étape par étape",
+    "description": "Pointez un domaine vers cette application et obtenez un certificat de confiance. Chaque étape vérifie l'état réel, et rien n'est enregistré avant la dernière.",
+    "step": {
+      "domain": "Domaine",
+      "dns": "Enregistrement DNS",
+      "port": "Port du conteneur",
+      "certificate": "Certificat"
+    },
+    "domain": {
+      "label": "Domaine",
+      "placeholder": "app.exemple.com",
+      "invalid": "Saisissez un domaine valide, par exemple app.exemple.com.",
+      "environmentLabel": "Environnement",
+      "environmentDefault": "Par défaut (tous les environnements sans les leurs)",
+      "wwwPreset": "Router aussi {{www}} et le rediriger vers {{apex}}",
+      "apexPreset": "Router aussi {{apex}} et le rediriger vers {{www}}"
+    },
+    "dns": {
+      "propagation": "Les modifications DNS apparaissent en général en quelques minutes, mais peuvent prendre quelques heures selon le TTL de l'enregistrement. Cette page se revérifie seule, vous pouvez donc la laisser ouverte.",
+      "needDomain": "Saisissez un domaine ci-dessus pour voir l'enregistrement exact à ajouter."
+    }
+  },
+  "port": {
+    "description": "L'entrée transmet les requêtes au port {{port}} à l'intérieur du conteneur.",
+    "listening": "Vérifié : le conteneur écoute sur le port {{port}}.",
+    "otherPort": "Le conteneur écoute sur {{ports}}, et non sur le port {{port}}. Les requêtes échoueront tant que le port ne correspondra pas.",
+    "useListening": "Utiliser le port {{port}}",
+    "notListening": "Rien n'écoute encore sur le port {{port}} à l'intérieur du conteneur en cours d'exécution. Vérifiez que l'application démarre et se lie à 0.0.0.0, et non à 127.0.0.1.",
+    "unknown": "Non vérifié : l'application n'est pas encore lancée, ou l'accès exec est désactivé pour elle. Le port configuré est le port {{port}}.",
+    "execDisabled": "Activez l'accès exec pour cette application afin que le tableau de bord puisse vérifier son port d'écoute.",
+    "notRunning": "L'application n'est pas lancée, son port ne peut donc pas encore être vérifié.",
+    "recheck": "Vérifier à nouveau",
+    "saved": "Port mis à jour."
+  },
+  "certificate": {
+    "http01": "HTTP-01 : le certificat est demandé automatiquement dès que le domaine pointe ici. Les ports 80 et 443 doivent être accessibles depuis Internet vers ce serveur.",
+    "dns01Private": "HTTP-01 ne peut pas fonctionner : l'adresse de ce serveur ({{host}}) est privée, aucune autorité de certification ne peut donc atteindre le port 80. Utilisez DNS-01 avec un domaine générique comme *.exemple.com.",
+    "dns01Wildcard": "Les domaines génériques sont validés avec DNS-01, qui nécessite un fournisseur DNS connecté.",
+    "upstreamProxy": "Le proxy inverse placé devant ce serveur obtient et renouvelle le certificat. Pointez le domaine vers ce serveur ; le proxy doit le router ici.",
+    "providerActive": "Fournisseur DNS-01 : {{provider}}. Les certificats des domaines génériques sont émis par son intermédiaire.",
+    "providerNone": "Aucun fournisseur DNS-01 n'est encore connecté.",
+    "setupStep": "Étape suivante : connectez Cloudflare, Route53 ou Google Cloud DNS sur la page Domaines, puis ajoutez un domaine générique pour votre zone.",
+    "openDomains": "Ouvrir les paramètres des domaines",
+    "connectivity": "Accessibilité depuis ce serveur",
+    "portOpen": "Le port {{port}} répond",
+    "portClosed": "Le port {{port}} ne répond pas",
+    "connectivityNote": "Ce test vérifie l'adresse depuis le plan de contrôle. Il ne peut pas prouver que le port est ouvert à tout Internet, mais un port fermé ici est presque toujours fermé ailleurs aussi.",
+    "stagingNote": "Les certificats de test sont à l'échelle de la plateforme, et non par application. Pour tester sans limite de débit, activez d'abord Let's Encrypt staging dans les paramètres des domaines."
+  },
+  "save": {
+    "submit": "Ajouter le domaine",
+    "submitting": "Ajout...",
+    "done": "{{domain}} ajouté.",
+    "redirectDone": "{{from}} redirige désormais vers {{to}}.",
+    "failed": "Impossible d'ajouter le domaine."
+  },
+  "googleCloudDns": {
+    "title": "Google Cloud DNS",
+    "description": "Gérez les enregistrements et émettez des certificats génériques (DNS-01) via Cloud DNS. Collez une clé JSON de compte de service avec le rôle Administrateur DNS. Si Cloudflare ou Route53 est aussi activé, ils sont prioritaires. Testé uniquement avec une simulation locale de l'API.",
+    "enabledHint": "Utilisez Cloud DNS pour les enregistrements DNS et les certificats génériques.",
+    "enabledLabel": "Google Cloud DNS activé",
+    "project": "Projet",
+    "clientEmail": "Compte de service",
+    "keyLabel": "Clé JSON du compte de service",
+    "keyPlaceholder": "Collez le contenu du fichier de clé JSON",
+    "keyPlaceholderSaved": "Collez une nouvelle clé pour remplacer celle enregistrée",
+    "keySaved": "Une clé est enregistrée. Laissez ce champ vide pour la conserver.",
+    "keyNone": "Aucune clé enregistrée pour le moment.",
+    "keyRequired": "Une clé JSON de compte de service est requise pour activer Google Cloud DNS.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "test": "Tester",
+    "testing": "Test en cours...",
+    "testOk": "Connecté. {{count}} zone(s) gérée(s) trouvée(s) : {{zones}}",
+    "testFailed": "Impossible de lister les zones : {{error}}",
+    "disconnect": "Déconnecter",
+    "saved": "Paramètres Google Cloud DNS enregistrés.",
+    "disconnected": "Google Cloud DNS déconnecté."
+  },
+  "provider": {
+    "label": "Fournisseur DNS-01",
+    "cloudflare": "Cloudflare",
+    "route53": "Route53",
+    "googleclouddns": "Google Cloud DNS",
+    "none": "Aucun",
+    "noneHint": "Les domaines génériques et les serveurs à adresse privée en ont besoin."
+  },
+  "proxyManaged": {
+    "badge": "Géré par votre proxy",
+    "line": "Certificat géré par votre proxy (émis par {{issuer}}, expire le {{date}}, se renouvelle automatiquement)",
+    "lineNoIssuer": "Certificat géré par votre proxy (expire le {{date}}, se renouvelle automatiquement)",
+    "unknown": "Certificat géré par votre proxy. Ce serveur ne l'a pas encore vu : vérifiez la route sur la page du proxy.",
+    "link": "Ouvrir la page du proxy"
+  },
+  "acme": {
+    "title": "Échec de la demande de certificat",
+    "renewalTitle": "Échec du renouvellement du certificat",
+    "caError": "L'autorité de certification a indiqué :",
+    "action": {
+      "open_port_80": "Étape suivante : ouvrez les ports 80 et 443 vers Internet. Vérifiez votre pare-feu, la redirection de port de votre routeur et le groupe de sécurité de votre cloud, puis attendez la prochaine tentative.",
+      "fix_dns": "Étape suivante : faites pointer l'enregistrement A ou AAAA du domaine vers ce serveur, et attendez la propagation du DNS.",
+      "wait_rate_limit": "Étape suivante : attendez avant de réessayer. L'autorité de certification limite le débit pour ce nom d'hôte, et chaque tentative échouée compte dans la limite.",
+      "fix_caa": "Étape suivante : supprimez ou modifiez l'enregistrement CAA pour autoriser l'autorité de certification.",
+      "other_proxy": "Un autre service de ce serveur répond sur le port 80, probablement un proxy inverse comme Traefik ou nginx. Laissez ce proxy émettre le certificat et router ce domaine vers Levelrail (voir Exécuter derrière un proxy existant), ou donnez à Levelrail les ports 80 et 443.",
+      "check_logs": "Étape suivante : lisez les journaux de l'entrée pour voir la réponse complète de l'autorité de certification."
+    }
+  },
+  "environmentTabs": {
+    "label": "Environnement",
+    "default": "Par défaut",
+    "defaultHint": "Utilisé par tout environnement qui n'a pas son propre ensemble de domaines.",
+    "routingNow": "Routage actuel",
+    "active": "Actif",
+    "activeHint": "Cette application est associée à cet environnement, donc cet ensemble est celui que l'entrée route.",
+    "inactiveHint": "Non routé pour le moment. Le routage commence lorsque cette application est déplacée dans cet environnement.",
+    "empty": "Aucun domaine pour cet environnement. L'ensemble par défaut y est utilisé.",
+    "addLabel": "Ajouter un domaine à cet environnement",
+    "add": "Ajouter",
+    "remove": "Supprimer {{domain}}",
+    "saved": "Domaines de l'environnement enregistrés.",
+    "failed": "Impossible d'enregistrer les domaines de l'environnement.",
+    "loadFailed": "Impossible de charger les ensembles de domaines de l'environnement."
+  },
+  "clone": {
+    "copyDomains": "Copier les domaines sous de nouveaux noms d'hôte",
+    "copyDomainsHint": "Un nom d'hôte ne peut appartenir qu'à une seule application, chaque nom d'hôte copié est donc réécrit.",
+    "mode": {
+      "prefix": "Ajouter un préfixe",
+      "replace": "Remplacer un domaine parent"
+    },
+    "prefix": "Préfixe",
+    "prefixPlaceholder": "uat.",
+    "find": "Remplacer ce domaine",
+    "findPlaceholder": "exemple.com",
+    "replace": "Par",
+    "replacePlaceholder": "uat.exemple.com"
+  },
+  "connectivityCard": {
+    "title": "Accessibilité",
+    "description": "Indique si les ports 80 et 443 répondent sur l'adresse de ce serveur, et quel fournisseur DNS-01 est connecté.",
+    "check": "Vérifier maintenant",
+    "noHost": "Aucune adresse publique connue. Définissez APP_PUBLIC_HOST sur le plan de contrôle.",
+    "private": "Ce serveur utilise une adresse privée. HTTP-01 ne peut pas fonctionner ici, utilisez DNS-01 avec un domaine générique.",
+    "closed": "Le port 80 ou 443 ne répond pas. Ouvrez-les dans votre pare-feu ou redirigez-les depuis votre routeur.",
+    "ok": "Les ports 80 et 443 répondent depuis ce serveur."
+  },
+  "searchVisibility": {
+    "hiddenBadge": "Masqué des moteurs de recherche",
+    "visibleBadge": "Ouvert aux moteurs de recherche",
+    "hide": "Masquer des moteurs de recherche",
+    "show": "Autoriser l'indexation",
+    "hiddenHelp": "{{domain}} envoie un en-tête noindex sur chaque réponse et sert un robots.txt qui interdit tout. C'est une demande que les robots respectueux suivent, ce n'est pas un contrôle d'accès : utilisez l'authentification de base pour écarter les visiteurs.",
+    "visibleHelp": "Les moteurs de recherche peuvent indexer ce domaine. Masquez-le pour garder les consoles, les environnements de test et les outils internes hors des résultats."
+  },
+  "reverseProxy": {
+    "title": "Placer le tableau de bord derrière votre proxy existant",
+    "description": "Un autre service occupe déjà les ports 80 et 443 sur ce serveur. Saisissez le domaine souhaité pour le tableau de bord et copiez la configuration exacte pour ce proxy.",
+    "holder": "Le port {{port}} est publié par {{container}} ({{image}}).",
+    "none": "Aucun autre service ne publie les ports 80 ou 443 sur ce serveur, l'entrée propre à Levelrail peut donc servir directement le tableau de bord.",
+    "domain": "Domaine du tableau de bord",
+    "domainPlaceholder": "console.exemple.com",
+    "proxy": "Proxy",
+    "build": "Afficher la configuration",
+    "verify": "Vérifier que ça fonctionne",
+    "steps": "Étapes",
+    "copy": "Copier",
+    "copied": "Copié",
+    "reachable": "Accessible : ce domaine sert le tableau de bord.",
+    "notReachable": "Pas encore accessible.",
+    "error": "Impossible de générer la configuration"
+  },
+  "page": {
+    "title": "Domaines",
+    "description": "Chaque domaine routé vers vos applications.",
+    "helpLabel": "Guide des domaines et de l'entrée",
+    "add": "Ajouter un domaine",
+    "count_one": "{{count}} domaine",
+    "count_other": "{{count}} domaines",
+    "search": "Filtrer les domaines",
+    "tableLabel": "Domaines",
+    "noMatch": "Aucun domaine ne correspond à « {{query}} »",
+    "noMatchBody": "Vérifiez l'orthographe ou effacez le filtre.",
+    "clearSearch": "Effacer le filtre",
+    "col": {
+      "domain": "Domaine",
+      "app": "Application",
+      "dns": "DNS",
+      "certificate": "Certificat",
+      "environment": "Environnement",
+      "expires": "Expire le",
+      "visibility": "Recherche",
+      "visibilityHint": "Autoriser les moteurs de recherche à indexer ce domaine"
+    },
+    "empty": {
+      "noAppsTitle": "Aucune application à router pour le moment",
+      "noAppsBody": "Un domaine route le trafic vers une application. Déployez d'abord une application.",
+      "noAppsAction": "Déployer une application",
+      "title": "Aucun domaine pour le moment",
+      "body": "Ajoutez un ou plusieurs domaines et pointez-les vers une application.",
+      "action": "Ajouter un domaine"
+    },
+    "error": {
+      "title": "Impossible de charger les domaines",
+      "retry": "Réessayer"
+    },
+    "dns": {
+      "connected": "Connecté",
+      "not_resolving": "Non résolu",
+      "resolves_elsewhere": "Pointe ailleurs",
+      "unconfigured": "Inconnu",
+      "checking": "Vérification",
+      "notResolvingHint": "Aucun enregistrement DNS trouvé pour le moment.",
+      "elsewhereHint": "Résolu ailleurs : {{hosts}}.",
+      "elsewhereHintNoHosts": "Résolu ailleurs.",
+      "privateHint": "Ce serveur utilise une adresse privée, seul DNS-01 peut donc émettre un certificat.",
+      "propagating": "Propagation en cours",
+      "elsewhereShort": "Pointe vers {{host}}",
+      "fix": "Corriger le DNS",
+      "fixLabel": "Afficher l'enregistrement DNS à définir pour {{domain}}"
+    },
+    "cert": {
+      "none": "Aucun certificat pour le moment",
+      "internal": "Interne",
+      "failed": "Échec de la demande",
+      "renewsAuto": "Se renouvelle automatiquement",
+      "renewsProxy": "Se renouvelle automatiquement via votre proxy",
+      "renewsManual": "Certificat importé : renouvelez-le avant son expiration",
+      "daysLeft_one": "{{count}} jour restant",
+      "daysLeft_other": "{{count}} jours restants",
+      "expiresToday": "Expire aujourd'hui",
+      "expiredAgo_one": "Expiré il y a {{count}} jour",
+      "expiredAgo_other": "Expiré il y a {{count}} jours",
+      "fallback": "Certificat non approuvé",
+      "fallbackHint": "Les navigateurs afficheront un avertissement : un certificat public n'a pas pu être émis et un certificat local temporaire est utilisé. Renouvelez le certificat dès que le DNS pointe ici.",
+      "expiryLine": "{{date}}, {{days}}",
+      "renew": "Renouveler",
+      "renewLabel": "Renouveler le certificat pour {{domain}}",
+      "renewTitle": "Renouveler le certificat pour {{domain}} ?",
+      "renewConsequence": "Le certificat enregistré est supprimé et un nouveau est demandé. HTTPS peut échouer brièvement jusqu'à son émission.",
+      "renewRequested": "Renouvellement demandé pour {{domain}}"
+    },
+    "visibility": {
+      "toggle": "Autoriser les moteurs de recherche à indexer {{domain}}",
+      "visible": "Visible",
+      "hidden": "Masqué",
+      "failed": "Impossible de modifier la visibilité dans la recherche pour {{domain}}."
+    },
+    "row": {
+      "actions": "Actions pour {{domain}}",
+      "manage": "Gérer dans l'application",
+      "open": "Ouvrir {{domain}} dans un nouvel onglet",
+      "dnsRecord": "Afficher l'enregistrement DNS",
+      "diagnose": "Diagnostiquer",
+      "copy": "Copier le domaine",
+      "copied": "Domaine copié",
+      "recheck": "Revérifier le DNS",
+      "automatic": "Automatique",
+      "wildcard": "Générique",
+      "wildcardHint": "Correspond à chaque libellé unique sous ce domaine. Les domaines exacts d'autres applications restent prioritaires.",
+      "details": "Paramètres du domaine",
+      "setPrimary": "Définir comme principal",
+      "move": "Déplacer vers une autre application",
+      "park": "Déconnecter (mettre en attente)",
+      "delete": "Supprimer le domaine",
+      "primary": "Principal"
+    },
+    "flag": {
+      "waf": "WAF activé",
+      "redirect": "Redirection configurée",
+      "maintenance": "Mode maintenance activé",
+      "basicAuth": "Authentification de base configurée"
+    },
+    "dnsDialog": {
+      "title": "Enregistrement DNS pour {{domain}}",
+      "close": "Fermer"
+    },
+    "platform": {
+      "title": "Paramètres de la plateforme",
+      "summary": "Entrée, HTTPS, adresse du tableau de bord et fournisseurs DNS.",
+      "httpsOff": "HTTPS non activé",
+      "toggle": "Afficher les paramètres de la plateforme"
+    },
+    "addDialog": {
+      "title": "Ajouter des domaines",
+      "description": "Choisissez une application et listez les domaines qui doivent la router.",
+      "app": "Application",
+      "appPlaceholder": "Choisissez une application",
+      "domains": "Domaines",
+      "domainsPlaceholder": "app.exemple.com\nwww.exemple.com",
+      "domainsHint": "Un par ligne, ou séparés par des virgules.",
+      "ready_one": "{{count}} domaine prêt à être ajouté",
+      "ready_other": "{{count}} domaines prêts à être ajoutés",
+      "errors": {
+        "invalid": "Nom d'hôte non valide",
+        "duplicate": "Doublon",
+        "claimedHere": "Déjà ajouté à cette application",
+        "claimedOther": "Déjà routé vers {{app}}",
+        "empty": "Saisissez au moins un domaine",
+        "appRequired": "Choisissez une application"
+      },
+      "submit_one": "Ajouter {{count}} domaine",
+      "submit_other": "Ajouter {{count}} domaines",
+      "submitting": "Ajout...",
+      "noApps": "Aucune application pour le moment. Déployez une application, puis ajoutez-lui des domaines.",
+      "resultsTitle": "Mise en ligne",
+      "resultsBody": "Chaque domaine ci-dessous affiche sa progression. Les enregistrements sont créés pour vous lorsqu'un fournisseur DNS est connecté.",
+      "added": "Ajouté",
+      "failed": "Non ajouté",
+      "verify": "Tout vérifier",
+      "verifying": "Vérification...",
+      "retryFailed": "Réessayer les échecs",
+      "showRecord": "Afficher l'enregistrement",
+      "hideRecord": "Masquer l'enregistrement",
+      "done": "Terminé",
+      "summary": "{{ok}} ajouté(s), {{failed}} non ajouté(s)."
+    },
+    "fix": {
+      "useAcme": "Utiliser le certificat automatique",
+      "acmeDone": "{{domain}} utilise désormais un certificat automatique.",
+      "uploadAgain": "Importer à nouveau",
+      "setPassword": "Définir le mot de passe",
+      "connectDns": "Connecter un fournisseur DNS",
+      "checkTarget": "Vérifier la cible",
+      "checkApp": "Ouvrir l'application"
+    },
+    "issue": {
+      "custom_cert_unresolved": "Certificat importé non utilisé, émission automatique à la place. Importez-le à nouveau.",
+      "basic_auth_unresolved": "Non routé : le mot de passe de l'authentification de base n'a pas pu être lu. Définissez-le à nouveau.",
+      "dns01_unavailable": "Un certificat générique nécessite un fournisseur DNS. Activez-en un dans les paramètres DNS.",
+      "target_unavailable": "Non routé : sa cible est indisponible."
+    },
+    "filter": {
+      "label": "Filtrer par statut",
+      "all": "Tous",
+      "attention": "Nécessite une action",
+      "notResolving": "Non résolu",
+      "noCert": "Aucun certificat"
+    },
+    "sort": {
+      "label": "Trier",
+      "attention": "Nécessitant une action en premier",
+      "name": "Nom",
+      "app": "Application",
+      "expiry": "Expiration la plus proche"
+    }
+  },
+  "proxyPicker": {
+    "title": "Proxy",
+    "description": "Choisissez le proxy qui répond sur les ports 80 et 443. Les fournisseurs gérés voient leurs fichiers de route écrits et rechargés pour vous. Les fournisseurs manuels affichent la configuration à ajouter vous-même.",
+    "choose": "Fournisseur de proxy",
+    "loadFailed": "Impossible de lire le statut du proxy.",
+    "retry": "Vérifier à nouveau",
+    "detected": "Détecté",
+    "provider": {
+      "embedded": "Caddy intégré",
+      "traefik": "Traefik",
+      "nginx": "nginx",
+      "caddy": "Caddy (externe)",
+      "haproxy": "HAProxy"
+    },
+    "mode": {
+      "builtin": "Intégré",
+      "managed": "Géré",
+      "manual": "Manuel"
+    },
+    "embeddedBody": "L'entrée propre à Levelrail sert les ports 80 et 443 et gère les certificats. Rien n'est écrit dans un autre proxy.",
+    "useEmbedded": "Utiliser l'entrée intégrée",
+    "usingEmbedded": "Entrée intégrée en cours d'utilisation",
+    "embeddedDone": "Le routage utilise désormais l'entrée intégrée. Les fichiers de route écrits dans votre proxy ont été supprimés.",
+    "embeddedFailed": "Impossible de passer à l'entrée intégrée.",
+    "notDetected": "Ce proxy n'a pas été trouvé sur ce serveur. Démarrez-le avec les ports 80 et 443 publiés, puis vérifiez à nouveau.",
+    "manualBody": "Levelrail ne modifie pas {{proxy}}. L'essai à blanc affiche la configuration de vos domaines, que vous ajoutez à la main, puis vous vérifiez à nouveau.",
+    "managedBody": "Levelrail écrit un fichier de route par domaine dans {{proxy}}, le vérifie, recharge le proxy et contrôle chaque domaine en HTTPS.",
+    "dryRun": "Essai à blanc",
+    "dryRunning": "Vérification...",
+    "apply": "Appliquer et vérifier",
+    "applying": "Application...",
+    "recheck": "Vérifier à nouveau",
+    "applyDone": "Routes appliquées. En attente de la prise en compte par votre proxy.",
+    "applyFailed": "Impossible d'appliquer les routes.",
+    "dryRunFailed": "L'essai à blanc a détecté un problème.",
+    "manualNoApply": "Les fournisseurs manuels ne sont jamais appliqués automatiquement.",
+    "changes": {
+      "title": "Ce qui serait modifié",
+      "none": "Rien à modifier. Les routes sont déjà en place.",
+      "manualTitle": "Ajoutez ceci à votre proxy"
+    },
+    "inputs": {
+      "dir": "Répertoire des routes sur ce serveur",
+      "dirHint": "Le dossier dans lequel votre proxy lit les fichiers de route. Il n'a pas pu être détecté.",
+      "certDir": "Répertoire des certificats dans le conteneur du proxy",
+      "certDirHint": "Par exemple /etc/letsencrypt/live. Il n'a pas pu être détecté."
+    },
+    "rejected": {
+      "title": "Le proxy a refusé les nouvelles routes",
+      "body": "Rien n'a été conservé : les fichiers ont été restaurés et votre proxy continue de servir ce qu'il avait. Corrigez le problème ci-dessous, puis réessayez."
+    },
+    "rootOnly": "La modification du proxy nécessite un compte root ou un jeton.",
+    "applyWaiting": "Appliquer et vérifier s'active dès que {{proxy}} est détecté sur ce serveur. Installez-le ci-dessus, ou vérifiez à nouveau une fois qu'il tourne.",
+    "fixViaCli": "Corriger via la CLI"
+  },
+  "proxyMissing": {
+    "title": "{{proxy}} ne tourne pas encore sur ce serveur",
+    "looked": "Levelrail a cherché un conteneur en cours d'exécution qui publie le port 80 ou 443 et utilise une image {{proxy}}. Il n'en a trouvé aucun.",
+    "foundOther": "Levelrail a cherché un conteneur {{proxy}} sur les ports 80 et 443 et a trouvé {{other}} à la place.",
+    "refusedTitle": "Rien n'a été modifié",
+    "installed": "Proxy démarré. Vérification de ce qui a été détecté.",
+    "installFailed": "Impossible de démarrer le proxy.",
+    "install": {
+      "title": "Installer et démarrer {{proxy}} pour moi",
+      "body": "Levelrail démarre pour vous un conteneur {{proxy}} officiel, avec les ports 80 et 443 publiés. Vous voyez d'abord le plan exact.",
+      "unsupported": "L'installation automatique n'est disponible que pour Traefik. {{proxy}} nécessite des certificats que vous fournissez, démarrez-le vous-même ou choisissez une autre option.",
+      "action": "Installer et démarrer {{proxy}} pour moi"
+    },
+    "builtin": {
+      "title": "Revenir au Caddy intégré",
+      "body": "Repassez à l'entrée fournie avec ce plan de contrôle. Vos domaines et paramètres sont conservés.",
+      "action": "Utiliser le Caddy intégré"
+    },
+    "elsewhere": {
+      "title": "Il tourne ailleurs",
+      "body": "Votre proxy tourne sur un autre hôte ou sous un autre nom. Saisissez comment l'atteindre, puis vérifiez à nouveau.",
+      "action": "Le saisir à la main",
+      "hide": "Masquer les champs"
+    },
+    "plan": {
+      "title": "Ce qui va exactement se passer",
+      "image": "Image",
+      "container": "Conteneur",
+      "ports": "Ports",
+      "restart": "Politique de redémarrage",
+      "mount": "Montage",
+      "file": "Écrit dans {{path}}",
+      "safety": "Seul ce conteneur est créé. Les conteneurs que vous exécutez déjà ne sont jamais arrêtés ni supprimés, et lancer cette action deux fois ne crée pas de second conteneur.",
+      "confirm": "Confirmer et démarrer",
+      "installing": "Démarrage...",
+      "cancel": "Annuler"
+    },
+    "manual": {
+      "body": "Ces valeurs par défaut correspondent à une installation standard. Modifiez ce qui diffère sur votre serveur.",
+      "save": "Enregistrer ces valeurs",
+      "saved": "Valeurs du proxy enregistrées. Vérifiez à nouveau pour le rechercher.",
+      "saveFailed": "Impossible d'enregistrer les valeurs du proxy.",
+      "fields": {
+        "container": "Nom du conteneur",
+        "dynamic_dir": "Répertoire des routes sur ce serveur",
+        "entrypoint_http": "Point d'entrée HTTP",
+        "entrypoint_https": "Point d'entrée HTTPS",
+        "cert_resolver": "Résolveur de certificats",
+        "upstream_host": "Hôte amont"
+      },
+      "hints": {
+        "container": "Le nom du conteneur du proxy.",
+        "dynamic_dir": "Le dossier dans lequel votre proxy lit les fichiers de route.",
+        "entrypoint_http": "Le point d'entrée qui écoute sur le port 80.",
+        "entrypoint_https": "Le point d'entrée qui écoute sur le port 443.",
+        "cert_resolver": "Laissez vide si le proxy n'émet pas de certificats.",
+        "upstream_host": "Comment le proxy atteint ce serveur, par exemple host.docker.internal."
+      },
+      "errors": {
+        "name": "Utilisez des lettres, des chiffres, des points, des tirets ou des tirets bas.",
+        "absolute": "Saisissez un chemin absolu qui commence par /.",
+        "path": "Aucun espace ni .. dans le chemin.",
+        "host": "Saisissez un nom ou une adresse d'hôte sans http://."
+      }
+    }
+  },
+  "proxySetup": {
+    "title": "Mettre ce domaine en ligne",
+    "description": "Votre proxy occupe déjà les ports 80 et 443. Levelrail écrit les routes dont il a besoin, puis vérifie que le trafic et un certificat arrivent.",
+    "unavailable": "L'intégration de proxy n'est pas disponible sur cette version du serveur.",
+    "loadFailed": "Impossible de lire le statut du proxy. Une nouvelle tentative aura lieu lors du prochain rafraîchissement.",
+    "steps": {
+      "detect": "Trouver votre proxy",
+      "tls_upstream": "Laisser le proxy gérer HTTPS",
+      "routes": "Écrire les routes",
+      "dns": "Pointer le DNS vers ce serveur",
+      "verify": "Vérifier le trafic et le certificat"
+    },
+    "stepState": {
+      "done": "Terminé",
+      "todo": "À faire",
+      "blocked": "Bloqué",
+      "error": "Erreur",
+      "waiting": "En attente"
+    },
+    "waitingDetail": "en attente que votre proxy soit trouvé",
+    "setup": "Configurer le routage",
+    "settingUp": "Configuration...",
+    "setupDone": "Routes écrites. En attente de la prise en compte par votre proxy.",
+    "setupFailed": "Impossible de configurer le routage.",
+    "confirm": {
+      "title": "Écrire les routes dans votre proxy ?",
+      "directory": "Levelrail écrira un fichier de route par domaine dans {{dir}}. Votre proxy lit ce répertoire tout seul, rien d'autre n'est modifié.",
+      "directoryUnknown": "Aucun répertoire n'a été détecté. Corrigez d'abord les éléments manquants.",
+      "domainsLabel": "Domaines qui reçoivent une route",
+      "noDomains": "Aucun domaine pour le moment. Seule la route du tableau de bord est écrite lorsqu'il a un domaine.",
+      "submit": "Écrire les routes",
+      "cancel": "Annuler"
+    },
+    "domains": {
+      "title": "Domaines",
+      "target": {
+        "app": "Application {{app}}",
+        "dashboard": "Tableau de bord"
+      },
+      "state": {
+        "todo": "Pas encore configuré",
+        "handled": "Géré par votre proxy",
+        "waiting": "En attente du certificat",
+        "live": "En ligne",
+        "error": "Erreur"
+      },
+      "certificate": {
+        "expired": "{{issuer}}, expiré le {{date}}",
+        "pending": "Certificat par défaut du proxy, en attente d'émission",
+        "valid": "{{issuer}}, valide jusqu'au {{date}}",
+        "untrusted": "{{issuer}}, non approuvé, valide jusqu'au {{date}}"
+      },
+      "checked": "Vérifié {{time}}",
+      "neverChecked": "Pas encore vérifié",
+      "verify": "Vérifier",
+      "verifying": "Vérification...",
+      "verifyLive": "{{domain}} est en ligne.",
+      "verifyNotLive": "{{domain}} n'est pas encore en ligne.",
+      "verifyFailed": "Impossible de vérifier {{domain}}.",
+      "lastError": "Dernier problème : {{error}}",
+      "makeLive": "Mettre ce domaine en ligne",
+      "summary": {
+        "ready": "Certificat prêt",
+        "waiting": "En attente de l'obtention d'un certificat par le proxy",
+        "waitingSince": "En attente de l'obtention d'un certificat par le proxy (depuis {{time}})",
+        "default": "Le proxy sert son certificat par défaut : il n'a pas pu en obtenir un",
+        "unwired": "Route non branchée",
+        "unreachable": "Route sans réponse"
+      },
+      "retry": "Relancer la demande de certificat",
+      "retrying": "Nouvelle tentative...",
+      "retryFailed": "Impossible de relancer {{domain}}.",
+      "copy": "Copier",
+      "copied": "Copié"
+    },
+    "facts": {
+      "title": "Ce que Levelrail a détecté",
+      "detectedBadge": "détecté",
+      "proxy": "Proxy",
+      "container": "Conteneur",
+      "image": "Image",
+      "ports": "Ports publiés",
+      "directory": "Répertoire des routes",
+      "entrypointHttp": "Point d'entrée HTTP",
+      "entrypointHttps": "Point d'entrée HTTPS",
+      "resolver": "Résolveur de certificats",
+      "upstream": "Hôte amont",
+      "notFound": "introuvable",
+      "missingTitle": "La configuration ne peut pas encore continuer",
+      "missingBody": "Levelrail n'a pas pu lire ces éléments depuis votre proxy. Ajoutez-les au proxy, ou saisissez-les dans les paramètres du proxy, puis actualisez.",
+      "kind": {
+        "traefik": "Traefik",
+        "nginx": "nginx",
+        "caddy": "Caddy",
+        "haproxy": "HAProxy",
+        "none": "Aucun"
+      }
+    },
+    "none": {
+      "title": "Aucun proxy existant détecté",
+      "body": "Si un proxy tourne à un endroit que Levelrail ne peut pas voir, configurez-le à la main avec le guide manuel.",
+      "guide": "Ouvrir le guide manuel"
+    },
+    "handledByProxy": "Géré par votre proxy",
+    "byo": {
+      "disclosure": "J'ai mon propre certificat",
+      "hint": "Nécessaire uniquement si vous avez acheté un certificat. Sinon, les certificats sont émis automatiquement.",
+      "uploaded": "Certificat BYO",
+      "applied": "En cours d'utilisation",
+      "pending": "En attente",
+      "applyIssue": "Le certificat importé est enregistré mais non utilisé : {{issue}}",
+      "masterKeyFix": "Vérifiez les paramètres de chiffrement",
+      "expires": "expire le {{date}}",
+      "certLabel": "Certificat (PEM)",
+      "keyLabel": "Clé privée (PEM)",
+      "replaceHint": "Remplace entièrement le certificat importé. Il n'existe pas de mise à jour partielle.",
+      "newHint": "Utilisé à la place de l'émission automatique pour ce domaine, à partir du prochain passage de réconciliation.",
+      "bothRequired": "Un certificat et une clé privée sont tous deux requis.",
+      "uploadedToast": "Certificat importé pour {{domain}}.",
+      "uploadFailed": "Échec de l'import du certificat.",
+      "upload": "Importer",
+      "uploading": "Import en cours...",
+      "revert": "Revenir au TLS automatique",
+      "revertTitle": "Revenir au TLS automatique pour {{domain}} ?",
+      "revertBody": "Le certificat importé est supprimé immédiatement. Si l'émission automatique ne peut pas atteindre ce domaine, HTTPS sera interrompu jusqu'à l'import ou l'émission d'un nouveau certificat.",
+      "cancel": "Annuler",
+      "revertConfirm": "Revenir en arrière",
+      "reverting": "Retour en cours...",
+      "revertedToast": "{{domain}} est revenu au TLS automatique.",
+      "revertFailed": "Impossible de revenir au TLS automatique.",
+      "automatic": "TLS automatique",
+      "add": "Ajouter un certificat",
+      "replace": "Remplacer",
+      "close": "Fermer"
+    }
+  },
+  "ingressUpstream": {
+    "bannerTitle": "HTTPS est géré par votre proxy",
+    "bannerBody": "Cette instance ne demande pas de certificats. Pointez vos domaines vers l'hôte du proxy : le proxy termine le TLS et transmet à cette entrée.",
+    "trustedProxiesMissing": "Aucune plage de proxys de confiance n'est définie (APP_INGRESS_TRUSTED_PROXIES), donc les en-têtes de protocole et d'hôte transmis sont ignorés.",
+    "switchLabel": "Le TLS est terminé par un proxy en amont",
+    "switchHelp": "Activez cette option lorsque Traefik, nginx ou Caddy occupe les ports 80 et 443. Cette instance n'exécute alors jamais ACME et construit les liens avec le port public.",
+    "acmeSkipped": "L'émission de certificat est enregistrée mais ignorée tant qu'un proxy gère HTTPS.",
+    "portLabel": "Port HTTPS public",
+    "portHelp": "Si un proxy comme Traefik ou nginx transmet à cette entrée, saisissez le port utilisé par les clients (en général 443) pour que les liens fonctionnent.",
+    "portInvalid": "Saisissez un port entre 0 et 65535, ou laissez vide."
+  },
+  "acmeBlocked": {
+    "title": "Les vrais certificats ne peuvent pas être émis depuis ici",
+    "body": "Les autorités de certification vérifient les ports 80 et 443, et cette entrée écoute sur {{http}} et {{https}}. Si un proxy comme Traefik ou nginx occupe ces ports, laissez-le gérer HTTPS pour ce domaine et désactivez ici les vrais certificats. Sinon, donnez à Levelrail les ports 80 et 443, ou utilisez un fournisseur DNS-01.",
+    "turnOff": "Laisser mon proxy gérer HTTPS",
+    "turningOff": "Désactivation..."
+  },
+  "dnsCheck": {
+    "checking": "Vérification...",
+    "checkedAt": "Vérifié à {{time}}",
+    "noAnswer": "pas de réponse",
+    "propagatingHelp": "Le DNS public pointe déjà ce domaine vers ce serveur. Certains résolveurs sont encore en retard ; la liste ci-dessus indique lesquels et quand réessayer.",
+    "notFoundHelp": "Aucun résolveur n'a encore cet enregistrement. Vérifiez l'enregistrement chez votre fournisseur DNS (type, nom, valeur), puis attendez quelques minutes.",
+    "ttl": "(ttl {{seconds}} s)",
+    "groups": {
+      "authoritative": "Serveurs de noms faisant autorité (source de vérité)",
+      "public": "Résolveurs publics",
+      "local": "Résolveur de ce serveur"
+    },
+    "verdict": {
+      "dns_ready": "Le DNS est prêt",
+      "public_ready": "Le DNS public est prêt",
+      "not_found": "Enregistrement introuvable",
+      "points_elsewhere": "Pointe ailleurs",
+      "unknown": "Non vérifié"
+    },
+    "retryAt": "Le résolveur de ce serveur pourra être relancé à {{time}}.",
+    "countdown": "({{left}} restant)",
+    "flushIntro": "Pour vider maintenant le cache DNS de ce serveur, exécutez ceci sur l'hôte :",
+    "copyFlush": "Copier la commande de vidage",
+    "hints": {
+      "local_stale": "Le DNS est correct sur les serveurs faisant autorité. Le résolveur de ce serveur conserve encore l'ancienne réponse ; rien d'autre n'est bloqué.",
+      "local_stale_long": "Le résolveur de ce serveur conserve l'ancienne réponse plus longtemps que prévu. Le DNS est correct, donc les visiteurs et les certificats ne sont pas touchés ; videz le cache ou redémarrez le résolveur.",
+      "was_cloudflare_proxy": "Ce domaine passait par le proxy Cloudflare ; votre DNS pointe maintenant directement vers le serveur, donc les visiteurs l'atteignent directement (l'IP d'origine n'est plus masquée).",
+      "waiting": "L'enregistrement n'est pas encore apparu sur les serveurs faisant autorité. Les nouveaux enregistrements apparaissent en général en quelques minutes.",
+      "check_zone": "Vérifiez que l'enregistrement se trouve dans la bonne zone DNS et qu'il est orthographié exactement.",
+      "check_aaaa": "Vérifiez qu'aucun enregistrement AAAA ne pointe ailleurs.",
+      "check_cname": "Vérifiez que l'apex n'est pas un CNAME que votre fournisseur aplatit vers une autre adresse.",
+      "check_nameservers": "Vérifiez qu'un autre fournisseur DNS ne fait pas autorité : les serveurs de noms chez votre registrar doivent être ceux qui détiennent cet enregistrement."
+    },
+    "certPending": "En attente du certificat",
+    "recheck": "Revérifier le DNS"
+  },
+  "goLive": {
+    "loading": "Vérification de la progression...",
+    "steps": {
+      "dns": "Enregistrement DNS",
+      "counterpart": "Paire www et apex",
+      "redirect": "Redirection canonique",
+      "proxy_route": "Route du proxy",
+      "force_https": "Forcer HTTPS",
+      "propagation": "Propagation DNS",
+      "certificate": "Certificat",
+      "http": "Le site répond"
+    },
+    "state": {
+      "done": "terminé",
+      "pending": "va se produire",
+      "skipped": "ignoré",
+      "failed": "échoué",
+      "manual": "étape manuelle",
+      "conflict": "conflit"
+    },
+    "text": {
+      "dnsDone": "Enregistrement DNS créé chez {{provider}}",
+      "propagatingSeen": "En attente de la propagation du DNS ({{resolver}} le voit)",
+      "propagatingWaiting": "En attente de l'apparition de l'enregistrement dans le DNS",
+      "certDone": "Certificat émis par {{issuer}}, valide jusqu'au {{date}}",
+      "skipped": "Ignoré : {{reason}}"
+    },
+    "cloudflareBadge": "Créé chez Cloudflare",
+    "proxiedWarning": "L'enregistrement passe par le proxy Cloudflare. Réglez le mode SSL/TLS sur Full (strict), sinon les visiteurs peuvent tomber dans des boucles de redirection.",
+    "conflictHint": "Un autre enregistrement existe déjà pour ce nom et a été laissé en place. Supprimez-le, ou ajoutez à nouveau le domaine avec le remplacement activé.",
+    "connectCloudflare": "Aucun fournisseur DNS n'est connecté, ajoutez donc l'enregistrement vous-même.",
+    "connectCloudflareAction": "Connectez Cloudflare pour le faire automatiquement.",
+    "openLive": "Ouvrir le site en ligne"
+  },
+  "baseDomain": {
+    "title": "Domaine de base des applications",
+    "description": "Les nouvelles applications sans domaine reçoivent nom-de-l-application.domaine-de-base, et leur enregistrement DNS est créé pour vous.",
+    "label": "Domaine de base",
+    "save": "Enregistrer",
+    "saved": "Domaine de base des applications enregistré",
+    "invalid": "Saisissez un nom d'hôte tel que apps.exemple.com.",
+    "zoneChecking": "Recherche de la zone chez votre fournisseur DNS...",
+    "zoneFound": "Zone {{zone}} trouvée chez {{provider}}",
+    "zoneNotFound": "Aucune zone pour ce nom chez votre fournisseur DNS. Connectez d'abord un fournisseur qui la gère.",
+    "noProvider": "Aucun fournisseur DNS n'est encore connecté.",
+    "noProviderAction": "Connectez Cloudflare, Route53 ou Google Cloud DNS ci-dessous.",
+    "backfillHelp": "Les applications existantes conservent leur adresse. Attribuez une adresse {{base}} à celles qui n'ont pas de domaine :",
+    "backfillPreview": "Prévisualiser les applications existantes",
+    "backfillApply_one": "Appliquer à {{count}} application",
+    "backfillApply_other": "Appliquer à {{count}} applications",
+    "backfillNone": "Chaque application a déjà un domaine.",
+    "wildcardHelp": "Pointez toutes les adresses {{base}} vers ce serveur avec un seul enregistrement générique :",
+    "wildcardPreview": "Prévisualiser l'enregistrement générique",
+    "wildcardApply": "Créer l'enregistrement générique",
+    "wildcardReplace": "Remplacer l'enregistrement existant",
+    "wildcardRecord": "Enregistrement : {{type}} {{name}} -> {{value}}",
+    "wildcardExisting": "Existant : {{type}} {{name}} -> {{value}}",
+    "wildcardConflict": "Un autre enregistrement existe déjà à ce nom et ne sera pas écrasé, sauf si vous le remplacez.",
+    "zoneMatched": "Zone {{zone}} correspondante dans {{provider}}",
+    "suggestions": "Zones listées par votre fournisseur :",
+    "iamHint": "Actions IAM nécessaires : {{actions}}",
+    "copyIam": "Copier les actions IAM",
+    "copy": "Copier",
+    "copied": "Copié"
+  },
+  "automation": {
+    "title": "Automatisation des domaines",
+    "description": "Ce qui se passe automatiquement lorsque vous ajoutez un domaine à une application.",
+    "saved": "Automatisation des domaines enregistrée",
+    "previewList": "Étapes prévues",
+    "previewLabel": "Ce qui se passera lorsque j'ajoute",
+    "previewRun": "Afficher le plan",
+    "previewNeedsApp": "Créez d'abord une application pour prévisualiser un plan.",
+    "previewTitle": "Ajouter {{domain}} va :",
+    "historyTitle": "Historique de l'automatisation",
+    "historyEmpty": "Aucune exécution automatique pour le moment.",
+    "auditLink": "Ouvrir le journal d'audit",
+    "undo": "Annuler",
+    "undone": "annulé",
+    "undoDone": "Annulé : seuls les éléments créés par cette exécution ont été supprimés",
+    "toggles": {
+      "auto_dns": {
+        "label": "Créer les enregistrements DNS",
+        "help": "Nécessite un fournisseur DNS connecté. Les enregistrements existants ne sont jamais écrasés."
+      },
+      "auto_proxy_route": {
+        "label": "Créer les routes du proxy",
+        "help": "Attend que le proxy géré route le domaine lorsque cette intégration est active."
+      },
+      "force_https": {
+        "label": "Forcer HTTPS",
+        "help": "Redirige les visiteurs vers l'adresse sécurisée dès qu'un certificat est prêt."
+      },
+      "attach_www_counterpart": {
+        "label": "Ajouter le partenaire www ou apex",
+        "help": "Ajouter exemple.com ajoute aussi www.exemple.com, et inversement."
+      },
+      "wildcard_for_base_domain": {
+        "label": "Enregistrement générique pour le domaine de base",
+        "help": "Un seul enregistrement couvre toutes les applications sous le domaine de base des applications."
+      },
+      "verify_after": {
+        "label": "Vérifier après l'ajout",
+        "help": "Vérifie le DNS, le certificat et le site, et signale chaque étape."
+      }
+    },
+    "www": {
+      "label": "Politique www",
+      "off": "Laisser les deux adresses telles quelles",
+      "redirect_to_apex": "Rediriger www vers l'apex",
+      "redirect_to_www": "Rediriger l'apex vers www",
+      "help": "Nécessite l'hôte partenaire, ajouté pour vous lorsqu'une redirection est choisie."
+    },
+    "dnsWriter": {
+      "label": "Écrivain d'enregistrements DNS",
+      "builtIn": "Le client intégré",
+      "plugin": "Le module {{name}}",
+      "help": "Choisissez lequel ajoute l'enregistrement DNS lorsque vous corrigez un domaine. Testez d'abord un module sur la page Modules.",
+      "managePlugins": "Gérer les modules DNS",
+      "saved": "Écrivain d'enregistrements DNS enregistré"
+    }
+  },
+  "standalone": {
+    "modeLabel": "Que doit servir ce domaine ?",
+    "modeApp": "Router vers une application",
+    "modeProxy": "Relayer vers un port ou une URL",
+    "title": "Relayer un domaine",
+    "editTitle": "Modifier {{domain}}",
+    "description": "Servez un domaine depuis n'importe quel port de ce serveur, une adresse de votre réseau, une URL externe, le port d'une autre application ou un conteneur. Aucune application n'est nécessaire.",
+    "domain": "Domaine",
+    "domainPlaceholder": "outils.exemple.com",
+    "target": "Cible",
+    "targetMode": {
+      "port": "Port de ce serveur",
+      "address": "Adresse",
+      "url": "URL",
+      "app": "Port d'application",
+      "container": "Conteneur"
+    },
+    "port": "Port",
+    "portPlaceholder": "3000",
+    "listening": "À l'écoute sur ce serveur",
+    "listeningNone": "Aucun port en écoute détecté. Saisissez le port utilisé par votre service.",
+    "controlPort": "{{label}}",
+    "address": "Hôte et port",
+    "addressPlaceholder": "10.0.0.5:8080 ou db.internal:5000",
+    "addressHint": "Une IP ou un nom d'hôte sur un réseau privé ou le maillage, avec son port.",
+    "url": "URL",
+    "urlPlaceholder": "https://backend.exemple.org",
+    "urlHint": "Le TLS et l'en-tête Host suivent l'URL. Un chemin devient un préfixe.",
+    "app": "Application",
+    "appPlaceholder": "Choisissez une application",
+    "appPort": "Port du conteneur",
+    "appPortHint": "Vide utilise le port principal de l'application ({{port}}).",
+    "container": "Conteneur",
+    "containerPlaceholder": "Choisissez un conteneur en cours d'exécution",
+    "containerPort": "Port du conteneur",
+    "noContainers": "Aucun conteneur en cours d'exécution trouvé.",
+    "preview": "Aperçu",
+    "previewEmpty": "Choisissez une cible pour voir où va le trafic.",
+    "advanced": "Options avancées",
+    "upstreamTls": "Se connecter à la cible en TLS",
+    "verifyTls": "Vérifier le certificat de la cible",
+    "verifyTlsHint": "Désactivez pour un certificat auto-signé.",
+    "serverName": "Nom de serveur TLS",
+    "serverNamePlaceholder": "backend.internal",
+    "hostHeader": "En-tête Host",
+    "hostPreserve": "Conserver l'hôte du visiteur",
+    "hostUpstream": "Utiliser l'hôte de la cible",
+    "hostCustom": "Personnalisé",
+    "hostCustomPlaceholder": "interne.exemple.com",
+    "websocket": "Autoriser les websockets",
+    "connectTimeout": "Délai de connexion (secondes)",
+    "readTimeout": "Délai de lecture (secondes)",
+    "timeoutHint": "0 conserve la valeur par défaut.",
+    "stripPrefix": "Retirer le préfixe de chemin",
+    "stripPrefixPlaceholder": "/app",
+    "descriptionField": "Note",
+    "checking": "Vérification de la cible...",
+    "confirmTitle": "Ce serveur va se connecter à une cible interne",
+    "confirmCheck": "Je comprends. Router le trafic public de ce domaine vers elle.",
+    "submit": "Ajouter le domaine",
+    "save": "Enregistrer les modifications",
+    "saving": "Enregistrement...",
+    "added": "{{domain}} relaie désormais vers {{target}}",
+    "updated": "{{domain}} mis à jour",
+    "removed": "{{domain}} supprimé",
+    "removeFailed": "Impossible de supprimer {{domain}}",
+    "resultTitle": "Le mettre en ligne",
+    "resultBody": "Créez l'enregistrement DNS ci-dessous, le certificat sera ensuite émis automatiquement.",
+    "unlinked": "Non lié",
+    "unlinkedHint": "Non lié à une application. Le trafic est relayé vers cette cible.",
+    "edit": "Modifier la cible",
+    "remove": "Supprimer le domaine",
+    "removeTitle": "Supprimer {{domain}} ?",
+    "removeBody": "La route vers {{target}} est supprimée au prochain passage de l'entrée. Ses paramètres (authentification, WAF, redirections) sont supprimés aussi.",
+    "removeConfirm": "Supprimer",
+    "removing": "Suppression...",
+    "pageDescription": "Contrôles du trafic pour {{domain}}, relayé vers {{target}}. Les modifications s'appliquent au prochain passage de l'entrée.",
+    "proxiesTo": "Relaie vers",
+    "doneLabel": "Terminé"
+  },
+  "serverAddress": {
+    "title": "Adresse du serveur",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "none": "Non détectée",
+    "copy": "Copier {{value}}",
+    "copied": "Copié",
+    "source": {
+      "override": "Définie manuellement",
+      "detected": "Détectée",
+      "env": "Depuis la configuration",
+      "none": "Inconnue"
+    },
+    "nat": "Cette adresse n'est sur aucune interface réseau ici, le serveur se trouve donc derrière un NAT ou une correspondance d'adresse cloud. Redirigez les ports 80 et 443 vers elle.",
+    "upstream": "Un proxy placé devant termine le TLS. Pointez le DNS vers ce proxy, et non vers ce serveur.",
+    "noneDetected": "Aucune adresse publique n'a été détectée. Définissez-la ci-dessous pour que les vérifications et les enregistrements DNS soient corrects.",
+    "override": "Définir l'adresse manuellement",
+    "overrideHint": "À utiliser derrière un répartiteur de charge ou lorsque la détection est erronée.",
+    "save": "Enregistrer l'adresse",
+    "clear": "Utiliser la détection",
+    "saved": "Adresse du serveur enregistrée",
+    "saveFailed": "Impossible d'enregistrer l'adresse",
+    "recordsTitle": "Enregistrement DNS à créer",
+    "recordType": "Type",
+    "recordName": "Nom",
+    "recordValue": "Valeur",
+    "orInstead": "ou à la place",
+    "recordsNone": "Définissez une adresse publique pour voir l'enregistrement à créer.",
+    "dnsStatus": "Statut DNS"
+  },
+  "enforcement": {
+    "savedNotEnforced": "Enregistré, non appliqué",
+    "proxy": {
+      "traefik": "Traefik",
+      "external": "votre proxy"
+    },
+    "reason": {
+      "route_unverified": "{{proxy}} route {{domain}}, mais ce serveur n'a pas confirmé que {{proxy}} transmet ses requêtes à l'entrée intégrée. Le réglage est enregistré, mais les visiteurs ne l'obtiendront peut-être pas. Vérifiez la route pour relancer le contrôle.",
+      "proxy_unmanaged": "{{proxy}} termine le TLS pour {{domain}} avec une configuration que ce serveur ne gère pas, il ne peut donc pas confirmer que les requêtes atteignent l'entrée intégrée. Le réglage est enregistré, mais il n'est pas signalé comme appliqué.",
+      "not_routed": "{{domain}} n'est pas encore routé, le réglage est donc enregistré mais rien n'est appliqué."
+    },
+    "proxyPage": "Ouvrir la page du proxy",
+    "docs": "Quels contrôles fonctionnent derrière un proxy",
+    "flagTitle": "{{label}} (enregistré, non appliqué)"
+  },
+  "maintenance": {
+    "on": "Mode maintenance activé",
+    "off": "Pas en maintenance",
+    "enable": "Activer le mode maintenance",
+    "enabling": "Activation...",
+    "end": "Terminer la maintenance",
+    "ending": "Fin en cours...",
+    "activeHint": "Les visiteurs de {{domain}} voient une page de maintenance fixe. Le conteneur reste en marche ; rien ici ne l'arrête ni ne le redémarre.",
+    "options": "Page et planification",
+    "hideOptions": "Masquer",
+    "ends": "Se termine le {{date}}",
+    "bypassCount_one": "{{count}} adresse contourne la page",
+    "bypassCount_other": "{{count}} adresses contournent la page",
+    "healthOpen": "Les sondes de disponibilité sur le chemin de readiness atteignent toujours l'application",
+    "saved": "Paramètres de maintenance enregistrés",
+    "form": {
+      "title": "Titre de la page",
+      "titlePlaceholder": "Site en maintenance",
+      "message": "Message",
+      "messagePlaceholder": "Ce site est temporairement indisponible. Revenez bientôt.",
+      "plainText": "Texte brut. Les visiteurs le voient tel qu'écrit, sans mise en forme.",
+      "until": "Se termine automatiquement à",
+      "untilHelp": "Facultatif. Crée une entrée de maintenance planifiée, également affichée sur la page d'état.",
+      "retryAfter": "Réessayer après (minutes)",
+      "retryAfterHelp": "Envoyé dans Retry-After pour que les clients et les robots sachent quand revenir. Valeur par défaut : 5.",
+      "bypass": "Adresses qui atteignent encore l'application",
+      "bypassHelp": "Adresses IP ou plages CIDR, une par ligne, jusqu'à 32. Utilisez votre propre adresse pour vérifier le site pendant la coupure.",
+      "healthBypass": "Laisser les sondes de disponibilité atteindre le chemin de readiness",
+      "enable": "Activer la maintenance avec ces paramètres",
+      "save": "Enregistrer les paramètres",
+      "maxHours": "Désactiver automatiquement après (heures)",
+      "maxHoursDefault": "Utilisé lorsqu'aucune heure de fin n'est définie. Laissez vide pour la valeur par défaut du serveur, soit {{hours}} heures, 0 pour aucune limite.",
+      "maxHoursNone": "Filet de sécurité lorsqu'aucune heure de fin n'est définie. Laissez vide pour aucune limite, ou saisissez des heures.",
+      "maxHoursUntil": "Inutile : l'heure de fin ci-dessus termine déjà la maintenance."
+    },
+    "autoOffAt": "Se désactive automatiquement à {{date}}",
+    "noAutoOff": "Aucune fin automatique, reste active jusqu'à ce que vous la terminiez"
+  },
+  "shieldRecommended": {
+    "title": "Protection contre les abus",
+    "description": "Limitez ce qu'un visiteur peut coûter à cette application. Les domaines qui ont déjà des limites ne sont jamais modifiés.",
+    "blockBots": "Refuser aussi les robots malveillants connus et les scrapers d'IA",
+    "preview_button": "Prévisualiser",
+    "apply": "Activer les limites recommandées",
+    "preview": "{{rate}} requêtes par minute et {{concurrent}} simultanées par visiteur seraient définies sur {{count}} domaine(s).",
+    "skipped": "{{count}} domaine(s) ont déjà des limites et restent inchangés.",
+    "applied": "Limites recommandées activées pour {{count}} domaine(s).",
+    "blockedProxy": "Un proxy se trouve devant ce serveur et masque les adresses des visiteurs, une limite par visiteur toucherait donc tout le monde. Définissez d'abord la liste des proxys de confiance."
+  },
+  "edge": {
+    "title": "Limites de requêtes et proxys de confiance",
+    "description": "Plafonds sur la taille des requêtes et les clients lents, et proxys placés devant ce serveur autorisés à transmettre les adresses des visiteurs.",
+    "proxy": {
+      "none": "aucun proxy",
+      "cloudflare": "Cloudflare",
+      "coolify": "Coolify",
+      "traefik": "Traefik",
+      "proxy": "un proxy inverse"
+    },
+    "fix": {
+      "title": "{{proxy}} détecté devant ce serveur",
+      "body": "Les adresses des visiteurs et les en-têtes transmis sont ignorés tant que le proxy n'est pas de confiance, donc les limites par visiteur toucheraient tout le monde.",
+      "rangesRotate": "Ce proxy utilise des adresses publiques qui changent au fil du temps. Faites confiance à ses plages publiées plutôt qu'à une seule adresse.",
+      "manual": "Aucune adresse ne peut être approuvée automatiquement en toute sécurité. Saisissez les adresses du proxy ci-dessous.",
+      "apply": "Faire confiance à {{value}}",
+      "recheck": "Vérifier à nouveau",
+      "done": "Proxys de confiance enregistrés. Les limites voient désormais les vraies adresses des visiteurs."
+    },
+    "trusted": {
+      "label": "Proxys de confiance",
+      "help": "Adresses séparées par des virgules, plages CIDR ou private_ranges. Laissez vide pour n'en faire confiance à aucun."
+    },
+    "limits": {
+      "body": "Plafond de la taille du corps de requête",
+      "header": "Plafond de la taille des en-têtes de requête",
+      "readHeader": "Délai de lecture des en-têtes",
+      "idle": "Délai des connexions inactives",
+      "help": "Laissez vide pour la valeur par défaut affichée."
+    },
+    "unit": {
+      "mib": "Mio",
+      "kib": "Kio",
+      "seconds": "secondes"
+    },
+    "envLocked": "Défini par une variable d'environnement du plan de contrôle, qui est prioritaire.",
+    "badNumber": "Saisissez des nombres simples, ou laissez un champ vide pour sa valeur par défaut.",
+    "save": "Enregistrer les limites",
+    "saving": "Enregistrement...",
+    "saved": "Paramètres de bord enregistrés.",
+    "loadFailed": "Impossible de charger les paramètres de bord."
+  },
+  "diagnose": {
+    "title": "Diagnostiquer {{domain}}",
+    "description": "Vérifie le DNS, les ports, le certificat et la dernière erreur de certificat, et propose une correction pour chaque problème.",
+    "running_one": "Vérification... {{count}} résultat pour le moment",
+    "running_other": "Vérification... {{count}} résultats pour le moment",
+    "status": {
+      "healthy": "Tout est conforme.",
+      "warnings": "Ça fonctionne, avec des points à corriger.",
+      "problems": "Quelque chose empêche ce domaine de fonctionner."
+    },
+    "propagation": {
+      "settled": "DNS stabilisé",
+      "propagating": "Propagation DNS en cours",
+      "waiting": "En attente du DNS"
+    },
+    "nextCheck": "Nouvelle vérification dans environ {{seconds}} s.",
+    "recheck": "Vérifier à nouveau",
+    "tryAgain": "Réessayer",
+    "applying": "Application...",
+    "applied": "{{label}} : terminé. Nouvelle vérification.",
+    "fromTerminal": "Depuis un terminal",
+    "copyCommand": "Copier la commande",
+    "evidence_one": "Preuve ({{count}} ligne)",
+    "evidence_other": "Preuves ({{count}} lignes)",
+    "steps": "Étapes",
+    "open": "Ouvrir {{label}}",
+    "copyRecord": "Copier l'enregistrement {{type}} pour {{name}}",
+    "nothingToFix": "Rien à corriger.",
+    "showPassed": "Afficher {{count}} autres vérifications",
+    "hidePassed": "Masquer les autres vérifications",
+    "notFound": "Ce domaine n'est pas encore rattaché à une application. Ajoutez-le d'abord à une application, puis diagnostiquez-le.",
+    "failed": "Impossible de lancer le diagnostic : {{message}}",
+    "tls": {
+      "button": "Vérifier les versions TLS",
+      "running": "Vérification du TLS...",
+      "accepted": "accepté",
+      "refused": "refusé",
+      "chain": "Servi : {{subject}}, émis par {{issuer}}, expire le {{date}}",
+      "failed": "Échec de la vérification TLS : {{message}}"
+    }
+  },
+  "appLimits": {
+    "title": "Plafond de taille des requêtes",
+    "description": "Limitez la taille du corps de requête que cette application accepte. La taille des en-têtes et les délais s'appliquent à l'ensemble du serveur.",
+    "body": "Plafond de la taille du corps de requête",
+    "help": "Vide utilise la valeur du serveur ({{instance}} Mio).",
+    "invalid": "Saisissez une taille supérieure à zéro, ou laissez vide.",
+    "save": "Enregistrer le plafond",
+    "reset": "Utiliser la valeur du serveur",
+    "saved": "Plafond de taille des requêtes enregistré."
+  },
+  "banner": {
+    "description": "Pointez votre propre adresse web vers une application. Les certificats HTTPS sont configurés pour vous.",
+    "diagram": {
+      "domain": "app.exemple.com",
+      "certificate": "certificat",
+      "server": "serveur",
+      "browser": "navigateur"
+    },
+    "noAppsAction": "Nouvelle application"
+  },
+  "editor": {
+    "title": "Domaines",
+    "descriptionBefore": "Domaines routés vers cette application via la couche d'entrée. Les paramètres ACME et de domaine principal de la plateforme se trouvent sous ",
+    "descriptionLink": "Domaines",
+    "descriptionAfter": ".",
+    "dnsHintLink": "Types d'enregistrements DNS expliqués",
+    "dnsHint": "Pointez un enregistrement A vers l'adresse IP de ce serveur (ou un CNAME vers son nom d'hôte). Un certificat TLS est émis automatiquement dès que le domaine est résolu.",
+    "empty": "Aucun domaine configuré.",
+    "inputLabel": "Domaine",
+    "inputPlaceholder": "app.exemple.com",
+    "remove": "Supprimer le domaine",
+    "tlsLabel": "Certificat TLS :",
+    "provisioning": "Mise en place",
+    "add": "Ajouter un domaine",
+    "save": "Enregistrer les domaines",
+    "saving": "Enregistrement...",
+    "saved": "Domaines enregistrés.",
+    "errors": {
+      "required": "Le domaine est requis",
+      "invalid": "Saisissez un domaine valide, par exemple app.exemple.com"
+    }
+  },
+  "stepper": {
+    "title": "Étapes de configuration du domaine",
+    "step": {
+      "domain": "Domaine",
+      "records": "Enregistrements DNS",
+      "check": "Vérification en direct",
+      "port": "Port du conteneur",
+      "certificate": "Certificat"
+    },
+    "port": {
+      "next": "Le port est correct, continuer"
+    },
+    "domain": {
+      "label": "Domaine",
+      "placeholder": "app.exemple.com",
+      "add": "Ajouter et continuer",
+      "invalid": "Saisissez un domaine valide, par exemple app.exemple.com",
+      "offerPair": "Vous voulez aussi {{other}} ? Il pourra rediriger ici plus tard.",
+      "useOther": "Utiliser {{other}}",
+      "wildcard": "Les domaines génériques nécessitent un fournisseur DNS connecté, car le certificat est prouvé via le DNS."
+    },
+    "records": {
+      "providerLabel": "Où est hébergé votre DNS ?",
+      "next": "J'ai ajouté les enregistrements"
+    },
+    "provider": {
+      "cloudflare": "Cloudflare",
+      "route53": "Route 53",
+      "namecheap": "Namecheap",
+      "other": "Autre"
+    },
+    "hint": {
+      "cloudflare": "Dans Cloudflare, ouvrez DNS, puis Enregistrements. Réglez le proxy sur DNS only (nuage gris) jusqu'à l'émission du certificat.",
+      "route53": "Dans Route 53, ouvrez la zone hébergée et créez l'enregistrement avec un TTL de 300 ou moins.",
+      "namecheap": "Dans Namecheap, ouvrez Advanced DNS et ajoutez l'enregistrement. L'hôte correspond uniquement au sous-domaine.",
+      "namecheapApex": "Utilisez @ comme hôte pour le domaine apex.",
+      "other": "Ajoutez l'enregistrement là où le DNS de ce domaine est géré, en général chez votre registrar. Les noms sont affichés en entier."
+    },
+    "check": {
+      "expected": "Attendu",
+      "resolved": "Résolu",
+      "none": "rien pour le moment",
+      "recheck": "Vérifier à nouveau",
+      "next": "Continuer",
+      "propagation": "Les nouveaux enregistrements apparaissent en général en quelques minutes, mais peuvent prendre jusqu'à quelques heures. Cette vérification se relance seule.",
+      "capped": "La vérification automatique s'est arrêtée. Appuyez sur Vérifier à nouveau une fois que votre modification DNS a eu le temps de se propager."
+    },
+    "cert": {
+      "pending": "En attente du certificat",
+      "issued": "Certificat émis",
+      "failed": "Échec du certificat",
+      "off": "Les certificats sont désactivés pour ce domaine",
+      "reason": "Motif",
+      "logs": "Ouvrir les journaux"
+    }
+  },
+  "statusBar": {
+    "label": "Statut des domaines",
+    "httpsOn": "HTTPS activé",
+    "httpsOff": "HTTPS non activé",
+    "enableHttps": "Activer HTTPS",
+    "parked": "{{count}} en attente",
+    "httpsLabel": "HTTPS",
+    "portsLabel": "Vérification des ports",
+    "unknown": "Pas encore vérifié",
+    "httpsTip": "Les certificats sont émis automatiquement une fois HTTPS activé.",
+    "portsTip": "Vérifie que les ports 80 et 443 atteignent ce serveur depuis Internet."
+  },
+  "cutover": {
+    "title": "Liste de contrôle de la bascule",
+    "loading": "Vérification de ce serveur...",
+    "error": "Impossible de charger la liste de contrôle de la bascule.",
+    "eta": "environ {{minutes}} min",
+    "getCertificate": "Obtenir le certificat avant de basculer le DNS",
+    "revertChallenge": "Revenir à HTTP-01 pour ce domaine",
+    "dns01ThisDomain": "Seul ce domaine utilise DNS-01 pour son certificat. Les autres domaines de ce serveur conservent leur propre challenge.",
+    "noProvider": "Aucun fournisseur DNS n'est connecté, donc HTTP-01 ne fonctionne qu'après la bascule. Réduisez au préalable le TTL de l'enregistrement à {{ttl}} secondes, ou connectez Cloudflare, Route53 ou Google Cloud DNS.",
+    "runbook": "Procédure du certificat",
+    "guide": "Déplacer un domaine sans interruption",
+    "ready": "Prêt à basculer : l'application répond sur ce serveur pour {{domain}} ({{cert}})",
+    "notReady": "Pas prêt à basculer : l'application ne répond pas encore sur ce serveur pour {{domain}}",
+    "certReady": "certificat prêt, aucune interruption attendue",
+    "certPending": "certificat en attente",
+    "proxied": "Ce nom passe par le proxy Cloudflare. La bascule fonctionne que le proxy soit activé ou non.",
+    "proxyDocs": "Documentation du proxy Cloudflare",
+    "risk": {
+      "none": "Aucune interruption attendue",
+      "likely": "Interruption probable",
+      "unknown": "Risque d'interruption inconnu"
+    },
+    "state": {
+      "pass": "réussi",
+      "wait": "en attente",
+      "fail": "échoué",
+      "skip": "non nécessaire"
+    },
+    "steps": {
+      "app": "L'application répond sur ce serveur",
+      "certificate": "Le certificat est prêt",
+      "current_dns": "DNS actuel et TTL",
+      "switch_dns": "Basculer le DNS vers ce serveur",
+      "authoritative": "Vérifié auprès des serveurs faisant autorité",
+      "live": "Vérifié de bout en bout sur le vrai nom"
+    },
+    "verify": {
+      "loading": "Vérification du nom en ligne...",
+      "error": "Impossible de vérifier le nom en ligne.",
+      "recheck": "Vérifier à nouveau",
+      "verdict": {
+        "PASS": "Prêt",
+        "WARN": "Avertissements",
+        "FAIL": "Échoué"
+      }
+    }
+  },
+  "lifecycle": {
+    "pending": "En cours...",
+    "park": {
+      "title": "Mettre {{domain}} en attente ?",
+      "body": "{{app}} cesse de servir ce domaine. Il reste enregistré avec son état DNS et de certificat dans le groupe En attente, et peut être rattaché à n'importe quelle application plus tard.",
+      "keepsDnsCert": "Les enregistrements DNS et l'état du certificat automatique sont conservés également.",
+      "confirm": "Mettre le domaine en attente",
+      "done": "{{domain}} est en attente",
+      "savesSettings": "La mise en attente enregistre les paramètres propres à ce domaine (WAF et limite de débit, certificat propre, authentification de base, contrôle d'accès, maintenance, redirection, pages d'erreur, visibilité dans la recherche, politiques de trafic) avec le domaine en attente. Ils sont restaurés lors du rattachement.",
+      "staticNoSettings": "Un site statique ne conserve aucun paramètre par domaine, donc rien n'est enregistré avec le domaine en attente."
+    },
+    "move": {
+      "title": "Déplacer {{domain}}",
+      "body": "Déplacer ce domaine de {{app}} vers une autre application. Une vérification des conflits est d'abord effectuée.",
+      "keepsSettings": "Le déplacement conserve les paramètres propres au domaine : WAF, certificat propre et authentification de base le suivent.",
+      "target": "Déplacer vers",
+      "check": "Vérifier et déplacer",
+      "confirm": "Confirmer le déplacement",
+      "needsConfirm": "Le trafic de ce domaine change de propriétaire. Confirmez pour continuer.",
+      "done": "{{domain}} déplacé vers {{app}}",
+      "dropsSettings": "Déplacer vers un site statique supprime les paramètres propres à ce domaine. L'état DNS et de certificat est conservé.",
+      "dropsWarning": "Les sites statiques n'ont pas de paramètres par domaine. Le WAF, le certificat propre, l'authentification de base et les autres paramètres de ce domaine seront supprimés."
+    },
+    "delete": {
+      "title": "Supprimer {{domain}} ?",
+      "body": "Supprime entièrement le domaine de {{app}}. Saisissez le domaine pour confirmer.",
+      "confirm": "Supprimer",
+      "done": "{{domain}} supprimé",
+      "dropsSettings": "La suppression retire les paramètres propres à ce domaine : WAF et limite de débit, certificat propre et authentification de base sont supprimés."
+    },
+    "attach": {
+      "title": "Rattacher {{domain}}",
+      "body": "Choisissez l'application qui doit servir ce domaine en attente.",
+      "confirm": "Rattacher",
+      "done": "{{domain}} rattaché à {{app}}",
+      "settingsLegend": "Paramètres enregistrés",
+      "restore": "Restaurer les paramètres enregistrés (par défaut)",
+      "startFresh": "Repartir de zéro et les supprimer",
+      "restored": "Restaurés : {{kinds}}",
+      "kinds": {
+        "domain_waf": "WAF",
+        "gate_access_rules": "limite de débit",
+        "domain_tls_cert": "certificat",
+        "domain_basic_auth": "authentification de base",
+        "domain_auth_gate": "contrôle d'accès",
+        "domain_maintenance": "maintenance",
+        "domain_redirect": "redirection",
+        "domain_error_page": "pages d'erreur",
+        "domain_search_visibility": "visibilité dans la recherche",
+        "domain_traffic_policies": "politiques de trafic"
+      },
+      "dropsWarning": "Les sites statiques n'ont pas de paramètres par domaine. Les paramètres enregistrés pour ce domaine seront supprimés, et non restaurés."
+    },
+    "deleteParked": {
+      "title": "Supprimer le domaine en attente {{domain}} ?",
+      "body": "Oublie le domaine ainsi que son état DNS et de certificat en attente. Saisissez le domaine pour confirmer."
+    },
+    "environment": {
+      "label": "Environnement",
+      "default": "Liste par défaut"
+    },
+    "target": {
+      "apps": "Applications",
+      "staticSites": "Sites statiques"
+    }
+  },
+  "parked": {
+    "title": "En attente",
+    "hint": "Enregistré mais routé par aucune application. Rattachez-le à une application pour le servir à nouveau.",
+    "from": "Mis en attente depuis {{app}}",
+    "attach": "Rattacher",
+    "delete": "Supprimer {{domain}}",
+    "settingsSaved": "Paramètres enregistrés",
+    "dns": {
+      "pointing": "DNS pointé",
+      "not_pointing": "DNS non pointé",
+      "unknown": "DNS inconnu"
+    },
+    "tls": {
+      "pending": "Certificat en attente",
+      "none": "Aucun certificat"
+    },
+    "fromEnvironment": "Mis en attente depuis {{app}} ({{environment}})",
+    "staticSite": "Site statique"
+  },
+  "detail": {
+    "slowUpstream": "Cette application répond lentement : 95 % des requêtes prennent {{ms}} ms ou plus.",
+    "slowUpstreamLink": "Voir les routes lentes",
+    "description": "Paramètres de ce domaine sur {{app}}.",
+    "allSettings": "Tous les paramètres",
+    "routing": "Routage",
+    "security": "Sécurité",
+    "pages": "Pages",
+    "seo": "SEO",
+    "tls": "TLS",
+    "breadcrumb": "Fil d'Ariane",
+    "back": "Domaines",
+    "openDomain": "Ouvrir la page de {{domain}}",
+    "state": {
+      "live": "En ligne",
+      "waitingDns": "En attente du DNS",
+      "wrongDns": "Le DNS pointe ailleurs",
+      "certFailed": "Le certificat nécessite une action",
+      "issuing": "Émission du certificat",
+      "starting": "Presque en ligne"
+    },
+    "resolvers": {
+      "label": "Réponses DNS par serveur",
+      "authoritative": "Votre hébergeur DNS",
+      "state": {
+        "ok": "correct",
+        "pending": "pas encore de réponse",
+        "wrong": "valeur incorrecte"
+      }
+    },
+    "provider": {
+      "generic": "Ajoutez cet enregistrement là où vous gérez le DNS de votre domaine, en général chez votre registrar ou votre hébergeur.",
+      "cloudflare": "Votre DNS semble être chez Cloudflare. Ajoutez l'enregistrement là-bas et désactivez le nuage orange jusqu'à l'émission du certificat.",
+      "route53": "Votre DNS semble être chez Amazon Route 53. Ajoutez l'enregistrement dans la zone hébergée de ce domaine.",
+      "godaddy": "Votre DNS semble être chez GoDaddy. Ajoutez l'enregistrement sous Enregistrements DNS pour ce domaine.",
+      "namecheap": "Votre DNS semble être chez Namecheap. Ajoutez l'enregistrement sous Advanced DNS.",
+      "google": "Votre DNS semble être chez Google Cloud DNS. Ajoutez l'enregistrement dans la zone de ce domaine.",
+      "open": "Ouvrir le DNS de {{name}}",
+      "name": {
+        "cloudflare": "Cloudflare",
+        "route53": "Route 53",
+        "godaddy": "GoDaddy",
+        "namecheap": "Namecheap",
+        "google": "Google"
+      }
+    },
+    "recordType": "Type d'enregistrement",
+    "field": {
+      "type": "Type",
+      "name": "Nom",
+      "value": "Valeur"
+    },
+    "wrongValue": "Pointe vers {{found}}, alors qu'il devrait pointer vers {{should}}.",
+    "sendAdmin": "Envoyer à votre administrateur DNS",
+    "adminCopied": "Message copié",
+    "adminMessage": "Bonjour, merci d'ajouter cet enregistrement DNS pour que {{domain}} atteigne notre serveur.\n\nType : {{type}}\nNom : {{domain}}\nValeur : {{value}}\n\nIl peut falloir quelques minutes pour qu'il apparaisse. Merci.",
+    "timeline": {
+      "label": "Progression du certificat",
+      "dns": "Le DNS pointe ici",
+      "requested": "Certificat demandé",
+      "issued": "Certificat émis",
+      "expires": "Expire le",
+      "done": "Terminé",
+      "todo": "Pas encore"
+    },
+    "testIt": "Tester",
+    "redirect": "Redirection et www",
+    "danger": {
+      "title": "Zone à risque",
+      "body": "Déplacez ce domaine vers une autre application, mettez-le en attente ou supprimez-le. Les visiteurs perdent cette adresse pendant son absence."
+    },
+    "dnsDetails": "Enregistrements DNS et résolveurs",
+    "protection": "Protection",
+    "delivery": "Diffusion"
+  },
+  "waf": {
+    "add": "Ajouter un WAF / une limite de débit",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "summaryWaf": "WAF : {{mode}}",
+    "summaryWafOff": "WAF désactivé",
+    "summaryRate": "Limite de débit {{rps}}/s, rafale {{burst}}",
+    "summaryRateOff": "Aucune limite de débit",
+    "badgeOn": "WAF/limite de débit activé",
+    "badgeOff": "Non protégé",
+    "helpLabel": "Guide du WAF et de la limitation de débit",
+    "wafLabel": "OWASP Coraza WAF",
+    "modeLabel": "Mode",
+    "modeDetect": "Détecter (journalisation seule, recommandé au départ)",
+    "modeBlock": "Bloquer (rejeter les requêtes correspondantes)",
+    "helpDetect": "Les requêtes correspondant aux règles OWASP CRS sont journalisées, jamais rejetées. Passez en Bloquer une fois les journaux examinés pour repérer les faux positifs.",
+    "helpBlock": "Les requêtes correspondant aux règles OWASP CRS sont rejetées avec une erreur.",
+    "rpsLabel": "Limite de débit (requêtes/s par IP)",
+    "rpsPlaceholder": "0 (désactivé)",
+    "rpsHelp": "0 désactive la limitation de débit pour ce domaine.",
+    "burstLabel": "Autorisation de rafale",
+    "burstPlaceholder": "0 (pas de rafale supplémentaire)",
+    "burstHelp": "Requêtes autorisées en une seule seconde au-delà du débit soutenu ci-dessus. Laissez à 0 pour un plafond strict.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "turnOff": "Désactiver",
+    "removing": "Suppression..."
+  },
+  "bulk": {
+    "barLabel": "Actions groupées",
+    "selected_one": "{{count}} sélectionné",
+    "selected_other": "{{count}} sélectionnés",
+    "clear": "Effacer",
+    "selectAll": "Sélectionner tous les domaines filtrés",
+    "select": "Sélectionner",
+    "selectRow": "Sélectionner {{domain}}",
+    "blockedAutomatic": "Les noms d'hôte automatiques ne peuvent pas être mis en attente ni déplacés",
+    "blockedStandalone": "Les domaines autonomes ne peuvent pas être mis en attente ni déplacés",
+    "park": "Mettre en attente",
+    "move": "Déplacer vers une application",
+    "attach": "Rattacher",
+    "delete": "Supprimer",
+    "title": {
+      "park": "Mettre {{count}} domaines en attente",
+      "move": "Déplacer {{count}} domaines",
+      "attach": "Rattacher {{count}} domaines en attente",
+      "delete_parked": "Supprimer {{count}} domaines en attente"
+    },
+    "body": {
+      "park": "Chaque domaine cesse d'être servi par son application et passe dans le groupe En attente.",
+      "move": "Choisissez où doivent aller ces domaines. Une vérification des conflits est d'abord effectuée.",
+      "attach": "Choisissez l'application ou le site statique qui doit servir ces domaines en attente.",
+      "delete_parked": "Oublie ces domaines ainsi que leur état DNS et de certificat en attente. Cette action est irréversible."
+    },
+    "confirm": {
+      "park": "Mettre {{count}} en attente",
+      "move": "Vérifier et déplacer {{count}}",
+      "attach": "Rattacher {{count}}",
+      "delete_parked": "Supprimer {{count}}"
+    },
+    "attachTo": "Rattacher à",
+    "parkKeeps": "Les paramètres sont enregistrés avec chaque domaine en attente, et l'état DNS et de certificat est conservé.",
+    "discard": "Repartir de zéro et supprimer les paramètres enregistrés",
+    "previewLabel": "Ce qui va se passer",
+    "preview": {
+      "park": "Mettre en attente depuis {{app}}",
+      "move": "Déplacer de {{from}} vers {{to}}",
+      "attach": "Rattacher à {{app}}",
+      "delete": "Supprimer le domaine en attente",
+      "noop": "Déjà en place, ignoré"
+    },
+    "resultsLabel": "Résultats",
+    "col": {
+      "domain": "Domaine",
+      "result": "Résultat"
+    },
+    "status": {
+      "ok": "Terminé",
+      "failed": "Échoué",
+      "needsConfirmation": "Confirmation requise",
+      "failedGeneric": "Échoué",
+      "needsConfirmationBody": "Le trafic de ce domaine change de propriétaire. Confirmez pour continuer.",
+      "okBody": "Terminé"
+    },
+    "summary": "{{ok}} terminé(s), {{failed}} échoué(s), {{waiting}} en attente de confirmation",
+    "confirmThese_one": "Confirmer ce {{count}}",
+    "confirmThese_other": "Confirmer ces {{count}}",
+    "cancel": "Annuler",
+    "done": "Fermer"
+  },
+  "retention": {
+    "title": "Nettoyage automatique",
+    "summaryOff": "Désactivé. Les domaines en attente sont conservés jusqu'à leur suppression manuelle.",
+    "summaryOn": "Supprime les domaines en attente après {{days}} jours. À supprimer maintenant : {{due}}. Prochaine exécution : {{next}}",
+    "preview": "Prévisualiser",
+    "turnOn": "Activer",
+    "turnOff": "Désactiver",
+    "turnOnDays": "Activer à {{count}} jours",
+    "close": "Fermer",
+    "previewTitle": "Prévisualiser le nettoyage automatique",
+    "previewBody": "Voir quels domaines en attente seraient supprimés pour une durée de conservation donnée.",
+    "daysLabel": "Durée de conservation",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "custom": "Personnalisé",
+    "customLabel": "Nombre de jours personnalisé",
+    "estimate": "Estimation à partir de la liste des domaines en attente. La liste exacte s'affiche une fois le nettoyage activé.",
+    "exact": "Liste exacte renvoyée par le serveur pour le paramètre enregistré.",
+    "dueNow_one": "{{count}} domaine serait supprimé maintenant.",
+    "dueNow_other": "{{count}} domaines seraient supprimés maintenant.",
+    "age_one": "en attente depuis {{count}} jour",
+    "age_other": "en attente depuis {{count}} jours",
+    "batchNote": "Chaque exécution horaire supprime au maximum {{limit}}, les plus anciens en premier. Le reste suit lors des exécutions suivantes.",
+    "confirmTitle_one": "Supprimer les domaines en attente après {{count}} jour ?",
+    "confirmTitle_other": "Supprimer les domaines en attente après {{count}} jours ?",
+    "confirmBody": "{{due}} à supprimer maintenant, {{first}} supprimés lors de la première exécution (limite par lot : {{limit}}).",
+    "consequenceDns": "Seule l'inscription en attente est supprimée. Les enregistrements DNS et les certificats ne sont pas touchés.",
+    "consequenceBatch": "Au maximum {{limit}} domaines sont supprimés par exécution horaire, les plus anciens en premier.",
+    "offTitle": "Désactiver le nettoyage automatique ?",
+    "offBody": "Les domaines en attente seront conservés jusqu'à leur suppression manuelle. Désactiver cette option ne supprime rien.",
+    "savedOn_one": "Nettoyage automatique activé : {{count}} jour",
+    "savedOn_other": "Nettoyage automatique activé : {{count}} jours",
+    "savedOff": "Nettoyage automatique désactivé",
+    "saveFailed": "Impossible d'enregistrer le paramètre"
+  },
+  "reachability": {
+    "title": "Accessibilité",
+    "loading": "Vérification des ports",
+    "recheck": "Vérifier à nouveau",
+    "copy": "Copier",
+    "copied": "Copié",
+    "forbidden": "Vous avez besoin d'un accès en lecture pour voir la vérification d'accessibilité.",
+    "errorTitle": "Impossible de lancer la vérification d'accessibilité",
+    "errorBody": "Le serveur n'a pas répondu. Réessayez dans un instant.",
+    "dialbackError": "La vérification Internet a échoué : {{error}}",
+    "firewall": "Pare-feu local : {{state}}",
+    "dialbackOn": "La vérification Internet est activée : un service auxiliaire contacte l'IP publique de ce serveur et vos ports ouverts depuis l'extérieur.",
+    "dialbackOff": "La vérification Internet est désactivée, seules les vérifications locales ont été exécutées. L'activer envoie l'IP publique de ce serveur et sa liste de ports à l'URL définie dans doctor.reachability_dialback_url.",
+    "settingLink": "Ouvrir les paramètres d'exécution",
+    "pillOk": "Les ports semblent accessibles",
+    "pillWarn": "Un port nécessite une action",
+    "openChecklist": "Ouvrir la liste de contrôle",
+    "listening": {
+      "yes": "À l'écoute",
+      "no": "Pas à l'écoute"
+    },
+    "external": {
+      "not_checked": "Non vérifié depuis l'extérieur",
+      "reachable": "Accessible depuis Internet",
+      "unreachable": "Bloqué depuis Internet",
+      "unknown": "Inconnu depuis l'extérieur"
+    },
+    "ports": {
+      "dashboard": "Tableau de bord",
+      "http": "HTTP",
+      "https": "HTTPS"
+    }
+  },
+  "watch": {
+    "state": {
+      "waiting_dns": "En attente du DNS",
+      "propagating": "Propagation DNS en cours",
+      "waiting_certificate": "En attente du certificat",
+      "stalled": "Bloqué, à examiner"
+    },
+    "nextInSeconds_one": "nouvelle vérification dans {{count}} s",
+    "nextInSeconds_other": "nouvelle vérification dans {{count}} s",
+    "nextInMinutes_one": "nouvelle vérification dans {{count}} min",
+    "nextInMinutes_other": "nouvelle vérification dans {{count}} min"
+  },
+  "rollback": {
+    "button": "Annuler cette modification",
+    "confirmTitle": "Annuler cette modification DNS ?",
+    "confirm": "Annuler",
+    "pending": "Annulation en cours...",
+    "minutesLeft_one": "Peut être annulée encore {{count}} minute",
+    "minutesLeft_other": "Peut être annulée encore {{count}} minutes",
+    "hoursLeft_one": "Peut être annulée encore {{count}} heure",
+    "hoursLeft_other": "Peut être annulée encore {{count}} heures",
+    "closed": "Fenêtre d'annulation fermée",
+    "undone": "Déjà annulée",
+    "consequenceRemove": "Les enregistrements ajoutés par cette modification sont supprimés.",
+    "consequenceRestore": "Les enregistrements remplacés par cette modification retrouvent leur ancienne valeur.",
+    "consequenceSkip": "Les enregistrements modifiés depuis sont laissés en place.",
+    "outcomes": "Résultats de l'annulation",
+    "skipped": "Modifié depuis, laissé en place"
+  },
+  "firstRun": {
+    "label": "Premiers pas",
+    "step": "Étape {{n}}",
+    "done": "Terminé",
+    "current": "Suivant",
+    "deploy": {
+      "title": "Déployer une application",
+      "body": "Un domaine pointe vers une application, déployez donc d'abord une application.",
+      "bodyDone": "Une application est en cours d'exécution."
+    },
+    "domain": {
+      "title": "Ajouter votre domaine",
+      "body": "Pointez votre propre adresse web vers l'application.",
+      "action": "Ajouter un domaine",
+      "bodyDone": "Votre domaine est ajouté."
+    },
+    "https": {
+      "title": "Activer HTTPS",
+      "body": "Les certificats sont émis pour vous une fois HTTPS activé.",
+      "bodyDone": "HTTPS est activé."
+    }
+  },
+  "tabs": {
+    "label": "Domaines et éléments associés",
+    "domains": "Domaines",
+    "certificates": "Certificats",
+    "dns": "DNS"
+  },
+  "www": {
+    "title": "Adresse www",
+    "help": "Faites en sorte que {{domain}} et www.{{domain}} fonctionnent tous deux, avec une seule redirection.",
+    "choiceLabel": "Que doit-il se passer",
+    "choice": {
+      "apex": "Envoyer les visiteurs de www vers {{domain}}",
+      "www": "Envoyer les visiteurs de {{domain}} vers www.{{domain}}",
+      "both": "Servir les deux, sans redirection",
+      "apexOnly": "Seulement l'adresse principale"
+    },
+    "loading": "Lecture de vos enregistrements DNS",
+    "error": "Impossible de lire le plan DNS : {{message}}",
+    "retry": "Vérifier à nouveau",
+    "records": "Enregistrements DNS",
+    "col": {
+      "type": "Type",
+      "name": "Nom",
+      "value": "Valeur",
+      "now": "Actuel"
+    },
+    "outcome": {
+      "created": "Sera ajouté",
+      "updated": "Sera modifié",
+      "unchanged": "Déjà correct",
+      "conflict": "Un autre enregistrement existe"
+    },
+    "copy": "Copier {{value}}",
+    "copied": "Copié",
+    "redirect": "{{from}} redirigera vers {{to}}.",
+    "noProvider": "Aucun fournisseur DNS n'est connecté pour ce domaine. Ajoutez ces enregistrements là où vous gérez le DNS, puis vérifiez à nouveau.",
+    "replaceWarning": "Un autre enregistrement existe déjà. L'appliquer le remplacera.",
+    "apply": "Appliquer pour moi",
+    "applyReplace": "Remplacer et appliquer",
+    "applying": "Application en cours",
+    "applyError": "Impossible d'appliquer : {{message}}",
+    "applied": "Terminé. Les deux adresses sont configurées.",
+    "partial": "Certains enregistrements n'ont pas été appliqués.",
+    "result": {
+      "created": "Ajouté",
+      "updated": "Modifié",
+      "unchanged": "Déjà correct",
+      "conflict": "Laissé en place",
+      "failed": "Échoué",
+      "not_attempted": "Non tenté"
+    },
+    "redirectApplied": "La redirection est active.",
+    "connectTitle": "Connecter www à cette application",
+    "connectPointsHere": "www.{{domain}} pointe déjà vers ce serveur mais n'est pas connecté à cette application. Connectez-le et envoyez les visiteurs de www vers {{domain}}.",
+    "connectNeedsDns": "www.{{domain}} n'est pas encore connecté à cette application. Ajoutez ce CNAME là où vous gérez le DNS, puis vérifiez à nouveau.",
+    "connectButton": "Connecter www et rediriger",
+    "connecting": "Connexion en cours",
+    "otherOptions": "Choisir une autre option",
+    "connectedRedirect": "www redirige vers {{domain}}",
+    "connectedNoRedirect": "www est connecté à cette application",
+    "connectDone": "www est connecté à cette application.",
+    "state": {
+      "already_correct": "Déjà défini",
+      "missing": "Non défini"
+    }
+  },
+  "moreOptions": {
+    "title": "Plus d'options",
+    "activeLabel": "Options activées",
+    "access": "Accès",
+    "routing": "Routage",
+    "protection": "Protection et finitions",
+    "chip": {
+      "basicAuth": "Authentification de base",
+      "authGate": "Passerelle de connexion",
+      "redirect": "Redirection",
+      "maintenance": "Maintenance",
+      "waf": "WAF / limite de débit",
+      "errorPages": "Pages d'erreur personnalisées",
+      "hidden": "Masqué de la recherche",
+      "ownCert": "Certificat propre"
+    },
+    "links": {
+      "allSettings": "Tous les paramètres",
+      "diagnose": "Diagnostiquer",
+      "deploys": "L'application ne tourne pas, voir les déploiements"
+    }
+  },
+  "readiness": {
+    "title": "Préparation du domaine",
+    "checkNow": "Vérifier maintenant",
+    "countdown": "Nouvelle vérification dans {{seconds}} s",
+    "allDone": "Tout est prêt, aucune vérification supplémentaire n'est nécessaire.",
+    "step": {
+      "dns": "Le DNS pointe ici",
+      "cert": "Certificat émis",
+      "site": "Le site répond"
+    },
+    "say": {
+      "dns": {
+        "done": "Votre domaine pointe vers ce serveur.",
+        "progress": "En attente du DNS. Ajoutez l'enregistrement affiché ci-dessus.",
+        "blocked": "Le domaine pointe ailleurs. Corrigez l'enregistrement affiché ci-dessus.",
+        "waiting": "En attente du DNS."
+      },
+      "cert": {
+        "done": "Votre certificat est prêt.",
+        "progress": "Émission de votre certificat, en général moins d'une minute.",
+        "blocked": "L'émission a échoué. Voir la correction ci-dessous.",
+        "waiting": "Démarre une fois que le DNS pointe ici."
+      },
+      "site": {
+        "done": "Votre site répond en HTTPS.",
+        "progress": "En attente de la réponse du site.",
+        "blocked": "Le site ne répond pas. Voir ci-dessous.",
+        "waiting": "Démarre une fois que le certificat est prêt."
+      }
+    },
+    "ttl": "Les modifications DNS peuvent prendre jusqu'à {{time}} pour atteindre tout le monde.",
+    "unit": {
+      "s_one": "{{count}} seconde",
+      "s_other": "{{count}} secondes",
+      "m_one": "{{count}} minute",
+      "m_other": "{{count}} minutes",
+      "h_one": "{{count}} heure",
+      "h_other": "{{count}} heures"
+    },
+    "localLag": "Le DNS public est déjà correct. Le résolveur de ce serveur peut avoir un léger retard, ce qui n'empêche pas votre site de fonctionner.",
+    "issuing": "Émission de votre certificat. Cette page se met à jour toute seule.",
+    "issueFailed": "Le certificat n'a pas pu être émis. Vérifiez que l'enregistrement pointe ici et que le port 80 est ouvert, puis appuyez sur Vérifier maintenant.",
+    "route": {
+      "404": "La route répond 404, ce qui signifie que le serveur est accessible mais ne connaît pas encore ce domaine.",
+      "503": "La route répond 503, ce qui signifie que le serveur est accessible mais que l'application derrière n'est pas prête ou n'est pas rattachée à ce domaine.",
+      "5xx": "La route répond par une erreur serveur, ce qui signifie que le serveur est accessible mais que l'application derrière échoue. Consultez les journaux de l'application."
+    },
+    "diagnose": "Pourquoi ne répond-il pas ?",
+    "expiresOn": "Certificat prêt. Expire le {{date}}"
+  },
+  "addWizard": {
+    "progress": "Étape {{current}} sur {{total}}",
+    "stepNames": {
+      "1": "Domaine",
+      "2": "Pointer vers ici",
+      "3": "Mise en ligne"
+    },
+    "back": "Retour",
+    "next": "Continuer",
+    "advanced": "Avancé : ajouter plusieurs domaines à la fois",
+    "backToWizard": "Retour à la configuration guidée",
+    "step1": {
+      "title": "Quel domaine et quelle application ?",
+      "domainLabel": "Votre domaine",
+      "domainPlaceholder": "exemple.com",
+      "appLabel": "Application",
+      "appPlaceholder": "Choisissez une application",
+      "kindApex": "C'est un domaine principal. Nous suggérerons aussi de connecter www à la dernière étape.",
+      "kindSubdomain": "C'est un sous-domaine, il nécessite un seul enregistrement.",
+      "kindWww": "C'est une adresse www.",
+      "adding": "Ajout..."
+    },
+    "errors": {
+      "empty": "Saisissez le domaine que vous avez acheté, par exemple exemple.com.",
+      "invalid": "Cela ne ressemble pas à un domaine. Utilisez des lettres, des chiffres et des points, par exemple exemple.com.",
+      "wildcard": "Un domaine générique comme *.exemple.com nécessite le formulaire avancé. Utilisez le lien ci-dessous, ou saisissez un domaine unique.",
+      "claimedHere": "Cette application utilise déjà ce domaine. Choisissez un autre domaine ou ouvrez-le depuis la liste.",
+      "claimedOther": "L'application {{app}} utilise déjà ce domaine. Supprimez-le d'abord là-bas, ou choisissez un autre domaine.",
+      "noApp": "Choisissez l'application que ce domaine doit ouvrir.",
+      "addFailed": "Impossible d'ajouter le domaine : {{message}}. Vérifiez le nom et réessayez."
+    },
+    "step2": {
+      "title": "Pointez votre domaine ici",
+      "intro": "Ajoutez cet enregistrement là où vous avez acheté {{domain}}. Il indique à Internet d'envoyer les visiteurs vers votre serveur.",
+      "type": "Type",
+      "name": "Nom",
+      "value": "Valeur",
+      "copy": "Copier {{label}}",
+      "copied": "{{label}} copié",
+      "loading": "Recherche de l'adresse de votre serveur...",
+      "noRecords": "Nous n'avons pas trouvé l'adresse publique de ce serveur. Ouvrez les paramètres des domaines, définissez l'adresse du serveur, puis revenez.",
+      "providerOn": "Un fournisseur DNS est connecté, nous pouvons donc ajouter cet enregistrement pour vous.",
+      "providerOff": "Aucun fournisseur DNS n'est connecté. Ajoutez l'enregistrement à la main chez votre registrar, la copie ne prend qu'une minute, puis continuez. Rien n'est modifié pour vous.",
+      "apply": "Ajouter l'enregistrement pour moi",
+      "applying": "Ajout...",
+      "applied": "Enregistrement ajouté. Sa propagation peut prendre quelques minutes.",
+      "applyFailed": "Impossible d'ajouter l'enregistrement : {{message}}. Ajoutez-le à la main avec les valeurs ci-dessus, ou vérifiez la connexion au fournisseur.",
+      "continue": "Je l'ai ajouté, continuer"
+    },
+    "step3": {
+      "title": "Mise en ligne",
+      "waiting": "Nous vérifions à nouveau seuls. Vous pouvez laisser cette page ouverte.",
+      "doneTitle": "{{domain}} est en ligne",
+      "doneBody": "Les visiteurs peuvent ouvrir votre site en HTTPS.",
+      "open": "Ouvrir https://{{domain}}",
+      "addAnother": "En ajouter un autre",
+      "finishLater": "Terminer plus tard",
+      "wwwTitle": "Connecter aussi www",
+      "wwwBody": "Les visiteurs tapent souvent www. Un clic le connecte et les envoie vers {{domain}}."
+    }
+  },
+  "limits": {
+    "title": "Limites de trafic",
+    "configured": "Configuré",
+    "default": "Par défaut",
+    "bodyLabel": "Envoi maximal (Mo)",
+    "readLabel": "Délai de lecture (s)",
+    "writeLabel": "Délai d'écriture (s)",
+    "bodyHint": "Vide = aucune limite. De {{min}} à {{max}} Mo.",
+    "timeoutHint": "Vide = par défaut. Jusqu'à {{max}} s.",
+    "save": "Enregistrer",
+    "reset": "Rétablir la valeur par défaut",
+    "saved": "Limites de trafic enregistrées",
+    "resetDone": "Limites de trafic rétablies",
+    "note": "S'applique lors de la prochaine réconciliation de l'entrée."
+  },
+  "tuning": {
+    "title": "Réglage du proxy",
+    "custom": "Personnalisé",
+    "save": "Appliquer le préréglage",
+    "saved": "Réglage du proxy enregistré",
+    "note": "S'applique lors de la prochaine réconciliation de l'entrée. Les délais restent sous {{max}} s et les flux sous {{stream}} s.",
+    "preset": {
+      "default": {
+        "label": "Par défaut",
+        "hint": "Valeurs par défaut de l'entrée, rien de réglé"
+      },
+      "api": {
+        "label": "API",
+        "hint": "Texte compressé, une minute pour répondre"
+      },
+      "uploads": {
+        "label": "Envois longs",
+        "hint": "Cinq minutes pour les envois lents et les tâches"
+      },
+      "streaming": {
+        "label": "Flux en direct",
+        "hint": "Server-sent events, chaque bloc envoyé immédiatement"
+      },
+      "websocket": {
+        "label": "WebSockets",
+        "hint": "Sockets de longue durée qui survivent à un rechargement"
+      }
+    },
+    "notApplied": "L'entrée a refusé ce réglage, le domaine fonctionne donc avec les valeurs par défaut. Choisissez un autre préréglage ou rétablissez-le."
+  },
+  "tlsPolicy": {
+    "label": "Politique TLS de bord",
+    "min": "TLS {{version}} ou plus récent",
+    "profile": {
+      "modern": "Chiffrements modernes",
+      "compatible": "Chiffrements compatibles"
+    }
+  },
+  "loginGate": {
+    "title": "Exiger une connexion",
+    "description": "Les visiteurs se connectent avec leur compte ici avant d'atteindre n'importe quel domaine de cette application.",
+    "inherited": "Hérité de l'application parente.",
+    "allowLabel": "Qui peut se connecter",
+    "allow": {
+      "app_viewers": "Toute personne pouvant voir cette application",
+      "admins": "Administrateurs uniquement"
+    },
+    "unavailable": "Définissez d'abord le domaine principal de la plateforme. La page de connexion y est servie.",
+    "bypass": "Cette application a aussi des ports ouverts en dehors de ses domaines. Ces ports ne demandent pas de connexion.",
+    "badgeInherited": "Connexion héritée de l'application"
+  },
+  "guestLink": {
+    "title": "Liens invité",
+    "description": "Invitez quelqu'un uniquement sur cette application. Il n'obtient aucun accès au tableau de bord.",
+    "label": "Destinataire",
+    "expires": "Expire après",
+    "duration": {
+      "1d": "1 jour",
+      "7d": "7 jours",
+      "30d": "30 jours"
+    },
+    "create": "Créer le lien",
+    "once": "Copiez ce lien maintenant. Il ne sera plus affiché.",
+    "copy": "Copier",
+    "copied": "Lien copié",
+    "until": "jusqu'au {{date}}",
+    "revoke": "Révoquer",
+    "revokeTitle": "Révoquer le lien pour {{label}} ?",
+    "revokeConsequence": "Toute personne utilisant ce lien est immédiatement déconnectée."
+  }
+}
