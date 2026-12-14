@@ -48,5 +48,23 @@
     "description": "Todos os guias incluídos neste painel de controle, pesquisáveis e legíveis sem conexão com a internet. Escolha uma tarefa abaixo ou pesquise acima.",
     "more_one": "{{count}} guia a mais",
     "more_other": "{{count}} guias a mais"
+  },
+  "callout": {
+    "note": "Nota",
+    "tip": "Dica",
+    "warning": "Aviso",
+    "info": "Info"
+  },
+  "pager": {
+    "label": "Navegação da página",
+    "previous": "Anterior",
+    "next": "Próxima"
+  },
+  "feedback": {
+    "question": "Isto foi útil?",
+    "yes": "Sim",
+    "no": "Não",
+    "thanks": "Obrigado pelo feedback.",
+    "editOnGitHub": "Editar no GitHub"
   }
 }

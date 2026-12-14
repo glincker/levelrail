@@ -95,3 +95,30 @@ describe('DocsRenderer', () => {
     expect(secondIsCurrent()).toBe(true)
   })
 })
+
+describe('DocsRenderer tabs', () => {
+  it('moves selection with arrow keys using a roving tabindex', async () => {
+    const { container } = render(
+      <DocsRenderer
+        markdown={
+          '<Tabs>\n<Tab title="One">\na\n</Tab>\n<Tab title="Two">\nb\n</Tab>\n</Tabs>\n'
+        }
+        currentFile="x.md"
+        manifest={manifest}
+        docsBaseUrl=""
+      />,
+    )
+    const tabs = container.querySelectorAll<HTMLElement>('[role="tab"]')
+    expect(tabs).toHaveLength(2)
+    tabs[0]?.focus()
+    const { fireEvent } = await import('@testing-library/react')
+    fireEvent.keyDown(tabs[0] as HTMLElement, { key: 'ArrowRight' })
+    expect(tabs[1]?.getAttribute('aria-selected')).toBe('true')
+    expect(tabs[1]?.tabIndex).toBe(0)
+    expect(tabs[0]?.tabIndex).toBe(-1)
+    expect(document.activeElement).toBe(tabs[1])
+    const panels = container.querySelectorAll<HTMLElement>('[role="tabpanel"]')
+    expect(panels[0]?.hidden).toBe(true)
+    expect(panels[1]?.hidden).toBe(false)
+  })
+})

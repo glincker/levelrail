@@ -277,16 +277,25 @@ export function buildDocsManifest(): DocsManifest {
   }
 
   const sections = publishedSections()
+  // Published pages come first in docs.json order, so key order is the
+  // navigation order the page footer uses for previous and next.
+  const ordered: Record<string, DocPageMeta> = {}
   for (const [route, section] of sections) {
     const page = pages[route]
-    if (page) page.section = section
+    if (page) {
+      page.section = section
+      ordered[route] = page
+    }
+  }
+  for (const [route, page] of Object.entries(pages)) {
+    if (!(route in ordered)) ordered[route] = page
   }
 
   const pagesByPath = new Map(Object.entries(pages))
   const readmeText = readFileSync(path.join(docsDir, 'README.md'), 'utf8')
   const categories = extractCategories(readmeText, pagesByPath)
 
-  return { categories, pages }
+  return { categories, pages: ordered }
 }
 
 const MANIFEST_ID = 'virtual:docs-manifest'

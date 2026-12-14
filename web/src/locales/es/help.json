@@ -48,5 +48,23 @@
     "description": "Cada guía incluida en este panel de control, con búsqueda y lectura sin conexión a internet. Elige una tarea abajo o busca arriba.",
     "more_one": "{{count}} guía más",
     "more_other": "{{count}} guías más"
+  },
+  "callout": {
+    "note": "Nota",
+    "tip": "Consejo",
+    "warning": "Advertencia",
+    "info": "Info"
+  },
+  "pager": {
+    "label": "Navegación de la página",
+    "previous": "Anterior",
+    "next": "Siguiente"
+  },
+  "feedback": {
+    "question": "¿Te ha resultado útil?",
+    "yes": "Sí",
+    "no": "No",
+    "thanks": "Gracias por tu opinión.",
+    "editOnGitHub": "Editar en GitHub"
   }
 }
