@@ -147,6 +147,9 @@ func (db *DB) AddTeamMember(ctx context.Context, teamID, userID, role string) er
 	if err != nil {
 		return fmt.Errorf("store: add team member: %w", err)
 	}
+	if err := db.untrackMappedMembership(ctx, teamID, userID); err != nil {
+		return err
+	}
 	return db.syncAbilitiesFromRoles(ctx, userID, false)
 }
 
@@ -190,6 +193,9 @@ func (db *DB) RemoveTeamMember(ctx context.Context, teamID, userID string) error
 		return err
 	})
 	if err != nil {
+		return err
+	}
+	if err := db.untrackMappedMembership(ctx, teamID, userID); err != nil {
 		return err
 	}
 	if teamID == DefaultTeamID {

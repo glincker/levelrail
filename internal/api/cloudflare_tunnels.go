@@ -191,6 +191,9 @@ func (rt *Router) handleDeleteCloudflareTunnel(w http.ResponseWriter, r *http.Re
 		rt.cloudflareTunnelError(w, "api: plan cloudflare tunnel delete", err)
 		return
 	}
+	if !rt.requireTunnelCNAMEZones(w, r, plan.CNAMEZones) {
+		return
+	}
 	if wantsDryRun(r, false) {
 		before := map[string]any{"name": plan.Tunnel.Name, "connectors": plan.Connectors, "cnames": cnameNames(plan.CNAMEs)}
 		p := cloudflarehub.BuildPlan("tunnel", plan.Tunnel.ID, "delete", before, map[string]any{"deleted": true})
@@ -237,6 +240,9 @@ func (rt *Router) handlePutCloudflareTunnelHostnames(w http.ResponseWriter, r *h
 	plan, err := tc.PlanHostnames(r.Context(), r.PathValue("id"), want, auto)
 	if err != nil {
 		rt.cloudflareTunnelError(w, "api: plan cloudflare tunnel hostnames", err)
+		return
+	}
+	if !rt.requireTunnelCNAMEZones(w, r, plan.CNAMEZones()) {
 		return
 	}
 	if wantsDryRun(r, req.DryRun) {

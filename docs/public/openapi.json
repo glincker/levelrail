@@ -102453,7 +102453,7 @@
     },
     "/api/v1/cloudflare/activity": {
       "get": {
-        "description": "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs; format=csv exports it.\n\nRequires the `root` ability.",
+        "description": "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs; format=csv exports it.\n\nNo authentication required.",
         "operationId": "handleListCloudflareActivity",
         "responses": {
           "200": {
@@ -102463,26 +102463,6 @@
               }
             },
             "description": "Successful response. The body shape is not described in this document."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
           },
           "4XX": {
             "content": {
@@ -102515,23 +102495,16 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs; format=csv exports it.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/activity/{id}": {
       "get": {
-        "description": "Returns one activity entry with its source detail; ids start with a_, s_ or c_.\n\nRequires the `root` ability.",
+        "description": "Returns one activity entry with its source detail; ids start with a_, s_ or c_.\n\nNo authentication required.",
         "operationId": "handleGetCloudflareActivity",
         "parameters": [
           {
@@ -102552,26 +102525,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -102603,18 +102556,11 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Returns one activity entry with its source detail; ids start with a_, s_ or c_.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/drift": {
@@ -102800,6 +102746,299 @@
           "Other"
         ],
         "x-required-ability": "root"
+      }
+    },
+    "/api/v1/cloudflare/grants": {
+      "get": {
+        "description": "Lists the team grants (filter by team_id or scope) with the action catalog; root sees all, a sharer sees the scopes it shares.\n\nNo authentication required.",
+        "operationId": "handleListCloudflareGrants",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Lists the team grants (filter by team_id or scope) with the action catalog; root sees all, a sharer sees the scopes it shares.",
+        "tags": [
+          "Other"
+        ]
+      },
+      "post": {
+        "description": "Grants a team actions on a scope; dry run returns the plan. A sharer can only pass on actions it holds there.\n\nNo authentication required.",
+        "operationId": "handleCreateCloudflareGrant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Grants a team actions on a scope; dry run returns the plan.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/grants/me": {
+      "get": {
+        "description": "Returns the caller's root flag and effective actions per scope, for gating the UI; never 404.\n\nNo authentication required.",
+        "operationId": "handleGetCloudflareGrantsMe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Returns the caller's root flag and effective actions per scope, for gating the UI; never 404.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/grants/{id}": {
+      "delete": {
+        "description": "Removes a grant; needs root or cloudflare.share on its scope.\n\nNo authentication required.",
+        "operationId": "handleDeleteCloudflareGrant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Removes a grant; needs root or cloudflare.share on its scope.",
+        "tags": [
+          "Other"
+        ]
+      },
+      "patch": {
+        "description": "Changes the actions or expiry of a grant, under the same no-escalation rules as create.\n\nNo authentication required.",
+        "operationId": "handlePatchCloudflareGrant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Changes the actions or expiry of a grant, under the same no-escalation rules as create.",
+        "tags": [
+          "Other"
+        ]
       }
     },
     "/api/v1/cloudflare/inventory": {
@@ -103904,7 +104143,7 @@
     },
     "/api/v1/cloudflare/tunnels": {
       "get": {
-        "description": "Lists the account tunnels with connectors, public hostnames and whether Levelrail created each.\n\nRequires the `root` ability.",
+        "description": "Lists the account tunnels with connectors, public hostnames and whether Levelrail created each.\n\nNo authentication required.",
         "operationId": "handleListCloudflareTunnels",
         "responses": {
           "200": {
@@ -103914,26 +104153,6 @@
               }
             },
             "description": "Successful response. The body shape is not described in this document."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
           },
           "4XX": {
             "content": {
@@ -103966,21 +104185,14 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Lists the account tunnels with connectors, public hostnames and whether Levelrail created each.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       },
       "post": {
-        "description": "Creates a tunnel and returns the connector start commands once; dry run returns the plan.\n\nRequires the `root` ability.",
+        "description": "Creates a tunnel and returns the connector start commands once; dry run returns the plan.\n\nNo authentication required.",
         "operationId": "handleCreateCloudflareTunnel",
         "requestBody": {
           "content": {
@@ -104002,26 +104214,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -104053,23 +104245,16 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Creates a tunnel and returns the connector start commands once; dry run returns the plan.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/tunnels/{id}": {
       "delete": {
-        "description": "Deletes a tunnel and its Levelrail CNAMEs; answers 409 while a connector is up unless force=true, and needs step-up.\n\nRequires the `root` ability.",
+        "description": "Deletes a tunnel and its Levelrail CNAMEs; answers 409 while a connector is up unless force=true, and needs step-up.\n\nNo authentication required.",
         "operationId": "handleDeleteCloudflareTunnel",
         "parameters": [
           {
@@ -104090,26 +104275,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -104141,23 +104306,16 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Deletes a tunnel and its Levelrail CNAMEs; answers 409 while a connector is up unless force=true, and needs step-up.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/tunnels/{id}/hostnames": {
       "put": {
-        "description": "Replaces the public hostnames of a tunnel, with automatic proxied CNAMEs; dry run returns the diff.\n\nRequires the `root` ability.",
+        "description": "Replaces the public hostnames of a tunnel, with automatic proxied CNAMEs; dry run returns the diff.\n\nNo authentication required.",
         "operationId": "handlePutCloudflareTunnelHostnames",
         "parameters": [
           {
@@ -104189,26 +104347,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -104240,23 +104378,16 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Replaces the public hostnames of a tunnel, with automatic proxied CNAMEs; dry run returns the diff.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/tunnels/{id}/run": {
       "get": {
-        "description": "Returns the connector start commands again; needs step-up because they carry the token.\n\nRequires the `root` ability.",
+        "description": "Returns the connector start commands again; needs step-up because they carry the token.\n\nNo authentication required.",
         "operationId": "handleGetCloudflareTunnelRun",
         "parameters": [
           {
@@ -104277,26 +104408,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -104328,23 +104439,16 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Returns the connector start commands again; needs step-up because they carry the token.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/tunnels/{id}/status": {
       "get": {
-        "description": "Returns the live tunnel status and its connectors.\n\nRequires the `root` ability.",
+        "description": "Returns the live tunnel status and its connectors.\n\nNo authentication required.",
         "operationId": "handleGetCloudflareTunnelStatus",
         "parameters": [
           {
@@ -104365,26 +104469,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -104416,18 +104500,11 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Returns the live tunnel status and its connectors.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/zones": {
@@ -104598,7 +104675,7 @@
     },
     "/api/v1/cloudflare/zones/{zone}/dns": {
       "get": {
-        "description": "Lists every DNS record of a zone with its owner marker.\n\nRequires the `root` ability.",
+        "description": "Lists every DNS record of a zone with its owner marker.\n\nNo authentication required.",
         "operationId": "handleListCloudflareDNS",
         "parameters": [
           {
@@ -104618,26 +104695,6 @@
               }
             },
             "description": "Successful response. The body shape is not described in this document."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
           },
           "4XX": {
             "content": {
@@ -104670,21 +104727,14 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Lists every DNS record of a zone with its owner marker.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       },
       "post": {
-        "description": "Creates a record and tags it with the ownership marker.\n\nRequires the `root` ability.",
+        "description": "Creates a record and tags it with the ownership marker.\n\nNo authentication required.",
         "operationId": "handleCreateCloudflareDNS",
         "parameters": [
           {
@@ -104716,26 +104766,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -104767,23 +104797,16 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Creates a record and tags it with the ownership marker.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/zones/{zone}/dns/export": {
       "get": {
-        "description": "Exports the zone as a BIND file or JSON.\n\nRequires the `root` ability.",
+        "description": "Exports the zone as a BIND file or JSON.\n\nNo authentication required.",
         "operationId": "handleExportCloudflareDNS",
         "parameters": [
           {
@@ -104804,26 +104827,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -104855,23 +104858,16 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Exports the zone as a BIND file or JSON.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/zones/{zone}/dns/import": {
       "post": {
-        "description": "Plans or applies a BIND or JSON import in merge or replace mode; dry run needs no step-up, replace and bulk applies do.\n\nRequires the `root` ability.",
+        "description": "Plans or applies a BIND or JSON import in merge or replace mode; dry run needs no step-up, replace and bulk applies do.\n\nNo authentication required.",
         "operationId": "handleImportCloudflareDNS",
         "parameters": [
           {
@@ -104903,26 +104899,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -104954,23 +104930,16 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Plans or applies a BIND or JSON import in merge or replace mode; dry run needs no step-up, replace and bulk applies do.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/zones/{zone}/dns/{id}": {
       "delete": {
-        "description": "Deletes a record; one Levelrail did not create answers 409 unless force=true, which needs step-up.\n\nRequires the `root` ability.",
+        "description": "Deletes a record; one Levelrail did not create answers 409 unless force=true, which needs step-up.\n\nNo authentication required.",
         "operationId": "handleDeleteCloudflareDNS",
         "parameters": [
           {
@@ -104999,26 +104968,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -105050,21 +104999,14 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Deletes a record; one Levelrail did not create answers 409 unless force=true, which needs step-up.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       },
       "patch": {
-        "description": "Updates a record; one Levelrail did not create answers 409 unless force=true, which needs step-up.\n\nRequires the `root` ability.",
+        "description": "Updates a record; one Levelrail did not create answers 409 unless force=true, which needs step-up.\n\nNo authentication required.",
         "operationId": "handlePatchCloudflareDNS",
         "parameters": [
           {
@@ -105104,26 +105046,6 @@
             },
             "description": "Successful response. The body shape is not described in this document."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
-          },
           "4XX": {
             "content": {
               "application/json": {
@@ -105155,18 +105077,11 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "bearerAuth": [
-              "root"
-            ]
-          }
-        ],
+        "security": [],
         "summary": "Updates a record; one Levelrail did not create answers 409 unless force=true, which needs step-up.",
         "tags": [
           "Other"
-        ],
-        "x-required-ability": "root"
+        ]
       }
     },
     "/api/v1/cloudflare/zones/{zone}/settings": {

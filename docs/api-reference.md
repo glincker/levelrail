@@ -3163,20 +3163,25 @@ Routes that do not fit an existing group.
 | POST | /api/v1/cloudflare/protect/close-ports | AbilityRoot | handleCloudflareProtectClosePorts |
 | POST | /api/v1/cloudflare/protect/rollback | AbilityRoot | handleCloudflareProtectRollback |
 | GET | /api/v1/cloudflare/protect/rollouts | AbilityRoot | handleCloudflareProtectRollouts |
-| GET | /api/v1/cloudflare/zones/{zone}/dns | AbilityRoot | handleListCloudflareDNS |
-| POST | /api/v1/cloudflare/zones/{zone}/dns | AbilityRoot | handleCreateCloudflareDNS |
-| PATCH | /api/v1/cloudflare/zones/{zone}/dns/{id} | AbilityRoot | handlePatchCloudflareDNS |
-| DELETE | /api/v1/cloudflare/zones/{zone}/dns/{id} | AbilityRoot | handleDeleteCloudflareDNS |
-| GET | /api/v1/cloudflare/zones/{zone}/dns/export | AbilityRoot | handleExportCloudflareDNS |
-| POST | /api/v1/cloudflare/zones/{zone}/dns/import | AbilityRoot | handleImportCloudflareDNS |
-| GET | /api/v1/cloudflare/tunnels | AbilityRoot | handleListCloudflareTunnels |
-| POST | /api/v1/cloudflare/tunnels | AbilityRoot | handleCreateCloudflareTunnel |
-| GET | /api/v1/cloudflare/tunnels/{id}/run | AbilityRoot | handleGetCloudflareTunnelRun |
-| DELETE | /api/v1/cloudflare/tunnels/{id} | AbilityRoot | handleDeleteCloudflareTunnel |
-| PUT | /api/v1/cloudflare/tunnels/{id}/hostnames | AbilityRoot | handlePutCloudflareTunnelHostnames |
-| GET | /api/v1/cloudflare/tunnels/{id}/status | AbilityRoot | handleGetCloudflareTunnelStatus |
-| GET | /api/v1/cloudflare/activity | AbilityRoot | handleListCloudflareActivity |
-| GET | /api/v1/cloudflare/activity/{id} | AbilityRoot | handleGetCloudflareActivity |
+| GET | /api/v1/cloudflare/zones/{zone}/dns | Public | handleListCloudflareDNS |
+| POST | /api/v1/cloudflare/zones/{zone}/dns | Public | handleCreateCloudflareDNS |
+| PATCH | /api/v1/cloudflare/zones/{zone}/dns/{id} | Public | handlePatchCloudflareDNS |
+| DELETE | /api/v1/cloudflare/zones/{zone}/dns/{id} | Public | handleDeleteCloudflareDNS |
+| GET | /api/v1/cloudflare/zones/{zone}/dns/export | Public | handleExportCloudflareDNS |
+| POST | /api/v1/cloudflare/zones/{zone}/dns/import | Public | handleImportCloudflareDNS |
+| GET | /api/v1/cloudflare/tunnels | Public | handleListCloudflareTunnels |
+| POST | /api/v1/cloudflare/tunnels | Public | handleCreateCloudflareTunnel |
+| GET | /api/v1/cloudflare/tunnels/{id}/run | Public | handleGetCloudflareTunnelRun |
+| DELETE | /api/v1/cloudflare/tunnels/{id} | Public | handleDeleteCloudflareTunnel |
+| PUT | /api/v1/cloudflare/tunnels/{id}/hostnames | Public | handlePutCloudflareTunnelHostnames |
+| GET | /api/v1/cloudflare/tunnels/{id}/status | Public | handleGetCloudflareTunnelStatus |
+| GET | /api/v1/cloudflare/activity | Public | handleListCloudflareActivity |
+| GET | /api/v1/cloudflare/activity/{id} | Public | handleGetCloudflareActivity |
+| GET | /api/v1/cloudflare/grants | Public | handleListCloudflareGrants |
+| POST | /api/v1/cloudflare/grants | Public | handleCreateCloudflareGrant |
+| GET | /api/v1/cloudflare/grants/me | Public | handleGetCloudflareGrantsMe |
+| PATCH | /api/v1/cloudflare/grants/{id} | Public | handlePatchCloudflareGrant |
+| DELETE | /api/v1/cloudflare/grants/{id} | Public | handleDeleteCloudflareGrant |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

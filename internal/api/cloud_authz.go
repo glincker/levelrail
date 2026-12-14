@@ -237,6 +237,11 @@ type cloudAuthzStore interface {
 	UserTeamRoles(ctx context.Context, userID string) (map[string]string, error)
 }
 
+// teamRolesStore is the slice of the store caller resolution needs.
+type teamRolesStore interface {
+	UserTeamRoles(ctx context.Context, userID string) (map[string]string, error)
+}
+
 // cloudCaller is the resolved standing of one request principal.
 type cloudCaller struct {
 	principals []store.CloudPrincipal
@@ -245,7 +250,7 @@ type cloudCaller struct {
 
 // cloudCallerFor maps a session user or a token to its grant principals.
 // A token acts as its owner and an ownerless token has none, so it only passes as root.
-func (rt *Router) cloudCallerFor(ctx context.Context, db cloudAuthzStore, principalType, principalID string) (cloudCaller, error) {
+func (rt *Router) cloudCallerFor(ctx context.Context, db teamRolesStore, principalType, principalID string) (cloudCaller, error) {
 	userID := principalID
 	if principalType == store.PrincipalTypeToken {
 		rec, err := rt.tokens.GetAPITokenByID(ctx, principalID)

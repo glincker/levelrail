@@ -427,6 +427,8 @@ type DeletePlan struct {
 	Tunnel     Tunnel      `json:"tunnel"`
 	Connectors int         `json:"connectors"`
 	CNAMEs     []DNSRecord `json:"cnames"`
+	// CNAMEZones are the zone ids of CNAMEs, so a caller can check DNS access per zone.
+	CNAMEZones []string `json:"-"`
 }
 
 // PlanDelete lists the Levelrail CNAMEs a delete removes and refuses while a connector is up.
@@ -459,6 +461,9 @@ func (t *TunnelClient) PlanDelete(ctx context.Context, id string, force bool) (D
 		if s.CNAMEOK && s.record.ManagedBy != nil && !seen[s.DNSRecordID] {
 			seen[s.DNSRecordID] = true
 			plan.CNAMEs = append(plan.CNAMEs, s.record)
+			if s.ZoneID != "" && !slices.Contains(plan.CNAMEZones, s.ZoneID) {
+				plan.CNAMEZones = append(plan.CNAMEZones, s.ZoneID)
+			}
 		}
 	}
 	return plan, nil
@@ -626,7 +631,24 @@ func (t *TunnelClient) PlanHostnames(ctx context.Context, id string, want []Host
 			return HostnamesPlan{}, &DNSConflictError{Hostname: s.Hostname, RecordID: s.record.ID}
 		}
 	}
+	// Repointing a record that already exists is as sensitive as removing a hostname.
+	if len(plan.updateCNAME) > 0 {
+		plan.Critical = true
+	}
 	return plan, nil
+}
+
+// CNAMEZones lists the zone ids the plan writes CNAMEs in, so a caller can check access per zone.
+func (p HostnamesPlan) CNAMEZones() []string {
+	var out []string
+	for _, group := range [][]hostState{p.createCNAME, p.updateCNAME, p.dropCNAME} {
+		for _, s := range group {
+			if s.ZoneID != "" && !slices.Contains(out, s.ZoneID) {
+				out = append(out, s.ZoneID)
+			}
+		}
+	}
+	return out
 }
 
 func toRules(rs []HostnameRoute) []cfIngressRule {
