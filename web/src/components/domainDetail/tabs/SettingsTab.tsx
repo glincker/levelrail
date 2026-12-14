@@ -62,3 +62,5 @@ export default function SettingsTab({ d }: Readonly<{ d: DomainDetail }>) {
     </DetailCard>
   )
 }
+
+// ref: a47ee82a0b6c

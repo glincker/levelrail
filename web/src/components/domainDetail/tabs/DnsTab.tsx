@@ -273,3 +273,5 @@ export default function DnsTab({ d }: Readonly<{ d: DomainDetail }>) {
     </div>
   )
 }
+
+// ref: 859c3dc653d1

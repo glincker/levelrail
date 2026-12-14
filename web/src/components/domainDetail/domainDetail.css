@@ -37,7 +37,7 @@
 .dd-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-auto-rows: 1fr;
+  grid-auto-rows: auto;
   gap: 1rem;
 }
 @media (min-width: 48rem) {

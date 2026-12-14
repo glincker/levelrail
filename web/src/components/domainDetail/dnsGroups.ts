@@ -39,3 +39,5 @@ export function groupByName(records: DomainDnsRecord[]): DnsGroup[] {
   }
   return [...map].map(([name, list]) => ({ name, records: list }))
 }
+
+// ref: 1b5f02da52e7

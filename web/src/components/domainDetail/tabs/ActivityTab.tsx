@@ -44,3 +44,5 @@ export default function ActivityTab({ d }: Readonly<{ d: DomainDetail }>) {
     </DetailCard>
   )
 }
+
+// ref: 8911293b46f7
