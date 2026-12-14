@@ -164,7 +164,42 @@ func TestCloudflareDNSEditorImportExport(t *testing.T) {
 
 	body, _ = json.Marshal(map[string]any{"format": "bind", "content": "bad 60 IN A not-an-ip\n", "dry_run": true})
 	rec = doPolicy(t, rt, cookie, http.MethodPost, dns+"/import", string(body))
-	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "line") {
+	var bad struct {
+		Error   string `json:"error"`
+		Message string `json:"message"`
+		Line    int    `json:"line"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &bad); err != nil || rec.Code != http.StatusBadRequest || bad.Error != cloudflareDNSInvalidZone || bad.Line != 1 || !strings.HasPrefix(bad.Message, "line 1: ") {
 		t.Fatalf("bad bind %d: %s", rec.Code, rec.Body)
+	}
+
+	writes = fake.writes
+	rec = doPolicy(t, rt, cookie, http.MethodDelete, dns+"/r3?dry_run=true", "")
+	var dry cloudflareDNSImportResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &dry); err != nil || rec.Code != http.StatusOK || dry.Applied || len(dry.Plan.Delete) != 1 || dry.Plan.Delete[0].ID != "r3" || dry.Critical {
+		t.Fatalf("delete dry run %d: %s", rec.Code, rec.Body)
+	}
+	rec = doPolicy(t, rt, cookie, http.MethodDelete, dns+"/r2?dry_run=true&force=true", "")
+	if err := json.Unmarshal(rec.Body.Bytes(), &dry); err != nil || rec.Code != http.StatusOK || !dry.Critical || dry.StepUp == nil || !dry.StepUp.Required {
+		t.Fatalf("forced delete dry run %d: %s", rec.Code, rec.Body)
+	}
+	rec = doPolicy(t, rt, cookie, http.MethodPatch, dns+"/r3?dry_run=true", `{"content":"2.2.2.8"}`)
+	if err := json.Unmarshal(rec.Body.Bytes(), &dry); err != nil || rec.Code != http.StatusOK || len(dry.Plan.Update) != 1 || dry.Plan.Update[0].After.Content != "2.2.2.8" {
+		t.Fatalf("patch dry run %d: %s", rec.Code, rec.Body)
+	}
+	rec = doPolicy(t, rt, cookie, http.MethodPost, dns, `{"type":"A","name":"dry","content":"4.4.4.4","ttl":120,"dry_run":true}`)
+	if err := json.Unmarshal(rec.Body.Bytes(), &dry); err != nil || rec.Code != http.StatusOK || len(dry.Plan.Create) != 1 {
+		t.Fatalf("create dry run %d: %s", rec.Code, rec.Body)
+	}
+	rec = doPolicy(t, rt, cookie, http.MethodDelete, dns+"/r2?dry_run=true", "")
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"error":"not_managed"`) {
+		t.Fatalf("unmanaged delete dry run %d: %s", rec.Code, rec.Body)
+	}
+	rec = doPolicy(t, rt, cookie, http.MethodPost, dns, `{"type":"A","name":"www","content":"1.1.1.1","ttl":300}`)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"error":"conflict"`) {
+		t.Fatalf("duplicate create %d: %s", rec.Code, rec.Body)
+	}
+	if fake.writes != writes || len(fake.recs) != 7 {
+		t.Fatalf("dry runs wrote: writes %d->%d records %d", writes, fake.writes, len(fake.recs))
 	}
 }

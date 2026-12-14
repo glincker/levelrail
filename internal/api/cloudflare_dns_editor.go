@@ -19,7 +19,21 @@ const (
 	cloudflareDNSBodyLimit       = 1 << 14
 	cloudflareDNSImportBodyLimit = 4 << 20
 	cloudflareDNSNotManaged      = "not_managed"
+	cloudflareDNSConflict        = "conflict"
+	cloudflareDNSStale           = "stale"
+	cloudflareDNSInvalidZone     = "invalid_zone_file"
 )
+
+// cloudflareDNSStepUp tells a dry run caller that the real write needs step-up.
+type cloudflareDNSStepUp struct {
+	Required bool   `json:"required"`
+	Reason   string `json:"reason"`
+}
+
+// writeCloudflareDNSConflict answers 409 with a stable code the dashboard can branch on.
+func writeCloudflareDNSConflict(w http.ResponseWriter, code, msg string) {
+	writeJSON(w, http.StatusConflict, map[string]string{"error": code, "message": msg})
+}
 
 type cloudflareDNSList struct {
 	Items []cloudflarehub.DNSRecord `json:"items"`
@@ -42,6 +56,23 @@ func (rt *Router) cloudflareDNSZone(w http.ResponseWriter, r *http.Request) (*cl
 
 // cloudflareDNSError maps a record problem to 400 and anything else to the console mapping.
 func (rt *Router) cloudflareDNSError(w http.ResponseWriter, msg string, err error) {
+	var apiErr *cloudflarehub.APIError
+	switch {
+	case errors.Is(err, cloudflarehub.ErrNotManaged):
+		writeCloudflareDNSConflict(w, cloudflareDNSNotManaged, cloudflarehub.ErrNotManaged.Error())
+		return
+	case errors.As(err, &apiErr) && apiErr.Status == http.StatusConflict:
+		writeCloudflareDNSConflict(w, cloudflareDNSConflict, apiErr.Message)
+		return
+	}
+	if zf, ok := cloudflarehub.AsZoneFileError(err); ok {
+		body := map[string]any{"error": cloudflareDNSInvalidZone, "message": zf.Error()}
+		if zf.Line > 0 {
+			body["line"] = zf.Line
+		}
+		writeJSON(w, http.StatusBadRequest, body)
+		return
+	}
 	if errors.Is(err, cloudflarehub.ErrInvalidRecord) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -78,21 +109,57 @@ func (rt *Router) handleListCloudflareDNS(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, cloudflareDNSList{Items: sortedDNS(recs)})
 }
 
+// cloudflareDNSCreate is the create body: a record plus the dry run flag.
+type cloudflareDNSCreate struct {
+	cloudflarehub.DNSRecord
+	DryRun bool `json:"dry_run"`
+}
+
+// cloudflareDNSNoClash answers 409 conflict when rec duplicates or shadows another record.
+func (rt *Router) cloudflareDNSNoClash(w http.ResponseWriter, r *http.Request, c *cloudflarehub.Console, z cloudflarehub.ZoneRef, rec cloudflarehub.DNSRecord) bool {
+	existing, err := c.ListDNSRecords(r.Context(), z.ID)
+	if err != nil {
+		rt.cloudflareConsoleError(w, "api: list cloudflare dns", err)
+		return false
+	}
+	if cloudflarehub.DNSConflict(existing, rec) {
+		writeCloudflareDNSConflict(w, cloudflareDNSConflict, "a record with this name and content already exists, or a CNAME would share its name with another record")
+		return false
+	}
+	return true
+}
+
+// writeCloudflareDNSDryRun answers a single record dry run in the import response shape.
+func writeCloudflareDNSDryRun(w http.ResponseWriter, plan cloudflarehub.DNSPlan, critical bool, reason string) {
+	out := cloudflareDNSImportResponse{Plan: plan, Errors: []cloudflarehub.DNSRecordError{}, Critical: critical}
+	if critical {
+		out.StepUp = &cloudflareDNSStepUp{Required: true, Reason: reason}
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
 func (rt *Router) handleCreateCloudflareDNS(w http.ResponseWriter, r *http.Request) {
 	c, z, ok := rt.cloudflareDNSZone(w, r)
 	if !ok {
 		return
 	}
-	req, ok := decodeJSON[cloudflarehub.DNSRecord](w, r, cloudflareDNSBodyLimit)
+	req, ok := decodeJSON[cloudflareDNSCreate](w, r, cloudflareDNSBodyLimit)
 	if !ok {
 		return
 	}
-	rec, err := cloudflarehub.NormalizeDNSRecord(z.Name, req)
+	rec, err := cloudflarehub.NormalizeDNSRecord(z.Name, req.DNSRecord)
 	if err != nil {
 		rt.cloudflareDNSError(w, "api: create cloudflare dns", err)
 		return
 	}
 	rec.Comment = cloudflarehub.WithMarker(rec.Comment)
+	if !rt.cloudflareDNSNoClash(w, r, c, z, rec) {
+		return
+	}
+	if wantsDryRun(r, req.DryRun) {
+		writeCloudflareDNSDryRun(w, cloudflarehub.DNSPlan{Create: []cloudflarehub.DNSRecord{rec}, Update: []cloudflarehub.DNSChange{}, Delete: []cloudflarehub.DNSRecord{}}, false, "")
+		return
+	}
 	out, err := c.CreateDNSRecord(r.Context(), z.ID, rec)
 	rt.auditCloudflareDNS(r, "cloudflare.dns.create", z.Name, rec, err)
 	if err != nil {
@@ -110,6 +177,9 @@ type cloudflareDNSPatch struct {
 	Proxied  *bool   `json:"proxied"`
 	Priority *int    `json:"priority"`
 	Comment  *string `json:"comment"`
+	DryRun   bool    `json:"dry_run"`
+	// ModifiedAt, when sent, is the modified_at the editor read; a newer record answers 409 stale.
+	ModifiedAt *string `json:"modified_at"`
 }
 
 func (p cloudflareDNSPatch) applyTo(cur cloudflarehub.DNSRecord) cloudflarehub.DNSRecord {
@@ -139,15 +209,21 @@ func (p cloudflareDNSPatch) applyTo(cur cloudflarehub.DNSRecord) cloudflarehub.D
 
 // cloudflareDNSOwned lets a record Levelrail created through. Anything else answers 409
 // unless ?force=true, and forcing is a critical change that needs step-up.
-func (rt *Router) cloudflareDNSOwned(w http.ResponseWriter, r *http.Request, cur cloudflarehub.DNSRecord) bool {
+const cloudflareDNSForceReason = "changes a DNS record Levelrail did not create"
+
+// A dry run skips the step-up gate and reports it instead; critical says the real write needs it.
+func (rt *Router) cloudflareDNSOwned(w http.ResponseWriter, r *http.Request, cur cloudflarehub.DNSRecord, dry bool) (ok, critical bool) {
 	if cur.ManagedBy != nil {
-		return true
+		return true, false
 	}
 	if r.URL.Query().Get("force") != "true" {
-		writeJSON(w, http.StatusConflict, map[string]string{"error": cloudflareDNSNotManaged, "message": cloudflarehub.ErrNotManaged.Error()})
-		return false
+		writeCloudflareDNSConflict(w, cloudflareDNSNotManaged, cloudflarehub.ErrNotManaged.Error())
+		return false, false
 	}
-	return rt.requireHubStepUp(w, r, hubProviderCloudflare, true, "changes a DNS record Levelrail did not create")
+	if dry {
+		return true, true
+	}
+	return rt.requireHubStepUp(w, r, hubProviderCloudflare, true, cloudflareDNSForceReason), true
 }
 
 func (rt *Router) handlePatchCloudflareDNS(w http.ResponseWriter, r *http.Request) {
@@ -164,7 +240,13 @@ func (rt *Router) handlePatchCloudflareDNS(w http.ResponseWriter, r *http.Reques
 		rt.cloudflareConsoleError(w, "api: get cloudflare dns", err)
 		return
 	}
-	if !rt.cloudflareDNSOwned(w, r, cur) {
+	dry := wantsDryRun(r, patch.DryRun)
+	if patch.ModifiedAt != nil && *patch.ModifiedAt != cur.ModifiedAt {
+		writeCloudflareDNSConflict(w, cloudflareDNSStale, "this record changed since it was read, reload and try again")
+		return
+	}
+	owned, critical := rt.cloudflareDNSOwned(w, r, cur, dry)
+	if !owned {
 		return
 	}
 	rec, err := cloudflarehub.NormalizeDNSRecord(z.Name, patch.applyTo(cur))
@@ -174,6 +256,13 @@ func (rt *Router) handlePatchCloudflareDNS(w http.ResponseWriter, r *http.Reques
 	}
 	if cur.ManagedBy != nil {
 		rec.Comment = cloudflarehub.WithMarker(rec.Comment)
+	}
+	if !rt.cloudflareDNSNoClash(w, r, c, z, rec) {
+		return
+	}
+	if dry {
+		writeCloudflareDNSDryRun(w, cloudflarehub.DNSPlan{Create: []cloudflarehub.DNSRecord{}, Update: []cloudflarehub.DNSChange{{Before: cur, After: rec}}, Delete: []cloudflarehub.DNSRecord{}}, critical, cloudflareDNSForceReason)
+		return
 	}
 	out, err := c.UpdateDNSRecord(r.Context(), z.ID, cur.ID, rec)
 	rt.auditCloudflareDNS(r, "cloudflare.dns.update", z.Name, rec, err)
@@ -194,7 +283,13 @@ func (rt *Router) handleDeleteCloudflareDNS(w http.ResponseWriter, r *http.Reque
 		rt.cloudflareConsoleError(w, "api: get cloudflare dns", err)
 		return
 	}
-	if !rt.cloudflareDNSOwned(w, r, cur) {
+	dry := wantsDryRun(r, false)
+	owned, critical := rt.cloudflareDNSOwned(w, r, cur, dry)
+	if !owned {
+		return
+	}
+	if dry {
+		writeCloudflareDNSDryRun(w, cloudflarehub.DNSPlan{Create: []cloudflarehub.DNSRecord{}, Update: []cloudflarehub.DNSChange{}, Delete: []cloudflarehub.DNSRecord{cur}}, critical, cloudflareDNSForceReason)
 		return
 	}
 	err = c.DeleteDNSRecord(r.Context(), z.ID, cur.ID)
@@ -250,6 +345,9 @@ type cloudflareDNSImportResponse struct {
 	Plan    cloudflarehub.DNSPlan          `json:"plan"`
 	Applied bool                           `json:"applied"`
 	Errors  []cloudflarehub.DNSRecordError `json:"errors"`
+	// Critical and StepUp tell a dry run caller whether the real write needs step-up.
+	Critical bool                 `json:"critical"`
+	StepUp   *cloudflareDNSStepUp `json:"step_up,omitempty"`
 }
 
 func (rt *Router) handleImportCloudflareDNS(w http.ResponseWriter, r *http.Request) {
@@ -281,12 +379,16 @@ func (rt *Router) handleImportCloudflareDNS(w http.ResponseWriter, r *http.Reque
 	replace := req.Mode == cloudflarehub.DNSImportReplace
 	plan := cloudflarehub.PlanDNSImport(z.Name, existing, want, replace, req.Format == cloudflarehub.DNSFormatBIND)
 	out := cloudflareDNSImportResponse{Plan: plan, Errors: append([]cloudflarehub.DNSRecordError{}, parseErrs...)}
+	critical := plan.Count() > 0 && (replace || rt.hubBulkNeedsStepUp(r.Context(), plan.Count()))
+	out.Critical = critical
 	if wantsDryRun(r, req.DryRun) {
+		if critical {
+			out.StepUp = &cloudflareDNSStepUp{Required: true, Reason: "applies a bulk or replacing DNS import"}
+		}
 		writeJSON(w, http.StatusOK, out)
 		return
 	}
-	if n := plan.Count(); n > 0 {
-		critical := replace || rt.hubBulkNeedsStepUp(r.Context(), n)
+	if plan.Count() > 0 {
 		if !rt.requireHubStepUp(w, r, hubProviderCloudflare, critical, "applies a bulk or replacing DNS import") {
 			return
 		}

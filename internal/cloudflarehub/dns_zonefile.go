@@ -2,7 +2,9 @@ package cloudflarehub
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -142,6 +144,60 @@ func sameDNS(a, b DNSRecord) bool {
 	return a.Content == b.Content && a.TTL == b.TTL && a.Proxied == b.Proxied && pa == pb && a.Comment == b.Comment
 }
 
+// ZoneFileError is a BIND parse failure with the 1-based line the parser reported (0 when unknown).
+type ZoneFileError struct {
+	Line   int
+	Reason string
+}
+
+func (e *ZoneFileError) Error() string {
+	if e.Line > 0 {
+		return fmt.Sprintf("line %d: %s", e.Line, e.Reason)
+	}
+	return e.Reason
+}
+
+// Unwrap lets callers keep treating it as an invalid record.
+func (e *ZoneFileError) Unwrap() error { return ErrInvalidRecord }
+
+// dnsParseLine matches the position the zone parser appends to its errors.
+var dnsParseLine = regexp.MustCompile(` at line: (\d+):\d+`)
+
+func newZoneFileError(err error) *ZoneFileError {
+	msg := err.Error()
+	out := &ZoneFileError{}
+	if m := dnsParseLine.FindStringSubmatch(msg); m != nil {
+		out.Line, _ = strconv.Atoi(m[1])
+		msg = dnsParseLine.ReplaceAllString(msg, "")
+	}
+	msg = strings.TrimPrefix(msg, "dnszones: parse zone file: ")
+	out.Reason = strings.TrimSpace(strings.TrimPrefix(msg, "dns: "))
+	return out
+}
+
+// AsZoneFileError reports the zone file error inside err, if any.
+func AsZoneFileError(err error) (*ZoneFileError, bool) {
+	var z *ZoneFileError
+	return z, errors.As(err, &z)
+}
+
+// DNSConflict reports whether rec collides with another existing record: the same record
+// again, or a CNAME next to any other record at the name. A record never conflicts with itself.
+func DNSConflict(existing []DNSRecord, rec DNSRecord) bool {
+	for _, e := range existing {
+		if e.ID != "" && e.ID == rec.ID {
+			continue
+		}
+		if dnsIdentity(e) == dnsIdentity(rec) {
+			return true
+		}
+		if e.Name == rec.Name && (e.Type == "CNAME") != (rec.Type == "CNAME") {
+			return true
+		}
+	}
+	return false
+}
+
 // ParseDNSImport reads BIND or JSON text into normalized records. Records that fail
 // validation come back as errors and the rest still parse. A malformed file is an error
 // that names the line for BIND.
@@ -151,7 +207,7 @@ func ParseDNSImport(format, content, zone string) ([]DNSRecord, []DNSRecordError
 	case DNSFormatBIND:
 		sets, _, err := dnszones.ParseBIND(content, zone, dnszones.TTLAuto)
 		if err != nil {
-			return nil, nil, fmt.Errorf("%w: %s", ErrInvalidRecord, err.Error())
+			return nil, nil, newZoneFileError(err)
 		}
 		raw = setsToDNS(zone, sets)
 	case DNSFormatJSON:
