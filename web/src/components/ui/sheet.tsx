@@ -1,6 +1,8 @@
 import '@/styles/material.css'
 import * as React from 'react'
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
+import { XGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 import { nativeButtonFromRender } from '@/lib/nativeButton'
@@ -113,6 +115,7 @@ function SheetContent({
   sizeKey: _sizeKey,
   ...props
 }: SheetContentProps) {
+  const { t } = useTranslation('common')
   const [, rerender] = React.useReducer((n: number) => n + 1, 0)
   React.useEffect(() => {
     if (!Rich) void loadRich().then(rerender)
@@ -141,6 +144,14 @@ function SheetContent({
         {...props}
       >
         {children}
+        {_showCloseButton !== false && (
+          <SheetPrimitive.Close
+            aria-label={t('sheet.close')}
+            className="absolute top-3 right-3 z-30 grid size-8 place-items-center rounded-full bg-foreground/6 text-foreground outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring)"
+          >
+            <XGlassIcon size="1.2em" />
+          </SheetPrimitive.Close>
+        )}
       </SheetPrimitive.Popup>
     </SheetPortal>
   )
