@@ -162,3 +162,53 @@ func TestCloudflareOverviewVisibilityFiltering(t *testing.T) {
 		t.Fatalf("a tunnels view grant sees only tunnel drift: %d %s", code, raw)
 	}
 }
+
+type overviewCountingPolicies struct {
+	PolicyStore
+	calls int
+}
+
+func (c *overviewCountingPolicies) ListPoliciesForPrincipal(ctx context.Context, ptype, pid string) ([]store.Policy, error) {
+	c.calls++
+	return c.PolicyStore.ListPoliciesForPrincipal(ctx, ptype, pid)
+}
+
+func TestCloudflareOverviewAccountDenyAndPolicyLoadOnce(t *testing.T) {
+	resetOverviewCache()
+	overviewUpstream(t, false)
+	rt, db := newTestRouter(t)
+	rt.cloudflareHub = overviewHubFake{}
+	bootstrapTestAdmin(t, db)
+	seedOverviewDrift(t, db)
+	ctx := context.Background()
+	if err := db.CreateUser(ctx, store.User{ID: "member", Email: "member@x.test", DisplayName: "member", Abilities: []string{"read"}, CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	const plain = "overview-deny-token"
+	if err := rt.tokens.SaveAPIToken(ctx, store.APIToken{ID: "tok_ovd", Name: "t", TokenHash: hashToken(plain), Abilities: []string{AbilityRead}, OwnerUserID: "member"}); err != nil {
+		t.Fatal(err)
+	}
+	grant := store.CloudflareGrant{ID: "cfg_ovd", OrgID: store.DefaultTeamID, TeamID: store.DefaultTeamID, Scope: "account/area:tunnels", Actions: []string{store.CloudflareActionView}, CreatedBy: "seed", CreatedAt: time.Now().UTC()}
+	if err := db.CreateCloudflareGrant(ctx, grant); err != nil {
+		t.Fatal(err)
+	}
+	counter := &overviewCountingPolicies{PolicyStore: rt.policies}
+	rt.policies = counter
+	code, _, raw := fetchCFOverview(t, rt, bearerRequest(http.MethodGet, "/api/v1/cloudflare/overview", "", plain))
+	if code != http.StatusOK {
+		t.Fatalf("grant holder = %d %s", code, raw)
+	}
+	if counter.calls > 2 {
+		t.Fatalf("policies must load once per request (token plus owner), got %d lookups", counter.calls)
+	}
+	if err := db.SavePolicy(ctx, store.Policy{ID: "pol_ovd", Name: "deny", Document: `{"Statement":[{"Effect":"Deny","Action":["read"],"Resource":["cloudflare:account"]}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AttachPolicy(ctx, "att_ovd", "pol_ovd", store.PrincipalTypeUser, "member"); err != nil {
+		t.Fatal(err)
+	}
+	resetOverviewCache()
+	if code, _, raw = fetchCFOverview(t, rt, bearerRequest(http.MethodGet, "/api/v1/cloudflare/overview", "", plain)); code != http.StatusNotFound {
+		t.Fatalf("an account-wide deny must hide the overview, got %d %s", code, raw)
+	}
+}

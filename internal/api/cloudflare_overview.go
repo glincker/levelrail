@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"sort"
 	"time"
 
@@ -109,7 +110,6 @@ type overviewData struct {
 	certs    []overviewCert
 	warnDays int
 	activity []overviewActivity
-	showBy   bool
 }
 
 var cloudflareOverviewReads hubReadCache[overviewData]
@@ -124,6 +124,7 @@ type overviewCaller struct {
 	token    bool
 	abils    []string
 	grants   []store.CloudflareGrant
+	policies []store.Policy
 	now      time.Time
 	standing bool
 }
@@ -137,12 +138,15 @@ func (rt *Router) overviewCallerFor(r *http.Request) (*overviewCaller, error) {
 	c := &overviewCaller{rt: rt, ctx: r.Context(), ptype: ptype, pid: pid, root: hasAbility(abilities, AbilityRoot),
 		token: ptype == store.PrincipalTypeToken, abils: abilities, now: time.Now().UTC()}
 	c.standing = c.root
+	if c.policies, err = rt.cloudflarePoliciesFor(r.Context(), ptype, pid); err != nil {
+		return nil, err
+	}
 	if !c.root {
 		if db, ok := rt.cloudflareGrantStore(); ok {
 			if c.grants, err = rt.cloudflareGrantsFor(r.Context(), db, ptype, pid); err != nil {
 				return nil, err
 			}
-			c.standing = anyLiveCloudflareGrant(c.grants, c.now)
+			c.standing = c.holdsView() && !c.deniedView(store.CloudflareScope{})
 		}
 	}
 	return c, nil
@@ -151,14 +155,40 @@ func (rt *Router) overviewCallerFor(r *http.Request) (*overviewCaller, error) {
 // can applies the same order as the route gate: explicit deny first, then root, then the live grants.
 func (c *overviewCaller) can(action string, sc store.CloudflareScope) bool {
 	ability := cloudflareActionAbility(action)
-	denied, err := c.rt.cloudflareDenied(c.ctx, c.ptype, c.pid, ability, sc)
-	if err != nil {
-		return false
-	}
+	denied := c.deniedAbility(ability, sc)
 	if !c.root && !denied && c.token && !hasAbility(c.abils, ability) {
 		return false
 	}
 	return authorizeCloudflare(cloudflareAuthzInput{Action: action, Scope: sc, Now: c.now, Root: c.root, Denied: denied, Grants: c.grants}).Allowed
+}
+
+// deniedAbility evaluates the policies loaded once for this request, never the store.
+func (c *overviewCaller) deniedAbility(ability string, sc store.CloudflareScope) bool {
+	matched, allowed := evaluatePolicies(c.policies, ability, cloudflareIAMResource(sc), cloudflareIAMAncestors(sc)...)
+	return matched && !allowed
+}
+
+func (c *overviewCaller) deniedView(sc store.CloudflareScope) bool {
+	return c.deniedAbility(cloudflareActionAbility(store.CloudflareActionView), sc)
+}
+
+// holdsView reports a live grant carrying view on any scope, so area or zone holders still get a page.
+func (c *overviewCaller) holdsView() bool {
+	return slices.ContainsFunc(c.grants, func(g store.CloudflareGrant) bool {
+		return (g.ExpiresAt == nil || c.now.Before(*g.ExpiresAt)) && slices.Contains(g.Actions, store.CloudflareActionView)
+	})
+}
+
+// viewsAnyEdge is true for account-wide edge view or a view grant on at least one zone.
+func (c *overviewCaller) viewsAnyEdge() bool {
+	if c.root || c.can(store.CloudflareActionView, store.CloudflareScope{Area: "edge"}) {
+		return true
+	}
+	return slices.ContainsFunc(c.grants, func(g store.CloudflareGrant) bool {
+		sc, err := store.ParseCloudflareScope(g.Scope)
+		live := g.ExpiresAt == nil || c.now.Before(*g.ExpiresAt)
+		return err == nil && live && sc.Zone != "" && (sc.Area == "" || sc.Area == "edge") && slices.Contains(g.Actions, store.CloudflareActionView)
+	})
 }
 
 // overviewBufferedResponse lets an existing list handler be reused as a source without writing to the client.
@@ -183,7 +213,7 @@ func (rt *Router) handleGetCloudflareOverview(w http.ResponseWriter, r *http.Req
 		return
 	}
 	ctx := r.Context()
-	key := cloudflareConsoleBase + "|overview|" + caller.ptype + "|" + caller.pid
+	key := cloudflareConsoleBase + "|overview|" + rt.cloudflareAccountID(ctx) + "|" + caller.ptype + "|" + caller.pid
 	data, err := cloudflareOverviewReads.load(key, rt.workersReadCacheTTL(ctx), rt.hubReadCacheMax(ctx), func() (overviewData, error) {
 		return rt.buildOverview(r.Clone(context.WithoutCancel(ctx)), caller), nil
 	})
@@ -200,16 +230,15 @@ func (rt *Router) buildOverview(r *http.Request, caller *overviewCaller) overvie
 	d := overviewData{
 		health:   overviewHealth{Status: overviewHealthOK},
 		protect:  overviewProtect{Posture: overviewPostureUnknown},
-		warnDays: rt.settingInt(ctx, runtimesettings.KeyCloudflareCertWarnDays, defaultCertWarnDays),
+		warnDays: min(max(rt.settingInt(ctx, runtimesettings.KeyCloudflareCertWarnDays, defaultCertWarnDays), 1), 365),
 		drift:    []overviewDriftItem{},
 		certs:    []overviewCert{},
 		activity: []overviewActivity{},
-		showBy:   caller.can(store.CloudflareActionEdgeWrite, store.CloudflareScope{Area: "edge"}),
 	}
 	degraded := false
 	connected := rt.overviewHealth(ctx, &d.health, &degraded)
 	rt.overviewDrift(ctx, &d, &degraded)
-	if connected {
+	if connected && caller.viewsAnyEdge() {
 		rt.overviewCerts(r, &d, &degraded)
 	}
 	rt.overviewActivity(ctx, &d, &degraded)
@@ -409,6 +438,7 @@ func (rt *Router) projectOverview(c *overviewCaller, d overviewData) cloudflareO
 		}
 	}
 	if c.can(store.CloudflareActionView, store.CloudflareScope{}) {
+		showBy := c.can(store.CloudflareActionEdgeWrite, store.CloudflareScope{Area: "edge"})
 		for _, a := range d.activity {
 			if len(out.Activity) >= overviewActivityLimit {
 				break
@@ -416,7 +446,7 @@ func (rt *Router) projectOverview(c *overviewCaller, d overviewData) cloudflareO
 			if a.zone != "" && !c.can(store.CloudflareActionView, store.CloudflareScope{Zone: a.zone}) {
 				continue
 			}
-			if !d.showBy {
+			if !showBy {
 				a.By = ""
 			}
 			out.Activity = append(out.Activity, a)
