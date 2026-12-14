@@ -64,8 +64,11 @@ func TestListHubsSummaryDegradedAndNoLeakForReadCaller(t *testing.T) {
 	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 1 {
 		t.Fatalf("reader %d: %s", rec.Code, rec.Body)
 	}
-	if out.Hubs[0].Summary != nil || strings.Contains(rec.Body.String(), "summary") {
-		t.Fatalf("reader got counters: %s", rec.Body)
+	if out.Hubs[0].Summary != nil || strings.Contains(rec.Body.String(), "summary") || strings.Contains(rec.Body.String(), "features") {
+		t.Fatalf("reader got root-only fields: %s", rec.Body)
+	}
+	if got := tokenCheckLabel("upstream says <b>no</b>"); got != cloudflarehub.StatusInvalid {
+		t.Fatalf("raw verify status passed through: %q", got)
 	}
 }
 

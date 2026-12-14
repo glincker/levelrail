@@ -21,18 +21,18 @@ const (
 type hubStatus struct {
 	ID        string     `json:"id"`
 	Connected bool       `json:"connected"`
-	CheckedAt *time.Time `json:"checked_at"`
-	Features  []string   `json:"features"`
+	CheckedAt *time.Time `json:"checked_at,omitempty"`
+	Features  []string   `json:"features,omitempty"`
 	Status    string     `json:"status"`
 	Error     string     `json:"error,omitempty"`
-	// Summary holds cached counters; only root callers get it, so zone-restricted callers never see totals.
+	// Root only: summary, features and checked_at match what GET /api/v1/cloudflare shows root, readers get state alone.
 	Summary map[string]int `json:"summary,omitempty"`
 }
 
 // hubStatusSource lets a provider hub report from stored state only, never a live provider call.
 type hubStatusSource interface {
 	ID() string
-	Status(ctx context.Context, withSummary bool) hubStatus
+	Status(ctx context.Context, full bool) hubStatus
 }
 
 type hubListResponse struct {
@@ -52,8 +52,8 @@ type cloudflareHubSource struct {
 
 func (cloudflareHubSource) ID() string { return "cloudflare" }
 
-func (s cloudflareHubSource) Status(ctx context.Context, withSummary bool) hubStatus {
-	out := hubStatus{ID: s.ID(), Features: []string{}, Status: hubStatusDisconnected}
+func (s cloudflareHubSource) Status(ctx context.Context, full bool) hubStatus {
+	out := hubStatus{ID: s.ID(), Status: hubStatusDisconnected}
 	if s.svc == nil {
 		return out
 	}
@@ -68,44 +68,46 @@ func (s cloudflareHubSource) Status(ctx context.Context, withSummary bool) hubSt
 	}
 	out.Connected = true
 	out.Status = hubStatusOK
-	if !st.CheckedAt.IsZero() {
+	if full && !st.CheckedAt.IsZero() {
 		t := st.CheckedAt.UTC()
 		out.CheckedAt = &t
 	}
 	if st.Check != nil {
 		for _, f := range st.Check.Features {
-			if f.Enabled {
+			if full && f.Enabled {
 				out.Features = append(out.Features, f.Feature)
 			}
 		}
 		if !st.Check.Valid || st.Check.Status != cloudflarehub.StatusActive {
 			out.Status = hubStatusDegraded
-			out.Error = "token check is " + st.Check.Status
+			out.Error = "token check is " + tokenCheckLabel(st.Check.Status)
 		}
 	}
-	s.addInventory(ctx, &out, withSummary)
+	s.addInventory(ctx, &out, full)
 	return out
 }
 
 // addInventory reads cached inventory only (no provider call): a failed latest sync degrades the hub with a fixed message.
-func (s cloudflareHubSource) addInventory(ctx context.Context, out *hubStatus, withSummary bool) {
+func (s cloudflareHubSource) addInventory(ctx context.Context, out *hubStatus, full bool) {
 	if s.inv == nil {
 		return
 	}
 	sc := cloudflareScope()
 	runs, _, err := s.inv.LatestHubSyncRuns(ctx, sc)
 	if err != nil {
+		degradeHub(out, "inventory state could not be read")
 		return
 	}
 	if out.Status == hubStatusOK && slices.ContainsFunc(runs, func(r store.HubSyncRun) bool { return r.Status == store.HubSyncError }) {
 		out.Status = hubStatusDegraded
 		out.Error = "last inventory sync failed"
 	}
-	if !withSummary {
+	if !full {
 		return
 	}
 	counts, drift, err := s.inv.HubInventoryCounts(ctx, sc)
 	if err != nil {
+		degradeHub(out, "inventory state could not be read")
 		return
 	}
 	out.Summary = map[string]int{
@@ -114,6 +116,22 @@ func (s cloudflareHubSource) addInventory(ctx context.Context, out *hubStatus, w
 		"tunnels":         counts[cloudflarehub.KindTunnels].Total,
 		"tunnels_healthy": counts[cloudflarehub.KindTunnels].Healthy,
 		"drift_open":      drift,
+	}
+}
+
+// tokenCheckLabel keeps upstream verify text out of the response: only known states pass through.
+func tokenCheckLabel(status string) string {
+	switch status {
+	case cloudflarehub.StatusActive, "disabled", "expired":
+		return status
+	}
+	return cloudflarehub.StatusInvalid
+}
+
+// degradeHub keeps the first degraded reason, so a token problem is not hidden by a store error.
+func degradeHub(out *hubStatus, msg string) {
+	if out.Status == hubStatusOK {
+		out.Status, out.Error = hubStatusDegraded, msg
 	}
 }
 
