@@ -1,0 +1,14 @@
+{
+  "header": "Vérification",
+  "none": "Non vérifié",
+  "pass": "Vérifié",
+  "fail": "Échec",
+  "checksum": {
+    "matched": "Somme de contrôle conforme",
+    "mismatch": "Somme de contrôle différente",
+    "unchecked": "Somme de contrôle non vérifiée"
+  },
+  "probe": "{{tables}} tables, ~{{rows}} lignes",
+  "noProbe": "Aucune sonde",
+  "duration": "{{ms}} ms"
+}

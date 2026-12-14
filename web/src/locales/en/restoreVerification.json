@@ -1,0 +1,14 @@
+{
+  "header": "Verification",
+  "none": "Not verified",
+  "pass": "Verified",
+  "fail": "Failed",
+  "checksum": {
+    "matched": "Checksum matched",
+    "mismatch": "Checksum mismatch",
+    "unchecked": "Checksum not checked"
+  },
+  "probe": "{{tables}} tables, ~{{rows}} rows",
+  "noProbe": "No probe",
+  "duration": "{{ms}} ms"
+}
