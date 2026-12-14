@@ -1,6 +1,6 @@
 ---
 title: "API authentication: tokens and abilities"
-description: Create a scoped API token, send it as a bearer credential from curl, the CLI or the TypeScript SDK, choose its abilities, and set its expiry and revocation.
+description: Create a scoped API token, send it as a bearer credential from curl or the CLI, choose its abilities, and set its expiry and revocation.
 "og:url": "https://docs.levelrail.com/api-authentication"
 ---
 
@@ -8,7 +8,7 @@ Every `/api/v1` route except the public ones (such as `/healthz`) expects a bear
 
 ## Prerequisites
 
-- **A signed-in operator account** on your control plane, with the rights to create tokens. Token creation is session only: a bearer token cannot mint or revoke another token.
+- **A signed-in operator account** on your control plane, with the rights to create tokens. Token creation (`POST /api/v1/auth/tokens`) is session only: a bearer token cannot mint or revoke another token.
 - **The control plane URL**, exported as `LEVELRAIL_API_URL` (see [API getting started](/api-getting-started)).
 - **The `levelrail-cli`** if you want the CLI path. It is optional for the other examples.
 
@@ -16,7 +16,7 @@ Every `/api/v1` route except the public ones (such as `/healthz`) expects a bear
 
 <Steps>
   <Step title="Pick the abilities the client needs">
-    Abilities are the flat vocabulary a token carries. Start narrow and add more only when a call is refused.
+    Abilities are the flat vocabulary a token carries. The CLI also accepts `signin:approve` for sign-in approval tokens, which this guide does not cover. Start narrow and add more only when a call is refused.
 
     | Ability | What it allows |
     | --- | --- |
@@ -30,7 +30,7 @@ Every `/api/v1` route except the public ones (such as `/healthz`) expects a bear
     The route table in the [API reference](/api-reference) lists the ability each route needs.
   </Step>
   <Step title="Create the token">
-    Create it once in the dashboard, or from the CLI. The plaintext is shown exactly once, at creation. Later reads show only metadata.
+    Create it once in the dashboard, or from the CLI. The plaintext is shown once, at creation. Later reads show only metadata.
 
     <Tabs>
       <Tab title="Dashboard">
@@ -44,10 +44,7 @@ Every `/api/v1` route except the public ones (such as `/healthz`) expects a bear
           --expires-in-days 90
         ```
 
-        The command asks for your username and password, because creating a token is a session-only action. `--abilities` defaults to `read` when you omit it.
-      </Tab>
-      <Tab title="TypeScript SDK">
-        Creating a token is a session action, so do it in the dashboard or the CLI and store the result. The SDK only sends a token it is given.
+        The command asks for your username and password, because creating a token is a session-only action. `--abilities` defaults to `read` when you omit it. `--expires-in-days` defaults to 90 when you omit it.
       </Tab>
     </Tabs>
   </Step>
@@ -72,24 +69,10 @@ Every `/api/v1` route except the public ones (such as `/healthz`) expects a bear
 
         For a person at a terminal, `levelrail-cli auth login --device` approves the login in the dashboard and saves the credentials under `~/.config/levelrail-cli/credentials`.
       </Tab>
-      <Tab title="TypeScript SDK">
-        ```ts
-        import { Levelrail } from "./sdk/typescript/src/index.ts";
-
-        const lr = new Levelrail({
-          baseUrl: process.env.LEVELRAIL_API_URL,
-          token: process.env.LEVELRAIL_TOKEN,
-        });
-
-        console.log(await lr.call("handleWhoami"));
-        ```
-
-        When `token` is omitted the SDK falls back to `LEVELRAIL_TOKEN`.
-      </Tab>
     </Tabs>
   </Step>
   <Step title="Check what the token can do">
-    List the tokens on your account to see their abilities and expiry. The list never shows a secret. Listing through the API with a bearer token needs a token that holds `root`, so use the CLI or the dashboard for a routine check.
+    List the tokens on your account to see their abilities and expiry. The list never shows a secret. The route is `GET /api/v1/auth/tokens`. It answers a signed-in session, or a bearer token that holds `root`. A narrower token is refused, so use the CLI or the dashboard for a routine check.
 
     <Tabs>
       <Tab title="Dashboard">
@@ -100,17 +83,10 @@ Every `/api/v1` route except the public ones (such as `/healthz`) expects a bear
         levelrail-cli tokens list
         ```
       </Tab>
-      <Tab title="TypeScript SDK">
-        ```ts
-        console.log(await lr.tokens.listTokens());
-        ```
-
-        This call succeeds only with a `root` token. A narrower token gets an error.
-      </Tab>
     </Tabs>
   </Step>
   <Step title="Plan expiry and revocation">
-    Give automation a finite lifetime and mint a replacement before the old token lapses. The expiry field is `expires_in_days`, where `0` means no expiry. To retire a token now, revoke it. Revoking is a session action, so a bearer token cannot revoke itself or another token.
+    Give automation a finite lifetime and mint a replacement before the old token lapses. The API field is `expires_in_days`. Omitting it or sending `0` applies the instance default lifetime (90 days unless the security policy sets another). A token that never expires needs `no_expiry` set to true, which is for `root` only, cannot be combined with `expires_in_days`, and is refused when the security policy caps token lifetime. To retire a token now, revoke it. Revoking (`DELETE /api/v1/auth/tokens/{id}`) is a session action, so a bearer token cannot revoke itself or another token.
 
     <Tabs>
       <Tab title="Dashboard">
@@ -121,15 +97,12 @@ Every `/api/v1` route except the public ones (such as `/healthz`) expects a bear
         levelrail-cli tokens revoke <token-id>
         ```
       </Tab>
-      <Tab title="TypeScript SDK">
-        Revoke from the dashboard or the CLI. The SDK exposes the revoke operation as `lr.tokens.revokeToken`, but a bearer token is refused for it.
-      </Tab>
     </Tabs>
   </Step>
 </Steps>
 
 <Note>
-Narrowing a token does not need a new token. Attach an IAM policy to the token to allow or deny one resource, such as a single app. An explicit `Deny` always wins. See [Identity and access](/identity-and-access#iam-policies-allow-deny-over-a-resource).
+Narrowing a token does not need a new token. Attach an IAM policy to the token to allow or deny one resource, such as a single app. An explicit `Deny` always wins. See [Identity and access](/identity-and-access).
 </Note>
 
 <Warning>
