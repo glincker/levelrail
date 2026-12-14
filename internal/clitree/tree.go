@@ -414,7 +414,7 @@ var Tree = map[string]*Node{
 	"pipelines":    {Subs: map[string]*Node{"get": nil, "list": nil, "validate": nil, "import": nil, "cache-volumes": nil, "save": nil, "delete": nil, "run": nil, "runs": nil, "logs": nil, "cancel": nil, "approve": nil, "sync": nil, "artifacts": nil, "cache": nil, "triggers": nil, "templates": nil, "fixes": nil, "fix-request": nil, "insights": nil, "tests": nil, "oidc": nil, "checks": nil, "run-local": nil, "project": {Subs: map[string]*Node{"list": nil, "apply": nil, "delete": nil}}}},
 	"preview":      {Subs: map[string]*Node{"history": nil, "image": nil, "status": nil, "enable": nil, "disable": nil, "capture": nil, "prune": nil}},
 	"environments": {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "delete": nil, "promote": nil, "set-default": nil, "builders": {Subs: map[string]*Node{"get": nil, "set": nil}}, "defaults": {Subs: map[string]*Node{"show": nil, "set": nil, "clear": nil}}}},
-	"hub":          nil,
+	"hub":          {Subs: map[string]*Node{"queue": nil, "list": nil, "cloudflare": {Subs: map[string]*Node{"sync": nil, "inventory": nil, "drift": {Subs: map[string]*Node{"list": nil, "adopt": nil, "ignore": nil, "revert": nil}}, "connect": nil, "status": nil, "scopes": nil, "test": nil, "roll": nil, "disconnect": nil, "zones": {Subs: map[string]*Node{"list": nil, "get": nil, "set": nil}}}}}},
 	"deployments":  {Subs: map[string]*Node{"list": nil, "watch": nil, "summary": nil, "timeline": nil, "why": nil}},
 	"lb":           {Subs: map[string]*Node{"list": nil, "show": nil, "set": nil, "clear": nil, "status": nil, "check": nil, "history": nil, "upstream": nil, "export": nil, "import": nil}},
 	"certs":        {Subs: map[string]*Node{"budget": nil}},

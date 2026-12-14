@@ -1700,6 +1700,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleListGitSources": Operation("GET", "/api/v1/apps/git-sources", False, False),
     "handleListGuestLinks": Operation("GET", "/api/v1/apps/{name}/guest-links", False, False),
     "handleListHubSessions": Operation("GET", "/api/v1/migration/hub/sessions", False, False),
+    "handleListHubs": Operation("GET", "/api/v1/hubs", False, False),
     "handleListImageInventory": Operation("GET", "/api/v1/images", False, False),
     "handleListImageProtectedTags": Operation("GET", "/api/v1/images/protected-tags", False, False),
     "handleListImages": Operation("GET", "/api/v1/apps/{name}/images", False, False),

@@ -1692,6 +1692,7 @@ var Operations = map[string]Operation{
 	"handleListGitSources":                     {Method: "GET", Path: "/api/v1/apps/git-sources", HasBody: false, Stream: false},
 	"handleListGuestLinks":                     {Method: "GET", Path: "/api/v1/apps/{name}/guest-links", HasBody: false, Stream: false},
 	"handleListHubSessions":                    {Method: "GET", Path: "/api/v1/migration/hub/sessions", HasBody: false, Stream: false},
+	"handleListHubs":                           {Method: "GET", Path: "/api/v1/hubs", HasBody: false, Stream: false},
 	"handleListImageInventory":                 {Method: "GET", Path: "/api/v1/images", HasBody: false, Stream: false},
 	"handleListImageProtectedTags":             {Method: "GET", Path: "/api/v1/images/protected-tags", HasBody: false, Stream: false},
 	"handleListImages":                         {Method: "GET", Path: "/api/v1/apps/{name}/images", HasBody: false, Stream: false},

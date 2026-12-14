@@ -1677,6 +1677,7 @@ export const operations = {
   handleWakeHook: ["GET","/api/v1/hooks/wake",0,0],
   handleGetHub: ["GET","/api/v1/hub",0,0],
   handleGetHubQueue: ["GET","/api/v1/hub/queue",0,0],
+  handleListHubs: ["GET","/api/v1/hubs",0,0],
   handleIaCUnmanaged: ["GET","/api/v1/iac/unmanaged",0,0],
   handleIAMAnalyze: ["GET","/api/v1/iam/analyze",0,0],
   handleIAMCatalog: ["GET","/api/v1/iam/catalog",0,0],

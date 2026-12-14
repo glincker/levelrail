@@ -12,13 +12,22 @@ import (
 )
 
 func hubUsage(prog string) string {
-	return fmt.Sprintf("Usage:\n  %[1]s hub [--app A] [--status S] [--kind deploy|pipeline] [--limit N] [--json]\n  %[1]s hub queue [--app A] [--kind K] [--state running|waiting] [--blocker B] [--project ID] [--json]\n", prog)
+	return fmt.Sprintf("Usage:\n  %[1]s hub [--app A] [--status S] [--kind deploy|pipeline] [--limit N] [--json]\n  %[1]s hub queue [--app A] [--kind K] [--state running|waiting] [--blocker B] [--project ID] [--json]\n  %[1]s hub list [--json]\n  %[1]s hub cloudflare <subcommand>   same as %[1]s cloudflare ...\n", prog)
 }
 
 // runHub implements "hub": recent deploys and pipeline runs in one table, then the build nodes.
 func runHub(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) > 0 && args[0] == "queue" {
 		return runHubQueue(prog, args[1:], stdout, stderr, lookupEnv)
+	}
+	if len(args) > 0 && args[0] == "list" {
+		return runHubList(prog, args[1:], stdout, stderr, lookupEnv)
+	}
+	if len(args) > 0 {
+		if run, ok := hubProviders[args[0]]; ok {
+			// The extra word makes the shared usage text read "hub cloudflare ...".
+			return run(prog+" hub", args[1:], stdout, stderr, lookupEnv)
+		}
 	}
 	var app, status, kind string
 	var limit int
