@@ -1904,5 +1904,26 @@
     "revoke": "撤销",
     "revokeTitle": "撤销给 {{label}} 的链接？",
     "revokeConsequence": "正在使用此链接的人会立即退出登录。"
+  },
+  "cloudflareSource": {
+    "filterLabel": "来源",
+    "all": "全部",
+    "levelrail": "Levelrail",
+    "cloudflare": "Cloudflare",
+    "badge": "Cloudflare",
+    "badgeTip": "通过你的 Cloudflare 令牌管理",
+    "hubLink": "在 Cloudflare 中心管理",
+    "loading": "正在加载 Cloudflare 数据",
+    "nudge": "连接 Cloudflare 后可在此管理区域和记录。",
+    "connect": "连接 Cloudflare",
+    "dismiss": "关闭",
+    "reach": {
+      "zones_one": "{{count}} 个可用的 Cloudflare 区域",
+      "zones_other": "{{count}} 个可用的 Cloudflare 区域",
+      "openDns": "在中心打开 DNS",
+      "openTunnels": "在中心打开隧道",
+      "tunnelOk": "隧道正常",
+      "tunnelAttention": "隧道需要处理"
+    }
   }
 }

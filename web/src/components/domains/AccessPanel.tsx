@@ -33,6 +33,7 @@ import { AccessChecks } from './AccessChecks'
 import { ApplyAccessDialog } from './AccessSuggestionBanner'
 import { ReachabilityPill } from './ReachabilityPill'
 import { DnsRecordsTable, ServerAddressDetails } from './ServerAddressCard'
+import { CloudflareReachNote } from '../cloudflareSource/CloudflareReachNote'
 
 const ANCHOR = 'access'
 
@@ -204,6 +205,9 @@ function Choices({ setup }: { setup: AccessSetup }) {
             <p role="alert" className="text-xs text-destructive">
               {choose.error.message}
             </p>
+          ) : null}
+          {option.mode === 'domain' || option.mode === 'tunnel' ? (
+            <CloudflareReachNote mode={option.mode} />
           ) : null}
           {option.mode === 'ip' ? <ServerAddressDetails /> : null}
           <AccessChecks

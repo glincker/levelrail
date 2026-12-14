@@ -87,6 +87,7 @@ import {
   StandaloneTargetCell,
 } from './domains/StandaloneRowParts'
 import { CopyAsCommand } from './CopyAsCommand'
+import { CloudflareBadge } from './cloudflareSource/CloudflareBadge'
 
 const FLAGS: {
   key: keyof Pick<
@@ -456,7 +457,11 @@ export function DomainNameCell({
   return (
     <div className="min-w-0">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-        {isStandaloneDomain(domain) ? (
+        {domain.kind === 'cloudflare' ? (
+          <span title={domain.domain} className={NAME_LINK}>
+            {domain.domain}
+          </span>
+        ) : isStandaloneDomain(domain) ? (
           <Link
             to="/domains/$domain"
             params={{ domain: domain.domain }}
@@ -491,6 +496,7 @@ export function DomainNameCell({
         {domain.automatic ? (
           <Badge variant="outline">{t('page.row.automatic')}</Badge>
         ) : null}
+        <CloudflareBadge row={domain} withHubLink />
         {domain.domain.startsWith('*.') ? (
           <Badge variant="outline" title={t('page.row.wildcardHint')}>
             {t('page.row.wildcard')}

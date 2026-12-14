@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CloudflareBadge } from './cloudflareSource/CloudflareBadge'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
@@ -109,6 +110,7 @@ function CertificateRow({ row }: { row: CertificateCenterRow }) {
           ) : (
             <span className={nameClass}>{domain}</span>
           )}
+          {row.origin ? <CloudflareBadge row={row.origin} withHubLink /> : null}
           {appName ? null : (
             <Badge variant="muted">{ts('certificatesPage.table.noApp')}</Badge>
           )}

@@ -1,3 +1,4 @@
+import type { CloudflareMeta, SourceFields } from '../lib/cloudflareSource'
 // Wire shapes for /api/v1/dns (internal/api/dns_zones*.go, internal/dnszones).
 
 export type DnsProviderName = 'cloudflare' | 'route53' | 'googleclouddns'
@@ -14,7 +15,7 @@ export interface DnsCapabilities {
   apex_cname: boolean
 }
 
-export interface DnsZone {
+export interface DnsZone extends SourceFields {
   id: string
   name: string
   provider: string
@@ -56,6 +57,7 @@ export interface DnsZonesResponse {
   capabilities_by_provider?: Record<string, DnsCapabilities>
   provider_errors?: Record<string, string>
   zones: DnsZone[]
+  meta?: { cloudflare?: CloudflareMeta }
 }
 
 export interface DnsRecordSet {
@@ -89,6 +91,7 @@ export interface DnsRecordsResponse {
   total: number
   matched?: number
   next_cursor?: string
+  meta?: { cloudflare?: CloudflareMeta }
 }
 
 export interface DnsIssue {

@@ -26,6 +26,14 @@ import type {
   TlsOwner,
 } from './domainCheck'
 import type { DomainEnforcement } from '../lib/domainEnforcement'
+import {
+  META_HEADER,
+  parseMetaHeader,
+  setCloudflareMeta,
+  sourceParam,
+  type SourceFields,
+  type SourceFilter,
+} from '../lib/cloudflareSource'
 
 export const domainKeys = {
   all: ['domains'] as const,
@@ -34,7 +42,7 @@ export const domainKeys = {
 // Domain mirrors internal/api/ingress_settings.go's domainResource wire
 // shape exactly. The four flags are read-only status visibility: this
 // page never writes them, see DomainRow.tsx's own doc comment for why.
-export interface Domain {
+export interface Domain extends SourceFields {
   domain: string
   // Name of the stack managing this domain, absent when none.
   managed_by_stack?: string
@@ -53,7 +61,7 @@ export interface Domain {
   proxy_certificate?: ProxyCertificate
   // kind is standalone for a domain not linked to any app; target is then
   // where it proxies and service_name is empty.
-  kind?: 'app' | 'standalone'
+  kind?: 'app' | 'standalone' | 'cloudflare'
   target?: string
   // enforcement says which saved traffic controls visitors really get.
   enforcement?: DomainEnforcement
@@ -75,30 +83,37 @@ export interface DomainIssue {
   message: string
 }
 
-export async function fetchDomains(): Promise<Domain[]> {
-  const res = await fetch('/api/v1/domains')
+export async function fetchDomains(
+  source: SourceFilter = 'all',
+): Promise<Domain[]> {
+  const res = await fetch(`/api/v1/domains${sourceParam(source)}`)
   if (!res.ok) {
     throw new ApiError(
       res.status,
       await readErrorMessage(res, `fetch domains failed: ${res.status}`),
     )
   }
-  return ((await res.json()) as Domain[] | null) ?? []
+  const rows = ((await res.json()) as Domain[] | null) ?? []
+  setCloudflareMeta(rows, parseMetaHeader(res.headers.get(META_HEADER)))
+  return rows
 }
 
 // staleTime matches certificatesQueryOptions's own reasoning
 // (queries/certificates.ts): a settings-style page visited occasionally
 // doesn't need live tracking down to the second.
-export function domainsQueryOptions() {
+export function domainsQueryOptions(source: SourceFilter = 'all') {
   return queryOptions({
-    queryKey: domainKeys.all,
-    queryFn: fetchDomains,
+    queryKey:
+      source === 'all' ? domainKeys.all : [...domainKeys.all, 'source', source],
+    queryFn: () => fetchDomains(source),
     staleTime: 60_000,
+    // The cloudflare meta rides on the array identity, so keep each fetch's own.
+    structuralSharing: false,
   })
 }
 
-export function useDomains() {
-  return useSuspenseQuery(domainsQueryOptions())
+export function useDomains(source: SourceFilter = 'all') {
+  return useSuspenseQuery(domainsQueryOptions(source))
 }
 
 export const ingressSettingsKeys = {

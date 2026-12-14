@@ -16,6 +16,16 @@ import { isInternalCert } from '../../lib/certStatus'
 import { mergeCertificateCenterRows } from '../../lib/certificateCenter'
 import { certificatesQueryOptions } from '../../queries/certificates'
 import { domainsQueryOptions } from '../../queries/domains'
+import { SourceFilterBar } from '../../components/cloudflareSource/SourceFilterBar'
+import {
+  usePendingRefetch,
+  useSourceFilter,
+} from '../../hooks/useCloudflareSource'
+import {
+  cloudflareMetaOf,
+  isSourceFilter,
+  type SourceFilter,
+} from '../../lib/cloudflareSource'
 
 // The Certificates tab of the Domains area: same header and tab bar as the
 // list, so moving between them never leaves the shell.
@@ -25,6 +35,10 @@ export const Route = createFileRoute('/domains/certificates')({
       queryClient.ensureQueryData(certificatesQueryOptions()),
       queryClient.ensureQueryData(domainsQueryOptions()),
     ]),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { source?: SourceFilter } =>
+    isSourceFilter(search.source) ? { source: search.source } : {},
   component: CertificatesTab,
 })
 
@@ -55,7 +69,20 @@ function DomainsHeader({ children }: { children: React.ReactNode }) {
 function CertificatesTab() {
   const { t } = useTranslation('settings')
   const { data: certificates } = useSuspenseQuery(certificatesQueryOptions())
-  const { data: domains } = useSuspenseQuery(domainsQueryOptions())
+  const navigate = Route.useNavigate()
+  const { connected, source, setSource } = useSourceFilter(
+    Route.useSearch().source,
+    (next) => {
+      void navigate({
+        search: next === 'all' ? {} : { source: next },
+        replace: true,
+      })
+    },
+  )
+  const { data: domains, refetch } = useSuspenseQuery(
+    domainsQueryOptions(source),
+  )
+  const pending = usePendingRefetch(cloudflareMetaOf(domains), refetch)
   const rows = mergeCertificateCenterRows(domains, certificates)
   const expired = rows.filter((r) => r.cert?.status === 'expired').length
   const expiring = rows.filter(
@@ -79,6 +106,12 @@ function CertificatesTab() {
           {t('certificatesPage.banner.expiringBody')}
         </Banner>
       ) : null}
+      <SourceFilterBar
+        connected={connected}
+        source={source}
+        onChange={setSource}
+        pending={pending}
+      />
       <CertBudgetCard />
       <CTWatchCard />
       {rows.length === 0 ? (

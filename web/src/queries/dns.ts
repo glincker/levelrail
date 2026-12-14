@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
+import { sourceParam, type SourceFilter } from '../lib/cloudflareSource'
 import type {
   DnsDelegationResponse,
   DnsDiscoverResult,
@@ -73,10 +74,14 @@ function json(method: string, body?: unknown): RequestInit {
   }
 }
 
-export const dnsZonesQueryOptions = () =>
+export const dnsZonesQueryOptions = (source: SourceFilter = 'all') =>
   queryOptions({
-    queryKey: dnsKeys.zones(),
-    queryFn: () => request<DnsZonesResponse>('/api/v1/dns/zones'),
+    queryKey:
+      source === 'all'
+        ? dnsKeys.zones()
+        : [...dnsKeys.zones(), 'source', source],
+    queryFn: () =>
+      request<DnsZonesResponse>(`/api/v1/dns/zones${sourceParam(source)}`),
     staleTime: 30_000,
     // Team members get 403; retrying it only delays the calm empty state.
     retry: (n, e) => !(e instanceof ApiError && e.status === 403) && n < 2,
