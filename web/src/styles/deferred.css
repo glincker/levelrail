@@ -205,6 +205,12 @@ html:not([data-look='restrained']) [data-slot='sidebar-inner'] {
       saturate(var(--glinr-saturate-regular));
   }
 }
+/* Light theme: a flat neutral panel, so the page backdrop wash never tints the sidebar. */
+html:not(.dark):not([data-look='restrained']) [data-slot='sidebar-inner'] {
+  background-color: var(--background);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   html:not([data-look='restrained']) [data-slot='sidebar-inner'],
   html:not([data-look='restrained']) [data-sidebar='menu-sub-popover'],

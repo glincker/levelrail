@@ -1,15 +1,8 @@
-import { Link, useRouterState } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { useIsDemo } from '@/hooks/useDemo'
 import { useTranslation } from 'react-i18next'
 import { RocketGlassIcon } from '@thesvg/ui-react'
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from '@/components/ui/sidebar'
-import { NAV_ROW_CLASS } from './CollapsibleSection'
 import { useIsRoot } from '../../hooks/useIsRoot'
-import { ProgressRing } from '@/components/ui/progress-ring'
 import { showGuideEntryPoints, stepCount } from '../../lib/setupGuide'
 import { useSetupGuide } from '../../queries/setupGuide'
 
@@ -19,39 +12,49 @@ export function GetStartedNavItem() {
   const isRoot = useIsRoot()
   const isDemo = useIsDemo()
   const { data: guide } = useSetupGuide()
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
   if (isDemo || !isRoot || !showGuideEntryPoints(guide)) return null
   const { done, total, percent } = stepCount(guide)
   const label = t('chip.steps', { done, total })
+  const pct = Math.min(100, Math.max(0, percent))
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          render={<Link to="/get-started" />}
-          isActive={pathname === '/get-started'}
-          tooltip={label}
-          className={NAV_ROW_CLASS}
+    <Link
+      to="/get-started"
+      aria-label={`${t('nav.label')}. ${label}`}
+      title={label}
+      className="group/gs mx-2 mt-1 mb-1 flex flex-col gap-1.5 rounded-md px-2 py-2 text-sidebar-foreground/80 transition-colors duration-150 ease-out hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none motion-reduce:transition-none group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+    >
+      <span className="flex items-center gap-2 text-sm font-medium">
+        <RocketGlassIcon size="1.4em" className="shrink-0" />
+        <span className="min-w-0 truncate group-data-[collapsible=icon]:hidden">
+          {t('nav.label')}
+        </span>
+        <span
+          data-testid="get-started-count"
+          aria-hidden="true"
+          className="ml-auto shrink-0 text-xs font-normal whitespace-nowrap text-muted-foreground tabular-nums group-data-[collapsible=icon]:hidden"
         >
-          <RocketGlassIcon size="1.4em" />
-          <span className="min-w-0 truncate">{t('nav.label')}</span>
-          {/* Count sits beside the ring: the ring is too small to hold text. */}
-          <span className="ml-auto flex shrink-0 items-center gap-1.5 group-data-[collapsible=icon]:hidden">
-            <span
-              data-testid="get-started-count"
-              aria-hidden="true"
-              className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
-            >
-              {done}/{total}
-            </span>
-            <ProgressRing
-              value={percent}
-              label={label}
-              display=""
-              className="size-4 shrink-0 [&_.stroke-muted]:stroke-muted-foreground/30"
-            />
-          </span>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
+          {done}/{total}
+        </span>
+      </span>
+      {/* A 2px SVG bar: the width is an attribute, so no inline style is needed. */}
+      <svg
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pct)}
+        width="100%"
+        height="2"
+        className="block h-0.5 w-full group-data-[collapsible=icon]:hidden"
+      >
+        <rect width="100%" height="2" rx="1" className="fill-sidebar-border" />
+        <rect
+          width={`${pct}%`}
+          height="2"
+          rx="1"
+          className="fill-sidebar-ring"
+        />
+      </svg>
+    </Link>
   )
 }

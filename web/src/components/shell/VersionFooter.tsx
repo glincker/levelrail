@@ -44,41 +44,37 @@ export function VersionFooterView({
     .filter(Boolean)
     .join(' ')
   const label = [name, healthLabel, update].filter(Boolean).join('. ')
+  // The dot is a signal, so it only shows when something needs a look.
+  const showDot = health !== 'healthy' || update !== null
+  const dotStatus = health !== 'healthy' ? health : 'update'
+  const dotTone = health !== 'healthy' ? STATUS_TONE[health] : 'warning'
   return (
     <Link
       to="/settings/updates"
       aria-label={label}
       title={label}
-      className="flex h-5 w-fit max-w-full cursor-pointer items-center gap-1.5 truncate rounded-full bg-sidebar-accent/50 px-2 text-xs text-sidebar-foreground/70 transition-colors duration-150 ease-out hover:bg-state-accent/10 hover:text-sidebar-foreground active:bg-state-accent/15 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none group-data-[collapsible=icon]:justify-center"
+      className="ml-10 flex h-5 w-fit max-w-[calc(100%-2.5rem)] cursor-pointer items-center gap-1.5 truncate rounded-sm font-mono text-xs leading-none text-muted-foreground transition-colors duration-150 ease-out hover:text-sidebar-foreground motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none group-data-[collapsible=icon]:hidden"
     >
-      <span
-        data-testid="health-dot"
-        data-status={health}
-        aria-hidden="true"
-        className={cn(
-          'size-1.5 shrink-0 rounded-full',
-          TONE[STATUS_TONE[health]].solid,
-        )}
-      />
-      {version ? (
-        <span className="shrink-0 font-mono group-data-[collapsible=icon]:hidden">
-          {version}
-        </span>
+      {version ? <span className="shrink-0">{version}</span> : null}
+      {showDot ? (
+        <span
+          data-testid="health-dot"
+          data-status={dotStatus}
+          aria-hidden="true"
+          className={cn('size-1.5 shrink-0 rounded-full', TONE[dotTone].solid)}
+        />
       ) : null}
       {update ? (
         <span
           data-testid="version-update"
-          className="flex min-w-0 flex-1 items-center gap-1 group-data-[collapsible=icon]:hidden"
+          className="flex min-w-0 flex-1 items-center gap-1 font-sans"
         >
           <ArrowUpGlassIcon
             size="1.4em"
             aria-hidden="true"
             className={cn('size-3 shrink-0', TONE.warning.text)}
           />
-          <span
-            title={update}
-            className="min-w-0 truncate underline-offset-2 hover:underline"
-          >
+          <span title={update} className="min-w-0 truncate">
             {update}
           </span>
         </span>

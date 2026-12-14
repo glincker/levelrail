@@ -12,7 +12,10 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { displayVersion } from '../lib/updateBehind'
+import { updatesQueryOptions } from '../queries/updates'
 import { useBrand } from '../hooks/useBrand'
 import { useHasStockWordmark } from '../hooks/useHasStockWordmark'
 import { AccountMenu } from './shell/AccountMenu'
@@ -21,7 +24,6 @@ import { GlobalNav } from './shell/GlobalNav'
 import { sidebarArea } from './shell/sidebarArea'
 import { scheduleIdle } from '../i18n/prefetch'
 import { BrandMarkGlyph } from './BrandMarkGlyph'
-import { BrandWordmark } from './BrandWordmark'
 import { useRecordRecent } from './shell/useNavPrefs'
 import { VersionFooter } from './shell/VersionFooter'
 import {
@@ -79,6 +81,14 @@ export function AppSidebar() {
   const { t } = useTranslation()
   const brand = useBrand()
   const stockWordmark = useHasStockWordmark()
+  const currentVersion = useQuery(updatesQueryOptions()).data?.current_version
+  // Collapsed rail shows the mark only, so the version rides in the tooltip.
+  const logoTooltip = [
+    brand.ShortName || brand.Name,
+    currentVersion ? displayVersion(currentVersion) : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const scopedAppName = appScopeName(pathname)
   const scopedDatabaseName = databaseScopeName(pathname)
@@ -106,35 +116,31 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" variant="floating">
-      <SidebarHeader className="min-h-14 justify-center gap-0 px-2 py-1 group-data-[collapsible=icon]:items-center">
+      <SidebarHeader className="min-h-14 justify-center gap-0.5 px-2 py-2 group-data-[collapsible=icon]:items-center">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               render={<Link to="/" />}
-              className="cursor-pointer gap-2 rounded-md transition-colors duration-150 ease-out motion-reduce:transition-none data-[slot=sidebar-menu-button]:!p-1 h-10 hover:bg-sidebar-accent/70 active:bg-sidebar-accent"
+              tooltip={logoTooltip}
+              className="h-8 cursor-pointer gap-2 rounded-md transition-colors duration-150 ease-out hover:bg-sidebar-accent/70 active:bg-sidebar-accent motion-reduce:transition-none data-[slot=sidebar-menu-button]:!p-1"
             >
-              {stockWordmark ? (
-                <>
-                  <BrandWordmark
-                    width={114}
-                    height={40}
-                    className="h-10 w-auto group-data-[collapsible=icon]:hidden"
+              <span className="relative flex size-7 shrink-0 items-center justify-center text-sm font-bold text-foreground">
+                {stockWordmark ? (
+                  <img
+                    src="/favicon.svg"
+                    alt=""
+                    width={28}
+                    height={28}
+                    className="size-7"
                   />
-                  <span className="relative hidden size-5 shrink-0 items-center justify-center text-sm font-bold text-foreground group-data-[collapsible=icon]:flex">
-                    <BrandMarkGlyph svgWrapperClassName="flex size-5 items-center justify-center [&_svg]:size-full" />
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="relative flex size-5 shrink-0 items-center justify-center text-sm font-bold text-foreground">
-                    <BrandMarkGlyph svgWrapperClassName="flex size-5 items-center justify-center [&_svg]:size-full" />
-                  </span>
-                  <span className="truncate text-sm font-semibold group-data-[collapsible=icon]:hidden">
-                    {brand.ShortName || brand.Name}
-                  </span>
-                </>
-              )}
+                ) : (
+                  <BrandMarkGlyph svgWrapperClassName="flex size-7 items-center justify-center [&_svg]:size-full" />
+                )}
+              </span>
+              <span className="truncate text-base leading-none font-semibold tracking-tight group-data-[collapsible=icon]:hidden">
+                {brand.ShortName || brand.Name}
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
