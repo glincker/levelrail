@@ -29,11 +29,10 @@ func runQuickstart(prog string, args []string, stdout, stderr io.Writer, lookupE
 	switch sub {
 	case "show", "dismiss", "reset":
 	case "skip", "unskip":
-		if len(rest) == 0 || strings.HasPrefix(rest[0], "-") {
-			_, _ = fmt.Fprintf(stderr, "%s: quickstart %s needs a step id\n\n%s", prog, sub, quickstartUsage(prog))
-			return exitUsage
+		// A leading flag is parsed below so unknown flags are reported; it never becomes the step id.
+		if len(rest) > 0 && !strings.HasPrefix(rest[0], "-") {
+			step, rest = rest[0], rest[1:]
 		}
-		step, rest = rest[0], rest[1:]
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown quickstart command %q\n\n%s", prog, sub, quickstartUsage(prog))
 		return exitUsage
@@ -43,6 +42,10 @@ func runQuickstart(prog string, args []string, stdout, stderr io.Writer, lookupE
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
+	}
+	if (sub == "skip" || sub == "unskip") && step == "" {
+		_, _ = fmt.Fprintf(stderr, "%s: quickstart %s needs a step id\n\n%s", prog, sub, quickstartUsage(prog))
+		return exitUsage
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	var (

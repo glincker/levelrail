@@ -160,12 +160,19 @@ func parityExtraVerbs() map[string]map[string]extraVerb {
 	}
 }
 
-// hasParityExtra reports whether args name one of the verbs added to an existing group.
-func hasParityExtra(group string, args []string) bool {
+// parityExtraTarget maps the typed words to the extra verb they name, folding the db alias and
+// the cloudflare pages path onto the groups parityExtraVerbs is keyed by.
+func parityExtraTarget(args []string) (group, sub string, rest []string, ok bool) {
 	if len(args) < 2 {
-		return false
+		return "", "", nil, false
 	}
-	sub := args[1]
+	group, sub, rest = args[0], args[1], args[2:]
+	switch {
+	case group == "db":
+		group = "databases"
+	case group == "cloudflare" && sub == "pages" && len(args) >= 3:
+		group, sub, rest = "pages", args[2], args[3:]
+	}
 	switch sub {
 	case "key", "provision-discard", "provision-retry", "table-rows", "table-structure", "grant-delete",
 		"bundle", "loadbalancer-import", "status-link-create", "status-link-revoke",
@@ -173,13 +180,19 @@ func hasParityExtra(group string, args []string) bool {
 		"me", "sign-in-list", "sign-in-show", "sign-in-approve", "sign-in-deny",
 		"protect-confirm", "zone-favicon", "test-new", "test-dockerhub", "test-preset",
 		"deploy-logs", "system-checks", "system-check-run":
-		_, ok := parityExtraVerbs()[group][sub]
-		return ok
+		_, ok = parityExtraVerbs()[group][sub]
 	}
-	return false
+	return group, sub, rest, ok
 }
 
-func runParityExtra(prog, group string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	ev := parityExtraVerbs()[group][args[1]]
-	return runParityVerb(prog, ev.build(group, args[1]), args[2:], stdout, stderr, lookupEnv)
+// hasParityExtra reports whether args name one of the verbs added to an existing group.
+func hasParityExtra(_ string, args []string) bool {
+	_, _, _, ok := parityExtraTarget(args)
+	return ok
+}
+
+func runParityExtra(prog, _ string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	group, sub, rest, _ := parityExtraTarget(args)
+	ev := parityExtraVerbs()[group][sub]
+	return runParityVerb(prog, ev.build(group, sub), rest, stdout, stderr, lookupEnv)
 }

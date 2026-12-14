@@ -220,22 +220,19 @@ func catalogGroup() pathGroup {
 }
 
 func limitsGroup() pathGroup {
-	verbs := map[string]pathVerb{}
-	for _, kind := range []struct{ name, route string }{{"environment", "environments"}, {"project", "projects"}, {"team", "teams"}} {
-		var get, put, del string
-		switch kind.route {
-		case "environments":
-			get, put, del = "/api/v1/environments/%s/quota", "/api/v1/environments/%s/quota", "/api/v1/environments/%s/quota"
-		case "projects":
-			get, put, del = "/api/v1/projects/%s/quota", "/api/v1/projects/%s/quota", "/api/v1/projects/%s/quota"
-		default:
-			get, put, del = "/api/v1/teams/%s/quota", "/api/v1/teams/%s/quota", "/api/v1/teams/%s/quota"
-		}
-		verbs[kind.name+"-show"] = pathVerb{mGet, get, "<id>", 1, "show the resource limits of a " + kind.name, false}
-		verbs[kind.name+"-set"] = pathVerb{mPut, put, "<id>", 1, "set limits on a " + kind.name + " with --set key=value", true}
-		verbs[kind.name+"-clear"] = pathVerb{mDelete, del, "<id>", 1, "remove the limits of a " + kind.name, false}
-	}
-	return pathGroup{name: "limits", intro: "Resource limits per environment, project or team.", verbs: verbs}
+	const q = "/api/v1/%s/%s/quota"
+	quota := func(kind string) string { return fmt.Sprintf(q, kind, "%s") }
+	return pathGroup{name: "limits", intro: "Resource limits per environment, project or team.", verbs: map[string]pathVerb{
+		"environment-show":  {mGet, quota("environments"), "<id>", 1, "show the resource limits of an environment", false},
+		"environment-set":   {mPut, quota("environments"), "<id>", 1, "set limits on an environment with --set key=value", true},
+		"environment-clear": {mDelete, quota("environments"), "<id>", 1, "remove the limits of an environment", false},
+		"project-show":      {mGet, quota("projects"), "<id>", 1, "show the resource limits of a project", false},
+		"project-set":       {mPut, quota("projects"), "<id>", 1, "set limits on a project with --set key=value", true},
+		"project-clear":     {mDelete, quota("projects"), "<id>", 1, "remove the limits of a project", false},
+		"team-show":         {mGet, quota("teams"), "<id>", 1, "show the resource limits of a team", false},
+		"team-set":          {mPut, quota("teams"), "<id>", 1, "set limits on a team with --set key=value", true},
+		"team-clear":        {mDelete, quota("teams"), "<id>", 1, "remove the limits of a team", false},
+	}}
 }
 
 func policyGroup() pathGroup {

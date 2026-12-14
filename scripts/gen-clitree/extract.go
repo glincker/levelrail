@@ -129,13 +129,13 @@ func collectCaseStrings(sw *ast.SwitchStmt, found map[string]bool) {
 	}
 }
 
-// collectAPICmdKeys counts the keys of a map[string]apiCmd literal as dispatched verbs, since dispatchSub tables have no switch.
+// collectAPICmdKeys counts the keys of a map[string]apiCmd or map[string]pathVerb literal as dispatched verbs, since dispatchSub tables have no switch.
 func collectAPICmdKeys(cl *ast.CompositeLit, found map[string]bool, anyValue bool) {
 	mt, ok := cl.Type.(*ast.MapType)
 	if !ok {
 		return
 	}
-	if v, ok := mt.Value.(*ast.Ident); !ok || !anyValue && v.Name != "apiCmd" {
+	if v, ok := mt.Value.(*ast.Ident); !ok || !anyValue && v.Name != "apiCmd" && v.Name != "pathVerb" {
 		return
 	}
 	for _, el := range cl.Elts {

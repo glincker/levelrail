@@ -9,11 +9,11 @@ type Node struct {
 
 // Tree nests every CLI verb by hand; dispatched_gen.go lists the verbs and the CLI drift test compares both.
 var Tree = map[string]*Node{
-	"summary":          nil,
-	"catalog":          nil,
-	"limits":           nil,
-	"policy-tools":     nil,
-	"mailtools":        nil,
+	"summary":          {Subs: map[string]*Node{"backup-status": nil, "backups": nil, "backups-fleet": nil, "build-farm": nil, "changes": nil, "cloud": nil, "cloud-resources": nil, "cloudflare": nil, "expiring-certs": nil, "findings": nil, "go-live": nil, "home": nil, "host-readiness": nil, "mobile": nil, "observability": nil, "pipelines": nil, "security": nil, "sleep": nil, "slo": nil, "storage": nil, "usage": nil}},
+	"catalog":          {Subs: map[string]*Node{"apply-schema": nil, "backup-target-fields": nil, "database-providers": nil, "dns-templates": nil, "engine-latest": nil, "fields": nil, "function-starters": nil, "health-presets": nil, "iam-catalog": nil, "iam-principals": nil, "iam-resources": nil, "log-drain-fields": nil, "mail-audiences": nil, "org-presets": nil, "pipeline-schema": nil, "pipeline-template": nil, "pipeline-templates": nil, "plugin-panels": nil, "project-render": nil, "project-templates": nil, "registry-vendors": nil, "stack-render": nil, "stack-template": nil, "stack-templates": nil, "storage-env-keys": nil, "webhook-events": nil}},
+	"limits":           {Subs: map[string]*Node{"environment-clear": nil, "environment-set": nil, "environment-show": nil, "project-clear": nil, "project-set": nil, "project-show": nil, "team-clear": nil, "team-set": nil, "team-show": nil}},
+	"policy-tools":     {Subs: map[string]*Node{"match": nil, "preview": nil, "render": nil, "validate": nil, "versions": nil}},
+	"mailtools":        {Subs: map[string]*Node{"alert-email-set": nil, "alert-email-show": nil, "audience-preview": nil, "broadcast-test": nil, "system-disable": nil, "system-rotate": nil, "template-restore": nil, "template-test": nil, "template-versions": nil}},
 	"deploy":           nil,
 	"docs":             nil,
 	"schema":           nil,
