@@ -1017,7 +1017,8 @@
     "purged": "Caché purgada",
     "err": {
       "outsideZone": "Una de estas entradas está fuera de la zona.",
-      "invalidPurge": "La solicitud de purga no es válida. Usa un solo tipo."
+      "invalidPurge": "La solicitud de purga no es válida. Usa un solo tipo.",
+      "partial": "{{done}} de {{total}} lotes completados. Repite la purga para el resto."
     },
     "settings": "Ajustes de caché",
     "cacheLevel": "Nivel de caché",
@@ -1068,6 +1069,54 @@
     "unavailableBody": "Los controles de caché no están disponibles en este servidor.",
     "loadError": "No se pudieron cargar los ajustes de caché.",
     "noZones": "Sin zonas",
-    "noZonesBody": "Añade un dominio a Cloudflare para gestionar su caché."
+    "noZonesBody": "Añade un dominio a Cloudflare para gestionar su caché.",
+    "rangeShown": "Mostrando de {{since}} a {{until}}"
+  },
+  "overview": {
+    "loadError": "No se pudo cargar el resumen.",
+    "health": {
+      "title": "Conexión",
+      "action": "Abrir token",
+      "synced": "Última sincronización {{at}}",
+      "neverSynced": "Aún sin sincronizar",
+      "tokenExpired": "Token caducado",
+      "tokenSoon": "El token caduca en {{count}} días",
+      "status": {
+        "ok": "Correcto",
+        "degraded": "Degradado",
+        "down": "Caído",
+        "not_connected": "No conectado"
+      }
+    },
+    "drift": {
+      "title": "Desviaciones",
+      "action": "Revisar desviaciones",
+      "actionEmpty": "Abrir DNS",
+      "kinds": "{{dns}} DNS, {{tunnel}} túneles, {{access}} acceso",
+      "none": "Todo coincide con la última sincronización."
+    },
+    "protect": {
+      "title": "Protección",
+      "action": "Abrir Access",
+      "counts": "{{open}} abiertas, {{protected}} protegidas",
+      "posture": {
+        "protected": "Protegido",
+        "partial": "Protección parcial",
+        "open": "Abierto",
+        "unknown": "Desconocido"
+      }
+    },
+    "certs": {
+      "title": "Certificados",
+      "action": "Abrir certificados",
+      "none": "Ninguno caduca en {{count}} días.",
+      "expired": "Caducado",
+      "days": "{{count}} días"
+    },
+    "activity": {
+      "title": "Actividad reciente",
+      "action": "Abrir actividad",
+      "none": "Aún no hay cambios registrados."
+    }
   }
 }

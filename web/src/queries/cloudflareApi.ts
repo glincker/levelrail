@@ -8,6 +8,8 @@ export class CfApiError extends ApiError {
   readonly action?: string
   readonly installed?: { app: string; domain: string }[]
   readonly missing?: string[]
+  readonly batchesDone?: number
+  readonly batches?: number
 
   constructor(
     status: number,
@@ -20,6 +22,8 @@ export class CfApiError extends ApiError {
       action?: string
       installed?: { app: string; domain: string }[]
       missing?: string[]
+      batchesDone?: number
+      batches?: number
     } = {},
   ) {
     super(status, message, { code })
@@ -29,6 +33,8 @@ export class CfApiError extends ApiError {
     this.action = extra.action
     this.installed = extra.installed
     this.missing = extra.missing
+    this.batchesDone = extra.batchesDone
+    this.batches = extra.batches
   }
 }
 
@@ -48,6 +54,8 @@ export async function readCfError(
     action?: string
     installed?: { app: string; domain: string }[]
     missing?: string[]
+    batches_done?: number
+    batches?: number
   } | null
   const isCode =
     body?.error !== undefined &&
@@ -65,6 +73,9 @@ export async function readCfError(
       action: body?.action,
       installed: Array.isArray(body?.installed) ? body.installed : undefined,
       missing: Array.isArray(body?.missing) ? body.missing : undefined,
+      batchesDone:
+        typeof body?.batches_done === 'number' ? body.batches_done : undefined,
+      batches: typeof body?.batches === 'number' ? body.batches : undefined,
     },
   )
 }

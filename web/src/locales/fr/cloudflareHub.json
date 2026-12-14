@@ -1017,7 +1017,8 @@
     "purged": "Cache purgé",
     "err": {
       "outsideZone": "Une de ces entrées est hors de la zone.",
-      "invalidPurge": "La demande de purge n'est pas valide. Utilisez un seul type."
+      "invalidPurge": "La demande de purge n'est pas valide. Utilisez un seul type.",
+      "partial": "{{done}} lots sur {{total}} traités. Relance la purge pour le reste."
     },
     "settings": "Réglages du cache",
     "cacheLevel": "Niveau de cache",
@@ -1068,6 +1069,54 @@
     "unavailableBody": "Le contrôle du cache n'est pas disponible sur ce serveur.",
     "loadError": "Impossible de charger les réglages du cache.",
     "noZones": "Aucune zone",
-    "noZonesBody": "Ajoutez un domaine à Cloudflare pour gérer son cache."
+    "noZonesBody": "Ajoutez un domaine à Cloudflare pour gérer son cache.",
+    "rangeShown": "Période du {{since}} au {{until}}"
+  },
+  "overview": {
+    "loadError": "Impossible de charger la vue d'ensemble.",
+    "health": {
+      "title": "Connexion",
+      "action": "Ouvrir le jeton",
+      "synced": "Dernière synchro {{at}}",
+      "neverSynced": "Pas encore synchronisé",
+      "tokenExpired": "Jeton expiré",
+      "tokenSoon": "Le jeton expire dans {{count}} jours",
+      "status": {
+        "ok": "En bonne santé",
+        "degraded": "Dégradé",
+        "down": "Indisponible",
+        "not_connected": "Non connecté"
+      }
+    },
+    "drift": {
+      "title": "Dérives",
+      "action": "Examiner les dérives",
+      "actionEmpty": "Ouvrir le DNS",
+      "kinds": "{{dns}} DNS, {{tunnel}} tunnels, {{access}} accès",
+      "none": "Tout correspond à la dernière synchro."
+    },
+    "protect": {
+      "title": "Protection",
+      "action": "Ouvrir Access",
+      "counts": "{{open}} ouvertes, {{protected}} protégées",
+      "posture": {
+        "protected": "Protégé",
+        "partial": "Partiellement protégé",
+        "open": "Ouvert",
+        "unknown": "Inconnu"
+      }
+    },
+    "certs": {
+      "title": "Certificats",
+      "action": "Ouvrir les certificats",
+      "none": "Aucun n'expire d'ici {{count}} jours.",
+      "expired": "Expiré",
+      "days": "{{count}} jours"
+    },
+    "activity": {
+      "title": "Activité récente",
+      "action": "Ouvrir l'activité",
+      "none": "Aucun changement enregistré."
+    }
   }
 }

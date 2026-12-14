@@ -1,0 +1,59 @@
+// Matches GET /api/v1/cloudflare/overview; sections the caller cannot see come back empty.
+
+import { useQuery } from '@tanstack/react-query'
+import { cfRequest } from './cloudflareApi'
+
+export type HealthStatus = 'ok' | 'degraded' | 'down' | 'not_connected'
+export type ProtectPosture = 'protected' | 'partial' | 'open' | 'unknown'
+
+export interface OverviewCert {
+  id: string
+  hostname: string
+  kind: string
+  expires_at: string
+}
+
+export interface OverviewActivity {
+  id: string
+  at: string
+  by: string
+  action: string
+  target: string
+  result: string
+}
+
+export interface CloudflareOverview {
+  health: {
+    status: HealthStatus
+    token: { valid: boolean; expires_at: string | null }
+    last_sync_at: string | null
+  }
+  drift: {
+    total: number
+    by_kind: { dns: number; tunnel: number; access: number }
+  }
+  protect: {
+    posture: ProtectPosture
+    apps_open: number
+    apps_protected: number
+  }
+  certs: { expiring: OverviewCert[]; warn_days: number }
+  activity: OverviewActivity[]
+}
+
+export const overviewKey = ['cloudflare', 'overview'] as const
+
+export function useCloudflareOverview(enabled: boolean) {
+  return useQuery({
+    queryKey: overviewKey,
+    queryFn: ({ signal }) =>
+      cfRequest<CloudflareOverview>('/api/v1/cloudflare/overview', {
+        signal,
+        fallbackMessage: 'Could not load the overview',
+      }),
+    enabled,
+    retry: false,
+  })
+}
+
+// ref: 2c75382f9677

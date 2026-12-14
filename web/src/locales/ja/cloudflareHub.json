@@ -1017,7 +1017,8 @@
     "purged": "キャッシュをパージしました",
     "err": {
       "outsideZone": "いずれかのエントリがゾーン外です。",
-      "invalidPurge": "パージ要求が無効です。種類は1つだけ指定してください。"
+      "invalidPurge": "パージ要求が無効です。種類は1つだけ指定してください。",
+      "partial": "{{total}}件中{{done}}件のバッチが完了しました。残りは再度パージしてください。"
     },
     "settings": "キャッシュ設定",
     "cacheLevel": "キャッシュレベル",
@@ -1068,6 +1069,54 @@
     "unavailableBody": "このサーバーではキャッシュ操作を利用できません。",
     "loadError": "キャッシュ設定を読み込めませんでした。",
     "noZones": "ゾーンがありません",
-    "noZonesBody": "Cloudflareにドメインを追加すると、キャッシュを管理できます。"
+    "noZonesBody": "Cloudflareにドメインを追加すると、キャッシュを管理できます。",
+    "rangeShown": "{{since}} から {{until}} を表示"
+  },
+  "overview": {
+    "loadError": "概要を読み込めませんでした。",
+    "health": {
+      "title": "接続",
+      "action": "トークンを開く",
+      "synced": "最終同期 {{at}}",
+      "neverSynced": "未同期",
+      "tokenExpired": "トークンの期限切れ",
+      "tokenSoon": "トークンは{{count}}日後に期限切れ",
+      "status": {
+        "ok": "正常",
+        "degraded": "低下",
+        "down": "停止中",
+        "not_connected": "未接続"
+      }
+    },
+    "drift": {
+      "title": "ドリフト",
+      "action": "ドリフトを確認",
+      "actionEmpty": "DNSを開く",
+      "kinds": "DNS {{dns}}、トンネル {{tunnel}}、アクセス {{access}}",
+      "none": "すべて最終同期と一致しています。"
+    },
+    "protect": {
+      "title": "保護",
+      "action": "Accessを開く",
+      "counts": "公開 {{open}}、保護 {{protected}}",
+      "posture": {
+        "protected": "保護済み",
+        "partial": "一部保護",
+        "open": "公開",
+        "unknown": "不明"
+      }
+    },
+    "certs": {
+      "title": "証明書",
+      "action": "証明書を開く",
+      "none": "{{count}}日以内に期限切れになるものはありません。",
+      "expired": "期限切れ",
+      "days": "{{count}}日"
+    },
+    "activity": {
+      "title": "最近のアクティビティ",
+      "action": "アクティビティを開く",
+      "none": "記録された変更はまだありません。"
+    }
   }
 }

@@ -1017,7 +1017,8 @@
     "purged": "Cache geleert",
     "err": {
       "outsideZone": "Einer dieser Einträge liegt außerhalb der Zone.",
-      "invalidPurge": "Die Anfrage ist ungültig. Nutze genau eine Art."
+      "invalidPurge": "Die Anfrage ist ungültig. Nutze genau eine Art.",
+      "partial": "{{done}} von {{total}} Durchläufen erledigt. Starte die Bereinigung erneut für den Rest."
     },
     "settings": "Cache-Einstellungen",
     "cacheLevel": "Cache-Stufe",
@@ -1068,6 +1069,54 @@
     "unavailableBody": "Cache-Steuerung ist auf diesem Server nicht verfügbar.",
     "loadError": "Die Cache-Einstellungen konnten nicht geladen werden.",
     "noZones": "Keine Zonen",
-    "noZonesBody": "Füge eine Domain bei Cloudflare hinzu, um ihren Cache zu verwalten."
+    "noZonesBody": "Füge eine Domain bei Cloudflare hinzu, um ihren Cache zu verwalten.",
+    "rangeShown": "Zeitraum {{since}} bis {{until}}"
+  },
+  "overview": {
+    "loadError": "Die Übersicht konnte nicht geladen werden.",
+    "health": {
+      "title": "Verbindung",
+      "action": "Token öffnen",
+      "synced": "Letzte Synchronisierung {{at}}",
+      "neverSynced": "Noch nicht synchronisiert",
+      "tokenExpired": "Token abgelaufen",
+      "tokenSoon": "Token läuft in {{count}} Tagen ab",
+      "status": {
+        "ok": "Gesund",
+        "degraded": "Eingeschränkt",
+        "down": "Nicht erreichbar",
+        "not_connected": "Nicht verbunden"
+      }
+    },
+    "drift": {
+      "title": "Abweichungen",
+      "action": "Abweichungen prüfen",
+      "actionEmpty": "DNS öffnen",
+      "kinds": "{{dns}} DNS, {{tunnel}} Tunnel, {{access}} Zugriff",
+      "none": "Alles entspricht der letzten Synchronisierung."
+    },
+    "protect": {
+      "title": "Schutz",
+      "action": "Access öffnen",
+      "counts": "{{open}} offen, {{protected}} geschützt",
+      "posture": {
+        "protected": "Geschützt",
+        "partial": "Teilweise geschützt",
+        "open": "Offen",
+        "unknown": "Unbekannt"
+      }
+    },
+    "certs": {
+      "title": "Zertifikate",
+      "action": "Zertifikate öffnen",
+      "none": "Keines läuft innerhalb von {{count}} Tagen ab.",
+      "expired": "Abgelaufen",
+      "days": "{{count}} Tage"
+    },
+    "activity": {
+      "title": "Letzte Aktivität",
+      "action": "Aktivität öffnen",
+      "none": "Noch keine Änderungen erfasst."
+    }
   }
 }

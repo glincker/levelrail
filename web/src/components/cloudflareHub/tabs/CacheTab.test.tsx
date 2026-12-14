@@ -287,4 +287,78 @@ describe('CacheTab', () => {
     expect((btn as HTMLButtonElement).disabled).toBe(true)
     expect(btn.getAttribute('title')).toBe('Needs the edge write grant')
   })
+
+  it('falls back to 7 days with totals when the last day is empty, and shows the returned range', async () => {
+    const empty = {
+      series: [],
+      totals: { ...analytics.totals, requests: 0, cached_requests: 0 },
+      range: {
+        since: '2026-12-07T00:00:00Z',
+        until: '2026-12-14T00:00:00Z',
+        step: 'day',
+      },
+    }
+    const calls = stub((url) =>
+      url.includes('/analytics')
+        ? json(url.includes('step=hour') ? empty : { ...empty })
+        : undefined,
+    )
+    renderWithQueryI18n(<CacheTab hub={hub} canWrite />)
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) => c.url.includes('/analytics') && c.url.includes('step=day'),
+        ),
+      ).toBe(true),
+    )
+    expect(await screen.findByText(/Cache hit/)).toBeTruthy()
+    expect(await screen.findByText(/Showing/)).toBeTruthy()
+  })
+
+  it('hides the purge author when the server blanks it', async () => {
+    stub((url) =>
+      url.endsWith('/cache')
+        ? json({
+            ...cache(),
+            recent_purges: [
+              {
+                at: '2026-12-13T10:00:00Z',
+                by: '',
+                kind: 'tags',
+                count: 3,
+                source: 'hub',
+              },
+            ],
+          })
+        : undefined,
+    )
+    renderWithQueryI18n(<CacheTab hub={hub} canWrite />)
+    expect(await screen.findByText('Hub')).toBeTruthy()
+    expect(screen.queryByText('ana')).toBeNull()
+  })
+
+  it('shows how many batches finished after a partial purge failure', async () => {
+    stub((url, init) =>
+      url.endsWith('/cache/purge') && init?.method === 'POST'
+        ? (init.body as string).includes('"dry_run":true')
+          ? json(plan('urls'))
+          : json(
+              {
+                error: 'cf_error',
+                message: 'boom',
+                batches_done: 2,
+                batches: 5,
+              },
+              502,
+            )
+        : undefined,
+    )
+    const preview = await openPurge()
+    fireEvent.change(screen.getByLabelText('URLs, one per line'), {
+      target: { value: 'https://example.com/a' },
+    })
+    fireEvent.click(preview)
+    fireEvent.click(await screen.findByRole('button', { name: 'Purge now' }))
+    expect(await screen.findByText(/2 of 5 batches done/)).toBeTruthy()
+  })
 })

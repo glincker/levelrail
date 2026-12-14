@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import { CfApiError } from '../../../queries/cloudflareApi'
 import { hubStepUpMessage } from '../../../hooks/useHubStepUp'
 import {
   isInvalidPurge,
@@ -59,6 +60,11 @@ export function minutesLeft(expiresAt: string | undefined, now: number) {
 export function cacheErrorMessage(e: unknown, t: Translate): string {
   if (isOutsideZone(e)) return t('cache.err.outsideZone')
   if (isInvalidPurge(e)) return t('cache.err.invalidPurge')
+  if (e instanceof CfApiError && e.batches !== undefined)
+    return t('cache.err.partial', {
+      done: e.batchesDone ?? 0,
+      total: e.batches,
+    })
   return hubStepUpMessage(e, t)
 }
 

@@ -24,11 +24,9 @@ import {
 } from '@/lib/cloudflareHub'
 import { dnsZonesQueryOptions } from '../../../queries/dns'
 import type { CloudflareFeature } from '../../../queries/cloudflareHub'
-import {
-  useInventorySummary,
-  type InventorySummary,
-} from '../../../queries/cloudflareInventory'
+import { useInventorySummary } from '../../../queries/cloudflareInventory'
 import { ConnectSteps } from '../ConnectSteps'
+import { OverviewCards } from '../overview/OverviewCards'
 import { PostureCard } from '../protect/PostureCard'
 import type { CloudflareTabProps } from '../tabRegistry'
 
@@ -138,23 +136,6 @@ function Capability({
   )
 }
 
-function DriftChip({
-  inv,
-  onOpen,
-}: Readonly<{ inv: InventorySummary | undefined; onOpen: () => void }>) {
-  const { t } = useTranslation('cloudflareHub')
-  if (!inv || inv.drift === 0) return null
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="w-fit rounded-full bg-tone-warning-soft px-2.5 py-0.5 text-xs font-medium text-tone-warning focus-visible:outline-2 focus-visible:outline-ring"
-    >
-      {t('drift.openCount', { count: inv.drift })}
-    </button>
-  )
-}
-
 export default function OverviewTab({
   hub,
   canWrite,
@@ -198,7 +179,7 @@ export default function OverviewTab({
   return (
     <div className="grid gap-2">
       <PostureCard canWrite={canWrite} />
-      <DriftChip inv={inv} onOpen={() => onSelectTab?.('drift')} />
+      {onSelectTab ? <OverviewCards onSelectTab={onSelectTab} /> : null}
       <ul
         aria-label={t('matrixTitle')}
         className="grid gap-x-2 rounded-xl bg-muted/40 p-1.5 lg:grid-cols-2"

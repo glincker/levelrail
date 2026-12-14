@@ -145,7 +145,7 @@ function Purges({ cache }: Readonly<{ cache: ZoneCache }>) {
           <time dateTime={p.at}>
             {formatDateTime(p.at, { dateStyle: 'medium', timeStyle: 'short' })}
           </time>
-          <span className="text-muted-foreground">{p.by}</span>
+          {p.by ? <span className="text-muted-foreground">{p.by}</span> : null}
           <Badge variant="default">{t(`cache.kind.${p.kind}`)}</Badge>
           <span>{t('cache.purgeCount', { count: p.count })}</span>
           <Badge variant="muted">{t(`cache.source.${p.source}`)}</Badge>
@@ -157,7 +157,11 @@ function Purges({ cache }: Readonly<{ cache: ZoneCache }>) {
 
 function Analytics({ zoneId }: Readonly<{ zoneId: string }>) {
   const { t } = useTranslation('cloudflareHub')
-  const [range, setRange] = useState<AnalyticsRange>('24h')
+  const [picked, setPicked] = useState<AnalyticsRange | null>(null)
+  const day = useZoneAnalytics(zoneId, '24h')
+  // An empty last day is not useful, so the first view falls back to a week.
+  const range: AnalyticsRange =
+    picked ?? (day.data && day.data.series.length === 0 ? '7d' : '24h')
   const q = useZoneAnalytics(zoneId, range)
   const data = q.data
   const ratio = data ? hitRatio(data.totals) : null
@@ -172,7 +176,7 @@ function Analytics({ zoneId }: Readonly<{ zoneId: string }>) {
                 type="button"
                 aria-pressed={range === r}
                 className={chipClass(range === r)}
-                onClick={() => setRange(r)}
+                onClick={() => setPicked(r)}
               >
                 {t(`cache.range.${r}`)}
               </button>
@@ -200,13 +204,20 @@ function Analytics({ zoneId }: Readonly<{ zoneId: string }>) {
           )}
         </div>
       ) : null}
-      {data && data.series.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t('cache.noAnalytics')}
-        </p>
-      ) : null}
-      {data && data.series.length > 0 ? (
+      {data ? (
         <>
+          <p className="text-xs text-muted-foreground">
+            {t('cache.rangeShown', {
+              since: formatDateTime(data.range.since, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              }),
+              until: formatDateTime(data.range.until, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              }),
+            })}
+          </p>
           <ul aria-label={t('cache.totals')} className="flex flex-wrap gap-1.5">
             <li>
               <Badge variant="success">
@@ -238,22 +249,28 @@ function Analytics({ zoneId }: Readonly<{ zoneId: string }>) {
               value={formatNumber(data.totals.status_5xx)}
             />
           </ul>
-          <Suspense fallback={<TableSkeleton columnCount={3} />}>
-            <AnalyticsChart series={data.series} step={data.range.step} />
-          </Suspense>
+          {data.series.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {t('cache.noAnalytics')}
+            </p>
+          ) : (
+            <Suspense fallback={<TableSkeleton columnCount={3} />}>
+              <AnalyticsChart series={data.series} step={data.range.step} />
+            </Suspense>
+          )}
         </>
       ) : null}
     </section>
   )
 }
 
-export default function CacheTab({ canWrite }: CloudflareTabProps) {
+export default function CacheTab({ canWrite, focus }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
   const zones = useCloudflareZones(true)
   const [picked, setPicked] = useState('')
   const [purging, setPurging] = useState(false)
   const list = zones.data?.zones ?? []
-  const zone = list.find((z) => z.id === picked) ?? list[0]
+  const zone = list.find((z) => z.id === (picked || focus?.zone)) ?? list[0]
   const zoneId = zone?.id ?? ''
   const cache = useZoneCache(zoneId)
   const hasGrant = useCloudflareCan(WRITE, `zone:${zoneId}`)

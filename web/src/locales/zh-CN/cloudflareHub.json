@@ -1017,7 +1017,8 @@
     "purged": "缓存已清除",
     "err": {
       "outsideZone": "其中一条不在该区域内。",
-      "invalidPurge": "清除请求无效。只能使用一种类型。"
+      "invalidPurge": "清除请求无效。只能使用一种类型。",
+      "partial": "已完成 {{done}}/{{total}} 批。请再次清除其余部分。"
     },
     "settings": "缓存设置",
     "cacheLevel": "缓存级别",
@@ -1068,6 +1069,54 @@
     "unavailableBody": "此服务器不提供缓存控制。",
     "loadError": "无法加载缓存设置。",
     "noZones": "没有区域",
-    "noZonesBody": "将域名添加到 Cloudflare 后即可管理其缓存。"
+    "noZonesBody": "将域名添加到 Cloudflare 后即可管理其缓存。",
+    "rangeShown": "显示 {{since}} 至 {{until}}"
+  },
+  "overview": {
+    "loadError": "无法加载概览。",
+    "health": {
+      "title": "连接",
+      "action": "打开令牌",
+      "synced": "上次同步 {{at}}",
+      "neverSynced": "尚未同步",
+      "tokenExpired": "令牌已过期",
+      "tokenSoon": "令牌将在{{count}}天后过期",
+      "status": {
+        "ok": "正常",
+        "degraded": "降级",
+        "down": "不可用",
+        "not_connected": "未连接"
+      }
+    },
+    "drift": {
+      "title": "漂移",
+      "action": "查看漂移",
+      "actionEmpty": "打开 DNS",
+      "kinds": "DNS {{dns}}，隧道 {{tunnel}}，访问 {{access}}",
+      "none": "一切与上次同步一致。"
+    },
+    "protect": {
+      "title": "保护",
+      "action": "打开 Access",
+      "counts": "开放 {{open}}，已保护 {{protected}}",
+      "posture": {
+        "protected": "已保护",
+        "partial": "部分保护",
+        "open": "开放",
+        "unknown": "未知"
+      }
+    },
+    "certs": {
+      "title": "证书",
+      "action": "打开证书",
+      "none": "{{count}}天内没有即将过期的证书。",
+      "expired": "已过期",
+      "days": "{{count}}天"
+    },
+    "activity": {
+      "title": "最近活动",
+      "action": "打开活动",
+      "none": "尚无变更记录。"
+    }
   }
 }
