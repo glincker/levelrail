@@ -38,6 +38,7 @@ var DispatchedVerbs = []string{
 	"alert-history",
 	"alerts",
 	"alias",
+	"aliases",
 	"allocations",
 	"allow",
 	"analysis",

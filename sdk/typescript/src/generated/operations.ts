@@ -110,6 +110,8 @@ export const operations = {
   handleUpdateAlertRule: ["PUT","/api/v1/apps/{name}/alerts/{id}",1,0],
   handleDeleteAlertRule: ["DELETE","/api/v1/apps/{name}/alerts/{id}",0,0],
   handleSilenceAlertRule: ["POST","/api/v1/apps/{name}/alerts/{id}/silence",1,0],
+  handleGetAppAliases: ["GET","/api/v1/apps/{name}/aliases",0,0],
+  handleSetAppAliases: ["PUT","/api/v1/apps/{name}/aliases",1,0],
   handleListAnalysisReports: ["GET","/api/v1/apps/{name}/analysis/reports",0,0],
   handleRunAnalysisReport: ["POST","/api/v1/apps/{name}/analysis/reports",1,0],
   handleApplyPending: ["POST","/api/v1/apps/{name}/apply-pending",1,0],

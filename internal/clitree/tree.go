@@ -163,6 +163,7 @@ var Tree = map[string]*Node{
 		"deploy-safety":           {Subs: map[string]*Node{"show": nil, "set": nil, "targets": nil}},
 		"promote":                 nil,
 		"network":                 nil,
+		"aliases":                 nil,
 		"open-network":            nil,
 		"logs":                    nil,
 		"metrics":                 nil,

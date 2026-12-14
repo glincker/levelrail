@@ -402,6 +402,8 @@ func (a *RegistryAuth) authConfig() registry.AuthConfig {
 type NetworkAttachment struct {
 	Name  string
 	Alias string
+	// Aliases are extra DNS names on the same endpoint, added after Alias.
+	Aliases []string
 }
 
 // ImageInfo is one tagged image available locally, used to discover

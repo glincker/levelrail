@@ -302,3 +302,18 @@ func (d *dropAliases) NetworkDisconnect(ctx context.Context, network, id string,
 	delete(d.aliases, network+"/"+id)
 	return d.aliasRuntime.NetworkDisconnect(ctx, network, id, force)
 }
+
+func TestNamesPublishesExtraDNSNamesAsAliases(t *testing.T) {
+	apps := []store.App{{ID: "a1", Name: "web"}, {ID: "a2", Name: "api"}}
+	services := []store.DesiredService{
+		{Name: "web", AppID: "a1", InternalDNSNames: []string{"db", "cache"}},
+		{Name: "api", AppID: "a2", InternalDNSNames: []string{"cache"}},
+	}
+	set := Names([]string{"a1", "a2"}, apps, services)
+	if got := strings.Join(set.App("a1"), ","); got != "web,db" {
+		t.Errorf("a1 names = %s, want web,db (cache is claimed by both apps)", got)
+	}
+	if got := strings.Join(set.Withheld("a1"), ","); got != "cache" {
+		t.Errorf("a1 withheld = %s, want cache", got)
+	}
+}

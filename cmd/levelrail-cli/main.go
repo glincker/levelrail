@@ -608,6 +608,7 @@ Usage:
   %[1]s apps restart <name> [flags]     recreate the running container, no image change
   %[1]s apps status <name> [flags]   show an app's current reconcile conditions
   %[1]s apps network <name> [flags]   show the live traffic path: container port, host port, running
+  %[1]s apps aliases <name> [--set a,b | --clear]   extra DNS names for this app on shared private networks
   %[1]s apps logs <name> [flags]     search an app's stored log entries
   %[1]s apps exec <name> -- <cmd> [args...]   run a command in the app's container, exits with its real exit code
   %[1]s apps run <name> [--service S] -- <cmd> [args...]   run a command once in a fresh container, exits with its exit code

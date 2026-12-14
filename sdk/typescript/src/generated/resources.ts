@@ -553,9 +553,11 @@ export function createResources(op: Bind) {
       getApp: op("handleGetApp"),
       /** Get App Abuse Requires `read`. GET /api/v1/apps/{name}/abuse */
       getAppAbuse: op("handleGetAppAbuse"),
+      /** Manual build trigger (see Builder/WithBuilder above and handleTriggerBuild's own doc comment): builds an im... Requires `read`. GET /api/v1/apps/{name}/aliases */
+      getAppAliases: op("handleGetAppAliases"),
       /** Get App Auto Host Requires `read`. GET /api/v1/apps/{name}/auto-host */
       getAppAutoHost: op("handleGetAppAutoHost"),
-      /** Manual build trigger (see Builder/WithBuilder above and handleTriggerBuild's own doc comment): builds an im... Requires `read`. GET /api/v1/apps/{name}/build-cache */
+      /** Reports the size of one app's build cache. Requires `read`. GET /api/v1/apps/{name}/build-cache */
       getAppBuildCache: op("handleGetAppBuildCache"),
       /** Get App Build Limits Requires `read`. GET /api/v1/apps/{name}/build-limits */
       getAppBuildLimits: op("handleGetAppBuildLimits"),
@@ -1237,6 +1239,8 @@ export function createResources(op: Bind) {
       scrapedMetrics: op("handleScrapedMetrics"),
       /** Send Form Test Requires `deploy`. POST /api/v1/apps/{name}/forms/{form}/test */
       sendFormTest: op("handleSendFormTest"),
+      /** Replaces the extra DNS names of an app. Requires `write`. PUT /api/v1/apps/{name}/aliases */
+      setAppAliases: op("handleSetAppAliases"),
       /** Set App Auto Host Requires `write:sensitive`. PUT /api/v1/apps/{name}/auto-host */
       setAppAutoHost: op("handleSetAppAutoHost"),
       /** Branch-scoped env wins over the app's own env and unscoped preview overrides, and applies only when a previ... Requires `write:sensitive`. POST /api/v1/apps/{name}/branch-env */

@@ -525,6 +525,11 @@ func toNetworkingConfig(n *NetworkAttachment) *dockernetwork.NetworkingConfig {
 	if n.Alias != "" {
 		endpoint.Aliases = []string{n.Alias}
 	}
+	for _, a := range n.Aliases {
+		if a != "" && a != n.Alias {
+			endpoint.Aliases = append(endpoint.Aliases, a)
+		}
+	}
 	return &dockernetwork.NetworkingConfig{
 		EndpointsConfig: map[string]*dockernetwork.EndpointSettings{
 			n.Name: endpoint,
