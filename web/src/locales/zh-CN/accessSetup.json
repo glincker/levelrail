@@ -137,5 +137,17 @@
       "tunnelOk": "隧道正常",
       "tunnelAttention": "隧道需要处理"
     }
+  },
+  "strip": {
+    "label": "访问此服务器的途径",
+    "connectTunnel": "连接隧道",
+    "addDomain": "添加域名",
+    "pathLabel": "流量路径",
+    "path": {
+      "internet": "互联网",
+      "edge": "边缘",
+      "server": "服务器",
+      "app": "应用"
+    }
   }
 }

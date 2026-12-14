@@ -139,5 +139,17 @@
       "tunnelOk": "Túnel saudável",
       "tunnelAttention": "O túnel precisa de atenção"
     }
+  },
+  "strip": {
+    "label": "Rotas para este servidor",
+    "connectTunnel": "Conectar túnel",
+    "addDomain": "Adicionar domínio",
+    "pathLabel": "Caminho do tráfego",
+    "path": {
+      "internet": "Internet",
+      "edge": "Edge",
+      "server": "Servidor",
+      "app": "App"
+    }
   }
 }

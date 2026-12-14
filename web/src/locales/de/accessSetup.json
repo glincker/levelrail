@@ -138,5 +138,17 @@
       "tunnelOk": "Tunnel gesund",
       "tunnelAttention": "Tunnel braucht Aufmerksamkeit"
     }
+  },
+  "strip": {
+    "label": "Wege zu diesem Server",
+    "connectTunnel": "Tunnel verbinden",
+    "addDomain": "Domain hinzufügen",
+    "pathLabel": "Weg des Datenverkehrs",
+    "path": {
+      "internet": "Internet",
+      "edge": "Edge",
+      "server": "Server",
+      "app": "App"
+    }
   }
 }

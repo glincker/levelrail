@@ -137,5 +137,17 @@
       "tunnelOk": "トンネルは正常です",
       "tunnelAttention": "トンネルの確認が必要です"
     }
+  },
+  "strip": {
+    "label": "このサーバーへの経路",
+    "connectTunnel": "トンネルを接続",
+    "addDomain": "ドメインを追加",
+    "pathLabel": "トラフィックの経路",
+    "path": {
+      "internet": "インターネット",
+      "edge": "エッジ",
+      "server": "サーバー",
+      "app": "アプリ"
+    }
   }
 }
