@@ -77,6 +77,7 @@ import (
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/appsleep"
 	"github.com/glincker/levelrail/internal/archive"
+	"github.com/glincker/levelrail/internal/bucketwebhook"
 	"github.com/glincker/levelrail/internal/certflow"
 	"github.com/glincker/levelrail/internal/cloudconn"
 	"github.com/glincker/levelrail/internal/compliance"
@@ -270,6 +271,8 @@ type Router struct {
 	statusSampler           *statuspage.Service
 	statusHooks             *statuswebhook.Service // nil is valid: webhook routes return 501
 	statusHooksStore        statuswebhook.Store
+	bucketHooks             *bucketwebhook.Service // built on first use from the bucket store; nil answers 501
+	bucketHooksOnce         sync.Once
 	statusTemplates         statusTemplateStore
 	statusLimiter           *apiRateLimiter
 	subscribeLimiterOnce    sync.Once

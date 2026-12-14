@@ -345,6 +345,11 @@ func (s *bootState) startAlerting() {
 			logger.Error("status page sampler stopped", slog.String("error", err.Error()))
 		}
 	}()
+	go func() {
+		if err := apiRouter.RunBucketWebhooks(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("bucket webhook delivery stopped", slog.String("error", err.Error()))
+		}
+	}()
 	// Always wired: cp_backup.interval is live, so scheduling can be turned on later.
 	alertingEngine.SetControlPlaneBackups(cpbackup.AlertSource{Local: cpbackup.NewManager(db, agentDataDir), Svc: cpDR, Scheduled: func() bool {
 		return apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyCPBackupInterval) > 0

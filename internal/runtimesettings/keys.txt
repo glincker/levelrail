@@ -271,6 +271,11 @@ branches.preview_default_ttl
 branches.size_interval
 branches.slow_path_headroom_factor
 branches.slow_path_max_bytes
+bucket_webhooks.log_keep
+bucket_webhooks.max_attempts
+bucket_webhooks.per_bucket_max
+bucket_webhooks.retry_base_seconds
+bucket_webhooks.timeout_seconds
 build.buildkit_info_timeout
 build.buildkit_probe_timeout
 build.buildkit_ready_timeout

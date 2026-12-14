@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2878 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2882 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2410,6 +2410,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/storage/buckets/{id}/presign", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handlePresignBucketObject", Description: ""},
 	{Method: "POST", Path: "/api/v1/storage/buckets/{id}/rotate-key", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRotateBucketKey", Description: "Issues a new secret key for a built-in bucket and restarts the bound apps."},
 	{Method: "GET", Path: "/api/v1/storage/buckets/{id}/usage", Ability: "AbilityRead", Group: "Other", Handler: "handleBucketUsage", Description: ""},
+	{Method: "GET", Path: "/api/v1/storage/buckets/{id}/webhooks", Ability: "AbilityRead", Group: "Other", Handler: "handleListBucketWebhooks", Description: "Lists a bucket's webhooks; callers without write access get the URL path masked."},
+	{Method: "POST", Path: "/api/v1/storage/buckets/{id}/webhooks", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateBucketWebhook", Description: "Registers a webhook on a bucket and returns its signing secret once."},
+	{Method: "DELETE", Path: "/api/v1/storage/buckets/{id}/webhooks/{webhookId}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteBucketWebhook", Description: "Removes a bucket webhook together with its delivery log."},
+	{Method: "GET", Path: "/api/v1/storage/buckets/{id}/webhooks/{webhookId}/deliveries", Ability: "AbilityRead", Group: "Other", Handler: "handleListBucketWebhookDeliveries", Description: "Returns a webhook's delivery log, newest first, with attempts and receiver status."},
 	{Method: "GET", Path: "/api/v1/storage/defaults", Ability: "AbilityRead", Group: "Other", Handler: "handleListStorageDefaults", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/storage/defaults/{class}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleClearStorageDefault", Description: ""},
 	{Method: "PUT", Path: "/api/v1/storage/defaults/{class}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleSetStorageDefault", Description: ""},

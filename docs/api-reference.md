@@ -3106,6 +3106,10 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/images/protected-tags | AbilityWrite | handleDeleteImageProtectedTag |
 | GET | /api/v1/costs/anomalies | AbilityRead | handleCostAnomalies |
 | GET | /api/v1/secrets/expiring | AbilityRoot | handleListExpiringSecrets |
+| GET | /api/v1/storage/buckets/{id}/webhooks | AbilityRead | handleListBucketWebhooks |
+| POST | /api/v1/storage/buckets/{id}/webhooks | AbilityWrite | handleCreateBucketWebhook |
+| DELETE | /api/v1/storage/buckets/{id}/webhooks/{webhookId} | AbilityWrite | handleDeleteBucketWebhook |
+| GET | /api/v1/storage/buckets/{id}/webhooks/{webhookId}/deliveries | AbilityRead | handleListBucketWebhookDeliveries |
 | GET | /api/v1/maintenance | AbilityRead | handleListAllMaintenance |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |

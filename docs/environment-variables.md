@@ -936,6 +936,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BAD_RELEASE_COUNT` | [`bad_release.release_count`](/runtime-settings#observability) | `10` |
 | `APP_BAD_RELEASE_SETTLE` | [`bad_release.settle`](/runtime-settings#observability) | `1m` |
 | `APP_BAD_RELEASE_WORSE_RATIO_PERCENT` | [`bad_release.worse_ratio_percent`](/runtime-settings#observability) | `200` |
+| `APP_BUCKET_WEBHOOK_LOG_KEEP` | [`bucket_webhooks.log_keep`](/runtime-settings#observability) | `50` |
+| `APP_BUCKET_WEBHOOK_MAX_ATTEMPTS` | [`bucket_webhooks.max_attempts`](/runtime-settings#observability) | `5` |
+| `APP_BUCKET_WEBHOOK_PER_BUCKET_MAX` | [`bucket_webhooks.per_bucket_max`](/runtime-settings#observability) | `10` |
+| `APP_BUCKET_WEBHOOK_RETRY_BASE_SECONDS` | [`bucket_webhooks.retry_base_seconds`](/runtime-settings#observability) | `30` |
+| `APP_BUCKET_WEBHOOK_TIMEOUT_SECONDS` | [`bucket_webhooks.timeout_seconds`](/runtime-settings#observability) | `10` |
 | `APP_CLOUD_AWS_NAME_PREFIX` | [`cloud.aws.name_prefix`](/runtime-settings#observability) | `levelrail` |
 | `APP_CLOUD_CLOUDFRONT_MAX_INVALIDATION_PATHS` | [`cloud.cloudfront.max_invalidation_paths`](/runtime-settings#observability) | `50` |
 | `APP_CLOUD_DOCTOR_DEEP_MIN_INTERVAL_SECONDS` | [`cloud.doctor.deep_min_interval_seconds`](/runtime-settings#observability) | `10` |
