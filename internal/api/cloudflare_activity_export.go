@@ -1,0 +1,104 @@
+package api
+
+import (
+	"encoding/csv"
+	"encoding/json"
+	"net/http"
+	"strings"
+
+	"github.com/glincker/levelrail/internal/runtimesettings"
+)
+
+const (
+	activityExportCSV    = "csv"
+	activityExportNDJSON = "ndjson"
+	// activityExportFlushEvery keeps a long export moving to the client instead of sitting in a buffer.
+	activityExportFlushEvery = 500
+)
+
+// activityCSVColumns is the export header, in column order.
+var activityCSVColumns = []string{"id", "at", "by", "action", "target", "zone_id", "result"}
+
+// csvSafeCell neutralizes spreadsheet formulas by prefixing a quote to cells that start like one.
+func csvSafeCell(s string) string {
+	// ref: 44974e07f716
+	if s != "" && strings.ContainsRune("=+-@\t\r", rune(s[0])) {
+		return "'" + s
+	}
+	return s
+}
+
+// activityExportRow is the NDJSON line; it carries the same fields as a CSV row.
+type activityExportRow struct {
+	ID     string `json:"id"`
+	At     string `json:"at"`
+	By     string `json:"by"`
+	Action string `json:"action"`
+	Target string `json:"target"`
+	ZoneID string `json:"zone_id"`
+	Result string `json:"result"`
+}
+
+func (rt *Router) handleExportCloudflareActivity(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	q, bad := parseCloudflareActivityQuery(r, rt.activityPageMax(ctx))
+	if bad == "" && q.format == "" {
+		q.format = activityExportCSV
+	}
+	if bad == "" && q.format != activityExportCSV && q.format != activityExportNDJSON {
+		bad = "format must be csv or ndjson"
+	}
+	if bad != "" {
+		writeCloudflareActivityError(w, http.StatusBadRequest, cloudflareActivityBadReq, bad)
+		return
+	}
+	v, ok := rt.cloudflareActivityViewer(w, r)
+	if !ok {
+		return
+	}
+	if !v.showBy {
+		q.by = ""
+	}
+	maxRows := rt.settingInt(ctx, runtimesettings.KeyCloudflareActivityExportMaxRows, 10000)
+	items, more, _ := rt.activityRows(ctx, q, v, maxRows+1)
+	if more {
+		items = items[:maxRows]
+		w.Header().Set("X-Levelrail-Truncated", "true")
+	}
+	h := w.Header()
+	h.Set("Content-Disposition", `attachment; filename="cloudflare-activity.`+q.format+`"`)
+	flusher, _ := w.(http.Flusher)
+	flush := func(i int) {
+		if flusher != nil && (i+1)%activityExportFlushEvery == 0 {
+			flusher.Flush()
+		}
+	}
+	if q.format == activityExportNDJSON {
+		h.Set("Content-Type", "application/x-ndjson; charset=utf-8")
+		enc := json.NewEncoder(w)
+		for i, it := range items {
+			if enc.Encode(activityExportRow{ID: it.ID, At: it.At, By: it.By, Action: it.Action, Target: it.Target, ZoneID: it.ZoneID, Result: it.Result}) != nil {
+				return
+			}
+			flush(i)
+		}
+		return
+	}
+	h.Set("Content-Type", "text/csv; charset=utf-8")
+	cw := csv.NewWriter(w)
+	_ = cw.Write(activityCSVColumns)
+	for i, it := range items {
+		row := []string{it.ID, it.At, it.By, it.Action, it.Target, it.ZoneID, it.Result}
+		for j := range row {
+			row[j] = csvSafeCell(row[j])
+		}
+		if cw.Write(row) != nil {
+			return
+		}
+		if (i+1)%activityExportFlushEvery == 0 {
+			cw.Flush()
+			flush(i)
+		}
+	}
+	cw.Flush()
+}

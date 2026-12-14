@@ -52,15 +52,36 @@ Adding anyone to the rule, and remove, are critical and need --otp (a dry run ne
 
 ## levelrail-cli cloudflare activity
 
-Subcommands: show
+Subcommands: filters, show
 
 ```
 Usage:
-  levelrail-cli cloudflare activity [--area dns,tunnels,protect,sync,cloudflare,other] [--actor TEXT] [--since TIME] [--until TIME] [--limit N] [--local] [--csv] [--json]
+  levelrail-cli cloudflare activity [--zone ID] [--action TEXT] [--by TEXT] [--result ok|failed|partial] [--since TIME] [--until TIME] [--area LIST] [--limit N] [--local] [--export csv|ndjson] [--json]
   levelrail-cli cloudflare activity show ID
+  levelrail-cli cloudflare activity filters list
+  levelrail-cli cloudflare activity filters save NAME [--zone ID] [--action TEXT] [--by TEXT] [--result R] [--since-days N]
+  levelrail-cli cloudflare activity filters delete ID
 
 The feed merges Levelrail changes, sync runs and Cloudflare account audit logs, newest first.
-Times are RFC3339. --csv prints a spreadsheet export; --local leaves out the Cloudflare audit logs.
+Times are RFC3339. --export prints a csv or ndjson file body; --local leaves out the Cloudflare audit logs.
+The by column and --by filter need edge.write; without it the column is blank. Saved filters are yours alone.
+```
+
+## levelrail-cli cloudflare activity filters
+
+Subcommands: delete, list, save
+
+```
+Usage:
+  levelrail-cli cloudflare activity [--zone ID] [--action TEXT] [--by TEXT] [--result ok|failed|partial] [--since TIME] [--until TIME] [--area LIST] [--limit N] [--local] [--export csv|ndjson] [--json]
+  levelrail-cli cloudflare activity show ID
+  levelrail-cli cloudflare activity filters list
+  levelrail-cli cloudflare activity filters save NAME [--zone ID] [--action TEXT] [--by TEXT] [--result R] [--since-days N]
+  levelrail-cli cloudflare activity filters delete ID
+
+The feed merges Levelrail changes, sync runs and Cloudflare account audit logs, newest first.
+Times are RFC3339. --export prints a csv or ndjson file body; --local leaves out the Cloudflare audit logs.
+The by column and --by filter need edge.write; without it the column is blank. Saved filters are yours alone.
 ```
 
 ## levelrail-cli cloudflare analytics

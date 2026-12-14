@@ -128,17 +128,13 @@ func (rt *Router) cloudflareAuditDetail(ctx context.Context, raw string) (cloudf
 
 func cloudflareLogItem(l cloudflareAuditLog) cloudflareActivityItem {
 	when, _ := time.Parse(time.RFC3339Nano, l.When)
-	status := "ok"
+	result := "ok"
 	if r := strings.Trim(string(l.Action.Result), `" `); r == "false" || r == "failure" || r == "failed" {
-		status = "failed"
+		result = "failed"
 	}
 	name := l.Actor.Email
 	if name == "" {
 		name = l.Actor.ID
-	}
-	kind := strings.ToLower(l.Actor.Type)
-	if kind == "" {
-		kind = "user"
 	}
 	target := l.Zone.Name
 	if target == "" {
@@ -147,8 +143,8 @@ func cloudflareLogItem(l cloudflareAuditLog) cloudflareActivityItem {
 	action := "cloudflare." + strings.ToLower(strings.TrimSpace(l.Resource.Type+"."+l.Action.Type))
 	return cloudflareActivityItem{
 		ID: "c_" + l.ID, At: when.UTC().Format(time.RFC3339Nano), Area: activityAreaCloudflare, Action: action,
-		Actor: cloudflareActivityActor{Name: name, Kind: kind}, Target: target, Status: status,
-		Summary: l.Action.Type + " " + l.Resource.Type + " " + l.Resource.ID, Source: "cloudflare", when: when, zone: l.Zone.ID,
+		By: name, Target: target, ZoneID: l.Zone.ID, Result: result,
+		Summary: l.Action.Type + " " + l.Resource.Type + " " + l.Resource.ID, Source: "cloudflare", when: when,
 	}
 }
 

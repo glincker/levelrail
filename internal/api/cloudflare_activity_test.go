@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -92,7 +91,7 @@ func TestCloudflareActivityFeed(t *testing.T) {
 	if got, want := ids(all), "c_cf1,aud_2,aud_5,aud_1,s_"+runID+",aud_3"; got != want || all.Sources["cloudflare"] != "ok" {
 		t.Fatalf("merge order %q want %q (%v)", got, want, all.Sources)
 	}
-	if all.Items[1].Area != "tunnels" || all.Items[1].Status != "failed" || all.Items[2].Area != "dns" || all.Items[5].Area != "protect" || all.Items[4].Area != "sync" || all.Items[0].Area != "cloudflare" {
+	if all.Items[1].Area != "tunnels" || all.Items[1].Result != "failed" || all.Items[2].Area != "dns" || all.Items[5].Area != "protect" || all.Items[4].Area != "sync" || all.Items[0].Area != "cloudflare" {
 		t.Fatalf("areas wrong: %+v", all.Items)
 	}
 	if got := ids(get("?actor=ALICE&source=local")); got != "aud_1,aud_3" {
@@ -102,20 +101,11 @@ func TestCloudflareActivityFeed(t *testing.T) {
 		t.Fatalf("area filter %q", got)
 	}
 	p1 := get("?limit=2")
-	if len(p1.Items) != 2 || p1.NextCursor == "" {
+	if len(p1.Items) != 2 || p1.NextCursor == nil {
 		t.Fatalf("page 1: %+v", p1)
 	}
-	if got := ids(get("?limit=2&cursor=" + p1.NextCursor)); got != "aud_5,aud_1" {
+	if got := ids(get("?limit=2&cursor=" + *p1.NextCursor)); got != "aud_5,aud_1" {
 		t.Fatalf("page 2 %q", got)
-	}
-
-	rec := doPolicy(t, rt, cookie, http.MethodGet, "/api/v1/cloudflare/activity?format=csv&source=local", "")
-	rows, err := csv.NewReader(rec.Body).ReadAll()
-	if err != nil || rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/csv") || !strings.Contains(rec.Header().Get("Content-Disposition"), "attachment") {
-		t.Fatalf("csv %d %v: %s", rec.Code, err, rec.Body)
-	}
-	if strings.Join(rows[0], ",") != "at,area,action,actor,target,status,source,summary" || len(rows) != 6 || rows[2][4] != "'=cmd|calc" {
-		t.Fatalf("csv rows: %v", rows)
 	}
 
 	d := doPolicy(t, rt, cookie, http.MethodGet, "/api/v1/cloudflare/activity/a_aud_2", "")

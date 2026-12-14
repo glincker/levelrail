@@ -3210,6 +3210,10 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/cloudflare/tokens/{id} | AbilityRoot | handleRevokeCloudflareToken |
 | GET | /api/v1/cloudflare/registrar/domains | AbilityRoot | handleListCloudflareRegistrar |
 | PUT | /api/v1/cloudflare/registrar/domains/{name} | AbilityRoot | handleUpdateCloudflareRegistrar |
+| GET | /api/v1/cloudflare/activity/export | Public | handleExportCloudflareActivity |
+| GET | /api/v1/cloudflare/activity/filters | Public | handleListCloudflareActivityFilters |
+| POST | /api/v1/cloudflare/activity/filters | Public | handleCreateCloudflareActivityFilter |
+| DELETE | /api/v1/cloudflare/activity/filters/{id} | Public | handleDeleteCloudflareActivityFilter |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

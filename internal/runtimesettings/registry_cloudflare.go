@@ -35,6 +35,12 @@ const (
 	KeyCloudflareAnalyticsMaxDays = "cloudflare.analytics_max_days"
 	// KeyCloudflareAnalyticsHourlyMaxDays caps the span an hourly zone analytics query may cover.
 	KeyCloudflareAnalyticsHourlyMaxDays = "cloudflare.analytics_hourly_max_days"
+	// KeyCloudflareActivityPageMax caps how many rows one activity page returns.
+	KeyCloudflareActivityPageMax = "cloudflare.activity_page_max"
+	// KeyCloudflareActivityExportMaxRows caps how many rows one activity export streams.
+	KeyCloudflareActivityExportMaxRows = "cloudflare.activity_export_max_rows"
+	// KeyCloudflareActivitySavedFiltersMax caps how many saved activity filters one user may keep.
+	KeyCloudflareActivitySavedFiltersMax = "cloudflare.activity_saved_filters_max"
 
 	// TrustedProxyPresetNone and TrustedProxyPresetCloudflare are the preset values.
 	TrustedProxyPresetNone       = "none"
@@ -116,6 +122,24 @@ func init() {
 		Env: "APP_CLOUDFLARE_ANALYTICS_HOURLY_MAX_DAYS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 31),
 		Title:       "Cloudflare hourly analytics range",
 		Description: "The longest span that gets hourly buckets, from 1 to 31 days. Longer ranges use daily buckets and an hourly request for them is refused.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareActivityPageMax, Category: CategoryNetworking, Kind: KindInt, Default: "100",
+		Env: "APP_CLOUDFLARE_ACTIVITY_PAGE_MAX", Apply: ApplyLive, CheckValue: intRangeCheck(10, 1000),
+		Title:       "Cloudflare activity page size",
+		Description: "The most rows one page of the hub activity feed returns, from 10 to 1000. A larger limit in the request is cut to this.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareActivityExportMaxRows, Category: CategoryNetworking, Kind: KindInt, Default: "10000",
+		Env: "APP_CLOUDFLARE_ACTIVITY_EXPORT_MAX_ROWS", Apply: ApplyLive, CheckValue: intRangeCheck(100, 1000000),
+		Title:       "Cloudflare activity export size",
+		Description: "The most rows one hub activity export (CSV or NDJSON) streams, from 100 to 1000000. A cut export is flagged in its response headers.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareActivitySavedFiltersMax, Category: CategoryNetworking, Kind: KindInt, Default: "20",
+		Env: "APP_CLOUDFLARE_ACTIVITY_SAVED_FILTERS_MAX", Apply: ApplyLive, CheckValue: intRangeCheck(1, 200),
+		Title:       "Cloudflare saved activity filters",
+		Description: "How many saved activity filters each user may keep, from 1 to 200. Saving past it is refused until one is deleted.",
 	})
 	Register(Definition{
 		Key: KeyIngressTrustedProxyPreset, Category: CategoryNetworking, Kind: KindString, Default: TrustedProxyPresetNone,

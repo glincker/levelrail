@@ -436,6 +436,9 @@ cloud.vault.aws_auth_role
 cloud.vault.server_id_header
 cloud_inventory.azure_max_groups
 cloud_inventory.max_items
+cloudflare.activity_export_max_rows
+cloudflare.activity_page_max
+cloudflare.activity_saved_filters_max
 cloudflare.analytics_hourly_max_days
 cloudflare.analytics_max_days
 cloudflare.bulk_stepup_threshold

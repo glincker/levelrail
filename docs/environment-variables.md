@@ -269,6 +269,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUNDLE_IMPORT_MAX_ENTRIES` | [`apps.bundle_import_max_entries`](/runtime-settings#networking) | `16` |
 | `APP_BUNDLE_IMPORT_MAX_ENTRY_BYTES` | [`apps.bundle_import_max_entry_bytes`](/runtime-settings#networking) | `1048576` |
 | `APP_ASSETS_UPLOAD_MAX_BYTES` | [`assets.upload_max_bytes`](/runtime-settings#networking) | `1073741824` |
+| `APP_CLOUDFLARE_ACTIVITY_EXPORT_MAX_ROWS` | [`cloudflare.activity_export_max_rows`](/runtime-settings#networking) | `10000` |
+| `APP_CLOUDFLARE_ACTIVITY_PAGE_MAX` | [`cloudflare.activity_page_max`](/runtime-settings#networking) | `100` |
+| `APP_CLOUDFLARE_ACTIVITY_SAVED_FILTERS_MAX` | [`cloudflare.activity_saved_filters_max`](/runtime-settings#networking) | `20` |
 | `APP_CLOUDFLARE_ANALYTICS_HOURLY_MAX_DAYS` | [`cloudflare.analytics_hourly_max_days`](/runtime-settings#networking) | `3` |
 | `APP_CLOUDFLARE_ANALYTICS_MAX_DAYS` | [`cloudflare.analytics_max_days`](/runtime-settings#networking) | `30` |
 | `APP_CLOUDFLARE_BULK_STEPUP_THRESHOLD` | [`cloudflare.bulk_stepup_threshold`](/runtime-settings#networking) | `25` |

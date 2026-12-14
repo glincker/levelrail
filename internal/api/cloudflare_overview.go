@@ -355,7 +355,7 @@ func (rt *Router) overviewActivity(ctx context.Context, d *overviewData, degrade
 		*degraded = true
 	}
 	for _, it := range items {
-		d.activity = append(d.activity, overviewActivity{ID: it.ID, At: it.At, By: it.Actor.Name, Action: it.Action, Target: it.Target, Result: it.Status, zone: it.zone})
+		d.activity = append(d.activity, overviewActivity{ID: it.ID, At: it.At, By: it.By, Action: it.Action, Target: it.Target, Result: it.Result, zone: it.ZoneID})
 	}
 }
 

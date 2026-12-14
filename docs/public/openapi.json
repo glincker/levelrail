@@ -102695,7 +102695,7 @@
     },
     "/api/v1/cloudflare/activity": {
       "get": {
-        "description": "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs; format=csv exports it.\n\nNo authentication required.",
+        "description": "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs, filtered by zone, action, by, result and time.\n\nNo authentication required.",
         "operationId": "handleListCloudflareActivity",
         "responses": {
           "200": {
@@ -102738,7 +102738,230 @@
           }
         },
         "security": [],
-        "summary": "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs; format=csv exports it.",
+        "summary": "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs, filtered by zone, action, by, result and time.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/activity/export": {
+      "get": {
+        "description": "Streams the same filtered feed as csv or ndjson, capped by a runtime setting.\n\nNo authentication required.",
+        "operationId": "handleExportCloudflareActivity",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Streams the same filtered feed as csv or ndjson, capped by a runtime setting.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/activity/filters": {
+      "get": {
+        "description": "Lists the caller's saved activity filters.\n\nNo authentication required.",
+        "operationId": "handleListCloudflareActivityFilters",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Lists the caller's saved activity filters.",
+        "tags": [
+          "Other"
+        ]
+      },
+      "post": {
+        "description": "Saves one named activity filter for the caller; past the per user cap it answers 409 limit_reached.\n\nNo authentication required.",
+        "operationId": "handleCreateCloudflareActivityFilter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Saves one named activity filter for the caller; past the per user cap it answers 409 limit_reached.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/activity/filters/{id}": {
+      "delete": {
+        "description": "Deletes one of the caller's own saved filters; another user's id is 404.\n\nNo authentication required.",
+        "operationId": "handleDeleteCloudflareActivityFilter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Deletes one of the caller's own saved filters; another user's id is 404.",
         "tags": [
           "Other"
         ]

@@ -3,26 +3,23 @@ package api
 import (
 	"context"
 	"encoding/base64"
-	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 const (
 	cloudflareActivityDefaultLimit = 50
-	// cloudflareActivityMaxLimit keeps one page cheap to merge from three sources.
-	cloudflareActivityMaxLimit = 200
-	// cloudflareActivityCSVCap bounds an export; spreadsheets and the response buffer choke well past it.
-	cloudflareActivityCSVCap = 5000
-	cloudflareActivityBadReq = "invalid_request"
+	cloudflareActivityBadReq       = "invalid_request"
+	// cloudflareActivityScanFactor bounds how far past a page the filters may dig for matching rows.
+	cloudflareActivityScanFactor = 20
 )
 
 const (
@@ -44,29 +41,23 @@ var activityAreaPatterns = map[string]struct{ action, path string }{
 
 var activityAreas = []string{activityAreaDNS, activityAreaTunnels, activityAreaProtect, activityAreaSync, activityAreaCloudflare, activityAreaOther}
 
-type cloudflareActivityActor struct {
-	Name string `json:"name"`
-	Kind string `json:"kind"`
-}
-
 type cloudflareActivityItem struct {
-	ID      string                  `json:"id"`
-	At      string                  `json:"at"`
-	Area    string                  `json:"area"`
-	Action  string                  `json:"action"`
-	Actor   cloudflareActivityActor `json:"actor"`
-	Target  string                  `json:"target"`
-	Status  string                  `json:"status"`
-	Summary string                  `json:"summary"`
-	Source  string                  `json:"source"`
+	ID      string `json:"id"`
+	At      string `json:"at"`
+	Area    string `json:"area"`
+	Action  string `json:"action"`
+	By      string `json:"by"`
+	Target  string `json:"target"`
+	ZoneID  string `json:"zone_id"`
+	Result  string `json:"result"`
+	Summary string `json:"summary"`
+	Source  string `json:"source"`
 	when    time.Time
-	// zone is the zone id the entry touched, used to hide rows from a caller denied on it.
-	zone string
 }
 
 type cloudflareActivityList struct {
 	Items      []cloudflareActivityItem `json:"items"`
-	NextCursor string                   `json:"next_cursor"`
+	NextCursor *string                  `json:"next_cursor"`
 	Sources    map[string]string        `json:"sources"`
 }
 
@@ -77,13 +68,15 @@ type cloudflareActivityDetail struct {
 
 type cloudflareActivityQuery struct {
 	areas        map[string]bool
-	actor        string
+	by           string
+	zone, action string
+	result       string
 	since, until time.Time
 	cursorAt     time.Time
 	cursorID     string
 	limit        int
 	localOnly    bool
-	csv          bool
+	format       string
 }
 
 // cloudflareActivityStore is what the local sources need; *store.DB satisfies it.
@@ -102,9 +95,18 @@ func (rt *Router) cloudflareActivityStore() cloudflareActivityStore {
 	return nil
 }
 
-func parseCloudflareActivityQuery(r *http.Request) (cloudflareActivityQuery, string) {
+// parseCloudflareActivityQuery reads the shared list and export filters; pageMax is the runtime page cap.
+func parseCloudflareActivityQuery(r *http.Request, pageMax int) (cloudflareActivityQuery, string) {
 	v := r.URL.Query()
-	q := cloudflareActivityQuery{areas: map[string]bool{}, actor: strings.ToLower(strings.TrimSpace(v.Get("actor"))), limit: cloudflareActivityDefaultLimit}
+	by := v.Get("by")
+	if by == "" {
+		by = v.Get("actor")
+	}
+	q := cloudflareActivityQuery{areas: map[string]bool{}, by: strings.ToLower(strings.TrimSpace(by)), limit: min(cloudflareActivityDefaultLimit, pageMax),
+		zone: strings.TrimSpace(v.Get("zone")), action: strings.ToLower(strings.TrimSpace(v.Get("action"))), result: strings.ToLower(strings.TrimSpace(v.Get("result")))}
+	if q.result != "" && q.result != "ok" && q.result != "failed" && q.result != "partial" {
+		return q, "result must be ok, failed or partial"
+	}
 	for _, a := range strings.Split(v.Get("area"), ",") {
 		if a = strings.ToLower(strings.TrimSpace(a)); a == "" {
 			continue
@@ -132,7 +134,7 @@ func parseCloudflareActivityQuery(r *http.Request) (cloudflareActivityQuery, str
 		if err != nil || n < 1 {
 			return q, "limit must be a positive number"
 		}
-		q.limit = min(n, cloudflareActivityMaxLimit)
+		q.limit = min(n, pageMax)
 	}
 	switch v.Get("source") {
 	case "", "all":
@@ -148,7 +150,7 @@ func parseCloudflareActivityQuery(r *http.Request) (cloudflareActivityQuery, str
 		}
 		q.cursorAt, q.cursorID = at, id
 	}
-	q.csv = v.Get("format") == "csv" || strings.Contains(r.Header.Get("Accept"), "text/csv")
+	q.format = strings.ToLower(strings.TrimSpace(v.Get("format")))
 	return q, ""
 }
 
@@ -200,7 +202,14 @@ func (q cloudflareActivityQuery) keep(it cloudflareActivityItem) bool {
 	if len(q.areas) > 0 && !q.areas[it.Area] {
 		return false
 	}
-	return q.actor == "" || strings.Contains(strings.ToLower(it.Actor.Name), q.actor)
+	return q.by == "" || strings.Contains(strings.ToLower(it.By), q.by)
+}
+
+// match applies the filters the stores cannot, so a page never lists a row the caller filtered out.
+func (q cloudflareActivityQuery) match(it cloudflareActivityItem) bool {
+	return (q.zone == "" || it.ZoneID == q.zone) &&
+		(q.result == "" || it.Result == q.result) &&
+		(q.action == "" || strings.Contains(strings.ToLower(it.Action), q.action))
 }
 
 // activityArea names the hub area of a local audit row from its action, else its path.
@@ -227,33 +236,85 @@ func writeCloudflareActivityError(w http.ResponseWriter, status int, code, msg s
 	writeJSON(w, status, map[string]string{"error": code, "message": msg})
 }
 
+// activityViewer is what one request may see: which zones are hidden and whether actor names show.
+type activityViewer struct {
+	hidden func(zone string) bool
+	showBy bool
+}
+
+// cloudflareActivityViewer resolves the caller's zone denials and edge.write standing, the same rule
+// the overview and cache history use for showing who did something.
+func (rt *Router) cloudflareActivityViewer(w http.ResponseWriter, r *http.Request) (activityViewer, bool) {
+	hidden, ok := rt.cloudflareZoneDenied(w, r, AbilityRead, "")
+	if !ok {
+		return activityViewer{}, false
+	}
+	c, err := rt.overviewCallerFor(r)
+	if err != nil {
+		rt.internalError(w, "api: cloudflare activity: resolve caller", err)
+		return activityViewer{}, false
+	}
+	return activityViewer{hidden: hidden, showBy: c.can(store.CloudflareActionEdgeWrite, store.CloudflareScope{Area: "edge"})}, true
+}
+
+// visible reports whether a row may reach this caller; a row with no zone is account wide.
+func (v activityViewer) visible(it cloudflareActivityItem) bool {
+	return it.ZoneID == "" || !v.hidden(it.ZoneID)
+}
+
+func (v activityViewer) project(it cloudflareActivityItem) cloudflareActivityItem {
+	if !v.showBy {
+		it.By = ""
+	}
+	return it
+}
+
+// activityRows returns up to need visible, matching rows newest first and whether more follow. It
+// widens the source fetch when filters drop rows, within a fixed multiple of the page.
+func (rt *Router) activityRows(ctx context.Context, q cloudflareActivityQuery, v activityViewer, need int) ([]cloudflareActivityItem, bool, map[string]string) {
+	want, ceiling := need, need*cloudflareActivityScanFactor
+	for {
+		// One spare row covers the cursor row the sources return again and keep drops.
+		raw, sources := rt.collectCloudflareActivity(ctx, q, want+1)
+		out := make([]cloudflareActivityItem, 0, min(len(raw), need))
+		for _, it := range raw {
+			if q.match(it) && v.visible(it) {
+				out = append(out, v.project(it))
+			}
+		}
+		if len(out) >= need || len(raw) < want || want >= ceiling {
+			if len(out) > need {
+				out = out[:need]
+			}
+			return out, len(out) == need, sources
+		}
+		want = min(want*4, ceiling)
+	}
+}
+
+func (rt *Router) activityPageMax(ctx context.Context) int {
+	return rt.settingInt(ctx, runtimesettings.KeyCloudflareActivityPageMax, 100)
+}
+
 func (rt *Router) handleListCloudflareActivity(w http.ResponseWriter, r *http.Request) {
-	q, bad := parseCloudflareActivityQuery(r)
+	q, bad := parseCloudflareActivityQuery(r, rt.activityPageMax(r.Context()))
 	if bad != "" {
 		writeCloudflareActivityError(w, http.StatusBadRequest, cloudflareActivityBadReq, bad)
 		return
 	}
-	pageSize := q.limit
-	if q.csv {
-		pageSize = cloudflareActivityCSVCap
-	}
-	items, sources := rt.collectCloudflareActivity(r.Context(), q, pageSize+1)
-	hidden, ok := rt.cloudflareZoneDenied(w, r, AbilityRead, "")
+	v, ok := rt.cloudflareActivityViewer(w, r)
 	if !ok {
 		return
 	}
-	items = slices.DeleteFunc(items, func(it cloudflareActivityItem) bool { return hidden(it.zone) })
-	more := len(items) > pageSize
-	if more {
-		items = items[:pageSize]
+	if !v.showBy {
+		q.by = ""
 	}
-	if q.csv {
-		writeCloudflareActivityCSV(w, items, more)
-		return
-	}
-	next := ""
+	items, more, sources := rt.activityRows(r.Context(), q, v, q.limit+1)
+	var next *string
 	if more {
-		next = encodeCloudflareActivityCursor(items[len(items)-1])
+		items = items[:q.limit]
+		c := encodeCloudflareActivityCursor(items[len(items)-1])
+		next = &c
 	}
 	writeJSON(w, http.StatusOK, cloudflareActivityList{Items: items, NextCursor: next, Sources: sources})
 }
@@ -301,7 +362,7 @@ func (rt *Router) localActivity(ctx context.Context, q cloudflareActivityQuery, 
 	since, until := q.window()
 	var out []cloudflareActivityItem
 	if q.wants(activityAreaDNS, activityAreaTunnels, activityAreaProtect, activityAreaSync, activityAreaOther) {
-		f := store.CloudflareActivityFilter{Since: since, Until: until, Actor: q.actor, Limit: want}
+		f := store.CloudflareActivityFilter{Since: since, Until: until, Actor: q.by, Limit: want}
 		if !q.wants(activityAreaOther) {
 			for area := range q.areas {
 				if p, ok := activityAreaPatterns[area]; ok {
@@ -342,9 +403,9 @@ func activityPathZone(path string) string {
 func auditActivityItem(e store.AuditEntry) cloudflareActivityItem {
 	when, _ := time.Parse(time.RFC3339Nano, e.CreatedAt)
 	fields := auditDetailFields(e.Detail)
-	status := "ok"
+	result := "ok"
 	if e.StatusCode >= http.StatusBadRequest || fields["result"] == "failed" {
-		status = "failed"
+		result = "failed"
 	}
 	action := e.Action
 	if action == "" {
@@ -357,19 +418,10 @@ func auditActivityItem(e store.AuditEntry) cloudflareActivityItem {
 			break
 		}
 	}
-	kind := "user"
-	switch {
-	case e.AgentName != "":
-		kind = "agent"
-	case e.ActorType == "token":
-		kind = "token"
-	case e.ActorType == "system":
-		kind = "system"
-	}
 	return cloudflareActivityItem{
 		ID: "a_" + e.ID, At: when.UTC().Format(time.RFC3339Nano), Area: activityArea(e.Action, e.Path), Action: action,
-		Actor: cloudflareActivityActor{Name: e.ActorName, Kind: kind}, Target: target, Status: status,
-		Summary: action + " " + target, Source: "levelrail", when: when, zone: activityPathZone(e.Path),
+		By: e.ActorName, Target: target, ZoneID: activityPathZone(e.Path), Result: result,
+		Summary: action + " " + target, Source: "levelrail", when: when,
 	}
 }
 
@@ -382,12 +434,12 @@ func auditDetailFields(detail string) map[string]any {
 }
 
 func syncActivityItem(run store.HubSyncRun) cloudflareActivityItem {
-	status := "failed"
+	result := "failed"
 	switch run.Status {
 	case "success":
-		status = "ok"
+		result = "ok"
 	case "partial", "", "running":
-		status = "partial"
+		result = "partial"
 	}
 	keys := make([]string, 0, len(run.Counts))
 	for k := range run.Counts {
@@ -404,7 +456,7 @@ func syncActivityItem(run store.HubSyncRun) cloudflareActivityItem {
 	}
 	return cloudflareActivityItem{
 		ID: "s_" + run.ID, At: run.StartedAt.UTC().Format(time.RFC3339Nano), Area: activityAreaSync, Action: "cloudflare.sync." + run.Kind,
-		Actor: cloudflareActivityActor{Name: "system", Kind: "system"}, Target: run.Kind, Status: status, Summary: summary, Source: "levelrail", when: run.StartedAt,
+		By: "system", Target: run.Kind, Result: result, Summary: summary, Source: "levelrail", when: run.StartedAt,
 	}
 }
 
@@ -455,7 +507,21 @@ func (rt *Router) handleGetCloudflareActivity(w http.ResponseWriter, r *http.Req
 		notFound()
 		return
 	}
-	writeJSON(w, http.StatusOK, cloudflareActivityDetail{Item: item, Detail: detail})
+	v, ok := rt.cloudflareActivityViewer(w, r)
+	if !ok {
+		return
+	}
+	if !v.visible(item) {
+		notFound()
+		return
+	}
+	if !v.showBy {
+		// Actor identity lives in the detail too, so it goes with the by field.
+		for _, k := range []string{"actor_email", "actor_type", "actor_id", "actor_ip"} {
+			delete(detail, k)
+		}
+	}
+	writeJSON(w, http.StatusOK, cloudflareActivityDetail{Item: v.project(item), Detail: detail})
 }
 
 func auditActivityDetail(e store.AuditEntry) map[string]any {
@@ -471,34 +537,4 @@ func syncActivityDetail(run store.HubSyncRun) map[string]any {
 		d["finished_at"] = run.FinishedAt.UTC().Format(time.RFC3339Nano)
 	}
 	return d
-}
-
-// cloudflareActivityCSVColumns is the export header, in column order.
-var cloudflareActivityCSVColumns = []string{"at", "area", "action", "actor", "target", "status", "source", "summary"}
-
-// csvSafeCell neutralizes spreadsheet formulas by prefixing a quote to cells that start like one.
-func csvSafeCell(s string) string {
-	if s != "" && strings.ContainsRune("=+-@\t\r", rune(s[0])) {
-		return "'" + s
-	}
-	return s
-}
-
-func writeCloudflareActivityCSV(w http.ResponseWriter, items []cloudflareActivityItem, truncated bool) {
-	h := w.Header()
-	h.Set("Content-Type", "text/csv; charset=utf-8")
-	h.Set("Content-Disposition", `attachment; filename="cloudflare-activity.csv"`)
-	if truncated {
-		h.Set("X-Levelrail-Truncated", "true")
-	}
-	cw := csv.NewWriter(w)
-	_ = cw.Write(cloudflareActivityCSVColumns)
-	for _, it := range items {
-		row := []string{it.At, it.Area, it.Action, it.Actor.Name, it.Target, it.Status, it.Source, it.Summary}
-		for i := range row {
-			row[i] = csvSafeCell(row[i])
-		}
-		_ = cw.Write(row)
-	}
-	cw.Flush()
 }

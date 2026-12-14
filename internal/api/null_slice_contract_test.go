@@ -71,6 +71,7 @@ var nullableFieldAllowlist = map[string]bool{
 	"/api/v1/deployments/summary failure_rate_24h":           true,
 	"/api/v1/resource-advisor/summary monthly_savings":       true,
 	"/api/v1/git/repos next_offset":                          true,
+	"/api/v1/cloudflare/activity next_cursor":                true,
 	"/api/v1/settings/ingress/edge idle_timeout_secs":        true,
 	"/api/v1/settings/ingress/edge max_body_bytes":           true,
 	"/api/v1/settings/ingress/edge max_header_bytes":         true,
