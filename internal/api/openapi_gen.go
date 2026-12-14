@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2975 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2976 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1655,6 +1655,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PATCH", Path: "/api/v1/cloudflare/grants/{id}", Ability: "Public", Group: "Other", Handler: "handlePatchCloudflareGrant", Description: "Changes the actions or expiry of a grant, under the same no-escalation rules as create."},
 	{Method: "GET", Path: "/api/v1/cloudflare/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareInventory", Description: "Lists cached Cloudflare objects, filtered by kind, zone, managed_by, drift or name."},
 	{Method: "GET", Path: "/api/v1/cloudflare/inventory/summary", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareInventorySummary", Description: "Counts cached objects per kind, tunnel health and open drift for the dashboard cards."},
+	{Method: "GET", Path: "/api/v1/cloudflare/overview", Ability: "AbilityRead", Group: "Other", Handler: "handleGetCloudflareOverview", Description: "Returns the hub overview: connection health, open drift by kind, protection posture, expiring certificates and the latest activity; sections the caller cannot see come back empty."},
 	{Method: "GET", Path: "/api/v1/cloudflare/pages/{project}/deployments", Ability: "Public", Group: "Other", Handler: "handleListCloudflarePagesDeployments", Description: "Lists a Pages project's deployments, newest first, at most 50; env filters to production or preview."},
 	{Method: "POST", Path: "/api/v1/cloudflare/pages/{project}/rollback", Ability: "Public", Group: "Other", Handler: "handleRollbackCloudflarePages", Description: "Rolls a Pages project back to an earlier production deployment; always critical and needs step-up, answers 409 already_active or 404 deployment_not_found."},
 	{Method: "POST", Path: "/api/v1/cloudflare/protect/apply", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectApply", Description: "Applies a stored plan except closing ports; needs step-up unless dry_run, and reverts on its own unless confirmed."},

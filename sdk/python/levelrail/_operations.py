@@ -1107,6 +1107,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetCloudflareDNSSettings": Operation("GET", "/api/v1/settings/cloudflare-dns", False, False),
     "handleGetCloudflareGrantsMe": Operation("GET", "/api/v1/cloudflare/grants/me", False, False),
     "handleGetCloudflareHub": Operation("GET", "/api/v1/cloudflare", False, False),
+    "handleGetCloudflareOverview": Operation("GET", "/api/v1/cloudflare/overview", False, False),
     "handleGetCloudflareSync": Operation("GET", "/api/v1/cloudflare/sync", False, False),
     "handleGetCloudflareTunnelRun": Operation("GET", "/api/v1/cloudflare/tunnels/{id}/run", False, False),
     "handleGetCloudflareTunnelSettings": Operation("GET", "/api/v1/settings/cloudflare-tunnel", False, False),

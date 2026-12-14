@@ -1143,6 +1143,7 @@ export const operations = {
   handleDeleteCloudflareGrant: ["DELETE","/api/v1/cloudflare/grants/{id}",0,0],
   handleListCloudflareInventory: ["GET","/api/v1/cloudflare/inventory",0,0],
   handleCloudflareInventorySummary: ["GET","/api/v1/cloudflare/inventory/summary",0,0],
+  handleGetCloudflareOverview: ["GET","/api/v1/cloudflare/overview",0,0],
   handleListCloudflarePagesDeployments: ["GET","/api/v1/cloudflare/pages/{project}/deployments",0,0],
   handleRollbackCloudflarePages: ["POST","/api/v1/cloudflare/pages/{project}/rollback",1,0],
   handleCloudflareProtectApply: ["POST","/api/v1/cloudflare/protect/apply",1,0],

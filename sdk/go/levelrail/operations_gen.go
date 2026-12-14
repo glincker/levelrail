@@ -1099,6 +1099,7 @@ var Operations = map[string]Operation{
 	"handleGetCloudflareDNSSettings":           {Method: "GET", Path: "/api/v1/settings/cloudflare-dns", HasBody: false, Stream: false},
 	"handleGetCloudflareGrantsMe":              {Method: "GET", Path: "/api/v1/cloudflare/grants/me", HasBody: false, Stream: false},
 	"handleGetCloudflareHub":                   {Method: "GET", Path: "/api/v1/cloudflare", HasBody: false, Stream: false},
+	"handleGetCloudflareOverview":              {Method: "GET", Path: "/api/v1/cloudflare/overview", HasBody: false, Stream: false},
 	"handleGetCloudflareSync":                  {Method: "GET", Path: "/api/v1/cloudflare/sync", HasBody: false, Stream: false},
 	"handleGetCloudflareTunnelRun":             {Method: "GET", Path: "/api/v1/cloudflare/tunnels/{id}/run", HasBody: false, Stream: false},
 	"handleGetCloudflareTunnelSettings":        {Method: "GET", Path: "/api/v1/settings/cloudflare-tunnel", HasBody: false, Stream: false},

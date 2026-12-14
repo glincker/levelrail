@@ -3204,6 +3204,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/cloudflare/zones/{zone_id}/cache/purge | Public | handlePurgeCloudflareCache |
 | PUT | /api/v1/cloudflare/zones/{zone_id}/cache/development-mode | Public | handlePutCloudflareDevMode |
 | GET | /api/v1/cloudflare/zones/{zone_id}/analytics | Public | handleGetCloudflareAnalytics |
+| GET | /api/v1/cloudflare/overview | AbilityRead | handleGetCloudflareOverview |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
