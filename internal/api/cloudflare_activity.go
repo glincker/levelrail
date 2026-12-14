@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -59,6 +60,8 @@ type cloudflareActivityItem struct {
 	Summary string                  `json:"summary"`
 	Source  string                  `json:"source"`
 	when    time.Time
+	// zone is the zone id the entry touched, used to hide rows from a caller denied on it.
+	zone string
 }
 
 type cloudflareActivityList struct {
@@ -235,6 +238,11 @@ func (rt *Router) handleListCloudflareActivity(w http.ResponseWriter, r *http.Re
 		pageSize = cloudflareActivityCSVCap
 	}
 	items, sources := rt.collectCloudflareActivity(r.Context(), q, pageSize+1)
+	hidden, ok := rt.cloudflareZoneDenied(w, r, AbilityRead, "")
+	if !ok {
+		return
+	}
+	items = slices.DeleteFunc(items, func(it cloudflareActivityItem) bool { return hidden(it.zone) })
 	more := len(items) > pageSize
 	if more {
 		items = items[:pageSize]
@@ -321,6 +329,16 @@ func (rt *Router) localActivity(ctx context.Context, q cloudflareActivityQuery, 
 	return out, nil
 }
 
+// activityPathZone pulls the zone id out of /api/v1/cloudflare/zones/<id>/... paths.
+func activityPathZone(path string) string {
+	_, rest, ok := strings.Cut(path, "/cloudflare/zones/")
+	if !ok {
+		return ""
+	}
+	id, _, _ := strings.Cut(rest, "/")
+	return id
+}
+
 func auditActivityItem(e store.AuditEntry) cloudflareActivityItem {
 	when, _ := time.Parse(time.RFC3339Nano, e.CreatedAt)
 	fields := auditDetailFields(e.Detail)
@@ -351,7 +369,7 @@ func auditActivityItem(e store.AuditEntry) cloudflareActivityItem {
 	return cloudflareActivityItem{
 		ID: "a_" + e.ID, At: when.UTC().Format(time.RFC3339Nano), Area: activityArea(e.Action, e.Path), Action: action,
 		Actor: cloudflareActivityActor{Name: e.ActorName, Kind: kind}, Target: target, Status: status,
-		Summary: action + " " + target, Source: "levelrail", when: when,
+		Summary: action + " " + target, Source: "levelrail", when: when, zone: activityPathZone(e.Path),
 	}
 }
 

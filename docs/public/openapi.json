@@ -102563,6 +102563,180 @@
         ]
       }
     },
+    "/api/v1/cloudflare/certificates": {
+      "get": {
+        "description": "Lists edge and origin certificates per zone with the SSL mode and where each origin certificate is installed.\n\nNo authentication required.",
+        "operationId": "handleListCloudflareCertificates",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Lists edge and origin certificates per zone with the SSL mode and where each origin certificate is installed.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/certificates/origin": {
+      "post": {
+        "description": "Issues an origin certificate through Cloudflare and installs it on one domain; the key stays in the certificate store.\n\nNo authentication required.",
+        "operationId": "handleIssueCloudflareOriginCert",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Issues an origin certificate through Cloudflare and installs it on one domain; the key stays in the certificate store.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/certificates/origin/{id}": {
+      "delete": {
+        "description": "Revokes an issued origin certificate; answers 409 cert_in_use while installed unless forced, and needs step-up.\n\nNo authentication required.",
+        "operationId": "handleRevokeCloudflareOriginCert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Revokes an issued origin certificate; answers 409 cert_in_use while installed unless forced, and needs step-up.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
     "/api/v1/cloudflare/drift": {
       "get": {
         "description": "Lists objects that changed or vanished at Cloudflare since Levelrail last wrote them, with the field diff.\n\nRequires the `root` ability.",
@@ -104583,6 +104757,78 @@
           "Other"
         ],
         "x-required-ability": "root"
+      }
+    },
+    "/api/v1/cloudflare/zones/{zone_id}/ssl-mode": {
+      "put": {
+        "description": "Sets a zone's SSL mode; strict answers 409 origin_not_ready when a proxied hostname lacks an origin certificate unless forced, and needs step-up.\n\nNo authentication required.",
+        "operationId": "handlePutCloudflareSSLMode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zone_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Sets a zone's SSL mode; strict answers 409 origin_not_ready when a proxied hostname lacks an origin certificate unless forced, and needs step-up.",
+        "tags": [
+          "Other"
+        ]
       }
     },
     "/api/v1/cloudflare/zones/{zone}": {

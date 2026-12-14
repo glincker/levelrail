@@ -16,7 +16,7 @@ Usage:
 
 ## levelrail-cli hub cloudflare
 
-Subcommands: activity, connect, disconnect, dns, drift, inventory, protect, roll, scopes, status, sync, test, tunnels, zones
+Subcommands: activity, certs, connect, disconnect, dns, drift, grants, inventory, protect, roll, scopes, status, sync, test, tunnels, zones
 
 ```
 Usage:
@@ -30,6 +30,7 @@ Usage:
   levelrail-cli hub cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export
   levelrail-cli hub cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
   levelrail-cli hub cloudflare grants list|add|update|remove|me   team grants on Cloudflare scopes (see cloudflare grants help)
+  levelrail-cli hub cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
   levelrail-cli hub cloudflare activity [show ID]   merged feed of Levelrail changes, sync runs and Cloudflare audit logs (see cloudflare activity help)
   levelrail-cli hub cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
   levelrail-cli hub cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
@@ -49,6 +50,22 @@ Usage:
 
 The feed merges Levelrail changes, sync runs and Cloudflare account audit logs, newest first.
 Times are RFC3339. --csv prints a spreadsheet export; --local leaves out the Cloudflare audit logs.
+```
+
+## levelrail-cli hub cloudflare certs
+
+Subcommands: issue, list, revoke, ssl-mode
+
+```
+Usage:
+  levelrail-cli hub cloudflare certs list [--zone ZONE_ID]
+  levelrail-cli hub cloudflare certs issue --zone ZONE_ID --host NAME [--host ...] --app APP --domain DOMAIN [--key-type ecc|rsa] [--days N] [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare certs revoke ID [--force] [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare certs ssl-mode ZONE_ID off|flexible|full|strict [--force] [--dry-run] [--otp CODE]
+
+Zones are given by their 32 character id. Issue signs an origin certificate at Cloudflare and installs it on one domain;
+the private key stays in Levelrail. Revoke and ssl-mode are critical and need --otp (a dry run needs none).
+Revoke answers cert_in_use while the certificate is installed; ssl-mode strict answers origin_not_ready when a proxied hostname has no origin certificate. --force overrides both.
 ```
 
 ## levelrail-cli hub cloudflare dns
@@ -78,6 +95,22 @@ Usage:
   levelrail-cli hub cloudflare inventory [--kind K --zone Z --managed-by levelrail|external --drift open|changed|deleted --json]
   levelrail-cli hub cloudflare drift list                                 objects changed or removed at Cloudflare
   levelrail-cli hub cloudflare drift adopt|ignore|revert <kind> <id> [--dry-run] [--otp <code>]
+```
+
+## levelrail-cli hub cloudflare grants
+
+Subcommands: add, list, me, remove, update
+
+```
+Usage:
+  levelrail-cli hub cloudflare grants list [--team ID] [--scope SCOPE]
+  levelrail-cli hub cloudflare grants add --team ID --scope SCOPE --action NAME [--action ...] [--expires TIME] [--dry-run]
+  levelrail-cli hub cloudflare grants update ID [--action NAME ...] [--expires TIME]
+  levelrail-cli hub cloudflare grants remove ID
+  levelrail-cli hub cloudflare grants me                 your effective Cloudflare access
+
+Scopes: account, zone:ID, zone:ID/area:dns|edge, account/area:tunnels|workers|r2|access.
+Token management and registrar stay root only. A grant never holds more than the person granting it.
 ```
 
 ## levelrail-cli hub cloudflare protect

@@ -3182,6 +3182,10 @@ Routes that do not fit an existing group.
 | GET | /api/v1/cloudflare/grants/me | Public | handleGetCloudflareGrantsMe |
 | PATCH | /api/v1/cloudflare/grants/{id} | Public | handlePatchCloudflareGrant |
 | DELETE | /api/v1/cloudflare/grants/{id} | Public | handleDeleteCloudflareGrant |
+| GET | /api/v1/cloudflare/certificates | Public | handleListCloudflareCertificates |
+| POST | /api/v1/cloudflare/certificates/origin | Public | handleIssueCloudflareOriginCert |
+| DELETE | /api/v1/cloudflare/certificates/origin/{id} | Public | handleRevokeCloudflareOriginCert |
+| PUT | /api/v1/cloudflare/zones/{zone_id}/ssl-mode | Public | handlePutCloudflareSSLMode |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

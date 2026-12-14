@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2953 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2957 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1639,6 +1639,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutCloudflareHub", Description: "Validates a Cloudflare API token, stores it in the secrets manager and records what it can do."},
 	{Method: "GET", Path: "/api/v1/cloudflare/activity", Ability: "Public", Group: "Other", Handler: "handleListCloudflareActivity", Description: "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs; format=csv exports it."},
 	{Method: "GET", Path: "/api/v1/cloudflare/activity/{id}", Ability: "Public", Group: "Other", Handler: "handleGetCloudflareActivity", Description: "Returns one activity entry with its source detail; ids start with a_, s_ or c_."},
+	{Method: "GET", Path: "/api/v1/cloudflare/certificates", Ability: "Public", Group: "Other", Handler: "handleListCloudflareCertificates", Description: "Lists edge and origin certificates per zone with the SSL mode and where each origin certificate is installed."},
+	{Method: "POST", Path: "/api/v1/cloudflare/certificates/origin", Ability: "Public", Group: "Other", Handler: "handleIssueCloudflareOriginCert", Description: "Issues an origin certificate through Cloudflare and installs it on one domain; the key stays in the certificate store."},
+	{Method: "DELETE", Path: "/api/v1/cloudflare/certificates/origin/{id}", Ability: "Public", Group: "Other", Handler: "handleRevokeCloudflareOriginCert", Description: "Revokes an issued origin certificate; answers 409 cert_in_use while installed unless forced, and needs step-up."},
 	{Method: "GET", Path: "/api/v1/cloudflare/drift", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareDrift", Description: "Lists objects that changed or vanished at Cloudflare since Levelrail last wrote them, with the field diff."},
 	{Method: "POST", Path: "/api/v1/cloudflare/drift/{kind}/{cf_id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleResolveCloudflareDrift", Description: "Resolves one drifted object: adopt the remote state, ignore it, or revert Cloudflare to the stored state; supports dry run."},
 	{Method: "GET", Path: "/api/v1/cloudflare/grants", Ability: "Public", Group: "Other", Handler: "handleListCloudflareGrants", Description: "Lists the team grants (filter by team_id or scope) with the action catalog; root sees all, a sharer sees the scopes it shares."},
@@ -1666,6 +1669,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/cloudflare/tunnels/{id}/run", Ability: "Public", Group: "Other", Handler: "handleGetCloudflareTunnelRun", Description: "Returns the connector start commands again; needs step-up because they carry the token."},
 	{Method: "GET", Path: "/api/v1/cloudflare/tunnels/{id}/status", Ability: "Public", Group: "Other", Handler: "handleGetCloudflareTunnelStatus", Description: "Returns the live tunnel status and its connectors."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareZones", Description: "Lists the zones the hub token sees with plan, status, nameservers and the main settings."},
+	{Method: "PUT", Path: "/api/v1/cloudflare/zones/{zone_id}/ssl-mode", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareSSLMode", Description: "Sets a zone's SSL mode; strict answers 409 origin_not_ready when a proxied hostname lacks an origin certificate unless forced, and needs step-up."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareZone", Description: "Returns one zone by id or by name."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}/dns", Ability: "Public", Group: "Other", Handler: "handleListCloudflareDNS", Description: "Lists every DNS record of a zone with its owner marker."},
 	{Method: "POST", Path: "/api/v1/cloudflare/zones/{zone}/dns", Ability: "Public", Group: "Other", Handler: "handleCreateCloudflareDNS", Description: "Creates a record and tags it with the ownership marker."},

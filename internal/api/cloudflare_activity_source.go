@@ -148,7 +148,7 @@ func cloudflareLogItem(l cloudflareAuditLog) cloudflareActivityItem {
 	return cloudflareActivityItem{
 		ID: "c_" + l.ID, At: when.UTC().Format(time.RFC3339Nano), Area: activityAreaCloudflare, Action: action,
 		Actor: cloudflareActivityActor{Name: name, Kind: kind}, Target: target, Status: status,
-		Summary: l.Action.Type + " " + l.Resource.Type + " " + l.Resource.ID, Source: "cloudflare", when: when,
+		Summary: l.Action.Type + " " + l.Resource.Type + " " + l.Resource.ID, Source: "cloudflare", when: when, zone: l.Zone.ID,
 	}
 }
 
