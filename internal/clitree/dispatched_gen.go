@@ -473,6 +473,7 @@ var DispatchedVerbs = []string{
 	"idle",
 	"ignore",
 	"image",
+	"image-signing",
 	"image-status",
 	"images",
 	"import",

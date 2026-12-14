@@ -207,6 +207,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BIND_BLOCK_CREDENTIAL_DIRS` | [`security.bind_block_credential_dirs`](/runtime-settings#security) | `true` |
 | `APP_BUILD_NETWORK` | [`security.build_network`](/runtime-settings#security) | `open` |
 | `APP_GUEST_LINK_MAX_SESSIONS_PER_LINK` | [`security.guest_link_max_sessions`](/runtime-settings#security) | `3` |
+| `APP_IMAGE_SIGNATURE_MODE` | [`security.image_signature_mode`](/runtime-settings#security) | `off` |
 | `APP_LOG_LEAK_ALERTS` | [`security.log_leak_alerts`](/runtime-settings#security) | `true` |
 | `APP_LOG_LEAK_FLUSH_INTERVAL` | [`security.log_leak_flush_interval`](/runtime-settings#security) | `15s` |
 | `APP_LOG_LEAK_MAX_PENDING` | [`security.log_leak_max_pending`](/runtime-settings#security) | `1000` |

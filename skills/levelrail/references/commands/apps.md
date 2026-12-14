@@ -1654,6 +1654,7 @@ Usage:
   levelrail-cli apps projects stop <id> [flags]                    stop every app and database in a project
   levelrail-cli apps projects start <id> [flags]                   start every app and database in a project
   levelrail-cli apps projects restart <id> [flags]                 restart every app in a project
+  levelrail-cli apps projects image-signing get|set|verify <id> [flags]  image signature policy
   levelrail-cli apps projects env-get <id> [flags]                 show a project's shared env vars
   levelrail-cli apps projects env-set <id> --var KEY=VALUE [flags]   replace a project's shared env vars
   levelrail-cli apps projects topology <id> [flags]                diagram-ready graph of a project's apps, databases, and volumes
