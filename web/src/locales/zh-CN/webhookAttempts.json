@@ -1,0 +1,16 @@
+{
+  "title": "尝试记录",
+  "loading": "正在加载尝试记录...",
+  "empty": "没有尝试记录。",
+  "outcome": {
+    "ok": "已送达",
+    "failed": "HTTP 错误",
+    "error": "无响应"
+  },
+  "attempt": "第 {{count}} 次尝试",
+  "duration": "{{ms}} 毫秒",
+  "redeliver": "重新投递",
+  "queued": "已排队重新投递",
+  "gone": "该负载已不可用。",
+  "redeliverFailed": "重新投递失败:{{message}}"
+}

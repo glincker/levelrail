@@ -27,6 +27,7 @@ import {
 } from '../../queries/eventWebhooks'
 import type { EventWebhook } from '../../types/eventWebhooks'
 import { EventWebhookDeliveries } from './EventWebhookDeliveries'
+import { WebhookAttempts } from '../webhookAttempts/WebhookAttempts'
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -173,7 +174,12 @@ export function EventWebhookCard({ webhook }: { webhook: EventWebhook }) {
             </Button>
           </div>
         </div>
-        {showLog ? <EventWebhookDeliveries webhookId={webhook.id} /> : null}
+        {showLog ? (
+          <>
+            <EventWebhookDeliveries webhookId={webhook.id} />
+            <WebhookAttempts kind="event" targetId={webhook.id} />
+          </>
+        ) : null}
       </CardContent>
       <ConfirmDialog
         open={confirmOpen}
