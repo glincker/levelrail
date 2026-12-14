@@ -34,6 +34,10 @@ type dnsNameserverState struct {
 // dnsZoneView is one zone in GET /api/v1/dns/zones and the detail route.
 type dnsZoneView struct {
 	dnszones.Zone
+	// Source, ManagedBy and CloudflareZoneID tag rows that come from the connected Cloudflare account.
+	Source             string                  `json:"source"`
+	ManagedBy          string                  `json:"managed_by,omitempty"`
+	CloudflareZoneID   string                  `json:"zone_id,omitempty"`
 	Nameservers        []string                `json:"nameservers"`
 	Delegated          string                  `json:"delegated"`
 	DelegationReason   string                  `json:"delegation_reason,omitempty"`

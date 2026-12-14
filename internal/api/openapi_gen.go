@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2987 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2989 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2779,9 +2779,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/backup-targets/{id}/probe", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleProbeBackupTarget", Description: ""},
 	{Method: "POST", Path: "/api/v1/backup-targets/{id}/test", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleTestBackupTarget", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleListDomains", Description: "Domains (centralized cross-app list, web/src/routes/domains): every service_domains row, AbilityRead like GET /api/v1/apps, no new ability tier: this is the same data DomainEditor already exposes per-app, aggregated across every app in one read-only call."},
+	{Method: "POST", Path: "/api/v1/domains/attach", Ability: "AbilityWrite", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleAttachDomain", Description: "Points a hostname at an app in one step: DNS record, tunnel route, app domain and certificate."},
 	{Method: "GET", Path: "/api/v1/domains/automation/runs", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleListAutomationRuns", Description: ""},
 	{Method: "POST", Path: "/api/v1/domains/automation/runs/{id}/undo", Ability: "AbilityRoot", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleUndoAutomationRun", Description: ""},
 	{Method: "POST", Path: "/api/v1/domains/batch", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainsBatch", Description: ""},
+	{Method: "POST", Path: "/api/v1/domains/detach", Ability: "AbilityWrite", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDetachDomain", Description: "Removes a hostname from an app and, when asked, the DNS records Levelrail created for it."},
 	{Method: "GET", Path: "/api/v1/domains/dns-provider", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainDNSProvider", Description: "Not under /mail/, so the mail flag does not gate it: the Domains page uses it too."},
 	{Method: "GET", Path: "/api/v1/domains/dns-status", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainDNSStatus", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains/dns/connect/return", Ability: "AbilityRoot", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainConnectReturn", Description: ""},

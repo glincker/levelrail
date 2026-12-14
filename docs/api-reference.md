@@ -1711,6 +1711,8 @@ Endpoints for:
 | GET | /api/v1/domains/{domain}/tls-check | AbilityRead | handleDomainTLSCheck |
 | PUT | /api/v1/backup-targets/{id}/incremental-volumes | AbilityWriteSensitive | handleSetBackupTargetIncremental |
 | POST | /api/v1/backup-targets/pair-peer | AbilityWriteSensitive | handlePairPeerBackupTarget |
+| POST | /api/v1/domains/attach | AbilityWrite | handleAttachDomain |
+| POST | /api/v1/domains/detach | AbilityWrite | handleDetachDomain |
 
 ## Built-in Container Registry
 

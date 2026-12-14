@@ -277,6 +277,8 @@ var Tree = map[string]*Node{
 		"tls-cert":             {Subs: map[string]*Node{"get": nil, "set": nil, "clear": nil, "renew": nil}},
 		"check":                nil,
 		"check-all":            nil,
+		"attach":               nil,
+		"detach":               nil,
 		"doctor":               nil,
 		"diagnose":             nil,
 		"www-plan":             nil,

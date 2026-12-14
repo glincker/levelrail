@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -242,47 +243,84 @@ type dnsZonesResponse struct {
 	CapabilitiesByProvider map[string]dnszones.Capabilities `json:"capabilities_by_provider"`
 	ProviderErrors         map[string]string                `json:"provider_errors,omitempty"`
 	Zones                  []dnsZoneView                    `json:"zones"`
+	Meta                   *cloudflareListMeta              `json:"meta,omitempty"`
 }
 
 // handleListDNSZones handles GET /api/v1/dns/zones: every connected provider's
 // zones (or ?provider='s only) with delegation. No provider is a 200 with an
 // empty list, so the dashboard can render its connect empty state.
 func (rt *Router) handleListDNSZones(w http.ResponseWriter, r *http.Request) {
+	source, ok := readSource(w, r)
+	if !ok {
+		return
+	}
 	p, names, ok := rt.pickProvider(w, r)
 	if !ok {
 		return
 	}
 	resp := dnsZonesResponse{Provider: "none", Providers: names, Zones: []dnsZoneView{}, CapabilitiesByProvider: map[string]dnszones.Capabilities{}}
-	if p == nil {
-		writeJSON(w, http.StatusOK, resp)
-		return
+	// With the hub on, Cloudflare zones come from its read cache, never from a live provider call.
+	hubOn := rt.cloudflareHub != nil && rt.hubLayerActive()
+	var targets []dnszones.Provider
+	if p != nil && source != sourceCloudflare {
+		targets = []dnszones.Provider{p}
+		if r.URL.Query().Get("provider") == "" && len(names) > 1 {
+			all, err := rt.zoneProviders(r.Context())
+			if err != nil {
+				rt.internalError(w, "api: resolve dns zone providers failed", err)
+				return
+			}
+			targets = targets[:0]
+			for _, n := range names {
+				targets = append(targets, all[n])
+			}
+		}
+		if hubOn {
+			targets = slices.DeleteFunc(targets, func(t dnszones.Provider) bool { return t.Name() == hubProviderCloudflare })
+		}
 	}
-	targets := []dnszones.Provider{p}
-	if r.URL.Query().Get("provider") == "" && len(names) > 1 {
-		all, err := rt.zoneProviders(r.Context())
+	if p != nil {
+		resp.Provider, resp.Capabilities = p.Name(), p.Capabilities()
+	}
+	if len(targets) > 0 {
+		zones, caps, errs, err := rt.listAllZones(r.Context(), targets)
 		if err != nil {
-			rt.internalError(w, "api: resolve dns zone providers failed", err)
+			rt.dnsProviderError(w, "list zones", err)
 			return
 		}
-		targets = targets[:0]
-		for _, n := range names {
-			targets = append(targets, all[n])
+		if zones, err = rt.visibleZones(r, zones); err != nil {
+			rt.internalError(w, "api: dns zones: resolve caller visibility", err)
+			return
+		}
+		resp.CapabilitiesByProvider = caps
+		if len(errs) > 0 {
+			resp.ProviderErrors = errs
+		}
+		resp.Zones = rt.zoneViews(r.Context(), zones)
+		for i := range resp.Zones {
+			resp.Zones[i].Source = sourceLevelrail
 		}
 	}
-	zones, caps, errs, err := rt.listAllZones(r.Context(), targets)
-	if err != nil {
-		rt.dnsProviderError(w, "list zones", err)
-		return
+	if hubOn && source != sourceLevelrail && slices.Contains([]string{"", hubProviderCloudflare}, r.URL.Query().Get("provider")) {
+		cf, meta, err := rt.visibleCloudflareZones(r, "dns")
+		if err != nil {
+			rt.internalError(w, "api: dns zones: cloudflare visibility", err)
+			return
+		}
+		resp.Meta = &cloudflareListMeta{Cloudflare: meta}
+		cfZones := make([]dnszones.Zone, 0, len(cf))
+		for _, z := range cf {
+			cfZones = append(cfZones, dnszones.Zone{ID: z.ID, Name: z.Name, Provider: hubProviderCloudflare, Status: z.Status, NameServers: z.NameServers})
+		}
+		views := rt.zoneViews(r.Context(), cfZones)
+		for i := range views {
+			views[i].Source, views[i].ManagedBy, views[i].CloudflareZoneID = sourceCloudflare, hubProviderCloudflare, views[i].ID
+		}
+		resp.Zones = append(resp.Zones, views...)
+		if p == nil && len(views) > 0 {
+			resp.Provider = hubProviderCloudflare
+		}
 	}
-	if zones, err = rt.visibleZones(r, zones); err != nil {
-		rt.internalError(w, "api: dns zones: resolve caller visibility", err)
-		return
-	}
-	resp.Provider, resp.Capabilities, resp.CapabilitiesByProvider = p.Name(), p.Capabilities(), caps
-	if len(errs) > 0 {
-		resp.ProviderErrors = errs
-	}
-	resp.Zones = rt.zoneViews(r.Context(), zones)
 	writeJSON(w, http.StatusOK, resp)
 }
 

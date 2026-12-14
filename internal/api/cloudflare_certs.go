@@ -147,6 +147,9 @@ type cloudflareCertZone struct {
 	SSLMode string                     `json:"ssl_mode"`
 	Edge    []cloudflarehub.EdgeCert   `json:"edge"`
 	Origin  []cloudflareOriginCertView `json:"origin"`
+	// Source says which side the group's rows come from; managed_by marks a connected Cloudflare zone.
+	Source    string `json:"source"`
+	ManagedBy string `json:"managed_by"`
 }
 
 type cloudflareCertList struct {
@@ -174,6 +177,10 @@ func (rt *Router) certInstalled(ctx context.Context, c store.CloudflareOriginCer
 }
 
 func (rt *Router) handleListCloudflareCertificates(w http.ResponseWriter, r *http.Request) {
+	source, ok := readSource(w, r)
+	if !ok {
+		return
+	}
 	zoneFilter := r.URL.Query().Get("zone")
 	if zoneFilter != "" && !cloudflareZoneIDRE.MatchString(zoneFilter) {
 		writeCloudflareError(w, http.StatusBadRequest, "invalid_zone_id", "the zone must be given as its 32 character id")
@@ -218,9 +225,24 @@ func (rt *Router) handleListCloudflareCertificates(w http.ResponseWriter, r *htt
 		return
 	}
 	for id, z := range byZone {
-		if !hidden(id) {
-			out.Zones = append(out.Zones, *z)
+		if hidden(id) {
+			continue
 		}
+		// Edge certificates are Cloudflare's rows, the origin catalog is Levelrail's.
+		switch source {
+		case sourceCloudflare:
+			z.Origin = []cloudflareOriginCertView{}
+		case sourceLevelrail:
+			z.Edge = []cloudflarehub.EdgeCert{}
+		}
+		if source != sourceAll && len(z.Edge)+len(z.Origin) == 0 {
+			continue
+		}
+		z.Source, z.ManagedBy = sourceCloudflare, sourceCloudflare
+		if source == sourceLevelrail {
+			z.Source = sourceLevelrail
+		}
+		out.Zones = append(out.Zones, *z)
 	}
 	sort.Slice(out.Zones, func(i, j int) bool {
 		return out.Zones[i].Zone+out.Zones[i].ZoneID < out.Zones[j].Zone+out.Zones[j].ZoneID
