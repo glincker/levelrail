@@ -90,4 +90,37 @@ describe('SSOGroupMappingsCard team column', () => {
       mappings: [{ group: 'ops', role_id: 'r1', priority: 1 }],
     })
   })
+
+  it('keeps the teams of a renamed group in the save body', async () => {
+    const puts: Record<string, unknown>[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init?: RequestInit) => {
+        if (init?.method === 'PUT') {
+          puts.push(JSON.parse(init.body as string) as Record<string, unknown>)
+          return Promise.resolve(json({ mappings: [] }))
+        }
+        return Promise.resolve(json(teams))
+      }),
+    )
+    renderWithQueryI18n(
+      <SSOGroupMappingsCard
+        mappings={[
+          { group: 'eng', role_id: 'r1', priority: 0, team_ids: ['t1'] },
+          { group: 'ops', role_id: 'r1', priority: 1 },
+        ]}
+        roles={roles}
+      />,
+    )
+    const [first] = await screen.findAllByLabelText('Group name')
+    fireEvent.change(first as HTMLElement, { target: { value: 'platform' } })
+    fireEvent.click(screen.getByText('Save mappings'))
+    await waitFor(() => expect(puts).toHaveLength(1))
+    expect(puts[0]).toEqual({
+      mappings: [
+        { group: 'platform', role_id: 'r1', priority: 0, team_ids: ['t1'] },
+        { group: 'ops', role_id: 'r1', priority: 1 },
+      ],
+    })
+  })
 })
