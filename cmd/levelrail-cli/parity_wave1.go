@@ -50,7 +50,10 @@ func setBody(pairs []string) ([]byte, error) {
 	return json.Marshal(m)
 }
 
-func (pv pathVerb) verb(group, name string) parityVerb {
+func (pv pathVerb) verb(group, name string) parityVerb { return pv.build(group, name, nil) }
+
+// build is verb with an optional rewrite of the final request target, used to add query parameters.
+func (pv pathVerb) build(group, name string, rewrite func(string) string) parityVerb {
 	var sets stringList
 	v := parityVerb{
 		label: group + " " + name, args: pv.args, nArgs: pv.nArgs,
@@ -63,6 +66,9 @@ func (pv pathVerb) verb(group, name string) parityVerb {
 					esc[i] = url.PathEscape(p)
 				}
 				target = fmt.Sprintf(pv.path, esc...)
+			}
+			if rewrite != nil {
+				target = rewrite(target)
 			}
 			var payload []byte
 			if pv.body {

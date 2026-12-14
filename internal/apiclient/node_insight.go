@@ -135,6 +135,10 @@ func (c *Client) GetAgentRollout(ctx context.Context) (AgentRollout, error) {
 // AgentRolloutControl calls POST /api/v1/agent-update/rollout/{pause|resume|abort}.
 func (c *Client) AgentRolloutControl(ctx context.Context, action string) (AgentRollout, error) {
 	var out AgentRollout
-	err := c.do(ctx, http.MethodPost, "/api/v1/agent-update/rollout/"+action, nil, &out)
+	path, err := actionPath("rollout", action)
+	if err != nil {
+		return out, err
+	}
+	err = c.do(ctx, http.MethodPost, path, nil, &out)
 	return out, err
 }

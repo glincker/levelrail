@@ -157,13 +157,23 @@ func agentsIdentityRequest(sub string, rest []string, create map[string]any) (me
 		if len(rest) != 2 || (rest[0] != "approve" && rest[0] != "remove") {
 			return "", "", nil, errors.New("usage: agents production approve|remove <id>")
 		}
-		return http.MethodPost, base + "/" + pathEscape(rest[1]) + "/production", map[string]bool{"approved": rest[0] == "approve"}, nil
+		return http.MethodPost, fmt.Sprintf("/api/v1/agents/%s/production", pathEscape(rest[1])), map[string]bool{"approved": rest[0] == "approve"}, nil
 	}
 	if len(rest) != 1 {
 		return "", "", nil, fmt.Errorf("agents %s requires an agent id", sub)
 	}
-	if sub == "show" {
-		return http.MethodGet, base + "/" + pathEscape(rest[0]), nil, nil
+	id := pathEscape(rest[0])
+	switch sub {
+	case "show":
+		return http.MethodGet, fmt.Sprintf("/api/v1/agents/%s", id), nil, nil
+	case "suspend":
+		return http.MethodPost, fmt.Sprintf("/api/v1/agents/%s/suspend", id), nil, nil
+	case "resume":
+		return http.MethodPost, fmt.Sprintf("/api/v1/agents/%s/resume", id), nil, nil
+	case "revoke":
+		return http.MethodPost, fmt.Sprintf("/api/v1/agents/%s/revoke", id), nil, nil
+	case "token":
+		return http.MethodPost, fmt.Sprintf("/api/v1/agents/%s/token", id), nil, nil
 	}
-	return http.MethodPost, base + "/" + pathEscape(rest[0]) + "/" + sub, nil, nil
+	return "", "", nil, fmt.Errorf("agents %s is not an identity action", sub)
 }

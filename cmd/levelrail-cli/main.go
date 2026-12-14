@@ -111,6 +111,10 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, errorsAsJSON, err)
 	}
 
+	if hasParityExtra(args[0], args) {
+		return runParityExtra(prog, args[0], args, stdout, stderr, lookupEnv)
+	}
+
 	switch args[0] {
 	case "-h", "--help":
 		printLogo(stdout, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})

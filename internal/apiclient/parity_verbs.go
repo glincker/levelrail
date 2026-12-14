@@ -30,8 +30,12 @@ func (c *Client) ComposeServiceLogs(ctx context.Context, name, service string, f
 
 // ComposeServiceAction calls POST .../compose/services/{service}/{start|stop|restart}.
 func (c *Client) ComposeServiceAction(ctx context.Context, name, service, action string) (any, error) {
+	path, err := actionPath("compose", action, name, service)
+	if err != nil {
+		return nil, err
+	}
 	var out any
-	err := c.do(ctx, http.MethodPost, composeServicePath(name, service)+"/"+action, nil, &out)
+	err = c.do(ctx, http.MethodPost, path, nil, &out)
 	return out, err
 }
 
