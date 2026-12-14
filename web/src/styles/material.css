@@ -107,6 +107,28 @@
   transition-timing-function: var(--glinr-ease-out);
 }
 
+.sheet-plate {
+  transition:
+    opacity var(--glinr-dur-sheet) var(--glinr-ease-out) 60ms,
+    translate var(--glinr-dur-sheet) var(--glinr-ease-spring) 60ms;
+}
+@starting-style {
+  .sheet-plate {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-plate {
+    transition: opacity var(--glinr-motion-fast) linear;
+  }
+  @starting-style {
+    .sheet-plate {
+      translate: 0 0;
+    }
+  }
+}
+
 .motion-scrim {
   transition-property: opacity;
   transition-duration: var(--glinr-dur-popover);
