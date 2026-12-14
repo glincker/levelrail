@@ -161,7 +161,7 @@ func (rt *Router) handlePromoteDatabaseReplica(w http.ResponseWriter, r *http.Re
 }
 
 // auditOperatorEvent saves one named audit row for an operator action that changes state.
-func (rt *Router) auditOperatorEvent(r *http.Request, ability, action string, detail map[string]any) {
+func (rt *Router) auditOperatorEvent(r *http.Request, ability, action string, detail map[string]any) { //nolint:unparam // root only callers today, non-root operator actions will pass their own ability
 	if rt.auditLog == nil {
 		return
 	}

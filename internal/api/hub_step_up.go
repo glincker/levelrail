@@ -46,7 +46,7 @@ func (rt *Router) hubBulkNeedsStepUp(ctx context.Context, n int) bool {
 // requireHubStepUp gates a critical hub action for any provider. Callers skip it
 // for dry runs. There is no exception for root tokens: every caller needs a
 // grant or a fresh authenticator code, and false means a response was written.
-func (rt *Router) requireHubStepUp(w http.ResponseWriter, r *http.Request, provider string, critical bool, reason string) bool {
+func (rt *Router) requireHubStepUp(w http.ResponseWriter, r *http.Request, provider string, critical bool, reason string) bool { //nolint:unparam // provider-neutral gate, Cloudflare is the first hub
 	if !critical {
 		return true
 	}
