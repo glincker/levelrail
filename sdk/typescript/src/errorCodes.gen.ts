@@ -69,6 +69,7 @@ export const ErrorCode = {
   image_import_busy: "image_import_busy",
   image_invalid: "image_invalid",
   image_pull_failed: "image_pull_failed",
+  image_signature_invalid: "image_signature_invalid",
   image_too_large: "image_too_large",
   image_unsupported_type: "image_unsupported_type",
   image_url_blocked: "image_url_blocked",

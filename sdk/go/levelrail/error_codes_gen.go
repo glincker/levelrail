@@ -138,6 +138,8 @@ const (
 	ErrorCodeImageInvalid ErrorCode = "image_invalid"
 	// ErrorCodeImagePullFailed: The image could not be pulled: it does not exist, the tag is wrong, or the registry denied access.
 	ErrorCodeImagePullFailed ErrorCode = "image_pull_failed"
+	// ErrorCodeImageSignatureInvalid: The project enforces image signatures and this image has no valid signature from a trusted key, so the deploy stopped before any container changed.
+	ErrorCodeImageSignatureInvalid ErrorCode = "image_signature_invalid"
 	// ErrorCodeImageTooLarge: Image too large.
 	ErrorCodeImageTooLarge ErrorCode = "image_too_large"
 	// ErrorCodeImageUnsupportedType: Image unsupported type.

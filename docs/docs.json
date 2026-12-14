@@ -434,6 +434,7 @@
               "host-firewall",
               "exposure-audit",
               "container-changes",
+              "image-signing",
               "security-center",
               "compliance-evidence",
               "emergency-access",

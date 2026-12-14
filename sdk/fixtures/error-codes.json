@@ -268,6 +268,10 @@
     "summary": "The image could not be pulled: it does not exist, the tag is wrong, or the registry denied access."
   },
   {
+    "code": "image_signature_invalid",
+    "summary": "The project enforces image signatures and this image has no valid signature from a trusted key, so the deploy stopped before any container changed."
+  },
+  {
     "code": "image_too_large",
     "summary": "Image too large."
   },

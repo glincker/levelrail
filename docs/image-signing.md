@@ -1,3 +1,9 @@
+---
+title: "Image signing"
+description: "Check cosign key pair signatures before a deploy, per project, with off, warn and enforce modes and a dry verify command."
+"og:url": "https://docs.levelrail.com/image-signing"
+---
+
 # Image signing
 
 Levelrail can check that an image is signed with a key you trust before it deploys. Signatures are cosign key pair signatures stored in the image's own repository, so no transparency log or extra service is needed.

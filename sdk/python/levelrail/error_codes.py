@@ -69,6 +69,7 @@ IMAGE_DIMENSIONS_TOO_LARGE = "image_dimensions_too_large"
 IMAGE_IMPORT_BUSY = "image_import_busy"
 IMAGE_INVALID = "image_invalid"
 IMAGE_PULL_FAILED = "image_pull_failed"
+IMAGE_SIGNATURE_INVALID = "image_signature_invalid"
 IMAGE_TOO_LARGE = "image_too_large"
 IMAGE_UNSUPPORTED_TYPE = "image_unsupported_type"
 IMAGE_URL_BLOCKED = "image_url_blocked"
@@ -223,6 +224,7 @@ ALL_CODES: Tuple[str, ...] = (
     IMAGE_IMPORT_BUSY,
     IMAGE_INVALID,
     IMAGE_PULL_FAILED,
+    IMAGE_SIGNATURE_INVALID,
     IMAGE_TOO_LARGE,
     IMAGE_UNSUPPORTED_TYPE,
     IMAGE_URL_BLOCKED,
