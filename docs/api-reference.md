@@ -1356,6 +1356,9 @@ Endpoints for:
 | DELETE | /api/v1/projects/{id}/pipelines/{pname} | AbilityWrite | handleDeleteProjectPipeline |
 | POST | /api/v1/projects/{id}/pipelines/{pname}/apply | AbilityDeploy | handleApplyProjectPipeline |
 | POST | /api/v1/projects/{id}/environments/ladder | AbilityWrite | handleCreateEnvironmentLadder |
+| GET | /api/v1/projects/{id}/image-signing | AbilityRead | handleGetImageSigning |
+| PUT | /api/v1/projects/{id}/image-signing | AbilityWrite | handleSetImageSigning |
+| POST | /api/v1/projects/{id}/image-signing/verify | AbilityWrite | handleVerifyImageSigning |
 
 ## Nodes
 

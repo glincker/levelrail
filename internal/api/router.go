@@ -88,6 +88,7 @@ import (
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/hostdiag"
 	"github.com/glincker/levelrail/internal/hostpressure"
+	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodeinsight"
@@ -922,6 +923,8 @@ type Router struct {
 	pipelineRunner               PipelineRunner                                             // nil is valid: run/cancel/rerun return 501
 	pipelineExtras               PipelineExtraStore                                         // nil is valid: artifact and webhook trigger routes return 501
 	artifactRetention            ArtifactRetentionStore                                     // nil is valid: the per-project artifact routes return 501
+	imageSigning                 ImageSigningStore                                          // nil is valid: the image signing routes return 501
+	imageSigRegistry             func(image string) (imagesig.Registry, error)              // nil uses the HTTP registry client; tests set it
 	pipelineArtifactFiles        PipelineArtifactFiles                                      // nil is valid: artifact downloads return 501
 	pipelineWebhookMaxBody       int64                                                      // inbound pipeline webhook body cap in bytes, 0 means the default
 	pipelineWebhookKeep          int                                                        // deliveries kept per pipeline, 0 means the default

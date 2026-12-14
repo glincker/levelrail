@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3007 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3010 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2715,6 +2715,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/projects/{id}/environments/promote-preview", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentPromotePreview", Description: "Clone environment (environment_clone.go): copy a whole environment's app set plus config into a brand-new environment, AbilityDeploy-gated like promote.go's own trigger route since it actually deploys real containers, not just database rows. Bulk promote (environment_promote.go): whole environment diff, then one request and one approval batch."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/export", Ability: "AbilityReadSensitive", Group: "Projects / Organizations / Environments", Handler: "handleExportProject", Description: ""},
 	{Method: "POST", Path: "/api/v1/projects/{id}/export", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleExportProjectArchive", Description: ".lrx archive (project_transfer.go): write:sensitive, per-app and secret checks run in the handlers."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/image-signing", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetImageSigning", Description: "Returns a project's image signature mode and trusted public keys."},
+	{Method: "PUT", Path: "/api/v1/projects/{id}/image-signing", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetImageSigning", Description: "Replaces a project's image signature mode and trusted public keys."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/image-signing/verify", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleVerifyImageSigning", Description: "Checks an image against the project's keys without deploying anything."},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/organization", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetProjectOrganization", Description: ""},
 	{Method: "GET", Path: "/api/v1/projects/{id}/pipelines", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListProjectPipelines", Description: "Lists the pipeline definitions stored on a project."},
 	{Method: "DELETE", Path: "/api/v1/projects/{id}/pipelines/{pname}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteProjectPipeline", Description: "Removes a stored project pipeline definition."},

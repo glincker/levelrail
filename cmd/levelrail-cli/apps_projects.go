@@ -49,6 +49,8 @@ func runAppsProjects(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsProjectsDatabases(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore-point", "restore-points":
 		return runAppsProjectsRestorePoints(prog, args[1:], stdout, stderr, lookupEnv)
+	case "image-signing":
+		return runAppsProjectsImageSigning(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore-schedule":
 		return runAppsProjectsRestoreSchedule(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clone":
@@ -76,6 +78,7 @@ func appsProjectsUsage(prog string) string {
   %[1]s apps projects stop <id> [flags]                    stop every app and database in a project
   %[1]s apps projects start <id> [flags]                   start every app and database in a project
   %[1]s apps projects restart <id> [flags]                 restart every app in a project
+  %[1]s apps projects image-signing get|set|verify <id> [flags]  image signature policy
   %[1]s apps projects env-get <id> [flags]                 show a project's shared env vars
   %[1]s apps projects env-set <id> --var KEY=VALUE [flags]   replace a project's shared env vars
   %[1]s apps projects topology <id> [flags]                diagram-ready graph of a project's apps, databases, and volumes

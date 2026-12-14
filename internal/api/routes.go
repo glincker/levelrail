@@ -65,6 +65,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerRepairRoutes(mux)
 	rt.registerCIRepoRoutes(mux)
 	rt.registerProjectTemplateRoutes(mux)
+	rt.registerImageSigningRoutes(mux)
 	rt.registerBuildPerformanceRoutes(mux)
 	rt.registerAlertNoiseRoutes(mux)
 	rt.registerStatusPageRoutes(mux)
