@@ -94,6 +94,8 @@ func TestParamRoutesAreScopedOrAllowlisted(t *testing.T) {
 // paramRouteScopeAllowlist maps routes that check ownership inside the handler
 // (or are public by design) to a short reason. Shrink it, never grow it silently.
 var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names and reasons, no credentials
+	"DELETE /api/v1/cloudflare/tokens/{id}":                                                 "root only Cloudflare console route, the param names a Cloudflare object reached through the hub token, not a Levelrail resource",
+	"PUT /api/v1/cloudflare/registrar/domains/{name}":                                       "root only Cloudflare console route, the param names a Cloudflare object reached through the hub token, not a Levelrail resource",
 	"GET /api/v1/cloudflare/zones/{zone}":                                                   "root only Cloudflare console route, the param names a Cloudflare object reached through the hub token, not a Levelrail resource",
 	"PATCH /api/v1/cloudflare/zones/{zone}/settings":                                        "root only Cloudflare console route, the param names a Cloudflare object reached through the hub token, not a Levelrail resource",
 	"GET /api/v1/cloudflare/zones/{zone}/dns":                                               "root or a team grant gate, the param names a Cloudflare object reached through the hub token, not a Levelrail resource",
