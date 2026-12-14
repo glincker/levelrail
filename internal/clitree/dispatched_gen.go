@@ -283,6 +283,7 @@ var DispatchedVerbs = []string{
 	"detach",
 	"detect",
 	"dev",
+	"dev-mode",
 	"devices",
 	"diagnose",
 	"diff",

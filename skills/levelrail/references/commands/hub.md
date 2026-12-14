@@ -16,7 +16,7 @@ Usage:
 
 ## levelrail-cli hub cloudflare
 
-Subcommands: access, activity, certs, connect, disconnect, dns, drift, grants, inventory, pages, protect, r2, roll, scopes, status, sync, test, tunnels, workers, zones
+Subcommands: access, activity, analytics, cache, certs, connect, disconnect, dns, drift, grants, inventory, pages, protect, r2, roll, scopes, status, sync, test, tunnels, workers, zones
 
 ```
 Usage:
@@ -33,6 +33,8 @@ Usage:
   levelrail-cli hub cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
   levelrail-cli hub cloudflare access list|add|update|remove   Access applications and who may sign in (see cloudflare access help)
   levelrail-cli hub cloudflare r2 list|create|delete|public|use-for-backups   R2 buckets, public access and backup targets (see cloudflare r2 help)
+  levelrail-cli hub cloudflare cache status|purge|dev-mode ZONE_ID   Zone cache status, purge and development mode (see cloudflare cache help)
+  levelrail-cli hub cloudflare analytics show ZONE_ID   Zone traffic, cache ratio and errors
   levelrail-cli hub cloudflare workers|pages list|deployments|rollback   Workers scripts and Pages projects, deployments and rollback (see cloudflare workers help)
   levelrail-cli hub cloudflare activity [show ID]   merged feed of Levelrail changes, sync runs and Cloudflare audit logs (see cloudflare activity help)
   levelrail-cli hub cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
@@ -68,6 +70,36 @@ Usage:
 
 The feed merges Levelrail changes, sync runs and Cloudflare account audit logs, newest first.
 Times are RFC3339. --csv prints a spreadsheet export; --local leaves out the Cloudflare audit logs.
+```
+
+## levelrail-cli hub cloudflare analytics
+
+Subcommands: show
+
+```
+Usage:
+  levelrail-cli hub cloudflare cache status ZONE_ID
+  levelrail-cli hub cloudflare cache purge ZONE_ID (--url U ... | --tag T ... | --host H ... | --prefix P ... | --everything) [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare cache dev-mode ZONE_ID on|off [--dry-run]
+  levelrail-cli hub cloudflare analytics show ZONE_ID [--since TIME] [--until TIME] [--step hour|day]
+
+A purge names exactly one kind. Purging everything, or a large number of URLs or tags, is critical and needs --otp
+(a dry run needs none). Development mode switches itself off after three hours. Analytics default to the last day.
+```
+
+## levelrail-cli hub cloudflare cache
+
+Subcommands: dev-mode, purge, status
+
+```
+Usage:
+  levelrail-cli hub cloudflare cache status ZONE_ID
+  levelrail-cli hub cloudflare cache purge ZONE_ID (--url U ... | --tag T ... | --host H ... | --prefix P ... | --everything) [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare cache dev-mode ZONE_ID on|off [--dry-run]
+  levelrail-cli hub cloudflare analytics show ZONE_ID [--since TIME] [--until TIME] [--step hour|day]
+
+A purge names exactly one kind. Purging everything, or a large number of URLs or tags, is critical and needs --otp
+(a dry run needs none). Development mode switches itself off after three hours. Analytics default to the last day.
 ```
 
 ## levelrail-cli hub cloudflare certs

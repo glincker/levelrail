@@ -34,6 +34,10 @@ func runCloudflare(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return runCloudflareR2(prog, args[1:], stdout, stderr, lookupEnv)
 		case "workers":
 			return runCloudflareWorkers(prog, args[1:], stdout, stderr, lookupEnv)
+		case "cache":
+			return runCloudflareCache(prog, args[1:], stdout, stderr, lookupEnv)
+		case "analytics":
+			return runCloudflareAnalytics(prog, args[1:], stdout, stderr, lookupEnv)
 		case "pages":
 			return runCloudflarePages(prog, args[1:], stdout, stderr, lookupEnv)
 		case "certs":
@@ -68,6 +72,8 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
   %[1]s cloudflare access list|add|update|remove   Access applications and who may sign in (see cloudflare access help)
   %[1]s cloudflare r2 list|create|delete|public|use-for-backups   R2 buckets, public access and backup targets (see cloudflare r2 help)
+  %[1]s cloudflare cache status|purge|dev-mode ZONE_ID   Zone cache status, purge and development mode (see cloudflare cache help)
+  %[1]s cloudflare analytics show ZONE_ID   Zone traffic, cache ratio and errors
   %[1]s cloudflare workers|pages list|deployments|rollback   Workers scripts and Pages projects, deployments and rollback (see cloudflare workers help)
   %[1]s cloudflare activity [show ID]   merged feed of Levelrail changes, sync runs and Cloudflare audit logs (see cloudflare activity help)
   %[1]s cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access

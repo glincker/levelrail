@@ -2,8 +2,12 @@ package dnsrecords
 
 import (
 	"context"
+	"errors"
 	"net/http"
+	"regexp"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/cdn"
 )
 
 // cloudflarePurgeBatch is the documented cap on hostnames per purge call.
@@ -53,4 +57,27 @@ func (c *CloudflareAPI) SSLMode(ctx context.Context, zone string) (string, error
 		return "", err
 	}
 	return setting.Value, nil
+}
+
+var purgeZoneIDRE = regexp.MustCompile(`^[a-f0-9]{32}$`)
+
+// purgeBodyKey maps a purge kind to the field Cloudflare reads it from.
+var purgeBodyKey = map[string]string{cdn.KindURLs: "files", cdn.KindTags: "tags", cdn.KindHosts: "hosts", cdn.KindPrefixes: "prefixes"}
+
+// PurgeSpec clears one batch of a purge kind in the zone with the given id. Callers split batches with cdn.Spec.
+func (c *CloudflareAPI) PurgeSpec(ctx context.Context, zoneID, kind string, batch []string) error {
+	if !purgeZoneIDRE.MatchString(zoneID) {
+		return errors.New("dnsrecords: invalid zone id")
+	}
+	var body any
+	if kind == cdn.KindEverything {
+		body = map[string]bool{"purge_everything": true}
+	} else {
+		key, ok := purgeBodyKey[kind]
+		if !ok || len(batch) == 0 {
+			return errors.New("dnsrecords: unsupported purge kind")
+		}
+		body = map[string][]string{key: batch}
+	}
+	return c.do(ctx, http.MethodPost, "/zones/"+zoneID+"/purge_cache", body, nil)
 }

@@ -436,10 +436,14 @@ cloud.vault.aws_auth_role
 cloud.vault.server_id_header
 cloud_inventory.azure_max_groups
 cloud_inventory.max_items
+cloudflare.analytics_hourly_max_days
+cloudflare.analytics_max_days
 cloudflare.bulk_stepup_threshold
 cloudflare.cert_warn_days
+cloudflare.hub_read_cache_max_entries
 cloudflare.hub_read_cache_secs
 cloudflare.protect_confirm_minutes
+cloudflare.purge_max_items
 cloudflare.sync_interval
 cloudflare.workers_list_max_scripts
 compose.depends_on_timeout

@@ -25,6 +25,14 @@ const (
 	KeyCloudflareHubReadCacheSecs = "cloudflare.hub_read_cache_secs"
 	// KeyCloudflareWorkersListMaxScripts caps how many scripts get a latest deployment lookup in one list.
 	KeyCloudflareWorkersListMaxScripts = "cloudflare.workers_list_max_scripts"
+	// KeyCloudflarePurgeMaxItems caps how many URLs, tags, hosts or prefixes one hub cache purge may name.
+	KeyCloudflarePurgeMaxItems = "cloudflare.purge_max_items"
+	// KeyCloudflareHubReadCacheMaxEntries caps how many reads the hub keeps in memory per kind; the oldest go first.
+	KeyCloudflareHubReadCacheMaxEntries = "cloudflare.hub_read_cache_max_entries"
+	// KeyCloudflareAnalyticsMaxDays caps the span of one zone analytics query.
+	KeyCloudflareAnalyticsMaxDays = "cloudflare.analytics_max_days"
+	// KeyCloudflareAnalyticsHourlyMaxDays caps the span an hourly zone analytics query may cover.
+	KeyCloudflareAnalyticsHourlyMaxDays = "cloudflare.analytics_hourly_max_days"
 
 	// TrustedProxyPresetNone and TrustedProxyPresetCloudflare are the preset values.
 	TrustedProxyPresetNone       = "none"
@@ -68,14 +76,38 @@ func init() {
 	Register(Definition{
 		Key: KeyCloudflareHubReadCacheSecs, Category: CategoryNetworking, Kind: KindInt, Default: "60",
 		Env: "APP_CLOUDFLARE_HUB_READ_CACHE_SECS", Apply: ApplyLive, CheckValue: intRangeCheck(0, 3600),
-		Title:       "Cloudflare Workers list cache",
-		Description: "Seconds the Workers and Pages list is reused before Cloudflare is asked again, from 0 to 3600. 0 turns the cache off. A rollback clears it.",
+		Title:       "Cloudflare hub read cache",
+		Description: "Seconds the Workers and Pages list, zone analytics and zone names are reused before Cloudflare is asked again, from 0 to 3600. 0 turns the cache off. A rollback clears it.",
 	})
 	Register(Definition{
 		Key: KeyCloudflareWorkersListMaxScripts, Category: CategoryNetworking, Kind: KindInt, Default: "200",
 		Env: "APP_CLOUDFLARE_WORKERS_LIST_MAX_SCRIPTS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 2000),
 		Title:       "Cloudflare Workers list script cap",
 		Description: "How many scripts in the Workers list get a latest deployment lookup, from 1 to 2000. Scripts beyond it are still listed without one.",
+	})
+	Register(Definition{
+		Key: KeyCloudflarePurgeMaxItems, Category: CategoryNetworking, Kind: KindInt, Default: "500",
+		Env: "APP_CLOUDFLARE_PURGE_MAX_ITEMS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 10000),
+		Title:       "Cloudflare cache purge size",
+		Description: "How many URLs, tags, hosts or prefixes one hub cache purge may name, from 1 to 10000. Larger purges are split into Cloudflare sized calls.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareHubReadCacheMaxEntries, Category: CategoryNetworking, Kind: KindInt, Default: "1024",
+		Env: "APP_CLOUDFLARE_HUB_READ_CACHE_MAX_ENTRIES", Apply: ApplyLive, CheckValue: intRangeCheck(16, 100000),
+		Title:       "Cloudflare hub read cache size",
+		Description: "How many zone names and analytics ranges the hub keeps in memory at once, from 16 to 100000. The oldest entry is dropped first.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareAnalyticsMaxDays, Category: CategoryNetworking, Kind: KindInt, Default: "30",
+		Env: "APP_CLOUDFLARE_ANALYTICS_MAX_DAYS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 365),
+		Title:       "Cloudflare zone analytics range",
+		Description: "The longest span one zone analytics query may cover, from 1 to 365 days.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareAnalyticsHourlyMaxDays, Category: CategoryNetworking, Kind: KindInt, Default: "3",
+		Env: "APP_CLOUDFLARE_ANALYTICS_HOURLY_MAX_DAYS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 31),
+		Title:       "Cloudflare hourly analytics range",
+		Description: "The longest span that gets hourly buckets, from 1 to 31 days. Longer ranges use daily buckets and an hourly request for them is refused.",
 	})
 	Register(Definition{
 		Key: KeyIngressTrustedProxyPreset, Category: CategoryNetworking, Kind: KindString, Default: TrustedProxyPresetNone,

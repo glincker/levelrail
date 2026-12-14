@@ -269,10 +269,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUNDLE_IMPORT_MAX_ENTRIES` | [`apps.bundle_import_max_entries`](/runtime-settings#networking) | `16` |
 | `APP_BUNDLE_IMPORT_MAX_ENTRY_BYTES` | [`apps.bundle_import_max_entry_bytes`](/runtime-settings#networking) | `1048576` |
 | `APP_ASSETS_UPLOAD_MAX_BYTES` | [`assets.upload_max_bytes`](/runtime-settings#networking) | `1073741824` |
+| `APP_CLOUDFLARE_ANALYTICS_HOURLY_MAX_DAYS` | [`cloudflare.analytics_hourly_max_days`](/runtime-settings#networking) | `3` |
+| `APP_CLOUDFLARE_ANALYTICS_MAX_DAYS` | [`cloudflare.analytics_max_days`](/runtime-settings#networking) | `30` |
 | `APP_CLOUDFLARE_BULK_STEPUP_THRESHOLD` | [`cloudflare.bulk_stepup_threshold`](/runtime-settings#networking) | `25` |
 | `APP_CLOUDFLARE_CERT_WARN_DAYS` | [`cloudflare.cert_warn_days`](/runtime-settings#networking) | `30` |
+| `APP_CLOUDFLARE_HUB_READ_CACHE_MAX_ENTRIES` | [`cloudflare.hub_read_cache_max_entries`](/runtime-settings#networking) | `1024` |
 | `APP_CLOUDFLARE_HUB_READ_CACHE_SECS` | [`cloudflare.hub_read_cache_secs`](/runtime-settings#networking) | `60` |
 | `APP_CLOUDFLARE_PROTECT_CONFIRM_MINUTES` | [`cloudflare.protect_confirm_minutes`](/runtime-settings#networking) | `10` |
+| `APP_CLOUDFLARE_PURGE_MAX_ITEMS` | [`cloudflare.purge_max_items`](/runtime-settings#networking) | `500` |
 | `APP_CLOUDFLARE_SYNC_INTERVAL` | [`cloudflare.sync_interval`](/runtime-settings#networking) | `15m` |
 | `APP_CLOUDFLARE_WORKERS_LIST_MAX_SCRIPTS` | [`cloudflare.workers_list_max_scripts`](/runtime-settings#networking) | `200` |
 | `APP_CT_WATCH_ENABLED` | [`ct_watch.enabled`](/runtime-settings#networking) | `false` |

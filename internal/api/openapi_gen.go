@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2971 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2975 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1683,6 +1683,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/cloudflare/workers/{name}/deployments", Ability: "Public", Group: "Other", Handler: "handleListCloudflareWorkerDeployments", Description: "Lists a script's deployments, newest first, at most 50."},
 	{Method: "POST", Path: "/api/v1/cloudflare/workers/{name}/rollback", Ability: "Public", Group: "Other", Handler: "handleRollbackCloudflareWorker", Description: "Rolls a script back to an earlier deployment; always critical and needs step-up, answers 409 already_active or 404 deployment_not_found."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareZones", Description: "Lists the zones the hub token sees with plan, status, nameservers and the main settings."},
+	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone_id}/analytics", Ability: "Public", Group: "Other", Handler: "handleGetCloudflareAnalytics", Description: "Returns zone traffic as hourly or daily buckets with totals for a range of at most 30 days; answers 400 invalid_range otherwise."},
+	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone_id}/cache", Ability: "Public", Group: "Other", Handler: "handleGetCloudflareCache", Description: "Returns a zone's cache level, browser TTL, development mode, always online, tiered cache and its recent purges from the hub, apps and deploys."},
+	{Method: "PUT", Path: "/api/v1/cloudflare/zones/{zone_id}/cache/development-mode", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareDevMode", Description: "Turns a zone's development mode on or off; Cloudflare switches it off by itself after three hours."},
+	{Method: "POST", Path: "/api/v1/cloudflare/zones/{zone_id}/cache/purge", Ability: "Public", Group: "Other", Handler: "handlePurgeCloudflareCache", Description: "Purges a zone's edge cache by exactly one of urls, tags, hosts, prefixes or everything; everything and bulk counts are critical and need step-up, a dry run returns the plan."},
 	{Method: "PUT", Path: "/api/v1/cloudflare/zones/{zone_id}/ssl-mode", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareSSLMode", Description: "Sets a zone's SSL mode; strict answers 409 origin_not_ready when a proxied hostname lacks an origin certificate unless forced, and needs step-up."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareZone", Description: "Returns one zone by id or by name."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}/dns", Ability: "Public", Group: "Other", Handler: "handleListCloudflareDNS", Description: "Lists every DNS record of a zone with its owner marker."},

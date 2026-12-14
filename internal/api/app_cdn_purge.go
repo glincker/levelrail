@@ -138,7 +138,9 @@ func (rt *Router) purgeAppCacheRecord(ctx context.Context, app, trigger string) 
 		if !rec.OK {
 			rec.Error = errors.Join(errs...).Error()
 		}
-		rt.cdnPurgeHistory(ctx).Add(app, rec)
+		h := rt.cdnPurgeHistory(ctx)
+		h.Add(app, rec)
+		rt.recordZonePurges(h, names, zones, rec, trigger)
 	}
 	var out *cdn.PurgeRecord
 	if len(names) > 0 {
@@ -151,6 +153,21 @@ func (rt *Router) purgeAppCacheRecord(ctx context.Context, app, trigger string) 
 	err = fmt.Errorf("CDN cache purge failed, visitors may see the old site until it expires: %w", errors.Join(errs...))
 	rt.logger.Warn("api: cdn purge failed", slog.String("app", app), slog.String("error", err.Error()))
 	return out, err
+}
+
+// recordZonePurges mirrors an app purge into each zone's history so the hub cache view shows it too.
+func (rt *Router) recordZonePurges(h *cdn.History, names []string, zones map[string]*cdnZone, rec cdn.PurgeRecord, trigger string) {
+	source := cdn.SourceApp
+	if trigger == cdn.TriggerDeploy {
+		source = cdn.SourceDeploy
+	}
+	for _, name := range names {
+		zr := rec
+		zr.Zones = []string{strings.TrimSuffix(name, ".")}
+		zr.Hosts = len(zones[name].hosts)
+		zr.Kind, zr.Count, zr.Source = cdn.KindHosts, zr.Hosts, source
+		h.Add(cdn.ZoneKey(name), zr)
+	}
 }
 
 // purgeClient prefers the hub token with the Cache Purge permission over the

@@ -3200,6 +3200,10 @@ Routes that do not fit an existing group.
 | POST | /api/v1/cloudflare/workers/{name}/rollback | Public | handleRollbackCloudflareWorker |
 | GET | /api/v1/cloudflare/pages/{project}/deployments | Public | handleListCloudflarePagesDeployments |
 | POST | /api/v1/cloudflare/pages/{project}/rollback | Public | handleRollbackCloudflarePages |
+| GET | /api/v1/cloudflare/zones/{zone_id}/cache | Public | handleGetCloudflareCache |
+| POST | /api/v1/cloudflare/zones/{zone_id}/cache/purge | Public | handlePurgeCloudflareCache |
+| PUT | /api/v1/cloudflare/zones/{zone_id}/cache/development-mode | Public | handlePutCloudflareDevMode |
+| GET | /api/v1/cloudflare/zones/{zone_id}/analytics | Public | handleGetCloudflareAnalytics |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
