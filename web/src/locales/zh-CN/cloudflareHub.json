@@ -89,7 +89,8 @@
     "tunnels": "隧道",
     "activity": "活动",
     "certificates": "证书",
-    "r2": "R2"
+    "r2": "R2",
+    "access": "Access"
   },
   "tabsLabel": "Cloudflare 分区",
   "fixPermissions": "修复权限",
@@ -820,6 +821,85 @@
       "encrypt": "加密转储",
       "connection": "连接测试",
       "notTested": "创建后测试"
+    }
+  },
+  "access": {
+    "summary": "应用:{{count}}",
+    "add": "保护主机",
+    "empty": "没有受保护的主机",
+    "emptyBody": "在主机前加一道登录，只有对的人才能访问。",
+    "loadError": "无法加载 Access 应用。",
+    "noAccess": "你没有 Cloudflare Access 的访问权限。",
+    "needsGrant": "需要 Access 写入授权",
+    "notSetUp": "尚未设置 Cloudflare Access",
+    "notSetUpBody": "请先在 Cloudflare Zero Trust 中选择团队域名，再回来保护主机。",
+    "openZeroTrust": "打开 Zero Trust",
+    "managed": "由 Levelrail 管理",
+    "linkedApp": "应用 {{name}}",
+    "edit": "编辑",
+    "deleteAria": "移除 {{domain}} 的 Access",
+    "everyone": "所有人",
+    "sessionChip": "会话 {{value}}",
+    "ruleLabel": "谁可以登录",
+    "emails": "邮箱",
+    "emailsPlaceholder": "name@example.com 后按回车",
+    "emailInvalid": "请输入有效的邮箱。",
+    "domains": "邮箱域名",
+    "domainsPlaceholder": "example.com 后按回车",
+    "domainInvalid": "请输入类似 example.com 的域名。",
+    "idps": "登录提供商",
+    "ruleRequired": "请至少添加一个邮箱、域名或提供商。",
+    "session": "会话",
+    "sessionCustom": "自定义会话时长",
+    "sessionInvalid": "请使用 15m 到 720h，例如 24h。",
+    "domain": "主机",
+    "domainBad": "请输入类似 app.example.com 的主机。",
+    "name": "名称",
+    "addTitle": "保护主机",
+    "addBody": "访问者需先登录，只有列表中的人可以通过。",
+    "create": "保护主机",
+    "created": "主机已保护",
+    "editTitle": "编辑保护",
+    "everyoneNote": "该应用目前允许所有人。保存规则后将替换。",
+    "editAnyway": "仍然编辑",
+    "apply": "应用",
+    "updated": "保护已更新",
+    "widenWarning": "这会放行更多人。这是关键变更，需要再次确认。",
+    "deleteTitle": "移除保护",
+    "deleteBody": "这将移除 {{domain}} 前的登录。",
+    "deleteForce": "仍然移除",
+    "deleteConfirm": "移除保护",
+    "deleted": "保护已移除",
+    "exposesPublic": "这将使任何人都能访问 {{domain}}。",
+    "err": {
+      "invalidRule": "规则至少需要一个邮箱、域名或提供商，且不能允许所有人。",
+      "exists": "该主机已受保护。",
+      "notSetUp": "请先设置 Cloudflare Zero Trust。",
+      "unmanaged": "此应用不是由 Levelrail 创建的。你仍可有意修改它。"
+    },
+    "source": {
+      "unavailable": "Cloudflare Access 暂时不可用。",
+      "forbidden": "你的令牌无法读取 Access。",
+      "notConnected": "Cloudflare 未连接。"
+    },
+    "plan": {
+      "title": "将发生的变更",
+      "critical": "关键",
+      "domain": "主机",
+      "name": "名称",
+      "session": "会话",
+      "rule": "允许"
+    },
+    "field": {
+      "name": "名称",
+      "session_duration": "会话",
+      "rule": "谁可以登录"
+    },
+    "decision": {
+      "allow": "允许",
+      "deny": "拒绝",
+      "bypass": "绕过",
+      "non_identity": "无需登录"
     }
   }
 }

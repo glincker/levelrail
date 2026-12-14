@@ -89,7 +89,8 @@
     "tunnels": "Туннели",
     "activity": "Активность",
     "certificates": "Сертификаты",
-    "r2": "R2"
+    "r2": "R2",
+    "access": "Access"
   },
   "tabsLabel": "Разделы Cloudflare",
   "fixPermissions": "Исправить права",
@@ -820,6 +821,85 @@
       "encrypt": "Шифрование дампов",
       "connection": "Проверка соединения",
       "notTested": "Проверяется после создания"
+    }
+  },
+  "access": {
+    "summary": "Приложения: {{count}}",
+    "add": "Защитить хост",
+    "empty": "Нет защищённых хостов",
+    "emptyBody": "Поставьте вход перед хостом, чтобы доступ получили только нужные люди.",
+    "loadError": "Не удалось загрузить приложения Access.",
+    "noAccess": "У вас нет доступа к Cloudflare Access.",
+    "needsGrant": "Нужно право записи Access",
+    "notSetUp": "Cloudflare Access не настроен",
+    "notSetUpBody": "Сначала выберите командный домен в Cloudflare Zero Trust, затем вернитесь, чтобы защитить хосты.",
+    "openZeroTrust": "Открыть Zero Trust",
+    "managed": "Управляется Levelrail",
+    "linkedApp": "Приложение {{name}}",
+    "edit": "Изменить",
+    "deleteAria": "Убрать Access с {{domain}}",
+    "everyone": "Все",
+    "sessionChip": "Сессия {{value}}",
+    "ruleLabel": "Кто может войти",
+    "emails": "Эл. адреса",
+    "emailsPlaceholder": "name@example.com и Enter",
+    "emailInvalid": "Введите корректный адрес.",
+    "domains": "Почтовые домены",
+    "domainsPlaceholder": "example.com и Enter",
+    "domainInvalid": "Введите домен вида example.com.",
+    "idps": "Провайдеры входа",
+    "ruleRequired": "Добавьте хотя бы один адрес, домен или провайдера.",
+    "session": "Сессия",
+    "sessionCustom": "Своя длительность сессии",
+    "sessionInvalid": "Укажите от 15m до 720h, например 24h.",
+    "domain": "Хост",
+    "domainBad": "Введите хост вида app.example.com.",
+    "name": "Имя",
+    "addTitle": "Защитить хост",
+    "addBody": "Посетители сначала входят. Проходят только указанные люди.",
+    "create": "Защитить хост",
+    "created": "Хост защищён",
+    "editTitle": "Изменить защиту",
+    "everyoneNote": "Сейчас это приложение пускает всех. Сохранённое правило заменит это.",
+    "editAnyway": "Всё равно изменить",
+    "apply": "Применить",
+    "updated": "Защита обновлена",
+    "widenWarning": "Это пускает больше людей. Изменение критичное, потребуется повторное подтверждение.",
+    "deleteTitle": "Снять защиту",
+    "deleteBody": "Это убирает вход перед {{domain}}.",
+    "deleteForce": "Всё равно снять",
+    "deleteConfirm": "Снять защиту",
+    "deleted": "Защита снята",
+    "exposesPublic": "{{domain}} станет доступен всем.",
+    "err": {
+      "invalidRule": "В правиле нужен хотя бы один адрес, домен или провайдер, и оно не может пускать всех.",
+      "exists": "Этот хост уже защищён.",
+      "notSetUp": "Сначала настройте Cloudflare Zero Trust.",
+      "unmanaged": "Это приложение создано не Levelrail. Вы всё равно можете изменить его намеренно."
+    },
+    "source": {
+      "unavailable": "Cloudflare Access сейчас недоступен.",
+      "forbidden": "Ваш токен не может читать Access.",
+      "notConnected": "Cloudflare не подключён."
+    },
+    "plan": {
+      "title": "Что произойдёт",
+      "critical": "Критично",
+      "domain": "Хост",
+      "name": "Имя",
+      "session": "Сессия",
+      "rule": "Разрешены"
+    },
+    "field": {
+      "name": "Имя",
+      "session_duration": "Сессия",
+      "rule": "Кто может войти"
+    },
+    "decision": {
+      "allow": "Разрешить",
+      "deny": "Запретить",
+      "bypass": "Обход",
+      "non_identity": "Без входа"
     }
   }
 }

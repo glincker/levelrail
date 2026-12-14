@@ -89,7 +89,8 @@
     "tunnels": "Tunnels",
     "activity": "Activité",
     "certificates": "Certificats",
-    "r2": "R2"
+    "r2": "R2",
+    "access": "Access"
   },
   "tabsLabel": "Sections Cloudflare",
   "fixPermissions": "Corriger les permissions",
@@ -820,6 +821,85 @@
       "encrypt": "Dumps chiffrés",
       "connection": "Test de connexion",
       "notTested": "Testé après la création"
+    }
+  },
+  "access": {
+    "summary": "Applications : {{count}}",
+    "add": "Protéger un hôte",
+    "empty": "Aucun hôte protégé",
+    "emptyBody": "Placez une connexion devant un hôte pour que seules les bonnes personnes y accèdent.",
+    "loadError": "Impossible de charger les applications Access.",
+    "noAccess": "Vous n'avez pas accès à Cloudflare Access.",
+    "needsGrant": "Nécessite l'autorisation d'écriture Access",
+    "notSetUp": "Cloudflare Access n'est pas configuré",
+    "notSetUpBody": "Choisissez d'abord un domaine d'équipe dans Cloudflare Zero Trust, puis revenez protéger des hôtes.",
+    "openZeroTrust": "Ouvrir Zero Trust",
+    "managed": "Géré par Levelrail",
+    "linkedApp": "App {{name}}",
+    "edit": "Modifier",
+    "deleteAria": "Retirer Access de {{domain}}",
+    "everyone": "Tout le monde",
+    "sessionChip": "Session {{value}}",
+    "ruleLabel": "Qui peut se connecter",
+    "emails": "E-mails",
+    "emailsPlaceholder": "nom@example.com, puis Entrée",
+    "emailInvalid": "Saisissez une adresse e-mail valide.",
+    "domains": "Domaines e-mail",
+    "domainsPlaceholder": "example.com, puis Entrée",
+    "domainInvalid": "Saisissez un domaine comme example.com.",
+    "idps": "Fournisseurs de connexion",
+    "ruleRequired": "Ajoutez au moins un e-mail, domaine ou fournisseur.",
+    "session": "Session",
+    "sessionCustom": "Durée de session personnalisée",
+    "sessionInvalid": "Utilisez 15m à 720h, par exemple 24h.",
+    "domain": "Hôte",
+    "domainBad": "Saisissez un hôte comme app.example.com.",
+    "name": "Nom",
+    "addTitle": "Protéger un hôte",
+    "addBody": "Les visiteurs se connectent d'abord. Seules les personnes listées passent.",
+    "create": "Protéger l'hôte",
+    "created": "Hôte protégé",
+    "editTitle": "Modifier la protection",
+    "everyoneNote": "Cette app laisse actuellement tout le monde entrer. Une règle enregistrée la remplace.",
+    "editAnyway": "Modifier quand même",
+    "apply": "Appliquer",
+    "updated": "Protection mise à jour",
+    "widenWarning": "Cela laisse entrer plus de monde. C'est une modification critique qui demande une nouvelle confirmation.",
+    "deleteTitle": "Retirer la protection",
+    "deleteBody": "Cela retire la connexion devant {{domain}}.",
+    "deleteForce": "Retirer quand même",
+    "deleteConfirm": "Retirer la protection",
+    "deleted": "Protection retirée",
+    "exposesPublic": "Cela rend {{domain}} accessible à tout le monde.",
+    "err": {
+      "invalidRule": "La règle exige au moins un e-mail, domaine ou fournisseur et ne peut pas autoriser tout le monde.",
+      "exists": "Cet hôte est déjà protégé.",
+      "notSetUp": "Configurez d'abord Cloudflare Zero Trust.",
+      "unmanaged": "Levelrail n'a pas créé cette application. Vous pouvez quand même la modifier volontairement."
+    },
+    "source": {
+      "unavailable": "Cloudflare Access est indisponible pour le moment.",
+      "forbidden": "Votre jeton ne peut pas lire Access.",
+      "notConnected": "Cloudflare n'est pas connecté."
+    },
+    "plan": {
+      "title": "Ce qui va se passer",
+      "critical": "Critique",
+      "domain": "Hôte",
+      "name": "Nom",
+      "session": "Session",
+      "rule": "Autorisés"
+    },
+    "field": {
+      "name": "Nom",
+      "session_duration": "Session",
+      "rule": "Qui peut se connecter"
+    },
+    "decision": {
+      "allow": "Autoriser",
+      "deny": "Refuser",
+      "bypass": "Contourner",
+      "non_identity": "Sans connexion"
     }
   }
 }

@@ -89,7 +89,8 @@
     "tunnels": "Tunnels",
     "activity": "Activity",
     "certificates": "Certificates",
-    "r2": "R2"
+    "r2": "R2",
+    "access": "Access"
   },
   "tabsLabel": "Cloudflare sections",
   "fixPermissions": "Fix permissions",
@@ -820,6 +821,85 @@
       "encrypt": "Encrypted dumps",
       "connection": "Connection test",
       "notTested": "Tested after create"
+    }
+  },
+  "access": {
+    "summary": "Applications: {{count}}",
+    "add": "Protect a host",
+    "empty": "No protected hosts",
+    "emptyBody": "Put a login in front of a host so only the right people reach it.",
+    "loadError": "Could not load Access applications.",
+    "noAccess": "You do not have access to Cloudflare Access.",
+    "needsGrant": "Needs the Access write grant",
+    "notSetUp": "Cloudflare Access is not set up",
+    "notSetUpBody": "Choose a team domain in Cloudflare Zero Trust first, then come back to protect hosts.",
+    "openZeroTrust": "Open Zero Trust",
+    "managed": "Managed by Levelrail",
+    "linkedApp": "App {{name}}",
+    "edit": "Edit",
+    "deleteAria": "Remove Access from {{domain}}",
+    "everyone": "Everyone",
+    "sessionChip": "Session {{value}}",
+    "ruleLabel": "Who can sign in",
+    "emails": "Emails",
+    "emailsPlaceholder": "name@example.com, then Enter",
+    "emailInvalid": "Enter a valid email address.",
+    "domains": "Email domains",
+    "domainsPlaceholder": "example.com, then Enter",
+    "domainInvalid": "Enter a domain such as example.com.",
+    "idps": "Sign-in providers",
+    "ruleRequired": "Add at least one email, domain or provider.",
+    "session": "Session",
+    "sessionCustom": "Custom session length",
+    "sessionInvalid": "Use 15m to 720h, for example 24h.",
+    "domain": "Host",
+    "domainBad": "Enter a host such as app.example.com.",
+    "name": "Name",
+    "addTitle": "Protect a host",
+    "addBody": "Visitors sign in first. Only the people you list get through.",
+    "create": "Protect host",
+    "created": "Host protected",
+    "editTitle": "Edit protection",
+    "everyoneNote": "This app currently lets everyone in. Saving a rule replaces that.",
+    "editAnyway": "Edit anyway",
+    "apply": "Apply",
+    "updated": "Protection updated",
+    "widenWarning": "This lets more people in. It is a critical change and asks you to confirm again.",
+    "deleteTitle": "Remove protection",
+    "deleteBody": "This removes the login in front of {{domain}}.",
+    "deleteForce": "Remove anyway",
+    "deleteConfirm": "Remove protection",
+    "deleted": "Protection removed",
+    "exposesPublic": "This makes {{domain}} reachable by anyone.",
+    "err": {
+      "invalidRule": "The rule needs at least one email, domain or provider, and cannot allow everyone.",
+      "exists": "That host is already protected.",
+      "notSetUp": "Set up Cloudflare Zero Trust first.",
+      "unmanaged": "Levelrail did not create this application. You can still change it on purpose."
+    },
+    "source": {
+      "unavailable": "Cloudflare Access is unavailable right now.",
+      "forbidden": "Your token cannot read Access.",
+      "notConnected": "Cloudflare is not connected."
+    },
+    "plan": {
+      "title": "What will happen",
+      "critical": "Critical",
+      "domain": "Host",
+      "name": "Name",
+      "session": "Session",
+      "rule": "Allowed"
+    },
+    "field": {
+      "name": "Name",
+      "session_duration": "Session",
+      "rule": "Who can sign in"
+    },
+    "decision": {
+      "allow": "Allow",
+      "deny": "Deny",
+      "bypass": "Bypass",
+      "non_identity": "No login"
     }
   }
 }

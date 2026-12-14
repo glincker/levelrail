@@ -89,7 +89,8 @@
     "tunnels": "Túneis",
     "activity": "Atividade",
     "certificates": "Certificados",
-    "r2": "R2"
+    "r2": "R2",
+    "access": "Access"
   },
   "tabsLabel": "Seções da Cloudflare",
   "fixPermissions": "Corrigir permissões",
@@ -820,6 +821,85 @@
       "encrypt": "Dumps criptografados",
       "connection": "Teste de conexão",
       "notTested": "Testado após a criação"
+    }
+  },
+  "access": {
+    "summary": "Aplicações: {{count}}",
+    "add": "Proteger um host",
+    "empty": "Nenhum host protegido",
+    "emptyBody": "Coloque um login na frente de um host para que só as pessoas certas cheguem a ele.",
+    "loadError": "Não foi possível carregar as aplicações do Access.",
+    "noAccess": "Você não tem acesso ao Cloudflare Access.",
+    "needsGrant": "Precisa da permissão de escrita do Access",
+    "notSetUp": "O Cloudflare Access não está configurado",
+    "notSetUpBody": "Escolha primeiro um domínio de equipe no Cloudflare Zero Trust e volte para proteger hosts.",
+    "openZeroTrust": "Abrir Zero Trust",
+    "managed": "Gerenciado pelo Levelrail",
+    "linkedApp": "App {{name}}",
+    "edit": "Editar",
+    "deleteAria": "Remover o Access de {{domain}}",
+    "everyone": "Todos",
+    "sessionChip": "Sessão {{value}}",
+    "ruleLabel": "Quem pode entrar",
+    "emails": "E-mails",
+    "emailsPlaceholder": "nome@example.com e Enter",
+    "emailInvalid": "Informe um e-mail válido.",
+    "domains": "Domínios de e-mail",
+    "domainsPlaceholder": "example.com e Enter",
+    "domainInvalid": "Informe um domínio como example.com.",
+    "idps": "Provedores de login",
+    "ruleRequired": "Adicione pelo menos um e-mail, domínio ou provedor.",
+    "session": "Sessão",
+    "sessionCustom": "Duração de sessão personalizada",
+    "sessionInvalid": "Use de 15m a 720h, por exemplo 24h.",
+    "domain": "Host",
+    "domainBad": "Informe um host como app.example.com.",
+    "name": "Nome",
+    "addTitle": "Proteger um host",
+    "addBody": "Os visitantes entram primeiro. Só passam as pessoas da lista.",
+    "create": "Proteger host",
+    "created": "Host protegido",
+    "editTitle": "Editar proteção",
+    "everyoneNote": "Este app deixa todos entrarem agora. Salvar uma regra substitui isso.",
+    "editAnyway": "Editar mesmo assim",
+    "apply": "Aplicar",
+    "updated": "Proteção atualizada",
+    "widenWarning": "Isso deixa mais gente entrar. É uma mudança crítica e pede nova confirmação.",
+    "deleteTitle": "Remover proteção",
+    "deleteBody": "Isso remove o login na frente de {{domain}}.",
+    "deleteForce": "Remover mesmo assim",
+    "deleteConfirm": "Remover proteção",
+    "deleted": "Proteção removida",
+    "exposesPublic": "Isso torna {{domain}} acessível a qualquer pessoa.",
+    "err": {
+      "invalidRule": "A regra precisa de pelo menos um e-mail, domínio ou provedor e não pode liberar todos.",
+      "exists": "Esse host já está protegido.",
+      "notSetUp": "Configure primeiro o Cloudflare Zero Trust.",
+      "unmanaged": "O Levelrail não criou esta aplicação. Você ainda pode alterá-la de propósito."
+    },
+    "source": {
+      "unavailable": "O Cloudflare Access está indisponível agora.",
+      "forbidden": "Seu token não pode ler o Access.",
+      "notConnected": "O Cloudflare não está conectado."
+    },
+    "plan": {
+      "title": "O que vai acontecer",
+      "critical": "Crítico",
+      "domain": "Host",
+      "name": "Nome",
+      "session": "Sessão",
+      "rule": "Permitidos"
+    },
+    "field": {
+      "name": "Nome",
+      "session_duration": "Sessão",
+      "rule": "Quem pode entrar"
+    },
+    "decision": {
+      "allow": "Permitir",
+      "deny": "Negar",
+      "bypass": "Ignorar",
+      "non_identity": "Sem login"
     }
   }
 }

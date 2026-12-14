@@ -89,7 +89,8 @@
     "tunnels": "トンネル",
     "activity": "アクティビティ",
     "certificates": "証明書",
-    "r2": "R2"
+    "r2": "R2",
+    "access": "Access"
   },
   "tabsLabel": "Cloudflare のセクション",
   "fixPermissions": "権限を修正",
@@ -820,6 +821,85 @@
       "encrypt": "ダンプを暗号化",
       "connection": "接続テスト",
       "notTested": "作成後にテストされます"
+    }
+  },
+  "access": {
+    "summary": "アプリケーション: {{count}}",
+    "add": "ホストを保護",
+    "empty": "保護されたホストはありません",
+    "emptyBody": "ホストの前にログインを置き、許可した人だけがアクセスできるようにします。",
+    "loadError": "Accessアプリケーションを読み込めませんでした。",
+    "noAccess": "Cloudflare Accessへのアクセス権がありません。",
+    "needsGrant": "Accessの書き込み権限が必要です",
+    "notSetUp": "Cloudflare Accessが未設定です",
+    "notSetUpBody": "まずCloudflare Zero Trustでチームドメインを選び、その後ここでホストを保護します。",
+    "openZeroTrust": "Zero Trustを開く",
+    "managed": "Levelrailが管理",
+    "linkedApp": "アプリ {{name}}",
+    "edit": "編集",
+    "deleteAria": "{{domain}}からAccessを外す",
+    "everyone": "全員",
+    "sessionChip": "セッション {{value}}",
+    "ruleLabel": "ログインできる人",
+    "emails": "メールアドレス",
+    "emailsPlaceholder": "name@example.com と入力して Enter",
+    "emailInvalid": "有効なメールアドレスを入力してください。",
+    "domains": "メールドメイン",
+    "domainsPlaceholder": "example.com と入力して Enter",
+    "domainInvalid": "example.com の形式で入力してください。",
+    "idps": "ログインプロバイダー",
+    "ruleRequired": "メール、ドメイン、プロバイダーのいずれかを1つ以上追加してください。",
+    "session": "セッション",
+    "sessionCustom": "セッション時間を指定",
+    "sessionInvalid": "15mから720hの範囲で指定してください（例: 24h）。",
+    "domain": "ホスト",
+    "domainBad": "app.example.com の形式で入力してください。",
+    "name": "名前",
+    "addTitle": "ホストを保護",
+    "addBody": "訪問者はまずログインします。リストした人だけが通れます。",
+    "create": "ホストを保護",
+    "created": "ホストを保護しました",
+    "editTitle": "保護を編集",
+    "everyoneNote": "このアプリは現在全員を許可しています。ルールを保存すると置き換わります。",
+    "editAnyway": "それでも編集",
+    "apply": "適用",
+    "updated": "保護を更新しました",
+    "widenWarning": "より多くの人が入れるようになります。重要な変更のため、再確認が必要です。",
+    "deleteTitle": "保護を解除",
+    "deleteBody": "{{domain}}の前のログインを外します。",
+    "deleteForce": "それでも解除",
+    "deleteConfirm": "保護を解除",
+    "deleted": "保護を解除しました",
+    "exposesPublic": "{{domain}}が誰でもアクセスできる状態になります。",
+    "err": {
+      "invalidRule": "ルールにはメール、ドメイン、プロバイダーが1つ以上必要で、全員を許可することはできません。",
+      "exists": "このホストはすでに保護されています。",
+      "notSetUp": "先にCloudflare Zero Trustを設定してください。",
+      "unmanaged": "このアプリケーションはLevelrailが作成したものではありません。意図的に変更することはできます。"
+    },
+    "source": {
+      "unavailable": "Cloudflare Accessは現在利用できません。",
+      "forbidden": "トークンでAccessを読み取れません。",
+      "notConnected": "Cloudflareが接続されていません。"
+    },
+    "plan": {
+      "title": "実行される内容",
+      "critical": "重要",
+      "domain": "ホスト",
+      "name": "名前",
+      "session": "セッション",
+      "rule": "許可"
+    },
+    "field": {
+      "name": "名前",
+      "session_duration": "セッション",
+      "rule": "ログインできる人"
+    },
+    "decision": {
+      "allow": "許可",
+      "deny": "拒否",
+      "bypass": "バイパス",
+      "non_identity": "ログインなし"
     }
   }
 }
