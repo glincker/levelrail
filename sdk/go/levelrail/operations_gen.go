@@ -2900,6 +2900,7 @@ var Operations = map[string]Operation{
 	"handleVerifyEvidencePack":                 {Method: "POST", Path: "/api/v1/compliance/evidence-packs/{id}/verify", HasBody: true, Stream: false},
 	"handleVerifyMigrationAgent":               {Method: "POST", Path: "/api/v1/migration/agent/sessions/{id}/verify", HasBody: true, Stream: false},
 	"handleVerifyProxyIntegration":             {Method: "POST", Path: "/api/v1/system/proxy-integration/verify", HasBody: true, Stream: false},
+	"handleVerifyRestore":                      {Method: "POST", Path: "/api/v1/databases/{name}/restores/{restoreId}/verify", HasBody: true, Stream: false},
 	"handleVerifyVolumeBackup":                 {Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/verify", HasBody: true, Stream: false},
 	"handleVitalsBeacon":                       {Method: "POST", Path: "/api/v1/vitals/{app}", HasBody: true, Stream: false},
 	"handleVitalsSnippet":                      {Method: "GET", Path: "/api/v1/vitals/snippet.js", HasBody: false, Stream: false},

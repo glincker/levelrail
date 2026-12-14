@@ -70,3 +70,15 @@ type RestoreVerificationResource struct {
 func (c *Client) GetRestoreVerification(ctx context.Context, name, restoreID string) (RestoreVerificationResource, error) {
 	return getJSON[RestoreVerificationResource](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/restores/"+PathEscape(restoreID)+"/verification")
 }
+
+// RestoreVerifyAccepted mirrors internal/api's restoreVerifyAccepted.
+type RestoreVerifyAccepted struct {
+	RestoreID string `json:"restore_id"`
+}
+
+// VerifyRestore calls POST /api/v1/databases/{name}/restores/{restoreId}/verify.
+func (c *Client) VerifyRestore(ctx context.Context, name, restoreID string) (RestoreVerifyAccepted, error) {
+	var out RestoreVerifyAccepted
+	err := c.do(ctx, http.MethodPost, "/api/v1/databases/"+PathEscape(name)+"/restores/"+PathEscape(restoreID)+"/verify", nil, &out)
+	return out, err
+}

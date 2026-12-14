@@ -101,6 +101,7 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/databases/{name}/restore", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleTriggerRestore))
 	mux.HandleFunc("GET /api/v1/databases/{name}/restores", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListRestoreHistory))
 	mux.HandleFunc("GET /api/v1/databases/{name}/restores/{restoreId}/verification", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetRestoreVerification))
+	mux.HandleFunc("POST /api/v1/databases/{name}/restores/{restoreId}/verify", rt.requireAbilityForResource(AbilityWrite, databaseResourceFromPath, rt.handleVerifyRestore))
 
 	// Point-in-time restore (pitr.go): enabling/disabling PITR is
 	// AbilityWriteSensitive, the same tier creating a backup target or

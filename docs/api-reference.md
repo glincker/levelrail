@@ -1810,6 +1810,7 @@ Endpoints for:
 | POST | /api/v1/backups/protect | AbilityDeploy | handleApplyBackupProtect |
 | GET | /api/v1/backups/posture | AbilityRead | handleBackupPosture |
 | GET | /api/v1/databases/{name}/restores/{restoreId}/verification | AbilityRead | handleGetRestoreVerification |
+| POST | /api/v1/databases/{name}/restores/{restoreId}/verify | AbilityWrite | handleVerifyRestore |
 
 ## App Volume Backups / Restore
 

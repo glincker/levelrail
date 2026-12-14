@@ -1341,6 +1341,7 @@ export const operations = {
   handleStartDatabaseRestoreTest: ["POST","/api/v1/databases/{name}/restore-test",1,0],
   handleListRestoreHistory: ["GET","/api/v1/databases/{name}/restores",0,0],
   handleGetRestoreVerification: ["GET","/api/v1/databases/{name}/restores/{restoreId}/verification",0,0],
+  handleVerifyRestore: ["POST","/api/v1/databases/{name}/restores/{restoreId}/verify",1,0],
   handleListDatabaseSavedQueries: ["GET","/api/v1/databases/{name}/saved-queries",0,0],
   handleSaveDatabaseQuery: ["POST","/api/v1/databases/{name}/saved-queries",1,0],
   handleDeleteDatabaseSavedQuery: ["DELETE","/api/v1/databases/{name}/saved-queries/{id}",0,0],

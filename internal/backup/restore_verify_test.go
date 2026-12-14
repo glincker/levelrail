@@ -41,3 +41,26 @@ func TestParseProbeOutput(t *testing.T) {
 		t.Error("garbage output parsed")
 	}
 }
+
+func TestReverifyGuardAdmitsOneRunPerRestore(t *testing.T) {
+	t.Parallel()
+	var g reverifyGuard
+	release, ok := g.tryAcquire("rsh_1")
+	if !ok {
+		t.Fatal("first acquire refused")
+	}
+	if _, ok := g.tryAcquire("rsh_1"); ok {
+		t.Fatal("second acquire of the same restore admitted")
+	}
+	if rel2, ok := g.tryAcquire("rsh_2"); !ok {
+		t.Fatal("another restore refused")
+	} else {
+		rel2()
+	}
+	release()
+	if rel, ok := g.tryAcquire("rsh_1"); !ok {
+		t.Fatal("acquire after release refused")
+	} else {
+		rel()
+	}
+}

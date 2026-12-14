@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2915 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2916 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -950,6 +950,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/databases/{name}/restore-as-new", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleCloneRestore", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/restores", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handleListRestoreHistory", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/restores/{restoreId}/verification", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handleGetRestoreVerification", Description: "Returns the verification report of one restore run, covering checksum state, table probe, duration and verdict."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/restores/{restoreId}/verify", Ability: "AbilityWrite", Group: "Database Backups / Restore / Clone Restore", Handler: "handleVerifyRestore", Description: "Re-runs the verification of a finished database restore and replaces its report."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/start", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleStartDatabase", Description: "Starts a stopped database."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/stop", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleStopDatabase", Description: "Stop/start, per database (database_stop_start.go). AbilityWriteSensitive, same tier public-access above uses: taking a database offline (and, on start, back online) is real operational impact, not an ordinary desired-state edit."},
 	{Method: "GET", Path: "/api/v1/database-engines", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleListDatabaseEngines", Description: "Databases CRUD. No PUT: engine, version and name never change in place (that is a migration). The engine registry list sits first since it is not scoped to one database."},

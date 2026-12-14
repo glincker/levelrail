@@ -63,6 +63,8 @@ type RestoreRunner struct {
 	Nodes VolumeNodeFunc
 	// volumeRestores admits one volume restore per app, so one cannot restart the app under another.
 	volumeRestores volumeLockSet
+	// reverify admits one on-demand verification per restore.
+	reverify reverifyGuard
 	// Identities decrypt sealed volume backups; empty is valid for raw ones.
 	Identities []age.Identity
 	// Prober and ProbeTimeout feed the post-restore verification report; nil Prober skips the row probe.

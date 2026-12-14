@@ -2908,6 +2908,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleVerifyEvidencePack": Operation("POST", "/api/v1/compliance/evidence-packs/{id}/verify", True, False),
     "handleVerifyMigrationAgent": Operation("POST", "/api/v1/migration/agent/sessions/{id}/verify", True, False),
     "handleVerifyProxyIntegration": Operation("POST", "/api/v1/system/proxy-integration/verify", True, False),
+    "handleVerifyRestore": Operation("POST", "/api/v1/databases/{name}/restores/{restoreId}/verify", True, False),
     "handleVerifyVolumeBackup": Operation("POST", "/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/verify", True, False),
     "handleVitalsBeacon": Operation("POST", "/api/v1/vitals/{app}", True, False),
     "handleVitalsSnippet": Operation("GET", "/api/v1/vitals/snippet.js", False, False),

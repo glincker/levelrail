@@ -768,6 +768,7 @@ var DispatchedVerbs = []string{
 	"restore-report",
 	"restore-schedule",
 	"restore-test",
+	"restore-verify",
 	"restores",
 	"restrict",
 	"results",

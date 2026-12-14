@@ -7,6 +7,7 @@ import (
 	"io"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -24,6 +25,47 @@ type checksumMismatchError struct{ msg string }
 
 func (e *checksumMismatchError) Error() string        { return e.msg }
 func (e *checksumMismatchError) Is(target error) bool { return target == errChecksumMismatch }
+
+// ErrReverifyBusy means a verification of this restore is already running.
+var ErrReverifyBusy = errors.New("backup: a verification of this restore is already running")
+
+// reverifyGuard admits one on-demand verification per restore at a time.
+type reverifyGuard struct {
+	mu      sync.Mutex
+	running map[string]struct{}
+}
+
+func (g *reverifyGuard) tryAcquire(id string) (release func(), ok bool) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if _, busy := g.running[id]; busy {
+		return nil, false
+	}
+	if g.running == nil {
+		g.running = map[string]struct{}{}
+	}
+	g.running[id] = struct{}{}
+	return func() {
+		g.mu.Lock()
+		delete(g.running, id)
+		g.mu.Unlock()
+	}, true
+}
+
+// StartReverify re-runs the probe for a finished database restore in the background.
+// It returns ErrReverifyBusy at once when one is already running for historyID.
+func (r *RestoreRunner) StartReverify(ctx context.Context, historyID, engine, containerName, backupID string) error {
+	release, ok := r.reverify.tryAcquire(historyID)
+	if !ok {
+		return ErrReverifyBusy
+	}
+	ctx = context.WithoutCancel(ctx)
+	go func() {
+		defer release()
+		r.recordVerification(ctx, historyID, engine, containerName, backupID, r.now(), nil)
+	}()
+	return nil
+}
 
 // ProbeResult is what a restored database reports about itself.
 type ProbeResult struct {
