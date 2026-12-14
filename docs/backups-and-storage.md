@@ -15,27 +15,46 @@ This guide covers three related resources:
 
 All three share one pattern: an external system that needs a working credential, which you test on demand instead of finding out it is broken mid-deploy or mid-backup. For the database side of backups (restore, point-in-time recovery, verification), see [Managing databases](/managing-databases). For backing up the control plane itself, see [Control plane backup](/control-plane-backup) and [Disaster recovery](/disaster-recovery).
 
+## Prerequisites
+
+- A control plane with a master key. Every write endpoint on this page returns `501` if none is configured, because no resource here can hold a working credential without one.
+- Storage credentials for an S3-compatible bucket: an access key ID, a secret access key, and the bucket name. `r2` and `custom` targets also need `--endpoint`. A `local` target needs no credentials, but it does not protect you if the server is lost.
+- Know what is backed up: managed databases and app volumes. Each one references a backup target by ID, and each backup is a history row you can list, verify and restore.
+- The `levelrail-cli` session signed in to your control plane (`levelrail-cli auth login`).
+
 ## First backup in 5 minutes
 
 This path needs no bucket: a `local` target stores backups on the server itself. It proves the steps work but does not protect you if the server is lost. Finish with step 5.
 
-1. Back up `master.key`. Every stored secret is encrypted with it, and nothing can recover it. Copy `/var/lib/levelrail-data/master.key` (or `<data dir>/master.key`) to a password manager or other storage off the server.
+<Steps>
+<Step title="Back up master.key">
 
-2. Take a snapshot of the control plane database:
+Every stored secret is encrypted with it, and nothing can recover it. Copy `/var/lib/levelrail-data/master.key` (or `<data dir>/master.key`) to a password manager or other storage off the server.
+
+</Step>
+<Step title="Snapshot the control plane database">
+
+Take a snapshot of the control plane database:
 
    ```bash
    levelrail-cli control-plane-backups create
    levelrail-cli control-plane-backups list
    ```
 
-3. Add a local target and note its ID:
+</Step>
+<Step title="Add a local target">
+
+Add a local target and note its ID:
 
    ```bash
    levelrail-cli backup-targets create --name nightly --provider local --path nightly
    levelrail-cli backup-targets list
    ```
 
-4. If you have a database, back it up now and check the result:
+</Step>
+<Step title="Back up a database and check the result">
+
+If you have a database, back it up now and check the result:
 
    ```bash
    levelrail-cli backups trigger <database> --target <backup-target-id>
@@ -44,7 +63,13 @@ This path needs no bucket: a `local` target stores backups on the server itself.
 
    The status column reads `succeeded` when it is done. Add `--label TEXT` to `backups trigger` to name a manual backup (shown in the `LABEL` column). To run it nightly, see [Schedules](#schedules).
 
-5. Before you rely on it, follow the [Quick start](#quick-start) below with a Cloudflare R2 or S3 bucket and point your schedules at that target.
+</Step>
+<Step title="Move to an off-server target">
+
+Before you rely on it, follow the [Quick start](#quick-start) below with a Cloudflare R2 or S3 bucket and point your schedules at that target.
+
+</Step>
+</Steps>
 
 The control plane snapshot also sits on the server's disk. For a copy that survives losing the machine, see [Control plane backup](/control-plane-backup) and [Disaster recovery](/disaster-recovery).
 
@@ -721,9 +746,24 @@ Alert rules, including `backup_missing`.
 Deploy apps that use registry credentials.
 
 </Card>
+<Card title="Control plane backup" href="/control-plane-backup">
+
+The off-box copy of the control plane and how to restore it.
+
+</Card>
+<Card title="Disaster recovery" href="/disaster-recovery">
+
+Disaster recovery for the control plane.
+
+</Card>
+<Card title="Prove your backups work" href="/prove-your-backups-work">
+
+Restore drills, verification and the checks that back them up.
+
+</Card>
+<Card title="Go live on your domain" href="/go-live">
+
+Take your app live on your own domain.
+
+</Card>
 </CardGroup>
-
-## Next step
-
-1. [Control plane backup](/control-plane-backup): the off-box copy and restore.
-2. [Go live on your domain](/go-live).
