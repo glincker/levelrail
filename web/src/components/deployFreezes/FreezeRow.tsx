@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -35,7 +36,7 @@ export function FreezeRow({
 
   const when =
     freeze.kind === 'once'
-      ? `${new Date(freeze.starts_at ?? '').toLocaleString()} - ${new Date(freeze.ends_at ?? '').toLocaleString()}`
+      ? `${formatDateTime(freeze.starts_at)} - ${formatDateTime(freeze.ends_at)}`
       : t('weeklySummary', {
           days: (freeze.weekdays ?? [])
             .map((d) => t(WEEKDAY_KEYS[d] ?? WEEKDAY_KEYS[0]))

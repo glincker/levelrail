@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { LoaderGlassIcon } from '@thesvg/ui-react'
@@ -29,10 +30,7 @@ const SUMMARY_VARIANT: Record<TlsSummaryKind, BadgeVariant> = {
 }
 
 function formatClock(iso: string): string {
-  return new Date(iso).toLocaleTimeString(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  return formatTime(iso, { hour: '2-digit', minute: '2-digit' })
 }
 
 // The single pill for a domain behind a proxy: certificate ready, waiting,
@@ -51,11 +49,7 @@ export function ProxyStateBadge({ row }: { row: ProxyDomain }) {
 }
 
 function formatCertDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+  return formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export function ProxyCertificateLine({ row }: { row: ProxyDomain }) {

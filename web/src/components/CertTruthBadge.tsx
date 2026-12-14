@@ -1,13 +1,11 @@
+import { formatDate } from '../lib/formatDate'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { certTruth } from '../lib/certTruth'
 import type { CertificateStatus } from '../queries/certificates'
 
 function dateOf(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-  })
+  return formatDate(iso, { month: 'short', day: 'numeric' })
 }
 
 /** CertTruthBadge says which certificate a domain serves, how long it has and how the last renewal went. */

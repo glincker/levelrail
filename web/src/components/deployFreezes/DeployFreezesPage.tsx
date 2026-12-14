@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SnowflakeGlassIcon } from '@thesvg/ui-react'
@@ -42,7 +43,7 @@ export function DeployFreezesPage() {
         >
           {active.data.until
             ? t('activeUntil', {
-                until: new Date(active.data.until).toLocaleString(),
+                until: formatDateTime(active.data.until),
               })
             : null}{' '}
           {active.data.freeze?.reason ?? ''}

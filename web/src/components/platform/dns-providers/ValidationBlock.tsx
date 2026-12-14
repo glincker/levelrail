@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -67,7 +68,7 @@ export function ValidationBlock({ v }: Readonly<{ v: DnsValidation }>) {
       {expires !== null && !Number.isNaN(expires) ? (
         <p className="text-xs text-muted-foreground">
           {expires <= now ? t('validation.expired') : t('validation.expires')}:{' '}
-          {new Date(expires).toLocaleString()}
+          {formatDateTime(expires)}
         </p>
       ) : null}
     </section>

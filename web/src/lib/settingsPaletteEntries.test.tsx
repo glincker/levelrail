@@ -40,6 +40,7 @@ const NOT_NAV_PAGES: Record<string, string> = {
   // Integrations hub lives at /integrations, this route only redirects there.
   integrations: 'redirects to /integrations',
   'import-platform': 'redirects to /migrate',
+  cloudflare: 'redirects to /hubs/cloudflare',
 }
 
 const allItems = settingsNavSections.flatMap((s) =>

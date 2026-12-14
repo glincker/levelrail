@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
 import { RotateCwGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -94,7 +95,7 @@ export function WebhookAttempts({
                 {t('duration', { ms: a.duration_ms })}
               </span>
               <span className="text-muted-foreground">
-                {new Date(a.created_at).toLocaleString()}
+                {formatDateTime(a.created_at)}
               </span>
               {a.error ? (
                 <span className="min-w-0 break-words text-destructive">
