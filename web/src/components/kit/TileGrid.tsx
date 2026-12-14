@@ -95,7 +95,7 @@ export function Tile({
       data-testid="tile"
       data-size={size}
       className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-xl bg-card p-(--glinr-card-pad) text-sm text-card-foreground shadow-card ring-1 ring-foreground/10 motion-safe:transition-[transform,box-shadow] motion-safe:hover:-translate-y-px motion-safe:hover:shadow-raised',
+        'flex min-w-0 flex-col gap-3 rounded-xl bg-card p-(--glinr-card-pad) text-sm text-card-foreground shadow-card ring-1 ring-foreground/10 motion-safe:transition-shadow motion-safe:hover:shadow-raised',
         animate && 'kit-tile-enter',
         TILE_SPAN[size],
         TILE_ROWS[rows],

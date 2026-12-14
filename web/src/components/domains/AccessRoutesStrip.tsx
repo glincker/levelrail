@@ -8,18 +8,21 @@ import type {
 } from '../../queries/accessSetup'
 import { BrandIcon } from '../BrandIcon'
 import { AccessPathLine } from './AccessPathLine'
+import './accessStrip.css'
 
 type State = AccessOption['state']
 
 const TINT: Record<State, string> = {
-  ready: 'from-tone-success-soft/80 to-card',
-  incomplete: 'from-tone-warning-soft/80 to-card',
-  not_set_up: 'from-muted/70 to-card',
+  ready: 'ars-ready',
+  incomplete: 'ars-incomplete',
+  not_set_up: 'ars-idle',
 }
 
-const LENS = 'bg-tone-success-soft'
-
-const Z = ['z-1', 'z-2', 'z-3']
+const MARK: Record<State, string> = {
+  ready: 'ars-mark-ready',
+  incomplete: 'ars-mark-incomplete',
+  not_set_up: 'ars-mark-idle',
+}
 
 function ModeIcon({ mode }: { mode: AccessMode }) {
   if (mode === 'tunnel') {
@@ -31,18 +34,7 @@ function ModeIcon({ mode }: { mode: AccessMode }) {
 
 // Shape plus word, so the state never relies on colour alone.
 function StateMark({ state }: { state: State }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        'size-2 shrink-0',
-        state === 'ready' && 'rounded-full bg-tone-success',
-        state === 'incomplete' && 'rotate-45 rounded-xs bg-tone-warning',
-        state === 'not_set_up' &&
-          'rounded-full ring-1 ring-muted-foreground ring-inset',
-      )}
-    />
-  )
+  return <span aria-hidden="true" className={MARK[state]} />
 }
 
 function detailOf(o: AccessOption): string {
@@ -64,7 +56,7 @@ export interface AccessRoutesStripProps {
   onAdd: () => void
 }
 
-// Three overlapping route panels and the path traffic takes into the server.
+// Three equal route cards and the path traffic takes into the server.
 export default function AccessRoutesStrip({
   setup,
   values,
@@ -80,17 +72,13 @@ export default function AccessRoutesStrip({
     (o) => o.mode === 'tunnel' && o.state === 'ready',
   )
   return (
-    <div className="space-y-3">
-      <ul
-        aria-label={t('strip.label')}
-        className="group/strip flex flex-col max-[719px]:gap-0 min-[720px]:flex-row"
-      >
-        {setup.options.map((o, i) => {
-          const prev = setup.options[i - 1]
-          const lens = prev?.state === 'ready' && o.state === 'ready'
+    <div className="ars-surface">
+      <ul aria-label={t('strip.label')} className="ars-list">
+        {setup.options.map((o) => {
           const selected = viewing === o.mode
           const detail =
             o.mode === 'ip' && addressProblem ? t('mode.ip.check') : detailOf(o)
+          const detailText = detail || t(`mode.${o.mode}.help`)
           const action =
             isRoot && o.state !== 'ready'
               ? o.mode === 'domain'
@@ -107,28 +95,9 @@ export default function AccessRoutesStrip({
           return (
             <li
               key={o.mode}
-              className={cn(
-                'group/panel relative min-w-0 rounded-lg bg-linear-to-br shadow-sm ring-1 ring-foreground/10 ring-inset',
-                'shadow-[inset_0_1px_0_oklch(1_0_0/0.14)]',
-                'transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.34,1.4,0.64,1)]',
-                'motion-reduce:transition-none motion-reduce:hover:transform-none',
-                'hover:z-10 hover:-translate-y-0.5 hover:scale-[1.02] focus-within:z-10 focus-within:-translate-y-0.5 focus-within:scale-[1.02]',
-                'group-hover/strip:not-hover:opacity-80',
-                TINT[o.state],
-                Z[i],
-                i > 0 && 'max-[719px]:-mt-4 min-[720px]:-ml-7',
-                'min-[720px]:flex-1',
-              )}
+              data-active={o.mode === setup.mode}
+              className={cn('ars-card', TINT[o.state])}
             >
-              {lens ? (
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'pointer-events-none absolute inset-y-3 left-0 hidden w-7 rounded-full opacity-90 blur-[2px] min-[720px]:block',
-                    LENS,
-                  )}
-                />
-              ) : null}
               <button
                 type="button"
                 aria-pressed={selected}
@@ -136,65 +105,44 @@ export default function AccessRoutesStrip({
                 onClick={() => {
                   onSelect(o.mode)
                 }}
-                className={cn(
-                  'block w-full min-w-0 rounded-lg p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-state-accent',
-                  i > 0 && 'min-[720px]:pl-10',
-                  i < setup.options.length - 1 && 'min-[720px]:pr-9',
-                  selected && 'bg-foreground/5',
-                )}
+                className="ars-main"
               >
-                <span className="flex items-center gap-2 text-sm font-medium">
+                <span className="ars-head">
                   <ModeIcon mode={o.mode} />
-                  <span className="min-w-0 flex-1 truncate">
-                    {t(`mode.${o.mode}.name`)}
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1.5 text-xs font-normal text-muted-foreground">
+                  <span className="ars-name">{t(`mode.${o.mode}.name`)}</span>
+                  <span className="ars-chip">
                     <StateMark state={o.state} />
                     {t(`state.${o.state}`)}
                   </span>
                 </span>
                 <span
                   className={cn(
-                    'mt-1.5 block truncate text-xs text-muted-foreground',
+                    'ars-line ars-value',
                     o.mode === 'ip' && 'font-mono',
-                    action && 'min-[720px]:pr-24',
                   )}
                 >
                   {values[o.mode]}
                   {o.mode === setup.mode ? (
-                    <span className="ml-2 text-foreground">
+                    <span className="ml-2 text-muted-foreground">
                       {t(`inUse.${setup.mode_source}`)}
                     </span>
                   ) : null}
                 </span>
-                <span
-                  className={cn(
-                    'grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 motion-reduce:transition-none',
-                    'group-focus-within/panel:grid-rows-[1fr] group-hover/panel:grid-rows-[1fr]',
-                    selected && 'grid-rows-[1fr]',
-                  )}
-                >
-                  <span className="overflow-hidden">
-                    <span
-                      className={cn(
-                        'mt-1.5 block text-xs break-words text-muted-foreground',
-                        action && 'pr-24',
-                      )}
-                    >
-                      {detail || t(`mode.${o.mode}.help`)}
-                    </span>
-                  </span>
+                <span className="ars-line" title={detailText}>
+                  {detailText}
                 </span>
               </button>
-              {action ? (
-                <button
-                  type="button"
-                  onClick={action.run}
-                  className="absolute right-2.5 bottom-2.5 rounded-md px-2 py-1 text-xs font-medium text-state-accent underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-state-accent"
-                >
-                  {action.label}
-                </button>
-              ) : null}
+              <span className="ars-foot">
+                {action ? (
+                  <button
+                    type="button"
+                    onClick={action.run}
+                    className="ars-action"
+                  >
+                    {action.label}
+                  </button>
+                ) : null}
+              </span>
             </li>
           )
         })}

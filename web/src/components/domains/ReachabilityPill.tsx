@@ -18,7 +18,7 @@ export function ReachabilityPill({
     <Link
       to="/settings/system-status"
       aria-label={`${ok ? t('reachability.pillOk') : t('reachability.pillWarn')}. ${t('reachability.openChecklist')}`}
-      className="flex items-center gap-1.5 rounded-md text-xs font-medium text-foreground outline-none hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex items-center gap-1.5 rounded-full px-2 py-0.5 text-foreground ring-1 ring-foreground/10 outline-none ring-inset hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span
         aria-hidden="true"

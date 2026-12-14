@@ -6,6 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { cn } from '@/lib/utils'
 import { HelpLink } from '@/components/HelpLink'
 
 export interface InfoTipProps {
@@ -15,6 +16,8 @@ export interface InfoTipProps {
   /** Docs path passed straight through to HelpLink; renders nothing if it resolves to neither a bundled page nor a configured docs URL. */
   helpPath?: string
   helpLabel?: string
+  /** Small neutral help glyph for dense headers. */
+  compact?: boolean
 }
 
 // Opens on hover, focus or click; Escape closes it (the popover handles
@@ -25,6 +28,7 @@ export function InfoTip({
   side = 'top',
   helpPath,
   helpLabel,
+  compact = false,
 }: InfoTipProps) {
   const { t } = useTranslation('appPages', { useSuspense: false })
   const [open, setOpen] = useState(false)
@@ -63,9 +67,15 @@ export function InfoTip({
           pointer.current = false
           closed.current = false
         }}
-        className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+        className={cn(
+          'inline-flex shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60',
+          compact ? 'size-4' : 'size-5',
+        )}
       >
-        <InfoGlassIcon className="size-5 text-tone-info" aria-hidden="true" />
+        <InfoGlassIcon
+          className={cn(compact ? 'size-3.5' : 'size-5 text-tone-info')}
+          aria-hidden="true"
+        />
       </PopoverTrigger>
       <PopoverContent
         scrim={false}

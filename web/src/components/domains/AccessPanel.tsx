@@ -39,15 +39,15 @@ function HeaderStatus({ onAdd }: { onAdd: () => void }) {
   const { data: parked = [] } = useParkedDomains()
   return (
     <>
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span className="flex items-center gap-1 text-xs text-muted-foreground">
         {t('statusBar.httpsLabel')}
-        <InfoTip label={t('statusBar.httpsLabel')}>
+        <InfoTip compact label={t('statusBar.httpsLabel')}>
           {t('statusBar.httpsTip')}
         </InfoTip>
         {httpsOff === undefined ? (
           <span>{t('statusBar.unknown')}</span>
         ) : (
-          <span className="flex items-center gap-1.5 text-foreground">
+          <span className="flex items-center gap-1.5 rounded-full px-2 py-0.5 text-foreground ring-1 ring-foreground/10 ring-inset">
             <span
               aria-hidden="true"
               className={cn(
@@ -61,9 +61,9 @@ function HeaderStatus({ onAdd }: { onAdd: () => void }) {
           </span>
         )}
       </span>
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span className="flex items-center gap-1 text-xs text-muted-foreground">
         {t('statusBar.portsLabel')}
-        <InfoTip label={t('statusBar.portsLabel')}>
+        <InfoTip compact label={t('statusBar.portsLabel')}>
           {t('statusBar.portsTip')}
         </InfoTip>
         <ReachabilityPill fallback={<span>{t('statusBar.unknown')}</span>} />

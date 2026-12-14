@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ArrowLeftRightGlassIcon, DownloadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import {
@@ -64,25 +65,29 @@ export function DomainTools({ domains, apps }: Props) {
     <>
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={exp.isPending ? t('exporting') : t('export')}
+        title={exp.isPending ? t('exporting') : t('export')}
         disabled={exp.isPending}
         onClick={() => {
           exp.mutate()
         }}
       >
-        {exp.isPending ? t('exporting') : t('export')}
+        <DownloadGlassIcon size="1.4em" aria-hidden="true" />
       </Button>
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={t('move')}
+        title={t('move')}
         disabled={movable.length === 0}
         onClick={() => {
           change(true)
         }}
       >
-        {t('move')}
+        <ArrowLeftRightGlassIcon size="1.4em" aria-hidden="true" />
       </Button>
       {exp.isError ? (
         <span role="alert" className="text-xs text-destructive">
