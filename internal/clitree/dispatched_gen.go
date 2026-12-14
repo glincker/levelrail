@@ -351,6 +351,7 @@ var DispatchedVerbs = []string{
 	"exclude",
 	"exec",
 	"exec-access",
+	"expiring",
 	"expiry",
 	"explain",
 	"explore",

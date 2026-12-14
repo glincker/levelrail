@@ -1411,6 +1411,8 @@ export function createResources(op: Bind) {
       setSecret: op("handleSetSecret"),
       /** Set Secret Build Time Requires `write:sensitive`. POST /api/v1/apps/{name}/secrets/{key}/build-time */
       setSecretBuildTime: op("handleSetSecretBuildTime"),
+      /** Sets or clears the optional expiry date of one app secret. Requires `write`. PUT /api/v1/apps/{name}/secrets/{key}/expiry */
+      setSecretExpiry: op("handleSetSecretExpiry"),
       /** Set Secret Lock Requires `write:sensitive`. POST /api/v1/apps/{name}/secrets/{key}/lock */
       setSecretLock: op("handleSetSecretLock"),
       /** Set Secret Rotation Requires `write:sensitive`. PUT /api/v1/apps/{name}/secrets/{key}/rotation */

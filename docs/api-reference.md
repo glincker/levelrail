@@ -1029,6 +1029,7 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/git-source/deploy | AbilityDeploy | handleGitSourceDeploy |
 | POST | /api/v1/apps/{name}/previews | AbilityDeploy | handleCreatePreviewFromImage |
 | GET | /api/v1/apps/{name}/git-source/decisions | AbilityRead | handleListGitPushDecisions |
+| PUT | /api/v1/apps/{name}/secrets/{key}/expiry | AbilityWrite | handleSetSecretExpiry |
 
 ## Telemetry
 
@@ -3097,6 +3098,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/start-order | AbilityRoot | handleGetStartOrder |
 | GET | /api/v1/fleet-audit | AbilityRead | handleGetFleetAudit |
 | GET | /api/v1/costs/export | AbilityRead | handleCostExport |
+| GET | /api/v1/secrets/expiring | AbilityRoot | handleListExpiringSecrets |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -31,6 +32,8 @@ func runAppsSecrets(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runAppsSecretsSet(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "delete":
 		return runAppsSecretsDelete(prog, args[1:], stdout, stderr, lookupEnv)
+	case "expiry":
+		return runAppsSecretsExpiry(prog, args[1:], stdout, stderr, lookupEnv)
 	case "lock":
 		return runAppsSecretsLock(prog, args[1:], stdout, stderr, lookupEnv)
 	case "build-time":
@@ -56,6 +59,7 @@ func appsSecretsUsage(prog string) string {
   %[1]s apps secrets delete <name> <key> [--force] [flags]         delete a secret's value and stop injecting it
   %[1]s apps secrets lock <name> <key> --locked=true|false [flags]  toggle a secret's overwrite guard
   %[1]s apps secrets build-time <name> <key> --enabled=true|false [flags]  allow or deny a secret in app.yaml build.secrets
+  %[1]s apps secrets expiry <name> <key> --expires D|--clear [flags]  set or clear a secret's expiry date
   %[1]s apps secrets rotation <list|due|set|remove|rotate> ...      scheduled rotation policies
   %[1]s apps secrets leaks <name> [--all] [--dismiss ID] [flags]    list secrets seen in the app's own logs
 
@@ -110,6 +114,8 @@ func runAppsSecretsSet(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.StringVar(&broker.Header, "header", "Authorization", "with --broker: header the proxy sets")
 	fs.StringVar(&broker.ValuePrefix, "prefix", "", "with --broker: text put before the secret in the header, such as \"Bearer \"")
 	fs.StringVar(&broker.BaseURLEnv, "base-url-env", "", "with --broker: env var that receives the proxy base URL")
+	var expires string
+	fs.StringVar(&expires, "expires", "", "optional expiry for a single key as a date (2026-12-31), RFC3339 time or duration (90d, 12w)")
 	retry := bindEnvRetryFlags(fs, lookupEnv)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps secrets set <name> <key> <value> [--build-time] [flags]\n  %s apps secrets set <name> <key> <value> --broker <route> --upstream <url> [flags]\n  %s apps secrets set <name> --env-file <path> [--build-time] [flags]\n\nSets (or rotates) one secret's encrypted value, or every key in a\n.env-format file as its own secret. Values are never printed back.\n--build-time also allows app.yaml build.secrets to mount the secret.\n--broker keeps the key in a credential broker: <key> gets a placeholder.\nWith --broker a value of - is read from stdin, keeping it out of shell history.\nA stale env version caused only by other keys is retried (--retries, --no-retry, env LEVELRAIL_ENV_RETRIES).\n\nFlags:\n", prog, prog, prog)
@@ -129,6 +135,18 @@ func runAppsSecretsSet(prog string, args []string, stdout, stderr io.Writer, loo
 	if brokered && (broker.Name == "" || broker.Upstream == "" || buildTime || envFile != "") {
 		_, _ = fmt.Fprintf(stderr, "%s: apps secrets set --broker needs --upstream and cannot be combined with --build-time or --env-file\n", prog)
 		return exitUsage
+	}
+	expiresAt := ""
+	if expires != "" {
+		if envFile != "" || brokered {
+			_, _ = fmt.Fprintf(stderr, "%s: apps secrets set --expires applies to a single key and cannot be combined with --env-file or --broker\n", prog)
+			return exitUsage
+		}
+		v, err := parseExpiresFlag(expires, time.Now())
+		if err != nil {
+			return reportError(stdout, stderr, false, newValidationError("%s", err.Error()))
+		}
+		expiresAt = v
 	}
 	if envFile != "" {
 		rest, ok := requireArgs(fs, stderr, prog, "apps secrets set", "an app name", 1)
@@ -164,6 +182,11 @@ func runAppsSecretsSet(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, false, fmt.Errorf("set secret %q for app %q: %w", key, name, err))
 	}
 	printSecretSet(stdout, key, name, replaced)
+	if expiresAt != "" {
+		if err := client.SetSecretExpiry(context.Background(), name, key, expiresAt); err != nil {
+			return reportError(stdout, stderr, false, fmt.Errorf("secret %q was set but its expiry failed: %w", key, err))
+		}
+	}
 	return afterConfigWrite(context.Background(), client, prog, name, apply, stdout, stderr)
 }
 

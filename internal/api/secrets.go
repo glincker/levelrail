@@ -255,6 +255,8 @@ type secretKeyResource struct {
 	// letting a UI show a secret's age and flag it as due for rotation.
 	UpdatedAt string `json:"updated_at"`
 	Stale     bool   `json:"stale"`
+	// ExpiresAt is the optional expiry date (RFC3339), omitted when none.
+	ExpiresAt string `json:"expires_at,omitempty"`
 }
 
 // handleListSecrets handles GET /api/v1/apps/{name}/secrets: every known
@@ -298,6 +300,9 @@ func (rt *Router) handleListSecrets(w http.ResponseWriter, r *http.Request) {
 			BuildTime: k.BuildTime,
 			UpdatedAt: k.UpdatedAt.UTC().Format(time.RFC3339),
 			Stale:     rt.secretIsStale(k.UpdatedAt),
+		}
+		if k.ExpiresAt != nil {
+			out[i].ExpiresAt = k.ExpiresAt.UTC().Format(time.RFC3339)
 		}
 	}
 	writeJSON(w, http.StatusOK, out)

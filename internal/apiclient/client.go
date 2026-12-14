@@ -5649,3 +5649,37 @@ func (c *Client) WakeNode(ctx context.Context, id string) (NodeWakeResource, err
 	err := c.do(ctx, http.MethodPost, nodePath(id)+"/wake", nil, &out)
 	return out, err
 }
+
+// SetSecretExpiry calls PUT /api/v1/apps/{name}/secrets/{key}/expiry; an empty value clears it.
+func (c *Client) SetSecretExpiry(ctx context.Context, name, key, expiresAt string) error {
+	body := struct {
+		ExpiresAt string `json:"expires_at"`
+	}{expiresAt}
+	return c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/secrets/"+PathEscape(key)+"/expiry", body, nil)
+}
+
+// ExpiringSecretResource is one secret near its expiry date: names and dates only.
+type ExpiringSecretResource struct {
+	App       string `json:"app"`
+	Key       string `json:"key"`
+	ExpiresAt string `json:"expires_at"`
+	DaysLeft  int    `json:"days_left"`
+	Expired   bool   `json:"expired"`
+}
+
+// ExpiringSecretsResponse is the response of GET /api/v1/secrets/expiring.
+type ExpiringSecretsResponse struct {
+	WarnDays int                      `json:"warn_days"`
+	Items    []ExpiringSecretResource `json:"items"`
+}
+
+// ExpiringSecrets calls GET /api/v1/secrets/expiring; days 0 uses the server setting.
+func (c *Client) ExpiringSecrets(ctx context.Context, days int) (ExpiringSecretsResponse, error) {
+	path := "/api/v1/secrets/expiring"
+	if days > 0 {
+		path += "?days=" + strconv.Itoa(days)
+	}
+	var out ExpiringSecretsResponse
+	err := c.do(ctx, http.MethodGet, path, nil, &out)
+	return out, err
+}

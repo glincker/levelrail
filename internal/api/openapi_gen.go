@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2868 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2870 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2299,6 +2299,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/search/suggest", Ability: "AbilityRead", Group: "Other", Handler: "handleSearchSuggest", Description: ""},
 	{Method: "POST", Path: "/api/v1/search/usage", Ability: "AbilityWrite", Group: "Other", Handler: "handleSearchUsage", Description: ""},
 	{Method: "GET", Path: "/api/v1/secret-rotation", Ability: "AbilityRoot", Group: "Other", Handler: "handleListAllSecretRotation", Description: ""},
+	{Method: "GET", Path: "/api/v1/secrets/expiring", Ability: "AbilityRoot", Group: "Other", Handler: "handleListExpiringSecrets", Description: "Lists app secrets expiring within the warning window, names and dates only."},
 	{Method: "GET", Path: "/api/v1/secrets/stale", Ability: "AbilityRoot", Group: "Other", Handler: "handleStaleSecrets", Description: "GET stale secrets across apps and shared scopes: names and set times, never values, AbilityRoot."},
 	{Method: "OPTIONS", Path: "/api/v1/sentry/api/{project}/envelope/", Ability: "Public", Group: "Other", Handler: "handleSentryPreflight", Description: "Answers the browser SDK's CORS preflight."},
 	{Method: "POST", Path: "/api/v1/sentry/api/{project}/envelope/", Ability: "Public", Group: "Other", Handler: "handleSentryEnvelope", Description: ""},
@@ -2630,6 +2631,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/secrets/{key}", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleDeleteSecret", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/secrets/{key}", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleSetSecret", Description: "Secrets. Set-only: there is deliberately no GET, returning a value (even to its own owner over an authenticated session) is exactly the kind of exposure envelope encryption exists to avoid."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/secrets/{key}/build-time", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleSetSecretBuildTime", Description: ""},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/secrets/{key}/expiry", Ability: "AbilityWrite", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleSetSecretExpiry", Description: "Sets or clears the optional expiry date of one app secret."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/secrets/{key}/lock", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleSetSecretLock", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/secrets/{key}/reveal", Ability: "AbilityReadSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleRevealSecret", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/secrets/{key}/rotate", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleRotateSecretValue", Description: ""},

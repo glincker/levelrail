@@ -224,6 +224,7 @@ func (rt *Router) registerResourceLabelRoutes(mux *http.ServeMux) {
 	}
 	rt.registerResourceNotesRoutes(mux)
 	rt.registerAppLinksRoutes(mux)
+	rt.registerSecretExpiryRoutes(mux)
 }
 
 // filterNodesByLabels keeps nodes whose stored labels satisfy sel.

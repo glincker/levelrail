@@ -2125,6 +2125,8 @@ type SecretKeyResource struct {
 	BuildTime bool   `json:"build_time"`
 	UpdatedAt string `json:"updated_at"`
 	Stale     bool   `json:"stale"`
+	// ExpiresAt is the optional expiry date (RFC3339), empty when none.
+	ExpiresAt string `json:"expires_at,omitempty"`
 }
 
 // SetSecretBuildTimeRequest mirrors internal/api's setSecretBuildTimeRequest.

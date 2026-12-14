@@ -164,6 +164,8 @@ type SecretKeyInfo struct {
 	Locked    bool
 	BuildTime bool
 	UpdatedAt time.Time
+	// ExpiresAt is the optional expiry date, nil when none is set.
+	ExpiresAt *time.Time
 }
 
 // ListSecretKeys returns every secret key set for serviceName, ordered
@@ -172,7 +174,7 @@ type SecretKeyInfo struct {
 // can safely return this straight to a browser.
 func (db *DB) ListSecretKeys(ctx context.Context, serviceName string) ([]SecretKeyInfo, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT env_key, locked, build_time, updated_at FROM service_secret_values
+		SELECT env_key, locked, build_time, updated_at, expires_at FROM service_secret_values
 		WHERE service_name = ? ORDER BY env_key
 	`, serviceName)
 	if err != nil {
@@ -187,7 +189,8 @@ func (db *DB) ListSecretKeys(ctx context.Context, serviceName string) ([]SecretK
 		var info SecretKeyInfo
 		var locked, buildTime int
 		var updatedAtRaw string
-		if err := rows.Scan(&info.Key, &locked, &buildTime, &updatedAtRaw); err != nil {
+		var expiresRaw sql.NullString
+		if err := rows.Scan(&info.Key, &locked, &buildTime, &updatedAtRaw, &expiresRaw); err != nil {
 			return nil, fmt.Errorf("store: scan secret key for %q: %w", serviceName, err)
 		}
 		info.Locked = locked != 0
@@ -197,6 +200,11 @@ func (db *DB) ListSecretKeys(ctx context.Context, serviceName string) ([]SecretK
 			return nil, fmt.Errorf("store: parse secret key updated_at for %q/%q: %w", serviceName, info.Key, err)
 		}
 		info.UpdatedAt = updatedAt
+		if expiresRaw.Valid {
+			if exp, perr := time.Parse(time.RFC3339, expiresRaw.String); perr == nil {
+				info.ExpiresAt = &exp
+			}
+		}
 		keys = append(keys, info)
 	}
 	if err := rows.Err(); err != nil {
