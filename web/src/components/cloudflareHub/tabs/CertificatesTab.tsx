@@ -18,7 +18,12 @@ import {
 import { IssueSheet } from '../certs/IssueSheet'
 import { RevokeDialog } from '../certs/RevokeDialog'
 import { SslModeControl } from '../certs/SslModeControl'
-import { expiryState, installLabel, type ExpiryState } from '../certs/certModel'
+import {
+  expiryState,
+  installLabel,
+  useCertWarnDays,
+  type ExpiryState,
+} from '../certs/certModel'
 import type { CloudflareTabProps } from '../tabRegistry'
 
 const EXPIRY_VARIANT: Record<ExpiryState, 'muted' | 'warning' | 'destructive'> =
@@ -30,7 +35,8 @@ const EXPIRY_VARIANT: Record<ExpiryState, 'muted' | 'warning' | 'destructive'> =
 
 function ExpiryChip({ iso }: Readonly<{ iso: string }>) {
   const { t } = useTranslation('cloudflareHub')
-  const state = expiryState(iso)
+  const warnDays = useCertWarnDays()
+  const state = expiryState(iso, warnDays)
   return (
     <Badge variant={EXPIRY_VARIANT[state]}>
       {state === 'expired'

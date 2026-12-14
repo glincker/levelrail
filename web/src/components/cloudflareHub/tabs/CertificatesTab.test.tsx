@@ -63,6 +63,8 @@ function stub(extra: Handler, me: unknown = { root: true, effective: [] }) {
       })
       const res = extra(url, init)
       if (res) return Promise.resolve(res)
+      if (url.includes('/settings/runtime'))
+        return Promise.resolve(json({ settings: [], restart: {} }))
       if (url.includes('/grants/me')) return Promise.resolve(json(me))
       if (url.includes('/certificates')) return Promise.resolve(json(list()))
       if (url.includes('/dns')) return Promise.resolve(json({ items: [] }))

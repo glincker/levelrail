@@ -1,21 +1,30 @@
+import { useRuntimeSettings } from '../../../queries/runtimeSettings'
 import type { OriginCert } from '../../../queries/cloudflareCerts'
 
 const DAY_MS = 86_400_000
 
-function envInt(raw: unknown, fallback: number): number {
-  const n = Number(raw)
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback
+export const CERT_WARN_KEY = 'cloudflare.cert_warn_days'
+export const DEFAULT_CERT_WARN_DAYS = 30
+
+// Runtime setting value (int, 1 to 365); anything else falls back to the default.
+export function certWarnDays(value: unknown): number {
+  const n = Number(value)
+  return Number.isInteger(n) && n >= 1 && n <= 365 ? n : DEFAULT_CERT_WARN_DAYS
 }
 
-// Days before expiry that turn a certificate chip to a warning; mirrors the alert window.
-export const CERT_WARN_DAYS = envInt(import.meta.env.VITE_CF_CERT_WARN_DAYS, 30)
+export function useCertWarnDays(): number {
+  const { data } = useRuntimeSettings([CERT_WARN_KEY])
+  return certWarnDays(
+    data?.settings.find((s) => s.key === CERT_WARN_KEY)?.value,
+  )
+}
 
 export type ExpiryState = 'ok' | 'warn' | 'expired'
 
 export function expiryState(
   iso: string,
+  warnDays: number = DEFAULT_CERT_WARN_DAYS,
   now: number = Date.now(),
-  warnDays: number = CERT_WARN_DAYS,
 ): ExpiryState {
   const at = new Date(iso).getTime()
   if (Number.isNaN(at)) return 'ok'
