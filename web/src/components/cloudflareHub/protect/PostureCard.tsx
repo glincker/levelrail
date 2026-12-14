@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   isActiveRollout,
   isProtectAbsent,
@@ -13,7 +14,7 @@ import {
   type Rollout,
 } from '../../../queries/cloudflareProtect'
 import { ApiError } from '../../../lib/apiError'
-import { hubStepUpMessage } from '../../../hooks/useHubStepUp'
+import { isNoAccess, protectMessage } from './protectErrors'
 import { ScoreRing } from './ScoreRing'
 
 const ProtectSheet = lazy(() => import('./ProtectSheet'))
@@ -106,7 +107,7 @@ export function ConfirmButton({ rollout }: Readonly<{ rollout: Rollout }>) {
           setError(
             e instanceof ApiError && e.code === 'confirm_wrong_path'
               ? t('protect.confirmWrongPath')
-              : e.message,
+              : protectMessage(e, t),
           ),
       },
     )
@@ -135,12 +136,48 @@ export function PostureCard({
   const rollback = useProtectRollback()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState('')
-  if (status.isPending || isProtectAbsent(status.error)) return null
-  if (status.isError) {
+  if (isProtectAbsent(status.error)) return null
+  if (status.isPending) {
     return (
-      <p role="alert" className="text-xs text-destructive">
-        {status.error.message}
-      </p>
+      <section
+        aria-label={t('protect.title')}
+        aria-busy="true"
+        className="flex items-center gap-4 rounded-xl bg-muted/40 p-3"
+      >
+        <Skeleton className="size-14 rounded-full" />
+        <div className="grid flex-1 gap-2">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-4 w-64 max-w-full" />
+          <span role="status" className="sr-only">
+            {t('protect.loading')}
+          </span>
+        </div>
+      </section>
+    )
+  }
+  if (status.isError) {
+    if (isNoAccess(status.error)) {
+      return (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t('protect.noAccess')}
+        </p>
+      )
+    }
+    return (
+      <div
+        role="alert"
+        className="flex flex-wrap items-center gap-3 rounded-xl bg-muted/40 p-3 text-sm"
+      >
+        <span>{t('protect.loadError')}</span>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={status.isFetching}
+          onClick={() => void status.refetch()}
+        >
+          {t('protect.retry')}
+        </Button>
+      </div>
     )
   }
   const s = status.data
@@ -151,7 +188,7 @@ export function PostureCard({
     setError('')
     rollback.mutate(
       { rollout_id: rollout?.id },
-      { onError: (e) => setError(hubStepUpMessage(e, t)) },
+      { onError: (e) => setError(protectMessage(e, t)) },
     )
   }
   return (
@@ -195,10 +232,25 @@ export function PostureCard({
           <Button size="sm" disabled={!canWrite} onClick={() => setOpen(true)}>
             {t('protect.protect')}
           </Button>
-        ) : null}
+        ) : (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!canWrite}
+            onClick={() => setOpen(true)}
+          >
+            {t('protect.reviewSetup')}
+          </Button>
+        )}
       </div>
       {open ? (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <span role="status" className="sr-only">
+              {t('protect.loading')}
+            </span>
+          }
+        >
           <ProtectSheet
             status={s}
             canWrite={canWrite}

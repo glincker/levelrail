@@ -88,6 +88,16 @@ describe('AccessTab', () => {
     expect(screen.getByText('App wiki')).toBeTruthy()
   })
 
+  it('tolerates a missing team_domain and lists self-hosted domains', async () => {
+    const { team_domain: omitted, ...rest } = list([
+      app({ self_hosted_domains: ['wiki2.example.com', 'wiki.example.com'] }),
+    ])
+    void omitted
+    stub(() => undefined, rest)
+    renderWithQueryI18n(<AccessTab hub={hub} canWrite />)
+    expect(await screen.findByText('wiki2.example.com')).toBeTruthy()
+  })
+
   it('shows the setup empty state when Access is not set up', async () => {
     stub(() => undefined, { ...list([], 'not_set_up'), team_domain: null })
     renderWithQueryI18n(<AccessTab hub={hub} canWrite />)

@@ -284,7 +284,20 @@
     "secretHint": "Wird nur einmal angezeigt. Kopiere es jetzt, es kann nicht erneut angezeigt werden.",
     "secretDone": "Ich habe es gespeichert",
     "closeCommands": "Auf dem Host ausführen",
-    "closeManual": "Schließe die Ports selbst. Der Status bleibt bei Schließen, bis kein öffentlicher Port mehr offen ist."
+    "closeManual": "Schließe die Ports selbst. Der Status bleibt bei Schließen, bis kein öffentlicher Port mehr offen ist.",
+    "loading": "Prüfe, wie offen dieses Levelrail ist",
+    "loadError": "Der Schutzstatus konnte nicht geprüft werden.",
+    "retry": "Erneut versuchen",
+    "noAccess": "Du hast keinen Zugriff auf den Schutz dieses Levelrail.",
+    "errorGeneric": "Etwas ist schiefgelaufen. Versuche es gleich noch einmal.",
+    "reviewSetup": "Einrichtung prüfen",
+    "zoneLoading": "Zonen werden geladen",
+    "zoneError": "Deine Cloudflare-Zonen konnten nicht geladen werden.",
+    "zoneEmpty": "Füge zuerst eine Domain zu Cloudflare hinzu und komm dann zurück.",
+    "stepFailed": "nicht abgeschlossen",
+    "failNoStep": "Die Einführung wurde gestoppt, bevor ein Schritt ein Problem melden konnte.",
+    "failHelp": "Starte neu, um es noch einmal zu versuchen.",
+    "planEmpty": "Der Plan enthält keine Schritte zur Prüfung."
   },
   "degraded": "Eingeschränkt",
   "dnsEd": {

@@ -284,7 +284,20 @@
     "secretHint": "Affiché une seule fois. Copiez-le maintenant, il ne sera plus affiché.",
     "secretDone": "Je l'ai enregistré",
     "closeCommands": "À exécuter sur l'hôte",
-    "closeManual": "Fermez les ports vous-même. L'état reste sur fermeture tant qu'un port public est ouvert."
+    "closeManual": "Fermez les ports vous-même. L'état reste sur fermeture tant qu'un port public est ouvert.",
+    "loading": "Vérification de l'exposition de ce Levelrail",
+    "loadError": "Impossible de vérifier l'état de la protection.",
+    "retry": "Réessayer",
+    "noAccess": "Vous n'avez pas accès à la protection de ce Levelrail.",
+    "errorGeneric": "Une erreur est survenue. Réessayez dans un instant.",
+    "reviewSetup": "Revoir la configuration",
+    "zoneLoading": "Chargement des zones",
+    "zoneError": "Impossible de charger vos zones Cloudflare.",
+    "zoneEmpty": "Ajoutez d'abord un domaine à Cloudflare, puis revenez.",
+    "stepFailed": "non terminé",
+    "failNoStep": "Le déploiement s'est arrêté avant qu'une étape signale un problème.",
+    "failHelp": "Recommencez pour réessayer.",
+    "planEmpty": "Le plan ne contient aucune étape à revoir."
   },
   "degraded": "Dégradé",
   "dnsEd": {

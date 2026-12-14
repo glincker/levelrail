@@ -284,7 +284,20 @@
     "secretHint": "一度だけ表示されます。今コピーしてください。再表示はできません。",
     "secretDone": "保存しました",
     "closeCommands": "ホストで実行",
-    "closeManual": "ポートは自分で閉じてください。公開ポートがなくなるまで「閉じています」のままです。"
+    "closeManual": "ポートは自分で閉じてください。公開ポートがなくなるまで「閉じています」のままです。",
+    "loading": "この Levelrail の公開状況を確認しています",
+    "loadError": "保護状態を確認できませんでした。",
+    "retry": "再試行",
+    "noAccess": "この Levelrail の保護にアクセスする権限がありません。",
+    "errorGeneric": "問題が発生しました。しばらくしてからもう一度お試しください。",
+    "reviewSetup": "設定を確認",
+    "zoneLoading": "ゾーンを読み込み中",
+    "zoneError": "Cloudflare のゾーンを読み込めませんでした。",
+    "zoneEmpty": "先に Cloudflare にドメインを追加してから戻ってください。",
+    "stepFailed": "完了しませんでした",
+    "failNoStep": "どのステップも問題を報告する前にロールアウトが停止しました。",
+    "failHelp": "最初からやり直してください。",
+    "planEmpty": "確認するステップがプランにありません。"
   },
   "degraded": "一部障害",
   "dnsEd": {

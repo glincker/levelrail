@@ -284,7 +284,20 @@
     "secretHint": "仅显示一次。请立即复制，之后无法再次显示。",
     "secretDone": "我已保存",
     "closeCommands": "在主机上运行",
-    "closeManual": "请自行关闭端口。在没有公开端口之前，状态保持为关闭中。"
+    "closeManual": "请自行关闭端口。在没有公开端口之前，状态保持为关闭中。",
+    "loading": "正在检查此 Levelrail 的暴露情况",
+    "loadError": "无法检查保护状态。",
+    "retry": "重试",
+    "noAccess": "你没有此 Levelrail 保护功能的访问权限。",
+    "errorGeneric": "出了点问题，请稍后再试。",
+    "reviewSetup": "查看设置",
+    "zoneLoading": "正在加载区域",
+    "zoneError": "无法加载你的 Cloudflare 区域。",
+    "zoneEmpty": "请先在 Cloudflare 添加域名，然后再回来。",
+    "stepFailed": "未完成",
+    "failNoStep": "推出在任何步骤报告问题之前就已停止。",
+    "failHelp": "请重新开始再试一次。",
+    "planEmpty": "计划中没有需要审阅的步骤。"
   },
   "degraded": "性能下降",
   "dnsEd": {

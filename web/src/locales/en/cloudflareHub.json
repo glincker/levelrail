@@ -284,7 +284,20 @@
     "secretHint": "Shown once. Copy it now, it cannot be shown again.",
     "secretDone": "I saved it",
     "closeCommands": "Run on the host",
-    "closeManual": "Close the ports yourself. This stays on closing until no public port is left."
+    "closeManual": "Close the ports yourself. This stays on closing until no public port is left.",
+    "loading": "Checking how exposed this Levelrail is",
+    "loadError": "Could not check the protection status.",
+    "retry": "Retry",
+    "noAccess": "You do not have access to protection for this Levelrail.",
+    "errorGeneric": "Something went wrong. Try again in a moment.",
+    "reviewSetup": "Review setup",
+    "zoneLoading": "Loading zones",
+    "zoneError": "Could not load your Cloudflare zones.",
+    "zoneEmpty": "Add a domain to Cloudflare first, then come back.",
+    "stepFailed": "did not finish",
+    "failNoStep": "The rollout stopped before any step could report a problem.",
+    "failHelp": "Start over to try again.",
+    "planEmpty": "The plan has no steps to review."
   },
   "degraded": "Degraded",
   "dnsEd": {

@@ -29,7 +29,8 @@ import {
   type Rollout,
 } from '../../../queries/cloudflareProtect'
 import { ApiError } from '../../../lib/apiError'
-import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
+import { useHubStepUp } from '../../../hooks/useHubStepUp'
+import { protectMessage } from './protectErrors'
 import { CopyChip } from '../CopyChip'
 import { ConfirmButton } from './PostureCard'
 
@@ -73,14 +74,23 @@ function RolloutErrors({ rollout }: Readonly<{ rollout: Rollout }>) {
       <p className="text-sm font-medium">
         {t('protect.failTitle', { state: t(`protect.state.${rollout.state}`) })}
       </p>
-      <ul className="grid gap-1">
-        {bad.map((s) => (
-          <li key={s.id} className="text-xs break-words">
-            <span className="font-mono">{s.id}</span>
-            <span className="ml-1 text-destructive">{s.error}</span>
-          </li>
-        ))}
-      </ul>
+      {bad.length === 0 ? (
+        <p className="text-xs text-muted-foreground">
+          {t('protect.failNoStep')}
+        </p>
+      ) : (
+        <ul className="grid gap-1">
+          {bad.map((s) => (
+            <li key={s.id} className="text-xs break-words">
+              <span className="font-mono">{s.id}</span>
+              <span className="ml-1 text-destructive">
+                {t('protect.stepFailed')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-muted-foreground">{t('protect.failHelp')}</p>
     </div>
   )
 }
@@ -100,6 +110,13 @@ function PlanForm({
   const names = (zones.data?.zones ?? [])
     .filter((z) => z.provider === 'cloudflare')
     .map((z) => z.name)
+  const zoneState = zones.isPending
+    ? 'loading'
+    : zones.isError
+      ? 'error'
+      : names.length === 0
+        ? 'empty'
+        : 'ready'
   const [hostname, setHostname] = useState(status.hostname ?? '')
   const [zone, setZone] = useState('')
   const [who, setWho] = useState<Principal[]>([])
@@ -138,14 +155,19 @@ function PlanForm({
             required
           />
         </label>
-        <label className="grid gap-1 text-xs font-medium">
-          {t('protect.zone')}
+        <div className="grid gap-1 text-xs font-medium">
+          <label htmlFor="protect-zone">{t('protect.zone')}</label>
           <NativeSelect
+            id="protect-zone"
             value={zoneValue}
             onChange={(e) => setZone(e.target.value)}
+            disabled={zoneState !== 'ready'}
             required
           >
-            {names.length === 0 ? (
+            {zoneState === 'loading' ? (
+              <option value="">{t('protect.zoneLoading')}</option>
+            ) : null}
+            {zoneState === 'error' || zoneState === 'empty' ? (
               <option value="">{t('protect.zoneNone')}</option>
             ) : null}
             {names.map((n) => (
@@ -154,7 +176,25 @@ function PlanForm({
               </option>
             ))}
           </NativeSelect>
-        </label>
+          {zoneState === 'error' ? (
+            <span role="alert" className="flex items-center gap-2 font-normal">
+              {t('protect.zoneError')}
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void zones.refetch()}
+              >
+                {t('protect.retry')}
+              </Button>
+            </span>
+          ) : null}
+          {zoneState === 'empty' ? (
+            <span className="font-normal text-muted-foreground">
+              {t('protect.zoneEmpty')}
+            </span>
+          ) : null}
+        </div>
       </div>
       <div className="grid gap-1">
         <label htmlFor="protect-who" className="text-xs font-medium">
@@ -210,6 +250,11 @@ function Review({ plan }: Readonly<{ plan: ProtectPlan }>) {
   const { t } = useTranslation('cloudflareHub')
   return (
     <div className="grid gap-3 p-4">
+      {plan.steps.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {t('protect.planEmpty')}
+        </p>
+      ) : null}
       <ol aria-label={t('protect.steps.review')} className="grid gap-1">
         {plan.steps.map((s) => (
           <li key={s.id} className="rounded-lg bg-muted/40 px-3 py-2">
@@ -304,7 +349,7 @@ export default function ProtectSheet({
   const [dryOk, setDryOk] = useState(false)
   const [error, setError] = useState('')
   const stepUp = useHubStepUp('cloudflare', (e) =>
-    setError(hubStepUpMessage(e, t)),
+    setError(protectMessage(e, t)),
   )
   const rollout = fresh ? null : (status.rollout ?? failed)
   const state = rollout?.state
@@ -341,7 +386,7 @@ export default function ProtectSheet({
             .map((p) => p.value),
         },
       },
-      { onSuccess: setDrafted, onError: (e) => setError(e.message) },
+      { onSuccess: setDrafted, onError: (e) => setError(protectMessage(e, t)) },
     )
   }
   const doApply = () => {
@@ -374,7 +419,10 @@ export default function ProtectSheet({
     setError('')
     close.mutate(
       { rollout_id: rollout.id, dry_run: true },
-      { onSuccess: () => setDryOk(true), onError: (e) => setError(e.message) },
+      {
+        onSuccess: () => setDryOk(true),
+        onError: (e) => setError(protectMessage(e, t)),
+      },
     )
   }
   const doClose = () => {
@@ -389,7 +437,7 @@ export default function ProtectSheet({
     setError('')
     rollback.mutate(
       { rollout_id: rollout?.id },
-      { onError: (e) => setError(e.message) },
+      { onError: (e) => setError(protectMessage(e, t)) },
     )
   }
   const idx = order.indexOf(stage === 'failed' ? 'verify' : stage)

@@ -28,6 +28,8 @@ export interface AccessApp {
   id: string
   name: string
   domain: string
+  // Extra hostnames of a self-hosted app; older servers omit the field.
+  self_hosted_domains?: string[]
   type: AccessType
   session_duration: string
   levelrail_managed: boolean
@@ -42,7 +44,7 @@ export interface AccessIdp {
 }
 
 export interface AccessList {
-  team_domain: string | null
+  team_domain?: string | null
   apps: AccessApp[]
   idps: AccessIdp[]
   sources: { cloudflare: AccessSource }
@@ -171,6 +173,13 @@ export function useDeleteAccessApp() {
       }),
     invalidate: [[...accessKey]],
   })
+}
+
+// Primary domain first, then the extra self-hosted ones, without repeats.
+export function appDomains(app: AccessApp): string[] {
+  return [...new Set([app.domain, ...(app.self_hosted_domains ?? [])])].filter(
+    (d) => d !== '',
+  )
 }
 
 // ref: 22f3efbb3524

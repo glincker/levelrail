@@ -100,7 +100,68 @@ describe('PostureCard', () => {
     )
     const { container } = renderWithQueryI18n(<PostureCard canWrite />)
     await waitFor(() => expect(fn).toHaveBeenCalled())
-    expect(container.querySelector('section')).toBeNull()
+    await waitFor(() => expect(container.querySelector('section')).toBeNull())
+  })
+
+  it('shows a quiet no-access line on a missing grant', async () => {
+    stub({}, (url) =>
+      url.includes('/protect/status')
+        ? json({ error: 'missing_grant', message: 'no grant' }, 403)
+        : undefined,
+    )
+    renderWithQueryI18n(<PostureCard canWrite />)
+    expect(
+      await screen.findByText(/do not have access to protection/),
+    ).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('shows a plain error with Retry, never the raw message', async () => {
+    let fail = true
+    stub(baseStatus, (url) =>
+      url.includes('/protect/status') && fail
+        ? json({ error: 'boom_internal', message: 'raw trace 0xdead' }, 500)
+        : undefined,
+    )
+    renderWithQueryI18n(<PostureCard canWrite />)
+    expect(
+      await screen.findByText('Could not check the protection status.'),
+    ).toBeTruthy()
+    expect(screen.queryByText(/0xdead/)).toBeNull()
+    fail = false
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByText('Public ports: 8080')).toBeTruthy()
+  })
+
+  it('shows a loading status while the first read is pending', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => undefined)),
+    )
+    renderWithQueryI18n(<PostureCard canWrite />)
+    expect(
+      screen.getByText('Checking how exposed this Levelrail is'),
+    ).toBeTruthy()
+  })
+
+  it('offers Review setup when nothing needs fixing', async () => {
+    stub({ ...baseStatus, findings: [], score: 100 })
+    renderWithQueryI18n(<PostureCard canWrite />)
+    expect(await screen.findByText('No findings')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Review setup' })).toBeTruthy()
+  })
+
+  it('explains an empty zone list inside the sheet', async () => {
+    stub(baseStatus, (url) =>
+      url.includes('/dns/zones') ? json({ zones: [] }) : undefined,
+    )
+    renderWithQueryI18n(<PostureCard canWrite />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Protect' }))
+    expect(
+      await screen.findByText(
+        'Add a domain to Cloudflare first, then come back.',
+      ),
+    ).toBeTruthy()
   })
 
   it('shows state and Rollback instead of Protect during a rollout', async () => {
@@ -179,7 +240,8 @@ describe('PostureCard', () => {
         : undefined,
     )
     expect(await screen.findByText('s3cret-value')).toBeTruthy()
-    expect(await screen.findByText('zone locked')).toBeTruthy()
+    expect(await screen.findByText('did not finish')).toBeTruthy()
+    expect(screen.queryByText('zone locked')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'I saved it' }))
     expect(screen.queryByText('s3cret-value')).toBeNull()
   })

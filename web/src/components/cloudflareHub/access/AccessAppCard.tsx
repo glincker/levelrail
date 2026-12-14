@@ -7,7 +7,11 @@ import {
 import { BrandIcon } from '@/components/BrandIcon'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import type { AccessApp, AccessIdp } from '../../../queries/cloudflareAccess'
+import {
+  appDomains,
+  type AccessApp,
+  type AccessIdp,
+} from '../../../queries/cloudflareAccess'
 import {
   appEveryone,
   appRule,
@@ -33,6 +37,7 @@ export function AccessAppCard({
 }>) {
   const { t } = useTranslation('cloudflareHub')
   const rule = appRule(app)
+  const extra = appDomains(app).slice(1)
   return (
     <li className="grid gap-2 rounded-xl bg-muted/40 p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -40,6 +45,11 @@ export function AccessAppCard({
         <h3 className="min-w-0 font-mono text-sm font-medium break-all">
           {app.domain}
         </h3>
+        {extra.length > 0 ? (
+          <span className="font-mono text-xs break-all text-muted-foreground">
+            {extra.join(', ')}
+          </span>
+        ) : null}
         {app.name && app.name !== app.domain ? (
           <span className="text-xs text-muted-foreground">{app.name}</span>
         ) : null}
