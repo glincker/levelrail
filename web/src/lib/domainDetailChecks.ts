@@ -104,3 +104,5 @@ export function overallState(items: HealthItem[]): ItemState {
 export function present<T>(value: T | null | undefined): value is T {
   return value !== null && value !== undefined
 }
+
+// ref: 790fa94c8d70

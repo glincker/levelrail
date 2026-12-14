@@ -89,3 +89,5 @@ export function brandsWithoutLogo(): string[] {
     .filter(([, e]) => !e.icon && !e.shield)
     .map(([slug]) => slug)
 }
+
+// ref: 8a385b9fdb83
