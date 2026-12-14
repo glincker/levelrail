@@ -91,7 +91,8 @@
     "certificates": "Zertifikate",
     "r2": "R2",
     "access": "Access",
-    "workers": "Workers und Pages"
+    "workers": "Workers und Pages",
+    "cache": "Cache und Analysen"
   },
   "tabsLabel": "Cloudflare-Bereiche",
   "fixPermissions": "Berechtigungen beheben",
@@ -973,5 +974,98 @@
       "gone": "Dieses Deployment gibt es nicht mehr. Lade die Liste neu.",
       "server": "Cloudflare konnte das nicht abschließen. Versuche es gleich noch einmal."
     }
+  },
+  "cache": {
+    "zone": "Zone",
+    "purge": "Cache leeren",
+    "purgeTitle": "Cache leeren",
+    "purgeDesc": "Entfernt zwischengespeicherte Kopien von {{zone}} am Cloudflare-Edge.",
+    "kindLabel": "Leeren nach",
+    "kind": {
+      "urls": "URLs",
+      "tags": "Tags",
+      "hosts": "Hosts",
+      "prefixes": "Präfixe",
+      "everything": "Alles"
+    },
+    "field": {
+      "urls": "URLs, eine pro Zeile",
+      "tags": "Cache-Tags, eine pro Zeile",
+      "hosts": "Hostnamen, einer pro Zeile",
+      "prefixes": "Präfixe, eines pro Zeile"
+    },
+    "placeholder": {
+      "urls": "https://{{zone}}/logo.png",
+      "tags": "produkt-42",
+      "hosts": "www.{{zone}}",
+      "prefixes": "{{zone}}/blog/"
+    },
+    "everythingBody": "Das löscht jede zwischengespeicherte Datei von {{zone}}. Die nächsten Besucher treffen deinen Origin, bis der Cache wieder warm ist.",
+    "outside": "\"{{line}}\" gehört nicht zu {{zone}}.",
+    "lineCount": "{{n}} Einträge",
+    "plan": "Leerungsplan",
+    "critical": "Kritisch",
+    "planBody": "{{count}} Elemente in {{batches}} Stapeln",
+    "sample": "Erste Einträge",
+    "typeZone": "Tippe {{zone}} zur Bestätigung",
+    "cancel": "Abbrechen",
+    "purgeConfirm": "Jetzt leeren",
+    "preview": "Vorschau",
+    "checking": "Prüfe",
+    "purged": "Cache geleert",
+    "err": {
+      "outsideZone": "Einer dieser Einträge liegt außerhalb der Zone.",
+      "invalidPurge": "Die Anfrage ist ungültig. Nutze genau eine Art."
+    },
+    "settings": "Cache-Einstellungen",
+    "cacheLevel": "Cache-Stufe",
+    "browserTtl": "Browser-TTL",
+    "alwaysOnline": "Always Online",
+    "tiered": "Tiered Cache",
+    "state": {
+      "on": "An",
+      "off": "Aus"
+    },
+    "ttlRespect": "Origin respektieren",
+    "ttlSeconds": "{{value}} s",
+    "devMode": "Entwicklungsmodus",
+    "devOn": "Entwicklungsmodus ist an",
+    "devOff": "Entwicklungsmodus ist aus",
+    "devLeft": "noch {{minutes}} Min.",
+    "devEnding": "Endet",
+    "recent": "Letzte Leerungen",
+    "noPurges": "Noch keine Leerungen.",
+    "purgeCount": "{{n}} geleert",
+    "source": {
+      "hub": "Hub",
+      "app": "App",
+      "deploy": "Deploy"
+    },
+    "analytics": "Analysen",
+    "rangeLabel": "Zeitraum",
+    "range": {
+      "24h": "24 Stunden",
+      "7d": "7 Tage",
+      "30d": "30 Tage"
+    },
+    "noAccess": "Du hast keinen Zugriff auf den Cache dieser Zone.",
+    "analyticsError": "Die Analysen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "noAnalytics": "Kein Traffic in diesem Zeitraum.",
+    "totals": "Summen",
+    "hitRatio": "Cache-Treffer {{value}}",
+    "none": "keine",
+    "requests": "Anfragen",
+    "cachedRequests": "Gecachte Anfragen",
+    "bytes": "Gecachte / gesamte Bytes",
+    "status4xx": "4xx",
+    "status5xx": "5xx",
+    "chartLabel": "Anfragen und gecachte Anfragen im Zeitverlauf",
+    "needsGrant": "Braucht die Edge-Schreibberechtigung",
+    "readOnly": "Nur lesen",
+    "unavailableBody": "Cache-Steuerung ist auf diesem Server nicht verfügbar.",
+    "loadError": "Die Cache-Einstellungen konnten nicht geladen werden.",
+    "noZones": "Keine Zonen",
+    "noZonesBody": "Füge eine Domain bei Cloudflare hinzu, um ihren Cache zu verwalten."
   }
 }

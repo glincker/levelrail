@@ -91,7 +91,8 @@
     "certificates": "Certificates",
     "r2": "R2",
     "access": "Access",
-    "workers": "Workers and Pages"
+    "workers": "Workers and Pages",
+    "cache": "Cache and Analytics"
   },
   "tabsLabel": "Cloudflare sections",
   "fixPermissions": "Fix permissions",
@@ -973,5 +974,98 @@
       "gone": "That deployment no longer exists. Refresh the list.",
       "server": "Cloudflare could not complete this. Try again in a moment."
     }
+  },
+  "cache": {
+    "zone": "Zone",
+    "purge": "Purge cache",
+    "purgeTitle": "Purge cache",
+    "purgeDesc": "Remove cached copies for {{zone}} from Cloudflare's edge.",
+    "kindLabel": "Purge by",
+    "kind": {
+      "urls": "URLs",
+      "tags": "Tags",
+      "hosts": "Hosts",
+      "prefixes": "Prefixes",
+      "everything": "Everything"
+    },
+    "field": {
+      "urls": "URLs, one per line",
+      "tags": "Cache tags, one per line",
+      "hosts": "Hostnames, one per line",
+      "prefixes": "Prefixes, one per line"
+    },
+    "placeholder": {
+      "urls": "https://{{zone}}/logo.png",
+      "tags": "product-42",
+      "hosts": "www.{{zone}}",
+      "prefixes": "{{zone}}/blog/"
+    },
+    "everythingBody": "This clears every cached file for {{zone}}. The next visitors hit your origin until the cache warms up again.",
+    "outside": "\"{{line}}\" is not on {{zone}}.",
+    "lineCount": "{{n}} entries",
+    "plan": "Purge plan",
+    "critical": "Critical",
+    "planBody": "{{count}} items in {{batches}} batches",
+    "sample": "First entries",
+    "typeZone": "Type {{zone}} to confirm",
+    "cancel": "Cancel",
+    "purgeConfirm": "Purge now",
+    "preview": "Preview",
+    "checking": "Checking",
+    "purged": "Cache purged",
+    "err": {
+      "outsideZone": "One of these entries is outside the zone.",
+      "invalidPurge": "The purge request is not valid. Use exactly one kind."
+    },
+    "settings": "Cache settings",
+    "cacheLevel": "Cache level",
+    "browserTtl": "Browser TTL",
+    "alwaysOnline": "Always Online",
+    "tiered": "Tiered cache",
+    "state": {
+      "on": "On",
+      "off": "Off"
+    },
+    "ttlRespect": "Respect origin",
+    "ttlSeconds": "{{value}} s",
+    "devMode": "Development mode",
+    "devOn": "Development mode is on",
+    "devOff": "Development mode is off",
+    "devLeft": "{{minutes}} min left",
+    "devEnding": "Ending",
+    "recent": "Recent purges",
+    "noPurges": "No purges yet.",
+    "purgeCount": "{{n}} purged",
+    "source": {
+      "hub": "Hub",
+      "app": "App",
+      "deploy": "Deploy"
+    },
+    "analytics": "Analytics",
+    "rangeLabel": "Range",
+    "range": {
+      "24h": "24 hours",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "noAccess": "You do not have access to this zone's cache.",
+    "analyticsError": "Could not load the analytics.",
+    "retry": "Retry",
+    "noAnalytics": "No traffic in this range.",
+    "totals": "Totals",
+    "hitRatio": "Cache hit {{value}}",
+    "none": "none",
+    "requests": "Requests",
+    "cachedRequests": "Cached requests",
+    "bytes": "Cached / total bytes",
+    "status4xx": "4xx",
+    "status5xx": "5xx",
+    "chartLabel": "Requests and cached requests over time",
+    "needsGrant": "Needs the edge write grant",
+    "readOnly": "Read only",
+    "unavailableBody": "Cache controls are not available on this server.",
+    "loadError": "Could not load the cache settings.",
+    "noZones": "No zones",
+    "noZonesBody": "Add a domain to Cloudflare to manage its cache."
   }
 }

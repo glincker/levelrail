@@ -91,7 +91,8 @@
     "certificates": "证书",
     "r2": "R2",
     "access": "Access",
-    "workers": "Workers 和 Pages"
+    "workers": "Workers 和 Pages",
+    "cache": "缓存与分析"
   },
   "tabsLabel": "Cloudflare 分区",
   "fixPermissions": "修复权限",
@@ -973,5 +974,98 @@
       "gone": "该部署已不存在，请刷新列表。",
       "server": "Cloudflare 未能完成此操作，请稍后再试。"
     }
+  },
+  "cache": {
+    "zone": "区域",
+    "purge": "清除缓存",
+    "purgeTitle": "清除缓存",
+    "purgeDesc": "从 Cloudflare 边缘移除 {{zone}} 的缓存副本。",
+    "kindLabel": "清除方式",
+    "kind": {
+      "urls": "URL",
+      "tags": "标签",
+      "hosts": "主机",
+      "prefixes": "前缀",
+      "everything": "全部"
+    },
+    "field": {
+      "urls": "URL,每行一个",
+      "tags": "缓存标签,每行一个",
+      "hosts": "主机名,每行一个",
+      "prefixes": "前缀,每行一个"
+    },
+    "placeholder": {
+      "urls": "https://{{zone}}/logo.png",
+      "tags": "product-42",
+      "hosts": "www.{{zone}}",
+      "prefixes": "{{zone}}/blog/"
+    },
+    "everythingBody": "这会清除 {{zone}} 的所有缓存文件。缓存重新预热前,后续访客会访问你的源站。",
+    "outside": "“{{line}}”不属于 {{zone}}。",
+    "lineCount": "{{n}} 条",
+    "plan": "清除计划",
+    "critical": "关键",
+    "planBody": "{{count}} 项,共 {{batches}} 批",
+    "sample": "前几条",
+    "typeZone": "输入 {{zone}} 以确认",
+    "cancel": "取消",
+    "purgeConfirm": "立即清除",
+    "preview": "预览",
+    "checking": "检查中",
+    "purged": "缓存已清除",
+    "err": {
+      "outsideZone": "其中一条不在该区域内。",
+      "invalidPurge": "清除请求无效。只能使用一种类型。"
+    },
+    "settings": "缓存设置",
+    "cacheLevel": "缓存级别",
+    "browserTtl": "浏览器 TTL",
+    "alwaysOnline": "Always Online",
+    "tiered": "分层缓存",
+    "state": {
+      "on": "开",
+      "off": "关"
+    },
+    "ttlRespect": "遵循源站",
+    "ttlSeconds": "{{value}} 秒",
+    "devMode": "开发模式",
+    "devOn": "开发模式已开启",
+    "devOff": "开发模式已关闭",
+    "devLeft": "剩余 {{minutes}} 分钟",
+    "devEnding": "即将结束",
+    "recent": "最近清除",
+    "noPurges": "暂无清除记录。",
+    "purgeCount": "已清除 {{n}} 项",
+    "source": {
+      "hub": "中心",
+      "app": "应用",
+      "deploy": "部署"
+    },
+    "analytics": "分析",
+    "rangeLabel": "范围",
+    "range": {
+      "24h": "24 小时",
+      "7d": "7 天",
+      "30d": "30 天"
+    },
+    "noAccess": "你无权访问此区域的缓存。",
+    "analyticsError": "无法加载分析数据。",
+    "retry": "重试",
+    "noAnalytics": "此范围内没有流量。",
+    "totals": "合计",
+    "hitRatio": "缓存命中 {{value}}",
+    "none": "无",
+    "requests": "请求",
+    "cachedRequests": "缓存请求",
+    "bytes": "缓存 / 总字节",
+    "status4xx": "4xx",
+    "status5xx": "5xx",
+    "chartLabel": "请求与缓存请求随时间变化",
+    "needsGrant": "需要边缘写入授权",
+    "readOnly": "只读",
+    "unavailableBody": "此服务器不提供缓存控制。",
+    "loadError": "无法加载缓存设置。",
+    "noZones": "没有区域",
+    "noZonesBody": "将域名添加到 Cloudflare 后即可管理其缓存。"
   }
 }

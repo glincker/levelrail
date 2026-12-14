@@ -91,7 +91,8 @@
     "certificates": "Certificados",
     "r2": "R2",
     "access": "Access",
-    "workers": "Workers y Pages"
+    "workers": "Workers y Pages",
+    "cache": "Caché y analíticas"
   },
   "tabsLabel": "Secciones de Cloudflare",
   "fixPermissions": "Corregir permisos",
@@ -973,5 +974,98 @@
       "gone": "Ese despliegue ya no existe. Actualiza la lista.",
       "server": "Cloudflare no pudo completarlo. Inténtalo de nuevo en un momento."
     }
+  },
+  "cache": {
+    "zone": "Zona",
+    "purge": "Purgar caché",
+    "purgeTitle": "Purgar caché",
+    "purgeDesc": "Elimina las copias en caché de {{zone}} en el borde de Cloudflare.",
+    "kindLabel": "Purgar por",
+    "kind": {
+      "urls": "URL",
+      "tags": "Etiquetas",
+      "hosts": "Hosts",
+      "prefixes": "Prefijos",
+      "everything": "Todo"
+    },
+    "field": {
+      "urls": "URL, una por línea",
+      "tags": "Etiquetas de caché, una por línea",
+      "hosts": "Nombres de host, uno por línea",
+      "prefixes": "Prefijos, uno por línea"
+    },
+    "placeholder": {
+      "urls": "https://{{zone}}/logo.png",
+      "tags": "producto-42",
+      "hosts": "www.{{zone}}",
+      "prefixes": "{{zone}}/blog/"
+    },
+    "everythingBody": "Esto borra todos los archivos en caché de {{zone}}. Los próximos visitantes llegarán a tu origen hasta que la caché se caliente.",
+    "outside": "«{{line}}» no está en {{zone}}.",
+    "lineCount": "{{n}} entradas",
+    "plan": "Plan de purga",
+    "critical": "Crítico",
+    "planBody": "{{count}} elementos en {{batches}} lotes",
+    "sample": "Primeras entradas",
+    "typeZone": "Escribe {{zone}} para confirmar",
+    "cancel": "Cancelar",
+    "purgeConfirm": "Purgar ahora",
+    "preview": "Vista previa",
+    "checking": "Comprobando",
+    "purged": "Caché purgada",
+    "err": {
+      "outsideZone": "Una de estas entradas está fuera de la zona.",
+      "invalidPurge": "La solicitud de purga no es válida. Usa un solo tipo."
+    },
+    "settings": "Ajustes de caché",
+    "cacheLevel": "Nivel de caché",
+    "browserTtl": "TTL del navegador",
+    "alwaysOnline": "Always Online",
+    "tiered": "Caché por niveles",
+    "state": {
+      "on": "Activado",
+      "off": "Desactivado"
+    },
+    "ttlRespect": "Respetar el origen",
+    "ttlSeconds": "{{value}} s",
+    "devMode": "Modo desarrollo",
+    "devOn": "El modo desarrollo está activado",
+    "devOff": "El modo desarrollo está desactivado",
+    "devLeft": "Quedan {{minutes}} min",
+    "devEnding": "Terminando",
+    "recent": "Purgas recientes",
+    "noPurges": "Aún no hay purgas.",
+    "purgeCount": "{{n}} purgadas",
+    "source": {
+      "hub": "Hub",
+      "app": "App",
+      "deploy": "Despliegue"
+    },
+    "analytics": "Analíticas",
+    "rangeLabel": "Rango",
+    "range": {
+      "24h": "24 horas",
+      "7d": "7 días",
+      "30d": "30 días"
+    },
+    "noAccess": "No tienes acceso a la caché de esta zona.",
+    "analyticsError": "No se pudieron cargar las analíticas.",
+    "retry": "Reintentar",
+    "noAnalytics": "Sin tráfico en este rango.",
+    "totals": "Totales",
+    "hitRatio": "Aciertos de caché {{value}}",
+    "none": "ninguno",
+    "requests": "Solicitudes",
+    "cachedRequests": "Solicitudes en caché",
+    "bytes": "Bytes en caché / total",
+    "status4xx": "4xx",
+    "status5xx": "5xx",
+    "chartLabel": "Solicitudes y solicitudes en caché a lo largo del tiempo",
+    "needsGrant": "Requiere el permiso de escritura edge",
+    "readOnly": "Solo lectura",
+    "unavailableBody": "Los controles de caché no están disponibles en este servidor.",
+    "loadError": "No se pudieron cargar los ajustes de caché.",
+    "noZones": "Sin zonas",
+    "noZonesBody": "Añade un dominio a Cloudflare para gestionar su caché."
   }
 }

@@ -91,7 +91,8 @@
     "certificates": "証明書",
     "r2": "R2",
     "access": "Access",
-    "workers": "Workers と Pages"
+    "workers": "Workers と Pages",
+    "cache": "キャッシュと分析"
   },
   "tabsLabel": "Cloudflare のセクション",
   "fixPermissions": "権限を修正",
@@ -973,5 +974,98 @@
       "gone": "そのデプロイはもう存在しません。一覧を更新してください。",
       "server": "Cloudflare が処理を完了できませんでした。しばらくしてからもう一度お試しください。"
     }
+  },
+  "cache": {
+    "zone": "ゾーン",
+    "purge": "キャッシュをパージ",
+    "purgeTitle": "キャッシュをパージ",
+    "purgeDesc": "Cloudflareエッジにある{{zone}}のキャッシュコピーを削除します。",
+    "kindLabel": "パージ方法",
+    "kind": {
+      "urls": "URL",
+      "tags": "タグ",
+      "hosts": "ホスト",
+      "prefixes": "プレフィックス",
+      "everything": "すべて"
+    },
+    "field": {
+      "urls": "URL(1行に1件)",
+      "tags": "キャッシュタグ(1行に1件)",
+      "hosts": "ホスト名(1行に1件)",
+      "prefixes": "プレフィックス(1行に1件)"
+    },
+    "placeholder": {
+      "urls": "https://{{zone}}/logo.png",
+      "tags": "product-42",
+      "hosts": "www.{{zone}}",
+      "prefixes": "{{zone}}/blog/"
+    },
+    "everythingBody": "{{zone}}のキャッシュ済みファイルをすべて消去します。キャッシュが温まるまで、次の訪問者はオリジンに接続します。",
+    "outside": "「{{line}}」は{{zone}}に属していません。",
+    "lineCount": "{{n}}件",
+    "plan": "パージ計画",
+    "critical": "重大",
+    "planBody": "{{count}}件を{{batches}}バッチで処理",
+    "sample": "先頭のエントリ",
+    "typeZone": "確認のため{{zone}}と入力してください",
+    "cancel": "キャンセル",
+    "purgeConfirm": "今すぐパージ",
+    "preview": "プレビュー",
+    "checking": "確認中",
+    "purged": "キャッシュをパージしました",
+    "err": {
+      "outsideZone": "いずれかのエントリがゾーン外です。",
+      "invalidPurge": "パージ要求が無効です。種類は1つだけ指定してください。"
+    },
+    "settings": "キャッシュ設定",
+    "cacheLevel": "キャッシュレベル",
+    "browserTtl": "ブラウザTTL",
+    "alwaysOnline": "Always Online",
+    "tiered": "階層型キャッシュ",
+    "state": {
+      "on": "オン",
+      "off": "オフ"
+    },
+    "ttlRespect": "オリジンに従う",
+    "ttlSeconds": "{{value}}秒",
+    "devMode": "開発モード",
+    "devOn": "開発モードはオンです",
+    "devOff": "開発モードはオフです",
+    "devLeft": "残り{{minutes}}分",
+    "devEnding": "まもなく終了",
+    "recent": "最近のパージ",
+    "noPurges": "まだパージはありません。",
+    "purgeCount": "{{n}}件をパージ",
+    "source": {
+      "hub": "ハブ",
+      "app": "アプリ",
+      "deploy": "デプロイ"
+    },
+    "analytics": "アナリティクス",
+    "rangeLabel": "期間",
+    "range": {
+      "24h": "24時間",
+      "7d": "7日",
+      "30d": "30日"
+    },
+    "noAccess": "このゾーンのキャッシュにアクセスする権限がありません。",
+    "analyticsError": "アナリティクスを読み込めませんでした。",
+    "retry": "再試行",
+    "noAnalytics": "この期間にトラフィックはありません。",
+    "totals": "合計",
+    "hitRatio": "キャッシュヒット {{value}}",
+    "none": "なし",
+    "requests": "リクエスト",
+    "cachedRequests": "キャッシュ済みリクエスト",
+    "bytes": "キャッシュ済み / 合計バイト",
+    "status4xx": "4xx",
+    "status5xx": "5xx",
+    "chartLabel": "リクエストとキャッシュ済みリクエストの推移",
+    "needsGrant": "エッジ書き込み権限が必要です",
+    "readOnly": "読み取り専用",
+    "unavailableBody": "このサーバーではキャッシュ操作を利用できません。",
+    "loadError": "キャッシュ設定を読み込めませんでした。",
+    "noZones": "ゾーンがありません",
+    "noZonesBody": "Cloudflareにドメインを追加すると、キャッシュを管理できます。"
   }
 }

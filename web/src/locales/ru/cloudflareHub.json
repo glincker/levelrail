@@ -91,7 +91,8 @@
     "certificates": "Сертификаты",
     "r2": "R2",
     "access": "Access",
-    "workers": "Workers и Pages"
+    "workers": "Workers и Pages",
+    "cache": "Кэш и аналитика"
   },
   "tabsLabel": "Разделы Cloudflare",
   "fixPermissions": "Исправить права",
@@ -973,5 +974,98 @@
       "gone": "Этого развёртывания больше нет. Обновите список.",
       "server": "Cloudflare не смог выполнить это. Повторите чуть позже."
     }
+  },
+  "cache": {
+    "zone": "Зона",
+    "purge": "Очистить кэш",
+    "purgeTitle": "Очистить кэш",
+    "purgeDesc": "Удаляет кэшированные копии {{zone}} на периферии Cloudflare.",
+    "kindLabel": "Очистить по",
+    "kind": {
+      "urls": "URL",
+      "tags": "Теги",
+      "hosts": "Хосты",
+      "prefixes": "Префиксы",
+      "everything": "Всё"
+    },
+    "field": {
+      "urls": "URL, по одному в строке",
+      "tags": "Теги кэша, по одному в строке",
+      "hosts": "Имена хостов, по одному в строке",
+      "prefixes": "Префиксы, по одному в строке"
+    },
+    "placeholder": {
+      "urls": "https://{{zone}}/logo.png",
+      "tags": "product-42",
+      "hosts": "www.{{zone}}",
+      "prefixes": "{{zone}}/blog/"
+    },
+    "everythingBody": "Это удалит все кэшированные файлы {{zone}}. Пока кэш не прогреется, следующие посетители будут обращаться к вашему origin.",
+    "outside": "«{{line}}» не относится к {{zone}}.",
+    "lineCount": "Записей: {{n}}",
+    "plan": "План очистки",
+    "critical": "Критично",
+    "planBody": "Элементов: {{count}}, пакетов: {{batches}}",
+    "sample": "Первые записи",
+    "typeZone": "Введите {{zone}} для подтверждения",
+    "cancel": "Отмена",
+    "purgeConfirm": "Очистить сейчас",
+    "preview": "Предпросмотр",
+    "checking": "Проверка",
+    "purged": "Кэш очищен",
+    "err": {
+      "outsideZone": "Одна из записей вне зоны.",
+      "invalidPurge": "Запрос на очистку недопустим. Укажите ровно один тип."
+    },
+    "settings": "Настройки кэша",
+    "cacheLevel": "Уровень кэша",
+    "browserTtl": "TTL браузера",
+    "alwaysOnline": "Always Online",
+    "tiered": "Многоуровневый кэш",
+    "state": {
+      "on": "Вкл",
+      "off": "Выкл"
+    },
+    "ttlRespect": "По origin",
+    "ttlSeconds": "{{value}} с",
+    "devMode": "Режим разработки",
+    "devOn": "Режим разработки включён",
+    "devOff": "Режим разработки выключен",
+    "devLeft": "Осталось {{minutes}} мин",
+    "devEnding": "Завершается",
+    "recent": "Недавние очистки",
+    "noPurges": "Очисток пока нет.",
+    "purgeCount": "Очищено: {{n}}",
+    "source": {
+      "hub": "Хаб",
+      "app": "Приложение",
+      "deploy": "Деплой"
+    },
+    "analytics": "Аналитика",
+    "rangeLabel": "Период",
+    "range": {
+      "24h": "24 часа",
+      "7d": "7 дней",
+      "30d": "30 дней"
+    },
+    "noAccess": "У вас нет доступа к кэшу этой зоны.",
+    "analyticsError": "Не удалось загрузить аналитику.",
+    "retry": "Повторить",
+    "noAnalytics": "Нет трафика за этот период.",
+    "totals": "Итоги",
+    "hitRatio": "Попаданий в кэш {{value}}",
+    "none": "нет",
+    "requests": "Запросы",
+    "cachedRequests": "Запросы из кэша",
+    "bytes": "Байты из кэша / всего",
+    "status4xx": "4xx",
+    "status5xx": "5xx",
+    "chartLabel": "Запросы и запросы из кэша по времени",
+    "needsGrant": "Нужно право записи edge",
+    "readOnly": "Только чтение",
+    "unavailableBody": "Управление кэшем недоступно на этом сервере.",
+    "loadError": "Не удалось загрузить настройки кэша.",
+    "noZones": "Нет зон",
+    "noZonesBody": "Добавьте домен в Cloudflare, чтобы управлять его кэшем."
   }
 }
