@@ -137,6 +137,10 @@ func (rt *Router) handleStartCloudflareSync(w http.ResponseWriter, r *http.Reque
 	if len(kinds) == 0 {
 		kinds = known
 	}
+	if rt.syncTooSoon(w, r) {
+		release()
+		return
+	}
 	batch := store.NewHubID()
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), cloudflareSyncTimeout)
 	syncer := rt.cloudflareSyncer(ctx, c)

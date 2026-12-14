@@ -121,7 +121,7 @@ func TestConsoleRateLimitRetriesOnce(t *testing.T) {
 	if _, err := c.ZoneSettings(context.Background(), zid); err != nil {
 		t.Fatal(err)
 	}
-	if len(*waited) != 1 || (*waited)[0] != 2*time.Second {
+	if len(*waited) != 1 || (*waited)[0] < 2*time.Second || (*waited)[0] > 3*time.Second {
 		t.Fatalf("waited=%v", *waited)
 	}
 	f.limited = 5

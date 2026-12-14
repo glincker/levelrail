@@ -97,6 +97,8 @@ type cloudflareOverview struct {
 	Protect  overviewProtect    `json:"protect"`
 	Certs    overviewCerts      `json:"certs"`
 	Activity []overviewActivity `json:"activity"`
+	// SectionErrors names every section that timed out or failed; the section itself is then empty, never null.
+	SectionErrors map[string]string `json:"section_errors"`
 }
 
 // overviewDriftItem is one open drift row kept with its zone so each caller counts only what they may see.
@@ -110,6 +112,9 @@ type overviewData struct {
 	certs    []overviewCert
 	warnDays int
 	activity []overviewActivity
+	errs     map[string]string
+	// connected is set by the health section and gates the certificate read.
+	connected bool
 }
 
 var cloudflareOverviewReads hubReadCache[overviewData]
@@ -221,31 +226,111 @@ func (rt *Router) handleGetCloudflareOverview(w http.ResponseWriter, r *http.Req
 		rt.internalError(w, "api: cloudflare overview", err)
 		return
 	}
+	if len(data.errs) > 0 {
+		// A timed out section must not stay for a whole TTL, so neither cache keeps this pass.
+		cloudflareOverviewReads.drop(key)
+		w.Header().Set(hubNoStoreHeader, "1")
+	}
 	writeJSON(w, http.StatusOK, rt.projectOverview(caller, data))
 }
 
-// buildOverview reads every source once; a failing source marks health degraded and leaves its section empty.
-func (rt *Router) buildOverview(r *http.Request, caller *overviewCaller) overviewData {
-	ctx := r.Context()
-	d := overviewData{
+func newOverviewData(warnDays int) overviewData {
+	return overviewData{
 		health:   overviewHealth{Status: overviewHealthOK},
 		protect:  overviewProtect{Posture: overviewPostureUnknown},
-		warnDays: min(max(rt.settingInt(ctx, runtimesettings.KeyCloudflareCertWarnDays, defaultCertWarnDays), 1), 365),
+		warnDays: warnDays,
 		drift:    []overviewDriftItem{},
 		certs:    []overviewCert{},
 		activity: []overviewActivity{},
+		errs:     map[string]string{},
 	}
+}
+
+type overviewRun struct {
+	s        overviewData
+	degraded bool
+	timedOut bool
+}
+
+// startOverviewSection runs one source on its own scratch data under the section timeout, so a slow source never blocks or corrupts the others.
+func startOverviewSection(r *http.Request, timeout time.Duration, warnDays int, fn func(rq *http.Request, s *overviewData, degraded *bool)) func() overviewRun {
+	sctx, cancel := context.WithTimeout(r.Context(), timeout)
+	done := make(chan overviewRun, 1)
+	go func() {
+		defer cancel()
+		run := overviewRun{s: newOverviewData(warnDays)}
+		fn(r.Clone(sctx), &run.s, &run.degraded)
+		done <- run
+	}()
+	return func() overviewRun {
+		select {
+		case run := <-done:
+			return run
+		case <-sctx.Done():
+			select {
+			case run := <-done:
+				return run
+			default:
+				return overviewRun{timedOut: true}
+			}
+		}
+	}
+}
+
+// buildOverview reads every source concurrently; a failing or slow source marks health degraded, leaves its section empty and is named in errs.
+func (rt *Router) buildOverview(r *http.Request, caller *overviewCaller) overviewData {
+	ctx := r.Context()
+	timeout := rt.cloudflareSectionTimeout(ctx)
+	warn := min(max(rt.settingInt(ctx, runtimesettings.KeyCloudflareCertWarnDays, defaultCertWarnDays), 1), 365)
+	d := newOverviewData(warn)
 	degraded := false
-	connected := rt.overviewHealth(ctx, &d.health, &degraded)
-	rt.overviewDrift(ctx, &d, &degraded)
-	if connected && caller.viewsAnyEdge() {
-		rt.overviewCerts(r, &d, &degraded)
+	note := func(name string, run overviewRun) bool {
+		switch {
+		case run.timedOut:
+			d.errs[name], degraded = "timeout", true
+		case run.degraded:
+			d.errs[name], degraded = "unavailable", true
+		default:
+			return true
+		}
+		return false
 	}
-	rt.overviewActivity(ctx, &d, &degraded)
+	health := startOverviewSection(r, timeout, warn, func(rq *http.Request, s *overviewData, deg *bool) {
+		s.connected = rt.overviewHealth(rq.Context(), &s.health, deg)
+	})
+	drift := startOverviewSection(r, timeout, warn, func(rq *http.Request, s *overviewData, deg *bool) { rt.overviewDrift(rq.Context(), s, deg) })
+	activity := startOverviewSection(r, timeout, warn, func(rq *http.Request, s *overviewData, deg *bool) { rt.overviewActivity(rq.Context(), s, deg) })
+	var protect func() overviewRun
 	if caller.root {
-		rt.overviewProtect(r, &d, &degraded)
+		protect = startOverviewSection(r, timeout, warn, func(rq *http.Request, s *overviewData, deg *bool) { rt.overviewProtect(rq, s, deg) })
+	}
+	hr := health()
+	note("health", hr)
+	connected := hr.s.connected
+	d.health.Token = hr.s.health.Token
+	var certs func() overviewRun
+	if connected && caller.viewsAnyEdge() {
+		certs = startOverviewSection(r, timeout, warn, func(rq *http.Request, s *overviewData, deg *bool) { rt.overviewCerts(rq, s, deg) })
+	}
+	if dr := drift(); note("drift", dr) {
+		d.drift, d.health.LastSyncAt = dr.s.drift, dr.s.health.LastSyncAt
+	}
+	if ar := activity(); note("activity", ar) {
+		d.activity = ar.s.activity
+	}
+	if protect != nil {
+		if pr := protect(); note("protect", pr) {
+			d.protect = pr.s.protect
+		}
+	}
+	if certs != nil {
+		if cr := certs(); note("certs", cr) {
+			d.certs = cr.s.certs
+		}
 	}
 	switch {
+	case hr.timedOut:
+		d.health.Status = overviewHealthDegraded
 	case !connected:
 		d.health.Status = overviewHealthNotConnected
 	case !d.health.Token.Valid:
@@ -406,10 +491,16 @@ func overviewPosture(counted, open, protected int, accessChecked bool) string {
 // projectOverview applies the caller's visibility to the shared pass; hidden sections come back empty, never forbidden.
 func (rt *Router) projectOverview(c *overviewCaller, d overviewData) cloudflareOverview {
 	out := cloudflareOverview{
-		Health:   d.health,
-		Protect:  overviewProtect{Posture: overviewPostureUnknown},
-		Certs:    overviewCerts{Expiring: []overviewCert{}, WarnDays: d.warnDays},
-		Activity: []overviewActivity{},
+		Health:        d.health,
+		Protect:       overviewProtect{Posture: overviewPostureUnknown},
+		Certs:         overviewCerts{Expiring: []overviewCert{}, WarnDays: d.warnDays},
+		Activity:      []overviewActivity{},
+		SectionErrors: map[string]string{},
+	}
+	for name, code := range d.errs {
+		if name != "protect" || c.root {
+			out.SectionErrors[name] = code
+		}
 	}
 	for _, it := range d.drift {
 		var seen bool

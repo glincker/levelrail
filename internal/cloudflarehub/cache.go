@@ -180,10 +180,15 @@ func toAnalyticsPoint(g gqlGroup) AnalyticsPoint {
 }
 
 // graphQL posts one query; the GraphQL answer has no success envelope, so it cannot go through Do.
-func (c *Console) graphQL(ctx context.Context, query string, vars map[string]any, out any) error {
+func (c *Console) graphQL(ctx context.Context, query string, vars map[string]any, out any) (rerr error) {
 	if c == nil || c.token == "" {
 		return ErrNotConnected
 	}
+	g, cfg := guardFor(c.token), currentGuardConfig()
+	if err := g.admit(ctx, cfg, c.sleeper(ctx)); err != nil {
+		return err
+	}
+	defer func() { g.record(cfg, rerr) }()
 	b, err := json.Marshal(map[string]any{"query": query, "variables": vars})
 	if err != nil {
 		return fmt.Errorf("cloudflarehub: encode graphql request: %w", err)

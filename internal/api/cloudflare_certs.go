@@ -254,24 +254,43 @@ func (rt *Router) fillLiveCerts(ctx context.Context, c *cloudflarehub.Console, z
 	for _, m := range managed {
 		byCF[m.CFID] = m
 	}
-	for _, zn := range zones {
-		z := zoneOf(zn.ID, zn.Name)
-		if s, err := c.ZoneSettings(ctx, zn.ID); err == nil {
-			z.SSLMode = s.SSL
+	// Zones are read in parallel up to the fan-out cap; results merge in zone order afterwards.
+	type zoneRead struct {
+		ssl    string
+		edge   []cloudflarehub.EdgeCert
+		origin []cloudflarehub.OriginCert
+		errs   []error
+		oerr   error
+	}
+	reads := make([]zoneRead, len(zones))
+	cloudflarehub.ForEachLimited(ctx, len(zones), func(ctx context.Context, i int) {
+		rd := &reads[i]
+		if s, err := c.ZoneSettings(ctx, zones[i].ID); err == nil {
+			rd.ssl = s.SSL
 		} else {
+			rd.errs = append(rd.errs, err)
+		}
+		if edge, err := c.EdgeCerts(ctx, zones[i].ID); err == nil {
+			rd.edge = edge
+		} else {
+			rd.errs = append(rd.errs, err)
+		}
+		rd.origin, rd.oerr = c.OriginCerts(ctx, zones[i].ID)
+	})
+	for i, zn := range zones {
+		z, rd := zoneOf(zn.ID, zn.Name), reads[i]
+		z.SSLMode = rd.ssl
+		if rd.edge != nil {
+			z.Edge = rd.edge
+		}
+		for _, err := range rd.errs {
 			sources["cloudflare"] = certSourceState(err)
 		}
-		if edge, err := c.EdgeCerts(ctx, zn.ID); err == nil {
-			z.Edge = edge
-		} else {
-			sources["cloudflare"] = certSourceState(err)
-		}
-		origin, err := c.OriginCerts(ctx, zn.ID)
-		if err != nil {
-			sources["cloudflare"] = certSourceState(err)
+		if rd.oerr != nil {
+			sources["cloudflare"] = certSourceState(rd.oerr)
 			continue
 		}
-		for _, o := range origin {
+		for _, o := range rd.origin {
 			if m, ok := byCF[o.ID]; ok {
 				seen[o.ID] = true
 				z.Origin = append(z.Origin, rt.managedCertView(ctx, m))

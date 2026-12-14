@@ -95,29 +95,33 @@ func (c *Console) Do(ctx context.Context, method, path string, query url.Values,
 	return err
 }
 
-// do retries once after a 429, waiting the Retry-After the API names.
+// do spends the shared budget, retries a 429 with backoff and jitter, and feeds the breaker.
 func (c *Console) do(ctx context.Context, method, path string, query url.Values, body, out any) (*resultInfo, error) {
 	if c == nil || c.token == "" {
 		return nil, ErrNotConnected
 	}
-	info, wait, err := c.once(ctx, method, path, query, body, out)
-	if wait < 0 {
-		return info, err
-	}
-	sleep := c.sleep
-	if sleep == nil {
-		sleep = func(d time.Duration) {
-			select {
-			case <-ctx.Done():
-			case <-time.After(d):
-			}
+	g, cfg, sleep := guardFor(c.token), currentGuardConfig(), c.sleeper(ctx)
+	var info *resultInfo
+	var err error
+	for attempt := 0; ; attempt++ {
+		if err = g.admit(ctx, cfg, sleep); err != nil {
+			break
 		}
+		var wait time.Duration
+		info, wait, err = c.once(ctx, method, path, query, body, out)
+		if wait < 0 {
+			break
+		}
+		if attempt >= guardMaxRetries {
+			info, err = nil, ErrRateLimited
+			break
+		}
+		w := backoff(wait, attempt)
+		until := g.pause(w)
+		sleep(w)
+		g.resume(until)
 	}
-	sleep(wait)
-	info, wait, err = c.once(ctx, method, path, query, body, out)
-	if wait >= 0 {
-		return nil, ErrRateLimited
-	}
+	g.record(cfg, err)
 	return info, err
 }
 

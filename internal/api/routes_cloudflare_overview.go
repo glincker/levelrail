@@ -6,5 +6,5 @@ import "net/http"
 func (rt *Router) registerCloudflareOverviewRoutes(mux *http.ServeMux) {
 	// ref: f7ca7f38b61f
 	// Returns the hub overview: connection health, open drift by kind, protection posture, expiring certificates and the latest activity; sections the caller cannot see come back empty.
-	mux.HandleFunc("GET /api/v1/cloudflare/overview", rt.requireAbility(AbilityRead, rt.handleGetCloudflareOverview))
+	mux.HandleFunc("GET /api/v1/cloudflare/overview", rt.requireAbility(AbilityRead, rt.hubRead("overview", rt.handleGetCloudflareOverview)))
 }

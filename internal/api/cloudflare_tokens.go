@@ -125,7 +125,8 @@ func (rt *Router) handleListCloudflareTokens(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
-	ctx := r.Context()
+	ctx, cancel := context.WithTimeout(r.Context(), rt.cloudflareSectionTimeout(r.Context()))
+	defer cancel()
 	out := cloudflareTokensList{Tokens: []cloudflareManagedTokenView{}, Sources: map[string]string{"tokens": "ok"}}
 	id, err := t.VerifyID(ctx)
 	if err != nil {
@@ -138,6 +139,7 @@ func (rt *Router) handleListCloudflareTokens(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	out.HubToken = hubTokenView(id, info)
+	rt.fillHubTokenLifetime(r.Context(), &out.HubToken)
 	if err != nil {
 		out.Sources["tokens"] = "forbidden"
 		writeJSON(w, http.StatusOK, out)
@@ -327,5 +329,15 @@ func (rt *Router) auditCloudflareToken(r *http.Request, action string, detail ma
 	}
 	if err := rt.auditLog.SaveAuditEntry(r.Context(), entry); err != nil {
 		rt.logger.Warn("api: save cloudflare token audit entry failed", slog.String("action", action))
+	}
+}
+
+// fillHubTokenLifetime takes the expiry from the last token check when the token cannot read itself, so the lifetime bar still fills.
+func (rt *Router) fillHubTokenLifetime(ctx context.Context, v *cloudflareHubTokenView) {
+	if v.ExpiresAt != nil || rt.cloudflareHub == nil {
+		return
+	}
+	if st, err := rt.cloudflareHub.Status(ctx); err == nil && st.Check != nil {
+		v.ExpiresAt = tokenTime(st.Check.ExpiresAt)
 	}
 }

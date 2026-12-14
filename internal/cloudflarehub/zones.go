@@ -93,16 +93,22 @@ func (c *Console) Zones(ctx context.Context) ([]Zone, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := make([]Zone, 0, len(raw))
-	for _, z := range raw {
-		zone := toZone(z)
+	out := make([]Zone, len(raw))
+	errs := make([]error, len(raw))
+	// Settings are read in parallel up to the fan-out cap so listing many zones is not a serial chain.
+	ForEachLimited(ctx, len(raw), func(ctx context.Context, i int) {
+		out[i] = toZone(raw[i])
 		// A token without Zone Settings Read still lists zones, just without settings.
-		if s, serr := c.ZoneSettings(ctx, z.ID); serr == nil {
-			zone.Settings = s
-		} else if errors.Is(serr, ErrRateLimited) || errors.Is(serr, ErrNotConnected) {
+		if s, serr := c.ZoneSettings(ctx, raw[i].ID); serr == nil {
+			out[i].Settings = s
+		} else {
+			errs[i] = serr
+		}
+	})
+	for _, serr := range errs {
+		if errors.Is(serr, ErrRateLimited) || errors.Is(serr, ErrNotConnected) {
 			return nil, serr
 		}
-		out = append(out, zone)
 	}
 	return out, nil
 }

@@ -23,6 +23,7 @@ func (overviewHubFake) Status(context.Context) (cloudflarehub.Status, error) {
 const overviewOtherZone = "fedcba9876543210fedcba9876543210"
 
 func resetOverviewCache() {
+	cloudflareHubLayer.reset()
 	cloudflareOverviewReads.mu.Lock()
 	cloudflareOverviewReads.m = nil
 	cloudflareOverviewReads.mu.Unlock()

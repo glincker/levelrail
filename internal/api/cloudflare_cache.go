@@ -86,6 +86,13 @@ func (c *hubReadCache[V]) put(key string, v V, ttl time.Duration, maxEntries int
 	c.m[key] = hubReadEntry[V]{v: v, expires: now.Add(ttl)}
 }
 
+// drop forgets one key, so a pass that carried a failed section is asked again next time.
+func (c *hubReadCache[V]) drop(key string) {
+	c.mu.Lock()
+	delete(c.m, key)
+	c.mu.Unlock()
+}
+
 // load returns a fresh cached value or runs fn once for every concurrent caller; failures are never cached.
 func (c *hubReadCache[V]) load(key string, ttl time.Duration, maxEntries int, fn func() (V, error)) (V, error) {
 	if ttl > 0 {
