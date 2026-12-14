@@ -65,5 +65,10 @@
     "no": "没有",
     "thanks": "感谢你的反馈。",
     "editOnGitHub": "在 GitHub 上编辑"
+  },
+  "search": {
+    "placeholder": "搜索文档...",
+    "label": "搜索文档",
+    "empty": "没有与“{{query}}”匹配的文档。请减少或更换关键词，或在侧边栏浏览所有页面。"
   }
 }

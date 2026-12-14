@@ -66,5 +66,10 @@
     "no": "Nein",
     "thanks": "Danke für die Rückmeldung.",
     "editOnGitHub": "Auf GitHub bearbeiten"
+  },
+  "search": {
+    "placeholder": "Dokumentation durchsuchen...",
+    "label": "Dokumentation durchsuchen",
+    "empty": "Keine Treffer für „{{query}}“. Versuche weniger oder andere Wörter oder durchsuche alle Seiten in der Seitenleiste."
   }
 }

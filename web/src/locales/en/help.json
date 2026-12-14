@@ -66,5 +66,10 @@
     "no": "No",
     "thanks": "Thanks for the feedback.",
     "editOnGitHub": "Edit on GitHub"
+  },
+  "search": {
+    "placeholder": "Search docs...",
+    "label": "Search docs",
+    "empty": "No docs match “{{query}}”. Try fewer or different words, or browse all pages in the sidebar."
   }
 }

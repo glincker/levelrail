@@ -66,6 +66,15 @@ const WORD_BODY = 3
 const PHRASE_IN_TITLE = 40
 const PHRASE_IS_TITLE = 100
 
+// Hyphens and slashes read as spaces so "api reference" finds "api-reference".
+function norm(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[-_/]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 // Word-level search: every word must appear in the title, a heading or the body excerpt,
 // in any order, and a page is listed once however many of its headings match.
 export function searchDocsGrouped(
@@ -73,22 +82,26 @@ export function searchDocsGrouped(
   query: string,
   limits: { pages: number; headings: number } = { pages: 8, headings: 2 },
   bodies?: DocsSearchBodies,
+  opts: { includeUnpublished?: boolean } = {},
 ): DocPageHit[] {
-  const q = query.trim().toLowerCase()
+  const q = norm(query)
   if (!q) return []
-  const words = q.split(/\s+/).filter(Boolean)
+  const words = q.split(' ')
   const hits: DocPageHit[] = []
-  // When the manifest knows what the hosted site publishes, internal pages stay out of results.
-  const filterPublished = Object.values(manifest.pages).some((p) => p.section)
+  // When the manifest knows what the hosted site publishes, internal pages stay out of results
+  // (the in-app /help lists every page, so it opts out of this filter).
+  const filterPublished =
+    !opts.includeUnpublished &&
+    Object.values(manifest.pages).some((p) => p.section)
   for (const [path, page] of Object.entries(manifest.pages)) {
     if (path === '/') continue
     if (filterPublished && !page.section) continue
-    const title = page.title.toLowerCase()
-    const body = (bodies?.[path] ?? page.body ?? '').toLowerCase()
+    const title = norm(page.title)
+    const body = norm(bodies?.[path] ?? page.body ?? '')
     const headings = page.headings.map((heading, order) => ({
       heading,
       order,
-      text: heading.text.toLowerCase(),
+      text: norm(heading.text),
     }))
     let score = 0
     let matchesAll = true
