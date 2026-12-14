@@ -14,15 +14,16 @@ import (
 
 func runCloudflareActivity(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: eeb5334fc20b
-	if len(args) > 0 && args[0] == "show" {
-		return runAPICmd(prog, cloudflareActivityShowCommand(), args[1:], stdout, stderr, lookupEnv)
-	}
-	if len(args) > 0 && args[0] == "filters" {
-		return dispatchSub(prog, "cloudflare activity filters", cloudflareActivityUsage, cloudflareActivityFilterCommands(), args[1:], stdout, stderr, lookupEnv)
-	}
-	if len(args) > 0 && (args[0] == "help") {
-		_, _ = fmt.Fprint(stdout, cloudflareActivityUsage(prog))
-		return exitOK
+	if len(args) > 0 {
+		switch args[0] {
+		case "show":
+			return runAPICmd(prog, cloudflareActivityShowCommand(), args[1:], stdout, stderr, lookupEnv)
+		case "filters":
+			return dispatchSub(prog, "cloudflare activity filters", cloudflareActivityUsage, cloudflareActivityFilterCommands(), args[1:], stdout, stderr, lookupEnv)
+		case "help":
+			_, _ = fmt.Fprint(stdout, cloudflareActivityUsage(prog))
+			return exitOK
+		}
 	}
 	return runAPICmd(prog, cloudflareActivityListCommand(), args, stdout, stderr, lookupEnv)
 }
