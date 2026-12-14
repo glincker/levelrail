@@ -1,47 +1,116 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
-import { ArrowUpDownGlassIcon, GlobeGlassIcon } from '@thesvg/ui-react'
+import {
+  CirclePlusGlassIcon,
+  DownloadGlassIcon,
+  GlobeGlassIcon,
+  SearchGlassIcon,
+  UploadGlassIcon,
+} from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
+import { toast } from '@/components/ui/toast'
+import { cn } from '@/lib/utils'
 import {
-  dnsRecordsQueryOptions,
-  dnsZonesQueryOptions,
-} from '../../../queries/dns'
-import { useInventoryList } from '../../../queries/cloudflareInventory'
-import type { DnsRecordSet } from '../../../types/dns'
-import { DeleteRecordDialog } from '../../dns/ConfirmDialogs'
-import { ImportExportDialog } from '../../dns/ImportExportDialog'
-import { RecordDialog } from '../../dns/RecordDialog'
-import { RecordsTable } from '../../dns/RecordsTable'
-import { ManagedByChip } from '../ManagedByChip'
+  fetchDnsExport,
+  isDnsUnavailable,
+  useDnsRecords,
+  useSaveDnsRecord,
+  type DnsFormat,
+  type DnsRecord,
+} from '../../../queries/cloudflareDnsEditor'
+import { useCloudflareZones } from '../../../queries/cloudflareZones'
+import { DeleteSheet } from '../dns/DeleteSheet'
+import { ImportSheet } from '../dns/ImportSheet'
+import { RecordSheet } from '../dns/RecordSheet'
+import { RecordsTable } from '../dns/RecordsTable'
 import type { CloudflareTabProps } from '../tabRegistry'
+
+const ZONE_KEY = 'levelrail.cloudflare.dns.zone'
+const CHIPS = ['A', 'AAAA', 'CNAME', 'TXT', 'MX'] as const
+type Chip = 'all' | (typeof CHIPS)[number] | 'other'
 
 type Modal =
   | { kind: 'none' }
-  | { kind: 'record'; record?: DnsRecordSet }
-  | { kind: 'delete'; record: DnsRecordSet }
+  | { kind: 'record'; record?: DnsRecord }
+  | { kind: 'delete'; record: DnsRecord }
   | { kind: 'import' }
+
+function readZone(): string {
+  try {
+    return window.localStorage.getItem(ZONE_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function download(text: string, name: string, mime: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: mime }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function matchesChip(type: string, chip: Chip): boolean {
+  if (chip === 'all') return true
+  if (chip === 'other') return !(CHIPS as readonly string[]).includes(type)
+  return type === chip
+}
 
 function Records({
   zone,
+  zoneName,
   canWrite,
-}: Readonly<{ zone: string; canWrite: boolean }>) {
+}: Readonly<{ zone: string; zoneName: string; canWrite: boolean }>) {
   const { t } = useTranslation('cloudflareHub')
-  const recs = useQuery(dnsRecordsQueryOptions(zone))
+  const recs = useDnsRecords(zone)
+  const save = useSaveDnsRecord()
   const [modal, setModal] = useState<Modal>({ kind: 'none' })
-  const inventory = useInventoryList('dns_records', zone)
-  const managedBy = new Map(
-    (inventory.data?.items ?? []).map((i) => [
-      `${typeof i.data?.type === 'string' ? i.data.type : ''}|${i.name.replace(/\.$/, '').toLowerCase()}`,
-      i.managed_by,
-    ]),
-  )
+  const [query, setQuery] = useState('')
+  const [chip, setChip] = useState<Chip>('all')
+  const items = recs.data?.items
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return (items ?? []).filter(
+      (r) =>
+        matchesChip(r.type, chip) &&
+        (q === '' ||
+          r.name.toLowerCase().includes(q) ||
+          r.content.toLowerCase().includes(q)),
+    )
+  }, [items, query, chip])
   const close = () => setModal({ kind: 'none' })
+  const exportAs = (format: DnsFormat) => {
+    void fetchDnsExport(zone, format)
+      .then((text) =>
+        download(
+          text,
+          `${zoneName}.${format === 'bind' ? 'zone' : 'json'}`,
+          format === 'bind' ? 'text/plain' : 'application/json',
+        ),
+      )
+      .catch((e: unknown) =>
+        toast.add({
+          type: 'error',
+          title: e instanceof Error ? e.message : String(e),
+        }),
+      )
+  }
+  // A record Levelrail does not own opens its edit sheet, which offers the forced path.
+  const toggleProxy = (r: DnsRecord) => {
+    save.mutate(
+      { zone, id: r.id, body: { proxied: !r.proxied } },
+      { onError: () => setModal({ kind: 'record', record: r }) },
+    )
+  }
   if (recs.isPending) return <TableSkeleton columnCount={4} />
   if (recs.isError) {
+    if (isDnsUnavailable(recs.error)) return null
     return (
       <EmptyState
         icon={<GlobeGlassIcon className="size-6" />}
@@ -51,49 +120,123 @@ function Records({
       />
     )
   }
+  const chips: Chip[] = ['all', ...CHIPS, 'other']
   return (
     <div className="grid gap-3">
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => setModal({ kind: 'import' })}
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="relative min-w-40 flex-1 sm:max-w-xs">
+          <span className="sr-only">{t('dnsEd.search')}</span>
+          <SearchGlassIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('dnsEd.search')}
+            className="pl-8"
+          />
+        </label>
+        <div
+          role="group"
+          aria-label={t('dnsEd.filter')}
+          className="flex flex-wrap gap-1"
         >
-          <ArrowUpDownGlassIcon size="1.4em" />
-          {t('importExport')}
-        </Button>
+          {chips.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={chip === c}
+              onClick={() => setChip(c)}
+              className={cn(
+                'rounded-full px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
+                chip === c
+                  ? 'bg-foreground text-background'
+                  : 'bg-muted text-muted-foreground hover:bg-accent',
+              )}
+            >
+              {c === 'all'
+                ? t('dnsEd.all')
+                : c === 'other'
+                  ? t('dnsEd.other')
+                  : c}
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto flex flex-wrap gap-1.5">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => exportAs('bind')}
+          >
+            <DownloadGlassIcon />
+            {t('dnsEd.exportBind')}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => exportAs('json')}
+          >
+            <DownloadGlassIcon />
+            {t('dnsEd.exportJson')}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={!canWrite}
+            onClick={() => setModal({ kind: 'import' })}
+          >
+            <UploadGlassIcon />
+            {t('dnsEd.import')}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            disabled={!canWrite}
+            onClick={() => setModal({ kind: 'record' })}
+          >
+            <CirclePlusGlassIcon />
+            {t('dnsEd.add')}
+          </Button>
+        </div>
       </div>
-      <RecordsTable
-        records={recs.data.records}
-        renderExtra={(r) => {
-          const by = managedBy.get(
-            `${r.type}|${r.name.replace(/\.$/, '').toLowerCase()}`,
-          )
-          return by ? <ManagedByChip value={by} /> : null
-        }}
-        onAdd={() => canWrite && setModal({ kind: 'record' })}
-        onEdit={(record) => canWrite && setModal({ kind: 'record', record })}
-        onDelete={(record) => canWrite && setModal({ kind: 'delete', record })}
-      />
+      {items?.length === 0 ? (
+        <EmptyState
+          icon={<GlobeGlassIcon className="size-6" />}
+          title={t('dnsEd.empty')}
+          description={t('dnsEd.emptyBody')}
+        />
+      ) : shown.length === 0 ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          {t('dnsEd.noMatch')}
+        </p>
+      ) : (
+        <RecordsTable
+          records={shown}
+          canWrite={canWrite}
+          onEdit={(record) => setModal({ kind: 'record', record })}
+          onDelete={(record) => setModal({ kind: 'delete', record })}
+          onToggleProxy={toggleProxy}
+        />
+      )}
       {modal.kind === 'record' ? (
-        <RecordDialog
+        <RecordSheet
           zone={zone}
-          zoneName={recs.data.zone.name}
-          caps={recs.data.capabilities}
+          zoneName={zoneName}
           record={modal.record}
           onClose={close}
         />
       ) : null}
       {modal.kind === 'delete' ? (
-        <DeleteRecordDialog zone={zone} record={modal.record} onClose={close} />
-      ) : null}
-      {modal.kind === 'import' ? (
-        <ImportExportDialog
+        <DeleteSheet
           zone={zone}
-          zoneName={recs.data.zone.name}
+          zoneName={zoneName}
+          record={modal.record}
           onClose={close}
         />
+      ) : null}
+      {modal.kind === 'import' ? (
+        <ImportSheet zone={zone} zoneName={zoneName} onClose={close} />
       ) : null}
     </div>
   )
@@ -101,8 +244,8 @@ function Records({
 
 export default function DnsTab({ canWrite }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
-  const zones = useQuery(dnsZonesQueryOptions())
-  const [picked, setPicked] = useState('')
+  const zones = useCloudflareZones(true)
+  const [picked, setPicked] = useState(readZone)
   if (zones.isPending) return <TableSkeleton columnCount={4} />
   if (zones.isError) {
     return (
@@ -114,8 +257,9 @@ export default function DnsTab({ canWrite }: CloudflareTabProps) {
       />
     )
   }
-  const list = zones.data.zones.filter((z) => z.provider === 'cloudflare')
-  if (list.length === 0) {
+  const list = zones.data.zones
+  const current = list.find((z) => z.id === picked) ?? list[0]
+  if (!current) {
     return (
       <EmptyState
         icon={<GlobeGlassIcon className="size-6" />}
@@ -124,26 +268,36 @@ export default function DnsTab({ canWrite }: CloudflareTabProps) {
       />
     )
   }
-  const zone = list.some((z) => z.name === picked)
-    ? picked
-    : (list[0]?.name ?? '')
+  const pick = (id: string) => {
+    setPicked(id)
+    try {
+      window.localStorage.setItem(ZONE_KEY, id)
+    } catch {
+      // Storage can be blocked; the choice then lasts for this visit only.
+    }
+  }
   return (
     <div className="grid gap-3">
       <label className="flex w-fit items-center gap-2 text-xs text-muted-foreground">
         {t('dnsZone')}
         <NativeSelect
-          value={zone}
-          onChange={(e) => setPicked(e.target.value)}
+          value={current.id}
+          onChange={(e) => pick(e.target.value)}
           className="font-mono text-sm text-foreground"
         >
           {list.map((z) => (
-            <option key={z.id} value={z.name}>
+            <option key={z.id} value={z.id}>
               {z.name}
             </option>
           ))}
         </NativeSelect>
       </label>
-      <Records key={zone} zone={zone} canWrite={canWrite} />
+      <Records
+        key={current.id}
+        zone={current.id}
+        zoneName={current.name}
+        canWrite={canWrite}
+      />
     </div>
   )
 }

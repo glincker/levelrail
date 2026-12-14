@@ -1,0 +1,99 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import { toast } from '@/components/ui/toast'
+import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
+import {
+  isNotManaged,
+  useDeleteDnsRecord,
+  type DnsRecord,
+} from '../../../queries/cloudflareDnsEditor'
+
+export function DeleteSheet({
+  zone,
+  zoneName,
+  record,
+  onClose,
+}: Readonly<{
+  zone: string
+  zoneName: string
+  record: DnsRecord
+  onClose: () => void
+}>) {
+  const { t } = useTranslation('cloudflareHub')
+  const del = useDeleteDnsRecord()
+  const [error, setError] = useState('')
+  const [conflict, setConflict] = useState(false)
+  const stepUp = useHubStepUp('cloudflare', (e) =>
+    setError(hubStepUpMessage(e, t)),
+  )
+  const run = async (force: boolean) => {
+    await del.mutateAsync({ zone, id: record.id, force })
+    toast.add({ type: 'success', title: t('dnsEd.deleted') })
+    onClose()
+  }
+  const confirm = () => {
+    setError('')
+    void run(false).catch((err: unknown) => {
+      if (isNotManaged(err)) setConflict(true)
+      else setError(err instanceof Error ? err.message : String(err))
+    })
+  }
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()}>
+      <SheetContent className="sm:max-w-md">
+        <SheetHeader>
+          <SheetTitle>{t('dnsEd.deleteTitle')}</SheetTitle>
+          <SheetDescription>
+            {t('dnsEd.deleteBody', { name: record.name, zone: zoneName })}
+          </SheetDescription>
+        </SheetHeader>
+        <dl className="mx-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-muted p-3 font-mono text-xs">
+          <dt className="text-muted-foreground">{record.type}</dt>
+          <dd className="min-w-0 break-all">{record.name}</dd>
+          <dt className="text-muted-foreground">{t('dnsEd.colContent')}</dt>
+          <dd className="min-w-0 break-all">{record.content}</dd>
+        </dl>
+        {conflict ? (
+          <div role="alert" className="mx-4 grid gap-1 text-sm">
+            <p>{t('dnsEd.notManaged')}</p>
+            <p className="text-xs text-muted-foreground">
+              {t('dnsEd.notManagedBody')}
+            </p>
+          </div>
+        ) : null}
+        {error ? (
+          <p role="alert" className="mx-4 text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        <SheetFooter className="flex-row justify-end">
+          <Button type="button" variant="ghost" onClick={onClose}>
+            {t('dnsEd.cancel')}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={del.isPending}
+            onClick={
+              conflict ? () => void stepUp.run(() => run(true)) : confirm
+            }
+          >
+            {conflict ? t('dnsEd.deleteAnyway') : t('dnsEd.deleteConfirm')}
+          </Button>
+        </SheetFooter>
+        {stepUp.dialog}
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+// ref: 5bea1d1f27a4
