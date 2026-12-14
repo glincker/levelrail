@@ -1809,5 +1809,15 @@
     "revoke": "Revogar",
     "linkLabel": "Link do feed de calendário",
     "shownOnce": "Copie agora, ele é exibido apenas uma vez. Qualquer pessoa com este link pode ler seu feed."
+  },
+  "sheet": {
+    "minimize": "Minimizar",
+    "restore": "Restaurar",
+    "expand": "Expandir",
+    "shrink": "Reduzir",
+    "close": "Fechar",
+    "esc": "Esc",
+    "resize": "Redimensionar o painel. Arraste ou use as setas. Clique duplo redefine.",
+    "swipe": "Arraste para baixo para fechar"
   }
 }

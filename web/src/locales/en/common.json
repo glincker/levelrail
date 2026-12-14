@@ -1799,5 +1799,15 @@
     "revoke": "Revoke",
     "linkLabel": "Calendar feed link",
     "shownOnce": "Copy it now, it is shown only once. Anyone with this link can read your feed."
+  },
+  "sheet": {
+    "minimize": "Minimize",
+    "restore": "Restore",
+    "expand": "Expand",
+    "shrink": "Shrink",
+    "close": "Close",
+    "esc": "esc",
+    "resize": "Resize panel. Drag, or use the arrow keys. Double click resets.",
+    "swipe": "Drag down to close"
   }
 }

@@ -1799,5 +1799,15 @@
     "revoke": "Revocar",
     "linkLabel": "Enlace de la fuente de calendario",
     "shownOnce": "Cópialo ahora, solo se muestra una vez. Cualquiera que tenga este enlace puede leer tu fuente."
+  },
+  "sheet": {
+    "minimize": "Minimizar",
+    "restore": "Restaurar",
+    "expand": "Ampliar",
+    "shrink": "Reducir",
+    "close": "Cerrar",
+    "esc": "Esc",
+    "resize": "Cambiar el tamaño del panel. Arrastra o usa las flechas. Doble clic para restablecer.",
+    "swipe": "Arrastra hacia abajo para cerrar"
   }
 }
