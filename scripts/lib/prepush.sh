@@ -112,3 +112,15 @@ prepush_nested_module() { # <dir>
 	done
 	return 1
 }
+
+# prepush_background_base <fallback sha>: reads the pushed refs on stdin. Fails for
+# main, master and release refs (they never detach); else prints the remote sha the
+# push starts from, pinned before the ref moves, or the fallback for a new branch.
+prepush_background_base() {
+	local base="" _l _ls ref sha
+	while read -r _l _ls ref sha; do
+		case "$ref" in refs/heads/main | refs/heads/master | refs/heads/release/*) return 1 ;; esac
+		case "$sha" in "" | *[!0]*) [ -z "$base" ] && base="$sha" ;; esac
+	done
+	printf '%s\n' "${base:-$1}"
+}

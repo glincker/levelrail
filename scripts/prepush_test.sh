@@ -53,5 +53,11 @@ prepush_verified_hit "$k2" && { echo "FAIL: other key hit"; fail=1; }
 touch -t 200001010000 "$k1"
 prepush_verified_hit "$k1" && { echo "FAIL: expired key hit"; fail=1; }
 
+bgbase() { prepush_background_base "$1" || echo refused; }
+check "bg release refused" refused "$(refs refs/heads/release/v1.7.5 | bgbase F)"
+check "bg main refused" refused "$(refs refs/heads/main | bgbase F)"
+check "bg work pins remote sha" "$A" "$(printf 'refs/heads/w %s refs/heads/work/a %s\n' "$Z" "$A" | bgbase F)"
+check "bg new branch falls back" F "$(refs refs/heads/work/a | bgbase F)"
+
 [ "$fail" -eq 0 ] && echo "prepush_test: ok"
 exit "$fail"
