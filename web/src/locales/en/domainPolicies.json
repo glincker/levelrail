@@ -171,7 +171,25 @@
     "timeout": "Timeout (s)",
     "stripPrefix": "Strip the matched prefix",
     "websocket": "Pass WebSocket upgrades",
-    "add": "Add forwarder"
+    "add": "Add forwarder",
+    "headers": {
+      "name": "Header",
+      "type": "Match",
+      "exact": "Equals",
+      "regex": "Regex",
+      "value": "Value",
+      "add": "Add header condition",
+      "remove": "Remove header condition",
+      "problems": {
+        "name": "Header names use letters, digits and hyphens, up to 64 characters.",
+        "duplicate": "Each header can appear once per rule.",
+        "valueRequired": "A value is required.",
+        "valueChars": "No control characters, { or }.",
+        "valueTooLong": "The value is too long.",
+        "wildcard": "Use Regex for patterns, * is not allowed here.",
+        "regex": "Not a valid RE2 pattern (no lookaround or backreferences)."
+      }
+    }
   },
   "geo": {
     "title": "Geolocation",
