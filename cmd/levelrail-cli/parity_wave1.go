@@ -220,18 +220,18 @@ func catalogGroup() pathGroup {
 }
 
 func limitsGroup() pathGroup {
-	const q = "/api/v1/%s/%s/quota"
-	quota := func(kind string) string { return fmt.Sprintf(q, kind, "%s") }
+	// Full path literals so the parity report counts these routes as covered.
+	const envQ, projQ, teamQ = "/api/v1/environments/%s/quota", "/api/v1/projects/%s/quota", "/api/v1/teams/%s/quota"
 	return pathGroup{name: "limits", intro: "Resource limits per environment, project or team.", verbs: map[string]pathVerb{
-		"environment-show":  {mGet, quota("environments"), "<id>", 1, "show the resource limits of an environment", false},
-		"environment-set":   {mPut, quota("environments"), "<id>", 1, "set limits on an environment with --set key=value", true},
-		"environment-clear": {mDelete, quota("environments"), "<id>", 1, "remove the limits of an environment", false},
-		"project-show":      {mGet, quota("projects"), "<id>", 1, "show the resource limits of a project", false},
-		"project-set":       {mPut, quota("projects"), "<id>", 1, "set limits on a project with --set key=value", true},
-		"project-clear":     {mDelete, quota("projects"), "<id>", 1, "remove the limits of a project", false},
-		"team-show":         {mGet, quota("teams"), "<id>", 1, "show the resource limits of a team", false},
-		"team-set":          {mPut, quota("teams"), "<id>", 1, "set limits on a team with --set key=value", true},
-		"team-clear":        {mDelete, quota("teams"), "<id>", 1, "remove the limits of a team", false},
+		"environment-show":  {mGet, envQ, "<id>", 1, "show the resource limits of an environment", false},
+		"environment-set":   {mPut, envQ, "<id>", 1, "set limits on an environment with --set key=value", true},
+		"environment-clear": {mDelete, envQ, "<id>", 1, "remove the limits of an environment", false},
+		"project-show":      {mGet, projQ, "<id>", 1, "show the resource limits of a project", false},
+		"project-set":       {mPut, projQ, "<id>", 1, "set limits on a project with --set key=value", true},
+		"project-clear":     {mDelete, projQ, "<id>", 1, "remove the limits of a project", false},
+		"team-show":         {mGet, teamQ, "<id>", 1, "show the resource limits of a team", false},
+		"team-set":          {mPut, teamQ, "<id>", 1, "set limits on a team with --set key=value", true},
+		"team-clear":        {mDelete, teamQ, "<id>", 1, "remove the limits of a team", false},
 	}}
 }
 
