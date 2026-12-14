@@ -57,10 +57,11 @@ const connected: CloudflareHub = {
 function stub(body: unknown) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() =>
+    vi.fn((url: string) =>
       Promise.resolve(
-        new Response(JSON.stringify(body), {
-          status: 200,
+        // Inventory endpoints answer 501 (no store), which hides that UI.
+        new Response(JSON.stringify(url.endsWith('/cloudflare') ? body : {}), {
+          status: url.endsWith('/cloudflare') ? 200 : 501,
           headers: { 'Content-Type': 'application/json' },
         }),
       ),

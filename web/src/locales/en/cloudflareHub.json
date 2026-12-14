@@ -83,7 +83,8 @@
     "overview": "Overview",
     "token": "Token",
     "dns": "DNS",
-    "zones": "Zones"
+    "zones": "Zones",
+    "drift": "Drift"
   },
   "tabsLabel": "Cloudflare sections",
   "fixPermissions": "Fix permissions",
@@ -144,5 +145,46 @@
       "basic": "Basic",
       "simplified": "Simplified"
     }
+  },
+  "sync": {
+    "last": "Last synced {{when}}",
+    "never": "Not synced yet",
+    "running": "Syncing...",
+    "now": "Sync now",
+    "failed": "Sync failed: {{message}}"
+  },
+  "managed": {
+    "levelrail": "Levelrail",
+    "other": "Other",
+    "unmanaged": "Unmanaged"
+  },
+  "tunnelCount": "{{count}} tunnels, {{healthy}} healthy",
+  "drift": {
+    "noDiff": "No field level difference was recorded.",
+    "before": "Before",
+    "after": "After",
+    "revertTitle": "Revert {{name}}",
+    "revertBody": "Review the change before it is applied.",
+    "criticalDefault": "This change can interrupt traffic.",
+    "understand": "I understand",
+    "revert": "Revert",
+    "loadError": "Could not load drift",
+    "emptyTitle": "No drift",
+    "emptyBody": "Zones, DNS records and tunnels match the last sync.",
+    "kind": {
+      "zones": "Zone",
+      "dns_records": "DNS record",
+      "tunnels": "Tunnel"
+    },
+    "deleted": "Deleted",
+    "changed": "Changed",
+    "adopt": "Adopt",
+    "ignore": "Ignore",
+    "done": {
+      "adopt": "Adopted as the new baseline",
+      "ignore": "Ignored",
+      "revert": "Reverted"
+    },
+    "openCount": "{{count}} open drift"
   }
 }

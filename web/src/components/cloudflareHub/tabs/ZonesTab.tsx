@@ -29,7 +29,9 @@ import {
   type ZoneChangeResult,
   type ZoneSettings,
 } from '../../../queries/cloudflareZones'
+import { useInventoryList } from '../../../queries/cloudflareInventory'
 import { CopyChip } from '../CopyChip'
+import { ManagedByChip } from '../ManagedByChip'
 import type { CloudflareTabProps } from '../tabRegistry'
 
 interface Pending {
@@ -226,9 +228,11 @@ function ZoneRow({
   zone,
   open,
   canWrite,
+  managedBy,
   onToggle,
   onChange,
 }: Readonly<{
+  managedBy?: string
   zone: CloudflareZone
   open: boolean
   canWrite: boolean
@@ -251,6 +255,7 @@ function ZoneRow({
         <Badge variant={zone.status === 'active' ? 'success' : 'warning'}>
           {zone.status}
         </Badge>
+        {managedBy ? <ManagedByChip value={managedBy} /> : null}
         <span className="text-xs text-muted-foreground">{zone.plan}</span>
         {zone.nameservers[0] ? (
           <CopyChip scope={zone.nameservers.join(' ')} />
@@ -274,6 +279,7 @@ export default function ZonesTab({ canWrite }: CloudflareTabProps) {
   const explain = useExplain()
   const zones = useCloudflareZones(true)
   const change = useChangeZoneSettings()
+  const inventory = useInventoryList('zones')
   const [openId, setOpenId] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
   const [error, setError] = useState<{ text: string; hint?: string } | null>(
@@ -349,6 +355,9 @@ export default function ZonesTab({ canWrite }: CloudflareTabProps) {
             key={zone.id}
             zone={zone}
             open={openId === zone.id}
+            managedBy={
+              inventory.data?.items.find((i) => i.cf_id === zone.id)?.managed_by
+            }
             canWrite={canWrite && !change.isPending}
             onToggle={() => setOpenId(openId === zone.id ? '' : zone.id)}
             onChange={(patch) => propose(zone, patch)}

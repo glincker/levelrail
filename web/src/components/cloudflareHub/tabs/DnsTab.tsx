@@ -10,11 +10,13 @@ import {
   dnsRecordsQueryOptions,
   dnsZonesQueryOptions,
 } from '../../../queries/dns'
+import { useInventoryList } from '../../../queries/cloudflareInventory'
 import type { DnsRecordSet } from '../../../types/dns'
 import { DeleteRecordDialog } from '../../dns/ConfirmDialogs'
 import { ImportExportDialog } from '../../dns/ImportExportDialog'
 import { RecordDialog } from '../../dns/RecordDialog'
 import { RecordsTable } from '../../dns/RecordsTable'
+import { ManagedByChip } from '../ManagedByChip'
 import type { CloudflareTabProps } from '../tabRegistry'
 
 type Modal =
@@ -30,6 +32,13 @@ function Records({
   const { t } = useTranslation('cloudflareHub')
   const recs = useQuery(dnsRecordsQueryOptions(zone))
   const [modal, setModal] = useState<Modal>({ kind: 'none' })
+  const inventory = useInventoryList('dns_records', zone)
+  const managedBy = new Map(
+    (inventory.data?.items ?? []).map((i) => [
+      `${typeof i.data?.type === 'string' ? i.data.type : ''}|${i.name.replace(/\.$/, '').toLowerCase()}`,
+      i.managed_by,
+    ]),
+  )
   const close = () => setModal({ kind: 'none' })
   if (recs.isPending) return <TableSkeleton columnCount={4} />
   if (recs.isError) {
@@ -57,6 +66,12 @@ function Records({
       </div>
       <RecordsTable
         records={recs.data.records}
+        renderExtra={(r) => {
+          const by = managedBy.get(
+            `${r.type}|${r.name.replace(/\.$/, '').toLowerCase()}`,
+          )
+          return by ? <ManagedByChip value={by} /> : null
+        }}
         onAdd={() => canWrite && setModal({ kind: 'record' })}
         onEdit={(record) => canWrite && setModal({ kind: 'record', record })}
         onDelete={(record) => canWrite && setModal({ kind: 'delete', record })}

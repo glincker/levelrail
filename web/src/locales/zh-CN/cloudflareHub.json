@@ -83,7 +83,8 @@
     "overview": "概览",
     "token": "令牌",
     "dns": "DNS",
-    "zones": "区域"
+    "zones": "区域",
+    "drift": "漂移"
   },
   "tabsLabel": "Cloudflare 分区",
   "fixPermissions": "修复权限",
@@ -144,5 +145,46 @@
       "basic": "基本",
       "simplified": "简化"
     }
+  },
+  "sync": {
+    "last": "上次同步 {{when}}",
+    "never": "尚未同步",
+    "running": "正在同步...",
+    "now": "立即同步",
+    "failed": "同步失败：{{message}}"
+  },
+  "managed": {
+    "levelrail": "Levelrail",
+    "other": "其他",
+    "unmanaged": "未托管"
+  },
+  "tunnelCount": "{{count}} 个隧道，{{healthy}} 个健康",
+  "drift": {
+    "noDiff": "没有记录到字段级差异。",
+    "before": "之前",
+    "after": "之后",
+    "revertTitle": "还原 {{name}}",
+    "revertBody": "应用前请先检查此更改。",
+    "criticalDefault": "此更改可能中断流量。",
+    "understand": "我已了解",
+    "revert": "还原",
+    "loadError": "无法加载漂移",
+    "emptyTitle": "没有漂移",
+    "emptyBody": "区域、DNS 记录和隧道与上次同步一致。",
+    "kind": {
+      "zones": "区域",
+      "dns_records": "DNS 记录",
+      "tunnels": "隧道"
+    },
+    "deleted": "已删除",
+    "changed": "已更改",
+    "adopt": "采纳",
+    "ignore": "忽略",
+    "done": {
+      "adopt": "已采纳为新基线",
+      "ignore": "已忽略",
+      "revert": "已还原"
+    },
+    "openCount": "{{count}} 个未处理漂移"
   }
 }

@@ -83,7 +83,8 @@
     "overview": "Visão geral",
     "token": "Token",
     "dns": "DNS",
-    "zones": "Zonas"
+    "zones": "Zonas",
+    "drift": "Desvios"
   },
   "tabsLabel": "Seções da Cloudflare",
   "fixPermissions": "Corrigir permissões",
@@ -144,5 +145,46 @@
       "basic": "Básico",
       "simplified": "Simplificado"
     }
+  },
+  "sync": {
+    "last": "Última sincronização {{when}}",
+    "never": "Ainda não sincronizado",
+    "running": "Sincronizando...",
+    "now": "Sincronizar agora",
+    "failed": "A sincronização falhou: {{message}}"
+  },
+  "managed": {
+    "levelrail": "Levelrail",
+    "other": "Outro",
+    "unmanaged": "Não gerenciado"
+  },
+  "tunnelCount": "{{count}} túneis, {{healthy}} saudáveis",
+  "drift": {
+    "noDiff": "Nenhuma diferença em nível de campo foi registrada.",
+    "before": "Antes",
+    "after": "Depois",
+    "revertTitle": "Reverter {{name}}",
+    "revertBody": "Revise a alteração antes de aplicá-la.",
+    "criticalDefault": "Esta alteração pode interromper o tráfego.",
+    "understand": "Entendi",
+    "revert": "Reverter",
+    "loadError": "Não foi possível carregar os desvios",
+    "emptyTitle": "Sem desvios",
+    "emptyBody": "Zonas, registros DNS e túneis correspondem à última sincronização.",
+    "kind": {
+      "zones": "Zona",
+      "dns_records": "Registro DNS",
+      "tunnels": "Túnel"
+    },
+    "deleted": "Excluído",
+    "changed": "Alterado",
+    "adopt": "Adotar",
+    "ignore": "Ignorar",
+    "done": {
+      "adopt": "Adotado como nova base",
+      "ignore": "Ignorado",
+      "revert": "Revertido"
+    },
+    "openCount": "{{count}} desvios abertos"
   }
 }

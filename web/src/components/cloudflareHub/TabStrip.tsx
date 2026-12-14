@@ -7,10 +7,12 @@ export function TabStrip({
   tabs,
   active,
   onSelect,
+  badges = {},
 }: Readonly<{
   tabs: CloudflareTab[]
   active: string
   onSelect: (id: string) => void
+  badges?: Record<string, number>
 }>) {
   const { t } = useTranslation('cloudflareHub')
   const ref = useRef<HTMLDivElement>(null)
@@ -57,6 +59,11 @@ export function TabStrip({
             className={`h-7 shrink-0 rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none ${on ? 'choice-active text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'}`}
           >
             {t(tab.labelKey)}
+            {badges[tab.id] ? (
+              <span className="ml-1.5 rounded-full bg-tone-warning-soft px-1.5 text-xs text-tone-warning">
+                {badges[tab.id]}
+              </span>
+            ) : null}
           </button>
         )
       })}

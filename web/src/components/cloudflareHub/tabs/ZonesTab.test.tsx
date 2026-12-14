@@ -52,7 +52,9 @@ describe('ZonesTab', () => {
             }),
           )
         }
-        return Promise.resolve(json({ zones: [zone] }))
+        return Promise.resolve(
+          json(_url.includes('/inventory') ? { items: [] } : { zones: [zone] }),
+        )
       }),
     )
     renderWithQueryI18n(<ZonesTab hub={hub} canWrite />)
@@ -67,7 +69,11 @@ describe('ZonesTab', () => {
   it('hides settings the token cannot read', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.resolve(json({ zones: [zone] }))),
+      vi.fn((url: string) =>
+        Promise.resolve(
+          json(url.includes('/inventory') ? { items: [] } : { zones: [zone] }),
+        ),
+      ),
     )
     renderWithQueryI18n(<ZonesTab hub={hub} canWrite />)
     fireEvent.click(await screen.findByText('example.com'))

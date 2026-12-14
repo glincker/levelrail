@@ -5,11 +5,13 @@ import type { CloudflareHub } from '../../queries/cloudflareHub'
 export interface CloudflareTabProps {
   hub: CloudflareHub
   canWrite: boolean
+  onSelectTab?: (id: string) => void
 }
 
 export interface CloudflareTab {
   id: string
-  labelKey: 'tabs.overview' | 'tabs.token' | 'tabs.dns' | 'tabs.zones'
+  labelKey:
+    'tabs.overview' | 'tabs.token' | 'tabs.dns' | 'tabs.zones' | 'tabs.drift'
   // Hidden, never a stub, until the tab can do something for this connection.
   available: (hub: CloudflareHub) => boolean
   Component: LazyExoticComponent<ComponentType<CloudflareTabProps>>
@@ -40,6 +42,12 @@ export const CLOUDFLARE_TABS: readonly CloudflareTab[] = [
     labelKey: 'tabs.zones',
     available: (hub) => hub.connected && hub.check?.valid === true,
     Component: lazy(() => import('./tabs/ZonesTab')),
+  },
+  {
+    id: 'drift',
+    labelKey: 'tabs.drift',
+    available: (hub) => hub.connected && hub.check?.valid === true,
+    Component: lazy(() => import('./tabs/DriftTab')),
   },
 ]
 

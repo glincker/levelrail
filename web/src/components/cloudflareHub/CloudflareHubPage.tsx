@@ -14,9 +14,14 @@ import {
   useRecheckCloudflare,
   type CloudflareHub,
 } from '../../queries/cloudflareHub'
+import {
+  isInventoryAbsent,
+  useInventorySummary,
+} from '../../queries/cloudflareInventory'
 import { PageTemplate } from '../shell/PageTemplate'
 import { TOKEN_INPUT_ID } from './ConnectSteps'
 import { RotateToken } from './RotateToken'
+import { SyncStrip } from './SyncStrip'
 import { availableTabs, CLOUDFLARE_TABS, panelId, tabId } from './tabRegistry'
 import { TabStrip } from './TabStrip'
 import { TokenGauge } from './TokenGauge'
@@ -81,7 +86,11 @@ export function CloudflareHubPage({ initialTab }: { initialTab?: string }) {
   const [now] = useState(() => Date.now())
   const unavailable = hub.error instanceof ApiError && hub.error.status === 501
   const data = hub.data
-  const tabs = data ? availableTabs(data) : []
+  const summary = useInventorySummary(data?.check?.valid === true)
+  const noInventory = isInventoryAbsent(summary.error)
+  const tabs = (data ? availableTabs(data) : []).filter(
+    (x) => x.id !== 'drift' || (summary.data !== undefined && !noInventory),
+  )
   const current = tabs.find((x) => x.id === tab) ?? tabs[0]
   const Active = current
     ? CLOUDFLARE_TABS.find((x) => x.id === current.id)?.Component
@@ -121,12 +130,22 @@ export function CloudflareHubPage({ initialTab }: { initialTab?: string }) {
       }
       banners={
         data?.connected && data.check ? (
-          <TokenGauge check={data.check} now={now} />
+          <>
+            <TokenGauge check={data.check} now={now} />
+            {data.check.valid && !noInventory ? (
+              <SyncStrip canWrite={isRoot} />
+            ) : null}
+          </>
         ) : undefined
       }
       tabs={
         tabs.length > 1 ? (
-          <TabStrip tabs={tabs} active={current?.id ?? ''} onSelect={setTab} />
+          <TabStrip
+            tabs={tabs}
+            active={current?.id ?? ''}
+            onSelect={setTab}
+            badges={{ drift: summary.data?.drift ?? 0 }}
+          />
         ) : undefined
       }
       width="wide"
@@ -158,7 +177,7 @@ export function CloudflareHubPage({ initialTab }: { initialTab?: string }) {
           aria-labelledby={tabs.length > 1 ? tabId(current.id) : undefined}
         >
           <Suspense fallback={<TableSkeleton columnCount={3} />}>
-            <Active hub={data} canWrite={isRoot} />
+            <Active hub={data} canWrite={isRoot} onSelectTab={setTab} />
           </Suspense>
         </div>
       ) : null}

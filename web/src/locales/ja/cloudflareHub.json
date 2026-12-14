@@ -83,7 +83,8 @@
     "overview": "概要",
     "token": "トークン",
     "dns": "DNS",
-    "zones": "ゾーン"
+    "zones": "ゾーン",
+    "drift": "ドリフト"
   },
   "tabsLabel": "Cloudflare のセクション",
   "fixPermissions": "権限を修正",
@@ -144,5 +145,46 @@
       "basic": "基本",
       "simplified": "簡易"
     }
+  },
+  "sync": {
+    "last": "最終同期 {{when}}",
+    "never": "まだ同期されていません",
+    "running": "同期中...",
+    "now": "今すぐ同期",
+    "failed": "同期に失敗しました: {{message}}"
+  },
+  "managed": {
+    "levelrail": "Levelrail",
+    "other": "その他",
+    "unmanaged": "未管理"
+  },
+  "tunnelCount": "トンネル {{count}} 件、正常 {{healthy}} 件",
+  "drift": {
+    "noDiff": "フィールド単位の差分は記録されていません。",
+    "before": "変更前",
+    "after": "変更後",
+    "revertTitle": "{{name}} を元に戻す",
+    "revertBody": "適用する前に変更内容を確認してください。",
+    "criticalDefault": "この変更によりトラフィックが中断される可能性があります。",
+    "understand": "理解しました",
+    "revert": "元に戻す",
+    "loadError": "ドリフトを読み込めませんでした",
+    "emptyTitle": "ドリフトはありません",
+    "emptyBody": "ゾーン、DNS レコード、トンネルは前回の同期と一致しています。",
+    "kind": {
+      "zones": "ゾーン",
+      "dns_records": "DNS レコード",
+      "tunnels": "トンネル"
+    },
+    "deleted": "削除済み",
+    "changed": "変更あり",
+    "adopt": "取り込む",
+    "ignore": "無視",
+    "done": {
+      "adopt": "新しい基準として取り込みました",
+      "ignore": "無視しました",
+      "revert": "元に戻しました"
+    },
+    "openCount": "未解決のドリフト {{count}} 件"
   }
 }

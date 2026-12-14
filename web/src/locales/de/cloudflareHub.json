@@ -83,7 +83,8 @@
     "overview": "Übersicht",
     "token": "Token",
     "dns": "DNS",
-    "zones": "Zonen"
+    "zones": "Zonen",
+    "drift": "Abweichungen"
   },
   "tabsLabel": "Cloudflare-Bereiche",
   "fixPermissions": "Berechtigungen beheben",
@@ -144,5 +145,46 @@
       "basic": "Einfach",
       "simplified": "Vereinfacht"
     }
+  },
+  "sync": {
+    "last": "Zuletzt synchronisiert {{when}}",
+    "never": "Noch nicht synchronisiert",
+    "running": "Synchronisiere...",
+    "now": "Jetzt synchronisieren",
+    "failed": "Synchronisierung fehlgeschlagen: {{message}}"
+  },
+  "managed": {
+    "levelrail": "Levelrail",
+    "other": "Andere",
+    "unmanaged": "Nicht verwaltet"
+  },
+  "tunnelCount": "{{count}} Tunnel, {{healthy}} gesund",
+  "drift": {
+    "noDiff": "Es wurde kein Unterschied auf Feldebene erfasst.",
+    "before": "Vorher",
+    "after": "Nachher",
+    "revertTitle": "{{name}} zurücksetzen",
+    "revertBody": "Prüfe die Änderung, bevor sie angewendet wird.",
+    "criticalDefault": "Diese Änderung kann den Datenverkehr unterbrechen.",
+    "understand": "Verstanden",
+    "revert": "Zurücksetzen",
+    "loadError": "Abweichungen konnten nicht geladen werden",
+    "emptyTitle": "Keine Abweichungen",
+    "emptyBody": "Zonen, DNS-Einträge und Tunnel stimmen mit der letzten Synchronisierung überein.",
+    "kind": {
+      "zones": "Zone",
+      "dns_records": "DNS-Eintrag",
+      "tunnels": "Tunnel"
+    },
+    "deleted": "Gelöscht",
+    "changed": "Geändert",
+    "adopt": "Übernehmen",
+    "ignore": "Ignorieren",
+    "done": {
+      "adopt": "Als neue Basis übernommen",
+      "ignore": "Ignoriert",
+      "revert": "Zurückgesetzt"
+    },
+    "openCount": "{{count}} offene Abweichungen"
   }
 }

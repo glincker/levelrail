@@ -83,7 +83,8 @@
     "overview": "Aperçu",
     "token": "Jeton",
     "dns": "DNS",
-    "zones": "Zones"
+    "zones": "Zones",
+    "drift": "Écarts"
   },
   "tabsLabel": "Sections Cloudflare",
   "fixPermissions": "Corriger les permissions",
@@ -144,5 +145,46 @@
       "basic": "Basique",
       "simplified": "Simplifié"
     }
+  },
+  "sync": {
+    "last": "Dernière synchro {{when}}",
+    "never": "Pas encore synchronisé",
+    "running": "Synchronisation...",
+    "now": "Synchroniser",
+    "failed": "Échec de la synchronisation : {{message}}"
+  },
+  "managed": {
+    "levelrail": "Levelrail",
+    "other": "Autre",
+    "unmanaged": "Non géré"
+  },
+  "tunnelCount": "{{count}} tunnels, {{healthy}} sains",
+  "drift": {
+    "noDiff": "Aucune différence au niveau des champs n'a été enregistrée.",
+    "before": "Avant",
+    "after": "Après",
+    "revertTitle": "Rétablir {{name}}",
+    "revertBody": "Vérifiez la modification avant de l'appliquer.",
+    "criticalDefault": "Cette modification peut interrompre le trafic.",
+    "understand": "J'ai compris",
+    "revert": "Rétablir",
+    "loadError": "Impossible de charger les écarts",
+    "emptyTitle": "Aucun écart",
+    "emptyBody": "Les zones, enregistrements DNS et tunnels correspondent à la dernière synchronisation.",
+    "kind": {
+      "zones": "Zone",
+      "dns_records": "Enregistrement DNS",
+      "tunnels": "Tunnel"
+    },
+    "deleted": "Supprimé",
+    "changed": "Modifié",
+    "adopt": "Adopter",
+    "ignore": "Ignorer",
+    "done": {
+      "adopt": "Adopté comme nouvelle référence",
+      "ignore": "Ignoré",
+      "revert": "Rétabli"
+    },
+    "openCount": "{{count}} écarts ouverts"
   }
 }

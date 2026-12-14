@@ -24,6 +24,10 @@ import {
 } from '@/lib/cloudflareHub'
 import { dnsZonesQueryOptions } from '../../../queries/dns'
 import type { CloudflareFeature } from '../../../queries/cloudflareHub'
+import {
+  useInventorySummary,
+  type InventorySummary,
+} from '../../../queries/cloudflareInventory'
 import { ConnectSteps } from '../ConnectSteps'
 import type { CloudflareTabProps } from '../tabRegistry'
 
@@ -119,12 +123,34 @@ function Capability({
   )
 }
 
-export default function OverviewTab({ hub, canWrite }: CloudflareTabProps) {
+function DriftChip({
+  inv,
+  onOpen,
+}: Readonly<{ inv: InventorySummary | undefined; onOpen: () => void }>) {
+  const { t } = useTranslation('cloudflareHub')
+  if (!inv || inv.drift === 0) return null
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="w-fit rounded-full bg-tone-warning-soft px-2.5 py-0.5 text-xs font-medium text-tone-warning focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      {t('drift.openCount', { count: inv.drift })}
+    </button>
+  )
+}
+
+export default function OverviewTab({
+  hub,
+  canWrite,
+  onSelectTab,
+}: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
   const zones = useQuery({
     ...dnsZonesQueryOptions(),
     enabled: hub.connected,
   })
+  const summary = useInventorySummary(hub.connected && hub.check !== undefined)
   if (!hub.connected || !hub.check) {
     return (
       <ConnectSteps
@@ -139,12 +165,24 @@ export default function OverviewTab({ hub, canWrite }: CloudflareTabProps) {
     (z) => z.provider === 'cloudflare',
   )
   const records = cfZones.reduce((n, z) => n + (z.record_count ?? 0), 0)
-  const dnsDetail =
-    cfZones.length > 0
+  const inv = summary.data
+  const dnsDetail = inv
+    ? `${t('zoneCount', { count: inv.zones })}, ${t('recordCount', { count: inv.dns_records })}`
+    : cfZones.length > 0
       ? `${t('zoneCount', { count: cfZones.length })}, ${t('recordCount', { count: records })}`
       : undefined
+  const detailFor = (name: CapabilityName) =>
+    name === 'dns'
+      ? dnsDetail
+      : name === 'tunnels' && inv
+        ? t('tunnelCount', {
+            count: inv.tunnels.total,
+            healthy: inv.tunnels.healthy,
+          })
+        : undefined
   return (
     <div className="grid gap-2">
+      <DriftChip inv={inv} onOpen={() => onSelectTab?.('drift')} />
       <ul
         aria-label={t('matrixTitle')}
         className="grid gap-x-2 rounded-xl bg-muted/40 p-1.5 lg:grid-cols-2"
@@ -157,7 +195,7 @@ export default function OverviewTab({ hub, canWrite }: CloudflareTabProps) {
               name={name}
               feature={feature}
               tokenUrl={hub.help.token_url}
-              detail={name === 'dns' ? dnsDetail : undefined}
+              detail={detailFor(name)}
             />
           ) : null
         })}
