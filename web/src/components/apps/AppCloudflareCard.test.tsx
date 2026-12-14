@@ -79,6 +79,16 @@ describe('AppCloudflareCard', () => {
     expect(cert.className).toContain('text-tone-warning')
   })
 
+  it('stays quiet when the app hostname is in no zone', async () => {
+    stub(
+      json({ connected: true, hostnames: [], sources: { cloudflare: 'ok' } }),
+    )
+    const { container } = renderWithQueryI18n(<AppCloudflareCard appId="web" />)
+    await new Promise((r) => setTimeout(r, 30))
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(container.textContent).toBe('')
+  })
+
   it('offers a connect link to root only when not connected', async () => {
     stub(
       json({
