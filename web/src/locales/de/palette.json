@@ -194,6 +194,7 @@
       "settings-dr-report": "Was heute wiederhergestellt werden kann und wie aktuell es ist.",
       "settings-heartbeat": "Einen Monitor nach Zeitplan anpingen, damit Stille einen Alarm auslöst.",
       "settings-deploy-policies": "CI-Prüfungen und Freigaben vor einem Deployment verlangen.",
+      "settings-deploy-freezes": "Deploys in einem Release-Fenster oder am Wochenende blockieren.",
       "settings-cloudflare-tunnel": "Apps über einen Tunnel ohne offene Ports erreichen.",
       "action-status": "Zustand der Plattform und Ihrer Apps.",
       "action-create-app": "Eine neue App aus einem Repository, einem Image oder einer Vorlage erstellen.",

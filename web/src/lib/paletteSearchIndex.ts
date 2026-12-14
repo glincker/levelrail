@@ -35,6 +35,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-dr-report': 'recovery disaster dr report restore rto rpo',
   'settings-heartbeat': 'heartbeat dead man ping uptime monitor notify',
   'settings-deploy-policies': 'ci gate deploy policy checks required status',
+  'settings-deploy-freezes':
+    'deploy freeze block window release weekend code freeze lock',
   'settings-cloudflare-tunnel':
     'tunnel cloudflare cloudflared expose hostname no ports token zero trust connector logs nat cgnat firewall ufw 502',
   'nav-deploy-timeline': 'deploy deploys history releases timeline events',

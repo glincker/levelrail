@@ -581,6 +581,10 @@
         "title": "Políticas de deploy",
         "description": "Proteções verificadas antes de todo deploy: registries, probes, limites, montagens, rótulos."
       },
+      "deploy-freezes": {
+        "title": "Congelamentos de deploy",
+        "description": "Bloqueie deploys em uma janela de release ou toda semana."
+      },
       "build-performance": {
         "title": "Desempenho de build",
         "description": "Timeout de build e quantos builds rodam ao mesmo tempo."

@@ -161,6 +161,10 @@
       "deploy-policies": {
         "title": "deploy ポリシー"
       },
+      "deploy-freezes": {
+        "title": "デプロイ凍結",
+        "description": "リリース期間や毎週のスケジュールでデプロイを止めます。"
+      },
       "build-performance": {
         "title": "ビルド性能",
         "description": "ビルドのタイムアウトと同時実行数。"

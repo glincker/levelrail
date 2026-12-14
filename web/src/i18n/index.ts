@@ -221,6 +221,7 @@ export const NAMESPACES = [
   'nextSteps',
   'tags',
   'deployPolicies',
+  'deployFreezes',
   'vacationFreeze',
   'deployDetail',
   'staticRoutes',

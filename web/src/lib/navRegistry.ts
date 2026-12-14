@@ -1122,6 +1122,18 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     settingsArea: 'notifications',
   },
   {
+    id: 'settings-deploy-freezes',
+    path: '/settings/deploy-freezes',
+    area: 'settings-notifications',
+    titleKey: 'settings:nav.items.deploy-freezes.title',
+    icon: 'ShieldCheck',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+    settingsArea: 'notifications',
+  },
+  {
     id: 'settings-build-performance',
     path: '/settings/build-performance',
     area: 'settings-notifications',

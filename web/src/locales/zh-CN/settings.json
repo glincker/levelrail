@@ -565,6 +565,10 @@
         "title": "部署策略",
         "description": "每次部署前检查的护栏：镜像仓库、探针、限制、挂载、标签。"
       },
+      "deploy-freezes": {
+        "title": "部署冻结",
+        "description": "在发布窗口或每周计划内阻止部署。"
+      },
       "build-performance": {
         "title": "构建性能",
         "description": "构建超时和同时运行的构建数量。"

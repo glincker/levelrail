@@ -194,6 +194,7 @@
       "settings-dr-report": "現在復元できるものと、その鮮度です。",
       "settings-heartbeat": "スケジュールに従ってモニターにpingを送り、途絶えたらアラームを出します。",
       "settings-deploy-policies": "デプロイの前に、CIのチェックと承認を必須にします。",
+      "settings-deploy-freezes": "リリース期間や週末のデプロイを止めます。",
       "settings-cloudflare-tunnel": "ポートを開放せずに、トンネル経由でアプリに到達します。",
       "action-status": "プラットフォームとアプリの健全性です。",
       "action-create-app": "リポジトリ、イメージ、テンプレートから、新しいアプリを作成します。",

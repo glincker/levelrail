@@ -161,6 +161,10 @@
       "deploy-policies": {
         "title": "Politiques de deploy"
       },
+      "deploy-freezes": {
+        "title": "Gels de déploiement",
+        "description": "Bloquez les déploiements sur une fenêtre de release ou chaque semaine."
+      },
       "build-performance": {
         "title": "Performance des builds",
         "description": "Délai d'expiration des builds et nombre de builds simultanés."

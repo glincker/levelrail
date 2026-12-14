@@ -194,6 +194,7 @@
       "settings-dr-report": "目前可以恢复什么，以及它有多新。",
       "settings-heartbeat": "按计划 ping 某个监控，使沉默触发告警。",
       "settings-deploy-policies": "部署之前要求通过 CI 检查和审批。",
+      "settings-deploy-freezes": "在发布窗口或周末阻止部署。",
       "settings-cloudflare-tunnel": "通过隧道访问应用，无需开放端口。",
       "action-status": "平台和你的应用的健康状况。",
       "action-create-app": "通过仓库、镜像或模板创建新应用。",

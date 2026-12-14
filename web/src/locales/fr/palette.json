@@ -194,6 +194,7 @@
       "settings-dr-report": "Ce qui peut être restauré aujourd'hui et à quel point c'est récent.",
       "settings-heartbeat": "Pingez un moniteur selon un calendrier pour que le silence déclenche une alarme.",
       "settings-deploy-policies": "Exigez des vérifications CI et des approbations avant un déploiement.",
+      "settings-deploy-freezes": "Bloquez les déploiements pendant une fenêtre de release ou le week-end.",
       "settings-cloudflare-tunnel": "Atteignez les apps via un tunnel sans port ouvert.",
       "action-status": "Santé de la plateforme et de vos apps.",
       "action-create-app": "Créez une nouvelle app à partir d'un dépôt, d'une image ou d'un template.",
