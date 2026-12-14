@@ -82,7 +82,8 @@
   "tabs": {
     "overview": "Обзор",
     "token": "Токен",
-    "dns": "DNS"
+    "dns": "DNS",
+    "zones": "Зоны"
   },
   "tabsLabel": "Разделы Cloudflare",
   "fixPermissions": "Исправить права",
@@ -109,5 +110,39 @@
   "dnsLoadError": "Не удалось загрузить DNS-записи",
   "importExport": "Импорт / экспорт",
   "zoneCount": "Зон: {{count}}",
-  "recordCount": "Записей: {{count}}"
+  "recordCount": "Записей: {{count}}",
+  "openBackups": "Открыть резервные копии",
+  "zones": {
+    "ssl": "Режим SSL",
+    "https": "Всегда использовать HTTPS",
+    "devMode": "Режим разработки",
+    "minTls": "Минимальная версия TLS",
+    "cache": "Уровень кеша",
+    "noSettings": "Токен не может прочитать настройки этой зоны.",
+    "loadError": "Не удалось загрузить зоны",
+    "confirmTitle": "Изменить настройки {{zone}}",
+    "confirmBody": "Проверьте изменение перед применением.",
+    "criticalDefault": "Это изменение может нарушить HTTPS для посетителей.",
+    "cancel": "Отмена",
+    "apply": "Применить",
+    "confirmCritical": "Понимаю, применить",
+    "applied": "Настройки зоны обновлены",
+    "err403": "Добавьте в токен недостающую группу прав (Zone Settings: Edit) и проверьте снова.",
+    "err404": "Зона не найдена, или у токена нет к ней доступа.",
+    "err409": "Эта зона не управляется Levelrail.",
+    "err429": "Cloudflare ограничивает частоту запросов.",
+    "err502": "Cloudflare вернул ошибку.",
+    "retryHint": "Повторите попытку через минуту.",
+    "sslMode": {
+      "off": "Выкл.",
+      "flexible": "Гибкий",
+      "full": "Полный",
+      "strict": "Строгий"
+    },
+    "cacheLevel": {
+      "aggressive": "Агрессивный",
+      "basic": "Базовый",
+      "simplified": "Упрощённый"
+    }
+  }
 }

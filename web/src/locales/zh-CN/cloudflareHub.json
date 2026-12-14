@@ -82,7 +82,8 @@
   "tabs": {
     "overview": "概览",
     "token": "令牌",
-    "dns": "DNS"
+    "dns": "DNS",
+    "zones": "区域"
   },
   "tabsLabel": "Cloudflare 分区",
   "fixPermissions": "修复权限",
@@ -109,5 +110,39 @@
   "dnsLoadError": "无法加载 DNS 记录",
   "importExport": "导入 / 导出",
   "zoneCount": "{{count}} 个区域",
-  "recordCount": "{{count}} 条记录"
+  "recordCount": "{{count}} 条记录",
+  "openBackups": "打开备份",
+  "zones": {
+    "ssl": "SSL 模式",
+    "https": "始终使用 HTTPS",
+    "devMode": "开发模式",
+    "minTls": "最低 TLS 版本",
+    "cache": "缓存级别",
+    "noSettings": "该令牌无法读取此区域的设置。",
+    "loadError": "无法加载区域",
+    "confirmTitle": "更改 {{zone}} 的设置",
+    "confirmBody": "应用前请先检查这项更改。",
+    "criticalDefault": "这项更改可能导致访客无法使用 HTTPS。",
+    "cancel": "取消",
+    "apply": "应用",
+    "confirmCritical": "我已了解，应用",
+    "applied": "区域设置已更新",
+    "err403": "请为令牌添加缺少的权限组 (Zone Settings: Edit)，然后重新检查。",
+    "err404": "未找到该区域，或令牌无权访问。",
+    "err409": "该区域不由 Levelrail 管理。",
+    "err429": "Cloudflare 正在限制请求频率。",
+    "err502": "Cloudflare 返回了错误。",
+    "retryHint": "请稍后重试。",
+    "sslMode": {
+      "off": "关闭",
+      "flexible": "灵活",
+      "full": "完全",
+      "strict": "严格"
+    },
+    "cacheLevel": {
+      "aggressive": "激进",
+      "basic": "基本",
+      "simplified": "简化"
+    }
+  }
 }

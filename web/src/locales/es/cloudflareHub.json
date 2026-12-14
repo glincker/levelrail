@@ -82,7 +82,8 @@
   "tabs": {
     "overview": "Resumen",
     "token": "Token",
-    "dns": "DNS"
+    "dns": "DNS",
+    "zones": "Zonas"
   },
   "tabsLabel": "Secciones de Cloudflare",
   "fixPermissions": "Corregir permisos",
@@ -109,5 +110,39 @@
   "dnsLoadError": "No se pudieron cargar los registros DNS",
   "importExport": "Importar / exportar",
   "zoneCount": "{{count}} zonas",
-  "recordCount": "{{count}} registros"
+  "recordCount": "{{count}} registros",
+  "openBackups": "Abrir copias de seguridad",
+  "zones": {
+    "ssl": "Modo SSL",
+    "https": "Usar siempre HTTPS",
+    "devMode": "Modo de desarrollo",
+    "minTls": "Versión mínima de TLS",
+    "cache": "Nivel de caché",
+    "noSettings": "El token no puede leer los ajustes de esta zona.",
+    "loadError": "No se pudieron cargar las zonas",
+    "confirmTitle": "Cambiar ajustes de {{zone}}",
+    "confirmBody": "Revisa el cambio antes de aplicarlo.",
+    "criticalDefault": "Este cambio puede romper HTTPS para los visitantes.",
+    "cancel": "Cancelar",
+    "apply": "Aplicar",
+    "confirmCritical": "Lo entiendo, aplicar",
+    "applied": "Ajustes de la zona actualizados",
+    "err403": "Añade al token el grupo de permisos que falta (Zone Settings: Edit) y vuelve a comprobar.",
+    "err404": "Zona no encontrada, o el token no tiene acceso.",
+    "err409": "Esta zona no está gestionada por Levelrail.",
+    "err429": "Cloudflare está limitando las solicitudes.",
+    "err502": "Cloudflare devolvió un error.",
+    "retryHint": "Inténtalo de nuevo en un momento.",
+    "sslMode": {
+      "off": "Desactivado",
+      "flexible": "Flexible",
+      "full": "Completo",
+      "strict": "Estricto"
+    },
+    "cacheLevel": {
+      "aggressive": "Agresivo",
+      "basic": "Básico",
+      "simplified": "Simplificado"
+    }
+  }
 }

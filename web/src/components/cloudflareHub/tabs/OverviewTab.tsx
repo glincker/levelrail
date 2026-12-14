@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import {
   CAPABILITY_LINKS,
+  CAPABILITY_SECONDARY,
   CAPABILITY_ORDER,
   createTokenUrl,
   featureState,
@@ -82,12 +83,28 @@ function Capability({
         </p>
       </div>
       {state === 'ready' ? (
-        <Link
-          to={CAPABILITY_LINKS[name]}
-          className={buttonVariants({ size: 'sm', variant: 'ghost' })}
-        >
-          {t('open')}
-        </Link>
+        (() => {
+          const to = CAPABILITY_LINKS[name]
+          const second = CAPABILITY_SECONDARY[name]
+          if (to) {
+            return (
+              <Link
+                to={to}
+                className={buttonVariants({ size: 'sm', variant: 'ghost' })}
+              >
+                {t('open')}
+              </Link>
+            )
+          }
+          return second ? (
+            <Link
+              to={second.to}
+              className={buttonVariants({ size: 'sm', variant: 'ghost' })}
+            >
+              {t(second.labelKey)}
+            </Link>
+          ) : null
+        })()
       ) : needsScope ? (
         <a
           href={feature.edit_url || createTokenUrl(tokenUrl)}

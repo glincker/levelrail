@@ -82,7 +82,8 @@
   "tabs": {
     "overview": "Aperçu",
     "token": "Jeton",
-    "dns": "DNS"
+    "dns": "DNS",
+    "zones": "Zones"
   },
   "tabsLabel": "Sections Cloudflare",
   "fixPermissions": "Corriger les permissions",
@@ -109,5 +110,39 @@
   "dnsLoadError": "Impossible de charger les enregistrements DNS",
   "importExport": "Importer / exporter",
   "zoneCount": "{{count}} zones",
-  "recordCount": "{{count}} enregistrements"
+  "recordCount": "{{count}} enregistrements",
+  "openBackups": "Ouvrir les sauvegardes",
+  "zones": {
+    "ssl": "Mode SSL",
+    "https": "Toujours utiliser HTTPS",
+    "devMode": "Mode développement",
+    "minTls": "Version TLS minimale",
+    "cache": "Niveau de cache",
+    "noSettings": "Le jeton ne peut pas lire les réglages de cette zone.",
+    "loadError": "Impossible de charger les zones",
+    "confirmTitle": "Modifier les réglages de {{zone}}",
+    "confirmBody": "Vérifiez la modification avant de l'appliquer.",
+    "criticalDefault": "Cette modification peut casser HTTPS pour les visiteurs.",
+    "cancel": "Annuler",
+    "apply": "Appliquer",
+    "confirmCritical": "J'ai compris, appliquer",
+    "applied": "Réglages de la zone mis à jour",
+    "err403": "Ajoutez le groupe de permissions manquant au jeton (Zone Settings: Edit), puis revérifiez.",
+    "err404": "Zone introuvable, ou le jeton n'y a pas accès.",
+    "err409": "Cette zone n'est pas gérée par Levelrail.",
+    "err429": "Cloudflare limite le débit des requêtes.",
+    "err502": "Cloudflare a renvoyé une erreur.",
+    "retryHint": "Réessayez dans un instant.",
+    "sslMode": {
+      "off": "Désactivé",
+      "flexible": "Flexible",
+      "full": "Complet",
+      "strict": "Strict"
+    },
+    "cacheLevel": {
+      "aggressive": "Agressif",
+      "basic": "Basique",
+      "simplified": "Simplifié"
+    }
+  }
 }

@@ -82,7 +82,8 @@
   "tabs": {
     "overview": "概要",
     "token": "トークン",
-    "dns": "DNS"
+    "dns": "DNS",
+    "zones": "ゾーン"
   },
   "tabsLabel": "Cloudflare のセクション",
   "fixPermissions": "権限を修正",
@@ -109,5 +110,39 @@
   "dnsLoadError": "DNS レコードを読み込めませんでした",
   "importExport": "インポート / エクスポート",
   "zoneCount": "{{count}} ゾーン",
-  "recordCount": "{{count}} レコード"
+  "recordCount": "{{count}} レコード",
+  "openBackups": "バックアップを開く",
+  "zones": {
+    "ssl": "SSLモード",
+    "https": "常にHTTPSを使用",
+    "devMode": "開発モード",
+    "minTls": "最小TLSバージョン",
+    "cache": "キャッシュレベル",
+    "noSettings": "このトークンではこのゾーンの設定を読み取れません。",
+    "loadError": "ゾーンを読み込めませんでした",
+    "confirmTitle": "{{zone}} の設定を変更",
+    "confirmBody": "適用する前に変更内容を確認してください。",
+    "criticalDefault": "この変更により訪問者のHTTPSが使えなくなる可能性があります。",
+    "cancel": "キャンセル",
+    "apply": "適用",
+    "confirmCritical": "理解した上で適用",
+    "applied": "ゾーン設定を更新しました",
+    "err403": "不足している権限グループ (Zone Settings: Edit) をトークンに追加してから、再確認してください。",
+    "err404": "ゾーンが見つからないか、トークンにアクセス権がありません。",
+    "err409": "このゾーンはLevelrailで管理されていません。",
+    "err429": "Cloudflareがリクエストを制限しています。",
+    "err502": "Cloudflareがエラーを返しました。",
+    "retryHint": "しばらくしてからもう一度お試しください。",
+    "sslMode": {
+      "off": "オフ",
+      "flexible": "フレキシブル",
+      "full": "フル",
+      "strict": "厳格"
+    },
+    "cacheLevel": {
+      "aggressive": "積極的",
+      "basic": "基本",
+      "simplified": "簡易"
+    }
+  }
 }

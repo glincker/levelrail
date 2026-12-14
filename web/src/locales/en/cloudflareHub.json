@@ -82,7 +82,8 @@
   "tabs": {
     "overview": "Overview",
     "token": "Token",
-    "dns": "DNS"
+    "dns": "DNS",
+    "zones": "Zones"
   },
   "tabsLabel": "Cloudflare sections",
   "fixPermissions": "Fix permissions",
@@ -109,5 +110,39 @@
   "dnsLoadError": "Could not load DNS records",
   "importExport": "Import / export",
   "zoneCount": "{{count}} zones",
-  "recordCount": "{{count}} records"
+  "recordCount": "{{count}} records",
+  "openBackups": "Open backups",
+  "zones": {
+    "ssl": "SSL mode",
+    "https": "Always use HTTPS",
+    "devMode": "Development mode",
+    "minTls": "Minimum TLS version",
+    "cache": "Cache level",
+    "noSettings": "The token cannot read the settings of this zone.",
+    "loadError": "Could not load zones",
+    "confirmTitle": "Change settings for {{zone}}",
+    "confirmBody": "Review the change before it is applied.",
+    "criticalDefault": "This change can break HTTPS for visitors.",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "confirmCritical": "I understand, apply",
+    "applied": "Zone settings updated",
+    "err403": "Add the missing permission group to the token (Zone Settings: Edit), then recheck.",
+    "err404": "Zone not found, or the token has no access to it.",
+    "err409": "This zone is not managed by Levelrail.",
+    "err429": "Cloudflare is rate limiting requests.",
+    "err502": "Cloudflare returned an error.",
+    "retryHint": "Try again in a moment.",
+    "sslMode": {
+      "off": "Off",
+      "flexible": "Flexible",
+      "full": "Full",
+      "strict": "Strict"
+    },
+    "cacheLevel": {
+      "aggressive": "Aggressive",
+      "basic": "Basic",
+      "simplified": "Simplified"
+    }
+  }
 }

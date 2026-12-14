@@ -82,16 +82,19 @@ export const CAPABILITY_ORDER = [
 ] as const
 export type CapabilityName = (typeof CAPABILITY_ORDER)[number]
 
-// Existing Levelrail page that uses each capability.
-export const CAPABILITY_LINKS = {
+// Levelrail page that is the real home of a capability; none yet for the rest (no stubs).
+export const CAPABILITY_LINKS: Partial<Record<CapabilityName, string>> = {
   dns: '/dns',
   tunnels: '/settings/cloudflare-tunnel',
-  r2: '/settings/backup-targets',
-  pages: '/functions',
-  workers: '/functions',
   ssl: '/settings/certificates',
-  access: '/settings/security',
-} as const satisfies Record<CapabilityName, string>
+}
+
+// Secondary page links shown as a quieter action with their own label.
+export const CAPABILITY_SECONDARY: Partial<
+  Record<CapabilityName, { to: string; labelKey: 'openBackups' }>
+> = {
+  r2: { to: '/settings/backup-targets', labelKey: 'openBackups' },
+}
 
 export function findFeature(
   check: CloudflareCheck | undefined,
