@@ -28,7 +28,7 @@ var (
 var restCloudAccessRe = regexp.MustCompile(`requireCloudAccess\(\w+,\s*"(?:share|operate|manage_budget|build|delete|view_spend)"`)
 
 // requireCloudflareAccess gates every action above view at write or higher.
-var restCloudflareAccessRe = regexp.MustCompile(`requireCloudflareAccess\(store\.CloudflareAction(?:DNSWrite|TunnelsWrite|EdgeWrite)`)
+var restCloudflareAccessRe = regexp.MustCompile(`requireCloudflareAccess\(store\.CloudflareAction(?:DNSWrite|TunnelsWrite|EdgeWrite|R2Write)`)
 
 type restRoute struct {
 	key, path, ability string

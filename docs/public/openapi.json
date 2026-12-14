@@ -103972,6 +103972,322 @@
         "x-required-ability": "root"
       }
     },
+    "/api/v1/cloudflare/r2/buckets": {
+      "get": {
+        "description": "Lists R2 buckets with usage (null when analytics is denied), public exposure and the backup targets that use each.\n\nNo authentication required.",
+        "operationId": "handleListCloudflareR2Buckets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Lists R2 buckets with usage (null when analytics is denied), public exposure and the backup targets that use each.",
+        "tags": [
+          "Other"
+        ]
+      },
+      "post": {
+        "description": "Creates a bucket; answers 400 invalid_bucket_name or 409 bucket_exists.\n\nNo authentication required.",
+        "operationId": "handleCreateCloudflareR2Bucket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Creates a bucket; answers 400 invalid_bucket_name or 409 bucket_exists.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/r2/buckets/{name}": {
+      "delete": {
+        "description": "Deletes an empty bucket; answers 409 bucket_not_empty or bucket_in_use unless forced, and needs step-up.\n\nNo authentication required.",
+        "operationId": "handleDeleteCloudflareR2Bucket",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Deletes an empty bucket; answers 409 bucket_not_empty or bucket_in_use unless forced, and needs step-up.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/r2/buckets/{name}/backup-target": {
+      "post": {
+        "description": "Creates a backup target on a bucket through the normal backup target path; the keys are write only.\n\nNo authentication required.",
+        "operationId": "handleCreateCloudflareR2BackupTarget",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Creates a backup target on a bucket through the normal backup target path; the keys are write only.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/r2/buckets/{name}/public": {
+      "put": {
+        "description": "Turns the r2.dev URL or a custom domain on or off; making a bucket public needs step-up and, for a domain, dns.write on its zone.\n\nNo authentication required.",
+        "operationId": "handlePutCloudflareR2Public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Turns the r2.dev URL or a custom domain on or off; making a bucket public needs step-up and, for a domain, dns.write on its zone.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
     "/api/v1/cloudflare/recheck": {
       "post": {
         "description": "Re-runs the read-only inspection of the stored Cloudflare token.\n\nRequires the `root` ability.",

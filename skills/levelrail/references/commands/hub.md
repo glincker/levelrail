@@ -16,7 +16,7 @@ Usage:
 
 ## levelrail-cli hub cloudflare
 
-Subcommands: activity, certs, connect, disconnect, dns, drift, grants, inventory, protect, roll, scopes, status, sync, test, tunnels, zones
+Subcommands: activity, certs, connect, disconnect, dns, drift, grants, inventory, protect, r2, roll, scopes, status, sync, test, tunnels, zones
 
 ```
 Usage:
@@ -31,6 +31,7 @@ Usage:
   levelrail-cli hub cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
   levelrail-cli hub cloudflare grants list|add|update|remove|me   team grants on Cloudflare scopes (see cloudflare grants help)
   levelrail-cli hub cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
+  levelrail-cli hub cloudflare r2 list|create|delete|public|use-for-backups   R2 buckets, public access and backup targets (see cloudflare r2 help)
   levelrail-cli hub cloudflare activity [show ID]   merged feed of Levelrail changes, sync runs and Cloudflare audit logs (see cloudflare activity help)
   levelrail-cli hub cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
   levelrail-cli hub cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
@@ -135,6 +136,24 @@ All of these also work as "levelrail-cli hub hub cloudflare protect ...".
 
 Break glass: rollback works when the public hostname is locked out. Run it on the host against the local listener,
 for example --api-url http://127.0.0.1:8080 (or set LEVELRAIL_API_URL or APP_API_URL) with a root token.
+```
+
+## levelrail-cli hub cloudflare r2
+
+Subcommands: create, delete, list, public, use-for-backups
+
+```
+Usage:
+  levelrail-cli hub cloudflare r2 list
+  levelrail-cli hub cloudflare r2 create NAME [--location auto|wnam|enam|weur|eeur|apac|oc] [--storage-class Standard|InfrequentAccess] [--dry-run]
+  levelrail-cli hub cloudflare r2 delete NAME [--force] [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare r2 public NAME [--r2-dev on|off] [--domain HOST --zone ZONE_ID [--off]] [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare r2 use-for-backups NAME --name TARGET --key-id-file FILE --secret-file FILE|- [--no-encrypt] [--dry-run]
+
+Delete is critical and needs --otp (a dry run needs none). It answers bucket_not_empty while objects remain (Levelrail never deletes objects)
+and bucket_in_use while a backup target points at the bucket; --force overrides only the second.
+Making a bucket public is critical and needs --otp; a custom domain also needs dns.write on its zone (32 character zone id).
+use-for-backups creates a normal backup target on the bucket and tests the connection. The keys are read from files and never printed.
 ```
 
 ## levelrail-cli hub cloudflare tunnels

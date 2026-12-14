@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2957 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2962 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1658,6 +1658,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/cloudflare/protect/rollback", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectRollback", Description: "Reverts a rollout in reverse order; always allowed with no step-up because it is the safety path."},
 	{Method: "GET", Path: "/api/v1/cloudflare/protect/rollouts", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectRollouts", Description: "Lists recent rollouts with their steps and states."},
 	{Method: "GET", Path: "/api/v1/cloudflare/protect/status", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectStatus", Description: "Reports how the dashboard or one app is exposed, with findings and a posture score."},
+	{Method: "GET", Path: "/api/v1/cloudflare/r2/buckets", Ability: "Public", Group: "Other", Handler: "handleListCloudflareR2Buckets", Description: "Lists R2 buckets with usage (null when analytics is denied), public exposure and the backup targets that use each."},
+	{Method: "POST", Path: "/api/v1/cloudflare/r2/buckets", Ability: "Public", Group: "Other", Handler: "handleCreateCloudflareR2Bucket", Description: "Creates a bucket; answers 400 invalid_bucket_name or 409 bucket_exists."},
+	{Method: "DELETE", Path: "/api/v1/cloudflare/r2/buckets/{name}", Ability: "Public", Group: "Other", Handler: "handleDeleteCloudflareR2Bucket", Description: "Deletes an empty bucket; answers 409 bucket_not_empty or bucket_in_use unless forced, and needs step-up."},
+	{Method: "POST", Path: "/api/v1/cloudflare/r2/buckets/{name}/backup-target", Ability: "Public", Group: "Other", Handler: "handleCreateCloudflareR2BackupTarget", Description: "Creates a backup target on a bucket through the normal backup target path; the keys are write only."},
+	{Method: "PUT", Path: "/api/v1/cloudflare/r2/buckets/{name}/public", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareR2Public", Description: "Turns the r2.dev URL or a custom domain on or off; making a bucket public needs step-up and, for a domain, dns.write on its zone."},
 	{Method: "POST", Path: "/api/v1/cloudflare/recheck", Ability: "AbilityRoot", Group: "Other", Handler: "handleRecheckCloudflareHub", Description: "Re-runs the read-only inspection of the stored Cloudflare token."},
 	{Method: "POST", Path: "/api/v1/cloudflare/roll", Ability: "AbilityRoot", Group: "Other", Handler: "handleRollCloudflareHub", Description: "Rolls the stored user token's value at Cloudflare and stores the new one; answers 409 when the token cannot roll."},
 	{Method: "GET", Path: "/api/v1/cloudflare/sync", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareSync", Description: "Returns the latest sync run of each kind and when anything last synced."},

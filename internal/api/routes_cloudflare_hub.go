@@ -20,6 +20,7 @@ func (rt *Router) registerCloudflareHubRoutes(mux *http.ServeMux) {
 	rt.registerCloudflareTunnelRoutes(mux)
 	rt.registerCloudflareActivityRoutes(mux)
 	rt.registerCloudflareCertRoutes(mux)
+	rt.registerCloudflareR2Routes(mux)
 	rt.registerCloudflareProtectRoutes(mux)
 	rt.registerCloudflareGrantRoutes(mux)
 	rt.registerProviderHubRoutes(mux)

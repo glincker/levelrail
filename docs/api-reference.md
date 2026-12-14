@@ -3186,6 +3186,11 @@ Routes that do not fit an existing group.
 | POST | /api/v1/cloudflare/certificates/origin | Public | handleIssueCloudflareOriginCert |
 | DELETE | /api/v1/cloudflare/certificates/origin/{id} | Public | handleRevokeCloudflareOriginCert |
 | PUT | /api/v1/cloudflare/zones/{zone_id}/ssl-mode | Public | handlePutCloudflareSSLMode |
+| GET | /api/v1/cloudflare/r2/buckets | Public | handleListCloudflareR2Buckets |
+| POST | /api/v1/cloudflare/r2/buckets | Public | handleCreateCloudflareR2Bucket |
+| DELETE | /api/v1/cloudflare/r2/buckets/{name} | Public | handleDeleteCloudflareR2Bucket |
+| PUT | /api/v1/cloudflare/r2/buckets/{name}/public | Public | handlePutCloudflareR2Public |
+| POST | /api/v1/cloudflare/r2/buckets/{name}/backup-target | Public | handleCreateCloudflareR2BackupTarget |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
