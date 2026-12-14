@@ -1,0 +1,36 @@
+{
+  "title": "Webhook",
+  "description": "在此存储桶中上传或删除对象时,发送带签名的 HTTP 请求。",
+  "loading": "正在加载 Webhook...",
+  "empty": "还没有 Webhook。",
+  "url": "端点 URL",
+  "phUrl": "https://example.com/hooks",
+  "prefix": "键前缀",
+  "phPrefix": "uploads/",
+  "eventsLabel": "事件",
+  "events": {
+    "created": "上传",
+    "deleted": "删除"
+  },
+  "add": "添加 Webhook",
+  "adding": "正在添加...",
+  "addTitle": "添加 Webhook",
+  "needAbility": "修改 Webhook 需要写入权限。",
+  "delete": "删除",
+  "deleteTitle": "删除此 Webhook?",
+  "deleteConsequence": "将不再向该 URL 发送事件,其投递日志也会被删除。",
+  "deleteLabel": "删除 Webhook {{url}}",
+  "secret": {
+    "once": "签名密钥仅显示这一次,关闭前请先复制。",
+    "copy": "复制",
+    "copied": "已复制",
+    "dismiss": "完成"
+  },
+  "deliveries": {
+    "show": "投递记录",
+    "hide": "收起",
+    "empty": "还没有投递记录。",
+    "attempts_one": "{{count}} 次尝试",
+    "attempts_other": "{{count}} 次尝试"
+  }
+}

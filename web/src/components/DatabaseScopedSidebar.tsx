@@ -7,6 +7,7 @@ import {
   GaugeGlassIcon,
   KeyGlassIcon,
   NetworkGlassIcon,
+  BlocksGlassIcon,
   LayoutGridGlassIcon,
   PuzzleGlassIcon,
   SettingsGlassIcon,
@@ -41,6 +42,7 @@ const SETTINGS_PATHS = ['/settings']
 export function DatabaseScopedSidebar({ name }: { name: string }) {
   const { t } = useTranslation('databases')
   const { t: tn } = useTranslation('dbNav')
+  const { t: tx } = useTranslation('dbExtensions')
   const { data: database } = useDatabase(name)
   const { data: conditions } = useDatabaseStatus(name)
   const caps = useExplorerCapabilities(name).data
@@ -159,6 +161,20 @@ export function DatabaseScopedSidebar({ name }: { name: string }) {
                 <span>{t('home.nav.branches')}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            {database.engine === 'postgres' && !database.external ? (
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  render={
+                    <Link to="/databases/$name/extensions" params={{ name }} />
+                  }
+                  isActive={is('/extensions')}
+                  tooltip={tx('title')}
+                >
+                  <BlocksGlassIcon size="1.4em" />
+                  <span>{tx('title')}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ) : null}
             <SidebarMenuItem>
               <SidebarMenuButton
                 render={

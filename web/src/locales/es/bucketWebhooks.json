@@ -1,0 +1,36 @@
+{
+  "title": "Webhooks",
+  "description": "Llamadas HTTP firmadas cuando se sube o elimina un objeto en este bucket.",
+  "loading": "Cargando webhooks...",
+  "empty": "Aún no hay webhooks.",
+  "url": "URL del endpoint",
+  "phUrl": "https://example.com/hooks",
+  "prefix": "Prefijo de clave",
+  "phPrefix": "uploads/",
+  "eventsLabel": "Eventos",
+  "events": {
+    "created": "Subida",
+    "deleted": "Eliminación"
+  },
+  "add": "Añadir webhook",
+  "adding": "Añadiendo...",
+  "addTitle": "Añadir webhook",
+  "needAbility": "Necesitas acceso de escritura para cambiar los webhooks.",
+  "delete": "Eliminar",
+  "deleteTitle": "¿Eliminar este webhook?",
+  "deleteConsequence": "Dejarán de enviarse eventos a esta URL y se borrará su registro de entregas.",
+  "deleteLabel": "Eliminar el webhook {{url}}",
+  "secret": {
+    "once": "El secreto de firma solo se muestra ahora. Cópialo antes de cerrar.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "dismiss": "Listo"
+  },
+  "deliveries": {
+    "show": "Entregas",
+    "hide": "Ocultar",
+    "empty": "Aún no hay entregas.",
+    "attempts_one": "{{count}} intento",
+    "attempts_other": "{{count}} intentos"
+  }
+}

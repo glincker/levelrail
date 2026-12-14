@@ -1,0 +1,13 @@
+{
+  "title": "Kostenanomalien",
+  "rule": "Markiert, wenn ein Tag mindestens das {{multiplier}}-Fache des Üblichen kostet und mehr als {{amount}}. Üblich ist der Median der vorherigen {{days}} Tage.",
+  "chart": "Auffällige Tageskosten im Vergleich zu den üblichen Kosten",
+  "error": "Kostenanomalien konnten nicht geladen werden: {{message}}",
+  "total": "Alle Apps",
+  "app": "App",
+  "day": "Tag",
+  "amount": "Kosten",
+  "baseline": "Üblich",
+  "driver": "Haupttreiber",
+  "self": "Die App selbst"
+}

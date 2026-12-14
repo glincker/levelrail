@@ -1,0 +1,26 @@
+{
+  "title": "受保护的镜像标签",
+  "description": "匹配这些模式的标签不会被保留策略、prune 或垃圾回收删除。",
+  "loading": "正在加载受保护标签...",
+  "empty": "还没有受保护的标签。",
+  "scope": {
+    "label": "范围",
+    "global": "全部",
+    "app": "单个应用",
+    "repo": "仓库",
+    "appName": "应用名称",
+    "repoGlob": "仓库模式"
+  },
+  "pattern": "标签模式",
+  "phPattern": "release-*",
+  "phApp": "web",
+  "phRepo": "ghcr.io/acme/*",
+  "add": "保护",
+  "adding": "保护中...",
+  "addTitle": "保护标签模式",
+  "remove": "取消保护",
+  "removeTitle": "取消保护 {{pattern}}?",
+  "removeLabel": "取消保护 {{pattern}}",
+  "removeConsequence": "带有匹配标签的镜像可能在下次保留或 prune 运行时被删除。",
+  "needAbility": "修改受保护标签需要写入权限。"
+}

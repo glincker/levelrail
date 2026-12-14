@@ -1,0 +1,27 @@
+{
+  "title": "Mantenimiento",
+  "description": "Ventanas que acordonan este nodo, silencian sus alertas y pueden drenarlo antes.",
+  "maxDays_one": "Una ventana puede durar hasta {{count}} día.",
+  "maxDays_other": "Una ventana puede durar hasta {{count}} días.",
+  "loading": "Cargando ventanas de mantenimiento...",
+  "empty": "No hay ventanas de mantenimiento programadas.",
+  "start": "Inicio",
+  "end": "Fin",
+  "reason": "Motivo",
+  "phReason": "Actualización del kernel",
+  "weekly": "Semanal",
+  "drain": "Drenar",
+  "add": "Programar",
+  "adding": "Programando...",
+  "addTitle": "Programar mantenimiento",
+  "needAbility": "Solo un administrador puede cambiar las ventanas de mantenimiento.",
+  "delete": "Eliminar",
+  "deleteTitle": "¿Eliminar esta ventana?",
+  "deleteConsequence": "El nodo se reactiva y sus alertas se reanudan si la ventana está abierta.",
+  "deleteLabel": "Eliminar ventana de mantenimiento",
+  "badge": "Mantenimiento",
+  "state": {
+    "active": "Abierta",
+    "pending": "Próxima"
+  }
+}

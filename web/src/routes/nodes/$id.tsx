@@ -38,6 +38,7 @@ import { IacImportPreview } from '../../components/IacImportPreview'
 import { NodeEventsCard } from '../../components/NodeEventsCard'
 import { NodeHealthTimelineCard } from '../../components/nodes/NodeHealthTimelineCard'
 import { NodeDoctorCard } from '../../components/nodes/NodeDoctorCard'
+import { NodeMaintenanceCard } from '../../components/nodes/NodeMaintenanceCard'
 import { routeErrorMessage } from '../../lib/apiError'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -241,6 +242,7 @@ function NodeDetailPage() {
       <NodeLabelsCard nodeId={id} />
       <NodeTaintsCard nodeId={id} />
       <NodeDrainsCard nodeId={id} />
+      <NodeMaintenanceCard nodeId={id} />
       <NodeSSHHostKeyBanner nodeId={id} />
       <NodeFailureCard nodeId={id} />
 

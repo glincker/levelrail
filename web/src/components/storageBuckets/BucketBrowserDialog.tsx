@@ -23,6 +23,7 @@ import {
 import type { StorageBucket } from '../../types/storageBuckets'
 import { BucketFileList } from './BucketFileList'
 import { BucketSettings } from './BucketSettings'
+import { BucketWebhooksSection } from './BucketWebhooksSection'
 
 /** BucketBrowserDialog lists, uploads and deletes the files of one bucket and edits its limits. */
 export function BucketBrowserDialog({
@@ -154,6 +155,7 @@ function BrowserBody({ bucket }: Readonly<{ bucket: StorageBucket }>) {
           onLoadMore={() => void objects.fetchNextPage()}
         />
       )}
+      <BucketWebhooksSection key={`${bucket.id}-hooks`} bucketId={bucket.id} />
       <BucketSettings key={bucket.id} bucket={bucket} />
     </>
   )

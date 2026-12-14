@@ -1,0 +1,26 @@
+{
+  "title": "Geschützte Image-Tags",
+  "description": "Tags, die zu diesen Mustern passen, entfernen Aufbewahrung, Prune und Garbage Collection nie.",
+  "loading": "Geschützte Tags werden geladen...",
+  "empty": "Noch keine geschützten Tags.",
+  "scope": {
+    "label": "Geltungsbereich",
+    "global": "Überall",
+    "app": "Eine App",
+    "repo": "Repository",
+    "appName": "App-Name",
+    "repoGlob": "Repository-Muster"
+  },
+  "pattern": "Tag-Muster",
+  "phPattern": "release-*",
+  "phApp": "web",
+  "phRepo": "ghcr.io/acme/*",
+  "add": "Schützen",
+  "adding": "Wird geschützt...",
+  "addTitle": "Tag-Muster schützen",
+  "remove": "Schutz aufheben",
+  "removeTitle": "Schutz für {{pattern}} aufheben?",
+  "removeLabel": "Schutz für {{pattern}} aufheben",
+  "removeConsequence": "Images mit passendem Tag können beim nächsten Aufbewahrungs- oder Prune-Lauf entfernt werden.",
+  "needAbility": "Du brauchst Schreibzugriff, um geschützte Tags zu ändern."
+}

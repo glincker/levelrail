@@ -1,0 +1,13 @@
+{
+  "title": "成本异常",
+  "rule": "当某天成本至少达到平时的 {{multiplier}} 倍且超过 {{amount}} 时标记。平时指前 {{days}} 天的中位数。",
+  "chart": "异常的每日成本与平时成本对比",
+  "error": "无法加载成本异常: {{message}}",
+  "total": "所有应用",
+  "app": "应用",
+  "day": "日期",
+  "amount": "成本",
+  "baseline": "平时",
+  "driver": "主要来源",
+  "self": "应用自身"
+}

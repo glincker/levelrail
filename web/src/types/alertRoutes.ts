@@ -64,6 +64,8 @@ export const ALERT_ROUTE_KINDS = Object.keys({
   database_disk_high: 0,
   database_down: 0,
   deploy_duration_regression: 0,
+  secret_expiring: 0,
+  cost_anomaly: 0,
   deploy_failed: 0,
   dns_credential_failing: 0,
   domain_health: 0,

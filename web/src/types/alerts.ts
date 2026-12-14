@@ -78,6 +78,8 @@ export type AlertRuleKind =
   | 'parked_domain_cert_expiry'
   | 'domain_registration_expiry'
   | 'deploy_duration_regression'
+  | 'secret_expiring'
+  | 'cost_anomaly'
 
 // log_pattern and log_level_rate only (internal/alerting.LogRuleConfig).
 export interface LogRuleConfig {

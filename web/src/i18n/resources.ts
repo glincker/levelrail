@@ -100,6 +100,12 @@ import type ingressProtection from '../locales/en/ingressProtection.json'
 import type platformSettings from '../locales/en/platformSettings.json'
 import type databaseAccess from '../locales/en/databaseAccess.json'
 import type dbNav from '../locales/en/dbNav.json'
+import type dbExtensions from '../locales/en/dbExtensions.json'
+import type imageTags from '../locales/en/imageTags.json'
+import type costAnomalies from '../locales/en/costAnomalies.json'
+import type secretShare from '../locales/en/secretShare.json'
+import type nodeMaintenance from '../locales/en/nodeMaintenance.json'
+import type bucketWebhooks from '../locales/en/bucketWebhooks.json'
 import type dbIntegrations from '../locales/en/dbIntegrations.json'
 import type dbBranches from '../locales/en/dbBranches.json'
 import type dbBackupSetup from '../locales/en/dbBackupSetup.json'
@@ -344,6 +350,12 @@ declare module 'i18next' {
       ingressProtection: typeof ingressProtection
       databaseAccess: typeof databaseAccess
       dbNav: typeof dbNav
+      dbExtensions: typeof dbExtensions
+      imageTags: typeof imageTags
+      costAnomalies: typeof costAnomalies
+      secretShare: typeof secretShare
+      nodeMaintenance: typeof nodeMaintenance
+      bucketWebhooks: typeof bucketWebhooks
       dbIntegrations: typeof dbIntegrations
       dbBranches: typeof dbBranches
       dbBackupSetup: typeof dbBackupSetup

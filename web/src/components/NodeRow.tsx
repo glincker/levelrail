@@ -24,6 +24,7 @@ import { CordonNodeDialog } from './CordonNodeDialog'
 import { DeleteNodeDialog } from './DeleteNodeDialog'
 import { DrainNodeDialog } from './DrainNodeDialog'
 import { NodeCertBadge } from './NodeCertBadge'
+import { NodeMaintenanceBadge } from './nodes/NodeMaintenanceBadge'
 import { NodeNeverConnectedBadge } from './NodeNeverConnected'
 import { NodeCPUCell, NodeMemoryCell } from './NodeUtilizationCells'
 import { CopyAsCommand } from './CopyAsCommand'
@@ -93,6 +94,7 @@ export function NodeRow({
           {node.schedulable ? null : (
             <Badge variant="warning">{t('status.cordoned')}</Badge>
           )}
+          <NodeMaintenanceBadge nodeId={node.id} />
           <ProviderWarningChip node={node} />
           {node.accepts_app_workloads ? null : (
             <Badge variant="outline">{t('row.buildOnly')}</Badge>

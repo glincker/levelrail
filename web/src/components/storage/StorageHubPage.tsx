@@ -18,6 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAbilities } from '@/hooks/useAbilities'
 import { DockerHealthCard } from '../images/DockerHealthCard'
 import { ImagePrepullCard } from '../images/ImagePrepullCard'
+import { ProtectedTagsCard } from '../images/ProtectedTagsCard'
 import { SignaturePolicyCard } from '../images/SignaturePolicyCard'
 import { PageTemplate } from '../shell/PageTemplate'
 import { useImageInventory } from '../../queries/imageInventory'
@@ -247,6 +248,7 @@ export function StorageHubPage({
                   onDrawerChange(true)
                 }}
               />
+              <ProtectedTagsCard />
               {images.data ? (
                 <SignaturePolicyCard mode={images.data.signatures.mode} />
               ) : null}

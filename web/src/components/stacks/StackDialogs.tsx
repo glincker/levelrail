@@ -1,10 +1,19 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { formatAbsolute } from '../../lib/dateFormat'
-import { useDeleteStack, useRollbackStack } from '../../queries/stacks'
+import { useRuntimeSettings } from '../../queries/runtimeSettings'
+import {
+  stackRollbackPlanQueryOptions,
+  useDeleteStack,
+  useRollbackStack,
+} from '../../queries/stacks'
+import { ChangeList } from './StackDiffView'
 import type { StackDeleteMode } from '../../types/stacks'
+
+const KEEP_KEY = 'stacks.revision_keep'
 
 export function RollbackDialog({
   name,
@@ -14,6 +23,11 @@ export function RollbackDialog({
   const { t } = useTranslation('stacks')
   const rollback = useRollbackStack(name)
   const [error, setError] = useState<string | null>(null)
+  const plan = useQuery(stackRollbackPlanQueryOptions(name, revision))
+  const settings = useRuntimeSettings([KEEP_KEY]).data?.settings
+  const keep = Array.isArray(settings)
+    ? settings.find((x) => x.key === KEEP_KEY)?.value
+    : undefined
 
   function confirm() {
     if (revision === null) return
@@ -67,9 +81,34 @@ export function RollbackDialog({
       confirmLabel={t('rollback.confirm')}
       pendingLabel={t('rollback.pending')}
       pending={rollback.isPending}
+      confirmDisabled={!plan.isSuccess}
       error={error}
       onConfirm={confirm}
-    />
+    >
+      <div className="space-y-2" aria-live="polite">
+        <p className="text-xs font-medium">{t('rollback.planTitle')}</p>
+        {plan.isPending ? (
+          <p className="text-xs text-muted-foreground">
+            {t('rollback.planLoading')}
+          </p>
+        ) : plan.isError ? (
+          <p role="alert" className="text-xs text-destructive">
+            {plan.error.message}
+          </p>
+        ) : plan.data.changes.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            {t('rollback.planEmpty')}
+          </p>
+        ) : (
+          <ChangeList changes={plan.data.changes} />
+        )}
+        {keep === undefined ? null : (
+          <p className="text-xs text-muted-foreground">
+            {t('rollback.keepHint', { keep: Number(keep) })}
+          </p>
+        )}
+      </div>
+    </ConfirmDialog>
   )
 }
 

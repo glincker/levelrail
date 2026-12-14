@@ -1,0 +1,27 @@
+{
+  "title": "Wartung",
+  "description": "Zeitfenster, die diesen Node sperren, seine Alarme stummschalten und ihn vorher leeren können.",
+  "maxDays_one": "Ein Fenster darf bis zu {{count}} Tag dauern.",
+  "maxDays_other": "Ein Fenster darf bis zu {{count}} Tage dauern.",
+  "loading": "Wartungsfenster werden geladen...",
+  "empty": "Keine Wartungsfenster geplant.",
+  "start": "Beginn",
+  "end": "Ende",
+  "reason": "Grund",
+  "phReason": "Kernel-Update",
+  "weekly": "Wöchentlich",
+  "drain": "Leeren",
+  "add": "Planen",
+  "adding": "Wird geplant...",
+  "addTitle": "Wartung planen",
+  "needAbility": "Nur ein Admin kann Wartungsfenster ändern.",
+  "delete": "Löschen",
+  "deleteTitle": "Dieses Fenster löschen?",
+  "deleteConsequence": "Der Node wird wieder freigegeben und seine Alarme laufen weiter, falls das Fenster gerade offen ist.",
+  "deleteLabel": "Wartungsfenster löschen",
+  "badge": "Wartung",
+  "state": {
+    "active": "Jetzt offen",
+    "pending": "Geplant"
+  }
+}

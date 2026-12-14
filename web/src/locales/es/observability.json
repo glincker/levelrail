@@ -78,7 +78,11 @@
       "description": "Se activa mientras los correos salientes sigan fallando al enviarse.",
       "action": "Revisa la configuración del proveedor de correo y los errores de entrega recientes, y envía un correo de prueba."
     },
-    "ups_on_battery": {"label": "SAI en batería", "description": "Se activa mientras el SAI indica que funciona con batería.", "action": "Revisa el suministro eléctrico. La parada ordenada solo actúa cuando la batería está baja."},
+    "ups_on_battery": {
+      "label": "SAI en batería",
+      "description": "Se activa mientras el SAI indica que funciona con batería.",
+      "action": "Revisa el suministro eléctrico. La parada ordenada solo actúa cuando la batería está baja."
+    },
     "cleanup_failing": {
       "label": "Fallo en la limpieza de datos",
       "description": "Se activa mientras las limpiezas de datos programadas o manuales sigan fallando.",
@@ -128,6 +132,16 @@
       "label": "Un volumen de app requiere atención",
       "description": "Se activa cuando un volumen de app supera su límite de tamaño, está a punto de llenarse, crece demasiado rápido, deja de informar o su copia de seguridad está atrasada.",
       "action": "Libere espacio en el volumen, aumente su presupuesto o revise su nodo y la programación de copias."
+    },
+    "secret_expiring": {
+      "label": "Secreto por caducar",
+      "description": "Se activa una vez por secreto en cada nivel de aviso cuando un secreto de una app se acerca a su fecha de caducidad.",
+      "action": "Rota el secreto con su proveedor, guarda el nuevo valor y fija una nueva fecha de caducidad."
+    },
+    "cost_anomaly": {
+      "label": "Anomalía de coste",
+      "description": "Se activa cuando una app, o el total, cuesta hoy mucho más de lo habitual al día.",
+      "action": "Abre la página de costes para ver la principal causa y revisa los despliegues, el escalado y el tráfico recientes de esa app."
     }
   },
   "budgetThreshold": {

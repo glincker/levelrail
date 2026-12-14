@@ -575,7 +575,9 @@ export function CreateAlertRuleDialog({
           ) : kind === 'deploy_failed' ||
             kind === 'job_failing' ||
             kind === 'monitor_down' ||
-            kind === 'monitor_unknown' ? (
+            kind === 'monitor_unknown' ||
+            kind === 'secret_expiring' ||
+            kind === 'cost_anomaly' ? (
             <AlertKindGuidance kind={kind} />
           ) : kind === 'budget_threshold' ? (
             <p className="text-sm text-muted-foreground">

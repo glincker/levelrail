@@ -39,6 +39,8 @@ export interface SecretKeyState {
   stale: boolean
   // buildTime reports whether build.secrets may read this key (default off).
   buildTime: boolean
+  // expiresAt (RFC3339) is the optional expiry date, absent when none is set.
+  expiresAt?: string
 }
 
 interface SecretKeyResource {
@@ -47,6 +49,7 @@ interface SecretKeyResource {
   updated_at: string
   stale: boolean
   build_time?: boolean
+  expires_at?: string
 }
 
 // Fetches every known secret key for an app, with its locked state,
@@ -71,6 +74,7 @@ export async function fetchSecretKeys(
     updatedAt: r.updated_at,
     stale: r.stale,
     buildTime: r.build_time === true,
+    ...(r.expires_at ? { expiresAt: r.expires_at } : {}),
   }))
 }
 

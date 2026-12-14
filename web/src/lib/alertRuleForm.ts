@@ -132,6 +132,8 @@ export const ALERT_KIND_OPTIONS: {
     label: 'Deploy duration regression',
     Icon: GaugeGlassIcon,
   },
+  { value: 'secret_expiring', Icon: ShieldAlertGlassIcon },
+  { value: 'cost_anomaly', Icon: GaugeGlassIcon },
 ]
 
 export const ALERT_COMPARATOR_OPTIONS: { value: Comparator; label: string }[] =
@@ -182,6 +184,8 @@ export const alertRuleFormSchema = z
       'parked_domain_cert_expiry',
       'domain_registration_expiry',
       'deploy_duration_regression',
+      'secret_expiring',
+      'cost_anomaly',
     ]),
     metric: z.string().trim(),
     comparator: z.enum(['>', '<', '>=', '<=']),
@@ -224,6 +228,8 @@ export const alertRuleFormSchema = z
       data.kind === 'monitor_down' ||
       data.kind === 'monitor_unknown' ||
       data.kind === 'deploy_duration_regression' ||
+      data.kind === 'secret_expiring' ||
+      data.kind === 'cost_anomaly' ||
       data.kind === 'budget_threshold'
     ) {
       return

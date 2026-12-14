@@ -1,0 +1,13 @@
+{
+  "title": "Cost anomalies",
+  "rule": "Flagged when a day costs at least {{multiplier}} times its usual and more than {{amount}}. Usual is the median of the previous {{days}} days.",
+  "chart": "Anomalous daily cost against the usual cost",
+  "error": "Could not load cost anomalies: {{message}}",
+  "total": "All apps",
+  "app": "App",
+  "day": "Day",
+  "amount": "Cost",
+  "baseline": "Usual",
+  "driver": "Top driver",
+  "self": "Itself"
+}

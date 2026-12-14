@@ -13,6 +13,7 @@ import { CostBudgetsPanel } from '../components/costs/CostBudgetsPanel'
 import { CostForecastCard } from '../components/costs/CostForecastCard'
 import { CostServers } from '../components/costs/CostServers'
 import { CostMonthlyTable } from '../components/costs/CostMonthlyTable'
+import { CostAnomaliesCard } from '../components/costs/CostAnomaliesCard'
 import { CostIdleApps } from '../components/costs/CostIdleApps'
 import { CostTrendChart } from '../components/costs/CostTrendChart'
 import { useCostExplore } from '../queries/costExplorer'
@@ -208,6 +209,7 @@ function CostsPage() {
         <AppCapsCard />
       </Suspense>
       <CostMonthlyTable />
+      <CostAnomaliesCard />
       <CostIdleApps />
       <CostBudgetsPanel />
     </PageTemplate>

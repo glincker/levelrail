@@ -219,21 +219,27 @@ describe('approval', () => {
   it('treats a 202 rollback as a request, not a completed rollback', async () => {
     mockApi(stack({ latest_revision: 4 }), (url, init) =>
       init?.method === 'POST' && url.endsWith('/rollback')
-        ? jsonResponse(
-            {
-              stack: 'shop',
-              revision: revision(5, { status: 'pending_approval' }),
-              pending_approval: true,
-              expires_at: '2026-10-26T00:00:00Z',
-            },
-            202,
-          )
+        ? (init.body as string).includes('dry_run')
+          ? jsonResponse({ stack: 'shop', changes: [] })
+          : jsonResponse(
+              {
+                stack: 'shop',
+                revision: revision(5, { status: 'pending_approval' }),
+                pending_approval: true,
+                expires_at: '2026-10-26T00:00:00Z',
+              },
+              202,
+            )
         : undefined,
     )
     const add = vi.spyOn(toast, 'add')
     renderDetail(stack({ require_approval: true, latest_revision: 4 }), false)
     fireEvent.click(await screen.findByLabelText('Roll back to revision 3'))
-    fireEvent.click(await screen.findByRole('button', { name: 'Roll back' }))
+    const confirm = await screen.findByRole('button', { name: 'Roll back' })
+    await waitFor(() => {
+      expect(confirm).toBeEnabled()
+    })
+    fireEvent.click(confirm)
     await waitFor(() => {
       expect(add).toHaveBeenCalledWith(
         expect.objectContaining({
