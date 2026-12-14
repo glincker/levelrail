@@ -28,6 +28,7 @@ function PopoverContent({
   side = 'bottom',
   sideOffset = 4,
   glass = true,
+  scrim = true,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<
@@ -36,9 +37,17 @@ function PopoverContent({
   > & {
     /** Glass is the default; pass false for a solid surface. */
     glass?: boolean
+    /** Dim the page behind; turn off for hover tips. */
+    scrim?: boolean
   }) {
   return (
     <PopoverPrimitive.Portal>
+      {scrim ? (
+        <PopoverPrimitive.Backdrop
+          data-slot="popover-scrim"
+          className="menu-scrim motion-reduce:transition-none"
+        />
+      ) : null}
       <PopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
@@ -49,8 +58,8 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            'z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 glass glass-regular motion-overlay rounded-container p-2.5 text-sm text-popover-foreground outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
-            !glass && 'glass-solid',
+            'z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 menu-surface motion-overlay rounded-container p-2.5 text-sm text-popover-foreground outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
+            !glass && 'menu-surface-solid',
             className,
           )}
           {...props}
