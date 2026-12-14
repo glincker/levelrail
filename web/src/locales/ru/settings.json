@@ -649,10 +649,6 @@
         "title": "Cloudflare Tunnel",
         "description": "Откройте эту панель управления, не открывая входящий порт."
       },
-      "cloudflare": {
-        "title": "Cloudflare",
-        "description": "Один API-токен для DNS, туннелей, R2, Pages, Workers и Access."
-      },
       "vault": {
         "title": "Vault",
         "description": "Получайте секреты приложений напрямую из внешнего HashiCorp Vault."

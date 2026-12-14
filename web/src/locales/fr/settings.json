@@ -213,10 +213,6 @@
         "title": "Cloudflare Tunnel",
         "description": "Exposez ce plan de contrôle sans ouvrir de port entrant."
       },
-      "cloudflare": {
-        "title": "Cloudflare",
-        "description": "Un jeton d'API pour DNS, tunnels, R2, Pages, Workers et Access."
-      },
       "vault": {
         "title": "Vault"
       },

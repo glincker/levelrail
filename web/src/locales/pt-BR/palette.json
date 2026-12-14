@@ -196,7 +196,6 @@
       "settings-deploy-policies": "Exija verificações de CI e aprovações antes de um deploy.",
       "settings-deploy-freezes": "Bloqueie deploys em uma janela de release ou nos fins de semana.",
       "settings-cloudflare-tunnel": "Acesse apps por um túnel sem portas abertas.",
-      "settings-cloudflare": "Veja quais recursos do Cloudflare o token conectado permite.",
       "action-status": "Saúde da plataforma e dos seus apps.",
       "action-create-app": "Crie um novo app a partir de um repositório, uma imagem ou um template.",
       "action-new-app": "Crie um novo app a partir de um repositório, uma imagem ou um template.",
@@ -209,7 +208,9 @@
       "action-mail-queue": "Abre a fila de e-mails de saída.",
       "settings-addons": "Pacotes complementares instalados, como idiomas adicionais.",
       "settings-agents": "Identidades, tokens e conexão de agentes de IA.",
-      "nav-service-map": "Chamadas entre seus apps, vistas nos traces armazenados."
+      "nav-service-map": "Chamadas entre seus apps, vistas nos traces armazenados.",
+      "nav-hubs": "Hubs de provedores de nuvem e se cada um está conectado.",
+      "nav-hubs-cloudflare": "Veja quais recursos do Cloudflare o token conectado permite."
     },
     "deploys": "Deploys",
     "image": "Imagem",

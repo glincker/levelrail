@@ -196,7 +196,6 @@
       "settings-deploy-policies": "CI-Prüfungen und Freigaben vor einem Deployment verlangen.",
       "settings-deploy-freezes": "Deploys in einem Release-Fenster oder am Wochenende blockieren.",
       "settings-cloudflare-tunnel": "Apps über einen Tunnel ohne offene Ports erreichen.",
-      "settings-cloudflare": "Zeigt, welche Cloudflare-Funktionen das Token nutzen kann.",
       "action-status": "Zustand der Plattform und Ihrer Apps.",
       "action-create-app": "Eine neue App aus einem Repository, einem Image oder einer Vorlage erstellen.",
       "action-new-app": "Eine neue App aus einem Repository, einem Image oder einer Vorlage erstellen.",
@@ -209,7 +208,9 @@
       "action-mail-queue": "Öffnet die Warteschlange für ausgehende Mails.",
       "settings-addons": "Installierte Add-on-Pakete wie zusätzliche Sprachen.",
       "settings-agents": "Identitäten, Tokens und Verbindung für KI-Agenten.",
-      "nav-service-map": "Aufrufe zwischen deinen Apps, aus gespeicherten Traces."
+      "nav-service-map": "Aufrufe zwischen deinen Apps, aus gespeicherten Traces.",
+      "nav-hubs": "Cloud-Anbieter-Hubs und ob sie verbunden sind.",
+      "nav-hubs-cloudflare": "Zeigt, welche Cloudflare-Funktionen das Token nutzen kann."
     },
     "logs": "Logs",
     "deploys": "Deploys",

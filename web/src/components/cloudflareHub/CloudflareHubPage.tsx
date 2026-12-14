@@ -72,11 +72,11 @@ function HeaderAction({
   )
 }
 
-export function CloudflareHubPage() {
+export function CloudflareHubPage({ initialTab }: { initialTab?: string }) {
   const { t } = useTranslation('cloudflareHub')
   const isRoot = useIsRoot()
   const hub = useCloudflareHub()
-  const [tab, setTab] = useState('overview')
+  const [tab, setTab] = useState(initialTab ?? 'overview')
   // Captured once so the gauge does not shift between renders.
   const [now] = useState(() => Date.now())
   const unavailable = hub.error instanceof ApiError && hub.error.status === 501

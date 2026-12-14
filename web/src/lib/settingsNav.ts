@@ -278,11 +278,6 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: ShieldCheckGlassIcon,
       },
       {
-        id: 'cloudflare',
-        to: '/settings/cloudflare',
-        icon: CloudCheckGlassIcon,
-      },
-      {
         id: 'cloudflare-tunnel',
         to: '/settings/cloudflare-tunnel',
         icon: CloudCheckGlassIcon,

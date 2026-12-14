@@ -196,7 +196,6 @@
       "settings-deploy-policies": "Exigez des vérifications CI et des approbations avant un déploiement.",
       "settings-deploy-freezes": "Bloquez les déploiements pendant une fenêtre de release ou le week-end.",
       "settings-cloudflare-tunnel": "Atteignez les apps via un tunnel sans port ouvert.",
-      "settings-cloudflare": "Voyez quelles fonctions Cloudflare le jeton connecté permet.",
       "action-status": "Santé de la plateforme et de vos apps.",
       "action-create-app": "Créez une nouvelle app à partir d'un dépôt, d'une image ou d'un template.",
       "action-new-app": "Créez une nouvelle app à partir d'un dépôt, d'une image ou d'un template.",
@@ -209,7 +208,9 @@
       "action-mail-queue": "Ouvre la file des e-mails sortants.",
       "settings-addons": "Paquets complémentaires installés, comme des langues supplémentaires.",
       "settings-agents": "Identités, jetons et connexion des agents IA.",
-      "nav-service-map": "Appels entre vos applications, observés dans les traces enregistrées."
+      "nav-service-map": "Appels entre vos applications, observés dans les traces enregistrées.",
+      "nav-hubs": "Hubs des fournisseurs cloud et leur état de connexion.",
+      "nav-hubs-cloudflare": "Voyez quelles fonctions Cloudflare le jeton connecté permet."
     },
     "logs": "Logs",
     "deploys": "Deploys",

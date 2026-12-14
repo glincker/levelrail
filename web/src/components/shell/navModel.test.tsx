@@ -22,6 +22,8 @@ import { isBoolRecord, readJson, writeJson } from './persist'
 const EXPECTED_GLOBAL = [
   '/launch',
   '/',
+  '/hubs',
+  '/hubs/cloudflare',
   '/status',
   '/apps',
   '/deployments',
@@ -152,7 +154,7 @@ describe('global nav model', () => {
     expect(GLOBAL_NAV_GROUPS.length).toBeLessThanOrEqual(8)
   })
 
-  it('shows the Overview rows ungrouped and twenty-four or fewer sidebar rows', () => {
+  it('shows the Overview rows ungrouped and twenty-six or fewer sidebar rows', () => {
     const primary = GLOBAL_NAV_GROUPS.filter((g) => g.ungrouped)
     expect(primary).toHaveLength(1)
     expect(primary[0]?.items.map((i) => i.label)).toEqual([
@@ -163,8 +165,8 @@ describe('global nav model', () => {
       'Alerts',
     ])
     const rows = GLOBAL_NAV_GROUPS.flatMap((g) => g.items)
-    // Pages and Launcher each got a row, so the cap rose with them.
-    expect(rows.length).toBeLessThanOrEqual(24)
+    // Pages and Launcher each got a row, and Hubs adds two.
+    expect(rows.length).toBeLessThanOrEqual(26)
   })
 
   it('groups Domains, Traffic, Firewall and Mail under Network', () => {
@@ -176,6 +178,12 @@ describe('global nav model', () => {
       'Firewall',
       'Mail',
     ])
+  })
+
+  it('lists Cloudflare first in the Hubs group', () => {
+    const hubs = GLOBAL_NAV_GROUPS.find((g) => g.id === 'hubs')
+    expect(hubs?.label).toBe('Hubs')
+    expect(hubs?.items[0]?.to).toBe('/hubs/cloudflare')
   })
 
   it('renders a single-item group as that item, not under a repeated header', () => {

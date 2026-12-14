@@ -35,7 +35,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-dr-report': 'recovery disaster dr report restore rto rpo',
   'settings-heartbeat': 'heartbeat dead man ping uptime monitor notify',
   'settings-deploy-policies': 'ci gate deploy policy checks required status',
-  'settings-cloudflare':
+  'nav-hubs': 'hubs cloud provider connect account integrations',
+  'nav-hubs-cloudflare':
     'cloudflare api token scopes permissions dns tunnels r2 pages workers access certificates connect hub',
   'settings-deploy-freezes':
     'deploy freeze block window release weekend code freeze lock',

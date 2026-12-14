@@ -213,10 +213,6 @@
         "title": "Cloudflare Tunnel",
         "description": "Diese Control Plane ohne offenen eingehenden Port bereitstellen."
       },
-      "cloudflare": {
-        "title": "Cloudflare",
-        "description": "Ein API-Token für DNS, Tunnel, R2, Pages, Workers und Access."
-      },
       "vault": {
         "title": "Vault"
       },

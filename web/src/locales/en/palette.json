@@ -196,7 +196,6 @@
       "settings-deploy-policies": "Require CI checks and approvals before a deploy.",
       "settings-deploy-freezes": "Block deploys during a release window or every weekend.",
       "settings-cloudflare-tunnel": "Reach apps through a tunnel with no open ports.",
-      "settings-cloudflare": "See which Cloudflare features the connected token can use.",
       "action-status": "Health of the platform and your apps.",
       "action-create-app": "Create a new app from a repo, an image or a template.",
       "action-new-app": "Create a new app from a repo, an image or a template.",
@@ -209,7 +208,9 @@
       "action-mail-queue": "Opens the outgoing mail queue.",
       "settings-addons": "Installed add-on packs such as extra languages.",
       "settings-agents": "AI agent identities, tokens and connection.",
-      "nav-service-map": "Calls between your apps, seen in stored traces."
+      "nav-service-map": "Calls between your apps, seen in stored traces.",
+      "nav-hubs": "Cloud provider hubs and whether each one is connected.",
+      "nav-hubs-cloudflare": "See which Cloudflare features the connected token can use."
     },
     "logs": "Logs",
     "deploys": "Deploys",

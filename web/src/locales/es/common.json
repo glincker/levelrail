@@ -422,7 +422,8 @@
       "platform": "Plataforma",
       "access": "Seguridad",
       "ai": "IA",
-      "more": "Más"
+      "more": "Más",
+      "hubs": "Hubs"
     },
     "nav": {
       "update-center": "Centro de actualizaciones",
@@ -479,7 +480,9 @@
       "inbox": "Bandeja de entrada",
       "integrations": "Integraciones",
       "integrations-aws-link": "Vincular cuenta AWS",
-      "service-map": "Mapa de servicios"
+      "service-map": "Mapa de servicios",
+      "hubs": "Todos los hubs",
+      "hubs-cloudflare": "Cloudflare"
     },
     "quickNav": {
       "label": "Navegación rápida (mantén L)"
@@ -1809,5 +1812,17 @@
     "esc": "Esc",
     "resize": "Cambiar el tamaño del panel. Arrastra o usa las flechas. Doble clic para restablecer.",
     "swipe": "Arrastra hacia abajo para cerrar"
+  },
+  "hubs": {
+    "title": "Hubs",
+    "description": "Conecta un proveedor una vez y gestiona su DNS, túneles, almacenamiento y más desde un solo lugar.",
+    "listLabel": "Hubs disponibles",
+    "connected": "Conectado",
+    "notConnected": "No conectado",
+    "comingSoon": "Próximamente",
+    "error": "Estado no disponible",
+    "summary": {
+      "cloudflare": "DNS, túneles, R2, Pages, Workers, certificados y Access."
+    }
   }
 }

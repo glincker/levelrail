@@ -213,10 +213,6 @@
         "title": "Cloudflare Tunnel",
         "description": "受信ポートを開けずにこのコントロールプレーンを公開します。"
       },
-      "cloudflare": {
-        "title": "Cloudflare",
-        "description": "DNS、トンネル、R2、Pages、Workers、Access 用の API トークン1つ。"
-      },
       "vault": {
         "title": "Vault"
       },

@@ -569,7 +569,8 @@
       "platform": "平台",
       "access": "安全",
       "ai": "AI",
-      "more": "更多"
+      "more": "更多",
+      "hubs": "服务中心"
     },
     "nav": {
       "update-center": "更新中心",
@@ -626,7 +627,9 @@
       "console": "控制台",
       "integrations": "集成",
       "integrations-aws-link": "关联 AWS 账号",
-      "service-map": "服务地图"
+      "service-map": "服务地图",
+      "hubs": "全部服务中心",
+      "hubs-cloudflare": "Cloudflare"
     },
     "quickNav": {
       "label": "快速导航（按住 L）"
@@ -1796,5 +1799,17 @@
     "esc": "Esc",
     "resize": "调整面板大小。拖动或使用方向键。双击重置。",
     "swipe": "向下拖动以关闭"
+  },
+  "hubs": {
+    "title": "服务中心",
+    "description": "只需连接一次服务商，即可在一处管理其 DNS、隧道、存储等。",
+    "listLabel": "可用的服务中心",
+    "connected": "已连接",
+    "notConnected": "未连接",
+    "comingSoon": "即将推出",
+    "error": "状态不可用",
+    "summary": {
+      "cloudflare": "DNS、隧道、R2、Pages、Workers、证书和 Access。"
+    }
   }
 }

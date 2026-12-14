@@ -227,10 +227,6 @@
         "title": "Cloudflare Tunnel",
         "description": "Expone este plano de control sin abrir un puerto de entrada."
       },
-      "cloudflare": {
-        "title": "Cloudflare",
-        "description": "Un token de API para DNS, túneles, R2, Pages, Workers y Access."
-      },
       "vault": {
         "title": "Vault",
         "description": "Resuelve en vivo los secretos de las aplicaciones desde una instancia externa de HashiCorp Vault."

@@ -621,10 +621,6 @@
         "title": "Cloudflare Tunnel",
         "description": "无需开放入站端口即可暴露此控制平面。"
       },
-      "cloudflare": {
-        "title": "Cloudflare",
-        "description": "一个 API 令牌,用于 DNS、隧道、R2、Pages、Workers 和 Access。"
-      },
       "vault": {
         "title": "Vault",
         "description": "从外部 HashiCorp Vault 实例实时解析应用密钥。"

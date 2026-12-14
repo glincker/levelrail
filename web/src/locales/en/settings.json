@@ -629,10 +629,6 @@
         "title": "Cloudflare Tunnel",
         "description": "Expose this control plane without opening an inbound port."
       },
-      "cloudflare": {
-        "title": "Cloudflare",
-        "description": "One API token for DNS, tunnels, R2, Pages, Workers and Access."
-      },
       "vault": {
         "title": "Vault",
         "description": "Resolve app secrets live from an external HashiCorp Vault instance."

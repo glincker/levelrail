@@ -566,7 +566,8 @@
       "platform": "プラットフォーム",
       "access": "セキュリティ",
       "ai": "AI",
-      "more": "その他"
+      "more": "その他",
+      "hubs": "ハブ"
     },
     "nav": {
       "update-center": "アップデートセンター",
@@ -623,7 +624,9 @@
       "console": "コンソール",
       "integrations": "連携",
       "integrations-aws-link": "AWSアカウントを連携",
-      "service-map": "サービスマップ"
+      "service-map": "サービスマップ",
+      "hubs": "すべてのハブ",
+      "hubs-cloudflare": "Cloudflare"
     },
     "quickNav": {
       "label": "クイックナビゲーション (Lキーを長押し)"
@@ -1793,5 +1796,17 @@
     "esc": "Esc",
     "resize": "パネルのサイズ変更。ドラッグするか矢印キーを使います。ダブルクリックでリセット。",
     "swipe": "下にドラッグして閉じる"
+  },
+  "hubs": {
+    "title": "ハブ",
+    "description": "プロバイダーを一度接続すれば、DNS、トンネル、ストレージなどを一か所で管理できます。",
+    "listLabel": "利用可能なハブ",
+    "connected": "接続済み",
+    "notConnected": "未接続",
+    "comingSoon": "近日対応",
+    "error": "状態を取得できません",
+    "summary": {
+      "cloudflare": "DNS、トンネル、R2、Pages、Workers、証明書、Access。"
+    }
   }
 }

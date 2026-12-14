@@ -196,7 +196,6 @@
       "settings-deploy-policies": "部署之前要求通过 CI 检查和审批。",
       "settings-deploy-freezes": "在发布窗口或周末阻止部署。",
       "settings-cloudflare-tunnel": "通过隧道访问应用，无需开放端口。",
-      "settings-cloudflare": "查看已连接令牌可使用的 Cloudflare 功能。",
       "action-status": "平台和你的应用的健康状况。",
       "action-create-app": "通过仓库、镜像或模板创建新应用。",
       "action-new-app": "通过仓库、镜像或模板创建新应用。",
@@ -209,7 +208,9 @@
       "action-mail-queue": "打开发件队列。",
       "settings-addons": "已安装的附加包，例如额外的语言。",
       "settings-agents": "AI 代理的身份、令牌与连接。",
-      "nav-service-map": "根据已存储的链路追踪显示应用之间的调用。"
+      "nav-service-map": "根据已存储的链路追踪显示应用之间的调用。",
+      "nav-hubs": "云服务商中心及其连接状态。",
+      "nav-hubs-cloudflare": "查看已连接令牌可使用的 Cloudflare 功能。"
     },
     "logs": "日志",
     "deploys": "部署",

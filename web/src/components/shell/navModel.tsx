@@ -22,6 +22,8 @@ export type GlobalTo =
   | '/storage'
   | '/builds'
   | '/hub'
+  | '/hubs'
+  | '/hubs/cloudflare'
   | '/projects'
   | '/templates'
   | '/tags'
@@ -316,6 +318,25 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         to: '/mail',
         icon: glass('Mail'),
         feature: 'mail',
+      },
+    ],
+  },
+  {
+    id: 'hubs',
+    label: 'Hubs',
+    items: [
+      {
+        id: 'hubs-cloudflare',
+        label: 'Cloudflare',
+        to: '/hubs/cloudflare',
+        icon: glass('Cloud'),
+      },
+      {
+        id: 'hubs',
+        label: 'All hubs',
+        to: '/hubs',
+        icon: glass('Plug'),
+        exact: true,
       },
     ],
   },
