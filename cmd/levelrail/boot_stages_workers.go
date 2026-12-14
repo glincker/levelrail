@@ -627,6 +627,7 @@ func (s *bootState) startSchedulers() {
 	}()
 	apiRouter.StartPreviewSweeper(ctx, previewSweepInterval(logger))
 	apiRouter.StartCloudflareSync(ctx)
+	apiRouter.StartCloudflareProtectRevert(ctx)
 	go func() {
 		if err := apiRouter.RunAppRestartScheduler(ctx, api.RestartScheduleTick()); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("restart scheduler stopped", slog.String("error", err.Error()))

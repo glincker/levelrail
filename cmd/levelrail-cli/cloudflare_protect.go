@@ -22,12 +22,24 @@ func cloudflareProtectUsage(prog string) string {
   %[1]s cloudflare protect plan --hostname H --zone Z [--email E ...] [--email-domain D ...] [--idp ID ...] [--app NAME] [--json]
                                                           list the steps that would put it behind a tunnel and Access (changes nothing)
 
+  %[1]s cloudflare protect apply --plan ID [--dry-run] [--otp CODE]
+                                                          apply a plan: tunnel, DNS and Access; reverts on its own unless confirmed from the new hostname
+  %[1]s cloudflare protect rollouts [--json]              recent rollouts with their steps and states
+  %[1]s cloudflare protect close-ports --rollout ID [--dry-run] [--otp CODE]
+                                                          after confirming, close the open ports (prints host commands when it cannot do it live)
+  %[1]s cloudflare protect rollback [--rollout ID]        undo a rollout; needs no code, defaults to the active one
+
 The access rule needs at least one --email, --email-domain or --idp. Omit --app to protect the dashboard.
-`, prog)
+All of these also work as "%[1]s hub cloudflare protect ...".
+
+Break glass: rollback works when the public hostname is locked out. Run it on the host against the local listener,
+for example --api-url http://127.0.0.1:8080 (or set %[2]s) with a root token.
+`, prog, apiURLEnvHelp)
 }
 
 func cloudflareProtectCommands() map[string]apiCmd {
-	var app, hostname, zone string
+	var app, hostname, zone, planID, rolloutID, otp string
+	var dryRun bool
 	var emails, domains, idps stringList
 	return map[string]apiCmd{
 		"status": {label: "cloudflare protect status", usage: cloudflareProtectUsage,
@@ -57,6 +69,80 @@ func cloudflareProtectCommands() map[string]apiCmd {
 				out, err := c.PlanCloudflareProtect(ctx, req)
 				return out, func(w io.Writer) { printCloudflareProtectPlan(w, out) }, err
 			}},
+		"apply": {label: "cloudflare protect apply", usage: cloudflareProtectUsage,
+			setup: func(fs *flag.FlagSet) {
+				fs.StringVar(&planID, "plan", "", "plan id from protect plan")
+				fs.BoolVar(&dryRun, "dry-run", false, "show the rollout that would be created, change nothing")
+				fs.StringVar(&otp, "otp", "", "authenticator code, needed to apply")
+			},
+			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
+				if planID == "" {
+					return nil, nil, errors.New("--plan is required")
+				}
+				out, err := c.ApplyCloudflareProtect(apiclient.WithStepUpOTP(ctx, otp), planID, dryRun)
+				return out, func(w io.Writer) { printCloudflareProtectRollout(w, out) }, protectStepUpHint(err)
+			}},
+		"rollback": {label: "cloudflare protect rollback", usage: cloudflareProtectUsage,
+			setup: func(fs *flag.FlagSet) { fs.StringVar(&rolloutID, "rollout", "", "rollout id; omit for the active one") },
+			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
+				out, err := c.RollbackCloudflareProtect(ctx, rolloutID)
+				return out, func(w io.Writer) { printCloudflareProtectRollout(w, out) }, err
+			}},
+		"rollouts": {label: "cloudflare protect rollouts", usage: cloudflareProtectUsage,
+			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
+				out, err := c.ListCloudflareProtectRollouts(ctx)
+				return out, func(w io.Writer) {
+					for _, ro := range out.Items {
+						printCloudflareProtectRollout(w, ro)
+					}
+				}, err
+			}},
+		"close-ports": {label: "cloudflare protect close-ports", usage: cloudflareProtectUsage,
+			setup: func(fs *flag.FlagSet) {
+				fs.StringVar(&rolloutID, "rollout", "", "rollout id")
+				fs.BoolVar(&dryRun, "dry-run", false, "show the commands and change nothing")
+				fs.StringVar(&otp, "otp", "", "authenticator code, needed to close ports")
+			},
+			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
+				if rolloutID == "" {
+					return nil, nil, errors.New("--rollout is required")
+				}
+				out, err := c.ClosePortsCloudflareProtect(apiclient.WithStepUpOTP(ctx, otp), rolloutID, dryRun)
+				return out, func(w io.Writer) {
+					printCloudflareProtectRollout(w, out.CloudflareProtectRollout)
+					for _, cmd := range out.Commands {
+						_, _ = fmt.Fprintf(w, "  run on the host: %s\n", cmd)
+					}
+				}, protectStepUpHint(err)
+			}},
+	}
+}
+
+func protectStepUpHint(err error) error {
+	if err != nil && strings.Contains(err.Error(), "step_up_required") {
+		return fmt.Errorf("%w (this change is critical: rerun with --otp <authenticator code>)", err)
+	}
+	return err
+}
+
+func printCloudflareProtectRollout(w io.Writer, r apiclient.CloudflareProtectRollout) {
+	exp := ""
+	if r.ExpiresAt != nil {
+		exp = "  reverts at " + *r.ExpiresAt + " unless confirmed"
+	}
+	_, _ = fmt.Fprintf(w, "rollout %s  %s  %s%s\n", r.ID, r.State, r.Hostname, exp)
+	for _, s := range r.Steps {
+		line := fmt.Sprintf("  %-14s %s", s.ID, s.Status)
+		if s.Error != "" {
+			line += ": " + s.Error
+		}
+		_, _ = fmt.Fprintln(w, line)
+	}
+	if r.ServiceTokenSecret != "" {
+		_, _ = fmt.Fprintf(w, "  service token secret (shown once): %s\n", r.ServiceTokenSecret)
+	}
+	if r.State == "pending_verify" {
+		_, _ = fmt.Fprintf(w, "  confirm by opening https://%s and signing in\n", r.ConfirmHost)
 	}
 }
 

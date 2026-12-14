@@ -82,7 +82,7 @@ type ProtectStatus struct {
 	Exposure ProtectExposure  `json:"exposure"`
 	Findings []ProtectFinding `json:"findings"`
 	Score    int              `json:"score"`
-	Rollout  any              `json:"rollout"`
+	Rollout  *Rollout         `json:"rollout"`
 }
 
 // DNSFact is one cached DNS record the detection reads.

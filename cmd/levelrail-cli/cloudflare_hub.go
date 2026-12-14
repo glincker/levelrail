@@ -39,7 +39,7 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   %[1]s cloudflare disconnect                    delete the stored token
   %[1]s cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
-  %[1]s cloudflare protect status|plan           exposure, posture score and a read-only plan to put the dashboard or an app behind a tunnel and Access
+  %[1]s cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
   %[1]s cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
 
 Roll needs a user token with API Tokens Write; otherwise create a new token and run connect (Replace).

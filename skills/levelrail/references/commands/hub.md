@@ -16,7 +16,7 @@ Usage:
 
 ## levelrail-cli hub cloudflare
 
-Subcommands: connect, disconnect, drift, inventory, roll, scopes, status, sync, test, zones
+Subcommands: connect, disconnect, drift, inventory, protect, roll, scopes, status, sync, test, zones
 
 ```
 Usage:
@@ -27,7 +27,7 @@ Usage:
   levelrail-cli hub cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   levelrail-cli hub cloudflare disconnect                    delete the stored token
   levelrail-cli hub cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
-  levelrail-cli hub cloudflare protect status|plan           exposure, posture score and a read-only plan to put the dashboard or an app behind a tunnel and Access
+  levelrail-cli hub cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
   levelrail-cli hub cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
 
 Roll needs a user token with API Tokens Write; otherwise create a new token and run connect (Replace).
@@ -44,6 +44,30 @@ Usage:
   levelrail-cli hub cloudflare inventory [--kind K --zone Z --managed-by levelrail|external --drift open|changed|deleted --json]
   levelrail-cli hub cloudflare drift list                                 objects changed or removed at Cloudflare
   levelrail-cli hub cloudflare drift adopt|ignore|revert <kind> <id> [--dry-run] [--otp <code>]
+```
+
+## levelrail-cli hub cloudflare protect
+
+Subcommands: apply, close-ports, plan, rollback, rollouts, status
+
+```
+Usage:
+  levelrail-cli hub cloudflare protect status [--app NAME] [--json]   how the dashboard or an app is exposed, findings and a 0 to 100 score
+  levelrail-cli hub cloudflare protect plan --hostname H --zone Z [--email E ...] [--email-domain D ...] [--idp ID ...] [--app NAME] [--json]
+                                                          list the steps that would put it behind a tunnel and Access (changes nothing)
+
+  levelrail-cli hub cloudflare protect apply --plan ID [--dry-run] [--otp CODE]
+                                                          apply a plan: tunnel, DNS and Access; reverts on its own unless confirmed from the new hostname
+  levelrail-cli hub cloudflare protect rollouts [--json]              recent rollouts with their steps and states
+  levelrail-cli hub cloudflare protect close-ports --rollout ID [--dry-run] [--otp CODE]
+                                                          after confirming, close the open ports (prints host commands when it cannot do it live)
+  levelrail-cli hub cloudflare protect rollback [--rollout ID]        undo a rollout; needs no code, defaults to the active one
+
+The access rule needs at least one --email, --email-domain or --idp. Omit --app to protect the dashboard.
+All of these also work as "levelrail-cli hub hub cloudflare protect ...".
+
+Break glass: rollback works when the public hostname is locked out. Run it on the host against the local listener,
+for example --api-url http://127.0.0.1:8080 (or set LEVELRAIL_API_URL or APP_API_URL) with a root token.
 ```
 
 ## levelrail-cli hub cloudflare zones

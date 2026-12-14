@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2929 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2934 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1641,7 +1641,12 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/cloudflare/drift/{kind}/{cf_id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleResolveCloudflareDrift", Description: "Resolves one drifted object: adopt the remote state, ignore it, or revert Cloudflare to the stored state; supports dry run."},
 	{Method: "GET", Path: "/api/v1/cloudflare/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareInventory", Description: "Lists cached Cloudflare objects, filtered by kind, zone, managed_by, drift or name."},
 	{Method: "GET", Path: "/api/v1/cloudflare/inventory/summary", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareInventorySummary", Description: "Counts cached objects per kind, tunnel health and open drift for the dashboard cards."},
+	{Method: "POST", Path: "/api/v1/cloudflare/protect/apply", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectApply", Description: "Applies a stored plan except closing ports; needs step-up unless dry_run, and reverts on its own unless confirmed."},
+	{Method: "POST", Path: "/api/v1/cloudflare/protect/close-ports", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectClosePorts", Description: "Closes the open ports of a confirmed rollout, or lists the host commands that do; needs step-up unless dry_run."},
+	{Method: "POST", Path: "/api/v1/cloudflare/protect/confirm", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectConfirm", Description: "Confirms a rollout from the protected hostname with a valid Access assertion; answers 409 confirm_wrong_path otherwise."},
 	{Method: "POST", Path: "/api/v1/cloudflare/protect/plan", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectPlan", Description: "Builds and stores a protect plan from read-only state; nothing is written to Cloudflare."},
+	{Method: "POST", Path: "/api/v1/cloudflare/protect/rollback", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectRollback", Description: "Reverts a rollout in reverse order; always allowed with no step-up because it is the safety path."},
+	{Method: "GET", Path: "/api/v1/cloudflare/protect/rollouts", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectRollouts", Description: "Lists recent rollouts with their steps and states."},
 	{Method: "GET", Path: "/api/v1/cloudflare/protect/status", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectStatus", Description: "Reports how the dashboard or one app is exposed, with findings and a posture score."},
 	{Method: "POST", Path: "/api/v1/cloudflare/recheck", Ability: "AbilityRoot", Group: "Other", Handler: "handleRecheckCloudflareHub", Description: "Re-runs the read-only inspection of the stored Cloudflare token."},
 	{Method: "POST", Path: "/api/v1/cloudflare/roll", Ability: "AbilityRoot", Group: "Other", Handler: "handleRollCloudflareHub", Description: "Rolls the stored user token's value at Cloudflare and stores the new one; answers 409 when the token cannot roll."},

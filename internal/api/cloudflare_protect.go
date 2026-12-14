@@ -191,7 +191,8 @@ func (rt *Router) handleCloudflareProtectStatus(w http.ResponseWriter, r *http.R
 	st.Score = core.ScorePosture(r.Context(), facts)
 	if ps, ok := rt.cloudflareProtectStore(); ok && hostname != "" {
 		if ro, err := ps.LatestHubProtectRollout(r.Context(), cloudflareScope(), hostname); err == nil && ro != nil {
-			st.Rollout = ro
+			out := protectRollout(*ro, decodeRolloutState(*ro))
+			st.Rollout = &out
 		}
 	}
 	writeJSON(w, http.StatusOK, st)

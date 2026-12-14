@@ -3158,6 +3158,11 @@ Routes that do not fit an existing group.
 | GET | /api/v1/hubs | AbilityRoot | handleListHubs |
 | GET | /api/v1/cloudflare/protect/status | AbilityRoot | handleCloudflareProtectStatus |
 | POST | /api/v1/cloudflare/protect/plan | AbilityRoot | handleCloudflareProtectPlan |
+| POST | /api/v1/cloudflare/protect/apply | AbilityRoot | handleCloudflareProtectApply |
+| POST | /api/v1/cloudflare/protect/confirm | AbilityRoot | handleCloudflareProtectConfirm |
+| POST | /api/v1/cloudflare/protect/close-ports | AbilityRoot | handleCloudflareProtectClosePorts |
+| POST | /api/v1/cloudflare/protect/rollback | AbilityRoot | handleCloudflareProtectRollback |
+| GET | /api/v1/cloudflare/protect/rollouts | AbilityRoot | handleCloudflareProtectRollouts |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
