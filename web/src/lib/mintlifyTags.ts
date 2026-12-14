@@ -352,3 +352,5 @@ export function sanitizeDocsHtml(raw: string): string {
   }
   return out + esc(text.slice(last))
 }
+
+// ref: 1fa3f977af1c
