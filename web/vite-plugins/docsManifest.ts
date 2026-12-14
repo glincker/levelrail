@@ -346,6 +346,43 @@ export function encodePathIndex(paths: string[]): string {
   return `const d=${d};let p='';export default new Set(${body}.split('\\n').map((l)=>(p=p.slice(0,parseInt(l[0],36))+l.slice(1).replace(/[\\u0080-\\uffff]/g,(c)=>d[c.charCodeAt(0)-${DICT_BASE}]))))`
 }
 
+const BODY_DICT_BASE = 0x100
+const BODY_DICT_END = 0xd7ff
+const BODY_MIN_USES = 3
+
+// Repeated words become one char each so the lazy search chunk shrinks; text
+// is kept verbatim (no case or stop-word changes), so search results are identical.
+export function encodeSearchBodies(bodies: Record<string, string>): string {
+  const texts = Object.values(bodies)
+  let limit = BODY_DICT_END
+  for (const t of texts) {
+    for (const ch of t) {
+      const c = ch.codePointAt(0) ?? 0
+      if (c >= BODY_DICT_BASE && c < limit) limit = c
+    }
+  }
+  const uses = new Map<string, number>()
+  for (const t of texts) {
+    for (const w of t.match(/[A-Za-z]+/g) ?? []) {
+      uses.set(w, (uses.get(w) ?? 0) + 1)
+    }
+  }
+  const dict = [...uses]
+    .filter(([w, c]) => w.length > 3 && c >= BODY_MIN_USES)
+    .sort((x, y) => y[1] * (y[0].length - 2) - x[1] * (x[0].length - 2))
+    .slice(0, limit - BODY_DICT_BASE)
+    .map(([w]) => w)
+  const code = new Map(
+    dict.map((w, i) => [w, String.fromCharCode(BODY_DICT_BASE + i)]),
+  )
+  const enc: Record<string, string> = {}
+  for (const [k, t] of Object.entries(bodies)) {
+    enc[k] = t.replace(/[A-Za-z]+/g, (w) => code.get(w) ?? w)
+  }
+  const d = JSON.stringify(dict)
+  return `const d=${d};const b=${JSON.stringify(enc)};for(const k in b)b[k]=b[k].replace(/[\u0100-\ud7ff]/g,(c)=>d[c.charCodeAt(0)-${BODY_DICT_BASE}]??c);export default b`
+}
+
 export function docsManifestPlugin(): Plugin {
   return {
     name: 'docs-manifest',
@@ -370,7 +407,7 @@ export function docsManifestPlugin(): Plugin {
         for (const [route, page] of Object.entries(buildDocsManifest().pages)) {
           if (page.body) bodies[route] = page.body
         }
-        return `export default ${JSON.stringify(bodies)}`
+        return encodeSearchBodies(bodies)
       }
       if (id === RESOLVED_PATH_INDEX_ID) {
         const manifest = buildDocsManifest()

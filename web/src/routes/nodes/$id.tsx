@@ -22,16 +22,13 @@ import { NodeThresholdsCard } from '../../components/nodes/NodeThresholdsCard'
 import { NodeCapacityForecastCard } from '../../components/NodeCapacityForecastCard'
 import { NodeGpuCard } from '../../components/NodeGpuCard'
 import { NodeDrainsCard } from '../../components/NodeDrainsCard'
-import { NodeFailureCard } from '../../components/NodeFailureCard'
 import { NodeSSHHostKeyBanner } from '../../components/NodeSSHHostKeyBanner'
 import { NodeLabelsCard } from '../../components/NodeLabelsCard'
 import { NodeTaintsCard } from '../../components/NodeTaintsCard'
 import { NodeRegionCard } from '../../components/nodes/NodeRegionCard'
 import { NodeAllocationCard } from '../../components/nodes/NodeAllocationCard'
-import { NodeMeshCard } from '../../components/NodeMeshCard'
 import { NodeMetricsDashboard } from '../../components/NodeMetricsDashboard'
 import { NodeCpuCard } from '../../components/cpu/NodeCpuCard'
-import { CpuAlertsCard } from '../../components/cpu/CpuAlertsCard'
 import { NodePatchStatusCard } from '../../components/NodePatchStatusCard'
 import { IacExportButton } from '../../components/IacExportButton'
 import { IacImportPreview } from '../../components/IacImportPreview'
@@ -49,6 +46,24 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/formatDate'
+
+const NodeFailureCard = lazy(() =>
+  import('../../components/NodeFailureCard').then((m) => ({
+    default: m.NodeFailureCard,
+  })),
+)
+
+const NodeMeshCard = lazy(() =>
+  import('../../components/NodeMeshCard').then((m) => ({
+    default: m.NodeMeshCard,
+  })),
+)
+
+const CpuAlertsCard = lazy(() =>
+  import('../../components/cpu/CpuAlertsCard').then((m) => ({
+    default: m.CpuAlertsCard,
+  })),
+)
 
 const NodeResourcesTab = lazy(
   () => import('../../components/nodes/NodeResourcesTab'),
@@ -236,7 +251,9 @@ function NodeDetailPage() {
 
       <NodeGpuCard gpu={node.gpu} />
 
-      <NodeMeshCard nodeId={id} nodeName={node.name} />
+      <Suspense fallback={<Skeleton className="h-32 w-full" />}>
+        <NodeMeshCard nodeId={id} nodeName={node.name} />
+      </Suspense>
 
       <NodeAllocationCard nodeId={id} />
       <NodeLabelsCard nodeId={id} />
@@ -244,7 +261,9 @@ function NodeDetailPage() {
       <NodeDrainsCard nodeId={id} />
       <NodeMaintenanceCard nodeId={id} />
       <NodeSSHHostKeyBanner nodeId={id} />
-      <NodeFailureCard nodeId={id} />
+      <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+        <NodeFailureCard nodeId={id} />
+      </Suspense>
 
       <NodePatchStatusCard
         nodeId={id}
@@ -259,7 +278,9 @@ function NodeDetailPage() {
       <NodeCapacityForecastCard nodeId={id} />
 
       <NodeCpuCard nodeId={id} />
-      <CpuAlertsCard />
+      <Suspense fallback={<Skeleton className="h-32 w-full" />}>
+        <CpuAlertsCard />
+      </Suspense>
 
       <NodeMetricsDashboard nodeId={id} />
 

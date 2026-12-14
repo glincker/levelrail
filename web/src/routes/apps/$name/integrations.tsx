@@ -3,11 +3,17 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useApp } from '../../../queries/apps'
 import { StorageAttachmentCard } from '../../../components/StorageAttachmentCard'
 import { AppBucketsCard } from '../../../components/storageBuckets/AppBucketsCard'
-import { LogDrainCard } from '../../../components/LogDrainCard'
 import { DatabaseAttachmentCard } from '../../../components/DatabaseAttachmentCard'
 import { DatabaseConnectionsCard } from '../../../components/DatabaseConnectionsCard'
 import { CredentialBrokersPanel } from '../../../components/credentialBrokers/CredentialBrokersPanel'
 import { AppIntegrationsCard } from '../../../components/AppIntegrationsCard'
+import { Skeleton } from '@/components/ui/skeleton'
+
+const LogDrainCard = lazy(() =>
+  import('../../../components/LogDrainCard').then((m) => ({
+    default: m.LogDrainCard,
+  })),
+)
 
 // Below the fold, split out so the tab chunk stays within its budget.
 const AppModelsCard = lazy(() =>
@@ -39,7 +45,9 @@ function IntegrationsSection() {
       <CredentialBrokersPanel appName={name} />
       <StorageAttachmentCard app={app} />
       <AppBucketsCard app={app} />
-      <LogDrainCard app={app} />
+      <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+        <LogDrainCard app={app} />
+      </Suspense>
       <DatabaseAttachmentCard app={app} />
       <DatabaseConnectionsCard app={app} />
       <Suspense fallback={null}>

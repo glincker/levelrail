@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon } from '@thesvg/ui-react'
@@ -10,16 +10,31 @@ import { PageHeader } from '../shell/PageHeader'
 import { useDomainPolicies } from '../../queries/domainPolicies'
 import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import { EditStandaloneDialog } from '../domains/StandaloneRowParts'
-import { AccessTab } from './AccessTab'
-import { CacheTab } from './CacheTab'
 import { DangerZoneTab } from './DangerZoneTab'
 import { ForwardingTab } from './ForwardingTab'
-import { HeadersTab } from './HeadersTab'
 import { OverviewTab } from './OverviewTab'
-import { PortsTab } from './PortsTab'
-import { RedirectsTab } from './RedirectsTab'
 import type { DomainFix } from './domainSearch'
 import { DOMAIN_TABS, type DomainTab } from './domainTabs'
+
+const AccessTab = lazy(() =>
+  import('./AccessTab').then((m) => ({ default: m.AccessTab })),
+)
+
+const CacheTab = lazy(() =>
+  import('./CacheTab').then((m) => ({ default: m.CacheTab })),
+)
+
+const HeadersTab = lazy(() =>
+  import('./HeadersTab').then((m) => ({ default: m.HeadersTab })),
+)
+
+const PortsTab = lazy(() =>
+  import('./PortsTab').then((m) => ({ default: m.PortsTab })),
+)
+
+const RedirectsTab = lazy(() =>
+  import('./RedirectsTab').then((m) => ({ default: m.RedirectsTab })),
+)
 
 export function DomainPolicyPage({
   app,
@@ -152,22 +167,32 @@ export function DomainPolicyPage({
           <OverviewTab app={app} domain={domain} policies={data} fix={fix} />
         </TabsContent>
         <TabsContent value="redirects" className="pt-2">
-          <RedirectsTab app={app} domain={domain} />
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <RedirectsTab app={app} domain={domain} />
+          </Suspense>
         </TabsContent>
         <TabsContent value="headers" className="pt-2">
-          <HeadersTab app={app} domain={domain} policies={data} />
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <HeadersTab app={app} domain={domain} policies={data} />
+          </Suspense>
         </TabsContent>
         <TabsContent value="forwarding" className="pt-2">
           <ForwardingTab app={app} domain={domain} policies={data} />
         </TabsContent>
         <TabsContent value="access" className="pt-2">
-          <AccessTab app={app} domain={domain} policies={data} />
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <AccessTab app={app} domain={domain} policies={data} />
+          </Suspense>
         </TabsContent>
         <TabsContent value="cache" className="pt-2">
-          <CacheTab app={app} domain={domain} policies={data} />
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <CacheTab app={app} domain={domain} policies={data} />
+          </Suspense>
         </TabsContent>
         <TabsContent value="ports" className="pt-2">
-          <PortsTab app={app} domain={domain} />
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <PortsTab app={app} domain={domain} />
+          </Suspense>
         </TabsContent>
         <TabsContent value="danger" className="pt-2">
           <DangerZoneTab app={app} domain={domain} policies={data} />
