@@ -10,6 +10,7 @@ import (
 const (
 	EnvMaxHeaderRules     = "APP_DOMAIN_POLICY_MAX_HEADER_RULES"
 	EnvMaxForwarders      = "APP_DOMAIN_POLICY_MAX_FORWARDERS"
+	EnvMaxMatchHeaders    = "APP_DOMAIN_POLICY_MAX_MATCH_HEADERS"
 	EnvMaxCacheRules      = "APP_DOMAIN_POLICY_MAX_CACHE_RULES"
 	EnvMaxRegexLen        = "APP_DOMAIN_POLICY_MAX_REGEX_LEN"
 	EnvMaxHeaderValueLen  = "APP_DOMAIN_POLICY_MAX_HEADER_VALUE_LEN"
@@ -44,6 +45,7 @@ type Limits struct {
 	MaxHeaderRules     int
 	MaxForwarders      int
 	MaxCacheRules      int
+	MaxMatchHeaders    int
 	MaxRegexLen        int
 	MaxHeaderValueLen  int
 	MaxListEntries     int
@@ -78,6 +80,7 @@ func DefaultLimits() Limits {
 	return Limits{
 		MaxHeaderRules:     50,
 		MaxForwarders:      50,
+		MaxMatchHeaders:    5,
 		MaxCacheRules:      20,
 		MaxRegexLen:        256,
 		MaxHeaderValueLen:  4096,
@@ -117,6 +120,7 @@ func LimitsFromEnv(getenv func(string) string) Limits {
 	l := DefaultLimits()
 	intVar(getenv, EnvMaxHeaderRules, &l.MaxHeaderRules)
 	intVar(getenv, EnvMaxForwarders, &l.MaxForwarders)
+	intVar(getenv, EnvMaxMatchHeaders, &l.MaxMatchHeaders)
 	intVar(getenv, EnvMaxCacheRules, &l.MaxCacheRules)
 	intVar(getenv, EnvMaxRegexLen, &l.MaxRegexLen)
 	intVar(getenv, EnvMaxHeaderValueLen, &l.MaxHeaderValueLen)

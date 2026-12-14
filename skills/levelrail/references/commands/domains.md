@@ -240,7 +240,7 @@ Subcommands: add, clear, remove, set, show
 ```
 Usage:
   levelrail-cli domains forwarders show <app> <domain>
-  levelrail-cli domains forwarders add <app> <domain> --path /api (--app NAME | --url URL | --redirect URL) [flags]
+  levelrail-cli domains forwarders add <app> <domain> --path /api (--app NAME | --url URL | --redirect URL) [--header N=V] [--header-regex N=RE] [flags]
   levelrail-cli domains forwarders remove <app> <domain> <number>
   levelrail-cli domains forwarders set <app> <domain> --file forwarders.json
   levelrail-cli domains forwarders clear <app> <domain>

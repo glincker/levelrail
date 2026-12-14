@@ -1,6 +1,7 @@
 package trafficpolicy
 
 import (
+	"net/http"
 	"strings"
 	"testing"
 )
@@ -197,5 +198,29 @@ func TestPolicyDecode(t *testing.T) {
 	}
 	if !IsKind(KindHeaders) || IsKind("other") {
 		t.Fatal("IsKind wrong")
+	}
+}
+
+func TestMatchHeaders(t *testing.T) {
+	m := Match{Kind: MatchPrefix, Path: "/api", Headers: []HeaderMatch{{Name: "X-Tenant", Value: "blue"}, {Name: "X-Beta", Value: "^(1|true)$", Regex: true}}}
+	if m.Matches("GET", "/api/x") {
+		t.Fatal("header rule matched without headers")
+	}
+	h := http.Header{"X-Tenant": {"blue"}, "X-Beta": {"true"}}
+	if !m.MatchesRequest("GET", "/api/x", h) || m.MatchesRequest("GET", "/apix", h) {
+		t.Fatal("header and path matching wrong")
+	}
+	h.Set("X-Beta", "no")
+	if m.MatchesRequest("GET", "/api/x", h) {
+		t.Fatal("regex mismatch still matched")
+	}
+	for name, hm := range map[string]HeaderMatch{
+		"bad name": {Name: "X Bad", Value: "v"}, "bad regex": {Name: "X-A", Value: "(", Regex: true},
+		"wildcard": {Name: "X-A", Value: "a*"}, "braces": {Name: "X-A", Value: "{http.request.uri}"},
+	} {
+		fw := &Forwarders{Rules: []Forwarder{{Match: Match{Kind: MatchPrefix, Path: "/x", Headers: []HeaderMatch{hm}}, Action: ActionApp, App: "web"}}}
+		if err := fw.Validate(DefaultLimits(), Context{Domain: "a.example.com"}); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
 	}
 }

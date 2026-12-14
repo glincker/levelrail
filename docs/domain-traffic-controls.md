@@ -159,6 +159,7 @@ A forwarder to an external URL whose host is the domain itself is refused, and s
 levelrail-cli domains forwarders add my-app example.com --path /api --app my-api --strip-prefix
 levelrail-cli domains forwarders add my-app example.com --path /docs --url https://docs.example.org --host upstream
 levelrail-cli domains forwarders add my-app example.com --path /old --kind exact --redirect https://example.com/new --redirect-status 308
+levelrail-cli domains forwarders add my-app example.com --path /api --app beta-api --header X-Beta=1 --header-regex X-Tenant="^(acme|blue)$"
 ```
 
 ## Geolocation
@@ -326,6 +327,7 @@ Every cap has a default and an environment override on the control plane.
 | --- | --- | --- |
 | `APP_DOMAIN_POLICY_MAX_HEADER_RULES` | 50 | Header rules per domain |
 | `APP_DOMAIN_POLICY_MAX_FORWARDERS` | 50 | Forwarders per domain |
+| `APP_DOMAIN_POLICY_MAX_MATCH_HEADERS` | 5 | Header matches per forwarder rule |
 | `APP_DOMAIN_POLICY_MAX_CACHE_RULES` | 20 | Cache rules per domain |
 | `APP_DOMAIN_POLICY_MAX_REGEX_LEN` | 256 | Bytes in a path or regex |
 | `APP_DOMAIN_POLICY_MAX_HEADER_VALUE_LEN` | 4096 | Bytes in a header value |

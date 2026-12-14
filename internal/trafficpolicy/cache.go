@@ -74,6 +74,9 @@ func (c *Cache) Validate(l Limits) error {
 	for i, r := range c.Rules {
 		f := fmt.Sprintf("rules[%d]", i)
 		validateMatch(col, f+".match", r.Match, l, cacheMethods)
+		if len(r.Match.Headers) > 0 {
+			col.add(f+".match.headers", "header matches are not supported for cache rules")
+		}
 		if r.Never {
 			continue
 		}

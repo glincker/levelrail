@@ -61,6 +61,19 @@ func forwardMatcher(m trafficpolicy.Match) policyMatcher {
 			pm.Path = []string{prefix, prefix + "/*"}
 		}
 	}
+	for _, h := range m.Headers {
+		if h.Regex {
+			if pm.HeaderRegexp == nil {
+				pm.HeaderRegexp = map[string]*pathRegexpMatcher{}
+			}
+			pm.HeaderRegexp[h.Name] = &pathRegexpMatcher{Pattern: h.Value}
+			continue
+		}
+		if pm.Header == nil {
+			pm.Header = map[string][]string{}
+		}
+		pm.Header[h.Name] = append(pm.Header[h.Name], h.Value)
+	}
 	return pm
 }
 

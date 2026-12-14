@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
@@ -31,7 +32,7 @@ func runDomainsForwarders(prog string, args []string, stdout, stderr io.Writer, 
 func domainsForwardersUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s domains forwarders show <app> <domain>
-  %[1]s domains forwarders add <app> <domain> --path /api (--app NAME | --url URL | --redirect URL) [flags]
+  %[1]s domains forwarders add <app> <domain> --path /api (--app NAME | --url URL | --redirect URL) [--header N=V] [--header-regex N=RE] [flags]
   %[1]s domains forwarders remove <app> <domain> <number>
   %[1]s domains forwarders set <app> <domain> --file forwarders.json
   %[1]s domains forwarders clear <app> <domain>
@@ -99,6 +100,7 @@ type forwarderFlags struct {
 	f                       trafficpolicy.Forwarder
 	methods, app, url, redi string
 	noWebSocket             bool
+	headers, headerRegexes  stringList
 	position                int
 }
 
@@ -107,6 +109,8 @@ func (ff *forwarderFlags) define(fs *flag.FlagSet) {
 	fs.StringVar(&ff.f.Match.Path, "path", "", "path to match (required)")
 	fs.StringVar(&ff.f.Match.Kind, "kind", trafficpolicy.MatchPrefix, "prefix, exact or regex")
 	fs.StringVar(&ff.methods, "methods", "", "comma separated methods; empty matches every method")
+	fs.Var(&ff.headers, "header", "require request header NAME=VALUE (repeatable)")
+	fs.Var(&ff.headerRegexes, "header-regex", "require request header NAME=REGEX (repeatable)")
 	fs.StringVar(&ff.app, "app", "", "forward to this Levelrail app")
 	fs.StringVar(&ff.url, "url", "", "forward to this external http(s) URL")
 	fs.StringVar(&ff.redi, "redirect", "", "redirect to this URL instead of forwarding")
@@ -124,6 +128,18 @@ func (ff *forwarderFlags) define(fs *flag.FlagSet) {
 func (ff *forwarderFlags) build() (trafficpolicy.Forwarder, error) {
 	f := ff.f
 	f.Match.Methods = splitCSVUpper(ff.methods)
+	for _, group := range []struct {
+		vals  []string
+		regex bool
+	}{{ff.headers, false}, {ff.headerRegexes, true}} {
+		for _, kv := range group.vals {
+			name, value, ok := strings.Cut(kv, "=")
+			if !ok || name == "" {
+				return f, fmt.Errorf("header %q must look like NAME=VALUE", kv)
+			}
+			f.Match.Headers = append(f.Match.Headers, trafficpolicy.HeaderMatch{Name: name, Value: value, Regex: group.regex})
+		}
+	}
 	set := 0
 	for _, v := range []string{ff.app, ff.url, ff.redi} {
 		if v != "" {
