@@ -23,7 +23,8 @@ func (m *memDrillStorage) Upload(_ context.Context, _ Destination, key string, r
 	}
 	b, _ := io.ReadAll(r)
 	if m.corrupt {
-		b = append([]byte("x"), b[1:]...)
+		// Flip the byte: overwriting with a constant is a no-op when the random sample already holds it.
+		b = append([]byte{b[0] ^ 0xff}, b[1:]...)
 	}
 	m.objs[key] = b
 	return nil
