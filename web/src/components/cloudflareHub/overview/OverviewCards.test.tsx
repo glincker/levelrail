@@ -3,6 +3,12 @@ import { fireEvent, screen } from '@testing-library/react'
 import { renderWithQueryI18n } from '../../../test/renderWithQuery'
 import { OverviewCards } from './OverviewCards'
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
+
 afterEach(() => vi.unstubAllGlobals())
 
 const json = (body: unknown, status = 200) =>

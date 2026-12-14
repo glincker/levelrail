@@ -11,6 +11,7 @@ import {
   type HealthStatus,
   type ProtectPosture,
 } from '../../../queries/cloudflareOverview'
+import { DriftAlertsRow } from './DriftAlertsRow'
 
 const HEALTH_BADGE = {
   ok: 'success',
@@ -145,6 +146,7 @@ export function OverviewCards({
             {t('overview.drift.none')}
           </p>
         )}
+        <DriftAlertsRow />
       </Card>
       <Card
         title={t('overview.protect.title')}
