@@ -4,14 +4,77 @@ description: The four-step guide on the app Domains tab that adds a domain, show
 "og:url": "https://docs.levelrail.com/domains"
 ---
 
-This page describes the guided setup on an app's Domains tab, the quickest way to attach your own domain to one app. For the whole picture (certificates, wildcard domains, redirects, the dashboard's own domain), read [Domains and ingress](/domains-and-ingress). For a checklist that ends at a live `https://` address, see [Go live on your domain](/go-live).
+The guided setup attaches your own domain to one app from the app's Domains tab. It shows the exact DNS record to create, watches DNS resolve and reports the certificate, so you do not have to work out each step yourself. It is the quickest route for a single app. For the whole picture (certificates, wildcard domains, redirects, the dashboard's own domain), read [Domains and ingress](/domains-and-ingress).
 
-Open an app, go to Domains and choose Guided setup.
+<Note>
+Nothing is saved until the last step. Each step checks the real state of the domain, DNS and server first.
+</Note>
 
-1. **Domain.** Type the hostname. The form validates it, offers the www or apex counterpart, and warns when a wildcard needs a DNS provider.
-2. **DNS records.** The exact A, AAAA or CNAME values for this server, each with a Copy button. Pick Cloudflare, Route 53, Namecheap or Other for a short hint. The provider connected to this server is preselected.
-3. **Live check.** Expected and resolved values side by side, polled automatically. Press Re-check to look again.
-4. **Certificate.** Pending, issued or failed. A failure shows the reason and the suggested next step, with a link to the app logs.
+## Prerequisites
+
+- A running app with a port it listens on (see [Domains and ingress](/domains-and-ingress)).
+- A domain you control, and access to its DNS settings at your registrar or DNS provider.
+- Ports 80 and 443 reachable from the internet, so the certificate can be issued. See [Go live checklist](/go-live) for the firewall step.
+- Deploy access to the app. Read-only users can view the page but cannot change it.
+
+## Add a domain with the guided setup
+
+<Tabs>
+<Tab title="Dashboard">
+
+Open the app, go to **Domains** and choose **Guided setup**.
+
+<Steps>
+<Step title="Domain">
+
+Type the hostname. The form validates it, offers the www or apex counterpart, and warns when a wildcard needs a DNS provider.
+
+</Step>
+<Step title="DNS records">
+
+The exact A, AAAA or CNAME values for this server appear, each with a Copy button. Pick Cloudflare, Route 53, Namecheap or Other for a short hint. The provider connected to this server is preselected.
+
+</Step>
+<Step title="Live check">
+
+Expected and resolved values sit side by side and are polled automatically. Press **Re-check** to look again.
+
+<Tip>
+DNS changes usually show up within minutes but can take a few hours, depending on the record's TTL. You can leave the page open.
+</Tip>
+
+</Step>
+<Step title="Certificate">
+
+The certificate is pending, issued or failed. A failure shows the reason and the suggested next step, with a link to the app logs.
+
+</Step>
+</Steps>
+
+</Tab>
+<Tab title="CLI">
+
+Adding a domain from the CLI also prints the DNS record to create. Check it and then diagnose it:
+
+```bash
+levelrail-cli apps domains add my-app my-app.example.com
+levelrail-cli domains check my-app my-app.example.com
+levelrail-cli domains doctor my-app my-app.example.com
+```
+
+`domains check` reports whether the name resolves to this server. `domains doctor` runs the same checks the dashboard shows and names the next fix.
+
+</Tab>
+<Tab title="API">
+
+`GET /api/v1/apps/{name}/domains/{domain}/check` returns the live DNS and routing state for one domain. Adding a domain through the API or `apps domains add` also returns a `hints` list (see below), so a script can show the same record the dashboard shows.
+
+</Tab>
+</Tabs>
+
+## Watch the domain on the Domains page
+
+The Domains page lists every domain routed to your apps. Its table shows the DNS state, the certificate and its expiry, and a filter by status with All, Needs attention, Not resolving and No certificate. Use it to see which domains still need a record or a certificate across all apps.
 
 ## Tuning
 
@@ -26,6 +89,22 @@ The stepper uses the existing domain, server-address and certificate status endp
 
 Adding a domain through the API or `apps domains add` also returns a `hints` list. Each entry holds a DNS preview and a port suggestion. If the domain does not point at this server yet, the hint names the record to add (type, name and value). The port hint names the container port found from the running container or the image's `EXPOSE` line, and the CLI prints it when it differs from the saved port. Hints never block the add and never change the saved port.
 
-## Next step
+<Warning>
+Hints do not change the saved port. If the container listens on a different port than the one saved, requests fail until the port matches. Fix the port in the app's settings.
+</Warning>
 
-[Go live on your domain](/go-live) checks the firewall, DNS and certificate in order.
+## Troubleshooting
+
+- DNS stays on "Not resolving": the record is missing or still propagating. Check it with `levelrail-cli domains check` and press Re-check.
+- DNS resolves to another address: the record points elsewhere. Update it to this server's address.
+- Certificate fails: the reason and next step appear in the stepper. If the domain is proxied by Cloudflare, turn the proxy to DNS only until the certificate is issued. See [Certificates and wildcard domains](/domain-certificates).
+- Anything else: open [Diagnose a domain](/domain-diagnosis), which runs the full checks and offers a fix for each problem.
+
+## Next steps
+
+- [Go live checklist](/go-live): firewall, DNS, certificate and a final HTTPS check, in order.
+- [Domains and ingress](/domains-and-ingress): routing, TLS and redirects for every domain.
+- [DNS zones and records](/dns-zones): check nameserver delegation at a connected DNS provider.
+- [Certificates and wildcard domains](/domain-certificates): trusted certificates and DNS-01 wildcards.
+- [Diagnose a domain](/domain-diagnosis): why a domain does not load, with a fix for each problem.
+- [CLI reference](/cli-reference): every `apps domains` and `domains` command.

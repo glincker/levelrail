@@ -236,6 +236,12 @@
             "group": "Deploying",
             "pages": [
               "deploying-apps",
+              "deploying-apps-create",
+              "deploying-apps-deploy-and-roll-back",
+              "deploying-apps-configure",
+              "deploying-apps-promote-and-clone",
+              "deploying-apps-operate",
+              "deploying-apps-reference",
               "deploy-from-cli",
               "drop-deploy",
               "compose-apps",

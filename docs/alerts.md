@@ -5,7 +5,13 @@ description: Alert rules, the inbox, history, silences, maintenance windows and 
 "og:url": "https://docs.levelrail.com/alerts"
 ---
 
-An alert is a rule the control plane evaluates, plus a notification channel it sends to when the rule fires. Everything runs inside the control plane, so no outside service is needed to evaluate rules.
+An alert is a rule the control plane evaluates, plus a notification channel it sends to when the rule fires. Everything runs inside the control plane, so no outside service is needed to evaluate rules. This page covers what each kind watches, how to create rules and channels, and how to control the noise.
+
+## Prerequisites
+
+- An account with write access to the app you want to alert on (platform-wide rules need the platform access your role allows).
+- At least one notification channel (see [Notification channels](#how-do-i-get-notified-in-slack) below).
+- The `levelrail-cli` tool, if you create rules from the terminal (see [CLI reference](/cli-reference)).
 
 ## What can trigger an alert?
 
@@ -23,15 +29,37 @@ A rule has a kind, and the kind decides what it watches. The kinds in `internal/
 The seeded `volume_usage` rule covers app volumes on every node. Set per-volume budgets with `volumes.size_budgets` (`app/volume=10GiB`, comma separated), and read current usage on the Storage page, with `levelrail-cli apps volumes usage [app]` (add `--json`) or `GET /api/v1/storage/volume-usage`.
 - Uptime: `monitor_down`, which reports a down [monitor](/monitors), and `monitor_unknown`, which reports one that cannot be judged. Monitors are experimental and off unless `APP_MONITORS_ENABLED` is true.
 
-The dashboard rule dialog, the CLI and the API do not accept exactly the same list. The API accepts every kind above. The CLI `apps alerts create` accepts the kinds named in its `--kind` help (see [CLI reference](/cli-reference)).
+## How do I create a rule?
 
-## How do I create a rule from the dashboard?
+Rules can be created from the dashboard, the CLI or the API. They all store the same rule.
 
-Open the app's Alerts section and choose **Create alert rule**. Pick a kind, fill the fields that kind needs, attach a notification channel and save. Platform-wide kinds (for example `node_offline` or `control_plane_backup_stale`) are not tied to one app, and their resource is only a display label.
+<Tabs>
+<Tab title="Dashboard">
 
-Optional per-rule settings are a severity (`info`, `warning` or `critical`), labels that silences can match, a consecutive failure count, and a flap threshold and window. Left empty, the control plane defaults apply.
+<Steps>
+<Step title="Open the app's Alerts section">
 
-## How do I create a rule from the CLI or API?
+Choose **Create alert rule**.
+
+</Step>
+<Step title="Pick a kind and fill its fields">
+
+Each kind asks only for the fields it needs. Platform-wide kinds (for example `node_offline` or `control_plane_backup_stale`) are not tied to one app, and their resource is only a display label.
+
+</Step>
+<Step title="Attach a channel and save">
+
+Attach a notification channel and save the rule.
+
+<Tip>
+Optional settings are a severity (`info`, `warning` or `critical`), labels that silences can match, a consecutive failure count, and a flap threshold and window. Left empty, the control plane defaults apply.
+</Tip>
+
+</Step>
+</Steps>
+
+</Tab>
+<Tab title="CLI">
 
 Rules belong to an app and live under `apps alerts`:
 
@@ -46,7 +74,10 @@ levelrail-cli apps alerts template web --profile-type web --channel CHANNEL_ID
 
 `threshold` needs `--metric`, `--comparator` and `--threshold`. `crashloop` needs `--restart-count-threshold` and `--restart-window`. Run `levelrail-cli apps alerts create -h` for the other flags.
 
-API, with `write` ability to change and `read` to list:
+</Tab>
+<Tab title="API">
+
+Calls with `write` ability change rules and calls with `read` ability list them:
 
 | Method and path | Purpose |
 | --- | --- |
@@ -57,6 +88,13 @@ API, with `write` ability to change and `read` to list:
 | `GET /api/v1/alert-templates` | List alert templates |
 
 A rule body carries `name`, `kind`, `channel_id`, `enabled`, `severity`, `labels` and the kind fields such as `metric`, `comparator`, `threshold` and `for_duration`. See the [API reference](/api-reference).
+
+</Tab>
+</Tabs>
+
+<Note>
+The dashboard rule dialog, the CLI and the API do not accept exactly the same list of kinds. The API accepts every kind above. The CLI `apps alerts create` accepts the kinds named in its `--kind` help (see [CLI reference](/cli-reference)).
+</Note>
 
 ## Which alerts exist by default?
 
@@ -163,9 +201,25 @@ API: `/api/v1/alert-maintenance-windows`. For one-off planned downtime shown on 
 
 Connect a Slack channel once, then attach it to rules. The same steps work for every kind.
 
-1. Open **Settings, Notification channels** and choose **Connect channel**.
-2. Pick the kind, name it and paste the destination (for Slack, an incoming webhook URL).
-3. Send a test, then attach the channel to a rule.
+<Steps>
+<Step title="Connect the channel">
+
+Open **Settings, Notification channels** and choose **Connect channel**.
+
+</Step>
+<Step title="Paste the destination">
+
+Pick the kind, name it and paste the destination (for Slack, an incoming webhook URL).
+
+</Step>
+<Step title="Send a test and attach it">
+
+Send a test, then attach the channel to a rule.
+
+</Step>
+</Steps>
+
+The same from the CLI:
 
 ```bash
 levelrail-cli channels create --name team-slack --kind slack --notify-url https://hooks.slack.com/services/XXX
@@ -175,6 +229,10 @@ levelrail-cli channels quiet-hours CHANNEL_ID --start 22:00 --end 07:00 --timezo
 ```
 
 `test` sends a real message and `deliveries` lists the recorded send history. Quiet hours hold back non-critical firing notifications on one channel. A disabled channel also silences the rules attached to it. API: `/api/v1/notification-channels`, with `/test`, `/deliveries` and `/quiet-hours`.
+
+<Warning>
+An incoming webhook URL lets anyone who has it post to that Slack channel, so treat it as a secret. The examples use a placeholder, not a real URL.
+</Warning>
 
 A channel can be limited to one project by setting `project_id` when you create or update it through the API (blank means instance wide). A project channel only serves alert rules and deploy targets of apps filed under that project; attaching it to another project's app is refused with `unknown channel_id`.
 
@@ -217,7 +275,11 @@ Several controls sit between a firing rule and the channel:
 - Sleeping apps: an app stopped by [sleep when idle](/sleep-when-idle) sends no alerts while it sleeps. A firing alert is recorded as `inhibited` ("app is asleep by design") and is sent if it is still firing after the app wakes. Turn on the runtime setting `alerts.notify_on_sleep` (Settings, Security and runtime, Observability card, or `levelrail-cli settings runtime set alerts.notify_on_sleep true`) to be told about sleeping apps too. Default off, applied live.
 - Silences, maintenance windows and channel quiet hours, above.
 
-Noise control state is held in memory, so a control plane restart forgets pending groups and streaks. Severity is `info`, `warning` or `critical`. The inbox hides `info` by default.
+Severity is `info`, `warning` or `critical`. The inbox hides `info` by default.
+
+<Warning>
+Noise control state is held in memory, so a control plane restart forgets pending groups and streaks.
+</Warning>
 
 ## How do alerts relate to the status page and heartbeats?
 
@@ -225,9 +287,11 @@ They are separate. Alerts notify you. The [status page](/status-page) is what yo
 
 Deploy results can also go to a channel with `levelrail-cli apps deploy-notify-targets create <app> --channel-id ID`, and signed JSON events go out through [Event webhooks](/event-webhooks).
 
-## Related
+## Next steps
 
-- [Alert inbox](/alert-inbox)
-- [Observability](/observability)
-- [Notification channel email setup](/email-notifications)
-- [Monitors](/monitors)
+- [Alert inbox](/alert-inbox): read, route and digest the alerts that reached you.
+- [Observability](/observability): the metrics and logs rules evaluate.
+- [Email notifications](/email-notifications): set up the email provider behind the email channel.
+- [Monitors](/monitors): uptime checks that feed the `monitor_down` rule.
+- [Scheduled jobs](/scheduled-jobs): the job rules for failed, missed or long-running runs.
+- [CLI reference](/cli-reference): every `apps alerts`, `alerts` and `channels` command.
