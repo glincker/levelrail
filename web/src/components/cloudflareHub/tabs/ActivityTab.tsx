@@ -60,29 +60,36 @@ function Row({
       <button
         type="button"
         onClick={onOpen}
-        className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-ring"
+        className="flex w-full flex-col gap-1 rounded-lg px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-ring sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1"
       >
-        <span
-          role="img"
-          aria-label={t(`activity.status.${item.status}`)}
-          className={`size-2 shrink-0 rounded-full bg-current ${failed ? 'text-tone-danger' : item.status === 'partial' ? 'text-tone-warning' : 'text-tone-success'}`}
-        />
-        <span className="w-40 shrink-0 text-xs text-muted-foreground">
-          {formatDateTime(item.at)}
-        </span>
-        <span className="min-w-0 flex-1 truncate text-sm">
-          {key ? t(`activity.action.${key}`) : item.action}
-        </span>
-        {item.target ? (
-          <Badge variant="muted" className="font-mono">
-            {item.target}
+        <span className="flex min-w-0 items-center gap-3 sm:contents">
+          <span
+            role="img"
+            aria-label={t(`activity.status.${item.status}`)}
+            className={`size-2 shrink-0 rounded-full bg-current sm:order-1 ${failed ? 'text-tone-danger' : item.status === 'partial' ? 'text-tone-warning' : 'text-tone-success'}`}
+          />
+          <span className="min-w-0 flex-1 break-words text-sm sm:order-3 sm:truncate">
+            {key ? t(`activity.action.${key}`) : item.action}
+          </span>
+          <Badge
+            variant={STATUS_VARIANT[item.status] ?? 'muted'}
+            className="shrink-0 sm:order-5"
+          >
+            {t(`activity.status.${item.status}`)}
           </Badge>
-        ) : null}
-        <Badge variant={STATUS_VARIANT[item.status] ?? 'muted'}>
-          {t(`activity.status.${item.status}`)}
-        </Badge>
-        <span className="w-28 truncate text-xs text-muted-foreground">
-          {actorLabel(item.actor.name)}
+        </span>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-5 sm:contents">
+          <span className="text-xs text-muted-foreground sm:order-2 sm:w-40 sm:shrink-0">
+            {formatDateTime(item.at)}
+          </span>
+          {item.target ? (
+            <Badge variant="muted" className="font-mono sm:order-4">
+              {item.target}
+            </Badge>
+          ) : null}
+          <span className="min-w-0 truncate text-xs text-muted-foreground sm:order-6 sm:w-28">
+            {actorLabel(item.actor.name)}
+          </span>
         </span>
       </button>
     </li>
