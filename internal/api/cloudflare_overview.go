@@ -227,9 +227,8 @@ func (rt *Router) handleGetCloudflareOverview(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if len(data.errs) > 0 {
-		// A timed out section must not stay for a whole TTL, so neither cache keeps this pass.
+		// A timed out section must not stay for a whole TTL; the read layer keeps it only for the breaker cooldown.
 		cloudflareOverviewReads.drop(key)
-		w.Header().Set(hubNoStoreHeader, "1")
 	}
 	writeJSON(w, http.StatusOK, rt.projectOverview(caller, data))
 }
@@ -396,8 +395,10 @@ func (rt *Router) overviewCerts(r *http.Request, d *overviewData, degraded *bool
 	u := *r.URL
 	u.Path, u.RawQuery = "/api/v1/cloudflare/certificates", ""
 	req.URL = &u
+	req.Header.Del("If-None-Match")
 	rec := &overviewBufferedResponse{header: http.Header{}, status: http.StatusOK}
-	rt.handleListCloudflareCertificates(rec, req)
+	// Through the read layer so a slow certificate list is fetched once and shared with the certificates page.
+	rt.hubRead("certs", rt.handleListCloudflareCertificates)(rec, req)
 	var list cloudflareCertList
 	if rec.status != http.StatusOK || json.Unmarshal(rec.body.Bytes(), &list) != nil {
 		*degraded = true

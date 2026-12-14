@@ -98,6 +98,17 @@ func TestHubReadLayerHitMetaAndETag(t *testing.T) {
 	}
 }
 
+func TestHubDegradedOnSectionErrors(t *testing.T) {
+	mk := func(body string) *overviewBufferedResponse {
+		rec := &overviewBufferedResponse{header: http.Header{}, status: http.StatusOK}
+		rec.body.WriteString(body)
+		return rec
+	}
+	if !hubDegraded(mk(`{"section_errors":{"certs":"timeout"}}`)) || hubDegraded(mk(`{"section_errors":{}}`)) || hubDegraded(mk(`{"zones":[]}`)) {
+		t.Fatal("a failed overview section must mark the answer degraded, an empty map must not")
+	}
+}
+
 func TestHubReadLayerSingleflightCollapsesConcurrentReads(t *testing.T) {
 	up := newHubFakeUpstream(t)
 	up.delay.Store(int64(150 * time.Millisecond))

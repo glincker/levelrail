@@ -260,16 +260,20 @@ func hubFailed(rec *overviewBufferedResponse) bool {
 	return rec.status >= http.StatusInternalServerError || rec.status == http.StatusTooManyRequests
 }
 
-// hubDegraded is true for a 200 whose body reports an unavailable source.
+// hubDegraded is true for a 200 whose body reports an unavailable source or a failed section.
 func hubDegraded(rec *overviewBufferedResponse) bool {
 	if rec.status != http.StatusOK {
 		return false
 	}
 	var probe struct {
-		Sources map[string]string `json:"sources"`
+		Sources       map[string]string `json:"sources"`
+		SectionErrors map[string]string `json:"section_errors"`
 	}
 	if json.Unmarshal(rec.body.Bytes(), &probe) != nil {
 		return false
+	}
+	if len(probe.SectionErrors) > 0 {
+		return true
 	}
 	for _, s := range probe.Sources {
 		if s == "unavailable" {
