@@ -437,6 +437,7 @@ cloud.vault.server_id_header
 cloud_inventory.azure_max_groups
 cloud_inventory.max_items
 cloudflare.bulk_stepup_threshold
+cloudflare.cert_warn_days
 cloudflare.protect_confirm_minutes
 cloudflare.sync_interval
 compose.depends_on_timeout

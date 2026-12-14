@@ -19,6 +19,8 @@ const (
 	KeyCloudflareBulkStepUpThreshold = "cloudflare.bulk_stepup_threshold"
 	// KeyCloudflareProtectConfirmMinutes is how long a protect rollout waits for confirmation before it reverts.
 	KeyCloudflareProtectConfirmMinutes = "cloudflare.protect_confirm_minutes"
+	// KeyCloudflareCertWarnDays is how close to expiry a Cloudflare certificate is flagged.
+	KeyCloudflareCertWarnDays = "cloudflare.cert_warn_days"
 
 	// TrustedProxyPresetNone and TrustedProxyPresetCloudflare are the preset values.
 	TrustedProxyPresetNone       = "none"
@@ -52,6 +54,12 @@ func init() {
 		Env: "APP_CLOUDFLARE_PROTECT_CONFIRM_MINUTES", Apply: ApplyLive, CheckValue: intRangeCheck(2, 120),
 		Title:       "Cloudflare protect confirmation window",
 		Description: "Minutes a protect rollout waits for you to confirm access works through the new hostname before it reverts the change, from 2 to 120.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareCertWarnDays, Category: CategoryNetworking, Kind: KindInt, Default: "30",
+		Env: "APP_CLOUDFLARE_CERT_WARN_DAYS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 365),
+		Title:       "Cloudflare certificate expiry warning",
+		Description: "Days before a Cloudflare edge or origin certificate expires that the Certificates tab marks it as expiring, from 1 to 365.",
 	})
 	Register(Definition{
 		Key: KeyIngressTrustedProxyPreset, Category: CategoryNetworking, Kind: KindString, Default: TrustedProxyPresetNone,
