@@ -192,5 +192,33 @@
     "cancel": "取消",
     "failed": "无法删除记录。",
     "alias": "别名指向 {{target}}"
+  },
+  "guide": {
+    "beta": "测试版",
+    "title": "如何获取此密钥",
+    "scopes": "所需权限",
+    "ipAllowlist": "服务商只接受来自白名单 IP 地址的调用",
+    "keyPage": "打开密钥页面",
+    "docs": "服务商文档"
+  },
+  "validation": {
+    "title": "验证结果",
+    "outcome": {
+      "ok": "有效",
+      "invalid": "凭据无效",
+      "denied": "权限被拒绝",
+      "unreachable": "无法访问",
+      "ip_blocked": "IP 不被允许",
+      "not_eligible": "账户不符合条件",
+      "rate_limited": "触发限流",
+      "error": "错误"
+    },
+    "missing": "缺少的权限",
+    "writeProven": "已证明可写入",
+    "readOnly": "目前只读",
+    "retryable": "可重试",
+    "expires": "到期",
+    "expired": "已过期",
+    "zones_other": "可见 {{count}} 个区域"
   }
 }

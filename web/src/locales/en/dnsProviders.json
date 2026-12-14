@@ -194,5 +194,34 @@
     "cancel": "Cancel",
     "failed": "Could not delete the record.",
     "alias": "Alias to {{target}}"
+  },
+  "guide": {
+    "beta": "Beta",
+    "title": "How to get this key",
+    "scopes": "Required permissions",
+    "ipAllowlist": "Provider only accepts calls from allowlisted IP addresses",
+    "keyPage": "Open key page",
+    "docs": "Provider docs"
+  },
+  "validation": {
+    "title": "Validation result",
+    "outcome": {
+      "ok": "Valid",
+      "invalid": "Invalid credential",
+      "denied": "Permission denied",
+      "unreachable": "Unreachable",
+      "ip_blocked": "IP not allowed",
+      "not_eligible": "Account not eligible",
+      "rate_limited": "Rate limited",
+      "error": "Error"
+    },
+    "missing": "Missing permissions",
+    "writeProven": "Write access proven",
+    "readOnly": "Read only so far",
+    "retryable": "Can retry",
+    "expires": "Expires",
+    "expired": "Expired",
+    "zones_one": "{{count}} zone visible",
+    "zones_other": "{{count}} zones visible"
   }
 }

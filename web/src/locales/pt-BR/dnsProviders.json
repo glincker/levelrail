@@ -196,5 +196,34 @@
     "cancel": "Cancelar",
     "failed": "Não foi possível excluir o registro.",
     "alias": "Alias para {{target}}"
+  },
+  "guide": {
+    "beta": "Beta",
+    "title": "Como obter esta chave",
+    "scopes": "Permissões necessárias",
+    "ipAllowlist": "O provedor só aceita chamadas de IPs autorizados",
+    "keyPage": "Abrir a página de chaves",
+    "docs": "Docs do provedor"
+  },
+  "validation": {
+    "title": "Resultado da validação",
+    "outcome": {
+      "ok": "Válido",
+      "invalid": "Credencial inválida",
+      "denied": "Permissão negada",
+      "unreachable": "Inacessível",
+      "ip_blocked": "IP não permitido",
+      "not_eligible": "Conta não elegível",
+      "rate_limited": "Limite de requisições",
+      "error": "Erro"
+    },
+    "missing": "Permissões ausentes",
+    "writeProven": "Escrita comprovada",
+    "readOnly": "Somente leitura até agora",
+    "retryable": "Pode tentar de novo",
+    "expires": "Expira",
+    "expired": "Expirado",
+    "zones_one": "{{count}} zona visível",
+    "zones_other": "{{count}} zonas visíveis"
   }
 }

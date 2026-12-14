@@ -4,6 +4,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import type { DnsValidation } from './dnsProviderHelp'
 
 export type DnsTokenProviderName = 'godaddy' | 'namecheap'
 
@@ -17,6 +18,7 @@ export interface DnsTokenTestResult {
   ok: boolean
   zones?: string[]
   error?: string
+  validation?: DnsValidation
 }
 
 export const dnsTokenProviderKeys = {

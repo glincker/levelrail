@@ -21,6 +21,9 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { DnsHostTile } from '@/components/dns/DnsHostChip'
+import type { DnsValidation } from '@/queries/dnsProviderHelp'
+import { ProviderBetaBadge, ProviderGuide } from './ProviderGuide'
+import { ValidationBlock } from './ValidationBlock'
 import {
   cloudflareDnsSettingsQueryOptions,
   useDisconnectCloudflareDns,
@@ -354,6 +357,7 @@ function TestPanel({
   const [policy, setPolicy] = useState('')
   const [steps, setSteps] = useState<Step[] | null>(null)
   const [running, setRunning] = useState(false)
+  const [validation, setValidation] = useState<DnsValidation | null>(null)
 
   const run = async () => {
     setRunning(true)
@@ -373,6 +377,7 @@ function TestPanel({
         onResult(r.ok ? null : (r.error ?? t('test.failed')))
       } else if (isTokenProviderId(id)) {
         const r = await (id === 'godaddy' ? gdTest : ncTest).mutateAsync()
+        setValidation(r.validation ?? null)
         setSteps([
           { key: 'credential', ok: r.ok, detail: r.ok ? undefined : r.error },
           {
@@ -454,6 +459,7 @@ function TestPanel({
           ))}
         </ul>
       ) : null}
+      {validation ? <ValidationBlock v={validation} /> : null}
       {steps && policy ? (
         <div className="space-y-1.5">
           <p className="text-xs text-muted-foreground">
@@ -534,6 +540,7 @@ export function ProviderSheet({
                     provider={id === 'googleclouddns' ? 'googlecloud' : id}
                   />
                   {label}
+                  <ProviderBetaBadge id={id} />
                 </SheetTitle>
                 <SheetDescription>{t(`perm.${id}`)}</SheetDescription>
               </SheetHeader>
@@ -544,6 +551,7 @@ export function ProviderSheet({
                     : t('attention.noCredential')}
                 </p>
               ) : null}
+              <ProviderGuide id={id} />
               <ProviderForm
                 id={id}
                 onSaved={() => undefined}

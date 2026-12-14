@@ -196,5 +196,34 @@
     "cancel": "Annuler",
     "failed": "Impossible de supprimer l'enregistrement.",
     "alias": "Alias vers {{target}}"
+  },
+  "guide": {
+    "beta": "Bêta",
+    "title": "Comment obtenir cette clé",
+    "scopes": "Permissions requises",
+    "ipAllowlist": "Le fournisseur n'accepte que les adresses IP autorisées",
+    "keyPage": "Ouvrir la page des clés",
+    "docs": "Docs du fournisseur"
+  },
+  "validation": {
+    "title": "Résultat de validation",
+    "outcome": {
+      "ok": "Valide",
+      "invalid": "Identifiant invalide",
+      "denied": "Permission refusée",
+      "unreachable": "Injoignable",
+      "ip_blocked": "IP non autorisée",
+      "not_eligible": "Compte non éligible",
+      "rate_limited": "Limite de débit atteinte",
+      "error": "Erreur"
+    },
+    "missing": "Permissions manquantes",
+    "writeProven": "Écriture prouvée",
+    "readOnly": "Lecture seule pour l'instant",
+    "retryable": "Nouvel essai possible",
+    "expires": "Expire",
+    "expired": "Expiré",
+    "zones_one": "{{count}} zone visible",
+    "zones_other": "{{count}} zones visibles"
   }
 }
