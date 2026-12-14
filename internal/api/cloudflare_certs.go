@@ -450,6 +450,7 @@ func (rt *Router) handleIssueCloudflareOriginCert(w http.ResponseWriter, r *http
 		return
 	}
 	rt.nudgeReconciler()
+	rt.auditCloud(r, "cloudflare.cert.issue", map[string]any{"cert": id, "zone": ref.ID, "hosts": req.Hosts, "app": req.Install.App, "domain": req.Install.Domain})
 	writeJSON(w, http.StatusCreated, cloudflareIssueResponse{
 		Certificate: cloudflareIssuedCert{ID: id, Hosts: req.Hosts, ExpiresAt: fmtCertTime(leaf.NotAfter)},
 		Installed:   req.Install,
@@ -588,6 +589,7 @@ func (rt *Router) handleRevokeCloudflareOriginCert(w http.ResponseWriter, r *htt
 		return
 	}
 	rt.nudgeReconciler()
+	rt.auditCloud(r, "cloudflare.cert.revoke", map[string]any{"cert": cert.ID, "zone": cert.ZoneID, "hosts": cert.Hosts, "uninstalled": len(installed)})
 	writeJSON(w, http.StatusOK, map[string]any{"revoked": true, "id": cert.ID, "uninstalled": installed})
 }
 
@@ -683,5 +685,6 @@ func (rt *Router) handlePutCloudflareSSLMode(w http.ResponseWriter, r *http.Requ
 		rt.cloudflareConsoleError(w, "api: cloudflare ssl mode: set", err)
 		return
 	}
+	rt.auditCloud(r, "cloudflare.ssl_mode.set", map[string]any{"zone": zoneID, "from": cur.SSL, "mode": req.Mode, "forced": req.Force})
 	writeJSON(w, http.StatusOK, res)
 }

@@ -264,3 +264,43 @@ func TestCloudflareGrantPatchStripsAndExpiry(t *testing.T) {
 		t.Fatal("expires_at null must clear the expiry")
 	}
 }
+
+// An owner Deny must reach the same write through a session link, not only through the token itself.
+func TestCloudflareOwnerDenyReachesSessionLink(t *testing.T) {
+	certsFakeCloudflare(t)
+	rt, db := newTestRouter(t)
+	rt.cloudflareHub = consoleHubFake{}
+	bootstrapTestAdmin(t, db)
+	ctx := context.Background()
+	if err := db.CreateUser(ctx, store.User{ID: "member", Email: "member@x.test", DisplayName: "member", Abilities: []string{"read", "write:sensitive"}, CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.CreateCloudflareGrant(ctx, store.CloudflareGrant{ID: "cfg_link", OrgID: store.DefaultTeamID, TeamID: store.DefaultTeamID, Scope: "account",
+		Actions: []string{store.CloudflareActionEdgeWrite}, CreatedBy: "seed", CreatedAt: time.Now().UTC()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := rt.tokens.SaveAPIToken(ctx, store.APIToken{ID: "tok_link", Name: "t", TokenHash: hashToken("link-token"),
+		Abilities: []string{AbilityRead, AbilityWriteSensitive}, OwnerUserID: "member"}); err != nil {
+		t.Fatal(err)
+	}
+	tok, err := rt.sessions.createPinned("tok_link", []string{AbilityRead, AbilityWriteSensitive}, "link")
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := &http.Cookie{Name: sessionCookieName, Value: tok, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode}
+	put := func() int {
+		return doPolicy(t, rt, link, http.MethodPut, "/api/v1/cloudflare/zones/"+testZone+"/ssl-mode", `{"mode":"strict","dry_run":true}`).Code
+	}
+	if code := put(); code != http.StatusOK {
+		t.Fatalf("session link before deny = %d", code)
+	}
+	if err := db.SavePolicy(ctx, store.Policy{ID: "pol_link_deny", Name: "deny", Document: `{"Statement":[{"Effect":"Deny","Action":["write:sensitive"],"Resource":["cloudflare:account/zone:` + testZone + `"]}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AttachPolicy(ctx, "att_link_deny", "pol_link_deny", store.PrincipalTypeUser, "member"); err != nil {
+		t.Fatal(err)
+	}
+	if code := put(); code != http.StatusForbidden {
+		t.Fatalf("session link under an owner zone Deny = %d, want 403", code)
+	}
+}
