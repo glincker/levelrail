@@ -18,6 +18,7 @@ import { Switch } from '@/components/ui/switch'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { toast } from '@/components/ui/toast'
 import { ApiError } from '../../../lib/apiError'
+import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
 import {
   CACHE_LEVELS,
   MIN_TLS,
@@ -45,6 +46,9 @@ function useExplain() {
   const { t } = useTranslation('cloudflareHub')
   return (e: Error): { text: string; hint?: string } => {
     if (!(e instanceof ApiError)) return { text: e.message }
+    if (e.code?.startsWith('step_up_')) {
+      return { text: hubStepUpMessage(e, t) }
+    }
     switch (e.status) {
       case 403:
         return { text: e.message, hint: t('zones.err403') }
@@ -285,6 +289,10 @@ export default function ZonesTab({ canWrite }: CloudflareTabProps) {
   const [error, setError] = useState<{ text: string; hint?: string } | null>(
     null,
   )
+  const stepUp = useHubStepUp('cloudflare', (e) => {
+    setPending(null)
+    setError(explain(e instanceof Error ? e : new Error(String(e))))
+  })
   if (zones.isPending) return <TableSkeleton columnCount={3} />
   if (zones.isError) {
     const e = explain(zones.error)
@@ -318,21 +326,18 @@ export default function ZonesTab({ canWrite }: CloudflareTabProps) {
       },
     )
   }
+  // A missing step-up grant asks once, then retries this same request.
   const apply = () => {
     if (!pending) return
-    change.mutate(
-      { zone: pending.zone.id, patch: { ...pending.patch, dry_run: false } },
-      {
-        onSuccess: () => {
-          setPending(null)
-          toast.add({ type: 'success', title: t('zones.applied') })
-        },
-        onError: (e) => {
-          setPending(null)
-          setError(explain(e))
-        },
-      },
-    )
+    const { zone, patch, preview } = pending
+    void stepUp.run(async () => {
+      await change.mutateAsync({
+        zone: zone.id,
+        patch: { ...patch, dry_run: false },
+      })
+      setPending(null)
+      toast.add({ type: 'success', title: t('zones.applied') })
+    }, preview.plan.reason)
   }
   return (
     <div className="grid gap-2">
@@ -364,6 +369,7 @@ export default function ZonesTab({ canWrite }: CloudflareTabProps) {
           />
         ))}
       </ul>
+      {stepUp.dialog}
       {pending ? (
         <ConfirmSheet
           pending={pending}

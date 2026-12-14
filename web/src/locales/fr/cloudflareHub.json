@@ -186,5 +186,13 @@
       "revert": "Rétabli"
     },
     "openCount": "{{count}} écarts ouverts"
+  },
+  "stepUp": {
+    "description": "Ce changement demande une nouvelle confirmation.",
+    "descriptionReason": "Ce changement demande une nouvelle confirmation : {{reason}}",
+    "unavailable": "La confirmation renforcée n'est pas disponible. Activez d'abord une application d'authentification pour votre compte.",
+    "sessionOnly": "La confirmation renforcée demande une session de navigateur connectée, pas un jeton d'API.",
+    "invalid": "La confirmation n'a pas été acceptée. Vérifiez votre mot de passe et votre code.",
+    "locked": "Trop de tentatives échouées. Attendez quelques minutes puis réessayez."
   }
 }

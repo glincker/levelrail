@@ -102,3 +102,87 @@ describe('SyncStrip', () => {
     await vi.waitFor(() => expect(posts).toEqual(['sync']))
   })
 })
+
+describe('DriftTab step-up', () => {
+  const plan = {
+    resource: 'dns_records',
+    id: 'r1',
+    action: 'update',
+    before: {},
+    after: {},
+    diff: [{ field: 'content', before: '2.2.2.2', after: '1.1.1.1' }],
+    critical: true,
+    reason: 'Record serves live traffic',
+  }
+
+  function stubDrift(calls: string[], refuseWith: unknown) {
+    let refused = false
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        if (url.endsWith('/api/v1/auth/step-up') && !init?.method) {
+          return Promise.resolve(json({ methods: ['password'] }))
+        }
+        if (url.endsWith('/api/v1/auth/step-up')) {
+          calls.push('grant')
+          return Promise.resolve(json({ action: 'hub_critical' }))
+        }
+        if (init?.method === 'POST') {
+          const body = JSON.parse(init.body as string) as { dry_run: boolean }
+          calls.push(`revert:${body.dry_run}`)
+          if (body.dry_run) {
+            return Promise.resolve(
+              json({ plan, dry_run: true, applied: false }),
+            )
+          }
+          if (!refused) {
+            refused = true
+            return Promise.resolve(json(refuseWith, 403))
+          }
+          return Promise.resolve(json({ plan, dry_run: false, applied: true }))
+        }
+        return Promise.resolve(json({ items: [item] }))
+      }),
+    )
+  }
+
+  async function applyRevert() {
+    renderWithQueryI18n(<DriftTab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByText('Revert'))
+    await screen.findByText('Record serves live traffic')
+    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.click(screen.getAllByText('Revert').at(-1) as HTMLElement)
+  }
+
+  it('grants step-up on step_up_required, then retries the revert', async () => {
+    const calls: string[] = []
+    stubDrift(calls, {
+      error: 'step_up_required',
+      code: 'step_up_required',
+      action: 'hub_critical',
+      provider: 'cloudflare',
+    })
+    await applyRevert()
+    fireEvent.change(await screen.findByLabelText('Password'), {
+      target: { value: 'pw' },
+    })
+    fireEvent.click(screen.getByText('Confirm'))
+    await vi.waitFor(() =>
+      expect(calls).toEqual([
+        'revert:true',
+        'revert:false',
+        'grant',
+        'revert:false',
+      ]),
+    )
+  })
+
+  it('shows a clear message when the account has no TOTP', async () => {
+    stubDrift([], {
+      error: 'step_up_unavailable',
+      code: 'step_up_unavailable',
+    })
+    await applyRevert()
+    expect(await screen.findByText(/Enroll an authenticator app/)).toBeTruthy()
+  })
+})

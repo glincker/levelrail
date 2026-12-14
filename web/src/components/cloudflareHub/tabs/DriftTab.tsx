@@ -15,6 +15,7 @@ import {
 import { EmptyState } from '@/components/ui/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { toast } from '@/components/ui/toast'
+import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
 import {
   useDriftAction,
   useDriftList,
@@ -131,6 +132,10 @@ export default function DriftTab({ canWrite }: CloudflareTabProps) {
   const [openId, setOpenId] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
   const [error, setError] = useState('')
+  const stepUp = useHubStepUp('cloudflare', (e) => {
+    setPending(null)
+    setError(hubStepUpMessage(e, t))
+  })
   if (list.isPending) return <TableSkeleton columnCount={3} />
   if (list.isError) {
     return (
@@ -159,7 +164,7 @@ export default function DriftTab({ canWrite }: CloudflareTabProps) {
       {
         onSuccess: () =>
           toast.add({ type: 'success', title: t(`drift.done.${action}`) }),
-        onError: (e) => setError(e.message),
+        onError: (e) => setError(hubStepUpMessage(e, t)),
       },
     )
   }
@@ -174,20 +179,17 @@ export default function DriftTab({ canWrite }: CloudflareTabProps) {
       },
     )
   }
+  // A missing step-up grant asks once, then retries this same request.
   const apply = () => {
     if (!pending) return
-    act.mutate(
-      { item: pending.item, action: 'revert', dry_run: false },
-      {
-        onSuccess: () => {
-          setPending(null)
-          toast.add({ type: 'success', title: t('drift.done.revert') })
-        },
-        onError: (e) => {
-          setPending(null)
-          setError(e.message)
-        },
+    const { item, plan } = pending
+    void stepUp.run(
+      async () => {
+        await act.mutateAsync({ item, action: 'revert', dry_run: false })
+        setPending(null)
+        toast.add({ type: 'success', title: t('drift.done.revert') })
       },
+      plan.critical ? plan.reason : undefined,
     )
   }
   const disabled = !canWrite || act.isPending
@@ -264,6 +266,7 @@ export default function DriftTab({ canWrite }: CloudflareTabProps) {
           )
         })}
       </ul>
+      {stepUp.dialog}
       {pending ? (
         <RevertDialog
           key={`${pending.item.kind}/${pending.item.cf_id}`}

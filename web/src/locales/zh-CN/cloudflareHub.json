@@ -186,5 +186,13 @@
       "revert": "已还原"
     },
     "openCount": "{{count}} 个未处理漂移"
+  },
+  "stepUp": {
+    "description": "此更改需要重新确认。",
+    "descriptionReason": "此更改需要重新确认：{{reason}}",
+    "unavailable": "无法使用二次确认。请先为你的账户绑定验证器应用。",
+    "sessionOnly": "二次确认需要已登录的浏览器会话，而不是 API 令牌。",
+    "invalid": "确认未被接受。请检查密码和验证码。",
+    "locked": "失败次数过多。请等待几分钟后重试。"
   }
 }

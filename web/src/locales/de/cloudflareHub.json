@@ -186,5 +186,13 @@
       "revert": "Zurückgesetzt"
     },
     "openCount": "{{count}} offene Abweichungen"
+  },
+  "stepUp": {
+    "description": "Diese Änderung braucht eine erneute Bestätigung.",
+    "descriptionReason": "Diese Änderung braucht eine erneute Bestätigung: {{reason}}",
+    "unavailable": "Die erneute Bestätigung ist nicht verfügbar. Richte zuerst eine Authenticator-App für dein Konto ein.",
+    "sessionOnly": "Die erneute Bestätigung braucht eine angemeldete Browser-Sitzung, kein API-Token.",
+    "invalid": "Die Bestätigung wurde nicht akzeptiert. Prüfe dein Passwort und deinen Code.",
+    "locked": "Zu viele Fehlversuche. Warte ein paar Minuten und versuche es erneut."
   }
 }

@@ -73,6 +73,7 @@ export function useChangeZoneSettings() {
     ZoneChangeResult,
     { zone: string; patch: ZoneSettingsPatch }
   >({
+    meta: { errorToast: false },
     fn: ({ zone, patch }) =>
       apiRequest<ZoneChangeResult>(
         `/api/v1/cloudflare/zones/${encodeURIComponent(zone)}/settings`,

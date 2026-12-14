@@ -186,5 +186,13 @@
       "revert": "Reverted"
     },
     "openCount": "{{count}} open drift"
+  },
+  "stepUp": {
+    "description": "This change needs a fresh confirmation.",
+    "descriptionReason": "This change needs a fresh confirmation: {{reason}}",
+    "unavailable": "Step-up confirmation is not available. Enroll an authenticator app for your account first.",
+    "sessionOnly": "Step-up confirmation needs a signed-in browser session, not an API token.",
+    "invalid": "The confirmation was not accepted. Check your password and code.",
+    "locked": "Too many failed attempts. Wait a few minutes and try again."
   }
 }

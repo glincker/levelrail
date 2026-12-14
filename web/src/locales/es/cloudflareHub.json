@@ -186,5 +186,13 @@
       "revert": "Revertido"
     },
     "openCount": "{{count}} desvíos abiertos"
+  },
+  "stepUp": {
+    "description": "Este cambio necesita una nueva confirmación.",
+    "descriptionReason": "Este cambio necesita una nueva confirmación: {{reason}}",
+    "unavailable": "La confirmación reforzada no está disponible. Primero registra una app de autenticación en tu cuenta.",
+    "sessionOnly": "La confirmación reforzada necesita una sesión de navegador iniciada, no un token de API.",
+    "invalid": "No se aceptó la confirmación. Revisa tu contraseña y tu código.",
+    "locked": "Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo."
   }
 }
