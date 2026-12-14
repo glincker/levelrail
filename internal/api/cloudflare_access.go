@@ -101,7 +101,7 @@ func accessCovering(apps []cloudflarehub.AccessApp, domain string) (cloudflarehu
 func accessCovers(e, d string) bool {
 	eh, ep, _ := strings.Cut(e, "/")
 	dh, dp, _ := strings.Cut(d, "/")
-	if eh != dh && !(strings.HasPrefix(eh, "*.") && strings.HasSuffix(dh, eh[1:])) {
+	if eh != dh && (!strings.HasPrefix(eh, "*.") || !strings.HasSuffix(dh, eh[1:])) {
 		return false
 	}
 	star := strings.HasSuffix(ep, "*")
