@@ -1,5 +1,13 @@
 {
   "title": "Cloudflare",
+  "freshness": {
+    "updated": "更新 {{when}}",
+    "refresh": "更新",
+    "refreshLabel": "Cloudflare のデータを更新",
+    "updating": "更新中",
+    "slow": "通常より時間がかかっています。",
+    "retry": "再試行"
+  },
   "description": "DNS、トンネル、R2、Pages、Workers、証明書、Access 用の、権限を絞った API トークン1つ。シークレット管理に保存され、再表示されません。",
   "rootOnly": "この接続を変更できるのは root のみです。",
   "unavailableTitle": "Cloudflare は未設定です",
@@ -97,6 +105,14 @@
     "security": "セキュリティ"
   },
   "tabsLabel": "Cloudflare のセクション",
+  "groups": {
+    "overview": "概要",
+    "network": "ネットワーク",
+    "edge": "エッジ",
+    "access": "アクセス",
+    "audit": "監査"
+  },
+  "attention": "{{count}} 件に注意が必要",
   "fixPermissions": "権限を修正",
   "open": "開く",
   "addScopeBtn": "スコープを追加",
@@ -1279,5 +1295,6 @@
       "full": "フル",
       "strict": "ストリクト"
     }
-  }
+  },
+  "groupsLabel": "Cloudflare の領域"
 }

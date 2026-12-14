@@ -1,5 +1,13 @@
 {
   "title": "Cloudflare",
+  "freshness": {
+    "updated": "Обновлено {{when}}",
+    "refresh": "Обновить",
+    "refreshLabel": "Обновить данные Cloudflare",
+    "updating": "Обновление",
+    "slow": "Это занимает больше времени, чем обычно.",
+    "retry": "Повторить"
+  },
   "description": "Один API-токен с ограниченными правами для DNS, туннелей, R2, Pages, Workers, сертификатов и Access. Хранится в менеджере секретов и больше не показывается.",
   "rootOnly": "Менять это подключение может только root.",
   "unavailableTitle": "Cloudflare не настроен",
@@ -97,6 +105,14 @@
     "security": "Безопасность"
   },
   "tabsLabel": "Разделы Cloudflare",
+  "groups": {
+    "overview": "Обзор",
+    "network": "Сеть",
+    "edge": "Edge",
+    "access": "Доступ",
+    "audit": "Аудит"
+  },
+  "attention": "Требуют внимания: {{count}}",
   "fixPermissions": "Исправить права",
   "open": "Открыть",
   "addScopeBtn": "Добавить право",
@@ -1279,5 +1295,6 @@
       "full": "Полный",
       "strict": "Строгий"
     }
-  }
+  },
+  "groupsLabel": "Разделы Cloudflare"
 }

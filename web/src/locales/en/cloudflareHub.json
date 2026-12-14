@@ -1,5 +1,13 @@
 {
   "title": "Cloudflare",
+  "freshness": {
+    "updated": "Updated {{when}}",
+    "refresh": "Refresh",
+    "refreshLabel": "Refresh Cloudflare data",
+    "updating": "Updating",
+    "slow": "This is taking longer than usual.",
+    "retry": "Retry"
+  },
   "description": "One scoped API token for DNS, tunnels, R2, Pages, Workers, certificates and Access. Stored in the secrets manager, never shown again.",
   "rootOnly": "Only root can change this connection.",
   "unavailableTitle": "Cloudflare is not set up",
@@ -97,6 +105,14 @@
     "security": "Security"
   },
   "tabsLabel": "Cloudflare sections",
+  "groups": {
+    "overview": "Overview",
+    "network": "Network",
+    "edge": "Edge",
+    "access": "Access",
+    "audit": "Audit"
+  },
+  "attention": "{{count}} need attention",
   "fixPermissions": "Fix permissions",
   "open": "Open",
   "addScopeBtn": "Add scope",
@@ -1279,5 +1295,6 @@
       "full": "Full",
       "strict": "Strict"
     }
-  }
+  },
+  "groupsLabel": "Cloudflare areas"
 }

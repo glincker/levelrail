@@ -1,5 +1,13 @@
 {
   "title": "Cloudflare",
+  "freshness": {
+    "updated": "Actualizado {{when}}",
+    "refresh": "Actualizar",
+    "refreshLabel": "Actualizar datos de Cloudflare",
+    "updating": "Actualizando",
+    "slow": "Esto tarda más de lo habitual.",
+    "retry": "Reintentar"
+  },
   "description": "Un token de API con alcance limitado para DNS, túneles, R2, Pages, Workers, certificados y Access. Se guarda en el gestor de secretos y no se vuelve a mostrar.",
   "rootOnly": "Solo root puede cambiar esta conexión.",
   "unavailableTitle": "Cloudflare no está configurado",
@@ -97,6 +105,14 @@
     "security": "Seguridad"
   },
   "tabsLabel": "Secciones de Cloudflare",
+  "groups": {
+    "overview": "Resumen",
+    "network": "Red",
+    "edge": "Edge",
+    "access": "Acceso",
+    "audit": "Auditoría"
+  },
+  "attention": "{{count}} requieren atención",
   "fixPermissions": "Corregir permisos",
   "open": "Abrir",
   "addScopeBtn": "Añadir ámbito",
@@ -1279,5 +1295,6 @@
       "full": "Completo",
       "strict": "Estricto"
     }
-  }
+  },
+  "groupsLabel": "Áreas de Cloudflare"
 }

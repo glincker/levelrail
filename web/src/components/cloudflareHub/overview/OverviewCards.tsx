@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useSlowAfter } from '../../../lib/useSlowAfter'
 import { Skeleton } from '@/components/ui/skeleton'
 import { expiryState } from '@/lib/cloudflareHub'
 import { formatDateTime } from '../../../lib/formatDate'
@@ -68,16 +69,34 @@ export function OverviewCards({
   const q = useCloudflareOverview(true)
   // Captured once so badges do not flicker between renders.
   const [now] = useState(() => Date.now())
+  const slow = useSlowAfter(q.isPending)
   // A pending query that is not fetching (paused or disabled) would show skeletons forever.
   if (q.isPending && q.fetchStatus === 'fetching') {
     return (
-      <div
-        aria-hidden="true"
-        className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3"
-      >
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-28 rounded-xl" />
-        ))}
+      <div className="grid gap-2">
+        <div
+          aria-hidden="true"
+          className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3"
+        >
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-28 rounded-xl" />
+          ))}
+        </div>
+        {slow ? (
+          <p
+            role="status"
+            className="flex items-center gap-2 text-xs text-muted-foreground"
+          >
+            {t('freshness.slow')}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void q.refetch()}
+            >
+              {t('freshness.retry')}
+            </Button>
+          </p>
+        ) : null}
       </div>
     )
   }

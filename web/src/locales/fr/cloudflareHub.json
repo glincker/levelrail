@@ -1,5 +1,13 @@
 {
   "title": "Cloudflare",
+  "freshness": {
+    "updated": "Mis à jour {{when}}",
+    "refresh": "Actualiser",
+    "refreshLabel": "Actualiser les données Cloudflare",
+    "updating": "Mise à jour",
+    "slow": "Cela prend plus de temps que d'habitude.",
+    "retry": "Réessayer"
+  },
   "description": "Un jeton d'API restreint pour DNS, tunnels, R2, Pages, Workers, certificats et Access. Stocké dans le gestionnaire de secrets, jamais ré-affiché.",
   "rootOnly": "Seul root peut modifier cette connexion.",
   "unavailableTitle": "Cloudflare n'est pas configuré",
@@ -97,6 +105,14 @@
     "security": "Sécurité"
   },
   "tabsLabel": "Sections Cloudflare",
+  "groups": {
+    "overview": "Aperçu",
+    "network": "Réseau",
+    "edge": "Edge",
+    "access": "Accès",
+    "audit": "Audit"
+  },
+  "attention": "{{count}} demandent votre attention",
   "fixPermissions": "Corriger les permissions",
   "open": "Ouvrir",
   "addScopeBtn": "Ajouter la portée",
@@ -1279,5 +1295,6 @@
       "full": "Complet",
       "strict": "Strict"
     }
-  }
+  },
+  "groupsLabel": "Domaines Cloudflare"
 }

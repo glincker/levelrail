@@ -1,5 +1,13 @@
 {
   "title": "Cloudflare",
+  "freshness": {
+    "updated": "更新于 {{when}}",
+    "refresh": "刷新",
+    "refreshLabel": "刷新 Cloudflare 数据",
+    "updating": "正在更新",
+    "slow": "耗时比平时长。",
+    "retry": "重试"
+  },
   "description": "一个限定范围的 API 令牌,用于 DNS、隧道、R2、Pages、Workers、证书和 Access。保存在密钥管理器中,不会再次显示。",
   "rootOnly": "只有 root 可以更改此连接。",
   "unavailableTitle": "Cloudflare 尚未设置",
@@ -97,6 +105,14 @@
     "security": "安全"
   },
   "tabsLabel": "Cloudflare 分区",
+  "groups": {
+    "overview": "概览",
+    "network": "网络",
+    "edge": "边缘",
+    "access": "访问",
+    "audit": "审计"
+  },
+  "attention": "{{count}} 项需要关注",
   "fixPermissions": "修复权限",
   "open": "打开",
   "addScopeBtn": "添加权限范围",
@@ -1279,5 +1295,6 @@
       "full": "完全",
       "strict": "严格"
     }
-  }
+  },
+  "groupsLabel": "Cloudflare 分区"
 }

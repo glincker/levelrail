@@ -1,6 +1,6 @@
 // Matches internal/cloudflarehub (Status, Check, Feature, Help) and /api/v1/cloudflare.
 
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 import { cfCache } from './cloudflareQueryOptions'
@@ -44,8 +44,8 @@ export interface CloudflareHub {
 export const cloudflareHubKey = ['cloudflare-hub'] as const
 const BASE = '/api/v1/cloudflare'
 
-export function useCloudflareHub() {
-  return useQuery({
+export function cloudflareHubQueryOptions() {
+  return queryOptions({
     ...cfCache('slow'),
     queryKey: cloudflareHubKey,
     retry: false,
@@ -55,6 +55,10 @@ export function useCloudflareHub() {
         fallbackMessage: 'fetch cloudflare connection failed',
       }),
   })
+}
+
+export function useCloudflareHub() {
+  return useQuery(cloudflareHubQueryOptions())
 }
 
 export function useConnectCloudflare() {

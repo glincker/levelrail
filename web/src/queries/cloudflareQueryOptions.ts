@@ -20,6 +20,10 @@ export const CF_STALE_MS = {
 
 export const CF_GC_MS = minutes(env.VITE_CF_GC_MIN, 60)
 
+// A first load slower than this shows a retry note beside the skeleton.
+export const CF_SLOW_MS =
+  Number(env.VITE_CF_SLOW_MS) > 0 ? Number(env.VITE_CF_SLOW_MS) : 3000
+
 export type CfCacheKind = keyof typeof CF_STALE_MS
 
 // Spread into useQuery; refetch happens on mount only when stale, never on window focus.

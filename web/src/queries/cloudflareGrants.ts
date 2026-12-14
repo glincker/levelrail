@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import { useApiMutation } from './useApiMutation'
 import { cfCache } from './cloudflareQueryOptions'
@@ -79,8 +79,8 @@ export function useGrants(
   })
 }
 
-export function useGrantsMe() {
-  return useQuery({
+export function grantsMeQueryOptions() {
+  return queryOptions({
     ...cfCache('slow'),
     queryKey: grantsMeKey,
     queryFn: ({ signal }) =>
@@ -90,6 +90,10 @@ export function useGrantsMe() {
       }),
     retry: false,
   })
+}
+
+export function useGrantsMe() {
+  return useQuery(grantsMeQueryOptions())
 }
 
 // True when scope `held` contains scope `wanted`, widest first.

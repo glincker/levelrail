@@ -1,6 +1,6 @@
 // Matches GET /api/v1/cloudflare/overview; sections the caller cannot see come back empty.
 
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { cfRequest } from './cloudflareApi'
 import { cfCache } from './cloudflareQueryOptions'
 
@@ -44,8 +44,8 @@ export interface CloudflareOverview {
 
 export const overviewKey = ['cloudflare', 'overview'] as const
 
-export function useCloudflareOverview(enabled: boolean) {
-  return useQuery({
+export function overviewQueryOptions() {
+  return queryOptions({
     ...cfCache('short'),
     queryKey: overviewKey,
     queryFn: ({ signal }) =>
@@ -53,9 +53,12 @@ export function useCloudflareOverview(enabled: boolean) {
         signal,
         fallbackMessage: 'Could not load the overview',
       }),
-    enabled,
     retry: false,
   })
+}
+
+export function useCloudflareOverview(enabled: boolean) {
+  return useQuery({ ...overviewQueryOptions(), enabled })
 }
 
 // ref: 2c75382f9677
