@@ -34,10 +34,10 @@ Other limits: `git.writeback_max_files` (20), `git.writeback_max_file_bytes` (51
 ## CLI
 
 ```sh
-levelrail git file get acme/web docs/setup.md
-levelrail git file put acme/web docs/setup.md --from ./setup.md --message "docs: update setup" --pr
-levelrail git commit acme/web --message "chore: bump config" --change app/config.yml=./config.yml --delete old.yml --pr
-levelrail git pr open acme/web --head levelrail/20261212-101500 --title "Update setup docs"
+levelrail-cli git file get acme/web docs/setup.md
+levelrail-cli git file put acme/web docs/setup.md --from ./setup.md --message "docs: update setup" --pr
+levelrail-cli git commit acme/web --message "chore: bump config" --change app/config.yml=./config.yml --delete old.yml --pr
+levelrail-cli git pr open acme/web --head levelrail/20261212-101500 --title "Update setup docs"
 ```
 
 Every command accepts `--json`.

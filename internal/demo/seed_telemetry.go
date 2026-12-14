@@ -13,7 +13,7 @@ import (
 
 const (
 	fineStep       = 5 * time.Minute
-	coarseStep     = time.Hour
+	coarseStep     = 75 * time.Minute
 	fineWindow     = 24 * time.Hour
 	latencySigma   = 0.6
 	normalMedian   = 40.0

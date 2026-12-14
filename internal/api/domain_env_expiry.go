@@ -28,15 +28,17 @@ func (rt *Router) annotateDomainEnvAndExpiry(ctx context.Context, rows []domainR
 		return
 	}
 	for i := range rows {
+		row := &rows[i]
 		var best *certTruthRow
 		for j := range certs {
-			if certInfoCovers(certs[j].Info, rows[i].Domain) && (best == nil || certs[j].Info.NotAfter.After(best.Info.NotAfter)) {
-				best = &certs[j]
+			c := &certs[j]
+			if certInfoCovers(c.Info, row.Domain) && (best == nil || c.Info.NotAfter.After(best.Info.NotAfter)) {
+				best = c
 			}
 		}
 		if best != nil {
 			days := certflow.DaysLeft(best.Info.NotAfter, now)
-			rows[i].TLSDaysLeft = &days
+			row.TLSDaysLeft = &days
 		}
 	}
 }

@@ -156,11 +156,11 @@ type stepMeta struct {
 }
 
 var catalog = []stepMeta{
-	{id: StepConnectNode, title: "Connect a second server", optional: true, minutes: 5, href: "/nodes"},
 	{id: StepFirstApp, title: "Deploy your first app", minutes: 5, href: "/apps"},
 	{id: StepAccess, title: "Choose how this server is reached", minutes: 5, href: "/domains"},
 	{id: StepFirstDatabase, title: "Create your first database", optional: true, minutes: 3, href: "/databases"},
 	{id: StepConnectAgent, title: "Connect an AI agent", optional: true, minutes: 3, href: "/settings/agents"},
+	{id: StepConnectNode, title: "Connect a second server", optional: true, minutes: 5, href: "/nodes"},
 	{id: StepAppDomain, title: "Put the app on your domain", minutes: 4, href: "/domains", needs: []StepID{StepFirstApp, StepAccess}},
 	{id: StepTLS, title: "Get a valid TLS certificate", minutes: 2, href: "/settings/certificates", needs: []StepID{StepAppDomain}},
 	{id: StepPublicAddress, title: "Set the public dashboard address", minutes: 3, href: "/settings/general", needs: []StepID{StepAccess}},

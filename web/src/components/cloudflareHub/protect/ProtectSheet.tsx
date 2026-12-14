@@ -34,7 +34,7 @@ import { protectMessage } from './protectErrors'
 import { CopyChip } from '../CopyChip'
 import { ConfirmButton } from './PostureCard'
 
-const BREAK_GLASS = 'levelrail cloudflare protect rollback'
+const BREAK_GLASS = 'levelrail-cli cloudflare protect rollback'
 const TICK_MS = 1_000
 const HOST_PLACEHOLDER = 'levelrail.example.com'
 

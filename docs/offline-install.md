@@ -9,7 +9,7 @@ An offline bundle is one tar file made on a connected machine. The air-gapped se
 ## Create the bundle
 
 ```bash
-levelrail bundle create --version X --arch amd64,arm64 --templates a,b,c --out file.tar
+levelrail-cli bundle create --version X --arch amd64,arm64 --templates a,b,c --out file.tar
 ```
 
 Create downloads the release binaries with their checksums, signature bundle and attestation when published, then pulls every image by digest for each architecture. It refuses an image that is not pinned. The image list comes from the built-in catalog, the build service and the agent image, so it follows the release. Releases also publish a signed `images.json` (agent and build service image ids). Create verifies it and copies it in, and fails if a pulled image does not match.
@@ -40,7 +40,7 @@ cosign and the built-in verifier refresh the Sigstore trust root from the networ
 
 ```bash
 sh install.sh --bundle file.tar --sigstore-trusted-root bundle.sigstore-root.json
-levelrail bundle verify file.tar --sigstore-trusted-root bundle.sigstore-root.json
+levelrail-cli bundle verify file.tar --sigstore-trusted-root bundle.sigstore-root.json
 ```
 
 `LEVELRAIL_SIGSTORE_TRUSTED_ROOT` works too. With a root file no network is used. `bundle create` writes the creator's `trusted_root.json` next to the tar as `bundle.sigstore-root.json` and prints its sha256. This is trust material: carry it over a trusted channel, compare the sha256 on the offline host, and never take a root from the bundle itself, because a tampered bundle could bring its own. Without the flag, a cached root under `~/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json` or the data dir is used only when it is root-owned and not group or world writable.
@@ -50,7 +50,7 @@ If the signature cannot be verified at all, fix the cause first (supply the trus
 ## Upgrade from it
 
 ```bash
-levelrail bundle apply file.tar
+levelrail-cli bundle apply file.tar
 ```
 
 This runs the same verification, loads the images and upgrades through the normal upgrade path. It prints which installer it used: the bundle's own `install.sh` when that script supports `--bundle`, otherwise the copy embedded in the CLI (a bundle made from an older release ships a script without it).
@@ -64,7 +64,7 @@ levelrail-cli settings runtime set updates.fallback_mirrors '["https://codeberg.
 levelrail-cli settings runtime set registry.mirror_fallbacks '["docker.io/levelrail","quay.io/glinr"]'
 ```
 
-Each entry is a download base (`<base>/<tag>/<asset>`), optionally followed by `|` and its `latest.json` URL. The primary source is tried first, then the entries in order. A release from a mirror must still carry a valid signature, so a mirror that serves unsigned files is skipped. Images pulled during an upgrade follow `registry.mirror_fallbacks` the same way a first install does. A host with no outbound access at all uses `levelrail bundle apply` above instead, which needs neither list.
+Each entry is a download base (`<base>/<tag>/<asset>`), optionally followed by `|` and its `latest.json` URL. The primary source is tried first, then the entries in order. A release from a mirror must still carry a valid signature, so a mirror that serves unsigned files is skipped. Images pulled during an upgrade follow `registry.mirror_fallbacks` the same way a first install does. A host with no outbound access at all uses `levelrail-cli bundle apply` above instead, which needs neither list.
 
 ### Owner checklist for the Codeberg mirror
 
@@ -76,7 +76,7 @@ Each entry is a download base (`<base>/<tag>/<asset>`), optionally followed by `
 ## Use your own registry
 
 ```bash
-levelrail bundle push file.tar --to registry.example.com
+levelrail-cli bundle push file.tar --to registry.example.com
 ```
 
 Push retags every image of one architecture under your registry and prints the `registry.mirror_prefix` value to set. You can also pass `--push-to` to `bundle create`.

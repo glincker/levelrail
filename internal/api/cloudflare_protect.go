@@ -174,6 +174,9 @@ func (rt *Router) handleCloudflareProtectStatus(w http.ResponseWriter, r *http.R
 	if app != "" {
 		target = cloudflarehub.ProtectTargetApp
 	}
+	if !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusNotFound, "app not found"), appRef(app)) {
+		return
+	}
 	hostname, ports, err := rt.protectTarget(r.Context(), target, app)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")

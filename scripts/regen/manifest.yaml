@@ -151,7 +151,7 @@ entries:
     run: ["go:./scripts/gen-errorcodes"]
     check_run: ["go:./scripts/gen-errorcodes", "--check"]
     inputs: ["internal/iac/codes.go", "internal/failure/classes.go", "internal/api/errclass.go", "scripts/gen-errorcodes/**"]
-    outputs: ["cmd/levelrail-cli/error_codes_gen.go"]
+    outputs: ["cmd/levelrail-cli/error_codes_gen.go", "sdk/fixtures/error-codes.json", "sdk/go/levelrail/error_codes_gen.go", "sdk/typescript/src/errorCodes.gen.ts", "sdk/python/levelrail/error_codes.py"]
     deterministic: content
     note: registry of stable server error codes behind lrail explain
 

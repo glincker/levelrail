@@ -388,6 +388,26 @@ func (rt *Router) overviewDrift(ctx context.Context, d *overviewData, degraded *
 	}
 }
 
+// overviewCertRow and overviewCertZoneRows read only the expiry fields of the list handler's own output,
+// so the per-app install references it also carries are never decoded here.
+type overviewCertRow struct {
+	ID        string   `json:"id"`
+	Hosts     []string `json:"hosts"`
+	ExpiresAt string   `json:"expires_at"`
+}
+
+type overviewCertZoneRows struct {
+	ZoneID string            `json:"zone_id"`
+	Zone   string            `json:"zone"`
+	Edge   []overviewCertRow `json:"edge"`
+	Origin []overviewCertRow `json:"origin"`
+}
+
+type overviewCertListRows struct {
+	Zones   []overviewCertZoneRows `json:"zones"`
+	Sources map[string]string      `json:"sources"`
+}
+
 // overviewCerts reuses the certificate list handler so source states and zone denies stay in one place.
 func (rt *Router) overviewCerts(r *http.Request, d *overviewData, degraded *bool) {
 	req := r.Clone(r.Context())
@@ -399,7 +419,7 @@ func (rt *Router) overviewCerts(r *http.Request, d *overviewData, degraded *bool
 	rec := &overviewBufferedResponse{header: http.Header{}, status: http.StatusOK}
 	// Through the read layer so a slow certificate list is fetched once and shared with the certificates page.
 	rt.hubRead("certs", rt.handleListCloudflareCertificates)(rec, req)
-	var list cloudflareCertList
+	var list overviewCertListRows
 	if rec.status != http.StatusOK || json.Unmarshal(rec.body.Bytes(), &list) != nil {
 		*degraded = true
 		return

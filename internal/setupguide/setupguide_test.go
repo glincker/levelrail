@@ -111,7 +111,7 @@ func TestDeriveReadyPercent(t *testing.T) {
 			Domains:       []DomainTLS{{Name: "a.example.com", CertHealthy: true}},
 			BackupTargets: 1, ControlPlaneBackups: 1, VerifiedBackups: 1, Channels: 1, AlertRules: 1,
 			GitConnected: true, DNSProviderConnected: true, Users: 2, AutomaticUpgrades: true,
-			Databases: 1, AgentConnected: true,
+			Databases: 1, AgentConnected: true, RemoteNodes: 1,
 		}, 100, true},
 		{"skipped required step does not count as ready", Input{
 			SecuredAdmin: true, Overrides: map[StepID]string{StepFirstApp: OverrideSkipped},

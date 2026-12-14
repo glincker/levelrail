@@ -305,6 +305,10 @@ func (rt *Router) requireCloudflareAccess(action string, scopeFn func(*http.Requ
 				return false, err
 			}
 			in.Denied = denied
+			// A token without the ability is refused before zone validation so it learns nothing from a 400.
+			if !in.Root && !denied && principalType == store.PrincipalTypeToken && !hasAbility(abilities, ability) {
+				return false, nil
+			}
 			// A zone name would dodge a zone-scoped deny, so only a root caller with no policies may use one.
 			if res.Zone != "" && !cloudflareZoneIDRE.MatchString(res.Zone) && !denied {
 				if !in.Root || rt.hasAttachedPolicies(ctx, principalType, principalID) {
