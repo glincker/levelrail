@@ -167,3 +167,22 @@ func TestComposeMux_DiagnosticEndToEnd(t *testing.T) {
 		t.Fatalf("tokened request: %d %q", rec.Code, rec.Body.String())
 	}
 }
+
+func TestComposeMux_ShareLinkReachesAPIHandler(t *testing.T) {
+	var gotPath string
+	apiHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		w.WriteHeader(http.StatusOK)
+	})
+	webHandler := http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {
+		t.Error("share link fell through to the SPA")
+	})
+	mux := composeMux(apiHandler, nil, webHandler)
+	for _, method := range []string{http.MethodGet, http.MethodPost} {
+		gotPath = ""
+		mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(method, "/s/abc", nil))
+		if gotPath != "/s/abc" {
+			t.Errorf("%s /s/abc reached the API with path %q", method, gotPath)
+		}
+	}
+}

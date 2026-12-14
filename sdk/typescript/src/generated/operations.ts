@@ -2307,6 +2307,9 @@ export const operations = {
   handleSearchSuggest: ["GET","/api/v1/search/suggest",0,0],
   handleSearchUsage: ["POST","/api/v1/search/usage",1,0],
   handleListAllSecretRotation: ["GET","/api/v1/secret-rotation",0,0],
+  handleListSecretShares: ["GET","/api/v1/secret-shares",0,0],
+  handleCreateSecretShare: ["POST","/api/v1/secret-shares",1,0],
+  handleRevokeSecretShare: ["DELETE","/api/v1/secret-shares/{id}",0,0],
   handleListExpiringSecrets: ["GET","/api/v1/secrets/expiring",0,0],
   handleStaleSecrets: ["GET","/api/v1/secrets/stale",0,0],
   handleGetAccountSecurity: ["GET","/api/v1/security/account",0,0],
@@ -2879,6 +2882,8 @@ export const operations = {
   handlePublicStatusConfirm: ["GET","/public/status/subscribe/confirm",0,0],
   PublicStatusConfirmPostpublicstatussubscribeconfirm: ["POST","/public/status/subscribe/confirm",1,0],
   handleReadyz: ["GET","/readyz",0,0],
+  handleShareMetadata: ["GET","/s/{token}",0,0],
+  handleOpenSecretShare: ["POST","/s/{token}",1,0],
 } as const;
 
 export type OperationId = keyof typeof operations;

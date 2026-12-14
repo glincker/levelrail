@@ -1221,6 +1221,7 @@ secrets.require_ref_environments
 secrets.require_ref_mode
 secrets.rotation_batch_size
 secrets.rotation_pause
+secrets.share_max_ttl_hours
 secrets.vault_cache_ttl_seconds
 secrets.vault_token_renew_percent
 security.audit_sensitive_reads

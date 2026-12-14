@@ -548,7 +548,7 @@ var Tree = map[string]*Node{
 		"analyze":   nil,
 		"suggest":   nil,
 	}},
-	"secrets":        {Subs: map[string]*Node{"generate-master-key": nil, "rotate-master-key": nil, "binding-status": nil, "rebind": nil, "scan": nil, "key-status": nil, "rotate-dek": nil, "key-policy": nil, "key-drill": nil, "key-escrow-check": nil, "ages": nil, "stale": nil, "expiring": nil}},
+	"secrets":        {Subs: map[string]*Node{"generate-master-key": nil, "rotate-master-key": nil, "binding-status": nil, "rebind": nil, "scan": nil, "key-status": nil, "rotate-dek": nil, "key-policy": nil, "key-drill": nil, "key-escrow-check": nil, "ages": nil, "stale": nil, "expiring": nil, "share": {Subs: map[string]*Node{"create": nil, "list": nil, "revoke": nil}}}},
 	"migrate":        {Subs: map[string]*Node{"coolify": {Subs: map[string]*Node{"resume": nil, "undo": nil}}, "dokploy": {Subs: map[string]*Node{"resume": nil, "undo": nil}}, "caprover": nil, "server": nil, "db-copy": nil, "db-status": nil, "volumes": nil, "cutover": nil, "plan": nil, "status": nil, "step": nil, "agent": {Subs: map[string]*Node{"start": nil, "status": nil, "verify": nil, "reopen": nil, "remove": nil}}, "hub": {Subs: map[string]*Node{"sessions": {Subs: map[string]*Node{"list": nil, "show": nil, "select": nil, "step": nil, "apply": nil, "receipt": nil, "connection": nil, "reveal": nil, "delete": nil}}}}, "checklist": {Subs: map[string]*Node{"list": nil, "show": nil, "step": nil}}}},
 	"releases":       {Subs: map[string]*Node{"list": nil}},
 	"apply":          nil,

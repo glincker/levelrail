@@ -10,6 +10,9 @@ const hooksPrefix = "/api/v1/hooks/"
 // GuestLinkPathPrefix is where an app host receives a guest link; the rest of the path is the secret.
 const GuestLinkPathPrefix = "/_guest/"
 
+// ShareLinkPathPrefix is where a one-time secret share link lives; the rest of the path is the token.
+const ShareLinkPathPrefix = "/s/"
+
 // secretHooks maps a hook kind to how many segments after it are safe to keep.
 var secretHooks = map[string]int{
 	"calendar": 0, "deploy-log-share": 0, "pipeline-status": 0,
@@ -26,6 +29,9 @@ func RedactSecretPath(raw string) string {
 	clean := pathpkg.Clean(raw)
 	if strings.HasPrefix(clean, GuestLinkPathPrefix) {
 		return GuestLinkPathPrefix + "redacted"
+	}
+	if strings.HasPrefix(clean, ShareLinkPathPrefix) {
+		return ShareLinkPathPrefix + "redacted"
 	}
 	rest, ok := strings.CutPrefix(clean, hooksPrefix)
 	if !ok {

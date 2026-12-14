@@ -507,6 +507,7 @@ func composeMux(apiHandler http.Handler, webhookHandler http.Handler, webHandler
 	mux.Handle("/api/", apiHandler)
 	mux.Handle("/public/", apiHandler)
 	mux.Handle("/gate/", apiHandler)
+	mux.Handle("/s/", apiHandler)
 	mux.Handle("/mail/unsubscribe", apiHandler)
 	// The ingress catch-all dials this exact path; without it the SPA would answer 200.
 	mux.Handle(ingressdriver.DiagnosticPath, apiHandler)

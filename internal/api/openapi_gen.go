@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2882 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2887 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2307,6 +2307,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/search/suggest", Ability: "AbilityRead", Group: "Other", Handler: "handleSearchSuggest", Description: ""},
 	{Method: "POST", Path: "/api/v1/search/usage", Ability: "AbilityWrite", Group: "Other", Handler: "handleSearchUsage", Description: ""},
 	{Method: "GET", Path: "/api/v1/secret-rotation", Ability: "AbilityRoot", Group: "Other", Handler: "handleListAllSecretRotation", Description: ""},
+	{Method: "GET", Path: "/api/v1/secret-shares", Ability: "AbilityWrite", Group: "Other", Handler: "handleListSecretShares", Description: "The caller's own pending shares, metadata only."},
+	{Method: "POST", Path: "/api/v1/secret-shares", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateSecretShare", Description: "Seals a pasted value or an app secret (reveal checks apply) and returns the link once."},
+	{Method: "DELETE", Path: "/api/v1/secret-shares/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleRevokeSecretShare", Description: "Deletes one of the caller's shares before anyone reads it."},
 	{Method: "GET", Path: "/api/v1/secrets/expiring", Ability: "AbilityRoot", Group: "Other", Handler: "handleListExpiringSecrets", Description: "Lists app secrets expiring within the warning window, names and dates only."},
 	{Method: "GET", Path: "/api/v1/secrets/stale", Ability: "AbilityRoot", Group: "Other", Handler: "handleStaleSecrets", Description: "GET stale secrets across apps and shared scopes: names and set times, never values, AbilityRoot."},
 	{Method: "OPTIONS", Path: "/api/v1/sentry/api/{project}/envelope/", Ability: "Public", Group: "Other", Handler: "handleSentryPreflight", Description: "Answers the browser SDK's CORS preflight."},
@@ -2510,6 +2513,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/public/status/subscribe", Ability: "Public", Group: "Other", Handler: "handlePublicStatusSubscribe", Description: "Answers the same page for new, pending, confirmed and rejected addresses so the form cannot be used to probe the list."},
 	{Method: "GET", Path: "/public/status/subscribe/confirm", Ability: "Public", Group: "Other", Handler: "handlePublicStatusConfirm", Description: "Shows a button on GET so a mail scanner that opens the link cannot confirm for the reader."},
 	{Method: "POST", Path: "/public/status/subscribe/confirm", Ability: "Public", Group: "Other", Handler: "handlePublicStatusConfirm", Description: "Shows a button on GET so a mail scanner that opens the link cannot confirm for the reader."},
+	{Method: "GET", Path: "/s/{token}", Ability: "Public", Group: "Other", Handler: "handleShareMetadata", Description: "GET only reports existence and expiry, because link previews fetch it; POST consumes."},
+	{Method: "POST", Path: "/s/{token}", Ability: "Public", Group: "Other", Handler: "handleOpenSecretShare", Description: "Handles the public POST /s/{token}."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/environment", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetAppEnvironment", Description: "Moves an app into another environment such as staging or production."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/project", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetAppProject", Description: "Move an app or database into a project (project_id \"\" removes it): AbilityWrite, since project membership is an organizational edit, not infrastructure placement."},
 	{Method: "PUT", Path: "/api/v1/databases/{name}/project", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetDatabaseProject", Description: ""},
