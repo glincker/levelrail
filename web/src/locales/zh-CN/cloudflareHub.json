@@ -85,7 +85,8 @@
     "dns": "DNS",
     "zones": "区域",
     "drift": "漂移",
-    "tunnels": "隧道"
+    "tunnels": "隧道",
+    "activity": "活动"
   },
   "tabsLabel": "Cloudflare 分区",
   "fixPermissions": "修复权限",
@@ -425,6 +426,76 @@
       "levelrail": "Levelrail",
       "copy": "复制",
       "done": "完成"
+    }
+  },
+  "activity": {
+    "area": "范围",
+    "range": "时间范围",
+    "actor": "操作者",
+    "from": "开始",
+    "to": "结束",
+    "export": "导出 CSV",
+    "truncated": "导出在行数上限处被截断。缩小筛选范围以查看其余内容。",
+    "loadMore": "加载更多",
+    "loadError": "无法加载活动",
+    "emptyTitle": "暂无活动",
+    "emptyBody": "通过 Levelrail 和 Cloudflare 做出的更改会显示在这里。",
+    "detailError": "无法加载完整记录。",
+    "close": "关闭",
+    "ok": "OK",
+    "failed": "失败",
+    "areas": {
+      "all": "全部",
+      "dns": "DNS",
+      "tunnels": "隧道",
+      "protect": "防护",
+      "sync": "同步",
+      "cloudflare": "Cloudflare",
+      "other": "其他"
+    },
+    "ranges": {
+      "1h": "1h",
+      "24h": "24h",
+      "7d": "7d",
+      "custom": "自定义"
+    },
+    "col": {
+      "time": "时间",
+      "actor": "操作者",
+      "target": "目标"
+    },
+    "status": {
+      "ok": "OK",
+      "failed": "失败",
+      "partial": "部分成功"
+    },
+    "source": {
+      "levelrail": "Levelrail",
+      "cloudflare": "Cloudflare"
+    },
+    "sheet": {
+      "source": "来源",
+      "summary": "摘要",
+      "diff": "变更"
+    },
+    "open": {
+      "dns": "打开 DNS",
+      "tunnels": "打开隧道",
+      "protect": "打开区域"
+    },
+    "cfNote": {
+      "unavailable": "Cloudflare 自身日志不可用，仅显示 Levelrail 活动。",
+      "forbidden": "令牌无权读取 Cloudflare 日志，仅显示 Levelrail 活动。",
+      "not_connected": "Cloudflare 未连接，仅显示 Levelrail 活动。"
+    },
+    "action": {
+      "dns_create": "创建了 DNS 记录",
+      "dns_update": "更新了 DNS 记录",
+      "dns_delete": "删除了 DNS 记录",
+      "tunnel_create": "创建了隧道",
+      "tunnel_delete": "删除了隧道",
+      "tunnel_hostnames": "更改了隧道主机名",
+      "tunnel_run": "获取了隧道运行片段"
     }
   }
 }

@@ -85,7 +85,8 @@
     "dns": "DNS",
     "zones": "Zonas",
     "drift": "Desvíos",
-    "tunnels": "Túneles"
+    "tunnels": "Túneles",
+    "activity": "Actividad"
   },
   "tabsLabel": "Secciones de Cloudflare",
   "fixPermissions": "Corregir permisos",
@@ -425,6 +426,76 @@
       "levelrail": "Levelrail",
       "copy": "Copiar",
       "done": "Listo"
+    }
+  },
+  "activity": {
+    "area": "Área",
+    "range": "Periodo",
+    "actor": "Autor",
+    "from": "Desde",
+    "to": "Hasta",
+    "export": "Exportar CSV",
+    "truncated": "La exportación se cortó en el límite de filas. Acota los filtros para ver el resto.",
+    "loadMore": "Cargar más",
+    "loadError": "No se pudo cargar la actividad",
+    "emptyTitle": "Aún no hay actividad",
+    "emptyBody": "Los cambios hechos con Levelrail y Cloudflare aparecen aquí.",
+    "detailError": "No se pudo cargar el registro completo.",
+    "close": "Cerrar",
+    "ok": "OK",
+    "failed": "Fallido",
+    "areas": {
+      "all": "Todo",
+      "dns": "DNS",
+      "tunnels": "Túneles",
+      "protect": "Protección",
+      "sync": "Sincronización",
+      "cloudflare": "Cloudflare",
+      "other": "Otros"
+    },
+    "ranges": {
+      "1h": "1h",
+      "24h": "24h",
+      "7d": "7d",
+      "custom": "Otro"
+    },
+    "col": {
+      "time": "Hora",
+      "actor": "Autor",
+      "target": "Destino"
+    },
+    "status": {
+      "ok": "OK",
+      "failed": "Fallido",
+      "partial": "Parcial"
+    },
+    "source": {
+      "levelrail": "Levelrail",
+      "cloudflare": "Cloudflare"
+    },
+    "sheet": {
+      "source": "Origen",
+      "summary": "Resumen",
+      "diff": "Cambios"
+    },
+    "open": {
+      "dns": "Abrir DNS",
+      "tunnels": "Abrir túneles",
+      "protect": "Abrir zonas"
+    },
+    "cfNote": {
+      "unavailable": "El registro de Cloudflare no está disponible. Solo se muestra la actividad de Levelrail.",
+      "forbidden": "El token no puede leer el registro de Cloudflare. Solo se muestra la actividad de Levelrail.",
+      "not_connected": "Cloudflare no está conectado. Solo se muestra la actividad de Levelrail."
+    },
+    "action": {
+      "dns_create": "Registro DNS creado",
+      "dns_update": "Registro DNS actualizado",
+      "dns_delete": "Registro DNS eliminado",
+      "tunnel_create": "Túnel creado",
+      "tunnel_delete": "Túnel eliminado",
+      "tunnel_hostnames": "Hostnames del túnel cambiados",
+      "tunnel_run": "Fragmentos de ejecución del túnel obtenidos"
     }
   }
 }

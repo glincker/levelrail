@@ -85,7 +85,8 @@
     "dns": "DNS",
     "zones": "Зоны",
     "drift": "Расхождения",
-    "tunnels": "Туннели"
+    "tunnels": "Туннели",
+    "activity": "Активность"
   },
   "tabsLabel": "Разделы Cloudflare",
   "fixPermissions": "Исправить права",
@@ -425,6 +426,76 @@
       "levelrail": "Levelrail",
       "copy": "Копировать",
       "done": "Готово"
+    }
+  },
+  "activity": {
+    "area": "Раздел",
+    "range": "Период",
+    "actor": "Автор",
+    "from": "С",
+    "to": "По",
+    "export": "Экспорт в CSV",
+    "truncated": "Экспорт обрезан по лимиту строк. Сузьте фильтры, чтобы увидеть остальное.",
+    "loadMore": "Загрузить ещё",
+    "loadError": "Не удалось загрузить активность",
+    "emptyTitle": "Активности пока нет",
+    "emptyBody": "Здесь появятся изменения, сделанные через Levelrail и Cloudflare.",
+    "detailError": "Не удалось загрузить полную запись.",
+    "close": "Закрыть",
+    "ok": "OK",
+    "failed": "Ошибка",
+    "areas": {
+      "all": "Все",
+      "dns": "DNS",
+      "tunnels": "Туннели",
+      "protect": "Защита",
+      "sync": "Синхронизация",
+      "cloudflare": "Cloudflare",
+      "other": "Прочее"
+    },
+    "ranges": {
+      "1h": "1h",
+      "24h": "24h",
+      "7d": "7d",
+      "custom": "Своё"
+    },
+    "col": {
+      "time": "Время",
+      "actor": "Автор",
+      "target": "Объект"
+    },
+    "status": {
+      "ok": "OK",
+      "failed": "Ошибка",
+      "partial": "Частично"
+    },
+    "source": {
+      "levelrail": "Levelrail",
+      "cloudflare": "Cloudflare"
+    },
+    "sheet": {
+      "source": "Источник",
+      "summary": "Сводка",
+      "diff": "Изменения"
+    },
+    "open": {
+      "dns": "Открыть DNS",
+      "tunnels": "Открыть туннели",
+      "protect": "Открыть зоны"
+    },
+    "cfNote": {
+      "unavailable": "Журнал Cloudflare недоступен. Показана только активность Levelrail.",
+      "forbidden": "У токена нет прав на журнал Cloudflare. Показана только активность Levelrail.",
+      "not_connected": "Cloudflare не подключён. Показана только активность Levelrail."
+    },
+    "action": {
+      "dns_create": "Создана DNS-запись",
+      "dns_update": "Изменена DNS-запись",
+      "dns_delete": "Удалена DNS-запись",
+      "tunnel_create": "Создан туннель",
+      "tunnel_delete": "Удалён туннель",
+      "tunnel_hostnames": "Изменены имена хостов туннеля",
+      "tunnel_run": "Получены фрагменты запуска туннеля"
     }
   }
 }

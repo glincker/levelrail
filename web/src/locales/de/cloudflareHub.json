@@ -85,7 +85,8 @@
     "dns": "DNS",
     "zones": "Zonen",
     "drift": "Abweichungen",
-    "tunnels": "Tunnel"
+    "tunnels": "Tunnel",
+    "activity": "Aktivität"
   },
   "tabsLabel": "Cloudflare-Bereiche",
   "fixPermissions": "Berechtigungen beheben",
@@ -425,6 +426,76 @@
       "levelrail": "Levelrail",
       "copy": "Kopieren",
       "done": "Fertig"
+    }
+  },
+  "activity": {
+    "area": "Bereich",
+    "range": "Zeitraum",
+    "actor": "Akteur",
+    "from": "Von",
+    "to": "Bis",
+    "export": "CSV exportieren",
+    "truncated": "Der Export wurde am Zeilenlimit abgeschnitten. Grenze die Filter ein, um den Rest zu sehen.",
+    "loadMore": "Mehr laden",
+    "loadError": "Aktivität konnte nicht geladen werden",
+    "emptyTitle": "Noch keine Aktivität",
+    "emptyBody": "Änderungen über Levelrail und Cloudflare erscheinen hier.",
+    "detailError": "Der vollständige Eintrag konnte nicht geladen werden.",
+    "close": "Schließen",
+    "ok": "OK",
+    "failed": "Fehlgeschlagen",
+    "areas": {
+      "all": "Alle",
+      "dns": "DNS",
+      "tunnels": "Tunnel",
+      "protect": "Schutz",
+      "sync": "Sync",
+      "cloudflare": "Cloudflare",
+      "other": "Sonstige"
+    },
+    "ranges": {
+      "1h": "1h",
+      "24h": "24h",
+      "7d": "7d",
+      "custom": "Eigener"
+    },
+    "col": {
+      "time": "Zeit",
+      "actor": "Akteur",
+      "target": "Ziel"
+    },
+    "status": {
+      "ok": "OK",
+      "failed": "Fehlgeschlagen",
+      "partial": "Teilweise"
+    },
+    "source": {
+      "levelrail": "Levelrail",
+      "cloudflare": "Cloudflare"
+    },
+    "sheet": {
+      "source": "Quelle",
+      "summary": "Zusammenfassung",
+      "diff": "Änderungen"
+    },
+    "open": {
+      "dns": "DNS öffnen",
+      "tunnels": "Tunnel öffnen",
+      "protect": "Zonen öffnen"
+    },
+    "cfNote": {
+      "unavailable": "Das Cloudflare-Protokoll ist nicht verfügbar. Es wird nur die Levelrail-Aktivität gezeigt.",
+      "forbidden": "Der Token darf das Cloudflare-Protokoll nicht lesen. Es wird nur die Levelrail-Aktivität gezeigt.",
+      "not_connected": "Cloudflare ist nicht verbunden. Es wird nur die Levelrail-Aktivität gezeigt."
+    },
+    "action": {
+      "dns_create": "DNS-Eintrag erstellt",
+      "dns_update": "DNS-Eintrag geändert",
+      "dns_delete": "DNS-Eintrag gelöscht",
+      "tunnel_create": "Tunnel erstellt",
+      "tunnel_delete": "Tunnel gelöscht",
+      "tunnel_hostnames": "Tunnel-Hostnamen geändert",
+      "tunnel_run": "Tunnel-Start-Snippets abgerufen"
     }
   }
 }

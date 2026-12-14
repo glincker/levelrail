@@ -85,7 +85,8 @@
     "dns": "DNS",
     "zones": "Zones",
     "drift": "Drift",
-    "tunnels": "Tunnels"
+    "tunnels": "Tunnels",
+    "activity": "Activity"
   },
   "tabsLabel": "Cloudflare sections",
   "fixPermissions": "Fix permissions",
@@ -425,6 +426,76 @@
       "levelrail": "Levelrail",
       "copy": "Copy",
       "done": "Done"
+    }
+  },
+  "activity": {
+    "area": "Area",
+    "range": "Time range",
+    "actor": "Actor",
+    "from": "From",
+    "to": "To",
+    "export": "Export CSV",
+    "truncated": "Export was cut at the row limit. Narrow the filters for the rest.",
+    "loadMore": "Load more",
+    "loadError": "Could not load activity",
+    "emptyTitle": "No activity yet",
+    "emptyBody": "Changes made through Levelrail and Cloudflare show up here.",
+    "detailError": "Could not load the full record.",
+    "close": "Close",
+    "ok": "OK",
+    "failed": "Failed",
+    "areas": {
+      "all": "All",
+      "dns": "DNS",
+      "tunnels": "Tunnels",
+      "protect": "Protect",
+      "sync": "Sync",
+      "cloudflare": "Cloudflare",
+      "other": "Other"
+    },
+    "ranges": {
+      "1h": "1h",
+      "24h": "24h",
+      "7d": "7d",
+      "custom": "Custom"
+    },
+    "col": {
+      "time": "Time",
+      "actor": "Actor",
+      "target": "Target"
+    },
+    "status": {
+      "ok": "OK",
+      "failed": "Failed",
+      "partial": "Partial"
+    },
+    "source": {
+      "levelrail": "Levelrail",
+      "cloudflare": "Cloudflare"
+    },
+    "sheet": {
+      "source": "Source",
+      "summary": "Summary",
+      "diff": "Changes"
+    },
+    "open": {
+      "dns": "Open DNS",
+      "tunnels": "Open Tunnels",
+      "protect": "Open Zones"
+    },
+    "cfNote": {
+      "unavailable": "Cloudflare's own log is unavailable. Showing Levelrail activity only.",
+      "forbidden": "The token cannot read Cloudflare's own log. Showing Levelrail activity only.",
+      "not_connected": "Cloudflare is not connected. Showing Levelrail activity only."
+    },
+    "action": {
+      "dns_create": "Created a DNS record",
+      "dns_update": "Updated a DNS record",
+      "dns_delete": "Deleted a DNS record",
+      "tunnel_create": "Created a tunnel",
+      "tunnel_delete": "Deleted a tunnel",
+      "tunnel_hostnames": "Changed tunnel hostnames",
+      "tunnel_run": "Fetched tunnel run snippets"
     }
   }
 }

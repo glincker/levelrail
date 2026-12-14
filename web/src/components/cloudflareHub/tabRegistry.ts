@@ -17,6 +17,7 @@ export interface CloudflareTab {
     | 'tabs.tunnels'
     | 'tabs.zones'
     | 'tabs.drift'
+    | 'tabs.activity'
   // Hidden, never a stub, until the tab can do something for this connection.
   available: (hub: CloudflareHub) => boolean
   Component: LazyExoticComponent<ComponentType<CloudflareTabProps>>
@@ -59,6 +60,12 @@ export const CLOUDFLARE_TABS: readonly CloudflareTab[] = [
     labelKey: 'tabs.drift',
     available: (hub) => hub.connected && hub.check?.valid === true,
     Component: lazy(() => import('./tabs/DriftTab')),
+  },
+  {
+    id: 'activity',
+    labelKey: 'tabs.activity',
+    available: (hub) => hub.connected && hub.check?.valid === true,
+    Component: lazy(() => import('./tabs/ActivityTab')),
   },
 ]
 

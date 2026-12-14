@@ -85,7 +85,8 @@
     "dns": "DNS",
     "zones": "ゾーン",
     "drift": "ドリフト",
-    "tunnels": "トンネル"
+    "tunnels": "トンネル",
+    "activity": "アクティビティ"
   },
   "tabsLabel": "Cloudflare のセクション",
   "fixPermissions": "権限を修正",
@@ -425,6 +426,76 @@
       "levelrail": "Levelrail",
       "copy": "コピー",
       "done": "完了"
+    }
+  },
+  "activity": {
+    "area": "領域",
+    "range": "期間",
+    "actor": "実行者",
+    "from": "開始",
+    "to": "終了",
+    "export": "CSVを書き出す",
+    "truncated": "書き出しが行数の上限で途切れました。残りはフィルターを絞って確認してください。",
+    "loadMore": "さらに読み込む",
+    "loadError": "アクティビティを読み込めませんでした",
+    "emptyTitle": "アクティビティはまだありません",
+    "emptyBody": "LevelrailとCloudflareで行った変更がここに表示されます。",
+    "detailError": "詳細レコードを読み込めませんでした。",
+    "close": "閉じる",
+    "ok": "OK",
+    "failed": "失敗",
+    "areas": {
+      "all": "すべて",
+      "dns": "DNS",
+      "tunnels": "トンネル",
+      "protect": "保護",
+      "sync": "同期",
+      "cloudflare": "Cloudflare",
+      "other": "その他"
+    },
+    "ranges": {
+      "1h": "1h",
+      "24h": "24h",
+      "7d": "7d",
+      "custom": "カスタム"
+    },
+    "col": {
+      "time": "時刻",
+      "actor": "実行者",
+      "target": "対象"
+    },
+    "status": {
+      "ok": "OK",
+      "failed": "失敗",
+      "partial": "一部成功"
+    },
+    "source": {
+      "levelrail": "Levelrail",
+      "cloudflare": "Cloudflare"
+    },
+    "sheet": {
+      "source": "ソース",
+      "summary": "概要",
+      "diff": "変更点"
+    },
+    "open": {
+      "dns": "DNSを開く",
+      "tunnels": "トンネルを開く",
+      "protect": "ゾーンを開く"
+    },
+    "cfNote": {
+      "unavailable": "Cloudflareのログを取得できません。Levelrailのアクティビティのみ表示しています。",
+      "forbidden": "トークンにCloudflareのログを読む権限がありません。Levelrailのアクティビティのみ表示しています。",
+      "not_connected": "Cloudflareに接続されていません。Levelrailのアクティビティのみ表示しています。"
+    },
+    "action": {
+      "dns_create": "DNSレコードを作成",
+      "dns_update": "DNSレコードを更新",
+      "dns_delete": "DNSレコードを削除",
+      "tunnel_create": "トンネルを作成",
+      "tunnel_delete": "トンネルを削除",
+      "tunnel_hostnames": "トンネルのホスト名を変更",
+      "tunnel_run": "トンネルの実行スニペットを取得"
     }
   }
 }
