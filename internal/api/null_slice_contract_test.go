@@ -67,6 +67,7 @@ var nullableFieldAllowlist = map[string]bool{
 	"/api/v1/cloudflare/protect/status hostname":             true,
 	"/api/v1/cloudflare/access/apps team_domain":             true,
 	"/api/v1/system/mode-suggestion mode":                    true,
+	"/api/v1/me/quickstart first_deploy_seconds":             true,
 	"/api/v1/auth/login-options sso_route":                   true,
 	"/api/v1/deployments/summary failure_rate_24h":           true,
 	"/api/v1/resource-advisor/summary monthly_savings":       true,
