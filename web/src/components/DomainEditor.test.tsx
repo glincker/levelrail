@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
@@ -116,10 +117,15 @@ function appWith(domains: string[]): AppDetail {
 }
 
 function renderEditor(domains: string[] = []) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
   render(
-    <I18nextProvider i18n={testI18n}>
-      <DomainEditor app={appWith(domains)} />
-    </I18nextProvider>,
+    <QueryClientProvider client={client}>
+      <I18nextProvider i18n={testI18n}>
+        <DomainEditor app={appWith(domains)} />
+      </I18nextProvider>
+    </QueryClientProvider>,
   )
 }
 
