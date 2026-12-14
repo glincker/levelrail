@@ -1851,6 +1851,7 @@
     "error": "Статус недоступен",
     "summary": {
       "cloudflare": "DNS, туннели, R2, Pages, Workers, сертификаты и Access."
-    }
+    },
+    "degraded": "Работает с ошибками"
   }
 }

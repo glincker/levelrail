@@ -1823,6 +1823,7 @@
     "error": "Status unavailable",
     "summary": {
       "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificates and Access."
-    }
+    },
+    "degraded": "Degraded"
   }
 }

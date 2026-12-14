@@ -276,5 +276,6 @@
     "secretDone": "Ya lo guardé",
     "closeCommands": "Ejecutar en el host",
     "closeManual": "Cierra los puertos tú mismo. Se queda en cierre hasta que no quede ningún puerto público."
-  }
+  },
+  "degraded": "Degradado"
 }

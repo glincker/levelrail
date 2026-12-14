@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { BrandTile } from '@/components/BrandLogoBadge'
 import { PageTemplate } from '@/components/shell/PageTemplate'
-import { HUBS, type HubDefinition, type HubStatus } from '@/lib/hubRegistry'
+import {
+  HUBS,
+  hubStatusFromHealth,
+  type HubDefinition,
+  type HubStatus,
+} from '@/lib/hubRegistry'
+import { findHub, useHubs, type HubHealth } from '@/queries/hubs'
 
 const CARD =
   'flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-left'
@@ -21,14 +27,28 @@ function StatusLabel({
   if (status === 'connected')
     return <Badge variant="success">{t('hubs.connected')}</Badge>
   if (status === 'loading') return null
+  if (status === 'degraded')
+    return <Badge variant="warning">{t('hubs.degraded')}</Badge>
   if (status === 'error')
     return <Badge variant="destructive">{t('hubs.error')}</Badge>
   return <Badge variant="muted">{t('hubs.notConnected')}</Badge>
 }
 
-function HubCard({ hub }: { hub: HubDefinition }) {
+// Only mounted when the hubs endpoint gave no row, so the probe never runs alongside it.
+function ProbedHubCard({ hub }: { hub: HubDefinition }) {
+  return <HubCard hub={hub} status={hub.useStatus()} />
+}
+
+function HubCard({
+  hub,
+  status,
+  error,
+}: {
+  hub: HubDefinition
+  status: HubStatus
+  error?: string
+}) {
   const { t } = useTranslation()
-  const status = hub.useStatus()
   const body = (
     <>
       <BrandTile name={hub.brand} label={hub.name} size="md" />
@@ -37,6 +57,9 @@ function HubCard({ hub }: { hub: HubDefinition }) {
         <span className="block text-xs text-muted-foreground">
           {t(hub.summaryKey)}
         </span>
+        {status === 'degraded' && error ? (
+          <span className="block text-xs text-tone-warning">{error}</span>
+        ) : null}
       </span>
       <StatusLabel status={status} comingSoon={Boolean(hub.comingSoon)} />
     </>
@@ -53,6 +76,7 @@ function HubCard({ hub }: { hub: HubDefinition }) {
 
 export function HubIndexPage() {
   const { t } = useTranslation()
+  const hubs = useHubs()
   return (
     <PageTemplate
       title={t('hubs.title')}
@@ -63,9 +87,21 @@ export function HubIndexPage() {
         aria-label={t('hubs.listLabel')}
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
       >
-        {HUBS.map((hub) => (
-          <HubCard key={hub.id} hub={hub} />
-        ))}
+        {HUBS.map((hub) => {
+          if (hubs.isPending && !hub.comingSoon)
+            return <HubCard key={hub.id} hub={hub} status="loading" />
+          const row: HubHealth | undefined = findHub(hubs.data, hub.id)
+          return row ? (
+            <HubCard
+              key={hub.id}
+              hub={hub}
+              status={hubStatusFromHealth(row)}
+              error={row.error}
+            />
+          ) : (
+            <ProbedHubCard key={hub.id} hub={hub} />
+          )
+        })}
       </ul>
     </PageTemplate>
   )

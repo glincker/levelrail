@@ -276,5 +276,6 @@
     "secretDone": "Já salvei",
     "closeCommands": "Executar no host",
     "closeManual": "Feche as portas você mesmo. Fica em fechamento até não restar nenhuma porta pública."
-  }
+  },
+  "degraded": "Degradado"
 }

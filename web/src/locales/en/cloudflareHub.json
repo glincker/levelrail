@@ -276,5 +276,6 @@
     "secretDone": "I saved it",
     "closeCommands": "Run on the host",
     "closeManual": "Close the ports yourself. This stays on closing until no public port is left."
-  }
+  },
+  "degraded": "Degraded"
 }

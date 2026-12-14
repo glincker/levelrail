@@ -1,7 +1,16 @@
 import type { FileRouteTypes } from '@/routeTree.gen'
 import { useCloudflareHub } from '@/queries/cloudflareHub'
+import type { HubHealth } from '@/queries/hubs'
 
-export type HubStatus = 'connected' | 'not-connected' | 'loading' | 'error'
+export type HubStatus =
+  'connected' | 'degraded' | 'not-connected' | 'loading' | 'error'
+
+/** Maps one row of GET /api/v1/hubs to the badge state. */
+export function hubStatusFromHealth(h: HubHealth): HubStatus {
+  if (h.status === 'degraded') return 'degraded'
+  if (h.status === 'ok' && h.connected) return 'connected'
+  return 'not-connected'
+}
 
 export interface HubDefinition {
   id: string
@@ -14,7 +23,7 @@ export interface HubDefinition {
   summaryKey: 'hubs.summary.cloudflare'
   /** Listed but not openable yet; leave unset until a provider is announced. */
   comingSoon?: boolean
-  /** Connection state from the provider's own query. */
+  /** Probe used only when the hubs endpoint is missing or has no row for this hub. */
   useStatus: () => HubStatus
 }
 

@@ -1833,6 +1833,7 @@
     "error": "Status indisponível",
     "summary": {
       "cloudflare": "DNS, túneis, R2, Pages, Workers, certificados e Access."
-    }
+    },
+    "degraded": "Degradado"
   }
 }

@@ -1823,6 +1823,7 @@
     "error": "Estado no disponible",
     "summary": {
       "cloudflare": "DNS, túneles, R2, Pages, Workers, certificados y Access."
-    }
+    },
+    "degraded": "Degradado"
   }
 }

@@ -276,5 +276,6 @@
     "secretDone": "Ich habe es gespeichert",
     "closeCommands": "Auf dem Host ausführen",
     "closeManual": "Schließe die Ports selbst. Der Status bleibt bei Schließen, bis kein öffentlicher Port mehr offen ist."
-  }
+  },
+  "degraded": "Eingeschränkt"
 }

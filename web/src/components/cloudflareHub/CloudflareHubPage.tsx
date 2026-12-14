@@ -18,6 +18,7 @@ import {
   isInventoryAbsent,
   useInventorySummary,
 } from '../../queries/cloudflareInventory'
+import { findHub, useHubs } from '@/queries/hubs'
 import { PageTemplate } from '../shell/PageTemplate'
 import { TOKEN_INPUT_ID } from './ConnectSteps'
 import { RotateToken } from './RotateToken'
@@ -81,6 +82,7 @@ export function CloudflareHubPage({ initialTab }: { initialTab?: string }) {
   const { t } = useTranslation('cloudflareHub')
   const isRoot = useIsRoot()
   const hub = useCloudflareHub()
+  const health = findHub(useHubs().data, 'cloudflare')
   const [tab, setTab] = useState(initialTab ?? 'overview')
   // Captured once so the gauge does not shift between renders.
   const [now] = useState(() => Date.now())
@@ -110,7 +112,11 @@ export function CloudflareHubPage({ initialTab }: { initialTab?: string }) {
       title={t('title')}
       description={data?.connected ? undefined : t('description')}
       status={
-        data?.connected && data.check ? (
+        health?.status === 'degraded' ? (
+          <Badge variant="warning" title={health.error}>
+            {t('degraded')}
+          </Badge>
+        ) : data?.connected && data.check ? (
           <Badge variant={data.check.valid ? 'success' : 'destructive'}>
             {data.check.valid ? t('valid') : t('invalid')}
           </Badge>

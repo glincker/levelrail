@@ -1807,6 +1807,7 @@
     "error": "状態を取得できません",
     "summary": {
       "cloudflare": "DNS、トンネル、R2、Pages、Workers、証明書、Access。"
-    }
+    },
+    "degraded": "一部障害"
   }
 }

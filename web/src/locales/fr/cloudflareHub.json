@@ -276,5 +276,6 @@
     "secretDone": "Je l'ai enregistré",
     "closeCommands": "À exécuter sur l'hôte",
     "closeManual": "Fermez les ports vous-même. L'état reste sur fermeture tant qu'un port public est ouvert."
-  }
+  },
+  "degraded": "Dégradé"
 }

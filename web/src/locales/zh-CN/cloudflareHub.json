@@ -276,5 +276,6 @@
     "secretDone": "我已保存",
     "closeCommands": "在主机上运行",
     "closeManual": "请自行关闭端口。在没有公开端口之前，状态保持为关闭中。"
-  }
+  },
+  "degraded": "性能下降"
 }
