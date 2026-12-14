@@ -84,7 +84,8 @@
     "token": "Token",
     "dns": "DNS",
     "zones": "Zonen",
-    "drift": "Abweichungen"
+    "drift": "Abweichungen",
+    "tunnels": "Tunnel"
   },
   "tabsLabel": "Cloudflare-Bereiche",
   "fixPermissions": "Berechtigungen beheben",
@@ -364,6 +365,66 @@
       "300": "5 Min.",
       "3600": "1 Std.",
       "86400": "1 Tag"
+    },
+    "stale": "Dieser Eintrag wurde anderswo geändert. Die Liste wurde neu geladen, prüfe ihn und versuche es erneut.",
+    "importLine": "Zeile {{line}}",
+    "checking": "Prüfe, was sich ändert",
+    "applyForced": "Änderung anwenden"
+  },
+  "tunnels": {
+    "loadError": "Tunnel konnten nicht geladen werden",
+    "summary": "Tunnel: {{count}}",
+    "add": "Tunnel hinzufügen",
+    "empty": "Noch keine Tunnel",
+    "emptyBody": "Lege einen an, um einen Dienst ohne offenen Port zu veröffentlichen.",
+    "createTitle": "Tunnel erstellen",
+    "createBody": "Benenne ihn nach diesem Host. Der Connector-Befehl wird nach dem Erstellen einmal angezeigt.",
+    "name": "Name",
+    "create": "Erstellen",
+    "readOnly": "Nur lesen",
+    "connectors": "Connectors: {{count}}",
+    "noHostnames": "Noch keine öffentlichen Hostnamen.",
+    "cnameOk": "DNS-Eintrag vorhanden",
+    "cnameMissing": "DNS-Eintrag fehlt",
+    "hostnamesBtn": "Hostnamen",
+    "runBtn": "Startbefehl",
+    "hostnamesTitle": "Öffentliche Hostnamen",
+    "hostname": "Hostname {{n}}",
+    "service": "Dienst {{n}}",
+    "preset": "Dienst-Vorlage {{n}}",
+    "custom": "Eigene",
+    "removeRow": "Hostname {{n}} entfernen",
+    "addHostname": "Hostname hinzufügen",
+    "autoCname": "DNS-Einträge automatisch anlegen",
+    "apply": "Anwenden",
+    "hostnamesSaved": "Hostnamen gespeichert",
+    "openDnsRecord": "DNS-Einträge öffnen ({{hostname}})",
+    "deleteTitle": "Tunnel löschen",
+    "deleteBody": "Das entfernt {{name}} aus Cloudflare. Seine Hostnamen funktionieren nicht mehr.",
+    "deleteForce": "Trotz Verbindung löschen",
+    "cnamesRemoved": "Entfernte DNS-Einträge: {{count}}",
+    "deleteConfirm": "Tunnel löschen",
+    "deleted": "Tunnel gelöscht",
+    "status": {
+      "healthy": "Gesund",
+      "degraded": "Eingeschränkt",
+      "down": "Ausgefallen",
+      "inactive": "Inaktiv"
+    },
+    "op": {
+      "add": "Hinzufügen",
+      "update": "Ändern",
+      "remove": "Entfernen"
+    },
+    "run": {
+      "title": "{{name}} starten",
+      "body": "Führe einen davon auf dem Host aus, der den Tunnel bedienen soll.",
+      "shownOnce": "Wird nur einmal angezeigt. Das Token wird nicht gespeichert, kopiere es jetzt.",
+      "docker": "Docker",
+      "systemd": "systemd",
+      "levelrail": "Levelrail",
+      "copy": "Kopieren",
+      "done": "Fertig"
     }
   }
 }

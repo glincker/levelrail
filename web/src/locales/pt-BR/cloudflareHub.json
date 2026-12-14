@@ -84,7 +84,8 @@
     "token": "Token",
     "dns": "DNS",
     "zones": "Zonas",
-    "drift": "Desvios"
+    "drift": "Desvios",
+    "tunnels": "Túneis"
   },
   "tabsLabel": "Seções da Cloudflare",
   "fixPermissions": "Corrigir permissões",
@@ -364,6 +365,66 @@
       "300": "5 min",
       "3600": "1 h",
       "86400": "1 dia"
+    },
+    "stale": "Este registro mudou em outro lugar. A lista foi recarregada, revise e tente de novo.",
+    "importLine": "Linha {{line}}",
+    "checking": "Verificando o que vai mudar",
+    "applyForced": "Aplicar a mudança"
+  },
+  "tunnels": {
+    "loadError": "Não foi possível carregar os túneis",
+    "summary": "Túneis: {{count}}",
+    "add": "Adicionar túnel",
+    "empty": "Ainda não há túneis",
+    "emptyBody": "Crie um para publicar um serviço sem abrir nenhuma porta.",
+    "createTitle": "Criar túnel",
+    "createBody": "Dê a ele o nome deste host. O comando do conector aparece uma única vez após a criação.",
+    "name": "Nome",
+    "create": "Criar",
+    "readOnly": "Somente leitura",
+    "connectors": "Conectores: {{count}}",
+    "noHostnames": "Ainda não há nomes de host públicos.",
+    "cnameOk": "O registro DNS existe",
+    "cnameMissing": "Falta o registro DNS",
+    "hostnamesBtn": "Nomes de host",
+    "runBtn": "Comando",
+    "hostnamesTitle": "Nomes de host públicos",
+    "hostname": "Nome de host {{n}}",
+    "service": "Serviço {{n}}",
+    "preset": "Predefinição do serviço {{n}}",
+    "custom": "Personalizado",
+    "removeRow": "Remover o nome de host {{n}}",
+    "addHostname": "Adicionar nome de host",
+    "autoCname": "Criar os registros DNS automaticamente",
+    "apply": "Aplicar",
+    "hostnamesSaved": "Nomes de host salvos",
+    "openDnsRecord": "Abrir registros DNS ({{hostname}})",
+    "deleteTitle": "Excluir túnel",
+    "deleteBody": "Isso remove {{name}} da Cloudflare. Seus nomes de host deixam de funcionar.",
+    "deleteForce": "Excluir mesmo conectado",
+    "cnamesRemoved": "Registros DNS removidos: {{count}}",
+    "deleteConfirm": "Excluir túnel",
+    "deleted": "Túnel excluído",
+    "status": {
+      "healthy": "Saudável",
+      "degraded": "Degradado",
+      "down": "Fora do ar",
+      "inactive": "Inativo"
+    },
+    "op": {
+      "add": "Adicionar",
+      "update": "Alterar",
+      "remove": "Remover"
+    },
+    "run": {
+      "title": "Executar {{name}}",
+      "body": "Execute um destes no host que deve servir o túnel.",
+      "shownOnce": "Mostrado uma única vez. O token não é guardado, copie agora.",
+      "docker": "Docker",
+      "systemd": "systemd",
+      "levelrail": "Levelrail",
+      "copy": "Copiar",
+      "done": "Concluir"
     }
   }
 }

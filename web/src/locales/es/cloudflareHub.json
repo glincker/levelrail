@@ -84,7 +84,8 @@
     "token": "Token",
     "dns": "DNS",
     "zones": "Zonas",
-    "drift": "Desvíos"
+    "drift": "Desvíos",
+    "tunnels": "Túneles"
   },
   "tabsLabel": "Secciones de Cloudflare",
   "fixPermissions": "Corregir permisos",
@@ -364,6 +365,66 @@
       "300": "5 min",
       "3600": "1 h",
       "86400": "1 día"
+    },
+    "stale": "Este registro cambió en otro lugar. Se recargó la lista, revísalo e inténtalo de nuevo.",
+    "importLine": "Línea {{line}}",
+    "checking": "Comprobando qué cambiará",
+    "applyForced": "Aplicar el cambio"
+  },
+  "tunnels": {
+    "loadError": "No se pudieron cargar los túneles",
+    "summary": "Túneles: {{count}}",
+    "add": "Añadir túnel",
+    "empty": "Aún no hay túneles",
+    "emptyBody": "Crea uno para publicar un servicio sin abrir ningún puerto.",
+    "createTitle": "Crear túnel",
+    "createBody": "Ponle el nombre de este host. El comando del conector se muestra una sola vez tras crearlo.",
+    "name": "Nombre",
+    "create": "Crear",
+    "readOnly": "Solo lectura",
+    "connectors": "Conectores: {{count}}",
+    "noHostnames": "Aún no hay nombres de host públicos.",
+    "cnameOk": "El registro DNS existe",
+    "cnameMissing": "Falta el registro DNS",
+    "hostnamesBtn": "Nombres de host",
+    "runBtn": "Comando",
+    "hostnamesTitle": "Nombres de host públicos",
+    "hostname": "Nombre de host {{n}}",
+    "service": "Servicio {{n}}",
+    "preset": "Preajuste del servicio {{n}}",
+    "custom": "Personalizado",
+    "removeRow": "Quitar el nombre de host {{n}}",
+    "addHostname": "Añadir nombre de host",
+    "autoCname": "Crear los registros DNS automáticamente",
+    "apply": "Aplicar",
+    "hostnamesSaved": "Nombres de host guardados",
+    "openDnsRecord": "Abrir registros DNS ({{hostname}})",
+    "deleteTitle": "Eliminar túnel",
+    "deleteBody": "Esto quita {{name}} de Cloudflare. Sus nombres de host dejan de funcionar.",
+    "deleteForce": "Eliminar aunque esté conectado",
+    "cnamesRemoved": "Registros DNS que se quitan: {{count}}",
+    "deleteConfirm": "Eliminar túnel",
+    "deleted": "Túnel eliminado",
+    "status": {
+      "healthy": "Sano",
+      "degraded": "Degradado",
+      "down": "Caído",
+      "inactive": "Inactivo"
+    },
+    "op": {
+      "add": "Añadir",
+      "update": "Cambiar",
+      "remove": "Quitar"
+    },
+    "run": {
+      "title": "Ejecutar {{name}}",
+      "body": "Ejecuta uno de estos en el host que debe servir el túnel.",
+      "shownOnce": "Se muestra una sola vez. El token no se guarda, cópialo ahora.",
+      "docker": "Docker",
+      "systemd": "systemd",
+      "levelrail": "Levelrail",
+      "copy": "Copiar",
+      "done": "Listo"
     }
   }
 }

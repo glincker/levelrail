@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { apiRequest } from '../lib/apiRequest'
+import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import { useApiMutation } from './useApiMutation'
 
 export const DNS_TYPES = [
@@ -53,32 +53,36 @@ export interface DnsPlan {
   delete: DnsRecord[]
 }
 
+export interface StepUpNeed {
+  required: boolean
+  reason?: string
+}
+
 export interface DnsImportResult {
   plan: DnsPlan
   applied: boolean
   errors: { name: string; type: string; error: string }[]
+  critical?: boolean
+  step_up?: StepUpNeed
 }
+
+export type DnsDryRun = DnsImportResult
 
 export const dnsKey = (zone: string) => ['cloudflare', 'dns', zone] as const
 
 const base = (zone: string) =>
   `/api/v1/cloudflare/zones/${encodeURIComponent(zone)}/dns`
 
-// Only a record Levelrail does not manage answers 409 on a write.
-export function isNotManaged(e: unknown): boolean {
-  return e instanceof ApiError && e.status === 409
-}
-
-// Hide the tab body quietly when the feature is absent or not implemented.
-export function isDnsUnavailable(e: unknown): boolean {
-  return e instanceof ApiError && (e.status === 404 || e.status === 501)
-}
+export const isNotManaged = (e: unknown) => hasCode(e, 'not_managed')
+export const isDnsConflict = (e: unknown) => hasCode(e, 'conflict')
+export const isStale = (e: unknown) => hasCode(e, 'stale')
+export const isDnsUnavailable = isCfUnavailable
 
 export function useDnsRecords(zone: string) {
   return useQuery({
     queryKey: dnsKey(zone),
     queryFn: ({ signal }) =>
-      apiRequest<{ items: DnsRecord[] }>(base(zone), {
+      cfRequest<{ items: DnsRecord[] }>(base(zone), {
         signal,
         fallbackMessage: 'Could not load DNS records',
       }),
@@ -92,21 +96,60 @@ export interface DnsWriteVars {
   id?: string
   body: DnsRecordInput | Partial<DnsRecordInput>
   force?: boolean
+  // Sent on PATCH so a record changed elsewhere answers 409 stale.
+  modified_at?: string
 }
 
 export function useSaveDnsRecord() {
   return useApiMutation<DnsRecord, DnsWriteVars>({
     meta: { errorToast: false },
-    fn: ({ zone, id, body, force }) =>
-      apiRequest<DnsRecord>(
+    fn: ({ zone, id, body, force, modified_at }) =>
+      cfRequest<DnsRecord>(
         `${base(zone)}${id ? `/${encodeURIComponent(id)}` : ''}${force ? '?force=true' : ''}`,
         {
           method: id ? 'PATCH' : 'POST',
-          body,
+          body: id && modified_at ? { ...body, modified_at } : body,
           fallbackMessage: 'Could not save the DNS record',
         },
       ),
     invalidate: (v) => [dnsKey(v.zone)],
+  })
+}
+
+export interface DnsDryRunVars {
+  zone: string
+  id?: string
+  body?: DnsRecordInput | Partial<DnsRecordInput>
+  force?: boolean
+  del?: boolean
+}
+
+// Create and patch carry dry_run in the body, delete only in the query.
+export function dnsDryRun({
+  zone,
+  id,
+  body,
+  force,
+  del,
+}: DnsDryRunVars): Promise<DnsDryRun> {
+  const query = [del ? 'dry_run=true' : '', force ? 'force=true' : '']
+    .filter(Boolean)
+    .join('&')
+  return cfRequest<DnsDryRun>(
+    `${base(zone)}${id ? `/${encodeURIComponent(id)}` : ''}${query ? `?${query}` : ''}`,
+    {
+      method: del ? 'DELETE' : id ? 'PATCH' : 'POST',
+      body: del ? undefined : { ...body, dry_run: true },
+      fallbackMessage: 'Could not preview the DNS change',
+    },
+  )
+}
+
+export function useDnsDryRun() {
+  return useApiMutation<DnsDryRun, DnsDryRunVars>({
+    meta: { errorToast: false },
+    fn: dnsDryRun,
+    invalidate: () => [],
   })
 }
 
@@ -115,7 +158,7 @@ export function useDeleteDnsRecord() {
     {
       meta: { errorToast: false },
       fn: ({ zone, id, force }) =>
-        apiRequest(
+        cfRequest(
           `${base(zone)}/${encodeURIComponent(id)}${force ? '?force=true' : ''}`,
           {
             method: 'DELETE',
@@ -153,7 +196,7 @@ export function useImportDns() {
   return useApiMutation<DnsImportResult, DnsImportVars>({
     meta: { errorToast: false },
     fn: ({ zone, ...body }) =>
-      apiRequest<DnsImportResult>(`${base(zone)}/import`, {
+      cfRequest<DnsImportResult>(`${base(zone)}/import`, {
         method: 'POST',
         body,
         fallbackMessage: 'Could not import DNS records',

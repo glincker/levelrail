@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
@@ -17,11 +18,16 @@ import { toast } from '@/components/ui/toast'
 import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
 import {
   DNS_TYPES,
+  dnsKey,
   isNotManaged,
+  isStale,
+  useDnsDryRun,
   useSaveDnsRecord,
+  type DnsDryRun,
   type DnsRecord,
   type DnsType,
 } from '../../../queries/cloudflareDnsEditor'
+import { PlanDiff } from './PlanDiff'
 import { isProxiable, validateDraft } from './dnsValidate'
 
 const TTL_AUTO = 1
@@ -48,6 +54,9 @@ export function RecordSheet({
 }>) {
   const { t } = useTranslation('cloudflareHub')
   const save = useSaveDnsRecord()
+  const dry = useDnsDryRun()
+  const queryClient = useQueryClient()
+  const [forced, setForced] = useState<DnsDryRun | null>(null)
   const [type, setType] = useState(record?.type ?? 'A')
   const [name, setName] = useState(record?.name ?? '@')
   const [content, setContent] = useState(record?.content ?? '')
@@ -80,9 +89,25 @@ export function RecordSheet({
     comment: comment.trim(),
   })
   const send = async (force: boolean) => {
-    await save.mutateAsync({ zone, id: record?.id, body: body(), force })
+    await save.mutateAsync({
+      zone,
+      id: record?.id,
+      body: body(),
+      force,
+      modified_at: record?.modified_at,
+    })
     toast.add({ type: 'success', title: t('dnsEd.saved') })
     onClose()
+  }
+  // A stale write reloads the list so the row shows what changed elsewhere.
+  const fail = (err: unknown) => {
+    if (isStale(err)) {
+      void queryClient.invalidateQueries({ queryKey: dnsKey(zone) })
+      toast.add({ type: 'error', title: t('dnsEd.stale') })
+      onClose()
+      return
+    }
+    setError(err instanceof Error ? err.message : String(err))
   }
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -91,12 +116,27 @@ export function RecordSheet({
     if (problem) return
     void send(false).catch((err: unknown) => {
       if (record && isNotManaged(err)) setConflict(true)
-      else setError(err instanceof Error ? err.message : String(err))
+      else fail(err)
     })
+  }
+  // Editing someone else's record previews the forced change first, then asks for step-up.
+  const previewForce = () => {
+    setError('')
+    dry.mutate(
+      { zone, id: record?.id, body: body(), force: true },
+      { onSuccess: setForced, onError: fail },
+    )
   }
   const forceSave = () => {
     setError('')
-    void stepUp.run(() => send(true))
+    void stepUp.run(async () => {
+      try {
+        await send(true)
+      } catch (err) {
+        if (isStale(err)) fail(err)
+        else throw err
+      }
+    }, forced?.step_up?.reason)
   }
   const err = (field: 'name' | 'content' | 'priority') =>
     showProblem?.field === field
@@ -229,10 +269,12 @@ export function RecordSheet({
                 size="sm"
                 variant="destructive"
                 className="w-fit"
-                onClick={forceSave}
+                disabled={dry.isPending}
+                onClick={forced ? forceSave : previewForce}
               >
-                {t('dnsEd.editAnyway')}
+                {forced ? t('dnsEd.applyForced') : t('dnsEd.editAnyway')}
               </Button>
+              {forced ? <PlanDiff result={forced} /> : null}
             </div>
           ) : null}
           {error ? (

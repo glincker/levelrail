@@ -1,0 +1,85 @@
+import { ApiError } from '../lib/apiError'
+
+// Cloudflare hub routes answer {error:code, message}; 404 and 501 keep the older {error:"text"} body.
+export class CfApiError extends ApiError {
+  readonly line?: number
+  readonly hostname?: string
+  readonly recordId?: string
+
+  constructor(
+    status: number,
+    message: string,
+    code: string,
+    extra: { line?: number; hostname?: string; recordId?: string } = {},
+  ) {
+    super(status, message, { code })
+    this.line = extra.line
+    this.hostname = extra.hostname
+    this.recordId = extra.recordId
+  }
+}
+
+const CODE_SHAPE = /^[a-z][a-z0-9_]*$/
+
+export async function readCfError(
+  res: Response,
+  fallback: string,
+): Promise<CfApiError> {
+  const body = (await res.json().catch(() => null)) as {
+    error?: string
+    message?: string
+    code?: string
+    line?: number
+    hostname?: string
+    record_id?: string
+  } | null
+  const isCode =
+    body?.error !== undefined &&
+    body.message !== undefined &&
+    CODE_SHAPE.test(body.error)
+  return new CfApiError(
+    res.status,
+    (isCode ? body.message : (body?.message ?? body?.error)) ??
+      `${fallback}: ${res.status}`,
+    body?.code ?? (isCode ? (body.error ?? '') : ''),
+    {
+      line: typeof body?.line === 'number' ? body.line : undefined,
+      hostname: body?.hostname,
+      recordId: body?.record_id,
+    },
+  )
+}
+
+export interface CfRequestOptions {
+  method?: string
+  body?: unknown
+  signal?: AbortSignal
+  fallbackMessage: string
+}
+
+export async function cfRequest<T>(
+  path: string,
+  { method, body, signal, fallbackMessage }: CfRequestOptions,
+): Promise<T> {
+  const hasBody = body !== undefined
+  const res = await fetch(path, {
+    method,
+    headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
+    body: hasBody ? JSON.stringify(body) : undefined,
+    signal,
+  })
+  if (!res.ok) throw await readCfError(res, fallbackMessage)
+  if (res.status === 204) return null as T
+  return (await res.json()) as T
+}
+
+export function hasCode(e: unknown, code: string): boolean {
+  return e instanceof ApiError && e.code === code
+}
+
+// Hide a tab body quietly when the feature is absent or not configured.
+export function isCfUnavailable(e: unknown): boolean {
+  return e instanceof ApiError && (e.status === 404 || e.status === 501)
+}
+
+// ref: 1098a2fdd973

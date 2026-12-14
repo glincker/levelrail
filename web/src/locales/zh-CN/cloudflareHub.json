@@ -84,7 +84,8 @@
     "token": "令牌",
     "dns": "DNS",
     "zones": "区域",
-    "drift": "漂移"
+    "drift": "漂移",
+    "tunnels": "隧道"
   },
   "tabsLabel": "Cloudflare 分区",
   "fixPermissions": "修复权限",
@@ -364,6 +365,66 @@
       "300": "5 分钟",
       "3600": "1 小时",
       "86400": "1 天"
+    },
+    "stale": "此记录已在别处被修改。列表已重新加载，请检查后重试。",
+    "importLine": "第 {{line}} 行",
+    "checking": "正在检查将发生的变更",
+    "applyForced": "应用变更"
+  },
+  "tunnels": {
+    "loadError": "无法加载隧道",
+    "summary": "隧道：{{count}}",
+    "add": "添加隧道",
+    "empty": "还没有隧道",
+    "emptyBody": "创建一个隧道，无需开放端口即可发布服务。",
+    "createTitle": "创建隧道",
+    "createBody": "用此主机的名称命名。连接器命令会在创建后显示一次。",
+    "name": "名称",
+    "create": "创建",
+    "readOnly": "只读",
+    "connectors": "连接器：{{count}}",
+    "noHostnames": "还没有公开主机名。",
+    "cnameOk": "DNS 记录已就绪",
+    "cnameMissing": "缺少 DNS 记录",
+    "hostnamesBtn": "主机名",
+    "runBtn": "运行命令",
+    "hostnamesTitle": "公开主机名",
+    "hostname": "主机名 {{n}}",
+    "service": "服务 {{n}}",
+    "preset": "服务预设 {{n}}",
+    "custom": "自定义",
+    "removeRow": "移除主机名 {{n}}",
+    "addHostname": "添加主机名",
+    "autoCname": "自动创建 DNS 记录",
+    "apply": "应用",
+    "hostnamesSaved": "主机名已保存",
+    "openDnsRecord": "打开 DNS 记录（{{hostname}}）",
+    "deleteTitle": "删除隧道",
+    "deleteBody": "这会从 Cloudflare 移除 {{name}}，其主机名将失效。",
+    "deleteForce": "已连接时仍删除",
+    "cnamesRemoved": "将移除的 DNS 记录：{{count}}",
+    "deleteConfirm": "删除隧道",
+    "deleted": "隧道已删除",
+    "status": {
+      "healthy": "正常",
+      "degraded": "降级",
+      "down": "已断开",
+      "inactive": "未激活"
+    },
+    "op": {
+      "add": "添加",
+      "update": "修改",
+      "remove": "移除"
+    },
+    "run": {
+      "title": "运行 {{name}}",
+      "body": "在要提供该隧道的主机上运行以下任一命令。",
+      "shownOnce": "仅显示一次。令牌不会被保存，请现在复制。",
+      "docker": "Docker",
+      "systemd": "systemd",
+      "levelrail": "Levelrail",
+      "copy": "复制",
+      "done": "完成"
     }
   }
 }

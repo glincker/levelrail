@@ -84,7 +84,8 @@
     "token": "Token",
     "dns": "DNS",
     "zones": "Zones",
-    "drift": "Drift"
+    "drift": "Drift",
+    "tunnels": "Tunnels"
   },
   "tabsLabel": "Cloudflare sections",
   "fixPermissions": "Fix permissions",
@@ -364,6 +365,66 @@
       "300": "5 min",
       "3600": "1 hour",
       "86400": "1 day"
+    },
+    "stale": "This record changed elsewhere. The list was reloaded, review it and try again.",
+    "importLine": "Line {{line}}",
+    "checking": "Checking what will change",
+    "applyForced": "Apply change"
+  },
+  "tunnels": {
+    "loadError": "Could not load tunnels",
+    "summary": "Tunnels: {{count}}",
+    "add": "Add tunnel",
+    "empty": "No tunnels yet",
+    "emptyBody": "Create one to publish a service without opening any port.",
+    "createTitle": "Create tunnel",
+    "createBody": "Name it after this host. The connector command is shown once after creation.",
+    "name": "Name",
+    "create": "Create",
+    "readOnly": "Read-only",
+    "connectors": "Connectors: {{count}}",
+    "noHostnames": "No public hostnames yet.",
+    "cnameOk": "DNS record is in place",
+    "cnameMissing": "DNS record is missing",
+    "hostnamesBtn": "Hostnames",
+    "runBtn": "Run command",
+    "hostnamesTitle": "Public hostnames",
+    "hostname": "Hostname {{n}}",
+    "service": "Service {{n}}",
+    "preset": "Service preset {{n}}",
+    "custom": "Custom",
+    "removeRow": "Remove hostname {{n}}",
+    "addHostname": "Add hostname",
+    "autoCname": "Create DNS records automatically",
+    "apply": "Apply",
+    "hostnamesSaved": "Hostnames saved",
+    "openDnsRecord": "Open DNS records ({{hostname}})",
+    "deleteTitle": "Delete tunnel",
+    "deleteBody": "This removes {{name}} from Cloudflare. Its hostnames stop working.",
+    "deleteForce": "Delete while connected",
+    "cnamesRemoved": "DNS records removed: {{count}}",
+    "deleteConfirm": "Delete tunnel",
+    "deleted": "Tunnel deleted",
+    "status": {
+      "healthy": "Healthy",
+      "degraded": "Degraded",
+      "down": "Down",
+      "inactive": "Inactive"
+    },
+    "op": {
+      "add": "Add",
+      "update": "Change",
+      "remove": "Remove"
+    },
+    "run": {
+      "title": "Run {{name}}",
+      "body": "Run one of these on the host that should serve the tunnel.",
+      "shownOnce": "Shown once. The token is not stored, copy it now.",
+      "docker": "Docker",
+      "systemd": "systemd",
+      "levelrail": "Levelrail",
+      "copy": "Copy",
+      "done": "Done"
     }
   }
 }

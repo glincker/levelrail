@@ -73,12 +73,22 @@ describe('DnsTab', () => {
     expect(await screen.findByText('No Cloudflare zones found')).toBeTruthy()
   })
 
-  it('offers Edit anyway on 409 and retries forced through step-up', async () => {
+  it('offers Edit anyway on 409, previews the forced change, then applies through step-up', async () => {
     let forced = 0
     const calls = stub((url, init) => {
       if (init?.method !== 'PATCH') return undefined
       if (!url.includes('force=true')) {
         return json({ error: 'not_managed', message: 'not managed' }, 409)
+      }
+      const body = JSON.parse(init.body as string) as { dry_run?: boolean }
+      if (body.dry_run) {
+        return json({
+          plan: { create: [], update: [], delete: [] },
+          applied: false,
+          errors: [],
+          critical: true,
+          step_up: { required: true, reason: 'unmanaged record' },
+        })
       }
       forced += 1
       return forced === 1
@@ -89,10 +99,55 @@ describe('DnsTab', () => {
     fireEvent.click(await screen.findByLabelText('Edit www.example.com'))
     fireEvent.click(await screen.findByText('Save'))
     fireEvent.click(await screen.findByText('Edit anyway'))
+    fireEvent.click(await screen.findByText('Apply change'))
+    expect(await screen.findByText(/needs a fresh confirmation/)).toBeTruthy()
+    expect(calls.filter((c) => c.includes('force=true'))).toHaveLength(2)
+  })
+
+  it('sends modified_at on patch and reloads on stale', async () => {
+    const bodies: Record<string, unknown>[] = []
+    stub((_url, init) => {
+      if (init?.method !== 'PATCH') return undefined
+      bodies.push(JSON.parse(init.body as string) as Record<string, unknown>)
+      return json({ error: 'stale', message: 'changed elsewhere' }, 409)
+    })
+    renderWithQueryI18n(<DnsTab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByLabelText('Edit www.example.com'))
+    fireEvent.click(await screen.findByText('Save'))
+    await waitFor(() =>
+      expect(bodies[0]?.modified_at).toBe('2026-12-01T00:00:00Z'),
+    )
+    await waitFor(() => expect(screen.queryByText('Save')).toBeNull())
+  })
+
+  it('shows a conflict message inline', async () => {
+    stub((_url, init) =>
+      init?.method === 'PATCH'
+        ? json({ error: 'conflict', message: 'name already used' }, 409)
+        : undefined,
+    )
+    renderWithQueryI18n(<DnsTab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByLabelText('Edit www.example.com'))
+    fireEvent.click(await screen.findByText('Save'))
+    expect(await screen.findByText('name already used')).toBeTruthy()
+  })
+
+  it('renders the delete plan from a dry run before deleting', async () => {
+    const calls = stub((url, init) =>
+      init?.method === 'DELETE' && url.includes('dry_run=true')
+        ? json({
+            plan: { create: [], update: [], delete: [record()] },
+            applied: false,
+            errors: [],
+          })
+        : undefined,
+    )
+    renderWithQueryI18n(<DnsTab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByLabelText('Delete www.example.com'))
+    expect(await screen.findByText('203.0.113.10')).toBeTruthy()
     expect(
-      await screen.findByText('This change needs a fresh confirmation.'),
-    ).toBeTruthy()
-    expect(calls.filter((c) => c.includes('force=true'))).toHaveLength(1)
+      calls.some((c) => c.startsWith('DELETE') && c.includes('dry_run=true')),
+    ).toBe(true)
   })
 
   it('previews an import as a diff, then applies it', async () => {
@@ -131,7 +186,14 @@ describe('DnsTab', () => {
   it('shows the server message with its line for bad BIND input', async () => {
     stub((url) =>
       url.endsWith('/import')
-        ? json({ error: 'line 3: unknown record type' }, 400)
+        ? json(
+            {
+              error: 'invalid_zone_file',
+              message: 'line 3: unknown record type',
+              line: 3,
+            },
+            400,
+          )
         : undefined,
     )
     renderWithQueryI18n(<DnsTab hub={hub} canWrite />)
@@ -143,7 +205,7 @@ describe('DnsTab', () => {
       },
     )
     fireEvent.click(screen.getByText('Preview changes'))
-    expect(await screen.findByText(/line 3/)).toBeTruthy()
+    expect(await screen.findByText(/Line 3: unknown record type/)).toBeTruthy()
   })
 
   it('downloads an export as a file', async () => {

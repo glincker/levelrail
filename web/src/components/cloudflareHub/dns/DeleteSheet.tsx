@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,6 +13,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
 import {
+  dnsDryRun,
   isNotManaged,
   useDeleteDnsRecord,
   type DnsRecord,
@@ -32,6 +34,16 @@ export function DeleteSheet({
   const del = useDeleteDnsRecord()
   const [error, setError] = useState('')
   const [conflict, setConflict] = useState(false)
+  // The server returns the record it would delete; nothing is written.
+  const preview = useQuery({
+    queryKey: ['cloudflare', 'dns', zone, 'delete-preview', record.id],
+    queryFn: () => dnsDryRun({ zone, id: record.id, del: true }),
+    retry: false,
+    gcTime: 0,
+    staleTime: 0,
+  })
+  const notManaged = conflict || isNotManaged(preview.error)
+  const rows = preview.data?.plan.delete ?? []
   const stepUp = useHubStepUp('cloudflare', (e) =>
     setError(hubStepUpMessage(e, t)),
   )
@@ -56,13 +68,28 @@ export function DeleteSheet({
             {t('dnsEd.deleteBody', { name: record.name, zone: zoneName })}
           </SheetDescription>
         </SheetHeader>
-        <dl className="mx-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-muted p-3 font-mono text-xs">
-          <dt className="text-muted-foreground">{record.type}</dt>
-          <dd className="min-w-0 break-all">{record.name}</dd>
-          <dt className="text-muted-foreground">{t('dnsEd.colContent')}</dt>
-          <dd className="min-w-0 break-all">{record.content}</dd>
-        </dl>
-        {conflict ? (
+        {rows.map((r) => (
+          <dl
+            key={r.id}
+            className="mx-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-muted p-3 font-mono text-xs"
+          >
+            <dt className="text-muted-foreground">{r.type}</dt>
+            <dd className="min-w-0 break-all">{r.name}</dd>
+            <dt className="text-muted-foreground">{t('dnsEd.colContent')}</dt>
+            <dd className="min-w-0 break-all">{r.content}</dd>
+          </dl>
+        ))}
+        {preview.isPending ? (
+          <p className="mx-4 text-xs text-muted-foreground" aria-live="polite">
+            {t('dnsEd.checking')}
+          </p>
+        ) : null}
+        {preview.isError && !isNotManaged(preview.error) ? (
+          <p role="alert" className="mx-4 text-sm text-destructive">
+            {preview.error.message}
+          </p>
+        ) : null}
+        {notManaged ? (
           <div role="alert" className="mx-4 grid gap-1 text-sm">
             <p>{t('dnsEd.notManaged')}</p>
             <p className="text-xs text-muted-foreground">
@@ -82,12 +109,16 @@ export function DeleteSheet({
           <Button
             type="button"
             variant="destructive"
-            disabled={del.isPending}
+            disabled={
+              del.isPending ||
+              (preview.isPending && !notManaged) ||
+              (preview.isError && !notManaged)
+            }
             onClick={
-              conflict ? () => void stepUp.run(() => run(true)) : confirm
+              notManaged ? () => void stepUp.run(() => run(true)) : confirm
             }
           >
-            {conflict ? t('dnsEd.deleteAnyway') : t('dnsEd.deleteConfirm')}
+            {notManaged ? t('dnsEd.deleteAnyway') : t('dnsEd.deleteConfirm')}
           </Button>
         </SheetFooter>
         {stepUp.dialog}

@@ -84,7 +84,8 @@
     "token": "トークン",
     "dns": "DNS",
     "zones": "ゾーン",
-    "drift": "ドリフト"
+    "drift": "ドリフト",
+    "tunnels": "トンネル"
   },
   "tabsLabel": "Cloudflare のセクション",
   "fixPermissions": "権限を修正",
@@ -364,6 +365,66 @@
       "300": "5分",
       "3600": "1時間",
       "86400": "1日"
+    },
+    "stale": "このレコードは別の場所で変更されました。一覧を再読み込みしました。内容を確認してもう一度お試しください。",
+    "importLine": "{{line}} 行目",
+    "checking": "変更内容を確認中",
+    "applyForced": "変更を適用"
+  },
+  "tunnels": {
+    "loadError": "トンネルを読み込めませんでした",
+    "summary": "トンネル: {{count}}",
+    "add": "トンネルを追加",
+    "empty": "トンネルはまだありません",
+    "emptyBody": "ポートを開けずにサービスを公開するには、トンネルを作成します。",
+    "createTitle": "トンネルを作成",
+    "createBody": "このホストにちなんだ名前を付けます。コネクタのコマンドは作成後に一度だけ表示されます。",
+    "name": "名前",
+    "create": "作成",
+    "readOnly": "読み取り専用",
+    "connectors": "コネクタ: {{count}}",
+    "noHostnames": "公開ホスト名はまだありません。",
+    "cnameOk": "DNS レコードあり",
+    "cnameMissing": "DNS レコードなし",
+    "hostnamesBtn": "ホスト名",
+    "runBtn": "実行コマンド",
+    "hostnamesTitle": "公開ホスト名",
+    "hostname": "ホスト名 {{n}}",
+    "service": "サービス {{n}}",
+    "preset": "サービスのプリセット {{n}}",
+    "custom": "カスタム",
+    "removeRow": "ホスト名 {{n}} を削除",
+    "addHostname": "ホスト名を追加",
+    "autoCname": "DNS レコードを自動で作成",
+    "apply": "適用",
+    "hostnamesSaved": "ホスト名を保存しました",
+    "openDnsRecord": "DNS レコードを開く ({{hostname}})",
+    "deleteTitle": "トンネルを削除",
+    "deleteBody": "{{name}} を Cloudflare から削除します。ホスト名は使えなくなります。",
+    "deleteForce": "接続中でも削除",
+    "cnamesRemoved": "削除される DNS レコード: {{count}}",
+    "deleteConfirm": "トンネルを削除",
+    "deleted": "トンネルを削除しました",
+    "status": {
+      "healthy": "正常",
+      "degraded": "低下",
+      "down": "停止",
+      "inactive": "非アクティブ"
+    },
+    "op": {
+      "add": "追加",
+      "update": "変更",
+      "remove": "削除"
+    },
+    "run": {
+      "title": "{{name}} を実行",
+      "body": "トンネルを提供するホストで、次のいずれかを実行します。",
+      "shownOnce": "表示は一度だけです。トークンは保存されないため、今コピーしてください。",
+      "docker": "Docker",
+      "systemd": "systemd",
+      "levelrail": "Levelrail",
+      "copy": "コピー",
+      "done": "完了"
     }
   }
 }

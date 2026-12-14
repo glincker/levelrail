@@ -13,6 +13,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
+import { CfApiError } from '../../../queries/cloudflareApi'
 import {
   useImportDns,
   type DnsFormat,
@@ -40,9 +41,15 @@ export function ImportSheet({
     setPlan(null)
     setError('')
   }
-  // The 400 message for bad BIND input already names the line.
-  const fail = (e: unknown) =>
+  // Bad BIND input answers invalid_zone_file with the failing line.
+  const fail = (e: unknown) => {
+    if (e instanceof CfApiError && e.line !== undefined) {
+      const reason = e.message.replace(/^line \d+:\s*/i, '')
+      setError(`${t('dnsEd.importLine', { line: e.line })}: ${reason}`)
+      return
+    }
     setError(e instanceof Error ? e.message : String(e))
+  }
   const preview = () => {
     reset()
     imp.mutate(
@@ -69,7 +76,8 @@ export function ImportSheet({
         toast.add({ type: 'success', title: t('dnsEd.importApplied') })
         onClose()
       },
-      mode === 'replace' ? t('dnsEd.replaceReason') : undefined,
+      plan?.step_up?.reason ??
+        (mode === 'replace' ? t('dnsEd.replaceReason') : undefined),
     )
   }
   const onFile = (e: ChangeEvent<HTMLInputElement>) => {
