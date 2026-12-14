@@ -121,7 +121,7 @@ func (c *Console) do(ctx context.Context, method, path string, query url.Values,
 		sleep(w)
 		g.resume(until)
 	}
-	g.record(cfg, err)
+	g.record(ctx, cfg, err)
 	return info, err
 }
 

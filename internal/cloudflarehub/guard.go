@@ -177,10 +177,15 @@ func upstreamFailure(err error) bool {
 }
 
 // record feeds one outcome to the breaker; client errors prove the upstream is alive.
-func (g *guardState) record(cfg GuardConfig, err error) {
+// A call the caller cancelled says nothing about Cloudflare, so it only releases a probe.
+func (g *guardState) record(ctx context.Context, cfg GuardConfig, err error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if errors.Is(err, ErrCircuitOpen) {
+		return
+	}
+	if ctx.Err() != nil {
+		g.probing = false
 		return
 	}
 	if !upstreamFailure(err) {

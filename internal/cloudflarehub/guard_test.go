@@ -55,3 +55,17 @@ func TestGuardBreakerOpensAfterRepeatedFailures(t *testing.T) {
 		t.Fatalf("open breaker must refuse without calling upstream: %v calls %d->%d", err, before, calls.Load())
 	}
 }
+
+func TestGuardCancelledCallsDoNotOpenBreaker(t *testing.T) {
+	SetGuardConfig(GuardConfig{BreakerFailures: 2, BreakerCooldown: time.Minute})
+	t.Cleanup(func() { SetGuardConfig(GuardConfig{}) })
+	c := guardServer(t, func(w http.ResponseWriter, _ *http.Request) { _, _ = fmt.Fprint(w, `{"success":true,"result":{}}`) })
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	for range 3 {
+		_ = c.Do(ctx, http.MethodGet, "/zones/x", nil, nil, nil)
+	}
+	if err := c.Do(context.Background(), http.MethodGet, "/zones/x", nil, nil, nil); err != nil {
+		t.Fatalf("a request the caller cancelled must not count against Cloudflare: %v", err)
+	}
+}

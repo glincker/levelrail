@@ -188,7 +188,7 @@ func (c *Console) graphQL(ctx context.Context, query string, vars map[string]any
 	if err := g.admit(ctx, cfg, c.sleeper(ctx)); err != nil {
 		return err
 	}
-	defer func() { g.record(cfg, rerr) }()
+	defer func() { g.record(ctx, cfg, rerr) }()
 	b, err := json.Marshal(map[string]any{"query": query, "variables": vars})
 	if err != nil {
 		return fmt.Errorf("cloudflarehub: encode graphql request: %w", err)

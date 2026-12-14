@@ -29,8 +29,10 @@ const (
 	hubAPIBase         = "/api/v1/cloudflare"
 	defaultSectionSec  = 8
 	defaultStaleMaxSec = 3600
-	defaultSyncGapSec  = 30
-	hubKeySep          = "\x00"
+	// defaultBreakerCooldownSec mirrors the registry default for cloudflare.breaker_cooldown_secs.
+	defaultBreakerCooldownSec = 30
+	defaultSyncGapSec         = 30
+	hubKeySep                 = "\x00"
 )
 
 // hubLayerWithoutSettings lets unit tests exercise the layer on a router that has no runtime settings.
@@ -44,6 +46,8 @@ type hubLayerEntry struct {
 	fetched time.Time
 	kind    string
 	metaOK  bool
+	// degraded entries carry an unavailable source; they stay fresh only for the breaker cooldown.
+	degraded bool
 }
 
 // hubLayer is the shared read layer in front of every Cloudflare GET: per-key entries, singleflight refreshes and write invalidation.
@@ -205,8 +209,12 @@ func (rt *Router) hubRead(kind string, h http.HandlerFunc) http.HandlerFunc {
 		l := cloudflareHubLayer
 		e := l.get(key)
 		now := time.Now()
+		fresh := ttl
+		if e != nil && e.degraded {
+			fresh = min(ttl, time.Duration(rt.hubInt(ctx, runtimesettings.KeyCloudflareBreakerCooldownSecs, defaultBreakerCooldownSec))*time.Second)
+		}
 		switch {
-		case e != nil && now.Sub(e.fetched) < ttl:
+		case e != nil && now.Sub(e.fetched) < fresh:
 			hubServe(w, r, e, hubCacheHit, false)
 			return
 		case e != nil && now.Sub(e.fetched) < window:
@@ -239,7 +247,9 @@ func (l *hubLayer) refresh(r *http.Request, key, kind string, h http.HandlerFunc
 		h(rec, r.Clone(context.WithoutCancel(r.Context())))
 		// A partly failed answer replaces a good copy never, but is kept when nothing else is cached so the page does not refetch at once.
 		if !hubFailed(rec) && rec.status == http.StatusOK && rec.header.Get(hubNoStoreHeader) == "" && (!hubDegraded(rec) || l.get(key) == nil) {
-			l.put(key, newHubEntry(rec, kind), gen, maxEntries)
+			ne := newHubEntry(rec, kind)
+			ne.degraded = hubDegraded(rec)
+			l.put(key, ne, gen, maxEntries)
 		}
 		return rec, nil
 	})
