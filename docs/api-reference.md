@@ -3169,6 +3169,12 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/cloudflare/zones/{zone}/dns/{id} | AbilityRoot | handleDeleteCloudflareDNS |
 | GET | /api/v1/cloudflare/zones/{zone}/dns/export | AbilityRoot | handleExportCloudflareDNS |
 | POST | /api/v1/cloudflare/zones/{zone}/dns/import | AbilityRoot | handleImportCloudflareDNS |
+| GET | /api/v1/cloudflare/tunnels | AbilityRoot | handleListCloudflareTunnels |
+| POST | /api/v1/cloudflare/tunnels | AbilityRoot | handleCreateCloudflareTunnel |
+| GET | /api/v1/cloudflare/tunnels/{id}/run | AbilityRoot | handleGetCloudflareTunnelRun |
+| DELETE | /api/v1/cloudflare/tunnels/{id} | AbilityRoot | handleDeleteCloudflareTunnel |
+| PUT | /api/v1/cloudflare/tunnels/{id}/hostnames | AbilityRoot | handlePutCloudflareTunnelHostnames |
+| GET | /api/v1/cloudflare/tunnels/{id}/status | AbilityRoot | handleGetCloudflareTunnelStatus |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

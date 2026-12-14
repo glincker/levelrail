@@ -121,6 +121,10 @@ func TestCloudflareDNSEditorImportExport(t *testing.T) {
 	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"error":"not_managed"`) {
 		t.Fatalf("unmanaged patch %d: %s", rec.Code, rec.Body)
 	}
+	rec = doPolicy(t, rt, cookie, http.MethodPatch, dns+"/r3", `{"content":"2.2.2.7","modified_at":"2020-01-01T00:00:00Z"}`)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"error":"stale"`) {
+		t.Fatalf("stale patch %d: %s", rec.Code, rec.Body)
+	}
 	rec = doPolicy(t, rt, cookie, http.MethodPatch, dns+"/r3", `{"content":"2.2.2.9"}`)
 	if rec.Code != http.StatusOK || fake.recs[2]["content"] != "2.2.2.9" {
 		t.Fatalf("managed patch %d: %s", rec.Code, rec.Body)

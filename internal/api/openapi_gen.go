@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2940 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2946 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1652,6 +1652,12 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/cloudflare/roll", Ability: "AbilityRoot", Group: "Other", Handler: "handleRollCloudflareHub", Description: "Rolls the stored user token's value at Cloudflare and stores the new one; answers 409 when the token cannot roll."},
 	{Method: "GET", Path: "/api/v1/cloudflare/sync", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareSync", Description: "Returns the latest sync run of each kind and when anything last synced."},
 	{Method: "POST", Path: "/api/v1/cloudflare/sync", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartCloudflareSync", Description: "Starts an inventory sync of the given kinds (all when empty) and answers 202 with the run id."},
+	{Method: "GET", Path: "/api/v1/cloudflare/tunnels", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareTunnels", Description: "Lists the account tunnels with connectors, public hostnames and whether Levelrail created each."},
+	{Method: "POST", Path: "/api/v1/cloudflare/tunnels", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateCloudflareTunnel", Description: "Creates a tunnel and returns the connector start commands once; dry run returns the plan."},
+	{Method: "DELETE", Path: "/api/v1/cloudflare/tunnels/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteCloudflareTunnel", Description: "Deletes a tunnel and its Levelrail CNAMEs; answers 409 while a connector is up unless force=true, and needs step-up."},
+	{Method: "PUT", Path: "/api/v1/cloudflare/tunnels/{id}/hostnames", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutCloudflareTunnelHostnames", Description: "Replaces the public hostnames of a tunnel, with automatic proxied CNAMEs; dry run returns the diff."},
+	{Method: "GET", Path: "/api/v1/cloudflare/tunnels/{id}/run", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareTunnelRun", Description: "Returns the connector start commands again; needs step-up because they carry the token."},
+	{Method: "GET", Path: "/api/v1/cloudflare/tunnels/{id}/status", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareTunnelStatus", Description: "Returns the live tunnel status and its connectors."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareZones", Description: "Lists the zones the hub token sees with plan, status, nameservers and the main settings."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareZone", Description: "Returns one zone by id or by name."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}/dns", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareDNS", Description: "Lists every DNS record of a zone with its owner marker."},

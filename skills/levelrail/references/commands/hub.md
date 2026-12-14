@@ -16,7 +16,7 @@ Usage:
 
 ## levelrail-cli hub cloudflare
 
-Subcommands: connect, disconnect, dns, drift, inventory, protect, roll, scopes, status, sync, test, zones
+Subcommands: connect, disconnect, dns, drift, inventory, protect, roll, scopes, status, sync, test, tunnels, zones
 
 ```
 Usage:
@@ -28,6 +28,7 @@ Usage:
   levelrail-cli hub cloudflare disconnect                    delete the stored token
   levelrail-cli hub cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
   levelrail-cli hub cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export
+  levelrail-cli hub cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
   levelrail-cli hub cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
   levelrail-cli hub cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
 
@@ -86,6 +87,40 @@ All of these also work as "levelrail-cli hub hub cloudflare protect ...".
 
 Break glass: rollback works when the public hostname is locked out. Run it on the host against the local listener,
 for example --api-url http://127.0.0.1:8080 (or set LEVELRAIL_API_URL or APP_API_URL) with a root token.
+```
+
+## levelrail-cli hub cloudflare tunnels
+
+Subcommands: create, delete, hostnames, list, run, status
+
+```
+Usage:
+  levelrail-cli hub cloudflare tunnels list                                  tunnels with status, connectors and hostnames
+  levelrail-cli hub cloudflare tunnels create NAME [--dry-run]               create a tunnel and print its connector commands once
+  levelrail-cli hub cloudflare tunnels run ID --otp CODE                     print the connector commands again (they carry the token)
+  levelrail-cli hub cloudflare tunnels delete ID [--force] [--dry-run] --otp CODE   delete a tunnel and its Levelrail CNAMEs
+  levelrail-cli hub cloudflare tunnels hostnames set ID --route HOST=SERVICE [--route ...] [--no-cname] [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare tunnels status ID                             live status and connectors
+
+hostnames set replaces the whole route list: routes you leave out are removed (that needs --otp). Add a path as HOST/PATH=SERVICE.
+Only tunnels Levelrail created can be changed. Delete refuses while a connector is up unless --force.
+```
+
+## levelrail-cli hub cloudflare tunnels hostnames
+
+Subcommands: set
+
+```
+Usage:
+  levelrail-cli hub cloudflare tunnels list                                  tunnels with status, connectors and hostnames
+  levelrail-cli hub cloudflare tunnels create NAME [--dry-run]               create a tunnel and print its connector commands once
+  levelrail-cli hub cloudflare tunnels run ID --otp CODE                     print the connector commands again (they carry the token)
+  levelrail-cli hub cloudflare tunnels delete ID [--force] [--dry-run] --otp CODE   delete a tunnel and its Levelrail CNAMEs
+  levelrail-cli hub cloudflare tunnels hostnames set ID --route HOST=SERVICE [--route ...] [--no-cname] [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare tunnels status ID                             live status and connectors
+
+hostnames set replaces the whole route list: routes you leave out are removed (that needs --otp). Add a path as HOST/PATH=SERVICE.
+Only tunnels Levelrail created can be changed. Delete refuses while a connector is up unless --force.
 ```
 
 ## levelrail-cli hub cloudflare zones

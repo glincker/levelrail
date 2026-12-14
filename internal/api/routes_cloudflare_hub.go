@@ -17,6 +17,7 @@ func (rt *Router) registerCloudflareHubRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/cloudflare", rt.requireAbility(AbilityRoot, rt.handleDeleteCloudflareHub))
 	rt.registerCloudflareConsoleRoutes(mux)
 	rt.registerCloudflareDNSRoutes(mux)
+	rt.registerCloudflareTunnelRoutes(mux)
 	rt.registerCloudflareProtectRoutes(mux)
 	rt.registerProviderHubRoutes(mux)
 }

@@ -149,6 +149,8 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/cloudflare/protect/rollouts",
 	"GET /api/v1/cloudflare/zones/{zone}/dns",
 	"GET /api/v1/cloudflare/zones/{zone}/dns/export",
+	"GET /api/v1/cloudflare/tunnels",
+	"GET /api/v1/cloudflare/tunnels/{id}/status",
 	"GET /api/v1/backups/summary",
 	"GET /api/v1/control-plane/runbook",
 	"GET /api/v1/changelog",
