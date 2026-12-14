@@ -32,8 +32,9 @@ const HOST_RE = /^(?=.{3,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i
 
 export function AttachDialog({
   appId = '',
+  hostname: initialHostname = '',
   onClose,
-}: Readonly<{ appId?: string; onClose: () => void }>) {
+}: Readonly<{ appId?: string; hostname?: string; onClose: () => void }>) {
   const { t } = useTranslation('domainAttach')
   const { t: tHub } = useTranslation('cloudflareHub')
   const apps = useQuery(appListQueryOptions())
@@ -41,7 +42,7 @@ export function AttachDialog({
   const canDns = useCloudflareCan('cloudflare.dns.write')
   const canTunnel = useCloudflareCan('cloudflare.tunnels.write')
   const attach = useAttachDomain()
-  const [hostname, setHostname] = useState('')
+  const [hostname, setHostname] = useState(initialHostname)
   const [app, setApp] = useState(appId)
   const [target, setTarget] = useState<AttachTarget>('server_ip')
   const [custom, setCustom] = useState('')

@@ -27,7 +27,9 @@
     "open": "Open site",
     "attach": "Attach app",
     "sync": "Sync",
-    "hub": "Manage in Cloudflare hub"
+    "hub": "Manage in Cloudflare hub",
+    "more": "More actions",
+    "detach": "Detach"
   },
   "health": {
     "title": "Health checks",
@@ -39,7 +41,8 @@
     "drift": "DNS drift",
     "proxy": "Proxy",
     "days": "{{n}} days left",
-    "latency": "{{ms}} ms"
+    "latency": "{{ms}} ms",
+    "checking": "Checking"
   },
   "fix": {
     "cert_expired": "Renew certificate",
@@ -62,7 +65,6 @@
   },
   "dns": {
     "title": "DNS records",
-    "edit": "Open DNS editor",
     "empty": "No DNS records for this domain.",
     "type": "Type",
     "name": "Name",
@@ -70,14 +72,32 @@
     "flags": "Flags",
     "proxied": "Proxied",
     "drift": "Drift",
-    "managedBy": "Managed by {{by}}"
+    "managedBy": "Managed by {{by}}",
+    "search": "Search name or content",
+    "filter": "Record type",
+    "all": "All",
+    "other": "Other",
+    "noMatch": "No record matches this filter.",
+    "ttl": "TTL",
+    "auto": "Auto",
+    "proxy": "Proxy",
+    "dnsOnly": "DNS only",
+    "records": "{{count}} records",
+    "expand": "Show records for {{name}}",
+    "collapse": "Hide records for {{name}}",
+    "copy": "Copy {{value}}",
+    "copied": "Copied",
+    "editRow": "Edit {{name}}",
+    "deleteRow": "Delete {{name}}",
+    "actions": "Actions"
   },
   "cert": {
     "title": "Certificate",
     "issuer": "Issuer",
     "kind": "Kind",
     "expires": "Expires",
-    "autoRenew": "Auto renew"
+    "autoRenew": "Auto renew",
+    "validity": "Certificate validity"
   },
   "security": {
     "title": "Security",
@@ -96,7 +116,8 @@
   },
   "activity": {
     "title": "Recent activity",
-    "all": "All activity"
+    "all": "All activity",
+    "empty": "No recent activity for this domain."
   },
   "connect": {
     "title": "Connect this domain to Cloudflare",
@@ -104,5 +125,35 @@
     "step1": "Add the site in Cloudflare and copy the two nameservers it shows.",
     "step2": "Set those nameservers at your registrar.",
     "step3": "Connect a token in the hub so Levelrail can sync the zone."
+  },
+  "tabs": {
+    "label": "Domain sections",
+    "overview": "Overview",
+    "dns": "DNS records",
+    "activity": "Activity",
+    "settings": "Settings"
+  },
+  "attention": {
+    "title": "Needs attention ({{count}})"
+  },
+  "tunnel": {
+    "title": "Tunnel",
+    "name": "Name",
+    "status": "Status",
+    "route": "Route",
+    "healthy": "Healthy",
+    "unhealthy": "Unhealthy",
+    "open": "Open tunnels"
+  },
+  "zone": {
+    "title": "Nameservers and plan",
+    "status": "Zone status",
+    "plan": "Plan",
+    "nameserver": "Nameserver"
+  },
+  "settings": {
+    "title": "Attachment",
+    "attachBody": "Attach this domain to an app so Levelrail routes traffic and issues its certificate.",
+    "detachBody": "Detaching stops routing traffic to the app. DNS records stay in place."
   }
 }

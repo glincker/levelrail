@@ -27,7 +27,9 @@
     "open": "Ouvrir le site",
     "attach": "Associer une app",
     "sync": "Synchroniser",
-    "hub": "Gérer dans le hub Cloudflare"
+    "hub": "Gérer dans le hub Cloudflare",
+    "more": "Plus d'actions",
+    "detach": "Détacher"
   },
   "health": {
     "title": "Contrôles de santé",
@@ -39,7 +41,8 @@
     "drift": "Écart DNS",
     "proxy": "Proxy",
     "days": "{{n}} jours restants",
-    "latency": "{{ms}} ms"
+    "latency": "{{ms}} ms",
+    "checking": "Vérification"
   },
   "fix": {
     "cert_expired": "Renouveler le certificat",
@@ -62,7 +65,6 @@
   },
   "dns": {
     "title": "Enregistrements DNS",
-    "edit": "Ouvrir l'éditeur DNS",
     "empty": "Aucun enregistrement DNS pour ce domaine.",
     "type": "Type",
     "name": "Nom",
@@ -70,14 +72,32 @@
     "flags": "Indicateurs",
     "proxied": "Proxy",
     "drift": "Écart",
-    "managedBy": "Géré par {{by}}"
+    "managedBy": "Géré par {{by}}",
+    "search": "Rechercher un nom ou un contenu",
+    "filter": "Type d'enregistrement",
+    "all": "Tous",
+    "other": "Autres",
+    "noMatch": "Aucun enregistrement ne correspond.",
+    "ttl": "TTL",
+    "auto": "Auto",
+    "proxy": "Proxy",
+    "dnsOnly": "DNS uniquement",
+    "records": "{{count}} enregistrements",
+    "expand": "Afficher les enregistrements de {{name}}",
+    "collapse": "Masquer les enregistrements de {{name}}",
+    "copy": "Copier {{value}}",
+    "copied": "Copié",
+    "editRow": "Modifier {{name}}",
+    "deleteRow": "Supprimer {{name}}",
+    "actions": "Actions"
   },
   "cert": {
     "title": "Certificat",
     "issuer": "Émetteur",
     "kind": "Type",
     "expires": "Expire",
-    "autoRenew": "Renouvellement auto"
+    "autoRenew": "Renouvellement auto",
+    "validity": "Validité du certificat"
   },
   "security": {
     "title": "Sécurité",
@@ -96,7 +116,8 @@
   },
   "activity": {
     "title": "Activité récente",
-    "all": "Toute l'activité"
+    "all": "Toute l'activité",
+    "empty": "Aucune activité récente pour ce domaine."
   },
   "connect": {
     "title": "Connecter ce domaine à Cloudflare",
@@ -104,5 +125,35 @@
     "step1": "Ajoutez le site dans Cloudflare et copiez les deux serveurs de noms affichés.",
     "step2": "Définissez ces serveurs de noms chez votre registrar.",
     "step3": "Connectez un jeton dans le hub pour que Levelrail synchronise la zone."
+  },
+  "tabs": {
+    "label": "Sections du domaine",
+    "overview": "Aperçu",
+    "dns": "Enregistrements DNS",
+    "activity": "Activité",
+    "settings": "Paramètres"
+  },
+  "attention": {
+    "title": "À traiter ({{count}})"
+  },
+  "tunnel": {
+    "title": "Tunnel",
+    "name": "Nom",
+    "status": "État",
+    "route": "Route",
+    "healthy": "Sain",
+    "unhealthy": "Défaillant",
+    "open": "Ouvrir les tunnels"
+  },
+  "zone": {
+    "title": "Serveurs de noms et offre",
+    "status": "État de la zone",
+    "plan": "Offre",
+    "nameserver": "Serveur de noms"
+  },
+  "settings": {
+    "title": "Rattachement",
+    "attachBody": "Rattachez ce domaine à une app pour que Levelrail route le trafic et émette son certificat.",
+    "detachBody": "Le détachement arrête le routage vers l'app. Les enregistrements DNS restent en place."
   }
 }

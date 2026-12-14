@@ -27,7 +27,9 @@
     "open": "打开站点",
     "attach": "关联应用",
     "sync": "同步",
-    "hub": "在 Cloudflare 中心管理"
+    "hub": "在 Cloudflare 中心管理",
+    "more": "更多操作",
+    "detach": "分离"
   },
   "health": {
     "title": "健康检查",
@@ -39,7 +41,8 @@
     "drift": "DNS 偏差",
     "proxy": "代理",
     "days": "剩余 {{n}} 天",
-    "latency": "{{ms}} 毫秒"
+    "latency": "{{ms}} 毫秒",
+    "checking": "检查中"
   },
   "fix": {
     "cert_expired": "续签证书",
@@ -62,7 +65,6 @@
   },
   "dns": {
     "title": "DNS 记录",
-    "edit": "打开 DNS 编辑器",
     "empty": "此域名没有 DNS 记录。",
     "type": "类型",
     "name": "名称",
@@ -70,14 +72,32 @@
     "flags": "标记",
     "proxied": "代理",
     "drift": "偏差",
-    "managedBy": "由 {{by}} 管理"
+    "managedBy": "由 {{by}} 管理",
+    "search": "搜索名称或内容",
+    "filter": "记录类型",
+    "all": "全部",
+    "other": "其他",
+    "noMatch": "没有符合筛选的记录。",
+    "ttl": "TTL",
+    "auto": "自动",
+    "proxy": "代理",
+    "dnsOnly": "仅 DNS",
+    "records": "{{count}} 条记录",
+    "expand": "显示 {{name}} 的记录",
+    "collapse": "隐藏 {{name}} 的记录",
+    "copy": "复制 {{value}}",
+    "copied": "已复制",
+    "editRow": "编辑 {{name}}",
+    "deleteRow": "删除 {{name}}",
+    "actions": "操作"
   },
   "cert": {
     "title": "证书",
     "issuer": "颁发者",
     "kind": "类别",
     "expires": "到期",
-    "autoRenew": "自动续签"
+    "autoRenew": "自动续签",
+    "validity": "证书有效期"
   },
   "security": {
     "title": "安全",
@@ -96,7 +116,8 @@
   },
   "activity": {
     "title": "最近活动",
-    "all": "全部活动"
+    "all": "全部活动",
+    "empty": "此域名暂无最近活动。"
   },
   "connect": {
     "title": "将此域名连接到 Cloudflare",
@@ -104,5 +125,35 @@
     "step1": "在 Cloudflare 中添加站点，并复制显示的两个名称服务器。",
     "step2": "在你的注册商处设置这些名称服务器。",
     "step3": "在中心连接令牌，Levelrail 才能同步该区域。"
+  },
+  "tabs": {
+    "label": "域名分区",
+    "overview": "概览",
+    "dns": "DNS 记录",
+    "activity": "活动",
+    "settings": "设置"
+  },
+  "attention": {
+    "title": "需要处理 ({{count}})"
+  },
+  "tunnel": {
+    "title": "隧道",
+    "name": "名称",
+    "status": "状态",
+    "route": "路由",
+    "healthy": "正常",
+    "unhealthy": "异常",
+    "open": "打开隧道"
+  },
+  "zone": {
+    "title": "域名服务器与套餐",
+    "status": "区域状态",
+    "plan": "套餐",
+    "nameserver": "域名服务器"
+  },
+  "settings": {
+    "title": "关联",
+    "attachBody": "将此域名关联到应用，Levelrail 会路由流量并签发证书。",
+    "detachBody": "分离后将停止向应用路由流量，DNS 记录保持不变。"
   }
 }

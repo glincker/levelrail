@@ -27,7 +27,9 @@
     "open": "サイトを開く",
     "attach": "アプリを割り当て",
     "sync": "同期",
-    "hub": "Cloudflareハブで管理"
+    "hub": "Cloudflareハブで管理",
+    "more": "その他の操作",
+    "detach": "切り離す"
   },
   "health": {
     "title": "ヘルスチェック",
@@ -39,7 +41,8 @@
     "drift": "DNSのずれ",
     "proxy": "プロキシ",
     "days": "残り{{n}}日",
-    "latency": "{{ms}} ms"
+    "latency": "{{ms}} ms",
+    "checking": "確認中"
   },
   "fix": {
     "cert_expired": "証明書を更新",
@@ -62,7 +65,6 @@
   },
   "dns": {
     "title": "DNSレコード",
-    "edit": "DNSエディタを開く",
     "empty": "このドメインにDNSレコードはありません。",
     "type": "タイプ",
     "name": "名前",
@@ -70,14 +72,32 @@
     "flags": "フラグ",
     "proxied": "プロキシ",
     "drift": "ずれ",
-    "managedBy": "管理元 {{by}}"
+    "managedBy": "管理元 {{by}}",
+    "search": "名前または内容を検索",
+    "filter": "レコードの種類",
+    "all": "すべて",
+    "other": "その他",
+    "noMatch": "条件に一致するレコードはありません。",
+    "ttl": "TTL",
+    "auto": "自動",
+    "proxy": "プロキシ",
+    "dnsOnly": "DNS のみ",
+    "records": "{{count}} 件",
+    "expand": "{{name}} のレコードを表示",
+    "collapse": "{{name}} のレコードを隠す",
+    "copy": "{{value}} をコピー",
+    "copied": "コピーしました",
+    "editRow": "{{name}} を編集",
+    "deleteRow": "{{name}} を削除",
+    "actions": "操作"
   },
   "cert": {
     "title": "証明書",
     "issuer": "発行者",
     "kind": "種類",
     "expires": "有効期限",
-    "autoRenew": "自動更新"
+    "autoRenew": "自動更新",
+    "validity": "証明書の有効期間"
   },
   "security": {
     "title": "セキュリティ",
@@ -96,7 +116,8 @@
   },
   "activity": {
     "title": "最近のアクティビティ",
-    "all": "すべてのアクティビティ"
+    "all": "すべてのアクティビティ",
+    "empty": "このドメインの最近のアクティビティはありません。"
   },
   "connect": {
     "title": "このドメインをCloudflareに接続",
@@ -104,5 +125,35 @@
     "step1": "Cloudflareでサイトを追加し、表示される2つのネームサーバーをコピーします。",
     "step2": "レジストラでそのネームサーバーを設定します。",
     "step3": "ハブでトークンを接続すると、Levelrailがゾーンを同期できます。"
+  },
+  "tabs": {
+    "label": "ドメインのセクション",
+    "overview": "概要",
+    "dns": "DNS レコード",
+    "activity": "アクティビティ",
+    "settings": "設定"
+  },
+  "attention": {
+    "title": "要対応 ({{count}})"
+  },
+  "tunnel": {
+    "title": "トンネル",
+    "name": "名前",
+    "status": "状態",
+    "route": "ルート",
+    "healthy": "正常",
+    "unhealthy": "異常",
+    "open": "トンネルを開く"
+  },
+  "zone": {
+    "title": "ネームサーバーとプラン",
+    "status": "ゾーンの状態",
+    "plan": "プラン",
+    "nameserver": "ネームサーバー"
+  },
+  "settings": {
+    "title": "アタッチ",
+    "attachBody": "このドメインをアプリにアタッチすると、Levelrail がトラフィックを振り分け、証明書を発行します。",
+    "detachBody": "切り離すとアプリへのルーティングが止まります。DNS レコードはそのまま残ります。"
   }
 }

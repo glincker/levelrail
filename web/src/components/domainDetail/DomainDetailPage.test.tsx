@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -15,8 +15,19 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('../cloudflareHub/zonePicker/ZoneFavicon', () => ({
   ZoneFavicon: () => null,
 }))
-vi.mock('../cloudflareSource/CloudflareBadge', () => ({
-  CloudflareBadge: () => null,
+vi.mock('../cloudflareHub/tabs/SecurityTab', () => ({
+  SecurityForm: () => <p>security-form-stub</p>,
+}))
+vi.mock('../cloudflareHub/dns/RecordSheet', () => ({ RecordSheet: () => null }))
+vi.mock('../cloudflareHub/dns/DeleteSheet', () => ({ DeleteSheet: () => null }))
+vi.mock('../../queries/cloudflareSecurity', () => ({
+  useZoneSecurity: () => ({ data: undefined }),
+}))
+vi.mock('../../queries/cloudflareGrants', () => ({
+  useCloudflareCan: () => false,
+}))
+vi.mock('../../queries/cloudflareDnsEditor', () => ({
+  useDnsRecords: () => ({ data: { items: [] } }),
 }))
 vi.mock('../domainAttach/DomainAttachActions', () => ({
   DomainAttachButton: () => null,
@@ -63,7 +74,7 @@ function base(over: Partial<DomainDetail> = {}): DomainDetail {
   }
 }
 
-function mount(payload: unknown, status = 200) {
+function mount(payload: unknown, status = 200, tab?: 'dns') {
   vi.stubGlobal(
     'fetch',
     vi.fn(() =>
@@ -74,7 +85,7 @@ function mount(payload: unknown, status = 200) {
   return render(
     <QueryClientProvider client={qc}>
       <I18nextProvider i18n={i18n}>
-        <DomainDetailPage hostname="shop.example.com" />
+        <DomainDetailPage hostname="shop.example.com" tab={tab} />
       </I18nextProvider>
     </QueryClientProvider>,
   )
@@ -97,7 +108,43 @@ describe('DomainDetailPage', () => {
     expect(screen.queryByText('DNS records')).toBeNull()
     expect(screen.queryByText('Security')).toBeNull()
     expect(screen.queryByText('Zone traffic')).toBeNull()
-    expect(screen.getByText('Routing')).toBeTruthy()
+    expect(await screen.findByText('Routing')).toBeTruthy()
+    expect(screen.queryByText(/Needs attention/)).toBeNull()
+  })
+
+  it('lists failing checks in a needs attention card', async () => {
+    mount(
+      base({
+        checks: [{ id: 'dns_drift', status: 'warn', message: 'DNS drifted' }],
+      }),
+    )
+    await screen.findByText('Needs attention (1)')
+    expect(screen.getByText('DNS drifted')).toBeTruthy()
+  })
+
+  it('folds repeated DNS names into one expandable group', async () => {
+    const rec = (id: string, content: string) => ({
+      id,
+      type: 'TXT',
+      name: '_vercel.example.com',
+      content,
+      source: 'cloudflare',
+      managed_by: 'cloudflare',
+      proxied: false,
+      ttl: 1,
+      drift: false,
+    })
+    mount(
+      base({
+        dns: { records: [rec('1', 'one'), rec('2', 'two'), rec('3', 'three')] },
+      }),
+      200,
+      'dns',
+    )
+    await screen.findByText('3 records')
+    expect(screen.queryByText('two')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Show records for/ }))
+    expect(screen.getByText('two')).toBeTruthy()
   })
 
   it('renders present sections', async () => {
@@ -111,8 +158,8 @@ describe('DomainDetailPage', () => {
         },
       }),
     )
-    await screen.findByText('Security')
-    expect(screen.getByText('Minimum TLS')).toBeTruthy()
+    await screen.findByText('Minimum TLS')
+    expect(screen.getByRole('heading', { name: 'Security' })).toBeTruthy()
   })
 
   it('retries a pending 404 instead of showing not found', async () => {

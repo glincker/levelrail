@@ -3,7 +3,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { DomainManagedByStackBanner } from '../../components/stacks/ManagedByStackNotice'
 import { StuckPanel } from '../../components/StuckPanel'
 import { DomainPolicyPage } from '../../components/domain/DomainPolicyPage'
-import { validateDomainSearch } from '../../components/domain/domainSearch'
+import { DOMAIN_TABS } from '../../components/domain/domainTabs'
+import {
+  DETAIL_TABS,
+  validateDomainSearch,
+} from '../../components/domain/domainSearch'
 import { domainPoliciesQueryOptions } from '../../queries/domainPolicies'
 import { domainDetailQueryOptions } from '../../queries/domainDetail'
 
@@ -33,10 +37,18 @@ function DomainRoute() {
   const { domain } = Route.useParams()
   const { app, tab, fix } = Route.useSearch()
   const navigate = Route.useNavigate()
+  const detailTab = DETAIL_TABS.find((x) => x === tab)
+  const policyTab = DOMAIN_TABS.find((x) => x === tab)
   if (!app) {
     return (
       <Suspense fallback={null}>
-        <DomainDetailPage hostname={domain} />
+        <DomainDetailPage
+          hostname={domain}
+          tab={detailTab}
+          onTab={(next) => {
+            void navigate({ search: { app: '', tab: next }, replace: true })
+          }}
+        />
       </Suspense>
     )
   }
@@ -47,7 +59,7 @@ function DomainRoute() {
       <DomainPolicyPage
         app={app}
         domain={domain}
-        tab={tab ?? 'overview'}
+        tab={policyTab ?? 'overview'}
         fix={fix}
         onTab={(next) => {
           void navigate({ search: { app, tab: next }, replace: true })

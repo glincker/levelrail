@@ -130,7 +130,7 @@ function Toggle({
   )
 }
 
-function SecurityForm({
+export function SecurityForm({
   data,
   zoneId,
   zoneName,
