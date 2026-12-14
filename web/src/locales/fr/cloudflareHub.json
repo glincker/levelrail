@@ -972,8 +972,10 @@
     "err": {
       "alreadyActive": "Ce déploiement est déjà celui en ligne.",
       "gone": "Ce déploiement n'existe plus. Actualisez la liste.",
-      "server": "Cloudflare n'a pas pu terminer l'opération. Réessayez dans un instant."
-    }
+      "server": "Cloudflare n'a pas pu terminer l'opération. Réessayez dans un instant.",
+      "notProduction": "Ce déploiement de prévisualisation ne peut pas être restauré, seuls ceux de production le peuvent."
+    },
+    "previewNoRollback": "Seuls les déploiements de production peuvent être restaurés."
   },
   "cache": {
     "zone": "Zone",

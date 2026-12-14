@@ -972,8 +972,10 @@
     "err": {
       "alreadyActive": "该部署已经是当前线上版本。",
       "gone": "该部署已不存在，请刷新列表。",
-      "server": "Cloudflare 未能完成此操作，请稍后再试。"
-    }
+      "server": "Cloudflare 未能完成此操作，请稍后再试。",
+      "notProduction": "无法回滚此预览部署,只能回滚生产部署。"
+    },
+    "previewNoRollback": "只能回滚生产部署。"
   },
   "cache": {
     "zone": "区域",

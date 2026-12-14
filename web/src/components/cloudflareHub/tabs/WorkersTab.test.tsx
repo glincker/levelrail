@@ -140,7 +140,7 @@ describe('WorkersTab', () => {
     expect(screen.getByText('edge.example.com')).toBeTruthy()
     expect(screen.getByText('docs')).toBeTruthy()
     expect(screen.getByText('Success')).toBeTruthy()
-    expect(screen.getByText(/may be incomplete/)).toBeTruthy()
+    expect(screen.getAllByText(/may be incomplete/)).toHaveLength(2)
   })
 
   it('shows a quiet no-access line on missing_grant', async () => {
@@ -219,5 +219,56 @@ describe('WorkersTab', () => {
     await openWorker()
     fireEvent.click(screen.getByRole('button', { name: 'Roll back' }))
     expect(await screen.findByText(/no longer exists/)).toBeTruthy()
+  })
+
+  it('notes each section from the split sources', async () => {
+    stub(() => undefined, {
+      ...list('unavailable'),
+      sources: { cloudflare: 'unavailable', workers: 'ok', pages: 'forbidden' },
+    })
+    renderWithQueryI18n(<WorkersTab hub={hub} canWrite />)
+    expect(
+      await screen.findByText(
+        'The Cloudflare token cannot read Workers and Pages.',
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByText(/may be incomplete/)).toBeNull()
+  })
+
+  it('shows a plain 400 and the missing grant on rollback', async () => {
+    stub((url) =>
+      url.includes('/rollback')
+        ? json({ error: 'Authentication error' }, 400)
+        : undefined,
+    )
+    await openWorker()
+    fireEvent.click(screen.getByRole('button', { name: 'Roll back' }))
+    expect(await screen.findByText('Authentication error')).toBeTruthy()
+  })
+
+  it('shows not_production inline', async () => {
+    stub((url) =>
+      url.includes('/rollback')
+        ? json({ error: 'not_production', message: 'x' }, 409)
+        : undefined,
+    )
+    await openWorker()
+    fireEvent.click(screen.getByRole('button', { name: 'Roll back' }))
+    expect(
+      await screen.findByText(
+        'That preview deployment cannot be rolled back, only production ones can.',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('disables Roll back on Pages preview rows', async () => {
+    stub(() => undefined)
+    renderWithQueryI18n(<WorkersTab hub={hub} canWrite />)
+    fireEvent.click(
+      (await screen.findAllByText('Deployments'))[1] as HTMLElement,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Preview' }))
+    const btn = await screen.findByRole('button', { name: 'Roll back' })
+    expect((btn as HTMLButtonElement).disabled).toBe(true)
   })
 })

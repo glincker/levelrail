@@ -57,7 +57,12 @@ export interface PagesProject {
 export interface WorkersList {
   workers: Worker[]
   pages: PagesProject[]
-  sources: { cloudflare: WorkersSource }
+  // workers and pages split the old single verdict; cloudflare is ok only when both are.
+  sources: {
+    cloudflare: WorkersSource
+    workers?: WorkersSource
+    pages?: WorkersSource
+  }
 }
 
 // Workers rows carry author and message, Pages rows carry branch and commit.
@@ -101,6 +106,7 @@ const one = (kind: DeployKind, name: string) =>
 
 export const isWorkersUnavailable = isCfUnavailable
 export const isMissingGrant = (e: unknown) => hasCode(e, 'missing_grant')
+export const isNotProduction = (e: unknown) => hasCode(e, 'not_production')
 export const isAlreadyActive = (e: unknown) => hasCode(e, 'already_active')
 export const isDeploymentGone = (e: unknown) =>
   hasCode(e, 'deployment_not_found')

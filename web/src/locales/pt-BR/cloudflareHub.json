@@ -972,8 +972,10 @@
     "err": {
       "alreadyActive": "Essa implantação já é a ativa.",
       "gone": "Essa implantação não existe mais. Atualize a lista.",
-      "server": "O Cloudflare não conseguiu concluir. Tente de novo em instantes."
-    }
+      "server": "O Cloudflare não conseguiu concluir. Tente de novo em instantes.",
+      "notProduction": "Este deploy de prévia não pode ser revertido, apenas os de produção."
+    },
+    "previewNoRollback": "Apenas deploys de produção podem ser revertidos."
   },
   "cache": {
     "zone": "Zona",

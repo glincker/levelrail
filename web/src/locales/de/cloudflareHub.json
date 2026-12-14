@@ -972,8 +972,10 @@
     "err": {
       "alreadyActive": "Dieses Deployment ist bereits das aktive.",
       "gone": "Dieses Deployment gibt es nicht mehr. Lade die Liste neu.",
-      "server": "Cloudflare konnte das nicht abschließen. Versuche es gleich noch einmal."
-    }
+      "server": "Cloudflare konnte das nicht abschließen. Versuche es gleich noch einmal.",
+      "notProduction": "Dieses Preview-Deployment kann nicht zurückgerollt werden, nur Produktions-Deployments."
+    },
+    "previewNoRollback": "Nur Produktions-Deployments können zurückgerollt werden."
   },
   "cache": {
     "zone": "Zone",

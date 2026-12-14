@@ -972,8 +972,10 @@
     "err": {
       "alreadyActive": "That deployment is already the live one.",
       "gone": "That deployment no longer exists. Refresh the list.",
-      "server": "Cloudflare could not complete this. Try again in a moment."
-    }
+      "server": "Cloudflare could not complete this. Try again in a moment.",
+      "notProduction": "That preview deployment cannot be rolled back, only production ones can."
+    },
+    "previewNoRollback": "Only production deployments can be rolled back."
   },
   "cache": {
     "zone": "Zone",

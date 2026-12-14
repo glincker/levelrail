@@ -61,23 +61,24 @@ export default function WorkersTab({ canWrite }: CloudflareTabProps) {
     )
   }
   const { workers, pages, sources } = data.data
-  const source = sources.cloudflare
+  const workersSource = sources.workers ?? sources.cloudflare
+  const pagesSource = sources.pages ?? sources.cloudflare
   const writable = canWrite && hasGrant
   const reason = canWrite ? t('workers.needsGrant') : t('workers.readOnly')
   return (
     <div className="grid gap-4">
-      {source === 'ok' ? null : (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t(SOURCE_KEY[source])}
-        </p>
-      )}
       <section aria-label={t('workers.workersTitle')} className="grid gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <BrandIcon name="cloudflare" className="size-4" />
           {t('workers.workersTitle')}
         </h2>
+        {workersSource === 'ok' ? null : (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t(SOURCE_KEY[workersSource])}
+          </p>
+        )}
         {workers.length === 0 ? (
-          source === 'ok' ? (
+          workersSource === 'ok' ? (
             <p className="text-sm text-muted-foreground">
               {t('workers.emptyWorkers')}
             </p>
@@ -99,8 +100,13 @@ export default function WorkersTab({ canWrite }: CloudflareTabProps) {
           <BrandIcon name="cloudflare" className="size-4" />
           {t('workers.pagesTitle')}
         </h2>
+        {pagesSource === 'ok' ? null : (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t(SOURCE_KEY[pagesSource])}
+          </p>
+        )}
         {pages.length === 0 ? (
-          source === 'ok' ? (
+          pagesSource === 'ok' ? (
             <p className="text-sm text-muted-foreground">
               {t('workers.emptyPages')}
             </p>

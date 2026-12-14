@@ -972,8 +972,10 @@
     "err": {
       "alreadyActive": "Ese despliegue ya es el activo.",
       "gone": "Ese despliegue ya no existe. Actualiza la lista.",
-      "server": "Cloudflare no pudo completarlo. Inténtalo de nuevo en un momento."
-    }
+      "server": "Cloudflare no pudo completarlo. Inténtalo de nuevo en un momento.",
+      "notProduction": "Este despliegue de vista previa no se puede revertir, solo los de producción."
+    },
+    "previewNoRollback": "Solo los despliegues de producción se pueden revertir."
   },
   "cache": {
     "zone": "Zona",

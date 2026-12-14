@@ -256,42 +256,50 @@ export function DeploymentsSheet({
                 aria-label={t('workers.deployments')}
                 className="grid gap-1.5"
               >
-                {rows.map((d) => (
-                  <li
-                    key={d.id}
-                    className="grid gap-1 rounded-lg bg-muted/40 px-3 py-2"
-                  >
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                      <span className="font-mono">{shortId(d.id)}</span>
-                      <time
-                        dateTime={d.created_at}
-                        title={formatAbsoluteTime(d.created_at)}
-                        className="text-muted-foreground"
-                      >
-                        {formatRelativeTime(d.created_at)}
-                      </time>
-                      <DeployStatus status={d.status} />
-                      {d.active ? (
-                        <Badge variant="success">{t('workers.active')}</Badge>
-                      ) : (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="ml-auto"
-                          disabled={!canWrite}
-                          onClick={() => setTarget(d)}
+                {rows.map((d) => {
+                  const previewRow = kind === 'pages' && env === 'preview'
+                  return (
+                    <li
+                      key={d.id}
+                      className="grid gap-1 rounded-lg bg-muted/40 px-3 py-2"
+                    >
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                        <span className="font-mono">{shortId(d.id)}</span>
+                        <time
+                          dateTime={d.created_at}
+                          title={formatAbsoluteTime(d.created_at)}
+                          className="text-muted-foreground"
                         >
-                          {t('workers.rollback')}
-                        </Button>
-                      )}
-                    </div>
-                    <p className="text-xs break-words text-muted-foreground">
-                      <span className="font-mono">{deploymentWho(d)}</span>{' '}
-                      {deploymentWhat(d)}
-                    </p>
-                  </li>
-                ))}
+                          {formatRelativeTime(d.created_at)}
+                        </time>
+                        <DeployStatus status={d.status} />
+                        {d.active ? (
+                          <Badge variant="success">{t('workers.active')}</Badge>
+                        ) : (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="ml-auto"
+                            disabled={!canWrite || previewRow}
+                            title={
+                              previewRow
+                                ? t('workers.previewNoRollback')
+                                : undefined
+                            }
+                            onClick={() => setTarget(d)}
+                          >
+                            {t('workers.rollback')}
+                          </Button>
+                        )}
+                      </div>
+                      <p className="text-xs break-words text-muted-foreground">
+                        <span className="font-mono">{deploymentWho(d)}</span>{' '}
+                        {deploymentWhat(d)}
+                      </p>
+                    </li>
+                  )
+                })}
               </ul>
             ) : null}
           </div>

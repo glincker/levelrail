@@ -3,6 +3,7 @@ import { hubStepUpMessage } from '../../../hooks/useHubStepUp'
 import {
   isAlreadyActive,
   isDeploymentGone,
+  isNotProduction,
   isServerError,
   type Deployment,
 } from '../../../queries/cloudflareWorkers'
@@ -42,6 +43,7 @@ export function workersErrorMessage(
   t: TFunction<'cloudflareHub'>,
 ): string {
   if (isAlreadyActive(e)) return t('workers.err.alreadyActive')
+  if (isNotProduction(e)) return t('workers.err.notProduction')
   if (isDeploymentGone(e)) return t('workers.err.gone')
   if (isServerError(e)) return t('workers.err.server')
   return hubStepUpMessage(e, t)
