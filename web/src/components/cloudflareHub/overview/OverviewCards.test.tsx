@@ -134,4 +134,10 @@ describe('OverviewCards', () => {
     await new Promise((r) => setTimeout(r, 30))
     expect(container.textContent).toBe('')
   })
+
+  it('shows the load error, not skeletons, when the body is missing fields', async () => {
+    stub(json({ activity: [] }))
+    renderWithQueryI18n(<OverviewCards onSelectTab={vi.fn()} />)
+    expect(await screen.findByRole('status')).toBeInTheDocument()
+  })
 })

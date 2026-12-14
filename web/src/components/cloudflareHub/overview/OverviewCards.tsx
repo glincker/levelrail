@@ -68,7 +68,8 @@ export function OverviewCards({
   const q = useCloudflareOverview(true)
   // Captured once so badges do not flicker between renders.
   const [now] = useState(() => Date.now())
-  if (q.isPending) {
+  // A pending query that is not fetching (paused or disabled) would show skeletons forever.
+  if (q.isPending && q.fetchStatus === 'fetching') {
     return (
       <div
         aria-hidden="true"
@@ -80,15 +81,16 @@ export function OverviewCards({
       </div>
     )
   }
-  if (q.isError) {
-    if (isCfUnavailable(q.error)) return null
+  const o = q.data
+  const malformed = !o?.health || !o.drift || !o.protect || !o.certs
+  if (q.isError || q.isPending || malformed) {
+    if (q.isError && isCfUnavailable(q.error)) return null
     return (
       <p role="status" className="text-xs text-muted-foreground">
         {t('overview.loadError')}
       </p>
     )
   }
-  const o = q.data
   const expires = o.health.token.expires_at ?? undefined
   const tokenState = expiryState(expires, now, o.certs.warn_days)
   const open = (id: string) => () => onSelectTab(id)

@@ -17,7 +17,8 @@ export function TokenGauge({
   const { t } = useTranslation('cloudflareHub')
   const exp = expiryState(check.expires_at, now)
   const known = meterSegments(check.not_before, check.expires_at, now)
-  const filled = known ?? (exp.state === 'none' ? METER_SEGMENTS : 0)
+  // An unknown start must not read as an empty, loading-looking gauge.
+  const filled = known ?? (exp.state === 'expired' ? 0 : METER_SEGMENTS)
   const label =
     exp.state === 'none'
       ? t('noExpiry')
