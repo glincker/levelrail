@@ -358,6 +358,7 @@ var DispatchedVerbs = []string{
 	"export",
 	"exposure",
 	"extend",
+	"extensions",
 	"failed",
 	"failure",
 	"failure-context",

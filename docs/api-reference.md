@@ -1233,6 +1233,9 @@ Endpoints for:
 | POST | /api/v1/databases/{name}/copies/{node}/promote | AbilityRoot | handlePromoteDatabaseReplica |
 | GET | /api/v1/databases/{name}/replica/status | AbilityRead | handleDatabaseReplicaStatus |
 | POST | /api/v1/databases/{name}/replica/run | AbilityRoot | handleRunDatabasePromotion |
+| GET | /api/v1/databases/{name}/extensions | AbilityRead | handleListDatabaseExtensions |
+| PUT | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleEnableDatabaseExtension |
+| DELETE | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleDisableDatabaseExtension |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

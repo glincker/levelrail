@@ -121,6 +121,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerTrafficRoutes(mux)
 	rt.registerDatabaseUpgradeRoutes(mux)
 	rt.registerDatabaseParamsRoutes(mux)
+	rt.registerDatabaseExtensionsRoutes(mux)
 	rt.registerTeamRoutes(mux)
 	rt.registerComposeRoutes(mux)
 	rt.registerCatalogRoutes(mux)

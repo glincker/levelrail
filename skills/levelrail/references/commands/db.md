@@ -73,6 +73,7 @@ Usage:
   levelrail-cli databases set-version <name> <version> [flags]  minor or patch image change, same data
   levelrail-cli databases major-upgrade <name> --version V [flags]  guarded Postgres major upgrade with rollback snapshot
   levelrail-cli databases major-upgrades <name> [flags]  list a database's major upgrade attempts
+  levelrail-cli databases extensions list|enable|disable <name> [ext] [flags]  PostgreSQL extensions (vector, postgis, pg_trgm)
   levelrail-cli databases major-upgrade-rollback <name> <id> [flags]  restore the pre-upgrade data
   levelrail-cli databases major-upgrade-discard <name> <id> [flags]  delete a rollback snapshot to free disk
   levelrail-cli databases upgrades [<name>] [flags]  available versions, security and end-of-life status, upgrade history
