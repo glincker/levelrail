@@ -1165,8 +1165,10 @@
     "done": "Done",
     "err": {
       "hubInUse": "The hub token is in use and cannot be deleted.",
-      "invalid": "That token request is not valid."
-    }
+      "invalid": "That token request is not valid.",
+      "invalidResource": "That resource is not valid. Use the whole account or a zone."
+    },
+    "copyToken": "Copy token"
   },
   "beta": "Beta",
   "registrar": {

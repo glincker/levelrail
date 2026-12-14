@@ -74,13 +74,14 @@ export function CreateTokenSheet({
     setBusy(true)
     try {
       const plan = await previewToken(body)
-      await stepUp.run(
+      await stepUp.settle(
         async () => {
           const res = await createToken(body)
           setSecret(res.token.value)
           await qc.invalidateQueries({ queryKey: [...tokensKey] })
         },
         plan.step_up?.required ? plan.step_up.reason : undefined,
+        plan.step_up?.required === true,
       )
     } catch (e) {
       setError(tokenErrorMessage(e, t))
@@ -211,7 +212,7 @@ export function CreateTokenSheet({
         ) : (
           <div className="grid gap-3 px-4 pb-4" role="status">
             <p className="text-sm font-medium">{t('tokens.secretWarning')}</p>
-            <CopyChip scope={secret} />
+            <CopyChip scope={secret} label={t('tokens.copyToken')} />
           </div>
         )}
         <SheetFooter className="flex-row justify-end">

@@ -1165,8 +1165,10 @@
     "done": "Terminé",
     "err": {
       "hubInUse": "Le jeton du hub est utilisé et ne peut pas être supprimé.",
-      "invalid": "Cette demande de jeton n'est pas valide."
-    }
+      "invalid": "Cette demande de jeton n'est pas valide.",
+      "invalidResource": "Cette ressource n'est pas valide. Choisissez le compte entier ou une zone."
+    },
+    "copyToken": "Copier le jeton"
   },
   "beta": "Bêta",
   "registrar": {

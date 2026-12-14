@@ -1165,8 +1165,10 @@
     "done": "Fertig",
     "err": {
       "hubInUse": "Das Hub-Token ist in Gebrauch und kann nicht gelöscht werden.",
-      "invalid": "Diese Token-Anfrage ist ungültig."
-    }
+      "invalid": "Diese Token-Anfrage ist ungültig.",
+      "invalidResource": "Diese Ressource ist ungültig. Wähle das ganze Konto oder eine Zone."
+    },
+    "copyToken": "Token kopieren"
   },
   "beta": "Beta",
   "registrar": {

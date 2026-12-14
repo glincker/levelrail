@@ -1165,8 +1165,10 @@
     "done": "Concluído",
     "err": {
       "hubInUse": "O token do hub está em uso e não pode ser excluído.",
-      "invalid": "Essa solicitação de token não é válida."
-    }
+      "invalid": "Essa solicitação de token não é válida.",
+      "invalidResource": "Esse recurso não é válido. Use a conta inteira ou uma zona."
+    },
+    "copyToken": "Copiar token"
   },
   "beta": "Beta",
   "registrar": {

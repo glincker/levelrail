@@ -1,9 +1,10 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { StepUpDialog } from '../components/env/StepUpDialog'
 import { ApiError } from '../lib/apiError'
 import { CfApiError } from '../queries/cloudflareApi'
+import { isStepUpRequired } from '../queries/envProtection'
 import { useStepUpGate } from './useStepUpGate'
 
 type Translate = TFunction<'cloudflareHub'>
@@ -42,13 +43,42 @@ export function useHubStepUp(
   const { t } = useTranslation('cloudflareHub')
   const [reason, setReason] = useState('')
   const gate = useStepUpGate(onError)
-  const { guard } = gate
+  const { guard, hold } = gate
   const run = useCallback(
     (action: () => Promise<void>, why = '') => {
       setReason(why)
       return guard({ action: 'hub_critical', app: provider }, action)
     },
     [guard, provider],
+  )
+  const waiting = useRef<(() => void) | null>(null)
+  const finish = useCallback(() => {
+    waiting.current?.()
+    waiting.current = null
+  }, [])
+  // Like run, but the promise settles only once the action ran or the dialog
+  // was cancelled, so callers can keep their busy flag up. upfront asks for
+  // the confirmation before the real request when the plan already needs it.
+  const settle = useCallback(
+    (action: () => Promise<void>, why = '', upfront = false) => {
+      setReason(why)
+      return new Promise<void>((resolve) => {
+        waiting.current = resolve
+        const wrapped = async () => {
+          try {
+            await action()
+            finish()
+          } catch (e) {
+            if (!isStepUpRequired(e)) finish()
+            throw e
+          }
+        }
+        const scope = { action: 'hub_critical', app: provider } as const
+        if (upfront) hold(scope, wrapped)
+        else void guard(scope, wrapped)
+      })
+    },
+    [guard, hold, provider, finish],
   )
   const dialog: ReactNode = (
     <StepUpDialog
@@ -61,10 +91,13 @@ export function useHubStepUp(
       onVerified={() => {
         void gate.onVerified()
       }}
-      onCancel={gate.cancel}
+      onCancel={() => {
+        gate.cancel()
+        finish()
+      }}
     />
   )
-  return { run, dialog }
+  return { run, settle, dialog }
 }
 
 // ref: a9bccdbd04d5

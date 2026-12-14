@@ -93,4 +93,20 @@ describe('RegistrarTab', () => {
     expect(puts.map((p) => p.body?.dry_run)).toEqual([true, false])
     expect(puts[1]?.body?.auto_renew).toBe(false)
   })
+
+  it('opens step-up before the real update when the plan requires it', async () => {
+    const calls = stub((url, init) =>
+      init?.method === 'PUT' && url.includes('/registrar/domains/')
+        ? json({
+            critical: true,
+            step_up: { required: true, reason: 'transfer lock' },
+          })
+        : undefined,
+    )
+    renderWithQueryI18n(<RegistrarTab hub={hub} canWrite />)
+    await screen.findByText('example.com')
+    fireEvent.click(screen.getByRole('switch', { name: 'Auto renew' }))
+    expect(await screen.findByText(/transfer lock/)).toBeTruthy()
+    expect(calls.filter((c) => c.m === 'PUT')).toHaveLength(1)
+  })
 })

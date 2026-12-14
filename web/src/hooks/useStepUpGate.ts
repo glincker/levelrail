@@ -27,6 +27,14 @@ export function useStepUpGate(onError: (error: unknown) => void) {
     [onError],
   )
 
+  // Opens the confirm dialog first, without sending the real request.
+  const hold = useCallback(
+    (scope: StepUpScope, run: () => Promise<void>, subject?: string) => {
+      setPending({ scope, run, subject })
+    },
+    [],
+  )
+
   const onVerified = useCallback(async () => {
     const request = pending
     setPending(null)
@@ -42,5 +50,5 @@ export function useStepUpGate(onError: (error: unknown) => void) {
     setPending(null)
   }, [])
 
-  return { guard, pending, onVerified, cancel }
+  return { guard, hold, pending, onVerified, cancel }
 }

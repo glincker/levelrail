@@ -102,9 +102,10 @@ export default function RegistrarTab({ canWrite }: CloudflareTabProps) {
         await update.mutateAsync({ name, patch })
         toast.add({ type: 'success', title: t('registrar.saved') })
       }
-      await stepUp.run(
+      await stepUp.settle(
         apply,
         plan?.step_up?.required ? plan.step_up.reason : undefined,
+        plan?.step_up?.required === true,
       )
     } catch (e) {
       setError(hubStepUpMessage(e, t))

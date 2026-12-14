@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { fixUrl, hubAction } from '@/lib/cloudflareHub'
 import { ApiError } from '../../lib/apiError'
-import { useIsRoot } from '../../hooks/useIsRoot'
+import { useGrantsMe } from '../../queries/cloudflareGrants'
 import {
   useCloudflareHub,
   useRecheckCloudflare,
@@ -92,7 +92,7 @@ export function CloudflareHubPage({
   initialFocus?: DnsFocus
 }) {
   const { t } = useTranslation('cloudflareHub')
-  const isRoot = useIsRoot()
+  const isRoot = useGrantsMe().data?.root === true
   const hub = useCloudflareHub()
   const health = findHub(useHubs().data, 'cloudflare')
   const [tab, setTab] = useState(initialTab ?? 'overview')

@@ -1165,8 +1165,10 @@
     "done": "完成",
     "err": {
       "hubInUse": "Hub 令牌正在使用，无法删除。",
-      "invalid": "该令牌请求无效。"
-    }
+      "invalid": "该令牌请求无效。",
+      "invalidResource": "该资源无效。请选择整个账户或某个区域。"
+    },
+    "copyToken": "复制令牌"
   },
   "beta": "测试版",
   "registrar": {

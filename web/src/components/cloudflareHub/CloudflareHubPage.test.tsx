@@ -10,7 +10,10 @@ import {
 import type { CloudflareHub } from '../../queries/cloudflareHub'
 import { CloudflareHubPage } from './CloudflareHubPage'
 
-vi.mock('../../hooks/useIsRoot', () => ({ useIsRoot: () => true }))
+vi.mock('../../queries/cloudflareGrants', async (orig) => ({
+  ...(await orig<typeof import('../../queries/cloudflareGrants')>()),
+  useGrantsMe: () => ({ data: { root: true } }),
+}))
 vi.mock('@tanstack/react-router', () => ({
   useRouter: () => null,
   useMatches: () => [],

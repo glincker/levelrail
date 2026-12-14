@@ -37,7 +37,7 @@ export interface CloudflareTab {
     | 'tabs.registrar'
   // Hidden, never a stub, until the tab can do something for this connection.
   available: (hub: CloudflareHub) => boolean
-  // Shown to root only, decided from the grants endpoint.
+  // Shown to root only, decided from the grants endpoint (useGrantsMe).
   rootOnly?: boolean
   beta?: boolean
   Component: LazyExoticComponent<ComponentType<CloudflareTabProps>>

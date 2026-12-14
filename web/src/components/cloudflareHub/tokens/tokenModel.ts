@@ -46,6 +46,7 @@ export function tokenErrorMessage(
 ): string {
   if (isHubTokenInUse(e)) return t('tokens.err.hubInUse')
   if (hasCode(e, 'invalid_token_request')) return t('tokens.err.invalid')
+  if (hasCode(e, 'invalid_resource')) return t('tokens.err.invalidResource')
   return hubStepUpMessage(e, t)
 }
 

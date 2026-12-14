@@ -1165,8 +1165,10 @@
     "done": "Listo",
     "err": {
       "hubInUse": "El token del hub está en uso y no se puede eliminar.",
-      "invalid": "Esa solicitud de token no es válida."
-    }
+      "invalid": "Esa solicitud de token no es válida.",
+      "invalidResource": "Ese recurso no es válido. Usa toda la cuenta o una zona."
+    },
+    "copyToken": "Copiar token"
   },
   "beta": "Beta",
   "registrar": {

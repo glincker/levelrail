@@ -125,4 +125,64 @@ describe('ManageTokens', () => {
       await screen.findByText('The hub token is in use and cannot be deleted.'),
     ).toBeTruthy()
   })
+
+  it('opens step-up before the real create and keeps Create disabled', async () => {
+    const calls = stub((url, init) => {
+      if (init?.method !== 'POST' || !url.endsWith('/cloudflare/tokens'))
+        return undefined
+      const body = JSON.parse(init.body as string) as { dry_run: boolean }
+      return body.dry_run
+        ? json({
+            critical: true,
+            step_up: { required: true, reason: 'wide scope' },
+          })
+        : json({ token: { id: 't9', value: 'secret-value-123' } })
+    })
+    renderWithQueryI18n(<ManageTokens perms={perms} accountId="a1" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'New token' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'DNS' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Whole account' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create token' }))
+    expect(await screen.findByText(/wide scope/)).toBeTruthy()
+    const posts = calls.filter((c) => c.m === 'POST')
+    expect(posts.map((p) => p.body?.dry_run)).toEqual([true])
+    const create = screen.getByRole('button', {
+      name: /Creating/,
+      hidden: true,
+    })
+    expect((create as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('uses a fixed label for the copy button, not the secret', async () => {
+    stub((url, init) => {
+      if (init?.method !== 'POST' || !url.endsWith('/cloudflare/tokens'))
+        return undefined
+      const body = JSON.parse(init.body as string) as { dry_run: boolean }
+      return body.dry_run
+        ? json({ critical: true, step_up: { required: false } })
+        : json({ token: { id: 't9', value: 'secret-value-123' } })
+    })
+    renderWithQueryI18n(<ManageTokens perms={perms} accountId="a1" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'New token' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'DNS' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Whole account' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create token' }))
+    expect(
+      await screen.findByRole('button', { name: 'Copy token' }),
+    ).toBeTruthy()
+  })
+
+  it('shows invalid_resource inline', async () => {
+    stub((url, init) =>
+      init?.method === 'POST' && url.endsWith('/cloudflare/tokens')
+        ? json({ error: 'bad', code: 'invalid_resource' }, 400)
+        : undefined,
+    )
+    renderWithQueryI18n(<ManageTokens perms={perms} accountId="a1" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'New token' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'DNS' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Whole account' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create token' }))
+    expect(await screen.findByText(/resource is not valid/)).toBeTruthy()
+  })
 })
