@@ -74,3 +74,13 @@ The MCP server exposes read-only `cost_explorer` and `cost_budgets` tools.
 - Cost is only as accurate as your prices and the measured usage, see [Usage and cost](/usage-and-cost).
 - A budget enforces on apps that exist when it is evaluated. An app added to a tag later is picked up on the next check.
 - The forecast assumes recent daily spend continues. It cannot see a planned deploy or a traffic event.
+
+## Cost anomaly alerts
+
+Levelrail compares each app's daily cost, and the total, to its median over the last 14 days. When today is at least 3 times that median and above a minimum amount, the `cost_anomaly` alert rule fires once per app per day and names the app that grew most. A series needs at least 3 earlier days before it is judged.
+
+```bash
+levelrail-cli costs anomalies --days 7
+```
+
+The multiplier, the minimum amount and the baseline days are the runtime settings `costs.anomaly_multiplier`, `costs.anomaly_min_amount` and `costs.anomaly_baseline_days`. They apply live, and a multiplier of 0 turns the check off. The API is `GET /api/v1/costs/anomalies?days=N`.

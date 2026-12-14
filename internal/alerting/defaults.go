@@ -112,6 +112,7 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 		{"node-cert-expiring", "Node certificate expiring", KindNodeCertExpiring, SeverityWarning},
 		{"backup-copy-behind", "Backup copy is behind", KindBackupCopyBehind, SeverityWarning},
 		{"backup-size-anomaly", "A backup is far smaller than usual", KindBackupSizeAnomaly, SeverityWarning},
+		{"cost-anomaly", "Daily cost far above the usual", KindCostAnomaly, SeverityWarning},
 		{"export-behind", "Export destination failing", KindExportBehind, SeverityWarning},
 		{"registry-refresh-failing", "Registry credential refresh failing", KindRegistryRefreshFailing, SeverityWarning},
 		{"log-archive-stale", "Log archive failing", KindLogArchiveStale, SeverityWarning},

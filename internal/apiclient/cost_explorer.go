@@ -119,3 +119,22 @@ func (c *Client) ExportCosts(ctx context.Context, q CostExploreQuery) (CostExpor
 	}
 	return getJSON[CostExport](ctx, c, path)
 }
+
+// CostAnomalies is GET /api/v1/costs/anomalies.
+type CostAnomalies struct {
+	Anomalies    []costbudget.Anomaly `json:"anomalies"`
+	Currency     string               `json:"currency"`
+	Multiplier   float64              `json:"multiplier"`
+	MinAmount    float64              `json:"min_amount"`
+	BaselineDays int                  `json:"baseline_days"`
+	Days         int                  `json:"days"`
+}
+
+// ListCostAnomalies calls GET /api/v1/costs/anomalies; days 0 uses the server default.
+func (c *Client) ListCostAnomalies(ctx context.Context, days int) (CostAnomalies, error) {
+	path := "/api/v1/costs/anomalies"
+	if days > 0 {
+		path += "?days=" + strconv.Itoa(days)
+	}
+	return getJSON[CostAnomalies](ctx, c, path)
+}

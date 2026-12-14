@@ -433,6 +433,7 @@ var Operations = map[string]Operation{
 	"handleCopyDatabaseData":                   {Method: "POST", Path: "/api/v1/imports/platform/databases/{name}/copy", HasBody: true, Stream: false},
 	"handleCordonNode":                         {Method: "POST", Path: "/api/v1/nodes/{id}/cordon", HasBody: true, Stream: false},
 	"handleCoreStatus":                         {Method: "GET", Path: "/api/v1/system/core", HasBody: false, Stream: false},
+	"handleCostAnomalies":                      {Method: "GET", Path: "/api/v1/costs/anomalies", HasBody: false, Stream: false},
 	"handleCostBudgetDryRun":                   {Method: "POST", Path: "/api/v1/costs/budgets/{id}/dry-run", HasBody: true, Stream: false},
 	"handleCostExplore":                        {Method: "GET", Path: "/api/v1/costs/explore", HasBody: false, Stream: false},
 	"handleCostExport":                         {Method: "GET", Path: "/api/v1/costs/export", HasBody: false, Stream: false},

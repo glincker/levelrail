@@ -252,6 +252,7 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetCertExpiryPolicy(certPolicy)
 	alertingEngine.SetVersionSkew(db, upgrade.DefaultFetchers(b.RepoSlug()))
 	alertingEngine.SetBudgets(apiRouter)
+	alertingEngine.SetCostAnomaly(apiRouter)
 	alertingEngine.SetLogRulePolicySource(func() alerting.LogRulePolicy {
 		l := apiRouter.RuntimeSettings().LogRuleLimits(context.Background())
 		return alerting.LogRulePolicy{EvalEvery: l.EvalEvery, MaxWindow: l.MaxWindow, MaxRows: l.MaxRows, Samples: l.Samples}

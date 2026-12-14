@@ -440,6 +440,9 @@ containers.changes_timeout_seconds
 containers.log_max_files
 containers.log_max_size_mb
 containers.restart_policy
+costs.anomaly_baseline_days
+costs.anomaly_min_amount
+costs.anomaly_multiplier
 cp_backup.automatic_retain
 cp_backup.interval
 cp_backup.min_free_mb

@@ -441,6 +441,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleCopyDatabaseData": Operation("POST", "/api/v1/imports/platform/databases/{name}/copy", True, False),
     "handleCordonNode": Operation("POST", "/api/v1/nodes/{id}/cordon", True, False),
     "handleCoreStatus": Operation("GET", "/api/v1/system/core", False, False),
+    "handleCostAnomalies": Operation("GET", "/api/v1/costs/anomalies", False, False),
     "handleCostBudgetDryRun": Operation("POST", "/api/v1/costs/budgets/{id}/dry-run", True, False),
     "handleCostExplore": Operation("GET", "/api/v1/costs/explore", False, False),
     "handleCostExport": Operation("GET", "/api/v1/costs/export", False, False),

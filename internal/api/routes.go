@@ -96,6 +96,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerAppCDNRoutes(mux)
 	rt.registerIngressEdgeRoutes(mux)
 	rt.registerCostExplorerRoutes(mux)
+	rt.registerCostAnomalyRoutes(mux)
 	rt.registerAutoscaleRoutes(mux)
 	rt.registerSizePresetRoutes(mux)
 	rt.registerPreviewRoutes(mux)

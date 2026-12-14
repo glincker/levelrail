@@ -114,6 +114,7 @@ var allowlist = []AllowEntry{
 	{"connections show", "read: shows one record from the API, secrets masked server side"},
 	{"config get-contexts", "read: lists saved profile names and URLs, no tokens"},
 	{"containers list", "read: lists records from the API"},
+	{"costs anomalies", "read: lists records from the API"},
 	{"costs budgets list", "read: lists records from the API"},
 	{"dashboards list", "read: lists records from the API"},
 	{"dashboards show", "read: shows one record from the API, secrets masked server side"},

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2870 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2871 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1677,6 +1677,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/control-plane/rehydrate/report", Ability: "AbilityRoot", Group: "Other", Handler: "handleRehydrateReport", Description: ""},
 	{Method: "POST", Path: "/api/v1/control-plane/rehydrate/run", Ability: "AbilityRoot", Group: "Other", Handler: "handleRehydrateRun", Description: ""},
 	{Method: "GET", Path: "/api/v1/control-plane/runbook", Ability: "AbilityRead", Group: "Other", Handler: "handleDRRunbook", Description: ""},
+	{Method: "GET", Path: "/api/v1/costs/anomalies", Ability: "AbilityRead", Group: "Other", Handler: "handleCostAnomalies", Description: "Apps whose daily cost is far above their trailing median, with the top driver."},
 	{Method: "GET", Path: "/api/v1/costs/app-caps", Ability: "AbilityRead", Group: "Other", Handler: "handleListSpendCaps", Description: ""},
 	{Method: "GET", Path: "/api/v1/costs/budgets", Ability: "AbilityRead", Group: "Other", Handler: "handleListCostBudgets", Description: ""},
 	{Method: "POST", Path: "/api/v1/costs/budgets", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateCostBudget", Description: ""},

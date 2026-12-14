@@ -980,6 +980,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CLOUD_SPEND_STALE_AFTER_HOURS` | [`cloud.spend.stale_after_hours`](/runtime-settings#observability) | `72` |
 | `APP_CLOUD_SSM_COMMAND_ALLOWLIST` | [`cloud.ssm.command_allowlist`](/runtime-settings#observability) | empty |
 | `APP_CLOUD_SSM_COMMAND_TIMEOUT_SECONDS` | [`cloud.ssm.command_timeout_seconds`](/runtime-settings#observability) | `60` |
+| `APP_COSTS_ANOMALY_BASELINE_DAYS` | [`costs.anomaly_baseline_days`](/runtime-settings#observability) | `14` |
+| `APP_COSTS_ANOMALY_MIN_AMOUNT` | [`costs.anomaly_min_amount`](/runtime-settings#observability) | `5` |
+| `APP_COSTS_ANOMALY_MULTIPLIER` | [`costs.anomaly_multiplier`](/runtime-settings#observability) | `3` |
 | `APP_DASHBOARD_IDLE_PAUSE_SECONDS` | [`dashboard.idle_pause_seconds`](/runtime-settings#observability) | `600` |
 | `APP_DASHBOARD_SLOW_LOAD_HINT_MS` | [`dashboard.slow_load_hint_ms`](/runtime-settings#observability) | `6000` |
 | `APP_DASHBOARD_STREAM_FALLBACK_SECONDS` | [`dashboard.stream_fallback_seconds`](/runtime-settings#observability) | `120` |

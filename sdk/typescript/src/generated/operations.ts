@@ -1170,6 +1170,7 @@ export const operations = {
   handleRehydrateReport: ["GET","/api/v1/control-plane/rehydrate/report",0,0],
   handleRehydrateRun: ["POST","/api/v1/control-plane/rehydrate/run",1,0],
   handleDRRunbook: ["GET","/api/v1/control-plane/runbook",0,0],
+  handleCostAnomalies: ["GET","/api/v1/costs/anomalies",0,0],
   handleListSpendCaps: ["GET","/api/v1/costs/app-caps",0,0],
   handleListCostBudgets: ["GET","/api/v1/costs/budgets",0,0],
   handleCreateCostBudget: ["POST","/api/v1/costs/budgets",1,0],

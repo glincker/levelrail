@@ -15,12 +15,14 @@ func costsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s costs explore [--by app|project|tag|node|kind] [--granularity daily|monthly] [--period mtd|30d|last_month] [--months N]
   %[1]s costs export [--by app|project|tag|node|kind] [--period mtd|30d|last_month] [--from DAY --to DAY] [--csv]
+  %[1]s costs anomalies [--days N]
   %[1]s costs budgets list
   %[1]s costs budgets create --name N --scope project|tag|app --value V --monthly AMOUNT [--thresholds 50,80,100] [--action none|throttle|pause] [--throttle-rps N]
   %[1]s costs budgets set BUDGET-ID [any create flag]
   %[1]s costs budgets delete BUDGET-ID
 
-Budgets alert at each threshold once a month through your budget_threshold
+Anomalies compare each app's daily cost to its median over the baseline days and
+name the app that grew most. Budgets alert at each threshold once a month through your budget_threshold
 alert rule. The optional action applies at 100%% to the apps in scope and is
 lifted when the budget is raised or the month rolls over.
 `, prog)
@@ -40,6 +42,8 @@ func runCosts(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runCostsExplore(prog, args[1:], stdout, stderr, lookupEnv)
 	case "export":
 		return runCostsExport(prog, args[1:], stdout, stderr, lookupEnv)
+	case "anomalies":
+		return runCostsAnomalies(prog, args[1:], stdout, stderr, lookupEnv)
 	case "budgets":
 		return runCostsBudgets(prog, args[1:], stdout, stderr, lookupEnv)
 	}
