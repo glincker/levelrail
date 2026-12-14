@@ -124,6 +124,7 @@ func (rt *Router) candidatesFrom(ctx context.Context, inv placementInventory) ([
 			return nil, err
 		}
 	}
+	maint := rt.nodeMaintenanceUntil(ctx)
 	out := make([]placement.Candidate, 0, len(inv.nodes))
 	for _, n := range inv.nodes {
 		load, requested := inv.counts[n.ID], inv.requested[n.ID]
@@ -136,7 +137,8 @@ func (rt *Router) candidatesFrom(ctx context.Context, inv placementInventory) ([
 		}
 		nodeLabels := withDomainLabels(labels[n.ID], n)
 		out = append(out, placement.Candidate{
-			ID: n.ID, Name: n.Name, Labels: nodeLabels, Schedulable: n.Schedulable && rt.nodeBlockReason(ctx, n.ID) == "",
+			MaintenanceUntil: maint[n.ID],
+			ID:               n.ID, Name: n.Name, Labels: nodeLabels, Schedulable: n.Schedulable && rt.nodeBlockReason(ctx, n.ID) == "",
 			Online: n.Status == store.NodeStatusOnline, RelayOnly: roles[n.ID] == store.NodeRoleClusterAgent, Load: load,
 			Capacity: rt.usableCapacity(ctx, n.ID), Requested: requested, Taints: toPlacementTaints(taints[n.ID]),
 			Unreachable: !rt.hasTrafficPath(ctx, n.ID),

@@ -33,6 +33,11 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/nodes/{id}/wake", rt.requireAbility(AbilityRoot, rt.idempotent(rt.handleWakeNode)))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/uncordon", rt.requireAbility(AbilityRoot, rt.handleUncordonNode))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/drain", rt.requireAbility(AbilityRoot, rt.handleDrainNode))
+	// Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon.
+	mux.HandleFunc("GET /api/v1/nodes/{id}/maintenance", rt.requireAbility(AbilityRead, rt.handleListNodeMaintenance))
+	mux.HandleFunc("POST /api/v1/nodes/{id}/maintenance", rt.requireAbility(AbilityRoot, rt.handleCreateNodeMaintenance))
+	mux.HandleFunc("DELETE /api/v1/nodes/{id}/maintenance/{window}", rt.requireAbility(AbilityRoot, rt.handleDeleteNodeMaintenance))
+	mux.HandleFunc("GET /api/v1/maintenance", rt.requireAbility(AbilityRead, rt.handleListAllMaintenance))
 	// Read, not root: rows are filtered by the caller's app and database policies; org tenants get 403.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/resources", rt.requireAbility(AbilityRead, rt.handleListNodeResources))
 	// Mesh status and key rotation, same AbilityRoot boundary: WireGuard

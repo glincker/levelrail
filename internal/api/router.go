@@ -89,6 +89,7 @@ import (
 	"github.com/glincker/levelrail/internal/imageupdate"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodeinsight"
+	"github.com/glincker/levelrail/internal/nodemaint"
 	"github.com/glincker/levelrail/internal/nodescale"
 	"github.com/glincker/levelrail/internal/reconcile/cloudflaretunnel"
 	"github.com/glincker/levelrail/internal/repolayout"
@@ -665,6 +666,7 @@ type Router struct {
 	eventWebhooks                EventWebhookService             // nil is valid: event webhook routes return 501
 	ups                          UPSController                   // nil is valid: the UPS routes report disabled
 	scheduledMaintenance         ScheduledMaintenanceStore       // nil is valid: scheduled maintenance routes return 501
+	nodeMaint                    *nodemaint.Manager              // nil is valid: node maintenance routes return 501
 	registryCredentials          RegistryCredentialStore         // always set, same "core Store interface" shape as backupTargets above
 	registryRefresher            RegistryTokenRefresher          // nil is valid: registry presets return 501
 	registryCredentialSecrets    RegistryCredentialSecretsSetter // nil is valid: POST /api/v1/registry-credentials returns 501, same shape as backupSecrets above

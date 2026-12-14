@@ -1440,6 +1440,9 @@ Endpoints for:
 | GET | /api/v1/nodes/{id}/reservations | AbilityRoot | handleListNodeReservations |
 | PUT | /api/v1/nodes/{id}/reservations/{purpose} | AbilityRoot | handleSetNodeReservation |
 | DELETE | /api/v1/nodes/{id}/reservations/{purpose} | AbilityRoot | handleClearNodeReservation |
+| GET | /api/v1/nodes/{id}/maintenance | AbilityRead | handleListNodeMaintenance |
+| POST | /api/v1/nodes/{id}/maintenance | AbilityRoot | handleCreateNodeMaintenance |
+| DELETE | /api/v1/nodes/{id}/maintenance/{window} | AbilityRoot | handleDeleteNodeMaintenance |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -3103,6 +3106,7 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/images/protected-tags | AbilityWrite | handleDeleteImageProtectedTag |
 | GET | /api/v1/costs/anomalies | AbilityRead | handleCostAnomalies |
 | GET | /api/v1/secrets/expiring | AbilityRoot | handleListExpiringSecrets |
+| GET | /api/v1/maintenance | AbilityRead | handleListAllMaintenance |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

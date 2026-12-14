@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2874 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2878 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1335,6 +1335,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/nodes/{id}/health", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeHealth", Description: "Health, cordon, drain, same AbilityRoot boundary as every other node route above."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/labels", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeLabels", Description: ""},
 	{Method: "PUT", Path: "/api/v1/nodes/{id}/labels", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSetNodeLabels", Description: ""},
+	{Method: "GET", Path: "/api/v1/nodes/{id}/maintenance", Ability: "AbilityRead", Group: "Nodes", Handler: "handleListNodeMaintenance", Description: "Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon."},
+	{Method: "POST", Path: "/api/v1/nodes/{id}/maintenance", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleCreateNodeMaintenance", Description: "Schedules a maintenance window on a node."},
+	{Method: "DELETE", Path: "/api/v1/nodes/{id}/maintenance/{window}", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleDeleteNodeMaintenance", Description: "Removes a node maintenance window and lifts what it set."},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/mesh/rejoin", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleRejoinNodeMesh", Description: ""},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/mesh/rotate-key", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleRotateNodeMeshKey", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/metrics", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleQueryNodeMetrics", Description: "Node-level metrics (sum of per-container samples for everything placed on this node, see handleQueryNodeMetrics's own doc comment for exactly what that does and doesn't mean): same AbilityRoot boundary and nil-telemetry 501 shape as every route above, and the same query-param contract as GET /apps/{name}/metrics above it."},
@@ -2030,6 +2033,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/mail/templates/{key}/versions", Ability: "AbilityRead", Group: "Other", Handler: "handleListMailTemplateVersions", Description: ""},
 	{Method: "POST", Path: "/api/v1/mail/templates/{key}/versions/{version}/restore", Ability: "AbilityRoot", Group: "Other", Handler: "handleRestoreMailTemplateVersion", Description: ""},
 	{Method: "GET", Path: "/api/v1/mail/tokens", Ability: "AbilityRead", Group: "Other", Handler: "handleListMailTokens", Description: ""},
+	{Method: "GET", Path: "/api/v1/maintenance", Ability: "AbilityRead", Group: "Other", Handler: "handleListAllMaintenance", Description: "Lists every open or upcoming node maintenance window."},
 	{Method: "GET", Path: "/api/v1/maintenance/domains", Ability: "AbilityRead", Group: "Other", Handler: "handleListFleetMaintenance", Description: ""},
 	{Method: "POST", Path: "/api/v1/maintenance/preview", Ability: "AbilityRead", Group: "Other", Handler: "handlePreviewMaintenance", Description: ""},
 	{Method: "GET", Path: "/api/v1/mcp/oauth/clients", Ability: "AbilityRoot", Group: "Other", Handler: "handleListMCPClients", Description: ""},

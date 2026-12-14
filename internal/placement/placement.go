@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 )
 
 // ErrNoEligibleNode is returned when no candidate passes every filter.
@@ -36,6 +37,8 @@ type Candidate struct {
 	Workloads []map[string]string
 	// Unreachable marks a node the control plane has no traffic path to, so it takes no new workload.
 	Unreachable bool
+	// MaintenanceUntil is the end of a maintenance window open now; zero means none.
+	MaintenanceUntil time.Time
 }
 
 // Selector is a set of key=value pairs a node's labels must all carry.
@@ -169,6 +172,12 @@ var Filters = []NamedFilter{
 	{"relay-only", func(c Candidate, _ Request) string {
 		if c.RelayOnly {
 			return "cluster agent node"
+		}
+		return ""
+	}},
+	{"maintenance", func(c Candidate, _ Request) string {
+		if !c.MaintenanceUntil.IsZero() {
+			return "maintenance window until " + c.MaintenanceUntil.UTC().Format(time.RFC3339)
 		}
 		return ""
 	}},

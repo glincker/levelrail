@@ -1609,6 +1609,8 @@ export function createResources(op: Bind) {
       cordonNode: op("handleCordonNode"),
       /** Create Node Join Token Requires `root`. POST /api/v1/nodes/join-tokens */
       createNodeJoinToken: op("handleCreateNodeJoinToken"),
+      /** Schedules a maintenance window on a node. Requires `root`. POST /api/v1/nodes/{id}/maintenance */
+      createNodeMaintenance: op("handleCreateNodeMaintenance"),
       /** Create Node Provision Requires `root`. POST /api/v1/nodes/provision */
       createNodeProvision: op("handleCreateNodeProvision"),
       /** Agent certificate lifecycle (node_cert.go, ADR 021). Requires `root`. POST /api/v1/nodes/{id}/reenroll-token */
@@ -1617,6 +1619,8 @@ export function createResources(op: Bind) {
       createSSHNodeProvision: op("handleCreateSSHNodeProvision"),
       /** Removes a node from the cluster. Requires `root`. DELETE /api/v1/nodes/{id} */
       deleteNode: op("handleDeleteNode"),
+      /** Removes a node maintenance window and lifts what it set. Requires `root`. DELETE /api/v1/nodes/{id}/maintenance/{window} */
+      deleteNodeMaintenance: op("handleDeleteNodeMaintenance"),
       /** Drain Node Requires `root`. POST /api/v1/nodes/{id}/drain */
       drainNode: op("handleDrainNode"),
       /** Failure Simulation Requires `root`. GET /api/v1/nodes/failure-simulation */
@@ -1655,6 +1659,8 @@ export function createResources(op: Bind) {
       listNodeDrains: op("handleListNodeDrains"),
       /** List Node Events Requires `root`. GET /api/v1/nodes/{id}/events */
       listNodeEvents: op("handleListNodeEvents"),
+      /** Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon. Requires `read`. GET /api/v1/nodes/{id}/maintenance */
+      listNodeMaintenance: op("handleListNodeMaintenance"),
       /** List Node Patch Runs Requires `root`. GET /api/v1/nodes/{id}/patch/runs */
       listNodePatchRuns: op("handleListNodePatchRuns"),
       /** Lists the CPU and memory a node keeps back from placement, by purpose. Requires `root`. GET /api/v1/nodes/{id}/reservations */
