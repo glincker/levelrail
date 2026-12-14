@@ -1129,6 +1129,8 @@ export const operations = {
   handleResolveCloudflareDrift: ["POST","/api/v1/cloudflare/drift/{kind}/{cf_id}",1,0],
   handleListCloudflareInventory: ["GET","/api/v1/cloudflare/inventory",0,0],
   handleCloudflareInventorySummary: ["GET","/api/v1/cloudflare/inventory/summary",0,0],
+  handleCloudflareProtectPlan: ["POST","/api/v1/cloudflare/protect/plan",1,0],
+  handleCloudflareProtectStatus: ["GET","/api/v1/cloudflare/protect/status",0,0],
   handleRecheckCloudflareHub: ["POST","/api/v1/cloudflare/recheck",1,0],
   handleRollCloudflareHub: ["POST","/api/v1/cloudflare/roll",1,0],
   handleGetCloudflareSync: ["GET","/api/v1/cloudflare/sync",0,0],

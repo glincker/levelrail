@@ -270,6 +270,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUNDLE_IMPORT_MAX_ENTRY_BYTES` | [`apps.bundle_import_max_entry_bytes`](/runtime-settings#networking) | `1048576` |
 | `APP_ASSETS_UPLOAD_MAX_BYTES` | [`assets.upload_max_bytes`](/runtime-settings#networking) | `1073741824` |
 | `APP_CLOUDFLARE_BULK_STEPUP_THRESHOLD` | [`cloudflare.bulk_stepup_threshold`](/runtime-settings#networking) | `25` |
+| `APP_CLOUDFLARE_PROTECT_CONFIRM_MINUTES` | [`cloudflare.protect_confirm_minutes`](/runtime-settings#networking) | `10` |
 | `APP_CLOUDFLARE_SYNC_INTERVAL` | [`cloudflare.sync_interval`](/runtime-settings#networking) | `15m` |
 | `APP_CT_WATCH_ENABLED` | [`ct_watch.enabled`](/runtime-settings#networking) | `false` |
 | `APP_CT_WATCH_INTERVAL` | [`ct_watch.interval`](/runtime-settings#networking) | `6h` |

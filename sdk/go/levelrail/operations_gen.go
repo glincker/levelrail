@@ -409,6 +409,8 @@ var Operations = map[string]Operation{
 	"handleCloudWatchLogGroups":                {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/cloudwatch/log-groups", HasBody: false, Stream: false},
 	"handleCloudWatchMetrics":                  {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/cloudwatch/metrics", HasBody: false, Stream: false},
 	"handleCloudflareInventorySummary":         {Method: "GET", Path: "/api/v1/cloudflare/inventory/summary", HasBody: false, Stream: false},
+	"handleCloudflareProtectPlan":              {Method: "POST", Path: "/api/v1/cloudflare/protect/plan", HasBody: true, Stream: false},
+	"handleCloudflareProtectStatus":            {Method: "GET", Path: "/api/v1/cloudflare/protect/status", HasBody: false, Stream: false},
 	"handleCloudflareTunnelLogs":               {Method: "GET", Path: "/api/v1/settings/cloudflare-tunnel/logs", HasBody: false, Stream: false},
 	"handleCompactDB":                          {Method: "POST", Path: "/api/v1/system/db-space/compact", HasBody: true, Stream: false},
 	"handleCompareBenchmarks":                  {Method: "GET", Path: "/api/v1/benchmarks/compare", HasBody: false, Stream: false},

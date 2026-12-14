@@ -231,6 +231,17 @@ type EnrollTrust interface {
 	Decide(ctx context.Context, f EnrollFacts) (TrustVerdict, error)
 }
 
+// PostureFinding is one detected exposure finding; Severity is info, warn or critical.
+type PostureFinding struct{ ID, Severity string }
+
+// PostureFacts are the findings a posture scorer weighs into one score.
+type PostureFacts struct{ Findings []PostureFinding }
+
+// PostureScorer turns findings into a 0 to 100 score where 100 is fully protected.
+type PostureScorer interface {
+	ScorePosture(ctx context.Context, f PostureFacts) (int, error)
+}
+
 // Deciders bundles every pluggable decision point; Source says who supplied it.
 // Deciders is part of the decider contract.
 type Deciders struct {
@@ -240,7 +251,9 @@ type Deciders struct {
 	Diagnosis DiagnosisEngine
 	Mobile    Mobile
 	Trust     EnrollTrust
-	Source    string
+	// Posture is optional; an unset member falls back to the built-in scorer.
+	Posture PostureScorer
+	Source  string
 }
 
 // ref: 38379d7cbbbf

@@ -27,6 +27,7 @@ Usage:
   levelrail-cli hub cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   levelrail-cli hub cloudflare disconnect                    delete the stored token
   levelrail-cli hub cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
+  levelrail-cli hub cloudflare protect status|plan           exposure, posture score and a read-only plan to put the dashboard or an app behind a tunnel and Access
   levelrail-cli hub cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
 
 Roll needs a user token with API Tokens Write; otherwise create a new token and run connect (Replace).

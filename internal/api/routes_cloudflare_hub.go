@@ -16,5 +16,6 @@ func (rt *Router) registerCloudflareHubRoutes(mux *http.ServeMux) {
 	// Disconnects Cloudflare and deletes the stored token.
 	mux.HandleFunc("DELETE /api/v1/cloudflare", rt.requireAbility(AbilityRoot, rt.handleDeleteCloudflareHub))
 	rt.registerCloudflareConsoleRoutes(mux)
+	rt.registerCloudflareProtectRoutes(mux)
 	rt.registerProviderHubRoutes(mux)
 }

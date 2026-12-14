@@ -17,6 +17,8 @@ const (
 	// KeyCloudflareSyncInterval and KeyCloudflareBulkStepUpThreshold tune the Cloudflare console inventory.
 	KeyCloudflareSyncInterval        = "cloudflare.sync_interval"
 	KeyCloudflareBulkStepUpThreshold = "cloudflare.bulk_stepup_threshold"
+	// KeyCloudflareProtectConfirmMinutes is how long a protect rollout waits for confirmation before it reverts.
+	KeyCloudflareProtectConfirmMinutes = "cloudflare.protect_confirm_minutes"
 
 	// TrustedProxyPresetNone and TrustedProxyPresetCloudflare are the preset values.
 	TrustedProxyPresetNone       = "none"
@@ -44,6 +46,12 @@ func init() {
 		Env: "APP_CLOUDFLARE_BULK_STEPUP_THRESHOLD", Apply: ApplyLive, CheckValue: intRangeCheck(1, 10000),
 		Title:       "Cloudflare bulk change step-up threshold",
 		Description: "Changes to this many Cloudflare records or more in one action ask for a fresh sign-in confirmation first, from 1 to 10000.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareProtectConfirmMinutes, Category: CategoryNetworking, Kind: KindInt, Default: "10",
+		Env: "APP_CLOUDFLARE_PROTECT_CONFIRM_MINUTES", Apply: ApplyLive, CheckValue: intRangeCheck(2, 120),
+		Title:       "Cloudflare protect confirmation window",
+		Description: "Minutes a protect rollout waits for you to confirm access works through the new hostname before it reverts the change, from 2 to 120.",
 	})
 	Register(Definition{
 		Key: KeyIngressTrustedProxyPreset, Category: CategoryNetworking, Kind: KindString, Default: TrustedProxyPresetNone,
