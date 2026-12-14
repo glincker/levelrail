@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 
@@ -30,6 +31,8 @@ type domainHealthEntry struct {
 	https     bool
 	reachable bool
 	latencyMS int64
+	// addrs are the sorted answers of the probe lookup, reused by the domain detail DNS section.
+	addrs []string
 }
 
 var (
@@ -47,6 +50,10 @@ func probeDomainHealth(ctx context.Context, host string, timeout time.Duration) 
 	out := domainHealthEntry{checkedAt: time.Now().UTC()}
 	addrs, err := net.DefaultResolver.LookupIPAddr(ctx, host)
 	out.dns = err == nil && len(addrs) > 0
+	for _, a := range addrs {
+		out.addrs = append(out.addrs, a.IP.String())
+	}
+	sort.Strings(out.addrs)
 	if !out.dns {
 		return out
 	}

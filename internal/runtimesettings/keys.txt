@@ -717,6 +717,7 @@ domainconnect.start_rate_per_hour
 domains.auth_gate_timeout
 domains.batch_max_items
 domains.canonical
+domains.detail_activity_rows
 domains.dns_wait_budget
 domains.dns_watch_interval_seconds
 domains.dns_watch_max_minutes

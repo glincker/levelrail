@@ -68,10 +68,41 @@ func TestDomainDetailAppWithoutCloudflare(t *testing.T) {
 	if code != http.StatusOK || body["source"] != "levelrail" || body["app"] == nil {
 		t.Fatalf("detail = %d %v", code, body)
 	}
-	for _, k := range []string{"cloudflare", "dns", "security", "analytics", "tunnel"} {
+	for _, k := range []string{"cloudflare", "security", "analytics", "tunnel"} {
 		if v, ok := body[k]; !ok || v != nil {
 			t.Fatalf("%s should be present and null, got %v (%v)", k, v, ok)
 		}
+	}
+}
+
+func TestDomainDetailAppOnlyDNSAndActivity(t *testing.T) {
+	domainDetailFakes(t, false)
+	rt, cookie := hubLayerFixture(t)
+	domainHealthProbe = func(context.Context, string, time.Duration) domainHealthEntry {
+		return domainHealthEntry{checkedAt: time.Now().UTC(), dns: true, https: true, reachable: true, addrs: []string{"203.0.113.9"}}
+	}
+	rt.domains = stubServiceDomains{{Domain: "app.example.org", ServiceName: "web"}}
+	ctx := context.Background()
+	if err := rt.deployAttempts.SaveDeployAttempt(ctx, store.DeployAttempt{ID: "da1", ServiceName: "web", Image: "img:v1", Source: store.DeployAttemptSourceImage, Status: store.DeployAttemptStatusSucceeded, StartedAt: time.Now().UTC()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := rt.auditLog.SaveAuditEntry(ctx, store.AuditEntry{ID: "au1", ActorType: "session", ActorName: "owner", Method: "POST", Path: "/api/v1/domains/app.example.org", StatusCode: 200, Action: "domain.attached", CreatedAt: store.FormatAuditTime(time.Now())}); err != nil {
+		t.Fatal(err)
+	}
+	_, body := domainDetailGet(t, rt, cookie, "app.example.org")
+	dns, _ := body["dns"].(map[string]any)
+	recs, _ := dns["records"].([]any)
+	if len(recs) != 1 || recs[0].(map[string]any)["source"] != "resolver" || recs[0].(map[string]any)["content"] != "203.0.113.9" {
+		t.Fatalf("dns = %v", body["dns"])
+	}
+	act, _ := body["activity"].([]any)
+	if len(act) != 2 {
+		t.Fatalf("activity = %v", body["activity"])
+	}
+	req := authedRequest(t, cookie, http.MethodGet, "/api/v1/domains/app.example.org", "")
+	hidden := domainViewer{canApp: func(string) bool { return false }, cf: func(string) (func(string) bool, error) { return func(string) bool { return true }, nil }}
+	if _, _, ok, err := rt.assembleDomainDetail(req, "app.example.org", hidden); err != nil || ok {
+		t.Fatalf("caller without app read saw the domain: ok=%v err=%v", ok, err)
 	}
 }
 
@@ -105,10 +136,13 @@ func TestDomainDetailSectionsFollowGrants(t *testing.T) {
 	if err != nil || !ok || body["app"] == nil {
 		t.Fatalf("app only = %v %v %v", body, ok, err)
 	}
-	for _, k := range []string{"cloudflare", "dns", "security", "analytics", "tunnel"} {
+	for _, k := range []string{"cloudflare", "security", "analytics", "tunnel"} {
 		if _, has := body[k]; has {
 			t.Fatalf("%s must be omitted without cloudflare.view", k)
 		}
+	}
+	if d, _ := body["dns"].(map[string]any); d == nil {
+		t.Fatal("local dns section must be present without cloudflare.view")
 	}
 	if _, _, ok, _ = rt.assembleDomainDetail(req, "other.example.net", appOnly); ok {
 		t.Fatal("a hidden app domain must not resolve")

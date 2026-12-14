@@ -15,9 +15,9 @@ import (
 )
 
 const (
-	domainDetailActivityRows = 10
-	defaultCertWindowDays    = 30
-	domainHostMaxLen         = 253
+	defaultDomainDetailActivityRows = 10
+	defaultCertWindowDays           = 30
+	domainHostMaxLen                = 253
 )
 
 var domainDetailHostRE = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$`)
@@ -173,6 +173,12 @@ func (rt *Router) assembleDomainDetail(r *http.Request, host string, v domainVie
 	}
 	hp := rt.domainHealthSection(ctx, host, out)
 	checks = append(checks, hp...)
+	if !hasZone {
+		out["dns"] = rt.domainLocalDNS(ctx, host, appRow)
+	}
+	if appRow != nil {
+		out["activity"] = rt.domainWithAppActivity(ctx, host, appRow, out["activity"])
+	}
 	if _, ok := out["activity"]; !ok {
 		out["activity"] = []any{}
 	}
@@ -264,7 +270,7 @@ func (rt *Router) domainCloudflareSections(r *http.Request, v domainViewer, host
 		}
 	}
 	if allow("dns") || allow("edge") {
-		out["activity"] = rt.domainActivity(r, zid)
+		out["activity"] = rt.domainActivity(r, zid, rt.domainDetailRows(r.Context()))
 	}
 	return meta
 }
@@ -385,24 +391,24 @@ func (domainDiscardWriter) Write(b []byte) (int, error) { return len(b), nil }
 func (domainDiscardWriter) WriteHeader(int)             {}
 
 // domainActivity returns the newest local activity rows of the zone; remote logs are never read here.
-func (rt *Router) domainActivity(r *http.Request, zoneID string) []cloudflareActivityItem {
+func (rt *Router) domainActivity(r *http.Request, zoneID string, rows int) []cloudflareActivityItem {
 	req := r.Clone(r.Context())
 	u := *r.URL
 	u.RawQuery = url.Values{"zone": {zoneID}}.Encode()
 	req.URL = &u
-	q, bad := parseCloudflareActivityQuery(req, domainDetailActivityRows)
+	q, bad := parseCloudflareActivityQuery(req, rows)
 	if bad != "" {
 		return []cloudflareActivityItem{}
 	}
-	q.localOnly, q.zone, q.limit = true, zoneID, domainDetailActivityRows
+	q.localOnly, q.zone, q.limit = true, zoneID, rows
 	vw, ok := rt.cloudflareActivityViewer(domainDiscardWriter{h: http.Header{}}, req)
 	if !ok {
 		return []cloudflareActivityItem{}
 	}
 	items, _, _, _ := rt.activityRows(r.Context(), q, vw, q.limit, cloudflareActivityListChunk)
 	sort.SliceStable(items, func(i, j int) bool { return items[i].At > items[j].At })
-	if len(items) > domainDetailActivityRows {
-		items = items[:domainDetailActivityRows]
+	if len(items) > rows {
+		items = items[:rows]
 	}
 	if items == nil {
 		items = []cloudflareActivityItem{}
