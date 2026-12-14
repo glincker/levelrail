@@ -109,10 +109,14 @@ func restExemptionSet(groups map[string][]string) map[string]string {
 var restExemptions = restExemptionSet(map[string][]string{
 	"one-time share open, audited through auditSecretShare as secret_share.read without the token": {"POST /s/{token}"},
 	"pipeline graph, computes edges of a posted definition and persists nothing":                   {"POST /api/v1/pipelines/graph"},
-	"dry run of a bulk sleep or wake, persists nothing":                                            {"POST /api/v1/sleep/bulk/plan"},
-	"retention preview, lists what a prune would delete and deletes nothing":                       {"POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview"},
-	"action link inspect, verifies a signed token and changes nothing":                             {"POST /api/v1/apps/{name}/action-links/inspect"},
-	"volume grow check, compares a size with free disk and changes nothing":                        {"POST /api/v1/apps/{name}/volumes/{volume}/growth-check"},
+	"the caller's own saved activity view filter, a personal UI preference that changes nothing shared": {
+		"POST /api/v1/cloudflare/activity/filters",
+		"DELETE /api/v1/cloudflare/activity/filters/{id}",
+	},
+	"dry run of a bulk sleep or wake, persists nothing":                      {"POST /api/v1/sleep/bulk/plan"},
+	"retention preview, lists what a prune would delete and deletes nothing": {"POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview"},
+	"action link inspect, verifies a signed token and changes nothing":       {"POST /api/v1/apps/{name}/action-links/inspect"},
+	"volume grow check, compares a size with free disk and changes nothing":  {"POST /api/v1/apps/{name}/volumes/{volume}/growth-check"},
 	"public webhook or ingest authenticated by its own token, signature or DSN, not an operator mutation": {
 		"POST /api/v1/hooks/image-update/{name}/{token}",
 		"POST /api/v1/hooks/pipeline/{id}/{token}",
