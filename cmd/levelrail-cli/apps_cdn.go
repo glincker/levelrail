@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 
@@ -16,9 +17,11 @@ func appsCDNUsage(prog string) string {
   %[1]s apps cdn get <app> [flags]        show the proxy setting, what it resolves to and the SSL mode
   %[1]s apps cdn set <app> [flags]        change the proxy setting for one app
   %[1]s apps cdn resync <app> [flags]     move existing DNS records to the app's current setting
+  %[1]s apps cdn purge <app> [flags]      clear the CDN edge cache for the app's domains now
 
 set flags:
-  --proxied on|off|inherit      on or off overrides the global setting, inherit clears the override (required)
+  --proxied on|off|inherit      on or off overrides the global setting, inherit clears the override
+  --purge-on-deploy true|false  purge the CDN edge cache once after each deploy (on by default, false opts the app out)
   --no-resync                   save the setting only, leave existing DNS records as they are
 
 resync flags:
@@ -31,7 +34,7 @@ the rest. To preview before changing, set with --no-resync, then run resync --dr
 %[2]s`, prog, commonFlagsHelp)
 }
 
-// runAppsCDN dispatches "apps cdn get|set|resync".
+// runAppsCDN dispatches "apps cdn get|set|resync|purge".
 func runAppsCDN(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, appsCDNUsage(prog))
@@ -41,7 +44,7 @@ func runAppsCDN(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appsCDNUsage(prog))
 		return exitOK
-	case "get", "set", "resync":
+	case "get", "set", "resync", "purge":
 		return runAppsCDNVerb(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: unknown apps cdn subcommand %q\n\n", prog, args[0])
@@ -51,10 +54,11 @@ func runAppsCDN(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 
 func runAppsCDNVerb(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	label := "apps cdn " + verb
-	var proxied *string
+	var proxied, purgeOnDeploy *string
 	var noResync, dryRun *bool
 	c, code, ok := parseCLICall(prog, label, appsCDNUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		proxied = fs.String("proxied", "", "on, off or inherit")
+		purgeOnDeploy = fs.String("purge-on-deploy", "", "true or false")
 		noResync = fs.Bool("no-resync", false, "save the setting without touching existing DNS records")
 		dryRun = fs.Bool("dry-run", false, "show what a re-sync would change")
 	})
@@ -73,6 +77,16 @@ func runAppsCDNVerb(prog, verb string, args []string, stdout, stderr io.Writer, 
 			return c.fail(fmt.Errorf("read CDN setting for %q: %w", app, err))
 		}
 		return c.render(cur, func() { printAppCDN(c.stdout, cur) })
+	case "purge":
+		res, err := c.client.PurgeAppCDN(ctx, app)
+		if err != nil {
+			return c.fail(fmt.Errorf("purge the CDN cache for %q: %w", app, err))
+		}
+		code := c.render(res, func() { printAppCDNPurge(c.stdout, res) })
+		if code == exitOK && !res.OK {
+			return exitCheckFailed
+		}
+		return code
 	case "resync":
 		res, err := c.client.ResyncAppCDN(ctx, app, *dryRun)
 		if err != nil {
@@ -80,12 +94,38 @@ func runAppsCDNVerb(prog, verb string, args []string, stdout, stderr io.Writer, 
 		}
 		return c.finishResync(res)
 	}
+	if *purgeOnDeploy != "" {
+		return runAppsCDNSetPurge(ctx, c, app, *purgeOnDeploy, *proxied, stderr, prog, label)
+	}
 	val, err := parseProxiedFlag(*proxied)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s %s: %v\n", prog, label, err)
 		return exitUsage
 	}
 	return runAppsCDNSet(ctx, c, app, val, *noResync)
+}
+
+// runAppsCDNSetPurge saves only the purge-on-deploy flag; combining it with --proxied is refused so each call does one thing.
+func runAppsCDNSetPurge(ctx context.Context, c cliCall, app, flagVal, proxied string, stderr io.Writer, prog, label string) int {
+	on, err := strconv.ParseBool(flagVal)
+	if err != nil || proxied != "" {
+		_, _ = fmt.Fprintf(stderr, "%s %s: --purge-on-deploy must be true or false and cannot be combined with --proxied\n", prog, label)
+		return exitUsage
+	}
+	after, err := c.client.SetAppCDNPurgeOnDeploy(ctx, app, on)
+	if err != nil {
+		return c.fail(fmt.Errorf("set purge on deploy for %q: %w", app, err))
+	}
+	return c.render(after, func() { printAppCDN(c.stdout, after) })
+}
+
+func printAppCDNPurge(w io.Writer, p apiclient.AppCDNPurge) {
+	if p.Warning != "" {
+		_, _ = fmt.Fprintf(w, "%s\n", p.Warning)
+	}
+	if p.OK && p.Hosts > 0 {
+		_, _ = fmt.Fprintf(w, "purged %d host(s) in %s via %s\n", p.Hosts, strings.Join(p.Zones, ", "), p.Provider)
+	}
 }
 
 func runAppsCDNSet(ctx context.Context, c cliCall, app string, val *bool, noResync bool) int {
@@ -141,6 +181,7 @@ func printAppCDN(w io.Writer, c apiclient.AppCDN) {
 		setting = cdnOnOff(*c.Proxied)
 	}
 	_, _ = fmt.Fprintf(w, "app: %s\nproxy override: %s\nglobal: %s\neffective: %s\n", c.App, setting, cdnOnOff(c.GlobalProxied), cdnOnOff(c.Effective))
+	_, _ = fmt.Fprintf(w, "purge on deploy: %s\n", cdnOnOff(c.PurgeOnDeploy))
 	if c.SSLMode != "" {
 		_, _ = fmt.Fprintf(w, "ssl mode: %s\n", c.SSLMode)
 	}

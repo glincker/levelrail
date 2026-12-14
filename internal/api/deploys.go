@@ -330,7 +330,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		trigger = cdn.TriggerRollback
 	}
 	// Purged on accept so the edge stops serving the old release's pages as the swap starts.
-	writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res, DeployID: attemptID, CDNWarning: rt.purgeWarningFor(r.Context(), name, trigger)})
+	writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res, DeployID: attemptID, CDNWarning: rt.deployPurgeWarning(r.Context(), name, trigger)})
 }
 
 // recordOperatorRollback marks the newest attempt as an operator's choice so

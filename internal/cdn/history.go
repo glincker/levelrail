@@ -17,6 +17,7 @@ const (
 	TriggerPublish  = "publish"
 	TriggerDeploy   = "deploy"
 	TriggerRollback = "rollback"
+	TriggerManual   = "manual"
 )
 
 // ScopeHosts is a purge of every URL under the app's hostnames.

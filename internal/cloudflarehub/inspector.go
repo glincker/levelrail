@@ -49,6 +49,8 @@ const (
 	FeatureTokenRoll = "token_roll"
 	rollGroup        = "API Tokens Write"
 	rollScope        = "User: API Tokens: Edit"
+	// FeatureCachePurge has no read-only probe, so it is enabled only from the permission groups.
+	FeatureCachePurge = "cache_purge"
 )
 
 const (
@@ -114,6 +116,7 @@ var featureDefs = []featureDef{
 		func(_, a string) string { return "/accounts/" + a + "/workers/scripts" }, "account"},
 	{FeatureAccess, "Account: Access: Apps and Policies: Edit", []string{"Access: Apps and Policies Write"},
 		func(_, a string) string { return "/accounts/" + a + "/access/apps?per_page=1" }, "account"},
+	{FeatureCachePurge, "Zone: Cache Purge: Purge", []string{"Cache Purge"}, nil, ""},
 }
 
 // Inspector reads what a token is and what it can reach. Calls run one at a time.
@@ -301,6 +304,8 @@ func (in *Inspector) probeFeatures(ctx context.Context, token string, chk *Check
 		switch {
 		case granted && !alwaysProbe:
 			f.Enabled, f.Evidence = true, EvidenceGranted
+		case def.path == nil:
+			f.Evidence = EvidenceUnknown
 		case (def.need == "zone" && zone == "") || (def.need == "account" && acct == ""):
 			f.Evidence = EvidenceUnknown
 		default:

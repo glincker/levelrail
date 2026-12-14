@@ -344,6 +344,7 @@ canary.p95_floor_ms
 canary.stages
 canary.sticky
 canary.tick
+cdn.purge_coalesce_seconds
 cdn.purge_history
 certificates.weekly_issue_warn
 cleanup.enabled

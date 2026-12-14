@@ -191,6 +191,7 @@ export const operations = {
   handleSetCancelSuperseded: ["PUT","/api/v1/apps/{name}/cancel-superseded",1,0],
   handleGetAppCDN: ["GET","/api/v1/apps/{name}/cdn",0,0],
   handlePutAppCDN: ["PUT","/api/v1/apps/{name}/cdn",1,0],
+  handlePurgeAppCDN: ["POST","/api/v1/apps/{name}/cdn/purge",1,0],
   handleResyncAppCDN: ["POST","/api/v1/apps/{name}/cdn/resync",1,0],
   handleSetupAppCDN: ["POST","/api/v1/apps/{name}/cdn/setup",1,0],
   handleAppChanges: ["GET","/api/v1/apps/{name}/changes",0,0],

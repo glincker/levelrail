@@ -14,6 +14,7 @@ const (
 	KeyPreviewMigrateTimeout         = "previews.migrate_timeout"
 	KeyPreviewMigrateWait            = "previews.migrate_wait"
 	KeyCDNPurgeHistory               = "cdn.purge_history"
+	KeyCDNPurgeCoalesceSeconds       = "cdn.purge_coalesce_seconds"
 	KeyDeployExplainLogLines         = "deploy.explain_log_lines"
 	KeyUpdateOfferedChannels         = "updates.offered_channels"
 	KeyNetworkGCMaxRemovals          = "network.gc_max_removals"
@@ -155,6 +156,12 @@ func init() {
 		Env: "APP_CDN_PURGE_HISTORY", Apply: ApplyLive, CheckValue: intRangeCheck(1, 1000),
 		Title:       "CDN purge history per app",
 		Description: "How many edge purge records are kept per app in memory, from 1 to 1000. Records reset when the control plane restarts. Applies to the next purge.",
+	})
+	Register(Definition{
+		Key: KeyCDNPurgeCoalesceSeconds, Category: CategoryDeploys, Kind: KindInt, Default: "30",
+		Env: "APP_CDN_PURGE_COALESCE_SECONDS", Apply: ApplyLive, CheckValue: intRangeCheck(0, 86400),
+		Title:       "CDN purge coalescing window",
+		Description: "Seconds during which repeated deploys of one app share a single CDN cache purge, from 0 to 86400. 0 purges on every deploy. The Cloudflare Free plan allows about 5 purge requests per minute, which is why coalescing exists. Applies to the next deploy.",
 	})
 	Register(Definition{
 		Key: KeyDeployExplainLogLines, Category: CategoryObservability, Kind: KindInt, Default: "8",

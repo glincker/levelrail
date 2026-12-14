@@ -2106,6 +2106,7 @@ var Operations = map[string]Operation{
 	"handlePublishHeldBuild":                   {Method: "POST", Path: "/api/v1/apps/{name}/deploys/{deployId}/publish", HasBody: true, Stream: false},
 	"handlePublishIncident":                    {Method: "POST", Path: "/api/v1/incidents/{id}/publish", HasBody: true, Stream: false},
 	"handlePublishIncidentPostmortem":          {Method: "POST", Path: "/api/v1/incidents/{id}/postmortem/publish", HasBody: true, Stream: false},
+	"handlePurgeAppCDN":                        {Method: "POST", Path: "/api/v1/apps/{name}/cdn/purge", HasBody: true, Stream: false},
 	"handlePurgeAppCache":                      {Method: "POST", Path: "/api/v1/apps/{name}/cache/purge", HasBody: true, Stream: false},
 	"handlePurgeAuditLog":                      {Method: "POST", Path: "/api/v1/audit-log/purge", HasBody: true, Stream: false},
 	"handlePurgeDomainCache":                   {Method: "POST", Path: "/api/v1/apps/{name}/domains/{domain}/cache/purge", HasBody: true, Stream: false},

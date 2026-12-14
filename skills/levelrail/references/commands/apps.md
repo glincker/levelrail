@@ -709,9 +709,11 @@ Usage:
   levelrail-cli apps cdn get <app> [flags]        show the proxy setting, what it resolves to and the SSL mode
   levelrail-cli apps cdn set <app> [flags]        change the proxy setting for one app
   levelrail-cli apps cdn resync <app> [flags]     move existing DNS records to the app's current setting
+  levelrail-cli apps cdn purge <app> [flags]      clear the CDN edge cache for the app's domains now
 
 set flags:
-  --proxied on|off|inherit      on or off overrides the global setting, inherit clears the override (required)
+  --proxied on|off|inherit      on or off overrides the global setting, inherit clears the override
+  --purge-on-deploy true|false  purge the CDN edge cache once after each deploy (on by default, false opts the app out)
   --no-resync                   save the setting only, leave existing DNS records as they are
 
 resync flags:

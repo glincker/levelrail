@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -174,6 +175,8 @@ type CloudflareAPI struct {
 	Token   string
 	BaseURL string
 	HTTP    *http.Client
+	// Sleep waits out a 429; tests replace it.
+	Sleep func(time.Duration)
 }
 
 type cfEnvelope struct {
@@ -184,7 +187,37 @@ type cfEnvelope struct {
 	Result json.RawMessage `json:"result"`
 }
 
+// ErrRateLimited is returned when Cloudflare still answers 429 after the one retry.
+var ErrRateLimited = errors.New("dnsrecords: cloudflare rate limit reached, try again later")
+
+// retryAfterDefault is the wait when a 429 carries no usable Retry-After header.
+const retryAfterDefault = time.Second
+
+// do sends one request and retries once after a 429, waiting the Retry-After the API names.
 func (c *CloudflareAPI) do(ctx context.Context, method, path string, body any, out any) error {
+	wait, err := c.doOnce(ctx, method, path, body, out)
+	if wait < 0 {
+		return err
+	}
+	sleep := c.Sleep
+	if sleep == nil {
+		sleep = func(d time.Duration) {
+			select {
+			case <-ctx.Done():
+			case <-time.After(d):
+			}
+		}
+	}
+	sleep(wait)
+	wait, err = c.doOnce(ctx, method, path, body, out)
+	if wait >= 0 {
+		return ErrRateLimited
+	}
+	return err
+}
+
+// doOnce returns a wait of -1 unless the API answered 429, then the time to wait before retrying.
+func (c *CloudflareAPI) doOnce(ctx context.Context, method, path string, body any, out any) (time.Duration, error) {
 	base := c.BaseURL
 	if base == "" {
 		base = cloudflareAPIBase
@@ -193,13 +226,13 @@ func (c *CloudflareAPI) do(ctx context.Context, method, path string, body any, o
 	if body != nil {
 		b, err := json.Marshal(body)
 		if err != nil {
-			return fmt.Errorf("dnsrecords: encode cloudflare request: %w", err)
+			return -1, fmt.Errorf("dnsrecords: encode cloudflare request: %w", err)
 		}
 		rdr = bytes.NewReader(b)
 	}
 	req, err := http.NewRequestWithContext(ctx, method, base+path, rdr)
 	if err != nil {
-		return fmt.Errorf("dnsrecords: build cloudflare request: %w", err)
+		return -1, fmt.Errorf("dnsrecords: build cloudflare request: %w", err)
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Token)
 	req.Header.Set("Content-Type", "application/json")
@@ -209,16 +242,23 @@ func (c *CloudflareAPI) do(ctx context.Context, method, path string, body any, o
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return errors.New("dnsrecords: cloudflare request failed")
+		return -1, errors.New("dnsrecords: cloudflare request failed")
 	}
 	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode == http.StatusTooManyRequests {
+		wait := retryAfterDefault
+		if n, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil && n > 0 {
+			wait = time.Duration(n) * time.Second
+		}
+		return wait, nil
+	}
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
-		return errors.New("dnsrecords: read cloudflare response")
+		return -1, errors.New("dnsrecords: read cloudflare response")
 	}
 	var env cfEnvelope
 	if err := json.Unmarshal(raw, &env); err != nil {
-		return fmt.Errorf("dnsrecords: cloudflare returned status %d", resp.StatusCode)
+		return -1, fmt.Errorf("dnsrecords: cloudflare returned status %d", resp.StatusCode)
 	}
 	if !env.Success {
 		msg := "request rejected"
@@ -228,14 +268,14 @@ func (c *CloudflareAPI) do(ctx context.Context, method, path string, body any, o
 		if len(msg) > cloudflareMaxErrorBytes {
 			msg = msg[:cloudflareMaxErrorBytes]
 		}
-		return fmt.Errorf("dnsrecords: cloudflare: %s", msg)
+		return -1, fmt.Errorf("dnsrecords: cloudflare: %s", msg)
 	}
 	if out != nil {
 		if err := json.Unmarshal(env.Result, out); err != nil {
-			return errors.New("dnsrecords: decode cloudflare result")
+			return -1, errors.New("dnsrecords: decode cloudflare result")
 		}
 	}
-	return nil
+	return -1, nil
 }
 
 type cfZone struct {

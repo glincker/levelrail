@@ -1083,6 +1083,8 @@ export function createResources(op: Bind) {
       prunePreview: op("handlePrunePreview"),
       /** 404s identically for unknown apps and disabled badges, so probers cannot tell them apart. GET /api/v1/apps/{name}/badge.svg */
       publicAppBadge: op("handlePublicAppBadge"),
+      /** Purge App CDN Requires `write`. POST /api/v1/apps/{name}/cdn/purge */
+      purgeAppCDN: op("handlePurgeAppCDN"),
       /** Purge App Cache Requires `deploy`. POST /api/v1/apps/{name}/cache/purge */
       purgeAppCache: op("handlePurgeAppCache"),
       /** Purge Domain Cache Requires `deploy`. POST /api/v1/apps/{name}/domains/{domain}/cache/purge */

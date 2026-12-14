@@ -548,6 +548,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CANARY_STICKY` | [`canary.sticky`](/runtime-settings#deploys) | `true` |
 | `APP_CANARY_TICK` | [`canary.tick`](/runtime-settings#deploys) | `15s` |
 | `LEVELRAIL_CATALOG_PROOF_FRESHNESS_DAYS` | [`catalog.proof_freshness_days`](/runtime-settings#deploys) | `30` |
+| `APP_CDN_PURGE_COALESCE_SECONDS` | [`cdn.purge_coalesce_seconds`](/runtime-settings#deploys) | `30` |
 | `APP_CLOUD_DEFAULT_MONTHLY_COST_LIMIT` | [`cloud.default_monthly_cost_limit`](/runtime-settings#deploys) | `0` |
 | `APP_CLOUD_ENGINE_CPUS` | [`cloud.engine_cpus`](/runtime-settings#deploys) | `1` |
 | `APP_CLOUD_ENGINE_MEMORY_MB` | [`cloud.engine_memory_mb`](/runtime-settings#deploys) | `1024` |

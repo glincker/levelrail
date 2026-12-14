@@ -2114,6 +2114,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handlePublishHeldBuild": Operation("POST", "/api/v1/apps/{name}/deploys/{deployId}/publish", True, False),
     "handlePublishIncident": Operation("POST", "/api/v1/incidents/{id}/publish", True, False),
     "handlePublishIncidentPostmortem": Operation("POST", "/api/v1/incidents/{id}/postmortem/publish", True, False),
+    "handlePurgeAppCDN": Operation("POST", "/api/v1/apps/{name}/cdn/purge", True, False),
     "handlePurgeAppCache": Operation("POST", "/api/v1/apps/{name}/cache/purge", True, False),
     "handlePurgeAuditLog": Operation("POST", "/api/v1/audit-log/purge", True, False),
     "handlePurgeDomainCache": Operation("POST", "/api/v1/apps/{name}/domains/{domain}/cache/purge", True, False),

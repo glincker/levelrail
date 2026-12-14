@@ -119,6 +119,9 @@ func TestConnectMatrixExpiryAndFallback(t *testing.T) {
 	if !byName[FeaturePages].Enabled {
 		t.Fatalf("pages after retry: %+v", byName[FeaturePages])
 	}
+	if cp, found := byName[FeatureCachePurge]; !found || cp.Enabled || cp.Evidence != EvidenceUnknown {
+		t.Fatalf("cache purge has no probe and must stay unknown without readable groups: %+v", cp)
+	}
 	if st.expiry == nil || st.expiry.Year() != 2099 {
 		t.Fatalf("expiry not fed to secret expiry: %v", st.expiry)
 	}

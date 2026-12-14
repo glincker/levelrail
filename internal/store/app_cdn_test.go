@@ -34,3 +34,20 @@ func TestAppDNSProxiedOverride(t *testing.T) {
 		t.Fatal("override survived a clear")
 	}
 }
+
+func TestAppPurgeOnDeployDefaultsOn(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if on, err := db.GetAppPurgeOnDeploy(ctx, "web"); err != nil || !on {
+		t.Fatalf("fresh app: on=%v err=%v", on, err)
+	}
+	if err := db.SetAppPurgeOnDeploy(ctx, "web", false, "admin"); err != nil {
+		t.Fatal(err)
+	}
+	if on, _ := db.GetAppPurgeOnDeploy(ctx, "web"); on {
+		t.Fatal("opt-out not saved")
+	}
+}
