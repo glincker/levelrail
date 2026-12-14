@@ -1,4 +1,5 @@
 import { ApiError } from '../lib/apiError'
+import { recordCfRead } from './cloudflareFreshness'
 
 // Cloudflare hub routes answer {error:code, message}; 404 and 501 keep the older {error:"text"} body.
 export class CfApiError extends ApiError {
@@ -10,6 +11,7 @@ export class CfApiError extends ApiError {
   readonly missing?: string[]
   readonly batchesDone?: number
   readonly batches?: number
+  readonly retryAfterSec?: number
 
   constructor(
     status: number,
@@ -24,6 +26,7 @@ export class CfApiError extends ApiError {
       missing?: string[]
       batchesDone?: number
       batches?: number
+      retryAfterSec?: number
     } = {},
   ) {
     super(status, message, { code })
@@ -35,10 +38,21 @@ export class CfApiError extends ApiError {
     this.missing = extra.missing
     this.batchesDone = extra.batchesDone
     this.batches = extra.batches
+    this.retryAfterSec = extra.retryAfterSec
   }
 }
 
 const CODE_SHAPE = /^[a-z][a-z0-9_]*$/
+
+// A body of only {error:"sync_too_soon"} still names its code.
+function bareCode(error: string | undefined): string {
+  return error && CODE_SHAPE.test(error) ? error : ''
+}
+
+function retryAfter(res: Response): number | undefined {
+  const n = Number(res.headers.get('Retry-After'))
+  return res.status === 429 && Number.isFinite(n) && n > 0 ? n : undefined
+}
 
 export async function readCfError(
   res: Response,
@@ -65,8 +79,9 @@ export async function readCfError(
     res.status,
     (isCode ? body.message : (body?.message ?? body?.error)) ??
       `${fallback}: ${res.status}`,
-    body?.code ?? (isCode ? (body.error ?? '') : ''),
+    body?.code ?? (isCode ? (body.error ?? '') : bareCode(body?.error)),
     {
+      retryAfterSec: retryAfter(res),
       line: typeof body?.line === 'number' ? body.line : undefined,
       hostname: body?.hostname,
       recordId: body?.record_id,
@@ -100,7 +115,9 @@ export async function cfRequest<T>(
   })
   if (!res.ok) throw await readCfError(res, fallbackMessage)
   if (res.status === 204) return null as T
-  return (await res.json()) as T
+  const data = (await res.json()) as T
+  if (!method || method === 'GET') recordCfRead(data, res.headers)
+  return data
 }
 
 export function hasCode(e: unknown, code: string): boolean {

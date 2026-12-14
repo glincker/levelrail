@@ -3,6 +3,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
+import { cfRequest } from './cloudflareApi'
 import { cfCache } from './cloudflareQueryOptions'
 
 export interface CloudflareFeature {
@@ -50,7 +51,7 @@ export function cloudflareHubQueryOptions() {
     queryKey: cloudflareHubKey,
     retry: false,
     queryFn: ({ signal }) =>
-      apiRequest<CloudflareHub>(BASE, {
+      cfRequest<CloudflareHub>(BASE, {
         signal,
         fallbackMessage: 'fetch cloudflare connection failed',
       }),

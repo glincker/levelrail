@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 import { ApiError } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { cfRequest } from './cloudflareApi'
 import { cfCache } from './cloudflareQueryOptions'
 
 export type InventoryKind = 'zones' | 'dns_records' | 'tunnels'
@@ -122,9 +123,9 @@ export function useSyncState(enabled: boolean) {
 export function useStartSync() {
   return useApiMutation<{ run_id: string; kinds: InventoryKind[] }, void>({
     meta: { errorToast: false },
-    invalidate: [inventoryKeys.all],
+    invalidate: [inventoryKeys.all, ['cloudflare'], ['cloudflare-hub']],
     fn: () =>
-      apiRequest(`${BASE}/sync`, {
+      cfRequest<{ run_id: string; kinds: InventoryKind[] }>(`${BASE}/sync`, {
         method: 'POST',
         body: {},
         fallbackMessage: 'start cloudflare sync failed',

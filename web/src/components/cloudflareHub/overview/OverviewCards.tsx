@@ -10,6 +10,7 @@ import { isCfUnavailable } from '../../../queries/cloudflareApi'
 import {
   useCloudflareOverview,
   type HealthStatus,
+  type OverviewSection,
   type ProtectPosture,
 } from '../../../queries/cloudflareOverview'
 import { actionKey } from '../activity/activityModel'
@@ -28,18 +29,59 @@ const POSTURE_BADGE = {
   unknown: 'muted',
 } as const satisfies Record<ProtectPosture, string>
 const ACTIVITY_SHOWN = 5
+const EMPTY_HEALTH = {
+  status: 'not_connected' as HealthStatus,
+  token: { valid: false, expires_at: null },
+  last_sync_at: null,
+}
+const EMPTY_DRIFT = { total: 0, by_kind: { dns: 0, tunnel: 0, access: 0 } }
+const EMPTY_PROTECT = {
+  posture: 'unknown' as ProtectPosture,
+  apps_open: 0,
+  apps_protected: 0,
+}
+const EMPTY_CERTS = { expiring: [], warn_days: 0 }
 
 function Card({
   title,
   action,
   onAction,
+  failed,
+  onRetry,
   children,
 }: Readonly<{
   title: string
   action: string
   onAction: () => void
+  failed?: boolean
+  onRetry?: () => void
   children: ReactNode
 }>) {
+  const { t } = useTranslation('cloudflareHub')
+  if (failed) {
+    return (
+      <section
+        aria-label={title}
+        className="grid content-between gap-3 rounded-xl bg-muted/40 p-3"
+      >
+        <div className="grid gap-2">
+          <h2 className="text-xs font-medium text-muted-foreground">{title}</h2>
+          <p role="status" className="text-xs text-muted-foreground">
+            {t('overview.sectionError')}
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="w-fit"
+          onClick={onRetry}
+        >
+          {t('freshness.retry')}
+        </Button>
+      </section>
+    )
+  }
   return (
     <section
       aria-label={title}
@@ -101,8 +143,7 @@ export function OverviewCards({
     )
   }
   const o = q.data
-  const malformed = !o?.health || !o.drift || !o.protect || !o.certs
-  if (q.isError || q.isPending || malformed) {
+  if (q.isError || q.isPending || !o) {
     if (q.isError && isCfUnavailable(q.error)) return null
     return (
       <p role="status" className="text-xs text-muted-foreground">
@@ -110,23 +151,36 @@ export function OverviewCards({
       </p>
     )
   }
-  const expires = o.health.token.expires_at ?? undefined
-  const tokenState = expiryState(expires, now, o.certs.warn_days)
+  const { health, drift, protect, certs } = o
+  // Placeholders only feed bodies that a failed card never shows.
+  const h = health ?? EMPTY_HEALTH
+  const d = drift ?? EMPTY_DRIFT
+  const p = protect ?? EMPTY_PROTECT
+  const c = certs ?? EMPTY_CERTS
+  const activity = o.activity ?? []
+  // A section the server flagged, or one that arrived missing, is an error note, never a skeleton.
+  const bad = (name: OverviewSection, present: unknown) =>
+    Boolean(o.section_errors?.[name]) || !present
+  const retry = () => void q.refetch()
+  const expires = health?.token.expires_at ?? undefined
+  const tokenState = expiryState(expires, now, certs?.warn_days ?? 0)
   const open = (id: string) => () => onSelectTab(id)
   return (
     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
       <Card
         title={t('overview.health.title')}
+        failed={bad('health', health)}
+        onRetry={retry}
         action={t('overview.health.action')}
         onAction={open('token')}
       >
-        <Badge variant={HEALTH_BADGE[o.health.status]} className="w-fit">
-          {t(`overview.health.status.${o.health.status}`)}
+        <Badge variant={HEALTH_BADGE[h.status]} className="w-fit">
+          {t(`overview.health.status.${h.status}`)}
         </Badge>
         <p className="text-xs text-muted-foreground">
-          {o.health.last_sync_at
+          {h.last_sync_at
             ? t('overview.health.synced', {
-                at: formatDateTime(o.health.last_sync_at, {
+                at: formatDateTime(h.last_sync_at, {
                   dateStyle: 'medium',
                   timeStyle: 'short',
                 }),
@@ -143,23 +197,23 @@ export function OverviewCards({
       </Card>
       <Card
         title={t('overview.drift.title')}
+        failed={bad('drift', drift)}
+        onRetry={retry}
         action={
-          o.drift.total > 0
+          (drift?.total ?? 0) > 0
             ? t('overview.drift.action')
             : t('overview.drift.actionEmpty')
         }
-        onAction={open(o.drift.total > 0 ? 'drift' : 'dns')}
+        onAction={open(d.total > 0 ? 'drift' : 'dns')}
       >
-        {o.drift.total > 0 ? (
+        {d.total > 0 ? (
           <>
-            <p className="text-2xl font-semibold tabular-nums">
-              {o.drift.total}
-            </p>
+            <p className="text-2xl font-semibold tabular-nums">{d.total}</p>
             <p className="text-xs text-muted-foreground">
               {t('overview.drift.kinds', {
-                dns: o.drift.by_kind.dns,
-                tunnel: o.drift.by_kind.tunnel,
-                access: o.drift.by_kind.access,
+                dns: d.by_kind.dns,
+                tunnel: d.by_kind.tunnel,
+                access: d.by_kind.access,
               })}
             </p>
           </>
@@ -172,34 +226,38 @@ export function OverviewCards({
       </Card>
       <Card
         title={t('overview.protect.title')}
+        failed={bad('protect', protect)}
+        onRetry={retry}
         action={t('overview.protect.action')}
         onAction={open('access')}
       >
-        <Badge variant={POSTURE_BADGE[o.protect.posture]} className="w-fit">
-          {t(`overview.protect.posture.${o.protect.posture}`)}
+        <Badge variant={POSTURE_BADGE[p.posture]} className="w-fit">
+          {t(`overview.protect.posture.${p.posture}`)}
         </Badge>
         <p className="text-xs text-muted-foreground">
           {t('overview.protect.counts', {
-            open: o.protect.apps_open,
-            protected: o.protect.apps_protected,
+            open: p.apps_open,
+            protected: p.apps_protected,
           })}
         </p>
       </Card>
       <Card
         title={t('overview.certs.title')}
+        failed={bad('certs', certs)}
+        onRetry={retry}
         action={t('overview.certs.action')}
         onAction={open('certificates')}
       >
-        {o.certs.expiring.length > 0 ? (
+        {c.expiring.length > 0 ? (
           <ul className="grid gap-1 text-sm">
-            {o.certs.expiring.slice(0, 3).map((c) => {
-              const s = expiryState(c.expires_at, now, o.certs.warn_days)
+            {c.expiring.slice(0, 3).map((x) => {
+              const s = expiryState(x.expires_at, now, c.warn_days)
               return (
                 <li
-                  key={c.id}
+                  key={x.id}
                   className="flex flex-wrap items-center gap-x-2 gap-y-0.5"
                 >
-                  <span className="min-w-0 break-all">{c.hostname}</span>
+                  <span className="min-w-0 break-all">{x.hostname}</span>
                   <Badge variant={s.state === 'ok' ? 'muted' : 'warning'}>
                     {s.state === 'expired'
                       ? t('overview.certs.expired')
@@ -211,18 +269,20 @@ export function OverviewCards({
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">
-            {t('overview.certs.none', { count: o.certs.warn_days })}
+            {t('overview.certs.none', { count: c.warn_days })}
           </p>
         )}
       </Card>
       <Card
         title={t('overview.activity.title')}
+        failed={bad('activity', o.activity)}
+        onRetry={retry}
         action={t('overview.activity.action')}
         onAction={open('activity')}
       >
-        {o.activity.length > 0 ? (
+        {activity.length > 0 ? (
           <ul className="grid gap-1 text-xs">
-            {o.activity.slice(0, ACTIVITY_SHOWN).map((a) => {
+            {activity.slice(0, ACTIVITY_SHOWN).map((a) => {
               const key = actionKey(a.action)
               const label = key ? t(`activity.action.${key}`) : a.action
               // The target is dropped when the action text already names it.

@@ -6,7 +6,8 @@
     "refreshLabel": "Actualiser les données Cloudflare",
     "updating": "Mise à jour",
     "slow": "Cela prend plus de temps que d'habitude.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "degraded": "Cloudflare est injoignable, dernières données connues affichées"
   },
   "description": "Un jeton d'API restreint pour DNS, tunnels, R2, Pages, Workers, certificats et Access. Stocké dans le gestionnaire de secrets, jamais ré-affiché.",
   "rootOnly": "Seul root peut modifier cette connexion.",
@@ -177,7 +178,8 @@
     "never": "Pas encore synchronisé",
     "running": "Synchronisation...",
     "now": "Synchroniser",
-    "failed": "Échec de la synchronisation : {{message}}"
+    "failed": "Échec de la synchronisation : {{message}}",
+    "wait": "Resynchroniser dans {{count}}s"
   },
   "managed": {
     "levelrail": "Levelrail",
@@ -1163,7 +1165,8 @@
       "title": "Activité récente",
       "action": "Ouvrir l'activité",
       "none": "Aucun changement enregistré."
-    }
+    },
+    "sectionError": "Cette section n'a pas pu être chargée."
   },
   "appCard": {
     "title": "Cloudflare",

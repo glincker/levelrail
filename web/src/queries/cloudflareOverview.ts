@@ -23,23 +23,28 @@ export interface OverviewActivity {
   result: string
 }
 
+export type OverviewSection =
+  'health' | 'drift' | 'protect' | 'certs' | 'activity'
+
+// Sections can be missing or null on a failed pass; section_errors names why.
 export interface CloudflareOverview {
-  health: {
+  section_errors?: Partial<Record<OverviewSection, string>> | null
+  health?: {
     status: HealthStatus
     token: { valid: boolean; expires_at: string | null }
     last_sync_at: string | null
   }
-  drift: {
+  drift?: {
     total: number
     by_kind: { dns: number; tunnel: number; access: number }
   }
-  protect: {
+  protect?: {
     posture: ProtectPosture
     apps_open: number
     apps_protected: number
   }
-  certs: { expiring: OverviewCert[]; warn_days: number }
-  activity: OverviewActivity[]
+  certs?: { expiring: OverviewCert[]; warn_days: number }
+  activity?: OverviewActivity[] | null
 }
 
 export const overviewKey = ['cloudflare', 'overview'] as const

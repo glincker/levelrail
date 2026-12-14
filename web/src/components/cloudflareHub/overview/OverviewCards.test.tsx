@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithQueryI18n } from '../../../test/renderWithQuery'
 import { OverviewCards } from './OverviewCards'
 
@@ -135,9 +135,25 @@ describe('OverviewCards', () => {
     expect(container.textContent).toBe('')
   })
 
-  it('shows the load error, not skeletons, when the body is missing fields', async () => {
-    stub(json({ activity: [] }))
+  it('shows per-section errors, not skeletons, when sections are missing', async () => {
+    stub(json({ activity: null }))
     renderWithQueryI18n(<OverviewCards onSelectTab={vi.fn()} />)
-    expect(await screen.findByRole('status')).toBeInTheDocument()
+    expect(
+      (await screen.findAllByText('This section could not be loaded.')).length,
+    ).toBe(5)
+  })
+
+  it('notes a failed section with a Retry that refetches the overview', async () => {
+    stub(json({ ...full, section_errors: { certs: 'timeout' } }))
+    renderWithQueryI18n(<OverviewCards onSelectTab={vi.fn()} />)
+    expect(
+      await screen.findByText('This section could not be loaded.'),
+    ).toBeTruthy()
+    expect(screen.getByText('Degraded')).toBeTruthy()
+    const calls = vi.mocked(fetch).mock.calls.length
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await waitFor(() =>
+      expect(vi.mocked(fetch).mock.calls.length).toBeGreaterThan(calls),
+    )
   })
 })

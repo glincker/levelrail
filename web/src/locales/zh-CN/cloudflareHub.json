@@ -6,7 +6,8 @@
     "refreshLabel": "刷新 Cloudflare 数据",
     "updating": "正在更新",
     "slow": "耗时比平时长。",
-    "retry": "重试"
+    "retry": "重试",
+    "degraded": "无法连接 Cloudflare，显示的是最近一次的数据"
   },
   "description": "一个限定范围的 API 令牌,用于 DNS、隧道、R2、Pages、Workers、证书和 Access。保存在密钥管理器中,不会再次显示。",
   "rootOnly": "只有 root 可以更改此连接。",
@@ -177,7 +178,8 @@
     "never": "尚未同步",
     "running": "正在同步...",
     "now": "立即同步",
-    "failed": "同步失败：{{message}}"
+    "failed": "同步失败：{{message}}",
+    "wait": "{{count}} 秒后可再次同步"
   },
   "managed": {
     "levelrail": "Levelrail",
@@ -1163,7 +1165,8 @@
       "title": "最近活动",
       "action": "打开活动",
       "none": "尚无变更记录。"
-    }
+    },
+    "sectionError": "无法加载此部分。"
   },
   "appCard": {
     "title": "Cloudflare",

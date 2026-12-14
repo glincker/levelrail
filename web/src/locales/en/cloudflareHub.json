@@ -6,7 +6,8 @@
     "refreshLabel": "Refresh Cloudflare data",
     "updating": "Updating",
     "slow": "This is taking longer than usual.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "degraded": "Cloudflare unreachable, showing last known data"
   },
   "description": "One scoped API token for DNS, tunnels, R2, Pages, Workers, certificates and Access. Stored in the secrets manager, never shown again.",
   "rootOnly": "Only root can change this connection.",
@@ -177,7 +178,8 @@
     "never": "Not synced yet",
     "running": "Syncing...",
     "now": "Sync now",
-    "failed": "Sync failed: {{message}}"
+    "failed": "Sync failed: {{message}}",
+    "wait": "Sync again in {{count}}s"
   },
   "managed": {
     "levelrail": "Levelrail",
@@ -1163,7 +1165,8 @@
       "title": "Recent activity",
       "action": "Open activity",
       "none": "No changes recorded yet."
-    }
+    },
+    "sectionError": "This section could not be loaded."
   },
   "appCard": {
     "title": "Cloudflare",

@@ -6,7 +6,8 @@
     "refreshLabel": "Cloudflare-Daten aktualisieren",
     "updating": "Aktualisiert gerade",
     "slow": "Das dauert länger als üblich.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "degraded": "Cloudflare nicht erreichbar, zuletzt bekannte Daten werden angezeigt"
   },
   "description": "Ein API-Token mit begrenzten Rechten für DNS, Tunnel, R2, Pages, Workers, Zertifikate und Access. Im Secrets-Manager gespeichert, nie wieder angezeigt.",
   "rootOnly": "Nur root kann diese Verbindung ändern.",
@@ -177,7 +178,8 @@
     "never": "Noch nicht synchronisiert",
     "running": "Synchronisiere...",
     "now": "Jetzt synchronisieren",
-    "failed": "Synchronisierung fehlgeschlagen: {{message}}"
+    "failed": "Synchronisierung fehlgeschlagen: {{message}}",
+    "wait": "Erneut synchronisieren in {{count}}s"
   },
   "managed": {
     "levelrail": "Levelrail",
@@ -1163,7 +1165,8 @@
       "title": "Letzte Aktivität",
       "action": "Aktivität öffnen",
       "none": "Noch keine Änderungen erfasst."
-    }
+    },
+    "sectionError": "Dieser Bereich konnte nicht geladen werden."
   },
   "appCard": {
     "title": "Cloudflare",

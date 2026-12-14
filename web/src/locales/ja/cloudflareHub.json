@@ -6,7 +6,8 @@
     "refreshLabel": "Cloudflare のデータを更新",
     "updating": "更新中",
     "slow": "通常より時間がかかっています。",
-    "retry": "再試行"
+    "retry": "再試行",
+    "degraded": "Cloudflare に接続できません。最後に取得したデータを表示しています"
   },
   "description": "DNS、トンネル、R2、Pages、Workers、証明書、Access 用の、権限を絞った API トークン1つ。シークレット管理に保存され、再表示されません。",
   "rootOnly": "この接続を変更できるのは root のみです。",
@@ -177,7 +178,8 @@
     "never": "まだ同期されていません",
     "running": "同期中...",
     "now": "今すぐ同期",
-    "failed": "同期に失敗しました: {{message}}"
+    "failed": "同期に失敗しました: {{message}}",
+    "wait": "{{count}}秒後に再同期できます"
   },
   "managed": {
     "levelrail": "Levelrail",
@@ -1163,7 +1165,8 @@
       "title": "最近のアクティビティ",
       "action": "アクティビティを開く",
       "none": "記録された変更はまだありません。"
-    }
+    },
+    "sectionError": "このセクションを読み込めませんでした。"
   },
   "appCard": {
     "title": "Cloudflare",
