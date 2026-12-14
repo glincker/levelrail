@@ -3225,6 +3225,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/me/quickstart/unskip | Public | handleUnskipMeQuickstart |
 | POST | /api/v1/me/quickstart/dismiss | Public | handleDismissMeQuickstart |
 | POST | /api/v1/me/quickstart/reset | Public | handleResetMeQuickstart |
+| GET | /api/v1/hubs/{id} | AbilityRead | handleGetProviderHub |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

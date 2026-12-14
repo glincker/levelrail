@@ -11,6 +11,7 @@ Usage:
   levelrail-cli hub [--app A] [--status S] [--kind deploy|pipeline] [--limit N] [--json]
   levelrail-cli hub queue [--app A] [--kind K] [--state running|waiting] [--blocker B] [--project ID] [--json]
   levelrail-cli hub list [--json]
+  levelrail-cli hub get ID [--json]
   levelrail-cli hub cloudflare <subcommand>   same as levelrail-cli cloudflare ...
 ```
 

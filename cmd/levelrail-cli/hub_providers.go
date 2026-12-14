@@ -26,6 +26,15 @@ func runHubList(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	return runAPICmd(prog, cmd, args, stdout, stderr, lookupEnv)
 }
 
+func runHubGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	cmd := apiCmd{label: "hub get", usage: hubUsage, args: 1,
+		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			out, err := c.GetProviderHub(ctx, pos[0])
+			return out, func(w io.Writer) { printProviderHubs(w, apiclient.ProviderHubList{Hubs: []apiclient.ProviderHub{out}}) }, err
+		}}
+	return runAPICmd(prog, cmd, args, stdout, stderr, lookupEnv)
+}
+
 func printProviderHubs(w io.Writer, l apiclient.ProviderHubList) {
 	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "HUB\tSTATUS\tCHECKED\tFEATURES")

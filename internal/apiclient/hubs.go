@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"net/url"
 	"time"
 )
 
@@ -25,4 +26,9 @@ type ProviderHubList struct {
 func (c *Client) ListHubs(ctx context.Context) (ProviderHubList, error) {
 	// ref: e84e0adafa8a
 	return getJSON[ProviderHubList](ctx, c, "/api/v1/hubs")
+}
+
+// GetProviderHub calls GET /api/v1/hubs/{id}.
+func (c *Client) GetProviderHub(ctx context.Context, id string) (ProviderHub, error) {
+	return getJSON[ProviderHub](ctx, c, "/api/v1/hubs/"+url.PathEscape(id))
 }

@@ -148,3 +148,12 @@ func (rt *Router) handleListHubs(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, out)
 }
+
+func (rt *Router) handleGetProviderHub(w http.ResponseWriter, r *http.Request) {
+	s, ok := rt.hubRegistry().Get(r.PathValue("id"))
+	if !ok {
+		writeCodedError(w, http.StatusNotFound, "hub_not_found", "no such provider hub")
+		return
+	}
+	writeJSON(w, http.StatusOK, s.Status(r.Context(), rt.callerIsRoot(r)))
+}

@@ -101,3 +101,30 @@ func TestListHubsCloudflareDisconnectedAndConnected(t *testing.T) {
 		t.Fatalf("connected: %+v", h)
 	}
 }
+
+func TestGetHubKnownAndUnknown(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	rt.cloudflareHub = hubStatusFake{st: cloudflarehub.Status{Connected: true, Check: &cloudflarehub.Check{Status: cloudflarehub.StatusActive, Valid: true}}}
+	rt.cloudflareInventory = hubInvFake{}
+
+	rec := doPolicy(t, rt, cookie, http.MethodGet, "/api/v1/hubs/cloudflare", "")
+	var h hubStatus
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &h) != nil || h.ID != "cloudflare" || h.Summary["zones"] != 2 {
+		t.Fatalf("root %d: %s", rec.Code, rec.Body)
+	}
+
+	tok := mintAgent(t, rt, "reader", []string{AbilityRead}, agentIdentity{})
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/hubs/cloudflare", nil)
+	req.Header.Set("Authorization", "Bearer "+tok)
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "summary") {
+		t.Fatalf("reader %d: %s", rec.Code, rec.Body)
+	}
+
+	rec = doPolicy(t, rt, cookie, http.MethodGet, "/api/v1/hubs/nope", "")
+	if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), `"hub_not_found"`) {
+		t.Fatalf("unknown %d: %s", rec.Code, rec.Body)
+	}
+}

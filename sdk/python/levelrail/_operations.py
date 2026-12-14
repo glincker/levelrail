@@ -1349,6 +1349,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetProjectPipeline": Operation("GET", "/api/v1/projects/{id}/pipelines/{pname}", False, False),
     "handleGetProjectTopology": Operation("GET", "/api/v1/projects/{id}/topology", False, False),
     "handleGetProviderFirewall": Operation("GET", "/api/v1/cloud-accounts/{id}/machines/{mid}/firewall", False, False),
+    "handleGetProviderHub": Operation("GET", "/api/v1/hubs/{id}", False, False),
     "handleGetProviderMachine": Operation("GET", "/api/v1/cloud-accounts/{id}/machines/{mid}", False, False),
     "handleGetProxyIntegration": Operation("GET", "/api/v1/system/proxy-integration", False, False),
     "handleGetPublishLock": Operation("GET", "/api/v1/apps/{name}/publish-lock", False, False),

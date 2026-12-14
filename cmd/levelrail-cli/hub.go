@@ -12,7 +12,7 @@ import (
 )
 
 func hubUsage(prog string) string {
-	return fmt.Sprintf("Usage:\n  %[1]s hub [--app A] [--status S] [--kind deploy|pipeline] [--limit N] [--json]\n  %[1]s hub queue [--app A] [--kind K] [--state running|waiting] [--blocker B] [--project ID] [--json]\n  %[1]s hub list [--json]\n  %[1]s hub cloudflare <subcommand>   same as %[1]s cloudflare ...\n", prog)
+	return fmt.Sprintf("Usage:\n  %[1]s hub [--app A] [--status S] [--kind deploy|pipeline] [--limit N] [--json]\n  %[1]s hub queue [--app A] [--kind K] [--state running|waiting] [--blocker B] [--project ID] [--json]\n  %[1]s hub list [--json]\n  %[1]s hub get ID [--json]\n  %[1]s hub cloudflare <subcommand>   same as %[1]s cloudflare ...\n", prog)
 }
 
 // runHub implements "hub": recent deploys and pipeline runs in one table, then the build nodes.
@@ -22,6 +22,9 @@ func runHub(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 	}
 	if len(args) > 0 && args[0] == "list" {
 		return runHubList(prog, args[1:], stdout, stderr, lookupEnv)
+	}
+	if len(args) > 0 && args[0] == "get" {
+		return runHubGet(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	if len(args) > 0 {
 		if run, ok := hubProviders[args[0]]; ok {

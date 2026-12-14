@@ -1341,6 +1341,7 @@ var Operations = map[string]Operation{
 	"handleGetProjectPipeline":                 {Method: "GET", Path: "/api/v1/projects/{id}/pipelines/{pname}", HasBody: false, Stream: false},
 	"handleGetProjectTopology":                 {Method: "GET", Path: "/api/v1/projects/{id}/topology", HasBody: false, Stream: false},
 	"handleGetProviderFirewall":                {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/machines/{mid}/firewall", HasBody: false, Stream: false},
+	"handleGetProviderHub":                     {Method: "GET", Path: "/api/v1/hubs/{id}", HasBody: false, Stream: false},
 	"handleGetProviderMachine":                 {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/machines/{mid}", HasBody: false, Stream: false},
 	"handleGetProxyIntegration":                {Method: "GET", Path: "/api/v1/system/proxy-integration", HasBody: false, Stream: false},
 	"handleGetPublishLock":                     {Method: "GET", Path: "/api/v1/apps/{name}/publish-lock", HasBody: false, Stream: false},

@@ -26,6 +26,9 @@ func TestRegistryOrderAndCapabilities(t *testing.T) {
 	if len(got) != 2 || got[0].ID() != "alpha" || got[1].ID() != "zeta" {
 		t.Fatalf("order: %v", got)
 	}
+	if p, ok := r.Get("alpha"); !ok || p.ID() != "alpha" {
+		t.Fatal("known id not found")
+	}
 	if _, ok := r.Get("missing"); ok {
 		t.Fatal("unknown id found")
 	}
