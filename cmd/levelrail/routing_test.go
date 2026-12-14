@@ -186,3 +186,34 @@ func TestComposeMux_ShareLinkReachesAPIHandler(t *testing.T) {
 		}
 	}
 }
+
+func TestComposeMux_ShareLinkBrowserGetsPageNotAPI(t *testing.T) {
+	apiHits, webHits := 0, 0
+	apiHandler := http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) { apiHits++ })
+	webHandler := http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		webHits++
+		if r.Header.Get("Cookie") != "" {
+			t.Error("share page received the session cookie")
+		}
+	})
+	mux := composeMux(apiHandler, nil, webHandler)
+	req := httptest.NewRequest(http.MethodGet, "/s/abc", nil)
+	req.Header.Set("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
+	req.Header.Set("Cookie", "session=x")
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if webHits != 1 || apiHits != 0 {
+		t.Fatalf("browser GET: web=%d api=%d", webHits, apiHits)
+	}
+	if rec.Header().Get("X-Robots-Tag") == "" || rec.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("missing noindex or no-store: %v", rec.Header())
+	}
+	for _, h := range []struct{ method, accept string }{{http.MethodGet, "application/json"}, {http.MethodGet, ""}, {http.MethodPost, "text/html"}} {
+		req := httptest.NewRequest(h.method, "/s/abc", nil)
+		req.Header.Set("Accept", h.accept)
+		mux.ServeHTTP(httptest.NewRecorder(), req)
+	}
+	if apiHits != 3 || webHits != 1 {
+		t.Fatalf("api paths: web=%d api=%d", webHits, apiHits)
+	}
+}

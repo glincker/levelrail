@@ -3,6 +3,7 @@ package api
 import "net/http"
 
 func (rt *Router) registerAlertNoiseRoutes(mux *http.ServeMux) {
+	rt.registerOnCallRoutes(mux)
 	rt.registerObsExplainRoutes(mux)
 	rt.registerAlertRoutingRoutes(mux)
 	rt.registerActionLinkRoutes(mux)

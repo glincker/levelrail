@@ -257,6 +257,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runPushSubscriptions(prog, args[1:], stdout, stderr, lookupEnv)
 	case "providers":
 		return runProviderAccounts(prog, args[1:], stdout, stderr, lookupEnv)
+	case "oncall":
+		return runOnCall(prog, args[1:], stdout, stderr, lookupEnv)
 	case "alerts":
 		return runAlerts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status-page":

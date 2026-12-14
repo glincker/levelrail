@@ -976,6 +976,7 @@ observability.hardware_temp_warn_celsius
 observability.metrics_scrape_enabled
 onboarding.enabled
 onboarding.restore_reminder_days
+oncall.check_interval
 orgs.admins_can_create
 orgs.avatar_max_bytes
 orgs.avatar_max_dimension

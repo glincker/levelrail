@@ -340,6 +340,11 @@ var Tree = map[string]*Node{
 		"chat":     nil,
 		"sessions": {Subs: map[string]*Node{"list": nil, "get": nil, "delete": nil, "resolve": nil}},
 	}},
+	"oncall": {Subs: map[string]*Node{
+		"now":       nil,
+		"schedules": {Subs: map[string]*Node{"list": nil, "create": nil, "delete": nil}},
+		"override":  {Subs: map[string]*Node{"add": nil, "remove": nil}},
+	}},
 	"alerts": {Subs: map[string]*Node{
 		"silences":    {Subs: map[string]*Node{"list": nil, "create": nil, "delete": nil}},
 		"silence":     nil,

@@ -1177,6 +1177,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SERVICE_MAP_MAX_SPANS` | [`observability.service_map_max_spans`](/runtime-settings#observability) | `50000` |
 | `APP_SERVICE_MAP_MAX_WINDOW_MINUTES` | [`observability.service_map_max_window_minutes`](/runtime-settings#observability) | `1440` |
 | `APP_SERVICE_MAP_TIMEOUT_SECONDS` | [`observability.service_map_timeout_seconds`](/runtime-settings#observability) | `10` |
+| `APP_ONCALL_CHECK_INTERVAL` | [`oncall.check_interval`](/runtime-settings#observability) | `60` |
 | `APP_OTLP_INGEST_ENABLED` | [`otlp.ingest_enabled`](/runtime-settings#observability) | `false` |
 | `APP_OTLP_INGEST_MAX_BODY_BYTES` | [`otlp.ingest_max_body_bytes`](/runtime-settings#observability) | `4194304` |
 | `APP_OTLP_INGEST_MAX_LINE_BYTES` | [`otlp.ingest_max_line_bytes`](/runtime-settings#observability) | `8192` |

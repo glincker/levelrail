@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/agent"
@@ -507,7 +508,7 @@ func composeMux(apiHandler http.Handler, webhookHandler http.Handler, webHandler
 	mux.Handle("/api/", apiHandler)
 	mux.Handle("/public/", apiHandler)
 	mux.Handle("/gate/", apiHandler)
-	mux.Handle("/s/", apiHandler)
+	mux.Handle("/s/", shareLinkHandler(apiHandler, webHandler))
 	mux.Handle("/mail/unsubscribe", apiHandler)
 	// The ingress catch-all dials this exact path; without it the SPA would answer 200.
 	mux.Handle(ingressdriver.DiagnosticPath, apiHandler)
@@ -516,4 +517,23 @@ func composeMux(apiHandler http.Handler, webhookHandler http.Handler, webHandler
 	}
 	mux.Handle("/", webHandler)
 	return mux
+}
+
+// shareLinkHandler serves the SPA page for a browser opening /s/{token} and the API for
+// everything else. The page load never touches the share: only the page's POST consumes it.
+func shareLinkHandler(apiHandler, webHandler http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		accept := r.Header.Get("Accept")
+		if r.Method != http.MethodGet || !strings.Contains(accept, "text/html") || strings.Contains(accept, "application/json") {
+			apiHandler.ServeHTTP(w, r)
+			return
+		}
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		// Served anonymously so a stale session cookie cannot redirect the recipient to sign in.
+		anon := r.Clone(r.Context())
+		anon.Header.Del("Cookie")
+		webHandler.ServeHTTP(w, anon)
+	})
 }

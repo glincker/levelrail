@@ -33,6 +33,7 @@ import (
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/napmem"
 	"github.com/glincker/levelrail/internal/objectstore"
+	"github.com/glincker/levelrail/internal/oncall"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -299,6 +300,9 @@ func (s *bootState) startAlerting() {
 		alertingEngine.SetRenotify(func(c context.Context) time.Duration {
 			return time.Duration(live.Int(c, runtimesettings.KeyAlertsRenotifyInterval)) * time.Hour
 		}, alertingDB)
+		runOnCallEscalation(ctx, logger, oncall.StoreAdapter{DB: db}, alertingDB, alertingEngine, func(c context.Context) time.Duration {
+			return time.Duration(live.Int(c, runtimesettings.KeyOnCallCheckInterval)) * time.Second
+		})
 	}
 	wireWeeklyDigest(ctx, logger, apiRouter, alertingDB, db, alertingFederator, restartTracker, emailSender, apiRouter.RuntimeSettings())
 	go func() {

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2887 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2895 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2185,6 +2185,14 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/observability/exports/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteObservabilityExport", Description: ""},
 	{Method: "POST", Path: "/api/v1/observability/exports/{id}/test", Ability: "AbilityRoot", Group: "Other", Handler: "handleTestObservabilityExport", Description: "Probes every signal of one export."},
 	{Method: "GET", Path: "/api/v1/observability/presets", Ability: "AbilityRead", Group: "Other", Handler: "handleListObservabilityPresets", Description: ""},
+	{Method: "GET", Path: "/api/v1/oncall/now", Ability: "AbilityRead", Group: "Other", Handler: "handleOnCallNow", Description: "Answers who is on call right now for each enabled schedule."},
+	{Method: "GET", Path: "/api/v1/oncall/schedules", Ability: "AbilityRead", Group: "Other", Handler: "handleListOnCallSchedules", Description: "Lists on-call schedules with their members, overrides and escalation steps."},
+	{Method: "POST", Path: "/api/v1/oncall/schedules", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateOnCallSchedule", Description: "Creates an on-call rotation with its escalation steps."},
+	{Method: "DELETE", Path: "/api/v1/oncall/schedules/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteOnCallSchedule", Description: "Deletes an on-call schedule with its overrides."},
+	{Method: "GET", Path: "/api/v1/oncall/schedules/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetOnCallSchedule", Description: "Returns one on-call schedule."},
+	{Method: "PUT", Path: "/api/v1/oncall/schedules/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleUpdateOnCallSchedule", Description: "Replaces an on-call schedule's rotation and escalation steps; overrides are kept."},
+	{Method: "POST", Path: "/api/v1/oncall/schedules/{id}/overrides", Ability: "AbilityWrite", Group: "Other", Handler: "handleAddOnCallOverride", Description: "Puts a person on call for a time range, ahead of the rotation."},
+	{Method: "DELETE", Path: "/api/v1/oncall/schedules/{id}/overrides/{override_id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteOnCallOverride", Description: "Removes one on-call override."},
 	{Method: "GET", Path: "/api/v1/openapi.json", Ability: "AbilityRead", Group: "Other", Handler: "handleOpenAPISpec", Description: "Route metadata for the in-app API explorer (web/src/routes/settings/api-explorer.tsx): AbilityRead, same tier as system/status, since this is the API surface's own shape, not resource data."},
 	{Method: "POST", Path: "/api/v1/otlp/v1/logs", Ability: "Public", Group: "Other", Handler: "handleOTLPLogs", Description: ""},
 	{Method: "POST", Path: "/api/v1/otlp/v1/metrics", Ability: "Public", Group: "Other", Handler: "handleOTLPMetrics", Description: ""},

@@ -578,6 +578,7 @@ var DispatchedVerbs = []string{
 	"oidc",
 	"on",
 	"onboarding",
+	"oncall",
 	"open",
 	"open-network",
 	"oplog",
