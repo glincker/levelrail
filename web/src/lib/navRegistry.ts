@@ -918,6 +918,18 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     settingsArea: 'domains',
   },
   {
+    id: 'settings-cloudflare',
+    path: '/settings/cloudflare',
+    area: 'settings-domains',
+    titleKey: 'settings:nav.items.cloudflare.title',
+    icon: 'CloudCheck',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+    settingsArea: 'domains',
+  },
+  {
     id: 'settings-cloudflare-tunnel',
     path: '/settings/cloudflare-tunnel',
     area: 'settings-domains',

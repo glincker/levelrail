@@ -194,6 +194,7 @@ import type cleanup from '../locales/en/cleanup.json'
 import type addons from '../locales/en/addons.json'
 import type deployPolicies from '../locales/en/deployPolicies.json'
 import type deployFreezes from '../locales/en/deployFreezes.json'
+import type cloudflareHub from '../locales/en/cloudflareHub.json'
 import type vacationFreeze from '../locales/en/vacationFreeze.json'
 import type compliance from '../locales/en/compliance.json'
 import type deploySafety from '../locales/en/deploySafety.json'
@@ -522,6 +523,7 @@ declare module 'i18next' {
       tags: typeof tags
       deployPolicies: typeof deployPolicies
       deployFreezes: typeof deployFreezes
+      cloudflareHub: typeof cloudflareHub
       vacationFreeze: typeof vacationFreeze
       deployDetail: typeof deployDetail
       staticRoutes: typeof staticRoutes

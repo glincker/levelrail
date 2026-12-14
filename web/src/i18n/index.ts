@@ -222,6 +222,7 @@ export const NAMESPACES = [
   'tags',
   'deployPolicies',
   'deployFreezes',
+  'cloudflareHub',
   'vacationFreeze',
   'deployDetail',
   'staticRoutes',

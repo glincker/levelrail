@@ -196,6 +196,7 @@
       "settings-deploy-policies": "Exigez des vérifications CI et des approbations avant un déploiement.",
       "settings-deploy-freezes": "Bloquez les déploiements pendant une fenêtre de release ou le week-end.",
       "settings-cloudflare-tunnel": "Atteignez les apps via un tunnel sans port ouvert.",
+      "settings-cloudflare": "Voyez quelles fonctions Cloudflare le jeton connecté permet.",
       "action-status": "Santé de la plateforme et de vos apps.",
       "action-create-app": "Créez une nouvelle app à partir d'un dépôt, d'une image ou d'un template.",
       "action-new-app": "Créez une nouvelle app à partir d'un dépôt, d'une image ou d'un template.",
