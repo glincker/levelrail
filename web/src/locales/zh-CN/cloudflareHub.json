@@ -87,7 +87,8 @@
     "zones": "区域",
     "drift": "漂移",
     "tunnels": "隧道",
-    "activity": "活动"
+    "activity": "活动",
+    "certificates": "证书"
   },
   "tabsLabel": "Cloudflare 分区",
   "fixPermissions": "修复权限",
@@ -503,7 +504,10 @@
       "tunnel_create": "创建了隧道",
       "tunnel_delete": "删除了隧道",
       "tunnel_hostnames": "更改了隧道主机名",
-      "tunnel_run": "获取了隧道运行片段"
+      "tunnel_run": "获取了隧道运行片段",
+      "cert_issue": "签发了源站证书",
+      "cert_revoke": "吊销了源站证书",
+      "ssl_mode_set": "更改了 SSL 模式"
     }
   },
   "grants": {
@@ -600,5 +604,91 @@
     "title": "Cloudflare 访问",
     "empty": "没有 Cloudflare 授权。只有 root 可以访问。",
     "manage": "管理授权"
+  },
+  "certs": {
+    "edge": "边缘证书",
+    "origin": "源站证书",
+    "none": "无",
+    "expired": "已过期",
+    "expires": "{{when}}过期",
+    "managed": "由 Levelrail 管理",
+    "noAccess": "你没有证书的访问权限。",
+    "loadError": "无法加载证书。",
+    "empty": "没有区域",
+    "emptyBody": "连接可读取区域的令牌后即可查看其证书。",
+    "source": {
+      "unavailable": "Cloudflare 证书暂时不可用。",
+      "forbidden": "此令牌无法读取证书。请添加 SSL 和证书权限。",
+      "notConnected": "尚未连接 Cloudflare。"
+    },
+    "edgeType": {
+      "universal": "通用",
+      "advanced": "高级",
+      "custom": "自定义"
+    },
+    "keyType": {
+      "ecc": "ECC",
+      "rsa": "RSA"
+    },
+    "err": {
+      "installRequired": "请选择用于安装证书的应用和域名。",
+      "rootRequired": "安装证书需要该应用的 root 权限。",
+      "invalidCertificate": "Cloudflare 拒绝了证书请求。",
+      "invalidRequest": "请求无效。",
+      "notFound": "该证书已不存在。",
+      "notAvailable": "此服务器不支持证书功能。"
+    },
+    "ssl": {
+      "label": "SSL 模式",
+      "labelFor": "{{zone}} 的 SSL 模式",
+      "applied": "SSL 模式已更改",
+      "notReady": "部分主机名还没有源站证书。",
+      "confirmTitle": "更改 {{zone}} 的 SSL 模式",
+      "change": "从 {{from}} 到 {{to}}",
+      "critical": "此更改需要再次确认。",
+      "missing": "没有源站证书的主机名",
+      "force": "仍然应用",
+      "apply": "应用",
+      "mode": {
+        "off": "关闭",
+        "flexible": "灵活",
+        "full": "完全",
+        "strict": "严格"
+      },
+      "risk": {
+        "off": "访客不使用 HTTPS 访问你的站点。",
+        "flexible": "访客使用 HTTPS，但到你服务器的流量未加密。",
+        "full": "到你服务器的流量已加密，但不验证其证书。",
+        "strict": "到你服务器的流量已加密，并验证其证书。"
+      }
+    },
+    "revoke": {
+      "action": "吊销",
+      "title": "吊销源站证书",
+      "inUse": "此证书已安装在应用上。",
+      "force": "吊销并卸载",
+      "critical": "吊销会删除证书，并需要再次确认。",
+      "done": "证书已吊销",
+      "apply": "吊销"
+    },
+    "issue": {
+      "action": "签发证书",
+      "title": "签发源站证书",
+      "hosts": "主机名",
+      "keyType": "密钥类型",
+      "validity": "有效期",
+      "days": "{{count}} 天",
+      "recommended": "推荐",
+      "more": "更多",
+      "install": "安装到",
+      "installPick": "选择应用和域名",
+      "keyNote": "私钥在服务器上生成，永不显示。",
+      "plan": "为 {{hosts}} 签发，有效 {{days}} 天，安装到 {{app}}/{{domain}}。",
+      "replaces": "这会替换该域名上已安装的证书。",
+      "critical": "此更改需要再次确认。",
+      "apply": "签发并安装",
+      "done": "证书已签发",
+      "rootOnly": "需要 root 权限"
+    }
   }
 }

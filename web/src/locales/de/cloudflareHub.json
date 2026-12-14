@@ -87,7 +87,8 @@
     "zones": "Zonen",
     "drift": "Abweichungen",
     "tunnels": "Tunnel",
-    "activity": "Aktivität"
+    "activity": "Aktivität",
+    "certificates": "Zertifikate"
   },
   "tabsLabel": "Cloudflare-Bereiche",
   "fixPermissions": "Berechtigungen beheben",
@@ -503,7 +504,10 @@
       "tunnel_create": "Tunnel erstellt",
       "tunnel_delete": "Tunnel gelöscht",
       "tunnel_hostnames": "Tunnel-Hostnamen geändert",
-      "tunnel_run": "Tunnel-Start-Snippets abgerufen"
+      "tunnel_run": "Tunnel-Start-Snippets abgerufen",
+      "cert_issue": "Origin-Zertifikat ausgestellt",
+      "cert_revoke": "Origin-Zertifikat widerrufen",
+      "ssl_mode_set": "SSL-Modus geändert"
     }
   },
   "grants": {
@@ -600,5 +604,91 @@
     "title": "Cloudflare-Zugriff",
     "empty": "Keine Cloudflare-Freigaben. Nur root hat Zugriff.",
     "manage": "Freigaben verwalten"
+  },
+  "certs": {
+    "edge": "Edge-Zertifikate",
+    "origin": "Origin-Zertifikate",
+    "none": "Keine",
+    "expired": "Abgelaufen",
+    "expires": "Läuft {{when}} ab",
+    "managed": "Von Levelrail verwaltet",
+    "noAccess": "Du hast keinen Zugriff auf Zertifikate.",
+    "loadError": "Zertifikate konnten nicht geladen werden.",
+    "empty": "Keine Zonen",
+    "emptyBody": "Verbinde ein Token, das Zonen lesen kann, um ihre Zertifikate zu sehen.",
+    "source": {
+      "unavailable": "Cloudflare-Zertifikate sind gerade nicht verfügbar.",
+      "forbidden": "Das Token kann keine Zertifikate lesen. Füge die Berechtigung für SSL und Zertifikate hinzu.",
+      "notConnected": "Cloudflare ist nicht verbunden."
+    },
+    "edgeType": {
+      "universal": "Universal",
+      "advanced": "Erweitert",
+      "custom": "Eigenes"
+    },
+    "keyType": {
+      "ecc": "ECC",
+      "rsa": "RSA"
+    },
+    "err": {
+      "installRequired": "Wähle eine App und Domain für die Installation.",
+      "rootRequired": "Für die Installation brauchst du Root-Zugriff auf die App.",
+      "invalidCertificate": "Cloudflare hat die Zertifikatsanfrage abgelehnt.",
+      "invalidRequest": "Die Anfrage war ungültig.",
+      "notFound": "Dieses Zertifikat gibt es nicht mehr.",
+      "notAvailable": "Zertifikate sind auf diesem Server nicht verfügbar."
+    },
+    "ssl": {
+      "label": "SSL-Modus",
+      "labelFor": "SSL-Modus für {{zone}}",
+      "applied": "SSL-Modus geändert",
+      "notReady": "Für einige Hostnamen gibt es noch kein Origin-Zertifikat.",
+      "confirmTitle": "SSL-Modus für {{zone}} ändern",
+      "change": "Von {{from}} auf {{to}}",
+      "critical": "Diese Änderung braucht eine erneute Bestätigung.",
+      "missing": "Hostnamen ohne Origin-Zertifikat",
+      "force": "Trotzdem anwenden",
+      "apply": "Anwenden",
+      "mode": {
+        "off": "Aus",
+        "flexible": "Flexibel",
+        "full": "Voll",
+        "strict": "Strikt"
+      },
+      "risk": {
+        "off": "Besucher erreichen deine Seite ohne HTTPS.",
+        "flexible": "Besucher nutzen HTTPS, der Verkehr zu deinem Server ist aber unverschlüsselt.",
+        "full": "Der Verkehr zu deinem Server ist verschlüsselt, sein Zertifikat wird aber nicht geprüft.",
+        "strict": "Der Verkehr zu deinem Server ist verschlüsselt und sein Zertifikat wird geprüft."
+      }
+    },
+    "revoke": {
+      "action": "Widerrufen",
+      "title": "Origin-Zertifikat widerrufen",
+      "inUse": "Dieses Zertifikat ist auf Apps installiert.",
+      "force": "Widerrufen und deinstallieren",
+      "critical": "Das Widerrufen entfernt das Zertifikat und braucht eine erneute Bestätigung.",
+      "done": "Zertifikat widerrufen",
+      "apply": "Widerrufen"
+    },
+    "issue": {
+      "action": "Zertifikat ausstellen",
+      "title": "Origin-Zertifikat ausstellen",
+      "hosts": "Hostnamen",
+      "keyType": "Schlüsseltyp",
+      "validity": "Gültig für",
+      "days": "{{count}} Tage",
+      "recommended": "empfohlen",
+      "more": "Mehr",
+      "install": "Installieren auf",
+      "installPick": "App und Domain wählen",
+      "keyNote": "Der private Schlüssel wird auf dem Server erzeugt und nie angezeigt.",
+      "plan": "Ausstellen für {{hosts}}, {{days}} Tage gültig, installieren auf {{app}}/{{domain}}.",
+      "replaces": "Das ersetzt das bereits installierte Zertifikat dieser Domain.",
+      "critical": "Diese Änderung braucht eine erneute Bestätigung.",
+      "apply": "Ausstellen und installieren",
+      "done": "Zertifikat ausgestellt",
+      "rootOnly": "Braucht Root-Zugriff"
+    }
   }
 }

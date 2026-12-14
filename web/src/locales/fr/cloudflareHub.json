@@ -87,7 +87,8 @@
     "zones": "Zones",
     "drift": "Écarts",
     "tunnels": "Tunnels",
-    "activity": "Activité"
+    "activity": "Activité",
+    "certificates": "Certificats"
   },
   "tabsLabel": "Sections Cloudflare",
   "fixPermissions": "Corriger les permissions",
@@ -503,7 +504,10 @@
       "tunnel_create": "Tunnel créé",
       "tunnel_delete": "Tunnel supprimé",
       "tunnel_hostnames": "Noms d'hôte du tunnel modifiés",
-      "tunnel_run": "Extraits de lancement du tunnel récupérés"
+      "tunnel_run": "Extraits de lancement du tunnel récupérés",
+      "cert_issue": "Certificat d’origine émis",
+      "cert_revoke": "Certificat d’origine révoqué",
+      "ssl_mode_set": "Mode SSL modifié"
     }
   },
   "grants": {
@@ -600,5 +604,91 @@
     "title": "Accès Cloudflare",
     "empty": "Aucun accès Cloudflare. Seul root a accès.",
     "manage": "Gérer les accès"
+  },
+  "certs": {
+    "edge": "Certificats edge",
+    "origin": "Certificats d’origine",
+    "none": "Aucun",
+    "expired": "Expiré",
+    "expires": "Expire {{when}}",
+    "managed": "Géré par Levelrail",
+    "noAccess": "Vous n’avez pas accès aux certificats.",
+    "loadError": "Impossible de charger les certificats.",
+    "empty": "Aucune zone",
+    "emptyBody": "Connectez un jeton qui peut lire les zones pour voir leurs certificats.",
+    "source": {
+      "unavailable": "Les certificats Cloudflare sont indisponibles pour le moment.",
+      "forbidden": "Le jeton ne peut pas lire les certificats. Ajoutez la permission SSL et certificats.",
+      "notConnected": "Cloudflare n’est pas connecté."
+    },
+    "edgeType": {
+      "universal": "Universel",
+      "advanced": "Avancé",
+      "custom": "Personnalisé"
+    },
+    "keyType": {
+      "ecc": "ECC",
+      "rsa": "RSA"
+    },
+    "err": {
+      "installRequired": "Choisissez une application et un domaine pour installer le certificat.",
+      "rootRequired": "Installer un certificat demande un accès root à l’application.",
+      "invalidCertificate": "Cloudflare a refusé la demande de certificat.",
+      "invalidRequest": "La requête n’était pas valide.",
+      "notFound": "Ce certificat n’existe plus.",
+      "notAvailable": "Les certificats ne sont pas disponibles sur ce serveur."
+    },
+    "ssl": {
+      "label": "Mode SSL",
+      "labelFor": "Mode SSL pour {{zone}}",
+      "applied": "Mode SSL modifié",
+      "notReady": "Certains noms d’hôte n’ont pas encore de certificat d’origine.",
+      "confirmTitle": "Changer le mode SSL de {{zone}}",
+      "change": "De {{from}} à {{to}}",
+      "critical": "Ce changement demande une nouvelle confirmation.",
+      "missing": "Noms d’hôte sans certificat d’origine",
+      "force": "Appliquer quand même",
+      "apply": "Appliquer",
+      "mode": {
+        "off": "Désactivé",
+        "flexible": "Flexible",
+        "full": "Complet",
+        "strict": "Strict"
+      },
+      "risk": {
+        "off": "Les visiteurs accèdent à votre site sans HTTPS.",
+        "flexible": "Les visiteurs utilisent HTTPS, mais le trafic vers votre serveur n’est pas chiffré.",
+        "full": "Le trafic vers votre serveur est chiffré, mais son certificat n’est pas vérifié.",
+        "strict": "Le trafic vers votre serveur est chiffré et son certificat est vérifié."
+      }
+    },
+    "revoke": {
+      "action": "Révoquer",
+      "title": "Révoquer le certificat d’origine",
+      "inUse": "Ce certificat est installé sur des applications.",
+      "force": "Révoquer et désinstaller",
+      "critical": "La révocation supprime le certificat et demande une nouvelle confirmation.",
+      "done": "Certificat révoqué",
+      "apply": "Révoquer"
+    },
+    "issue": {
+      "action": "Émettre un certificat",
+      "title": "Émettre un certificat d’origine",
+      "hosts": "Noms d’hôte",
+      "keyType": "Type de clé",
+      "validity": "Valide pendant",
+      "days": "{{count}} jours",
+      "recommended": "recommandé",
+      "more": "Plus",
+      "install": "Installer sur",
+      "installPick": "Choisir une application et un domaine",
+      "keyNote": "La clé privée est créée sur le serveur et n’est jamais affichée.",
+      "plan": "Émettre pour {{hosts}}, valide {{days}} jours, installer sur {{app}}/{{domain}}.",
+      "replaces": "Cela remplace le certificat déjà installé sur ce domaine.",
+      "critical": "Ce changement demande une nouvelle confirmation.",
+      "apply": "Émettre et installer",
+      "done": "Certificat émis",
+      "rootOnly": "Accès root requis"
+    }
   }
 }

@@ -87,7 +87,8 @@
     "zones": "ゾーン",
     "drift": "ドリフト",
     "tunnels": "トンネル",
-    "activity": "アクティビティ"
+    "activity": "アクティビティ",
+    "certificates": "証明書"
   },
   "tabsLabel": "Cloudflare のセクション",
   "fixPermissions": "権限を修正",
@@ -503,7 +504,10 @@
       "tunnel_create": "トンネルを作成",
       "tunnel_delete": "トンネルを削除",
       "tunnel_hostnames": "トンネルのホスト名を変更",
-      "tunnel_run": "トンネルの実行スニペットを取得"
+      "tunnel_run": "トンネルの実行スニペットを取得",
+      "cert_issue": "オリジン証明書を発行しました",
+      "cert_revoke": "オリジン証明書を失効しました",
+      "ssl_mode_set": "SSL モードを変更しました"
     }
   },
   "grants": {
@@ -600,5 +604,91 @@
     "title": "Cloudflare のアクセス",
     "empty": "Cloudflare の権限はありません。root だけがアクセスできます。",
     "manage": "権限を管理"
+  },
+  "certs": {
+    "edge": "エッジ証明書",
+    "origin": "オリジン証明書",
+    "none": "なし",
+    "expired": "期限切れ",
+    "expires": "{{when}}に期限切れ",
+    "managed": "Levelrail 管理",
+    "noAccess": "証明書へのアクセス権がありません。",
+    "loadError": "証明書を読み込めませんでした。",
+    "empty": "ゾーンがありません",
+    "emptyBody": "ゾーンを読み取れるトークンを接続すると証明書が表示されます。",
+    "source": {
+      "unavailable": "Cloudflare の証明書は現在利用できません。",
+      "forbidden": "このトークンは証明書を読み取れません。SSL と証明書の権限を追加してください。",
+      "notConnected": "Cloudflare に接続されていません。"
+    },
+    "edgeType": {
+      "universal": "ユニバーサル",
+      "advanced": "アドバンスド",
+      "custom": "カスタム"
+    },
+    "keyType": {
+      "ecc": "ECC",
+      "rsa": "RSA"
+    },
+    "err": {
+      "installRequired": "証明書をインストールするアプリとドメインを選んでください。",
+      "rootRequired": "証明書のインストールにはアプリの root 権限が必要です。",
+      "invalidCertificate": "Cloudflare が証明書リクエストを拒否しました。",
+      "invalidRequest": "リクエストが無効です。",
+      "notFound": "この証明書はもう存在しません。",
+      "notAvailable": "このサーバーでは証明書を利用できません。"
+    },
+    "ssl": {
+      "label": "SSL モード",
+      "labelFor": "{{zone}} の SSL モード",
+      "applied": "SSL モードを変更しました",
+      "notReady": "オリジン証明書がないホスト名があります。",
+      "confirmTitle": "{{zone}} の SSL モードを変更",
+      "change": "{{from}} から {{to}} へ",
+      "critical": "この変更には再確認が必要です。",
+      "missing": "オリジン証明書がないホスト名",
+      "force": "それでも適用",
+      "apply": "適用",
+      "mode": {
+        "off": "オフ",
+        "flexible": "フレキシブル",
+        "full": "フル",
+        "strict": "厳格"
+      },
+      "risk": {
+        "off": "訪問者は HTTPS なしでサイトにアクセスします。",
+        "flexible": "訪問者は HTTPS を使いますが、サーバーまでの通信は暗号化されません。",
+        "full": "サーバーまでの通信は暗号化されますが、証明書は検証されません。",
+        "strict": "サーバーまでの通信は暗号化され、証明書も検証されます。"
+      }
+    },
+    "revoke": {
+      "action": "失効",
+      "title": "オリジン証明書を失効",
+      "inUse": "この証明書はアプリにインストールされています。",
+      "force": "失効してアンインストール",
+      "critical": "失効すると証明書が削除され、再確認が必要です。",
+      "done": "証明書を失効しました",
+      "apply": "失効"
+    },
+    "issue": {
+      "action": "証明書を発行",
+      "title": "オリジン証明書を発行",
+      "hosts": "ホスト名",
+      "keyType": "鍵の種類",
+      "validity": "有効期間",
+      "days": "{{count}} 日",
+      "recommended": "推奨",
+      "more": "その他",
+      "install": "インストール先",
+      "installPick": "アプリとドメインを選択",
+      "keyNote": "秘密鍵はサーバー上で作成され、表示されません。",
+      "plan": "{{hosts}} 用に発行、有効 {{days}} 日、{{app}}/{{domain}} にインストール。",
+      "replaces": "このドメインにインストール済みの証明書が置き換えられます。",
+      "critical": "この変更には再確認が必要です。",
+      "apply": "発行してインストール",
+      "done": "証明書を発行しました",
+      "rootOnly": "root 権限が必要"
+    }
   }
 }

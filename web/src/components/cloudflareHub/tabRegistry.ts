@@ -23,6 +23,7 @@ export interface CloudflareTab {
     | 'tabs.dns'
     | 'tabs.tunnels'
     | 'tabs.zones'
+    | 'tabs.certificates'
     | 'tabs.drift'
     | 'tabs.grants'
     | 'tabs.activity'
@@ -62,6 +63,12 @@ export const CLOUDFLARE_TABS: readonly CloudflareTab[] = [
     labelKey: 'tabs.zones',
     available: (hub) => hub.connected && hub.check?.valid === true,
     Component: lazy(() => import('./tabs/ZonesTab')),
+  },
+  {
+    id: 'certificates',
+    labelKey: 'tabs.certificates',
+    available: (hub) => hub.connected && hub.check?.valid === true,
+    Component: lazy(() => import('./tabs/CertificatesTab')),
   },
   {
     id: 'drift',

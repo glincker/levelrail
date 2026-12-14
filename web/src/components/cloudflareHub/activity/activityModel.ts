@@ -11,6 +11,9 @@ export const KNOWN_ACTIONS = [
   'cloudflare.grant.create',
   'cloudflare.grant.update',
   'cloudflare.grant.delete',
+  'cloudflare.cert.issue',
+  'cloudflare.cert.revoke',
+  'cloudflare.ssl_mode.set',
 ] as const
 
 export type ActionKey =
@@ -24,6 +27,9 @@ export type ActionKey =
   | 'grant_create'
   | 'grant_update'
   | 'grant_delete'
+  | 'cert_issue'
+  | 'cert_revoke'
+  | 'ssl_mode_set'
 
 // Dots would nest in i18n keys, so codes map to flat ones; unknown codes show raw.
 export function actionKey(code: string): ActionKey | null {

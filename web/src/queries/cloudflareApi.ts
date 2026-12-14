@@ -6,6 +6,8 @@ export class CfApiError extends ApiError {
   readonly hostname?: string
   readonly recordId?: string
   readonly action?: string
+  readonly installed?: { app: string; domain: string }[]
+  readonly missing?: string[]
 
   constructor(
     status: number,
@@ -16,6 +18,8 @@ export class CfApiError extends ApiError {
       hostname?: string
       recordId?: string
       action?: string
+      installed?: { app: string; domain: string }[]
+      missing?: string[]
     } = {},
   ) {
     super(status, message, { code })
@@ -23,6 +27,8 @@ export class CfApiError extends ApiError {
     this.hostname = extra.hostname
     this.recordId = extra.recordId
     this.action = extra.action
+    this.installed = extra.installed
+    this.missing = extra.missing
   }
 }
 
@@ -40,6 +46,8 @@ export async function readCfError(
     hostname?: string
     record_id?: string
     action?: string
+    installed?: { app: string; domain: string }[]
+    missing?: string[]
   } | null
   const isCode =
     body?.error !== undefined &&
@@ -55,6 +63,8 @@ export async function readCfError(
       hostname: body?.hostname,
       recordId: body?.record_id,
       action: body?.action,
+      installed: Array.isArray(body?.installed) ? body.installed : undefined,
+      missing: Array.isArray(body?.missing) ? body.missing : undefined,
     },
   )
 }

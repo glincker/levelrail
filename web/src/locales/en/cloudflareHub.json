@@ -87,7 +87,8 @@
     "zones": "Zones",
     "drift": "Drift",
     "tunnels": "Tunnels",
-    "activity": "Activity"
+    "activity": "Activity",
+    "certificates": "Certificates"
   },
   "tabsLabel": "Cloudflare sections",
   "fixPermissions": "Fix permissions",
@@ -503,7 +504,10 @@
       "tunnel_create": "Created a tunnel",
       "tunnel_delete": "Deleted a tunnel",
       "tunnel_hostnames": "Changed tunnel hostnames",
-      "tunnel_run": "Fetched tunnel run snippets"
+      "tunnel_run": "Fetched tunnel run snippets",
+      "cert_issue": "Issued an origin certificate",
+      "cert_revoke": "Revoked an origin certificate",
+      "ssl_mode_set": "Changed the SSL mode"
     }
   },
   "grants": {
@@ -600,5 +604,91 @@
     "title": "Cloudflare access",
     "empty": "No Cloudflare grants. Only root has access.",
     "manage": "Manage grants"
+  },
+  "certs": {
+    "edge": "Edge certificates",
+    "origin": "Origin certificates",
+    "none": "None",
+    "expired": "Expired",
+    "expires": "Expires {{when}}",
+    "managed": "Levelrail managed",
+    "noAccess": "You do not have access to certificates.",
+    "loadError": "Could not load certificates.",
+    "empty": "No zones",
+    "emptyBody": "Connect a token that can read zones to see their certificates.",
+    "source": {
+      "unavailable": "Cloudflare certificates are unavailable right now.",
+      "forbidden": "The token cannot read certificates. Add the SSL and certificates permission.",
+      "notConnected": "Cloudflare is not connected."
+    },
+    "edgeType": {
+      "universal": "Universal",
+      "advanced": "Advanced",
+      "custom": "Custom"
+    },
+    "keyType": {
+      "ecc": "ECC",
+      "rsa": "RSA"
+    },
+    "err": {
+      "installRequired": "Pick an app and domain to install the certificate on.",
+      "rootRequired": "Installing a certificate needs root access on the app.",
+      "invalidCertificate": "Cloudflare rejected the certificate request.",
+      "invalidRequest": "The request was not valid.",
+      "notFound": "That certificate no longer exists.",
+      "notAvailable": "Certificates are not available on this server."
+    },
+    "ssl": {
+      "label": "SSL mode",
+      "labelFor": "SSL mode for {{zone}}",
+      "applied": "SSL mode changed",
+      "notReady": "Some hostnames have no origin certificate yet.",
+      "confirmTitle": "Change SSL mode for {{zone}}",
+      "change": "From {{from}} to {{to}}",
+      "critical": "This change needs a fresh confirmation.",
+      "missing": "Hostnames without an origin certificate",
+      "force": "Apply anyway",
+      "apply": "Apply",
+      "mode": {
+        "off": "Off",
+        "flexible": "Flexible",
+        "full": "Full",
+        "strict": "Strict"
+      },
+      "risk": {
+        "off": "Visitors reach your site without HTTPS.",
+        "flexible": "Visitors use HTTPS, but traffic to your server is not encrypted.",
+        "full": "Traffic to your server is encrypted, but its certificate is not checked.",
+        "strict": "Traffic to your server is encrypted and its certificate is verified."
+      }
+    },
+    "revoke": {
+      "action": "Revoke",
+      "title": "Revoke origin certificate",
+      "inUse": "This certificate is installed on apps.",
+      "force": "Revoke and uninstall it",
+      "critical": "Revoking removes the certificate and needs a fresh confirmation.",
+      "done": "Certificate revoked",
+      "apply": "Revoke"
+    },
+    "issue": {
+      "action": "Issue certificate",
+      "title": "Issue origin certificate",
+      "hosts": "Hostnames",
+      "keyType": "Key type",
+      "validity": "Valid for",
+      "days": "{{count}} days",
+      "recommended": "recommended",
+      "more": "More",
+      "install": "Install on",
+      "installPick": "Choose an app and domain",
+      "keyNote": "The private key is created on the server and never shown.",
+      "plan": "Issue for {{hosts}}, valid {{days}} days, install on {{app}}/{{domain}}.",
+      "replaces": "This replaces the certificate already installed on this domain.",
+      "critical": "This change needs a fresh confirmation.",
+      "apply": "Issue and install",
+      "done": "Certificate issued",
+      "rootOnly": "Needs root access"
+    }
   }
 }

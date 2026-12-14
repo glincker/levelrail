@@ -87,7 +87,8 @@
     "zones": "Zonas",
     "drift": "Desvíos",
     "tunnels": "Túneles",
-    "activity": "Actividad"
+    "activity": "Actividad",
+    "certificates": "Certificados"
   },
   "tabsLabel": "Secciones de Cloudflare",
   "fixPermissions": "Corregir permisos",
@@ -503,7 +504,10 @@
       "tunnel_create": "Túnel creado",
       "tunnel_delete": "Túnel eliminado",
       "tunnel_hostnames": "Hostnames del túnel cambiados",
-      "tunnel_run": "Fragmentos de ejecución del túnel obtenidos"
+      "tunnel_run": "Fragmentos de ejecución del túnel obtenidos",
+      "cert_issue": "Emitió un certificado de origen",
+      "cert_revoke": "Revocó un certificado de origen",
+      "ssl_mode_set": "Cambió el modo SSL"
     }
   },
   "grants": {
@@ -600,5 +604,91 @@
     "title": "Acceso a Cloudflare",
     "empty": "Sin permisos de Cloudflare. Solo root tiene acceso.",
     "manage": "Gestionar permisos"
+  },
+  "certs": {
+    "edge": "Certificados edge",
+    "origin": "Certificados de origen",
+    "none": "Ninguno",
+    "expired": "Caducado",
+    "expires": "Caduca {{when}}",
+    "managed": "Gestionado por Levelrail",
+    "noAccess": "No tienes acceso a los certificados.",
+    "loadError": "No se pudieron cargar los certificados.",
+    "empty": "Sin zonas",
+    "emptyBody": "Conecta un token que pueda leer zonas para ver sus certificados.",
+    "source": {
+      "unavailable": "Los certificados de Cloudflare no están disponibles ahora.",
+      "forbidden": "El token no puede leer certificados. Añade el permiso de SSL y certificados.",
+      "notConnected": "Cloudflare no está conectado."
+    },
+    "edgeType": {
+      "universal": "Universal",
+      "advanced": "Avanzado",
+      "custom": "Personalizado"
+    },
+    "keyType": {
+      "ecc": "ECC",
+      "rsa": "RSA"
+    },
+    "err": {
+      "installRequired": "Elige una app y un dominio donde instalar el certificado.",
+      "rootRequired": "Instalar un certificado requiere acceso root a la app.",
+      "invalidCertificate": "Cloudflare rechazó la solicitud del certificado.",
+      "invalidRequest": "La solicitud no era válida.",
+      "notFound": "Ese certificado ya no existe.",
+      "notAvailable": "Los certificados no están disponibles en este servidor."
+    },
+    "ssl": {
+      "label": "Modo SSL",
+      "labelFor": "Modo SSL de {{zone}}",
+      "applied": "Modo SSL cambiado",
+      "notReady": "Algunos nombres de host aún no tienen certificado de origen.",
+      "confirmTitle": "Cambiar el modo SSL de {{zone}}",
+      "change": "De {{from}} a {{to}}",
+      "critical": "Este cambio pide una nueva confirmación.",
+      "missing": "Nombres de host sin certificado de origen",
+      "force": "Aplicar de todos modos",
+      "apply": "Aplicar",
+      "mode": {
+        "off": "Desactivado",
+        "flexible": "Flexible",
+        "full": "Completo",
+        "strict": "Estricto"
+      },
+      "risk": {
+        "off": "Los visitantes llegan a tu sitio sin HTTPS.",
+        "flexible": "Los visitantes usan HTTPS, pero el tráfico hacia tu servidor no va cifrado.",
+        "full": "El tráfico hacia tu servidor va cifrado, pero su certificado no se comprueba.",
+        "strict": "El tráfico hacia tu servidor va cifrado y su certificado se verifica."
+      }
+    },
+    "revoke": {
+      "action": "Revocar",
+      "title": "Revocar certificado de origen",
+      "inUse": "Este certificado está instalado en apps.",
+      "force": "Revocar y desinstalar",
+      "critical": "Revocar elimina el certificado y pide una nueva confirmación.",
+      "done": "Certificado revocado",
+      "apply": "Revocar"
+    },
+    "issue": {
+      "action": "Emitir certificado",
+      "title": "Emitir certificado de origen",
+      "hosts": "Nombres de host",
+      "keyType": "Tipo de clave",
+      "validity": "Válido por",
+      "days": "{{count}} días",
+      "recommended": "recomendado",
+      "more": "Más",
+      "install": "Instalar en",
+      "installPick": "Elige una app y un dominio",
+      "keyNote": "La clave privada se crea en el servidor y nunca se muestra.",
+      "plan": "Emitir para {{hosts}}, válido {{days}} días, instalar en {{app}}/{{domain}}.",
+      "replaces": "Esto reemplaza el certificado ya instalado en este dominio.",
+      "critical": "Este cambio pide una nueva confirmación.",
+      "apply": "Emitir e instalar",
+      "done": "Certificado emitido",
+      "rootOnly": "Requiere acceso root"
+    }
   }
 }
