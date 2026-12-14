@@ -1316,6 +1316,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetResilience": Operation("GET", "/api/v1/system/resilience", False, False),
     "handleGetRestorePoint": Operation("GET", "/api/v1/projects/{id}/restore-points/{pointId}", False, False),
     "handleGetRestoreSchedule": Operation("GET", "/api/v1/projects/{id}/restore-schedule", False, False),
+    "handleGetRestoreVerification": Operation("GET", "/api/v1/databases/{name}/restores/{restoreId}/verification", False, False),
     "handleGetRollout": Operation("GET", "/api/v1/apps/{name}/rollout", False, False),
     "handleGetRolloutState": Operation("GET", "/api/v1/apps/{name}/rollout/state", False, False),
     "handleGetRoute53DNSSettings": Operation("GET", "/api/v1/settings/route53-dns", False, False),

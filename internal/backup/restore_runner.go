@@ -65,6 +65,9 @@ type RestoreRunner struct {
 	volumeRestores volumeLockSet
 	// Identities decrypt sealed volume backups; empty is valid for raw ones.
 	Identities []age.Identity
+	// Prober and ProbeTimeout feed the post-restore verification report; nil Prober skips the row probe.
+	Prober       RestoreProber
+	ProbeTimeout func(ctx context.Context) time.Duration
 	// WorkDir is RunRestore/RunVolumeRestore's disk-space preflight
 	// target, matching Runner.WorkDir's own fallback-to-APP_DATA_DIR,
 	// skip-if-still-empty behavior.
@@ -122,6 +125,7 @@ func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName,
 	if err := r.Store.FinishRestoreHistory(ctx, historyID, status, errMsg, finishedAt); err != nil {
 		return fmt.Errorf("backup: finish restore history %q: %w", historyID, err)
 	}
+	r.recordVerification(ctx, historyID, engine, containerName, backupHistoryID, startedAt, runErr)
 	return runErr
 }
 
@@ -380,7 +384,7 @@ func verifyObjectBeforeRestore(ctx context.Context, downloader Downloader, dest 
 		return fmt.Errorf("read backup %q object %q for verification: %w", bh.ID, bh.ObjectKey, err)
 	}
 	if got := hex.EncodeToString(h.Sum(nil)); got != bh.ChecksumSHA256 || (bh.SizeBytes != 0 && n != bh.SizeBytes) {
-		return fmt.Errorf("backup %q object is corrupted: checksum does not match the one recorded at backup time, refusing to restore", bh.ID)
+		return &checksumMismatchError{msg: fmt.Sprintf("backup %q object is corrupted: checksum does not match the one recorded at backup time, refusing to restore", bh.ID)}
 	}
 	return nil
 }

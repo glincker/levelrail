@@ -1809,6 +1809,7 @@ Endpoints for:
 | GET | /api/v1/backups/protect/plan | AbilityRead | handlePlanBackupProtect |
 | POST | /api/v1/backups/protect | AbilityDeploy | handleApplyBackupProtect |
 | GET | /api/v1/backups/posture | AbilityRead | handleBackupPosture |
+| GET | /api/v1/databases/{name}/restores/{restoreId}/verification | AbilityRead | handleGetRestoreVerification |
 
 ## App Volume Backups / Restore
 

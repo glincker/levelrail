@@ -130,6 +130,7 @@ type (
 	volumeBackupScheduleResource     = apiclient.VolumeBackupScheduleResource
 	setVolumeBackupScheduleRequest   = apiclient.SetVolumeBackupScheduleRequest
 	cloneRestoreResource             = apiclient.CloneRestoreResource
+	restoreVerificationResource      = apiclient.RestoreVerificationResource
 	triggerCloneRestoreRequest       = apiclient.TriggerCloneRestoreRequest
 	volumeCloneRestoreResource       = apiclient.VolumeCloneRestoreResource
 	triggerVolumeCloneRestoreRequest = apiclient.TriggerVolumeCloneRestoreRequest

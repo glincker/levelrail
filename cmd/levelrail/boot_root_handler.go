@@ -314,6 +314,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// this block.
 		opts = append(opts, api.WithOAuthSecrets(secretsManager))
 		// Skipped without a master key: backup targets store and read credentials through secretsManager.
+		probeSettings := runtimesettings.New(db, nil)
 		restoreRunner := &backup.RestoreRunner{
 			Store:          db,
 			Secrets:        secretsManager,
@@ -322,6 +323,10 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			VolumeRestorer: &backup.ContainerVolumeRestorer{Runtime: client},
 			Nodes:          appVolumeNodes(db, client, agentRegistry),
 			Identities:     backupIdentities(backupRunner),
+			Prober:         &backup.ContainerProber{Runtime: client},
+			ProbeTimeout: func(ctx context.Context) time.Duration {
+				return time.Duration(probeSettings.Int(ctx, runtimesettings.KeyBackupRestoreProbeTimeoutSeconds)) * time.Second
+			},
 		}
 		// pitrRunner's Nudge is the engine, so a PITR wipe's suspend and unsuspend are picked up immediately.
 		baseBackupRunner := newBaseBackupRunner(db, secretsManager, client, backupRunner, logger)

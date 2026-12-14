@@ -191,6 +191,7 @@ backup.peer_quota_mib
 backup.repo_check_interval_hours
 backup.repo_check_subsets
 backup.restic_image
+backup.restore_probe_timeout_seconds
 backup.run_window
 backup.sftp_allow_private_networks
 backup.sftp_connect_timeout

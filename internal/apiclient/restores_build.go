@@ -53,3 +53,20 @@ func (c *Client) ListVolumeRestores(ctx context.Context, name, volume string) ([
 func (c *Client) ListPITRRestores(ctx context.Context, name string) ([]PITRRestoreHistoryResource, error) {
 	return getJSON[[]PITRRestoreHistoryResource](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/pitr-restores")
 }
+
+// RestoreVerificationResource mirrors internal/api's restoreVerificationResource.
+type RestoreVerificationResource struct {
+	RestoreID     string `json:"restore_id"`
+	Verdict       string `json:"verdict"`
+	Reason        string `json:"reason"`
+	ChecksumState string `json:"checksum_state"`
+	TableCount    int64  `json:"table_count"`
+	RowEstimate   int64  `json:"row_estimate"`
+	DurationMS    int64  `json:"duration_ms"`
+	CreatedAt     string `json:"created_at"`
+}
+
+// GetRestoreVerification calls GET /api/v1/databases/{name}/restores/{restoreId}/verification.
+func (c *Client) GetRestoreVerification(ctx context.Context, name, restoreID string) (RestoreVerificationResource, error) {
+	return getJSON[RestoreVerificationResource](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/restores/"+PathEscape(restoreID)+"/verification")
+}

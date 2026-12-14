@@ -1291,6 +1291,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_REPO_CHECK_INTERVAL_HOURS` | [`backup.repo_check_interval_hours`](/runtime-settings#data-retention) | `168` |
 | `APP_BACKUP_REPO_CHECK_SUBSETS` | [`backup.repo_check_subsets`](/runtime-settings#data-retention) | `10` |
 | `APP_BACKUP_RESTIC_IMAGE` | [`backup.restic_image`](/runtime-settings#data-retention) | empty |
+| `APP_BACKUP_RESTORE_PROBE_TIMEOUT_SECONDS` | [`backup.restore_probe_timeout_seconds`](/runtime-settings#data-retention) | `30` |
 | `APP_BACKUP_SIZE_ANOMALY_BASELINE` | [`backup.size_anomaly_baseline`](/runtime-settings#data-retention) | `3` |
 | `APP_BACKUP_SIZE_ANOMALY_PERCENT` | [`backup.size_anomaly_percent`](/runtime-settings#data-retention) | `25` |
 | `APP_BACKUP_SQLITE_CONTINUOUS_CONCURRENCY` | [`backup.sqlite_continuous_concurrency`](/runtime-settings#data-retention) | `1` |

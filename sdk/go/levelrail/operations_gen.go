@@ -1308,6 +1308,7 @@ var Operations = map[string]Operation{
 	"handleGetResilience":                      {Method: "GET", Path: "/api/v1/system/resilience", HasBody: false, Stream: false},
 	"handleGetRestorePoint":                    {Method: "GET", Path: "/api/v1/projects/{id}/restore-points/{pointId}", HasBody: false, Stream: false},
 	"handleGetRestoreSchedule":                 {Method: "GET", Path: "/api/v1/projects/{id}/restore-schedule", HasBody: false, Stream: false},
+	"handleGetRestoreVerification":             {Method: "GET", Path: "/api/v1/databases/{name}/restores/{restoreId}/verification", HasBody: false, Stream: false},
 	"handleGetRollout":                         {Method: "GET", Path: "/api/v1/apps/{name}/rollout", HasBody: false, Stream: false},
 	"handleGetRolloutState":                    {Method: "GET", Path: "/api/v1/apps/{name}/rollout/state", HasBody: false, Stream: false},
 	"handleGetRoute53DNSSettings":              {Method: "GET", Path: "/api/v1/settings/route53-dns", HasBody: false, Stream: false},
