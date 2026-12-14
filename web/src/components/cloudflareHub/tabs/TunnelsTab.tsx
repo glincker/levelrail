@@ -110,9 +110,9 @@ export default function TunnelsTab({
           tunnel={modal.tunnel}
           zoneName={zoneName}
           onClose={close}
-          onOpenDns={() => {
+          onOpenDns={(focus) => {
             close()
-            onSelectTab?.('dns')
+            onSelectTab?.('dns', focus)
           }}
         />
       ) : null}

@@ -23,7 +23,13 @@ import { PageTemplate } from '../shell/PageTemplate'
 import { TOKEN_INPUT_ID } from './ConnectSteps'
 import { RotateToken } from './RotateToken'
 import { SyncStrip } from './SyncStrip'
-import { availableTabs, CLOUDFLARE_TABS, panelId, tabId } from './tabRegistry'
+import {
+  availableTabs,
+  CLOUDFLARE_TABS,
+  panelId,
+  tabId,
+  type DnsFocus,
+} from './tabRegistry'
 import { TabStrip } from './TabStrip'
 import { TokenGauge } from './TokenGauge'
 
@@ -78,12 +84,23 @@ function HeaderAction({
   )
 }
 
-export function CloudflareHubPage({ initialTab }: { initialTab?: string }) {
+export function CloudflareHubPage({
+  initialTab,
+  initialFocus,
+}: {
+  initialTab?: string
+  initialFocus?: DnsFocus
+}) {
   const { t } = useTranslation('cloudflareHub')
   const isRoot = useIsRoot()
   const hub = useCloudflareHub()
   const health = findHub(useHubs().data, 'cloudflare')
   const [tab, setTab] = useState(initialTab ?? 'overview')
+  const [focus, setFocus] = useState<DnsFocus | undefined>(initialFocus)
+  const selectTab = (id: string, next?: DnsFocus) => {
+    setFocus(next)
+    setTab(id)
+  }
   // Captured once so the gauge does not shift between renders.
   const [now] = useState(() => Date.now())
   const unavailable = hub.error instanceof ApiError && hub.error.status === 501
@@ -183,7 +200,12 @@ export function CloudflareHubPage({ initialTab }: { initialTab?: string }) {
           aria-labelledby={tabs.length > 1 ? tabId(current.id) : undefined}
         >
           <Suspense fallback={<TableSkeleton columnCount={3} />}>
-            <Active hub={data} canWrite={isRoot} onSelectTab={setTab} />
+            <Active
+              hub={data}
+              canWrite={isRoot}
+              onSelectTab={selectTab}
+              focus={focus}
+            />
           </Suspense>
         </div>
       ) : null}

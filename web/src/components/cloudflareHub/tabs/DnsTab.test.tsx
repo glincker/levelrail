@@ -221,4 +221,20 @@ describe('DnsTab', () => {
     await waitFor(() => expect(create).toHaveBeenCalled())
     expect(calls.some((c) => c.includes('/export?format=bind'))).toBe(true)
   })
+
+  it('opens the edit sheet and selects the record from a deep link', async () => {
+    stub(
+      () => undefined,
+      [record(), record({ id: 'r2', name: 'api.example.com' })],
+    )
+    renderWithQueryI18n(
+      <DnsTab hub={hub} canWrite focus={{ zone: 'z1', record: 'r2' }} />,
+    )
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+    const row = document.getElementById('dns-rec-r2')
+    expect(row?.getAttribute('aria-selected')).toBe('true')
+    expect(
+      document.getElementById('dns-rec-r1')?.getAttribute('aria-selected'),
+    ).toBeNull()
+  })
 })

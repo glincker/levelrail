@@ -94,7 +94,7 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
   )
   const lastPage = q.data?.pages[q.data.pages.length - 1]
   const cfNote =
-    lastPage && lastPage.sources.cloudflare !== 'ok'
+    lastPage?.sources.cloudflare && lastPage.sources.cloudflare !== 'ok'
       ? lastPage.sources.cloudflare
       : ''
   const [exporting, setExporting] = useState(false)

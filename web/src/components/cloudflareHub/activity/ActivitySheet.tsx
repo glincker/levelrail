@@ -20,6 +20,7 @@ import {
   detailRows,
   diffOf,
   STATUS_VARIANT,
+  type OpenArea,
   tabForArea,
 } from './activityModel'
 
@@ -116,7 +117,7 @@ export function ActivitySheet({
                 onClose()
               }}
             >
-              {t(`activity.open.${item.area}`)}
+              {t(`activity.open.${item.area as OpenArea}`)}
             </Button>
           ) : null}
           <Button type="button" onClick={onClose}>

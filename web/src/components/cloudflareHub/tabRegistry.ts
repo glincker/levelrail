@@ -2,10 +2,17 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import { findFeature } from '@/lib/cloudflareHub'
 import type { CloudflareHub } from '../../queries/cloudflareHub'
 
+// A DNS record to open: zone id plus record id.
+export interface DnsFocus {
+  zone?: string
+  record?: string
+}
+
 export interface CloudflareTabProps {
   hub: CloudflareHub
   canWrite: boolean
-  onSelectTab?: (id: string) => void
+  onSelectTab?: (id: string, focus?: DnsFocus) => void
+  focus?: DnsFocus
 }
 
 export interface CloudflareTab {

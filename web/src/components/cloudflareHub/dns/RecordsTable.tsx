@@ -47,7 +47,9 @@ export function RecordsTable({
   onEdit,
   onDelete,
   onToggleProxy,
+  selectedId,
 }: Readonly<{
+  selectedId?: string
   records: DnsRecord[]
   canWrite: boolean
   onEdit: (r: DnsRecord) => void
@@ -78,8 +80,14 @@ export function RecordsTable({
       {records.map((r) => (
         <div
           key={r.id}
+          id={`dns-rec-${r.id}`}
           role="row"
-          className={cn(COLS, 'rounded-lg hover:bg-accent/40')}
+          aria-selected={r.id === selectedId || undefined}
+          className={cn(
+            COLS,
+            'rounded-lg hover:bg-accent/40',
+            r.id === selectedId && 'bg-accent/60',
+          )}
         >
           <span role="cell">
             <Badge variant="muted" className="font-mono">

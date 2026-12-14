@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/sheet'
 import { toast } from '@/components/ui/toast'
 import { CfApiError } from '../../../queries/cloudflareApi'
+import type { DnsFocus } from '../tabRegistry'
 import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
 import {
   isDnsConflictError,
@@ -50,7 +51,7 @@ export function HostnamesSheet({
 }: Readonly<{
   tunnel: Tunnel
   zoneName: string
-  onOpenDns: () => void
+  onOpenDns: (focus?: DnsFocus) => void
   onClose: () => void
 }>) {
   const { t } = useTranslation('cloudflareHub')
@@ -261,7 +262,14 @@ export function HostnamesSheet({
                   size="sm"
                   variant="outline"
                   className="w-fit"
-                  onClick={onOpenDns}
+                  onClick={() =>
+                    onOpenDns({
+                      zone: tunnel.hostnames.find(
+                        (h) => h.hostname === conflict.hostname,
+                      )?.zone_id,
+                      record: conflict.recordId,
+                    })
+                  }
                 >
                   {t('tunnels.openDnsRecord', {
                     hostname: conflict.hostname ?? '',

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CirclePlusGlassIcon,
@@ -66,7 +66,13 @@ function Records({
   zone,
   zoneName,
   canWrite,
-}: Readonly<{ zone: string; zoneName: string; canWrite: boolean }>) {
+  focusRecord,
+}: Readonly<{
+  zone: string
+  zoneName: string
+  canWrite: boolean
+  focusRecord?: string
+}>) {
   const { t } = useTranslation('cloudflareHub')
   const recs = useDnsRecords(zone)
   const save = useSaveDnsRecord()
@@ -74,6 +80,22 @@ function Records({
   const [query, setQuery] = useState('')
   const [chip, setChip] = useState<Chip>('all')
   const items = recs.data?.items
+  // A deep link selects its record once, opens its edit sheet and scrolls to it.
+  const [opened, setOpened] = useState('')
+  const target = focusRecord
+    ? items?.find((r) => r.id === focusRecord)
+    : undefined
+  if (target && opened !== target.id) {
+    setOpened(target.id)
+    setModal({ kind: 'record', record: target })
+  }
+  const targetId = target?.id
+  useEffect(() => {
+    if (!targetId) return
+    document
+      .getElementById(`dns-rec-${targetId}`)
+      ?.scrollIntoView?.({ block: 'center' })
+  }, [targetId])
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     return (items ?? []).filter(
@@ -217,6 +239,7 @@ function Records({
           onEdit={(record) => setModal({ kind: 'record', record })}
           onDelete={(record) => setModal({ kind: 'delete', record })}
           onToggleProxy={toggleProxy}
+          selectedId={focusRecord}
         />
       )}
       {modal.kind === 'record' ? (
@@ -242,7 +265,7 @@ function Records({
   )
 }
 
-export default function DnsTab({ canWrite }: CloudflareTabProps) {
+export default function DnsTab({ canWrite, focus }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
   const zones = useCloudflareZones(true)
   const [picked, setPicked] = useState(readZone)
@@ -258,7 +281,10 @@ export default function DnsTab({ canWrite }: CloudflareTabProps) {
     )
   }
   const list = zones.data.zones
-  const current = list.find((z) => z.id === picked) ?? list[0]
+  const current =
+    list.find((z) => z.id === (focus?.zone || picked)) ??
+    list.find((z) => z.id === picked) ??
+    list[0]
   if (!current) {
     return (
       <EmptyState
@@ -297,6 +323,7 @@ export default function DnsTab({ canWrite }: CloudflareTabProps) {
         zone={current.id}
         zoneName={current.name}
         canWrite={canWrite}
+        focusRecord={focus?.record}
       />
     </div>
   )

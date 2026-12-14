@@ -30,7 +30,7 @@ export interface ActivityItem {
 
 export interface ActivitySources {
   levelrail: string
-  cloudflare: string
+  cloudflare?: string
 }
 
 export interface ActivityPage {

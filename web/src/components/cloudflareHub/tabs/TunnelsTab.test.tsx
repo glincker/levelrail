@@ -179,7 +179,10 @@ describe('TunnelsTab', () => {
     expect(await screen.findByText('Add')).toBeTruthy()
     fireEvent.click(screen.getByText('Apply'))
     fireEvent.click(await screen.findByText(/Open DNS records/))
-    expect(onSelectTab).toHaveBeenCalledWith('dns')
+    expect(onSelectTab).toHaveBeenCalledWith('dns', {
+      zone: 'z1',
+      record: 'r1',
+    })
     expect(bodies.map((b) => b.dry_run)).toEqual([true, false])
   })
 

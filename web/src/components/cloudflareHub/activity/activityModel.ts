@@ -10,12 +10,25 @@ export const KNOWN_ACTIONS = [
   'cloudflare.tunnel.run',
 ] as const
 
+export type ActionKey =
+  | 'dns_create'
+  | 'dns_update'
+  | 'dns_delete'
+  | 'tunnel_create'
+  | 'tunnel_delete'
+  | 'tunnel_hostnames'
+  | 'tunnel_run'
+
 // Dots would nest in i18n keys, so codes map to flat ones; unknown codes show raw.
-export function actionKey(code: string): string | null {
+export function actionKey(code: string): ActionKey | null {
   return (KNOWN_ACTIONS as readonly string[]).includes(code)
-    ? code.replace('cloudflare.', '').replace('.', '_')
+    ? (code.replace('cloudflare.', '').replace('.', '_') as ActionKey)
     : null
 }
+
+export type OpenArea = 'dns' | 'tunnels' | 'protect'
+export const isOpenArea = (a: string): a is OpenArea =>
+  a === 'dns' || a === 'tunnels' || a === 'protect'
 
 // Tab id for the area a row belongs to; protect lives with zones.
 export function tabForArea(area: string): string | null {
