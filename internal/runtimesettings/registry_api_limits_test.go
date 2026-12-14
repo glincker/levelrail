@@ -4,7 +4,7 @@ import "testing"
 
 func TestAPILimitsDefaultsAndEnvSeed(t *testing.T) {
 	want := map[string]int{
-		KeyAppsMetricsMax: 200, KeyLogExportMaxLines: 5000, KeyStackHistoryLimit: 50, KeyMaxTagsPerApp: 20,
+		KeyAppsMetricsMax: 200, KeyLogExportMaxLines: 5000, KeyStackHistoryLimit: 50, KeyStackRevisionKeep: 20, KeyMaxTagsPerApp: 20,
 		KeyFixitMaxPerHour: 0, KeyDeployApprovalClaimTimeoutSec: 900, KeyApproveDigestCheckTimeoutSec: 0,
 	}
 	svc := New(newFakeStore(), envOf(nil))

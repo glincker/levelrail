@@ -1278,6 +1278,7 @@ stacks.lock_ttl
 stacks.oidc_ttl
 stacks.prune_max_count
 stacks.prune_max_percent
+stacks.revision_keep
 stacks.solo_self_approve
 stacks.sync_fetch_timeout_seconds
 stacks.sync_max_file_kb

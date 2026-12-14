@@ -536,3 +536,30 @@ func TestStackLedgerLabelNoDoublePrefix(t *testing.T) {
 		t.Fatalf("got %s", got)
 	}
 }
+
+func TestStackRollbackDryRunAppliesNothingAndMissingRevisionIs404(t *testing.T) {
+	rt, db, cookie := stackFixture(t)
+	for _, image := range []string{"ghcr.io/acme/web:1.2.3", "ghcr.io/acme/web:1.2.4"} {
+		if code, _ := stackApply(t, rt, cookie, stackTestDocs(image), nil); code != http.StatusOK {
+			t.Fatalf("apply status = %d", code)
+		}
+	}
+	var diff stackDiffResponse
+	code := iacCall(t, rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/stacks/shop-prod/revisions/1/rollback", `{"dry_run":true}`), &diff)
+	if code != http.StatusOK || diff.Against != "live" || len(diff.Changes) == 0 {
+		t.Fatalf("dry run: status %d %+v", code, diff)
+	}
+	if svc, _ := db.GetDesiredService(t.Context(), "web"); svc.Image != "ghcr.io/acme/web:1.2.4" {
+		t.Fatalf("dry run changed the app: %q", svc.Image)
+	}
+	var hist struct {
+		Revisions []stackRevisionSummary `json:"revisions"`
+	}
+	iacCall(t, rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/stacks/shop-prod/revisions", ""), &hist)
+	if len(hist.Revisions) != 2 {
+		t.Fatalf("dry run created a revision: %+v", hist.Revisions)
+	}
+	if code := iacCall(t, rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/stacks/shop-prod/revisions/9/rollback", `{"dry_run":true}`), nil); code != http.StatusNotFound {
+		t.Fatalf("missing revision = %d, want 404", code)
+	}
+}

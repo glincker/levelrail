@@ -813,6 +813,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_STACK_HISTORY_LIMIT` | [`stacks.history_limit`](/runtime-settings#deploys) | `50` |
 | `APP_STACK_LOCK_RENEW_FRACTION` | [`stacks.lock_renew_fraction`](/runtime-settings#deploys) | `3` |
 | `APP_STACK_LOCK_TTL` | [`stacks.lock_ttl`](/runtime-settings#deploys) | `10m` |
+| `APP_STACK_REVISION_KEEP` | [`stacks.revision_keep`](/runtime-settings#deploys) | `20` |
 | `APP_STACK_SYNC_FETCH_TIMEOUT_SECONDS` | [`stacks.sync_fetch_timeout_seconds`](/runtime-settings#deploys) | `120` |
 | `APP_STACK_SYNC_MAX_FILE_KB` | [`stacks.sync_max_file_kb`](/runtime-settings#deploys) | `1024` |
 | `APP_STACK_SYNC_MAX_FILES` | [`stacks.sync_max_files`](/runtime-settings#deploys) | `200` |

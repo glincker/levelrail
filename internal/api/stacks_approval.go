@@ -208,6 +208,7 @@ func (rt *Router) startStackRevision(ctx context.Context, w http.ResponseWriter,
 		rt.writeStackError(w, run.action, err)
 		return store.StackRevisionRecord{}, false
 	}
+	rt.pruneStackRevisions(ctx, ss, stack.ID)
 	return rev, true
 }
 
