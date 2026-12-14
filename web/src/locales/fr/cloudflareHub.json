@@ -254,9 +254,8 @@
     "stepUpReason": "Protection de ce tableau de bord",
     "back": "Retour",
     "apply": "Appliquer",
-    "verifyHelp": "Ouvrez la page de confirmation par la nouvelle adresse. Sinon le changement est annulé à la fin du minuteur.",
+    "verifyHelp": "Sans confirmation, le changement est annulé à la fin du minuteur.",
     "countdown": "{{time}} restantes",
-    "openConfirm": "Ouvrir la page de confirmation",
     "waiting": "Vérification de l'état du déploiement",
     "closeHelp": "Confirmé. Fermez maintenant les ports publics, après un essai à blanc.",
     "dryRun": "Essai à blanc",
@@ -267,6 +266,15 @@
     "failTitle": "Déploiement {{state}}",
     "startOver": "Recommencer",
     "breakGlass": "Verrouillé dehors ? Exécutez ceci sur l'hôte",
-    "finish": "Terminer"
+    "finish": "Terminer",
+    "confirm": "Confirmer",
+    "verifyOpen": "Ouvrez https://{{host}} et appuyez sur Confirmer.",
+    "confirmWrongPath": "Cette requête n'est pas passée par Access.",
+    "rolloutActive": "Un déploiement est déjà en cours.",
+    "secretTitle": "Secret du jeton de service",
+    "secretHint": "Affiché une seule fois. Copiez-le maintenant, il ne sera plus affiché.",
+    "secretDone": "Je l'ai enregistré",
+    "closeCommands": "À exécuter sur l'hôte",
+    "closeManual": "Fermez les ports vous-même. L'état reste sur fermeture tant qu'un port public est ouvert."
   }
 }

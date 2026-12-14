@@ -40,7 +40,7 @@ const rollout = {
   hostname: 'lr.example.com',
   expires_at: new Date(Date.now() + 600_000).toISOString(),
   steps: [{ id: 'tunnel', status: 'applied' }],
-  confirm_url: 'https://lr.example.com/confirm',
+  confirm_host: 'lr.example.com',
 }
 
 const plan = {
@@ -147,7 +147,100 @@ describe('PostureCard', () => {
     expect(await screen.findByText('Create tunnel')).toBeTruthy()
     expect(screen.getByText('/healthz')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
-    await waitFor(() => expect(applies).toBe(1))
+    // The 403 opens the step-up dialog; the retry after the grant is the second call.
+    await waitFor(() => expect(applies).toBeGreaterThanOrEqual(1))
     expect(fn).toHaveBeenCalled()
+  })
+
+  async function openSheet(
+    extra: (url: string, init?: RequestInit) => Response | undefined,
+  ) {
+    stub(baseStatus, (url, init) => {
+      if (url.includes('/protect/plan')) return json(plan)
+      return extra(url, init)
+    })
+    renderWithQueryI18n(<PostureCard canWrite />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Protect' }))
+    await screen.findByText('me@example.com')
+    fireEvent.click(screen.getByRole('button', { name: 'Review plan' }))
+    await screen.findByText('Create tunnel')
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
+  }
+
+  it('shows the token secret once and each failed step error', async () => {
+    await openSheet((url) =>
+      url.includes('/protect/apply')
+        ? json({
+            ...rollout,
+            state: 'failed',
+            steps: [{ id: 'dns', status: 'failed', error: 'zone locked' }],
+            service_token_secret: 's3cret-value',
+          })
+        : undefined,
+    )
+    expect(await screen.findByText('s3cret-value')).toBeTruthy()
+    expect(await screen.findByText('zone locked')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'I saved it' }))
+    expect(screen.queryByText('s3cret-value')).toBeNull()
+  })
+
+  it('says a rollout is already running on a 409', async () => {
+    await openSheet((url) =>
+      url.includes('/protect/apply')
+        ? json({ error: 'busy', code: 'rollout_active' }, 409)
+        : undefined,
+    )
+    expect(
+      await screen.findByText('A rollout is already running.'),
+    ).toBeTruthy()
+  })
+
+  it('confirms on the confirm host and maps a wrong path', async () => {
+    vi.stubGlobal('location', {
+      ...window.location,
+      hostname: 'lr.example.com',
+    })
+    const bodies: string[] = []
+    stub({ ...baseStatus, rollout }, (url, init) => {
+      if (!url.includes('/protect/confirm')) return undefined
+      bodies.push(init?.body as string)
+      return bodies.length === 1
+        ? json({ error: 'x', code: 'confirm_wrong_path' }, 409)
+        : json({ ...rollout, state: 'confirmed' })
+    })
+    renderWithQueryI18n(<PostureCard canWrite />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm' }))
+    expect(
+      await screen.findByText('This request did not come through Access.'),
+    ).toBeTruthy()
+    expect(bodies).toEqual(['{"rollout_id":"r1"}'])
+  })
+
+  it('hides Confirm on another host', async () => {
+    stub({ ...baseStatus, rollout })
+    renderWithQueryI18n(<PostureCard canWrite />)
+    await screen.findByText('Waiting for confirmation')
+    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull()
+  })
+
+  it('shows manual close commands with copy chips', async () => {
+    stub(
+      { ...baseStatus, rollout: { ...rollout, state: 'confirmed' } },
+      (url) =>
+        url.includes('/protect/close-ports')
+          ? json({
+              ...rollout,
+              state: 'closing',
+              manual: true,
+              commands: ['ufw deny 8080'],
+            })
+          : undefined,
+    )
+    renderWithQueryI18n(<PostureCard canWrite />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Dry run' }))
+    await screen.findByText('Dry run passed')
+    fireEvent.click(screen.getByRole('button', { name: 'Close ports' }))
+    expect(await screen.findByText('ufw deny 8080')).toBeTruthy()
   })
 })

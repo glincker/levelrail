@@ -254,9 +254,8 @@
     "stepUpReason": "Protecting this dashboard",
     "back": "Back",
     "apply": "Apply",
-    "verifyHelp": "Open the confirm page through the new address. Without it the change rolls back when the timer ends.",
+    "verifyHelp": "Without confirmation the change rolls back when the timer ends.",
     "countdown": "{{time}} left",
-    "openConfirm": "Open confirm page",
     "waiting": "Checking the rollout state",
     "closeHelp": "Confirmed. Close the public ports now, after a dry run.",
     "dryRun": "Dry run",
@@ -267,6 +266,15 @@
     "failTitle": "Rollout {{state}}",
     "startOver": "Start over",
     "breakGlass": "Locked out? Run this on the host",
-    "finish": "Finish"
+    "finish": "Finish",
+    "confirm": "Confirm",
+    "verifyOpen": "Open https://{{host}} and press Confirm.",
+    "confirmWrongPath": "This request did not come through Access.",
+    "rolloutActive": "A rollout is already running.",
+    "secretTitle": "Service token secret",
+    "secretHint": "Shown once. Copy it now, it cannot be shown again.",
+    "secretDone": "I saved it",
+    "closeCommands": "Run on the host",
+    "closeManual": "Close the ports yourself. This stays on closing until no public port is left."
   }
 }

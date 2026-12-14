@@ -254,9 +254,8 @@
     "stepUpReason": "Dieses Dashboard schützen",
     "back": "Zurück",
     "apply": "Anwenden",
-    "verifyHelp": "Öffne die Bestätigungsseite über die neue Adresse. Sonst wird die Änderung nach Ablauf des Timers zurückgerollt.",
+    "verifyHelp": "Ohne Bestätigung wird die Änderung nach Ablauf des Timers zurückgerollt.",
     "countdown": "noch {{time}}",
-    "openConfirm": "Bestätigungsseite öffnen",
     "waiting": "Rollout-Status wird geprüft",
     "closeHelp": "Bestätigt. Schließe jetzt die öffentlichen Ports, zuerst als Testlauf.",
     "dryRun": "Testlauf",
@@ -267,6 +266,15 @@
     "failTitle": "Rollout {{state}}",
     "startOver": "Neu beginnen",
     "breakGlass": "Ausgesperrt? Führe das auf dem Host aus",
-    "finish": "Fertig"
+    "finish": "Fertig",
+    "confirm": "Bestätigen",
+    "verifyOpen": "Öffne https://{{host}} und drücke Bestätigen.",
+    "confirmWrongPath": "Diese Anfrage kam nicht über Access.",
+    "rolloutActive": "Ein Rollout läuft bereits.",
+    "secretTitle": "Secret des Service-Tokens",
+    "secretHint": "Wird nur einmal angezeigt. Kopiere es jetzt, es kann nicht erneut angezeigt werden.",
+    "secretDone": "Ich habe es gespeichert",
+    "closeCommands": "Auf dem Host ausführen",
+    "closeManual": "Schließe die Ports selbst. Der Status bleibt bei Schließen, bis kein öffentlicher Port mehr offen ist."
   }
 }

@@ -254,9 +254,8 @@
     "stepUpReason": "このダッシュボードを保護中",
     "back": "戻る",
     "apply": "適用",
-    "verifyHelp": "新しいアドレスから確認ページを開いてください。開かないとタイマー終了時に元に戻ります。",
+    "verifyHelp": "確認しない場合、タイマー終了時に元に戻ります。",
     "countdown": "残り {{time}}",
-    "openConfirm": "確認ページを開く",
     "waiting": "ロールアウトの状態を確認中",
     "closeHelp": "確認済み。ドライランの後、公開ポートを閉じてください。",
     "dryRun": "ドライラン",
@@ -267,6 +266,15 @@
     "failTitle": "ロールアウト: {{state}}",
     "startOver": "最初からやり直す",
     "breakGlass": "締め出された場合はホストで次を実行",
-    "finish": "完了"
+    "finish": "完了",
+    "confirm": "確認",
+    "verifyOpen": "https://{{host}} を開いて「確認」を押してください。",
+    "confirmWrongPath": "このリクエストは Access を経由していません。",
+    "rolloutActive": "ロールアウトはすでに実行中です。",
+    "secretTitle": "サービストークンのシークレット",
+    "secretHint": "一度だけ表示されます。今コピーしてください。再表示はできません。",
+    "secretDone": "保存しました",
+    "closeCommands": "ホストで実行",
+    "closeManual": "ポートは自分で閉じてください。公開ポートがなくなるまで「閉じています」のままです。"
   }
 }

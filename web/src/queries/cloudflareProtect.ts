@@ -19,6 +19,8 @@ export interface RolloutStep {
   id: string
   status: 'pending' | 'applied' | 'skipped' | 'failed' | 'reverted'
   error?: string
+  manual?: boolean
+  commands?: string[]
 }
 
 export interface Rollout {
@@ -28,7 +30,17 @@ export interface Rollout {
   hostname: string
   expires_at: string | null
   steps: RolloutStep[]
-  confirm_url: string
+  confirm_host: string
+}
+
+// The secret exists only in the apply response; callers keep it in state, never in a cache.
+export interface ApplyResult extends Rollout {
+  service_token_secret?: string
+}
+
+export interface CloseResult extends Rollout {
+  manual?: boolean
+  commands?: string[]
 }
 
 export interface ProtectFinding {
@@ -140,11 +152,12 @@ export function useProtectPlan() {
 }
 
 export function useProtectApply() {
-  return useApiMutation<Rollout, { plan_id: string; dry_run?: boolean }>({
+  return useApiMutation<ApplyResult, { plan_id: string; dry_run?: boolean }>({
     meta: { errorToast: false },
+    gcTime: 0,
     invalidate: (v) => (v.dry_run ? [] : [protectKeys.all]),
     fn: (body) =>
-      apiRequest<Rollout>(`${BASE}/apply`, {
+      apiRequest<ApplyResult>(`${BASE}/apply`, {
         method: 'POST',
         body,
         fallbackMessage: 'Could not apply the protection plan',
@@ -153,16 +166,18 @@ export function useProtectApply() {
 }
 
 export function useProtectClosePorts() {
-  return useApiMutation<Rollout, { rollout_id: string; dry_run?: boolean }>({
-    meta: { errorToast: false },
-    invalidate: (v) => (v.dry_run ? [] : [protectKeys.all]),
-    fn: (body) =>
-      apiRequest<Rollout>(`${BASE}/close-ports`, {
-        method: 'POST',
-        body,
-        fallbackMessage: 'Could not close the public ports',
-      }),
-  })
+  return useApiMutation<CloseResult, { rollout_id: string; dry_run?: boolean }>(
+    {
+      meta: { errorToast: false },
+      invalidate: (v) => (v.dry_run ? [] : [protectKeys.all]),
+      fn: (body) =>
+        apiRequest<CloseResult>(`${BASE}/close-ports`, {
+          method: 'POST',
+          body,
+          fallbackMessage: 'Could not close the public ports',
+        }),
+    },
+  )
 }
 
 export function useProtectRollback() {
@@ -174,6 +189,31 @@ export function useProtectRollback() {
         method: 'POST',
         body,
         fallbackMessage: 'Could not roll back',
+      }),
+  })
+}
+
+export function useProtectConfirm() {
+  return useApiMutation<Rollout, { rollout_id: string }>({
+    meta: { errorToast: false },
+    invalidate: [protectKeys.all],
+    fn: (body) =>
+      apiRequest<Rollout>(`${BASE}/confirm`, {
+        method: 'POST',
+        body,
+        fallbackMessage: 'Could not confirm the rollout',
+      }),
+  })
+}
+
+export function useProtectRollouts(enabled: boolean) {
+  return useQuery<{ items: Rollout[] }, Error>({
+    queryKey: protectKeys.rollouts(),
+    enabled,
+    queryFn: ({ signal }) =>
+      apiRequest<{ items: Rollout[] }>(`${BASE}/rollouts`, {
+        signal,
+        fallbackMessage: 'Could not load the rollouts',
       }),
   })
 }

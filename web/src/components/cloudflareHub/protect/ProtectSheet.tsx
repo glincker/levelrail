@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,6 +19,7 @@ import { dnsZonesQueryOptions } from '../../../queries/dns'
 import { sessionQueryOptions } from '../../../queries/security'
 import {
   isActiveRollout,
+  protectKeys,
   useProtectApply,
   useProtectClosePorts,
   useProtectPlan,
@@ -27,8 +28,10 @@ import {
   type ProtectStatus,
   type Rollout,
 } from '../../../queries/cloudflareProtect'
+import { ApiError } from '../../../lib/apiError'
 import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
 import { CopyChip } from '../CopyChip'
+import { ConfirmButton } from './PostureCard'
 
 const BREAK_GLASS = 'levelrail cloudflare protect rollback'
 const TICK_MS = 1_000
@@ -259,21 +262,16 @@ function Verify({ rollout }: Readonly<{ rollout: Rollout }>) {
   const left = useCountdown(rollout.expires_at)
   return (
     <div className="grid gap-3 p-4">
-      <p className="text-sm">{t('protect.verifyHelp')}</p>
+      <p className="text-sm">
+        {t('protect.verifyOpen', { host: rollout.confirm_host })}
+      </p>
+      <p className="text-xs text-muted-foreground">{t('protect.verifyHelp')}</p>
       {left === null ? null : (
         <p role="timer" className="text-2xl font-semibold tabular-nums">
           {t('protect.countdown', { time: clock(left) })}
         </p>
       )}
-      <div>
-        <Button
-          onClick={() =>
-            window.open(rollout.confirm_url, '_blank', 'noopener,noreferrer')
-          }
-        >
-          {t('protect.openConfirm')}
-        </Button>
-      </div>
+      <ConfirmButton rollout={rollout} />
       <p role="status" className="text-xs text-muted-foreground">
         {t('protect.waiting')}
       </p>
@@ -297,6 +295,10 @@ export default function ProtectSheet({
   const apply = useProtectApply()
   const close = useProtectClosePorts()
   const rollback = useProtectRollback()
+  const queryClient = useQueryClient()
+  const [secret, setSecret] = useState('')
+  const [commands, setCommands] = useState<string[]>([])
+  const [failed, setFailed] = useState<Rollout | null>(null)
   const [drafted, setDrafted] = useState<ProtectPlan | null>(null)
   const [fresh, setFresh] = useState(!isActiveRollout(status.rollout))
   const [dryOk, setDryOk] = useState(false)
@@ -304,7 +306,7 @@ export default function ProtectSheet({
   const stepUp = useHubStepUp('cloudflare', (e) =>
     setError(hubStepUpMessage(e, t)),
   )
-  const rollout = fresh ? null : status.rollout
+  const rollout = fresh ? null : (status.rollout ?? failed)
   const state = rollout?.state
   const stage = !rollout
     ? drafted
@@ -345,13 +347,27 @@ export default function ProtectSheet({
   const doApply = () => {
     if (!drafted) return
     setError('')
-    const critical = drafted.steps.some((s) => s.critical)
     const go = async () => {
-      await apply.mutateAsync({ plan_id: drafted.plan_id, dry_run: false })
-      setFresh(false)
+      try {
+        const res = await apply.mutateAsync({
+          plan_id: drafted.plan_id,
+          dry_run: false,
+        })
+        // The token secret is returned once; it lives only in this state.
+        setSecret(res.service_token_secret ?? '')
+        setFailed(res.state === 'failed' ? res : null)
+        setFresh(false)
+      } catch (e) {
+        if (e instanceof ApiError && e.code === 'rollout_active') {
+          setError(t('protect.rolloutActive'))
+          setFresh(false)
+          await queryClient.invalidateQueries({ queryKey: protectKeys.all })
+          return
+        }
+        throw e
+      }
     }
-    if (critical) void stepUp.run(go, t('protect.stepUpReason'))
-    else go().catch((e: unknown) => setError(hubStepUpMessage(e, t)))
+    void stepUp.run(go, t('protect.stepUpReason'))
   }
   const dryRun = () => {
     if (!rollout) return
@@ -365,7 +381,8 @@ export default function ProtectSheet({
     if (!rollout) return
     setError('')
     void stepUp.run(async () => {
-      await close.mutateAsync({ rollout_id: rollout.id })
+      const res = await close.mutateAsync({ rollout_id: rollout.id })
+      setCommands(res.commands ?? [])
     }, t('protect.stepUpReason'))
   }
   const doRollback = () => {
@@ -402,6 +419,24 @@ export default function ProtectSheet({
             <PlanForm status={status} busy={plan.isPending} onPlan={onPlan} />
           ) : null}
           {stage === 'review' && drafted ? <Review plan={drafted} /> : null}
+          {secret ? (
+            <div className="grid gap-2 p-4">
+              <p className="text-sm font-medium">{t('protect.secretTitle')}</p>
+              <p className="text-xs text-muted-foreground">
+                {t('protect.secretHint')}
+              </p>
+              <CopyChip scope={secret} />
+              <div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSecret('')}
+                >
+                  {t('protect.secretDone')}
+                </Button>
+              </div>
+            </div>
+          ) : null}
           {stage === 'verify' && rollout ? <Verify rollout={rollout} /> : null}
           {stage === 'close' ? (
             <div className="grid gap-3 p-4">
@@ -428,6 +463,19 @@ export default function ProtectSheet({
                   {t('protect.closePorts')}
                 </Button>
               </div>
+              {commands.length > 0 ? (
+                <div className="grid gap-1.5">
+                  <p className="text-xs font-medium">
+                    {t('protect.closeCommands')}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('protect.closeManual')}
+                  </p>
+                  {commands.map((c) => (
+                    <CopyChip key={c} scope={c} />
+                  ))}
+                </div>
+              ) : null}
               {dryOk ? (
                 <p role="status" className="text-xs text-tone-success">
                   {t('protect.dryRunOk')}

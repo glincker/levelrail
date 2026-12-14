@@ -254,9 +254,8 @@
     "stepUpReason": "Protegiendo este panel",
     "back": "Atrás",
     "apply": "Aplicar",
-    "verifyHelp": "Abre la página de confirmación por la nueva dirección. Si no, el cambio se revierte al acabar el temporizador.",
+    "verifyHelp": "Sin confirmación, el cambio se revierte al acabar el temporizador.",
     "countdown": "Quedan {{time}}",
-    "openConfirm": "Abrir página de confirmación",
     "waiting": "Comprobando el estado del despliegue",
     "closeHelp": "Confirmado. Cierra ahora los puertos públicos, tras una prueba.",
     "dryRun": "Prueba",
@@ -267,6 +266,15 @@
     "failTitle": "Despliegue {{state}}",
     "startOver": "Empezar de nuevo",
     "breakGlass": "¿Bloqueado? Ejecuta esto en el host",
-    "finish": "Terminar"
+    "finish": "Terminar",
+    "confirm": "Confirmar",
+    "verifyOpen": "Abre https://{{host}} y pulsa Confirmar.",
+    "confirmWrongPath": "Esta petición no pasó por Access.",
+    "rolloutActive": "Ya hay un despliegue en curso.",
+    "secretTitle": "Secreto del token de servicio",
+    "secretHint": "Se muestra una sola vez. Cópialo ahora, no se podrá ver de nuevo.",
+    "secretDone": "Ya lo guardé",
+    "closeCommands": "Ejecutar en el host",
+    "closeManual": "Cierra los puertos tú mismo. Se queda en cierre hasta que no quede ningún puerto público."
   }
 }

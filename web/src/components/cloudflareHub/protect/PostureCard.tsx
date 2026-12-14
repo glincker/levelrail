@@ -5,11 +5,14 @@ import { Button } from '@/components/ui/button'
 import {
   isActiveRollout,
   isProtectAbsent,
+  useProtectConfirm,
   useProtectRollback,
   useProtectStatus,
   type ProtectFinding,
   type ProtectStatus,
+  type Rollout,
 } from '../../../queries/cloudflareProtect'
+import { ApiError } from '../../../lib/apiError'
 import { hubStepUpMessage } from '../../../hooks/useHubStepUp'
 import { ScoreRing } from './ScoreRing'
 
@@ -82,6 +85,46 @@ function Findings({ items }: Readonly<{ items: ProtectFinding[] }>) {
   )
 }
 
+// Shown only when the dashboard was opened through the rollout's own host,
+// so the confirm request proves the new path works.
+export function ConfirmButton({ rollout }: Readonly<{ rollout: Rollout }>) {
+  const { t } = useTranslation('cloudflareHub')
+  const confirm = useProtectConfirm()
+  const [error, setError] = useState('')
+  if (
+    rollout.state !== 'pending_verify' ||
+    window.location.hostname !== rollout.confirm_host
+  ) {
+    return null
+  }
+  const onClick = () => {
+    setError('')
+    confirm.mutate(
+      { rollout_id: rollout.id },
+      {
+        onError: (e) =>
+          setError(
+            e instanceof ApiError && e.code === 'confirm_wrong_path'
+              ? t('protect.confirmWrongPath')
+              : e.message,
+          ),
+      },
+    )
+  }
+  return (
+    <div className="grid gap-1">
+      <Button size="sm" disabled={confirm.isPending} onClick={onClick}>
+        {t('protect.confirm')}
+      </Button>
+      {error ? (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 // Hidden quietly when the control plane has no protect endpoint (404 or 501).
 export function PostureCard({
   canWrite,
@@ -133,6 +176,7 @@ export function PostureCard({
             <Badge variant="warning">
               {t(`protect.state.${rollout.state}`)}
             </Badge>
+            <ConfirmButton rollout={rollout} />
             <div className="flex gap-2">
               <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
                 {t('protect.continue')}

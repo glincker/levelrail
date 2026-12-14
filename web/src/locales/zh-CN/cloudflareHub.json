@@ -254,9 +254,8 @@
     "stepUpReason": "正在保护此控制台",
     "back": "返回",
     "apply": "应用",
-    "verifyHelp": "通过新地址打开确认页。否则计时结束后更改会回滚。",
+    "verifyHelp": "若不确认，计时结束后更改会回滚。",
     "countdown": "剩余 {{time}}",
-    "openConfirm": "打开确认页",
     "waiting": "正在检查发布状态",
     "closeHelp": "已确认。先试运行，再关闭公开端口。",
     "dryRun": "试运行",
@@ -267,6 +266,15 @@
     "failTitle": "发布{{state}}",
     "startOver": "重新开始",
     "breakGlass": "被锁在外面？请在主机上运行",
-    "finish": "完成"
+    "finish": "完成",
+    "confirm": "确认",
+    "verifyOpen": "打开 https://{{host}} 并点击确认。",
+    "confirmWrongPath": "此请求没有经过 Access。",
+    "rolloutActive": "已有发布正在进行。",
+    "secretTitle": "服务令牌密钥",
+    "secretHint": "仅显示一次。请立即复制，之后无法再次显示。",
+    "secretDone": "我已保存",
+    "closeCommands": "在主机上运行",
+    "closeManual": "请自行关闭端口。在没有公开端口之前，状态保持为关闭中。"
   }
 }

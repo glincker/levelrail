@@ -254,9 +254,8 @@
     "stepUpReason": "Protegendo este painel",
     "back": "Voltar",
     "apply": "Aplicar",
-    "verifyHelp": "Abra a página de confirmação pelo novo endereço. Sem isso a mudança é revertida quando o cronômetro acabar.",
+    "verifyHelp": "Sem confirmação, a mudança é revertida quando o cronômetro acabar.",
     "countdown": "Faltam {{time}}",
-    "openConfirm": "Abrir página de confirmação",
     "waiting": "Verificando o estado do rollout",
     "closeHelp": "Confirmado. Feche as portas públicas agora, depois de um teste.",
     "dryRun": "Teste",
@@ -267,6 +266,15 @@
     "failTitle": "Rollout {{state}}",
     "startOver": "Recomeçar",
     "breakGlass": "Ficou de fora? Rode isto no host",
-    "finish": "Concluir"
+    "finish": "Concluir",
+    "confirm": "Confirmar",
+    "verifyOpen": "Abra https://{{host}} e pressione Confirmar.",
+    "confirmWrongPath": "Esta requisição não passou pelo Access.",
+    "rolloutActive": "Já existe um rollout em andamento.",
+    "secretTitle": "Segredo do token de serviço",
+    "secretHint": "Mostrado uma única vez. Copie agora, ele não poderá ser exibido de novo.",
+    "secretDone": "Já salvei",
+    "closeCommands": "Executar no host",
+    "closeManual": "Feche as portas você mesmo. Fica em fechamento até não restar nenhuma porta pública."
   }
 }
