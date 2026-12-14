@@ -313,8 +313,7 @@ function RichSheetContent({
           <div
             data-slot="sheet-controls"
             className={cn(
-              'absolute top-3 right-3 z-30 flex items-center gap-0.5 rounded-full bg-foreground/6 p-0.5',
-              !expanded && 'sm:hidden',
+              'absolute top-0 right-0 z-30 flex items-center gap-0.5 rounded-tr-[inherit] rounded-bl-2xl bg-muted p-1.5 pr-2 pl-2 shadow-[-1px_1px_0_0_var(--glinr-sheet-notch-ring,oklch(1_0_0/0.06))]',
             )}
           >
             <PillButton label={t('sheet.minimize')} onClick={minimize}>
@@ -352,49 +351,6 @@ function RichSheetContent({
           </div>
         )}
       </SheetPrimitive.Popup>
-      {!minimized && showCloseButton && !expanded && (
-        <div
-          data-slot="sheet-plate"
-          style={popupStyle}
-          className={cn(
-            'sheet-plate fixed top-6 z-49 flex h-12 w-36 items-center gap-0.5 bg-muted shadow-dialog max-sm:hidden',
-            side === 'left'
-              ? 'left-[calc(0.75rem_+_min(100vw_-_1.5rem,var(--glinr-sheet-w))_-_1rem)] justify-end rounded-r-2xl pr-3 pl-5 origin-left'
-              : 'right-[calc(0.75rem_+_min(100vw_-_1.5rem,var(--glinr-sheet-w))_-_1rem)] justify-start rounded-l-2xl pr-5 pl-3 origin-right',
-          )}
-        >
-          <PillButton label={t('sheet.minimize')} onClick={minimize}>
-            <MinimizeGlassIcon size="1.2em" />
-          </PillButton>
-          {resizable && (
-            <PillButton
-              label={expanded ? t('sheet.shrink') : t('sheet.expand')}
-              aria-pressed={expanded}
-              onClick={() => setExpanded((v) => !v)}
-              className="max-sm:hidden"
-            >
-              {expanded ? (
-                <ShrinkGlassIcon size="1.2em" />
-              ) : (
-                <Maximize2GlassIcon size="1.2em" />
-              )}
-            </PillButton>
-          )}
-          <SheetPrimitive.Close
-            render={
-              <PillButton
-                label={t('sheet.close')}
-                className="pointer-fine:w-auto pointer-fine:gap-1.5 pointer-fine:px-1.5"
-              />
-            }
-          >
-            <XGlassIcon size="1.2em" />
-            <kbd className="hidden text-[0.625rem] leading-none font-medium text-muted-foreground pointer-fine:inline">
-              {t('sheet.esc')}
-            </kbd>
-          </SheetPrimitive.Close>
-        </div>
-      )}
     </SheetPortal>
   )
 }
