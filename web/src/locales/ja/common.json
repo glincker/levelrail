@@ -618,6 +618,7 @@
       "usage": "使用量とコスト",
       "resources": "リソース",
       "fleet": "フリート",
+      "oncall": "オンコール",
       "security": "セキュリティ",
       "console": "コンソール",
       "integrations": "連携",

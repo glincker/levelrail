@@ -589,6 +589,7 @@
       "deployments": "Deployments",
       "schedules": "Schedules",
       "fleet": "Fleet",
+      "oncall": "On-call",
       "projects": "Projects",
       "templates": "Templates",
       "tags": "Tags",

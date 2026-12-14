@@ -25,6 +25,8 @@ func setupEventWebhooks(ctx context.Context, logger *slog.Logger, b *brand.Brand
 		Brand:  b.ShortName,
 		Logger: logger,
 	}
+	router.SetWebhookAttempts(db)
+	deps.Attempts = router.WebhookAttemptSink()
 	if secretsManager != nil {
 		deps.Secrets = secretsManager
 	}

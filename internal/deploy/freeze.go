@@ -31,6 +31,9 @@ type FreezeStatus struct {
 	WindowID string
 	// Locked marks the emergency lock: no override, and it has no end time.
 	Locked bool
+	// Named marks an active named freeze, which only a root caller may override.
+	Named      bool
+	WindowName string
 }
 
 // ActiveText names how long the freeze lasts: an end time, or the lock that has none.
@@ -150,7 +153,14 @@ func CheckFreeze(ctx context.Context, fs FreezeStore, serviceName string, now ti
 		}
 		windows = append(windows, extra...)
 	}
-	return ActiveFreeze(windows, now), nil
+	st := ActiveFreeze(windows, now)
+	if nf, ok := fs.(NamedFreezeStore); ok {
+		var err error
+		if st, err = foldNamedFreeze(ctx, nf, serviceName, now, st); err != nil {
+			return FreezeStatus{}, fmt.Errorf("deploy: check named freeze for %q: %w", serviceName, err)
+		}
+	}
+	return st, nil
 }
 
 // EmergencyLockReader is the optional source of the instance-wide emergency lock; *store.DB satisfies it.

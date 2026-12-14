@@ -67,6 +67,8 @@ type Docs struct {
 type Resource struct {
 	Name   string  `json:"name"`
 	Fields []Field `json:"fields"`
+	// Providers is set only by the DNS provider resource: its per provider help entries.
+	Providers []ProviderHelp `json:"providers,omitempty"`
 	// Docs is required: the generator and the contract test read it for every resource.
 	Docs Docs `json:"-"`
 }

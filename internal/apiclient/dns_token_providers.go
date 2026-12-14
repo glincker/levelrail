@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"time"
 )
 
 // DNSTokenResource mirrors internal/api's dnsTokenResource. The credential never appears here.
@@ -21,9 +22,32 @@ type UpdateDNSTokenRequest struct {
 
 // DNSTokenTestResult mirrors internal/api's dnsTokenTestResponse.
 type DNSTokenTestResult struct {
-	OK    bool     `json:"ok"`
-	Zones []string `json:"zones,omitempty"`
-	Error string   `json:"error,omitempty"`
+	OK         bool                `json:"ok"`
+	Zones      []string            `json:"zones,omitempty"`
+	Error      string              `json:"error,omitempty"`
+	Validation *DNSTokenValidation `json:"validation,omitempty"`
+}
+
+// DNSTokenValidation mirrors dnszones.ValidationResult.
+type DNSTokenValidation struct {
+	Provider      string     `json:"provider"`
+	Outcome       string     `json:"outcome"`
+	OK            bool       `json:"ok"`
+	ScopesFound   []string   `json:"scopes_found"`
+	MissingScopes []string   `json:"missing_scopes"`
+	ZonesVisible  int        `json:"zones_visible"`
+	ZoneNames     []string   `json:"zone_names"`
+	WriteProven   bool       `json:"write_proven"`
+	ExpiresAt     *time.Time `json:"expires_at,omitempty"`
+	FixHint       string     `json:"fix_hint"`
+	HelpKey       string     `json:"help_key"`
+	Retryable     bool       `json:"retryable"`
+}
+
+// TestDNSTokenRequest mirrors internal/api's dnsTokenTestRequest. A Credential is checked without being saved.
+type TestDNSTokenRequest struct {
+	Zone       string `json:"zone,omitempty"`
+	Credential string `json:"credential,omitempty"`
 }
 
 func dnsTokenPath(provider string) string {
@@ -53,5 +77,13 @@ func (c *Client) DisconnectDNSToken(ctx context.Context, provider string) (DNSTo
 func (c *Client) TestDNSToken(ctx context.Context, provider string) (DNSTokenTestResult, error) {
 	var out DNSTokenTestResult
 	err := c.do(ctx, http.MethodPost, dnsTokenPath(provider)+"/test", nil, &out)
+	return out, err
+}
+
+// ValidateDNSToken calls POST /api/v1/settings/dns-providers/{provider}/test with a zone and
+// an optional unsaved credential.
+func (c *Client) ValidateDNSToken(ctx context.Context, provider string, req TestDNSTokenRequest) (DNSTokenTestResult, error) {
+	var out DNSTokenTestResult
+	err := c.do(ctx, http.MethodPost, dnsTokenPath(provider)+"/test", req, &out)
 	return out, err
 }

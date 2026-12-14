@@ -95,6 +95,7 @@ internal/updatewindow 97
 internal/usagecost 216
 internal/vault 37
 internal/version 40
+internal/whlog 231
 kit/cronexpr 227
 kit/diskspace 54
 kit/forecast 25

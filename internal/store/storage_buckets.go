@@ -156,6 +156,9 @@ func (db *DB) DeleteStorageBucket(ctx context.Context, id string) error {
 	if _, err := db.ExecContext(ctx, `DELETE FROM storage_bucket_bindings WHERE bucket_id = ?`, id); err != nil {
 		return fmt.Errorf("store: delete storage bucket bindings %q: %w", id, err)
 	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM bucket_lifecycle_rules WHERE bucket_id = ?`, id); err != nil {
+		return fmt.Errorf("store: delete storage bucket lifecycle rules %q: %w", id, err)
+	}
 	res, err := db.ExecContext(ctx, `DELETE FROM storage_buckets WHERE id = ?`, id)
 	if err != nil {
 		return fmt.Errorf("store: delete storage bucket %q: %w", id, err)

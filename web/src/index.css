@@ -918,6 +918,23 @@ body {
   font-size: var(--code-size);
 }
 
+/* Matte selected state for choice cards and chips: a flat neutral raised surface, no border, ring, tint or glow. Unselected items keep their hairline, so the missing outline plus the fill is the signal. */
+.choice-active {
+  background-color: oklch(0.925 0 0);
+  border-color: transparent;
+}
+.dark .choice-active {
+  background-color: oklch(0.255 0 0);
+}
+:root[data-contrast='on'] .choice-active {
+  border-color: var(--ring);
+}
+@media (prefers-contrast: more) {
+  :root:not([data-contrast='off']) .choice-active {
+    border-color: var(--ring);
+  }
+}
+
 /* High contrast: stronger border, muted text and focus ring. Declared last so it beats the base blocks. 'on' forces it, the default follows the OS. */
 :root:not(.dark)[data-contrast='on'] {
   --muted-foreground: oklch(0.36 0 0);

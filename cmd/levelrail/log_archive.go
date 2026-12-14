@@ -23,7 +23,8 @@ func setupLogArchive(ctx context.Context, logger *slog.Logger, db *store.DB, tel
 	resolver := &objectstore.Resolver{Store: db, Secrets: secretsManager}
 	archiver := objectstore.NewArchiver(db, resolver, telemetryDB, logger, opts)
 	buildCache := newBuildCache(logger, db, secretsManager)
-	sweeper := &objectstore.BucketSweeper{Store: db, Resolver: resolver, Logger: logger}
+	sweeper := &objectstore.BucketSweeper{Store: db, Resolver: resolver, Logger: logger,
+		Lifecycle: db, Limits: router.BucketLifecycleLimits}
 	var objectKeys api.ObjectKeyWriter
 	if secretsManager != nil {
 		objectKeys = secretsManager

@@ -55,6 +55,8 @@ export function createResources(op: Bind) {
       updateEnvironment: op("handleUpdateEnvironment"),
     },
     deploys: {
+      /** Answers which named freeze is active now for an app or environment. Requires `read`. GET /api/v1/deploy-freezes/active */
+      activeDeployFreeze: op("handleActiveDeployFreeze"),
       /** Add Trusted Signer Requires `root`. POST /api/v1/deploy-policies/signers */
       addTrustedSigner: op("handleAddTrustedSigner"),
       /** Approve Deploy Approval Requires `deploy`. POST /api/v1/deploy-approvals/{id}/approve */
@@ -69,8 +71,12 @@ export function createResources(op: Bind) {
       compareDeployTimelines: op("handleCompareDeployTimelines"),
       /** Deploy comparison (deploy_compare.go): a before/after diff between two attempts, or one attempt against the... Requires `read`. GET /api/v1/apps/{name}/deploys/compare */
       compareDeploys: op("handleCompareDeploys"),
+      /** Creates a named deploy freeze, one-off or weekly, for everything, an environment or a list of apps. Requires `root`. POST /api/v1/deploy-freezes */
+      createDeployFreeze: op("handleCreateDeployFreeze"),
       /** Creates a read-only, expiring link to one deploy log of an app. Requires `write:sensitive`. POST /api/v1/apps/{name}/deploys/{deployId}/share */
       createDeployLogShare: op("handleCreateDeployLogShare"),
+      /** Deletes one named deploy freeze. Requires `root`. DELETE /api/v1/deploy-freezes/{id} */
+      deleteDeployFreeze: op("handleDeleteDeployFreeze"),
       /** Delete Deploy Policy Requires `root`. DELETE /api/v1/deploy-policies/{scope}/{id} */
       deleteDeployPolicy: op("handleDeleteDeployPolicy"),
       /** Suggests the next release to try. Requires `read`. GET /api/v1/apps/{name}/deploys/bisect */
@@ -99,6 +105,8 @@ export function createResources(op: Bind) {
       getDeploy: op("handleGetDeploy"),
       /** Get Deploy Approval Requires `read`. GET /api/v1/deploy-approvals/{id} */
       getDeployApproval: op("handleGetDeployApproval"),
+      /** Returns one named deploy freeze. Requires `read`. GET /api/v1/deploy-freezes/{id} */
+      getDeployFreeze: op("handleGetDeployFreeze"),
       /** Get Deploy Gate Requires `read`. GET /api/v1/apps/{name}/deploys/{deployId}/gate */
       getDeployGate: op("handleGetDeployGate"),
       /** Deploy phases (deploy_phases.go): stages with status, timing and ETA, derived from stored trace rows and th... Requires `read`. GET /api/v1/deployments/{id}/phases */
@@ -121,6 +129,8 @@ export function createResources(op: Bind) {
       getVulnerabilities: op("handleGetVulnerabilities"),
       /** Deploy approvals (deploy_approvals.go): the real two-person gate behind a protected environment's confirm:... Requires `read`. GET /api/v1/deploy-approvals */
       listDeployApprovals: op("handleListDeployApprovals"),
+      /** Lists named deploy freezes. Requires `read`. GET /api/v1/deploy-freezes */
+      listDeployFreezes: op("handleListDeployFreezes"),
       /** List Deploy Policies Requires `read`. GET /api/v1/deploy-policies */
       listDeployPolicies: op("handleListDeployPolicies"),
       /** List Deploy Targets Requires `root`. GET /api/v1/deploy-targets */
@@ -159,6 +169,8 @@ export function createResources(op: Bind) {
       triggerDeploy: op("handleTriggerDeploy"),
       /** Unpin Deploy Requires `deploy`. DELETE /api/v1/apps/{name}/deploys/{deployId}/pin */
       unpinDeploy: op("handleUnpinDeploy"),
+      /** Replaces one named deploy freeze. Requires `root`. PUT /api/v1/deploy-freezes/{id} */
+      updateDeployFreeze: op("handleUpdateDeployFreeze"),
     },
     apps: {
       /** Removes the canary clone; all traffic returns to the stable release. Requires `deploy`. DELETE /api/v1/apps/{name}/canary */

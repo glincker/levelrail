@@ -1,0 +1,18 @@
+{
+  "title": "ネットワークエイリアス",
+  "description": "このアプリが応答する追加の内部 DNS 名です。",
+  "empty": "エイリアスはありません。",
+  "placeholder": "alias-name",
+  "add": "追加",
+  "adding": "保存中...",
+  "remove": "削除",
+  "removing": "削除中...",
+  "removeTitle": "エイリアス {{name}} を削除しますか?",
+  "removeConsequence": "共有ネットワーク上の他のアプリがこの名前を解決できなくなります。",
+  "problems": {
+    "empty": "名前は必須です。",
+    "wildcard": "ワイルドカードは使えません。",
+    "label": "小文字、数字、ハイフンのみ。先頭と末尾のハイフンは不可です。",
+    "duplicate": "このエイリアスはすでにあります。"
+  }
+}

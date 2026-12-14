@@ -257,6 +257,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runPushSubscriptions(prog, args[1:], stdout, stderr, lookupEnv)
 	case "providers":
 		return runProviderAccounts(prog, args[1:], stdout, stderr, lookupEnv)
+	case "freeze":
+		return runFreeze(prog, args[1:], stdout, stderr, lookupEnv)
 	case "oncall":
 		return runOnCall(prog, args[1:], stdout, stderr, lookupEnv)
 	case "alerts":
@@ -349,6 +351,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runOtel(prog, args[1:], stdout, stderr, lookupEnv)
 	case "event-webhooks":
 		return runEventWebhooks(prog, args[1:], stdout, stderr, lookupEnv)
+	case "webhooks":
+		return runWebhooks(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cdn":
 		return runCDN(prog, args[1:], stdout, stderr, lookupEnv)
 	case "instance":
@@ -675,6 +679,7 @@ Usage:
   %[1]s export destinations list|create|test|status|enable|disable|delete, export audit   send logs, audit events and metrics to your own tools
   %[1]s otel destinations list|add|test|remove                 OTLP/HTTP metric and log export to your own collector
   %[1]s event-webhooks list|create|test|deliveries|replay|enable|disable|rotate-secret|delete   signed outbound event webhooks with a delivery log
+  %[1]s webhooks deliveries list|show|redeliver   attempt log (status, duration, error) for outbound webhooks, with redelivery
   %[1]s signers list|add|remove|test [flags]                      trusted image signers for the signature policy rule
   %[1]s policy list|set|check [flags]                           deploy guardrails: registries, probes, limits, mounts, labels, replicas
   %[1]s app-types list|apply|check [flags]                      admin-defined app types and spec conformance checks

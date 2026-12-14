@@ -1,0 +1,14 @@
+{
+  "header": "検証",
+  "none": "未検証",
+  "pass": "検証済み",
+  "fail": "失敗",
+  "checksum": {
+    "matched": "チェックサム一致",
+    "mismatch": "チェックサム不一致",
+    "unchecked": "チェックサム未確認"
+  },
+  "probe": "{{tables}} テーブル、約 {{rows}} 行",
+  "noProbe": "プローブなし",
+  "duration": "{{ms}} ms"
+}

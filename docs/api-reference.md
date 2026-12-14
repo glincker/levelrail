@@ -3127,6 +3127,18 @@ Routes that do not fit an existing group.
 | POST | /api/v1/storage/buckets/{id}/webhooks | AbilityWrite | handleCreateBucketWebhook |
 | DELETE | /api/v1/storage/buckets/{id}/webhooks/{webhookId} | AbilityWrite | handleDeleteBucketWebhook |
 | GET | /api/v1/storage/buckets/{id}/webhooks/{webhookId}/deliveries | AbilityRead | handleListBucketWebhookDeliveries |
+| GET | /api/v1/webhook-deliveries | AbilityRoot | handleListWebhookAttempts |
+| GET | /api/v1/webhook-deliveries/{id} | AbilityRoot | handleGetWebhookAttempt |
+| POST | /api/v1/webhook-deliveries/{id}/redeliver | AbilityRoot | handleRedeliverWebhook |
+| GET | /api/v1/deploy-freezes | AbilityRead | handleListDeployFreezes |
+| POST | /api/v1/deploy-freezes | AbilityRoot | handleCreateDeployFreeze |
+| GET | /api/v1/deploy-freezes/active | AbilityRead | handleActiveDeployFreeze |
+| GET | /api/v1/deploy-freezes/{id} | AbilityRead | handleGetDeployFreeze |
+| PUT | /api/v1/deploy-freezes/{id} | AbilityRoot | handleUpdateDeployFreeze |
+| DELETE | /api/v1/deploy-freezes/{id} | AbilityRoot | handleDeleteDeployFreeze |
+| GET | /api/v1/storage/buckets/{id}/lifecycle | AbilityRead | handleGetBucketLifecycle |
+| PUT | /api/v1/storage/buckets/{id}/lifecycle | AbilityWrite | handlePutBucketLifecycle |
+| POST | /api/v1/storage/buckets/{id}/lifecycle/dry-run | AbilityWriteSensitive | handleBucketLifecycleDryRun |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

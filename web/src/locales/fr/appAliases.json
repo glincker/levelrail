@@ -1,0 +1,18 @@
+{
+  "title": "Alias réseau",
+  "description": "Noms DNS internes supplémentaires de cette app.",
+  "empty": "Aucun alias.",
+  "placeholder": "nom-alias",
+  "add": "Ajouter",
+  "adding": "Enregistrement...",
+  "remove": "Retirer",
+  "removing": "Retrait...",
+  "removeTitle": "Retirer l'alias {{name}} ?",
+  "removeConsequence": "Les autres apps des réseaux partagés ne résolvent plus ce nom.",
+  "problems": {
+    "empty": "Un nom est requis.",
+    "wildcard": "Les jokers ne sont pas autorisés.",
+    "label": "Minuscules, chiffres et tirets, sans tiret au début ni à la fin.",
+    "duplicate": "Cet alias est déjà dans la liste."
+  }
+}

@@ -25,6 +25,8 @@ type dnsTokenVerification struct {
 	// with its probed state, and the minimal policy for the denied ones.
 	Permissions []dnszones.PermissionCheck `json:"permissions,omitempty"`
 	IAMPolicy   string                     `json:"iam_policy,omitempty"`
+	// Validation is the typed, classified result; the fields above are kept for older readers.
+	Validation *dnszones.ValidationResult `json:"validation,omitempty"`
 }
 
 // verifyDNSCredential tests a just-saved credential and returns nil when the
@@ -46,11 +48,15 @@ func (rt *Router) verifyDNSCredential(ctx context.Context, name string, build fu
 	}
 	vctx, cancel := context.WithTimeout(ctx, dnsVerifyTimeout)
 	defer cancel()
-	rep := dnszones.VerifyAccess(vctx, p)
-	if rep.Outcome != dnszones.AccessOK {
-		rt.logger.Warn("api: dns credential verification failed", slog.String("provider", name), slog.String("outcome", rep.Outcome))
+	res := dnszones.Validate(vctx, p, dnszones.ValidateOptions{})
+	if !res.OK {
+		rt.logger.Warn("api: dns credential verification failed", slog.String("provider", name), slog.String("outcome", res.Outcome))
 	}
-	v := verificationFrom(name, rep)
+	v := verificationFrom(name, dnszones.AccessReport{Outcome: res.Outcome, ZonesVisible: res.ZonesVisible, Missing: res.MissingScopes})
+	if v.Message == "" || !knownLegacyOutcome(res.Outcome) {
+		v.Message = res.FixHint
+	}
+	v.Validation = &res
 	addRoute53Preflight(vctx, v, p)
 	return v
 }
@@ -69,6 +75,14 @@ func addRoute53Preflight(ctx context.Context, v *dnsTokenVerification, p dnszone
 		v.IAMPolicy = dnszones.MinimalIAMPolicy(miss, r.HostedZoneID)
 		v.Message = "Route 53 accepted the credential but these actions are denied: " + strings.Join(miss, ", ") + "."
 	}
+}
+
+func knownLegacyOutcome(o string) bool {
+	switch o {
+	case dnszones.AccessOK, dnszones.AccessInvalid, dnszones.AccessDenied, dnszones.AccessUnreachable, dnszones.AccessError:
+		return true
+	}
+	return false
 }
 
 func verificationFrom(name string, rep dnszones.AccessReport) *dnsTokenVerification {

@@ -1,0 +1,18 @@
+{
+  "title": "Aliases de rede",
+  "description": "Nomes DNS internos extras desta app.",
+  "empty": "Nenhum alias ainda.",
+  "placeholder": "nome-alias",
+  "add": "Adicionar",
+  "adding": "Salvando...",
+  "remove": "Remover",
+  "removing": "Removendo...",
+  "removeTitle": "Remover o alias {{name}}?",
+  "removeConsequence": "Outras apps em redes compartilhadas deixam de resolver este nome.",
+  "problems": {
+    "empty": "O nome é obrigatório.",
+    "wildcard": "Curingas não são permitidos.",
+    "label": "Use minúsculas, dígitos e hifens, sem hífen no início ou no fim.",
+    "duplicate": "Este alias já está na lista."
+  }
+}

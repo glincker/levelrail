@@ -172,7 +172,25 @@
     "timeout": "Délai d'expiration (s)",
     "stripPrefix": "Retirer le préfixe correspondant",
     "websocket": "Laisser passer les mises à niveau WebSocket",
-    "add": "Ajouter un redirecteur"
+    "add": "Ajouter un redirecteur",
+    "headers": {
+      "name": "En-tête",
+      "type": "Correspondance",
+      "exact": "Égal à",
+      "regex": "Regex",
+      "value": "Valeur",
+      "add": "Ajouter une condition d'en-tête",
+      "remove": "Retirer la condition d'en-tête",
+      "problems": {
+        "name": "Noms d'en-tête : lettres, chiffres et tirets, 64 caractères max.",
+        "duplicate": "Chaque en-tête ne peut apparaître qu'une fois par règle.",
+        "valueRequired": "Une valeur est requise.",
+        "valueChars": "Pas de caractères de contrôle, { ou }.",
+        "valueTooLong": "La valeur est trop longue.",
+        "wildcard": "Utilisez Regex pour les motifs, * n'est pas permis ici.",
+        "regex": "Motif RE2 invalide (ni lookaround ni référence arrière)."
+      }
+    }
   },
   "geo": {
     "title": "Géolocalisation",

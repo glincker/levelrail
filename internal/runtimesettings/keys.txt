@@ -272,6 +272,9 @@ branches.preview_default_ttl
 branches.size_interval
 branches.slow_path_headroom_factor
 branches.slow_path_max_bytes
+bucket_lifecycle.batch_size
+bucket_lifecycle.max_rules
+bucket_lifecycle.sweep_interval_minutes
 bucket_webhooks.log_keep
 bucket_webhooks.max_attempts
 bucket_webhooks.per_bucket_max
@@ -1449,3 +1452,4 @@ volumes.transfer_spool_dir
 volumes.transfer_timeout
 volumes.usage_alert_percent
 volumes.usage_sample_interval
+webhook_deliveries.log_keep

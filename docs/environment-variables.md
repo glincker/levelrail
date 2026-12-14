@@ -937,6 +937,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BAD_RELEASE_COUNT` | [`bad_release.release_count`](/runtime-settings#observability) | `10` |
 | `APP_BAD_RELEASE_SETTLE` | [`bad_release.settle`](/runtime-settings#observability) | `1m` |
 | `APP_BAD_RELEASE_WORSE_RATIO_PERCENT` | [`bad_release.worse_ratio_percent`](/runtime-settings#observability) | `200` |
+| `APP_BUCKET_LIFECYCLE_BATCH_SIZE` | [`bucket_lifecycle.batch_size`](/runtime-settings#observability) | `500` |
+| `APP_BUCKET_LIFECYCLE_MAX_RULES` | [`bucket_lifecycle.max_rules`](/runtime-settings#observability) | `20` |
+| `APP_BUCKET_LIFECYCLE_SWEEP_INTERVAL_MINUTES` | [`bucket_lifecycle.sweep_interval_minutes`](/runtime-settings#observability) | `60` |
 | `APP_BUCKET_WEBHOOK_LOG_KEEP` | [`bucket_webhooks.log_keep`](/runtime-settings#observability) | `50` |
 | `APP_BUCKET_WEBHOOK_MAX_ATTEMPTS` | [`bucket_webhooks.max_attempts`](/runtime-settings#observability) | `5` |
 | `APP_BUCKET_WEBHOOK_PER_BUCKET_MAX` | [`bucket_webhooks.per_bucket_max`](/runtime-settings#observability) | `10` |
@@ -1275,6 +1278,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_VOLUMES_SIZE_HISTORY_RETENTION` | [`volumes.size_history_retention`](/runtime-settings#observability) | `168h` |
 | `APP_VOLUMES_USAGE_ALERT_PERCENT` | [`volumes.usage_alert_percent`](/runtime-settings#observability) | `90` |
 | `APP_VOLUME_USAGE_SAMPLE_INTERVAL` | [`volumes.usage_sample_interval`](/runtime-settings#observability) | `1h` |
+| `APP_WEBHOOK_ATTEMPT_LOG_KEEP` | [`webhook_deliveries.log_keep`](/runtime-settings#observability) | `100` |
 | `APP_ACCOUNT_PREFERENCES_MAX_BYTES` | [`account.preferences_max_bytes`](/runtime-settings#data-retention) | `8192` |
 | `APP_APPS_UNDO_WINDOW_DAYS` | [`apps.undo_window_days`](/runtime-settings#data-retention) | `7` |
 | `APP_BACKUP_AUTO_PROTECT` | [`backup.auto_protect`](/runtime-settings#data-retention) | `false` |

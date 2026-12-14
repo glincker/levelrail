@@ -156,6 +156,9 @@ import type sleepBulk from '../locales/en/sleepBulk.json'
 import type appLinks from '../locales/en/appLinks.json'
 import type officeHours from '../locales/en/officeHours.json'
 import type fleetAudit from '../locales/en/fleetAudit.json'
+import type oncall from '../locales/en/oncall.json'
+import type appAliases from '../locales/en/appAliases.json'
+import type restoreVerification from '../locales/en/restoreVerification.json'
 import type credentialBrokers from '../locales/en/credentialBrokers.json'
 import type domainMove from '../locales/en/domainMove.json'
 import type ciChecks from '../locales/en/ciChecks.json'
@@ -403,6 +406,9 @@ declare module 'i18next' {
       appLinks: typeof appLinks
       officeHours: typeof officeHours
       fleetAudit: typeof fleetAudit
+      oncall: typeof oncall
+      appAliases: typeof appAliases
+      restoreVerification: typeof restoreVerification
       credentialBrokers: typeof credentialBrokers
       domainMove: typeof domainMove
       ciChecks: typeof ciChecks

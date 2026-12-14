@@ -65,6 +65,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
     'storage disk space images docker container registry layers prune cache volumes',
   'nav-fleet':
     'fleet audit port conflict memory limit health check floating tag replica start order boot',
+  'nav-oncall':
+    'on-call oncall rotation schedule pager escalation override shift',
   'nav-resources': 'resource cpu memory disk inventory all',
   'nav-resource-advisor': 'advisor rightsize cpu memory recommendation sizing',
   'nav-network': 'topology map graph nodes links',

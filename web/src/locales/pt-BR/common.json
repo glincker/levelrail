@@ -636,6 +636,7 @@
       "usage": "Uso e custo",
       "resources": "Recursos",
       "fleet": "Frota",
+      "oncall": "Plantão",
       "security": "Segurança",
       "console": "Console",
       "integrations": "Integrações",

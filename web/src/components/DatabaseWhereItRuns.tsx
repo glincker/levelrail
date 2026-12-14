@@ -22,7 +22,7 @@ export function DatabaseWhereItRuns() {
       disabled
         ? 'border-border'
         : where === id
-          ? 'border-ring bg-tone-accent-soft'
+          ? 'choice-active'
           : 'border-border hover:bg-muted/60',
     )
   return (

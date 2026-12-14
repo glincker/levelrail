@@ -28,6 +28,7 @@ func storageBucketsUsage(prog string) string {
   %[1]s storage buckets rm <id> <key>                      delete a file
   %[1]s storage buckets presign <id> <key> [--method GET|PUT] [--expires 15m]
   %[1]s storage buckets sweep <id>                         run the expire-after-N-days rule now
+  %[1]s storage buckets lifecycle get|set|dry-run <id> ...   expire files by prefix and age
   %[1]s storage buckets webhooks list|add|remove|deliveries <id> ...   signed object created and deleted events
   %[1]s storage buckets rotate-key <id>                    new secret key for a built-in bucket, restarts bound apps
 %[2]s`, prog, commonFlagsHelp)
@@ -69,6 +70,8 @@ func runStorageBuckets(prog string, args []string, stdout, stderr io.Writer, loo
 		return runBucketsPresign(prog, rest, stdout, stderr, lookupEnv)
 	case "sweep":
 		return runBucketsSweep(prog, rest, stdout, stderr, lookupEnv)
+	case "lifecycle":
+		return dispatchSub(prog, "storage buckets lifecycle", storageBucketLifecycleUsage, storageBucketLifecycleSubs(), rest, stdout, stderr, lookupEnv)
 	case "webhooks", "webhook":
 		return dispatchSub(prog, "storage buckets webhooks", storageBucketWebhooksUsage, storageBucketWebhookSubs(), rest, stdout, stderr, lookupEnv)
 	case "rotate-key":

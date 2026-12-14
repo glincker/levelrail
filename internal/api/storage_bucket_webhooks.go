@@ -82,6 +82,7 @@ func (rt *Router) bucketHookService() *bucketwebhook.Service {
 		}
 		if st, ok := any(rt.storage.Buckets).(bucketwebhook.Store); ok {
 			rt.bucketHooks = bucketwebhook.New(st, rt.bucketWebhookSealer, rt.bucketHookLimits, rt.logger)
+			rt.bucketHooks.SetAttemptSink(rt.WebhookAttemptSink())
 		}
 	})
 	return rt.bucketHooks

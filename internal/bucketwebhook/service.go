@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/whlog"
 	"github.com/glincker/levelrail/kit/backoff"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -70,6 +71,7 @@ type Store interface {
 	DueBucketWebhookDeliveries(ctx context.Context, now time.Time, limit int) ([]store.BucketWebhookDelivery, error)
 	ListBucketWebhookDeliveries(ctx context.Context, webhookID string, limit int) ([]store.BucketWebhookDelivery, error)
 	RecordBucketWebhookAttempt(ctx context.Context, d store.BucketWebhookDelivery, keep int) error
+	RequeueBucketWebhookDelivery(ctx context.Context, id string) error
 }
 
 // Limits are the live delivery tunables, read on every pass so a settings change applies at once.
@@ -118,12 +120,13 @@ type objectRef struct {
 
 // Service manages webhooks and delivers events.
 type Service struct {
-	st     Store
-	sealer func() Sealer
-	limits func(context.Context) Limits
-	client *http.Client
-	logger *slog.Logger
-	now    func() time.Time
+	st       Store
+	sealer   func() Sealer
+	limits   func(context.Context) Limits
+	client   *http.Client
+	logger   *slog.Logger
+	now      func() time.Time
+	attempts *whlog.Sink
 }
 
 // New builds a Service. sealer may return nil, in which case secrets are stored in the clear column.
@@ -389,8 +392,10 @@ func (s *Service) attempt(ctx context.Context, d store.BucketWebhookDelivery) {
 	if err != nil {
 		d.State, d.LastError = store.WebhookFailed, "webhook removed"
 	} else {
+		began := time.Now()
 		code, sendErr := s.send(ctx, w, d)
 		d.Attempts++
+		s.logAttempt(ctx, d, code, sendErr, time.Since(began))
 		d.LastStatus = code
 		switch {
 		case sendErr == nil:
@@ -420,5 +425,22 @@ func (s *Service) Run(ctx context.Context) error {
 				s.logger.Warn("bucketwebhook: delivery pass failed", slog.String("error", err.Error()))
 			}
 		}
+	}
+}
+
+// SetAttemptSink turns on per-attempt logging; call it before Run.
+func (s *Service) SetAttemptSink(sink *whlog.Sink) { s.attempts = sink }
+
+// Redeliver re-queues a retained delivery with a fresh attempt budget; the next pass re-signs the stored payload.
+func (s *Service) Redeliver(ctx context.Context, deliveryID string) error {
+	return s.st.RequeueBucketWebhookDelivery(ctx, deliveryID)
+}
+
+func (s *Service) logAttempt(ctx context.Context, d store.BucketWebhookDelivery, code int, sendErr error, took time.Duration) {
+	sum, size := whlog.Digest([]byte(d.Payload))
+	err := s.attempts.Record(ctx, whlog.Attempt{Kind: whlog.KindBucket, TargetID: d.WebhookID, DeliveryID: d.ID, Event: d.EventType,
+		Attempt: d.Attempts, StatusCode: code, DurationMS: took.Milliseconds(), Error: whlog.ErrText(sendErr), PayloadSHA256: sum, PayloadBytes: size})
+	if err != nil {
+		s.logger.Warn("bucketwebhook: log attempt failed", slog.String("error", err.Error()))
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"text/tabwriter"
 
@@ -18,6 +19,7 @@ func dnsUsage(prog string) string {
   %[1]s dns zones delete <zone> --confirm <zone> [--force]    delete a zone (force when it still has records)
   %[1]s dns zones nameservers <zone>                         the name servers to set at your registrar
   %[1]s dns zones verify <zone>                              check delegation through public resolvers
+  %[1]s dns providers list|help|validate|test|add            DNS provider setup help and credential checks
   %[1]s dns records list|add|update|delete|import|export|template <zone> [flags]
   %[1]s dns check <name> [--type T] [--zone Z]                answers from resolvers and the zone's own servers
   %[1]s dns who-answers <domain>                             name servers, answers, proxy and the failover risks
@@ -45,6 +47,8 @@ func runDNS(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		return exitOK
 	case "zones":
 		return runDNSZones(prog, rest, stdout, stderr, lookupEnv)
+	case "providers":
+		return runDNSProviders(prog, rest, stdout, stderr, lookupEnv, os.Stdin)
 	case "records":
 		return runDNSRecords(prog, rest, stdout, stderr, lookupEnv)
 	case "check":

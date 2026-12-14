@@ -170,7 +170,25 @@
     "timeout": "超时（秒）",
     "stripPrefix": "去除匹配的前缀",
     "websocket": "透传 WebSocket 升级",
-    "add": "添加转发器"
+    "add": "添加转发器",
+    "headers": {
+      "name": "请求头",
+      "type": "匹配",
+      "exact": "等于",
+      "regex": "正则",
+      "value": "值",
+      "add": "添加请求头条件",
+      "remove": "移除请求头条件",
+      "problems": {
+        "name": "请求头名称仅限字母、数字和连字符,最长 64 个字符。",
+        "duplicate": "每条规则中同一请求头只能出现一次。",
+        "valueRequired": "值必填。",
+        "valueChars": "不能包含控制字符、{ 或 }。",
+        "valueTooLong": "值太长。",
+        "wildcard": "模式请使用正则,此处不允许 *。",
+        "regex": "不是有效的 RE2 模式(不支持环视和反向引用)。"
+      }
+    }
   },
   "geo": {
     "title": "地理位置",

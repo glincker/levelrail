@@ -1,6 +1,6 @@
 ---
 title: "DNS provider fields"
-description: Every credential field of the Cloudflare, Route53 and Google Cloud DNS providers with its type, requirement, visibility rule and CLI flag.
+description: Every credential field of the Cloudflare, Route53 and Google Cloud DNS providers with its type, requirement, visibility rule and CLI flag, plus setup help for every supported DNS provider.
 "og:url": "https://docs.levelrail.com/dns-provider-fields"
 ---
 
@@ -17,3 +17,102 @@ The dashboard form, the CLI flags and the API all read one field registry, serve
 | `region` (route53.region) | string | no | `provider` is route53 | `--aws-region` | AWS region, resolved automatically when empty |
 | `hosted_zone_id` (route53.hosted_zone_id) | string | no | `provider` is route53 | `--hosted-zone-id` | Route53 hosted zone ID, resolved by matching the domain when empty |
 | `service_account_json` (googlecloud.service_account_json) | text, write only | yes | `provider` is googlecloud | `--key-file` | service account JSON key, write only (the CLI reads it from a file) |
+
+## Providers
+
+| Provider | ID | Status | Credential parts | Scopes | IP allowlist | Key page |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cloudflare | `cloudflare` | stable | `token` | `Zone:Zone:Read`, `Zone:DNS:Edit` | no | https://dash.cloudflare.com/profile/api-tokens |
+| Amazon Route 53 | `route53` | stable | `access_key_id`, `secret_access_key`, `region`, `hosted_zone_id` | `route53:ListHostedZones`, `route53:ListResourceRecordSets`, `route53:ChangeResourceRecordSets`, `route53:GetChange` | no | https://console.aws.amazon.com/iam/home#/security_credentials |
+| Google Cloud DNS | `googleclouddns` | stable | `service_account_json` | `roles/dns.admin` | no | https://console.cloud.google.com/iam-admin/serviceaccounts |
+| DigitalOcean | `digitalocean` | stable | `token` | none listed | no | https://cloud.digitalocean.com/account/api/tokens |
+| Hetzner | `hetzner` | stable | `token` | none listed | no | https://console.hetzner.cloud |
+| Azure DNS | `azure` | stable | `tenant_id`, `client_id`, `client_secret`, `subscription_id`, `resource_group` | `DNS Zone Contributor` | no | https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade |
+| Porkbun | `porkbun` | stable | `api_key`, `secret_key` | none listed | no | https://porkbun.com/account/api |
+| deSEC | `desec` | stable | `token` | none listed | no | https://desec.io/tokens |
+| GoDaddy | `godaddy` | stable | `key`, `secret` | none listed | no | https://developer.godaddy.com/keys |
+| Namecheap | `namecheap` | beta | `api_user`, `api_key`, `client_ip` | none listed | yes | https://ap.www.namecheap.com/settings/tools/apiaccess/ |
+
+### Cloudflare
+
+1. Open the API tokens page and create a custom token.
+2. Grant Zone:Zone:Read and Zone:DNS:Edit.
+3. Limit the token to the zones you want managed, or all zones in the account.
+4. Copy the token once; it is not shown again.
+
+Docs: https://developers.cloudflare.com/api/resources/user/subresources/tokens/methods/verify/
+
+### Amazon Route 53
+
+1. Create an IAM user or role for Levelrail.
+2. Attach a policy that allows listing hosted zones, listing and changing record sets, and reading changes.
+3. Create an access key and copy the key id and secret.
+
+Docs: https://docs.aws.amazon.com/Route53/latest/APIReference/
+
+### Google Cloud DNS
+
+1. Create a service account in the project that holds the zones.
+2. Give it a role that can edit DNS records, such as DNS Administrator.
+3. Create a JSON key and pass its file to Levelrail.
+
+Docs: https://cloud.google.com/dns/docs/reference/v1
+
+### DigitalOcean
+
+1. Open the API page and generate a personal access token.
+2. Give it access to Domains and write permission.
+3. Copy the token once; it is not shown again.
+
+Docs: https://docs.digitalocean.com/reference/api/api-reference/
+
+### Hetzner
+
+1. Create a DNS API token in your Hetzner account.
+2. Hetzner has announced the retirement of its standalone DNS API. If the token is rejected, check whether your zones moved to the Hetzner Console.
+
+Docs: https://docs.hetzner.com/networking/dns/migration-to-hetzner-console/features-and-differences/
+
+### Azure DNS
+
+1. Register an application and create a client secret.
+2. Assign it the DNS Zone Contributor role on the resource group that holds the zones.
+3. Put tenant_id, client_id, client_secret, subscription_id and resource_group in a JSON file.
+
+Docs: https://learn.microsoft.com/azure/dns/
+
+### Porkbun
+
+1. Create an API key and secret in the account.
+2. Switch on API access for each domain you want managed; this setting is per domain.
+3. Pass the key and secret as key:secret.
+
+Docs: https://kb.porkbun.com/article/190-getting-started-with-the-porkbun-api
+
+### deSEC
+
+1. Create a token in the deSEC account.
+2. Copy the token once; it is not shown again.
+
+Docs: https://desec.readthedocs.io/en/latest/dns/rrsets.html
+
+### GoDaddy
+
+1. Create a production API key and secret in the developer portal.
+2. Use a key from the account that owns the domains.
+3. Pass the key and secret as key:secret.
+
+Docs: https://developer.godaddy.com/doc/endpoint/domains
+
+### Namecheap
+
+1. Enable API access on the account's API access page and copy the API key.
+2. Add this server's public IPv4 address to the API allowlist; Namecheap only accepts calls from listed addresses.
+3. Pass the credential as apiuser:apikey:clientip, where clientip is that allowlisted address.
+4. The domain must use Namecheap DNS for records to be editable.
+
+Status: beta. Not yet verified against a live account.
+
+Production API access has account requirements set by Namecheap. See its API page for the current ones.
+
+Docs: https://www.namecheap.com/support/api/intro/

@@ -7,6 +7,7 @@ import {
 import { useRestoreHistory } from '../queries/restoreHistory'
 import { formatDate } from '../lib/format'
 import { RestoreStatusCell } from './RestoreStatusCell'
+import { RestoreVerificationCell } from './RestoreVerificationCell'
 import type { RestoreHistoryRecord } from '../types/restoreHistory'
 
 // Shared by a database's restore attempts and AppVolumeBackupsSection's volume
@@ -15,12 +16,15 @@ export function RestoreHistoryTableView({
   history,
   isLoading,
   error,
+  databaseName,
 }: {
+  databaseName?: string
   history: RestoreHistoryRecord[]
   isLoading: boolean
   error: Error | null
 }) {
   const { t } = useTranslation('backups')
+  const { t: tv } = useTranslation('restoreVerification')
   const columns = useMemo<ResponsiveColumn<RestoreHistoryRecord>[]>(
     () => [
       {
@@ -36,6 +40,21 @@ export function RestoreHistoryTableView({
           <span className="text-muted-foreground">{r.backup_history_id}</span>
         ),
       },
+      ...(databaseName
+        ? [
+            {
+              id: 'verification',
+              header: tv('header'),
+              cell: (r: RestoreHistoryRecord) => (
+                <RestoreVerificationCell
+                  databaseName={databaseName}
+                  restoreId={r.id}
+                  finished={r.status === 'succeeded'}
+                />
+              ),
+            },
+          ]
+        : []),
       {
         id: 'started',
         header: 'Started',
@@ -57,7 +76,7 @@ export function RestoreHistoryTableView({
         ),
       },
     ],
-    [],
+    [databaseName, tv],
   )
 
   if (isLoading || history.length === 0) {
@@ -91,6 +110,7 @@ export function RestoreHistoryTable({
   return (
     <RestoreHistoryTableView
       history={data ?? []}
+      databaseName={databaseName}
       isLoading={isLoading}
       error={error}
     />

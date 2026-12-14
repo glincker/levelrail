@@ -79,7 +79,15 @@ func (rt *Router) freezeGate(w http.ResponseWriter, r *http.Request, name string
 		return "", false
 	}
 	if !o.Override {
-		writeError(w, http.StatusLocked, (&deploy.FrozenError{Status: status}).Error()+"; to deploy anyway pass override_freeze and override_reason (CLI: --override-freeze --override-reason)")
+		code, hint := http.StatusLocked, ""
+		if status.Named {
+			code, hint = http.StatusConflict, " (needs the root ability)"
+		}
+		writeError(w, code, (&deploy.FrozenError{Status: status}).Error()+"; to deploy anyway pass override_freeze and override_reason"+hint+" (CLI: --override-freeze --override-reason)")
+		return "", false
+	}
+	if status.Named && !rt.callerHasAbility(r, AbilityRoot) {
+		writeError(w, http.StatusForbidden, "overriding a named deploy freeze needs the root ability")
 		return "", false
 	}
 	reason := strings.TrimSpace(o.Reason)

@@ -667,6 +667,7 @@ type Router struct {
 	dataExport                   DataExportService               // nil is valid: export routes and GET /metrics return 501
 	cleanup                      *cleanup.Center                 // nil is valid: /api/v1/cleanup returns 501
 	eventWebhooks                EventWebhookService             // nil is valid: event webhook routes return 501
+	webhookAttempts              WebhookAttemptStore             // nil answers 501 on /api/v1/webhook-deliveries
 	ups                          UPSController                   // nil is valid: the UPS routes report disabled
 	scheduledMaintenance         ScheduledMaintenanceStore       // nil is valid: scheduled maintenance routes return 501
 	nodeMaint                    *nodemaint.Manager              // nil is valid: node maintenance routes return 501

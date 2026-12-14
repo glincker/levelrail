@@ -54,38 +54,40 @@ func VerifyAccess(ctx context.Context, p Provider) AccessReport {
 	return rep
 }
 
+// readNeeds names, per provider, the permission behind a denied zone read and record read.
+var readNeeds = map[string][2]string{
+	ProviderCloudflare:   {cfZoneRead, cfDNSEdit},
+	ProviderRoute53:      {r53ListZones, r53ListRecordSets},
+	ProviderGoogleCloud:  {gcdDNSReader, gcdDNSReader},
+	ProviderDigitalOcean: {"read access to Domains", "read access to Domains"},
+	ProviderHetzner:      {"read access to the project", "read access to the project"},
+	ProviderAzure:        {"the DNS Zone Contributor role", "the DNS Zone Contributor role"},
+	ProviderPorkbun:      {"API access enabled on the account", "API access enabled on the domain"},
+	ProviderDeSEC:        {"a token that can read domains", "a token that can read records"},
+	ProviderGoDaddy:      {"an API key with domain read access", "an API key with DNS record access"},
+	ProviderNamecheap:    {"API access enabled on the account", "API access enabled on the account"},
+}
+
 func zoneReadNeed(provider string) string {
-	switch provider {
-	case ProviderCloudflare:
-		return cfZoneRead
-	case ProviderRoute53:
-		return r53ListZones
-	default:
-		return gcdDNSReader
+	if n, ok := readNeeds[provider]; ok {
+		return n[0]
 	}
+	return ""
 }
 
 func recordReadNeed(provider string) string {
-	switch provider {
-	case ProviderCloudflare:
-		return cfDNSEdit
-	case ProviderRoute53:
-		return r53ListRecordSets
-	default:
-		return gcdDNSReader
+	if n, ok := readNeeds[provider]; ok {
+		return n[1]
 	}
+	return ""
 }
 
-func failedAccess(_ string, err error, need string) AccessReport {
-	switch classifyAccessError(err) {
-	case AccessInvalid:
-		return AccessReport{Outcome: AccessInvalid}
-	case AccessDenied:
-		return AccessReport{Outcome: AccessDenied, Missing: []string{need}}
-	case AccessUnreachable:
-		return AccessReport{Outcome: AccessUnreachable}
+func failedAccess(provider string, err error, need string) AccessReport {
+	out := classifyProviderError(provider, err).outcome
+	if out == AccessDenied && need != "" {
+		return AccessReport{Outcome: out, Missing: []string{need}}
 	}
-	return AccessReport{Outcome: AccessError}
+	return AccessReport{Outcome: out}
 }
 
 func classifyAccessError(err error) string {
@@ -119,10 +121,7 @@ func classifyAccessError(err error) string {
 
 // ClassifyAccessError maps a provider error to one of the Access* outcomes.
 func ClassifyAccessError(err error) string {
-	if errors.Is(err, ErrTokenNotActive) {
-		return AccessInvalid
-	}
-	return classifyAccessError(err)
+	return classifyProviderError("", err).outcome
 }
 
 func statusAccess(status int, invalid bool) string {

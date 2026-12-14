@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2898 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2910 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1717,6 +1717,12 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/deploy-approvals/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetDeployApproval", Description: ""},
 	{Method: "POST", Path: "/api/v1/deploy-approvals/{id}/approve", Ability: "AbilityDeploy", Group: "Other", Handler: "handleApproveDeployApproval", Description: ""},
 	{Method: "POST", Path: "/api/v1/deploy-approvals/{id}/reject", Ability: "AbilityDeploy", Group: "Other", Handler: "handleRejectDeployApproval", Description: ""},
+	{Method: "GET", Path: "/api/v1/deploy-freezes", Ability: "AbilityRead", Group: "Other", Handler: "handleListDeployFreezes", Description: "Lists named deploy freezes."},
+	{Method: "POST", Path: "/api/v1/deploy-freezes", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateDeployFreeze", Description: "Creates a named deploy freeze, one-off or weekly, for everything, an environment or a list of apps."},
+	{Method: "GET", Path: "/api/v1/deploy-freezes/active", Ability: "AbilityRead", Group: "Other", Handler: "handleActiveDeployFreeze", Description: "Answers which named freeze is active now for an app or environment."},
+	{Method: "DELETE", Path: "/api/v1/deploy-freezes/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteDeployFreeze", Description: "Deletes one named deploy freeze."},
+	{Method: "GET", Path: "/api/v1/deploy-freezes/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetDeployFreeze", Description: "Returns one named deploy freeze."},
+	{Method: "PUT", Path: "/api/v1/deploy-freezes/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpdateDeployFreeze", Description: "Replaces one named deploy freeze."},
 	{Method: "GET", Path: "/api/v1/deploy-policies", Ability: "AbilityRead", Group: "Other", Handler: "handleListDeployPolicies", Description: ""},
 	{Method: "POST", Path: "/api/v1/deploy-policies/check", Ability: "AbilityRead", Group: "Other", Handler: "handleCheckDeployPolicy", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/deploy-policies/signers", Ability: "AbilityRoot", Group: "Other", Handler: "handleRemoveTrustedSigner", Description: ""},
@@ -2416,6 +2422,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/storage/buckets/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleDeleteStorageBucket", Description: ""},
 	{Method: "GET", Path: "/api/v1/storage/buckets/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetStorageBucket", Description: ""},
 	{Method: "PATCH", Path: "/api/v1/storage/buckets/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleUpdateStorageBucket", Description: ""},
+	{Method: "GET", Path: "/api/v1/storage/buckets/{id}/lifecycle", Ability: "AbilityRead", Group: "Other", Handler: "handleGetBucketLifecycle", Description: "Returns a bucket's lifecycle rules with the last run of each."},
+	{Method: "PUT", Path: "/api/v1/storage/buckets/{id}/lifecycle", Ability: "AbilityWrite", Group: "Other", Handler: "handlePutBucketLifecycle", Description: "Replaces a bucket's whole lifecycle rule list."},
+	{Method: "POST", Path: "/api/v1/storage/buckets/{id}/lifecycle/dry-run", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleBucketLifecycleDryRun", Description: "Lists up to 100 objects the lifecycle rules would delete and deletes nothing."},
 	{Method: "POST", Path: "/api/v1/storage/buckets/{id}/lifecycle/run", Ability: "AbilityWrite", Group: "Other", Handler: "handleSweepStorageBucket", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/storage/buckets/{id}/objects", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteBucketObject", Description: ""},
 	{Method: "GET", Path: "/api/v1/storage/buckets/{id}/objects", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleListBucketObjects", Description: ""},
@@ -2499,6 +2508,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/vitals/snippet.js", Ability: "Public", Group: "Other", Handler: "handleVitalsSnippet", Description: "Serves the browser script, public and cacheable like any static asset."},
 	{Method: "OPTIONS", Path: "/api/v1/vitals/{app}", Ability: "Public", Group: "Other", Handler: "handleVitalsPreflight", Description: ""},
 	{Method: "POST", Path: "/api/v1/vitals/{app}", Ability: "Public", Group: "Other", Handler: "handleVitalsBeacon", Description: "Is the public collector."},
+	{Method: "GET", Path: "/api/v1/webhook-deliveries", Ability: "AbilityRoot", Group: "Other", Handler: "handleListWebhookAttempts", Description: "Lists a target's newest attempts; the route is root only because event and bucket targets are instance level."},
+	{Method: "GET", Path: "/api/v1/webhook-deliveries/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetWebhookAttempt", Description: "Returns one logged outbound webhook attempt with its status, duration and payload digest."},
+	{Method: "POST", Path: "/api/v1/webhook-deliveries/{id}/redeliver", Ability: "AbilityRoot", Group: "Other", Handler: "handleRedeliverWebhook", Description: "Re-queues the retained payload of the attempt's delivery; the sender signs it afresh."},
 	{Method: "GET", Path: "/api/v2/apps", Ability: "AbilityRead", Group: "Other", Handler: "handleList", Description: ""},
 	{Method: "GET", Path: "/api/v2/apps/{name}", Ability: "AbilityRead", Group: "Other", Handler: "handleGet", Description: ""},
 	{Method: "PATCH", Path: "/api/v2/apps/{name}", Ability: "AbilityWrite", Group: "Other", Handler: "handleApply", Description: "Is server-side apply: merge only the manager's fields, refuse a change to a field another manager owns unless forced, then apply through IaC."},

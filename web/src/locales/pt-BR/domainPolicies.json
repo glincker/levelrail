@@ -172,7 +172,25 @@
     "timeout": "Timeout (s)",
     "stripPrefix": "Remover o prefixo correspondente",
     "websocket": "Repassar upgrades de WebSocket",
-    "add": "Adicionar encaminhador"
+    "add": "Adicionar encaminhador",
+    "headers": {
+      "name": "Cabeçalho",
+      "type": "Correspondência",
+      "exact": "Igual a",
+      "regex": "Regex",
+      "value": "Valor",
+      "add": "Adicionar condição de cabeçalho",
+      "remove": "Remover condição de cabeçalho",
+      "problems": {
+        "name": "Nomes usam letras, dígitos e hifens, até 64 caracteres.",
+        "duplicate": "Cada cabeçalho pode aparecer uma vez por regra.",
+        "valueRequired": "O valor é obrigatório.",
+        "valueChars": "Sem caracteres de controle, { ou }.",
+        "valueTooLong": "O valor é longo demais.",
+        "wildcard": "Use Regex para padrões, * não é permitido aqui.",
+        "regex": "Padrão RE2 inválido (sem lookaround nem retrorreferências)."
+      }
+    }
   },
   "geo": {
     "title": "Geolocalização",

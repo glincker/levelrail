@@ -171,7 +171,25 @@
     "timeout": "Tiempo límite (s)",
     "stripPrefix": "Quitar el prefijo coincidente",
     "websocket": "Permitir actualizaciones a WebSocket",
-    "add": "Agregar reenviador"
+    "add": "Agregar reenviador",
+    "headers": {
+      "name": "Cabecera",
+      "type": "Coincidencia",
+      "exact": "Igual a",
+      "regex": "Regex",
+      "value": "Valor",
+      "add": "Añadir condición de cabecera",
+      "remove": "Quitar condición de cabecera",
+      "problems": {
+        "name": "Los nombres usan letras, dígitos y guiones, hasta 64 caracteres.",
+        "duplicate": "Cada cabecera puede aparecer una vez por regla.",
+        "valueRequired": "El valor es obligatorio.",
+        "valueChars": "Sin caracteres de control, { ni }.",
+        "valueTooLong": "El valor es demasiado largo.",
+        "wildcard": "Usa Regex para patrones, aquí no se permite *.",
+        "regex": "Patrón RE2 no válido (sin lookaround ni retrorreferencias)."
+      }
+    }
   },
   "geo": {
     "title": "Geolocalización",

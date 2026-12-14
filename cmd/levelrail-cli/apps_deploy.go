@@ -258,7 +258,7 @@ Flags:
                              successful deploy, then exit without deploying
   --at string                schedule the deploy once instead of running it now: an RFC 3339 time or "in 2h".
                              Use with --image, or with --latest --branch NAME (see "apps schedule list")
-  --override-freeze          deploy even though a deploy freeze window is active
+  --override-freeze          deploy even though a deploy freeze window is active (a named freeze needs root)
   --override-reason string   required with --override-freeze, recorded on the deploy
   --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)
   --token string          API token (default: %[2]s env var, then the credentials file)
