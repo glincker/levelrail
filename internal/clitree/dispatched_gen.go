@@ -1069,6 +1069,7 @@ var DispatchedVerbs = []string{
 	"who-answers",
 	"whoami",
 	"why",
+	"workers",
 	"workflow",
 	"workloads",
 	"www-apply",

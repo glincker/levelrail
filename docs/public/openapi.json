@@ -103613,6 +103613,139 @@
         "x-required-ability": "root"
       }
     },
+    "/api/v1/cloudflare/pages/{project}/deployments": {
+      "get": {
+        "description": "Lists a Pages project's deployments, newest first, at most 50; env filters to production or preview.\n\nNo authentication required.",
+        "operationId": "handleListCloudflarePagesDeployments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Lists a Pages project's deployments, newest first, at most 50; env filters to production or preview.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/pages/{project}/rollback": {
+      "post": {
+        "description": "Rolls a Pages project back to an earlier production deployment; always critical and needs step-up, answers 409 already_active or 404 deployment_not_found.\n\nNo authentication required.",
+        "operationId": "handleRollbackCloudflarePages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Rolls a Pages project back to an earlier production deployment; always critical and needs step-up, answers 409 already_active or 404 deployment_not_found.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
     "/api/v1/cloudflare/protect/apply": {
       "post": {
         "description": "Applies a stored plan except closing ports; needs step-up unless dry_run, and reverts on its own unless confirmed.\n\nRequires the `root` ability.",
@@ -105234,6 +105367,190 @@
         },
         "security": [],
         "summary": "Returns the live tunnel status and its connectors.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/workers": {
+      "get": {
+        "description": "Lists Workers scripts (routes, custom domains, latest deployment) and Pages projects; routes and domains are read only.\n\nNo authentication required.",
+        "operationId": "handleListCloudflareWorkers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Lists Workers scripts (routes, custom domains, latest deployment) and Pages projects; routes and domains are read only.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/workers/{name}/deployments": {
+      "get": {
+        "description": "Lists a script's deployments, newest first, at most 50.\n\nNo authentication required.",
+        "operationId": "handleListCloudflareWorkerDeployments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Lists a script's deployments, newest first, at most 50.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/workers/{name}/rollback": {
+      "post": {
+        "description": "Rolls a script back to an earlier deployment; always critical and needs step-up, answers 409 already_active or 404 deployment_not_found.\n\nNo authentication required.",
+        "operationId": "handleRollbackCloudflareWorker",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Rolls a script back to an earlier deployment; always critical and needs step-up, answers 409 already_active or 404 deployment_not_found.",
         "tags": [
           "Other"
         ]

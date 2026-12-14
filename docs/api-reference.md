@@ -3195,6 +3195,11 @@ Routes that do not fit an existing group.
 | POST | /api/v1/cloudflare/access/apps | Public | handleCreateCloudflareAccessApp |
 | PATCH | /api/v1/cloudflare/access/apps/{id} | Public | handlePatchCloudflareAccessApp |
 | DELETE | /api/v1/cloudflare/access/apps/{id} | Public | handleDeleteCloudflareAccessApp |
+| GET | /api/v1/cloudflare/workers | Public | handleListCloudflareWorkers |
+| GET | /api/v1/cloudflare/workers/{name}/deployments | Public | handleListCloudflareWorkerDeployments |
+| POST | /api/v1/cloudflare/workers/{name}/rollback | Public | handleRollbackCloudflareWorker |
+| GET | /api/v1/cloudflare/pages/{project}/deployments | Public | handleListCloudflarePagesDeployments |
+| POST | /api/v1/cloudflare/pages/{project}/rollback | Public | handleRollbackCloudflarePages |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

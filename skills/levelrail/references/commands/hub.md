@@ -16,7 +16,7 @@ Usage:
 
 ## levelrail-cli hub cloudflare
 
-Subcommands: access, activity, certs, connect, disconnect, dns, drift, grants, inventory, protect, r2, roll, scopes, status, sync, test, tunnels, zones
+Subcommands: access, activity, certs, connect, disconnect, dns, drift, grants, inventory, pages, protect, r2, roll, scopes, status, sync, test, tunnels, workers, zones
 
 ```
 Usage:
@@ -33,6 +33,7 @@ Usage:
   levelrail-cli hub cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
   levelrail-cli hub cloudflare access list|add|update|remove   Access applications and who may sign in (see cloudflare access help)
   levelrail-cli hub cloudflare r2 list|create|delete|public|use-for-backups   R2 buckets, public access and backup targets (see cloudflare r2 help)
+  levelrail-cli hub cloudflare workers|pages list|deployments|rollback   Workers scripts and Pages projects, deployments and rollback (see cloudflare workers help)
   levelrail-cli hub cloudflare activity [show ID]   merged feed of Levelrail changes, sync runs and Cloudflare audit logs (see cloudflare activity help)
   levelrail-cli hub cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
   levelrail-cli hub cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
@@ -130,6 +131,23 @@ Scopes: account, zone:ID, zone:ID/area:dns|edge, account/area:tunnels|workers|r2
 Token management and registrar stay root only. A grant never holds more than the person granting it.
 ```
 
+## levelrail-cli hub cloudflare pages
+
+Subcommands: deployments, list, rollback
+
+```
+Usage:
+  levelrail-cli hub cloudflare workers list
+  levelrail-cli hub cloudflare workers deployments NAME
+  levelrail-cli hub cloudflare workers rollback NAME --to DEPLOYMENT_ID [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare pages list
+  levelrail-cli hub cloudflare pages deployments PROJECT [--env production|preview]
+  levelrail-cli hub cloudflare pages rollback PROJECT --to DEPLOYMENT_ID [--dry-run] [--otp CODE]
+
+A rollback is critical and needs --otp (a dry run needs none). It answers already_active when the target is live
+and deployment_not_found for an unknown id. Routes and custom domains are read only here.
+```
+
 ## levelrail-cli hub cloudflare protect
 
 Subcommands: apply, close-ports, plan, rollback, rollouts, status
@@ -204,6 +222,23 @@ Usage:
 
 hostnames set replaces the whole route list: routes you leave out are removed (that needs --otp). Add a path as HOST/PATH=SERVICE.
 Only tunnels Levelrail created can be changed. Delete refuses while a connector is up unless --force.
+```
+
+## levelrail-cli hub cloudflare workers
+
+Subcommands: deployments, list, rollback
+
+```
+Usage:
+  levelrail-cli hub cloudflare workers list
+  levelrail-cli hub cloudflare workers deployments NAME
+  levelrail-cli hub cloudflare workers rollback NAME --to DEPLOYMENT_ID [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare pages list
+  levelrail-cli hub cloudflare pages deployments PROJECT [--env production|preview]
+  levelrail-cli hub cloudflare pages rollback PROJECT --to DEPLOYMENT_ID [--dry-run] [--otp CODE]
+
+A rollback is critical and needs --otp (a dry run needs none). It answers already_active when the target is live
+and deployment_not_found for an unknown id. Routes and custom domains are read only here.
 ```
 
 ## levelrail-cli hub cloudflare zones

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2966 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2971 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1655,6 +1655,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PATCH", Path: "/api/v1/cloudflare/grants/{id}", Ability: "Public", Group: "Other", Handler: "handlePatchCloudflareGrant", Description: "Changes the actions or expiry of a grant, under the same no-escalation rules as create."},
 	{Method: "GET", Path: "/api/v1/cloudflare/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareInventory", Description: "Lists cached Cloudflare objects, filtered by kind, zone, managed_by, drift or name."},
 	{Method: "GET", Path: "/api/v1/cloudflare/inventory/summary", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareInventorySummary", Description: "Counts cached objects per kind, tunnel health and open drift for the dashboard cards."},
+	{Method: "GET", Path: "/api/v1/cloudflare/pages/{project}/deployments", Ability: "Public", Group: "Other", Handler: "handleListCloudflarePagesDeployments", Description: "Lists a Pages project's deployments, newest first, at most 50; env filters to production or preview."},
+	{Method: "POST", Path: "/api/v1/cloudflare/pages/{project}/rollback", Ability: "Public", Group: "Other", Handler: "handleRollbackCloudflarePages", Description: "Rolls a Pages project back to an earlier production deployment; always critical and needs step-up, answers 409 already_active or 404 deployment_not_found."},
 	{Method: "POST", Path: "/api/v1/cloudflare/protect/apply", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectApply", Description: "Applies a stored plan except closing ports; needs step-up unless dry_run, and reverts on its own unless confirmed."},
 	{Method: "POST", Path: "/api/v1/cloudflare/protect/close-ports", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectClosePorts", Description: "Closes the open ports of a confirmed rollout, or lists the host commands that do; needs step-up unless dry_run."},
 	{Method: "POST", Path: "/api/v1/cloudflare/protect/confirm", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareProtectConfirm", Description: "Confirms a rollout from the protected hostname with a valid Access assertion; answers 409 confirm_wrong_path otherwise."},
@@ -1677,6 +1679,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/cloudflare/tunnels/{id}/hostnames", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareTunnelHostnames", Description: "Replaces the public hostnames of a tunnel, with automatic proxied CNAMEs; dry run returns the diff."},
 	{Method: "GET", Path: "/api/v1/cloudflare/tunnels/{id}/run", Ability: "Public", Group: "Other", Handler: "handleGetCloudflareTunnelRun", Description: "Returns the connector start commands again; needs step-up because they carry the token."},
 	{Method: "GET", Path: "/api/v1/cloudflare/tunnels/{id}/status", Ability: "Public", Group: "Other", Handler: "handleGetCloudflareTunnelStatus", Description: "Returns the live tunnel status and its connectors."},
+	{Method: "GET", Path: "/api/v1/cloudflare/workers", Ability: "Public", Group: "Other", Handler: "handleListCloudflareWorkers", Description: "Lists Workers scripts (routes, custom domains, latest deployment) and Pages projects; routes and domains are read only."},
+	{Method: "GET", Path: "/api/v1/cloudflare/workers/{name}/deployments", Ability: "Public", Group: "Other", Handler: "handleListCloudflareWorkerDeployments", Description: "Lists a script's deployments, newest first, at most 50."},
+	{Method: "POST", Path: "/api/v1/cloudflare/workers/{name}/rollback", Ability: "Public", Group: "Other", Handler: "handleRollbackCloudflareWorker", Description: "Rolls a script back to an earlier deployment; always critical and needs step-up, answers 409 already_active or 404 deployment_not_found."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareZones", Description: "Lists the zones the hub token sees with plan, status, nameservers and the main settings."},
 	{Method: "PUT", Path: "/api/v1/cloudflare/zones/{zone_id}/ssl-mode", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareSSLMode", Description: "Sets a zone's SSL mode; strict answers 409 origin_not_ready when a proxied hostname lacks an origin certificate unless forced, and needs step-up."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareZone", Description: "Returns one zone by id or by name."},

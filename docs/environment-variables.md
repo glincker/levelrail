@@ -271,8 +271,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ASSETS_UPLOAD_MAX_BYTES` | [`assets.upload_max_bytes`](/runtime-settings#networking) | `1073741824` |
 | `APP_CLOUDFLARE_BULK_STEPUP_THRESHOLD` | [`cloudflare.bulk_stepup_threshold`](/runtime-settings#networking) | `25` |
 | `APP_CLOUDFLARE_CERT_WARN_DAYS` | [`cloudflare.cert_warn_days`](/runtime-settings#networking) | `30` |
+| `APP_CLOUDFLARE_HUB_READ_CACHE_SECS` | [`cloudflare.hub_read_cache_secs`](/runtime-settings#networking) | `60` |
 | `APP_CLOUDFLARE_PROTECT_CONFIRM_MINUTES` | [`cloudflare.protect_confirm_minutes`](/runtime-settings#networking) | `10` |
 | `APP_CLOUDFLARE_SYNC_INTERVAL` | [`cloudflare.sync_interval`](/runtime-settings#networking) | `15m` |
+| `APP_CLOUDFLARE_WORKERS_LIST_MAX_SCRIPTS` | [`cloudflare.workers_list_max_scripts`](/runtime-settings#networking) | `200` |
 | `APP_CT_WATCH_ENABLED` | [`ct_watch.enabled`](/runtime-settings#networking) | `false` |
 | `APP_CT_WATCH_INTERVAL` | [`ct_watch.interval`](/runtime-settings#networking) | `6h` |
 | `APP_CT_WATCH_MAX_DOMAINS` | [`ct_watch.max_domains`](/runtime-settings#networking) | `50` |

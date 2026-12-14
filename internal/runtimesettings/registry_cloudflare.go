@@ -21,6 +21,10 @@ const (
 	KeyCloudflareProtectConfirmMinutes = "cloudflare.protect_confirm_minutes"
 	// KeyCloudflareCertWarnDays is how close to expiry a Cloudflare certificate is flagged.
 	KeyCloudflareCertWarnDays = "cloudflare.cert_warn_days"
+	// KeyCloudflareHubReadCacheSecs is how long the Workers and Pages list is reused before Cloudflare is asked again.
+	KeyCloudflareHubReadCacheSecs = "cloudflare.hub_read_cache_secs"
+	// KeyCloudflareWorkersListMaxScripts caps how many scripts get a latest deployment lookup in one list.
+	KeyCloudflareWorkersListMaxScripts = "cloudflare.workers_list_max_scripts"
 
 	// TrustedProxyPresetNone and TrustedProxyPresetCloudflare are the preset values.
 	TrustedProxyPresetNone       = "none"
@@ -60,6 +64,18 @@ func init() {
 		Env: "APP_CLOUDFLARE_CERT_WARN_DAYS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 365),
 		Title:       "Cloudflare certificate expiry warning",
 		Description: "Days before a Cloudflare edge or origin certificate expires that the Certificates tab marks it as expiring, from 1 to 365.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareHubReadCacheSecs, Category: CategoryNetworking, Kind: KindInt, Default: "60",
+		Env: "APP_CLOUDFLARE_HUB_READ_CACHE_SECS", Apply: ApplyLive, CheckValue: intRangeCheck(0, 3600),
+		Title:       "Cloudflare Workers list cache",
+		Description: "Seconds the Workers and Pages list is reused before Cloudflare is asked again, from 0 to 3600. 0 turns the cache off. A rollback clears it.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareWorkersListMaxScripts, Category: CategoryNetworking, Kind: KindInt, Default: "200",
+		Env: "APP_CLOUDFLARE_WORKERS_LIST_MAX_SCRIPTS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 2000),
+		Title:       "Cloudflare Workers list script cap",
+		Description: "How many scripts in the Workers list get a latest deployment lookup, from 1 to 2000. Scripts beyond it are still listed without one.",
 	})
 	Register(Definition{
 		Key: KeyIngressTrustedProxyPreset, Category: CategoryNetworking, Kind: KindString, Default: TrustedProxyPresetNone,
