@@ -11,6 +11,7 @@ import {
   type HealthStatus,
   type ProtectPosture,
 } from '../../../queries/cloudflareOverview'
+import { actionKey } from '../activity/activityModel'
 import { DriftAlertsRow } from './DriftAlertsRow'
 
 const HEALTH_BADGE = {
@@ -200,22 +201,32 @@ export function OverviewCards({
       >
         {o.activity.length > 0 ? (
           <ul className="grid gap-1 text-xs">
-            {o.activity.slice(0, ACTIVITY_SHOWN).map((a) => (
-              <li key={a.id} className="flex gap-2">
-                <time
-                  dateTime={a.at}
-                  className="shrink-0 text-muted-foreground"
-                >
-                  {formatDateTime(a.at, {
-                    dateStyle: 'short',
-                    timeStyle: 'short',
-                  })}
-                </time>
-                <span className="min-w-0 break-words">
-                  {a.action} {a.target}
-                </span>
-              </li>
-            ))}
+            {o.activity.slice(0, ACTIVITY_SHOWN).map((a) => {
+              const key = actionKey(a.action)
+              const label = key ? t(`activity.action.${key}`) : a.action
+              // The target is dropped when the action text already names it.
+              const needle = a.target.toLowerCase()
+              const repeated =
+                !needle ||
+                a.action.toLowerCase().includes(needle) ||
+                label.toLowerCase().includes(needle)
+              return (
+                <li key={a.id} className="flex gap-2">
+                  <time
+                    dateTime={a.at}
+                    className="shrink-0 text-muted-foreground"
+                  >
+                    {formatDateTime(a.at, {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    })}
+                  </time>
+                  <span className="min-w-0 break-words">
+                    {repeated ? label : `${label} ${a.target}`}
+                  </span>
+                </li>
+              )
+            })}
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">

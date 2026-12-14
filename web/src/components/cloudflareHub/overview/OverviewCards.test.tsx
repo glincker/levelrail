@@ -70,6 +70,37 @@ describe('OverviewCards', () => {
     expect(onSelect).toHaveBeenCalledWith('certificates')
   })
 
+  it('shows the action once and a target only when it adds information', async () => {
+    stub(
+      json({
+        ...full,
+        activity: [
+          {
+            id: 'a1',
+            at: '2026-12-13T10:00:00Z',
+            by: 'ana',
+            action: 'cloudflare.sync.tunnels',
+            target: 'tunnels',
+            result: 'ok',
+          },
+          {
+            id: 'a2',
+            at: '2026-12-13T10:01:00Z',
+            by: 'ana',
+            action: 'cloudflare.dns.update',
+            target: 'www.example.com',
+            result: 'ok',
+          },
+        ],
+      }),
+    )
+    renderWithQueryI18n(<OverviewCards onSelectTab={vi.fn()} />)
+    expect(await screen.findByText('cloudflare.sync.tunnels')).toBeTruthy()
+    expect(screen.queryByText(/tunnels tunnels/)).toBeNull()
+    expect(screen.getByText(/www\.example\.com/)).toBeTruthy()
+    expect(screen.queryByText(/cloudflare\.dns\.update/)).toBeNull()
+  })
+
   it('shows empty states with one action when sections are empty', async () => {
     stub(
       json({
