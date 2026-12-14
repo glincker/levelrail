@@ -142,7 +142,9 @@ func TestReplaceDeployFreezeWindows(t *testing.T) {
 	if err != nil || len(all) != 2 {
 		t.Fatalf("list = %+v, %v", all, err)
 	}
-	if all[1].Timezone != "UTC" || all[0].Duration != 64*time.Hour {
+	// Rows can share created_at, so the random ids decide order: match by scope.
+	byScope := map[string]DeployFreezeWindow{all[0].Scope: all[0], all[1].Scope: all[1]}
+	if byScope[DeployFreezeScopeGlobal].Timezone != "UTC" || byScope[DeployFreezeScopeApp("web")].Duration != 64*time.Hour {
 		t.Fatalf("defaults not applied: %+v", all)
 	}
 	if _, err := db.ReplaceDeployFreezeWindows(ctx, DeployFreezeScopeApp("web"), nil); err != nil {
