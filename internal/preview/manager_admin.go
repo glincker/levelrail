@@ -75,6 +75,20 @@ func (m *Manager) List(ctx context.Context, app string) ([]Record, error) {
 	return recs, nil
 }
 
+// ListMany returns the records of every requested app, grouped by app and
+// newest first, from one store read.
+func (m *Manager) ListMany(ctx context.Context, apps []string) (map[string][]Record, error) {
+	recs, err := m.deps.Store.ListPreviewRecordsMany(ctx, apps)
+	if err != nil {
+		return nil, fmt.Errorf("preview: list records for %d apps: %w", len(apps), err)
+	}
+	out := make(map[string][]Record, len(apps))
+	for _, r := range recs {
+		out[r.App] = append(out[r.App], r)
+	}
+	return out, nil
+}
+
 // LatestRenderable returns, per requested app, the newest successful record
 // that can draw a card (a file or text card metadata), in one store read.
 func (m *Manager) LatestRenderable(ctx context.Context, apps []string) (map[string]Record, error) {

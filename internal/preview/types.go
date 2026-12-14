@@ -248,6 +248,7 @@ type Store interface {
 	UpsertPreviewRecord(ctx context.Context, r Record) error
 	GetPreviewRecord(ctx context.Context, deploymentID string) (*Record, error)
 	ListPreviewRecords(ctx context.Context, app string) ([]Record, error)
+	ListPreviewRecordsMany(ctx context.Context, apps []string) ([]Record, error)
 	ListAllPreviewRecords(ctx context.Context) ([]Record, error)
 	DeletePreviewRecords(ctx context.Context, deploymentIDs []string) error
 	TouchPreviewViewed(ctx context.Context, deploymentID string, at time.Time) error

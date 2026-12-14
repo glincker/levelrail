@@ -82,6 +82,16 @@ func (s *memStore) ListPreviewRecords(_ context.Context, app string) ([]Record, 
 	return s.list(app), nil
 }
 
+func (s *memStore) ListPreviewRecordsMany(_ context.Context, apps []string) ([]Record, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []Record
+	for _, a := range apps {
+		out = append(out, s.list(a)...)
+	}
+	return out, nil
+}
+
 func (s *memStore) ListAllPreviewRecords(_ context.Context) ([]Record, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

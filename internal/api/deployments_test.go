@@ -204,3 +204,26 @@ func TestDeploymentsScopedTokenSeesOnlyItsApps(t *testing.T) {
 		t.Fatalf("bad status filter code = %d, want 400", rec.Code)
 	}
 }
+
+func TestAttachPreviewURLs_OneLookupPerPage(t *testing.T) {
+	t.Parallel()
+	rt, _ := newTestRouter(t)
+	fp := newFakePreview(t)
+	fp.addOK(t, "web", "dep_web")
+	fp.addOK(t, "api", "dep_api")
+	rt.preview = fp
+	items := []deploymentResource{{ID: "dep_web", App: "web"}, {ID: "dep_api", App: "api"}, {ID: "dep_none", App: "worker"}, {ID: "dep_web", App: "web"}}
+	rt.attachPreviewURLs(context.Background(), items)
+	if fp.listManyCalls != 1 {
+		t.Fatalf("ListMany calls = %d, want 1", fp.listManyCalls)
+	}
+	if items[0].PreviewImageURL == nil || !strings.Contains(*items[0].PreviewImageURL, "/apps/web/deployments/dep_web/") {
+		t.Fatalf("web row = %v", items[0].PreviewImageURL)
+	}
+	if items[1].PreviewImageURL == nil || !strings.Contains(*items[1].PreviewImageURL, "/apps/api/deployments/dep_api/") {
+		t.Fatalf("api row = %v", items[1].PreviewImageURL)
+	}
+	if items[2].PreviewImageURL != nil {
+		t.Fatalf("worker row must stay empty")
+	}
+}

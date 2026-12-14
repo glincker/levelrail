@@ -102,6 +102,7 @@ api.expensive_max_inflight
 api.expensive_queue
 api.expensive_read_ttl
 api.expensive_wait_ms
+api.list_max_limit
 api.max_body_bytes
 api.max_header_bytes
 api.rate_limit_failed_auth_rpm

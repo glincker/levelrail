@@ -447,7 +447,7 @@ func (rt *Router) writeAlertHistory(w http.ResponseWriter, r *http.Request, app 
 	}
 	scoped := requestScoped(r)
 	limit := f.Limit
-	if limit <= 0 || limit > alertHistoryMaxLimit {
+	if limit <= 0 || limit > rt.listMaxLimit(r.Context(), alertHistoryMaxLimit) {
 		limit = alertHistoryDefaultLimit
 	}
 	var list []alerting.HistoryEntry

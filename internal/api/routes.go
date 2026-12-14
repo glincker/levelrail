@@ -167,6 +167,7 @@ func (rt *Router) Handler() http.Handler {
 	h = panicRecoveryMiddleware(rt.logger)(h)
 	h = requestLoggingMiddlewareLive(rt.logger, rt.requestLogThresholds, rt.liveSlowThreshold, &rt.slowRequests)(h)
 	h = requestIDMiddleware(h)
+	h = rt.listCeilingMiddleware(h)
 	if rt.demo != nil {
 		h = rt.demoGate(h)
 	}

@@ -23,6 +23,7 @@ type PreviewService interface {
 	Settings(ctx context.Context, app string) (preview.AppSettings, error)
 	SaveSettings(ctx context.Context, app string, patch preview.SettingsPatch) (preview.AppSettings, error)
 	List(ctx context.Context, app string) ([]preview.Record, error)
+	ListMany(ctx context.Context, apps []string) (map[string][]preview.Record, error)
 	OpenImage(ctx context.Context, app, deploymentID string) (string, preview.Record, error)
 	Capture(ctx context.Context, app string) error
 	Prune(ctx context.Context, app string, all bool) (preview.PruneResult, error)
@@ -385,6 +386,30 @@ func (rt *Router) cardsFromStates(ctx context.Context, cs previewCardStater, app
 			continue
 		}
 		out[app] = card
+	}
+	return out
+}
+
+// previewImageURLsMany maps each app to its deployment ID to thumbnail URL
+// table with one preview lookup. A failing service yields an empty result.
+func (rt *Router) previewImageURLsMany(ctx context.Context, apps []string) map[string]map[string]string {
+	if rt.preview == nil || len(apps) == 0 {
+		return nil
+	}
+	byApp, err := rt.preview.ListMany(ctx, apps)
+	if err != nil {
+		rt.logger.Warn("api: list previews for deploy history failed", slog.String("error", err.Error()), slog.Int("apps", len(apps)))
+		return nil
+	}
+	out := make(map[string]map[string]string, len(byApp))
+	for app, recs := range byApp {
+		urls := make(map[string]string, len(recs))
+		for _, rec := range recs {
+			if u := previewImageURL(app, rec); u != "" {
+				urls[rec.DeploymentID] = u
+			}
+		}
+		out[app] = urls
 	}
 	return out
 }

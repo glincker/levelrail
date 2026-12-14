@@ -16,12 +16,18 @@ const (
 	KeyGitAccessNamesMax             = "git.access_names_max"
 	KeyExternalProbeConcurrency      = "databases.external_probe_concurrency"
 	KeyStatusBucketCacheSeconds      = "api.status_bucket_cache_seconds"
+	KeyAPIListMaxLimit               = "api.list_max_limit"
 	KeyExpensiveMaxInflight          = "api.expensive_max_inflight"
 	KeyExpensiveQueue                = "api.expensive_queue"
 	KeyExpensiveWaitMS               = "api.expensive_wait_ms"
 )
 
 func init() {
+	registerLimit(Definition{
+		Key: KeyAPIListMaxLimit, Category: CategoryObservability, Default: "500", Apply: ApplyLive,
+		Title:       "List page ceiling",
+		Description: "Most rows one list request may return per page, however large a limit the caller asks for. Routes with a smaller cap of their own keep it. From 50 to 5000. The next request uses a changed value.",
+	}, 50, 5000)
 	registerLimit(Definition{
 		Key: KeyExpensiveMaxInflight, Category: CategoryObservability, Default: "16", Apply: ApplyLive,
 		Title:       "Heavy reads at once",
