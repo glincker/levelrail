@@ -1239,8 +1239,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_PROJECT_RESTORE_POINTS_MAX` | [`projects.restore_points_max`](/runtime-settings#observability) | `10` |
 | `APP_RECONCILE_INSPECT_FAIL_THRESHOLD` | [`reconcile.inspect_fail_threshold`](/runtime-settings#observability) | `3` |
 | `APP_RECONCILE_LAG_WARN_SECONDS` | [`reconcile.lag_warn_seconds`](/runtime-settings#observability) | `120` |
+| `APP_RECONCILE_REQUEUE_MAX` | [`reconcile.requeue_max`](/runtime-settings#observability) | `1m` |
 | `APP_RECONCILE_RESYNC_SECONDS` | [`reconcile.resync_seconds`](/runtime-settings#observability) | `30` |
 | `APP_RECONCILE_STATUS_TIMEOUT` | [`reconcile.status_timeout`](/runtime-settings#observability) | `5s` |
+| `APP_RECONCILE_WORKERS` | [`reconcile.workers`](/runtime-settings#observability) | `1` |
 | `APP_REQUEST_INSPECTOR_DEFAULT_DURATION` | [`request_inspector.default_duration`](/runtime-settings#observability) | `15m` |
 | `APP_REQUEST_INSPECTOR_MAX_BODY_BYTES` | [`request_inspector.max_body_bytes`](/runtime-settings#observability) | `65536` |
 | `APP_REQUEST_INSPECTOR_MAX_DURATION` | [`request_inspector.max_duration`](/runtime-settings#observability) | `1h` |

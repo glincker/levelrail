@@ -776,6 +776,10 @@ func (s *bootState) serve() error {
 	rs, rsCtx := s.apiRouter.RuntimeSettings(), context.Background()
 	engine.SetBootPasses(bootPassDelays(logger, rs.List(rsCtx, runtimesettings.KeyBootRechecks)), rs.Duration(rsCtx, runtimesettings.KeyBootEventRecheck))
 	engine.SetResyncSource(resyncFromSettings(rsCtx, rs))
+	engine.SetRequeueMaxSource(func() time.Duration { return rs.Duration(rsCtx, runtimesettings.KeyReconcileRequeueMax) })
+	engine.SetWorkersSource(func() int { return rs.Int(rsCtx, runtimesettings.KeyReconcileWorkers) })
+	engine.SetKindCapSource(func() int { return rs.Int(rsCtx, runtimesettings.KeyReconcileKindCap) })
+	engine.SetRetryBudgetSource(func() int { return rs.Int(rsCtx, runtimesettings.KeyReconcileRetryBudget) })
 	engine.SetEventDrivenSource(func() bool { return rs.Bool(rsCtx, runtimesettings.KeyReconcileEventDriven) })
 	engine.SetStatusTimeoutSource(func() time.Duration { return rs.Duration(rsCtx, runtimesettings.KeyReconcileStatusTimeout) })
 	agent.SetCallBoundsSource(func() agent.CallBounds {

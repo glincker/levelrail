@@ -1,7 +1,9 @@
 package reconcile
 
 import (
+	"slices"
 	"sort"
+	"strings"
 	"sync/atomic"
 	"time"
 )
@@ -70,6 +72,11 @@ func (e *Engine) Stats() Stats {
 			qs = e.queue.stats(time.Now())
 		}
 		e.laneStats(&qs, time.Now())
+		slices.SortFunc(qs.Kinds, func(a, b KindStats) int { return strings.Compare(a.Kind, b.Kind) })
+		if qs.Kinds == nil {
+			qs.Kinds = []KindStats{}
+		}
+		qs.SlowPath, qs.ShedTotal = e.pressureCounts()
 		s.Queue = &qs
 	}
 	e.qmu.Unlock()

@@ -1183,9 +1183,13 @@ quota.default_max_memory_mb
 quota.default_max_previews
 reconcile.event_driven
 reconcile.inspect_fail_threshold
+reconcile.kind_cap
 reconcile.lag_warn_seconds
+reconcile.requeue_max
 reconcile.resync_seconds
+reconcile.retry_budget
 reconcile.status_timeout
+reconcile.workers
 registry.dockerhub.limit_warn_percent
 registry.dockerhub.limits_cache_seconds
 registry.dockerhub.tag_cache_seconds

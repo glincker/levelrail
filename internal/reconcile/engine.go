@@ -94,6 +94,13 @@ type Engine struct {
 
 	requeue requeueState
 
+	pressure          pressureState
+	requeueMaxSource  func() time.Duration
+	workersSource     func() int
+	kindCapSource     func() int
+	retryBudgetSource func() int
+	jitter            func(n int64) int64
+
 	persisted  persistLedger
 	verdicts   verdictLedger
 	fullResync time.Duration
@@ -175,7 +182,9 @@ func (e *Engine) keyQueueFor(ctx context.Context) *keyQueue {
 	defer e.qmu.Unlock()
 	if e.queue == nil {
 		e.queue = newKeyQueue(ctx, e.workers, e.keyTimeout, e.reconcileKeyed)
+		e.queue.capFn, e.queue.slowFn = e.kindCap, e.isSlow
 	}
+	e.queue.resize(e.workerTarget())
 	return e.queue
 }
 
@@ -356,6 +365,7 @@ func (e *Engine) ReconcileAll(ctx context.Context) {
 		q.retain(live)
 	}
 	e.retainLanes(live)
+	e.retainPressure(live)
 	e.persisted.forget(live)
 	e.forgetIdle(live)
 	e.lag.forget(live)
@@ -390,6 +400,7 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 	start := time.Now()
 	result, panicked, err := e.safeReconcile(ctx, c)
 	e.guard.After(c.Name(), err, panicked)
+	e.recordOutcome(c.Name(), err != nil || panicked)
 	defer func() { e.lag.observed(c.Name(), start, true) }()
 	dur := time.Since(start)
 	e.recordController(c.Name(), dur)

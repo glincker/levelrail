@@ -35,3 +35,35 @@ func init() {
 		Description: "How long writing an app's reconcile status may take after the reconcile runs, from 1s to 1m. Kept apart from the reconcile's own time limit so a reconcile that timed out still records why. The next status write uses a changed value.",
 	})
 }
+
+// Keys for reconciler backpressure; all apply on the next requeue or enqueue.
+const (
+	KeyReconcileRequeueMax  = "reconcile.requeue_max"
+	KeyReconcileWorkers     = "reconcile.workers"
+	KeyReconcileKindCap     = "reconcile.kind_cap"
+	KeyReconcileRetryBudget = "reconcile.retry_budget"
+)
+
+func init() {
+	Register(Definition{
+		Key: KeyReconcileRequeueMax, Category: CategoryObservability, Kind: KindDuration, Default: "1m",
+		Env: "APP_RECONCILE_REQUEUE_MAX", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Second, time.Hour),
+		Title:       "Reconcile retry delay cap",
+		Description: "Longest wait between retries of a controller that keeps asking to be looked at again, from 1s to 1h. Each wait is spread randomly over its upper half so failing controllers do not wake together. The next retry uses a changed value.",
+	})
+	registerLimit(Definition{
+		Key: KeyReconcileWorkers, Category: CategoryObservability, Default: "1", Env: "APP_RECONCILE_WORKERS", Apply: ApplyLive,
+		Title:       "Reconcile workers",
+		Description: "How many apps may reconcile at once, from 1 to 64. Changes above 1 resize the pool live; switching between 1 and more than 1 needs a restart.",
+	}, 1, 64)
+	registerLimit(Definition{
+		Key: KeyReconcileKindCap, Category: CategoryObservability, Default: "0", Apply: ApplyLive,
+		Title:       "Reconcile workers per kind",
+		Description: "Most workers one kind of controller may hold at once, from 0 to 64. 0 means no cap. Controllers over the cap wait in the queue and nothing is dropped.",
+	}, 0, 64)
+	registerLimit(Definition{
+		Key: KeyReconcileRetryBudget, Category: CategoryObservability, Default: "10", Apply: ApplyLive,
+		Title:       "Reconcile retry budget",
+		Description: "Failures in a row after which a controller moves to a slow path: its retries wait the full delay cap and it runs after healthy ones until it succeeds once. From 0 to 1000; 0 turns the slow path off.",
+	}, 0, 1000)
+}

@@ -64,6 +64,7 @@ func (e *Engine) queueFor(ctx context.Context, name string) *keyQueue {
 				e.laneQueues = map[string]*keyQueue{}
 			}
 			q = newKeyQueue(ctx, 1, e.laneTimeout(), e.reconcileKeyed)
+			q.slowFn = e.isSlow
 			e.laneQueues[lane] = q
 		}
 		e.qmu.Unlock()
@@ -174,5 +175,6 @@ func (e *Engine) laneStats(s *QueueStats, now time.Time) {
 		s.Depth += ls.Depth
 		s.InFlight += ls.InFlight
 		s.OldestWait = max(s.OldestWait, ls.OldestWait)
+		s.Kinds = mergeKinds(s.Kinds, ls.Kinds)
 	}
 }

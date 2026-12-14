@@ -122,7 +122,7 @@ func TestCPHealthReconcileQueue(t *testing.T) {
 			if err := json.Unmarshal(raw, &q); err != nil {
 				t.Fatal(err)
 			}
-			if q != (cpQueue{Workers: 4, Depth: 3, InFlight: 2, OldestWaitSeconds: 1.5}) {
+			if q.Workers != 4 || q.Depth != 3 || q.InFlight != 2 || q.OldestWaitSeconds != 1.5 || q.Kinds == nil {
 				t.Fatalf("queue = %+v", q)
 			}
 		})

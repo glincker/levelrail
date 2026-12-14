@@ -3,7 +3,9 @@ package reconcile
 import (
 	"context"
 	"os"
+	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -82,6 +84,11 @@ type keyQueue struct {
 	live     map[string]struct{} // names the last pass saw; nil until the first retain
 	closed   bool
 	alive    int
+	target   int
+
+	// capFn and slowFn are optional: nil means no per-kind cap and no slow path.
+	capFn  func() int
+	slowFn func(name string) bool
 
 	base    context.Context
 	cancel  context.CancelFunc
@@ -102,7 +109,7 @@ func newKeyQueue(parent context.Context, workers int, timeout time.Duration, run
 		run:      run,
 	}
 	q.cond = sync.NewCond(&q.mu)
-	q.alive = workers
+	q.alive, q.target = workers, workers
 	q.wg.Add(workers)
 	for range workers {
 		go q.worker()
@@ -171,18 +178,23 @@ func (q *keyQueue) retain(live map[string]struct{}) {
 	}
 }
 
-// next blocks until a name not already in flight is queued, FIFO by first add.
+// next blocks until a runnable name is queued, FIFO by first add. A name is not
+// runnable while in flight or while its kind holds its cap of workers; names on
+// the slow path go only when no healthy name can.
 func (q *keyQueue) next() (string, Controller, context.Context, context.CancelFunc, bool) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	for {
 		if q.closed {
+			q.alive--
 			return "", nil, nil, nil, false
 		}
-		for i, name := range q.order {
-			if _, busy := q.inflight[name]; busy {
-				continue
-			}
+		if q.alive > q.target {
+			q.alive--
+			return "", nil, nil, nil, false
+		}
+		if i := q.pickLocked(); i >= 0 {
+			name := q.order[i]
 			c := q.pending[name].c
 			delete(q.pending, name)
 			q.order = append(q.order[:i], q.order[i+1:]...)
@@ -197,13 +209,56 @@ func (q *keyQueue) next() (string, Controller, context.Context, context.CancelFu
 	}
 }
 
+func (q *keyQueue) pickLocked() int {
+	limit := 0
+	if q.capFn != nil {
+		limit = q.capFn()
+	}
+	var held map[string]int
+	if limit > 0 {
+		held = map[string]int{}
+		for name := range q.inflight {
+			held[kindOfName(name)]++
+		}
+	}
+	slowAt := -1
+	for i, name := range q.order {
+		if _, busy := q.inflight[name]; busy {
+			continue
+		}
+		if limit > 0 && held[kindOfName(name)] >= limit {
+			continue
+		}
+		if q.slowFn != nil && q.slowFn(name) {
+			if slowAt < 0 {
+				slowAt = i
+			}
+			continue
+		}
+		return i
+	}
+	return slowAt
+}
+
+// resize changes the pool size live: growing starts workers, shrinking lets
+// idle or finishing workers retire.
+func (q *keyQueue) resize(n int) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	if q.closed || n < 1 || n == q.target {
+		return
+	}
+	q.target = n
+	for q.alive < q.target {
+		q.alive++
+		q.wg.Add(1)
+		go q.worker()
+	}
+	q.cond.Broadcast()
+}
+
 func (q *keyQueue) worker() {
-	defer func() {
-		q.mu.Lock()
-		q.alive--
-		q.mu.Unlock()
-		q.wg.Done()
-	}()
+	defer q.wg.Done()
 	for {
 		name, c, ctx, cancel, ok := q.next()
 		if !ok {
@@ -253,16 +308,38 @@ type QueueStats struct {
 	InFlight   int           `json:"in_flight"`
 	OldestWait time.Duration `json:"oldest_wait_ns"`
 	Lanes      int           `json:"lanes,omitempty"`
+	// Kinds, SlowPath and ShedTotal show where a backlog sits and how much work is held back.
+	Kinds     []KindStats `json:"kinds"`
+	SlowPath  int         `json:"slow_path"`
+	ShedTotal int64       `json:"shed_total"`
 }
 
 func (q *keyQueue) stats(now time.Time) QueueStats {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	s := QueueStats{Workers: q.alive, Depth: len(q.order), InFlight: len(q.inflight)}
-	for _, p := range q.pending {
-		if w := now.Sub(p.since); w > s.OldestWait {
-			s.OldestWait = w
+	kinds := map[string]*KindStats{}
+	row := func(name string) *KindStats {
+		k := kindOfName(name)
+		if kinds[k] == nil {
+			kinds[k] = &KindStats{Kind: k}
 		}
+		return kinds[k]
 	}
+	for name, p := range q.pending {
+		w := now.Sub(p.since)
+		s.OldestWait = max(s.OldestWait, w)
+		r := row(name)
+		r.Depth++
+		r.OldestWait = max(r.OldestWait, w)
+	}
+	for name := range q.inflight {
+		row(name).InFlight++
+	}
+	s.Kinds = make([]KindStats, 0, len(kinds))
+	for _, r := range kinds {
+		s.Kinds = append(s.Kinds, *r)
+	}
+	slices.SortFunc(s.Kinds, func(a, b KindStats) int { return strings.Compare(a.Kind, b.Kind) })
 	return s
 }
