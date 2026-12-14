@@ -5,6 +5,7 @@ import { ApiError } from '../lib/apiError'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export type WorkersSource = 'ok' | 'unavailable' | 'forbidden' | 'not_connected'
 export type DeployKind = 'workers' | 'pages'
@@ -115,6 +116,7 @@ export const isServerError = (e: unknown) =>
 
 export function useWorkers() {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: workersKey,
     queryFn: ({ signal }) =>
       cfRequest<WorkersList>(`${BASE}/workers`, {

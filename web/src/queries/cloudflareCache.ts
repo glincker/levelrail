@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export const PURGE_KINDS = [
   'urls',
@@ -120,6 +121,7 @@ export function purgeBody(
 
 export function useZoneCache(zone: string) {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: cacheKey(zone),
     queryFn: ({ signal }) =>
       cfRequest<ZoneCache>(`${zonePath(zone)}/cache`, {
@@ -133,6 +135,7 @@ export function useZoneCache(zone: string) {
 
 export function useZoneAnalytics(zone: string, range: AnalyticsRange) {
   return useQuery({
+    ...cfCache('range'),
     queryKey: analyticsKey(zone, range),
     queryFn: ({ signal }) => {
       const p = analyticsParams(range, Date.now())

@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export interface CloudflareFeature {
   feature: string
@@ -45,6 +46,7 @@ const BASE = '/api/v1/cloudflare'
 
 export function useCloudflareHub() {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: cloudflareHubKey,
     retry: false,
     queryFn: ({ signal }) =>

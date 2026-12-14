@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export const DNS_TYPES = [
   'A',
@@ -80,6 +81,7 @@ export const isDnsUnavailable = isCfUnavailable
 
 export function useDnsRecords(zone: string) {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: dnsKey(zone),
     queryFn: ({ signal }) =>
       cfRequest<{ items: DnsRecord[] }>(base(zone), {

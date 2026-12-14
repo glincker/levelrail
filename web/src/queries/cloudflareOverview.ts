@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { cfRequest } from './cloudflareApi'
+import { cfCache } from './cloudflareQueryOptions'
 
 export type HealthStatus = 'ok' | 'degraded' | 'down' | 'not_connected'
 export type ProtectPosture = 'protected' | 'partial' | 'open' | 'unknown'
@@ -45,6 +46,7 @@ export const overviewKey = ['cloudflare', 'overview'] as const
 
 export function useCloudflareOverview(enabled: boolean) {
   return useQuery({
+    ...cfCache('short'),
     queryKey: overviewKey,
     queryFn: ({ signal }) =>
       cfRequest<CloudflareOverview>('/api/v1/cloudflare/overview', {

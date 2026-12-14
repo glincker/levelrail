@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export type AccessSource =
   'ok' | 'unavailable' | 'forbidden' | 'not_connected' | 'not_set_up'
@@ -117,6 +118,7 @@ export const isAccessUnmanaged = (e: unknown) =>
 
 export function useAccessApps() {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: accessKey,
     queryFn: ({ signal }) =>
       cfRequest<AccessList>(BASE, {

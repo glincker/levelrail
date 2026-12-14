@@ -3,6 +3,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { cfRequest } from './cloudflareApi'
 import { useApiMutation } from './useApiMutation'
 import { useRuntimeSettings } from './runtimeSettings'
+import { cfCache } from './cloudflareQueryOptions'
 
 // The only file that knows the activity route. Contract: GET
 // /api/v1/cloudflare/activity (list, csv) and /activity/{id} (drill-down).
@@ -172,6 +173,7 @@ export function useCloudflareActivity(
 ) {
   const limit = Math.min(ACTIVITY_PAGE, pageMax)
   return useInfiniteQuery({
+    ...cfCache('short'),
     queryKey: [...cloudflareActivityKeys.list(f), limit],
     enabled,
     initialPageParam: '',
@@ -262,6 +264,7 @@ export const savedFiltersKey = [...cloudflareActivityKeys.all, 'saved'] as const
 
 export function useSavedFilters() {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: savedFiltersKey,
     queryFn: async () => {
       const body = await cfRequest<{ items?: SavedFilter[] }>(FILTERS, {

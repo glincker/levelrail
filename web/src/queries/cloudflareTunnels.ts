@@ -5,6 +5,7 @@ import { pollMs } from '../lib/pollTier'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export type TunnelStatus = 'healthy' | 'degraded' | 'down' | 'inactive'
 
@@ -80,6 +81,7 @@ export const isDnsConflictError = (e: unknown) => hasCode(e, 'dns_conflict')
 
 export function useTunnels() {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: tunnelsKey,
     queryFn: ({ signal }) =>
       cfRequest<{ tunnels: Tunnel[] }>(BASE, {

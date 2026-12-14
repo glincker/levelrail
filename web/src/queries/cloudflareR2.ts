@@ -5,6 +5,7 @@ import { ApiError } from '../lib/apiError'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export type R2Source = 'ok' | 'unavailable' | 'forbidden' | 'not_connected'
 
@@ -111,6 +112,7 @@ export const isBucketInUse = (e: unknown) => hasCode(e, 'bucket_in_use')
 
 export function useR2Buckets() {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: r2Key,
     queryFn: ({ signal }) =>
       cfRequest<R2List>(BASE, {

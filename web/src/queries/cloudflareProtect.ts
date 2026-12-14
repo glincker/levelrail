@@ -5,6 +5,7 @@ import { apiRequest } from '../lib/apiRequest'
 import { ApiError } from '../lib/apiError'
 import { pollMs } from '../lib/pollTier'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export type RolloutState =
   | 'pending_verify'
@@ -208,6 +209,7 @@ export function useProtectConfirm() {
 
 export function useProtectRollouts(enabled: boolean) {
   return useQuery<{ items: Rollout[] }, Error>({
+    ...cfCache('short'),
     queryKey: protectKeys.rollouts(),
     enabled,
     queryFn: ({ signal }) =>

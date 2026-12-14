@@ -5,6 +5,7 @@ import { ApiError } from '../lib/apiError'
 import { cfRequest } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export interface RegistrarDomain {
   name: string
@@ -35,6 +36,7 @@ export const isRegistrarQuiet = (e: unknown) =>
 
 export function useRegistrarDomains() {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: registrarKey,
     queryFn: ({ signal }) =>
       cfRequest<{ domains: RegistrarDomain[] }>(BASE, {

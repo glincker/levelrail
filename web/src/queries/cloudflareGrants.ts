@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export type GrantTier = 'read' | 'write' | 'write:sensitive'
 
@@ -66,6 +67,7 @@ export function useGrants(
   if (filter.scope) params.set('scope', filter.scope)
   const qs = params.toString()
   return useQuery({
+    ...cfCache('slow'),
     queryKey: [...grantsKey, 'list', filter.teamId ?? '', filter.scope ?? ''],
     queryFn: ({ signal }) =>
       cfRequest<GrantsList>(qs ? `${BASE}?${qs}` : BASE, {
@@ -79,6 +81,7 @@ export function useGrants(
 
 export function useGrantsMe() {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: grantsMeKey,
     queryFn: ({ signal }) =>
       cfRequest<GrantsMe>(`${BASE}/me`, {

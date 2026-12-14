@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 // Ordered weakest first, so a lower index is a weaker setting.
 export const SSL_MODES = ['off', 'flexible', 'full', 'strict'] as const
@@ -57,6 +58,7 @@ export const isSecurityNoAccess = (e: unknown) => hasCode(e, 'missing_grant')
 
 export function useZoneSecurity(zone: string) {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: securityKey(zone),
     queryFn: ({ signal }) =>
       cfRequest<ZoneSecurity>(zonePath(zone), {

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { cfRequest, hasCode } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export interface TokenPolicy {
   effect: string
@@ -57,6 +58,7 @@ export const isHubTokenInUse = (e: unknown) => hasCode(e, 'hub_token_in_use')
 
 export function useCfTokens(enabled: boolean) {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: tokensKey,
     queryFn: ({ signal }) =>
       cfRequest<TokensList>(BASE, {

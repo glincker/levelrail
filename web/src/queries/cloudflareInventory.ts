@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 import { ApiError } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export type InventoryKind = 'zones' | 'dns_records' | 'tunnels'
 export type SyncStatus = 'running' | 'success' | 'partial' | 'error'
@@ -133,6 +134,7 @@ export function useStartSync() {
 
 export function useInventorySummary(enabled: boolean) {
   return useQuery<InventorySummary, Error>({
+    ...cfCache('slow'),
     queryKey: inventoryKeys.summary,
     enabled,
     retry: noRetry501,
@@ -147,6 +149,7 @@ export function useInventorySummary(enabled: boolean) {
 // Chips are optional decoration, so a failure resolves to no items.
 export function useInventoryList(kind: InventoryKind, zone = '') {
   return useQuery<InventoryList, Error>({
+    ...cfCache('slow'),
     queryKey: inventoryKeys.list(kind, zone),
     retry: false,
     queryFn: ({ signal }) => {
@@ -162,6 +165,7 @@ export function useInventoryList(kind: InventoryKind, zone = '') {
 
 export function useDriftList(enabled = true) {
   return useQuery<{ items: DriftItem[] }, Error>({
+    ...cfCache('short'),
     queryKey: inventoryKeys.drift,
     enabled,
     retry: noRetry501,

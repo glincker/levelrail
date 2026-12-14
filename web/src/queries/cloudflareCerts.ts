@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { cfRequest, hasCode } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export type SslMode = 'off' | 'flexible' | 'full' | 'strict'
 export const CERT_SSL_MODES: readonly SslMode[] = [
@@ -103,6 +104,7 @@ export const isMissingGrant = (e: unknown) => hasCode(e, 'missing_grant')
 
 export function useCertificates() {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: certsKey,
     queryFn: ({ signal }) =>
       cfRequest<CertificatesList>(BASE, {

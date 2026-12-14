@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
+import { cfCache } from './cloudflareQueryOptions'
 
 export const SSL_MODES = ['off', 'flexible', 'full', 'strict'] as const
 export const MIN_TLS = ['1.0', '1.1', '1.2', '1.3'] as const
@@ -57,6 +58,7 @@ export const cloudflareZonesKey = ['cloudflare', 'zones'] as const
 
 export function useCloudflareZones(enabled: boolean) {
   return useQuery({
+    ...cfCache('slow'),
     queryKey: cloudflareZonesKey,
     queryFn: ({ signal }) =>
       apiRequest<{ zones: CloudflareZone[] }>('/api/v1/cloudflare/zones', {
