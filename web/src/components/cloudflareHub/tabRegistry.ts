@@ -11,7 +11,12 @@ export interface CloudflareTabProps {
 export interface CloudflareTab {
   id: string
   labelKey:
-    'tabs.overview' | 'tabs.token' | 'tabs.dns' | 'tabs.zones' | 'tabs.drift'
+    | 'tabs.overview'
+    | 'tabs.token'
+    | 'tabs.dns'
+    | 'tabs.tunnels'
+    | 'tabs.zones'
+    | 'tabs.drift'
   // Hidden, never a stub, until the tab can do something for this connection.
   available: (hub: CloudflareHub) => boolean
   Component: LazyExoticComponent<ComponentType<CloudflareTabProps>>
@@ -36,6 +41,12 @@ export const CLOUDFLARE_TABS: readonly CloudflareTab[] = [
     labelKey: 'tabs.dns',
     available: (hub) => findFeature(hub.check, 'dns')?.enabled === true,
     Component: lazy(() => import('./tabs/DnsTab')),
+  },
+  {
+    id: 'tunnels',
+    labelKey: 'tabs.tunnels',
+    available: (hub) => findFeature(hub.check, 'tunnels')?.enabled === true,
+    Component: lazy(() => import('./tabs/TunnelsTab')),
   },
   {
     id: 'zones',

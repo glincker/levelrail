@@ -12,7 +12,7 @@ import {
   ZapGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   CAPABILITY_LINKS,
   CAPABILITY_SECONDARY,
@@ -48,8 +48,10 @@ function Capability({
   feature,
   tokenUrl,
   detail,
+  onOpenTab,
 }: Readonly<{
   detail?: string
+  onOpenTab?: () => void
   name: CapabilityName
   feature: CloudflareFeature
   tokenUrl: string | undefined
@@ -91,6 +93,18 @@ function Capability({
         (() => {
           const to = CAPABILITY_LINKS[name]
           const second = CAPABILITY_SECONDARY[name]
+          if (onOpenTab) {
+            return (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={onOpenTab}
+              >
+                {t('open')}
+              </Button>
+            )
+          }
           if (to) {
             return (
               <Link
@@ -198,6 +212,11 @@ export default function OverviewTab({
               feature={feature}
               tokenUrl={hub.help.token_url}
               detail={detailFor(name)}
+              onOpenTab={
+                name === 'tunnels' && onSelectTab
+                  ? () => onSelectTab('tunnels')
+                  : undefined
+              }
             />
           ) : null
         })}
