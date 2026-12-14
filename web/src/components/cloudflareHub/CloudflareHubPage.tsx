@@ -108,7 +108,9 @@ export function CloudflareHubPage({
   const summary = useInventorySummary(data?.check?.valid === true)
   const noInventory = isInventoryAbsent(summary.error)
   const tabs = (data ? availableTabs(data) : []).filter(
-    (x) => x.id !== 'drift' || (summary.data !== undefined && !noInventory),
+    (x) =>
+      (x.id !== 'drift' || (summary.data !== undefined && !noInventory)) &&
+      (!x.rootOnly || isRoot),
   )
   const current = tabs.find((x) => x.id === tab) ?? tabs[0]
   const Active = current

@@ -34,8 +34,12 @@ export interface CloudflareTab {
     | 'tabs.drift'
     | 'tabs.grants'
     | 'tabs.activity'
+    | 'tabs.registrar'
   // Hidden, never a stub, until the tab can do something for this connection.
   available: (hub: CloudflareHub) => boolean
+  // Shown to root only, decided from the grants endpoint.
+  rootOnly?: boolean
+  beta?: boolean
   Component: LazyExoticComponent<ComponentType<CloudflareTabProps>>
 }
 
@@ -118,6 +122,14 @@ export const CLOUDFLARE_TABS: readonly CloudflareTab[] = [
     labelKey: 'tabs.activity',
     available: (hub) => hub.connected && hub.check?.valid === true,
     Component: lazy(() => import('./tabs/ActivityTab')),
+  },
+  {
+    id: 'registrar',
+    labelKey: 'tabs.registrar',
+    available: (hub) => hub.connected && hub.check?.valid === true,
+    rootOnly: true,
+    beta: true,
+    Component: lazy(() => import('./tabs/RegistrarTab')),
   },
 ]
 
