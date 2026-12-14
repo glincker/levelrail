@@ -304,5 +304,9 @@
       "desc": "Availability per month",
       "help": "Calculated from the status page probes."
     }
+  },
+  "presets": {
+    "customValues": "Custom values",
+    "custom": "Custom"
   }
 }

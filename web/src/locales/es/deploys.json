@@ -601,7 +601,43 @@
     "min_ready": "Tiempo mínimo listo",
     "drain_delay": "Retraso de drenaje",
     "durationPlaceholder": "p. ej. 30s o 10m",
-    "durationFormat": "Una duración (30s, 10m)"
+    "durationFormat": "Una duración (30s, 10m)",
+    "presets": {
+      "label": "Estilo de despliegue",
+      "now": "Estilo: {{name}}",
+      "custom": {
+        "name": "Personalizado"
+      },
+      "current": {
+        "name": "Actual",
+        "hint": "Tus valores guardados."
+      },
+      "zeroDowntime": {
+        "name": "Sin caídas",
+        "hint": "Inicia primero las réplicas nuevas y nunca pierde una."
+      },
+      "balanced": {
+        "name": "Equilibrado",
+        "hint": "Cambia un cuarto cada vez."
+      },
+      "fast": {
+        "name": "Rápido",
+        "hint": "Sustituye casi todas las réplicas a la vez."
+      },
+      "oneAtATime": {
+        "name": "Una a una",
+        "hint": "El más lento y barato, una réplica por paso."
+      }
+    },
+    "preview": {
+      "title": "Vista previa del despliegue",
+      "cellsLabel": "{{count}} réplicas",
+      "old": "Antigua",
+      "new": "Nueva",
+      "down": "Fuera de servicio",
+      "surge": "Extra",
+      "capacity": "Capacidad mínima durante el despliegue: {{percent}} %"
+    }
   },
   "page": {
     "title": "Despliegues",

@@ -14,6 +14,13 @@ import {
   type RolloutPolicy,
 } from '../queries/appRollout'
 import { InfoTip } from './kit'
+import { PresetPicker } from './settingsKit/PresetPicker'
+import { RolloutPresetMark, RolloutPreview } from './RolloutPreview'
+import {
+  matchRolloutPreset,
+  ROLLOUT_PRESETS,
+  rolloutShape,
+} from '../lib/rolloutPresets'
 
 type Field = keyof RolloutPolicy
 const DURATION_FIELDS: Field[] = [
@@ -45,14 +52,29 @@ function checkValue(field: Field, raw: string): FieldError {
   return null
 }
 
+const MARK_REPLICAS = 4
+const CURRENT_ID = 'current'
+
 const isZeroValue = (raw: string) => /^0+%?$/.test(raw.trim())
+
+const PRESET_FIELDS: Field[] = ['max_surge', 'max_unavailable', 'min_available']
+
+function pick(policy: RolloutPolicy): RolloutPolicy {
+  const out: RolloutPolicy = {}
+  for (const f of PRESET_FIELDS) out[f] = policy[f] ?? ''
+  return out
+}
 
 function PolicyForm({
   appName,
   initial,
+  replicas,
+  defaults,
 }: {
   appName: string
   initial: RolloutPolicy
+  replicas: number
+  defaults?: { max_surge: number; max_unavailable: number }
 }) {
   const { t } = useTranslation('deploys')
   const save = useSaveRolloutPolicy(appName)
@@ -68,6 +90,57 @@ function PolicyForm({
   const dirty = FIELDS.some(
     (f) => (draft[f] ?? '').trim() !== (baseline[f] ?? '').trim(),
   )
+
+  const initialPreset = matchRolloutPreset(baseline)
+  const draftPreset = matchRolloutPreset(draft)
+  const sameAsBaseline = [
+    'max_surge',
+    'max_unavailable',
+    'min_available',
+  ].every(
+    (f) =>
+      (draft[f as Field] ?? '').trim() === (baseline[f as Field] ?? '').trim(),
+  )
+  // The saved value is its own card only when it matches no preset.
+  const selected =
+    draftPreset ??
+    (initialPreset === null && sameAsBaseline ? CURRENT_ID : null)
+  const presetName = t(
+    `rolloutPolicy.presets.${selected === null ? 'custom' : selected}.name`,
+  )
+  const options = [
+    ...ROLLOUT_PRESETS.map((p) => ({
+      id: p.id,
+      name: t(`rolloutPolicy.presets.${p.id}.name`),
+      hint: t(`rolloutPolicy.presets.${p.id}.hint`),
+      visual: (
+        <RolloutPresetMark shape={rolloutShape(p.values, MARK_REPLICAS)} />
+      ),
+    })),
+    ...(initialPreset === null
+      ? [
+          {
+            id: CURRENT_ID,
+            name: t('rolloutPolicy.presets.current.name'),
+            hint: t('rolloutPolicy.presets.current.hint'),
+            visual: (
+              <RolloutPresetMark
+                shape={rolloutShape(baseline, MARK_REPLICAS, defaults)}
+              />
+            ),
+          },
+        ]
+      : []),
+  ]
+
+  function onPick(id: string) {
+    if (id === CURRENT_ID) {
+      setDraft({ ...draft, ...pick(baseline) })
+      return
+    }
+    const preset = ROLLOUT_PRESETS.find((p) => p.id === id)
+    if (preset) setDraft({ ...draft, ...preset.values })
+  }
 
   function fail(error: Error) {
     toast.add({
@@ -107,51 +180,68 @@ function PolicyForm({
   return (
     <CardContent className="space-y-3">
       <p className="text-sm text-muted-foreground">{t('rolloutPolicy.hint')}</p>
-      <div className="flex flex-wrap items-start gap-3">
-        {FIELDS.map((f, i) => {
-          const err = errors[i]
-          const duration = DURATION_FIELDS.includes(f)
-          return (
-            <div key={f} className="space-y-1">
-              <Label htmlFor={`rollout-${f}`}>{t(`rolloutPolicy.${f}`)}</Label>
-              <Input
-                id={`rollout-${f}`}
-                className="w-28"
-                value={draft[f] ?? ''}
-                placeholder={t(
-                  duration
-                    ? 'rolloutPolicy.durationPlaceholder'
-                    : 'rolloutPolicy.placeholder',
-                )}
-                disabled={busy}
-                aria-invalid={err !== null}
-                aria-describedby={`rollout-${f}-msg`}
-                onChange={(e) => setDraft({ ...draft, [f]: e.target.value })}
-              />
-              <p
-                id={`rollout-${f}-msg`}
-                role={err ? 'alert' : undefined}
-                className={
-                  err
-                    ? 'text-xs text-destructive'
-                    : 'text-xs text-muted-foreground'
-                }
-              >
-                {err
-                  ? t(`rolloutPolicy.error.${err}`)
-                  : t(
-                      duration
-                        ? 'rolloutPolicy.durationFormat'
-                        : 'rolloutPolicy.format',
-                    )}
-              </p>
-            </div>
-          )
-        })}
+      <PresetPicker
+        label={t('rolloutPolicy.presets.label')}
+        options={options}
+        selected={selected}
+        disabled={busy}
+        onPick={onPick}
+        preview={
+          <RolloutPreview
+            shape={rolloutShape(draft, replicas, defaults)}
+            replicas={replicas}
+          />
+        }
+      >
+        <div className="flex flex-wrap items-start gap-3">
+          {FIELDS.map((f, i) => {
+            const err = errors[i]
+            const duration = DURATION_FIELDS.includes(f)
+            return (
+              <div key={f} className="space-y-1">
+                <Label htmlFor={`rollout-${f}`}>
+                  {t(`rolloutPolicy.${f}`)}
+                </Label>
+                <Input
+                  id={`rollout-${f}`}
+                  className="w-28"
+                  value={draft[f] ?? ''}
+                  placeholder={t(
+                    duration
+                      ? 'rolloutPolicy.durationPlaceholder'
+                      : 'rolloutPolicy.placeholder',
+                  )}
+                  disabled={busy}
+                  aria-invalid={err !== null}
+                  aria-describedby={`rollout-${f}-msg`}
+                  onChange={(e) => setDraft({ ...draft, [f]: e.target.value })}
+                />
+                <p
+                  id={`rollout-${f}-msg`}
+                  role={err ? 'alert' : undefined}
+                  className={
+                    err
+                      ? 'text-xs text-destructive'
+                      : 'text-xs text-muted-foreground'
+                  }
+                >
+                  {err
+                    ? t(`rolloutPolicy.error.${err}`)
+                    : t(
+                        duration
+                          ? 'rolloutPolicy.durationFormat'
+                          : 'rolloutPolicy.format',
+                      )}
+                </p>
+              </div>
+            )
+          })}
+        </div>
+      </PresetPicker>
+      <div className="flex flex-wrap items-center gap-3">
         <Button
           type="button"
           size="sm"
-          className="mt-5"
           disabled={busy || !dirty || !valid}
           onClick={onSave}
         >
@@ -161,12 +251,14 @@ function PolicyForm({
           type="button"
           size="sm"
           variant="ghost"
-          className="mt-5"
           disabled={busy}
           onClick={onReset}
         >
           {t('rolloutPolicy.reset')}
         </Button>
+        <span className="text-xs text-muted-foreground">
+          {t('rolloutPolicy.presets.now', { name: presetName })}
+        </span>
       </div>
       {bothZero ? (
         <p role="alert" className="text-xs text-destructive">
@@ -195,7 +287,13 @@ export function RolloutPolicyCard({ appName }: { appName: string }) {
           </InfoTip>
         </CardTitle>
       </CardHeader>
-      <PolicyForm key={appName} appName={appName} initial={data.policy ?? {}} />
+      <PolicyForm
+        key={appName}
+        appName={appName}
+        initial={data.policy ?? {}}
+        replicas={data.replicas}
+        defaults={data.resolved}
+      />
     </Card>
   )
 }

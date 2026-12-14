@@ -311,5 +311,9 @@
       "desc": "Disponibilidad por mes",
       "help": "Calculado con las sondas de la página."
     }
+  },
+  "presets": {
+    "customValues": "Valores personalizados",
+    "custom": "Personalizado"
   }
 }

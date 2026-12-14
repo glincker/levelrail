@@ -595,7 +595,43 @@
     "min_ready": "最短就绪时间",
     "drain_delay": "排空延迟",
     "durationPlaceholder": "例如 30s 或 10m",
-    "durationFormat": "时长（30s、10m）"
+    "durationFormat": "时长（30s、10m）",
+    "presets": {
+      "label": "发布方式",
+      "now": "方式：{{name}}",
+      "custom": {
+        "name": "自定义"
+      },
+      "current": {
+        "name": "当前",
+        "hint": "你已保存的值。"
+      },
+      "zeroDowntime": {
+        "name": "零停机",
+        "hint": "先启动新副本，绝不减少可用副本。"
+      },
+      "balanced": {
+        "name": "均衡",
+        "hint": "每次替换四分之一。"
+      },
+      "fast": {
+        "name": "快速",
+        "hint": "一次替换大部分副本。"
+      },
+      "oneAtATime": {
+        "name": "逐个",
+        "hint": "最慢也最省，每步一个副本。"
+      }
+    },
+    "preview": {
+      "title": "发布预览",
+      "cellsLabel": "{{count}} 个副本",
+      "old": "旧",
+      "new": "新",
+      "down": "停用",
+      "surge": "额外",
+      "capacity": "发布期间最低容量：{{percent}}%"
+    }
   },
   "page": {
     "title": "部署",

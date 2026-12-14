@@ -595,7 +595,43 @@
     "min_ready": "最小 Ready 時間",
     "drain_delay": "ドレイン待機",
     "durationPlaceholder": "例: 30s または 10m",
-    "durationFormat": "期間 (30s、10m)"
+    "durationFormat": "期間 (30s、10m)",
+    "presets": {
+      "label": "ロールアウト方式",
+      "now": "方式: {{name}}",
+      "custom": {
+        "name": "カスタム"
+      },
+      "current": {
+        "name": "現在",
+        "hint": "保存済みの値です。"
+      },
+      "zeroDowntime": {
+        "name": "ダウンタイムなし",
+        "hint": "新しいレプリカを先に起動し、停止させません。"
+      },
+      "balanced": {
+        "name": "バランス",
+        "hint": "4分の1ずつ入れ替えます。"
+      },
+      "fast": {
+        "name": "高速",
+        "hint": "ほとんどのレプリカを一度に入れ替えます。"
+      },
+      "oneAtATime": {
+        "name": "1つずつ",
+        "hint": "最も遅く低コスト。1ステップに1レプリカ。"
+      }
+    },
+    "preview": {
+      "title": "ロールアウトのプレビュー",
+      "cellsLabel": "レプリカ {{count}} 個",
+      "old": "旧",
+      "new": "新",
+      "down": "停止中",
+      "surge": "追加",
+      "capacity": "ロールアウト中の最低容量: {{percent}}%"
+    }
   },
   "page": {
     "title": "デプロイメント",

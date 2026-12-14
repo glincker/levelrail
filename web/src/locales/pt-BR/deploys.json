@@ -607,7 +607,43 @@
     "min_ready": "Tempo mínimo pronto",
     "drain_delay": "Atraso de drenagem",
     "durationPlaceholder": "ex.: 30s ou 10m",
-    "durationFormat": "Uma duração (30s, 10m)"
+    "durationFormat": "Uma duração (30s, 10m)",
+    "presets": {
+      "label": "Estilo de implantação",
+      "now": "Estilo: {{name}}",
+      "custom": {
+        "name": "Personalizado"
+      },
+      "current": {
+        "name": "Atual",
+        "hint": "Seus valores salvos."
+      },
+      "zeroDowntime": {
+        "name": "Sem indisponibilidade",
+        "hint": "Inicia as réplicas novas primeiro e nunca perde uma."
+      },
+      "balanced": {
+        "name": "Equilibrado",
+        "hint": "Troca um quarto por vez."
+      },
+      "fast": {
+        "name": "Rápido",
+        "hint": "Substitui a maioria das réplicas de uma vez."
+      },
+      "oneAtATime": {
+        "name": "Uma por vez",
+        "hint": "O mais lento e barato, uma réplica por etapa."
+      }
+    },
+    "preview": {
+      "title": "Prévia da implantação",
+      "cellsLabel": "{{count}} réplicas",
+      "old": "Antiga",
+      "new": "Nova",
+      "down": "Fora de serviço",
+      "surge": "Extra",
+      "capacity": "Menor capacidade durante a implantação: {{percent}}%"
+    }
   },
   "page": {
     "title": "Deploys",

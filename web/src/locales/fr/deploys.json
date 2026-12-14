@@ -607,7 +607,43 @@
     "min_ready": "Durée prête minimale",
     "drain_delay": "Délai de drainage",
     "durationPlaceholder": "p. ex. 30s ou 10m",
-    "durationFormat": "Une durée (30s, 10m)"
+    "durationFormat": "Une durée (30s, 10m)",
+    "presets": {
+      "label": "Style de déploiement",
+      "now": "Style : {{name}}",
+      "custom": {
+        "name": "Personnalisé"
+      },
+      "current": {
+        "name": "Actuel",
+        "hint": "Vos valeurs enregistrées."
+      },
+      "zeroDowntime": {
+        "name": "Sans interruption",
+        "hint": "Démarre les nouveaux réplicas d'abord, sans en perdre."
+      },
+      "balanced": {
+        "name": "Équilibré",
+        "hint": "Remplace un quart à la fois."
+      },
+      "fast": {
+        "name": "Rapide",
+        "hint": "Remplace la plupart des réplicas d'un coup."
+      },
+      "oneAtATime": {
+        "name": "Un par un",
+        "hint": "Le plus lent et le moins coûteux, un réplica par étape."
+      }
+    },
+    "preview": {
+      "title": "Aperçu du déploiement",
+      "cellsLabel": "{{count}} réplicas",
+      "old": "Ancien",
+      "new": "Nouveau",
+      "down": "Hors service",
+      "surge": "Supplément",
+      "capacity": "Capacité minimale pendant le déploiement : {{percent}} %"
+    }
   },
   "page": {
     "title": "Deploys",
