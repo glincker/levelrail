@@ -18,6 +18,7 @@ import { useIsStaticSite } from '../queries/staticSites'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { AutomaticDomainRow } from './AutomaticDomainRow'
 import { DomainDnsCheck } from './DomainDnsCheck'
+import { DomainSourceChip } from './domainAttach/DomainSourceChip'
 import { DomainWatchChip } from './domains/DomainWatchChip'
 import { ProxyDomainStatus, ProxyHandledTlsBadge } from './ProxyDomainStatus'
 import { certRenewalBadge } from '../lib/certStatus'
@@ -196,7 +197,12 @@ export function DomainEditor({ app }: { app: AppDetail }) {
 
                       {isValidDomain ? (
                         <div className="space-y-1.5 pl-1">
-                          {isSaved ? <DomainWatchChip domain={domain} /> : null}
+                          {isSaved ? (
+                            <span className="flex flex-wrap items-center gap-2">
+                              <DomainWatchChip domain={domain} />
+                              <DomainSourceChip domain={domain} />
+                            </span>
+                          ) : null}
                           <DomainDnsCheck appName={app.name} domain={domain} />
                           {isSaved ? (
                             <>

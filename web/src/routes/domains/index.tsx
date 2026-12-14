@@ -21,6 +21,7 @@ import { usePlatformStatus } from '../../components/platform/usePlatformStatus'
 import { AccessPanel } from '../../components/domains/AccessPanel'
 import { AccessSuggestionBanner } from '../../components/domains/AccessSuggestionBanner'
 import { accessSetupQueryOptions } from '../../queries/accessSetup'
+import { DomainAttachButton } from '../../components/domainAttach/DomainAttachActions'
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { proxyCertStatus } from '../../lib/certStatus'
@@ -174,6 +175,7 @@ function DomainsPage() {
                   {t('banner.noAppsAction')}
                 </Button>
               ) : null}
+              <DomainAttachButton />
               <HelpLink
                 path="/domains-and-ingress"
                 label={t('page.helpLabel')}

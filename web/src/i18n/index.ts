@@ -289,6 +289,7 @@ export const NAMESPACES = [
   'lanDomain',
   'accessSetup',
   'appEmail',
+  'domainAttach',
 ] as const
 
 void i18n

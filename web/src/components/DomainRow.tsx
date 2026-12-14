@@ -53,6 +53,7 @@ import {
   tlsTone,
 } from '../lib/domainTls'
 import { ShareBar } from './kit/ShareBar'
+import { DetachHost } from './domainAttach/DomainAttachActions'
 import { RenewCertButton } from './domains/RenewCertButton'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { CertTruthBadge } from './CertTruthBadge'
@@ -300,7 +301,7 @@ function ExpiryLine({
   )
 }
 
-type Lifecycle = 'park' | 'move' | 'delete'
+type Lifecycle = 'park' | 'move' | 'delete' | 'detach'
 
 function RowActions({
   domain,
@@ -316,6 +317,7 @@ function RowActions({
   onLifecycle: (kind: Lifecycle) => void
 }) {
   const { t } = useTranslation('domains')
+  const { t: tAttach } = useTranslation('domainAttach')
   const { copied, copy } = useCopyToClipboard()
   const { data: ingress } = useQuery(ingressSettingsQueryOptions())
   const setPrimary = useUpdateIngressSettings()
@@ -411,6 +413,14 @@ function RowActions({
             >
               <UnlinkGlassIcon size="1.4em" />
               {t('page.row.park')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                onLifecycle('detach')
+              }}
+            >
+              <UnlinkGlassIcon size="1.4em" />
+              {tAttach('detachRow')}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => {
@@ -709,6 +719,13 @@ export function DomainRowActions({ domain }: { domain: Domain }) {
           />
         </span>
       )}
+      {lifecycle === 'detach' ? (
+        <DetachHost
+          appId={domain.service_name}
+          hostname={domain.domain}
+          onClose={() => setLifecycle(null)}
+        />
+      ) : null}
       {lifecycle === 'park' ? (
         <ParkDomainDialog
           app={domain.service_name}
