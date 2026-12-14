@@ -86,6 +86,9 @@
     "deleted": "Connexion supprimée"
   },
   "mappings": {
+    "team": "Équipes",
+    "teamAdd": "Ajouter une équipe",
+    "teamNone": "Aucune équipe",
     "title": "Associations groupe vers rôle",
     "description": "Quand quelqu'un se connecte, ou qu'un groupe d'annuaire change, le groupe correspondant de plus haute priorité décide de son rôle. Les noms de groupe sont comparés sans tenir compte de la casse.",
     "group": "Nom du groupe",

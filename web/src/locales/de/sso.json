@@ -85,6 +85,9 @@
     "deleted": "Verbindung gelöscht"
   },
   "mappings": {
+    "team": "Teams",
+    "teamAdd": "Team hinzufügen",
+    "teamNone": "Keine Teams",
     "title": "Zuordnung von Gruppen zu Rollen",
     "description": "Wenn sich jemand anmeldet oder eine Verzeichnisgruppe sich ändert, bestimmt die passende Gruppe mit der höchsten Priorität die Rolle. Gruppennamen werden ohne Beachtung der Groß- und Kleinschreibung verglichen.",
     "group": "Gruppenname",
