@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { BrandTile } from '@/components/BrandLogoBadge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import {
   HUBS,
@@ -9,6 +10,7 @@ import {
   type HubDefinition,
   type HubStatus,
 } from '@/lib/hubRegistry'
+import { formatNumber } from '@/lib/formatDate'
 import { findHub, useHubs, type HubHealth } from '@/queries/hubs'
 
 const CARD =
@@ -26,7 +28,7 @@ function StatusLabel({
   if (comingSoon) return <Badge variant="muted">{t('hubs.comingSoon')}</Badge>
   if (status === 'connected')
     return <Badge variant="success">{t('hubs.connected')}</Badge>
-  if (status === 'loading') return null
+  if (status === 'loading') return <Skeleton decorative className="h-5 w-20" />
   if (status === 'degraded')
     return <Badge variant="warning">{t('hubs.degraded')}</Badge>
   if (status === 'error')
@@ -43,10 +45,12 @@ function HubCard({
   hub,
   status,
   error,
+  features,
 }: {
   hub: HubDefinition
   status: HubStatus
   error?: string
+  features?: number
 }) {
   const { t } = useTranslation()
   const body = (
@@ -60,7 +64,17 @@ function HubCard({
         {status === 'degraded' && error ? (
           <span className="block text-xs text-tone-warning">{error}</span>
         ) : null}
+        {status === 'connected' && features ? (
+          <span className="block text-xs text-muted-foreground">
+            {t('hubs.features', { count: formatNumber(features) })}
+          </span>
+        ) : null}
       </span>
+      {status === 'not-connected' && !hub.comingSoon ? (
+        <span className="text-xs font-medium text-primary">
+          {t('hubs.connect')}
+        </span>
+      ) : null}
       <StatusLabel status={status} comingSoon={Boolean(hub.comingSoon)} />
     </>
   )
@@ -83,6 +97,11 @@ export function HubIndexPage() {
       description={t('hubs.description')}
       width="wide"
     >
+      {hubs.isError ? (
+        <p role="status" className="mb-3 text-xs text-muted-foreground">
+          {t('hubs.loadError')}
+        </p>
+      ) : null}
       <ul
         aria-label={t('hubs.listLabel')}
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
@@ -97,6 +116,7 @@ export function HubIndexPage() {
               hub={hub}
               status={hubStatusFromHealth(row)}
               error={row.error}
+              features={row.features?.length}
             />
           ) : (
             <ProbedHubCard key={hub.id} hub={hub} />

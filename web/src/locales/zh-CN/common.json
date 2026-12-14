@@ -1811,6 +1811,9 @@
     "summary": {
       "cloudflare": "DNS、隧道、R2、Pages、Workers、证书和 Access。"
     },
-    "degraded": "性能下降"
+    "degraded": "性能下降",
+    "connect": "连接",
+    "features": "功能:{{count}}",
+    "loadError": "无法加载中心状态,仅显示列表。"
   }
 }

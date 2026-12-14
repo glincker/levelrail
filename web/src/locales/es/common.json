@@ -1824,6 +1824,9 @@
     "summary": {
       "cloudflare": "DNS, túneles, R2, Pages, Workers, certificados y Access."
     },
-    "degraded": "Degradado"
+    "degraded": "Degradado",
+    "connect": "Conectar",
+    "features": "Funciones: {{count}}",
+    "loadError": "No se pudo cargar el estado de los hubs. Solo se muestra la lista."
   }
 }

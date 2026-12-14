@@ -1824,6 +1824,9 @@
     "summary": {
       "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificates and Access."
     },
-    "degraded": "Degraded"
+    "degraded": "Degraded",
+    "connect": "Connect",
+    "features": "Features: {{count}}",
+    "loadError": "Hub status could not be loaded. Showing the list only."
   }
 }
