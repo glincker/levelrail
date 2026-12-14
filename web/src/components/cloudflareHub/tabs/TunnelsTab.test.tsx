@@ -186,6 +186,59 @@ describe('TunnelsTab', () => {
     expect(bodies.map((b) => b.dry_run)).toEqual([true, false])
   })
 
+  it('says the dns write grant is missing on a dry run', async () => {
+    stub((_url, init) =>
+      init?.method === 'PUT'
+        ? json(
+            {
+              error: 'missing_grant',
+              message: 'missing grant',
+              action: 'cloudflare.dns.write',
+            },
+            403,
+          )
+        : undefined,
+    )
+    renderWithQueryI18n(<TunnelsTab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByText('Hostnames'))
+    fireEvent.click(await screen.findByText('Preview changes'))
+    expect(
+      await screen.findByText(/DNS write grant is missing for a zone/),
+    ).toBeTruthy()
+  })
+
+  it('says a deny policy blocked the apply', async () => {
+    stub((_url, init) => {
+      if (init?.method !== 'PUT') return undefined
+      const body = JSON.parse(init.body as string) as { dry_run: boolean }
+      return body.dry_run
+        ? json({ plan: {}, diff: [], critical: false })
+        : json({ error: 'forbidden', message: 'denied' }, 403)
+    })
+    renderWithQueryI18n(<TunnelsTab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByText('Hostnames'))
+    fireEvent.click(await screen.findByText('Preview changes'))
+    await screen.findByText('Nothing would change.')
+    fireEvent.click(screen.getByText('Apply'))
+    expect(await screen.findByText('Blocked by a deny policy.')).toBeTruthy()
+  })
+
+  it('asks for step-up when applying a critical plan is refused', async () => {
+    stub((_url, init) => {
+      if (init?.method !== 'PUT') return undefined
+      const body = JSON.parse(init.body as string) as { dry_run: boolean }
+      return body.dry_run
+        ? json({ plan: {}, diff: [], critical: true })
+        : json({ error: 'step_up_required', message: 'step up' }, 403)
+    })
+    renderWithQueryI18n(<TunnelsTab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByText('Hostnames'))
+    fireEvent.click(await screen.findByText('Preview changes'))
+    expect(await screen.findByText(/repoints an existing record/)).toBeTruthy()
+    fireEvent.click(screen.getByText('Apply'))
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+  })
+
   it('hides quietly on 501', async () => {
     stub((url) =>
       url.endsWith('/tunnels')

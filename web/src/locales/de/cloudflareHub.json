@@ -196,7 +196,10 @@
     "unavailable": "Die erneute Bestätigung ist nicht verfügbar. Richte zuerst eine Authenticator-App für dein Konto ein.",
     "sessionOnly": "Die erneute Bestätigung braucht eine angemeldete Browser-Sitzung, kein API-Token.",
     "invalid": "Die Bestätigung wurde nicht akzeptiert. Prüfe dein Passwort und deinen Code.",
-    "locked": "Zu viele Fehlversuche. Warte ein paar Minuten und versuche es erneut."
+    "locked": "Zu viele Fehlversuche. Warte ein paar Minuten und versuche es erneut.",
+    "missingDnsGrant": "Dir fehlt die DNS-Schreibberechtigung für eine Zone in diesem Plan.",
+    "missingGrant": "Dir fehlt die dafür nötige Berechtigung.",
+    "forbidden": "Durch eine Verbotsrichtlinie blockiert."
   },
   "protect": {
     "title": "Dieses Levelrail schützen",
@@ -427,7 +430,8 @@
       "levelrail": "Levelrail",
       "copy": "Kopieren",
       "done": "Fertig"
-    }
+    },
+    "criticalNote": "Dieser Plan leitet einen bestehenden Eintrag um, daher fragt das Anwenden nach einer erneuten Bestätigung."
   },
   "activity": {
     "area": "Bereich",

@@ -196,7 +196,10 @@
     "unavailable": "Step-up confirmation is not available. Enroll an authenticator app for your account first.",
     "sessionOnly": "Step-up confirmation needs a signed-in browser session, not an API token.",
     "invalid": "The confirmation was not accepted. Check your password and code.",
-    "locked": "Too many failed attempts. Wait a few minutes and try again."
+    "locked": "Too many failed attempts. Wait a few minutes and try again.",
+    "missingDnsGrant": "The DNS write grant is missing for a zone in this plan.",
+    "missingGrant": "You do not hold the grant needed for this.",
+    "forbidden": "Blocked by a deny policy."
   },
   "protect": {
     "title": "Protect this Levelrail",
@@ -427,7 +430,8 @@
       "levelrail": "Levelrail",
       "copy": "Copy",
       "done": "Done"
-    }
+    },
+    "criticalNote": "This plan repoints an existing record, so applying it asks for a fresh confirmation."
   },
   "activity": {
     "area": "Area",

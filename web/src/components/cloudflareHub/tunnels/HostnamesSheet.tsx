@@ -89,7 +89,7 @@ export function HostnamesSheet({
       }))
   const fail = (err: unknown) => {
     if (isDnsConflictError(err) && err instanceof CfApiError) setConflict(err)
-    setError(err instanceof Error ? err.message : String(err))
+    setError(hubStepUpMessage(err, t))
   }
   const preview = () => {
     setError('')
@@ -252,6 +252,11 @@ export function HostnamesSheet({
                 </ul>
               )}
             </section>
+          ) : null}
+          {plan?.critical ? (
+            <p className="text-sm text-muted-foreground">
+              {t('tunnels.criticalNote')}
+            </p>
           ) : null}
           {error ? (
             <div role="alert" className="grid gap-1 text-sm text-destructive">

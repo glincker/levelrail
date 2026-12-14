@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { StepUpDialog } from '../components/env/StepUpDialog'
 import { ApiError } from '../lib/apiError'
+import { CfApiError } from '../queries/cloudflareApi'
 import { useStepUpGate } from './useStepUpGate'
 
 type Translate = TFunction<'cloudflareHub'>
@@ -19,6 +20,13 @@ export function hubStepUpMessage(error: unknown, t: Translate): string {
         return t('stepUp.invalid')
       case 'step_up_locked':
         return t('stepUp.locked')
+      case 'missing_grant':
+        return error instanceof CfApiError &&
+          error.action === 'cloudflare.dns.write'
+          ? t('stepUp.missingDnsGrant')
+          : t('stepUp.missingGrant')
+      case 'forbidden':
+        return t('stepUp.forbidden')
     }
     return error.message
   }

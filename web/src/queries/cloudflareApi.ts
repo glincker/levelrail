@@ -5,17 +5,24 @@ export class CfApiError extends ApiError {
   readonly line?: number
   readonly hostname?: string
   readonly recordId?: string
+  readonly action?: string
 
   constructor(
     status: number,
     message: string,
     code: string,
-    extra: { line?: number; hostname?: string; recordId?: string } = {},
+    extra: {
+      line?: number
+      hostname?: string
+      recordId?: string
+      action?: string
+    } = {},
   ) {
     super(status, message, { code })
     this.line = extra.line
     this.hostname = extra.hostname
     this.recordId = extra.recordId
+    this.action = extra.action
   }
 }
 
@@ -32,6 +39,7 @@ export async function readCfError(
     line?: number
     hostname?: string
     record_id?: string
+    action?: string
   } | null
   const isCode =
     body?.error !== undefined &&
@@ -46,6 +54,7 @@ export async function readCfError(
       line: typeof body?.line === 'number' ? body.line : undefined,
       hostname: body?.hostname,
       recordId: body?.record_id,
+      action: body?.action,
     },
   )
 }

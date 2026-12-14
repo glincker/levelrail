@@ -196,7 +196,10 @@
     "unavailable": "A confirmação reforçada não está disponível. Primeiro cadastre um app autenticador na sua conta.",
     "sessionOnly": "A confirmação reforçada precisa de uma sessão de navegador autenticada, não de um token de API.",
     "invalid": "A confirmação não foi aceita. Verifique sua senha e seu código.",
-    "locked": "Muitas tentativas falhas. Aguarde alguns minutos e tente de novo."
+    "locked": "Muitas tentativas falhas. Aguarde alguns minutos e tente de novo.",
+    "missingDnsGrant": "Falta a permissão de escrita de DNS para uma zona deste plano.",
+    "missingGrant": "Você não tem a permissão necessária.",
+    "forbidden": "Bloqueado por uma política de negação."
   },
   "protect": {
     "title": "Proteger este Levelrail",
@@ -427,7 +430,8 @@
       "levelrail": "Levelrail",
       "copy": "Copiar",
       "done": "Concluir"
-    }
+    },
+    "criticalNote": "Este plano redireciona um registro existente, então aplicá-lo pede uma nova confirmação."
   },
   "activity": {
     "area": "Área",

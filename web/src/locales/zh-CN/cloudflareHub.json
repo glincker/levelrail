@@ -196,7 +196,10 @@
     "unavailable": "无法使用二次确认。请先为你的账户绑定验证器应用。",
     "sessionOnly": "二次确认需要已登录的浏览器会话，而不是 API 令牌。",
     "invalid": "确认未被接受。请检查密码和验证码。",
-    "locked": "失败次数过多。请等待几分钟后重试。"
+    "locked": "失败次数过多。请等待几分钟后重试。",
+    "missingDnsGrant": "此计划中的某个区域缺少 DNS 写入授权。",
+    "missingGrant": "你没有执行此操作所需的授权。",
+    "forbidden": "已被拒绝策略拦截。"
   },
   "protect": {
     "title": "保护此 Levelrail",
@@ -427,7 +430,8 @@
       "levelrail": "Levelrail",
       "copy": "复制",
       "done": "完成"
-    }
+    },
+    "criticalNote": "此计划会重新指向现有记录,应用时需要再次确认。"
   },
   "activity": {
     "area": "范围",

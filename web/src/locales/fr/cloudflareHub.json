@@ -196,7 +196,10 @@
     "unavailable": "La confirmation renforcée n'est pas disponible. Activez d'abord une application d'authentification pour votre compte.",
     "sessionOnly": "La confirmation renforcée demande une session de navigateur connectée, pas un jeton d'API.",
     "invalid": "La confirmation n'a pas été acceptée. Vérifiez votre mot de passe et votre code.",
-    "locked": "Trop de tentatives échouées. Attendez quelques minutes puis réessayez."
+    "locked": "Trop de tentatives échouées. Attendez quelques minutes puis réessayez.",
+    "missingDnsGrant": "Le droit d’écriture DNS manque pour une zone de ce plan.",
+    "missingGrant": "Vous ne disposez pas du droit nécessaire.",
+    "forbidden": "Bloqué par une politique de refus."
   },
   "protect": {
     "title": "Protéger ce Levelrail",
@@ -427,7 +430,8 @@
       "levelrail": "Levelrail",
       "copy": "Copier",
       "done": "Terminé"
-    }
+    },
+    "criticalNote": "Ce plan redirige un enregistrement existant, l’application demande donc une nouvelle confirmation."
   },
   "activity": {
     "area": "Zone",
