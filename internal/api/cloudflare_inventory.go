@@ -405,7 +405,9 @@ func (rt *Router) revertCloudflareDrift(w http.ResponseWriter, r *http.Request, 
 			return
 		}
 	}
-	// A step-up gate for critical plans slots in here, before apply (rt.requireCloudflareStepUp).
+	if !dryRun && !rt.requireHubStepUp(w, r, hubProviderCloudflare, plan.Critical, plan.Reason) {
+		return
+	}
 	apply := func(ctx context.Context) (any, error) {
 		return nil, rt.applyCloudflareDNSRevert(ctx, it, zoneName, want)
 	}

@@ -234,6 +234,9 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 	if rev := ifMatchFrom(ctx); rev != "" {
 		req.Header.Set("If-Match", `"`+rev+`"`)
 	}
+	if otp := stepUpOTPFrom(ctx); otp != "" {
+		req.Header.Set(StepUpOTPHeader, otp)
+	}
 	if c.token != "" {
 		req.Header.Set(headerAuthorization, bearerPrefix+c.token)
 	}

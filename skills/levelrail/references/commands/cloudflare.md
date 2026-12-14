@@ -30,7 +30,7 @@ Usage:
   levelrail-cli cloudflare sync [--kinds zones,dns_records,tunnels]   refresh the cached inventory now
   levelrail-cli cloudflare inventory [--kind K --zone Z --managed-by levelrail|external --drift open|changed|deleted --json]
   levelrail-cli cloudflare drift list                                 objects changed or removed at Cloudflare
-  levelrail-cli cloudflare drift adopt|ignore|revert <kind> <id> [--dry-run]
+  levelrail-cli cloudflare drift adopt|ignore|revert <kind> <id> [--dry-run] [--otp <code>]
 ```
 
 ## levelrail-cli cloudflare zones
@@ -44,6 +44,6 @@ Usage:
   levelrail-cli cloudflare zones set <zone> [flags]        change zone settings and print the diff
 
 Flags for set: --ssl off|flexible|full|strict, --always-https on|off, --min-tls 1.0|1.1|1.2|1.3,
---development-mode on|off, --cache-level aggressive|basic|simplified, --dry-run (print the diff, change nothing).
+--development-mode on|off, --cache-level aggressive|basic|simplified, --dry-run (print the diff, change nothing), --otp <code> (authenticator code to apply a critical change).
 ```
 

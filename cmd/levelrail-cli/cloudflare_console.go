@@ -24,12 +24,12 @@ func cloudflareZonesUsage(prog string) string {
   %[1]s cloudflare zones set <zone> [flags]        change zone settings and print the diff
 
 Flags for set: --ssl off|flexible|full|strict, --always-https on|off, --min-tls 1.0|1.1|1.2|1.3,
---development-mode on|off, --cache-level aggressive|basic|simplified, --dry-run (print the diff, change nothing).
+--development-mode on|off, --cache-level aggressive|basic|simplified, --dry-run (print the diff, change nothing), --otp <code> (authenticator code to apply a critical change).
 `, prog)
 }
 
 func cloudflareZonesCommands() map[string]apiCmd {
-	var ssl, https, minTLS, dev, cache string
+	var ssl, https, minTLS, dev, cache, otp string
 	var dry bool
 	return map[string]apiCmd{
 		"list": {label: "cloudflare zones list", usage: cloudflareZonesUsage,
@@ -50,6 +50,7 @@ func cloudflareZonesCommands() map[string]apiCmd {
 				fs.StringVar(&dev, "development-mode", "", "development mode: on or off")
 				fs.StringVar(&cache, "cache-level", "", "cache level: aggressive, basic or simplified")
 				fs.BoolVar(&dry, "dry-run", false, "print the diff without changing anything")
+				fs.StringVar(&otp, "otp", "", "authenticator code, needed to apply a critical change such as the ssl mode")
 			},
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 				p := apiclient.CloudflareZoneSettingsPatch{DryRun: dry}
@@ -65,7 +66,8 @@ func cloudflareZonesCommands() map[string]apiCmd {
 				if p.SSL == nil && p.AlwaysUseHTTPS == nil && p.MinTLSVersion == nil && p.DevelopmentMode == nil && p.CacheLevel == nil {
 					return nil, nil, errors.New("give at least one setting flag, for example --ssl strict")
 				}
-				out, err := c.PatchCloudflareZoneSettings(ctx, pos[0], p)
+				out, err := c.PatchCloudflareZoneSettings(apiclient.WithStepUpOTP(ctx, otp), pos[0], p)
+				err = stepUpHint(err)
 				return out, func(w io.Writer) { printCloudflareOutcome(w, out) }, err
 			}},
 	}
@@ -97,4 +99,13 @@ func printCloudflareOutcome(w io.Writer, o apiclient.CloudflareOutcome) {
 	for _, d := range o.Plan.Diff {
 		_, _ = fmt.Fprintf(w, "  %s: %s -> %s\n", d.Field, strings.TrimSpace(fmt.Sprint(d.Before)), strings.TrimSpace(fmt.Sprint(d.After)))
 	}
+}
+
+// stepUpHint tells a caller who hit the step-up gate how to pass it.
+func stepUpHint(err error) error {
+	var apiErr *apiclient.APIError
+	if errors.As(err, &apiErr) && apiErr.Code == apiclient.StepUpRequiredCode {
+		return fmt.Errorf("%w (this change is critical: rerun with --otp <authenticator code>)", err)
+	}
+	return err
 }

@@ -92,6 +92,9 @@ func (rt *Router) handleGetCloudflareZone(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, z)
 }
 
+// hubProviderCloudflare scopes hub step-up grants for Cloudflare writes.
+const hubProviderCloudflare = "cloudflare"
+
 type cloudflareZoneSettingsRequest struct {
 	cloudflarehub.ZoneSettingsPatch
 	DryRun bool `json:"dry_run"`
@@ -111,8 +114,11 @@ func (rt *Router) handlePatchCloudflareZoneSettings(w http.ResponseWriter, r *ht
 		rt.cloudflareConsoleError(w, "api: plan cloudflare zone settings", err)
 		return
 	}
-	// A step-up gate for critical plans slots in here, before apply.
-	out, err := c.ApplyZoneSettings(r.Context(), plan, wantsDryRun(r, req.DryRun))
+	dryRun := wantsDryRun(r, req.DryRun)
+	if !dryRun && !rt.requireHubStepUp(w, r, hubProviderCloudflare, plan.Critical, plan.Reason) {
+		return
+	}
+	out, err := c.ApplyZoneSettings(r.Context(), plan, dryRun)
 	if err != nil {
 		rt.cloudflareConsoleError(w, "api: patch cloudflare zone settings", err)
 		return

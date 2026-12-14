@@ -18,7 +18,7 @@ func cloudflareInventoryUsage(prog string) string {
   %[1]s cloudflare sync [--kinds zones,dns_records,tunnels]   refresh the cached inventory now
   %[1]s cloudflare inventory [--kind K --zone Z --managed-by levelrail|external --drift open|changed|deleted --json]
   %[1]s cloudflare drift list                                 objects changed or removed at Cloudflare
-  %[1]s cloudflare drift adopt|ignore|revert <kind> <id> [--dry-run]
+  %[1]s cloudflare drift adopt|ignore|revert <kind> <id> [--dry-run] [--otp <code>]
 `, prog)
 }
 
@@ -37,10 +37,15 @@ func runCloudflareDrift(prog string, args []string, stdout, stderr io.Writer, lo
 		}}}
 	for _, action := range []string{"adopt", "ignore", "revert"} {
 		var dry bool
+		var otp string
 		cmds[action] = apiCmd{label: "cloudflare drift " + action, usage: cloudflareInventoryUsage, args: 2,
-			setup: func(fs *flag.FlagSet) { fs.BoolVar(&dry, "dry-run", false, "print what would happen, change nothing") },
+			setup: func(fs *flag.FlagSet) {
+				fs.BoolVar(&dry, "dry-run", false, "print what would happen, change nothing")
+				fs.StringVar(&otp, "otp", "", "authenticator code, needed to revert a critical record such as an apex record")
+			},
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
-				out, err := c.ResolveCloudflareDrift(ctx, pos[0], pos[1], action, dry)
+				out, err := c.ResolveCloudflareDrift(apiclient.WithStepUpOTP(ctx, otp), pos[0], pos[1], action, dry)
+				err = stepUpHint(err)
 				return out, func(w io.Writer) { _, _ = fmt.Fprintln(w, string(out)) }, err
 			}}
 	}

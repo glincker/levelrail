@@ -67,7 +67,7 @@ type stepUpResponse struct {
 // useless without the resource-gated reveal route.
 func validStepUpScope(w http.ResponseWriter, action, app string) bool {
 	if !validStepUpActions[action] || app == "" || len(app) > maxStepUpAppLen {
-		writeError(w, http.StatusBadRequest, "action must be reveal, export or manage, and app is required")
+		writeError(w, http.StatusBadRequest, "action must be reveal, export, manage or hub_critical, and app is required")
 		return false
 	}
 	return true
