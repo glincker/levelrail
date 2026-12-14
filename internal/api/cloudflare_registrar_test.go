@@ -26,6 +26,8 @@ func registrarSetup(t *testing.T, empty bool) (*atomic.Int32, *Router, *http.Coo
 				return
 			}
 			ok(`[{"name":"example.com","expires_at":"2027-05-01T00:00:00Z","auto_renew":true,"locked":true,"privacy":true}]`)
+		case r.Method == http.MethodGet && r.URL.Path == "/accounts/acc1/registrar/domains/example.com":
+			ok(`{"name":"example.com","expires_at":"2027-05-01T00:00:00Z","auto_renew":true,"locked":true,"privacy":true}`)
 		case r.Method == http.MethodGet && r.URL.Path == "/zones":
 			ok(`[{"id":"` + tokensZoneID + `","name":"example.com"}]`)
 		case r.Method == http.MethodPut && r.URL.Path == "/accounts/acc1/registrar/domains/example.com":

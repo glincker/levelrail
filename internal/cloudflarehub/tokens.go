@@ -30,6 +30,9 @@ var ErrHubTokenInUse = errors.New("this is the token Levelrail uses for Cloudfla
 // ErrInvalidResource means a resource is neither "account" nor "zone/<id>", or no permission group fits it.
 var ErrInvalidResource = errors.New("invalid resource")
 
+// ErrForbiddenGroup means the group manages API tokens, which a minted token must never hold.
+var ErrForbiddenGroup = errors.New("token management groups cannot be minted")
+
 // ErrInvalidPermissionGroup means a name is not in Cloudflare's permission group list.
 var ErrInvalidPermissionGroup = errors.New("unknown permission group")
 
@@ -234,6 +237,9 @@ func ResolveGroups(want []string, all []PermissionGroup) ([]PermissionGroup, err
 		g, ok := byKey[strings.TrimSpace(w)]
 		if !ok {
 			return nil, ErrInvalidPermissionGroup
+		}
+		if strings.Contains(strings.ToLower(g.Name), "api tokens") {
+			return nil, ErrForbiddenGroup
 		}
 		if !seen[g.ID] {
 			seen[g.ID] = true

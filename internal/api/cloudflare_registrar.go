@@ -95,30 +95,41 @@ func (rt *Router) handleUpdateCloudflareRegistrar(w http.ResponseWriter, r *http
 		writeCloudflareError(w, http.StatusBadRequest, "invalid_request", "set auto_renew or locked")
 		return
 	}
-	critical := (req.AutoRenew != nil && !*req.AutoRenew) || (req.Locked != nil && !*req.Locked)
+	reg, _, ok := rt.cloudflareRegistrarClient(w, r)
+	if !ok {
+		return
+	}
+	cur, err := reg.Get(r.Context(), name)
+	if err != nil {
+		if errors.Is(err, cloudflarehub.ErrNotFound) {
+			writeCloudflareError(w, http.StatusNotFound, "domain_not_found", "no such domain on this account")
+			return
+		}
+		rt.workersError(w, "api: cloudflare registrar: read", err)
+		return
+	}
+	// The merged state is sent whole so a request that sets one field never changes the other.
+	autoRenew, locked := cur.AutoRenew, cur.Locked
+	if req.AutoRenew != nil {
+		autoRenew = *req.AutoRenew
+	}
+	if req.Locked != nil {
+		locked = *req.Locked
+	}
+	critical := (cur.AutoRenew && !autoRenew) || (cur.Locked && !locked)
 	reason := ""
 	if critical {
 		reason = cloudflareRegistrarReason
 	}
 	if wantsDryRun(r, req.DryRun) {
-		plan := map[string]any{"domain": name}
-		if req.AutoRenew != nil {
-			plan["auto_renew"] = *req.AutoRenew
-		}
-		if req.Locked != nil {
-			plan["locked"] = *req.Locked
-		}
+		plan := map[string]any{"domain": name, "auto_renew": autoRenew, "locked": locked}
 		writeJSON(w, http.StatusOK, cloudflareCachePlanResult{Plan: plan, Critical: critical, StepUp: &cloudflareDNSStepUp{Required: critical, Reason: reason}})
 		return
 	}
 	if !rt.requireHubStepUp(w, r, hubProviderCloudflare, critical, reason) {
 		return
 	}
-	reg, _, ok := rt.cloudflareRegistrarClient(w, r)
-	if !ok {
-		return
-	}
-	d, err := reg.Update(r.Context(), name, cloudflarehub.RegistrarPatch{AutoRenew: req.AutoRenew, Locked: req.Locked})
+	d, err := reg.Update(r.Context(), name, cloudflarehub.RegistrarPatch{AutoRenew: &autoRenew, Locked: &locked})
 	detail := map[string]any{"domain": name}
 	if req.AutoRenew != nil {
 		detail["auto_renew"] = *req.AutoRenew

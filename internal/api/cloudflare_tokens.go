@@ -2,7 +2,9 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"regexp"
 	"strings"
@@ -10,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 const (
@@ -216,12 +219,33 @@ func (rt *Router) handleMintCloudflareToken(w http.ResponseWriter, r *http.Reque
 		writeCloudflareError(w, http.StatusConflict, "account_unknown", "the Cloudflare account id is unknown, recheck the token")
 		return
 	}
+	if len(zones) > 0 {
+		known, zerr := t.C.ZoneIDs(r.Context())
+		if zerr != nil {
+			rt.tokenError(w, "api: cloudflare tokens: zones", zerr)
+			return
+		}
+		have := make(map[string]bool, len(known))
+		for _, id := range known {
+			have[id] = true
+		}
+		for _, z := range zones {
+			if !have[z] {
+				writeCloudflareError(w, http.StatusBadRequest, "invalid_resource", "a zone is not in the hub account")
+				return
+			}
+		}
+	}
 	all, err := t.PermissionGroups(r.Context())
 	if err != nil {
 		rt.tokenError(w, "api: cloudflare tokens: permission groups", err)
 		return
 	}
 	groups, err := cloudflarehub.ResolveGroups(req.PermissionGroups, all)
+	if errors.Is(err, cloudflarehub.ErrForbiddenGroup) {
+		writeCloudflareError(w, http.StatusBadRequest, "forbidden_group", "token management groups cannot be minted")
+		return
+	}
 	if err != nil {
 		writeCloudflareError(w, http.StatusBadRequest, "invalid_permission_group", "a permission group is not in Cloudflare's list")
 		return
@@ -243,11 +267,12 @@ func (rt *Router) handleMintCloudflareToken(w http.ResponseWriter, r *http.Reque
 			writeCloudflareError(w, http.StatusBadRequest, "invalid_resource", "the permission groups do not fit the resources")
 			return
 		}
+		rt.auditCloudflareToken(r, "cloudflare.token.mint", map[string]any{"name": full, "resources": plan.Resources, "failed": true}, http.StatusBadGateway)
 		rt.tokenError(w, "api: cloudflare tokens: mint", err)
 		return
 	}
 	// The row names the token, never its value.
-	rt.auditCloud(r, "cloudflare.token.mint", map[string]any{"id": minted.ID, "name": full, "resources": plan.Resources})
+	rt.auditCloudflareToken(r, "cloudflare.token.mint", map[string]any{"id": minted.ID, "name": full, "resources": plan.Resources}, http.StatusCreated)
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusCreated, map[string]any{"token": map[string]string{"id": minted.ID, "value": minted.Value}})
 }
@@ -275,9 +300,32 @@ func (rt *Router) handleRevokeCloudflareToken(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if err := t.Revoke(r.Context(), id); err != nil {
+		rt.auditCloudflareToken(r, "cloudflare.token.revoke", map[string]any{"id": id, "failed": true}, http.StatusBadGateway)
 		rt.tokenError(w, "api: cloudflare tokens: revoke", err)
 		return
 	}
-	rt.auditCloud(r, "cloudflare.token.revoke", map[string]any{"id": id})
+	rt.auditCloudflareToken(r, "cloudflare.token.revoke", map[string]any{"id": id}, http.StatusOK)
 	writeJSON(w, http.StatusOK, map[string]any{"revoked": true, "id": id})
+}
+
+// auditCloudflareToken records the real status and the root ability; details never hold a token value.
+func (rt *Router) auditCloudflareToken(r *http.Request, action string, detail map[string]any, status int) {
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		return
+	}
+	raw, _ := json.Marshal(detail)
+	entry := store.AuditEntry{ID: id, ActorType: auditActorSystem, Ability: AbilityRoot, Method: r.Method, Path: r.URL.Path, StatusCode: status,
+		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),
+		Action: action, Detail: string(raw)}
+	if pt, pid, _, perr := rt.callerPrincipal(r); perr == nil {
+		entry.ActorType, entry.ActorID = "session", pid
+		if pt == store.PrincipalTypeToken {
+			entry.ActorType = "token"
+		}
+		entry.ActorName = rt.auditActorName(r.Context(), entry.ActorType, pid, pid)
+	}
+	if err := rt.auditLog.SaveAuditEntry(r.Context(), entry); err != nil {
+		rt.logger.Warn("api: save cloudflare token audit entry failed", slog.String("action", action))
+	}
 }

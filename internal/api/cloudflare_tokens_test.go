@@ -36,8 +36,10 @@ func (f *tokensFake) install(t *testing.T) {
 		switch {
 		case r.Method == http.MethodGet && p == "/user/tokens/verify":
 			ok(`{"id":"` + tokensHubID + `","status":"active"}`)
+		case r.Method == http.MethodGet && p == "/zones":
+			ok(`[{"id":"` + tokensZoneID + `","name":"example.com"}]`)
 		case r.Method == http.MethodGet && p == "/user/tokens/permission_groups":
-			ok(`[{"id":"pg-zone","name":"Zone Read","scopes":["com.cloudflare.api.account.zone"]},{"id":"pg-acct","name":"Account Settings Read","scopes":["com.cloudflare.api.account"]}]`)
+			ok(`[{"id":"pg-tok","name":"API Tokens Write","scopes":["com.cloudflare.api.account"]},{"id":"pg-zone","name":"Zone Read","scopes":["com.cloudflare.api.account.zone"]},{"id":"pg-acct","name":"Account Settings Read","scopes":["com.cloudflare.api.account"]}]`)
 		case r.Method == http.MethodGet && p == "/user/tokens/"+tokensHubID:
 			ok(`{"id":"` + tokensHubID + `","name":"hub","status":"active","policies":[{"effect":"allow","permission_groups":[{"id":"pg-zone","name":"Zone Read"}],"resources":{"com.cloudflare.api.account.acc1":"*"}}]}`)
 		case r.Method == http.MethodGet && p == "/user/tokens":
@@ -154,6 +156,8 @@ func TestCloudflareTokenInvalidInputsAreRefused(t *testing.T) {
 		"none":     {`{"name":"a","permission_groups":["Zone Read"],"resources":[],"dry_run":true}`, "invalid_resource"},
 		"ttl":      {`{"name":"a","permission_groups":["Zone Read"],"resources":["account"],"ttl_days":100000,"dry_run":true}`, "invalid_ttl"},
 		"group":    {`{"name":"a","permission_groups":["Nope"],"resources":["account"],"dry_run":true}`, "invalid_permission_group"},
+		"tokgroup": {`{"name":"a","permission_groups":["API Tokens Write"],"resources":["account"],"dry_run":true}`, "forbidden_group"},
+		"unkzone":  {`{"name":"a","permission_groups":["Zone Read"],"resources":["zone/ffffffffffffffffffffffffffffffff"],"dry_run":true}`, "invalid_resource"},
 		"noname":   {`{"name":" ","permission_groups":["Zone Read"],"resources":["account"],"dry_run":true}`, "invalid_name"},
 		"mismatch": {`{"name":"a","permission_groups":["Account Settings Read"],"resources":["zone/` + tokensZoneID + `"]}`, "invalid_resource"},
 	}
