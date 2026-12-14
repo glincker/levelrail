@@ -461,6 +461,7 @@
     "to": "Hasta",
     "rangeInvalid": "El inicio debe ser anterior al fin.",
     "truncated": "La exportación se cortó en el límite de filas. Acota los filtros para ver el resto.",
+    "truncatedScan": "La búsqueda se detuvo antes de terminar. Acota los filtros para exportar el resto.",
     "loadMore": "Cargar más",
     "loadError": "No se pudo cargar la actividad",
     "emptyTitle": "Aún no hay actividad",

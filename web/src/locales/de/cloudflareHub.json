@@ -461,6 +461,7 @@
     "to": "Bis",
     "rangeInvalid": "Der Beginn muss vor dem Ende liegen.",
     "truncated": "Der Export wurde am Zeilenlimit abgeschnitten. Grenze die Filter ein, um den Rest zu sehen.",
+    "truncatedScan": "Die Suche wurde vorzeitig beendet. Grenze die Filter ein, um den Rest zu exportieren.",
     "loadMore": "Mehr laden",
     "loadError": "Aktivität konnte nicht geladen werden",
     "emptyTitle": "Noch keine Aktivität",

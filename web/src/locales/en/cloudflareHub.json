@@ -461,6 +461,7 @@
     "to": "To",
     "rangeInvalid": "The start must be before the end.",
     "truncated": "Export was cut at the row limit. Narrow the filters for the rest.",
+    "truncatedScan": "The search stopped early before it finished. Narrow the filters to export the rest.",
     "loadMore": "Load more",
     "loadError": "Could not load activity",
     "emptyTitle": "No activity yet",

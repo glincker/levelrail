@@ -461,6 +461,7 @@
     "to": "结束",
     "rangeInvalid": "开始时间必须早于结束时间。",
     "truncated": "导出在行数上限处被截断。缩小筛选范围以查看其余内容。",
+    "truncatedScan": "搜索提前停止。缩小筛选范围以导出其余内容。",
     "loadMore": "加载更多",
     "loadError": "无法加载活动",
     "emptyTitle": "暂无活动",

@@ -23,21 +23,37 @@ describe('normalizeActivityItem', () => {
 
 describe('export truncation', () => {
   afterEach(() => vi.unstubAllGlobals())
-  const run = async (headers: Record<string, string>) => {
+  const run = async (body: string, format: 'csv' | 'ndjson') => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() =>
-        Promise.resolve(new Response('a,b', { status: 200, headers })),
-      ),
+      vi.fn(() => Promise.resolve(new Response(body, { status: 200 }))),
     )
-    return exportActivity({ areas: [], actor: '' }, 'csv')
+    return exportActivity({ areas: [], actor: '' }, format)
   }
 
-  it('is truncated only when the flag is present', async () => {
-    expect((await run({ 'X-Levelrail-Truncated': 'true' })).truncated).toBe(
-      true,
+  it.each(['row_cap', 'scan_cap'] as const)('reads %s in ndjson', async (r) => {
+    const out = await run(
+      `{"id":"a"}\n{"truncated":true,"reason":"${r}"}\n`,
+      'ndjson',
     )
-    expect((await run({})).truncated).toBe(false)
+    expect(out.reason).toBe(r)
+    expect(out.truncated).toBe(true)
+    expect(await out.blob.text()).toContain('"truncated":true')
+  })
+
+  it.each(['row_cap', 'scan_cap'] as const)('reads %s in csv', async (r) => {
+    const out = await run(`id,action\na,dns\n"# truncated",${r}\n`, 'csv')
+    expect(out.reason).toBe(r)
+  })
+
+  it('is not truncated without a marker', async () => {
+    expect((await run('{"id":"a"}\n', 'ndjson')).truncated).toBe(false)
+    expect((await run('id,action\na,dns\n', 'csv')).truncated).toBe(false)
+  })
+
+  it('ignores a quoted data cell that only looks like the marker', async () => {
+    const out = await run('id,action\n"\'# truncated",row_cap\n', 'csv')
+    expect(out.truncated).toBe(false)
   })
 })
 

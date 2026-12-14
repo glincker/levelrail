@@ -196,20 +196,51 @@ export function useActivityDetail(id: string) {
   })
 }
 
-// The server flags a cut export in the X-Levelrail-Truncated trailer. fetch cannot read
-// trailers in most browsers, so a missing value means not truncated (a proxy may fold it into headers).
+export type TruncateReason = 'row_cap' | 'scan_cap'
+
+function asReason(v: unknown): TruncateReason | null {
+  return v === 'row_cap' || v === 'scan_cap' ? v : null
+}
+
+// Only the final non-empty row can be the marker. CSV data cells that start with the
+// marker text arrive with a leading quote character, so they never match exactly.
+export function findTruncation(
+  text: string,
+  format: ExportFormat,
+): TruncateReason | null {
+  const lines = text.split('\n')
+  let i = lines.length - 1
+  while (i >= 0 && (lines[i] ?? '').trim() === '') i--
+  if (i < 0) return null
+  const last = (lines[i] ?? '').replace(/\r$/, '')
+  if (format === 'ndjson') {
+    try {
+      const row = JSON.parse(last) as { truncated?: unknown; reason?: unknown }
+      return row.truncated === true ? asReason(row.reason) : null
+    } catch {
+      return null
+    }
+  }
+  const m = /^(?:"# truncated"|# truncated),(row_cap|scan_cap)$/.exec(last)
+  return m ? asReason(m[1]) : null
+}
+
 export async function exportActivity(
   f: ActivityFilter,
   format: ExportFormat,
-): Promise<{ blob: Blob; truncated: boolean }> {
+): Promise<{
+  blob: Blob
+  truncated: boolean
+  reason: TruncateReason | null
+}> {
   const p = activityParams(f)
   p.set('format', format)
   const res = await fetch(`${BASE}/export?${p}`)
   if (!res.ok) return fail(res, 'export activity')
-  return {
-    blob: await res.blob(),
-    truncated: res.headers.get('X-Levelrail-Truncated') === 'true',
-  }
+  const blob = await res.blob()
+  // The marker row stays in the saved file, it is part of the export.
+  const reason = findTruncation(await blob.text(), format)
+  return { blob, truncated: reason !== null, reason }
 }
 
 export interface SavedFilterQuery {

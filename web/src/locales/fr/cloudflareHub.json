@@ -461,6 +461,7 @@
     "to": "Au",
     "rangeInvalid": "Le début doit précéder la fin.",
     "truncated": "L'export a été coupé à la limite de lignes. Affine les filtres pour voir le reste.",
+    "truncatedScan": "La recherche s'est arrêtée avant la fin. Affine les filtres pour exporter le reste.",
     "loadMore": "Charger plus",
     "loadError": "Impossible de charger l'activité",
     "emptyTitle": "Aucune activité",

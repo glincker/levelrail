@@ -150,15 +150,22 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
     if (rangeInvalid) return
     setExporting(true)
     exportActivity(filter, format)
-      .then(({ blob, truncated }) => {
+      .then(({ blob, reason }) => {
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
         a.download = `cloudflare-activity.${format}`
         a.click()
         URL.revokeObjectURL(url)
-        if (truncated)
-          toast.add({ type: 'warning', title: t('activity.truncated') })
+        if (reason)
+          toast.add({
+            type: 'warning',
+            title: t(
+              reason === 'scan_cap'
+                ? 'activity.truncatedScan'
+                : 'activity.truncated',
+            ),
+          })
       })
       .catch((e: Error) => toast.add({ type: 'error', title: e.message }))
       .finally(() => setExporting(false))
