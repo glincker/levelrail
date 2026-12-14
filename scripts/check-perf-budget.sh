@@ -23,11 +23,16 @@ check() {
 	fi
 }
 
+# Bytes the binary embeds, not disk blocks: du rounds thousands of small chunks up
+# to whole blocks. Summing per-file lines also survives find splitting into batches.
+dist_bytes() { # [name pattern]
+	find web/dist -type f -name "${1:-*}" -exec wc -c {} + 2>/dev/null | awk '$2 != "total" { t += $1 } END { print t + 0 }'
+}
+
 if [ -d web/dist ]; then
-	check web_dist_mb "$(du -sk web/dist | awk '{ printf "%.1f", $1 / 1024 }')"
+	check web_dist_mb "$(dist_bytes | awk '{ printf "%.1f", $1 / 1048576 }')"
 	for ext in js css svg; do
-		kb="$(find web/dist -type f -name "*.$ext" -exec wc -c {} + 2>/dev/null | awk '$2 == "total" { t = $1 } END { printf "%.0f", t / 1024 }')"
-		check "embedded_${ext}_kb" "${kb:-0}"
+		check "embedded_${ext}_kb" "$(dist_bytes "*.$ext" | awk '{ printf "%.0f", $1 / 1024 }')"
 	done
 fi
 

@@ -37,5 +37,13 @@ expect "registry/templates/stash/manifest.compose.yaml" "codegen" "clitree local
 expect "scripts/gen-template-gallery/main.go" "codegen" "clitree locales"
 expect "README.txt" "dashes" "docs codegen fanin execgate clitree"
 
+# perfbudget sums file bytes: 300 files of 100 bytes are 0.03 MB, but du would count 300 blocks.
+pb="$(mktemp -d)"
+mkdir -p "$pb/scripts" "$pb/web/dist" && cp scripts/check-perf-budget.sh "$pb/scripts/" && git -C "$pb" init -q
+printf 'web_dist_mb 0.1\n' >"$pb/scripts/perf-budget.txt"
+for i in $(seq 300); do head -c 100 /dev/zero >"$pb/web/dist/$i.js"; done
+(cd "$pb" && bash scripts/check-perf-budget.sh >/dev/null) || { echo "FAIL: perfbudget measures disk blocks, not bytes"; fail=1; }
+rm -rf "$pb"
+
 [ "$fail" -eq 0 ] && echo "preflight_test: ok"
 exit "$fail"
