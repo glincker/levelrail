@@ -1302,5 +1302,19 @@
       "strict": "Estricto"
     }
   },
-  "groupsLabel": "Áreas de Cloudflare"
+  "groupsLabel": "Áreas de Cloudflare",
+  "zonePicker": {
+    "label": "Zonas",
+    "search": "Buscar zonas",
+    "count_one": "{{count}} zona",
+    "count_many": "{{count}} zonas",
+    "count_other": "{{count}} zonas",
+    "all": "Todas las zonas",
+    "noMatch": "Ninguna zona coincide",
+    "status": {
+      "active": "Activa",
+      "pending": "Pendiente",
+      "inactive": "Inactiva"
+    }
+  }
 }

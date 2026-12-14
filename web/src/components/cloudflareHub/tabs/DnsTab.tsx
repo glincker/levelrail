@@ -10,7 +10,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
-import { NativeSelect } from '@/components/ui/native-select'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
@@ -23,6 +22,8 @@ import {
   type DnsRecord,
 } from '../../../queries/cloudflareDnsEditor'
 import { useCloudflareZones } from '../../../queries/cloudflareZones'
+import { ZonePicker, ZonePickerLayout } from '../zonePicker/ZonePicker'
+import { useZoneSelection } from '../zonePicker/useZoneSelection'
 import { DeleteSheet } from '../dns/DeleteSheet'
 import { ImportSheet } from '../dns/ImportSheet'
 import { RecordSheet } from '../dns/RecordSheet'
@@ -38,14 +39,6 @@ type Modal =
   | { kind: 'record'; record?: DnsRecord }
   | { kind: 'delete'; record: DnsRecord }
   | { kind: 'import' }
-
-function readZone(): string {
-  try {
-    return window.localStorage.getItem(ZONE_KEY) ?? ''
-  } catch {
-    return ''
-  }
-}
 
 function download(text: string, name: string, mime: string) {
   const url = URL.createObjectURL(new Blob([text], { type: mime }))
@@ -270,7 +263,12 @@ function Records({
 export default function DnsTab({ canWrite, focus }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
   const zones = useCloudflareZones(true)
-  const [picked, setPicked] = useState(readZone)
+  const [picked, pick] = useZoneSelection({
+    tab: 'dns',
+    zoneIds: zones.data?.zones.map((z) => z.id) ?? [],
+    focusZone: focus?.zone,
+    storageKey: ZONE_KEY,
+  })
   if (zones.isPending) return <TableSkeleton columnCount={4} />
   if (zones.isError) {
     return (
@@ -283,10 +281,7 @@ export default function DnsTab({ canWrite, focus }: CloudflareTabProps) {
     )
   }
   const list = zones.data.zones
-  const current =
-    list.find((z) => z.id === (focus?.zone || picked)) ??
-    list.find((z) => z.id === picked) ??
-    list[0]
+  const current = list.find((z) => z.id === picked) ?? list[0]
   if (!current) {
     return (
       <EmptyState
@@ -296,30 +291,10 @@ export default function DnsTab({ canWrite, focus }: CloudflareTabProps) {
       />
     )
   }
-  const pick = (id: string) => {
-    setPicked(id)
-    try {
-      window.localStorage.setItem(ZONE_KEY, id)
-    } catch {
-      // Storage can be blocked; the choice then lasts for this visit only.
-    }
-  }
   return (
-    <div className="grid gap-3">
-      <label className="flex w-fit items-center gap-2 text-xs text-muted-foreground">
-        {t('dnsZone')}
-        <NativeSelect
-          value={current.id}
-          onChange={(e) => pick(e.target.value)}
-          className="font-mono text-sm text-foreground"
-        >
-          {list.map((z) => (
-            <option key={z.id} value={z.id}>
-              {z.name}
-            </option>
-          ))}
-        </NativeSelect>
-      </label>
+    <ZonePickerLayout
+      picker={<ZonePicker zones={list} value={current.id} onChange={pick} />}
+    >
       <Records
         key={current.id}
         zone={current.id}
@@ -328,7 +303,7 @@ export default function DnsTab({ canWrite, focus }: CloudflareTabProps) {
         focusRecord={focus?.record}
         focusQuery={focus?.q}
       />
-    </div>
+    </ZonePickerLayout>
   )
 }
 

@@ -1302,5 +1302,20 @@
       "strict": "Строгий"
     }
   },
-  "groupsLabel": "Разделы Cloudflare"
+  "groupsLabel": "Разделы Cloudflare",
+  "zonePicker": {
+    "label": "Зоны",
+    "search": "Поиск зон",
+    "count_one": "{{count}} зона",
+    "count_few": "{{count}} зоны",
+    "count_many": "{{count}} зон",
+    "count_other": "{{count}} зоны",
+    "all": "Все зоны",
+    "noMatch": "Подходящих зон нет",
+    "status": {
+      "active": "Активна",
+      "pending": "Ожидает",
+      "inactive": "Неактивна"
+    }
+  }
 }

@@ -26,6 +26,7 @@ export interface CloudflareZone {
   plan: string
   nameservers: string[]
   settings: ZoneSettings
+  favicon?: boolean
 }
 
 export interface ZoneSettingsPatch extends ZoneSettings {

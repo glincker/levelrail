@@ -5,7 +5,6 @@ import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { NativeSelect } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { useCloudflareCan } from '../../../queries/cloudflareGrants'
@@ -21,6 +20,8 @@ import {
   type ZoneSecurity,
 } from '../../../queries/cloudflareSecurity'
 import { useCloudflareZones } from '../../../queries/cloudflareZones'
+import { ZonePicker, ZonePickerLayout } from '../zonePicker/ZonePicker'
+import { useZoneSelection } from '../zonePicker/useZoneSelection'
 import { chipClass } from '../r2/r2Model'
 import { SecurityReviewSheet } from '../security/SecurityReviewSheet'
 import {
@@ -303,9 +304,13 @@ function SecurityForm({
 export default function SecurityTab({ canWrite, focus }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
   const zones = useCloudflareZones(true)
-  const [picked, setPicked] = useState('')
   const list = zones.data?.zones ?? []
-  const zone = list.find((z) => z.id === (picked || focus?.zone)) ?? list[0]
+  const [pickedId, pick] = useZoneSelection({
+    tab: 'security',
+    zoneIds: list.map((z) => z.id),
+    focusZone: focus?.zone,
+  })
+  const zone = list.find((z) => z.id === pickedId) ?? list[0]
   const zoneId = zone?.id ?? ''
   const security = useZoneSecurity(zoneId)
   const hasGrant = useCloudflareCan(WRITE, `zone:${zoneId}`)
@@ -337,23 +342,9 @@ export default function SecurityTab({ canWrite, focus }: CloudflareTabProps) {
       />
     )
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor="cf-security-zone" className="text-sm font-medium">
-          {t('security.zone')}
-        </label>
-        <NativeSelect
-          id="cf-security-zone"
-          value={zone.id}
-          onChange={(e) => setPicked(e.target.value)}
-        >
-          {list.map((z) => (
-            <option key={z.id} value={z.id}>
-              {z.name}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
+    <ZonePickerLayout
+      picker={<ZonePicker zones={list} value={zone.id} onChange={pick} />}
+    >
       {security.isPending ? <TableSkeleton columnCount={3} /> : null}
       {security.isError ? (
         isSecurityUnavailable(security.error) ? (
@@ -387,7 +378,7 @@ export default function SecurityTab({ canWrite, focus }: CloudflareTabProps) {
           reason={reason}
         />
       ) : null}
-    </div>
+    </ZonePickerLayout>
   )
 }
 

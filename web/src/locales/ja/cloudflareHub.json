@@ -1302,5 +1302,17 @@
       "strict": "ストリクト"
     }
   },
-  "groupsLabel": "Cloudflare の領域"
+  "groupsLabel": "Cloudflare の領域",
+  "zonePicker": {
+    "label": "ゾーン",
+    "search": "ゾーンを検索",
+    "count_other": "{{count}} 件のゾーン",
+    "all": "すべてのゾーン",
+    "noMatch": "一致するゾーンはありません",
+    "status": {
+      "active": "有効",
+      "pending": "保留中",
+      "inactive": "無効"
+    }
+  }
 }

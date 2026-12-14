@@ -4,7 +4,6 @@ import { GlobeGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { NativeSelect } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { toast } from '@/components/ui/toast'
@@ -21,6 +20,8 @@ import {
 } from '../../../queries/cloudflareCache'
 import { useCloudflareCan } from '../../../queries/cloudflareGrants'
 import { useCloudflareZones } from '../../../queries/cloudflareZones'
+import { ZonePicker, ZonePickerLayout } from '../zonePicker/ZonePicker'
+import { useZoneSelection } from '../zonePicker/useZoneSelection'
 import { cacheErrorMessage, hitRatio, minutesLeft } from '../cache/cacheModel'
 import { PurgeSheet } from '../cache/PurgeSheet'
 import { chipClass } from '../r2/r2Model'
@@ -271,10 +272,14 @@ function Analytics({ zoneId }: Readonly<{ zoneId: string }>) {
 export default function CacheTab({ canWrite, focus }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
   const zones = useCloudflareZones(true)
-  const [picked, setPicked] = useState('')
   const [purging, setPurging] = useState(false)
   const list = zones.data?.zones ?? []
-  const zone = list.find((z) => z.id === (picked || focus?.zone)) ?? list[0]
+  const [pickedId, pick] = useZoneSelection({
+    tab: 'cache',
+    zoneIds: list.map((z) => z.id),
+    focusZone: focus?.zone,
+  })
+  const zone = list.find((z) => z.id === pickedId) ?? list[0]
   const zoneId = zone?.id ?? ''
   const cache = useZoneCache(zoneId)
   const hasGrant = useCloudflareCan(WRITE, `zone:${zoneId}`)
@@ -306,22 +311,10 @@ export default function CacheTab({ canWrite, focus }: CloudflareTabProps) {
       />
     )
   return (
-    <div className="grid gap-4">
+    <ZonePickerLayout
+      picker={<ZonePicker zones={list} value={zone.id} onChange={pick} />}
+    >
       <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor="cf-cache-zone" className="text-sm font-medium">
-          {t('cache.zone')}
-        </label>
-        <NativeSelect
-          id="cf-cache-zone"
-          value={zone.id}
-          onChange={(e) => setPicked(e.target.value)}
-        >
-          {list.map((z) => (
-            <option key={z.id} value={z.id}>
-              {z.name}
-            </option>
-          ))}
-        </NativeSelect>
         <Button
           type="button"
           size="sm"
@@ -384,7 +377,7 @@ export default function CacheTab({ canWrite, focus }: CloudflareTabProps) {
           onClose={() => setPurging(false)}
         />
       ) : null}
-    </div>
+    </ZonePickerLayout>
   )
 }
 

@@ -27,6 +27,7 @@ import {
   ResultChips,
   SavedFilters,
 } from '../activity/ActivityFilters'
+import { ZonePicker, ZonePickerLayout } from '../zonePicker/ZonePicker'
 import { ActivitySheet } from '../activity/ActivitySheet'
 import {
   activityUrlSearch,
@@ -189,7 +190,16 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
   if (isActivityAbsent(q.error)) return null
   const icon = <CheckCheckGlassIcon className="size-6" />
   return (
-    <div className="grid gap-2">
+    <ZonePickerLayout
+      picker={
+        <ZonePicker
+          allowAll
+          zones={zones.data?.zones ?? []}
+          value={view.zone}
+          onChange={(zone) => patch({ zone })}
+        />
+      }
+    >
       <div className="flex flex-wrap items-center gap-2">
         <div
           role="group"
@@ -227,15 +237,6 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
             </Button>
           ))}
         </div>
-        <ChipSelect
-          label={t('activity.filters.zone')}
-          value={view.zone}
-          options={(zones.data?.zones ?? []).map((z) => ({
-            value: z.id,
-            label: z.name,
-          }))}
-          onChange={(zone) => patch({ zone })}
-        />
         <ChipSelect
           label={t('activity.filters.action')}
           value={view.action}
@@ -365,7 +366,7 @@ export default function ActivityTab({ onSelectTab }: CloudflareTabProps) {
           onOpenTab={onSelectTab}
         />
       ) : null}
-    </div>
+    </ZonePickerLayout>
   )
 }
 

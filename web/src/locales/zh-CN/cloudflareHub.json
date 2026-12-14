@@ -1302,5 +1302,17 @@
       "strict": "严格"
     }
   },
-  "groupsLabel": "Cloudflare 分区"
+  "groupsLabel": "Cloudflare 分区",
+  "zonePicker": {
+    "label": "区域",
+    "search": "搜索区域",
+    "count_other": "{{count}} 个区域",
+    "all": "所有区域",
+    "noMatch": "没有匹配的区域",
+    "status": {
+      "active": "活动",
+      "pending": "待处理",
+      "inactive": "未启用"
+    }
+  }
 }
