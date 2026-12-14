@@ -389,7 +389,12 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsNextCache(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "next-image-cache":
 		return runAppsNextImageCache(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "compose-service":
+		return runAppsComposeService(prog, args[1:], stdout, stderr, lookupEnv)
 	case "vitals":
+		if len(args) > 1 && args[1] == "rotate-key" {
+			return runAppsVitalsRotateKey(prog, args[2:], stdout, stderr, lookupEnv)
+		}
 		return runAppsVitals(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "volumes":
 		return runAppsVolumes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above

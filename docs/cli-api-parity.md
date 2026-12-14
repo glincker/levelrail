@@ -2,7 +2,7 @@
 
 # CLI and API parity
 
-418 of 2865 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
+409 of 2865 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
 
 The count is matched by path literals in the CLI sources, so it can over-report routes the CLI builds dynamically. A ratchet test fails when the count grows.
 
@@ -13,20 +13,20 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 | GET | `/api/v1/apps/{name}/badge.svg` | Public |
 | GET | `/api/v1/apps/{name}/bundle` | AbilityRead |
 | GET | `/api/v1/apps/{name}/go-live/stream` | AbilityRead |
-| GET | `/api/v1/apps/{name}/logs/download` | AbilityRead |
 | POST | `/api/v1/apps/{name}/loadbalancer/import` | AbilityWrite |
-| POST | `/api/v1/apps/{name}/vitals/rotate-key` | AbilityDeploy |
 | DELETE | `/api/v1/apps/{name}/pipeline-runs/{id}/status-link` | AbilityDeploy |
 | POST | `/api/v1/apps/{name}/pipeline-runs/{id}/status-link` | AbilityDeploy |
-| GET | `/api/v1/apps/{name}/compose/services/{service}/logs` | AbilityRead |
 | POST | `/api/v1/apps/{name}/compose/services/{service}/restart` | AbilityDeploy |
 | POST | `/api/v1/apps/{name}/compose/services/{service}/start` | AbilityDeploy |
 | POST | `/api/v1/apps/{name}/compose/services/{service}/stop` | AbilityDeploy |
-| DELETE | `/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin` | AbilityWriteSensitive |
-| PUT | `/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin` | AbilityWriteSensitive |
-| GET | `/api/v1/databases/{name}/branch-capabilities` | AbilityReadSensitive |
 | GET | `/api/v1/databases/{name}/key` | AbilityReadSensitive |
-| GET | `/api/v1/databases/{name}/keys` | AbilityReadSensitive |
-| GET | `/api/v1/databases/{name}/restore-preview` | AbilityRead |
-| PUT | `/api/v1/databases/{name}/pending-settings` | AbilityWrite |
 | GET | `/api/v1/databases/{name}/provision/stream` | AbilityRead |
+| POST | `/api/v1/databases/{name}/provision/discard` | AbilityWrite |
+| POST | `/api/v1/databases/{name}/provision/retry` | AbilityWrite |
+| GET | `/api/v1/databases/{name}/tables/{schema}/{table}/rows` | AbilityReadSensitive |
+| GET | `/api/v1/databases/{name}/tables/{schema}/{table}/structure` | AbilityReadSensitive |
+| DELETE | `/api/v1/databases/{name}/access/grants/{policy_id}/{principal_type}/{principal_id}` | AbilityRoot |
+| GET | `/api/v1/domains/standalone/candidates` | AbilityWriteSensitive |
+| POST | `/api/v1/domains/standalone/validate` | AbilityWriteSensitive |
+| GET | `/api/v1/domains/dns/connect/return` | AbilityRoot |
+| GET | `/api/v1/domains/{domain}/diagnose/stream` | AbilityRead |

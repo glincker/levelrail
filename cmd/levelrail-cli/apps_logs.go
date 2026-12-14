@@ -39,7 +39,8 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.StringVar(&helper.Sidecar, "sidecar", "", "read the log of this sidecar instead of the app")
 	fs.IntVar(&helper.Replica, "replica", 0, "which replica a sidecar log is read from, starting at 0")
 	var tail int
-	var follow, noFollow, collapse bool
+	var follow, noFollow, collapse, download bool
+	fs.BoolVar(&download, "download", false, "download the log as plain text via the server export (honours --since, --from, --to, -q and --file)")
 	fs.StringVar(&service, "service", "", "only this service of a multi-service app (reads <app>-<service>)")
 	fs.BoolVar(&collapse, "collapse", false, "fold runs of identical consecutive lines into one entry with a count and first and last time (stored lines are untouched)")
 	fs.BoolVar(&noFollow, "no-follow", false, "print stored entries and exit even on a terminal (a terminal otherwise follows live)")
@@ -78,7 +79,7 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 
 	// A terminal with no search flags wants the live tail; pipes and --json keep the stored-entries output.
-	searching := since != "" || from != "" || to != "" || until != "" || outFile != "" || query != "" || tail != 0 || collapse || of.Query != ""
+	searching := download || since != "" || from != "" || to != "" || until != "" || outFile != "" || query != "" || tail != 0 || collapse || of.Query != ""
 	if !follow && !noFollow && !helperLog && !searching && !jsonOut && of.Format != outputJSON && stdoutIsTerminal(stdout) {
 		follow = true
 	}
@@ -104,6 +105,17 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+
+	if download {
+		data, derr := client.DownloadAppLogs(context.Background(), name, fromTime, toTime, query)
+		if derr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("download logs for app %q: %w", name, derr))
+		}
+		if werr := writeLogDownload(stdout, outFile, data); werr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("write logs: %w", werr))
+		}
+		return exitOK
+	}
 
 	var entries []logEntryResource
 	if helperLog {
@@ -176,6 +188,7 @@ Flags:
   --from string            RFC3339 start of the search window (overrides --since)
   --to string                RFC3339 end of the search window (default: now)
   --until string           alias for --to
+  --download                 download the log as plain text via the server export (honours the time range, -q and --file)
   --file string              write the entries to a new file instead of stdout
   --q string                  full-text search phrase (default: every line in range)
   --tail, -n int         only show the last N entries (client-side)

@@ -93,6 +93,10 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesCopies(prog, rest, stdout, stderr, lookupEnv)
 	case "replica":
 		return runDatabasesReplica(prog, rest, stdout, stderr, lookupEnv)
+	case "restore-preview", "branch-capabilities", "keys":
+		return runDatabasesParity(prog, sub, rest, stdout, stderr, lookupEnv)
+	case "pending-settings":
+		return runDatabasesPendingSettings(prog, rest, stdout, stderr, lookupEnv)
 	case "pooler":
 		return runDatabasesPooler(prog, rest, stdout, stderr, lookupEnv)
 	case "params":
