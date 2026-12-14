@@ -16,7 +16,7 @@ import { isInternalCert } from '../../lib/certStatus'
 import { mergeCertificateCenterRows } from '../../lib/certificateCenter'
 import { certificatesQueryOptions } from '../../queries/certificates'
 import { domainsQueryOptions } from '../../queries/domains'
-import { SourceFilterBar } from '../../components/cloudflareSource/SourceFilterBar'
+import { LazySourceFilterBar } from '../../components/cloudflareSource/lazy'
 import {
   usePendingRefetch,
   useSourceFilter,
@@ -106,7 +106,7 @@ function CertificatesTab() {
           {t('certificatesPage.banner.expiringBody')}
         </Banner>
       ) : null}
-      <SourceFilterBar
+      <LazySourceFilterBar
         connected={connected}
         source={source}
         onChange={setSource}

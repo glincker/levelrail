@@ -10,7 +10,7 @@ export function CloudflareBadge({
   row,
   withHubLink = false,
 }: Readonly<{ row: SourceFields; withHubLink?: boolean }>) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('accessSetup')
   if (!isCloudflareRow(row)) return null
   return (
     <span className="inline-flex items-center gap-1.5">

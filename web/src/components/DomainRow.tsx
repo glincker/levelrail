@@ -87,7 +87,7 @@ import {
   StandaloneTargetCell,
 } from './domains/StandaloneRowParts'
 import { CopyAsCommand } from './CopyAsCommand'
-import { CloudflareBadge } from './cloudflareSource/CloudflareBadge'
+import { LazyCloudflareBadge } from './cloudflareSource/lazy'
 
 const FLAGS: {
   key: keyof Pick<
@@ -496,7 +496,7 @@ export function DomainNameCell({
         {domain.automatic ? (
           <Badge variant="outline">{t('page.row.automatic')}</Badge>
         ) : null}
-        <CloudflareBadge row={domain} withHubLink />
+        <LazyCloudflareBadge row={domain} withHubLink />
         {domain.domain.startsWith('*.') ? (
           <Badge variant="outline" title={t('page.row.wildcardHint')}>
             {t('page.row.wildcard')}

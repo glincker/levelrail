@@ -33,7 +33,7 @@ import { AccessChecks } from './AccessChecks'
 import { ApplyAccessDialog } from './AccessSuggestionBanner'
 import { ReachabilityPill } from './ReachabilityPill'
 import { DnsRecordsTable, ServerAddressDetails } from './ServerAddressCard'
-import { CloudflareReachNote } from '../cloudflareSource/CloudflareReachNote'
+import { LazyCloudflareReachNote } from '../cloudflareSource/lazy'
 
 const ANCHOR = 'access'
 
@@ -207,7 +207,7 @@ function Choices({ setup }: { setup: AccessSetup }) {
             </p>
           ) : null}
           {option.mode === 'domain' || option.mode === 'tunnel' ? (
-            <CloudflareReachNote mode={option.mode} />
+            <LazyCloudflareReachNote mode={option.mode} />
           ) : null}
           {option.mode === 'ip' ? <ServerAddressDetails /> : null}
           <AccessChecks

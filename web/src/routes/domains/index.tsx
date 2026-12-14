@@ -38,7 +38,7 @@ const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
 import { CopyListView } from '../../components/CopyListView'
 import { DomainTools } from '../../components/domainMove/DomainTools'
 import { PageTemplate } from '../../components/shell/PageTemplate'
-import { SourceFilterBar } from '../../components/cloudflareSource/SourceFilterBar'
+import { LazySourceFilterBar } from '../../components/cloudflareSource/lazy'
 import {
   usePendingRefetch,
   useSourceFilter,
@@ -186,7 +186,7 @@ function DomainsPage() {
         />
       }
     >
-      <SourceFilterBar
+      <LazySourceFilterBar
         connected={connected}
         source={source}
         onChange={setSource}

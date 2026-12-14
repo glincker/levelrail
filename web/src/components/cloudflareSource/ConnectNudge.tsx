@@ -7,7 +7,7 @@ import { useCloudflareConnected } from '../../hooks/useCloudflareSource'
 
 // One quiet line on the DNS page until the user dismisses it or connects.
 export function ConnectNudge() {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('accessSetup')
   const connected = useCloudflareConnected()
   const [dismissed, setDismissed] = usePersistedFlag(NUDGE_STORAGE_KEY)
   if (connected || dismissed) return null

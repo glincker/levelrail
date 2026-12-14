@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { SOURCE_FILTERS, type SourceFilter } from '../../lib/cloudflareSource'
 
 export function PendingChip() {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('accessSetup')
   return (
     <Badge variant="muted" role="status">
       {t('cloudflareSource.loading')}
@@ -23,7 +23,7 @@ export function SourceFilterBar({
   onChange: (next: SourceFilter) => void
   pending: boolean
 }>) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('accessSetup')
   if (!connected) return null
   return (
     <div className="flex flex-wrap items-center gap-2">

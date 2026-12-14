@@ -119,5 +119,28 @@
     "confirm": "Применить",
     "pending": "Применение...",
     "changed": "Предложение изменилось. Проверьте новые значения и примените снова."
+  },
+  "cloudflareSource": {
+    "filterLabel": "Источник",
+    "all": "Все",
+    "levelrail": "Levelrail",
+    "cloudflare": "Cloudflare",
+    "badge": "Cloudflare",
+    "badgeTip": "Управляется через ваш токен Cloudflare",
+    "hubLink": "Управляется в хабе Cloudflare",
+    "loading": "Загрузка данных Cloudflare",
+    "nudge": "Подключите Cloudflare, чтобы управлять зонами и записями здесь.",
+    "connect": "Подключить Cloudflare",
+    "dismiss": "Скрыть",
+    "reach": {
+      "zones_one": "Доступна {{count}} зона Cloudflare",
+      "zones_few": "Доступно зоны Cloudflare: {{count}}",
+      "zones_many": "Доступно зон Cloudflare: {{count}}",
+      "zones_other": "Доступно зон Cloudflare: {{count}}",
+      "openDns": "Открыть DNS в хабе",
+      "openTunnels": "Открыть туннели в хабе",
+      "tunnelOk": "Туннель в порядке",
+      "tunnelAttention": "Туннель требует внимания"
+    }
   }
 }

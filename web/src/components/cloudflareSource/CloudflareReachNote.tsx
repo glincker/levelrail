@@ -11,7 +11,7 @@ import { useCloudflareConnected } from '../../hooks/useCloudflareSource'
 export function CloudflareReachNote({
   mode,
 }: Readonly<{ mode: 'domain' | 'tunnel' }>) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('accessSetup')
   const connected = useCloudflareConnected()
   const zones = useCloudflareZones(connected && mode === 'domain')
   const overview = useCloudflareOverview(connected && mode === 'tunnel')

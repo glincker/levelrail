@@ -10,9 +10,9 @@ import { dnsZonesQueryOptions } from '../../queries/dns'
 import type { DnsZone } from '../../types/dns'
 import { DelegationWizard } from './DelegationWizard'
 import { VirtualRows } from './VirtualRows'
-import { CloudflareBadge } from '../cloudflareSource/CloudflareBadge'
+import { LazyCloudflareBadge } from '../cloudflareSource/lazy'
 import { ConnectNudge } from '../cloudflareSource/ConnectNudge'
-import { SourceFilterBar } from '../cloudflareSource/SourceFilterBar'
+import { LazySourceFilterBar } from '../cloudflareSource/lazy'
 import {
   usePendingRefetch,
   useSourceFilter,
@@ -35,7 +35,7 @@ function ZoneRow({ zone }: { zone: DnsZone }) {
         >
           {zone.name}
         </Link>
-        <CloudflareBadge row={zone} withHubLink />
+        <LazyCloudflareBadge row={zone} withHubLink />
       </span>
       <span className="flex gap-1">
         <Badge variant={zone.status === 'active' ? 'success' : 'muted'}>
@@ -108,7 +108,7 @@ export function ZonesPage() {
         }
       />
       <ConnectNudge />
-      <SourceFilterBar
+      <LazySourceFilterBar
         connected={cfConnected}
         source={source}
         onChange={setSource}

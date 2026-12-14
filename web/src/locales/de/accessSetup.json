@@ -117,5 +117,26 @@
     "confirm": "Anwenden",
     "pending": "Wird angewendet...",
     "changed": "Der Vorschlag hat sich geändert. Prüfe die neuen Werte und wende erneut an."
+  },
+  "cloudflareSource": {
+    "filterLabel": "Quelle",
+    "all": "Alle",
+    "levelrail": "Levelrail",
+    "cloudflare": "Cloudflare",
+    "badge": "Cloudflare",
+    "badgeTip": "Über deinen Cloudflare-Token verwaltet",
+    "hubLink": "In Cloudflare-Hub verwaltet",
+    "loading": "Cloudflare-Daten werden geladen",
+    "nudge": "Verbinde Cloudflare, um Zonen und Einträge hier zu verwalten.",
+    "connect": "Cloudflare verbinden",
+    "dismiss": "Schließen",
+    "reach": {
+      "zones_one": "{{count}} Cloudflare-Zone verfügbar",
+      "zones_other": "{{count}} Cloudflare-Zonen verfügbar",
+      "openDns": "DNS im Hub öffnen",
+      "openTunnels": "Tunnel im Hub öffnen",
+      "tunnelOk": "Tunnel gesund",
+      "tunnelAttention": "Tunnel braucht Aufmerksamkeit"
+    }
   }
 }

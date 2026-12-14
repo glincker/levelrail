@@ -1928,26 +1928,5 @@
     "revoke": "Revogar",
     "revokeTitle": "Revogar o link de {{label}}?",
     "revokeConsequence": "Quem estiver usando este link é desconectado na hora."
-  },
-  "cloudflareSource": {
-    "filterLabel": "Origem",
-    "all": "Todos",
-    "levelrail": "Levelrail",
-    "cloudflare": "Cloudflare",
-    "badge": "Cloudflare",
-    "badgeTip": "Gerenciado pelo seu token da Cloudflare",
-    "hubLink": "Gerenciado no hub da Cloudflare",
-    "loading": "Carregando dados da Cloudflare",
-    "nudge": "Conecte a Cloudflare para gerenciar zonas e registros aqui.",
-    "connect": "Conectar Cloudflare",
-    "dismiss": "Dispensar",
-    "reach": {
-      "zones_one": "{{count}} zona da Cloudflare disponível",
-      "zones_other": "{{count}} zonas da Cloudflare disponíveis",
-      "openDns": "Abrir DNS no hub",
-      "openTunnels": "Abrir túneis no hub",
-      "tunnelOk": "Túnel saudável",
-      "tunnelAttention": "O túnel precisa de atenção"
-    }
   }
 }

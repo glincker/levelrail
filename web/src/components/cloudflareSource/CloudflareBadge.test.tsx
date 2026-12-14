@@ -5,7 +5,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import { CloudflareBadge } from './CloudflareBadge'
 import { PendingChip } from './SourceFilterBar'
-import domainsEn from '../../locales/en/domains.json'
+import domainsEn from '../../locales/en/accessSetup.json'
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children?: ReactNode }) => (
@@ -17,9 +17,9 @@ vi.mock('../BrandIcon', () => ({ BrandIcon: () => null }))
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
-  ns: ['domains'],
-  defaultNS: 'domains',
-  resources: { en: { domains: domainsEn } },
+  ns: ['accessSetup'],
+  defaultNS: 'accessSetup',
+  resources: { en: { accessSetup: domainsEn } },
 })
 
 function wrap(node: ReactNode) {

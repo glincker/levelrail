@@ -118,5 +118,26 @@
     "confirm": "Appliquer",
     "pending": "Application...",
     "changed": "La suggestion a changé. Vérifiez les nouvelles valeurs puis appliquez à nouveau."
+  },
+  "cloudflareSource": {
+    "filterLabel": "Source",
+    "all": "Tous",
+    "levelrail": "Levelrail",
+    "cloudflare": "Cloudflare",
+    "badge": "Cloudflare",
+    "badgeTip": "Géré via votre jeton Cloudflare",
+    "hubLink": "Géré dans le hub Cloudflare",
+    "loading": "Chargement des données Cloudflare",
+    "nudge": "Connectez Cloudflare pour gérer zones et enregistrements ici.",
+    "connect": "Connecter Cloudflare",
+    "dismiss": "Ignorer",
+    "reach": {
+      "zones_one": "{{count}} zone Cloudflare disponible",
+      "zones_other": "{{count}} zones Cloudflare disponibles",
+      "openDns": "Ouvrir le DNS dans le hub",
+      "openTunnels": "Ouvrir les tunnels dans le hub",
+      "tunnelOk": "Tunnel sain",
+      "tunnelAttention": "Le tunnel demande de l'attention"
+    }
   }
 }
