@@ -93,7 +93,8 @@
     "access": "Access",
     "workers": "Workers und Pages",
     "cache": "Cache und Analysen",
-    "registrar": "Registrar"
+    "registrar": "Registrar",
+    "security": "Sicherheit"
   },
   "tabsLabel": "Cloudflare-Bereiche",
   "fixPermissions": "Berechtigungen beheben",
@@ -1218,6 +1219,63 @@
       "dns": "DNS",
       "tunnel": "Tunnel",
       "access": "Zugriff"
+    }
+  },
+  "security": {
+    "zone": "Zone",
+    "needsGrant": "Braucht die Berechtigung Edge schreiben",
+    "readOnly": "Nur Lesezugriff",
+    "noAccess": "Du hast keinen Zugriff auf die Sicherheitseinstellungen dieser Zone.",
+    "unavailable": "Sicherheitseinstellungen sind auf diesem Server nicht verfügbar.",
+    "loadError": "Die Sicherheitseinstellungen konnten nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "noZones": "Keine Zonen",
+    "noZonesBody": "Verbinde eine Zone, um ihre Sicherheitseinstellungen zu verwalten.",
+    "on": "An",
+    "off": "Aus",
+    "hstsOn": "An",
+    "hstsEnable": "HSTS",
+    "maxAge": "Maximales Alter",
+    "includeSubdomains": "Subdomains einbeziehen",
+    "preload": "Preload",
+    "preloadWarn": "Preload lässt sich kaum rückgängig machen. Browser erzwingen HTTPS noch lange, auch wenn du es hier ausschaltest.",
+    "staged": "Vorgemerkt",
+    "discard": "Verwerfen",
+    "review": "Änderungen prüfen",
+    "checking": "Prüfe...",
+    "reviewTitle": "Sicherheitsänderungen prüfen",
+    "reviewDesc": "Änderungen für {{zone}} werden erst nach deiner Bestätigung angewendet.",
+    "critical": "Schwächt die Sicherheit",
+    "changes": "Änderungen",
+    "weakens": "Schwächer",
+    "whyDefault": "Das senkt den Schutz für Besucher.",
+    "cancel": "Abbrechen",
+    "apply": "Anwenden",
+    "applied": "Sicherheitseinstellungen aktualisiert",
+    "ageSeconds": "{{value}} s",
+    "tls": "TLS {{version}}",
+    "why": {
+      "ssl": "Besucher könnten die Seite ohne geprüfte sichere Verbindung zum Ursprung erreichen.",
+      "always_https": "Besucher können die Seite per unverschlüsseltem HTTP öffnen.",
+      "min_tls": "Ältere, schwächere TLS-Versionen würden akzeptiert.",
+      "hsts": "Browser würden HTTPS nicht mehr erzwingen oder es kürzer merken."
+    },
+    "age": {
+      "sixMonths": "6 Monate",
+      "oneYear": "1 Jahr",
+      "twoYears": "2 Jahre"
+    },
+    "field": {
+      "ssl": "SSL-Modus",
+      "always_https": "Immer HTTPS verwenden",
+      "min_tls": "Minimale TLS-Version",
+      "hsts": "HSTS"
+    },
+    "ssl": {
+      "off": "Aus",
+      "flexible": "Flexibel",
+      "full": "Voll",
+      "strict": "Strikt"
     }
   }
 }

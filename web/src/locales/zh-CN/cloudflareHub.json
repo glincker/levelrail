@@ -93,7 +93,8 @@
     "access": "Access",
     "workers": "Workers 和 Pages",
     "cache": "缓存与分析",
-    "registrar": "注册商"
+    "registrar": "注册商",
+    "security": "安全"
   },
   "tabsLabel": "Cloudflare 分区",
   "fixPermissions": "修复权限",
@@ -1218,6 +1219,63 @@
       "dns": "DNS",
       "tunnel": "隧道",
       "access": "访问"
+    }
+  },
+  "security": {
+    "zone": "区域",
+    "needsGrant": "需要边缘写入权限",
+    "readOnly": "只读访问",
+    "noAccess": "你没有此区域安全设置的访问权限。",
+    "unavailable": "此服务器不提供安全设置。",
+    "loadError": "无法加载安全设置",
+    "retry": "重试",
+    "noZones": "没有区域",
+    "noZonesBody": "连接一个区域后即可管理其安全设置。",
+    "on": "开",
+    "off": "关",
+    "hstsOn": "开",
+    "hstsEnable": "HSTS",
+    "maxAge": "最长有效期",
+    "includeSubdomains": "包含子域名",
+    "preload": "预加载",
+    "preloadWarn": "预加载很难撤销。即使你在这里关闭，浏览器仍会长期强制使用 HTTPS。",
+    "staged": "已暂存",
+    "discard": "放弃",
+    "review": "查看更改",
+    "checking": "检查中...",
+    "reviewTitle": "查看安全更改",
+    "reviewDesc": "{{zone}} 的更改在你确认前不会生效。",
+    "critical": "会降低安全性",
+    "changes": "更改",
+    "weakens": "降低",
+    "whyDefault": "这会降低对访问者的保护。",
+    "cancel": "取消",
+    "apply": "应用",
+    "applied": "安全设置已更新",
+    "ageSeconds": "{{value}} 秒",
+    "tls": "TLS {{version}}",
+    "why": {
+      "ssl": "访问者可能在没有经过验证的安全源站连接时访问站点。",
+      "always_https": "访问者可以通过未加密的 HTTP 打开站点。",
+      "min_tls": "将接受更旧、更弱的 TLS 版本。",
+      "hsts": "浏览器将不再强制使用 HTTPS，或记住的时间更短。"
+    },
+    "age": {
+      "sixMonths": "6 个月",
+      "oneYear": "1 年",
+      "twoYears": "2 年"
+    },
+    "field": {
+      "ssl": "SSL 模式",
+      "always_https": "始终使用 HTTPS",
+      "min_tls": "最低 TLS",
+      "hsts": "HSTS"
+    },
+    "ssl": {
+      "off": "关",
+      "flexible": "灵活",
+      "full": "完全",
+      "strict": "严格"
     }
   }
 }

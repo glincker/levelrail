@@ -93,7 +93,8 @@
     "access": "Access",
     "workers": "Workers and Pages",
     "cache": "Cache and Analytics",
-    "registrar": "Registrar"
+    "registrar": "Registrar",
+    "security": "Security"
   },
   "tabsLabel": "Cloudflare sections",
   "fixPermissions": "Fix permissions",
@@ -1218,6 +1219,63 @@
       "dns": "DNS",
       "tunnel": "Tunnels",
       "access": "Access"
+    }
+  },
+  "security": {
+    "zone": "Zone",
+    "needsGrant": "Needs the edge write grant",
+    "readOnly": "Read-only access",
+    "noAccess": "You do not have access to this zone's security settings.",
+    "unavailable": "Security settings are not available on this server.",
+    "loadError": "Could not load the security settings",
+    "retry": "Retry",
+    "noZones": "No zones",
+    "noZonesBody": "Connect a zone to manage its security settings.",
+    "on": "On",
+    "off": "Off",
+    "hstsOn": "On",
+    "hstsEnable": "HSTS",
+    "maxAge": "Max age",
+    "includeSubdomains": "Include subdomains",
+    "preload": "Preload",
+    "preloadWarn": "Preload is hard to undo. Browsers keep the site on HTTPS for a long time, even after you turn it off here.",
+    "staged": "Staged",
+    "discard": "Discard",
+    "review": "Review changes",
+    "checking": "Checking...",
+    "reviewTitle": "Review security changes",
+    "reviewDesc": "Changes for {{zone}} are not applied until you confirm.",
+    "critical": "Weakens security",
+    "changes": "Changes",
+    "weakens": "Weakens",
+    "whyDefault": "This lowers the protection for visitors.",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "applied": "Security settings updated",
+    "ageSeconds": "{{value}} s",
+    "tls": "TLS {{version}}",
+    "why": {
+      "ssl": "Visitors could reach the site without a verified secure link to the origin.",
+      "always_https": "Visitors can open the site over plain HTTP.",
+      "min_tls": "Older, weaker TLS versions would be accepted.",
+      "hsts": "Browsers would stop forcing HTTPS, or remember it for less time."
+    },
+    "age": {
+      "sixMonths": "6 months",
+      "oneYear": "1 year",
+      "twoYears": "2 years"
+    },
+    "field": {
+      "ssl": "SSL mode",
+      "always_https": "Always use HTTPS",
+      "min_tls": "Minimum TLS",
+      "hsts": "HSTS"
+    },
+    "ssl": {
+      "off": "Off",
+      "flexible": "Flexible",
+      "full": "Full",
+      "strict": "Strict"
     }
   }
 }

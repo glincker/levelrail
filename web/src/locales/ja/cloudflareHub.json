@@ -93,7 +93,8 @@
     "access": "Access",
     "workers": "Workers と Pages",
     "cache": "キャッシュと分析",
-    "registrar": "レジストラ"
+    "registrar": "レジストラ",
+    "security": "セキュリティ"
   },
   "tabsLabel": "Cloudflare のセクション",
   "fixPermissions": "権限を修正",
@@ -1218,6 +1219,63 @@
       "dns": "DNS",
       "tunnel": "トンネル",
       "access": "アクセス"
+    }
+  },
+  "security": {
+    "zone": "ゾーン",
+    "needsGrant": "エッジ書き込み権限が必要です",
+    "readOnly": "読み取り専用",
+    "noAccess": "このゾーンのセキュリティ設定にアクセスできません。",
+    "unavailable": "このサーバーではセキュリティ設定を利用できません。",
+    "loadError": "セキュリティ設定を読み込めませんでした",
+    "retry": "再試行",
+    "noZones": "ゾーンがありません",
+    "noZonesBody": "ゾーンを接続すると、セキュリティ設定を管理できます。",
+    "on": "オン",
+    "off": "オフ",
+    "hstsOn": "オン",
+    "hstsEnable": "HSTS",
+    "maxAge": "最大有効期間",
+    "includeSubdomains": "サブドメインを含める",
+    "preload": "プリロード",
+    "preloadWarn": "プリロードは元に戻しにくい設定です。ここでオフにしても、ブラウザーは長期間HTTPSを維持します。",
+    "staged": "変更待ち",
+    "discard": "破棄",
+    "review": "変更を確認",
+    "checking": "確認中...",
+    "reviewTitle": "セキュリティ変更の確認",
+    "reviewDesc": "{{zone}} の変更は、確定するまで適用されません。",
+    "critical": "セキュリティが弱まります",
+    "changes": "変更内容",
+    "weakens": "弱まる",
+    "whyDefault": "訪問者の保護が弱まります。",
+    "cancel": "キャンセル",
+    "apply": "適用",
+    "applied": "セキュリティ設定を更新しました",
+    "ageSeconds": "{{value}} 秒",
+    "tls": "TLS {{version}}",
+    "why": {
+      "ssl": "訪問者が、オリジンへの検証済みの安全な接続なしでサイトに到達できる可能性があります。",
+      "always_https": "訪問者が暗号化されていないHTTPでサイトを開けるようになります。",
+      "min_tls": "古く弱いTLSバージョンが受け入れられます。",
+      "hsts": "ブラウザーがHTTPSを強制しなくなるか、記憶する期間が短くなります。"
+    },
+    "age": {
+      "sixMonths": "6か月",
+      "oneYear": "1年",
+      "twoYears": "2年"
+    },
+    "field": {
+      "ssl": "SSLモード",
+      "always_https": "常にHTTPSを使用",
+      "min_tls": "最小TLS",
+      "hsts": "HSTS"
+    },
+    "ssl": {
+      "off": "オフ",
+      "flexible": "フレキシブル",
+      "full": "フル",
+      "strict": "ストリクト"
     }
   }
 }

@@ -93,7 +93,8 @@
     "access": "Access",
     "workers": "Workers e Pages",
     "cache": "Cache e análises",
-    "registrar": "Registrador"
+    "registrar": "Registrador",
+    "security": "Segurança"
   },
   "tabsLabel": "Seções da Cloudflare",
   "fixPermissions": "Corrigir permissões",
@@ -1218,6 +1219,63 @@
       "dns": "DNS",
       "tunnel": "Túneis",
       "access": "Acesso"
+    }
+  },
+  "security": {
+    "zone": "Zona",
+    "needsGrant": "Precisa da permissão de escrita na borda",
+    "readOnly": "Acesso somente leitura",
+    "noAccess": "Você não tem acesso às configurações de segurança desta zona.",
+    "unavailable": "As configurações de segurança não estão disponíveis neste servidor.",
+    "loadError": "Não foi possível carregar as configurações de segurança",
+    "retry": "Tentar de novo",
+    "noZones": "Nenhuma zona",
+    "noZonesBody": "Conecte uma zona para gerenciar suas configurações de segurança.",
+    "on": "Ativado",
+    "off": "Desativado",
+    "hstsOn": "Ativado",
+    "hstsEnable": "HSTS",
+    "maxAge": "Idade máxima",
+    "includeSubdomains": "Incluir subdomínios",
+    "preload": "Preload",
+    "preloadWarn": "O preload é difícil de desfazer. Os navegadores mantêm o site em HTTPS por muito tempo, mesmo após desativar aqui.",
+    "staged": "Pendente",
+    "discard": "Descartar",
+    "review": "Revisar alterações",
+    "checking": "Verificando...",
+    "reviewTitle": "Revisar alterações de segurança",
+    "reviewDesc": "As alterações de {{zone}} só são aplicadas depois que você confirmar.",
+    "critical": "Reduz a segurança",
+    "changes": "Alterações",
+    "weakens": "Reduz",
+    "whyDefault": "Isso diminui a proteção dos visitantes.",
+    "cancel": "Cancelar",
+    "apply": "Aplicar",
+    "applied": "Configurações de segurança atualizadas",
+    "ageSeconds": "{{value}} s",
+    "tls": "TLS {{version}}",
+    "why": {
+      "ssl": "Os visitantes poderiam acessar o site sem um link seguro verificado até a origem.",
+      "always_https": "Os visitantes podem abrir o site por HTTP sem criptografia.",
+      "min_tls": "Versões de TLS mais antigas e fracas seriam aceitas.",
+      "hsts": "Os navegadores deixariam de forçar HTTPS ou lembrariam por menos tempo."
+    },
+    "age": {
+      "sixMonths": "6 meses",
+      "oneYear": "1 ano",
+      "twoYears": "2 anos"
+    },
+    "field": {
+      "ssl": "Modo SSL",
+      "always_https": "Sempre usar HTTPS",
+      "min_tls": "TLS mínimo",
+      "hsts": "HSTS"
+    },
+    "ssl": {
+      "off": "Desativado",
+      "flexible": "Flexível",
+      "full": "Completo",
+      "strict": "Estrito"
     }
   }
 }

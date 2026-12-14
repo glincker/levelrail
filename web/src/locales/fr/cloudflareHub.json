@@ -93,7 +93,8 @@
     "access": "Access",
     "workers": "Workers et Pages",
     "cache": "Cache et analyses",
-    "registrar": "Registrar"
+    "registrar": "Registrar",
+    "security": "Sécurité"
   },
   "tabsLabel": "Sections Cloudflare",
   "fixPermissions": "Corriger les permissions",
@@ -1218,6 +1219,63 @@
       "dns": "DNS",
       "tunnel": "Tunnels",
       "access": "Accès"
+    }
+  },
+  "security": {
+    "zone": "Zone",
+    "needsGrant": "Nécessite l'autorisation d'écriture en périphérie",
+    "readOnly": "Accès en lecture seule",
+    "noAccess": "Vous n'avez pas accès aux paramètres de sécurité de cette zone.",
+    "unavailable": "Les paramètres de sécurité ne sont pas disponibles sur ce serveur.",
+    "loadError": "Impossible de charger les paramètres de sécurité",
+    "retry": "Réessayer",
+    "noZones": "Aucune zone",
+    "noZonesBody": "Connectez une zone pour gérer ses paramètres de sécurité.",
+    "on": "Activé",
+    "off": "Désactivé",
+    "hstsOn": "Activé",
+    "hstsEnable": "HSTS",
+    "maxAge": "Âge maximal",
+    "includeSubdomains": "Inclure les sous-domaines",
+    "preload": "Preload",
+    "preloadWarn": "Le preload est difficile à annuler. Les navigateurs gardent le site en HTTPS longtemps, même après sa désactivation ici.",
+    "staged": "En attente",
+    "discard": "Annuler les modifications",
+    "review": "Vérifier les changements",
+    "checking": "Vérification...",
+    "reviewTitle": "Vérifier les changements de sécurité",
+    "reviewDesc": "Les changements pour {{zone}} ne sont appliqués qu'après votre confirmation.",
+    "critical": "Réduit la sécurité",
+    "changes": "Changements",
+    "weakens": "Réduit",
+    "whyDefault": "Cela diminue la protection des visiteurs.",
+    "cancel": "Annuler",
+    "apply": "Appliquer",
+    "applied": "Paramètres de sécurité mis à jour",
+    "ageSeconds": "{{value}} s",
+    "tls": "TLS {{version}}",
+    "why": {
+      "ssl": "Les visiteurs pourraient atteindre le site sans lien sécurisé vérifié vers l'origine.",
+      "always_https": "Les visiteurs peuvent ouvrir le site en HTTP non chiffré.",
+      "min_tls": "Des versions de TLS plus anciennes et plus faibles seraient acceptées.",
+      "hsts": "Les navigateurs cesseraient d'imposer HTTPS, ou s'en souviendraient moins longtemps."
+    },
+    "age": {
+      "sixMonths": "6 mois",
+      "oneYear": "1 an",
+      "twoYears": "2 ans"
+    },
+    "field": {
+      "ssl": "Mode SSL",
+      "always_https": "Toujours utiliser HTTPS",
+      "min_tls": "TLS minimum",
+      "hsts": "HSTS"
+    },
+    "ssl": {
+      "off": "Désactivé",
+      "flexible": "Flexible",
+      "full": "Complet",
+      "strict": "Strict"
     }
   }
 }
