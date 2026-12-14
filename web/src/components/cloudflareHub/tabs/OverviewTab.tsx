@@ -29,6 +29,7 @@ import {
   type InventorySummary,
 } from '../../../queries/cloudflareInventory'
 import { ConnectSteps } from '../ConnectSteps'
+import { PostureCard } from '../protect/PostureCard'
 import type { CloudflareTabProps } from '../tabRegistry'
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement>>
@@ -182,6 +183,7 @@ export default function OverviewTab({
         : undefined
   return (
     <div className="grid gap-2">
+      <PostureCard canWrite={canWrite} />
       <DriftChip inv={inv} onOpen={() => onSelectTab?.('drift')} />
       <ul
         aria-label={t('matrixTitle')}
