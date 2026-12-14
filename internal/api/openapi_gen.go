@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2962 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2966 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1637,6 +1637,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteCloudflareHub", Description: "Disconnects Cloudflare and deletes the stored token."},
 	{Method: "GET", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareHub", Description: "Returns the Cloudflare token connection: type, expiry, the feature matrix and the recommended permissions, never the token."},
 	{Method: "PUT", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutCloudflareHub", Description: "Validates a Cloudflare API token, stores it in the secrets manager and records what it can do."},
+	{Method: "GET", Path: "/api/v1/cloudflare/access/apps", Ability: "Public", Group: "Other", Handler: "handleListCloudflareAccessApps", Description: "Lists Access applications with their policies, the identity providers and the Levelrail app each domain serves."},
+	{Method: "POST", Path: "/api/v1/cloudflare/access/apps", Ability: "Public", Group: "Other", Handler: "handleCreateCloudflareAccessApp", Description: "Creates a managed application with an allow rule; answers 400 invalid_access_rule, 409 access_app_exists or access_not_set_up."},
+	{Method: "DELETE", Path: "/api/v1/cloudflare/access/apps/{id}", Ability: "Public", Group: "Other", Handler: "handleDeleteCloudflareAccessApp", Description: "Deletes an application, which exposes its host; critical, step-up, and an unmanaged one needs force."},
+	{Method: "PATCH", Path: "/api/v1/cloudflare/access/apps/{id}", Ability: "Public", Group: "Other", Handler: "handlePatchCloudflareAccessApp", Description: "Edits name, session length or rule; a rule that widens who may sign in is critical and needs step-up."},
 	{Method: "GET", Path: "/api/v1/cloudflare/activity", Ability: "Public", Group: "Other", Handler: "handleListCloudflareActivity", Description: "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs; format=csv exports it."},
 	{Method: "GET", Path: "/api/v1/cloudflare/activity/{id}", Ability: "Public", Group: "Other", Handler: "handleGetCloudflareActivity", Description: "Returns one activity entry with its source detail; ids start with a_, s_ or c_."},
 	{Method: "GET", Path: "/api/v1/cloudflare/certificates", Ability: "Public", Group: "Other", Handler: "handleListCloudflareCertificates", Description: "Lists edge and origin certificates per zone with the SSL mode and where each origin certificate is installed."},

@@ -43,7 +43,7 @@ const (
 	StepClosePorts   = "close_ports"
 )
 
-// KindAccessApps is the inventory kind a future Access sync fills; until one exists, access is reported as not checked.
+// KindAccessApps is the inventory kind the Access list fills; until it has run, access is reported as not checked.
 const KindAccessApps = "access_apps"
 
 // ProtectStore is the plan and rollout persistence the protect endpoints need; *store.DB implements it.

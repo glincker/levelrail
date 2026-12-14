@@ -16,7 +16,7 @@ Usage:
 
 ## levelrail-cli hub cloudflare
 
-Subcommands: activity, certs, connect, disconnect, dns, drift, grants, inventory, protect, r2, roll, scopes, status, sync, test, tunnels, zones
+Subcommands: access, activity, certs, connect, disconnect, dns, drift, grants, inventory, protect, r2, roll, scopes, status, sync, test, tunnels, zones
 
 ```
 Usage:
@@ -31,6 +31,7 @@ Usage:
   levelrail-cli hub cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
   levelrail-cli hub cloudflare grants list|add|update|remove|me   team grants on Cloudflare scopes (see cloudflare grants help)
   levelrail-cli hub cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
+  levelrail-cli hub cloudflare access list|add|update|remove   Access applications and who may sign in (see cloudflare access help)
   levelrail-cli hub cloudflare r2 list|create|delete|public|use-for-backups   R2 buckets, public access and backup targets (see cloudflare r2 help)
   levelrail-cli hub cloudflare activity [show ID]   merged feed of Levelrail changes, sync runs and Cloudflare audit logs (see cloudflare activity help)
   levelrail-cli hub cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
@@ -38,6 +39,21 @@ Usage:
 
 Roll needs a user token with API Tokens Write; otherwise create a new token and run connect (Replace).
 Use a scoped API token (https://dash.cloudflare.com/profile/api-tokens). Global API Keys are refused.
+```
+
+## levelrail-cli hub cloudflare access
+
+Subcommands: add, list, remove, update
+
+```
+Usage:
+  levelrail-cli hub cloudflare access list
+  levelrail-cli hub cloudflare access add DOMAIN (--email A,B | --email-domain D | --idp ID) [--name NAME] [--session 24h] [--dry-run]
+  levelrail-cli hub cloudflare access update ID [--name NAME] [--session 24h] [--email A,B] [--email-domain D] [--idp ID] [--force] [--dry-run] [--otp CODE]
+  levelrail-cli hub cloudflare access remove ID [--force] [--dry-run] [--otp CODE]
+
+The rule must name emails, email domains or identity providers; everyone is refused. update replaces the whole rule when any rule flag is given.
+Adding anyone to the rule, and remove, are critical and need --otp (a dry run needs none). Applications Levelrail did not create need --force.
 ```
 
 ## levelrail-cli hub cloudflare activity

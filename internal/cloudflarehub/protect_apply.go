@@ -265,20 +265,16 @@ func (a *Applier) createDNS(ctx context.Context, in ApplyInput, st *RolloutState
 	return nil
 }
 
+func (a *Applier) access() *AccessClient { return &AccessClient{C: a.C, AccountID: a.AccountID} }
+
 func (a *Applier) createAccessApp(ctx context.Context, in ApplyInput, st *RolloutState, step *StoredStep) error {
-	var org struct {
-		AuthDomain string `json:"auth_domain"`
-	}
-	if err := a.C.Do(ctx, http.MethodGet, a.acct("/access/organizations"), nil, nil, &org); err != nil {
+	team, err := a.access().TeamDomain(ctx)
+	if err != nil {
 		return err
 	}
-	if org.AuthDomain == "" {
-		return errors.New("cloudflare access is not set up for this account: no team domain")
-	}
-	st.AuthDomain = org.AuthDomain
-	var app idResult
-	body := map[string]any{"name": in.Hostname + " " + ManagedMarker, "domain": in.Hostname, "type": "self_hosted", "session_duration": "24h"}
-	if err := a.C.Do(ctx, http.MethodPost, a.acct("/access/apps"), nil, body, &app); err != nil {
+	st.AuthDomain = team
+	app, err := a.access().CreateApp(ctx, in.Hostname+" "+ManagedMarker, in.Hostname, "24h")
+	if err != nil {
 		return err
 	}
 	step.Refs["app_id"], st.AccessAppID, st.AUD = app.ID, app.ID, app.AUD
@@ -307,12 +303,11 @@ func (a *Applier) createPolicy(ctx context.Context, in ApplyInput, st *RolloutSt
 	if st.AccessAppID == "" {
 		return errors.New("no Access application to attach the policy to")
 	}
-	var p idResult
-	body := map[string]any{"name": "allow sign-ins " + ManagedMarker, "decision": "allow", "include": accessInclude(in.Access), "precedence": 1}
-	if err := a.C.Do(ctx, http.MethodPost, a.policyPath(st.AccessAppID), nil, body, &p); err != nil {
+	pid, err := a.access().CreateAllowPolicy(ctx, st.AccessAppID, in.Access)
+	if err != nil {
 		return err
 	}
-	step.Refs["policy_id"], step.Refs["app_id"] = p.ID, st.AccessAppID
+	step.Refs["policy_id"], step.Refs["app_id"] = pid, st.AccessAppID
 	return nil
 }
 

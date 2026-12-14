@@ -102451,6 +102451,248 @@
         "x-required-ability": "root"
       }
     },
+    "/api/v1/cloudflare/access/apps": {
+      "get": {
+        "description": "Lists Access applications with their policies, the identity providers and the Levelrail app each domain serves.\n\nNo authentication required.",
+        "operationId": "handleListCloudflareAccessApps",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Lists Access applications with their policies, the identity providers and the Levelrail app each domain serves.",
+        "tags": [
+          "Other"
+        ]
+      },
+      "post": {
+        "description": "Creates a managed application with an allow rule; answers 400 invalid_access_rule, 409 access_app_exists or access_not_set_up.\n\nNo authentication required.",
+        "operationId": "handleCreateCloudflareAccessApp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Creates a managed application with an allow rule; answers 400 invalid_access_rule, 409 access_app_exists or access_not_set_up.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
+    "/api/v1/cloudflare/access/apps/{id}": {
+      "delete": {
+        "description": "Deletes an application, which exposes its host; critical, step-up, and an unmanaged one needs force.\n\nNo authentication required.",
+        "operationId": "handleDeleteCloudflareAccessApp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Deletes an application, which exposes its host; critical, step-up, and an unmanaged one needs force.",
+        "tags": [
+          "Other"
+        ]
+      },
+      "patch": {
+        "description": "Edits name, session length or rule; a rule that widens who may sign in is critical and needs step-up.\n\nNo authentication required.",
+        "operationId": "handlePatchCloudflareAccessApp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Edits name, session length or rule; a rule that widens who may sign in is critical and needs step-up.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
     "/api/v1/cloudflare/activity": {
       "get": {
         "description": "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs; format=csv exports it.\n\nNo authentication required.",

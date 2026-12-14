@@ -3191,6 +3191,10 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/cloudflare/r2/buckets/{name} | Public | handleDeleteCloudflareR2Bucket |
 | PUT | /api/v1/cloudflare/r2/buckets/{name}/public | Public | handlePutCloudflareR2Public |
 | POST | /api/v1/cloudflare/r2/buckets/{name}/backup-target | Public | handleCreateCloudflareR2BackupTarget |
+| GET | /api/v1/cloudflare/access/apps | Public | handleListCloudflareAccessApps |
+| POST | /api/v1/cloudflare/access/apps | Public | handleCreateCloudflareAccessApp |
+| PATCH | /api/v1/cloudflare/access/apps/{id} | Public | handlePatchCloudflareAccessApp |
+| DELETE | /api/v1/cloudflare/access/apps/{id} | Public | handleDeleteCloudflareAccessApp |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

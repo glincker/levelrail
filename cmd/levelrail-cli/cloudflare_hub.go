@@ -28,6 +28,8 @@ func runCloudflare(prog string, args []string, stdout, stderr io.Writer, lookupE
 		switch args[0] {
 		case "activity":
 			return runCloudflareActivity(prog, args[1:], stdout, stderr, lookupEnv)
+		case "access":
+			return runCloudflareAccess(prog, args[1:], stdout, stderr, lookupEnv)
 		case "r2":
 			return runCloudflareR2(prog, args[1:], stdout, stderr, lookupEnv)
 		case "certs":
@@ -60,6 +62,7 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
   %[1]s cloudflare grants list|add|update|remove|me   team grants on Cloudflare scopes (see cloudflare grants help)
   %[1]s cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
+  %[1]s cloudflare access list|add|update|remove   Access applications and who may sign in (see cloudflare access help)
   %[1]s cloudflare r2 list|create|delete|public|use-for-backups   R2 buckets, public access and backup targets (see cloudflare r2 help)
   %[1]s cloudflare activity [show ID]   merged feed of Levelrail changes, sync runs and Cloudflare audit logs (see cloudflare activity help)
   %[1]s cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
