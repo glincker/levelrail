@@ -184,9 +184,7 @@ export function DeploymentsSheet({
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <BrandIcon
-              name={
-                kind === 'workers' ? 'cloudflare-workers' : 'cloudflare-pages'
-              }
+              name={kind === 'workers' ? 'cloudflare' : 'cloudflare'}
               className="size-4"
             />
             <span className="font-mono break-all">{name}</span>

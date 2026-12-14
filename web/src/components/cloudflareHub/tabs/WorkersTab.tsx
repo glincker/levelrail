@@ -37,7 +37,7 @@ export default function WorkersTab({ canWrite }: CloudflareTabProps) {
     if (isWorkersUnavailable(data.error))
       return (
         <EmptyState
-          icon={<BrandIcon name="cloudflare-workers" className="size-6" />}
+          icon={<BrandIcon name="cloudflare" className="size-6" />}
           title={t('workers.unavailable')}
           description={t('workers.unavailableBody')}
         />
@@ -73,7 +73,7 @@ export default function WorkersTab({ canWrite }: CloudflareTabProps) {
       )}
       <section aria-label={t('workers.workersTitle')} className="grid gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <BrandIcon name="cloudflare-workers" className="size-4" />
+          <BrandIcon name="cloudflare" className="size-4" />
           {t('workers.workersTitle')}
         </h2>
         {workers.length === 0 ? (
@@ -96,7 +96,7 @@ export default function WorkersTab({ canWrite }: CloudflareTabProps) {
       </section>
       <section aria-label={t('workers.pagesTitle')} className="grid gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <BrandIcon name="cloudflare-pages" className="size-4" />
+          <BrandIcon name="cloudflare" className="size-4" />
           {t('workers.pagesTitle')}
         </h2>
         {pages.length === 0 ? (
