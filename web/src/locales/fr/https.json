@@ -95,6 +95,23 @@
     "ownDomainTitle": "Ou utilisez votre propre domaine",
     "sslipReady": "HTTPS est prêt sur le nom d'hôte gratuit. Vous pouvez continuer, ou configurer aussi votre propre domaine."
   },
+  "certBadge": {
+    "type": {
+      "universal": "Universel",
+      "advanced": "Avancé",
+      "origin": "Origine",
+      "edge": "Edge",
+      "custom": "Personnalisé"
+    },
+    "status": {
+      "active": "Actif",
+      "pending": "Validation en attente",
+      "expiresIn": "Expire dans {{days}} j",
+      "expired": "Expiré",
+      "revoked": "Révoqué"
+    },
+    "validity": "{{percent}} % de validité restante"
+  },
   "certTable": {
     "internalBadge": "AC interne",
     "internalHint": "Signé par l'AC éphémère propre à ce serveur et renouvelé automatiquement. Les navigateurs affichent un avertissement tant que vous n'activez pas HTTPS.",

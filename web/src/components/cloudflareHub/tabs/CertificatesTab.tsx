@@ -15,6 +15,8 @@ import {
   type EdgeCert,
   type OriginCert,
 } from '../../../queries/cloudflareCerts'
+import { BrandBadge } from '../../brand/BrandBadge'
+import { CertStatusBadge, CertTypeBadge } from '../../brand/CertBadges'
 import { IssueSheet } from '../certs/IssueSheet'
 import { RevokeDialog } from '../certs/RevokeDialog'
 import { SslModeControl } from '../certs/SslModeControl'
@@ -48,22 +50,22 @@ function ExpiryChip({ iso }: Readonly<{ iso: string }>) {
 
 function EdgeRow({ cert }: Readonly<{ cert: EdgeCert }>) {
   const { t } = useTranslation('cloudflareHub')
-  const active = cert.status === 'active'
+  const warnDays = useCertWarnDays()
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1 text-sm">
-      <Badge variant="outline">{t(`certs.edgeType.${cert.type}`)}</Badge>
+      <CertTypeBadge type={cert.type} />
       <span className="min-w-0 flex-1 truncate font-mono text-xs">
         {cert.hosts.join(', ')}
       </span>
-      <span className="text-xs text-muted-foreground">{cert.authority}</span>
-      <span className="inline-flex items-center gap-1 text-xs">
-        <span
-          aria-hidden
-          className={`size-1.5 rounded-full ${active ? 'bg-tone-success' : 'bg-tone-warning'}`}
-        />
-        {cert.status}
+      <BrandBadge slug={cert.authority} size="xs" />
+      <CertStatusBadge
+        status={cert.status}
+        expiresAt={cert.expires_at}
+        warnDays={warnDays}
+      />
+      <span className="text-xs text-muted-foreground">
+        {t('certs.expires', { when: formatRelativeTime(cert.expires_at) })}
       </span>
-      <ExpiryChip iso={cert.expires_at} />
     </li>
   )
 }
@@ -76,6 +78,7 @@ function OriginRow({
   const { t } = useTranslation('cloudflareHub')
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1 text-sm">
+      <CertTypeBadge type="origin" />
       <Badge variant="outline">{t(`certs.keyType.${cert.key_type}`)}</Badge>
       <span className="min-w-0 flex-1 truncate font-mono text-xs">
         {cert.hosts.join(', ')}

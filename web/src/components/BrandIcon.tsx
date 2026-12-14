@@ -128,6 +128,11 @@ export type BrandIconName =
   | 'gandi'
   | 'godaddy'
   | 'namecheap'
+  | 'letsencrypt'
+  | 'porkbun'
+  | 'netlify'
+  | 'spaceship'
+  | 'ngrok'
   | 'mailgun'
   | 'wasabi'
   | 'scaleway'
@@ -332,6 +337,11 @@ const LOADERS: Record<
   gandi: () => import('@thesvg/react/gandi'),
   godaddy: () => import('@thesvg/react/godaddy'),
   namecheap: () => import('@thesvg/react/namecheap'),
+  letsencrypt: () => import('@thesvg/react/letsencrypt'),
+  porkbun: () => import('@thesvg/react/porkbun'),
+  netlify: () => import('@thesvg/react/netlify'),
+  spaceship: () => import('@thesvg/react/spaceship'),
+  ngrok: () => import('@thesvg/react/ngrok'),
   mailgun: () => import('@thesvg/react/mailgun'),
   wasabi: () => import('@thesvg/react/wasabi'),
   scaleway: () => import('@thesvg/react/scaleway'),

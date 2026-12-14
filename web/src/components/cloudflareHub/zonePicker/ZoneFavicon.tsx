@@ -17,10 +17,11 @@ async function isPending(url: string): Promise<boolean> {
       code?: string
       error?: string | { code?: string }
     }
+    // The server sends error as a plain string; tolerate the nested code form.
     const code =
-      typeof body.error === 'object'
-        ? body.error?.code
-        : (body.code ?? body.error)
+      typeof body.error === 'string'
+        ? body.error
+        : (body.error?.code ?? body.code)
     return code === 'favicon_pending'
   } catch {
     return false

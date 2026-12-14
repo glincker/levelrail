@@ -95,6 +95,23 @@
     "ownDomainTitle": "または独自のドメインを使う",
     "sslipReady": "無料のホスト名で、HTTPSの準備ができました。このまま続けることも、独自のドメインを設定することもできます。"
   },
+  "certBadge": {
+    "type": {
+      "universal": "ユニバーサル",
+      "advanced": "アドバンスド",
+      "origin": "オリジン",
+      "edge": "エッジ",
+      "custom": "カスタム"
+    },
+    "status": {
+      "active": "有効",
+      "pending": "検証待ち",
+      "expiresIn": "あと{{days}}日で期限切れ",
+      "expired": "期限切れ",
+      "revoked": "失効"
+    },
+    "validity": "有効期間の残り{{percent}}%"
+  },
   "certTable": {
     "internalBadge": "内部CA",
     "internalHint": "このサーバー自身の短期間有効なCAによって署名され、自動で更新されます。HTTPSを有効にするまで、ブラウザーには警告が表示されます。",
