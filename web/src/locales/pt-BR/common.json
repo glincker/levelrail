@@ -675,7 +675,9 @@
       "allNormal": "Tudo está funcionando",
       "issues_one": "{{count}} problema requer atenção",
       "issues_many": "{{count}} problemas requerem atenção",
-      "issues_other": "{{count}} problemas requerem atenção"
+      "issues_other": "{{count}} problemas requerem atenção",
+      "settings": "Configurações",
+      "customize": "Personalizar barra lateral"
     },
     "banner": {
       "dismiss": "Dispensar",

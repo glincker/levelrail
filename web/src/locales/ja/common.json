@@ -655,7 +655,9 @@
       "help": "ヘルプ",
       "docs": "ドキュメント",
       "allNormal": "すべて動いています",
-      "issues_other": "{{count}}件の問題に対応が必要です"
+      "issues_other": "{{count}}件の問題に対応が必要です",
+      "settings": "設定",
+      "customize": "サイドバーをカスタマイズ"
     },
     "banner": {
       "dismiss": "閉じる",

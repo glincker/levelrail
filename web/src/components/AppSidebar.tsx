@@ -23,11 +23,6 @@ import { scheduleIdle } from '../i18n/prefetch'
 import { BrandMarkGlyph } from './BrandMarkGlyph'
 import { BrandWordmark } from './BrandWordmark'
 import { useRecordRecent } from './shell/useNavPrefs'
-const SidebarCustomize = lazy(() =>
-  import('./shell/SidebarCustomize').then((m) => ({
-    default: m.SidebarCustomize,
-  })),
-)
 import { VersionFooter } from './shell/VersionFooter'
 import {
   scheduleResetSidebarScroll,
@@ -143,6 +138,7 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+        <VersionFooter />
         <SidebarTrigger
           aria-label={t('shell.toggleSidebar')}
           className="hidden size-9 group-data-[collapsible=icon]:inline-flex"
@@ -182,15 +178,13 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="gap-0.5 px-2 pb-2 pt-1 group-data-[collapsible=icon]:items-center">
-        <VersionFooter />
-        {scopedAppName || scopedDatabaseName || isSettingsScoped ? null : (
-          <Suspense fallback={null}>
-            <SidebarCustomize />
-          </Suspense>
-        )}
         <SidebarMenu>
           <SidebarMenuItem>
-            <AccountMenu />
+            <AccountMenu
+              showCustomize={
+                !(scopedAppName || scopedDatabaseName || isSettingsScoped)
+              }
+            />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

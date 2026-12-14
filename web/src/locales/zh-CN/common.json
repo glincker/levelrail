@@ -658,7 +658,9 @@
       "help": "帮助",
       "docs": "文档",
       "allNormal": "一切运行正常",
-      "issues_other": "{{count}} 个问题需要处理"
+      "issues_other": "{{count}} 个问题需要处理",
+      "settings": "设置",
+      "customize": "自定义侧边栏"
     },
     "banner": {
       "dismiss": "忽略",

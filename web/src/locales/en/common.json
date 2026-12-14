@@ -668,7 +668,9 @@
       "docs": "Docs",
       "allNormal": "Everything is running",
       "issues_one": "{{count}} issue needs attention",
-      "issues_other": "{{count}} issues need attention"
+      "issues_other": "{{count}} issues need attention",
+      "settings": "Settings",
+      "customize": "Customize sidebar"
     },
     "banner": {
       "dismiss": "Dismiss",

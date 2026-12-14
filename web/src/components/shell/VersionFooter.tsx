@@ -49,14 +49,14 @@ export function VersionFooterView({
       to="/settings/updates"
       aria-label={label}
       title={label}
-      className="flex h-7 cursor-pointer items-center gap-2 truncate rounded-md px-2.5 text-xs text-sidebar-foreground/80 transition-colors duration-150 ease-out hover:bg-state-accent/10 hover:text-sidebar-foreground active:bg-state-accent/15 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none group-data-[collapsible=icon]:justify-center"
+      className="flex h-5 w-fit max-w-full cursor-pointer items-center gap-1.5 truncate rounded-full bg-sidebar-accent/50 px-2 text-xs text-sidebar-foreground/70 transition-colors duration-150 ease-out hover:bg-state-accent/10 hover:text-sidebar-foreground active:bg-state-accent/15 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none group-data-[collapsible=icon]:justify-center"
     >
       <span
         data-testid="health-dot"
         data-status={health}
         aria-hidden="true"
         className={cn(
-          'size-2 shrink-0 rounded-full',
+          'size-1.5 shrink-0 rounded-full',
           TONE[STATUS_TONE[health]].solid,
         )}
       />

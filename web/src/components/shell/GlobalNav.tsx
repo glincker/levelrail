@@ -454,23 +454,6 @@ export function GlobalNav() {
           )
         })}
       </div>
-      {/* The group list above scrolls on its own; this block never shrinks or clips. */}
-      <SidebarGroup className="shrink-0 px-2 pb-1 pt-1">
-        <SidebarGroupContent className="border-t border-sidebar-border pt-1">
-          <SidebarMenu>
-            {visibleGlobalFooter().map((item) => (
-              <NavLinkItem
-                key={item.id}
-                item={item}
-                active={item.id === activeId}
-                counts={counts}
-                experimental={experimental}
-                beta={item.feature !== undefined}
-              />
-            ))}
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
     </div>
   )
 }
