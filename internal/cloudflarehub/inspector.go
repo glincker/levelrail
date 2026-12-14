@@ -45,6 +45,10 @@ const (
 	FeaturePages   = "pages"
 	FeatureWorkers = "workers"
 	FeatureAccess  = "access"
+	// FeatureTokenRoll is the capability to roll this token in place; it is never probed by rolling.
+	FeatureTokenRoll = "token_roll"
+	rollGroup        = "API Tokens Write"
+	rollScope        = "User: API Tokens: Edit"
 )
 
 const (
@@ -328,6 +332,7 @@ func (in *Inspector) probeFeatures(ctx context.Context, token string, chk *Check
 	if chk.AccountID == "" {
 		chk.AccountID = acct
 	}
+	chk.Features = append(chk.Features, rollFeature(chk))
 	editURL := profileTokensURL
 	if chk.TokenType == TypeAccount && chk.AccountID != "" {
 		editURL = "https://dash.cloudflare.com/" + chk.AccountID + "/api-tokens"
@@ -358,4 +363,16 @@ func firstNestedAccount(raw json.RawMessage) string {
 		return ""
 	}
 	return rows[0].Account.ID
+}
+
+// rollFeature reads the roll capability from the permission groups only.
+func rollFeature(chk *Check) Feature {
+	f := Feature{Feature: FeatureTokenRoll, Evidence: EvidenceUnknown, MissingScope: rollScope}
+	if chk.TokenType != TypeUser || !chk.PermissionsReadable {
+		return f
+	}
+	if hasGroup(chk.PermissionGroups, []string{rollGroup}) {
+		f.Enabled, f.Evidence, f.MissingScope = true, EvidenceGranted, ""
+	}
+	return f
 }

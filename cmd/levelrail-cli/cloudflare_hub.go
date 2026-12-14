@@ -1,11 +1,14 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"os"
+	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -20,18 +23,21 @@ func runCloudflare(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 func cloudflareUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s cloudflare connect --token-file FILE|-   store one Cloudflare API token and check what it can do
+  %[1]s cloudflare connect --token-file FILE|-   store one Cloudflare API token and check what it can do (also replaces the stored one)
   %[1]s cloudflare status                        token type, expiry and the feature matrix
   %[1]s cloudflare scopes                        features with the missing permission and where to add it
   %[1]s cloudflare test                          re-check the stored token
+  %[1]s cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   %[1]s cloudflare disconnect                    delete the stored token
 
+Roll needs a user token with API Tokens Write; otherwise create a new token and run connect (Replace).
 Use a scoped API token (%[2]s). Global API Keys are refused.
 `, prog, cloudflarehub.TokensURL)
 }
 
 func cloudflareCommands() map[string]apiCmd {
 	var tokenFile string
+	var yes bool
 	return map[string]apiCmd{
 		"connect": {label: "cloudflare connect", usage: cloudflareUsage,
 			setup: func(fs *flag.FlagSet) {
@@ -67,12 +73,28 @@ func cloudflareCommands() map[string]apiCmd {
 				out, err := c.RecheckCloudflareHub(ctx)
 				return out, func(w io.Writer) { printCloudflareStatus(w, out) }, err
 			}},
+		"roll": {label: "cloudflare roll", usage: cloudflareUsage,
+			setup: func(fs *flag.FlagSet) { fs.BoolVar(&yes, "yes", false, "skip the confirmation prompt") },
+			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
+				if !yes && !confirmRoll(os.Stdin) {
+					return nil, nil, errors.New("roll cancelled, nothing changed")
+				}
+				out, err := c.RollCloudflareHub(ctx)
+				return out, func(w io.Writer) { printCloudflareStatus(w, out) }, err
+			}},
 		"disconnect": {label: "cloudflare disconnect", usage: cloudflareUsage,
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 				err := c.DisconnectCloudflareHub(ctx)
 				return map[string]bool{"connected": false}, func(w io.Writer) { _, _ = fmt.Fprintln(w, "cloudflare disconnected") }, err
 			}},
 	}
+}
+
+func confirmRoll(in io.Reader) bool {
+	_, _ = fmt.Fprint(os.Stderr, "Roll the stored Cloudflare token? The old value stops working. [y/N] ")
+	line, _ := bufio.NewReader(in).ReadString('\n')
+	a := strings.ToLower(strings.TrimSpace(line))
+	return a == "y" || a == "yes"
 }
 
 func printCloudflareStatus(w io.Writer, h apiclient.CloudflareHub) {

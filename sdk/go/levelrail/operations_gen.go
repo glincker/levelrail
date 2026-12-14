@@ -2363,6 +2363,7 @@ var Operations = map[string]Operation{
 	"handleRevokeTeamInvite":                   {Method: "DELETE", Path: "/api/v1/teams/{id}/invites/{invite}", HasBody: false, Stream: false},
 	"handleRevokeToken":                        {Method: "DELETE", Path: "/api/v1/auth/tokens/{id}", HasBody: false, Stream: false},
 	"handleRevokeTrustedDevice":                {Method: "DELETE", Path: "/api/v1/auth/trusted-devices/{id}", HasBody: false, Stream: false},
+	"handleRollCloudflareHub":                  {Method: "POST", Path: "/api/v1/cloudflare/roll", HasBody: true, Stream: false},
 	"handleRollbackAndLock":                    {Method: "POST", Path: "/api/v1/apps/{name}/deploys/{deployId}/rollback-lock", HasBody: true, Stream: false},
 	"handleRollbackAppImport":                  {Method: "POST", Path: "/api/v1/migration/apps/sessions/{id}/rollback", HasBody: true, Stream: false},
 	"handleRollbackAppImportCutover":           {Method: "POST", Path: "/api/v1/migration/apps/sessions/{id}/items/{item}/cutover/runs/{run}/rollback", HasBody: true, Stream: false},

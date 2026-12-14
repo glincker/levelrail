@@ -2371,6 +2371,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleRevokeTeamInvite": Operation("DELETE", "/api/v1/teams/{id}/invites/{invite}", False, False),
     "handleRevokeToken": Operation("DELETE", "/api/v1/auth/tokens/{id}", False, False),
     "handleRevokeTrustedDevice": Operation("DELETE", "/api/v1/auth/trusted-devices/{id}", False, False),
+    "handleRollCloudflareHub": Operation("POST", "/api/v1/cloudflare/roll", True, False),
     "handleRollbackAndLock": Operation("POST", "/api/v1/apps/{name}/deploys/{deployId}/rollback-lock", True, False),
     "handleRollbackAppImport": Operation("POST", "/api/v1/migration/apps/sessions/{id}/rollback", True, False),
     "handleRollbackAppImportCutover": Operation("POST", "/api/v1/migration/apps/sessions/{id}/items/{item}/cutover/runs/{run}/rollback", True, False),

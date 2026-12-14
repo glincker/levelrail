@@ -68,6 +68,13 @@ func (c *Client) RecheckCloudflareHub(ctx context.Context) (CloudflareHub, error
 	return out, err
 }
 
+// RollCloudflareHub calls POST /api/v1/cloudflare/roll.
+func (c *Client) RollCloudflareHub(ctx context.Context) (CloudflareHub, error) {
+	var out CloudflareHub
+	err := c.do(ctx, http.MethodPost, "/api/v1/cloudflare/roll", nil, &out)
+	return out, err
+}
+
 // DisconnectCloudflareHub calls DELETE /api/v1/cloudflare.
 func (c *Client) DisconnectCloudflareHub(ctx context.Context) error {
 	return c.del(ctx, "/api/v1/cloudflare")

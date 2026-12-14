@@ -11,6 +11,8 @@ func (rt *Router) registerCloudflareHubRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/cloudflare", rt.requireAbility(AbilityRoot, rt.handlePutCloudflareHub))
 	// Re-runs the read-only inspection of the stored Cloudflare token.
 	mux.HandleFunc("POST /api/v1/cloudflare/recheck", rt.requireAbility(AbilityRoot, rt.handleRecheckCloudflareHub))
+	// Rolls the stored user token's value at Cloudflare and stores the new one; answers 409 when the token cannot roll.
+	mux.HandleFunc("POST /api/v1/cloudflare/roll", rt.requireAbility(AbilityRoot, rt.handleRollCloudflareHub))
 	// Disconnects Cloudflare and deletes the stored token.
 	mux.HandleFunc("DELETE /api/v1/cloudflare", rt.requireAbility(AbilityRoot, rt.handleDeleteCloudflareHub))
 }

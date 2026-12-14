@@ -13,6 +13,7 @@ type CloudflareHubService interface {
 	Status(ctx context.Context) (cloudflarehub.Status, error)
 	Connect(ctx context.Context, token string) (cloudflarehub.Status, error)
 	Recheck(ctx context.Context) (cloudflarehub.Status, error)
+	Roll(ctx context.Context) (cloudflarehub.Status, error)
 	Disconnect(ctx context.Context) error
 	TokenFor(ctx context.Context, feature string) (string, error)
 }
@@ -34,6 +35,8 @@ func (rt *Router) cloudflareHubError(w http.ResponseWriter, msg string, err erro
 	switch {
 	case errors.Is(err, cloudflarehub.ErrGlobalKey), errors.Is(err, cloudflarehub.ErrEmptyToken), errors.Is(err, cloudflarehub.ErrInvalidToken):
 		writeError(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, cloudflarehub.ErrCannotRoll):
+		writeError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, cloudflarehub.ErrNotConnected):
 		writeError(w, http.StatusNotFound, err.Error())
 	case errors.Is(err, cloudflarehub.ErrUnreachable):
@@ -81,6 +84,19 @@ func (rt *Router) handleRecheckCloudflareHub(w http.ResponseWriter, r *http.Requ
 	st, err := hub.Recheck(r.Context())
 	if err != nil {
 		rt.cloudflareHubError(w, "api: recheck cloudflare hub", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, st)
+}
+
+func (rt *Router) handleRollCloudflareHub(w http.ResponseWriter, r *http.Request) {
+	hub, ok := rt.cloudflareHubOr501(w)
+	if !ok {
+		return
+	}
+	st, err := hub.Roll(r.Context())
+	if err != nil {
+		rt.cloudflareHubError(w, "api: roll cloudflare hub", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, st)

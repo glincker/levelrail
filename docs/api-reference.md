@@ -3143,6 +3143,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/storage/buckets/{id}/lifecycle | AbilityRead | handleGetBucketLifecycle |
 | PUT | /api/v1/storage/buckets/{id}/lifecycle | AbilityWrite | handlePutBucketLifecycle |
 | POST | /api/v1/storage/buckets/{id}/lifecycle/dry-run | AbilityWriteSensitive | handleBucketLifecycleDryRun |
+| POST | /api/v1/cloudflare/roll | AbilityRoot | handleRollCloudflareHub |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

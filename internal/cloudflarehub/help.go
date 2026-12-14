@@ -24,6 +24,7 @@ func HelpData() Help {
 		}
 		h.Permissions = append(h.Permissions, Permission{Name: d.scope, Optional: optional[d.name], Features: []string{d.name}})
 	}
+	h.Permissions = append(h.Permissions, Permission{Name: rollScope, Optional: true, Features: []string{FeatureTokenRoll}})
 	h.Permissions = append([]Permission{{Name: "Zone: Zone: Read", Features: []string{FeatureZones}}}, h.Permissions...)
 	return h
 }

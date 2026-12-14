@@ -1125,6 +1125,7 @@ export const operations = {
   handlePutCloudflareHub: ["PUT","/api/v1/cloudflare",1,0],
   handleDeleteCloudflareHub: ["DELETE","/api/v1/cloudflare",0,0],
   handleRecheckCloudflareHub: ["POST","/api/v1/cloudflare/recheck",1,0],
+  handleRollCloudflareHub: ["POST","/api/v1/cloudflare/roll",1,0],
   handleListK8sClusters: ["GET","/api/v1/clusters",0,0],
   handleConnectK8sCluster: ["POST","/api/v1/clusters",1,0],
   handleGetK8sCluster: ["GET","/api/v1/clusters/{name}",0,0],

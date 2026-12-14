@@ -2,6 +2,7 @@ package cloudflarehub
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -150,5 +151,84 @@ func TestConnectRejectsInactiveToken(t *testing.T) {
 	svc, st, _, _ := newTestService(t)
 	if _, err := svc.Connect(context.Background(), "wrong-token"); !errors.Is(err, ErrInvalidToken) || st.hub != nil {
 		t.Fatalf("want ErrInvalidToken and nothing stored, got %v", err)
+	}
+}
+
+// rollCF fakes the roll flow: the stored token tok-test rolls to tok-new.
+func rollCF(t *testing.T, tokenCode int, account bool) *Service {
+	t.Helper()
+	var rolled bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		want := "Bearer tok-test"
+		if rolled {
+			want = "Bearer tok-new"
+		}
+		if r.Header.Get("Authorization") != want {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		switch {
+		case r.Method == http.MethodPut && r.URL.Path == "/user/tokens/tid/value":
+			if tokenCode != http.StatusOK {
+				w.WriteHeader(tokenCode)
+				return
+			}
+			rolled = true
+			_, _ = fmt.Fprint(w, `{"success":true,"result":"tok-new"}`)
+		case r.URL.Path == "/user/tokens/verify" && !account:
+			_, _ = fmt.Fprint(w, `{"success":true,"result":{"id":"tid","status":"active"}}`)
+		case r.URL.Path == "/user/tokens/tid":
+			_, _ = fmt.Fprint(w, `{"success":true,"result":{"policies":[{"effect":"allow","permission_groups":[{"name":"API Tokens Write"}]}]}}`)
+		case r.URL.Path == "/accounts":
+			_, _ = fmt.Fprint(w, `[]`)
+		default:
+			w.WriteHeader(http.StatusForbidden)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	in := &Inspector{BaseURL: srv.URL, HTTP: srv.Client(), Sleep: func(time.Duration) {}, Now: time.Now}
+	st := &memStore{hub: &store.CloudflareHub{}}
+	return New(st, &memSecrets{val: "tok-test"}, in)
+}
+
+func TestRollStoresNewValueAndRechecks(t *testing.T) {
+	svc := rollCF(t, http.StatusOK, false)
+	sec := svc.secrets.(*memSecrets)
+	got, err := svc.Roll(context.Background())
+	if err != nil {
+		t.Fatalf("roll: %v", err)
+	}
+	if sec.val != "tok-new" {
+		t.Fatalf("new value not stored: %q", sec.val)
+	}
+	if !got.Connected || got.Check == nil || !got.Check.Valid {
+		t.Fatalf("recheck with the new value failed: %+v", got)
+	}
+	var roll Feature
+	for _, f := range got.Check.Features {
+		if f.Feature == FeatureTokenRoll {
+			roll = f
+		}
+	}
+	if !roll.Enabled || roll.Evidence != EvidenceGranted {
+		t.Fatalf("token_roll row: %+v", roll)
+	}
+	body, _ := json.Marshal(got)
+	if strings.Contains(string(body), "tok-new") || strings.Contains(string(body), "tok-test") {
+		t.Fatal("a token value reached the response body")
+	}
+}
+
+func TestRollForbiddenAndAccountTokenAreCannotRoll(t *testing.T) {
+	for name, svc := range map[string]*Service{
+		"forbidden": rollCF(t, http.StatusForbidden, false),
+		"account":   rollCF(t, http.StatusOK, true),
+	} {
+		if _, err := svc.Roll(context.Background()); !errors.Is(err, ErrCannotRoll) {
+			t.Errorf("%s: want ErrCannotRoll, got %v", name, err)
+		}
+		if svc.secrets.(*memSecrets).val != "tok-test" {
+			t.Errorf("%s: stored value changed", name)
+		}
 	}
 }

@@ -786,6 +786,7 @@ var DispatchedVerbs = []string{
 	"rm",
 	"role",
 	"roles",
+	"roll",
 	"rollback",
 	"rollback-targets",
 	"rollback-to",
