@@ -7,12 +7,13 @@ import (
 
 // ProviderHub mirrors one entry of GET /api/v1/hubs.
 type ProviderHub struct {
-	ID        string     `json:"id"`
-	Connected bool       `json:"connected"`
-	CheckedAt *time.Time `json:"checked_at"`
-	Features  []string   `json:"features"`
-	Status    string     `json:"status"`
-	Error     string     `json:"error,omitempty"`
+	ID        string         `json:"id"`
+	Connected bool           `json:"connected"`
+	CheckedAt *time.Time     `json:"checked_at"`
+	Features  []string       `json:"features"`
+	Status    string         `json:"status"`
+	Error     string         `json:"error,omitempty"`
+	Summary   map[string]int `json:"summary,omitempty"`
 }
 
 // ProviderHubList is the body of GET /api/v1/hubs.

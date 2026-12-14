@@ -155293,7 +155293,7 @@
     },
     "/api/v1/hubs": {
       "get": {
-        "description": "Lists every provider hub with its stored connection state and enabled features, without calling the provider.\n\nRequires the `root` ability.",
+        "description": "Lists every provider hub with its stored connection state and enabled features, without calling the provider. Cached counters are included for root callers only.\n\nRequires the `read` ability.",
         "operationId": "handleListHubs",
         "responses": {
           "200": {
@@ -155358,7 +155358,7 @@
         "security": [
           {
             "bearerAuth": [
-              "root"
+              "read"
             ]
           }
         ],
@@ -155366,7 +155366,7 @@
         "tags": [
           "Other"
         ],
-        "x-required-ability": "root"
+        "x-required-ability": "read"
       }
     },
     "/api/v1/iac/unmanaged": {

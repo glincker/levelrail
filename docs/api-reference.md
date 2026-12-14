@@ -3155,7 +3155,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/cloudflare/inventory/summary | AbilityRoot | handleCloudflareInventorySummary |
 | GET | /api/v1/cloudflare/drift | AbilityRoot | handleListCloudflareDrift |
 | POST | /api/v1/cloudflare/drift/{kind}/{cf_id} | AbilityRoot | handleResolveCloudflareDrift |
-| GET | /api/v1/hubs | AbilityRoot | handleListHubs |
+| GET | /api/v1/hubs | AbilityRead | handleListHubs |
 | GET | /api/v1/cloudflare/protect/status | AbilityRoot | handleCloudflareProtectStatus |
 | POST | /api/v1/cloudflare/protect/plan | AbilityRoot | handleCloudflareProtectPlan |
 | POST | /api/v1/cloudflare/protect/apply | AbilityRoot | handleCloudflareProtectApply |
