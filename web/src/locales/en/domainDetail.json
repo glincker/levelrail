@@ -1,0 +1,108 @@
+{
+  "loading": "Loading domain",
+  "loadFailed": "Could not load this domain.",
+  "pendingChip": "Loading Cloudflare data",
+  "notFound": {
+    "title": "{{hostname}} was not found",
+    "back": "Back to domains"
+  },
+  "source": {
+    "levelrail": "Levelrail"
+  },
+  "overall": {
+    "ok": "Healthy",
+    "warn": "Needs attention",
+    "fail": "Issues found",
+    "checking": "Checking"
+  },
+  "state": {
+    "ok": "OK",
+    "warn": "Warning",
+    "fail": "Failing",
+    "checking": "Checking"
+  },
+  "on": "On",
+  "off": "Off",
+  "actions": {
+    "open": "Open site",
+    "attach": "Attach app",
+    "sync": "Sync",
+    "hub": "Manage in Cloudflare hub"
+  },
+  "health": {
+    "title": "Health checks",
+    "dns": "DNS resolves",
+    "https": "HTTPS",
+    "cert": "Certificate",
+    "reachable": "Reachable",
+    "tunnel": "Tunnel",
+    "drift": "DNS drift",
+    "proxy": "Proxy",
+    "days": "{{n}} days left",
+    "latency": "{{ms}} ms"
+  },
+  "fix": {
+    "cert_expired": "Renew certificate",
+    "cert_expiring": "Renew certificate",
+    "dns_drift": "Review drift",
+    "dns_not_proxied": "Turn on proxy",
+    "tunnel_unhealthy": "Open tunnels",
+    "no_always_https": "Enable Always HTTPS",
+    "dns_not_resolving": "Fix DNS records",
+    "unreachable": "Open app"
+  },
+  "routing": {
+    "title": "Routing",
+    "app": "App",
+    "target": "Target",
+    "proxied": "Proxied",
+    "none": "Not attached",
+    "detach": "Detach",
+    "editDns": "Edit in DNS editor"
+  },
+  "dns": {
+    "title": "DNS records",
+    "edit": "Open DNS editor",
+    "empty": "No DNS records for this domain.",
+    "type": "Type",
+    "name": "Name",
+    "content": "Content",
+    "flags": "Flags",
+    "proxied": "Proxied",
+    "drift": "Drift",
+    "managedBy": "Managed by {{by}}"
+  },
+  "cert": {
+    "title": "Certificate",
+    "issuer": "Issuer",
+    "kind": "Kind",
+    "expires": "Expires",
+    "autoRenew": "Auto renew"
+  },
+  "security": {
+    "title": "Security",
+    "change": "Change in Cloudflare hub",
+    "ssl": "SSL mode",
+    "alwaysHttps": "Always HTTPS",
+    "minTls": "Minimum TLS",
+    "hsts": "HSTS"
+  },
+  "traffic": {
+    "title": "Zone traffic",
+    "requests": "Requests (24h)",
+    "cached": "Cached",
+    "errors": "5xx errors (24h)",
+    "chart": "Requests per hour for the whole zone"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "all": "All activity"
+  },
+  "connect": {
+    "title": "Connect this domain to Cloudflare",
+    "cta": "Open Cloudflare hub",
+    "step1": "Add the site in Cloudflare and copy the two nameservers it shows.",
+    "step2": "Set those nameservers at your registrar.",
+    "step3": "Connect a token in the hub so Levelrail can sync the zone."
+  }
+}

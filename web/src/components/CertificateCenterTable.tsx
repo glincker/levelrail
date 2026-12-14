@@ -114,7 +114,14 @@ function CertificateRow({ row }: { row: CertificateCenterRow }) {
               {domain}
             </Link>
           ) : (
-            <span className={nameClass}>{domain}</span>
+            <Link
+              to="/domains/$domain"
+              params={{ domain }}
+              search={{ app: '' }}
+              className={`${nameClass} hover:underline`}
+            >
+              {domain}
+            </Link>
           )}
           {row.origin ? (
             <LazyCloudflareBadge row={row.origin} withHubLink />

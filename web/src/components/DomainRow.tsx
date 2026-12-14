@@ -468,9 +468,15 @@ export function DomainNameCell({
     <div className="min-w-0">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         {domain.kind === 'cloudflare' ? (
-          <span title={domain.domain} className={NAME_LINK}>
+          <Link
+            to="/domains/$domain"
+            params={{ domain: domain.domain }}
+            search={{ app: '' }}
+            title={domain.domain}
+            className={NAME_LINK}
+          >
             {domain.domain}
-          </span>
+          </Link>
         ) : isStandaloneDomain(domain) ? (
           <Link
             to="/domains/$domain"

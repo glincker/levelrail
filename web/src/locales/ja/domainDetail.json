@@ -1,0 +1,108 @@
+{
+  "loading": "ドメインを読み込み中",
+  "loadFailed": "このドメインを読み込めませんでした。",
+  "pendingChip": "Cloudflareのデータを読み込み中",
+  "notFound": {
+    "title": "{{hostname}} が見つかりません",
+    "back": "ドメイン一覧に戻る"
+  },
+  "source": {
+    "levelrail": "Levelrail"
+  },
+  "overall": {
+    "ok": "正常",
+    "warn": "要確認",
+    "fail": "問題あり",
+    "checking": "確認中"
+  },
+  "state": {
+    "ok": "OK",
+    "warn": "警告",
+    "fail": "失敗",
+    "checking": "確認中"
+  },
+  "on": "オン",
+  "off": "オフ",
+  "actions": {
+    "open": "サイトを開く",
+    "attach": "アプリを割り当て",
+    "sync": "同期",
+    "hub": "Cloudflareハブで管理"
+  },
+  "health": {
+    "title": "ヘルスチェック",
+    "dns": "DNS解決",
+    "https": "HTTPS",
+    "cert": "証明書",
+    "reachable": "到達性",
+    "tunnel": "トンネル",
+    "drift": "DNSのずれ",
+    "proxy": "プロキシ",
+    "days": "残り{{n}}日",
+    "latency": "{{ms}} ms"
+  },
+  "fix": {
+    "cert_expired": "証明書を更新",
+    "cert_expiring": "証明書を更新",
+    "dns_drift": "ずれを確認",
+    "dns_not_proxied": "プロキシを有効化",
+    "tunnel_unhealthy": "トンネルを開く",
+    "no_always_https": "Always HTTPSを有効化",
+    "dns_not_resolving": "DNSレコードを修正",
+    "unreachable": "アプリを開く"
+  },
+  "routing": {
+    "title": "ルーティング",
+    "app": "アプリ",
+    "target": "ターゲット",
+    "proxied": "プロキシ",
+    "none": "未割り当て",
+    "detach": "割り当て解除",
+    "editDns": "DNSエディタで編集"
+  },
+  "dns": {
+    "title": "DNSレコード",
+    "edit": "DNSエディタを開く",
+    "empty": "このドメインにDNSレコードはありません。",
+    "type": "タイプ",
+    "name": "名前",
+    "content": "内容",
+    "flags": "フラグ",
+    "proxied": "プロキシ",
+    "drift": "ずれ",
+    "managedBy": "管理元 {{by}}"
+  },
+  "cert": {
+    "title": "証明書",
+    "issuer": "発行者",
+    "kind": "種類",
+    "expires": "有効期限",
+    "autoRenew": "自動更新"
+  },
+  "security": {
+    "title": "セキュリティ",
+    "change": "Cloudflareハブで変更",
+    "ssl": "SSLモード",
+    "alwaysHttps": "Always HTTPS",
+    "minTls": "最小TLS",
+    "hsts": "HSTS"
+  },
+  "traffic": {
+    "title": "ゾーンのトラフィック",
+    "requests": "リクエスト (24時間)",
+    "cached": "キャッシュ率",
+    "errors": "5xxエラー (24時間)",
+    "chart": "ゾーン全体の1時間あたりのリクエスト"
+  },
+  "activity": {
+    "title": "最近のアクティビティ",
+    "all": "すべてのアクティビティ"
+  },
+  "connect": {
+    "title": "このドメインをCloudflareに接続",
+    "cta": "Cloudflareハブを開く",
+    "step1": "Cloudflareでサイトを追加し、表示される2つのネームサーバーをコピーします。",
+    "step2": "レジストラでそのネームサーバーを設定します。",
+    "step3": "ハブでトークンを接続すると、Levelrailがゾーンを同期できます。"
+  }
+}

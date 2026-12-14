@@ -139,6 +139,7 @@ import type lanDomain from '../locales/en/lanDomain.json'
 import type accessSetup from '../locales/en/accessSetup.json'
 import type appEmail from '../locales/en/appEmail.json'
 import type domainAttach from '../locales/en/domainAttach.json'
+import type domainDetail from '../locales/en/domainDetail.json'
 import type backups from '../locales/en/backups.json'
 import type backupPins from '../locales/en/backupPins.json'
 import type restoreProof from '../locales/en/restoreProof.json'
@@ -394,6 +395,7 @@ declare module 'i18next' {
       accessSetup: typeof accessSetup
       appEmail: typeof appEmail
       domainAttach: typeof domainAttach
+      domainDetail: typeof domainDetail
       backupPins: typeof backupPins
       restoreProof: typeof restoreProof
       snapshotBrowser: typeof snapshotBrowser

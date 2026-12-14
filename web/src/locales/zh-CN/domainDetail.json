@@ -1,0 +1,108 @@
+{
+  "loading": "正在加载域名",
+  "loadFailed": "无法加载此域名。",
+  "pendingChip": "正在加载 Cloudflare 数据",
+  "notFound": {
+    "title": "未找到 {{hostname}}",
+    "back": "返回域名列表"
+  },
+  "source": {
+    "levelrail": "Levelrail"
+  },
+  "overall": {
+    "ok": "正常",
+    "warn": "需要关注",
+    "fail": "发现问题",
+    "checking": "检查中"
+  },
+  "state": {
+    "ok": "正常",
+    "warn": "警告",
+    "fail": "失败",
+    "checking": "检查中"
+  },
+  "on": "开",
+  "off": "关",
+  "actions": {
+    "open": "打开站点",
+    "attach": "关联应用",
+    "sync": "同步",
+    "hub": "在 Cloudflare 中心管理"
+  },
+  "health": {
+    "title": "健康检查",
+    "dns": "DNS 解析",
+    "https": "HTTPS",
+    "cert": "证书",
+    "reachable": "可访问",
+    "tunnel": "隧道",
+    "drift": "DNS 偏差",
+    "proxy": "代理",
+    "days": "剩余 {{n}} 天",
+    "latency": "{{ms}} 毫秒"
+  },
+  "fix": {
+    "cert_expired": "续签证书",
+    "cert_expiring": "续签证书",
+    "dns_drift": "查看偏差",
+    "dns_not_proxied": "开启代理",
+    "tunnel_unhealthy": "打开隧道",
+    "no_always_https": "启用 Always HTTPS",
+    "dns_not_resolving": "修复 DNS 记录",
+    "unreachable": "打开应用"
+  },
+  "routing": {
+    "title": "路由",
+    "app": "应用",
+    "target": "目标",
+    "proxied": "代理",
+    "none": "未关联",
+    "detach": "解除关联",
+    "editDns": "在 DNS 编辑器中编辑"
+  },
+  "dns": {
+    "title": "DNS 记录",
+    "edit": "打开 DNS 编辑器",
+    "empty": "此域名没有 DNS 记录。",
+    "type": "类型",
+    "name": "名称",
+    "content": "内容",
+    "flags": "标记",
+    "proxied": "代理",
+    "drift": "偏差",
+    "managedBy": "由 {{by}} 管理"
+  },
+  "cert": {
+    "title": "证书",
+    "issuer": "颁发者",
+    "kind": "类别",
+    "expires": "到期",
+    "autoRenew": "自动续签"
+  },
+  "security": {
+    "title": "安全",
+    "change": "在 Cloudflare 中心修改",
+    "ssl": "SSL 模式",
+    "alwaysHttps": "Always HTTPS",
+    "minTls": "最低 TLS",
+    "hsts": "HSTS"
+  },
+  "traffic": {
+    "title": "区域流量",
+    "requests": "请求数 (24 小时)",
+    "cached": "缓存占比",
+    "errors": "5xx 错误 (24 小时)",
+    "chart": "整个区域每小时请求数"
+  },
+  "activity": {
+    "title": "最近活动",
+    "all": "全部活动"
+  },
+  "connect": {
+    "title": "将此域名连接到 Cloudflare",
+    "cta": "打开 Cloudflare 中心",
+    "step1": "在 Cloudflare 中添加站点，并复制显示的两个名称服务器。",
+    "step2": "在你的注册商处设置这些名称服务器。",
+    "step3": "在中心连接令牌，Levelrail 才能同步该区域。"
+  }
+}

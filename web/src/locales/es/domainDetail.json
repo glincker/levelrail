@@ -1,0 +1,108 @@
+{
+  "loading": "Cargando dominio",
+  "loadFailed": "No se pudo cargar este dominio.",
+  "pendingChip": "Cargando datos de Cloudflare",
+  "notFound": {
+    "title": "No se encontró {{hostname}}",
+    "back": "Volver a dominios"
+  },
+  "source": {
+    "levelrail": "Levelrail"
+  },
+  "overall": {
+    "ok": "Saludable",
+    "warn": "Requiere atención",
+    "fail": "Problemas detectados",
+    "checking": "Comprobando"
+  },
+  "state": {
+    "ok": "OK",
+    "warn": "Advertencia",
+    "fail": "Con fallos",
+    "checking": "Comprobando"
+  },
+  "on": "Activado",
+  "off": "Desactivado",
+  "actions": {
+    "open": "Abrir sitio",
+    "attach": "Asociar app",
+    "sync": "Sincronizar",
+    "hub": "Gestionar en el hub de Cloudflare"
+  },
+  "health": {
+    "title": "Comprobaciones de estado",
+    "dns": "DNS resuelve",
+    "https": "HTTPS",
+    "cert": "Certificado",
+    "reachable": "Accesible",
+    "tunnel": "Túnel",
+    "drift": "Deriva de DNS",
+    "proxy": "Proxy",
+    "days": "{{n}} días restantes",
+    "latency": "{{ms}} ms"
+  },
+  "fix": {
+    "cert_expired": "Renovar certificado",
+    "cert_expiring": "Renovar certificado",
+    "dns_drift": "Revisar deriva",
+    "dns_not_proxied": "Activar proxy",
+    "tunnel_unhealthy": "Abrir túneles",
+    "no_always_https": "Activar Always HTTPS",
+    "dns_not_resolving": "Corregir registros DNS",
+    "unreachable": "Abrir app"
+  },
+  "routing": {
+    "title": "Enrutamiento",
+    "app": "App",
+    "target": "Destino",
+    "proxied": "Proxy",
+    "none": "Sin asociar",
+    "detach": "Desasociar",
+    "editDns": "Editar en el editor DNS"
+  },
+  "dns": {
+    "title": "Registros DNS",
+    "edit": "Abrir editor DNS",
+    "empty": "Este dominio no tiene registros DNS.",
+    "type": "Tipo",
+    "name": "Nombre",
+    "content": "Contenido",
+    "flags": "Indicadores",
+    "proxied": "Proxy",
+    "drift": "Deriva",
+    "managedBy": "Gestionado por {{by}}"
+  },
+  "cert": {
+    "title": "Certificado",
+    "issuer": "Emisor",
+    "kind": "Tipo",
+    "expires": "Caduca",
+    "autoRenew": "Renovación automática"
+  },
+  "security": {
+    "title": "Seguridad",
+    "change": "Cambiar en el hub de Cloudflare",
+    "ssl": "Modo SSL",
+    "alwaysHttps": "Always HTTPS",
+    "minTls": "TLS mínimo",
+    "hsts": "HSTS"
+  },
+  "traffic": {
+    "title": "Tráfico de la zona",
+    "requests": "Solicitudes (24 h)",
+    "cached": "En caché",
+    "errors": "Errores 5xx (24 h)",
+    "chart": "Solicitudes por hora de toda la zona"
+  },
+  "activity": {
+    "title": "Actividad reciente",
+    "all": "Toda la actividad"
+  },
+  "connect": {
+    "title": "Conectar este dominio a Cloudflare",
+    "cta": "Abrir el hub de Cloudflare",
+    "step1": "Añade el sitio en Cloudflare y copia los dos servidores de nombres que muestra.",
+    "step2": "Configura esos servidores de nombres en tu registrador.",
+    "step3": "Conecta un token en el hub para que Levelrail sincronice la zona."
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "loading": "Загрузка домена",
+  "loadFailed": "Не удалось загрузить этот домен.",
+  "pendingChip": "Загрузка данных Cloudflare",
+  "notFound": {
+    "title": "{{hostname}} не найден",
+    "back": "Назад к доменам"
+  },
+  "source": {
+    "levelrail": "Levelrail"
+  },
+  "overall": {
+    "ok": "Всё в порядке",
+    "warn": "Требует внимания",
+    "fail": "Найдены проблемы",
+    "checking": "Проверка"
+  },
+  "state": {
+    "ok": "OK",
+    "warn": "Предупреждение",
+    "fail": "Сбой",
+    "checking": "Проверка"
+  },
+  "on": "Вкл",
+  "off": "Выкл",
+  "actions": {
+    "open": "Открыть сайт",
+    "attach": "Привязать приложение",
+    "sync": "Синхронизировать",
+    "hub": "Управлять в хабе Cloudflare"
+  },
+  "health": {
+    "title": "Проверки состояния",
+    "dns": "DNS разрешается",
+    "https": "HTTPS",
+    "cert": "Сертификат",
+    "reachable": "Доступность",
+    "tunnel": "Туннель",
+    "drift": "Расхождение DNS",
+    "proxy": "Прокси",
+    "days": "осталось дней: {{n}}",
+    "latency": "{{ms}} мс"
+  },
+  "fix": {
+    "cert_expired": "Продлить сертификат",
+    "cert_expiring": "Продлить сертификат",
+    "dns_drift": "Проверить расхождение",
+    "dns_not_proxied": "Включить прокси",
+    "tunnel_unhealthy": "Открыть туннели",
+    "no_always_https": "Включить Always HTTPS",
+    "dns_not_resolving": "Исправить DNS-записи",
+    "unreachable": "Открыть приложение"
+  },
+  "routing": {
+    "title": "Маршрутизация",
+    "app": "Приложение",
+    "target": "Цель",
+    "proxied": "Прокси",
+    "none": "Не привязан",
+    "detach": "Отвязать",
+    "editDns": "Изменить в редакторе DNS"
+  },
+  "dns": {
+    "title": "DNS-записи",
+    "edit": "Открыть редактор DNS",
+    "empty": "Для этого домена нет DNS-записей.",
+    "type": "Тип",
+    "name": "Имя",
+    "content": "Значение",
+    "flags": "Флаги",
+    "proxied": "Прокси",
+    "drift": "Расхождение",
+    "managedBy": "Управляется: {{by}}"
+  },
+  "cert": {
+    "title": "Сертификат",
+    "issuer": "Издатель",
+    "kind": "Вид",
+    "expires": "Истекает",
+    "autoRenew": "Автопродление"
+  },
+  "security": {
+    "title": "Безопасность",
+    "change": "Изменить в хабе Cloudflare",
+    "ssl": "Режим SSL",
+    "alwaysHttps": "Always HTTPS",
+    "minTls": "Минимальный TLS",
+    "hsts": "HSTS"
+  },
+  "traffic": {
+    "title": "Трафик зоны",
+    "requests": "Запросы (24 ч)",
+    "cached": "Из кэша",
+    "errors": "Ошибки 5xx (24 ч)",
+    "chart": "Запросов в час по всей зоне"
+  },
+  "activity": {
+    "title": "Недавняя активность",
+    "all": "Вся активность"
+  },
+  "connect": {
+    "title": "Подключить этот домен к Cloudflare",
+    "cta": "Открыть хаб Cloudflare",
+    "step1": "Добавьте сайт в Cloudflare и скопируйте два показанных сервера имён.",
+    "step2": "Укажите эти серверы имён у регистратора.",
+    "step3": "Подключите токен в хабе, чтобы Levelrail синхронизировал зону."
+  }
+}

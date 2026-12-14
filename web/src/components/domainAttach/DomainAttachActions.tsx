@@ -10,7 +10,10 @@ const Detach = lazy(() =>
   import('./DetachDialog').then((m) => ({ default: m.DetachDialog })),
 )
 
-export function DomainAttachButton({ appId }: Readonly<{ appId?: string }>) {
+export function DomainAttachButton({
+  appId,
+  label,
+}: Readonly<{ appId?: string; label?: string }>) {
   const { t } = useTranslation('domainAttach')
   const [open, setOpen] = useState(false)
   return (
@@ -21,7 +24,7 @@ export function DomainAttachButton({ appId }: Readonly<{ appId?: string }>) {
         variant="outline"
         onClick={() => setOpen(true)}
       >
-        {t('add')}
+        {label ?? t('add')}
       </Button>
       {open ? (
         <Suspense fallback={null}>

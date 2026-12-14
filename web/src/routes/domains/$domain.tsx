@@ -1,19 +1,31 @@
+import { lazy, Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { DomainManagedByStackBanner } from '../../components/stacks/ManagedByStackNotice'
 import { StuckPanel } from '../../components/StuckPanel'
 import { DomainPolicyPage } from '../../components/domain/DomainPolicyPage'
 import { validateDomainSearch } from '../../components/domain/domainSearch'
 import { domainPoliciesQueryOptions } from '../../queries/domainPolicies'
+import { domainDetailQueryOptions } from '../../queries/domainDetail'
+
+// Without an app scope the hostname opens the aggregated detail page.
+const DomainDetailPage = lazy(
+  () => import('../../components/domainDetail/DomainDetailPage'),
+)
 
 export const Route = createFileRoute('/domains/$domain')({
   validateSearch: validateDomainSearch,
   loaderDeps: ({ search }) => ({ app: search.app }),
-  loader: ({ context: { queryClient }, params, deps }) =>
-    deps.app
-      ? queryClient
-          .ensureQueryData(domainPoliciesQueryOptions(deps.app, params.domain))
-          .catch(() => undefined)
-      : undefined,
+  loader: ({ context: { queryClient }, params, deps }) => {
+    if (!deps.app) {
+      void queryClient
+        .prefetchQuery(domainDetailQueryOptions(params.domain))
+        .catch(() => undefined)
+      return undefined
+    }
+    return queryClient
+      .ensureQueryData(domainPoliciesQueryOptions(deps.app, params.domain))
+      .catch(() => undefined)
+  },
   component: DomainRoute,
 })
 
@@ -21,6 +33,13 @@ function DomainRoute() {
   const { domain } = Route.useParams()
   const { app, tab, fix } = Route.useSearch()
   const navigate = Route.useNavigate()
+  if (!app) {
+    return (
+      <Suspense fallback={null}>
+        <DomainDetailPage hostname={domain} />
+      </Suspense>
+    )
+  }
   return (
     <div className="space-y-4">
       <DomainManagedByStackBanner domain={domain} />
