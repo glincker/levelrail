@@ -16,7 +16,7 @@ Usage:
 
 ## levelrail-cli hub cloudflare
 
-Subcommands: connect, disconnect, drift, inventory, protect, roll, scopes, status, sync, test, zones
+Subcommands: connect, disconnect, dns, drift, inventory, protect, roll, scopes, status, sync, test, zones
 
 ```
 Usage:
@@ -27,11 +27,29 @@ Usage:
   levelrail-cli hub cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   levelrail-cli hub cloudflare disconnect                    delete the stored token
   levelrail-cli hub cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
+  levelrail-cli hub cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export
   levelrail-cli hub cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
   levelrail-cli hub cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
 
 Roll needs a user token with API Tokens Write; otherwise create a new token and run connect (Replace).
 Use a scoped API token (https://dash.cloudflare.com/profile/api-tokens). Global API Keys are refused.
+```
+
+## levelrail-cli hub cloudflare dns
+
+Subcommands: add, export, import, list, rm, set
+
+```
+Usage:
+  levelrail-cli hub cloudflare dns list --zone Z                         records of a zone with their owner
+  levelrail-cli hub cloudflare dns add --zone Z --type T --name N --content C [--ttl S] [--proxied] [--priority P] [--comment TEXT]
+  levelrail-cli hub cloudflare dns set <id> --zone Z [same flags]       change a record
+  levelrail-cli hub cloudflare dns rm <id> --zone Z                      delete a record
+  levelrail-cli hub cloudflare dns export --zone Z [--format bind|json]  print the zone file, redirect with > file
+  levelrail-cli hub cloudflare dns import --zone Z --file F [--format bind|json] [--mode merge|replace] [--dry-run]
+
+Records Levelrail did not create answer 409 on set and rm; --force edits them anyway and needs --otp <authenticator code>.
+Replace imports and imports that change many records need --otp too. A dry run needs none.
 ```
 
 ## levelrail-cli hub cloudflare drift

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2934 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2940 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1654,6 +1654,12 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/cloudflare/sync", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartCloudflareSync", Description: "Starts an inventory sync of the given kinds (all when empty) and answers 202 with the run id."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareZones", Description: "Lists the zones the hub token sees with plan, status, nameservers and the main settings."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareZone", Description: "Returns one zone by id or by name."},
+	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}/dns", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareDNS", Description: "Lists every DNS record of a zone with its owner marker."},
+	{Method: "POST", Path: "/api/v1/cloudflare/zones/{zone}/dns", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateCloudflareDNS", Description: "Creates a record and tags it with the ownership marker."},
+	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}/dns/export", Ability: "AbilityRoot", Group: "Other", Handler: "handleExportCloudflareDNS", Description: "Exports the zone as a BIND file or JSON."},
+	{Method: "POST", Path: "/api/v1/cloudflare/zones/{zone}/dns/import", Ability: "AbilityRoot", Group: "Other", Handler: "handleImportCloudflareDNS", Description: "Plans or applies a BIND or JSON import in merge or replace mode; dry run needs no step-up, replace and bulk applies do."},
+	{Method: "DELETE", Path: "/api/v1/cloudflare/zones/{zone}/dns/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteCloudflareDNS", Description: "Deletes a record; one Levelrail did not create answers 409 unless force=true, which needs step-up."},
+	{Method: "PATCH", Path: "/api/v1/cloudflare/zones/{zone}/dns/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handlePatchCloudflareDNS", Description: "Updates a record; one Levelrail did not create answers 409 unless force=true, which needs step-up."},
 	{Method: "PATCH", Path: "/api/v1/cloudflare/zones/{zone}/settings", Ability: "AbilityRoot", Group: "Other", Handler: "handlePatchCloudflareZoneSettings", Description: "Changes ssl, always_use_https, min_tls_version, development_mode or cache_level; supports dry run and returns the diff."},
 	{Method: "GET", Path: "/api/v1/clusters", Ability: "AbilityRoot", Group: "Other", Handler: "handleListK8sClusters", Description: ""},
 	{Method: "POST", Path: "/api/v1/clusters", Ability: "AbilityRoot", Group: "Other", Handler: "handleConnectK8sCluster", Description: ""},

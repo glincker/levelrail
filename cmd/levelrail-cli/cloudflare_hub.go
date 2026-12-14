@@ -21,6 +21,9 @@ func runCloudflare(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if len(args) > 0 && args[0] == "zones" {
 		return runCloudflareZones(prog, args[1:], stdout, stderr, lookupEnv)
 	}
+	if len(args) > 0 && args[0] == "dns" {
+		return runCloudflareDNS(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	if len(args) > 0 && args[0] == "protect" {
 		return runCloudflareProtect(prog, args[1:], stdout, stderr, lookupEnv)
 	}
@@ -39,6 +42,7 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   %[1]s cloudflare disconnect                    delete the stored token
   %[1]s cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
+  %[1]s cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export
   %[1]s cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
   %[1]s cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
 

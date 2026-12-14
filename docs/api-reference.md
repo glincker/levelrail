@@ -3163,6 +3163,12 @@ Routes that do not fit an existing group.
 | POST | /api/v1/cloudflare/protect/close-ports | AbilityRoot | handleCloudflareProtectClosePorts |
 | POST | /api/v1/cloudflare/protect/rollback | AbilityRoot | handleCloudflareProtectRollback |
 | GET | /api/v1/cloudflare/protect/rollouts | AbilityRoot | handleCloudflareProtectRollouts |
+| GET | /api/v1/cloudflare/zones/{zone}/dns | AbilityRoot | handleListCloudflareDNS |
+| POST | /api/v1/cloudflare/zones/{zone}/dns | AbilityRoot | handleCreateCloudflareDNS |
+| PATCH | /api/v1/cloudflare/zones/{zone}/dns/{id} | AbilityRoot | handlePatchCloudflareDNS |
+| DELETE | /api/v1/cloudflare/zones/{zone}/dns/{id} | AbilityRoot | handleDeleteCloudflareDNS |
+| GET | /api/v1/cloudflare/zones/{zone}/dns/export | AbilityRoot | handleExportCloudflareDNS |
+| POST | /api/v1/cloudflare/zones/{zone}/dns/import | AbilityRoot | handleImportCloudflareDNS |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
