@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -316,5 +317,39 @@ func TestCloudflareActivityScanCeilingSetsCursor(t *testing.T) {
 	page := decodeActivityPage(t, f.asMember(http.MethodGet, "/api/v1/cloudflare/activity?limit=1", tok))
 	if page.NextCursor == nil {
 		t.Fatal("scan hit its ceiling but next_cursor is null, so the caller would stop early")
+	}
+}
+
+func TestCloudflareActivityExportTruncationMarker(t *testing.T) {
+	f, _ := newActivityFixture(t)
+	env := map[string]string{"APP_CLOUDFLARE_ACTIVITY_EXPORT_MAX_ROWS": "100"}
+	f.rt.runtimeSettings = runtimesettings.New(f.db, func(k string) (string, bool) { v, ok := env[k]; return v, ok })
+	now := time.Now().UTC().Truncate(time.Second)
+	for i := range 110 {
+		e := store.AuditEntry{ID: fmt.Sprintf("aud_bulk_%03d", i), ActorType: "session", ActorName: "alice@example.com", Ability: AbilityRoot, Method: "POST",
+			Path: "/api/v1/cloudflare/zones/" + testZone + "/dns", StatusCode: 200, CreatedAt: store.FormatAuditTime(now.Add(-time.Hour - time.Duration(i)*time.Second)),
+			ClientKind: "api", Action: "cloudflare.dns.create", Detail: `{"name":"#bulk.example.com"}`}
+		if err := f.db.SaveAuditEntry(t.Context(), e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	base := "/api/v1/cloudflare/activity/export?source=local&zone=" + testZone
+	nd := f.asRoot(t, http.MethodGet, base+"&format=ndjson", "")
+	lines := strings.Split(strings.TrimSpace(nd.Body.String()), "\n")
+	if len(lines) != 101 || lines[100] != `{"truncated":true,"reason":"row_cap"}` {
+		t.Fatalf("ndjson %d lines, last %q", len(lines), lines[len(lines)-1])
+	}
+	cs := f.asRoot(t, http.MethodGet, base+"&format=csv", "")
+	cr := csv.NewReader(cs.Body)
+	cr.FieldsPerRecord = -1
+	rows, err := cr.ReadAll()
+	if err != nil || len(rows) != 102 {
+		t.Fatalf("csv %d rows %v", len(rows), err)
+	}
+	if last := rows[len(rows)-1]; len(last) != 2 || last[0] != "# truncated" || last[1] != "row_cap" {
+		t.Fatalf("csv marker %v", last)
+	}
+	if csvSafeCell("# truncated") == "# truncated" || csvSafeCell("#x") != "#x" {
+		t.Fatal("only the exact marker text is escaped")
 	}
 }
