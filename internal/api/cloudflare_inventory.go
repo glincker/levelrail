@@ -94,6 +94,7 @@ func (rt *Router) StartCloudflareSync(ctx context.Context) {
 			c = c.WithBase(cloudflareConsoleBase)
 		}
 		rt.cloudflareSyncer(ctx, c).Run(ctx, store.NewHubID(), nil)
+		rt.emitCloudflareDriftAlert(ctx)
 		return nil
 	})
 }
@@ -143,6 +144,7 @@ func (rt *Router) handleStartCloudflareSync(w http.ResponseWriter, r *http.Reque
 		defer cancel()
 		defer release()
 		syncer.Run(ctx, batch, req.Kinds)
+		rt.emitCloudflareDriftAlert(ctx)
 	}()
 	writeJSON(w, http.StatusAccepted, cloudflareSyncStarted{RunID: batch, Kinds: kinds})
 }

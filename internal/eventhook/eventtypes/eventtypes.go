@@ -19,6 +19,7 @@ var knownEventTypes = []string{
 	"stacks.plan_started", "stacks.plan_finished",
 	"stacks.sync_pending", "stacks.sync_failed", "stacks.sync_triggered",
 	"iac.drift_detected", "iac.drift_cleared",
+	"cloudflare.drift",
 }
 
 // All lists the event types the platform emits today, sorted.

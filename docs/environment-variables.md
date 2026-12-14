@@ -276,6 +276,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CLOUDFLARE_ANALYTICS_MAX_DAYS` | [`cloudflare.analytics_max_days`](/runtime-settings#networking) | `30` |
 | `APP_CLOUDFLARE_BULK_STEPUP_THRESHOLD` | [`cloudflare.bulk_stepup_threshold`](/runtime-settings#networking) | `25` |
 | `APP_CLOUDFLARE_CERT_WARN_DAYS` | [`cloudflare.cert_warn_days`](/runtime-settings#networking) | `30` |
+| `APP_CLOUDFLARE_DRIFT_ALERT_COOLDOWN_MINS` | [`cloudflare.drift_alert_cooldown_mins`](/runtime-settings#networking) | `60` |
+| `APP_CLOUDFLARE_DRIFT_ALERT_CRITICAL_KINDS` | [`cloudflare.drift_alert_critical_kinds`](/runtime-settings#networking) | empty |
+| `APP_CLOUDFLARE_DRIFT_ALERT_ENABLED` | [`cloudflare.drift_alert_enabled`](/runtime-settings#networking) | `false` |
+| `APP_CLOUDFLARE_DRIFT_ALERT_MIN_TOTAL` | [`cloudflare.drift_alert_min_total`](/runtime-settings#networking) | `1` |
 | `APP_CLOUDFLARE_HUB_READ_CACHE_MAX_ENTRIES` | [`cloudflare.hub_read_cache_max_entries`](/runtime-settings#networking) | `1024` |
 | `APP_CLOUDFLARE_HUB_READ_CACHE_SECS` | [`cloudflare.hub_read_cache_secs`](/runtime-settings#networking) | `60` |
 | `APP_CLOUDFLARE_PROTECT_CONFIRM_MINUTES` | [`cloudflare.protect_confirm_minutes`](/runtime-settings#networking) | `10` |

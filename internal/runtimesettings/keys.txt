@@ -443,6 +443,10 @@ cloudflare.analytics_hourly_max_days
 cloudflare.analytics_max_days
 cloudflare.bulk_stepup_threshold
 cloudflare.cert_warn_days
+cloudflare.drift_alert_cooldown_mins
+cloudflare.drift_alert_critical_kinds
+cloudflare.drift_alert_enabled
+cloudflare.drift_alert_min_total
 cloudflare.hub_read_cache_max_entries
 cloudflare.hub_read_cache_secs
 cloudflare.protect_confirm_minutes

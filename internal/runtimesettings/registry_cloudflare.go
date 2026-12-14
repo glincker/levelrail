@@ -42,6 +42,12 @@ const (
 	// KeyCloudflareActivitySavedFiltersMax caps how many saved activity filters one user may keep.
 	KeyCloudflareActivitySavedFiltersMax = "cloudflare.activity_saved_filters_max"
 
+	// The drift alert keys control the cloudflare.drift event a hub sync raises when it finds drift.
+	KeyCloudflareDriftAlertEnabled       = "cloudflare.drift_alert_enabled"
+	KeyCloudflareDriftAlertMinTotal      = "cloudflare.drift_alert_min_total"
+	KeyCloudflareDriftAlertCriticalKinds = "cloudflare.drift_alert_critical_kinds"
+	KeyCloudflareDriftAlertCooldownMins  = "cloudflare.drift_alert_cooldown_mins"
+
 	// TrustedProxyPresetNone and TrustedProxyPresetCloudflare are the preset values.
 	TrustedProxyPresetNone       = "none"
 	TrustedProxyPresetCloudflare = "cloudflare"
@@ -56,7 +62,40 @@ func syncIntervalCheck(canonical string) error {
 	return nil
 }
 
+// driftKindCheck limits the critical kinds list to the kinds a sync can report.
+func driftKindCheck(item string) error {
+	switch item {
+	case "dns", "tunnel", "access":
+		return nil
+	}
+	return fmt.Errorf("%q must be dns, tunnel or access", item)
+}
+
 func init() {
+	Register(Definition{
+		Key: KeyCloudflareDriftAlertEnabled, Category: CategoryNetworking, Kind: KindBool, Default: "false",
+		Env: "APP_CLOUDFLARE_DRIFT_ALERT_ENABLED", Apply: ApplyLive,
+		Title:       "Cloudflare drift alert",
+		Description: "Raise a cloudflare.drift event when a hub sync finds drift, so alert routes and event webhooks can notify you. One event per sync, counts only.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareDriftAlertMinTotal, Category: CategoryNetworking, Kind: KindInt, Default: "1",
+		Env: "APP_CLOUDFLARE_DRIFT_ALERT_MIN_TOTAL", Apply: ApplyLive, CheckValue: intRangeCheck(1, 1000),
+		Title:       "Cloudflare drift alert threshold",
+		Description: "How many drifted objects in total a sync needs before the drift event is raised as a warning, from 1 to 1000.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareDriftAlertCriticalKinds, Category: CategoryNetworking, Kind: KindStringList, Default: "",
+		Env: "APP_CLOUDFLARE_DRIFT_ALERT_CRITICAL_KINDS", Apply: ApplyLive, CheckItem: driftKindCheck,
+		Title:       "Cloudflare drift critical kinds",
+		Description: "Kinds from dns, tunnel and access where any drift raises the event as critical, whatever the threshold. Empty means none.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareDriftAlertCooldownMins, Category: CategoryNetworking, Kind: KindInt, Default: "60",
+		Env: "APP_CLOUDFLARE_DRIFT_ALERT_COOLDOWN_MINS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 1440),
+		Title:       "Cloudflare drift alert cooldown",
+		Description: "Minutes before the same drift counts raise the event again, from 1 to 1440. A change in the total or in the per kind counts raises it at once.",
+	})
 	Register(Definition{
 		Key: KeyCloudflareSyncInterval, Category: CategoryNetworking, Kind: KindDuration, Default: "15m",
 		Env: "APP_CLOUDFLARE_SYNC_INTERVAL", Apply: ApplyLive, CheckValue: syncIntervalCheck,
