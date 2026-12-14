@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createTestQueryClient } from '@/test/testQueryClient'
 import { AccessPanel } from './AccessPanel'
 import { AccessSuggestionBanner } from './AccessSuggestionBanner'
 import type { AccessSetup } from '../../queries/accessSetup'
@@ -86,7 +88,11 @@ beforeEach(() => {
 
 describe('AccessPanel', () => {
   it('opens the incomplete current way and sets the primary domain', () => {
-    render(<AccessPanel onAdd={vi.fn()} />)
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <AccessPanel onAdd={vi.fn()} />
+      </QueryClientProvider>,
+    )
     expect(screen.getByText('statusBar.enableHttps')).toBeTruthy()
     expect(screen.getByRole('group', { name: 'mode.domain.name' })).toBeTruthy()
     fireEvent.click(screen.getByText('check.primary_domain.fix'))
@@ -96,7 +102,11 @@ describe('AccessPanel', () => {
 
   it('is read only without root', () => {
     mocks.root = false
-    render(<AccessPanel onAdd={vi.fn()} />)
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <AccessPanel onAdd={vi.fn()} />
+      </QueryClientProvider>,
+    )
     expect(screen.queryByText('check.primary_domain.fix')).toBeNull()
     expect(screen.queryByText('choose')).toBeNull()
   })

@@ -94,7 +94,10 @@ export async function fetchDomains(
     )
   }
   const rows = ((await res.json()) as Domain[] | null) ?? []
-  setCloudflareMeta(rows, parseMetaHeader(res.headers.get(META_HEADER)))
+  setCloudflareMeta(
+    rows,
+    parseMetaHeader(res.headers?.get(META_HEADER) ?? null),
+  )
   return rows
 }
 
