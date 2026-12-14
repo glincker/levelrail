@@ -21,6 +21,7 @@ import {
 import { findHub, useHubs } from '@/queries/hubs'
 import { PageTemplate } from '../shell/PageTemplate'
 import { TOKEN_INPUT_ID } from './ConnectSteps'
+import { HubFreshness } from './HubFreshness'
 import { RotateToken } from './RotateToken'
 import { SyncStrip } from './SyncStrip'
 import {
@@ -87,15 +88,27 @@ function HeaderAction({
 export function CloudflareHubPage({
   initialTab,
   initialFocus,
+  onTabChange,
 }: {
   initialTab?: string
+  onTabChange?: (id: string) => void
   initialFocus?: DnsFocus
 }) {
   const { t } = useTranslation('cloudflareHub')
   const isRoot = useGrantsMe().data?.root === true
   const hub = useCloudflareHub()
   const health = findHub(useHubs().data, 'cloudflare')
-  const [tab, setTab] = useState(initialTab ?? 'overview')
+  const [tab, setTabState] = useState(initialTab ?? 'overview')
+  // The URL tab param stays the source of truth when it changes after mount.
+  const [seenTab, setSeenTab] = useState(initialTab)
+  if (initialTab !== seenTab) {
+    setSeenTab(initialTab)
+    setTabState(initialTab ?? 'overview')
+  }
+  const setTab = (id: string) => {
+    setTabState(id)
+    onTabChange?.(id)
+  }
   const [focus, setFocus] = useState<DnsFocus | undefined>(initialFocus)
   const selectTab = (id: string, next?: DnsFocus) => {
     setFocus(next)
@@ -156,7 +169,10 @@ export function CloudflareHubPage({
       banners={
         data?.connected && data.check ? (
           <>
-            <TokenGauge check={data.check} now={now} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <TokenGauge check={data.check} now={now} />
+              <HubFreshness />
+            </div>
             {data.check.valid && !noInventory ? (
               <SyncStrip canWrite={isRoot} />
             ) : null}

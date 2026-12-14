@@ -93,7 +93,7 @@ describe('CloudflareHubPage', () => {
       await screen.findByText(/Needs Account: Workers R2 Storage: Edit/),
     ).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Fix permissions' })).toBeTruthy()
-    expect(screen.getByRole('tab', { name: 'DNS' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Network' })).toBeTruthy()
   })
 
   it('not connected shows the three step flow with a Connect button', async () => {
@@ -105,5 +105,20 @@ describe('CloudflareHubPage', () => {
     expect(
       screen.getAllByRole('button', { name: 'Connect' }).length,
     ).toBeGreaterThan(0)
+  })
+
+  it('selects the tab named by the tab param and its panel', async () => {
+    stub(connected)
+    renderWithQueryI18n(<CloudflareHubPage initialTab="activity" />)
+    const tab = await screen.findByRole('tab', { name: 'Activity' })
+    expect(tab).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Audit' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(screen.getByRole('tabpanel')).toHaveAttribute(
+      'aria-labelledby',
+      'cf-tab-activity',
+    )
   })
 })
