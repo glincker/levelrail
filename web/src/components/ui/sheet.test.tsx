@@ -14,7 +14,7 @@ describe('SheetContent minimize', () => {
         </SheetContent>
       </Sheet>,
     )
-    const input = screen.getByLabelText('draft')
+    const input = await screen.findByLabelText('draft')
     await user.type(input, 'keep me')
     const popup = screen.getByRole('dialog')
 

@@ -86,3 +86,12 @@ export function useChipIndex(id: string): number {
 }
 
 // ref: 861893e39971
+
+export type SheetState = {
+  minimized: boolean
+  setMinimized: (v: boolean) => void
+}
+export const SheetStateContext = React.createContext<SheetState>({
+  minimized: false,
+  setMinimized: () => undefined,
+})
