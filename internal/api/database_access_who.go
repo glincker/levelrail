@@ -156,15 +156,24 @@ func (rt *Router) collectDatabasePolicies(ctx context.Context, resp *databaseWho
 	if err != nil {
 		return fmt.Errorf("list policies: %w", err)
 	}
+	docs := make(map[string]*Document, len(pols))
+	ids := make([]string, 0, len(pols))
 	for _, p := range pols {
-		doc, perr := ParseDocument(p.Document)
-		if perr != nil || !policyTouches(doc, resource, extra) {
+		if doc, perr := ParseDocument(p.Document); perr == nil && policyTouches(doc, resource, extra) {
+			docs[p.ID] = doc
+			ids = append(ids, p.ID)
+		}
+	}
+	attsByPolicy, err := rt.attachmentsForPolicies(ctx, ids)
+	if err != nil {
+		return fmt.Errorf("list policy attachments: %w", err)
+	}
+	for _, p := range pols {
+		doc, ok := docs[p.ID]
+		if !ok {
 			continue
 		}
-		atts, err := rt.policies.ListAttachmentsForPolicy(ctx, p.ID)
-		if err != nil {
-			return fmt.Errorf("list attachments for policy %q: %w", p.ID, err)
-		}
+		atts := attsByPolicy[p.ID]
 		ref := databasePolicyRefResource{ID: p.ID, Name: p.Name, Principals: []string{}, ScopedToOne: policyOnlyTouches(doc, resource)}
 		for _, a := range atts {
 			ref.Principals = append(ref.Principals, a.PrincipalType+":"+a.PrincipalID)

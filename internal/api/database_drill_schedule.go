@@ -191,21 +191,48 @@ func (rt *Router) drillFailedAttentionItems(r *http.Request, abilities []string)
 		return nil
 	}
 	var items []attention.Item
+	visible := make([]string, 0, len(dbs))
 	for _, d := range dbs {
-		if !canSee(d.Name) {
+		if canSee(d.Name) {
+			visible = append(visible, d.Name)
+		}
+	}
+	latest, lerr := rt.latestDrillsByDatabase(ctx, visible)
+	if lerr != nil {
+		if !errors.Is(lerr, context.Canceled) {
+			rt.logger.Warn("api: attention feed: read drills failed", slog.String("error", lerr.Error()))
+		}
+		return nil
+	}
+	for _, name := range visible {
+		d, ok := latest[name]
+		if !ok || d.Status != store.DrillStatusFailed {
 			continue
 		}
-		drills, lerr := rt.backupProtectionStore.ListBackupDrills(ctx, "", "", d.Name, 1)
-		if lerr != nil {
-			if !errors.Is(lerr, context.Canceled) {
-				rt.logger.Warn("api: attention feed: read drills failed", slog.String("name", d.Name), slog.String("error", lerr.Error()))
-			}
-			continue
-		}
-		if len(drills) == 0 || drills[0].Status != store.DrillStatusFailed {
-			continue
-		}
-		items = append(items, feedItem(attention.Warning, attention.KindRestoreDrillFailed, d.Name, drills[0].Error, map[string]string{"since": drills[0].StartedAt}))
+		items = append(items, feedItem(attention.Warning, attention.KindRestoreDrillFailed, name, d.Error, map[string]string{"since": d.StartedAt}))
 	}
 	return items
+}
+
+// latestDrillBatcher returns the newest drill of many databases in one query.
+type latestDrillBatcher interface {
+	LatestBackupDrillsForDatabases(ctx context.Context, names []string) (map[string]store.BackupDrill, error)
+}
+
+// latestDrillsByDatabase batches the newest-drill lookup when the store can, else one query per database.
+func (rt *Router) latestDrillsByDatabase(ctx context.Context, names []string) (map[string]store.BackupDrill, error) {
+	if b, ok := rt.backupProtectionStore.(latestDrillBatcher); ok {
+		return b.LatestBackupDrillsForDatabases(ctx, names)
+	}
+	out := make(map[string]store.BackupDrill, len(names))
+	for _, n := range names {
+		drills, err := rt.backupProtectionStore.ListBackupDrills(ctx, "", "", n, 1)
+		if err != nil {
+			return nil, err
+		}
+		if len(drills) > 0 {
+			out[n] = drills[0]
+		}
+	}
+	return out, nil
 }

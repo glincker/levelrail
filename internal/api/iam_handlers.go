@@ -85,6 +85,28 @@ type policyRequest struct {
 // minting a policy is at least as consequential as minting a token with
 // arbitrary abilities (handleCreateUser's own tier), since a Deny
 // statement can silently override abilities a caller already holds.
+// policyAttachmentBatcher lists the attachments of many policies in one query.
+type policyAttachmentBatcher interface {
+	ListAttachmentsForPolicies(ctx context.Context, policyIDs []string) (map[string][]store.PolicyAttachment, error)
+}
+
+// attachmentsForPolicies loads attachments of every policy with one query when the store can batch,
+// else one query per policy.
+func (rt *Router) attachmentsForPolicies(ctx context.Context, ids []string) (map[string][]store.PolicyAttachment, error) {
+	if b, ok := rt.policies.(policyAttachmentBatcher); ok {
+		return b.ListAttachmentsForPolicies(ctx, ids)
+	}
+	out := make(map[string][]store.PolicyAttachment, len(ids))
+	for _, id := range ids {
+		atts, err := rt.policies.ListAttachmentsForPolicy(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		out[id] = atts
+	}
+	return out, nil
+}
+
 func (rt *Router) handleCreatePolicy(w http.ResponseWriter, r *http.Request) {
 	var req policyRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

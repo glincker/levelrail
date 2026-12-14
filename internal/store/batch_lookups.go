@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 // ListPolicyIDsForPrincipals returns the attached policy ids of many principals of one type in one
@@ -100,6 +101,102 @@ func (db *DB) ListPipelineJobsForRuns(ctx context.Context, runIDs []string) (map
 	}
 	for _, j := range jobs {
 		out[j.RunID] = append(out[j.RunID], j)
+	}
+	return out, nil
+}
+
+// ListScheduledTasksForServices returns the scheduled tasks of many services in one query, each
+// list oldest first like ListScheduledTasksForService.
+func (db *DB) ListScheduledTasksForServices(ctx context.Context, names []string) (map[string][]ScheduledTask, error) {
+	out := make(map[string][]ScheduledTask, len(names))
+	if len(names) == 0 {
+		return out, nil
+	}
+	raw, err := json.Marshal(names)
+	if err != nil {
+		return nil, fmt.Errorf("store: encode service names: %w", err)
+	}
+	rows, err := db.QueryContext(ctx, `
+		SELECT `+scheduledTaskColumns+`
+		FROM scheduled_tasks
+		WHERE service_name IN (SELECT value FROM json_each(?))
+		ORDER BY created_at
+	`, string(raw))
+	if err != nil {
+		return nil, fmt.Errorf("store: list scheduled tasks for services: %w", err)
+	}
+	tasks, err := scanScheduledTasks(rows)
+	if err != nil {
+		return nil, err
+	}
+	for _, t := range tasks {
+		out[t.ServiceName] = append(out[t.ServiceName], t)
+	}
+	return out, nil
+}
+
+// ListAttachmentsForPolicies returns the attachments of many policies in one query, each list
+// ordered by creation time like ListAttachmentsForPolicy.
+func (db *DB) ListAttachmentsForPolicies(ctx context.Context, policyIDs []string) (map[string][]PolicyAttachment, error) {
+	out := make(map[string][]PolicyAttachment, len(policyIDs))
+	if len(policyIDs) == 0 {
+		return out, nil
+	}
+	raw, err := json.Marshal(policyIDs)
+	if err != nil {
+		return nil, fmt.Errorf("store: encode policy ids: %w", err)
+	}
+	rows, err := db.QueryContext(ctx, `
+		SELECT id, policy_id, principal_type, principal_id, created_at
+		FROM iam_policy_attachments WHERE policy_id IN (SELECT value FROM json_each(?)) ORDER BY created_at
+	`, string(raw))
+	if err != nil {
+		return nil, fmt.Errorf("store: list attachments for policies: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var a PolicyAttachment
+		var createdAt string
+		if err := rows.Scan(&a.ID, &a.PolicyID, &a.PrincipalType, &a.PrincipalID, &createdAt); err != nil {
+			return nil, fmt.Errorf("store: scan policy attachment row: %w", err)
+		}
+		t, err := time.Parse(time.RFC3339Nano, createdAt)
+		if err != nil {
+			return nil, fmt.Errorf("store: parse policy attachment created_at: %w", err)
+		}
+		a.CreatedAt = t
+		out[a.PolicyID] = append(out[a.PolicyID], a)
+	}
+	return out, rows.Err()
+}
+
+// LatestBackupDrillsForDatabases returns the newest drill of each named database in one query;
+// databases without a drill are absent.
+func (db *DB) LatestBackupDrillsForDatabases(ctx context.Context, names []string) (map[string]BackupDrill, error) {
+	out := make(map[string]BackupDrill, len(names))
+	if len(names) == 0 {
+		return out, nil
+	}
+	raw, err := json.Marshal(names)
+	if err != nil {
+		return nil, fmt.Errorf("store: encode database names: %w", err)
+	}
+	rows, err := db.QueryContext(ctx, `
+		SELECT `+backupDrillColumns+` FROM (
+			SELECT *, ROW_NUMBER() OVER (PARTITION BY database_name ORDER BY started_at DESC) AS rn
+			FROM backup_drills WHERE database_name IN (SELECT value FROM json_each(?))
+		) WHERE rn = 1
+	`, string(raw))
+	if err != nil {
+		return nil, fmt.Errorf("store: latest backup drills: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	drills, err := scanBackupDrills(rows)
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range drills {
+		out[d.DatabaseName] = d
 	}
 	return out, nil
 }

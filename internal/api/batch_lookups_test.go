@@ -96,3 +96,57 @@ func TestAgentAppEnvironmentKindsOneBatchedCall(t *testing.T) {
 		t.Fatalf("batch %d row %d kinds %v", ai.batchCalls, ai.rowCalls, kinds)
 	}
 }
+
+type countingTasks struct {
+	ScheduledTaskStore
+	batchCalls, rowCalls int
+}
+
+func (c *countingTasks) ListScheduledTasksForServices(_ context.Context, names []string) (map[string][]store.ScheduledTask, error) {
+	c.batchCalls++
+	return map[string][]store.ScheduledTask{names[0]: {{ID: "t"}}}, nil
+}
+
+func (c *countingTasks) ListScheduledTasksForService(context.Context, string) ([]store.ScheduledTask, error) {
+	c.rowCalls++
+	return nil, nil
+}
+
+func TestTasksForServicesOneBatchedCall(t *testing.T) {
+	ct := &countingTasks{}
+	rt := &Router{scheduledTasks: ct}
+	got, err := rt.tasksForServices(context.Background(), []string{"a", "b", "c"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ct.rowCalls != 0 || ct.batchCalls != 1 || len(got["a"]) != 1 {
+		t.Fatalf("row %d batch %d got %v", ct.rowCalls, ct.batchCalls, got)
+	}
+}
+
+type countingAttachments struct {
+	PolicyStore
+	batchCalls, rowCalls int
+}
+
+func (c *countingAttachments) ListAttachmentsForPolicies(_ context.Context, ids []string) (map[string][]store.PolicyAttachment, error) {
+	c.batchCalls++
+	return map[string][]store.PolicyAttachment{ids[0]: {{ID: "a"}}}, nil
+}
+
+func (c *countingAttachments) ListAttachmentsForPolicy(context.Context, string) ([]store.PolicyAttachment, error) {
+	c.rowCalls++
+	return nil, nil
+}
+
+func TestAttachmentsForPoliciesOneBatchedCall(t *testing.T) {
+	ca := &countingAttachments{}
+	rt := &Router{policies: ca}
+	got, err := rt.attachmentsForPolicies(context.Background(), []string{"p1", "p2", "p3"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ca.rowCalls != 0 || ca.batchCalls != 1 || len(got["p1"]) != 1 {
+		t.Fatalf("row %d batch %d got %v", ca.rowCalls, ca.batchCalls, got)
+	}
+}

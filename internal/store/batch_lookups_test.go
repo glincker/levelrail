@@ -76,3 +76,20 @@ func TestListPipelineJobsForRunsMatchesPerRun(t *testing.T) {
 		}
 	}
 }
+
+func TestLatestBackupDrillsForDatabasesPicksNewest(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	for _, r := range [][3]string{{"d1", "pg", "2026-01-01T00:00:00Z"}, {"d2", "pg", "2026-02-01T00:00:00Z"}, {"d3", "my", "2026-01-05T00:00:00Z"}} {
+		if _, err := db.ExecContext(ctx, `INSERT INTO backup_drills (id, backup_history_id, resource_kind, database_name, status, started_at) VALUES (?, 'b', 'database', ?, 'passed', ?)`, r[0], r[1], r[2]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := db.LatestBackupDrillsForDatabases(ctx, []string{"pg", "my", "none"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got["pg"].ID != "d2" || got["my"].ID != "d3" {
+		t.Fatalf("got %+v", got)
+	}
+}

@@ -229,6 +229,14 @@ func (rt *Router) analyzePlatform(r *http.Request) (analysisResponse, error) {
 	}
 	var out []finding
 	byPrincipal := map[string][]store.Policy{}
+	policyIDs := make([]string, 0, len(policies))
+	for _, p := range policies {
+		policyIDs = append(policyIDs, p.ID)
+	}
+	attsByPolicy, aerr := rt.attachmentsForPolicies(ctx, policyIDs)
+	if aerr != nil {
+		return analysisResponse{}, fmt.Errorf("analyze: list attachments: %w", aerr)
+	}
 	for _, p := range policies {
 		doc, perr := ParseDocument(p.Document)
 		if perr != nil {
@@ -237,10 +245,7 @@ func (rt *Router) analyzePlatform(r *http.Request) (analysisResponse, error) {
 		}
 		out = append(out, analyzeDocument(p.ID, p.Name, doc, inv)...)
 		out = append(out, unsupportedKeyFindings(p)...)
-		atts, aerr := rt.policies.ListAttachmentsForPolicy(ctx, p.ID)
-		if aerr != nil {
-			return analysisResponse{}, fmt.Errorf("analyze: list attachments for %s: %w", p.ID, aerr)
-		}
+		atts := attsByPolicy[p.ID]
 		if len(atts) == 0 {
 			out = append(out, finding{Kind: findingUnusedPolicy, Severity: sevLow, PolicyID: p.ID, PolicyName: p.Name, Message: "Policy " + p.Name + " is not attached to anyone.", Fix: "Attach it to a user or token, or delete it."})
 		}
