@@ -92,7 +92,8 @@
     "r2": "R2",
     "access": "Access",
     "workers": "Workers et Pages",
-    "cache": "Cache et analyses"
+    "cache": "Cache et analyses",
+    "registrar": "Registrar"
   },
   "tabsLabel": "Sections Cloudflare",
   "fixPermissions": "Corriger les permissions",
@@ -1134,5 +1135,52 @@
     },
     "notConnected": "Cloudflare n'est pas connecté.",
     "connect": "Connecter"
+  },
+  "tokens": {
+    "title": "Gérer les jetons",
+    "new": "Nouveau jeton",
+    "loadError": "Impossible de charger les jetons.",
+    "lastUsed": "Jeton du hub utilisé pour la dernière fois {{when}}",
+    "hubBadge": "Utilisé par le hub",
+    "issued": "Émis ici",
+    "delete": "Supprimer",
+    "hubDeleteReason": "Le jeton du hub est utilisé et ne peut pas être supprimé. Remplacez-le d'abord.",
+    "deleted": "Jeton supprimé",
+    "deleteTitle": "Supprimer le jeton",
+    "deleteBody": "Supprimer {{name}} ? Tout ce qui l'utilise cesse de fonctionner.",
+    "deleteConfirm": "Supprimer le jeton",
+    "createTitle": "Nouveau jeton d'API",
+    "createBody": "Créez un jeton limité. La valeur n'est affichée qu'une fois.",
+    "name": "Nom",
+    "ttl": "Valide pendant",
+    "ttlDays": "{{days}} jours",
+    "ttlNone": "Sans expiration",
+    "presets": "Préréglages",
+    "permissions": "Autorisations",
+    "resources": "Ressources",
+    "wholeAccount": "Tout le compte",
+    "secretWarning": "Copiez ce jeton maintenant. Il n'est affiché qu'une fois et ne pourra pas être récupéré.",
+    "creating": "Création",
+    "create": "Créer le jeton",
+    "done": "Terminé",
+    "err": {
+      "hubInUse": "Le jeton du hub est utilisé et ne peut pas être supprimé.",
+      "invalid": "Cette demande de jeton n'est pas valide."
+    }
+  },
+  "beta": "Bêta",
+  "registrar": {
+    "note": "Renouvellement et verrou de transfert uniquement. Ni transferts ni achats.",
+    "expires": "Expire le {{date}}",
+    "expired": "Expiré le {{date}}",
+    "autoRenew": "Renouvellement auto",
+    "locked": "Verrouillé",
+    "privacyOn": "Confidentialité activée",
+    "privacyOff": "Confidentialité désactivée",
+    "saved": "Domaine mis à jour",
+    "empty": "Aucun domaine enregistré",
+    "emptyBody": "Les domaines enregistrés chez Cloudflare apparaissent ici.",
+    "unavailable": "Le registrar n'est pas disponible pour cette connexion.",
+    "loadError": "Impossible de charger les domaines."
   }
 }

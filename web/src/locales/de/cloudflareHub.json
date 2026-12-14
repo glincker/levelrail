@@ -92,7 +92,8 @@
     "r2": "R2",
     "access": "Access",
     "workers": "Workers und Pages",
-    "cache": "Cache und Analysen"
+    "cache": "Cache und Analysen",
+    "registrar": "Registrar"
   },
   "tabsLabel": "Cloudflare-Bereiche",
   "fixPermissions": "Berechtigungen beheben",
@@ -1134,5 +1135,52 @@
     },
     "notConnected": "Cloudflare ist nicht verbunden.",
     "connect": "Verbinden"
+  },
+  "tokens": {
+    "title": "Tokens verwalten",
+    "new": "Neues Token",
+    "loadError": "Die Tokens konnten nicht geladen werden.",
+    "lastUsed": "Hub-Token zuletzt verwendet {{when}}",
+    "hubBadge": "Vom Hub genutzt",
+    "issued": "Hier erstellt",
+    "delete": "Löschen",
+    "hubDeleteReason": "Das Hub-Token ist in Gebrauch und kann nicht gelöscht werden. Ersetze es zuerst.",
+    "deleted": "Token gelöscht",
+    "deleteTitle": "Token löschen",
+    "deleteBody": "{{name}} löschen? Alles, was es nutzt, funktioniert nicht mehr.",
+    "deleteConfirm": "Token löschen",
+    "createTitle": "Neues API-Token",
+    "createBody": "Erstelle ein eingeschränktes Token. Der Wert wird nur einmal angezeigt.",
+    "name": "Name",
+    "ttl": "Gültig für",
+    "ttlDays": "{{days}} Tage",
+    "ttlNone": "Kein Ablauf",
+    "presets": "Vorlagen",
+    "permissions": "Berechtigungen",
+    "resources": "Ressourcen",
+    "wholeAccount": "Ganzes Konto",
+    "secretWarning": "Kopiere dieses Token jetzt. Es wird nur einmal angezeigt und lässt sich später nicht abrufen.",
+    "creating": "Wird erstellt",
+    "create": "Token erstellen",
+    "done": "Fertig",
+    "err": {
+      "hubInUse": "Das Hub-Token ist in Gebrauch und kann nicht gelöscht werden.",
+      "invalid": "Diese Token-Anfrage ist ungültig."
+    }
+  },
+  "beta": "Beta",
+  "registrar": {
+    "note": "Nur Verlängerung und Transfersperre. Keine Transfers oder Käufe.",
+    "expires": "Läuft ab am {{date}}",
+    "expired": "Abgelaufen am {{date}}",
+    "autoRenew": "Automatisch verlängern",
+    "locked": "Gesperrt",
+    "privacyOn": "Datenschutz an",
+    "privacyOff": "Datenschutz aus",
+    "saved": "Domain aktualisiert",
+    "empty": "Keine registrierten Domains",
+    "emptyBody": "Bei Cloudflare registrierte Domains erscheinen hier.",
+    "unavailable": "Der Registrar ist für diese Verbindung nicht verfügbar.",
+    "loadError": "Die Domains konnten nicht geladen werden."
   }
 }

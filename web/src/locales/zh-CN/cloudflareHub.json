@@ -92,7 +92,8 @@
     "r2": "R2",
     "access": "Access",
     "workers": "Workers 和 Pages",
-    "cache": "缓存与分析"
+    "cache": "缓存与分析",
+    "registrar": "注册商"
   },
   "tabsLabel": "Cloudflare 分区",
   "fixPermissions": "修复权限",
@@ -1134,5 +1135,52 @@
     },
     "notConnected": "Cloudflare 未连接。",
     "connect": "连接"
+  },
+  "tokens": {
+    "title": "管理令牌",
+    "new": "新建令牌",
+    "loadError": "无法加载令牌。",
+    "lastUsed": "Hub 令牌上次使用时间 {{when}}",
+    "hubBadge": "Hub 正在使用",
+    "issued": "在此签发",
+    "delete": "删除",
+    "hubDeleteReason": "Hub 令牌正在使用，无法删除。请先替换它。",
+    "deleted": "令牌已删除",
+    "deleteTitle": "删除令牌",
+    "deleteBody": "删除 {{name}}？使用它的内容将停止工作。",
+    "deleteConfirm": "删除令牌",
+    "createTitle": "新建 API 令牌",
+    "createBody": "创建一个限定范围的令牌。令牌值只显示一次。",
+    "name": "名称",
+    "ttl": "有效期",
+    "ttlDays": "{{days}} 天",
+    "ttlNone": "永不过期",
+    "presets": "预设",
+    "permissions": "权限",
+    "resources": "资源",
+    "wholeAccount": "整个账户",
+    "secretWarning": "请立即复制此令牌。它只显示一次，之后无法再次获取。",
+    "creating": "创建中",
+    "create": "创建令牌",
+    "done": "完成",
+    "err": {
+      "hubInUse": "Hub 令牌正在使用，无法删除。",
+      "invalid": "该令牌请求无效。"
+    }
+  },
+  "beta": "测试版",
+  "registrar": {
+    "note": "仅支持续费和转出锁定，不支持转入或购买。",
+    "expires": "到期 {{date}}",
+    "expired": "已于 {{date}} 过期",
+    "autoRenew": "自动续费",
+    "locked": "已锁定",
+    "privacyOn": "隐私保护已开启",
+    "privacyOff": "隐私保护已关闭",
+    "saved": "域名已更新",
+    "empty": "没有已注册的域名",
+    "emptyBody": "在 Cloudflare 注册的域名会显示在这里。",
+    "unavailable": "此连接无法使用注册商功能。",
+    "loadError": "无法加载域名。"
   }
 }

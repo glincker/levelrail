@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,9 +10,12 @@ import {
   useDisconnectCloudflare,
   useRecheckCloudflare,
 } from '../../../queries/cloudflareHub'
+import { useGrantsMe } from '../../../queries/cloudflareGrants'
 import { ConnectForm } from '../ConnectForm'
 import { RotateToken } from '../RotateToken'
 import type { CloudflareTabProps } from '../tabRegistry'
+
+const ManageTokens = lazy(() => import('../tokens/ManageTokens'))
 
 function Fact({
   label,
@@ -32,6 +35,8 @@ export default function TokenTab({ hub, canWrite }: CloudflareTabProps) {
   const disconnect = useDisconnectCloudflare()
   const [err, setErr] = useState<string | null>(null)
   const [replacing, setReplacing] = useState(false)
+  // Root only, read from the grants endpoint, never by trying the call.
+  const isRoot = useGrantsMe().data?.root === true
   const check = hub.check
   if (!check) return null
   const perms = hub.help.recommended_permissions
@@ -187,6 +192,11 @@ export default function TokenTab({ hub, canWrite }: CloudflareTabProps) {
       {check.permissions_readable ? null : (
         <p className="text-xs text-muted-foreground">{t('probeNote')}</p>
       )}
+      {isRoot ? (
+        <Suspense fallback={null}>
+          <ManageTokens perms={perms} accountId={check.account_id} />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

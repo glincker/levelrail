@@ -92,7 +92,8 @@
     "r2": "R2",
     "access": "Access",
     "workers": "Workers と Pages",
-    "cache": "キャッシュと分析"
+    "cache": "キャッシュと分析",
+    "registrar": "レジストラ"
   },
   "tabsLabel": "Cloudflare のセクション",
   "fixPermissions": "権限を修正",
@@ -1134,5 +1135,52 @@
     },
     "notConnected": "Cloudflare は未接続です。",
     "connect": "接続する"
+  },
+  "tokens": {
+    "title": "トークンを管理",
+    "new": "新しいトークン",
+    "loadError": "トークンを読み込めませんでした。",
+    "lastUsed": "ハブのトークンの最終使用 {{when}}",
+    "hubBadge": "ハブが使用中",
+    "issued": "ここで発行",
+    "delete": "削除",
+    "hubDeleteReason": "ハブのトークンは使用中のため削除できません。先に置き換えてください。",
+    "deleted": "トークンを削除しました",
+    "deleteTitle": "トークンを削除",
+    "deleteBody": "{{name}} を削除しますか。これを使っているものは動作しなくなります。",
+    "deleteConfirm": "トークンを削除",
+    "createTitle": "新しい API トークン",
+    "createBody": "権限を絞ったトークンを作成します。値は一度だけ表示されます。",
+    "name": "名前",
+    "ttl": "有効期間",
+    "ttlDays": "{{days}} 日",
+    "ttlNone": "期限なし",
+    "presets": "プリセット",
+    "permissions": "権限",
+    "resources": "リソース",
+    "wholeAccount": "アカウント全体",
+    "secretWarning": "今すぐこのトークンをコピーしてください。表示は一度だけで、後から取得できません。",
+    "creating": "作成中",
+    "create": "トークンを作成",
+    "done": "完了",
+    "err": {
+      "hubInUse": "ハブのトークンは使用中のため削除できません。",
+      "invalid": "このトークンのリクエストは無効です。"
+    }
+  },
+  "beta": "ベータ",
+  "registrar": {
+    "note": "更新と移管ロックのみ。移管や購入はできません。",
+    "expires": "期限 {{date}}",
+    "expired": "{{date}} に期限切れ",
+    "autoRenew": "自動更新",
+    "locked": "ロック",
+    "privacyOn": "プライバシー保護オン",
+    "privacyOff": "プライバシー保護オフ",
+    "saved": "ドメインを更新しました",
+    "empty": "登録済みのドメインはありません",
+    "emptyBody": "Cloudflare に登録したドメインがここに表示されます。",
+    "unavailable": "この接続ではレジストラを利用できません。",
+    "loadError": "ドメインを読み込めませんでした。"
   }
 }

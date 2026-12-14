@@ -92,7 +92,8 @@
     "r2": "R2",
     "access": "Access",
     "workers": "Workers y Pages",
-    "cache": "Caché y analíticas"
+    "cache": "Caché y analíticas",
+    "registrar": "Registrador"
   },
   "tabsLabel": "Secciones de Cloudflare",
   "fixPermissions": "Corregir permisos",
@@ -1134,5 +1135,52 @@
     },
     "notConnected": "Cloudflare no está conectado.",
     "connect": "Conectar"
+  },
+  "tokens": {
+    "title": "Gestionar tokens",
+    "new": "Nuevo token",
+    "loadError": "No se pudieron cargar los tokens.",
+    "lastUsed": "Token del hub usado por última vez {{when}}",
+    "hubBadge": "En uso por el hub",
+    "issued": "Emitido aquí",
+    "delete": "Eliminar",
+    "hubDeleteReason": "El token del hub está en uso y no se puede eliminar. Reemplázalo primero.",
+    "deleted": "Token eliminado",
+    "deleteTitle": "Eliminar token",
+    "deleteBody": "¿Eliminar {{name}}? Todo lo que lo use dejará de funcionar.",
+    "deleteConfirm": "Eliminar token",
+    "createTitle": "Nuevo token de API",
+    "createBody": "Crea un token con alcance limitado. El valor se muestra una sola vez.",
+    "name": "Nombre",
+    "ttl": "Válido por",
+    "ttlDays": "{{days}} días",
+    "ttlNone": "Sin caducidad",
+    "presets": "Preajustes",
+    "permissions": "Permisos",
+    "resources": "Recursos",
+    "wholeAccount": "Toda la cuenta",
+    "secretWarning": "Copia este token ahora. Se muestra una sola vez y no se podrá recuperar después.",
+    "creating": "Creando",
+    "create": "Crear token",
+    "done": "Listo",
+    "err": {
+      "hubInUse": "El token del hub está en uso y no se puede eliminar.",
+      "invalid": "Esa solicitud de token no es válida."
+    }
+  },
+  "beta": "Beta",
+  "registrar": {
+    "note": "Solo renovación y bloqueo de transferencia. Sin transferencias ni compras.",
+    "expires": "Caduca el {{date}}",
+    "expired": "Caducó el {{date}}",
+    "autoRenew": "Renovación automática",
+    "locked": "Bloqueado",
+    "privacyOn": "Privacidad activada",
+    "privacyOff": "Privacidad desactivada",
+    "saved": "Dominio actualizado",
+    "empty": "Sin dominios registrados",
+    "emptyBody": "Los dominios registrados en Cloudflare aparecen aquí.",
+    "unavailable": "El registrador no está disponible para esta conexión.",
+    "loadError": "No se pudieron cargar los dominios."
   }
 }

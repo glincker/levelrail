@@ -92,7 +92,8 @@
     "r2": "R2",
     "access": "Access",
     "workers": "Workers and Pages",
-    "cache": "Cache and Analytics"
+    "cache": "Cache and Analytics",
+    "registrar": "Registrar"
   },
   "tabsLabel": "Cloudflare sections",
   "fixPermissions": "Fix permissions",
@@ -1134,5 +1135,52 @@
     },
     "notConnected": "Cloudflare is not connected.",
     "connect": "Connect"
+  },
+  "tokens": {
+    "title": "Manage tokens",
+    "new": "New token",
+    "loadError": "Could not load the tokens.",
+    "lastUsed": "Hub token last used {{when}}",
+    "hubBadge": "Used by the hub",
+    "issued": "Issued here",
+    "delete": "Delete",
+    "hubDeleteReason": "The hub token is in use and cannot be deleted. Replace it first.",
+    "deleted": "Token deleted",
+    "deleteTitle": "Delete token",
+    "deleteBody": "Delete {{name}}? Anything using it stops working.",
+    "deleteConfirm": "Delete token",
+    "createTitle": "New API token",
+    "createBody": "Create a scoped token. The value is shown once.",
+    "name": "Name",
+    "ttl": "Valid for",
+    "ttlDays": "{{days}} days",
+    "ttlNone": "No expiry",
+    "presets": "Presets",
+    "permissions": "Permissions",
+    "resources": "Resources",
+    "wholeAccount": "Whole account",
+    "secretWarning": "Copy this token now. It is shown once and cannot be retrieved later.",
+    "creating": "Creating",
+    "create": "Create token",
+    "done": "Done",
+    "err": {
+      "hubInUse": "The hub token is in use and cannot be deleted.",
+      "invalid": "That token request is not valid."
+    }
+  },
+  "beta": "Beta",
+  "registrar": {
+    "note": "Renewal and transfer lock only. No transfers or purchases.",
+    "expires": "Expires {{date}}",
+    "expired": "Expired {{date}}",
+    "autoRenew": "Auto renew",
+    "locked": "Locked",
+    "privacyOn": "Privacy on",
+    "privacyOff": "Privacy off",
+    "saved": "Domain updated",
+    "empty": "No registered domains",
+    "emptyBody": "Domains registered with Cloudflare show up here.",
+    "unavailable": "The registrar is not available for this connection.",
+    "loadError": "Could not load the domains."
   }
 }
