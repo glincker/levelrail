@@ -37,6 +37,23 @@ export interface ActivityItem {
   source: 'levelrail' | 'cloudflare'
 }
 
+type RawActivityItem = Partial<ActivityItem> & {
+  by?: string
+  result?: ActivityItem['status']
+}
+
+// Old names (actor.name, status) drop once the backend matches the contract (by, result).
+export function normalizeActivityItem(raw: RawActivityItem): ActivityItem {
+  return {
+    ...(raw as ActivityItem),
+    actor: {
+      name: raw.by ?? raw.actor?.name ?? '',
+      kind: raw.actor?.kind ?? '',
+    },
+    status: raw.result ?? raw.status ?? 'ok',
+  }
+}
+
 export interface ActivitySources {
   levelrail: string
   cloudflare?: string
@@ -108,9 +125,13 @@ async function fetchPage(
 ): Promise<ActivityPage> {
   const res = await fetch(`${BASE}?${activityParams(f, cursor, limit)}`)
   if (!res.ok) return fail(res, 'fetch activity')
-  const body = (await res.json()) as Partial<ActivityPage>
+  const body = (await res.json()) as {
+    items?: RawActivityItem[]
+    next_cursor?: string
+    sources?: ActivitySources
+  }
   return {
-    items: body.items ?? [],
+    items: (body.items ?? []).map(normalizeActivityItem),
     next_cursor: body.next_cursor ?? '',
     sources: body.sources ?? { levelrail: 'ok', cloudflare: 'ok' },
   }
@@ -155,7 +176,11 @@ export function useActivityDetail(id: string) {
     queryFn: async (): Promise<ActivityDetail> => {
       const res = await fetch(`${BASE}/${encodeURIComponent(id)}`)
       if (!res.ok) return fail(res, 'fetch activity detail')
-      return (await res.json()) as ActivityDetail
+      const body = (await res.json()) as {
+        item: RawActivityItem
+        detail: Record<string, unknown>
+      }
+      return { ...body, item: normalizeActivityItem(body.item) }
     },
   })
 }
