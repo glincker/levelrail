@@ -4,60 +4,68 @@ import (
 	"context"
 	"net/http"
 	"slices"
-	"time"
+	"sync"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
+	"github.com/glincker/levelrail/internal/hubs"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// Hub status values shared by every provider hub.
+// Aliases keep the handler and tests on the shared hubs package values.
 const (
-	hubStatusOK           = "ok"
-	hubStatusDegraded     = "degraded"
-	hubStatusDisconnected = "disconnected"
+	hubStatusOK           = hubs.StatusOK
+	hubStatusDegraded     = hubs.StatusDegraded
+	hubStatusDisconnected = hubs.StatusDisconnected
 )
 
-// hubStatus is the provider-neutral summary one hub reports.
-type hubStatus struct {
-	ID        string     `json:"id"`
-	Connected bool       `json:"connected"`
-	CheckedAt *time.Time `json:"checked_at,omitempty"`
-	Features  []string   `json:"features,omitempty"`
-	Status    string     `json:"status"`
-	Error     string     `json:"error,omitempty"`
-	// Root only: summary, features and checked_at match what GET /api/v1/cloudflare shows root, readers get state alone.
-	Summary map[string]int `json:"summary,omitempty"`
-}
-
-// hubStatusSource lets a provider hub report from stored state only, never a live provider call.
-type hubStatusSource interface {
-	ID() string
-	Status(ctx context.Context, full bool) hubStatus
-}
+type hubStatus = hubs.Status
 
 type hubListResponse struct {
 	Hubs []hubStatus `json:"hubs"`
 }
 
-// hubSources is the registry; add new provider hubs here.
-func (rt *Router) hubSources() []hubStatusSource {
+// hubRegistries holds one registry per router, kept off the Router struct.
+var hubRegistries sync.Map
+
+// hubRegistry is built once per router; add new provider hubs here.
+func (rt *Router) hubRegistry() *hubs.Registry {
 	// ref: a5835e59ace6
-	return []hubStatusSource{cloudflareHubSource{svc: rt.cloudflareHub, inv: rt.cloudflareInventory}}
+	if v, ok := hubRegistries.Load(rt); ok {
+		return v.(*hubs.Registry)
+	}
+	reg := hubs.NewRegistry()
+	reg.Register(cloudflareHubSource{rt: rt})
+	v, _ := hubRegistries.LoadOrStore(rt, reg)
+	return v.(*hubs.Registry)
 }
 
-type cloudflareHubSource struct {
-	svc CloudflareHubService
-	inv cloudflarehub.InventoryStore
-}
+// cloudflareHubSource reads the router fields at call time, so a service wired after startup is seen.
+type cloudflareHubSource struct{ rt *Router }
 
 func (cloudflareHubSource) ID() string { return "cloudflare" }
 
+func (cloudflareHubSource) InventoryKinds() []string {
+	return []string{cloudflarehub.KindZones, cloudflarehub.KindDNSRecords, cloudflarehub.KindTunnels}
+}
+
+// Sync is driven by the existing inventory sync routes, not through the registry yet.
+func (cloudflareHubSource) Sync(context.Context) error { return hubs.ErrUnsupported }
+
+func (s cloudflareHubSource) Drift(ctx context.Context) (int, error) {
+	if s.rt.cloudflareInventory == nil {
+		return 0, nil
+	}
+	_, drift, err := s.rt.cloudflareInventory.HubInventoryCounts(ctx, cloudflareScope())
+	return drift, err
+}
+
 func (s cloudflareHubSource) Status(ctx context.Context, full bool) hubStatus {
 	out := hubStatus{ID: s.ID(), Status: hubStatusDisconnected}
-	if s.svc == nil {
+	svc := s.rt.cloudflareHub
+	if svc == nil {
 		return out
 	}
-	st, err := s.svc.Status(ctx)
+	st, err := svc.Status(ctx)
 	if err != nil {
 		out.Status = hubStatusDegraded
 		out.Error = "stored connection could not be read"
@@ -89,11 +97,12 @@ func (s cloudflareHubSource) Status(ctx context.Context, full bool) hubStatus {
 
 // addInventory reads cached inventory only (no provider call): a failed latest sync degrades the hub with a fixed message.
 func (s cloudflareHubSource) addInventory(ctx context.Context, out *hubStatus, full bool) {
-	if s.inv == nil {
+	inv := s.rt.cloudflareInventory
+	if inv == nil {
 		return
 	}
 	sc := cloudflareScope()
-	runs, _, err := s.inv.LatestHubSyncRuns(ctx, sc)
+	runs, _, err := inv.LatestHubSyncRuns(ctx, sc)
 	if err != nil {
 		degradeHub(out, "inventory state could not be read")
 		return
@@ -105,7 +114,7 @@ func (s cloudflareHubSource) addInventory(ctx context.Context, out *hubStatus, f
 	if !full {
 		return
 	}
-	counts, drift, err := s.inv.HubInventoryCounts(ctx, sc)
+	counts, drift, err := inv.HubInventoryCounts(ctx, sc)
 	if err != nil {
 		degradeHub(out, "inventory state could not be read")
 		return
@@ -128,18 +137,13 @@ func tokenCheckLabel(status string) string {
 	return cloudflarehub.StatusInvalid
 }
 
-// degradeHub keeps the first degraded reason, so a token problem is not hidden by a store error.
-func degradeHub(out *hubStatus, msg string) {
-	if out.Status == hubStatusOK {
-		out.Status, out.Error = hubStatusDegraded, msg
-	}
-}
+func degradeHub(out *hubStatus, msg string) { out.Degrade(msg) }
 
 func (rt *Router) handleListHubs(w http.ResponseWriter, r *http.Request) {
-	srcs := rt.hubSources()
-	out := hubListResponse{Hubs: make([]hubStatus, 0, len(srcs))}
+	provs := rt.hubRegistry().List()
+	out := hubListResponse{Hubs: make([]hubStatus, 0, len(provs))}
 	root := rt.callerIsRoot(r)
-	for _, s := range srcs {
+	for _, s := range provs {
 		out.Hubs = append(out.Hubs, s.Status(r.Context(), root))
 	}
 	writeJSON(w, http.StatusOK, out)
