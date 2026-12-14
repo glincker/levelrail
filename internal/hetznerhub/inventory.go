@@ -98,50 +98,55 @@ func (c *Client) Fetch(ctx context.Context, kind string) ([]Item, error) {
 	return nil, fmt.Errorf("hetznerhub: unknown kind %q", kind)
 }
 
-func fetchServers(ctx context.Context, c *Client) ([]Item, error) {
-	type row struct {
-		base
-		Status     string `json:"status"`
-		ServerType named  `json:"server_type"`
-		Datacenter named  `json:"datacenter"`
-		Image      *named `json:"image"`
-		PublicNet  struct {
-			IPv4 struct {
-				IP string `json:"ip"`
-			} `json:"ipv4"`
-			IPv6 struct {
-				IP string `json:"ip"`
-			} `json:"ipv6"`
-			Firewalls []struct {
-				ID int64 `json:"id"`
-			} `json:"firewalls"`
-		} `json:"public_net"`
-		PrivateNet []struct {
+type serverRow struct {
+	base
+	Status     string `json:"status"`
+	ServerType named  `json:"server_type"`
+	Datacenter named  `json:"datacenter"`
+	Image      *named `json:"image"`
+	PublicNet  struct {
+		IPv4 struct {
 			IP string `json:"ip"`
-		} `json:"private_net"`
-		Volumes []int64 `json:"volumes"`
+		} `json:"ipv4"`
+		IPv6 struct {
+			IP string `json:"ip"`
+		} `json:"ipv6"`
+		Firewalls []struct {
+			ID int64 `json:"id"`
+		} `json:"firewalls"`
+	} `json:"public_net"`
+	PrivateNet []struct {
+		IP string `json:"ip"`
+	} `json:"private_net"`
+	Volumes []int64 `json:"volumes"`
+}
+
+func (r serverRow) toItem() Item {
+	it := r.item(KindServers)
+	it.Status, it.Location = r.Status, r.Datacenter.Location.Name
+	setIf(it.Attrs, "server_type", r.ServerType.Name)
+	setIf(it.Attrs, "datacenter", r.Datacenter.Name)
+	setIf(it.Attrs, "ipv4", r.PublicNet.IPv4.IP)
+	setIf(it.Attrs, "ipv6", r.PublicNet.IPv6.IP)
+	if r.Image != nil {
+		setIf(it.Attrs, "image", r.Image.Name)
 	}
-	rows, err := collect[row](ctx, c, kindPath[KindServers], "servers")
+	if len(r.PrivateNet) > 0 {
+		setIf(it.Attrs, "private_ip", r.PrivateNet[0].IP)
+	}
+	it.Attrs["volumes"] = strconv.Itoa(len(r.Volumes))
+	it.Attrs["firewalls"] = strconv.Itoa(len(r.PublicNet.Firewalls))
+	return it
+}
+
+func fetchServers(ctx context.Context, c *Client) ([]Item, error) {
+	rows, err := collect[serverRow](ctx, c, kindPath[KindServers], "servers")
 	if err != nil {
 		return nil, err
 	}
 	out := make([]Item, 0, len(rows))
 	for _, r := range rows {
-		it := r.item(KindServers)
-		it.Status, it.Location = r.Status, r.Datacenter.Location.Name
-		setIf(it.Attrs, "server_type", r.ServerType.Name)
-		setIf(it.Attrs, "datacenter", r.Datacenter.Name)
-		setIf(it.Attrs, "ipv4", r.PublicNet.IPv4.IP)
-		setIf(it.Attrs, "ipv6", r.PublicNet.IPv6.IP)
-		if r.Image != nil {
-			setIf(it.Attrs, "image", r.Image.Name)
-		}
-		if len(r.PrivateNet) > 0 {
-			setIf(it.Attrs, "private_ip", r.PrivateNet[0].IP)
-		}
-		it.Attrs["volumes"] = strconv.Itoa(len(r.Volumes))
-		it.Attrs["firewalls"] = strconv.Itoa(len(r.PublicNet.Firewalls))
-		out = append(out, it)
+		out = append(out, r.toItem())
 	}
 	return out, nil
 }

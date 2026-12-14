@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3002 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3007 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1974,8 +1974,13 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/hetzner", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteHetznerHub", Description: "Disconnects Hetzner and deletes the stored token."},
 	{Method: "GET", Path: "/api/v1/hetzner", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetHetznerHub", Description: "Returns the Hetzner Cloud connection and the last token check, never the token."},
 	{Method: "PUT", Path: "/api/v1/hetzner", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutHetznerHub", Description: "Validates a Hetzner Cloud API token, stores it in the secrets manager and records which inventory it can read."},
+	{Method: "GET", Path: "/api/v1/hetzner/actions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetHetznerAction", Description: "Reads the status of one Hetzner action started by a write."},
+	{Method: "PUT", Path: "/api/v1/hetzner/firewalls/{id}/rules", Ability: "AbilityRoot", Group: "Other", Handler: "handleHetznerFirewallRules", Description: "Replaces the rule list of a firewall; a change that removes rules needs step-up, dry_run answers the plan."},
 	{Method: "GET", Path: "/api/v1/hetzner/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleHetznerInventory", Description: "Lists servers, firewalls, volumes, floating IPs or primary IPs of the project (kind, limit, offset), served from a short cache."},
 	{Method: "POST", Path: "/api/v1/hetzner/recheck", Ability: "AbilityRoot", Group: "Other", Handler: "handleRecheckHetznerHub", Description: "Re-runs the read-only check of the stored Hetzner token."},
+	{Method: "DELETE", Path: "/api/v1/hetzner/servers/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleHetznerServerDelete", Description: "Deletes a server after step-up and a confirm field equal to its name; dry_run answers the plan."},
+	{Method: "POST", Path: "/api/v1/hetzner/servers/{id}/actions/{action}", Ability: "AbilityRoot", Group: "Other", Handler: "handleHetznerServerAction", Description: "Starts poweron, shutdown (graceful, step-up) or reboot on a server; dry_run answers the plan and the action id is polled on /actions/{id}."},
+	{Method: "PATCH", Path: "/api/v1/hetzner/servers/{id}/labels", Ability: "AbilityRoot", Group: "Other", Handler: "handleHetznerServerLabels", Description: "Replaces the labels of a server; dry_run answers the plan and changes nothing."},
 	{Method: "GET", Path: "/api/v1/home/bundle", Ability: "AbilityRead", Group: "Other", Handler: "", Description: "Home bundle: fixed reads for the home page, each replayed as the caller with its own gates."},
 	{Method: "GET", Path: "/api/v1/hooks/calendar/{token}", Ability: "Public", Group: "Other", Handler: "handlePublicCalendarFeed", Description: "Serves the iCalendar behind a feed link."},
 	{Method: "GET", Path: "/api/v1/hooks/deploy-log-share/{token}", Ability: "Public", Group: "Other", Handler: "handlePublicDeployLogShare", Description: "Returns the masked deploy log behind a share link token."},

@@ -7,10 +7,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/hetznerhub"
 	"github.com/glincker/levelrail/internal/secrets"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 type hetznerMemSecrets map[string]string
@@ -87,5 +89,73 @@ func TestHetznerHubConnectAndInventory(t *testing.T) {
 
 	if rec = doPolicy(t, rt, cookie, http.MethodDelete, "/api/v1/hetzner", ""); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"connected":false`) {
 		t.Fatalf("disconnect %d: %s", rec.Code, rec.Body)
+	}
+}
+
+func TestHetznerWritesDryRunStepUpConfirmAndAudit(t *testing.T) {
+	const token = "hz-write-token" //nolint:gosec // a fake token for httptest
+	var writes atomic.Int32
+	fake := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer "+token {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		switch r.Method + " " + r.URL.Path {
+		case "GET /servers/7":
+			_, _ = fmt.Fprint(w, `{"server":{"id":7,"name":"web-1","status":"running","labels":{"env":"dev"}}}`)
+		case "POST /servers/7/actions/reboot", "POST /servers/7/actions/shutdown", "DELETE /servers/7":
+			writes.Add(1)
+			_, _ = fmt.Fprint(w, `{"action":{"id":42,"command":"x","status":"running","progress":0,"started":"t","finished":null}}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer fake.Close()
+
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	mem := hetznerMemSecrets{hetznerhub.SecretService + "/" + hetznerhub.SecretKey: token}
+	rt.hetznerHub = hetznerhub.New(mem).WithBase(fake.URL)
+	const srvPath = "/api/v1/hetzner/servers/7"
+
+	rec := doPolicy(t, rt, cookie, http.MethodPost, srvPath+"/actions/shutdown", `{"dry_run":true}`)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"step_up":{"required":true`) || !strings.Contains(rec.Body.String(), `"name":"web-1"`) || writes.Load() != 0 {
+		t.Fatalf("dry run %d writes %d: %s", rec.Code, writes.Load(), rec.Body)
+	}
+	if rec = doPolicy(t, rt, cookie, http.MethodPost, srvPath+"/actions/shutdown", ""); rec.Code != http.StatusForbidden || writes.Load() != 0 {
+		t.Fatalf("shutdown without step-up %d writes %d: %s", rec.Code, writes.Load(), rec.Body)
+	}
+	if rec = doPolicy(t, rt, cookie, http.MethodDelete, srvPath, `{"confirm":""}`); rec.Code != http.StatusBadRequest || writes.Load() != 0 {
+		t.Fatalf("delete without confirm %d: %s", rec.Code, rec.Body)
+	}
+
+	rec = doPolicy(t, rt, cookie, http.MethodPost, srvPath+"/actions/reboot", "")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"id":"42"`) || strings.Contains(rec.Body.String(), token) || writes.Load() != 1 {
+		t.Fatalf("reboot %d writes %d: %s", rec.Code, writes.Load(), rec.Body)
+	}
+	entries, err := rt.auditLog.ListAuditEntries(context.Background(), 100, nil, store.AuditEntryFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := 0
+	for _, e := range entries {
+		if e.Action == "hetzner.server.reboot" {
+			rows++
+			if strings.Contains(e.Detail, token) {
+				t.Fatalf("token in audit detail")
+			}
+		}
+	}
+	if rows != 1 {
+		t.Fatalf("reboot audit rows %d", rows)
+	}
+
+	agent := mintAgent(t, rt, "reader", []string{AbilityRead}, agentIdentity{})
+	req := httptest.NewRequest(http.MethodPost, srvPath+"/actions/reboot", nil)
+	req.Header.Set("Authorization", "Bearer "+agent)
+	rr := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rr, req)
+	if rr.Code != http.StatusForbidden || writes.Load() != 1 {
+		t.Fatalf("non-root %d", rr.Code)
 	}
 }

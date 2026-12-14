@@ -15,6 +15,16 @@ import (
 
 func runHetzner(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 1a72b22fd033
+	if len(args) > 0 {
+		switch args[0] {
+		case "server":
+			return dispatchSub(prog, "hetzner server", hetznerUsage, hetznerServerCommands(), args[1:], stdout, stderr, lookupEnv)
+		case "firewall":
+			return dispatchSub(prog, "hetzner firewall", hetznerUsage, hetznerFirewallCommands(), args[1:], stdout, stderr, lookupEnv)
+		case "action":
+			return dispatchSub(prog, "hetzner action", hetznerUsage, hetznerActionCommands(), args[1:], stdout, stderr, lookupEnv)
+		}
+	}
 	return dispatchSub(prog, "hetzner", hetznerUsage, hetznerCommands(), args, stdout, stderr, lookupEnv)
 }
 
@@ -25,7 +35,14 @@ func hetznerUsage(prog string) string {
   %[1]s hetzner recheck                       re-check the stored token
   %[1]s hetzner disconnect                    delete the stored token
   %[1]s hetzner inventory --kind K [--limit N] [--offset N]   servers, firewalls, volumes, floating_ips or primary_ips
+  %[1]s hetzner server poweron|reboot ID [--dry-run]           start or restart a server
+  %[1]s hetzner server shutdown ID [--dry-run] [--otp CODE]    graceful shutdown (step-up)
+  %[1]s hetzner server labels ID --label k=v [--clear] [--dry-run]   replace the server labels
+  %[1]s hetzner server delete ID --confirm NAME [--dry-run] [--otp CODE]   delete a server (step-up)
+  %[1]s hetzner firewall rules-set ID --file F|- [--dry-run] [--otp CODE]   replace the rule list (step-up when rules are removed)
+  %[1]s hetzner action get ID                                  status of an action a write started
 
+Reading needs a token with the Read permission. The write verbs need Read and Write. Writes answer an action id: poll it with action get.
 Create the token in a Hetzner Cloud project: %[2]s
 `, prog, hetznerhub.TokensURL)
 }

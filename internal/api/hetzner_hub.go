@@ -27,6 +27,13 @@ type HetznerHubService interface {
 	Recheck(ctx context.Context) (hetznerhub.Status, error)
 	Disconnect(ctx context.Context) error
 	Inventory(ctx context.Context, kind string) ([]hetznerhub.Item, error)
+	ServerAction(ctx context.Context, id, verb string) (hetznerhub.Action, error)
+	DeleteServer(ctx context.Context, id string) (hetznerhub.Action, error)
+	GetAction(ctx context.Context, id string) (hetznerhub.Action, error)
+	SetServerLabels(ctx context.Context, id string, labels map[string]string) (map[string]string, error)
+	GetServer(ctx context.Context, id string) (hetznerhub.Item, error)
+	GetFirewall(ctx context.Context, id string) (hetznerhub.Firewall, error)
+	SetFirewallRules(ctx context.Context, id string, rules []hetznerhub.FirewallRule) ([]hetznerhub.Action, error)
 }
 
 type hetznerConnectRequest struct {
@@ -173,7 +180,7 @@ func (hetznerHubSource) ID() string { return hetznerHubID }
 
 func (hetznerHubSource) InventoryKinds() []string { return hetznerhub.Kinds() }
 
-// Wave 1 is read only: sync and drift arrive with the write slice.
+// Sync and drift stay unsupported: the hub writes only what an operator asks for.
 func (hetznerHubSource) Sync(context.Context) error { return hubs.ErrUnsupported }
 
 func (hetznerHubSource) Drift(context.Context) (int, error) { return 0, hubs.ErrUnsupported }

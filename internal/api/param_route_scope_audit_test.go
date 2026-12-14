@@ -94,6 +94,11 @@ func TestParamRoutesAreScopedOrAllowlisted(t *testing.T) {
 // paramRouteScopeAllowlist maps routes that check ownership inside the handler
 // (or are public by design) to a short reason. Shrink it, never grow it silently.
 var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names and reasons, no credentials
+	"POST /api/v1/hetzner/servers/{id}/actions/{action}":                                    "root only Hetzner route, the param names a Hetzner object reached through the hub token, not a Levelrail resource",
+	"PATCH /api/v1/hetzner/servers/{id}/labels":                                             "root only Hetzner route, the param names a Hetzner object reached through the hub token, not a Levelrail resource",
+	"PUT /api/v1/hetzner/firewalls/{id}/rules":                                              "root only Hetzner route, the param names a Hetzner object reached through the hub token, not a Levelrail resource",
+	"DELETE /api/v1/hetzner/servers/{id}":                                                   "root only Hetzner route, the param names a Hetzner object reached through the hub token, not a Levelrail resource",
+	"GET /api/v1/hetzner/actions/{id}":                                                      "root only Hetzner route, the param names a Hetzner object reached through the hub token, not a Levelrail resource",
 	"DELETE /api/v1/cloudflare/tokens/{id}":                                                 "root only Cloudflare console route, the param names a Cloudflare object reached through the hub token, not a Levelrail resource",
 	"PUT /api/v1/cloudflare/registrar/domains/{name}":                                       "root only Cloudflare console route, the param names a Cloudflare object reached through the hub token, not a Levelrail resource",
 	"GET /api/v1/hubs/{id}":                                                                 "the param names a built-in provider hub from a fixed registry, not a Levelrail resource; cached counters go to root only",

@@ -3231,6 +3231,11 @@ Routes that do not fit an existing group.
 | POST | /api/v1/hetzner/recheck | AbilityRoot | handleRecheckHetznerHub |
 | DELETE | /api/v1/hetzner | AbilityRoot | handleDeleteHetznerHub |
 | GET | /api/v1/hetzner/inventory | AbilityRoot | handleHetznerInventory |
+| POST | /api/v1/hetzner/servers/{id}/actions/{action} | AbilityRoot | handleHetznerServerAction |
+| PATCH | /api/v1/hetzner/servers/{id}/labels | AbilityRoot | handleHetznerServerLabels |
+| PUT | /api/v1/hetzner/firewalls/{id}/rules | AbilityRoot | handleHetznerFirewallRules |
+| DELETE | /api/v1/hetzner/servers/{id} | AbilityRoot | handleHetznerServerDelete |
+| GET | /api/v1/hetzner/actions/{id} | AbilityRoot | handleGetHetznerAction |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
