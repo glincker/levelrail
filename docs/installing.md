@@ -10,53 +10,65 @@ description: Requirements, then every supported way to get the Levelrail control
 
 <div className="flex flex-wrap items-center gap-2 not-prose"><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/ubuntu/default.svg" alt="Ubuntu" title="Ubuntu" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/debian/default.svg" alt="Debian" title="Debian" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="24" height="24" /></span></div>
 
-Get Levelrail running on a Linux server, then open the dashboard. The shortest path, on the server:
+This page installs the Levelrail control plane (`levelrail`) on a Linux server and confirms the dashboard answers. The node agent is `levelrail-agent`, and `levelrail-cli` is the client. All three are static Go binaries.
 
-```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
-sha256sum --ignore-missing -c checksums.txt && sudo sh install.sh
-```
+<a id="requirements"></a>
 
-Check [Requirements](#requirements) first, and keep port 8080 closed to the internet.
+## Prerequisites
 
-Outcome: the Levelrail control plane runs as a service on your Linux host and the dashboard answers.
+- **OS:** Linux, `amd64` or `arm64`, with systemd. Tested in CI on Ubuntu 24.04 and Debian 12. Other distributions should work but are untested. Windows and non-Linux nodes are not supported.
+- **Docker:** version 24 or newer. `install.sh` installs it via `get.docker.com` if it is missing. An existing Podman is accepted as best-effort with `--runtime podman`, see [Container runtimes](/container-runtimes).
+- **Access:** root, plus `curl`.
+- **Ports (control-plane node):** `80/tcp` and `443/tcp` open inbound from the internet. Port 80 is required for Let's Encrypt HTTP-01. Optionally `443/udp` for HTTP/3. The dashboard listens on `8080/tcp` over plain HTTP, so do not open it to the internet. See [Dashboard port 8080](#dashboard-port-8080).
+- **Ports (agent-only nodes):** none. The agent dials out and the control plane never initiates a connection. See [Multi-node](/multi-node).
+- **Size:** 1 vCPU, 1 GB RAM and 10 GB disk boots Docker and the control plane. 2 vCPU, 2 GB RAM and 20 GB disk is more comfortable once builds and apps run.
 
 <Note>
-Before you start: a Linux server (`amd64` or `arm64`) with systemd and root access, 1 vCPU, 1 GB RAM and 10 GB of disk, ports 80 and 443 free, and port 8080 closed to the internet. A domain is optional. See [What you need](/what-you-need) and [Requirements](#requirements). Short path with a first app: [Getting started](/getting-started).
+No official minimum has been benchmarked or published (see the [roadmap](/roadmap)). The sizes above are a starting point, not a hard requirement. The control plane itself checks no minimum.
 </Note>
+
+Not sure what to rent? See [What you need](/what-you-need).
+
+**What `install.sh` preflight checks:** root, architecture, OS, systemd, `curl`, Docker version, RAM, free disk and ports 80/443/8080. It stops on a failed check unless you pass `--force`. RAM below 1 GB only warns (`LEVELRAIL_MIN_RAM_MB`). Free disk below 10 GB on the data directory's filesystem fails (`LEVELRAIL_MIN_DISK_GB`).
+
+**After install:** `levelrail-cli doctor` (`GET /api/v1/system/doctor`) checks Docker reachability, free disk (warns below 1 GiB by default), data-directory writability, and that ports 80/443 are free to bind. It checks no memory or CPU floor. If a port is blocked, see [Domains and ingress: firewall](/domains-and-ingress#firewall-ports-80-and-443).
 
 ## Choose an install path
 
-How to get the Levelrail control plane (`levelrail`) running on a Linux host, confirm it works, and upgrade or remove it later. The node agent is `levelrail-agent`, and `levelrail-cli` is the client. All three are static Go binaries.
+- **[install.sh](#option-1-installsh-recommended) (recommended).** One command provisions Docker, a systemd unit, and the control plane on a real Linux server.
+- **[Docker](#option-2-docker).** Already running everything else as containers? Pull the published images instead.
+- **[Build from source](#option-3-build-from-source).** For contributors, unreleased commits, or trying Levelrail locally without a server.
 
 Want only the CLI, to control an instance from your laptop? Jump to [Installing just the CLI](/install-the-cli#installing-just-the-cli). `install.sh` sets up the server, not a remote client.
 
-<CardGroup cols={3}>
-<Card title="install.sh" href="#option-1-installsh-recommended">
+## Install the server
 
-**Recommended.** One command provisions Docker, a systemd unit, and the control plane on a real Linux server.
+<Steps>
+<Step title="Download and run install.sh">
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
+grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
+sudo sh install.sh
+```
 
-</Card>
-<Card title="Docker" href="#option-2-docker">
+Check [Prerequisites](#requirements) first, and keep port 8080 closed to the internet. The script's steps are in [Option 1](#option-1-installsh-recommended).
+</Step>
+<Step title="Open the dashboard">
+Open the setup link the installer prints. See [First sign-in](#first-sign-in).
+</Step>
+<Step title="Back up the master key">
+Back up `<data dir>/master.key` now (by default `/var/lib/levelrail-data/master.key`). Every stored secret is encrypted with it, and nothing can recover it if it is lost.
+</Step>
+</Steps>
 
-Already running everything else as containers? Pull the published images instead.
-
-</Card>
-<Card title="Build from source" href="#option-3-build-from-source">
-
-For contributors, unreleased commits, or trying Levelrail locally without a server.
-
-</Card>
-</CardGroup>
+Outcome: the Levelrail control plane runs as a service on your Linux host and the dashboard answers.
 
 ## Every way to install
 
-<a id="install-server"></a>
-
 ### Server on Linux
 
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/linux/default.svg" alt="Linux" title="Linux" width="20" height="20" /></span></div>
+<a id="install-server"></a>
 
 ```bash
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh && sudo sh install.sh
@@ -64,131 +76,110 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 
 [install.sh](https://github.com/glincker/levelrail/releases/latest/download/install.sh), [checksums.txt](https://github.com/glincker/levelrail/releases/latest/download/checksums.txt)
 
-<a id="install-docker"></a>
-
 ### Docker images
 
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20" /></span></div>
+<a id="install-docker"></a>
 
 ```bash
 docker pull ghcr.io/glincker/levelrail:latest
 ```
 
-[GHCR](https://github.com/glincker/levelrail/pkgs/container/levelrail), [Docker Hub](https://hub.docker.com/r/levelrail/levelrail) (`levelrail/levelrail`), agent image `levelrail-agent`. Run command: [Docker](/docker)
+[GHCR](https://github.com/glincker/levelrail/pkgs/container/levelrail), [Docker Hub](https://hub.docker.com/r/levelrail/levelrail) (`levelrail/levelrail`), agent image `levelrail-agent`. Run command: [Docker](/docker).
 
+### Command-line client (levelrail-cli)
+
+<Tabs>
+<Tab title="macOS and Linux script">
 <a id="install-cli-sh"></a>
-
-### CLI script for macOS and Linux
-
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="macOS" title="macOS" width="20" height="20" /> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/linux/default.svg" alt="Linux" title="Linux" width="20" height="20" /></span></div>
 
 ```bash
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install-cli.sh && sh install-cli.sh
 ```
 
 [install-cli.sh](https://github.com/glincker/levelrail/releases/latest/download/install-cli.sh), [levelrail-cli-darwin-arm64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-darwin-arm64), [levelrail-cli-darwin-amd64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-darwin-amd64), [levelrail-cli-linux-amd64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-linux-amd64), [levelrail-cli-linux-arm64](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-linux-arm64)
-
+</Tab>
+<Tab title="Windows">
 <a id="install-cli-windows"></a>
-
-### CLI script for Windows
-
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/windows/default.svg" alt="Windows" title="Windows" width="20" height="20" /></span></div>
 
 ```powershell
 irm https://github.com/glincker/levelrail/releases/latest/download/install-cli.ps1 | iex
 ```
 
 [install-cli.ps1](https://github.com/glincker/levelrail/releases/latest/download/install-cli.ps1), [levelrail-cli-windows-amd64.exe](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-windows-amd64.exe), [levelrail-cli-windows-arm64.exe](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-windows-arm64.exe)
-
+</Tab>
+<Tab title="Homebrew">
 <a id="install-homebrew"></a>
-
-### Homebrew (CLI)
-
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/homebrew/default.svg" alt="Homebrew" title="Homebrew" width="20" height="20" /></span></div>
 
 ```bash
 brew install levelrail
 ```
 
-[homebrew-core formula](https://formulae.brew.sh/formula/levelrail). Node agent on macOS: `brew install glincker/tap/levelrail-agent` ([tap](https://github.com/glincker/homebrew-tap))
-
+[homebrew-core formula](https://formulae.brew.sh/formula/levelrail). Node agent on macOS: `brew install glincker/tap/levelrail-agent` ([tap](https://github.com/glincker/homebrew-tap)).
+</Tab>
+<Tab title="npm">
 <a id="install-npm"></a>
-
-### npm (CLI)
-
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/npm/default.svg" alt="npm" title="npm" width="20" height="20" /></span></div>
 
 ```bash
 npm install --global levelrail-cli
 ```
 
 [levelrail-cli](https://www.npmjs.com/package/levelrail-cli)
-
+</Tab>
+<Tab title="Scoop">
 <a id="install-scoop"></a>
-
-### Scoop (CLI)
-
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/windows/default.svg" alt="Windows" title="Windows" width="20" height="20" /></span></div>
 
 ```powershell
 scoop bucket add glincker https://github.com/glincker/scoop-bucket; scoop install levelrail-cli
 ```
 
 [bucket](https://github.com/glincker/scoop-bucket)
-
-<a id="install-debian"></a>
-
-### Debian and Ubuntu package (node agent)
-
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/debian/default.svg" alt="Debian" title="Debian" width="20" height="20" /></span></div>
-
-```bash
-curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.deb && sudo dpkg -i levelrail-agent-linux-amd64.deb
-```
-
-[levelrail-agent-linux-amd64.deb](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.deb), [levelrail-agent-linux-arm64.deb](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-arm64.deb)
-
-<a id="install-fedora"></a>
-
-### Fedora and RHEL package (node agent)
-
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/fedora/default.svg" alt="Fedora" title="Fedora" width="20" height="20" /></span></div>
-
-```bash
-sudo rpm -i https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.rpm
-```
-
-[levelrail-agent-linux-amd64.rpm](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.rpm), [levelrail-agent-linux-arm64.rpm](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-arm64.rpm)
-
+</Tab>
+<Tab title="Arch Linux">
 <a id="install-arch"></a>
-
-### Arch Linux PKGBUILD (CLI)
-
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/archlinux/default.svg" alt="Arch Linux" title="Arch Linux" width="20" height="20" /></span></div>
 
 ```bash
 curl -fsSL -o PKGBUILD https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-bin.PKGBUILD && makepkg -si
 ```
 
 [levelrail-cli-bin.PKGBUILD](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli-bin.PKGBUILD)
-
+</Tab>
+<Tab title="Nix">
 <a id="install-nix"></a>
-
-### Nix flake (CLI)
-
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/nixos/default.svg" alt="Nix" title="Nix" width="20" height="20" /></span></div>
 
 ```bash
 mkdir levelrail-cli && cd levelrail-cli && curl -fsSL -o flake.nix https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli.flake.nix && nix --extra-experimental-features 'nix-command flakes' profile install path:.
 ```
 
 [levelrail-cli.flake.nix](https://github.com/glincker/levelrail/releases/latest/download/levelrail-cli.flake.nix)
+</Tab>
+</Tabs>
 
-<a id="install-desktop"></a>
+### Node agent packages
+
+<Tabs>
+<Tab title="Debian and Ubuntu">
+<a id="install-debian"></a>
+
+```bash
+curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.deb && sudo dpkg -i levelrail-agent-linux-amd64.deb
+```
+
+[levelrail-agent-linux-amd64.deb](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.deb), [levelrail-agent-linux-arm64.deb](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-arm64.deb)
+</Tab>
+<Tab title="Fedora and RHEL">
+<a id="install-fedora"></a>
+
+```bash
+sudo rpm -i https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.rpm
+```
+
+[levelrail-agent-linux-amd64.rpm](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-amd64.rpm), [levelrail-agent-linux-arm64.rpm](https://github.com/glincker/levelrail/releases/latest/download/levelrail-agent-linux-arm64.rpm)
+</Tab>
+</Tabs>
 
 ### Desktop app for Apple silicon Macs
 
-<div className="not-prose"><span className="inline-flex gap-1 rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="macOS" title="macOS" width="20" height="20" /></span></div>
+<a id="install-desktop"></a>
 
 ```bash
 curl -fsSLO https://github.com/glincker/levelrail/releases/download/desktop/v0.1.0/Levelrail_0.1.0_arm64.dmg && open Levelrail_0.1.0_arm64.dmg
@@ -196,28 +187,9 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/download/desktop/v0.1
 
 [Levelrail_0.1.0_arm64.dmg](https://github.com/glincker/levelrail/releases/download/desktop/v0.1.0/Levelrail_0.1.0_arm64.dmg)
 
-## Requirements
+<a id="dashboard-port-8080"></a>
 
-Confirm these before you provision a server.
-
-| Item | Requirement |
-| --- | --- |
-| OS | Linux, `amd64` or `arm64`, with systemd. Tested in CI on Ubuntu 24.04 and Debian 12; other distros should work but are untested. Windows and non-Linux nodes are not supported. |
-| Docker | 24 or newer. `install.sh` installs it via `get.docker.com` if it is missing. An existing Podman is accepted as best-effort with `--runtime podman`, see [Container runtimes](/container-runtimes). |
-| Access | Root, plus `curl`. |
-| Ports (control-plane node) | `80/tcp` and `443/tcp` inbound from the internet. Port 80 is required for Let's Encrypt HTTP-01. Optionally `443/udp` for HTTP/3. The dashboard listens on `8080/tcp` over plain HTTP: do not open it to the internet, see [Dashboard port 8080](#dashboard-port-8080). |
-| Ports (agent-only nodes) | None. The agent dials out and the control plane never initiates a connection. See [Multi-node](/multi-node). |
-| Starting size | 1 vCPU, 1 GB RAM, 10 GB disk boots Docker and the control plane. 2 vCPU, 2 GB RAM, 20 GB disk is more comfortable once builds and apps run. |
-
-<Note>
-No official minimum has been benchmarked or published (see the [roadmap](/roadmap)). The sizes above are a starting point, not a hard requirement. The control plane itself checks no minimum.
-</Note>
-
-**What `install.sh` preflight checks:** root, architecture, OS, systemd, `curl`, Docker version, RAM, free disk and ports 80/443/8080. It stops on a failed check unless you pass `--force`. RAM below 1 GB only warns (`LEVELRAIL_MIN_RAM_MB`); free disk below 10 GB on the data directory's filesystem fails (`LEVELRAIL_MIN_DISK_GB`).
-
-**After install:** `levelrail-cli doctor` (`GET /api/v1/system/doctor`) checks Docker reachability, free disk (warns below 1 GiB by default), data-directory writability, and that ports 80/443 are free to bind. It checks no memory or CPU floor. If a port is blocked, see [Domains and ingress: firewall](/domains-and-ingress#firewall-ports-80-and-443).
-
-### Dashboard port 8080
+## Dashboard port 8080
 
 Right after the install, the dashboard answers on port 8080 over plain HTTP, on every interface. Treat it as an admin-only port.
 
@@ -256,11 +228,11 @@ The script:
 If something already holds port 80 or 443 (a reverse proxy, another PaaS), the installer switches to coexist mode by itself and moves Levelrail's ingress to 8088 and 8443. Let's Encrypt and visitors then cannot reach Levelrail directly on 80 and 443, so HTTPS issuance does not work until your existing proxy forwards to it. If this server will only run Levelrail, stop the other service first, or pass `--no-coexist` to fail instead. Details: [Server already runs a proxy](/install-scenarios#server-already-runs-a-proxy).
 </Warning>
 
-Pass `--profile minimal|standard|suite` to choose how much starts (default `standard`); see [Server profiles](/profiles).
+Options:
 
-Pass `--domain HOST --email ADDRESS` to turn on HTTPS once the install is healthy. The installer checks that `HOST` resolves to this server and that ports 80 and 443 answer from outside, then enables HTTPS with a Let's Encrypt staging certificate and prints the command that switches to the trusted one. If any check fails it prints what failed and the exact command to run later; the install itself still succeeds, and nothing is retried. When ports 80 and 443 are blocked, it also prints the firewall rules for your cloud provider (the same as `levelrail-cli doctor cloud`).
-
-Pass `--runtime auto|docker|podman|existing` (or set `LEVELRAIL_RUNTIME`) to choose the container runtime (default `auto`); see [Container runtimes](/container-runtimes).
+- `--profile minimal|standard|suite` chooses how much starts (default `standard`). See [Server profiles](/profiles).
+- `--domain HOST --email ADDRESS` turns on HTTPS once the install is healthy. The installer checks that `HOST` resolves to this server and that ports 80 and 443 answer from outside, then enables HTTPS with a Let's Encrypt staging certificate and prints the command that switches to the trusted one. If any check fails it prints what failed and the exact command to run later. The install itself still succeeds, and nothing is retried. When ports 80 and 443 are blocked, it also prints the firewall rules for your cloud provider (the same as `levelrail-cli doctor cloud`).
+- `--runtime auto|docker|podman|existing` (or `LEVELRAIL_RUNTIME`) chooses the container runtime (default `auto`). See [Container runtimes](/container-runtimes).
 
 <Accordion title="If the install fails">
 
@@ -275,14 +247,14 @@ Pass `--runtime auto|docker|podman|existing` (or set `LEVELRAIL_RUNTIME`) to cho
 </Accordion>
 
 <Note>
-A missing `checksums.txt` is a hard failure unless you set `LEVELRAIL_SKIP_CHECKSUM=1`. The installer picks the newest stable release; choose explicitly with `LEVELRAIL_CHANNEL=stable|beta`. A release with no binary for your architecture is skipped with a warning. Some providers never route a server's own public IP back to itself, so treat a failed reachability test as a hint, not proof.
+A missing `checksums.txt` is a hard failure unless you set `LEVELRAIL_SKIP_CHECKSUM=1`. The installer picks the newest stable release. Choose explicitly with `LEVELRAIL_CHANNEL=stable|beta`. A release with no binary for your architecture is skipped with a warning. Some providers never route a server's own public IP back to itself, so treat a failed reachability test as a hint, not proof.
 </Note>
 
 ### First sign-in
 
 <Steps>
 <Step title="Open the setup link">
-Open one of the `http://<ip>:8080/login#setup=<token>` links from the install summary. The summary prints the token and these links only in an interactive terminal; in cloud-init or CI it points to `setup-token` instead. The public address is printed first, then private addresses. Container bridge addresses are hidden. If the server is behind NAT (typical at home), the summary says so: forward ports 80 and 443 to its local address, or use a [Cloudflare Tunnel](/cloudflare-tunnel).
+Open one of the `http://<ip>:8080/login#setup=<token>` links from the install summary. The summary prints the token and these links only in an interactive terminal. In cloud-init or CI it points to `setup-token` instead. The public address is printed first, then private addresses. Container bridge addresses are hidden. If the server is behind NAT (typical at home), the summary says so: forward ports 80 and 443 to its local address, or use a [Cloudflare Tunnel](/cloudflare-tunnel).
 
 Use the dashboard port from your own output (see [Dashboard port 8080](#dashboard-port-8080)).
 </Step>
@@ -290,7 +262,7 @@ Use the dashboard port from your own output (see [Dashboard port 8080](#dashboar
 After you create the admin account, the first-run screen opens: enable HTTPS in one click, then deploy your first app.
 </Step>
 <Step title="Enable HTTPS">
-The dashboard shows a "connection is not encrypted" banner until you enable HTTPS. Once you have an `https://` **dashboard URL**, sign-in over plain HTTP is refused, so switch to the https address right after. The certificate contact email defaults to your admin account email; change it if you want notices elsewhere.
+The dashboard shows a "connection is not encrypted" banner until you enable HTTPS. Once you have an `https://` **dashboard URL**, sign-in over plain HTTP is refused, so switch to the https address right after. The certificate contact email defaults to your admin account email. Change it if you want notices elsewhere.
 
 <Tabs>
 <Tab title="Dashboard">
@@ -342,9 +314,11 @@ Environment=APP_ALLOW_INSECURE_LOGIN=true
 
 </Accordion>
 
-AI chat, AI models, the [load balancer](/load-balancing), [platform as code](/platform-as-code) and Cloudflare Tunnel are hidden until you opt in with `APP_EXPERIMENTAL`, see [experimental features](/experimental-features).
+AI chat, AI models, the [load balancer](/load-balancing), [platform as code](/platform-as-code) and Cloudflare Tunnel are hidden until you opt in with `APP_EXPERIMENTAL`. See [experimental features](/experimental-features).
 
 ### Verifying release binaries
+
+<a id="verifying-release-binaries"></a>
 
 Each release publishes `checksums.txt` (SHA-256 of every CLI, agent and control plane binary), a keyless [cosign](https://docs.sigstore.dev/cosign/overview/) signature bundle for it (`checksums.txt.sigstore.json`), and a GitHub build provenance attestation for the binaries. Releases cut before signing was added carry no bundle.
 
@@ -362,7 +336,9 @@ Each release publishes `checksums.txt` (SHA-256 of every CLI, agent and control 
 
 Until the pin exists, `levelrail-cli doctor` shows **not signature verified** as a warning, and Settings > Updates notes that the next upgrade verifies the signature and pins the host. There is nothing to install or run: just upgrade.
 
-The escape hatches are explicit and never silent: `APP_INSTALL_VERIFY=off` (or `self-upgrade --verify off`) skips the signature for that one run and prints a warning that it overrides the pin, and `sudo levelrail self-upgrade --unpin-signature` removes the pin (logged) until the next verified signature writes it again.
+The escape hatches are explicit and never silent: `APP_INSTALL_VERIFY=off` (or `self-upgrade --verify off`) skips the signature for that one run and prints a warning that it overrides the pin. `sudo levelrail self-upgrade --unpin-signature` removes the pin (logged) until the next verified signature writes it again.
+
+To install with signature verification required:
 
 ```bash
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/install.sh
@@ -424,7 +400,7 @@ Both registries carry the same digest and the same tags once the maintainers ena
 | Prerelease (git tag `vX.Y.Z-rc.N`) | `X.Y.Z-rc.N` and `beta` |
 | Manual build of `main` | `edge` |
 
-Image tags carry no `v`; git and GitHub release tags keep it. Releases up to 1.6.2 also have older tag forms, which stay published. `:X` and `:X.Y` stay at 1.6.2 and no longer move, so pin `:X.Y.Z` or use `:latest`.
+Image tags carry no `v`. Git and GitHub release tags keep it. Releases up to 1.6.2 also have older tag forms, which stay published. `:X` and `:X.Y` stay at 1.6.2 and no longer move, so pin `:X.Y.Z` or use `:latest`.
 
 <Tip>
 `install.sh` remains the recommended path for a real single-node deployment since it also provisions Docker and a systemd unit. The Docker image is for operators who want Levelrail to fit into an existing container-only setup.
@@ -514,7 +490,7 @@ Preflight checks block the install when they find conflicting software or missin
 
 Likely cause: the server does not meet the minimum requirements (Docker 24 or newer, ports 80/443 free, at least 1 GB RAM and 10 GB free disk).
 
-How to confirm: run `sh install.sh --check` (download and verify it first, see [Installing](/installing)) (no root needed), which is read-only and gives detailed output for each check.
+How to confirm: run `sh install.sh --check` (download and verify it first, see [Installing](/installing)). It needs no root, is read-only, and gives detailed output for each check.
 
 Fix: address the failed check (update Docker, free disk space, stop the process holding the port) and re-run the installer. To skip a check anyway, pass `--force` or set `LEVELRAIL_COEXIST=1` if ports are already taken.
 
@@ -564,24 +540,13 @@ Install failures (`control plane did not become healthy`, `could not list releas
 </Accordion>
 </AccordionGroup>
 
-## More in this guide
+## Next steps
 
-<CardGroup cols={2}>
-  <Card title="Special setups" href="/install-scenarios">
-    Existing proxy, small servers and preflight checks.
-  </Card>
-  <Card title="Install the CLI" href="/install-the-cli">
-    levelrail-cli on your laptop or in CI.
-  </Card>
-  <Card title="Upgrade and uninstall" href="/upgrade-and-uninstall">
-    Upgrade safely, roll back or remove.
-  </Card>
-</CardGroup>
-
-## Next step
-
-1. [Getting started](/getting-started): sign in, enable HTTPS and deploy your first app.
-2. [First backup in 5 minutes](/backups-and-storage#first-backup-in-5-minutes).
+- [Special setups](/install-scenarios): existing proxy, small servers and preflight checks.
+- [Install the CLI](/install-the-cli): levelrail-cli on your laptop or in CI.
+- [Upgrade and uninstall](/upgrade-and-uninstall): upgrade safely, roll back or remove.
+- [Getting started](/getting-started): sign in, enable HTTPS and deploy your first app.
+- [First backup in 5 minutes](/backups-and-storage#first-backup-in-5-minutes).
 
 ## Sections that moved {#sections-that-moved}
 

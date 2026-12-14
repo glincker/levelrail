@@ -6,25 +6,43 @@ description: Deploy a project with `levelrail-cli up`, which infers the name, po
 "og:url": "https://docs.levelrail.com/quickstart-one-command"
 ---
 
-Outcome: your project runs on your Levelrail server, with its database connected, and `up` prints the app's URL.
+Deploy a project to your Levelrail server with `levelrail-cli up`. It works out the name, port and build, creates the app and database, and prints the app's URL.
 
-<Note>
-Before you start: a running Levelrail server ([Getting started](/getting-started)), `levelrail-cli` on your machine ([Installing just the CLI](/install-the-cli#installing-just-the-cli)), and your code pushed to a git remote.
-</Note>
+## Prerequisites
 
-If your project is in a git repository with a remote, three commands take it from your laptop to a running app on your server:
+- **A running Levelrail server.** See [Getting started](/getting-started).
+- **`levelrail-cli` on your machine.** See [Installing just the CLI](/install-the-cli#installing-just-the-cli).
+- **Your code in a git remote.** Push it first, because the server builds from git. No remote yet? `up` can upload the folder instead, see [No git remote](#no-git-remote).
 
+## Steps
+
+<Steps>
+<Step title="Log in">
 ```bash
 levelrail-cli login --device
+```
+</Step>
+<Step title="Deploy with up">
+From your project folder, run:
+
+```bash
 levelrail-cli up --with postgres
-levelrail-cli open shop
 ```
 
 `up` reads the directory, works out how to build it, creates the app, creates and connects the database, builds from your git remote and prints the app's URL. Push your code to the remote first: the server builds from git, not from your working copy.
 
 Before it creates anything, `up` asks the remote whether your branch is there at your latest commit. If not, it stops, names the branch and prints the fix, `git push -u origin <branch>`. Pass `--allow-unpushed` to build what the remote has anyway. When the check cannot run (no git, a detached HEAD, an unreachable remote), `up` warns and continues.
 
-`up` then follows the first deploy and exits when the app is healthy: 0 healthy, 7 not healthy (the failure reason is printed), 6 still running when `--timeout` ran out (default 15m, the deploy keeps going). A new domain's certificate may still be pending; `up` says so. Pass `--no-wait` to return as soon as the build is started and follow it yourself with `levelrail-cli apps deploys wait`.
+`up` then follows the first deploy and exits when the app is healthy: 0 healthy, 7 not healthy (the failure reason is printed), 6 still running when `--timeout` ran out (default 15m, the deploy keeps going). A new domain's certificate may still be pending, and `up` says so. Pass `--no-wait` to return as soon as the build is started and follow it yourself with `levelrail-cli apps deploys wait`.
+</Step>
+<Step title="Open the app">
+```bash
+levelrail-cli open shop
+```
+
+`open` prints the app's address.
+</Step>
+</Steps>
 
 ## Verify it works
 
@@ -97,7 +115,9 @@ If a step fails partway, `up` stops and says what to run next. For example, if t
 
 ## No git remote
 
-In a folder with no git remote, `up` uploads the files instead and says so first: `no git remote, uploading 128 files (4.2 MB), honoring .gitignore`. The server then builds the uploaded copy with the Dockerfile or detected stack. `--dry-run` prints the same line and sends nothing. This works only without `--with`, `--domain`, `--replicas`, `--strategy`, `--memory`, `--cpu`, `--ref`, `--secret` and `--no-wait`; add those later with `apps` commands. The size limit is the live setting `deploy.upload_max_bytes` (see [runtime settings](/runtime-settings)).
+In a folder with no git remote, `up` uploads the files instead and says so first: `no git remote, uploading 128 files (4.2 MB), honoring .gitignore`. The server then builds the uploaded copy with the Dockerfile or detected stack. `--dry-run` prints the same line and sends nothing.
+
+This works only without `--with`, `--domain`, `--replicas`, `--strategy`, `--memory`, `--cpu`, `--ref`, `--secret` and `--no-wait`. Add those later with `apps` commands. The size limit is the live setting `deploy.upload_max_bytes` (see [runtime settings](/runtime-settings)).
 
 ## If this fails
 
@@ -138,4 +158,9 @@ levelrail-cli backup shop-postgres
 
 `rollback` without `--image` goes back to the previous successful deploy. `backup` uses your only backup target when there is exactly one. Run `levelrail-cli help` for the everyday verbs and `levelrail-cli help advanced` for the rest.
 
-See the [CLI reference](/cli-reference) for every command and the [getting started guide](/getting-started) for the server install.
+## Next steps
+
+- [Getting started](/getting-started): install the server and deploy your first app.
+- [Deploy from your computer](/deploy-from-cli): upload and deploy a folder with `levelrail-cli deploy`.
+- [App spec reference](/app-spec-reference): every field in `app.yaml`.
+- [CLI reference](/cli-reference): every command and flag.
