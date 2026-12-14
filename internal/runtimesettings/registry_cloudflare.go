@@ -2,6 +2,7 @@ package runtimesettings
 
 import (
 	"context"
+	"fmt"
 	"time"
 )
 
@@ -13,12 +14,37 @@ const (
 	KeyCloudflareIPsTimeout      = "ingress.cloudflare_ips_timeout"
 	KeyCloudflareIPsMaxBytes     = "ingress.cloudflare_ips_max_bytes"
 
+	// KeyCloudflareSyncInterval and KeyCloudflareBulkStepUpThreshold tune the Cloudflare console inventory.
+	KeyCloudflareSyncInterval        = "cloudflare.sync_interval"
+	KeyCloudflareBulkStepUpThreshold = "cloudflare.bulk_stepup_threshold"
+
 	// TrustedProxyPresetNone and TrustedProxyPresetCloudflare are the preset values.
 	TrustedProxyPresetNone       = "none"
 	TrustedProxyPresetCloudflare = "cloudflare"
 )
 
+// syncIntervalCheck allows 0 (off) or a duration from 5m to 24h.
+func syncIntervalCheck(canonical string) error {
+	d, err := time.ParseDuration(canonical)
+	if err != nil || (d != 0 && (d < 5*time.Minute || d > 24*time.Hour)) {
+		return fmt.Errorf("value must be 0 (off) or a duration between 5m and 24h")
+	}
+	return nil
+}
+
 func init() {
+	Register(Definition{
+		Key: KeyCloudflareSyncInterval, Category: CategoryNetworking, Kind: KindDuration, Default: "15m",
+		Env: "APP_CLOUDFLARE_SYNC_INTERVAL", Apply: ApplyLive, CheckValue: syncIntervalCheck,
+		Title:       "Cloudflare inventory sync interval",
+		Description: "How often Levelrail copies zones, DNS records and tunnels from Cloudflare into its inventory to show what it manages and to spot drift, from 5m to 24h. 0 turns the periodic sync off; a sync can still be started by hand. A changed value applies on the next check, no restart.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareBulkStepUpThreshold, Category: CategoryNetworking, Kind: KindInt, Default: "25",
+		Env: "APP_CLOUDFLARE_BULK_STEPUP_THRESHOLD", Apply: ApplyLive, CheckValue: intRangeCheck(1, 10000),
+		Title:       "Cloudflare bulk change step-up threshold",
+		Description: "Changes to this many Cloudflare records or more in one action ask for a fresh sign-in confirmation first, from 1 to 10000.",
+	})
 	Register(Definition{
 		Key: KeyIngressTrustedProxyPreset, Category: CategoryNetworking, Kind: KindString, Default: TrustedProxyPresetNone,
 		Env: "APP_INGRESS_TRUSTED_PROXY_PRESET", Apply: ApplyLive, Risk: RiskWeakensSecurity,

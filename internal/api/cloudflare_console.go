@@ -71,7 +71,7 @@ func (rt *Router) handleListCloudflareZones(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
-	zones, err := cloudflarehub.LiveZones{C: c}.List(r.Context())
+	zones, err := rt.cloudflareZoneSource(r.Context(), c).List(r.Context())
 	if err != nil {
 		rt.cloudflareConsoleError(w, "api: list cloudflare zones", err)
 		return
@@ -84,7 +84,7 @@ func (rt *Router) handleGetCloudflareZone(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
-	z, err := cloudflarehub.LiveZones{C: c}.Get(r.Context(), r.PathValue("zone"))
+	z, err := rt.cloudflareZoneSource(r.Context(), c).Get(r.Context(), r.PathValue("zone"))
 	if err != nil {
 		rt.cloudflareConsoleError(w, "api: get cloudflare zone", err)
 		return

@@ -467,6 +467,7 @@ var DispatchedVerbs = []string{
 	"instances",
 	"integrations",
 	"integrity",
+	"inventory",
 	"investigate",
 	"invites",
 	"invocations",

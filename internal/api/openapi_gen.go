@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2920 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2926 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1637,8 +1637,14 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteCloudflareHub", Description: "Disconnects Cloudflare and deletes the stored token."},
 	{Method: "GET", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareHub", Description: "Returns the Cloudflare token connection: type, expiry, the feature matrix and the recommended permissions, never the token."},
 	{Method: "PUT", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutCloudflareHub", Description: "Validates a Cloudflare API token, stores it in the secrets manager and records what it can do."},
+	{Method: "GET", Path: "/api/v1/cloudflare/drift", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareDrift", Description: "Lists objects that changed or vanished at Cloudflare since Levelrail last wrote them, with the field diff."},
+	{Method: "POST", Path: "/api/v1/cloudflare/drift/{kind}/{cf_id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleResolveCloudflareDrift", Description: "Resolves one drifted object: adopt the remote state, ignore it, or revert Cloudflare to the stored state; supports dry run."},
+	{Method: "GET", Path: "/api/v1/cloudflare/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareInventory", Description: "Lists cached Cloudflare objects, filtered by kind, zone, managed_by, drift or name."},
+	{Method: "GET", Path: "/api/v1/cloudflare/inventory/summary", Ability: "AbilityRoot", Group: "Other", Handler: "handleCloudflareInventorySummary", Description: "Counts cached objects per kind, tunnel health and open drift for the dashboard cards."},
 	{Method: "POST", Path: "/api/v1/cloudflare/recheck", Ability: "AbilityRoot", Group: "Other", Handler: "handleRecheckCloudflareHub", Description: "Re-runs the read-only inspection of the stored Cloudflare token."},
 	{Method: "POST", Path: "/api/v1/cloudflare/roll", Ability: "AbilityRoot", Group: "Other", Handler: "handleRollCloudflareHub", Description: "Rolls the stored user token's value at Cloudflare and stores the new one; answers 409 when the token cannot roll."},
+	{Method: "GET", Path: "/api/v1/cloudflare/sync", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareSync", Description: "Returns the latest sync run of each kind and when anything last synced."},
+	{Method: "POST", Path: "/api/v1/cloudflare/sync", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartCloudflareSync", Description: "Starts an inventory sync of the given kinds (all when empty) and answers 202 with the run id."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareZones", Description: "Lists the zones the hub token sees with plan, status, nameservers and the main settings."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareZone", Description: "Returns one zone by id or by name."},
 	{Method: "PATCH", Path: "/api/v1/cloudflare/zones/{zone}/settings", Ability: "AbilityRoot", Group: "Other", Handler: "handlePatchCloudflareZoneSettings", Description: "Changes ssl, always_use_https, min_tls_version, development_mode or cache_level; supports dry run and returns the diff."},

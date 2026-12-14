@@ -21,6 +21,9 @@ func runCloudflare(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if len(args) > 0 && args[0] == "zones" {
 		return runCloudflareZones(prog, args[1:], stdout, stderr, lookupEnv)
 	}
+	if len(args) > 0 && args[0] == "drift" {
+		return runCloudflareDrift(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	return dispatchSub(prog, "cloudflare", cloudflareUsage, cloudflareCommands(), args, stdout, stderr, lookupEnv)
 }
 
@@ -33,6 +36,7 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   %[1]s cloudflare disconnect                    delete the stored token
   %[1]s cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
+  %[1]s cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
 
 Roll needs a user token with API Tokens Write; otherwise create a new token and run connect (Replace).
 Use a scoped API token (%[2]s). Global API Keys are refused.
@@ -42,7 +46,7 @@ Use a scoped API token (%[2]s). Global API Keys are refused.
 func cloudflareCommands() map[string]apiCmd {
 	var tokenFile string
 	var yes bool
-	return map[string]apiCmd{
+	cmds := map[string]apiCmd{
 		"connect": {label: "cloudflare connect", usage: cloudflareUsage,
 			setup: func(fs *flag.FlagSet) {
 				fs.StringVar(&tokenFile, "token-file", "", "file holding the API token, or - for stdin")
@@ -92,6 +96,10 @@ func cloudflareCommands() map[string]apiCmd {
 				return map[string]bool{"connected": false}, func(w io.Writer) { _, _ = fmt.Fprintln(w, "cloudflare disconnected") }, err
 			}},
 	}
+	for k, v := range cloudflareInventoryCommands() {
+		cmds[k] = v
+	}
+	return cmds
 }
 
 func confirmRoll(in io.Reader) bool {
