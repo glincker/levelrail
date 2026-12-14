@@ -272,3 +272,11 @@ describe('WorkersTab', () => {
     expect((btn as HTMLButtonElement).disabled).toBe(true)
   })
 })
+
+describe('Workers and Pages marks', () => {
+  it('has distinct generated loaders for both products', async () => {
+    const { TEMPLATE_LOGO_LOADERS } = await import('../../../lib/templateLogos')
+    expect(TEMPLATE_LOGO_LOADERS['cloudflare-workers']).toBeTypeOf('function')
+    expect(TEMPLATE_LOGO_LOADERS['cloudflare-pages']).toBeTypeOf('function')
+  })
+})

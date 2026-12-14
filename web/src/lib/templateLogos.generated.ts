@@ -71,6 +71,8 @@ export const TEMPLATE_LOGO_LOADERS: Record<
   cloudbeaver: () => import('@thesvg/react/dbeaver'),
   cloudflare: () => import('@thesvg/react/cloudflare'),
   'cloudflare-ddns': () => import('@thesvg/react/cloudflare'),
+  'cloudflare-pages': () => import('@thesvg/react/cloudflare-pages'),
+  'cloudflare-workers': () => import('@thesvg/react/cloudflare-workers'),
   cloudreve: () => import('@thesvg/react/cloudreve'),
   'cockpit-cms': () => import('@thesvg/react/cockpit-cms'),
   cockroachdb: () => import('@thesvg/react/cockroachdb'),

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { BrandIcon } from '@/components/BrandIcon'
+import { TemplateLogo } from '@/components/TemplateLogo'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatAbsoluteTime, formatRelativeTime } from '@/lib/relativeTime'
@@ -44,7 +45,19 @@ export function WorkerRow({
   return (
     <li className="grid gap-2 rounded-xl bg-muted/40 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <BrandIcon name="cloudflare" className="size-4 shrink-0" />
+        <TemplateLogo
+          id="cloudflare-workers"
+          className="size-4 shrink-0"
+          fallback={
+            <TemplateLogo
+              id="cloudflare-pages"
+              className="size-4 shrink-0"
+              fallback={
+                <BrandIcon name="cloudflare" className="size-4 shrink-0" />
+              }
+            />
+          }
+        />
         <h3 className="min-w-0 font-mono text-sm font-medium break-all">
           {worker.name}
         </h3>

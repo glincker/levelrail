@@ -12,6 +12,8 @@
   "bun": "bun",
   "caddy": "caddy",
   "cloudflare": "cloudflare",
+  "cloudflare-pages": "cloudflare-pages",
+  "cloudflare-workers": "cloudflare-workers",
   "datadog": "datadog",
   "deno": "deno",
   "django": "django",
@@ -19,7 +21,10 @@
   "fastapi": "fastapi",
   "flask": "flask",
   "gmail": "gmail",
-  "go": { "slug": "go", "variant": "mono" },
+  "go": {
+    "slug": "go",
+    "variant": "mono"
+  },
   "google-cloud-storage": "google-cloud-storage",
   "laravel": "laravel",
   "local-gemma": "gemma-google",

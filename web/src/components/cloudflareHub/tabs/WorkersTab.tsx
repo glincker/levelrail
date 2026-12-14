@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrandIcon } from '@/components/BrandIcon'
+import { TemplateLogo } from '@/components/TemplateLogo'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
@@ -69,7 +70,17 @@ export default function WorkersTab({ canWrite }: CloudflareTabProps) {
     <div className="grid gap-4">
       <section aria-label={t('workers.workersTitle')} className="grid gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <BrandIcon name="cloudflare" className="size-4" />
+          <TemplateLogo
+            id="cloudflare-workers"
+            className="size-4"
+            fallback={
+              <TemplateLogo
+                id="cloudflare-pages"
+                className="size-4"
+                fallback={<BrandIcon name="cloudflare" className="size-4" />}
+              />
+            }
+          />
           {t('workers.workersTitle')}
         </h2>
         {workersSource === 'ok' ? null : (
