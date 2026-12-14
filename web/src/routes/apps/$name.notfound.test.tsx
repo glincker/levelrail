@@ -88,6 +88,7 @@ describe.skipIf(!routeTree)('/apps/$name for a missing app', () => {
         if (/\/demo$/.test(url)) return json({ enabled: false })
         if (/\/(session|me)$/.test(url)) return json({ username: 'dev' })
         // Object-shaped payloads the shell reads; a bare [] would crash the nav counts.
+        if (/\/settings\/runtime$/.test(url)) return json({ settings: [] })
         if (/\/functions$/.test(url)) return json({ functions: [] })
         if (/\/self-upgrade\/attempts$/.test(url)) return json({ attempts: [] })
         return json([])
