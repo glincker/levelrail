@@ -1113,7 +1113,10 @@
     "loadError": "Não foi possível carregar as configurações de cache.",
     "noZones": "Sem zonas",
     "noZonesBody": "Adicione um domínio à Cloudflare para gerenciar o cache dele.",
-    "rangeShown": "Exibindo de {{since}} até {{until}}"
+    "rangeShown": "Exibindo de {{since}} até {{until}}",
+    "chartNoData": "Sem dados neste período",
+    "chartAllZero": "Sem requisições neste período",
+    "toggleSeries": "Mostrar ou ocultar {{name}}"
   },
   "overview": {
     "loadError": "Não foi possível carregar a visão geral.",

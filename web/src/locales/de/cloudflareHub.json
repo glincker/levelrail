@@ -1113,7 +1113,10 @@
     "loadError": "Die Cache-Einstellungen konnten nicht geladen werden.",
     "noZones": "Keine Zonen",
     "noZonesBody": "Füge eine Domain bei Cloudflare hinzu, um ihren Cache zu verwalten.",
-    "rangeShown": "Zeitraum {{since}} bis {{until}}"
+    "rangeShown": "Zeitraum {{since}} bis {{until}}",
+    "chartNoData": "Keine Daten in diesem Zeitraum",
+    "chartAllZero": "Keine Anfragen in diesem Zeitraum",
+    "toggleSeries": "{{name}} ein- oder ausblenden"
   },
   "overview": {
     "loadError": "Die Übersicht konnte nicht geladen werden.",

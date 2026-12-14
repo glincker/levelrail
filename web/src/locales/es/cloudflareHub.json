@@ -1113,7 +1113,10 @@
     "loadError": "No se pudieron cargar los ajustes de caché.",
     "noZones": "Sin zonas",
     "noZonesBody": "Añade un dominio a Cloudflare para gestionar su caché.",
-    "rangeShown": "Mostrando de {{since}} a {{until}}"
+    "rangeShown": "Mostrando de {{since}} a {{until}}",
+    "chartNoData": "Sin datos en este rango",
+    "chartAllZero": "Sin solicitudes en este rango",
+    "toggleSeries": "Mostrar u ocultar {{name}}"
   },
   "overview": {
     "loadError": "No se pudo cargar el resumen.",

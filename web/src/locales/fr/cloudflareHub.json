@@ -1113,7 +1113,10 @@
     "loadError": "Impossible de charger les réglages du cache.",
     "noZones": "Aucune zone",
     "noZonesBody": "Ajoutez un domaine à Cloudflare pour gérer son cache.",
-    "rangeShown": "Période du {{since}} au {{until}}"
+    "rangeShown": "Période du {{since}} au {{until}}",
+    "chartNoData": "Aucune donnée sur cette période",
+    "chartAllZero": "Aucune requête sur cette période",
+    "toggleSeries": "Afficher ou masquer {{name}}"
   },
   "overview": {
     "loadError": "Impossible de charger la vue d'ensemble.",

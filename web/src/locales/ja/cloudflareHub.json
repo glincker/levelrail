@@ -1113,7 +1113,10 @@
     "loadError": "キャッシュ設定を読み込めませんでした。",
     "noZones": "ゾーンがありません",
     "noZonesBody": "Cloudflareにドメインを追加すると、キャッシュを管理できます。",
-    "rangeShown": "{{since}} から {{until}} を表示"
+    "rangeShown": "{{since}} から {{until}} を表示",
+    "chartNoData": "この期間のデータはありません",
+    "chartAllZero": "この期間のリクエストはありません",
+    "toggleSeries": "{{name}}を表示または非表示"
   },
   "overview": {
     "loadError": "概要を読み込めませんでした。",

@@ -1113,7 +1113,10 @@
     "loadError": "Could not load the cache settings.",
     "noZones": "No zones",
     "noZonesBody": "Add a domain to Cloudflare to manage its cache.",
-    "rangeShown": "Showing {{since}} to {{until}}"
+    "rangeShown": "Showing {{since}} to {{until}}",
+    "chartNoData": "No data in this range",
+    "chartAllZero": "No requests in this range",
+    "toggleSeries": "Show or hide {{name}}"
   },
   "overview": {
     "loadError": "The overview could not be loaded.",

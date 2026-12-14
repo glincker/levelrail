@@ -255,7 +255,11 @@ function Analytics({ zoneId }: Readonly<{ zoneId: string }>) {
             </p>
           ) : (
             <Suspense fallback={<TableSkeleton columnCount={3} />}>
-              <AnalyticsChart series={data.series} step={data.range.step} />
+              <AnalyticsChart
+                series={data.series}
+                step={data.range.step}
+                range={data.range}
+              />
             </Suspense>
           )}
         </>

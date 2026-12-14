@@ -1113,7 +1113,10 @@
     "loadError": "无法加载缓存设置。",
     "noZones": "没有区域",
     "noZonesBody": "将域名添加到 Cloudflare 后即可管理其缓存。",
-    "rangeShown": "显示 {{since}} 至 {{until}}"
+    "rangeShown": "显示 {{since}} 至 {{until}}",
+    "chartNoData": "此范围内没有数据",
+    "chartAllZero": "此范围内没有请求",
+    "toggleSeries": "显示或隐藏{{name}}"
   },
   "overview": {
     "loadError": "无法加载概览。",

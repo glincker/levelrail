@@ -1113,7 +1113,10 @@
     "loadError": "Не удалось загрузить настройки кэша.",
     "noZones": "Нет зон",
     "noZonesBody": "Добавьте домен в Cloudflare, чтобы управлять его кэшем.",
-    "rangeShown": "Период: {{since}} - {{until}}"
+    "rangeShown": "Период: {{since}} - {{until}}",
+    "chartNoData": "Нет данных за этот период",
+    "chartAllZero": "Нет запросов за этот период",
+    "toggleSeries": "Показать или скрыть {{name}}"
   },
   "overview": {
     "loadError": "Не удалось загрузить обзор.",
