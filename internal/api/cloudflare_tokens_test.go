@@ -120,6 +120,7 @@ func TestCloudflareTokenListShapeAndEmptyArrays(t *testing.T) {
 		t.Fatalf("issued flags wrong: %s", rec.Body)
 	}
 	f.empty = true
+	cloudflareHubLayer.reset() // the upstream changed under the read cache
 	rec = doPolicy(t, rt, cookie, http.MethodGet, tokensBasePath, "")
 	if !strings.Contains(rec.Body.String(), `"tokens":[]`) {
 		t.Fatalf("empty list must be an array: %s", rec.Body)

@@ -133,6 +133,7 @@ func TestCloudflareAccessListMapsPoliciesAndNotSetUp(t *testing.T) {
 		t.Fatalf("legacy = %+v", legacy)
 	}
 	f.setUp = false
+	cloudflareHubLayer.reset() // the upstream changed under the read cache
 	rec = accessReq(rt, http.MethodGet, "/api/v1/cloudflare/access/apps", "", tok)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"not_set_up"`) || !strings.Contains(rec.Body.String(), `"team_domain":null`) {
 		t.Fatalf("not set up = %d %s", rec.Code, rec.Body)

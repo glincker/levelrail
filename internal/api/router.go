@@ -168,6 +168,10 @@ import (
 
 // Router wires every internal/api handler onto one http.Handler.
 type Router struct {
+	// hubScope keeps one router's Cloudflare read cache entries apart from another's in the shared layer.
+	hubScopeOnce sync.Once
+	hubScope     string
+
 	doctorEdge *DoctorIngressEdge // set via SetDoctorIngressEdge
 	// nil is valid: the resilience check reports the route snapshot as off.
 	ingressResilience *IngressResilience

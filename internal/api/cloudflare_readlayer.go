@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/sync/singleflight"
@@ -177,8 +178,11 @@ func (rt *Router) hubKey(r *http.Request) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	return r.URL.Path + hubKeySep + r.URL.Query().Encode() + hubKeySep + pt + "|" + pid, true
+	rt.hubScopeOnce.Do(func() { rt.hubScope = strconv.FormatUint(hubScopeSeq.Add(1), 10) })
+	return r.URL.Path + hubKeySep + r.URL.Query().Encode() + hubKeySep + pt + "|" + pid + hubKeySep + rt.hubScope, true
 }
+
+var hubScopeSeq atomic.Uint64
 
 // hubRead puts one Cloudflare GET handler behind the read layer; it must sit inside the authorization gate.
 func (rt *Router) hubRead(kind string, h http.HandlerFunc) http.HandlerFunc {
