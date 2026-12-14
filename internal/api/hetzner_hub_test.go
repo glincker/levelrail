@@ -103,7 +103,9 @@ func TestHetznerWritesDryRunStepUpConfirmAndAudit(t *testing.T) {
 		switch r.Method + " " + r.URL.Path {
 		case "GET /servers/7":
 			_, _ = fmt.Fprint(w, `{"server":{"id":7,"name":"web-1","status":"running","labels":{"env":"dev"}}}`)
-		case "POST /servers/7/actions/reboot", "POST /servers/7/actions/shutdown", "DELETE /servers/7":
+		case "GET /firewalls/9":
+			_, _ = fmt.Fprint(w, `{"firewall":{"id":9,"name":"fw","rules":[{"direction":"in","protocol":"tcp","port":"22","source_ips":["0.0.0.0/0"],"destination_ips":[]}],"applied_to":[]}}`)
+		case "POST /firewalls/9/actions/set_rules", "POST /servers/7/actions/reboot", "POST /servers/7/actions/shutdown", "DELETE /servers/7":
 			writes.Add(1)
 			_, _ = fmt.Fprint(w, `{"action":{"id":42,"command":"x","status":"running","progress":0,"started":"t","finished":null}}`)
 		default:
@@ -127,6 +129,12 @@ func TestHetznerWritesDryRunStepUpConfirmAndAudit(t *testing.T) {
 	}
 	if rec = doPolicy(t, rt, cookie, http.MethodDelete, srvPath, `{"confirm":""}`); rec.Code != http.StatusBadRequest || writes.Load() != 0 {
 		t.Fatalf("delete without confirm %d: %s", rec.Code, rec.Body)
+	}
+	if rec = doPolicy(t, rt, cookie, http.MethodDelete, srvPath, `{"confirm":"web-1"}`); rec.Code != http.StatusForbidden || writes.Load() != 0 {
+		t.Fatalf("delete without step-up %d writes %d: %s", rec.Code, writes.Load(), rec.Body)
+	}
+	if rec = doPolicy(t, rt, cookie, http.MethodPut, "/api/v1/hetzner/firewalls/9/rules", `{"rules":[]}`); rec.Code != http.StatusForbidden || writes.Load() != 0 {
+		t.Fatalf("rules removal without step-up %d writes %d: %s", rec.Code, writes.Load(), rec.Body)
 	}
 
 	rec = doPolicy(t, rt, cookie, http.MethodPost, srvPath+"/actions/reboot", "")
