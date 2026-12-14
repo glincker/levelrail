@@ -32,6 +32,8 @@ func TestRun_Quickstart(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &got); err != nil || got.Done != 1 || got.Next != "add-domain" {
 		t.Fatalf("json output %q: %v %+v", out, err, got)
 	}
+	// The docs generator runs every verb with --help; that must never reach the API.
+	runCLIExpectOK(t, []string{"quickstart", "skip", "--help", "--api-url", srv.URL})
 	if len(reqs) != 2 || reqs[0] != "GET /api/v1/me/quickstart" {
 		t.Fatalf("requests = %v", reqs)
 	}

@@ -16,9 +16,12 @@ func runQuickstart(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if len(args) == 0 || (strings.HasPrefix(args[0], "-") && args[0] != "-h" && args[0] != "--help") {
 		args = append([]string{"show"}, args...)
 	}
-	if args[0] == "-h" || args[0] == "--help" {
-		_, _ = fmt.Fprint(stderr, quickstartUsage(prog))
-		return exitOK
+	// Help anywhere wins, so "quickstart skip --help" never posts "--help" as a step id.
+	for _, a := range args {
+		if a == "-h" || a == "--help" {
+			_, _ = fmt.Fprint(stderr, quickstartUsage(prog))
+			return exitOK
+		}
 	}
 	sub := args[0]
 	rest := args[1:]
@@ -26,7 +29,7 @@ func runQuickstart(prog string, args []string, stdout, stderr io.Writer, lookupE
 	switch sub {
 	case "show", "dismiss", "reset":
 	case "skip", "unskip":
-		if len(rest) == 0 {
+		if len(rest) == 0 || strings.HasPrefix(rest[0], "-") {
 			_, _ = fmt.Fprintf(stderr, "%s: quickstart %s needs a step id\n\n%s", prog, sub, quickstartUsage(prog))
 			return exitUsage
 		}
