@@ -3146,6 +3146,9 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/storage/buckets/{id}/lifecycle | AbilityWrite | handlePutBucketLifecycle |
 | POST | /api/v1/storage/buckets/{id}/lifecycle/dry-run | AbilityWriteSensitive | handleBucketLifecycleDryRun |
 | POST | /api/v1/cloudflare/roll | AbilityRoot | handleRollCloudflareHub |
+| GET | /api/v1/cloudflare/zones | AbilityRoot | handleListCloudflareZones |
+| GET | /api/v1/cloudflare/zones/{zone} | AbilityRoot | handleGetCloudflareZone |
+| PATCH | /api/v1/cloudflare/zones/{zone}/settings | AbilityRoot | handlePatchCloudflareZoneSettings |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

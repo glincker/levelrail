@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2917 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2920 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1639,6 +1639,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutCloudflareHub", Description: "Validates a Cloudflare API token, stores it in the secrets manager and records what it can do."},
 	{Method: "POST", Path: "/api/v1/cloudflare/recheck", Ability: "AbilityRoot", Group: "Other", Handler: "handleRecheckCloudflareHub", Description: "Re-runs the read-only inspection of the stored Cloudflare token."},
 	{Method: "POST", Path: "/api/v1/cloudflare/roll", Ability: "AbilityRoot", Group: "Other", Handler: "handleRollCloudflareHub", Description: "Rolls the stored user token's value at Cloudflare and stores the new one; answers 409 when the token cannot roll."},
+	{Method: "GET", Path: "/api/v1/cloudflare/zones", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareZones", Description: "Lists the zones the hub token sees with plan, status, nameservers and the main settings."},
+	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareZone", Description: "Returns one zone by id or by name."},
+	{Method: "PATCH", Path: "/api/v1/cloudflare/zones/{zone}/settings", Ability: "AbilityRoot", Group: "Other", Handler: "handlePatchCloudflareZoneSettings", Description: "Changes ssl, always_use_https, min_tls_version, development_mode or cache_level; supports dry run and returns the diff."},
 	{Method: "GET", Path: "/api/v1/clusters", Ability: "AbilityRoot", Group: "Other", Handler: "handleListK8sClusters", Description: ""},
 	{Method: "POST", Path: "/api/v1/clusters", Ability: "AbilityRoot", Group: "Other", Handler: "handleConnectK8sCluster", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/clusters/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDisconnectK8sCluster", Description: "Skips the feature gate on purpose, so stored credentials can still be removed after k8s.clusters_enabled is turned off."},

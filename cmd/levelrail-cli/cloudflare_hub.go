@@ -18,6 +18,9 @@ import (
 
 func runCloudflare(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: c8461d928c32
+	if len(args) > 0 && args[0] == "zones" {
+		return runCloudflareZones(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	return dispatchSub(prog, "cloudflare", cloudflareUsage, cloudflareCommands(), args, stdout, stderr, lookupEnv)
 }
 
@@ -29,6 +32,7 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare test                          re-check the stored token
   %[1]s cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   %[1]s cloudflare disconnect                    delete the stored token
+  %[1]s cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
 
 Roll needs a user token with API Tokens Write; otherwise create a new token and run connect (Replace).
 Use a scoped API token (%[2]s). Global API Keys are refused.
