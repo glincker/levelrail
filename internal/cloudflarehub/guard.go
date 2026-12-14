@@ -73,6 +73,11 @@ func ForEachLimited(ctx context.Context, n int, fn func(ctx context.Context, i i
 	g.SetLimit(FanoutLimit())
 	for i := range n {
 		g.Go(func() error {
+			release, err := AcquireFanout(ctx)
+			if err != nil {
+				return nil
+			}
+			defer release()
 			fn(ctx, i)
 			return nil
 		})

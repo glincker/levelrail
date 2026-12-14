@@ -1,0 +1,38 @@
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func TestRun_Quickstart(t *testing.T) {
+	var reqs []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reqs = append(reqs, r.Method+" "+r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"steps":[{"id":"add-app","done":true,"skipped":false,"href":"/apps/new"},{"id":"add-domain","done":false,"skipped":false,"href":"/domains"}],"done":1,"total":2,"next_step":"add-domain","dismissed":false}`))
+	}))
+	defer srv.Close()
+
+	out, _ := runCLIExpectOK(t, []string{"quickstart", "--api-url", srv.URL})
+	for _, want := range []string{"add-app", "add-domain", "1 of 2 done, next: add-domain"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("checklist %q missing %q", out, want)
+		}
+	}
+
+	out, _ = runCLIExpectOK(t, []string{"quickstart", "show", "--json", "--api-url", srv.URL})
+	var got struct {
+		Done int    `json:"done"`
+		Next string `json:"next_step"`
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil || got.Done != 1 || got.Next != "add-domain" {
+		t.Fatalf("json output %q: %v %+v", out, err, got)
+	}
+	if len(reqs) != 2 || reqs[0] != "GET /api/v1/me/quickstart" {
+		t.Fatalf("requests = %v", reqs)
+	}
+}

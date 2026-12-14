@@ -18,6 +18,7 @@ import (
 
 	"golang.org/x/net/html"
 
+	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/platformimport"
 )
 
@@ -64,6 +65,12 @@ func (f *faviconFetcher) fetch(ctx context.Context, host string, maxBytes int) (
 	}
 	ctx, cancel := context.WithTimeout(ctx, faviconTotalTimeout)
 	defer cancel()
+	// Shares the hub fan-out cap so icons and zone reads together stay under one limit.
+	release, err := cloudflarehub.AcquireFanout(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
 	c := f.client()
 	base := &url.URL{Scheme: "https", Host: host}
 	if res, err := f.getIcon(ctx, c, base.JoinPath("favicon.ico"), maxBytes); err == nil {

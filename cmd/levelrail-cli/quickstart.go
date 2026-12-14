@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -11,8 +12,9 @@ import (
 // runQuickstart implements "quickstart show|skip|unskip|dismiss|reset" for the caller's own list.
 func runQuickstart(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: a251100a496a
-	if len(args) == 0 {
-		args = []string{"show"}
+	// A leading flag means the bare "quickstart --json" form, so show is implied.
+	if len(args) == 0 || (strings.HasPrefix(args[0], "-") && args[0] != "-h" && args[0] != "--help") {
+		args = append([]string{"show"}, args...)
 	}
 	if args[0] == "-h" || args[0] == "--help" {
 		_, _ = fmt.Fprint(stderr, quickstartUsage(prog))
