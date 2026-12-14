@@ -179,7 +179,10 @@ const SOURCE_KEY = {
   not_connected: 'certs.source.notConnected',
 } as const satisfies Record<Exclude<CertSource, 'ok'>, string>
 
-export default function CertificatesTab({ canWrite }: CloudflareTabProps) {
+export default function CertificatesTab({
+  canWrite,
+  focus,
+}: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
   const certs = useCertificates()
   const me = useGrantsMe()
@@ -196,7 +199,14 @@ export default function CertificatesTab({ canWrite }: CloudflareTabProps) {
       </p>
     )
   }
-  const { zones, sources } = certs.data
+  const { sources } = certs.data
+  // A deep link from an app narrows to the zone that owns its host.
+  const host = focus?.q?.toLowerCase()
+  const zones = host
+    ? certs.data.zones.filter(
+        (z) => host === z.zone || host.endsWith(`.${z.zone}`),
+      )
+    : certs.data.zones
   const edgeWrite = canWrite || canDo(me.data, 'cloudflare.edge.write')
   const root = me.data?.root === true
   const source = sources.cloudflare

@@ -34,7 +34,7 @@ const SOURCE_KEY = {
 
 const ZERO_TRUST_URL = 'https://one.dash.cloudflare.com'
 
-export default function AccessTab({ canWrite }: CloudflareTabProps) {
+export default function AccessTab({ canWrite, focus }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
   const apps = useAccessApps()
   const hasGrant = useCloudflareCan(ACCESS_WRITE, ACCESS_SCOPE)
@@ -51,7 +51,11 @@ export default function AccessTab({ canWrite }: CloudflareTabProps) {
       </p>
     )
   }
-  const { apps: list, idps, sources } = apps.data
+  const { idps, sources } = apps.data
+  // A deep link lists its app first.
+  const list = [...apps.data.apps].sort(
+    (a, b) => Number(b.id === focus?.id) - Number(a.id === focus?.id),
+  )
   const source = sources.cloudflare
   if (source === 'not_set_up') {
     return (

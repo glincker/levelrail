@@ -1118,5 +1118,21 @@
       "action": "Open activity",
       "none": "No changes recorded yet."
     }
+  },
+  "appCard": {
+    "title": "Cloudflare",
+    "record": "{{type}} record, {{proxy}}",
+    "proxied": "proxied",
+    "dnsOnly": "DNS only",
+    "tunnel": "Tunnel {{name}}",
+    "cache": "Cache",
+    "cacheDev": "Cache, dev mode on",
+    "access": "Access {{name}}",
+    "cert": {
+      "edge": "Edge certificate",
+      "origin": "Origin certificate"
+    },
+    "notConnected": "Cloudflare is not connected.",
+    "connect": "Connect"
   }
 }

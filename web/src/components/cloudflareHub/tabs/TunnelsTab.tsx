@@ -31,6 +31,7 @@ type Modal =
 export default function TunnelsTab({
   canWrite,
   onSelectTab,
+  focus,
 }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
   const tunnels = useTunnels()
@@ -53,7 +54,10 @@ export default function TunnelsTab({
       />
     )
   }
-  const list = tunnels.data.tunnels
+  // A deep link lists its tunnel first.
+  const list = [...tunnels.data.tunnels].sort(
+    (a, b) => Number(b.id === focus?.id) - Number(a.id === focus?.id),
+  )
   const zoneName = zones.data?.zones[0]?.name ?? ''
   const showRun = (tunnel: Tunnel) =>
     void stepUp.run(async () => {

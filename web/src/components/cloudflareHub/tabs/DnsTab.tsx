@@ -67,17 +67,19 @@ function Records({
   zoneName,
   canWrite,
   focusRecord,
+  focusQuery,
 }: Readonly<{
   zone: string
   zoneName: string
   canWrite: boolean
   focusRecord?: string
+  focusQuery?: string
 }>) {
   const { t } = useTranslation('cloudflareHub')
   const recs = useDnsRecords(zone)
   const save = useSaveDnsRecord()
   const [modal, setModal] = useState<Modal>({ kind: 'none' })
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(focusQuery ?? '')
   const [chip, setChip] = useState<Chip>('all')
   const items = recs.data?.items
   // A deep link selects its record once, opens its edit sheet and scrolls to it.
@@ -324,6 +326,7 @@ export default function DnsTab({ canWrite, focus }: CloudflareTabProps) {
         zoneName={current.name}
         canWrite={canWrite}
         focusRecord={focus?.record}
+        focusQuery={focus?.q}
       />
     </div>
   )

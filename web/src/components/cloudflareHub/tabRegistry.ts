@@ -6,6 +6,9 @@ import type { CloudflareHub } from '../../queries/cloudflareHub'
 export interface DnsFocus {
   zone?: string
   record?: string
+  // Deep links from the app page: a host filter and a tunnel or access app id.
+  q?: string
+  id?: string
 }
 
 export interface CloudflareTabProps {

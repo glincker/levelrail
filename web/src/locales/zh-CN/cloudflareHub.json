@@ -1118,5 +1118,21 @@
       "action": "打开活动",
       "none": "尚无变更记录。"
     }
+  },
+  "appCard": {
+    "title": "Cloudflare",
+    "record": "{{type}} 记录，{{proxy}}",
+    "proxied": "已代理",
+    "dnsOnly": "仅 DNS",
+    "tunnel": "隧道 {{name}}",
+    "cache": "缓存",
+    "cacheDev": "缓存，开发模式已开启",
+    "access": "Access {{name}}",
+    "cert": {
+      "edge": "边缘证书",
+      "origin": "源站证书"
+    },
+    "notConnected": "Cloudflare 未连接。",
+    "connect": "连接"
   }
 }

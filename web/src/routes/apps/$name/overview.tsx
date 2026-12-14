@@ -40,6 +40,9 @@ const AppAnalysis = lazy(() =>
   })),
 )
 
+const AppCloudflareCard = lazy(
+  () => import('../../../components/apps/AppCloudflareCard'),
+)
 const KafkaViewPanel = lazy(
   () => import('../../../components/apps/KafkaViewPanel'),
 )
@@ -87,6 +90,7 @@ function OverviewSection() {
         <NextStatusCard app={app} />
         <AppReleases appName={name} />
         <AppAnalysis appName={name} />
+        <AppCloudflareCard appId={name} />
         <ResourceNotesCard path="apps" name={name} />
       </Suspense>
       {app.template_id === 'kafka-cluster' ? (

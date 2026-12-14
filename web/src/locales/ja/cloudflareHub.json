@@ -1118,5 +1118,21 @@
       "action": "アクティビティを開く",
       "none": "記録された変更はまだありません。"
     }
+  },
+  "appCard": {
+    "title": "Cloudflare",
+    "record": "{{type}} レコード、{{proxy}}",
+    "proxied": "プロキシ経由",
+    "dnsOnly": "DNSのみ",
+    "tunnel": "トンネル {{name}}",
+    "cache": "キャッシュ",
+    "cacheDev": "キャッシュ、開発モード有効",
+    "access": "Access {{name}}",
+    "cert": {
+      "edge": "エッジ証明書",
+      "origin": "オリジン証明書"
+    },
+    "notConnected": "Cloudflare は未接続です。",
+    "connect": "接続する"
   }
 }

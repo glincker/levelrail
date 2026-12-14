@@ -1118,5 +1118,21 @@
       "action": "Открыть активность",
       "none": "Изменений пока нет."
     }
+  },
+  "appCard": {
+    "title": "Cloudflare",
+    "record": "Запись {{type}}, {{proxy}}",
+    "proxied": "через прокси",
+    "dnsOnly": "только DNS",
+    "tunnel": "Туннель {{name}}",
+    "cache": "Кэш",
+    "cacheDev": "Кэш, режим разработки включён",
+    "access": "Access {{name}}",
+    "cert": {
+      "edge": "Сертификат edge",
+      "origin": "Сертификат origin"
+    },
+    "notConnected": "Cloudflare не подключён.",
+    "connect": "Подключить"
   }
 }
