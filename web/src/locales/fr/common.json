@@ -13,6 +13,14 @@
     "degraded": "Dégradé",
     "connect": "Connecter",
     "features": "Fonctions : {{count}}",
+    "checked": "Vérifié {{when}}",
+    "counters": {
+      "zones": "Zones : {{count}}",
+      "dnsRecords": "Enregistrements DNS : {{count}}",
+      "tunnels": "Tunnels : {{count}}",
+      "tunnelsHealthy": "Tunnels : {{healthy}} sur {{count}} sains",
+      "drift": "Dérives ouvertes : {{count}}"
+    },
     "loadError": "Impossible de charger le statut des hubs. Seule la liste est affichée."
   }
 }

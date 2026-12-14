@@ -13,6 +13,14 @@
     "degraded": "Eingeschränkt",
     "connect": "Verbinden",
     "features": "Funktionen: {{count}}",
+    "checked": "Geprüft {{when}}",
+    "counters": {
+      "zones": "Zonen: {{count}}",
+      "dnsRecords": "DNS-Einträge: {{count}}",
+      "tunnels": "Tunnel: {{count}}",
+      "tunnelsHealthy": "Tunnel: {{healthy}} von {{count}} fehlerfrei",
+      "drift": "Offene Abweichungen: {{count}}"
+    },
     "loadError": "Der Hub-Status konnte nicht geladen werden. Es wird nur die Liste angezeigt."
   }
 }

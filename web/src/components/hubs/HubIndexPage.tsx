@@ -11,7 +11,13 @@ import {
   type HubStatus,
 } from '@/lib/hubRegistry'
 import { formatNumber } from '@/lib/formatDate'
-import { findHub, useHubs, type HubHealth } from '@/queries/hubs'
+import { formatRelativeTime } from '@/lib/relativeTime'
+import {
+  findHub,
+  useHubs,
+  type HubHealth,
+  type HubSummary,
+} from '@/queries/hubs'
 
 const CARD =
   'flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-left'
@@ -41,16 +47,46 @@ function ProbedHubCard({ hub }: { hub: HubDefinition }) {
   return <HubCard hub={hub} status={hub.useStatus()} />
 }
 
+function Counters({ summary }: { summary: HubSummary }) {
+  const { t } = useTranslation()
+  const items: string[] = []
+  const n = (v: number | undefined) =>
+    typeof v === 'number' ? formatNumber(v) : null
+  const zones = n(summary.zones)
+  if (zones) items.push(t('hubs.counters.zones', { count: zones }))
+  const dns = n(summary.dns_records)
+  if (dns) items.push(t('hubs.counters.dnsRecords', { count: dns }))
+  const tunnels = n(summary.tunnels)
+  const healthy = n(summary.tunnels_healthy)
+  if (tunnels && healthy)
+    items.push(t('hubs.counters.tunnelsHealthy', { count: tunnels, healthy }))
+  else if (tunnels) items.push(t('hubs.counters.tunnels', { count: tunnels }))
+  const drift = n(summary.drift_open)
+  if (drift) items.push(t('hubs.counters.drift', { count: drift }))
+  if (items.length === 0) return null
+  return (
+    <ul className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+      {items.map((text) => (
+        <li key={text}>{text}</li>
+      ))}
+    </ul>
+  )
+}
+
 function HubCard({
   hub,
   status,
   error,
   features,
+  summary,
+  checkedAt,
 }: {
   hub: HubDefinition
   status: HubStatus
   error?: string
   features?: number
+  summary?: HubSummary
+  checkedAt?: string | null
 }) {
   const { t } = useTranslation()
   const body = (
@@ -63,6 +99,12 @@ function HubCard({
         </span>
         {status === 'degraded' && error ? (
           <span className="block text-xs text-tone-warning">{error}</span>
+        ) : null}
+        {summary ? <Counters summary={summary} /> : null}
+        {checkedAt && formatRelativeTime(checkedAt) ? (
+          <span className="block text-xs text-muted-foreground">
+            {t('hubs.checked', { when: formatRelativeTime(checkedAt) })}
+          </span>
         ) : null}
         {status === 'connected' && features ? (
           <span className="block text-xs text-muted-foreground">
@@ -117,6 +159,8 @@ export function HubIndexPage() {
               status={hubStatusFromHealth(row)}
               error={row.error}
               features={row.features?.length}
+              summary={row.summary}
+              checkedAt={row.checked_at}
             />
           ) : (
             <ProbedHubCard key={hub.id} hub={hub} />

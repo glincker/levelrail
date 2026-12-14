@@ -65,6 +65,64 @@ describe('HubIndexPage states', () => {
   })
 })
 
+describe('HubIndexPage summary counters', () => {
+  it('shows counters for the keys present in summary', async () => {
+    stubHubs(200, {
+      hubs: [
+        {
+          id: 'cloudflare',
+          connected: true,
+          status: 'ok',
+          checked_at: new Date(Date.now() - 180_000).toISOString(),
+          summary: {
+            zones: 3,
+            dns_records: 12,
+            tunnels: 2,
+            tunnels_healthy: 1,
+            drift_open: 4,
+            future_key: 9,
+          },
+        },
+      ],
+    })
+    renderWithQueryI18n(<HubIndexPage />)
+    expect(await screen.findByText('Zones: 3')).toBeTruthy()
+    expect(screen.getByText('DNS records: 12')).toBeTruthy()
+    expect(screen.getByText('Tunnels: 1 of 2 healthy')).toBeTruthy()
+    expect(screen.getByText('Open drift: 4')).toBeTruthy()
+    expect(screen.getByText(/^Checked /)).toBeTruthy()
+  })
+
+  it('renders a non-root row with no counters, features or checked line', async () => {
+    stubHubs(200, {
+      hubs: [{ id: 'cloudflare', connected: true, status: 'ok' }],
+    })
+    renderWithQueryI18n(<HubIndexPage />)
+    expect(await screen.findByText('Connected')).toBeTruthy()
+    expect(
+      screen.queryByText(/Zones:|DNS records:|Tunnels:|Open drift:/),
+    ).toBeNull()
+    expect(screen.queryByText(/^Checked /)).toBeNull()
+    expect(screen.queryByText(/Features:/)).toBeNull()
+  })
+
+  it('shows the fixed error text on a degraded card', async () => {
+    stubHubs(200, {
+      hubs: [
+        {
+          id: 'cloudflare',
+          connected: true,
+          status: 'degraded',
+          error: 'upstream unreachable',
+        },
+      ],
+    })
+    renderWithQueryI18n(<HubIndexPage />)
+    expect(await screen.findByText('Degraded')).toBeTruthy()
+    expect(screen.getByText('upstream unreachable')).toBeTruthy()
+  })
+})
+
 describe('hub registry', () => {
   it('lists Cloudflare with a unique id and route under /hubs', () => {
     expect(HUBS.map((h) => h.id)).toEqual(['cloudflare'])

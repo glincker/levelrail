@@ -1827,6 +1827,14 @@
     "degraded": "Degradado",
     "connect": "Conectar",
     "features": "Funciones: {{count}}",
+    "checked": "Comprobado {{when}}",
+    "counters": {
+      "zones": "Zonas: {{count}}",
+      "dnsRecords": "Registros DNS: {{count}}",
+      "tunnels": "Túneles: {{count}}",
+      "tunnelsHealthy": "Túneles: {{healthy}} de {{count}} sanos",
+      "drift": "Desviaciones abiertas: {{count}}"
+    },
     "loadError": "No se pudo cargar el estado de los hubs. Solo se muestra la lista."
   }
 }

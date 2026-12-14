@@ -1811,6 +1811,14 @@
     "degraded": "一部障害",
     "connect": "接続",
     "features": "機能: {{count}}",
+    "checked": "確認 {{when}}",
+    "counters": {
+      "zones": "ゾーン: {{count}}",
+      "dnsRecords": "DNSレコード: {{count}}",
+      "tunnels": "トンネル: {{count}}",
+      "tunnelsHealthy": "トンネル: {{count}}件中{{healthy}}件が正常",
+      "drift": "未解決のドリフト: {{count}}"
+    },
     "loadError": "ハブの状態を読み込めませんでした。一覧のみ表示しています。"
   }
 }

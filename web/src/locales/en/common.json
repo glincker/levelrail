@@ -1827,6 +1827,14 @@
     "degraded": "Degraded",
     "connect": "Connect",
     "features": "Features: {{count}}",
+    "checked": "Checked {{when}}",
+    "counters": {
+      "zones": "Zones: {{count}}",
+      "dnsRecords": "DNS records: {{count}}",
+      "tunnels": "Tunnels: {{count}}",
+      "tunnelsHealthy": "Tunnels: {{healthy}} of {{count}} healthy",
+      "drift": "Open drift: {{count}}"
+    },
     "loadError": "Hub status could not be loaded. Showing the list only."
   }
 }

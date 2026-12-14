@@ -1814,6 +1814,14 @@
     "degraded": "性能下降",
     "connect": "连接",
     "features": "功能:{{count}}",
+    "checked": "检查于 {{when}}",
+    "counters": {
+      "zones": "区域:{{count}}",
+      "dnsRecords": "DNS 记录:{{count}}",
+      "tunnels": "隧道:{{count}}",
+      "tunnelsHealthy": "隧道:{{count}} 个中 {{healthy}} 个正常",
+      "drift": "未解决的漂移:{{count}}"
+    },
     "loadError": "无法加载服务中心状态,仅显示列表。"
   }
 }

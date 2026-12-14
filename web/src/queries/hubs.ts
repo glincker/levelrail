@@ -6,10 +6,20 @@ import { pollMs } from '../lib/pollTier'
 export interface HubHealth {
   id: string
   connected: boolean
-  checked_at?: string
+  checked_at?: string | null
   features?: string[]
   status: 'ok' | 'degraded' | 'disconnected'
   error?: string
+  // Present for root callers only; each counter may be absent.
+  summary?: HubSummary
+}
+
+export interface HubSummary {
+  zones?: number
+  dns_records?: number
+  tunnels?: number
+  tunnels_healthy?: number
+  drift_open?: number
 }
 
 export interface HubsResponse {

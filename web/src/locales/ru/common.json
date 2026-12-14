@@ -1855,6 +1855,14 @@
     "degraded": "Работает с ошибками",
     "connect": "Подключить",
     "features": "Функции: {{count}}",
+    "checked": "Проверено {{when}}",
+    "counters": {
+      "zones": "Зоны: {{count}}",
+      "dnsRecords": "DNS-записи: {{count}}",
+      "tunnels": "Туннели: {{count}}",
+      "tunnelsHealthy": "Туннели: исправны {{healthy}} из {{count}}",
+      "drift": "Открытые расхождения: {{count}}"
+    },
     "loadError": "Не удалось загрузить состояние хабов. Показан только список."
   }
 }
