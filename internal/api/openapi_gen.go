@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2946 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2948 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1637,6 +1637,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteCloudflareHub", Description: "Disconnects Cloudflare and deletes the stored token."},
 	{Method: "GET", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareHub", Description: "Returns the Cloudflare token connection: type, expiry, the feature matrix and the recommended permissions, never the token."},
 	{Method: "PUT", Path: "/api/v1/cloudflare", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutCloudflareHub", Description: "Validates a Cloudflare API token, stores it in the secrets manager and records what it can do."},
+	{Method: "GET", Path: "/api/v1/cloudflare/activity", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareActivity", Description: "Lists hub activity from Levelrail audit, sync runs and Cloudflare audit logs; format=csv exports it."},
+	{Method: "GET", Path: "/api/v1/cloudflare/activity/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareActivity", Description: "Returns one activity entry with its source detail; ids start with a_, s_ or c_."},
 	{Method: "GET", Path: "/api/v1/cloudflare/drift", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareDrift", Description: "Lists objects that changed or vanished at Cloudflare since Levelrail last wrote them, with the field diff."},
 	{Method: "POST", Path: "/api/v1/cloudflare/drift/{kind}/{cf_id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleResolveCloudflareDrift", Description: "Resolves one drifted object: adopt the remote state, ignore it, or revert Cloudflare to the stored state; supports dry run."},
 	{Method: "GET", Path: "/api/v1/cloudflare/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareInventory", Description: "Lists cached Cloudflare objects, filtered by kind, zone, managed_by, drift or name."},

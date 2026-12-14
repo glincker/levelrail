@@ -26,6 +26,8 @@ func runCloudflare(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	if len(args) > 0 {
 		switch args[0] {
+		case "activity":
+			return runCloudflareActivity(prog, args[1:], stdout, stderr, lookupEnv)
 		case "tunnels":
 			return runCloudflareTunnels(prog, args[1:], stdout, stderr, lookupEnv)
 		}
@@ -50,6 +52,7 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
   %[1]s cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export
   %[1]s cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
+  %[1]s cloudflare activity [show ID]   merged feed of Levelrail changes, sync runs and Cloudflare audit logs (see cloudflare activity help)
   %[1]s cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
   %[1]s cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
 

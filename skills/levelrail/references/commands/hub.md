@@ -16,7 +16,7 @@ Usage:
 
 ## levelrail-cli hub cloudflare
 
-Subcommands: connect, disconnect, dns, drift, inventory, protect, roll, scopes, status, sync, test, tunnels, zones
+Subcommands: activity, connect, disconnect, dns, drift, inventory, protect, roll, scopes, status, sync, test, tunnels, zones
 
 ```
 Usage:
@@ -29,11 +29,25 @@ Usage:
   levelrail-cli hub cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
   levelrail-cli hub cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export
   levelrail-cli hub cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
+  levelrail-cli hub cloudflare activity [show ID]   merged feed of Levelrail changes, sync runs and Cloudflare audit logs (see cloudflare activity help)
   levelrail-cli hub cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
   levelrail-cli hub cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
 
 Roll needs a user token with API Tokens Write; otherwise create a new token and run connect (Replace).
 Use a scoped API token (https://dash.cloudflare.com/profile/api-tokens). Global API Keys are refused.
+```
+
+## levelrail-cli hub cloudflare activity
+
+Subcommands: show
+
+```
+Usage:
+  levelrail-cli hub cloudflare activity [--area dns,tunnels,protect,sync,cloudflare,other] [--actor TEXT] [--since TIME] [--until TIME] [--limit N] [--local] [--csv] [--json]
+  levelrail-cli hub cloudflare activity show ID
+
+The feed merges Levelrail changes, sync runs and Cloudflare account audit logs, newest first.
+Times are RFC3339. --csv prints a spreadsheet export; --local leaves out the Cloudflare audit logs.
 ```
 
 ## levelrail-cli hub cloudflare dns

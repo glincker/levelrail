@@ -3175,6 +3175,8 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/cloudflare/tunnels/{id} | AbilityRoot | handleDeleteCloudflareTunnel |
 | PUT | /api/v1/cloudflare/tunnels/{id}/hostnames | AbilityRoot | handlePutCloudflareTunnelHostnames |
 | GET | /api/v1/cloudflare/tunnels/{id}/status | AbilityRoot | handleGetCloudflareTunnelStatus |
+| GET | /api/v1/cloudflare/activity | AbilityRoot | handleListCloudflareActivity |
+| GET | /api/v1/cloudflare/activity/{id} | AbilityRoot | handleGetCloudflareActivity |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

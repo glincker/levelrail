@@ -1125,6 +1125,8 @@ export const operations = {
   handleGetCloudflareHub: ["GET","/api/v1/cloudflare",0,0],
   handlePutCloudflareHub: ["PUT","/api/v1/cloudflare",1,0],
   handleDeleteCloudflareHub: ["DELETE","/api/v1/cloudflare",0,0],
+  handleListCloudflareActivity: ["GET","/api/v1/cloudflare/activity",0,0],
+  handleGetCloudflareActivity: ["GET","/api/v1/cloudflare/activity/{id}",0,0],
   handleListCloudflareDrift: ["GET","/api/v1/cloudflare/drift",0,0],
   handleResolveCloudflareDrift: ["POST","/api/v1/cloudflare/drift/{kind}/{cf_id}",1,0],
   handleListCloudflareInventory: ["GET","/api/v1/cloudflare/inventory",0,0],
