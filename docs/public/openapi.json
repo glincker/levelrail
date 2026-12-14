@@ -106631,6 +106631,137 @@
         ]
       }
     },
+    "/api/v1/cloudflare/zones/{zone_id}/security": {
+      "get": {
+        "description": "Returns a zone's ssl mode, always use https, hsts and minimum TLS version.\n\nNo authentication required.",
+        "operationId": "handleGetCloudflareSecurity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zone_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Returns a zone's ssl mode, always use https, hsts and minimum TLS version.",
+        "tags": [
+          "Other"
+        ]
+      },
+      "put": {
+        "description": "Changes any of those settings; a dry run returns the diff, and a weakening change is critical and needs step-up.\n\nNo authentication required.",
+        "operationId": "handlePutCloudflareSecurity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zone_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Changes any of those settings; a dry run returns the diff, and a weakening change is critical and needs step-up.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
     "/api/v1/cloudflare/zones/{zone_id}/ssl-mode": {
       "put": {
         "description": "Sets a zone's SSL mode; strict answers 409 origin_not_ready when a proxied hostname lacks an origin certificate unless forced, and needs step-up.\n\nNo authentication required.",

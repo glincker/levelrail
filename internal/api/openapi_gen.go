@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2985 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2987 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1697,6 +1697,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone_id}/cache", Ability: "Public", Group: "Other", Handler: "handleGetCloudflareCache", Description: "Returns a zone's cache level, browser TTL, development mode, always online, tiered cache and its recent purges from the hub, apps and deploys."},
 	{Method: "PUT", Path: "/api/v1/cloudflare/zones/{zone_id}/cache/development-mode", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareDevMode", Description: "Turns a zone's development mode on or off; Cloudflare switches it off by itself after three hours."},
 	{Method: "POST", Path: "/api/v1/cloudflare/zones/{zone_id}/cache/purge", Ability: "Public", Group: "Other", Handler: "handlePurgeCloudflareCache", Description: "Purges a zone's edge cache by exactly one of urls, tags, hosts, prefixes or everything; everything and bulk counts are critical and need step-up, a dry run returns the plan."},
+	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone_id}/security", Ability: "Public", Group: "Other", Handler: "handleGetCloudflareSecurity", Description: "Returns a zone's ssl mode, always use https, hsts and minimum TLS version."},
+	{Method: "PUT", Path: "/api/v1/cloudflare/zones/{zone_id}/security", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareSecurity", Description: "Changes any of those settings; a dry run returns the diff, and a weakening change is critical and needs step-up."},
 	{Method: "PUT", Path: "/api/v1/cloudflare/zones/{zone_id}/ssl-mode", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareSSLMode", Description: "Sets a zone's SSL mode; strict answers 409 origin_not_ready when a proxied hostname lacks an origin certificate unless forced, and needs step-up."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareZone", Description: "Returns one zone by id or by name."},
 	{Method: "GET", Path: "/api/v1/cloudflare/zones/{zone}/dns", Ability: "Public", Group: "Other", Handler: "handleListCloudflareDNS", Description: "Lists every DNS record of a zone with its owner marker."},

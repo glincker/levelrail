@@ -50,6 +50,8 @@ func runCloudflare(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return runCloudflareTunnels(prog, args[1:], stdout, stderr, lookupEnv)
 		case "tokens":
 			return runCloudflareTokens(prog, args[1:], stdout, stderr, lookupEnv)
+		case "zone":
+			return runCloudflareZone(prog, args[1:], stdout, stderr, lookupEnv)
 		case "registrar":
 			return runCloudflareRegistrar(prog, args[1:], stdout, stderr, lookupEnv)
 		}
@@ -72,6 +74,7 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   %[1]s cloudflare disconnect                    delete the stored token
   %[1]s cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
+  %[1]s cloudflare zone security get|set   ssl mode, always https, hsts and min TLS of a zone (set takes --dry-run and --otp)
   %[1]s cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export
   %[1]s cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
   %[1]s cloudflare grants list|add|update|remove|me   team grants on Cloudflare scopes (see cloudflare grants help)

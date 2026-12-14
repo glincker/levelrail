@@ -16,7 +16,7 @@ Usage:
 
 ## levelrail-cli hub cloudflare
 
-Subcommands: access, activity, analytics, cache, certs, connect, disconnect, dns, drift, grants, inventory, overview, pages, protect, r2, registrar, roll, scopes, status, sync, test, tokens, tunnels, workers, zones
+Subcommands: access, activity, analytics, cache, certs, connect, disconnect, dns, drift, grants, inventory, overview, pages, protect, r2, registrar, roll, scopes, status, sync, test, tokens, tunnels, workers, zone, zones
 
 ```
 Usage:
@@ -27,6 +27,7 @@ Usage:
   levelrail-cli hub cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   levelrail-cli hub cloudflare disconnect                    delete the stored token
   levelrail-cli hub cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
+  levelrail-cli hub cloudflare zone security get|set   ssl mode, always https, hsts and min TLS of a zone (set takes --dry-run and --otp)
   levelrail-cli hub cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export
   levelrail-cli hub cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
   levelrail-cli hub cloudflare grants list|add|update|remove|me   team grants on Cloudflare scopes (see cloudflare grants help)
@@ -327,6 +328,32 @@ Usage:
 
 A rollback is critical and needs --otp (a dry run needs none). It answers already_active when the target is live
 and deployment_not_found for an unknown id. Routes and custom domains are read only here.
+```
+
+## levelrail-cli hub cloudflare zone
+
+Subcommands: security
+
+```
+Usage:
+  levelrail-cli hub cloudflare zone security get ZONE_ID
+  levelrail-cli hub cloudflare zone security set ZONE_ID [--ssl MODE] [--always-https on|off] [--min-tls V] [--hsts on|off] [--hsts-max-age SECONDS]
+      [--hsts-subdomains on|off] [--hsts-preload on|off] [--dry-run] [--otp CODE]
+
+Lowering the ssl mode or min TLS, or turning off always https, hsts, subdomains or preload, or shortening the max age, is critical and needs --otp (a dry run needs none).
+```
+
+## levelrail-cli hub cloudflare zone security
+
+Subcommands: get, set
+
+```
+Usage:
+  levelrail-cli hub cloudflare zone security get ZONE_ID
+  levelrail-cli hub cloudflare zone security set ZONE_ID [--ssl MODE] [--always-https on|off] [--min-tls V] [--hsts on|off] [--hsts-max-age SECONDS]
+      [--hsts-subdomains on|off] [--hsts-preload on|off] [--dry-run] [--otp CODE]
+
+Lowering the ssl mode or min TLS, or turning off always https, hsts, subdomains or preload, or shortening the max age, is critical and needs --otp (a dry run needs none).
 ```
 
 ## levelrail-cli hub cloudflare zones
