@@ -1795,6 +1795,8 @@ export function createResources(op: Bind) {
       unusedTokens: op("handleUnusedTokens"),
     },
     domains: {
+      /** Points a hostname at an app in one step: DNS record, tunnel route, app domain and certificate. Requires `write`. POST /api/v1/domains/attach */
+      attachDomain: op("handleAttachDomain"),
       /** Attach Parked Domain Requires `write:sensitive`. POST /api/v1/domains/parked/{domain}/attach */
       attachParkedDomain: op("handleAttachParkedDomain"),
       /** Guided public certificate: preflight, request, progress. Requires `read`. GET /api/v1/domains/{domain}/cert/preflight */
@@ -1811,6 +1813,8 @@ export function createResources(op: Bind) {
       deleteParkedDomain: op("handleDeleteParkedDomain"),
       /** Delete Standalone Domain Requires `write:sensitive`. DELETE /api/v1/domains/standalone/{domain} */
       deleteStandaloneDomain: op("handleDeleteStandaloneDomain"),
+      /** Removes a hostname from an app and, when asked, the DNS records Levelrail created for it. Requires `write`. POST /api/v1/domains/detach */
+      detachDomain: op("handleDetachDomain"),
       /** Domain Activity Requires `read`. GET /api/v1/domains/{domain}/activity */
       domainActivity: op("handleDomainActivity"),
       /** Domain Connect Return Requires `root`. GET /api/v1/domains/dns/connect/return */
