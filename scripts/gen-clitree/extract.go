@@ -36,7 +36,8 @@ func extractDispatchedVerbs(dir string) ([]string, error) {
 					return true
 				})
 			}
-			if vs, ok := n.(*ast.ValueSpec); ok && len(vs.Names) == 1 && vs.Names[0].Name == "cloudPowerVerbs" && len(vs.Values) == 1 {
+			// hubProviders dispatches `hub <provider>` through a map, not a switch.
+			if vs, ok := n.(*ast.ValueSpec); ok && len(vs.Names) == 1 && (vs.Names[0].Name == "cloudPowerVerbs" || vs.Names[0].Name == "hubProviders") && len(vs.Values) == 1 {
 				if cl, ok := vs.Values[0].(*ast.CompositeLit); ok {
 					collectAPICmdKeys(cl, found, true)
 				}
@@ -135,8 +136,10 @@ func collectAPICmdKeys(cl *ast.CompositeLit, found map[string]bool, anyValue boo
 	if !ok {
 		return
 	}
-	if v, ok := mt.Value.(*ast.Ident); !ok || !anyValue && v.Name != "apiCmd" && v.Name != "pathVerb" {
-		return
+	if !anyValue {
+		if v, ok := mt.Value.(*ast.Ident); !ok || v.Name != "apiCmd" && v.Name != "pathVerb" {
+			return
+		}
 	}
 	for _, el := range cl.Elts {
 		kv, ok := el.(*ast.KeyValueExpr)

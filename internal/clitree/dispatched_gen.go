@@ -455,6 +455,7 @@ var DispatchedVerbs = []string{
 	"health-score",
 	"heartbeat",
 	"help-dr",
+	"hetzner",
 	"history",
 	"home",
 	"hook",

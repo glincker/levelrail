@@ -1642,7 +1642,7 @@ Run "levelrail-cli apps previews pr-status <enable|disable> -h" for a verb's own
 
 ## levelrail-cli apps projects
 
-Subcommands: apps, backfill-default-env, create, databases, delete, env-get, env-set, export, get, import, list, rename, restart, restore-point, restore-points, restore-schedule, show, start, stop, topology
+Subcommands: apps, backfill-default-env, create, databases, delete, env-get, env-set, export, get, image-signing, import, list, rename, restart, restore-point, restore-points, restore-schedule, show, start, stop, topology
 
 ```
 Usage:
@@ -1672,6 +1672,17 @@ shared env vars sit between its organization's own shared env vars and
 any of its environments' shared env vars.
 
 Run "levelrail-cli apps projects <subcommand> -h" for a subcommand's own flags.
+```
+
+## levelrail-cli apps projects image-signing
+
+Subcommands: get, set, verify
+
+```
+Usage:
+  levelrail-cli projects image-signing get <project>
+  levelrail-cli projects image-signing set <project> [--mode off|warn|enforce] [--key-file PEM]...
+  levelrail-cli projects image-signing verify <project> <image>
 ```
 
 ## levelrail-cli apps projects restore-point
