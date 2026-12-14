@@ -50,6 +50,7 @@ export function BucketCard({
   maxBytes,
   maxObjects,
   canWrite,
+  canBackup,
   writeReason,
   onPublic,
   onBackup,
@@ -59,6 +60,7 @@ export function BucketCard({
   maxBytes: number
   maxObjects: number
   canWrite: boolean
+  canBackup: boolean
   writeReason: string
   onPublic: () => void
   onBackup: () => void
@@ -98,16 +100,18 @@ export function BucketCard({
             <GlobeGlassIcon />
             {t('r2.accessBtn')}
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={!canWrite}
-            onClick={onBackup}
-          >
-            <DatabaseGlassIcon />
-            {t('r2.backupBtn')}
-          </Button>
+          {canBackup ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={!canWrite}
+              onClick={onBackup}
+            >
+              <DatabaseGlassIcon />
+              {t('r2.backupBtn')}
+            </Button>
+          ) : null}
           <Button
             type="button"
             size="sm"

@@ -215,4 +215,162 @@ describe('R2Tab', () => {
       access_key_id: 'AKIA',
     })
   })
+  it('shows a not-available state when R2 answers 404', async () => {
+    stub((url) =>
+      url.endsWith('/r2/buckets')
+        ? json({ error: 'not found' }, 404)
+        : undefined,
+    )
+    renderWithQueryI18n(<R2Tab hub={hub} canWrite />)
+    expect(await screen.findByText('R2 is not available')).toBeTruthy()
+  })
+
+  it('renders the real create plan', async () => {
+    stub((url, init) =>
+      init?.method === 'POST' && url.endsWith('/r2/buckets')
+        ? json({
+            plan: {
+              create: {
+                name: 'levelrail',
+                location: 'weur',
+                storage_class: 'Standard',
+              },
+            },
+            critical: false,
+            step_up: { required: false },
+          })
+        : undefined,
+    )
+    renderWithQueryI18n(<R2Tab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByText('Add bucket'))
+    fireEvent.click(await screen.findByText('Preview changes'))
+    expect(await screen.findByText('What will happen')).toBeTruthy()
+    expect(screen.getAllByText('Western Europe').length).toBeGreaterThan(1)
+  })
+
+  it('renders the delete plan with backup targets and critical', async () => {
+    stub((_url, init) =>
+      init?.method === 'DELETE'
+        ? json({
+            plan: {
+              delete: { bucket: 'media', objects: 3, bytes: 2048 },
+              backup_targets: [{ id: 't1', name: 'nightly' }],
+            },
+            critical: true,
+            step_up: { required: true },
+          })
+        : undefined,
+    )
+    renderWithQueryI18n(<R2Tab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByLabelText('Delete bucket media'))
+    expect(await screen.findByText('nightly')).toBeTruthy()
+    expect(screen.getByText('Critical')).toBeTruthy()
+  })
+
+  it('offers a retry when the delete in-use check fails with a 500', async () => {
+    stub((_url, init) =>
+      init?.method === 'DELETE'
+        ? json({ error: 'internal', message: 'boom' }, 500)
+        : undefined,
+    )
+    renderWithQueryI18n(<R2Tab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByLabelText('Delete bucket media'))
+    expect(
+      await screen.findByText(
+        'Could not check which backup targets use this bucket. Try again.',
+      ),
+    ).toBeTruthy()
+    expect(screen.getByText('Try again')).toBeTruthy()
+  })
+
+  it('renders the public plan with the DNS record for a custom domain', async () => {
+    stub((url, init) =>
+      init?.method === 'PUT' && url.endsWith('/public')
+        ? json({
+            plan: {
+              bucket: 'media',
+              r2_dev: { from: false, to: true },
+              domain: {
+                domain: 'files.example.com',
+                zone_id: 'z1',
+                action: 'add',
+                dns_record: {
+                  type: 'CNAME',
+                  name: 'files.example.com',
+                  content: 'public.r2.dev',
+                },
+              },
+            },
+            critical: true,
+            step_up: { required: true },
+          })
+        : undefined,
+    )
+    renderWithQueryI18n(<R2Tab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByText('Access'))
+    fireEvent.click(await screen.findByRole('switch'))
+    fireEvent.click(screen.getByText('Preview changes'))
+    expect(await screen.findByText(/CNAME files.example.com/)).toBeTruthy()
+    expect(screen.getByText('Off > On')).toBeTruthy()
+  })
+
+  it('shows the backup plan with a not tested connection, explains 403 in place', async () => {
+    let n = 0
+    stub((url, init) => {
+      if (!(init?.method === 'POST' && url.endsWith('/backup-target')))
+        return undefined
+      n += 1
+      return n === 1
+        ? json({ error: 'forbidden', message: 'no' }, 403)
+        : json({
+            plan: {
+              target: {
+                name: 'r2-media',
+                provider: 'r2',
+                endpoint: 'https://x.r2.cloudflarestorage.com',
+                region: 'auto',
+                bucket: 'media',
+                encrypt_dumps: true,
+              },
+              connection_test: 'not_tested',
+            },
+            critical: false,
+            step_up: { required: false },
+          })
+    })
+    renderWithQueryI18n(<R2Tab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByText('Use for backups'))
+    fireEvent.change(await screen.findByLabelText(/Access key ID/), {
+      target: { value: 'AKIA' },
+    })
+    fireEvent.change(screen.getByLabelText(/Secret access key/), {
+      target: { value: 's' },
+    })
+    fireEvent.click(screen.getByText('Preview changes'))
+    expect(
+      await screen.findByText(/needs the sensitive write permission/),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByText('Preview changes'))
+    expect(await screen.findByText('Tested after create')).toBeTruthy()
+  })
+
+  it('hides Use for backups when targets are hidden (404)', async () => {
+    stub((url, init) =>
+      init?.method === 'POST' && url.endsWith('/backup-target')
+        ? json({ error: 'not_found', message: 'x' }, 404)
+        : undefined,
+    )
+    renderWithQueryI18n(<R2Tab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByText('Use for backups'))
+    fireEvent.change(await screen.findByLabelText(/Access key ID/), {
+      target: { value: 'AKIA' },
+    })
+    fireEvent.change(screen.getByLabelText(/Secret access key/), {
+      target: { value: 's' },
+    })
+    fireEvent.click(screen.getByText('Preview changes'))
+    await waitFor(() =>
+      expect(screen.queryByText('Use for backups')).toBeNull(),
+    )
+  })
 })

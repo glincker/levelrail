@@ -13,17 +13,24 @@ import {
 } from '@/components/ui/sheet'
 import { toast } from '@/components/ui/toast'
 import {
+  isNotFoundCode,
   useBackupTarget,
   type BackupTargetInput,
   type R2Bucket,
   type R2Plan,
 } from '../../../queries/cloudflareR2'
+import { R2PlanView } from './R2PlanView'
 import { r2ErrorMessage } from './r2Model'
 
 export function BackupTargetSheet({
   bucket,
   onClose,
-}: Readonly<{ bucket: R2Bucket; onClose: () => void }>) {
+  onHidden,
+}: Readonly<{
+  bucket: R2Bucket
+  onClose: () => void
+  onHidden: () => void
+}>) {
   const { t } = useTranslation('cloudflareHub')
   const save = useBackupTarget()
   const [name, setName] = useState(`r2-${bucket.name}`)
@@ -45,6 +52,15 @@ export function BackupTargetSheet({
     setPlan(null)
     setError('')
   }
+  // Hidden targets mean the user may not see this feature at all.
+  const fail = (err: unknown) => {
+    if (isNotFoundCode(err)) {
+      onHidden()
+      onClose()
+      return
+    }
+    setError(r2ErrorMessage(err, t))
+  }
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!ready) return
@@ -52,7 +68,7 @@ export function BackupTargetSheet({
     if (!plan) {
       save.mutate(body(true), {
         onSuccess: (r) => setPlan(r as R2Plan),
-        onError: (err) => setError(r2ErrorMessage(err, t)),
+        onError: fail,
       })
       return
     }
@@ -64,7 +80,7 @@ export function BackupTargetSheet({
         toast.add({ type: 'success', title: t('r2.backupSaved') })
         onClose()
       },
-      onError: (err) => setError(r2ErrorMessage(err, t)),
+      onError: fail,
     })
   }
   return (
@@ -140,9 +156,12 @@ export function BackupTargetSheet({
             {t('r2.encrypt')}
           </label>
           {plan ? (
-            <p role="status" className="text-sm">
-              {t('r2.backupPlan', { name: name.trim() })}
-            </p>
+            <div role="status" className="grid gap-2">
+              <R2PlanView result={plan} />
+              <p className="text-sm">
+                {t('r2.backupPlan', { name: name.trim() })}
+              </p>
+            </div>
           ) : null}
           {error ? (
             <p role="alert" className="text-sm text-destructive">

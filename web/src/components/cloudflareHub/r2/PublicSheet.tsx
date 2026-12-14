@@ -23,6 +23,7 @@ import {
   type R2Bucket,
   type R2Plan,
 } from '../../../queries/cloudflareR2'
+import { R2PlanView } from './R2PlanView'
 import { r2ErrorMessage } from './r2Model'
 
 export function PublicSheet({
@@ -144,9 +145,12 @@ export function PublicSheet({
             </p>
           ) : null}
           {plan ? (
-            <p role="status" className="text-sm">
-              {plan.critical ? t('r2.accessCritical') : t('r2.accessPlan')}
-            </p>
+            <div role="status" className="grid gap-2">
+              <R2PlanView result={plan} />
+              <p className="text-sm">
+                {plan.critical ? t('r2.accessCritical') : t('r2.accessPlan')}
+              </p>
+            </div>
           ) : null}
           {error ? (
             <p role="alert" className="text-sm text-destructive">

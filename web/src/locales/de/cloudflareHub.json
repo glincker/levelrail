@@ -768,7 +768,10 @@
       "exists": "Ein Bucket mit diesem Namen existiert bereits.",
       "notEmpty": "Der Bucket ist nicht leer. Leere ihn zuerst.",
       "inUse": "Der Bucket wird von einem Backup-Ziel oder einer App genutzt.",
-      "targetExists": "Ein Backup-Ziel mit diesem Namen existiert bereits."
+      "targetExists": "Ein Backup-Ziel mit diesem Namen existiert bereits.",
+      "forbidden": "Du brauchst die Berechtigung für sensible Schreibzugriffe, um ein Backup-Ziel anzulegen.",
+      "server": "Cloudflare konnte das nicht abschließen. Versuche es erneut.",
+      "checkFailed": "Es konnte nicht geprüft werden, welche Backup-Ziele diesen Bucket nutzen. Versuche es erneut."
     },
     "source": {
       "unavailable": "Cloudflare R2 ist gerade nicht verfügbar.",
@@ -786,6 +789,37 @@
     "class": {
       "Standard": "Standard",
       "InfrequentAccess": "Seltener Zugriff"
+    },
+    "unavailable": "R2 ist nicht verfügbar",
+    "unavailableBody": "Dieser Server bietet R2 für das verbundene Konto nicht an.",
+    "retry": "Erneut versuchen",
+    "plan": {
+      "title": "Das passiert",
+      "critical": "Kritisch",
+      "name": "Name",
+      "region": "Region",
+      "class": "Speicherklasse",
+      "bucket": "Bucket",
+      "objects": "Entfernte Objekte",
+      "bytes": "Entfernte Daten",
+      "targets": "Entfernte Backup-Ziele",
+      "r2dev": "r2.dev-Adresse",
+      "on": "An",
+      "off": "Aus",
+      "domain": "Eigene Domain",
+      "action": {
+        "add": "Hinzufügen",
+        "enable": "Aktivieren",
+        "disable": "Deaktivieren",
+        "remove": "Entfernen"
+      },
+      "dns": "DNS-Eintrag",
+      "target": "Ziel",
+      "provider": "Anbieter",
+      "endpoint": "Endpunkt",
+      "encrypt": "Verschlüsselte Dumps",
+      "connection": "Verbindungstest",
+      "notTested": "Wird nach dem Anlegen getestet"
     }
   }
 }

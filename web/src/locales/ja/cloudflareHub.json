@@ -768,7 +768,10 @@
       "exists": "同じ名前のバケットが既にあります。",
       "notEmpty": "バケットが空ではありません。先に空にしてください。",
       "inUse": "バケットはバックアップ先またはアプリが使用中です。",
-      "targetExists": "同じ名前のバックアップ先が既にあります。"
+      "targetExists": "同じ名前のバックアップ先が既にあります。",
+      "forbidden": "バックアップ先を作成するには機密の書き込み権限が必要です。",
+      "server": "Cloudflareで処理を完了できませんでした。もう一度お試しください。",
+      "checkFailed": "このバケットを使うバックアップ先を確認できませんでした。もう一度お試しください。"
     },
     "source": {
       "unavailable": "Cloudflare R2 は現在利用できません。",
@@ -786,6 +789,37 @@
     "class": {
       "Standard": "標準",
       "InfrequentAccess": "低頻度アクセス"
+    },
+    "unavailable": "R2は利用できません",
+    "unavailableBody": "このサーバーは接続中のアカウントにR2を提供していません。",
+    "retry": "再試行",
+    "plan": {
+      "title": "実行される内容",
+      "critical": "重要",
+      "name": "名前",
+      "region": "リージョン",
+      "class": "ストレージクラス",
+      "bucket": "バケット",
+      "objects": "削除されるオブジェクト",
+      "bytes": "削除されるデータ",
+      "targets": "削除されるバックアップ先",
+      "r2dev": "r2.devアドレス",
+      "on": "オン",
+      "off": "オフ",
+      "domain": "カスタムドメイン",
+      "action": {
+        "add": "追加",
+        "enable": "有効化",
+        "disable": "無効化",
+        "remove": "削除"
+      },
+      "dns": "DNSレコード",
+      "target": "バックアップ先",
+      "provider": "プロバイダー",
+      "endpoint": "エンドポイント",
+      "encrypt": "ダンプを暗号化",
+      "connection": "接続テスト",
+      "notTested": "作成後にテストされます"
     }
   }
 }

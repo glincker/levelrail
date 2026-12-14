@@ -768,7 +768,10 @@
       "exists": "A bucket with that name already exists.",
       "notEmpty": "The bucket is not empty. Empty it first.",
       "inUse": "The bucket is in use by a backup target or an app.",
-      "targetExists": "A backup target with that name already exists."
+      "targetExists": "A backup target with that name already exists.",
+      "forbidden": "Your account needs the sensitive write permission to create a backup target.",
+      "server": "Cloudflare could not complete that. Try again.",
+      "checkFailed": "Could not check which backup targets use this bucket. Try again."
     },
     "source": {
       "unavailable": "Cloudflare R2 is unavailable right now.",
@@ -786,6 +789,37 @@
     "class": {
       "Standard": "Standard",
       "InfrequentAccess": "Infrequent access"
+    },
+    "unavailable": "R2 is not available",
+    "unavailableBody": "This server does not offer R2 for the connected account.",
+    "retry": "Try again",
+    "plan": {
+      "title": "What will happen",
+      "critical": "Critical",
+      "name": "Name",
+      "region": "Region",
+      "class": "Storage class",
+      "bucket": "Bucket",
+      "objects": "Objects removed",
+      "bytes": "Data removed",
+      "targets": "Backup targets removed",
+      "r2dev": "r2.dev address",
+      "on": "On",
+      "off": "Off",
+      "domain": "Custom domain",
+      "action": {
+        "add": "Add",
+        "enable": "Enable",
+        "disable": "Disable",
+        "remove": "Remove"
+      },
+      "dns": "DNS record",
+      "target": "Target",
+      "provider": "Provider",
+      "endpoint": "Endpoint",
+      "encrypt": "Encrypted dumps",
+      "connection": "Connection test",
+      "notTested": "Tested after create"
     }
   }
 }

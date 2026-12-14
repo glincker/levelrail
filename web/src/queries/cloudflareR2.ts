@@ -1,6 +1,7 @@
 // Matches /api/v1/cloudflare/r2. Every wire shape of the R2 tab lives here.
 
 import { useQuery } from '@tanstack/react-query'
+import { ApiError } from '../lib/apiError'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
@@ -39,12 +40,38 @@ export interface R2List {
   sources: { cloudflare: R2Source }
 }
 
-// Dry runs answer with a plan; critical ones also say a step-up is needed.
+export interface R2DomainPlan {
+  domain: string
+  zone_id: string
+  action: 'add' | 'enable' | 'disable' | 'remove'
+  dns_record?: { type: string; name: string; content: string } | null
+}
+
+// Each dry run fills only the part that matches its operation.
+export interface R2PlanBody {
+  create?: { name: string; location?: string; storage_class: string }
+  delete?: { bucket: string; objects: number; bytes: number }
+  backup_targets?: R2BackupTarget[]
+  bucket?: string
+  r2_dev?: { from: boolean; to: boolean }
+  domain?: R2DomainPlan | null
+  target?: {
+    name: string
+    provider: string
+    endpoint: string
+    region: string
+    bucket: string
+    encrypt_dumps: boolean
+  }
+  connection_test?: string
+}
+
+// Critical dry runs also say a step-up is needed.
 export interface R2Plan {
-  plan: Record<string, unknown>
+  plan: R2PlanBody
   critical?: boolean
   step_up?: StepUpNeed
-  objects?: number
+  connection_test?: string
 }
 
 export interface CreateBucketInput {
@@ -75,6 +102,11 @@ const one = (name: string) => `${BASE}/${encodeURIComponent(name)}`
 export const isR2Unavailable = isCfUnavailable
 export const isMissingGrant = (e: unknown) => hasCode(e, 'missing_grant')
 export const isBucketNotEmpty = (e: unknown) => hasCode(e, 'bucket_not_empty')
+export const isForbidden = (e: unknown) => hasCode(e, 'forbidden')
+export const isNotFoundCode = (e: unknown) =>
+  hasCode(e, 'not_found') || (e instanceof ApiError && e.status === 404)
+export const isServerError = (e: unknown) =>
+  e instanceof ApiError && e.status >= 500
 export const isBucketInUse = (e: unknown) => hasCode(e, 'bucket_in_use')
 
 export function useR2Buckets() {

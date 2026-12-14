@@ -39,11 +39,19 @@ export default function R2Tab({ canWrite }: CloudflareTabProps) {
   const { t } = useTranslation('cloudflareHub')
   const buckets = useR2Buckets()
   const hasGrant = useCloudflareCan(R2_WRITE, R2_SCOPE)
+  const [backupHidden, setBackupHidden] = useState(false)
   const [modal, setModal] = useState<Modal>({ kind: 'none' })
   const close = () => setModal({ kind: 'none' })
   if (buckets.isPending) return <TableSkeleton columnCount={3} />
   if (buckets.isError) {
-    if (isR2Unavailable(buckets.error)) return null
+    if (isR2Unavailable(buckets.error))
+      return (
+        <EmptyState
+          icon={<DatabaseGlassIcon className="size-6" />}
+          title={t('r2.unavailable')}
+          description={t('r2.unavailableBody')}
+        />
+      )
     return (
       <p className="text-sm text-muted-foreground">
         {isMissingGrant(buckets.error) ? t('r2.noAccess') : t('r2.loadError')}
@@ -96,6 +104,7 @@ export default function R2Tab({ canWrite }: CloudflareTabProps) {
               maxBytes={maxBytes}
               maxObjects={maxObjects}
               canWrite={writable}
+              canBackup={!backupHidden}
               writeReason={reason}
               onPublic={() => setModal({ kind: 'public', bucket: b })}
               onBackup={() => setModal({ kind: 'backup', bucket: b })}
@@ -109,7 +118,11 @@ export default function R2Tab({ canWrite }: CloudflareTabProps) {
         <PublicSheet bucket={modal.bucket} onClose={close} />
       ) : null}
       {modal.kind === 'backup' ? (
-        <BackupTargetSheet bucket={modal.bucket} onClose={close} />
+        <BackupTargetSheet
+          bucket={modal.bucket}
+          onClose={close}
+          onHidden={() => setBackupHidden(true)}
+        />
       ) : null}
       {modal.kind === 'delete' ? (
         <DeleteBucketSheet bucket={modal.bucket} onClose={close} />

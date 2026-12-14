@@ -768,7 +768,10 @@
       "exists": "Un bucket portant ce nom existe déjà.",
       "notEmpty": "Le bucket n'est pas vide. Videz-le d'abord.",
       "inUse": "Le bucket est utilisé par une cible de sauvegarde ou une application.",
-      "targetExists": "Une cible de sauvegarde portant ce nom existe déjà."
+      "targetExists": "Une cible de sauvegarde portant ce nom existe déjà.",
+      "forbidden": "Il faut l'autorisation d'écriture sensible pour créer une cible de sauvegarde.",
+      "server": "Cloudflare n'a pas pu terminer l'opération. Réessayez.",
+      "checkFailed": "Impossible de vérifier quelles cibles de sauvegarde utilisent ce bucket. Réessayez."
     },
     "source": {
       "unavailable": "Cloudflare R2 est indisponible pour le moment.",
@@ -786,6 +789,37 @@
     "class": {
       "Standard": "Standard",
       "InfrequentAccess": "Accès peu fréquent"
+    },
+    "unavailable": "R2 n'est pas disponible",
+    "unavailableBody": "Ce serveur ne propose pas R2 pour le compte connecté.",
+    "retry": "Réessayer",
+    "plan": {
+      "title": "Ce qui va se passer",
+      "critical": "Critique",
+      "name": "Nom",
+      "region": "Région",
+      "class": "Classe de stockage",
+      "bucket": "Bucket",
+      "objects": "Objets supprimés",
+      "bytes": "Données supprimées",
+      "targets": "Cibles de sauvegarde supprimées",
+      "r2dev": "Adresse r2.dev",
+      "on": "Activé",
+      "off": "Désactivé",
+      "domain": "Domaine personnalisé",
+      "action": {
+        "add": "Ajouter",
+        "enable": "Activer",
+        "disable": "Désactiver",
+        "remove": "Retirer"
+      },
+      "dns": "Enregistrement DNS",
+      "target": "Cible",
+      "provider": "Fournisseur",
+      "endpoint": "Point de terminaison",
+      "encrypt": "Dumps chiffrés",
+      "connection": "Test de connexion",
+      "notTested": "Testé après la création"
     }
   }
 }

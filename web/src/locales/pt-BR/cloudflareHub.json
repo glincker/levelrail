@@ -768,7 +768,10 @@
       "exists": "Já existe um bucket com esse nome.",
       "notEmpty": "O bucket não está vazio. Esvazie-o primeiro.",
       "inUse": "O bucket é usado por um destino de backup ou um app.",
-      "targetExists": "Já existe um destino de backup com esse nome."
+      "targetExists": "Já existe um destino de backup com esse nome.",
+      "forbidden": "Você precisa da permissão de escrita sensível para criar um destino de backup.",
+      "server": "A Cloudflare não conseguiu concluir. Tente de novo.",
+      "checkFailed": "Não foi possível verificar quais destinos de backup usam este bucket. Tente de novo."
     },
     "source": {
       "unavailable": "O Cloudflare R2 está indisponível agora.",
@@ -786,6 +789,37 @@
     "class": {
       "Standard": "Padrão",
       "InfrequentAccess": "Acesso infrequente"
+    },
+    "unavailable": "R2 não está disponível",
+    "unavailableBody": "Este servidor não oferece R2 para a conta conectada.",
+    "retry": "Tentar de novo",
+    "plan": {
+      "title": "O que vai acontecer",
+      "critical": "Crítico",
+      "name": "Nome",
+      "region": "Região",
+      "class": "Classe de armazenamento",
+      "bucket": "Bucket",
+      "objects": "Objetos removidos",
+      "bytes": "Dados removidos",
+      "targets": "Destinos de backup removidos",
+      "r2dev": "Endereço r2.dev",
+      "on": "Ligado",
+      "off": "Desligado",
+      "domain": "Domínio personalizado",
+      "action": {
+        "add": "Adicionar",
+        "enable": "Ativar",
+        "disable": "Desativar",
+        "remove": "Remover"
+      },
+      "dns": "Registro DNS",
+      "target": "Destino",
+      "provider": "Provedor",
+      "endpoint": "Endpoint",
+      "encrypt": "Dumps criptografados",
+      "connection": "Teste de conexão",
+      "notTested": "Testado após a criação"
     }
   }
 }

@@ -15,11 +15,13 @@ import { useHubStepUp } from '../../../hooks/useHubStepUp'
 import {
   isBucketInUse,
   isBucketNotEmpty,
+  isServerError,
   previewDeleteBucket,
   r2Key,
   useDeleteBucket,
   type R2Bucket,
 } from '../../../queries/cloudflareR2'
+import { R2PlanView } from './R2PlanView'
 import { r2ErrorMessage } from './r2Model'
 
 export function DeleteBucketSheet({
@@ -42,6 +44,8 @@ export function DeleteBucketSheet({
   })
   const inUse = isBucketInUse(preview.error)
   const notEmpty = isBucketNotEmpty(preview.error)
+  // The in-use check could not read backup targets; the delete may work on retry.
+  const checkFailed = isServerError(preview.error)
   const apply = () => {
     setError('')
     void stepUp.run(async () => {
@@ -82,15 +86,33 @@ export function DeleteBucketSheet({
               {r2ErrorMessage(preview.error, t)}
             </p>
           ) : null}
-          {preview.isError && !inUse && !notEmpty ? (
+          {checkFailed ? (
+            <div role="alert" className="grid gap-2 text-sm">
+              <p>{t('r2.err.checkFailed')}</p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="w-fit"
+                disabled={preview.isFetching}
+                onClick={() => void preview.refetch()}
+              >
+                {t('r2.retry')}
+              </Button>
+            </div>
+          ) : null}
+          {preview.isError && !inUse && !notEmpty && !checkFailed ? (
             <p role="alert" className="text-sm text-destructive">
               {r2ErrorMessage(preview.error, t)}
             </p>
           ) : null}
           {preview.data ? (
-            <p role="status" className="text-sm">
-              {force ? t('r2.deletePlanForce') : t('r2.deletePlan')}
-            </p>
+            <div role="status" className="grid gap-2">
+              <R2PlanView result={preview.data} />
+              <p className="text-sm">
+                {force ? t('r2.deletePlanForce') : t('r2.deletePlan')}
+              </p>
+            </div>
           ) : null}
           {error ? (
             <p role="alert" className="text-sm text-destructive">

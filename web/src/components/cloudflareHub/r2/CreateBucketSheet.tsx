@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/sheet'
 import { toast } from '@/components/ui/toast'
 import { useCreateBucket, type R2Plan } from '../../../queries/cloudflareR2'
+import { R2PlanView } from './R2PlanView'
 import {
   bucketNameProblem,
   chipClass,
@@ -139,11 +140,7 @@ export function CreateBucketSheet({
               </button>
             ))}
           </div>
-          {plan ? (
-            <p role="status" className="text-sm">
-              {t('r2.createPlan', { name })}
-            </p>
-          ) : null}
+          {plan ? <R2PlanView result={plan} /> : null}
           {error ? (
             <p role="alert" className="text-sm text-destructive">
               {error}

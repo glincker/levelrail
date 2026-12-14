@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next'
 import { cn } from '@/lib/utils'
 import { hubStepUpMessage } from '../../../hooks/useHubStepUp'
 import { hasCode } from '../../../queries/cloudflareApi'
+import { isForbidden, isServerError } from '../../../queries/cloudflareR2'
 
 export const LOCATIONS = ['wnam', 'enam', 'weur', 'eeur', 'apac', 'oc'] as const
 export const STORAGE_CLASSES = ['Standard', 'InfrequentAccess'] as const
@@ -41,6 +42,8 @@ export function r2ErrorMessage(
   if (hasCode(e, 'bucket_not_empty')) return t('r2.err.notEmpty')
   if (hasCode(e, 'bucket_in_use')) return t('r2.err.inUse')
   if (hasCode(e, 'target_exists')) return t('r2.err.targetExists')
+  if (isForbidden(e)) return t('r2.err.forbidden')
+  if (isServerError(e)) return t('r2.err.server')
   return hubStepUpMessage(e, t)
 }
 

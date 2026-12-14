@@ -768,7 +768,10 @@
       "exists": "同名存储桶已存在。",
       "notEmpty": "存储桶不为空,请先清空。",
       "inUse": "存储桶正被备份目标或应用使用。",
-      "targetExists": "同名备份目标已存在。"
+      "targetExists": "同名备份目标已存在。",
+      "forbidden": "创建备份目标需要敏感写入权限。",
+      "server": "Cloudflare 未能完成操作，请重试。",
+      "checkFailed": "无法检查哪些备份目标正在使用此存储桶，请重试。"
     },
     "source": {
       "unavailable": "Cloudflare R2 暂时不可用。",
@@ -786,6 +789,37 @@
     "class": {
       "Standard": "标准",
       "InfrequentAccess": "低频访问"
+    },
+    "unavailable": "R2 不可用",
+    "unavailableBody": "此服务器未为已连接的账户提供 R2。",
+    "retry": "重试",
+    "plan": {
+      "title": "将发生的变更",
+      "critical": "关键",
+      "name": "名称",
+      "region": "区域",
+      "class": "存储类别",
+      "bucket": "存储桶",
+      "objects": "将删除的对象",
+      "bytes": "将删除的数据",
+      "targets": "将移除的备份目标",
+      "r2dev": "r2.dev 地址",
+      "on": "开",
+      "off": "关",
+      "domain": "自定义域名",
+      "action": {
+        "add": "添加",
+        "enable": "启用",
+        "disable": "停用",
+        "remove": "移除"
+      },
+      "dns": "DNS 记录",
+      "target": "目标",
+      "provider": "提供商",
+      "endpoint": "端点",
+      "encrypt": "加密转储",
+      "connection": "连接测试",
+      "notTested": "创建后测试"
     }
   }
 }
