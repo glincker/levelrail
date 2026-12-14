@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderWithQueryI18n } from '../../../test/renderWithQuery'
 import type { CloudflareHub } from '../../../queries/cloudflareHub'
 import type { ZoneSecurity } from '../../../queries/cloudflareSecurity'
@@ -142,6 +142,127 @@ describe('SecurityTab', () => {
     expect(await screen.findByText(/lower ssl/)).toBeTruthy()
     expect(puts(calls)).toHaveLength(1)
     expect(puts(calls)[0]?.body?.dry_run).toBe(true)
+  })
+
+  describe('apply path', () => {
+    const plan = (weakens: boolean) =>
+      json({
+        diff: [
+          weakens
+            ? { field: 'ssl', from: 'strict', to: 'flexible', weakens: true }
+            : { field: 'min_tls', from: '1.2', to: '1.3', weakens: false },
+        ],
+        critical: weakens,
+        step_up: weakens ? { required: true } : { required: false },
+      })
+    const isPut = (url: string, init?: RequestInit) =>
+      url.endsWith('/security') && init?.method === 'PUT'
+    const isReal = (init?: RequestInit) =>
+      (JSON.parse(init?.body as string) as { dry_run: boolean }).dry_run ===
+      false
+    const realPuts = (calls: Call[]) =>
+      puts(calls).filter((c) => c.body?.dry_run === false)
+
+    async function openReview(choice: string) {
+      renderWithQueryI18n(<SecurityTab hub={hub} canWrite />)
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: choice }).hasAttribute('disabled'),
+        ).toBe(false),
+      )
+      fireEvent.click(screen.getByRole('button', { name: choice }))
+      fireEvent.click(screen.getByRole('button', { name: 'Review changes' }))
+      return screen.findByRole('button', { name: 'Apply' })
+    }
+
+    it('holds the real PUT until step-up completes for a weakening change', async () => {
+      const calls = stub((url, init) => {
+        if (url === '/api/v1/auth/step-up')
+          return init?.method === 'POST'
+            ? json({ method: 'password' })
+            : json({
+                methods: ['password'],
+                code_required: false,
+                policy: 'step_up',
+                grant_ttl_seconds: 300,
+                hide_after_seconds: 30,
+              })
+        if (!isPut(url, init)) return undefined
+        return isReal(init) ? json({}) : plan(true)
+      })
+      const apply = await openReview('Flexible')
+      fireEvent.click(apply)
+      const dialog = await screen.findByRole('dialog', {
+        name: /confirm it.s you/i,
+      })
+      expect(realPuts(calls)).toHaveLength(0)
+      fireEvent.change(await within(dialog).findByLabelText('Password'), {
+        target: { value: 'pw' },
+      })
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+      await waitFor(() => expect(realPuts(calls)).toHaveLength(1))
+    })
+
+    it('applies a non-weakening change without opening step-up', async () => {
+      const calls = stub((url, init) => {
+        if (!isPut(url, init)) return undefined
+        return isReal(init) ? json({}) : plan(false)
+      })
+      fireEvent.click(await openReview('1.3'))
+      await waitFor(() => expect(realPuts(calls)).toHaveLength(1))
+      expect(screen.queryByText(/confirm it.s you/i)).toBeNull()
+    })
+
+    it('shows a quiet message inline on missing_grant', async () => {
+      stub((url, init) => {
+        if (!isPut(url, init)) return undefined
+        return isReal(init)
+          ? json({ error: 'missing_grant', message: 'no' }, 403)
+          : plan(false)
+      })
+      fireEvent.click(await openReview('1.3'))
+      const alert = await screen.findByRole('alert')
+      expect(alert.textContent).not.toBe('')
+      expect(alert.textContent).not.toContain('missing_grant')
+    })
+
+    it('shows the server message inline on a 400', async () => {
+      stub((url, init) => {
+        if (!isPut(url, init)) return undefined
+        return isReal(init)
+          ? json(
+              { error: 'invalid', message: 'min_tls 1.3 is not allowed' },
+              400,
+            )
+          : plan(false)
+      })
+      fireEvent.click(await openReview('1.3'))
+      expect((await screen.findByRole('alert')).textContent).toBe(
+        'min_tls 1.3 is not allowed',
+      )
+    })
+
+    it('stays busy and blocks a second submit until the call settles', async () => {
+      let release: (r: Response) => void = () => undefined
+      const calls = stub((url, init) => {
+        if (!isPut(url, init)) return undefined
+        if (!isReal(init)) return plan(false)
+        return new Promise<Response>((r) => {
+          release = r
+        }) as unknown as Response
+      })
+      const apply = await openReview('1.3')
+      fireEvent.click(apply)
+      await waitFor(() =>
+        expect((apply as HTMLButtonElement).disabled).toBe(true),
+      )
+      fireEvent.click(apply)
+      expect(realPuts(calls)).toHaveLength(1)
+      release(json({}))
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull(),
+      )
+    })
   })
 
   it('disables editing with a reason when the grant is missing', async () => {
