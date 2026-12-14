@@ -280,4 +280,4 @@ The cloud CLI and Terraform snippets on this page have not been run end to end a
 ## Next step
 
 1. [Getting started](/getting-started): enable HTTPS and deploy your first app.
-2. [First backup in 5 minutes](/backups-and-storage#first-backup-in-5-minutes).
+2. [First backup in 5 minutes](/backups#first-backup-in-5-minutes).

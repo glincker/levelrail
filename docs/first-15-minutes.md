@@ -66,7 +66,7 @@ levelrail-cli control-plane-backups create
 levelrail-cli control-plane-backups list
 ```
 
-You should see one snapshot in the list. It lives on the server's disk, so it does not protect you if the server is lost. The rest of the path, including an off-server target, is in [First backup in 5 minutes](/backups-and-storage#first-backup-in-5-minutes).
+You should see one snapshot in the list. It lives on the server's disk, so it does not protect you if the server is lost. The rest of the path, including an off-server target, is in [First backup in 5 minutes](/backups#first-backup-in-5-minutes).
 
 ## 6. Check the server
 

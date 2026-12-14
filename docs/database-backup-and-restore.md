@@ -84,7 +84,7 @@ levelrail-cli backups schedule set <database> --target <id> --cron "0 3 * * *" [
 levelrail-cli backups schedule clear <database>
 ```
 
-`PUT /api/v1/databases/{name}/backup-schedule` stores a target, a standard 5-field cron expression, and retention settings. `retain` keeps the last N successful backups and `retain_days` deletes anything older than N days. They are independent, and `0` means no limit. See [Retention](/backups-and-storage#retention).
+`PUT /api/v1/databases/{name}/backup-schedule` stores a target, a standard 5-field cron expression, and retention settings. `retain` keeps the last N successful backups and `retain_days` deletes anything older than N days. They are independent, and `0` means no limit. See [Retention](/restore-and-retention#retention).
 
 The cron expression is validated when you set it, so a typo is a `400` instead of a silently skipped tick. A scheduler inside the control plane evaluates every schedule on its own tick, and nothing else needs to be running. On the dashboard, use the schedule form at the top of the **Backups** card.
 
@@ -178,7 +178,7 @@ levelrail-cli backups delete <database> <backup-id>
 
 `GET /api/v1/databases/{name}/backups/{historyId}/download` streams the stored object straight through without buffering, so large dumps are never held whole in memory. It needs `read:sensitive`, one tier above the metadata-only `read` that lists history, because the body can be an entire production database. Only a succeeded backup can be downloaded. On the dashboard, use the **Download** button next to Restore.
 
-Deleting removes the stored object and its history row and does not touch the schedule. See [Delete one backup on demand](/backups-and-storage#delete-one-backup-on-demand).
+Deleting removes the stored object and its history row and does not touch the schedule. See [Delete one backup on demand](/restore-and-retention#delete-one-backup-on-demand).
 
 ## Check recovery readiness
 

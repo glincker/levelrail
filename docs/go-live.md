@@ -84,5 +84,5 @@ The firewall reader and the fixes are tested against recorded tool output and a 
 
 ## Next step
 
-1. [First backup in 5 minutes](/backups-and-storage#first-backup-in-5-minutes), if you have not taken one yet.
+1. [First backup in 5 minutes](/backups#first-backup-in-5-minutes), if you have not taken one yet.
 2. [Domains and ingress](/domains-and-ingress): redirects, wildcard domains and certificate options.

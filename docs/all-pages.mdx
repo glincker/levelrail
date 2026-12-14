@@ -274,6 +274,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [External databases](/external-databases): Connect a database that already runs somewhere else, or adopt a running container, without moving or changing any data, and point apps at it.
 - [Connecting apps to databases](/connecting-apps-to-databases): Connect one app to several databases with connections, see reachability badges, and learn how connections differ from the older single database attachment.
 - [Backup targets, registry credentials and volumes](/backups-and-storage): Set up S3 compatible backup targets, registry credentials and scheduled database and volume backups with retention.
+- [Create and schedule backups](/backups): Take a first database or volume backup, set schedules, run incremental volume backups, and use the backups API and CLI.
+- [Backup targets, registry credentials and storage](/storage-and-volumes): Connect S3, R2, local, SFTP and NAS backup targets, test them, and manage registry credentials and the built-in registry.
+- [Restore, retention and backup health](/restore-and-retention): Restore volumes and databases, set retention, delete backups, alert on missing backups, and troubleshoot failed backups.
 - [Backup copies](/backup-copies): Copy every new backup to a second destination after it lands in the first, track how far behind the copy is, and get alerted when it falls behind.
 - [Backup target fields](/backup-target-fields): Every field of a backup target with its type, requirement, visibility rule and CLI flag.
 - [Log drain fields](/log-drain-fields): Every field of an app log drain with its type, requirement, visibility rule and CLI flag.
@@ -512,7 +515,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Terminal UI](/cli-tui): Run Levelrail from the terminal with a live, keyboard-driven UI for apps, databases, deploys, nodes, domains, alerts and backups.
 - [Environment variables](/environment-variables): Reference for operator-facing APP_ environment variables not covered on feature pages, with defaults, units, and which component reads each one.
 - [Runtime settings](/runtime-settings): Every runtime setting with its type, default, range, environment seed variable and where to change it.
-- [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl, the CLI or the TypeScript SDK.
+- [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
 - [API authentication: tokens and abilities](/api-authentication): Create a scoped API token, send it as a bearer credential from curl, the CLI or the TypeScript SDK, choose its abilities, and set its expiry and revocation.
 - [API recipes: apps, deploys, domains, DNS and health](/api-recipes): Five working recipes for the Levelrail API (list apps, create and deploy an app, read domains, list DNS records, check health) with curl, CLI and TypeScript SDK examples.
 - [REST API Reference](/api-reference): Complete HTTP API reference for the control plane, organized by resource group.

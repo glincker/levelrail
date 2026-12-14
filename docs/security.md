@@ -52,7 +52,7 @@ Rotating the master key re-wraps every DEK without ever exposing plaintext, then
 
 Sensitive plain variables and secrets are masked on every read surface, and reading one back needs a confirmed, audited step-up. See [Environment variables and secrets](/environment-and-secrets).
 
-Credentials for backup targets and registry integrations follow the same write-only pattern described in [Backups and storage](/backups-and-storage#credentials-are-write-only): once saved, the plaintext is never returned by the API again, only a masked placeholder.
+Credentials for backup targets and registry integrations follow the same write-only pattern described in [Backups and storage](/storage-and-volumes#credentials-are-write-only): once saved, the plaintext is never returned by the API again, only a masked placeholder.
 
 ### Wrap the master key with Vault or OpenBao
 

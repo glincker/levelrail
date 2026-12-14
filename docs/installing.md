@@ -546,7 +546,7 @@ Install failures (`control plane did not become healthy`, `could not list releas
 - [Install the CLI](/install-the-cli): levelrail-cli on your laptop or in CI.
 - [Upgrade and uninstall](/upgrade-and-uninstall): upgrade safely, roll back or remove.
 - [Getting started](/getting-started): sign in, enable HTTPS and deploy your first app.
-- [First backup in 5 minutes](/backups-and-storage#first-backup-in-5-minutes).
+- [First backup in 5 minutes](/backups#first-backup-in-5-minutes).
 
 ## Sections that moved {#sections-that-moved}
 

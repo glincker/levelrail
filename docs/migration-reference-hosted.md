@@ -350,4 +350,4 @@ services:
 levelrail-cli apps create --file app.yaml --secret DATABASE_URL=postgres://...
 ```
 
-A `{ secret: true, required: true }` variable must be supplied with `--secret` at creation, otherwise the CLI refuses to create the app. The field reference is in [app.yaml reference](/app-spec-reference), and the registry credential steps are in [Backup targets, registry credentials and app volume backups](/backups-and-storage#registry-credentials).
+A `{ secret: true, required: true }` variable must be supplied with `--secret` at creation, otherwise the CLI refuses to create the app. The field reference is in [app.yaml reference](/app-spec-reference), and the registry credential steps are in [Backup targets, registry credentials and app volume backups](/storage-and-volumes#registry-credentials).

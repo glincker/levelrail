@@ -368,11 +368,11 @@ levelrail-cli setup skip teammate
 
 The checklist includes an optional `connect_node` step (dashboard `/nodes`, CLI `levelrail-cli nodes join-token`) that is done once a second server has joined.
 
-Set up backups before anything else. Your control plane database and `master.key` are the two things you cannot recreate. The shortest path is [First backup in 5 minutes](/backups-and-storage#first-backup-in-5-minutes).
+Set up backups before anything else. Your control plane database and `master.key` are the two things you cannot recreate. The shortest path is [First backup in 5 minutes](/backups#first-backup-in-5-minutes).
 
 ## Next steps
 
-- [Back up first](/backups-and-storage#first-backup-in-5-minutes): your control plane database and `master.key` are the two things you cannot recreate.
+- [Back up first](/backups#first-backup-in-5-minutes): your control plane database and `master.key` are the two things you cannot recreate.
 - [Get alerts](/observability): metrics, logs and the [alert inbox](/alert-inbox), so you hear when something breaks.
 - [Add a database](/managing-databases): run Postgres, Redis or another database next to your app.
 - [Add a second server](/multi-node-quickstart): spread apps across nodes.

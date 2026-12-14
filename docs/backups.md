@@ -1,0 +1,296 @@
+---
+title: "Create and schedule backups"
+sidebarTitle: "Backups"
+description: "Take a first database or volume backup, set schedules, run incremental volume backups, and use the backups API and CLI."
+"og:url": "https://docs.levelrail.com/backups"
+---
+
+## First backup in 5 minutes
+
+This path needs no bucket: a `local` target stores backups on the server itself. It proves the steps work but does not protect you if the server is lost. Finish with step 5.
+
+<Steps>
+<Step title="Back up master.key">
+
+Every stored secret is encrypted with it, and nothing can recover it. Copy `/var/lib/levelrail-data/master.key` (or `<data dir>/master.key`) to a password manager or other storage off the server.
+
+</Step>
+<Step title="Snapshot the control plane database">
+
+Take a snapshot of the control plane database:
+
+   ```bash
+   levelrail-cli control-plane-backups create
+   levelrail-cli control-plane-backups list
+   ```
+
+</Step>
+<Step title="Add a local target">
+
+Add a local target and note its ID:
+
+   ```bash
+   levelrail-cli backup-targets create --name nightly --provider local --path nightly
+   levelrail-cli backup-targets list
+   ```
+
+</Step>
+<Step title="Back up a database and check the result">
+
+If you have a database, back it up now and check the result:
+
+   ```bash
+   levelrail-cli backups trigger <database> --target <backup-target-id>
+   levelrail-cli backups list <database>
+   ```
+
+   The status column reads `succeeded` when it is done. Add `--label TEXT` to `backups trigger` to name a manual backup (shown in the `LABEL` column). To run it nightly, see [Schedules](#schedules).
+
+</Step>
+<Step title="Move to an off-server target">
+
+Before you rely on it, follow the [Quick start](#quick-start) below with a Cloudflare R2 or S3 bucket and point your schedules at that target.
+
+</Step>
+</Steps>
+
+The control plane snapshot also sits on the server's disk. For a copy that survives losing the machine, see [Control plane backup](/control-plane-backup) and [Disaster recovery](/disaster-recovery).
+
+## Backup lifecycle at a glance
+
+```mermaid
+graph LR
+    A["Create<br/>backup target"] --> B["Test<br/>connection"]
+    B --> C["Define<br/>schedule"]
+    C --> D["Backup runs<br/>on schedule"]
+    D --> E["Retention<br/>pruning"]
+    E --> F["Restore<br/>if needed"]
+    D -.->|manual trigger| F
+```
+
+## Quick start
+
+<Steps>
+<Step title="Connect a backup target">
+
+```bash
+levelrail-cli backup-targets create \
+  --name "primary-r2" \
+  --provider r2 \
+  --endpoint https://<account-id>.r2.cloudflarestorage.com \
+  --bucket levelrail-backups \
+  --access-key-id AKIA... \
+  --secret-access-key ...
+```
+
+The response never echoes the credentials. `--provider` accepts `aws`, `r2`, or `custom`. `--endpoint` is required for `r2` and `custom`, and `aws` must omit it (AWS resolves its own endpoint per region). For Backblaze B2, Wasabi, Tigris, Google Cloud Storage, Oracle Cloud Object Storage, or MinIO, use [Object storage](/object-storage) to connect the bucket as a storage destination: the same record shows up under backup targets.
+
+</Step>
+<Step title="Test the credential">
+
+```bash
+levelrail-cli backup-targets test bkt_9f2a1c...
+```
+
+It exits non-zero with a specific message ("authentication rejected", "bucket not found") if the credential does not work, and succeeds silently if it does.
+
+</Step>
+<Step title="Schedule a database's backups against it">
+
+```bash
+levelrail-cli backups schedule set my-postgres \
+  --target bkt_9f2a1c... \
+  --cron "0 3 * * *" \
+  --retain 7 \
+  --retain-days 30
+```
+
+</Step>
+<Step title="Schedule an app volume's backups against the same target">
+
+```bash
+levelrail-cli app-volume-backups schedule set my-app uploads \
+  --target bkt_9f2a1c... \
+  --cron "0 4 * * *" \
+  --retain 14
+```
+
+</Step>
+</Steps>
+
+## Database and app volume backups
+
+A backup target does not know what it is backing up: databases and app volumes reference the same `target_id`.
+
+| Resource | Trigger | History | Schedule |
+| --- | --- | --- | --- |
+| Database | `POST /api/v1/databases/{name}/backups` | `GET /api/v1/databases/{name}/backups` | `PUT`/`DELETE /api/v1/databases/{name}/backup-schedule` |
+| App volume | `POST /api/v1/apps/{name}/volumes/{volume}/backups` | `GET /api/v1/apps/{name}/volumes/{volume}/backups` | `PUT`/`DELETE /api/v1/apps/{name}/volumes/{volume}/backup-schedule` |
+
+Both trigger endpoints validate `target_id` against a real backup target, create a backup history record, start the dump-and-upload (or volume-tar-and-upload) in the background, and return `202 Accepted` immediately. Poll the history endpoint to see the result: status starts at `running`.
+
+A database dump and a volume archive both stream from their source to the bucket and never touch local disk. The one local write is the backup's own history row, in the control plane's SQLite database under `APP_DATA_DIR`. Before starting, the control plane checks free space there and fails fast with `507` instead of failing confusingly partway through. The floor is `APP_MIN_BACKUP_DISK_MB` (default `256`); an unconfigured or unreadable data directory skips the check. If space runs out after a request was accepted, the backup or restore is recorded as failed with the reason.
+
+App volume backups (manual and scheduled), restores and restore-as-new run on the node the app is on, through that node's agent. If the node is not connected, the agent is too old, or the volume is not on that node, the run is recorded as failed with the reason. It never falls back to the control plane's own Docker.
+
+### Schedules
+
+Database schedules are stored on the database itself. App volume schedules are stored per named volume, because a service can declare several named volumes in `app.yaml` and there is no single "app" to attach one schedule to. Both use the same cron validation (a bad cron string returns `400` at request time), the same retention fields, and the same check that the target exists before saving.
+
+On the dashboard, a database's schedule form is on its Overview page and an app volume's is on the app's Volumes tab. Backup targets themselves are configured account-wide under **Settings, Backup targets**.
+
+### Stopped databases
+
+A scheduled backup of a stopped database is skipped, not failed: no history row is written and nothing alerts. The database reports `backup_skipped_at` and `backup_skip_reason` (`levelrail-cli databases get <name>` prints them), and the schedule runs again once the database is started. A manual backup of a stopped database is refused with `409`.
+
+### Pause a schedule
+
+`levelrail-cli backups schedule pause <database>` (and `app-volume-backups schedule pause <app> <volume>`) stops the scheduler from running a schedule while keeping its cron, target and retention. `resume` turns it back on. A manual backup still works while paused, and the missing-backup alert stays quiet for a paused schedule. The API is `POST .../backup-schedule/pause` and `.../resume`, and the schedule resource reports `paused`. Compose database services have no pause yet.
+
+### Volume backup commands
+
+App volume backups have the same lifecycle as database backups:
+
+```bash
+levelrail-cli app-volume-backups trigger <app> <volume> --target ID
+levelrail-cli app-volume-backups list <app> <volume>
+levelrail-cli app-volume-backups verify <app> <volume> --backup ID
+levelrail-cli app-volume-backups restore <app> <volume> --backup ID --confirm APP/VOLUME
+levelrail-cli app-volume-backups restore-as-new <app> <volume> --backup ID
+```
+
+### Compression, encryption and consistency
+
+New app volume backups are streamed as tar, compressed with zstd and encrypted with age on the control plane before upload, so the bucket only ever holds ciphertext. Each backup records its encoding, so backups from before this feature stay restorable. The key, retention buckets, consistency hooks and size and time budgets are covered in [Prove your backups work](/prove-your-backups-work).
+
+Database dumps are not re-encoded: they stream straight from the dump command as before.
+
+### Incremental volume backups
+
+Turn this on per backup target and new volume backups become encrypted, deduplicated [restic](https://restic.net) snapshots: only data that changed since the last run is uploaded. It is off by default, and existing archives stay restorable.
+
+```bash
+levelrail-cli backup-targets create --name offsite --provider aws --bucket my-bucket \
+  --access-key-id ID --secret-access-key KEY --incremental-volumes
+levelrail-cli backup-targets incremental <target-id> [--off] [--json]
+```
+
+In the dashboard, use **Turn on incremental** under **Settings, Backup targets**. The API is `PUT /api/v1/backup-targets/{id}/incremental-volumes` with `{"enabled": true}`.
+
+How it runs: restic starts as a short-lived container on the app's node, only while a backup, restore or delete runs. The image is pinned by digest; `backup.restic_image` (seeded by `APP_BACKUP_RESTIC_IMAGE`) points at a mirror. The repository is `<bucket or directory>/restic-volumes`. Restores read a tar stream from the snapshot and go through the same safety copy and checks as archives.
+
+- Works with S3 compatible targets, local directories and SFTP with a private key without a passphrase. WebDAV, node endpoints, SFTP password sign in and SQLite volumes keep full archives, as does a local directory target for an app on another node.
+- The repository password is generated once and stored as an encrypted secret. It is also written to the [control plane escrow bundle](/disaster-recovery) as `restic-keys.json`. Write a new bundle after turning this on.
+- Deleting a backup (or retention) runs `restic forget --prune` for that snapshot.
+- The size shown for a backup is the volume size restic processed, not the space it added.
+- Backup copies to a second target do not include incremental backups yet.
+
+## New volumes are protected automatically
+
+`backup.auto_protect_volumes` is on by default. A volume attached from now on, by any path, gets a daily backup (kept 7 daily, 4 weekly, 6 monthly) as soon as a backup target exists. The target is `backup.auto_protect_target` when set, otherwise the oldest off disk target, otherwise a local one (which is not a backup).
+
+- Volumes that were already attached before the upgrade are not changed. Use **Protect all** on the Backups page.
+- Shares, canary and temporary environments are skipped.
+- Clear a volume's schedule to opt it out. It is not scheduled again.
+- A run missed while the server was down starts on the next pass.
+
+Incremental repositories are pruned once a week and one slice of their data is read back, so everything is read after `backup.repo_check_subsets` checks. A failed check shows on the Backups page and in `backups coverage` (`repository_problems`). See [Runtime settings](/runtime-settings#data-retention) for the knobs.
+
+Restore drills of SQLite files also run `PRAGMA integrity_check`.
+
+## API reference
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/v1/backup-targets` | `read` |
+| `POST` | `/api/v1/backup-targets` | `write:sensitive` |
+| `GET` | `/api/v1/backup-targets/{id}` | `read` |
+| `PUT` | `/api/v1/backup-targets/{id}` | `write:sensitive` |
+| `DELETE` | `/api/v1/backup-targets/{id}` | `write:sensitive` |
+| `POST` | `/api/v1/backup-targets/sftp-host-key` | `write:sensitive` |
+| `POST` | `/api/v1/backup-targets/{id}/test` | `write:sensitive` |
+| `POST` | `/api/v1/backup-targets/{id}/drill` | `write:sensitive` |
+| `GET` | `/api/v1/registry-credentials` | `read` |
+| `POST` | `/api/v1/registry-credentials` | `write:sensitive` |
+| `GET` | `/api/v1/registry-credentials/{id}` | `read` |
+| `PUT` | `/api/v1/registry-credentials/{id}` | `write:sensitive` |
+| `DELETE` | `/api/v1/registry-credentials/{id}` | `write:sensitive` |
+| `POST` | `/api/v1/registry-credentials/{id}/test` | `write:sensitive` |
+| `GET` | `/api/v1/registry-credentials/{id}/repositories` | `read:sensitive` |
+| `GET` | `/api/v1/registry-credentials/{id}/tags?repository=...` | `read:sensitive` |
+| `GET` | `/api/v1/settings/registry` | `read` |
+| `PUT` | `/api/v1/settings/registry` | `root` |
+| `DELETE` | `/api/v1/settings/registry` | `root` |
+| `GET` | `/api/v1/registry/repositories` | `read` |
+| `GET` | `/api/v1/registry/tags?repository=...` | `read` |
+| `GET` | `/api/v1/backups?limit=&before=` | `read` |
+| `POST` | `/api/v1/databases/{name}/backups` | `write:sensitive` |
+| `GET` | `/api/v1/databases/{name}/backups?limit=&before=` | `read` |
+| `DELETE` | `/api/v1/databases/{name}/backups/{historyId}` | `write:sensitive` |
+| `PUT` | `/api/v1/databases/{name}/backup-schedule` | `write:sensitive` |
+| `DELETE` | `/api/v1/databases/{name}/backup-schedule` | `write:sensitive` |
+| `GET` | `/api/v1/backups/health` | `read` |
+| `GET` | `/api/v1/backups/coverage` | `read` |
+| `POST` | `/api/v1/backups/protect-all` | `write:sensitive` |
+| `POST` | `/api/v1/backups/encryption-key/ack` | `write:sensitive` |
+| `GET` | `/api/v1/storage/orphans` | `read` |
+| `DELETE` | `/api/v1/storage/orphans/{id}` | `write:sensitive` |
+| `GET` | `/api/v1/backups/drills?service=&volume=&database=&limit=` | `read` |
+| `GET` | `/api/v1/backups/drills/{id}` | `read` |
+| `POST` | `/api/v1/backups/drills` | `write:sensitive` |
+| `POST` | `/api/v1/backups/protection/refresh` | `write:sensitive` |
+| `GET` | `/api/v1/apps/{name}/volumes/{volume}/backup-policy` | `read` |
+| `PUT` | `/api/v1/apps/{name}/volumes/{volume}/backup-policy` | `write:sensitive` |
+| `POST` | `/api/v1/apps/{name}/volumes/{volume}/restore-to` | `write:sensitive` |
+| `POST` | `/api/v1/apps/{name}/volumes/{volume}/backups` | `write:sensitive` |
+| `GET` | `/api/v1/apps/{name}/volumes/{volume}/backups?limit=&before=` | `read` |
+| `DELETE` | `/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}` | `write:sensitive` |
+| `GET` | `/api/v1/apps/{name}/volumes/{volume}/backup-schedule` | `read` |
+| `PUT` | `/api/v1/apps/{name}/volumes/{volume}/backup-schedule` | `write:sensitive` |
+| `DELETE` | `/api/v1/apps/{name}/volumes/{volume}/backup-schedule` | `write:sensitive` |
+
+## CLI
+
+```bash
+levelrail-cli backup-targets list
+levelrail-cli backup-targets get <id>
+levelrail-cli backup-targets delete <id>
+levelrail-cli backup-targets test <id>
+levelrail-cli backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --access-key-id ID --secret-access-key KEY [--endpoint URL] [--region REGION]
+# --endpoint is required for r2 and custom, --region is also required for custom.
+levelrail-cli backup-targets update <id> --name NAME --provider PROVIDER --bucket BUCKET [--access-key-id ID --secret-access-key KEY] [--endpoint URL] [--region REGION]
+# delete returns 409 listing live users of the target. History of deleted resources is kept (shown as target deleted) but cannot be restored from the console; recreating a target does not reattach it. Bucket objects stay in the bucket.
+
+levelrail-cli registry-credentials list
+levelrail-cli registry-credentials get <id>
+levelrail-cli registry-credentials delete <id>
+levelrail-cli registry-credentials test <id>
+levelrail-cli registry-credentials create --name NAME --registry-host HOST --username USER --password PASS [--expires-at RFC3339]
+levelrail-cli registry-credentials update <id> --name NAME --registry-host HOST --username USER [--password PASS] [--expires-at RFC3339]
+levelrail-cli registry-credentials repositories <id>
+levelrail-cli registry-credentials tags <id> <repository>
+
+levelrail-cli registry status
+levelrail-cli registry enable --host HOST
+levelrail-cli registry disable
+levelrail-cli registry repositories
+levelrail-cli registry tags --repository NAME
+
+levelrail-cli backups schedule set <database> --target ID --cron EXPR [--retain N] [--retain-days N]
+levelrail-cli backups schedule clear <database>
+levelrail-cli backups schedule pause|resume <database>
+levelrail-cli backups delete <database> <backup-id>
+levelrail-cli backups list-all [--limit N] [--before RFC3339]
+levelrail-cli backups health
+levelrail-cli backups protection [--refresh]
+levelrail-cli backups drill run --backup ID
+levelrail-cli backups drill list [--app A --volume V | --database D]
+levelrail-cli backups drill show <drill-id>
+levelrail-cli backups volumes list <app> <volume>
+levelrail-cli backups volumes policy get|set <app> <volume> [--retain-daily N --retain-weekly N --retain-monthly N --pre-hook CMD --post-hook CMD --pause]
+levelrail-cli backups volumes restore <app> <volume> --backup ID [--target-app APP] [--node NODE] [--new-volume NAME]
+
+levelrail-cli app-volume-backups schedule set <app> <volume> --target ID --cron EXPR [--retain N] [--retain-days N]
+levelrail-cli app-volume-backups schedule clear <app> <volume>
+levelrail-cli app-volume-backups delete <app> <volume> <backup-id>
+```
