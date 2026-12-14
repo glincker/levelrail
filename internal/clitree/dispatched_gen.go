@@ -725,6 +725,7 @@ var DispatchedVerbs = []string{
 	"regions",
 	"register-url",
 	"register-webhook",
+	"registrar",
 	"registries",
 	"registry",
 	"registry-credentials",

@@ -445,6 +445,7 @@ cloudflare.hub_read_cache_secs
 cloudflare.protect_confirm_minutes
 cloudflare.purge_max_items
 cloudflare.sync_interval
+cloudflare.token_ttl_max_days
 cloudflare.workers_list_max_scripts
 compose.depends_on_timeout
 compose.repo_deploy_timeout

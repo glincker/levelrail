@@ -278,6 +278,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CLOUDFLARE_PROTECT_CONFIRM_MINUTES` | [`cloudflare.protect_confirm_minutes`](/runtime-settings#networking) | `10` |
 | `APP_CLOUDFLARE_PURGE_MAX_ITEMS` | [`cloudflare.purge_max_items`](/runtime-settings#networking) | `500` |
 | `APP_CLOUDFLARE_SYNC_INTERVAL` | [`cloudflare.sync_interval`](/runtime-settings#networking) | `15m` |
+| `APP_CLOUDFLARE_TOKEN_TTL_MAX_DAYS` | [`cloudflare.token_ttl_max_days`](/runtime-settings#networking) | `90` |
 | `APP_CLOUDFLARE_WORKERS_LIST_MAX_SCRIPTS` | [`cloudflare.workers_list_max_scripts`](/runtime-settings#networking) | `200` |
 | `APP_CT_WATCH_ENABLED` | [`ct_watch.enabled`](/runtime-settings#networking) | `false` |
 | `APP_CT_WATCH_INTERVAL` | [`ct_watch.interval`](/runtime-settings#networking) | `6h` |

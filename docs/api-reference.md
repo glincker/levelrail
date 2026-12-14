@@ -3205,6 +3205,11 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/cloudflare/zones/{zone_id}/cache/development-mode | Public | handlePutCloudflareDevMode |
 | GET | /api/v1/cloudflare/zones/{zone_id}/analytics | Public | handleGetCloudflareAnalytics |
 | GET | /api/v1/cloudflare/overview | AbilityRead | handleGetCloudflareOverview |
+| GET | /api/v1/cloudflare/tokens | AbilityRoot | handleListCloudflareTokens |
+| POST | /api/v1/cloudflare/tokens | AbilityRoot | handleMintCloudflareToken |
+| DELETE | /api/v1/cloudflare/tokens/{id} | AbilityRoot | handleRevokeCloudflareToken |
+| GET | /api/v1/cloudflare/registrar/domains | AbilityRoot | handleListCloudflareRegistrar |
+| PUT | /api/v1/cloudflare/registrar/domains/{name} | AbilityRoot | handleUpdateCloudflareRegistrar |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

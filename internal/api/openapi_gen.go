@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2976 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2981 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1671,9 +1671,14 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/cloudflare/r2/buckets/{name}/backup-target", Ability: "Public", Group: "Other", Handler: "handleCreateCloudflareR2BackupTarget", Description: "Creates a backup target on a bucket through the normal backup target path; the keys are write only."},
 	{Method: "PUT", Path: "/api/v1/cloudflare/r2/buckets/{name}/public", Ability: "Public", Group: "Other", Handler: "handlePutCloudflareR2Public", Description: "Turns the r2.dev URL or a custom domain on or off; making a bucket public needs step-up and, for a domain, dns.write on its zone."},
 	{Method: "POST", Path: "/api/v1/cloudflare/recheck", Ability: "AbilityRoot", Group: "Other", Handler: "handleRecheckCloudflareHub", Description: "Re-runs the read-only inspection of the stored Cloudflare token."},
+	{Method: "GET", Path: "/api/v1/cloudflare/registrar/domains", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareRegistrar", Description: "Lists the domains registered through Cloudflare Registrar with expiry, auto renew, lock and privacy (beta)."},
+	{Method: "PUT", Path: "/api/v1/cloudflare/registrar/domains/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpdateCloudflareRegistrar", Description: "Changes auto renew or the transfer lock of a registered domain; turning auto renew off or unlocking is critical and needs step-up (beta)."},
 	{Method: "POST", Path: "/api/v1/cloudflare/roll", Ability: "AbilityRoot", Group: "Other", Handler: "handleRollCloudflareHub", Description: "Rolls the stored user token's value at Cloudflare and stores the new one; answers 409 when the token cannot roll."},
 	{Method: "GET", Path: "/api/v1/cloudflare/sync", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetCloudflareSync", Description: "Returns the latest sync run of each kind and when anything last synced."},
 	{Method: "POST", Path: "/api/v1/cloudflare/sync", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartCloudflareSync", Description: "Starts an inventory sync of the given kinds (all when empty) and answers 202 with the run id."},
+	{Method: "GET", Path: "/api/v1/cloudflare/tokens", Ability: "AbilityRoot", Group: "Other", Handler: "handleListCloudflareTokens", Description: "Returns the hub's own token with its policies and every API token of the account; token values are never returned."},
+	{Method: "POST", Path: "/api/v1/cloudflare/tokens", Ability: "AbilityRoot", Group: "Other", Handler: "handleMintCloudflareToken", Description: "Mints a Cloudflare API token scoped to the account or to zones; critical and needs step-up, a dry run returns the plan, and the value is shown once."},
+	{Method: "DELETE", Path: "/api/v1/cloudflare/tokens/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleRevokeCloudflareToken", Description: "Revokes a Cloudflare API token; critical and needs step-up, the hub's own token answers 409 hub_token_in_use."},
 	{Method: "GET", Path: "/api/v1/cloudflare/tunnels", Ability: "Public", Group: "Other", Handler: "handleListCloudflareTunnels", Description: "Lists the account tunnels with connectors, public hostnames and whether Levelrail created each."},
 	{Method: "POST", Path: "/api/v1/cloudflare/tunnels", Ability: "Public", Group: "Other", Handler: "handleCreateCloudflareTunnel", Description: "Creates a tunnel and returns the connector start commands once; dry run returns the plan."},
 	{Method: "DELETE", Path: "/api/v1/cloudflare/tunnels/{id}", Ability: "Public", Group: "Other", Handler: "handleDeleteCloudflareTunnel", Description: "Deletes a tunnel and its Levelrail CNAMEs; answers 409 while a connector is up unless force=true, and needs step-up."},

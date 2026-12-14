@@ -48,6 +48,10 @@ func runCloudflare(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return runCloudflareGrants(prog, args[1:], stdout, stderr, lookupEnv)
 		case "tunnels":
 			return runCloudflareTunnels(prog, args[1:], stdout, stderr, lookupEnv)
+		case "tokens":
+			return runCloudflareTokens(prog, args[1:], stdout, stderr, lookupEnv)
+		case "registrar":
+			return runCloudflareRegistrar(prog, args[1:], stdout, stderr, lookupEnv)
 		}
 	}
 	if len(args) > 0 && args[0] == "protect" {
@@ -80,6 +84,8 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare workers|pages list|deployments|rollback   Workers scripts and Pages projects, deployments and rollback (see cloudflare workers help)
   %[1]s cloudflare activity [show ID]   merged feed of Levelrail changes, sync runs and Cloudflare audit logs (see cloudflare activity help)
   %[1]s cloudflare protect status|plan|apply|rollouts|close-ports|rollback   exposure, plan, apply and undo putting the dashboard or an app behind a tunnel and Access
+  %[1]s cloudflare tokens list|mint|revoke   Root only (beta): API tokens, mint one scoped token and revoke (see cloudflare tokens help)
+  %[1]s cloudflare registrar list|set   Root only (beta): domain registration, auto renew and lock
   %[1]s cloudflare sync|inventory|drift          cached inventory, drift and its resolution (see cloudflare drift help)
 
 Roll needs a user token with API Tokens Write; otherwise create a new token and run connect (Replace).

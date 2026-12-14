@@ -27,6 +27,8 @@ const (
 	KeyCloudflareWorkersListMaxScripts = "cloudflare.workers_list_max_scripts"
 	// KeyCloudflarePurgeMaxItems caps how many URLs, tags, hosts or prefixes one hub cache purge may name.
 	KeyCloudflarePurgeMaxItems = "cloudflare.purge_max_items"
+	// KeyCloudflareTokenTTLMaxDays caps how long a token minted from the hub may live.
+	KeyCloudflareTokenTTLMaxDays = "cloudflare.token_ttl_max_days"
 	// KeyCloudflareHubReadCacheMaxEntries caps how many reads the hub keeps in memory per kind; the oldest go first.
 	KeyCloudflareHubReadCacheMaxEntries = "cloudflare.hub_read_cache_max_entries"
 	// KeyCloudflareAnalyticsMaxDays caps the span of one zone analytics query.
@@ -90,6 +92,12 @@ func init() {
 		Env: "APP_CLOUDFLARE_PURGE_MAX_ITEMS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 10000),
 		Title:       "Cloudflare cache purge size",
 		Description: "How many URLs, tags, hosts or prefixes one hub cache purge may name, from 1 to 10000. Larger purges are split into Cloudflare sized calls.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareTokenTTLMaxDays, Category: CategoryNetworking, Kind: KindInt, Default: "90",
+		Env: "APP_CLOUDFLARE_TOKEN_TTL_MAX_DAYS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 365),
+		Title:       "Cloudflare minted token lifetime",
+		Description: "The longest lifetime, in days from 1 to 365, of a token minted from the hub. A mint without a lifetime gets this value, so a minted token always expires.",
 	})
 	Register(Definition{
 		Key: KeyCloudflareHubReadCacheMaxEntries, Category: CategoryNetworking, Kind: KindInt, Default: "1024",
