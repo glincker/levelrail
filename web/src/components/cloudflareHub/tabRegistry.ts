@@ -1,0 +1,47 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import { findFeature } from '@/lib/cloudflareHub'
+import type { CloudflareHub } from '../../queries/cloudflareHub'
+
+export interface CloudflareTabProps {
+  hub: CloudflareHub
+  canWrite: boolean
+}
+
+export interface CloudflareTab {
+  id: string
+  labelKey: 'tabs.overview' | 'tabs.token' | 'tabs.dns'
+  // Hidden, never a stub, until the tab can do something for this connection.
+  available: (hub: CloudflareHub) => boolean
+  Component: LazyExoticComponent<ComponentType<CloudflareTabProps>>
+}
+
+// To add a tab: one file under tabs/ (default export) plus one row here.
+export const CLOUDFLARE_TABS: readonly CloudflareTab[] = [
+  {
+    id: 'overview',
+    labelKey: 'tabs.overview',
+    available: () => true,
+    Component: lazy(() => import('./tabs/OverviewTab')),
+  },
+  {
+    id: 'token',
+    labelKey: 'tabs.token',
+    available: (hub) => hub.connected && hub.check !== undefined,
+    Component: lazy(() => import('./tabs/TokenTab')),
+  },
+  {
+    id: 'dns',
+    labelKey: 'tabs.dns',
+    available: (hub) => findFeature(hub.check, 'dns')?.enabled === true,
+    Component: lazy(() => import('./tabs/DnsTab')),
+  },
+]
+
+export function availableTabs(hub: CloudflareHub): CloudflareTab[] {
+  return CLOUDFLARE_TABS.filter((tab) => tab.available(hub))
+}
+
+export const tabId = (id: string) => `cf-tab-${id}`
+export const panelId = (id: string) => `cf-panel-${id}`
+
+// ref: 7a70eaa172c7

@@ -78,5 +78,36 @@
     "access": "Protéger les apps derrière une connexion"
   },
   "noActionReady": "Rien à modifier",
-  "noActionUnknown": "Aucun lien de modification disponible"
+  "noActionUnknown": "Aucun lien de modification disponible",
+  "tabs": {
+    "overview": "Aperçu",
+    "token": "Jeton",
+    "dns": "DNS"
+  },
+  "tabsLabel": "Sections Cloudflare",
+  "fixPermissions": "Corriger les permissions",
+  "open": "Ouvrir",
+  "addScopeBtn": "Ajouter la portée",
+  "needsScope": "Nécessite {{scope}}",
+  "rotateToken": "Renouveler le jeton",
+  "rotateTitle": "Renouveler le jeton Cloudflare ?",
+  "rotateConsequence": "Cloudflare émet une nouvelle valeur et l'ancienne cesse de fonctionner aussitôt. Levelrail enregistre la nouvelle.",
+  "rotating": "Renouvellement...",
+  "rotated": "Jeton renouvelé",
+  "permissionsTitle": "Permissions du jeton",
+  "permission": "Permission",
+  "unlocksColumn": "Débloque",
+  "status": "État",
+  "permState": {
+    "granted": "Accordée",
+    "missing": "Manquante",
+    "unchecked": "Non vérifiée"
+  },
+  "dnsZone": "Zone",
+  "dnsNoZones": "Aucune zone Cloudflare trouvée",
+  "dnsNoZonesBody": "Le jeton ne peut lister aucune zone. Ajoutez la portée Zone: Read, puis revérifiez.",
+  "dnsLoadError": "Impossible de charger les enregistrements DNS",
+  "importExport": "Importer / exporter",
+  "zoneCount": "{{count}} zones",
+  "recordCount": "{{count}} enregistrements"
 }

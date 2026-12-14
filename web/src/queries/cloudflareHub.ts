@@ -80,6 +80,19 @@ export function useRecheckCloudflare() {
   })
 }
 
+// Rolls the stored user token at Cloudflare; the server answers 409 when it cannot roll.
+export function useRollCloudflare() {
+  return useApiMutation<CloudflareHub, void>({
+    meta: { errorToast: false },
+    invalidate: [cloudflareHubKey],
+    fn: () =>
+      apiRequest<CloudflareHub>(`${BASE}/roll`, {
+        method: 'POST',
+        fallbackMessage: 'roll cloudflare token failed',
+      }),
+  })
+}
+
 export function useDisconnectCloudflare() {
   return useApiMutation<CloudflareHub, void>({
     meta: { errorToast: false },

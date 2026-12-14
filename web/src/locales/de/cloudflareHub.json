@@ -78,5 +78,36 @@
     "access": "Apps hinter Login schützen"
   },
   "noActionReady": "Nichts zu ändern",
-  "noActionUnknown": "Kein Bearbeitungslink verfügbar"
+  "noActionUnknown": "Kein Bearbeitungslink verfügbar",
+  "tabs": {
+    "overview": "Übersicht",
+    "token": "Token",
+    "dns": "DNS"
+  },
+  "tabsLabel": "Cloudflare-Bereiche",
+  "fixPermissions": "Berechtigungen beheben",
+  "open": "Öffnen",
+  "addScopeBtn": "Scope hinzufügen",
+  "needsScope": "Benötigt {{scope}}",
+  "rotateToken": "Token erneuern",
+  "rotateTitle": "Cloudflare-Token erneuern?",
+  "rotateConsequence": "Cloudflare vergibt einen neuen Wert, der alte funktioniert sofort nicht mehr. Levelrail speichert den neuen.",
+  "rotating": "Erneuere...",
+  "rotated": "Token erneuert",
+  "permissionsTitle": "Token-Berechtigungen",
+  "permission": "Berechtigung",
+  "unlocksColumn": "Schaltet frei",
+  "status": "Status",
+  "permState": {
+    "granted": "Erteilt",
+    "missing": "Fehlt",
+    "unchecked": "Nicht geprüft"
+  },
+  "dnsZone": "Zone",
+  "dnsNoZones": "Keine Cloudflare-Zonen gefunden",
+  "dnsNoZonesBody": "Der Token kann keine Zonen auflisten. Füge den Scope Zone: Read hinzu und prüfe erneut.",
+  "dnsLoadError": "DNS-Einträge konnten nicht geladen werden",
+  "importExport": "Import / Export",
+  "zoneCount": "{{count}} Zonen",
+  "recordCount": "{{count}} Einträge"
 }

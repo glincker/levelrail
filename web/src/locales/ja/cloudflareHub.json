@@ -78,5 +78,36 @@
     "access": "ログインでアプリを保護"
   },
   "noActionReady": "変更の必要はありません",
-  "noActionUnknown": "編集リンクがありません"
+  "noActionUnknown": "編集リンクがありません",
+  "tabs": {
+    "overview": "概要",
+    "token": "トークン",
+    "dns": "DNS"
+  },
+  "tabsLabel": "Cloudflare のセクション",
+  "fixPermissions": "権限を修正",
+  "open": "開く",
+  "addScopeBtn": "スコープを追加",
+  "needsScope": "{{scope}} が必要です",
+  "rotateToken": "トークンをローテーション",
+  "rotateTitle": "Cloudflare トークンをローテーションしますか?",
+  "rotateConsequence": "Cloudflare が新しい値を発行し、古い値はすぐに使えなくなります。Levelrail が新しい値を保存します。",
+  "rotating": "ローテーション中...",
+  "rotated": "トークンをローテーションしました",
+  "permissionsTitle": "トークンの権限",
+  "permission": "権限",
+  "unlocksColumn": "利用できる機能",
+  "status": "状態",
+  "permState": {
+    "granted": "付与済み",
+    "missing": "不足",
+    "unchecked": "未確認"
+  },
+  "dnsZone": "ゾーン",
+  "dnsNoZones": "Cloudflare のゾーンが見つかりません",
+  "dnsNoZonesBody": "このトークンではゾーンを一覧できません。Zone: Read スコープを追加して再確認してください。",
+  "dnsLoadError": "DNS レコードを読み込めませんでした",
+  "importExport": "インポート / エクスポート",
+  "zoneCount": "{{count}} ゾーン",
+  "recordCount": "{{count}} レコード"
 }

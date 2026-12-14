@@ -78,5 +78,36 @@
     "access": "Proteger apps tras un inicio de sesión"
   },
   "noActionReady": "Nada que cambiar",
-  "noActionUnknown": "No hay enlace de edición"
+  "noActionUnknown": "No hay enlace de edición",
+  "tabs": {
+    "overview": "Resumen",
+    "token": "Token",
+    "dns": "DNS"
+  },
+  "tabsLabel": "Secciones de Cloudflare",
+  "fixPermissions": "Corregir permisos",
+  "open": "Abrir",
+  "addScopeBtn": "Añadir ámbito",
+  "needsScope": "Requiere {{scope}}",
+  "rotateToken": "Rotar token",
+  "rotateTitle": "¿Rotar el token de Cloudflare?",
+  "rotateConsequence": "Cloudflare emite un valor nuevo y el anterior deja de funcionar al instante. Levelrail guarda el nuevo.",
+  "rotating": "Rotando...",
+  "rotated": "Token rotado",
+  "permissionsTitle": "Permisos del token",
+  "permission": "Permiso",
+  "unlocksColumn": "Habilita",
+  "status": "Estado",
+  "permState": {
+    "granted": "Concedido",
+    "missing": "Falta",
+    "unchecked": "Sin comprobar"
+  },
+  "dnsZone": "Zona",
+  "dnsNoZones": "No se encontraron zonas de Cloudflare",
+  "dnsNoZonesBody": "El token no puede listar zonas. Añade el ámbito Zone: Read y vuelve a comprobar.",
+  "dnsLoadError": "No se pudieron cargar los registros DNS",
+  "importExport": "Importar / exportar",
+  "zoneCount": "{{count}} zonas",
+  "recordCount": "{{count}} registros"
 }

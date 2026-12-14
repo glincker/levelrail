@@ -78,5 +78,36 @@
     "access": "用登录保护应用"
   },
   "noActionReady": "无需更改",
-  "noActionUnknown": "没有可用的编辑链接"
+  "noActionUnknown": "没有可用的编辑链接",
+  "tabs": {
+    "overview": "概览",
+    "token": "令牌",
+    "dns": "DNS"
+  },
+  "tabsLabel": "Cloudflare 分区",
+  "fixPermissions": "修复权限",
+  "open": "打开",
+  "addScopeBtn": "添加权限范围",
+  "needsScope": "需要 {{scope}}",
+  "rotateToken": "轮换令牌",
+  "rotateTitle": "轮换 Cloudflare 令牌?",
+  "rotateConsequence": "Cloudflare 会签发新值,旧值立即失效。Levelrail 会保存新值。",
+  "rotating": "轮换中...",
+  "rotated": "令牌已轮换",
+  "permissionsTitle": "令牌权限",
+  "permission": "权限",
+  "unlocksColumn": "启用功能",
+  "status": "状态",
+  "permState": {
+    "granted": "已授予",
+    "missing": "缺失",
+    "unchecked": "未检查"
+  },
+  "dnsZone": "区域",
+  "dnsNoZones": "未找到 Cloudflare 区域",
+  "dnsNoZonesBody": "该令牌无法列出区域。请添加 Zone: Read 权限范围后重新检查。",
+  "dnsLoadError": "无法加载 DNS 记录",
+  "importExport": "导入 / 导出",
+  "zoneCount": "{{count}} 个区域",
+  "recordCount": "{{count}} 条记录"
 }

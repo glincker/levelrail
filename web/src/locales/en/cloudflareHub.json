@@ -78,5 +78,36 @@
     "access": "Protect apps behind login"
   },
   "noActionReady": "Nothing to change",
-  "noActionUnknown": "No edit link available"
+  "noActionUnknown": "No edit link available",
+  "tabs": {
+    "overview": "Overview",
+    "token": "Token",
+    "dns": "DNS"
+  },
+  "tabsLabel": "Cloudflare sections",
+  "fixPermissions": "Fix permissions",
+  "open": "Open",
+  "addScopeBtn": "Add scope",
+  "needsScope": "Needs {{scope}}",
+  "rotateToken": "Rotate token",
+  "rotateTitle": "Rotate the Cloudflare token?",
+  "rotateConsequence": "Cloudflare issues a new value and the old one stops working at once. Levelrail stores the new one.",
+  "rotating": "Rotating...",
+  "rotated": "Token rotated",
+  "permissionsTitle": "Token permissions",
+  "permission": "Permission",
+  "unlocksColumn": "Unlocks",
+  "status": "Status",
+  "permState": {
+    "granted": "Granted",
+    "missing": "Missing",
+    "unchecked": "Not checked"
+  },
+  "dnsZone": "Zone",
+  "dnsNoZones": "No Cloudflare zones found",
+  "dnsNoZonesBody": "The token can list no zones. Add the Zone: Read scope, then recheck.",
+  "dnsLoadError": "Could not load DNS records",
+  "importExport": "Import / export",
+  "zoneCount": "{{count}} zones",
+  "recordCount": "{{count}} records"
 }

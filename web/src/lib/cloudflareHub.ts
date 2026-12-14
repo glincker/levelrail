@@ -1,4 +1,9 @@
-import type { CloudflareFeature } from '../queries/cloudflareHub'
+import type {
+  CloudflareCheck,
+  CloudflareFeature,
+  CloudflareHub,
+  CloudflarePermission,
+} from '../queries/cloudflareHub'
 
 // Days before expiry that turn the token card amber; the server alerts on its own schedule.
 function days(raw: unknown, fallback: number): number {
@@ -61,6 +66,82 @@ export function meterSegments(
   if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return null
   const left = Math.min(1, Math.max(0, (end - now) / (end - start)))
   return Math.ceil(left * METER_SEGMENTS)
+}
+
+export const ROLL_FEATURE = 'token_roll'
+
+// Capabilities shown as cards, in display order; account, zones and token_roll are plumbing.
+export const CAPABILITY_ORDER = [
+  'dns',
+  'tunnels',
+  'r2',
+  'pages',
+  'workers',
+  'ssl',
+  'access',
+] as const
+export type CapabilityName = (typeof CAPABILITY_ORDER)[number]
+
+// Existing Levelrail page that uses each capability.
+export const CAPABILITY_LINKS = {
+  dns: '/dns',
+  tunnels: '/settings/cloudflare-tunnel',
+  r2: '/settings/backup-targets',
+  pages: '/functions',
+  workers: '/functions',
+  ssl: '/settings/certificates',
+  access: '/settings/security',
+} as const satisfies Record<CapabilityName, string>
+
+export function findFeature(
+  check: CloudflareCheck | undefined,
+  name: string,
+): CloudflareFeature | undefined {
+  return check?.features.find((f) => f.feature === name)
+}
+
+export function canRoll(check: CloudflareCheck | undefined): boolean {
+  const f = findFeature(check, ROLL_FEATURE)
+  return f ? f.enabled : false
+}
+
+export type HubAction = 'connect' | 'fix' | 'rotate' | 'recheck'
+
+// One primary action for the header, by urgency.
+export function hubAction(hub: CloudflareHub, now: number): HubAction {
+  const check = hub.check
+  if (!hub.connected || !check) return 'connect'
+  const broken = check.features.some(
+    (f) => f.feature !== ROLL_FEATURE && featureState(f) === 'missing',
+  )
+  if (!check.valid || broken) return 'fix'
+  const exp = expiryState(check.expires_at, now).state
+  if ((exp === 'soon' || exp === 'expired') && canRoll(check)) return 'rotate'
+  return 'recheck'
+}
+
+// Prefer the dashboard link of the first missing scope, else the prefilled create link.
+export function fixUrl(hub: CloudflareHub): string {
+  const missing = hub.check?.features.find(
+    (f) => f.feature !== ROLL_FEATURE && featureState(f) === 'missing',
+  )
+  return missing?.edit_url || createTokenUrl(hub.help.token_url)
+}
+
+export type PermissionStatus = 'granted' | 'missing' | 'unchecked'
+
+// A permission is granted when every feature it unlocks is enabled.
+export function permissionStatus(
+  p: CloudflarePermission,
+  check: CloudflareCheck,
+): PermissionStatus {
+  const states = p.features
+    .map((name) => findFeature(check, name))
+    .filter((f): f is CloudflareFeature => f !== undefined)
+    .map(featureState)
+  if (states.length === 0) return 'unchecked'
+  if (states.includes('missing')) return 'missing'
+  return states.every((s) => s === 'ready') ? 'granted' : 'unchecked'
 }
 
 // ref: 3b5f9d79e040

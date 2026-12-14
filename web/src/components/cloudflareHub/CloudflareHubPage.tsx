@@ -1,31 +1,134 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloudCheckGlassIcon } from '@thesvg/ui-react'
+import { BrandTile } from '@/components/BrandLogoBadge'
 import { Badge } from '@/components/ui/badge'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
+import { fixUrl, hubAction } from '@/lib/cloudflareHub'
 import { ApiError } from '../../lib/apiError'
 import { useIsRoot } from '../../hooks/useIsRoot'
-import { useCloudflareHub } from '../../queries/cloudflareHub'
+import {
+  useCloudflareHub,
+  useRecheckCloudflare,
+  type CloudflareHub,
+} from '../../queries/cloudflareHub'
 import { PageTemplate } from '../shell/PageTemplate'
-import { ConnectForm } from './ConnectForm'
-import { ConnectSteps } from './ConnectSteps'
-import { FeatureMatrix } from './FeatureMatrix'
-import { TokenCard } from './TokenCard'
+import { TOKEN_INPUT_ID } from './ConnectSteps'
+import { RotateToken } from './RotateToken'
+import { availableTabs, CLOUDFLARE_TABS, panelId, tabId } from './tabRegistry'
+import { TabStrip } from './TabStrip'
+import { TokenGauge } from './TokenGauge'
+
+// Brand name, not translated.
+const BRAND = 'Cloudflare'
+
+function HeaderAction({
+  hub,
+  now,
+  canWrite,
+  onConnect,
+}: Readonly<{
+  hub: CloudflareHub
+  now: number
+  canWrite: boolean
+  onConnect: () => void
+}>) {
+  const { t } = useTranslation('cloudflareHub')
+  const recheck = useRecheckCloudflare()
+  const action = hubAction(hub, now)
+  if (action === 'connect') {
+    return (
+      <Button type="button" size="sm" disabled={!canWrite} onClick={onConnect}>
+        {t('connect')}
+      </Button>
+    )
+  }
+  if (action === 'fix') {
+    return (
+      <a
+        href={fixUrl(hub)}
+        target="_blank"
+        rel="noreferrer noopener"
+        className={buttonVariants({ size: 'sm' })}
+      >
+        {t('fixPermissions')}
+      </a>
+    )
+  }
+  if (action === 'rotate' && hub.check) {
+    return <RotateToken check={hub.check} canWrite={canWrite} primary />
+  }
+  return (
+    <Button
+      type="button"
+      size="sm"
+      disabled={!canWrite || recheck.isPending}
+      onClick={() => recheck.mutate()}
+    >
+      {recheck.isPending ? t('rechecking') : t('recheck')}
+    </Button>
+  )
+}
 
 export function CloudflareHubPage() {
   const { t } = useTranslation('cloudflareHub')
   const isRoot = useIsRoot()
   const hub = useCloudflareHub()
-  const [replacing, setReplacing] = useState(false)
-  const icon = <CloudCheckGlassIcon className="size-6" />
+  const [tab, setTab] = useState('overview')
+  // Captured once so the gauge does not shift between renders.
+  const [now] = useState(() => Date.now())
   const unavailable = hub.error instanceof ApiError && hub.error.status === 501
+  const data = hub.data
+  const tabs = data ? availableTabs(data) : []
+  const current = tabs.find((x) => x.id === tab) ?? tabs[0]
+  const Active = current
+    ? CLOUDFLARE_TABS.find((x) => x.id === current.id)?.Component
+    : undefined
+
+  const connect = () => {
+    setTab('overview')
+    window.requestAnimationFrame(() =>
+      document.getElementById(TOKEN_INPUT_ID)?.focus(),
+    )
+  }
+  const icon = <CloudCheckGlassIcon className="size-6" />
 
   return (
     <PageTemplate
-      icon={icon}
+      logo={<BrandTile name="cloudflare" label={BRAND} size="lg" labelled />}
       title={t('title')}
-      description={t('description')}
+      description={data?.connected ? undefined : t('description')}
+      status={
+        data?.connected && data.check ? (
+          <Badge variant={data.check.valid ? 'success' : 'destructive'}>
+            {data.check.valid ? t('valid') : t('invalid')}
+          </Badge>
+        ) : data ? (
+          <Badge variant="muted">{t('notConnected')}</Badge>
+        ) : undefined
+      }
+      actions={
+        data ? (
+          <HeaderAction
+            hub={data}
+            now={now}
+            canWrite={isRoot}
+            onConnect={connect}
+          />
+        ) : undefined
+      }
+      banners={
+        data?.connected && data.check ? (
+          <TokenGauge check={data.check} now={now} />
+        ) : undefined
+      }
+      tabs={
+        tabs.length > 1 ? (
+          <TabStrip tabs={tabs} active={current?.id ?? ''} onSelect={setTab} />
+        ) : undefined
+      }
       width="wide"
     >
       {!isRoot ? (
@@ -48,42 +151,17 @@ export function CloudflareHubPage() {
           title={t('error')}
           description={hub.error.message}
         />
-      ) : (
-        <div className="grid gap-4">
-          {hub.data.connected && hub.data.check ? (
-            <>
-              <TokenCard
-                check={hub.data.check}
-                canWrite={isRoot}
-                onReplace={() => setReplacing(true)}
-              />
-              {replacing ? (
-                <ConnectForm
-                  tokenUrl={hub.data.help.token_url}
-                  disabled={!isRoot}
-                  replacing
-                  onDone={() => setReplacing(false)}
-                />
-              ) : null}
-              <section className="grid gap-2">
-                <h2 className="text-sm font-medium">{t('matrixTitle')}</h2>
-                <FeatureMatrix features={hub.data.check.features} />
-                {hub.data.check.permissions_readable ? null : (
-                  <p className="text-xs text-muted-foreground">
-                    {t('probeNote')}
-                  </p>
-                )}
-              </section>
-            </>
-          ) : (
-            <ConnectSteps
-              tokenUrl={hub.data.help.token_url}
-              disabled={!isRoot}
-              permissions={hub.data.help.recommended_permissions}
-            />
-          )}
+      ) : current && Active && data ? (
+        <div
+          role={tabs.length > 1 ? 'tabpanel' : undefined}
+          id={panelId(current.id)}
+          aria-labelledby={tabs.length > 1 ? tabId(current.id) : undefined}
+        >
+          <Suspense fallback={<TableSkeleton columnCount={3} />}>
+            <Active hub={data} canWrite={isRoot} />
+          </Suspense>
         </div>
-      )}
+      ) : null}
     </PageTemplate>
   )
 }

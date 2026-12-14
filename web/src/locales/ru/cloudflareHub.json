@@ -78,5 +78,36 @@
     "access": "Защита приложений входом"
   },
   "noActionReady": "Менять нечего",
-  "noActionUnknown": "Ссылки на правку нет"
+  "noActionUnknown": "Ссылки на правку нет",
+  "tabs": {
+    "overview": "Обзор",
+    "token": "Токен",
+    "dns": "DNS"
+  },
+  "tabsLabel": "Разделы Cloudflare",
+  "fixPermissions": "Исправить права",
+  "open": "Открыть",
+  "addScopeBtn": "Добавить право",
+  "needsScope": "Требуется {{scope}}",
+  "rotateToken": "Перевыпустить токен",
+  "rotateTitle": "Перевыпустить токен Cloudflare?",
+  "rotateConsequence": "Cloudflare выдаст новое значение, старое сразу перестанет работать. Levelrail сохранит новое.",
+  "rotating": "Перевыпуск...",
+  "rotated": "Токен перевыпущен",
+  "permissionsTitle": "Права токена",
+  "permission": "Право",
+  "unlocksColumn": "Открывает",
+  "status": "Статус",
+  "permState": {
+    "granted": "Выдано",
+    "missing": "Нет",
+    "unchecked": "Не проверено"
+  },
+  "dnsZone": "Зона",
+  "dnsNoZones": "Зоны Cloudflare не найдены",
+  "dnsNoZonesBody": "Токен не может получить список зон. Добавьте право Zone: Read и проверьте снова.",
+  "dnsLoadError": "Не удалось загрузить DNS-записи",
+  "importExport": "Импорт / экспорт",
+  "zoneCount": "Зон: {{count}}",
+  "recordCount": "Записей: {{count}}"
 }
