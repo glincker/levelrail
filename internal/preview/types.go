@@ -249,6 +249,8 @@ type Store interface {
 	GetPreviewRecord(ctx context.Context, deploymentID string) (*Record, error)
 	ListPreviewRecords(ctx context.Context, app string) ([]Record, error)
 	ListPreviewRecordsMany(ctx context.Context, apps []string) ([]Record, error)
+	ListPreviewRecordsPage(ctx context.Context, app string, limit, offset int) ([]Record, error)
+	CountPreviewRecords(ctx context.Context, app string) (int, error)
 	ListAllPreviewRecords(ctx context.Context) ([]Record, error)
 	DeletePreviewRecords(ctx context.Context, deploymentIDs []string) error
 	TouchPreviewViewed(ctx context.Context, deploymentID string, at time.Time) error

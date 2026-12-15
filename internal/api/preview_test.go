@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -78,6 +79,25 @@ func (f *fakePreview) List(_ context.Context, app string) ([]preview.Record, err
 		}
 	}
 	return out, nil
+}
+
+func (f *fakePreview) ListPage(ctx context.Context, app string, limit, offset int) ([]preview.Record, int, error) {
+	all, _ := f.List(ctx, app)
+	sort.Slice(all, func(i, j int) bool {
+		if !all[i].CapturedAt.Equal(all[j].CapturedAt) {
+			return all[i].CapturedAt.After(all[j].CapturedAt)
+		}
+		return all[i].DeploymentID > all[j].DeploymentID
+	})
+	total := len(all)
+	if offset > total {
+		offset = total
+	}
+	all = all[offset:]
+	if limit >= 0 && limit < len(all) {
+		all = all[:limit]
+	}
+	return all, total, nil
 }
 
 func (f *fakePreview) ListMany(ctx context.Context, apps []string) (map[string][]preview.Record, error) {

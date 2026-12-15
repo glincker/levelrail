@@ -168,7 +168,11 @@ func (s *SQLStore) GetPreviewRecord(ctx context.Context, deploymentID string) (*
 }
 
 func (s *SQLStore) queryRecords(ctx context.Context, where string, args ...any) ([]Record, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+recordColumns+` FROM deploy_previews `+where+` ORDER BY captured_at DESC`, args...)
+	return s.queryRecordsTail(ctx, where, "", args...)
+}
+
+func (s *SQLStore) queryRecordsTail(ctx context.Context, where, tail string, args ...any) ([]Record, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT `+recordColumns+` FROM deploy_previews `+where+` ORDER BY captured_at DESC, deployment_id DESC`+tail, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: query preview records: %w", err)
 	}
@@ -190,6 +194,20 @@ func (s *SQLStore) queryRecords(ctx context.Context, where string, args ...any) 
 // ListPreviewRecords lists one app's records, newest first.
 func (s *SQLStore) ListPreviewRecords(ctx context.Context, app string) ([]Record, error) {
 	return s.queryRecords(ctx, `WHERE app_name = ?`, app)
+}
+
+// ListPreviewRecordsPage is ListPreviewRecords bounded in SQL; a negative limit reads every row.
+func (s *SQLStore) ListPreviewRecordsPage(ctx context.Context, app string, limit, offset int) ([]Record, error) {
+	return s.queryRecordsTail(ctx, `WHERE app_name = ?`, ` LIMIT ? OFFSET ?`, app, limit, max(offset, 0))
+}
+
+// CountPreviewRecords returns how many records app has, for X-Total-Count.
+func (s *SQLStore) CountPreviewRecords(ctx context.Context, app string) (int, error) {
+	var n int
+	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM deploy_previews WHERE app_name = ?`, app).Scan(&n); err != nil {
+		return 0, fmt.Errorf("store: count preview records for %q: %w", app, err)
+	}
+	return n, nil
 }
 
 // ListPreviewRecordsMany lists the records of several apps in one query, newest first.
