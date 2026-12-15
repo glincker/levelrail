@@ -76,5 +76,24 @@
     "cardsLabel": "Target node",
     "automaticCard": "Automatic (recommended)",
     "automaticCaption": "The scheduler picks the best ready node."
+  },
+  "deployNext": {
+    "title": "Recommended next step",
+    "logs": {
+      "why": "The build failed, so the build log shows the failing step.",
+      "action": "Open build logs"
+    },
+    "rollback": {
+      "why": "The release failed after a healthy deploy. Roll back to {{image}}.",
+      "action": "Roll back to {{image}}"
+    },
+    "registry": {
+      "why": "The image could not be pulled. Check the registry credential.",
+      "action": "Check registry credential"
+    },
+    "retry": {
+      "why": "The cause is not clear yet. Retry the deploy, then read the logs.",
+      "action": "Retry deploy"
+    }
   }
 }

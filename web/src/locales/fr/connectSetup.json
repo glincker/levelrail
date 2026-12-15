@@ -76,5 +76,24 @@
     "cardsLabel": "Node cible",
     "automaticCard": "Automatique (recommandé)",
     "automaticCaption": "Le planificateur choisit le meilleur node prêt."
+  },
+  "deployNext": {
+    "title": "Prochaine étape recommandée",
+    "logs": {
+      "why": "Le build a échoué. Le journal du build montre l'étape en cause.",
+      "action": "Ouvrir les journaux de build"
+    },
+    "rollback": {
+      "why": "La version a échoué après un déploiement sain. Revenir à {{image}}.",
+      "action": "Revenir à {{image}}"
+    },
+    "registry": {
+      "why": "L'image n'a pas pu être récupérée. Vérifiez l'identifiant du registre.",
+      "action": "Vérifier l'identifiant du registre"
+    },
+    "retry": {
+      "why": "La cause n'est pas encore claire. Relancez le déploiement puis lisez les journaux.",
+      "action": "Relancer le déploiement"
+    }
   }
 }

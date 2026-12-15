@@ -1,0 +1,73 @@
+import type { ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
+import {
+  KeyGlassIcon,
+  RotateCcwGlassIcon,
+  TerminalGlassIcon,
+} from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import type { NextActionKind } from '../../lib/deployNextAction'
+
+// Single recommended step for a failed deploy; the other actions stay in the row below.
+export function DeployNextAction({
+  kind,
+  pending,
+  rollbackImage,
+  onLogs,
+  onRollback,
+  retryControl,
+}: {
+  kind: NextActionKind
+  pending: boolean
+  rollbackImage?: string
+  onLogs: () => void
+  onRollback: () => void
+  // The retry split button, so retry and rebuild live in one place.
+  retryControl: ReactNode
+}) {
+  const t = useUntypedNamespaceT('connectSetup')
+  const icon =
+    kind === 'logs' ? (
+      <TerminalGlassIcon size="1.4em" aria-hidden="true" />
+    ) : kind === 'rollback' ? (
+      <RotateCcwGlassIcon size="1.4em" aria-hidden="true" />
+    ) : (
+      <KeyGlassIcon size="1.4em" aria-hidden="true" />
+    )
+  const label = t(`deployNext.${kind}.action`, { image: rollbackImage ?? '' })
+  return (
+    <div
+      role="group"
+      aria-label={t('deployNext.title')}
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-tone-warning-border bg-tone-warning-soft px-3 py-2"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-medium text-tone-warning">
+          {t('deployNext.title')}
+        </p>
+        <p className="text-sm text-foreground">{t(`deployNext.${kind}.why`)}</p>
+      </div>
+      {kind === 'retry' ? (
+        retryControl
+      ) : kind === 'registry' ? (
+        <Button size="sm" render={<Link to="/settings/registry-credentials" />}>
+          {icon}
+          {label}
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          disabled={pending}
+          onClick={kind === 'logs' ? onLogs : onRollback}
+        >
+          {icon}
+          {label}
+        </Button>
+      )}
+    </div>
+  )
+}
+
+// ref: 03758291bf62

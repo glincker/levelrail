@@ -76,5 +76,24 @@
     "cardsLabel": "目标节点",
     "automaticCard": "自动(推荐)",
     "automaticCaption": "调度器会选择最合适的就绪节点。"
+  },
+  "deployNext": {
+    "title": "推荐的下一步",
+    "logs": {
+      "why": "构建失败，构建日志会显示出错的步骤。",
+      "action": "打开构建日志"
+    },
+    "rollback": {
+      "why": "健康部署之后该版本失败。回滚到 {{image}}。",
+      "action": "回滚到 {{image}}"
+    },
+    "registry": {
+      "why": "无法拉取镜像。请检查镜像仓库凭据。",
+      "action": "检查仓库凭据"
+    },
+    "retry": {
+      "why": "原因尚不明确。重试部署，然后查看日志。",
+      "action": "重试部署"
+    }
   }
 }

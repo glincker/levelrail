@@ -76,5 +76,24 @@
     "cardsLabel": "Nodo de destino",
     "automaticCard": "Automático (recomendado)",
     "automaticCaption": "El planificador elige el mejor nodo listo."
+  },
+  "deployNext": {
+    "title": "Siguiente paso recomendado",
+    "logs": {
+      "why": "La compilación falló. El registro de compilación muestra el paso con error.",
+      "action": "Abrir registros de compilación"
+    },
+    "rollback": {
+      "why": "La versión falló tras un despliegue sano. Volver a {{image}}.",
+      "action": "Volver a {{image}}"
+    },
+    "registry": {
+      "why": "No se pudo descargar la imagen. Revisa la credencial del registro.",
+      "action": "Revisar credencial del registro"
+    },
+    "retry": {
+      "why": "La causa aún no está clara. Reintenta el despliegue y lee los registros.",
+      "action": "Reintentar despliegue"
+    }
   }
 }

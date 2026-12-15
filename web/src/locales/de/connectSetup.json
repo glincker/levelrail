@@ -76,5 +76,24 @@
     "cardsLabel": "Ziel-Node",
     "automaticCard": "Automatisch (empfohlen)",
     "automaticCaption": "Der Scheduler wählt den besten bereiten Node."
+  },
+  "deployNext": {
+    "title": "Empfohlener nächster Schritt",
+    "logs": {
+      "why": "Der Build ist fehlgeschlagen. Das Build-Log zeigt den fehlerhaften Schritt.",
+      "action": "Build-Logs öffnen"
+    },
+    "rollback": {
+      "why": "Die Version ist nach einem gesunden Deploy fehlgeschlagen. Zurück auf {{image}}.",
+      "action": "Zurück auf {{image}}"
+    },
+    "registry": {
+      "why": "Das Image konnte nicht geladen werden. Registry-Zugangsdaten prüfen.",
+      "action": "Registry-Zugangsdaten prüfen"
+    },
+    "retry": {
+      "why": "Die Ursache ist noch unklar. Deploy wiederholen und dann die Logs lesen.",
+      "action": "Deploy wiederholen"
+    }
   }
 }

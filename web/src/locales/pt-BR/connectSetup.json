@@ -76,5 +76,24 @@
     "cardsLabel": "Node de destino",
     "automaticCard": "Automático (recomendado)",
     "automaticCaption": "O agendador escolhe o melhor node pronto."
+  },
+  "deployNext": {
+    "title": "Próximo passo recomendado",
+    "logs": {
+      "why": "O build falhou. O log do build mostra a etapa com erro.",
+      "action": "Abrir logs do build"
+    },
+    "rollback": {
+      "why": "A versão falhou após um deploy saudável. Voltar para {{image}}.",
+      "action": "Voltar para {{image}}"
+    },
+    "registry": {
+      "why": "Não foi possível baixar a imagem. Verifique a credencial do registro.",
+      "action": "Verificar credencial do registro"
+    },
+    "retry": {
+      "why": "A causa ainda não está clara. Tente o deploy de novo e leia os logs.",
+      "action": "Tentar deploy de novo"
+    }
   }
 }
