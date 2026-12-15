@@ -4,6 +4,9 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Without --restore-as a Postgres restore overwrites live data, so it is confirmed by typing the database name.
@@ -15,6 +18,7 @@ func runPITRRestore(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs.StringVar(&targetTime, "target-time", "", "RFC3339 timestamp to restore to (required; must fall within \"pitr status\"'s reported window)")
 	fs.StringVar(&restoreAs, "restore-as", "", "name of a new database to restore into, leaving the source untouched (required for MySQL, MariaDB and MongoDB)")
 	fs.StringVar(&confirm, "confirm", "", "must exactly equal the database name to skip the interactive confirmation prompt")
+	waitP, timeoutP := opWaitFlags(fs, "restore")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, pitrRestoreUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -34,6 +38,15 @@ func runPITRRestore(prog string, args []string, stdout, stderr io.Writer, lookup
 		return reportError(stdout, stderr, jsonOut, newValidationError("--target-time is required"))
 	}
 
+	var waitTimeout time.Duration
+	if *waitP {
+		d, err := parseOpTimeout(*timeoutP)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		waitTimeout = d
+	}
+
 	if restoreAs == "" {
 		if err := resolveRestoreConfirmation(name, confirm, stdin, stderr); err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
@@ -45,6 +58,32 @@ func runPITRRestore(prog string, args []string, stdout, stderr io.Writer, lookup
 	started, err := client.TriggerPITRRestore(context.Background(), name, baseBackupID, targetTime, restoreAs)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore database %q to %q: %w", name, targetTime, err))
+	}
+
+	if *waitP {
+		final, code, werr := waitForOperation(context.Background(), waitTimeout, opWaitPollInterval, started,
+			func(r apiclient.PITRRestoreHistoryResource) string { return r.Status },
+			func(ctx context.Context) (apiclient.PITRRestoreHistoryResource, bool, error) {
+				list, err := client.ListPITRRestores(ctx, name)
+				if err != nil {
+					return started, false, err
+				}
+				for _, r := range list {
+					if r.ID == started.ID {
+						return r, true, nil
+					}
+				}
+				return started, false, nil
+			})
+		if werr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for restore %q: %w", started.ID, werr))
+		}
+		if rc := writeScheduledTaskResult(stdout, stderr, of, final, func() {
+			_, _ = fmt.Fprintf(stdout, "point-in-time restore %q of database %q to %q: %s\n", final.ID, name, targetTime, waitedStatus(final.Status, code))
+		}); rc != exitOK {
+			return rc
+		}
+		return code
 	}
 
 	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
@@ -77,6 +116,8 @@ Flags:
   --target-time string     RFC3339 timestamp to restore to (required)
   --restore-as string      new database to restore into; the source is left untouched
   --confirm string        must exactly equal <database> to skip the interactive prompt
+  --wait                   block until the restore finishes; exit 0 succeeded, 5 failed, 6 timed out
+  --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

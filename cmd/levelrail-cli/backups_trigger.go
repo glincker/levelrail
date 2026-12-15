@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Asynchronous: returns once the attempt is recorded, so check backups list for the outcome.
@@ -14,6 +17,7 @@ func runBackupsTrigger(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.StringVar(&targetID, "target", "", "backup target id to back up to (default: the only configured target)")
 	var label string
 	fs.StringVar(&label, "label", "", "short name for this backup, shown in backups list")
+	waitP, timeoutP := opWaitFlags(fs, "backup")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, backupsTriggerUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -28,6 +32,14 @@ func runBackupsTrigger(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitUsage
 	}
 	name := rest[0]
+	var waitTimeout time.Duration
+	if *waitP {
+		d, err := parseOpTimeout(*timeoutP)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		waitTimeout = d
+	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
@@ -44,6 +56,20 @@ func runBackupsTrigger(prog string, args []string, stdout, stderr io.Writer, loo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("trigger backup for database %q: %w", name, err))
 	}
 
+	if *waitP {
+		final, code, werr := waitedBackup(client, name, started, waitTimeout)
+		if werr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for backup %q: %w", started.ID, werr))
+		}
+		if err := renderResult(stdout, of.Format, of.Query, final, func() {
+			_, _ = fmt.Fprintf(stdout, "backup %q for database %q: %s\n", final.ID, name, waitedStatus(final.Status, code))
+		}); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitCodeForError(err)
+		}
+		return code
+	}
+
 	if err := renderResult(stdout, of.Format, of.Query, started, func() {
 		_, _ = fmt.Fprintf(stdout, "backup %q for database %q started; check \"%s backups list %s\" for status\n", started.ID, name, prog, name)
 	}); err != nil {
@@ -51,6 +77,85 @@ func runBackupsTrigger(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitCodeForError(err)
 	}
 	return exitOK
+}
+
+const opWaitPollInterval = 3 * time.Second
+
+// opWaitFlags registers --wait and --timeout (same 5m default as "apps wait") on a backup or restore verb.
+func opWaitFlags(fs interface {
+	BoolVar(p *bool, name string, value bool, usage string)
+	StringVar(p *string, name string, value string, usage string)
+}, what string) (wait *bool, timeout *string) {
+	wait, timeout = new(bool), new(string)
+	fs.BoolVar(wait, "wait", false, "block until the "+what+" finishes; exit 0 succeeded, 5 failed, 6 timed out")
+	fs.StringVar(timeout, "timeout", "5m", "with --wait, give up and exit 6 after this long")
+	return wait, timeout
+}
+
+// waitForOperation polls fetch until status reports succeeded or failed, returning the exit code that
+// "apps wait" uses (0, exitDeployFailed, exitDeployTimeout). A fetch error is returned as is.
+func waitForOperation[T any](ctx context.Context, timeout, interval time.Duration, initial T, status func(T) string, fetch func(context.Context) (T, bool, error)) (T, int, error) {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	cur := initial
+	for {
+		got, found, err := fetch(ctx)
+		if err != nil {
+			if ctx.Err() != nil {
+				return cur, exitDeployTimeout, nil
+			}
+			return cur, exitOK, err
+		}
+		if found {
+			cur = got
+			switch status(cur) {
+			case "succeeded":
+				return cur, exitOK, nil
+			case "failed", "canceled", "error":
+				return cur, exitDeployFailed, nil
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return cur, exitDeployTimeout, nil
+		case <-time.After(interval):
+		}
+	}
+}
+
+// waitedStatus is the plain-text outcome line for a waited operation.
+func waitedStatus(status string, code int) string {
+	if code == exitDeployTimeout {
+		return "timed out while " + status
+	}
+	return status
+}
+
+// parseOpTimeout validates --timeout for the wait flags.
+func parseOpTimeout(s string) (time.Duration, error) {
+	d, err := parseDurationOrZero(s)
+	if err != nil || d <= 0 {
+		return 0, newValidationError("--timeout must be a valid positive duration, got %q", s)
+	}
+	return d, nil
+}
+
+// waitedBackup polls one database backup attempt by id.
+func waitedBackup(client *Client, name string, started apiclient.BackupHistoryResource, timeout time.Duration) (apiclient.BackupHistoryResource, int, error) {
+	return waitForOperation(context.Background(), timeout, opWaitPollInterval, started,
+		func(b apiclient.BackupHistoryResource) string { return b.Status },
+		func(ctx context.Context) (apiclient.BackupHistoryResource, bool, error) {
+			list, err := client.ListBackups(ctx, name, apiclient.ListBackupsOptions{Limit: 50})
+			if err != nil {
+				return started, false, err
+			}
+			for _, b := range list {
+				if b.ID == started.ID {
+					return b, true, nil
+				}
+			}
+			return started, false, nil
+		})
 }
 
 // soleBackupTarget returns the only configured target's id, or says how to choose when there are none or several.
@@ -84,6 +189,8 @@ upload have not necessarily finished by the time this returns). Check
 Flags:
   --target string          backup target id to back up to (default: the only configured target)
   --label string           short name for this backup, shown in backups list (up to 80 characters)
+  --wait                   block until the backup finishes; exit 0 succeeded, 5 failed, 6 timed out
+  --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

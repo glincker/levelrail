@@ -4,6 +4,9 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Asynchronous: returns once the attempt is recorded, not when the upload finishes.
@@ -12,6 +15,7 @@ func runAppVolumeBackupsTrigger(prog string, args []string, stdout, stderr io.Wr
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "app-volume-backups trigger", "print the started backup attempt as JSON to stdout and nothing else", stderr)
 	var targetID string
 	fs.StringVar(&targetID, "target", "", "backup target id to back up to (required; see the backup target the control plane's own UI or store already has configured)")
+	waitP, timeoutP := opWaitFlags(fs, "backup")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appVolumeBackupsTriggerUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -29,11 +33,47 @@ func runAppVolumeBackupsTrigger(prog string, args []string, stdout, stderr io.Wr
 		return reportError(stdout, stderr, jsonOut, newValidationError("--target is required"))
 	}
 
+	var waitTimeout time.Duration
+	if *waitP {
+		d, err := parseOpTimeout(*timeoutP)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		waitTimeout = d
+	}
+
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	started, err := client.TriggerVolumeBackup(context.Background(), name, volume, targetID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("trigger backup for %s/%s: %w", name, volume, err))
+	}
+
+	if *waitP {
+		final, code, werr := waitForOperation(context.Background(), waitTimeout, opWaitPollInterval, started,
+			func(b apiclient.BackupHistoryResource) string { return b.Status },
+			func(ctx context.Context) (apiclient.BackupHistoryResource, bool, error) {
+				list, err := client.ListVolumeBackups(ctx, name, volume, apiclient.ListBackupsOptions{Limit: 50})
+				if err != nil {
+					return started, false, err
+				}
+				for _, b := range list {
+					if b.ID == started.ID {
+						return b, true, nil
+					}
+				}
+				return started, false, nil
+			})
+		if werr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for backup %q: %w", started.ID, werr))
+		}
+		if err := renderResult(stdout, of.Format, of.Query, final, func() {
+			_, _ = fmt.Fprintf(stdout, "backup %q for %s/%s: %s\n", final.ID, name, volume, waitedStatus(final.Status, code))
+		}); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitCodeForError(err)
+		}
+		return code
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, started, func() {
@@ -57,6 +97,8 @@ succeeded.
 
 Flags:
   --target string          backup target id to back up to (required)
+  --wait                   block until the backup finishes; exit 0 succeeded, 5 failed, 6 timed out
+  --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

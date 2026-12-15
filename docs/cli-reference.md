@@ -80,7 +80,7 @@ Exit codes are stable and shared by every command:
 | Code | Meaning |
 | --- | --- |
 | 0 | Success |
-| 1 | Usage error (unknown command, missing argument, bad flag); also a failed check for `control-plane-backups verify`, a critical item for `attention`, and a `doctor` report that is not all clear (table output) |
+| 1 | Usage error (unknown command, missing argument, bad flag); also a failed check for `control-plane-backups verify`, a critical item for `attention`, and a `doctor` report that is not all clear (any output format, `--json` included) |
 | 2 | Validation error: well-formed flags, but the request they describe is invalid; also "changes pending" for `diff` and for `apply --dry-run --exit-code`, and an invalid file for `apps validate-spec` |
 | 3 | Network error: the control plane could not be reached |
 | 4 | API error: the control plane replied with a non-2xx status (use `code` and `http_status` in the JSON error to tell auth, not found and conflict apart) |
@@ -1163,7 +1163,7 @@ levelrail-cli pitr restores <database> [flags]
 levelrail-cli pitr restore <database> --base-backup ID --target-time RFC3339 [--confirm NAME | --restore-as NEW] [flags]
 ```
 
-`enable` turns on continuous WAL (Postgres) or binary log (MySQL, MariaDB) archiving going forward, and `--base-backup-cron EXPR [--base-backup-target ID]` gives base backups their own schedule independent of the dump schedule (an empty value clears it); `status` shows whether PITR is enabled and the current recoverable window; `restores` lists point in time restore attempts (base backup, target time, status, error). `restore --restore-as NEW` creates a new database and leaves the source untouched. Without it, `restore` overwrites a Postgres database in place and is destructive. MySQL and MariaDB require `--restore-as`.
+`enable` turns on continuous WAL (Postgres) or binary log (MySQL, MariaDB) archiving going forward, and `--base-backup-cron EXPR [--base-backup-target ID]` gives base backups their own schedule independent of the dump schedule (an empty value clears it); `status` shows whether PITR is enabled and the current recoverable window; `restores` lists point in time restore attempts (base backup, target time, status, error). `restore --restore-as NEW` creates a new database and leaves the source untouched. Without it, `restore` overwrites a Postgres database in place and is destructive. MySQL and MariaDB require `--restore-as`. `--wait` (with `--timeout`, default 5m) on `pitr restore`, `backups trigger`, `backups restore` and `app-volume-backups trigger` blocks until the attempt finishes and exits 0 succeeded, 5 failed, 6 timed out; `--json` then prints the final attempt. Without `--wait` they return once the attempt is recorded.
 
 ## Build
 
