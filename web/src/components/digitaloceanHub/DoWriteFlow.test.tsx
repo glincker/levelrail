@@ -29,7 +29,7 @@ interface Call {
   body: Record<string, unknown>
 }
 
-function stub(plan: unknown) {
+function stub(plan: unknown, apply?: Response) {
   const calls: Call[] = []
   vi.stubGlobal(
     'fetch',
@@ -41,11 +41,17 @@ function stub(plan: unknown) {
           : {}
       calls.push({ method: init?.method ?? 'GET', url, body })
       if (body.dry_run === true) return new Response(JSON.stringify(plan))
-      return new Response(JSON.stringify({ actions: [{ id: '9' }] }))
+      return (
+        apply?.clone() ??
+        new Response(JSON.stringify({ actions: [{ id: '9' }] }))
+      )
     }),
   )
   return calls
 }
+
+const writes = (calls: Call[]) =>
+  calls.filter((c) => c.url.startsWith('/api/v1/digitalocean'))
 
 const plan = (critical: boolean) => ({
   dry_run: true,
@@ -78,5 +84,73 @@ describe('droplet writes', () => {
     expect(await screen.findByText('Critical')).toBeTruthy()
     expect(screen.getByText(/powers it off/)).toBeTruthy()
     expect(calls.every((c) => c.body.dry_run === true)).toBe(true)
+  })
+
+  it('routes power_cycle through step-up when the plan requires it', async () => {
+    const calls = stub({
+      ...plan(true),
+      change: { action: 'power_cycle' },
+      step_up: { required: true, reason: 'cuts power to the droplet' },
+    })
+    renderWithQueryI18n(<DropletSheet item={droplet} onClose={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Power cycle' }))
+    expect(await screen.findByText('Critical')).toBeTruthy()
+    const buttons = await screen.findAllByRole('button', {
+      name: 'Power cycle',
+    })
+    fireEvent.click(buttons[buttons.length - 1] as HTMLElement)
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+    expect(writes(calls).every((c) => c.body.dry_run === true)).toBe(true)
+  })
+
+  it('routes a tag removal through step-up when the plan requires it', async () => {
+    const calls = stub({
+      ...plan(true),
+      change: { remove: ['prod'] },
+      step_up: { required: true, reason: 'a firewall targets prod' },
+    })
+    renderWithQueryI18n(<DropletSheet item={droplet} onClose={() => {}} />)
+    fireEvent.change(screen.getByLabelText('Tags (comma separated)'), {
+      target: { value: '' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Preview tags' }))
+    expect(await screen.findByText('Critical')).toBeTruthy()
+    await waitFor(() =>
+      expect(
+        screen.getByRole<HTMLButtonElement>('button', { name: 'Apply tags' })
+          .disabled,
+      ).toBe(false),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Apply tags' }))
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+    expect(writes(calls).every((c) => c.body.dry_run === true)).toBe(true)
+  })
+
+  it('shows the returned tags after a partial tag failure', async () => {
+    const calls = stub(
+      { ...plan(false), change: { add: ['edge'], remove: ['prod'] } },
+      new Response(
+        JSON.stringify({ error: 'tag edge failed', tags: ['prod', 'blue'] }),
+        { status: 502 },
+      ),
+    )
+    renderWithQueryI18n(<DropletSheet item={droplet} onClose={() => {}} />)
+    const input = screen.getByLabelText('Tags (comma separated)')
+    fireEvent.change(input, { target: { value: 'edge' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Preview tags' }))
+    await waitFor(() =>
+      expect(
+        screen.getByRole<HTMLButtonElement>('button', { name: 'Apply tags' })
+          .disabled,
+      ).toBe(false),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Apply tags' }))
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'tag edge failed',
+    )
+    await waitFor(() =>
+      expect((input as HTMLInputElement).value).toBe('prod, blue'),
+    )
+    expect(calls.some((c) => c.body.dry_run === false)).toBe(true)
   })
 })

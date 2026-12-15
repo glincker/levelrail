@@ -18,6 +18,7 @@ import { StatusChip } from '@/components/hetznerHub/StatusChip'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import {
   dropletActionReq,
+  isDoTagsError,
   snapshotReq,
   tagsReq,
   type DoItem,
@@ -110,6 +111,9 @@ export function DropletSheet({
         req={tagsReq(item.id, op.tags)}
         applyLabel={t('tags.apply')}
         onClose={close}
+        onWriteError={(e) => {
+          if (isDoTagsError(e)) setTags(e.tags.join(', '))
+        }}
         diff={(p) => <TagsDiff plan={p} t={t} />}
       />
     )

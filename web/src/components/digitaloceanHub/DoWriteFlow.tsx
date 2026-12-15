@@ -43,10 +43,16 @@ export interface DoWriteFlowProps {
   confirmName?: string
   diff: (plan: HubPlan) => ReactNode
   onClose: () => void
+  /** Sees a failed apply before the flow shows its message. */
+  onWriteError?: (error: unknown) => void
 }
 
 // DigitalOcean binding of the shared dry run then confirm flow.
-export function DoWriteFlow({ req, ...rest }: Readonly<DoWriteFlowProps>) {
+export function DoWriteFlow({
+  req,
+  onWriteError,
+  ...rest
+}: Readonly<DoWriteFlowProps>) {
   const t = useDoT()
   const write = useApplyDoWrite()
   return (
@@ -56,7 +62,12 @@ export function DoWriteFlow({ req, ...rest }: Readonly<DoWriteFlowProps>) {
       provider="digitalocean"
       planKey={`${req.method}:${req.path}:${JSON.stringify(req.body ?? {})}`}
       plan={() => planDoWrite(req)}
-      execute={() => write.mutateAsync(req)}
+      execute={() =>
+        write.mutateAsync(req).catch((e: unknown) => {
+          onWriteError?.(e)
+          throw e
+        })
+      }
       progress={(id) => <ActionProgress id={id} />}
     />
   )

@@ -1,10 +1,15 @@
 // Matches internal/dohub and /api/v1/digitalocean (root only). Reads and writes share cfRequest for typed error codes.
 
-import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  queryOptions,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type { HubPlan } from '../components/hubWrite/HubWriteFlow'
 import { pollMs } from '../lib/pollTier'
 import { useApiMutation } from './useApiMutation'
-import { cfRequest } from './cloudflareApi'
+import { CfApiError, cfRequest, readCfError } from './cloudflareApi'
 
 export type DoKind =
   | 'droplets'
@@ -316,17 +321,49 @@ export function useDoFirewall(id: string) {
   })
 }
 
+// A partly applied tag change answers 502 with the tags the droplet has now.
+export class DoTagsError extends CfApiError {
+  readonly tags: string[]
+
+  constructor(cause: CfApiError, tags: string[]) {
+    super(cause.status, cause.message, cause.code ?? '')
+    this.tags = tags
+  }
+}
+
+export const isDoTagsError = (e: unknown): e is DoTagsError =>
+  e instanceof DoTagsError
+
+async function doWrite(r: DoWriteReq): Promise<DoWriteResult> {
+  const res = await fetch(`${BASE}${r.path}`, {
+    method: r.method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...r.body, dry_run: false }),
+  })
+  if (res.ok) return (await res.json()) as DoWriteResult
+  const partial = (await res
+    .clone()
+    .json()
+    .catch(() => null)) as { tags?: unknown } | null
+  const err = await readCfError(res, 'digitalocean write failed')
+  const tags = partial?.tags
+  if (Array.isArray(tags) && tags.every((x) => typeof x === 'string'))
+    throw new DoTagsError(err, tags)
+  throw err
+}
+
 // Only called after a plan was shown; refreshes the lists the write touched.
 export function useApplyDoWrite() {
+  const queryClient = useQueryClient()
   return useApiMutation<DoWriteResult, DoWriteReq>({
     meta: { errorToast: false },
     invalidate: [inventoryKey, [...doKey, 'firewall']],
-    fn: (r) =>
-      cfRequest<DoWriteResult>(`${BASE}${r.path}`, {
-        method: r.method,
-        body: { ...r.body, dry_run: false },
-        fallbackMessage: 'digitalocean write failed',
-      }),
+    fn: doWrite,
+    // The droplet changed even though the call failed, so the list is stale.
+    onError: (e) => {
+      if (isDoTagsError(e))
+        void queryClient.invalidateQueries({ queryKey: inventoryKey })
+    },
   })
 }
 
