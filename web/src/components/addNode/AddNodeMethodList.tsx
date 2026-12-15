@@ -87,8 +87,8 @@ function Row({ mark, title, hint, trailing, onClick, disabled }: RowProps) {
   )
 }
 
-// Method step of Add node: connected clouds first and selectable, the rest
-// with a clear connect action, then the two bring-your-own-machine paths.
+// Method step of Add node: the recommended own-machine paths lead, then
+// connected clouds first and selectable, the rest with a connect action.
 export function AddNodeMethodList({
   connected,
   loading,
@@ -109,6 +109,47 @@ export function AddNodeMethodList({
 
   return (
     <div className="space-y-5">
+      <section
+        className="space-y-2"
+        aria-label={t('nodeProviders.addNodeDialog.own')}
+      >
+        <SectionTitle>{t('nodeProviders.addNodeDialog.own')}</SectionTitle>
+        <Row
+          mark={
+            <span className="flex size-(--glinr-tile-size) shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+              <TerminalGlassIcon aria-hidden="true" className="size-6" />
+            </span>
+          }
+          title={t('nodeProviders.addNodeDialog.sshTitle')}
+          hint={t('nodeProviders.addNodeDialog.sshHint')}
+          onClick={onSSH}
+          trailing={
+            <span className="flex shrink-0 items-center gap-2">
+              <Badge variant="success">{t('nodes:join.recommended')}</Badge>
+              <ArrowRightGlassIcon
+                aria-hidden="true"
+                className="size-5 text-muted-foreground"
+              />
+            </span>
+          }
+        />
+        <Row
+          mark={
+            <span className="flex size-(--glinr-tile-size) shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+              <ServerGlassIcon aria-hidden="true" className="size-6" />
+            </span>
+          }
+          title={t('nodeProviders.addNodeDialog.manualTitle')}
+          hint={t('nodeProviders.addNodeDialog.manualHint')}
+          onClick={onManual}
+          trailing={
+            <ArrowRightGlassIcon
+              aria-hidden="true"
+              className="size-5 shrink-0 text-muted-foreground"
+            />
+          }
+        />
+      </section>
       <section
         className="space-y-2"
         aria-label={t('nodeProviders.addNodeDialog.cloud')}
@@ -171,44 +212,6 @@ export function AddNodeMethodList({
             />
           )
         })}
-      </section>
-      <section
-        className="space-y-2"
-        aria-label={t('nodeProviders.addNodeDialog.own')}
-      >
-        <SectionTitle>{t('nodeProviders.addNodeDialog.own')}</SectionTitle>
-        <Row
-          mark={
-            <span className="flex size-(--glinr-tile-size) shrink-0 items-center justify-center rounded-lg border border-border bg-background">
-              <TerminalGlassIcon aria-hidden="true" className="size-6" />
-            </span>
-          }
-          title={t('nodeProviders.addNodeDialog.sshTitle')}
-          hint={t('nodeProviders.addNodeDialog.sshHint')}
-          onClick={onSSH}
-          trailing={
-            <ArrowRightGlassIcon
-              aria-hidden="true"
-              className="size-5 shrink-0 text-muted-foreground"
-            />
-          }
-        />
-        <Row
-          mark={
-            <span className="flex size-(--glinr-tile-size) shrink-0 items-center justify-center rounded-lg border border-border bg-background">
-              <ServerGlassIcon aria-hidden="true" className="size-6" />
-            </span>
-          }
-          title={t('nodeProviders.addNodeDialog.manualTitle')}
-          hint={t('nodeProviders.addNodeDialog.manualHint')}
-          onClick={onManual}
-          trailing={
-            <ArrowRightGlassIcon
-              aria-hidden="true"
-              className="size-5 shrink-0 text-muted-foreground"
-            />
-          }
-        />
       </section>
     </div>
   )

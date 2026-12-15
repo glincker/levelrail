@@ -39,7 +39,7 @@ describe('JobDialog presets', () => {
     )
 
     await user.click(screen.getByRole('button', { name: /create job/i }))
-    expect(screen.getByRole('radio', { name: /daily at night/i })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /nightly/i })).toBeChecked()
     await user.type(screen.getByLabelText('Command'), 'echo hi')
     await user.click(screen.getByRole('radio', { name: /every 15 minutes/i }))
     await user.click(screen.getByRole('button', { name: /^create job$/i }))
@@ -52,5 +52,54 @@ describe('JobDialog presets', () => {
     )[1]
     const body = JSON.parse(init.body as string) as { schedule: string }
     expect(body.schedule).toBe('*/15 * * * *')
+  })
+
+  it('submits the preselected nightly default as is', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn(() =>
+      Promise.resolve({
+        ok: true,
+        status: 201,
+        json: () => Promise.resolve({ id: 'task_1' }),
+      } as unknown as Response),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <JobDialog appName="demo-app" />
+      </QueryClientProvider>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /create job/i }))
+    expect(screen.getByRole('radio', { name: /nightly/i })).toBeChecked()
+    expect(screen.queryByLabelText('Cron expression')).toBeNull()
+    await user.type(screen.getByLabelText('Name'), 'nightly')
+    await user.type(screen.getByLabelText('Command'), 'echo hi')
+    await user.click(screen.getByRole('button', { name: /^create job$/i }))
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled()
+    })
+    const init = (
+      fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    )[1]
+    const body = JSON.parse(init.body as string) as {
+      schedule: string
+      timezone: string
+    }
+    expect(body.schedule).toBe('0 3 * * *')
+    expect(body.timezone).toBe('UTC')
+  })
+
+  it('reveals the cron field under the Custom card', async () => {
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <JobDialog appName="demo-app" />
+      </QueryClientProvider>,
+    )
+    await user.click(screen.getByRole('button', { name: /create job/i }))
+    await user.click(screen.getByRole('radio', { name: /custom/i }))
+    expect(screen.getByLabelText('Cron expression')).toHaveValue('0 3 * * *')
   })
 })

@@ -144,9 +144,10 @@
     "presets": {
       "every15": "Каждые 15 минут",
       "hourly": "Каждый час",
-      "nightly": "Ежедневно ночью",
+      "nightly": "Каждую ночь в 03:00",
       "weekly": "Еженедельно",
-      "custom": "Свое"
+      "custom": "Свое",
+      "customCaption": "Свой cron"
     }
   },
   "delete": {

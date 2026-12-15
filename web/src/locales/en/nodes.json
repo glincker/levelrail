@@ -30,6 +30,8 @@
     "addrHint": "Host and port the new machine can reach this control plane on, port 9443 by default. Prefilled with the advertise address the agent certificate covers (APP_AGENT_ADVERTISE_HOST). A different name fails the TLS check.",
     "meshLabel": "Join the mesh",
     "meshHint": "Connect the node to the WireGuard mesh so apps and databases can reach each other across machines. Needs mesh networking enabled on the control plane.",
+    "recommended": "Recommended",
+    "advanced": "Advanced",
     "generate": "Generate join token",
     "generating": "Generating...",
     "createdTitle": "Join token created",

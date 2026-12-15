@@ -30,6 +30,8 @@
     "addrHint": "Hôte et port sur lesquels la nouvelle machine peut joindre ce control plane, port 9443 par défaut. Prérempli avec l'adresse annoncée couverte par le certificat de l'agent (APP_AGENT_ADVERTISE_HOST). Un nom différent échoue à la vérification TLS.",
     "meshLabel": "Rejoindre le mesh",
     "meshHint": "Connectez le node au mesh WireGuard pour que les apps et bases de données puissent se joindre entre machines. Nécessite que le réseau mesh soit activé sur le control plane.",
+    "recommended": "Recommandé",
+    "advanced": "Avancé",
     "generate": "Générer un token d'adhésion",
     "generating": "Génération...",
     "createdTitle": "Token d'adhésion créé",

@@ -144,9 +144,10 @@
     "presets": {
       "every15": "Toutes les 15 minutes",
       "hourly": "Toutes les heures",
-      "nightly": "Chaque nuit",
+      "nightly": "Chaque nuit à 03:00",
       "weekly": "Chaque semaine",
-      "custom": "Personnalisé"
+      "custom": "Personnalisé",
+      "customCaption": "Votre propre cron"
     }
   },
   "delete": {

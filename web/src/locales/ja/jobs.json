@@ -144,9 +144,10 @@
     "presets": {
       "every15": "15分ごと",
       "hourly": "毎時",
-      "nightly": "毎日夜間",
+      "nightly": "毎晩 03:00",
       "weekly": "毎週",
-      "custom": "カスタム"
+      "custom": "カスタム",
+      "customCaption": "独自のcron"
     }
   },
   "delete": {

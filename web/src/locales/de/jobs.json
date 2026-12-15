@@ -144,9 +144,10 @@
     "presets": {
       "every15": "Alle 15 Minuten",
       "hourly": "Stündlich",
-      "nightly": "Täglich nachts",
+      "nightly": "Nachts um 03:00",
       "weekly": "Wöchentlich",
-      "custom": "Benutzerdefiniert"
+      "custom": "Benutzerdefiniert",
+      "customCaption": "Eigener Cron-Ausdruck"
     }
   },
   "delete": {

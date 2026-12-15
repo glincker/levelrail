@@ -144,9 +144,10 @@
     "presets": {
       "every15": "每 15 分钟",
       "hourly": "每小时",
-      "nightly": "每天夜间",
+      "nightly": "每晚 03:00",
       "weekly": "每周",
-      "custom": "自定义"
+      "custom": "自定义",
+      "customCaption": "自定义 cron"
     }
   },
   "delete": {

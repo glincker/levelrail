@@ -104,29 +104,36 @@ export function JobDialog({
     customCron: watch('customCron'),
   })
 
-  const presetId = presetIdFor(cron, JOB_CRON_PRESETS)
+  const cronPresetId = presetIdFor(cron, JOB_CRON_PRESETS)
+  // Custom stays open while the user edits, even if the cron briefly equals a preset.
+  const [customPicked, setCustomPicked] = useState(false)
+  const showCustom = customPicked || cronPresetId === CUSTOM_PRESET_ID
+  const presetId = showCustom ? CUSTOM_PRESET_ID : cronPresetId
   const presetCards: PresetCard[] = [
     ...JOB_CRON_PRESETS.map((p) => ({
       id: p.id,
       label: tu(`dialog.presets.${p.id}`),
       caption: p.cron,
     })),
-    ...(presetId === CUSTOM_PRESET_ID
-      ? [
-          {
-            id: CUSTOM_PRESET_ID,
-            label: tu('dialog.presets.custom'),
-            caption: cron,
-          },
-        ]
-      : []),
+    {
+      id: CUSTOM_PRESET_ID,
+      label: tu('dialog.presets.custom'),
+      caption: showCustom ? cron : tu('dialog.presets.customCaption'),
+    },
   ]
 
   function pickPreset(id: string) {
+    const opts = { shouldDirty: true, shouldValidate: true }
+    if (id === CUSTOM_PRESET_ID) {
+      setCustomPicked(true)
+      setValue('frequency', 'custom', opts)
+      setValue('customCron', cron, opts)
+      return
+    }
     const preset = JOB_CRON_PRESETS.find((p) => p.id === id)
     if (!preset) return
+    setCustomPicked(false)
     const next = fromCron(preset.cron)
-    const opts = { shouldDirty: true, shouldValidate: true }
     setValue('frequency', next.frequency, opts)
     setValue('time', next.time, opts)
     setValue('weekday', next.weekday, opts)
@@ -137,6 +144,7 @@ export function JobDialog({
     setOpen(next)
     if (!next) {
       reset(defaultValues)
+      setCustomPicked(false)
       mutation.reset()
     }
   }
@@ -290,15 +298,17 @@ export function JobDialog({
                 ariaLabel={tu('dialog.presetsLabel')}
                 className="sm:grid-cols-4 lg:grid-cols-4"
               />
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <CronScheduleFields<JobFormValues>
-                  idPrefix="job-schedule"
-                  control={control}
-                  register={register}
-                  formState={formState}
-                  frequency={frequency}
-                />
-              </div>
+              {showCustom ? (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <CronScheduleFields<JobFormValues>
+                    idPrefix="job-schedule"
+                    control={control}
+                    register={register}
+                    formState={formState}
+                    frequency={frequency}
+                  />
+                </div>
+              ) : null}
 
               <Field>
                 <FieldLabel htmlFor="job-timezone">

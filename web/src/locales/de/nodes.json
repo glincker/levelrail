@@ -30,6 +30,8 @@
     "addrHint": "Host und Port, unter denen der neue Rechner diese Control Plane erreichen kann, standardmäßig Port 9443. Vorausgefüllt mit der Advertise-Adresse, die das Agent-Zertifikat abdeckt (APP_AGENT_ADVERTISE_HOST). Ein anderer Name lässt die TLS-Prüfung fehlschlagen.",
     "meshLabel": "Dem Mesh beitreten",
     "meshHint": "Verbinden Sie den Node mit dem WireGuard-Mesh, damit sich Apps und Datenbanken über Rechnergrenzen hinweg erreichen. Erfordert aktiviertes Mesh-Netzwerk auf der Control Plane.",
+    "recommended": "Empfohlen",
+    "advanced": "Erweitert",
     "generate": "Join-Token erzeugen",
     "generating": "Wird erzeugt...",
     "createdTitle": "Join-Token erstellt",

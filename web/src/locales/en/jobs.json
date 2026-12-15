@@ -143,9 +143,10 @@
     "presets": {
       "every15": "Every 15 minutes",
       "hourly": "Hourly",
-      "nightly": "Daily at night",
+      "nightly": "Nightly at 03:00",
       "weekly": "Weekly",
-      "custom": "Custom"
+      "custom": "Custom",
+      "customCaption": "Your own cron"
     },
     "presetsLabel": "Common schedules"
   },

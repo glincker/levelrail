@@ -30,6 +30,8 @@
     "addrHint": "Host e porta pelos quais a nova máquina alcança este plano de controle, porta 9443 por padrão. Preenchido com o endereço anunciado que o certificado do agent cobre (APP_AGENT_ADVERTISE_HOST). Um nome diferente falha na verificação de TLS.",
     "meshLabel": "Entrar na mesh",
     "meshHint": "Conecta o node à mesh WireGuard para que apps e bancos de dados se alcancem entre máquinas. Exige a rede mesh ativada no plano de controle.",
+    "recommended": "Recomendado",
+    "advanced": "Avançado",
     "generate": "Gerar token de adesão",
     "generating": "Gerando...",
     "createdTitle": "Token de adesão criado",

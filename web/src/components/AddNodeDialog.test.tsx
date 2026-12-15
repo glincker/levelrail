@@ -71,6 +71,11 @@ async function pickProvider(label: string) {
   }
 }
 
+// Provider, region, zone and mesh sit under Advanced.
+function openAdvanced() {
+  fireEvent.click(screen.getByRole('button', { name: 'Advanced' }))
+}
+
 function renderFields() {
   const queryClient = new QueryClient()
   render(
@@ -110,6 +115,7 @@ describe('ManualEnrollFields', () => {
     fireEvent.change(screen.getByLabelText('Node name (optional)'), {
       target: { value: 'w2' },
     })
+    openAdvanced()
     fireEvent.click(screen.getByRole('checkbox'))
     fireEvent.click(screen.getByRole('button', { name: 'Generate join token' }))
 
@@ -137,6 +143,7 @@ describe('ManualEnrollFields', () => {
     mockTokenResponse({ token: 't', expires_at: '2026-10-10T12:00:00Z' })
     renderFields()
     expect(await screen.findByDisplayValue('203.0.113.5:9443')).toBeVisible()
+    openAdvanced()
     await waitFor(() => {
       expect(screen.getByRole('checkbox')).toBeChecked()
     })
@@ -162,6 +169,7 @@ describe('ManualEnrollFields', () => {
     fireEvent.change(screen.getByLabelText('Node name (optional)'), {
       target: { value: 'edge-1' },
     })
+    openAdvanced()
     await pickProvider('Hetzner')
     fireEvent.change(screen.getByLabelText('Region (optional)'), {
       target: { value: 'eu-central' },
@@ -188,6 +196,7 @@ describe('ManualEnrollFields', () => {
       expires_at: '2026-10-10T12:00:00Z',
     })
     renderFields()
+    openAdvanced()
     expect(screen.queryByLabelText('Region (optional)')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Generate join token' }))
     await screen.findByText(/APP_JOIN_TOKEN=tok_abc/)
@@ -201,6 +210,7 @@ describe('ManualEnrollFields', () => {
 
   it('blocks an invalid zone before sending', async () => {
     renderFields()
+    openAdvanced()
     await pickProvider('Other VPS')
     fireEvent.change(screen.getByLabelText('Zone (optional)'), {
       target: { value: 'a; rm -rf /' },
@@ -218,5 +228,27 @@ describe('ManualEnrollFields', () => {
     expect(
       screen.getByRole('button', { name: 'Generate join token' }),
     ).toBeDisabled()
+  })
+
+  it('submits the prefilled defaults with one click and keeps Advanced closed', async () => {
+    const fetchMock = mockTokenResponse({
+      token: 'tok_abc',
+      expires_at: '2026-10-10T12:00:00Z',
+    })
+    renderFields()
+    expect(screen.getByRole('button', { name: 'Advanced' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Generate join token' }))
+    await screen.findByText(/APP_JOIN_TOKEN=tok_abc/)
+    const body = JSON.parse(joinTokenCall(fetchMock)?.body as string) as Record<
+      string,
+      unknown
+    >
+    expect(body).not.toHaveProperty('node_name')
+    expect(body).not.toHaveProperty('provider')
+    expect(body).not.toHaveProperty('mesh')
   })
 })

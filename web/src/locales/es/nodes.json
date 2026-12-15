@@ -30,6 +30,8 @@
     "addrHint": "Host y puerto por el que la máquina nueva puede llegar a este plano de control, puerto 9443 por defecto. Se rellena con la dirección anunciada que cubre el certificado del agente (APP_AGENT_ADVERTISE_HOST). Un nombre distinto falla la verificación TLS.",
     "meshLabel": "Unirse a la malla",
     "meshHint": "Conecta el nodo a la malla WireGuard para que las apps y las bases de datos puedan comunicarse entre máquinas. Requiere que la red de malla esté habilitada en el plano de control.",
+    "recommended": "Recomendado",
+    "advanced": "Avanzado",
     "generate": "Generar token de unión",
     "generating": "Generando...",
     "createdTitle": "Token de unión creado",
