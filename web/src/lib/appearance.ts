@@ -317,7 +317,7 @@ export interface Preset {
   width: PageWidth
   density: Density
   /** Color mode to switch to so the chosen base is the one on screen. */
-  theme?: 'light' | 'dark'
+  theme?: 'light' | 'dark' | 'oled'
 }
 
 const D = APPEARANCE_DEFAULTS
@@ -334,7 +334,7 @@ export const PRESET_VALUES: Record<PresetId, Preset> = {
     appearance: { ...D, darkBase: 'black' },
     width: 'wide',
     density: 'compact',
-    theme: 'dark',
+    theme: 'oled',
   },
   paper: {
     appearance: { ...D, lightBase: 'paper', font: 'readable', gutter: 'roomy' },
