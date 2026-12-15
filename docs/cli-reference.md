@@ -628,6 +628,20 @@ levelrail-cli apps scan override <app> --reason TEXT [flags]
 
 `apps sbom` shows a deploy's software bill of materials (newest deploy with one by default), or prints or saves the raw SPDX or CycloneDX document. Scanning is off by default and needs `APP_BUILD_ATTEST=true` on the server so builds produce an SBOM; a server can refuse every scan with `APP_SCAN_ENABLED=false`. `gate block_on_critical` keeps the previous release serving; `override` lets the next blocked release through once, with a recorded reason. See [Supply chain](/supply-chain).
 
+### CI helpers
+
+```
+levelrail-cli hook deploy|pipeline|image-update|pages <id> [token]
+levelrail-cli hook status <status-link-token>
+levelrail-cli heartbeat <token> [--signal start|fail]
+levelrail-cli lint-migration <file|-> [--dialect postgres|mysql|sqlite]
+levelrail-cli preflight --image IMAGE [--name N] [--port N] [--domain A,B]
+levelrail-cli repo-preview <repo-url> [--ref BRANCH]
+levelrail-cli supply-chain policy get|set <project-id> [off|warn|enforce|inherit]
+```
+
+`hook` and `heartbeat` call the token-in-the-path routes without an API login; pass the secret as the last argument or in `APP_HOOK_TOKEN`, and an HTTP error exits non-zero (timeout from `APP_HOOK_TIMEOUT`, default 30s). `lint-migration` exits 1 when it finds a risky statement and `preflight` exits 1 on a failed check, so a CI step can gate on either. `preflight` checks an app that does not exist yet; use `apps preflight <name>` for an existing one.
+
 ### Alerts, connections and templates
 
 ```

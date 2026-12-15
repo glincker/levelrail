@@ -11,6 +11,7 @@ Usage:
   levelrail-cli supply-chain gate show
   levelrail-cli supply-chain gate set open|closed [--yes]
   levelrail-cli supply-chain search <package|advisory-id> [--version V]
+  levelrail-cli supply-chain policy get|set <project-id> [off|warn|enforce|inherit]
 
 search finds the running apps that ship a package or advisory. gate controls what the scan gate does when a scan cannot finish (scanner error, timeout
 or unreadable report). open lets the release through. closed blocks it for apps
@@ -38,6 +39,7 @@ Usage:
   levelrail-cli supply-chain gate show
   levelrail-cli supply-chain gate set open|closed [--yes]
   levelrail-cli supply-chain search <package|advisory-id> [--version V]
+  levelrail-cli supply-chain policy get|set <project-id> [off|warn|enforce|inherit]
 
 search finds the running apps that ship a package or advisory. gate controls what the scan gate does when a scan cannot finish (scanner error, timeout
 or unreadable report). open lets the release through. closed blocks it for apps
