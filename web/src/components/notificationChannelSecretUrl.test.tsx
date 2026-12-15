@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AllI18n } from '@/test/allI18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CreateNotificationChannelDialog } from './CreateNotificationChannelDialog'
 import { EditNotificationChannelDialog } from './EditNotificationChannelDialog'
@@ -61,7 +62,11 @@ function renderWithClient(ui: React.ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
+  return render(
+    <AllI18n>
+      <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+    </AllI18n>,
+  )
 }
 
 beforeEach(() => {
@@ -152,17 +157,52 @@ describe('notification channel secret URL fields', () => {
     expect(sent.notify_url).toBe('https://hooks.example.com/a')
   })
 
-  it('create: opens with Slack preselected and submits that kind as is', async () => {
+  it('create: opens with Webhook preselected, prefills the name and submits that kind in one step', async () => {
     renderWithClient(<CreateNotificationChannelDialog />)
     fireEvent.click(screen.getByText('Connect channel'))
-    const slack = (await screen.findByText('Slack')).closest('button')
-    expect(slack?.getAttribute('aria-pressed')).toBe('true')
+    const webhook = await screen.findByRole('radio', {
+      name: /Generic webhook/,
+    })
+    expect(webhook.getAttribute('aria-checked')).toBe('true')
+    const url = await waitFor(() => {
+      const el = document.querySelector<HTMLInputElement>(
+        '#channel-notify_url_webhook',
+      )
+      if (!el) throw new Error('not rendered')
+      return el
+    })
+    expect(
+      document.querySelector<HTMLInputElement>('#channel-name')?.value,
+    ).toBe('Generic webhook')
+    fireEvent.change(url, { target: { value: 'https://hooks.example.com/b' } })
+    const submit = screen
+      .getAllByText('Connect channel')
+      .map((el) => el.closest('button'))
+      .find((b) => b?.getAttribute('type') === 'submit')
+    if (!submit) throw new Error('submit missing')
+    fireEvent.click(submit)
+    await waitFor(() => expect(createMutate).toHaveBeenCalled())
+    const sent = createMutate.mock.calls[0]?.[0] as {
+      kind: string
+      name: string
+    }
+    expect(sent.kind).toBe('generic')
+    expect(sent.name).toBe('Generic webhook')
+  })
+
+  it('create: picking Slack swaps the suggested name and submits that kind', async () => {
+    renderWithClient(<CreateNotificationChannelDialog />)
+    fireEvent.click(screen.getByText('Connect channel'))
+    fireEvent.click(await screen.findByRole('radio', { name: /Slack/ }))
     const name = document.querySelector<HTMLInputElement>('#channel-name')
-    const url = document.querySelector<HTMLInputElement>(
-      '#channel-notify_url_webhook',
-    )
-    if (!name || !url) throw new Error('fields missing')
-    fireEvent.change(name, { target: { value: 'Ops' } })
+    const url = await waitFor(() => {
+      const el = document.querySelector<HTMLInputElement>(
+        '#channel-notify_url_webhook',
+      )
+      if (!el) throw new Error('not rendered')
+      return el
+    })
+    expect(name?.value).toBe('Slack')
     fireEvent.change(url, { target: { value: 'https://hooks.example.com/b' } })
     const submit = screen
       .getAllByText('Connect channel')

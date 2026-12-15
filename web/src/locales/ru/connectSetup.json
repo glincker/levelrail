@@ -1,0 +1,30 @@
+{
+  "channels": {
+    "label": "Тип канала",
+    "more": "Другие типы каналов",
+    "caption": {
+      "generic": "Любой URL",
+      "email": "Адрес",
+      "slack": "Входящий вебхук",
+      "discord": "Вебхук",
+      "telegram": "Сообщение бота",
+      "ntfy": "URL темы",
+      "pagerduty": "Ключ маршрутизации"
+    }
+  },
+  "storage": {
+    "label": "Провайдер хранилища",
+    "advanced": "Дополнительно",
+    "more": "Другие провайдеры",
+    "caption": {
+      "aws": "Регион, бакет",
+      "r2": "ID аккаунта",
+      "b2": "Региональный endpoint",
+      "minio": "Свой сервер",
+      "custom": "Любой endpoint",
+      "wasabi": "Региональный endpoint",
+      "gcs": "Ключи HMAC",
+      "oracle": "Endpoint пространства имён"
+    }
+  }
+}

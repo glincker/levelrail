@@ -1,0 +1,30 @@
+{
+  "channels": {
+    "label": "渠道类型",
+    "more": "更多渠道类型",
+    "caption": {
+      "generic": "任意 URL",
+      "email": "邮箱地址",
+      "slack": "传入 Webhook",
+      "discord": "Webhook",
+      "telegram": "机器人消息",
+      "ntfy": "主题 URL",
+      "pagerduty": "路由密钥"
+    }
+  },
+  "storage": {
+    "label": "存储提供商",
+    "advanced": "高级",
+    "more": "更多提供商",
+    "caption": {
+      "aws": "区域、存储桶",
+      "r2": "账户 ID",
+      "b2": "区域端点",
+      "minio": "自托管",
+      "custom": "任意端点",
+      "wasabi": "区域端点",
+      "gcs": "HMAC 密钥",
+      "oracle": "命名空间端点"
+    }
+  }
+}

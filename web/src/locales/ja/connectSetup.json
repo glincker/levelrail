@@ -1,0 +1,30 @@
+{
+  "channels": {
+    "label": "チャンネルの種類",
+    "more": "その他のチャンネル",
+    "caption": {
+      "generic": "任意のURL",
+      "email": "アドレス",
+      "slack": "受信Webhook",
+      "discord": "Webhook",
+      "telegram": "ボットメッセージ",
+      "ntfy": "トピックURL",
+      "pagerduty": "ルーティングキー"
+    }
+  },
+  "storage": {
+    "label": "ストレージプロバイダー",
+    "advanced": "詳細設定",
+    "more": "その他のプロバイダー",
+    "caption": {
+      "aws": "リージョン、バケット",
+      "r2": "アカウントID",
+      "b2": "リージョンエンドポイント",
+      "minio": "セルフホスト",
+      "custom": "任意のエンドポイント",
+      "wasabi": "リージョンエンドポイント",
+      "gcs": "HMACキー",
+      "oracle": "ネームスペースエンドポイント"
+    }
+  }
+}

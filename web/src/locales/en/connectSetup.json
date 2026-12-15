@@ -1,0 +1,30 @@
+{
+  "channels": {
+    "label": "Channel type",
+    "more": "More channel types",
+    "caption": {
+      "generic": "Any URL",
+      "email": "An address",
+      "slack": "Incoming webhook",
+      "discord": "Webhook",
+      "telegram": "Bot message",
+      "ntfy": "Topic URL",
+      "pagerduty": "Routing key"
+    }
+  },
+  "storage": {
+    "label": "Storage provider",
+    "advanced": "Advanced",
+    "more": "More providers",
+    "caption": {
+      "aws": "Region, bucket",
+      "r2": "Account ID",
+      "b2": "Region endpoint",
+      "minio": "Self-hosted",
+      "custom": "Any endpoint",
+      "wasabi": "Region endpoint",
+      "gcs": "HMAC keys",
+      "oracle": "Namespace endpoint"
+    }
+  }
+}
