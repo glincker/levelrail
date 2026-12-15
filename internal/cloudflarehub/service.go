@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/hubs"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -68,6 +69,8 @@ type Status struct {
 	Check     *Check    `json:"check,omitempty"`
 	CheckedAt time.Time `json:"checked_at,omitzero"`
 	Help      Help      `json:"help"`
+	// Rotated is set when a stored token was replaced; it stays out of the JSON.
+	Rotated bool `json:"-"`
 }
 
 // Service connects, rechecks and disconnects the Cloudflare token.
@@ -85,8 +88,31 @@ func New(s Store, sec Secrets, in *Inspector) *Service {
 	return &Service{store: s, secrets: sec, inspector: in}
 }
 
-// Connect validates the token, stores it in the secrets manager and records the check.
+// Connect validates the token and stores it, refusing a narrower replacement.
 func (s *Service) Connect(ctx context.Context, raw string) (Status, error) {
+	return s.ConnectWith(ctx, raw, false)
+}
+
+// rights lists what a check lets the token do: enabled features plus write scopes when readable.
+func rights(c Check) []string {
+	out := []string{}
+	for _, f := range c.Features {
+		if f.Enabled {
+			out = append(out, f.Feature)
+		}
+	}
+	if c.PermissionsReadable {
+		for _, g := range c.PermissionGroups {
+			if strings.HasSuffix(g, " Write") {
+				out = append(out, "write: "+g)
+			}
+		}
+	}
+	return out
+}
+
+// ConnectWith is Connect with the choice to let a narrower token replace the stored one.
+func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower bool) (Status, error) {
 	token, err := NormalizeToken(raw)
 	if err != nil {
 		return Status{}, err
@@ -98,14 +124,37 @@ func (s *Service) Connect(ctx context.Context, raw string) (Status, error) {
 	if !chk.Valid {
 		return Status{Help: HelpData(), Check: &chk}, ErrInvalidToken
 	}
-	if err := s.secrets.SetValue(ctx, SecretService, SecretKey, token); err != nil {
-		return Status{}, fmt.Errorf("cloudflarehub: save token: %w", err)
+	prevHub, hubErr := s.store.GetCloudflareHub(ctx)
+	if hubErr == nil {
+		var old Check
+		if json.Unmarshal([]byte(prevHub.LastCheck), &old) == nil {
+			if err := hubs.Guard(rights(old), rights(chk), allowNarrower); err != nil {
+				return Status{}, err
+			}
+		}
 	}
-	if err := s.record(ctx, chk); err != nil {
-		_ = s.secrets.DeleteAll(ctx, SecretService)
+	rotated, err := hubs.Apply(ctx, hubs.Rotation{Secrets: s.secrets, Service: SecretService, Key: SecretKey, Token: token,
+		Missing: func(error) bool { return true },
+		Save:    func(ctx context.Context) error { return s.record(ctx, chk) },
+		Undo: func(ctx context.Context) error {
+			if hubErr != nil {
+				return nil
+			}
+			var exp *time.Time
+			if !prevHub.ExpiresAt.IsZero() {
+				exp = &prevHub.ExpiresAt
+			}
+			if err := s.store.SaveCloudflareHub(ctx, *prevHub); err != nil {
+				return err
+			}
+			return s.store.SetSecretExpiry(ctx, SecretService, SecretKey, exp)
+		}})
+	if err != nil {
 		return Status{}, err
 	}
-	return s.Status(ctx)
+	st, err := s.Status(ctx)
+	st.Rotated = rotated
+	return st, err
 }
 
 // Recheck re-runs the inspection with the stored token.

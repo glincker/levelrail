@@ -62,14 +62,16 @@ export function useCloudflareHub() {
   return useQuery(cloudflareHubQueryOptions())
 }
 
+export type ConnectCloudflareInput = { token: string; allowNarrower?: boolean }
+
 export function useConnectCloudflare() {
-  return useApiMutation<CloudflareHub, string>({
+  return useApiMutation<CloudflareHub, ConnectCloudflareInput>({
     meta: { errorToast: false },
     invalidate: [cloudflareHubKey],
-    fn: (token) =>
+    fn: ({ token, allowNarrower }) =>
       apiRequest<CloudflareHub>(BASE, {
         method: 'PUT',
-        body: { token },
+        body: { token, allow_narrower: allowNarrower === true },
         fallbackMessage: 'connect cloudflare failed',
       }),
   })

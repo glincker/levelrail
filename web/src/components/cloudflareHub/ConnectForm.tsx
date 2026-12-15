@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { ApiError } from '@/lib/apiError'
 import { createTokenUrl } from '@/lib/cloudflareHub'
 import { useConnectCloudflare } from '../../queries/cloudflareHub'
 
@@ -20,15 +21,25 @@ export function ConnectForm({
   const connect = useConnectCloudflare()
   const [token, setToken] = useState('')
 
+  const narrower =
+    connect.error instanceof ApiError && connect.error.code === 'token_narrower'
+
+  const send = (allowNarrower: boolean) => {
+    connect.mutate(
+      { token, allowNarrower },
+      {
+        onSuccess: () => {
+          setToken('')
+          onDone?.()
+        },
+      },
+    )
+  }
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!token.trim()) return
-    connect.mutate(token, {
-      onSuccess: () => {
-        setToken('')
-        onDone?.()
-      },
-    })
+    send(false)
   }
 
   return (
@@ -79,6 +90,19 @@ export function ConnectForm({
         <p role="alert" className="text-xs text-destructive">
           {connect.error.message}
         </p>
+      ) : null}
+      {narrower ? (
+        <div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={connect.isPending}
+            onClick={() => send(true)}
+          >
+            {t('narrowerConfirm')}
+          </Button>
+        </div>
       ) : null}
     </form>
   )

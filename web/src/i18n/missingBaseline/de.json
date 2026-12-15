@@ -13,6 +13,7 @@
     "backups:posture.title",
     "backups:posture.unprotected_one",
     "backups:posture.unprotected_other",
+    "cloudflareHub:narrowerConfirm",
     "common:a11y.routeNotFound.body",
     "common:a11y.routeNotFound.home",
     "common:a11y.routeNotFound.suggestions",

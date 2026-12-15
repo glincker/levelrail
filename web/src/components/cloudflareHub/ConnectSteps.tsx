@@ -45,7 +45,7 @@ export function ConnectSteps({
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!token.trim()) return
-    connect.mutate(token, { onSuccess: () => setToken('') })
+    connect.mutate({ token }, { onSuccess: () => setToken('') })
   }
 
   return (

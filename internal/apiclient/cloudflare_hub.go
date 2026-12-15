@@ -55,9 +55,9 @@ func (c *Client) GetCloudflareHub(ctx context.Context) (CloudflareHub, error) {
 }
 
 // ConnectCloudflareHub calls PUT /api/v1/cloudflare.
-func (c *Client) ConnectCloudflareHub(ctx context.Context, token string) (CloudflareHub, error) {
+func (c *Client) ConnectCloudflareHub(ctx context.Context, token string, allowNarrower bool) (CloudflareHub, error) {
 	var out CloudflareHub
-	err := c.do(ctx, http.MethodPut, "/api/v1/cloudflare", map[string]string{"token": token}, &out)
+	err := c.do(ctx, http.MethodPut, "/api/v1/cloudflare", map[string]any{"token": token, "allow_narrower": allowNarrower}, &out)
 	return out, err
 }
 

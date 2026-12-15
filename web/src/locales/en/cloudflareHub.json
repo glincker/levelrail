@@ -24,6 +24,7 @@
   "connect": "Connect",
   "connecting": "Checking...",
   "replace": "Replace",
+  "narrowerConfirm": "Replace anyway",
   "cancel": "Cancel",
   "createHint": "Need a token?",
   "createLink": "Create one on Cloudflare",

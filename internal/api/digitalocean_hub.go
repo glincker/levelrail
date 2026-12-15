@@ -24,7 +24,7 @@ const (
 // DigitalOceanHubService is what the DigitalOcean hub routes need.
 type DigitalOceanHubService interface {
 	Status(ctx context.Context) (dohub.Status, error)
-	Connect(ctx context.Context, token string) (dohub.Status, error)
+	ConnectWith(ctx context.Context, token string, allowNarrower bool) (dohub.Status, error)
 	Recheck(ctx context.Context) (dohub.Status, error)
 	Disconnect(ctx context.Context) error
 	Inventory(ctx context.Context, kind, domain string) ([]dohub.Item, error)
@@ -42,7 +42,8 @@ type DigitalOceanHubService interface {
 }
 
 type digitalOceanConnectRequest struct {
-	Token string `json:"token"`
+	Token         string `json:"token"`
+	AllowNarrower bool   `json:"allow_narrower"`
 }
 
 type digitalOceanInventoryPage struct {
@@ -65,6 +66,8 @@ func (rt *Router) digitalOceanHubOr501(w http.ResponseWriter) (DigitalOceanHubSe
 
 func (rt *Router) digitalOceanHubError(w http.ResponseWriter, msg string, err error) {
 	switch {
+	case errors.Is(err, hubs.ErrTokenNarrower):
+		writeTokenNarrower(w, err)
 	case errors.Is(err, dohub.ErrEmptyToken), errors.Is(err, dohub.ErrMalformedToken), errors.Is(err, dohub.ErrInvalidToken), errors.Is(err, dohub.ErrDomainRequired), errors.Is(err, dohub.ErrInvalidRequest):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, dohub.ErrNotConnected):
@@ -102,10 +105,13 @@ func (rt *Router) handlePutDigitalOceanHub(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	st, err := hub.Connect(r.Context(), req.Token)
+	st, err := hub.ConnectWith(r.Context(), req.Token, req.AllowNarrower)
 	if err != nil {
 		rt.digitalOceanHubError(w, "api: connect digitalocean hub", err)
 		return
+	}
+	if st.Rotated {
+		rt.auditHubRotate(r, "digitalocean")
 	}
 	writeJSON(w, http.StatusOK, st)
 }

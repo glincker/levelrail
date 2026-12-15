@@ -62,9 +62,9 @@ func (c *Client) GetDigitalOceanHub(ctx context.Context) (DigitalOceanHub, error
 }
 
 // ConnectDigitalOceanHub calls PUT /api/v1/digitalocean.
-func (c *Client) ConnectDigitalOceanHub(ctx context.Context, token string) (DigitalOceanHub, error) {
+func (c *Client) ConnectDigitalOceanHub(ctx context.Context, token string, allowNarrower bool) (DigitalOceanHub, error) {
 	var out DigitalOceanHub
-	err := c.do(ctx, http.MethodPut, "/api/v1/digitalocean", map[string]string{"token": token}, &out)
+	err := c.do(ctx, http.MethodPut, "/api/v1/digitalocean", map[string]any{"token": token, "allow_narrower": allowNarrower}, &out)
 	return out, err
 }
 

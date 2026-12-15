@@ -97,11 +97,13 @@ Use a scoped API token (%[2]s). Global API Keys are refused.
 }
 
 func cloudflareCommands() map[string]apiCmd {
+	var allowNarrower bool
 	var tokenFile string
 	var yes bool
 	cmds := map[string]apiCmd{
 		"connect": {label: "cloudflare connect", usage: cloudflareUsage,
 			setup: func(fs *flag.FlagSet) {
+				fs.BoolVar(&allowNarrower, "allow-narrower", false, "let a token with fewer rights replace the stored one")
 				fs.StringVar(&tokenFile, "token-file", "", "file holding the API token, or - for stdin")
 			},
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
@@ -116,7 +118,7 @@ func cloudflareCommands() map[string]apiCmd {
 				if err != nil {
 					return nil, nil, err
 				}
-				out, err := c.ConnectCloudflareHub(ctx, token)
+				out, err := c.ConnectCloudflareHub(ctx, token, allowNarrower)
 				return out, func(w io.Writer) { printCloudflareStatus(w, out) }, err
 			}},
 		"status": {label: "cloudflare status", usage: cloudflareUsage,

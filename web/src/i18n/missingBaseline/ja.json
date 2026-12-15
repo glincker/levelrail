@@ -11,6 +11,7 @@
     "backups:posture.targetsHint",
     "backups:posture.title",
     "backups:posture.unprotected_other",
+    "cloudflareHub:narrowerConfirm",
     "common:confirmDialog.impactBackups_other",
     "common:confirmDialog.impactDomains_other",
     "common:confirmDialog.impactVolumes_other",

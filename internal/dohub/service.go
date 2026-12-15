@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/hubs"
 )
 
 // Secret slots: the token, and the last check kept beside it so no table is needed.
@@ -83,6 +85,8 @@ type Status struct {
 	Check     *Check    `json:"check,omitempty"`
 	CheckedAt time.Time `json:"checked_at,omitzero"`
 	Help      Help      `json:"help"`
+	// Rotated is set when a stored token was replaced; it stays out of the JSON.
+	Rotated bool `json:"-"`
 }
 
 func helpData() Help { return Help{TokenURL: TokensURL, Scope: "read"} }
@@ -175,8 +179,13 @@ func (s *Service) Inspect(ctx context.Context, token string) (Check, error) {
 	return chk, nil
 }
 
-// Connect validates the token, stores it in the secrets manager and records the check.
+// Connect validates the token and stores it, refusing a narrower replacement.
 func (s *Service) Connect(ctx context.Context, raw string) (Status, error) {
+	return s.ConnectWith(ctx, raw, false)
+}
+
+// ConnectWith is Connect with the choice to let a narrower token replace the stored one.
+func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower bool) (Status, error) {
 	token, err := NormalizeToken(raw)
 	if err != nil {
 		return Status{}, err
@@ -188,14 +197,20 @@ func (s *Service) Connect(ctx context.Context, raw string) (Status, error) {
 	if !chk.Valid {
 		return Status{Help: helpData(), Check: &chk}, ErrInvalidToken
 	}
-	if err := s.secrets.SetValue(ctx, SecretService, SecretKey, token); err != nil {
-		return Status{}, fmt.Errorf("dohub: save token: %w", err)
+	if cur, err := s.Status(ctx); err == nil && cur.Connected && cur.Check != nil {
+		if err := hubs.Guard(cur.Check.Readable, chk.Readable, allowNarrower); err != nil {
+			return Status{}, err
+		}
 	}
-	if err := s.record(ctx, chk); err != nil {
-		_ = s.secrets.DeleteAll(ctx, SecretService)
+	rotated, err := hubs.Apply(ctx, hubs.Rotation{Secrets: s.secrets, Service: SecretService, Key: SecretKey, Token: token,
+		Missing: func(e error) bool { return errors.Is(e, s.notFound) },
+		Save:    func(ctx context.Context) error { return s.record(ctx, chk) }})
+	if err != nil {
 		return Status{}, err
 	}
-	return s.Status(ctx)
+	st, err := s.Status(ctx)
+	st.Rotated = rotated
+	return st, err
 }
 
 // Recheck re-runs the inspection with the stored token.
