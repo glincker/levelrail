@@ -276,7 +276,12 @@ func printAttempt(out io.Writer, a selfupgrade.Attempt, asJSON bool) {
 	for _, s := range a.Steps {
 		_, _ = fmt.Fprintf(out, "  [%s] %s %s\n", s.Status, s.Name, s.Detail)
 	}
-	_, _ = fmt.Fprintf(out, "%s: %s -> %s (backup %s)\n", a.Outcome, a.FromVersion, a.ToVersion, a.BackupName)
+	if a.BackupName == "" {
+		// A refusal before the backup stage has no backup to name.
+		_, _ = fmt.Fprintf(out, "%s: %s -> %s (no backup taken)\n", a.Outcome, a.FromVersion, a.ToVersion)
+	} else {
+		_, _ = fmt.Fprintf(out, "%s: %s -> %s (backup %s)\n", a.Outcome, a.FromVersion, a.ToVersion, a.BackupName)
+	}
 	if a.BackupName != "" {
 		_, _ = fmt.Fprintf(out, "restore the backup with: %s\n", strings.ReplaceAll(restoreCommandFor(filepath.Base(os.Args[0]), dataDirFromEnv()), "NAME", a.BackupName))
 	}

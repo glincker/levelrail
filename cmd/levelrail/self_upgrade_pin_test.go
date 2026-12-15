@@ -82,3 +82,11 @@ func TestSelfUpgradeSignerAcceptsOnlyTagRefs(t *testing.T) {
 		t.Fatal("a branch ref must be refused")
 	}
 }
+
+func TestPrintAttemptRefusalBeforeBackupSaysNoBackup(t *testing.T) {
+	var out bytes.Buffer
+	printAttempt(&out, selfupgrade.Attempt{Outcome: "refused", FromVersion: "1.7.6", ToVersion: "v1.7.99"}, false)
+	if !strings.Contains(out.String(), "refused: 1.7.6 -> v1.7.99 (no backup taken)") || strings.Contains(out.String(), "restore the backup") {
+		t.Fatalf("refusal line = %q", out.String())
+	}
+}
