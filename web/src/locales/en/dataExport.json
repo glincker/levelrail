@@ -24,6 +24,7 @@
     "audit_splunk": "Audit log to Splunk (HEC)",
     "audit_syslog": "Audit log to syslog (RFC 5424)",
     "audit_otlp": "Audit log over OTLP/HTTP",
+    "traces_otlp": "Traces over OTLP/HTTP",
     "metrics_otlp": "Metrics over OTLP/HTTP",
     "metrics_remote_write": "Metrics via Prometheus remote write",
     "logs_newrelic": "Logs to New Relic",

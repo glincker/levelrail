@@ -42,6 +42,7 @@ import { useStorageDestinationsOptional } from '../../queries/storage'
 const OTLP_KINDS = new Set<DataExportKind>([
   'logs_otlp',
   'audit_otlp',
+  'traces_otlp',
   'metrics_otlp',
 ])
 const suggestName = (k: DataExportKind) => k.replace('_', '-')

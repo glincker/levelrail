@@ -18,6 +18,7 @@ Usage:
   levelrail-cli system mode-suggestion                    where this instance appears to run, from local facts
   levelrail-cli system restart [--wait] [--yes]          restart the control plane process
   levelrail-cli system restart status                    show the restart state and boot id
+  levelrail-cli system events [--app NAME] [--node ID]    tail docker container events
   levelrail-cli system health [--fix ID]                 show control plane saturation, optionally apply a fix
   levelrail-cli system integrity [--check [--full]]      database integrity state and restorable snapshots
   levelrail-cli system integrity --restore NAME|latest   stage a verified snapshot for the next start
@@ -47,6 +48,7 @@ Usage:
   levelrail-cli system mode-suggestion                    where this instance appears to run, from local facts
   levelrail-cli system restart [--wait] [--yes]          restart the control plane process
   levelrail-cli system restart status                    show the restart state and boot id
+  levelrail-cli system events [--app NAME] [--node ID]    tail docker container events
   levelrail-cli system health [--fix ID]                 show control plane saturation, optionally apply a fix
   levelrail-cli system integrity [--check [--full]]      database integrity state and restorable snapshots
   levelrail-cli system integrity --restore NAME|latest   stage a verified snapshot for the next start

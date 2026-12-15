@@ -41,9 +41,11 @@ type Secrets interface {
 // Deps wires a Service. Logs, Metrics, AppCount and Objects are optional:
 // a destination kind that needs a missing one reports a clear error.
 type Deps struct {
-	Store    Store
-	Secrets  Secrets
-	Logs     *telemetry.LogBroadcaster
+	Store   Store
+	Secrets Secrets
+	Logs    *telemetry.LogBroadcaster
+	// Spans feeds traces_otlp destinations; nil reports a clear error for them.
+	Spans    *telemetry.SpanBroadcaster
 	Metrics  MetricSource
 	AppCount func(ctx context.Context) (int, error)
 	Platform PlatformSource
@@ -158,6 +160,8 @@ func isLogKind(k store.ExportKind) bool {
 	return k == store.ExportKindLogsHTTP || k == store.ExportKindLogsSyslog || k == store.ExportKindLogsLoki || k == store.ExportKindLogsOTLP || IsVendorLogKind(k)
 }
 
+func isTraceKind(k store.ExportKind) bool { return k == store.ExportKindTracesOTLP }
+
 func isMetricsKind(k store.ExportKind) bool {
 	return k == store.ExportKindMetricsOTLP || k == store.ExportKindMetricsRemoteWrite
 }
@@ -210,7 +214,7 @@ func (s *Service) validate(ctx context.Context, in Input) error {
 		return invalid("name is required and at most 64 characters")
 	}
 	switch in.Kind {
-	case store.ExportKindLogsHTTP, store.ExportKindLogsLoki, store.ExportKindLogsOTLP, store.ExportKindAuditWebhook, store.ExportKindMetricsOTLP, store.ExportKindMetricsRemoteWrite:
+	case store.ExportKindLogsHTTP, store.ExportKindLogsLoki, store.ExportKindLogsOTLP, store.ExportKindTracesOTLP, store.ExportKindAuditWebhook, store.ExportKindMetricsOTLP, store.ExportKindMetricsRemoteWrite:
 		if err := ValidateHTTPEndpoint(ctx, in.Endpoint); err != nil {
 			return invalid("%v", err)
 		}
@@ -253,7 +257,7 @@ func (s *Service) validate(ctx context.Context, in Input) error {
 	if !isLogKind(in.Kind) && in.MinLevel != "" {
 		return invalid("min_level applies to log destinations only")
 	}
-	if !isLogKind(in.Kind) && !isMetricsKind(in.Kind) && len(in.Apps) > 0 {
+	if !isLogKind(in.Kind) && !isMetricsKind(in.Kind) && !isTraceKind(in.Kind) && len(in.Apps) > 0 {
 		return invalid("apps applies to log and metrics destinations only")
 	}
 	if !ValidLevel(in.MinLevel) {

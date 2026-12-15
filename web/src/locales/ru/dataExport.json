@@ -24,6 +24,7 @@
     "audit_splunk": "Журнал аудита в Splunk (HEC)",
     "audit_syslog": "Журнал аудита в syslog (RFC 5424)",
     "audit_otlp": "Журнал аудита по OTLP/HTTP",
+    "traces_otlp": "Трассировки через OTLP/HTTP",
     "metrics_otlp": "Метрики по OTLP/HTTP",
     "metrics_remote_write": "Метрики через Prometheus remote write",
     "logs_newrelic": "Логи в New Relic",

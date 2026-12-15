@@ -47,6 +47,11 @@ func setupDataExport(ctx context.Context, logger *slog.Logger, b *brand.Brand, d
 	}
 	deps.SpoolDir = exportSpoolDir(os.LookupEnv)
 	if telemetryDB != nil {
+		feed := telemetry.NewSpanBroadcaster()
+		telemetryDB.SetSpanFeed(feed)
+		deps.Spans = feed
+	}
+	if telemetryDB != nil {
 		deps.Metrics = telemetryDB
 	}
 	if secretsManager != nil {

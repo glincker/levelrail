@@ -173,7 +173,7 @@ func TestRenderValidation(t *testing.T) {
 		"missing required": {grafana, map[string]string{"endpoint": "https://x.grafana.net/otlp"}, nil},
 		"unknown field":    {grafana, map[string]string{"endpoint": "https://x", "instance_id": "1", "token": "t", "extra": "1"}, nil},
 		"bad choice":       {hc, map[string]string{"region": "mars", "dataset": "d", "api_key": "k"}, nil},
-		"unknown signal":   {hc, map[string]string{"dataset": "d", "api_key": "k"}, []string{"traces"}},
+		"unknown signal":   {hc, map[string]string{"dataset": "d", "api_key": "k"}, []string{"profiles"}},
 		"newline value":    {grafana, map[string]string{"endpoint": "https://x\nHost: evil", "instance_id": "1", "token": "t"}, nil},
 	} {
 		if _, err := tc.p.Render("n", tc.fields, tc.signals); !errors.Is(err, ErrInvalid) {

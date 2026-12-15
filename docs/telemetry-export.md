@@ -21,11 +21,11 @@ levelrail-cli observability rm prod
 
 `test` sends one synthetic log line and one metric per signal and prints either `accepted` or the exact HTTP status with a short fix for 401, 403 and 404. Credentials are stored encrypted, never returned by the API and never logged. A field written as `env:NAME` is read from that environment variable. Endpoints follow the same internal address rules as every other export destination.
 
-The API is `GET /api/v1/observability/presets`, `GET` and `POST /api/v1/observability/exports`, `POST /api/v1/observability/exports/{id}/test` and `DELETE /api/v1/observability/exports/{id}`. Each export is a set of ordinary data export destinations named `obs/<name>/<preset>/<signal>`, so [Data export](/data-export) status and alerts apply to them too. Managing exports, including listing them, needs a root token; any other token gets a 403. The preset catalog is a plain read. Traces are not exported by presets yet.
+The API is `GET /api/v1/observability/presets`, `GET` and `POST /api/v1/observability/exports`, `POST /api/v1/observability/exports/{id}/test` and `DELETE /api/v1/observability/exports/{id}`. Each export is a set of ordinary data export destinations named `obs/<name>/<preset>/<signal>`, so [Data export](/data-export) status and alerts apply to them too. Managing exports, including listing them, needs a root token; any other token gets a 403. The preset catalog is a plain read. The grafana-cloud, honeycomb, otlp-http presets also list a traces signal (`traces_otlp`), off by default; name `traces` in the signals list when you create the export. Spans come from the OTLP trace receiver and from deploy traces the platform records. A trace destination can filter by app and uses the same queue, batch, retry and timeout settings as logs, with no disk spool. The test endpoint sends one span named `export destination test`.
 
 ### Grafana Cloud
 
-Fields: the OTLP endpoint of your stack (without a signal path), the instance ID and an access policy token with `logs:write` and `metrics:write`. Logs and metrics are on by default. Unverified: the Basic auth format (instance ID as user, token as password) follows the Grafana docs but has not been tested against a live stack.
+Fields: the OTLP endpoint of your stack (without a signal path), the instance ID and an access policy token with `logs:write`, `metrics:write` and `traces:write`. Logs and metrics are on by default; traces (Tempo) are opt-in. Unverified: the Basic auth format (instance ID as user, token as password) follows the Grafana docs but has not been tested against a live stack.
 
 ### Grafana Loki
 

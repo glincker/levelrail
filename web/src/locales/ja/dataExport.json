@@ -24,6 +24,7 @@
     "audit_splunk": "Splunkに監査ログを送信(HEC)",
     "audit_syslog": "syslogに監査ログを送信(RFC 5424)",
     "audit_otlp": "OTLP/HTTPで監査ログを送信",
+    "traces_otlp": "OTLP/HTTP でトレースを送信",
     "metrics_otlp": "OTLP/HTTPでメトリクスを送信",
     "metrics_remote_write": "Prometheusリモートライトでメトリクスを送信",
     "logs_newrelic": "New Relicにログを送信",

@@ -15,6 +15,7 @@ export type DataExportKind =
   | 'audit_splunk'
   | 'audit_syslog'
   | 'audit_otlp'
+  | 'traces_otlp'
   | 'metrics_otlp'
   | 'metrics_remote_write'
 

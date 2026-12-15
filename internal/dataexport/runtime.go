@@ -106,6 +106,7 @@ func (s *Service) recordStartFailure(ctx context.Context, d store.ExportDestinat
 // sender is the kind-specific delivery surface built from a destination.
 type sender struct {
 	logs    func(context.Context, []LogRecord) error
+	traces  func(context.Context, []telemetry.Span) error
 	audit   auditSender
 	metrics func(context.Context, []byte) error
 	// encodeMetrics defaults to OTLP JSON when nil.
@@ -128,6 +129,9 @@ func (s *Service) build(ctx context.Context, d store.ExportDestination) (sender,
 	case store.ExportKindLogsOTLP:
 		o := &otlpLogSender{url: OTLPLogsURL(d.Endpoint), client: s.client, headers: blob.Headers, static: d.Options.Labels, scope: s.prefix[:len(s.prefix)-1]}
 		return sender{logs: o.send}, nil
+	case store.ExportKindTracesOTLP:
+		t := &otlpTraceSender{url: OTLPTracesURL(d.Endpoint), client: s.client, headers: blob.Headers, static: d.Options.Labels, scope: s.prefix[:len(s.prefix)-1]}
+		return sender{traces: t.send}, nil
 	case store.ExportKindLogsNewRelic, store.ExportKindLogsDatadog, store.ExportKindLogsAxiom, store.ExportKindLogsBetterStack:
 		v := newVendorLogSender(d, s.client, blob.Headers, s.prefix[:len(s.prefix)-1])
 		return sender{logs: v.send}, nil
@@ -202,6 +206,9 @@ func (s *Service) startWorker(parent context.Context, d store.ExportDestination)
 	if isLogKind(d.Kind) && s.d.Logs == nil {
 		return nil, errors.New("log stream is not available on this control plane")
 	}
+	if isTraceKind(d.Kind) && s.d.Spans == nil {
+		return nil, errors.New("span stream is not available on this control plane")
+	}
 	ctx, cancel := context.WithCancel(parent)
 	dv := newDeliverer(s.d.Config)
 	prev, _ := s.d.Store.GetExportStatus(ctx, d.ID)
@@ -219,6 +226,8 @@ func (s *Service) startWorker(parent context.Context, d store.ExportDestination)
 	switch {
 	case snd.logs != nil:
 		s.startLogs(ctx, d, snd, dv, spawn)
+	case snd.traces != nil:
+		s.startTraces(ctx, d, snd, dv, spawn)
 	case snd.audit != nil:
 		spawn(func() { s.runAudit(ctx, d, snd.audit, dv) })
 	case snd.metrics != nil:
@@ -305,6 +314,41 @@ func (s *Service) startLogs(ctx context.Context, d store.ExportDestination, snd 
 			}
 		})
 	}
+	spawn(func() { b.run(ctx) })
+}
+
+// startTraces queues spans by service filter and ships them in batches. It
+// has no disk spool: spans are cheap to lose and a backlog would go stale.
+func (s *Service) startTraces(ctx context.Context, d store.ExportDestination, snd sender, dv *deliverer, spawn func(func())) {
+	q := newQueue[telemetry.Span](s.d.Config.QueueLines)
+	dv.st.depth = q.len
+	apps := map[string]struct{}{}
+	for _, a := range d.Apps {
+		apps[a] = struct{}{}
+	}
+	ch, unsubscribe := s.d.Spans.Subscribe()
+	spawn(func() {
+		defer unsubscribe()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch, ok := <-ch:
+				if !ok {
+					return
+				}
+				for _, sp := range batch {
+					if _, ok := apps[spanService(sp.ResourceID)]; len(apps) > 0 && !ok {
+						continue
+					}
+					if n := q.push(sp); n > 0 {
+						dv.st.dropped.Add(int64(n))
+					}
+				}
+			}
+		}
+	})
+	b := &batcher[telemetry.Span]{q: q, d: dv, send: snd.traces, size: spanSize}
 	spawn(func() { b.run(ctx) })
 }
 
@@ -480,6 +524,12 @@ func (s *Service) Test(ctx context.Context, id string) error {
 		return snd.logs(ctx, []LogRecord{NewLogRecord(telemetry.LogEntry{
 			ResourceID: "service:export-test", Stream: "stdout", Timestamp: now, Message: "export destination test",
 		})})
+	case snd.traces != nil:
+		ns := now.UnixNano()
+		return snd.traces(ctx, []telemetry.Span{{
+			TraceID: "5b8efff798038103d269b633813fc60c", SpanID: "eee19b7ec3c1b174", ResourceID: "service:export-test",
+			Name: "export destination test", Kind: 1, StartNs: ns - int64(time.Millisecond), EndNs: ns, StatusCode: 1,
+		}})
 	case snd.audit != nil:
 		b, err := newAuditBatch([]store.AuditEntry{{
 			ID: "test_" + now.Format("20060102T150405Z"), ActorType: "system", ActorName: "export test", Ability: "root",

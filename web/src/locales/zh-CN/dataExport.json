@@ -24,6 +24,7 @@
     "audit_splunk": "审计日志发送到 Splunk（HEC）",
     "audit_syslog": "审计日志发送到 syslog（RFC 5424）",
     "audit_otlp": "通过 OTLP/HTTP 发送审计日志",
+    "traces_otlp": "通过 OTLP/HTTP 发送链路追踪",
     "metrics_otlp": "通过 OTLP/HTTP 发送指标",
     "metrics_remote_write": "通过 Prometheus remote write 发送指标",
     "logs_newrelic": "发送日志到 New Relic",

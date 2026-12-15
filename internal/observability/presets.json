@@ -3,16 +3,17 @@
     {
       "id": "grafana-cloud",
       "name": "Grafana Cloud",
-      "description": "Send logs and metrics to a Grafana Cloud stack over OTLP/HTTP.",
+      "description": "Send logs, metrics and traces (Tempo) to a Grafana Cloud stack over OTLP/HTTP.",
       "docs_anchor": "grafana-cloud",
       "fields": [
         {"key": "endpoint", "label": "OTLP endpoint", "type": "url", "required": true, "placeholder": "https://otlp-gateway-prod-us-central-0.grafana.net/otlp", "help": "Copy it from the stack's OpenTelemetry page, without a signal path."},
         {"key": "instance_id", "label": "Instance ID", "required": true, "placeholder": "123456", "help": "The numeric instance ID shown next to the OTLP endpoint."},
-        {"key": "token", "label": "API token", "secret": true, "required": true, "help": "A cloud access policy token with the logs:write and metrics:write scopes."}
+        {"key": "token", "label": "API token", "secret": true, "required": true, "help": "A cloud access policy token with the logs:write, metrics:write and traces:write scopes."}
       ],
       "signals": [
         {"signal": "logs", "kind": "logs_otlp", "default": true, "endpoint": "{endpoint}/v1/logs", "headers": {"Authorization": "Basic {basic:instance_id:token}"}},
-        {"signal": "metrics", "kind": "metrics_otlp", "default": true, "endpoint": "{endpoint}/v1/metrics", "headers": {"Authorization": "Basic {basic:instance_id:token}"}}
+        {"signal": "metrics", "kind": "metrics_otlp", "default": true, "endpoint": "{endpoint}/v1/metrics", "headers": {"Authorization": "Basic {basic:instance_id:token}"}},
+        {"signal": "traces", "kind": "traces_otlp", "default": false, "endpoint": "{endpoint}/v1/traces", "headers": {"Authorization": "Basic {basic:instance_id:token}"}}
       ],
       "hints": {
         "401": "The instance ID or token was rejected. Check that the instance ID is the number shown on the OTLP page and the token is current.",
@@ -23,7 +24,7 @@
     {
       "id": "datadog",
       "name": "Datadog",
-      "description": "Send logs to Datadog log intake. Metrics use the OTLP intake, which accepts delta temporality only, and are off by default.",
+      "description": "Send logs to Datadog log intake. Metrics and traces use the OTLP intake, which must be enabled for your organization, and are off by default. Metrics accept delta temporality only.",
       "docs_anchor": "datadog",
       "fields": [
         {"key": "site", "label": "Datadog site", "required": true, "default": "datadoghq.com", "choices": [
@@ -39,7 +40,8 @@
       ],
       "signals": [
         {"signal": "logs", "kind": "logs_datadog", "default": true, "options": {"site": "{site}"}, "api_key": "{api_key}"},
-        {"signal": "metrics", "kind": "metrics_otlp", "default": false, "endpoint": "https://otlp.{site}/v1/metrics", "headers": {"dd-api-key": "{api_key}"}}
+        {"signal": "metrics", "kind": "metrics_otlp", "default": false, "endpoint": "https://otlp.{site}/v1/metrics", "headers": {"dd-api-key": "{api_key}"}},
+        {"signal": "traces", "kind": "traces_otlp", "default": false, "endpoint": "https://otlp.{site}/v1/traces", "headers": {"dd-api-key": "{api_key}"}}
       ],
       "hints": {
         "401": "Datadog rejected the API key. Use an API key, not an application key.",
@@ -95,7 +97,7 @@
     {
       "id": "honeycomb",
       "name": "Honeycomb",
-      "description": "Send logs and metrics to Honeycomb over OTLP/HTTP.",
+      "description": "Send logs, metrics and traces to Honeycomb over OTLP/HTTP.",
       "docs_anchor": "honeycomb",
       "fields": [
         {"key": "region", "label": "Region", "default": "us", "choices": [
@@ -107,7 +109,8 @@
       ],
       "signals": [
         {"signal": "logs", "kind": "logs_otlp", "default": true, "endpoint": "https://{host}/v1/logs", "headers": {"x-honeycomb-team": "{api_key}", "x-honeycomb-dataset": "{dataset}"}},
-        {"signal": "metrics", "kind": "metrics_otlp", "default": true, "endpoint": "https://{host}/v1/metrics", "headers": {"x-honeycomb-team": "{api_key}", "x-honeycomb-dataset": "{dataset}"}}
+        {"signal": "metrics", "kind": "metrics_otlp", "default": true, "endpoint": "https://{host}/v1/metrics", "headers": {"x-honeycomb-team": "{api_key}", "x-honeycomb-dataset": "{dataset}"}},
+        {"signal": "traces", "kind": "traces_otlp", "default": false, "endpoint": "https://{host}/v1/traces", "headers": {"x-honeycomb-team": "{api_key}", "x-honeycomb-dataset": "{dataset}"}}
       ],
       "hints": {
         "401": "Honeycomb rejected the key. Check the key and that the region matches your team.",
@@ -138,7 +141,7 @@
     {
       "id": "otlp-http",
       "name": "Generic OTLP/HTTP",
-      "description": "Send logs and metrics to any collector or backend that accepts OTLP/HTTP.",
+      "description": "Send logs, metrics and traces to any collector or backend that accepts OTLP/HTTP.",
       "docs_anchor": "generic-otlp-http",
       "fields": [
         {"key": "endpoint", "label": "Base endpoint", "type": "url", "required": true, "placeholder": "https://collector.example.com", "help": "The URL before /v1/logs and /v1/metrics."},
@@ -147,7 +150,8 @@
       ],
       "signals": [
         {"signal": "logs", "kind": "logs_otlp", "default": true, "endpoint": "{endpoint}/v1/logs", "headers": {"{header_name}": "{header_value}"}},
-        {"signal": "metrics", "kind": "metrics_otlp", "default": true, "endpoint": "{endpoint}/v1/metrics", "headers": {"{header_name}": "{header_value}"}}
+        {"signal": "metrics", "kind": "metrics_otlp", "default": true, "endpoint": "{endpoint}/v1/metrics", "headers": {"{header_name}": "{header_value}"}},
+        {"signal": "traces", "kind": "traces_otlp", "default": false, "endpoint": "{endpoint}/v1/traces", "headers": {"{header_name}": "{header_value}"}}
       ],
       "hints": {
         "401": "The collector rejected the credentials. Check the header name and value.",
