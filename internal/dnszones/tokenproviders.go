@@ -23,7 +23,7 @@ func NewTokenProvider(name, credential string) (Provider, error) {
 	case ProviderDigitalOcean:
 		return NewDigitalOcean(credential), nil
 	case ProviderHetzner:
-		return NewHetzner(credential), nil
+		return NewHetznerFromCredential(credential), nil
 	case ProviderAzure:
 		return NewAzure(credential)
 	case ProviderPorkbun:
