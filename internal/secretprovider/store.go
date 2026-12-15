@@ -122,6 +122,11 @@ func (s Store) Put(ctx context.Context, cfg Config, token string, grace time.Dur
 			return Config{}, fmt.Errorf("machine identity credential must be %s<clientId>:<clientSecret>", IdentityPrefix)
 		}
 	}
+	if cfg.Type == TypeAWSSM && token != "" {
+		if _, err := ParseAWSCredentials(token); err != nil {
+			return Config{}, err
+		}
+	}
 	existing, found, err := s.Get(ctx, cfg.Name)
 	if err != nil {
 		return Config{}, err
@@ -131,10 +136,10 @@ func (s Store) Put(ctx context.Context, cfg Config, token string, grace time.Dur
 	}
 	cfg.GraceUntil = existing.GraceUntil
 	// A stored token must never be sent to an endpoint or project it was not issued for.
-	moved := found && (existing.BaseURL != cfg.BaseURL || existing.Project != cfg.Project)
+	moved := found && (existing.BaseURL != cfg.BaseURL || existing.Project != cfg.Project || existing.Region != cfg.Region)
 	if moved {
 		if token == "" {
-			return Config{}, fmt.Errorf("a new token is required when base_url or project changes")
+			return Config{}, fmt.Errorf("a new token is required when base_url, project or region changes")
 		}
 		cfg.GraceUntil = time.Time{}
 		if err := s.dropPrevious(ctx, cfg.Name); err != nil {

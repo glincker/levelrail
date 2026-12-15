@@ -1,4 +1,4 @@
-// Package secretprovider reads app secrets live from Doppler, Infisical or 1Password Connect,
+// Package secretprovider reads app secrets live from Doppler, Infisical, 1Password Connect or AWS Secrets Manager,
 // read only, as a sibling of internal/vault. A provider value is never
 // persisted: it is read at container create time, kept only in a short
 // in-memory cache, and registered with the output masker.
@@ -32,9 +32,11 @@ const (
 	TypeDoppler     = "doppler"
 	TypeInfisical   = "infisical"
 	TypeOnePassword = "onepassword"
+	TypeAWSSM       = "aws_secrets_manager"
 	SchemeDoppler   = "doppler://"
 	SchemeInfisical = "infisical://"
 	SchemeOnePass   = "op://"
+	SchemeAWSSM     = "awssm://"
 )
 
 // Errors a caller may match to explain a failed read.
@@ -63,6 +65,7 @@ type Config struct {
 	Environment string    `json:"environment"`
 	Path        string    `json:"path,omitempty"`
 	BaseURL     string    `json:"base_url,omitempty"`
+	Region      string    `json:"region,omitempty"`
 	UpdatedAt   time.Time `json:"updated_at"`
 	GraceUntil  time.Time `json:"grace_until,omitempty"`
 }
@@ -72,18 +75,25 @@ func (c Config) Validate() error {
 	if !namePattern.MatchString(c.Name) {
 		return fmt.Errorf("name must be 1 to 40 lowercase letters, digits or underscores, starting with a letter")
 	}
-	if c.Type != TypeDoppler && c.Type != TypeInfisical && c.Type != TypeOnePassword {
-		return fmt.Errorf("type must be %q, %q or %q", TypeDoppler, TypeInfisical, TypeOnePassword)
+	if c.Type != TypeDoppler && c.Type != TypeInfisical && c.Type != TypeOnePassword && c.Type != TypeAWSSM {
+		return fmt.Errorf("type must be %q, %q, %q or %q", TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM)
+	}
+	if c.Type == TypeAWSSM {
+		if !regionPattern.MatchString(c.Region) {
+			return fmt.Errorf("region is required for %s and must look like us-east-1", TypeAWSSM)
+		}
+	} else if c.Region != "" {
+		return fmt.Errorf("region is only supported for %s", TypeAWSSM)
 	}
 	if c.Type == TypeOnePassword && c.BaseURL == "" {
 		return fmt.Errorf("base_url is required for onepassword (the URL of your Connect server)")
 	}
-	if c.Type != TypeOnePassword && (c.Project == "" || c.Environment == "") {
+	if c.Type != TypeOnePassword && c.Type != TypeAWSSM && (c.Project == "" || c.Environment == "") {
 		return fmt.Errorf("project and environment are required (Doppler project and config, Infisical workspace ID and environment slug)")
 	}
 	if c.BaseURL != "" {
 		if c.Type == TypeDoppler {
-			return fmt.Errorf("base_url is only supported for Infisical and onepassword")
+			return fmt.Errorf("base_url is only supported for Infisical, onepassword and %s", TypeAWSSM)
 		}
 		u, err := url.Parse(c.BaseURL)
 		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil {
@@ -106,10 +116,17 @@ type Ref struct {
 	// Vault and Item are set for op:// references only. Name holds the field.
 	Vault string
 	Item  string
+	// AWS Secrets Manager only: Name holds the secret id or ARN.
+	JSONKey      string
+	VersionStage string
+	VersionID    string
 }
 
 // String renders the reference without any value.
 func (r Ref) String() string {
+	if r.Type == TypeAWSSM {
+		return r.awsString()
+	}
 	if r.Type == TypeOnePassword {
 		if r.Vault == "" {
 			return fmt.Sprintf("%s%s/%s/%s", SchemeOnePass, r.Provider, r.Item, r.Name)
@@ -132,6 +149,8 @@ func ParseRef(v string) (Ref, bool, error) {
 		ref.Type, rest = TypeInfisical, strings.TrimPrefix(v, SchemeInfisical)
 	case strings.HasPrefix(v, SchemeOnePass):
 		return parseOnePassword(strings.TrimPrefix(v, SchemeOnePass))
+	case strings.HasPrefix(v, SchemeAWSSM):
+		return parseAWSSM(strings.TrimPrefix(v, SchemeAWSSM))
 	default:
 		return Ref{}, false, nil
 	}
@@ -213,6 +232,9 @@ func (r *Resolver) endpoint(cfg Config) (*url.URL, bool, error) {
 	raw, selfHosted := cfg.BaseURL, cfg.BaseURL != ""
 	if !selfHosted {
 		raw = defaultBaseURLs[cfg.Type]
+		if cfg.Type == TypeAWSSM {
+			raw = "https://secretsmanager." + cfg.Region + ".amazonaws.com"
+		}
 		if v, ok := r.defaultBase[cfg.Type]; ok {
 			raw = v
 		}
@@ -447,7 +469,7 @@ func isTimeout(err error) bool {
 }
 
 func cacheKey(cfg Config, token string, ref Ref) string {
-	h := sha256.Sum256([]byte(strings.Join([]string{cfg.Type, cfg.BaseURL, cfg.Project, cfg.Environment, cfg.Path, ref.Path, ref.Vault, ref.Item, ref.Name, token}, "\x00")))
+	h := sha256.Sum256([]byte(strings.Join([]string{cfg.Type, cfg.BaseURL, cfg.Project, cfg.Environment, cfg.Path, ref.Path, ref.Vault, ref.Item, ref.Name, cfg.Region, ref.JSONKey, ref.VersionStage, ref.VersionID, token}, "\x00")))
 	return hex.EncodeToString(h[:])
 }
 
@@ -546,6 +568,9 @@ func (r *Resolver) fetchOnePassword(ctx context.Context, cfg Config, token strin
 }
 
 func (r *Resolver) fetch(ctx context.Context, cfg Config, token string, ref Ref, t Tunables) (string, error) {
+	if cfg.Type == TypeAWSSM {
+		return r.fetchAWSSM(ctx, cfg, token, ref, t)
+	}
 	if cfg.Type == TypeOnePassword {
 		return r.fetchOnePassword(ctx, cfg, token, ref, t)
 	}
@@ -610,6 +635,9 @@ func (c Config) Warnings() []string {
 
 // Test checks the token can list secret names in the configured scope, without reading values into the result.
 func (r *Resolver) Test(ctx context.Context, cfg Config, token string, t Tunables) error {
+	if cfg.Type == TypeAWSSM {
+		return r.testAWSSM(ctx, cfg, token, t)
+	}
 	if cfg.Type == TypeOnePassword {
 		return r.get(ctx, cfg, token, "/v1/vaults", nil, t, nil)
 	}

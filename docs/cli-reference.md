@@ -2196,7 +2196,7 @@ levelrail-cli secrets binding-status [flags]
 levelrail-cli secrets rebind [flags]
 ```
 
-`generate-master-key` writes a new master key to a file (mode 0600, never overwrites), locally, without contacting the control plane. `rotate-master-key` re-wraps every stored data encryption key under a new master key in one atomic step, live, then binds any legacy values. `binding-status` counts stored secret values not yet bound to their slot, and `rebind` binds them (safe to rerun). `provider add` with `--client-id` and `--client-secret-file` stores an Infisical machine identity (the secret is read from a file or stdin, never echoed). Read [Master key rotation](/master-key-rotation) before running these in production.
+`generate-master-key` writes a new master key to a file (mode 0600, never overwrites), locally, without contacting the control plane. `rotate-master-key` re-wraps every stored data encryption key under a new master key in one atomic step, live, then binds any legacy values. `binding-status` counts stored secret values not yet bound to their slot, and `rebind` binds them (safe to rerun). `provider add` with `--client-id` and `--client-secret-file` stores an Infisical machine identity (the secret is read from a file or stdin, never echoed). `provider add --type aws_secrets_manager --region REGION --access-key-id ID --secret-access-key-file PATH|-` stores an AWS Secrets Manager key pair the same way. Read [Master key rotation](/master-key-rotation) before running these in production.
 
 ## Migrate
 

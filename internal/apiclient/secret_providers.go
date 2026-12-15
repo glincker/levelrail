@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// SecretProviderResource is one Doppler, Infisical or 1Password connection; the token is never returned.
+// SecretProviderResource is one Doppler, Infisical, 1Password or AWS Secrets Manager connection; the token is never returned.
 type SecretProviderResource struct {
 	Name        string     `json:"name"`
 	Type        string     `json:"type"`
@@ -15,6 +15,7 @@ type SecretProviderResource struct {
 	Environment string     `json:"environment"`
 	Path        string     `json:"path,omitempty"`
 	BaseURL     string     `json:"base_url,omitempty"`
+	Region      string     `json:"region,omitempty"`
 	SelfHosted  bool       `json:"self_hosted"`
 	HasToken    bool       `json:"has_token"`
 	ClientID    string     `json:"client_id,omitempty"`
@@ -30,6 +31,7 @@ type PutSecretProviderRequest struct {
 	Environment string `json:"environment"`
 	Path        string `json:"path,omitempty"`
 	BaseURL     string `json:"base_url,omitempty"`
+	Region      string `json:"region,omitempty"`
 	Token       string `json:"token,omitempty"`
 }
 

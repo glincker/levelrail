@@ -18,6 +18,7 @@ type SecretConnectionConfig struct {
 	Environment string `json:"environment,omitempty"`
 	Path        string `json:"path,omitempty"`
 	BaseURL     string `json:"base_url,omitempty"`
+	Region      string `json:"region,omitempty"`
 }
 
 // SecretConnection is one named secret connection; the credential is never returned.

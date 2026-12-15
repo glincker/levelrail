@@ -16,6 +16,7 @@ An env var can point at a secret in an external Vault instead of holding a value
 | Doppler | Beta | Read only. Service token, one project and config per provider. See [Doppler and Infisical](#doppler-and-infisical). |
 | Infisical | Beta | Read only. Access token, one workspace and environment per provider. Cloud or self-hosted. |
 | 1Password | Beta | Read only, through a 1Password Connect server you run. Connect token, `op://` references. See [1Password Connect](#1password-connect). |
+| AWS Secrets Manager | Beta | Read only. Access key pair, one region per provider, `awssm://` references. See [AWS Secrets Manager](#aws-secrets-manager). |
 
 The Vault Transit engine (Vault or OpenBao) can also wrap the master key. That is a separate feature, set with the `APP_VAULT_*` variables in [Environment variables](/environment-variables). It does not enable app references.
 
@@ -169,6 +170,23 @@ The form is `op://PROVIDER/[VAULT/]ITEM/FIELD`. Without a vault, the provider's 
 `--base-url` is required and its address may be private, because the Connect server is yours. Link-local addresses are always refused and a redirect to another host is refused. The same rules, fail closed behavior and runtime settings as above apply. Each read makes up to three requests (vault, item, item detail) and is cached for the cache time.
 
 Not verified against a real Connect server yet: the tests use a local fake of the Connect API.
+
+## AWS Secrets Manager
+
+AWS Secrets Manager is a read only provider. Levelrail signs the `GetSecretValue` call itself (SigV4) and sends it only to `https://secretsmanager.REGION.amazonaws.com`, through the same address guard as the other providers. Give it an IAM user or role key pair that may call `secretsmanager:GetSecretValue` (and `kms:Decrypt` for custom keys). Add `secretsmanager:ListSecrets` if you want the connection test to pass.
+
+```bash
+levelrail-cli secrets provider add aws --type aws_secrets_manager --region us-east-1 --access-key-id AKIA... --secret-access-key-file -
+levelrail-cli apps secrets set web DB_PASSWORD awssm://aws/prod/db
+levelrail-cli apps secrets set web DB_USER 'awssm://aws/prod/db#username'
+levelrail-cli apps secrets set web OLD_KEY 'awssm://aws/prod/db#password?version_stage=AWSPREVIOUS'
+```
+
+The form is `awssm://PROVIDER/SECRET_ID[#json-key][?version_stage=STAGE|version_id=ID]`. The secret id is a name or a full ARN and may contain slashes. `#json-key` reads one field of a JSON `SecretString`. Binary secrets are refused. A temporary session token can be passed with `--session-token-file`. The key pair is stored encrypted like any provider token and is never returned or logged. The region must look like `us-east-1`. `--base-url` is optional and only for a private endpoint you run, such as a VPC endpoint.
+
+Missing secrets, access denied and KMS decryption failures each fail the read with a short message that names the AWS error and never includes a value. Cache time, timeout, response limit and request rate come from the same runtime settings as the other providers.
+
+Status: Beta. Tested against a local stand-in server only, not yet against a real AWS account.
 
 ## Named connection references
 

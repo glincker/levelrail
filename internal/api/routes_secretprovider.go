@@ -24,6 +24,7 @@ type secretProviderResource struct {
 	Environment string `json:"environment"`
 	Path        string `json:"path,omitempty"`
 	BaseURL     string `json:"base_url,omitempty"`
+	Region      string `json:"region,omitempty"`
 	SelfHosted  bool   `json:"self_hosted"`
 	HasToken    bool   `json:"has_token"`
 	// ClientID is the non-secret Infisical machine identity ID; the client secret is never returned.
@@ -49,6 +50,7 @@ type putSecretProviderRequest struct {
 	Environment string `json:"environment"`
 	Path        string `json:"path,omitempty"`
 	BaseURL     string `json:"base_url,omitempty"`
+	Region      string `json:"region,omitempty"`
 	// Token is write-only; empty keeps the stored one.
 	Token string `json:"token,omitempty"`
 }
@@ -64,7 +66,7 @@ func (rt *Router) secretProviderStore() (secretprovider.Store, bool) {
 func toSecretProviderResource(cfg secretprovider.Config, hasToken bool) secretProviderResource {
 	res := secretProviderResource{
 		Name: cfg.Name, Type: cfg.Type, Project: cfg.Project, Environment: cfg.Environment,
-		Path: cfg.Path, BaseURL: cfg.BaseURL, SelfHosted: cfg.BaseURL != "", HasToken: hasToken, UpdatedAt: cfg.UpdatedAt,
+		Path: cfg.Path, BaseURL: cfg.BaseURL, Region: cfg.Region, SelfHosted: cfg.BaseURL != "", HasToken: hasToken, UpdatedAt: cfg.UpdatedAt,
 		Warnings: cfg.Warnings(),
 	}
 	if !cfg.GraceUntil.IsZero() && time.Now().Before(cfg.GraceUntil) {
@@ -113,7 +115,7 @@ func (rt *Router) handlePutSecretProvider(w http.ResponseWriter, r *http.Request
 	// Validate decides which fields each type needs; project and environment are not required for onepassword.
 	cfg := secretprovider.Config{
 		Name: r.PathValue("name"), Type: req.Type, Project: req.Project,
-		Environment: req.Environment, Path: req.Path, BaseURL: req.BaseURL,
+		Environment: req.Environment, Path: req.Path, BaseURL: req.BaseURL, Region: req.Region,
 	}
 	if err := cfg.Validate(); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())

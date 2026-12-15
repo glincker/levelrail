@@ -56,6 +56,7 @@ type secretConnectionConfig struct {
 	Environment string `json:"environment,omitempty"`
 	Path        string `json:"path,omitempty"`
 	BaseURL     string `json:"base_url,omitempty"`
+	Region      string `json:"region,omitempty"`
 }
 
 // secretConnectionResource never carries a credential; credential_source says only whether one is stored or referenced.
