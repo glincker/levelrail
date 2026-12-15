@@ -54,8 +54,7 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 	var wait bool
 	var waitTimeoutStr string
 	if cfg.knownImagesOnly {
-		fs.BoolVar(&wait, "wait", false, "block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out")
-		fs.StringVar(&waitTimeoutStr, "timeout", "5m", "with --wait, give up and exit 6 after this long")
+		registerRollbackWaitFlags(fs, &wait, &waitTimeoutStr)
 	}
 	if cfg.knownImagesOnly {
 		fs.StringVar(&releaseID, "release", "", "roll back to this release id of the app, from \"releases list\" (needs release bindings enabled on the server)")

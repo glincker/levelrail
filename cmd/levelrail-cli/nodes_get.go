@@ -91,7 +91,7 @@ func runNodesWait(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	timeoutFlag := fs.String("timeout", "5m", "give up and exit 6 after this long")
 	pollFlag := fs.Duration("poll-interval", opWaitPollInterval, "how often to check the node")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes wait <id|name> --for online [--timeout 5m] [--json]\n\nBlocks until the node reports online. Exit 0 online, 5 failed, 6 timed out.\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes wait <id|name> --for online [--timeout 5m] [--poll-interval 2s] [--json]\n\nBlocks until the node reports online. Exit 0 online, 5 failed, 6 timed out.\n", prog)
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {

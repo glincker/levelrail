@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"strings"
@@ -190,6 +191,12 @@ func imageRepoOf(ref string) string {
 	return ref
 }
 
+// registerRollbackWaitFlags adds --wait and --timeout, which only rollback takes; appsRollbackUsage documents them.
+func registerRollbackWaitFlags(fs *flag.FlagSet, wait *bool, timeout *string) {
+	fs.BoolVar(wait, "wait", false, "block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out")
+	fs.StringVar(timeout, "timeout", "5m", "with --wait, give up and exit 6 after this long")
+}
+
 func appsRollbackUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps rollback <name> [--image IMAGE] [--to DEPLOY_ID] [flags]
@@ -213,6 +220,8 @@ If the app is tagged with a protected environment, this fails unless
 Flags:
   --image string          older, already-built image reference to roll back to (default: the previous successful deploy)
   --confirm                  confirm rolling back into a protected environment, skipping the interactive prompt
+  --wait                  block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out
+  --timeout duration      with --wait, give up and exit 6 after this long (default 5m)
   --yes, -y                  same as --confirm
   --release string           roll back to this release id of the app, from "releases list" (server needs APP_RELEASE_BINDINGS=on)
   --with-data                restore the pre-deploy database snapshot into new databases, swap the app's links and roll back the code (--deploy ID picks the deploy to undo)
