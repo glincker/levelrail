@@ -48,6 +48,11 @@ Create the database, connect it with one command, and confirm the connection str
 Schedule backups to S3, R2, or any S3-compatible bucket, verify them, and restore over the original or into a new copy.
 
 </Card>
+<Card title="Back up to Cloudflare R2 with one command" href="/tutorials/back-up-to-cloudflare-r2">
+
+Create an R2 bucket and a bucket scoped backup target from the Cloudflare hub, then run a first backup.
+
+</Card>
 </CardGroup>
 
 ## Self-host an app
@@ -95,6 +100,16 @@ Connect an ntfy topic as a channel, alert when an app restarts in a loop, and ch
 <Card title="Get a certificate behind CGNAT with DNS-01" href="/tutorials/dns-01-behind-cgnat">
 
 Issue trusted certificates for a home server with no inbound port, using DNS-01 and dynamic DNS, and learn what is still needed for public access.
+
+</Card>
+<Card title="Put an app behind Cloudflare Tunnel and Access" href="/tutorials/cloudflare-protect-an-app">
+
+Plan, apply and roll back a tunnel plus a sign-in requirement for one app.
+
+</Card>
+<Card title="Export and import DNS records with the Cloudflare hub" href="/tutorials/import-dns-records-from-cloudflare">
+
+Export a zone, preview an import with a dry run, and change records safely.
 
 </Card>
 </CardGroup>
