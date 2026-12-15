@@ -63,6 +63,11 @@ Dry run a snapshot against the live instance, restore it into a scratch director
 Back up an app volume, destroy it, restore it and compare a marker file, with the measured time of each step.
 
 </Card>
+<Card title="Survive a node loss" href="/tutorials/survive-a-node-loss">
+
+Join a worker, stop it on purpose, read the failure plan and timeline, then bring it back, with measured timings.
+
+</Card>
 </CardGroup>
 
 ## Self-host an app

@@ -159,6 +159,7 @@
               "tutorials/back-up-to-cloudflare-r2",
               "tutorials/rehearse-a-control-plane-restore",
               "tutorials/recover-an-app-after-losing-its-volume",
+              "tutorials/survive-a-node-loss",
               "multi-node-quickstart",
               "tutorials/self-host-vaultwarden",
               "troubleshooting",
