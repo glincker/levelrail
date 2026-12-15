@@ -61,5 +61,19 @@
     "duration": "La durée doit être d'au moins 1 minute.",
     "environment": "Saisissez le nom de l'environnement.",
     "apps": "Listez au moins une app."
-  }
+  },
+  "defaultName": "Gel des déploiements",
+  "formLabel": "Gel des déploiements",
+  "window": "Fenêtre du gel",
+  "presets": {
+    "tomorrow": "Jusqu'à demain 09:00",
+    "weekend": "Ce week-end (ven 18:00 à lun 09:00)",
+    "next24": "Prochaines 24 heures",
+    "custom": "Personnalisé"
+  },
+  "presetEnds": "Jusqu'au {{end}}",
+  "presetCustomHint": "Choisissez votre début et votre fin",
+  "resolved": "Bloque les déploiements du {{start}} au {{end}} ({{zone}}).",
+  "reasonPlaceholder": "Par exemple : semaine de release, les déploiements reprennent après le lancement",
+  "advanced": "Plus d'options"
 }

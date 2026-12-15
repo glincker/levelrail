@@ -101,7 +101,15 @@
     },
     "failedFallback": "Das Verschieben ist auf halbem Weg fehlgeschlagen. Prüfen Sie die Schritte oben auf die fehlgeschlagene Phase.",
     "rolledBackHint": "{{name}} liegt weiterhin auf seinem ursprünglichen Node. Beheben Sie den obigen Fehler und versuchen Sie das Verschieben dann erneut.",
-    "failedHint": "Das Verschieben stoppte in der als fehlgeschlagen markierten Phase. Beheben Sie die Ursache und starten Sie das Verschieben dann erneut."
+    "failedHint": "Das Verschieben stoppte in der als fehlgeschlagen markierten Phase. Beheben Sie die Ursache und starten Sie das Verschieben dann erneut.",
+    "recommended": "Empfohlen",
+    "reasonFewest": "Wenigste Workloads ({{count}}), online und nimmt Arbeit an",
+    "reasonReady": "Online und nimmt Workloads an",
+    "others": "Andere Nodes",
+    "workloads": "{{count}} Workloads",
+    "noReady": "Aktuell ist kein anderer Node online und planbar. Bringen Sie einen Node online oder heben Sie die Sperre auf und versuchen Sie es erneut.",
+    "advanced": "Weitere Optionen",
+    "cardsLabel": "Ziel-Node"
   },
   "phase": {
     "preflight": "Vorabprüfungen",

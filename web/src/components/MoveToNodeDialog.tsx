@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import {
   ArrowLeftRightGlassIcon,
   TriangleAlertGlassIcon,
@@ -26,12 +27,29 @@ import { toast } from '@/components/ui/toast'
 import { useNodeListOptional } from '../queries/nodes'
 import { useNodeMove, useStartNodeMove } from '../queries/nodeMoves'
 import type { NodeResource } from '../types/nodeDetail'
+import { PresetCards } from './schedule/PresetCards'
+import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { MoveStatusBadge, NodeMoveSteps } from './nodes/NodeMoveSteps'
 
 // Empty string is not a valid Select item value in Base UI.
 const AUTOMATIC_VALUE = '__auto__'
 
 type MoveToNodeKind = 'app' | 'database'
+
+function isEligible(n: NodeResource): boolean {
+  return n.schedulable && n.status === 'online'
+}
+
+// Fewest placed workloads wins; without counts the first ready node does.
+function pickRecommended(targets: NodeResource[]): NodeResource | undefined {
+  const ready = targets.filter(isEligible)
+  return ready.reduce<NodeResource | undefined>((best, n) => {
+    if (!best) return n
+    return (n.resource_count ?? Infinity) < (best.resource_count ?? Infinity)
+      ? n
+      : best
+  }, undefined)
+}
 
 function effectiveCurrentNode(
   nodes: NodeResource[],
@@ -58,8 +76,10 @@ export function MoveToNodeDialog({
   volumeNames?: string[]
 }) {
   const { t } = useTranslation('nodes')
+  const tx = useUntypedNamespaceT('nodes')
   const [open, setOpen] = useState(false)
-  const [targetNodeId, setTargetNodeId] = useState(AUTOMATIC_VALUE)
+  const [chosenNodeId, setChosenNodeId] = useState<string | null>(null)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
   const [moveId, setMoveId] = useState<string | null>(null)
   const start = useStartNodeMove(kind, name)
   const move = useNodeMove(moveId)
@@ -69,6 +89,9 @@ export function MoveToNodeDialog({
   const nodes = nodeList.data ?? []
   const currentId = effectiveCurrentNode(nodes, currentNodeId)
   const targets = nodes.filter((n) => n.id !== currentId)
+
+  const recommended = pickRecommended(targets)
+  const targetNodeId = chosenNodeId ?? recommended?.id ?? AUTOMATIC_VALUE
 
   const status = move.data?.status
   const running =
@@ -86,7 +109,8 @@ export function MoveToNodeDialog({
     if (!next) {
       start.reset()
       setMoveId(null)
-      setTargetNodeId(AUTOMATIC_VALUE)
+      setChosenNodeId(null)
+      setAdvancedOpen(false)
     }
   }
 
@@ -114,6 +138,24 @@ export function MoveToNodeDialog({
       : (targets.find((n) => n.id === targetNodeId)?.name ?? targetNodeId)
 
   const noTargets = nodeList.isSuccess && targets.length === 0
+  const noReady = nodeList.isSuccess && targets.length > 0 && !recommended
+  const cards = [
+    ...(recommended ? [recommended] : []),
+    ...targets.filter((n) => isEligible(n) && n.id !== recommended?.id),
+  ].map((n) => ({
+    id: n.id,
+    label: n.name,
+    caption:
+      n.id === recommended?.id
+        ? `${tx('move.recommended')}: ${
+            n.resource_count === undefined
+              ? tx('move.reasonReady')
+              : tx('move.reasonFewest', { count: n.resource_count })
+          }`
+        : n.resource_count === undefined
+          ? tx('move.reasonReady')
+          : tx('move.workloads', { count: n.resource_count }),
+  }))
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -140,40 +182,69 @@ export function MoveToNodeDialog({
                 {t('move.noTargets')}
               </p>
             ) : (
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="move-target-node"
-                  className="text-sm font-medium text-foreground"
-                >
-                  {t('move.targetLabel')}
-                </label>
-                <Select
-                  value={targetNodeId}
-                  onValueChange={(value) => {
-                    if (value) {
-                      setTargetNodeId(value)
-                    }
-                  }}
-                >
-                  <SelectTrigger id="move-target-node" className="w-full">
-                    <SelectValue>{selectedLabel}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={AUTOMATIC_VALUE}>
+              <RecommendFirstShell
+                bare
+                label={t('move.targetLabel')}
+                advancedOpen={advancedOpen}
+                onAdvancedChange={setAdvancedOpen}
+                advancedLabel={tx('move.advanced')}
+                onSubmit={() => undefined}
+                recommended={
+                  noReady ? (
+                    <p role="status" className="text-sm text-muted-foreground">
+                      {tx('move.noReady')}
+                    </p>
+                  ) : cards.length > 0 ? (
+                    <PresetCards
+                      ariaLabel={tx('move.cardsLabel')}
+                      cards={cards}
+                      value={targetNodeId}
+                      onChange={setChosenNodeId}
+                      className="sm:grid-cols-2 lg:grid-cols-2"
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
                       {t('move.automatic')}
-                    </SelectItem>
-                    {targets.map((n) => (
-                      <SelectItem
-                        key={n.id}
-                        value={n.id}
-                        disabled={!n.schedulable || n.status === 'offline'}
-                      >
-                        {optionLabel(n)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                    </p>
+                  )
+                }
+                advanced={
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="move-target-node"
+                      className="text-sm font-medium text-foreground"
+                    >
+                      {t('move.targetLabel')}
+                    </label>
+                    <Select
+                      value={targetNodeId}
+                      onValueChange={(value) => {
+                        if (value) {
+                          setChosenNodeId(value)
+                        }
+                      }}
+                    >
+                      <SelectTrigger id="move-target-node" className="w-full">
+                        <SelectValue>{selectedLabel}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={AUTOMATIC_VALUE}>
+                          {t('move.automatic')}
+                        </SelectItem>
+                        {targets.map((n) => (
+                          <SelectItem
+                            key={n.id}
+                            value={n.id}
+                            disabled={!isEligible(n)}
+                          >
+                            {optionLabel(n)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                }
+              />
             )}
 
             {volumeNames.length > 0 ? (
@@ -266,7 +337,7 @@ export function MoveToNodeDialog({
               {moveId === null ? (
                 <Button
                   type="button"
-                  disabled={start.isPending || noTargets}
+                  disabled={start.isPending || noTargets || noReady}
                   onClick={handleMove}
                 >
                   {start.isPending ? t('move.starting') : t('move.start')}
