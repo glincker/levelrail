@@ -3,6 +3,10 @@
 
 /** Extra match words per item key, ranked below the label. */
 export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
+  'page-action-view-canvas':
+    'canvas view mode graph topology diagram visual switch layout',
+  'page-action-view-dashboard':
+    'dashboard view mode list cards switch layout default',
   'nav-databases':
     'db database postgres postgresql mysql mariadb redis mongo sql data',
   'action-create-database': 'db database postgres mysql redis new provision',

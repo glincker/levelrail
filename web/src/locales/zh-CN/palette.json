@@ -122,6 +122,8 @@
       "action-create-app": "从这里开始：通过仓库或镜像创建你的第一个应用。",
       "action-import": "把现有应用从其他平台迁过来。",
       "action-templates": "选择一个现成的服务，几下点击即可部署。",
+      "page-action-view-canvas": "以画布显示此页面。你的选择会被记住。",
+      "page-action-view-dashboard": "以仪表板显示此页面。你的选择会被记住。",
       "nav-deployments": "查看最近发布了什么，以及现在运行着什么。",
       "action-apps": "查看你的应用的状态、日志和快捷操作。",
       "nav-backups": "确保你的数据可以被恢复。"
@@ -343,6 +345,7 @@
     "search": "Focus the search field on this page",
     "close": "Close a dialog, or leave the search field",
     "show": "Show this sheet",
+    "viewMode": "在仪表板视图和画布视图之间切换",
     "moveRows": "Move through list rows",
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
@@ -352,6 +355,10 @@
       "lists": "Lists",
       "deployments": "Deployments page"
     }
+  },
+  "viewMode": {
+    "canvas": "以画布模式查看",
+    "dashboard": "以仪表板模式查看"
   },
   "pageActions": {
     "restart": "Restart {{name}}",

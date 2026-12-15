@@ -122,6 +122,8 @@
       "action-create-app": "Начните отсюда: создайте первое приложение из репозитория или образа.",
       "action-import": "Перенесите существующие приложения с другой платформы.",
       "action-templates": "Выберите готовый сервис и разверните его в несколько кликов.",
+      "page-action-view-canvas": "Показывает страницу в виде холста. Выбор запоминается.",
+      "page-action-view-dashboard": "Показывает страницу в виде панели. Выбор запоминается.",
       "nav-deployments": "Посмотрите, что недавно выпускалось и что работает сейчас.",
       "action-apps": "Проверьте статус, логи и быстрые действия ваших приложений.",
       "nav-backups": "Убедитесь, что ваши данные можно восстановить."
@@ -346,6 +348,7 @@
     "search": "Focus the search field on this page",
     "close": "Close a dialog, or leave the search field",
     "show": "Show this sheet",
+    "viewMode": "Переключить вид: панель или холст",
     "moveRows": "Move through list rows",
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
@@ -355,6 +358,10 @@
       "lists": "Lists",
       "deployments": "Deployments page"
     }
+  },
+  "viewMode": {
+    "canvas": "Показать в режиме холста",
+    "dashboard": "Показать в режиме панели"
   },
   "pageActions": {
     "restart": "Restart {{name}}",

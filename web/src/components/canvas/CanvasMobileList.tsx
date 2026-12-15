@@ -29,7 +29,7 @@ export function CanvasMobileList({
   onDisconnect,
 }: {
   graph: ProjectTopologyGraph
-  onDisconnect: (app: string, database: string) => void
+  onDisconnect?: (app: string, database: string) => void
 }) {
   const { t } = useTranslation('infraCanvas')
   const databases = useDatabases()
@@ -78,7 +78,7 @@ function Row({
   nodes: ReadonlyMap<string, ProjectTopologyNode>
   graph: ProjectTopologyGraph
   brand: ReturnType<typeof brandOfNode>
-  onDisconnect: (app: string, database: string) => void
+  onDisconnect?: (app: string, database: string) => void
 }) {
   const { t } = useTranslation(['infraCanvas', 'canvas'])
   const bodyId = useId()
@@ -138,7 +138,9 @@ function Row({
                 const other = nodes.get(r.id)
                 if (!other) return null
                 const removable =
-                  r.kind === 'database_binding' && node.kind === 'app'
+                  r.kind === 'database_binding' &&
+                  node.kind === 'app' &&
+                  onDisconnect !== undefined
                 return (
                   <li
                     key={`${r.id}:${r.kind}:${r.outgoing}`}
@@ -160,7 +162,7 @@ function Row({
                           app: node.label,
                           database: other.label,
                         })}
-                        onClick={() => onDisconnect(node.label, other.label)}
+                        onClick={() => onDisconnect?.(node.label, other.label)}
                       >
                         <XGlassIcon size="1.4em" aria-hidden="true" />
                       </Button>

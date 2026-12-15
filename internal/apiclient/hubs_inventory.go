@@ -50,6 +50,7 @@ type HubInventoryQuery struct {
 
 // ListHubInventory calls GET /api/v1/hubs/inventory.
 func (c *Client) ListHubInventory(ctx context.Context, f HubInventoryQuery) (HubInventoryPage, error) {
+	// ref: 3bba44111d33
 	q := url.Values{}
 	for k, v := range map[string]string{"hub": f.Hub, "kind": f.Kind, "region": f.Region, "q": f.Q} {
 		if v != "" {

@@ -13,6 +13,7 @@ import (
 
 // runHubInventory prints what runs where across every connected hub, read-only.
 func runHubInventory(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 65805c2d9192
 	var f apiclient.HubInventoryQuery
 	cmd := apiCmd{label: "hub inventory", usage: hubUsage,
 		setup: func(fs *flag.FlagSet) {

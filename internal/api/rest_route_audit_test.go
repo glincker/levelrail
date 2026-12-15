@@ -293,6 +293,8 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"DELETE /api/v1/me/preferences/ui-mode",
 		"PUT /api/v1/me/preferences/layout",
 		"DELETE /api/v1/me/preferences/layout",
+		"PUT /api/v1/me/preferences/view-mode",
+		"DELETE /api/v1/me/preferences/view-mode",
 		"PUT /api/v1/me/preferences/template-favorites",
 		"DELETE /api/v1/teams/{id}/members/me",
 	},
@@ -429,6 +431,8 @@ var restHandlerAuditedAccountRoutes = map[string]string{
 	"PUT /api/v1/me/preferences/template-favorites": "recordAccountAction in me_template_favorites.go",
 	"PUT /api/v1/me/preferences/layout":             "recordAccountAction in me_layout.go",
 	"DELETE /api/v1/me/preferences/layout":          "recordAccountAction in me_layout.go",
+	"PUT /api/v1/me/preferences/view-mode":          "recordAccountAction in me_view_mode.go",
+	"DELETE /api/v1/me/preferences/view-mode":       "recordAccountAction in me_view_mode.go",
 }
 
 // assertAccountEventGroupCovered makes a deleted accountEventRoutes entry fail instead of silently losing its audit row.

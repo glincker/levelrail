@@ -1,4 +1,9 @@
 {
+  "viewSwitch": {
+    "label": "视图",
+    "dashboard": "仪表板",
+    "canvas": "画布"
+  },
   "title": "{{name}}：画布",
   "description": "添加应用和数据库，并把它们连接起来。每项更改都是草稿，在保存之前，你会以计划的形式审阅。",
   "beta": "Beta",

@@ -64,6 +64,7 @@ type InventoryFilter struct {
 
 // Match reports whether the row passes the filter.
 func (f InventoryFilter) Match(r InventoryRow) bool {
+	// ref: 86783f90d7f2
 	if f.Hub != "" && r.Hub != f.Hub || f.Kind != "" && r.Kind != f.Kind {
 		return false
 	}

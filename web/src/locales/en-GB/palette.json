@@ -15,6 +15,7 @@
     "search": "Focus the search field on this page",
     "close": "Close a dialog, or leave the search field",
     "show": "Show this sheet",
+    "viewMode": "Switch between dashboard and canvas view",
     "moveRows": "Move through list rows",
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
@@ -29,6 +30,10 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "Needs attention"
+  },
+  "viewMode": {
+    "canvas": "See in canvas mode",
+    "dashboard": "See in dashboard mode"
   },
   "pageActions": {
     "restart": "Restart {{name}}",

@@ -1,4 +1,9 @@
 {
+  "viewSwitch": {
+    "label": "Visualização",
+    "dashboard": "Painel",
+    "canvas": "Canvas"
+  },
   "title": "{{name}}: Canvas",
   "description": "Adicione apps e bancos de dados e conecte-os entre si. Toda alteração é um rascunho que você revisa como um plano antes de qualquer coisa ser salva.",
   "beta": "Beta",

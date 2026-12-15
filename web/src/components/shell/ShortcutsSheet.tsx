@@ -66,6 +66,7 @@ export function ShortcutsSheet({ open, onOpenChange }: ShortcutsSheetProps) {
     { keys: ['/'], label: t('shortcutsSheet.search') },
     { keys: ['Esc'], label: t('shortcutsSheet.close') },
     { keys: ['?'], label: t('shortcutsSheet.show') },
+    { keys: ['v'], label: t('shortcutsSheet.viewMode') },
   ]
   const listRows: Row[] = [
     { keys: ['j', 'k'], label: t('shortcutsSheet.moveRows') },

@@ -1,4 +1,9 @@
 {
+  "viewSwitch": {
+    "label": "Vue",
+    "dashboard": "Tableau de bord",
+    "canvas": "Canvas"
+  },
   "title": "{{name}} : Canevas",
   "description": "Ajoutez des apps et des bases de données et reliez-les entre elles. Chaque changement est un brouillon que vous examinez sous forme de plan avant que quoi que ce soit ne soit enregistré.",
   "beta": "Bêta",

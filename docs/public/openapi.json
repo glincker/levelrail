@@ -174160,6 +174160,166 @@
         ]
       }
     },
+    "/api/v1/me/preferences/view-mode": {
+      "delete": {
+        "description": "Drops both saved modes so the dashboard applies.\n\nNo authentication required.",
+        "operationId": "handleDeleteMeViewMode",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Drops both saved modes so the dashboard applies.",
+        "tags": [
+          "Other"
+        ]
+      },
+      "get": {
+        "description": "Returns the caller's own saved view mode per surface.\n\nNo authentication required.",
+        "operationId": "handleGetMeViewMode",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Returns the caller's own saved view mode per surface.",
+        "tags": [
+          "Other"
+        ]
+      },
+      "put": {
+        "description": "Saves {\"surface\":\"project|infra\",\"mode\":\"dashboard|canvas\"}, keeping the other surface.\n\nNo authentication required.",
+        "operationId": "handlePutMeViewMode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Saves {\"surface\":\"project|infra\",\"mode\":\"dashboard|canvas\"}, keeping the other surface.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
     "/api/v1/me/quickstart": {
       "get": {
         "description": "Returns the caller's first-deploy checklist, derived from live state.\n\nNo authentication required.",

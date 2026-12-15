@@ -77,3 +77,5 @@ Proposed, not in force. A flag leaves this list when its row is met and the evid
 [Cloudflare Tunnel](/cloudflare-tunnel) no longer has a switch here. `cloudflare-tunnel` in `APP_EXPERIMENTAL` is ignored.
 
 Set the variable on the control plane with `sudo systemctl edit levelrail` (`[Service]`, then `Environment=APP_EXPERIMENTAL=...`) and restart.
+
+The `canvas` switch is labelled **Canvas view available**: it shows the Dashboard | Canvas switch, see [Canvas and dashboard views](/canvas-and-dashboard-views).

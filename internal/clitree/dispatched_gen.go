@@ -1137,6 +1137,7 @@ var DispatchedVerbs = []string{
 	"version",
 	"version-skew",
 	"versions",
+	"view-mode",
 	"views",
 	"visitors",
 	"vitals",

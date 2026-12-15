@@ -54,6 +54,7 @@ type hubInventoryCache struct {
 var hubInventoryCaches sync.Map
 
 func (rt *Router) hubInventoryCache() *hubInventoryCache {
+	// ref: 7e9b8ce813d6
 	v, _ := hubInventoryCaches.LoadOrStore(rt, &hubInventoryCache{m: map[string]hubInventoryEntry{}})
 	return v.(*hubInventoryCache)
 }

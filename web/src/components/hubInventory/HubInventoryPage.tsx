@@ -329,3 +329,5 @@ export function HubInventoryPage() {
     </PageTemplate>
   )
 }
+
+// ref: 8ac371b09773

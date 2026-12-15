@@ -1,4 +1,9 @@
 {
+  "viewSwitch": {
+    "label": "View",
+    "dashboard": "Dashboard",
+    "canvas": "Canvas"
+  },
   "title": "{{name}}: Canvas",
   "description": "Add apps and databases and wire them together. Every change is a draft you review as a plan before anything is saved.",
   "beta": "Beta",

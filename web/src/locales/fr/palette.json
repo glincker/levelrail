@@ -122,6 +122,8 @@
       "action-create-app": "Commencez ici : créez votre première app à partir d'un dépôt ou d'une image.",
       "action-import": "Importez des apps existantes depuis une autre plateforme.",
       "action-templates": "Choisissez un service prêt à l'emploi et déployez-le en quelques clics.",
+      "page-action-view-canvas": "Affiche cette page en canvas. Votre choix est mémorisé.",
+      "page-action-view-dashboard": "Affiche cette page en tableau de bord. Votre choix est mémorisé.",
       "nav-deployments": "Voyez ce qui a été livré récemment et ce qui s'exécute maintenant.",
       "action-apps": "Consultez le statut, les logs et les actions rapides de vos apps.",
       "nav-backups": "Assurez-vous que vos données peuvent être restaurées."
@@ -345,6 +347,7 @@
     "search": "Focus the search field on this page",
     "close": "Close a dialog, or leave the search field",
     "show": "Show this sheet",
+    "viewMode": "Basculer entre la vue tableau de bord et la vue canvas",
     "moveRows": "Move through list rows",
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
@@ -354,6 +357,10 @@
       "lists": "Lists",
       "deployments": "Deployments page"
     }
+  },
+  "viewMode": {
+    "canvas": "Voir en mode canvas",
+    "dashboard": "Voir en mode tableau de bord"
   },
   "pageActions": {
     "restart": "Restart {{name}}",

@@ -10,6 +10,8 @@ import { toast } from '@/components/ui/toast'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { cn } from '@/lib/utils'
 import { Breadcrumbs } from '../Breadcrumbs'
+import { ViewModeSwitch } from '../viewMode/ViewModeSwitch'
+import { ProjectViewActions } from '../viewMode/ProjectViewActions'
 import { InfraCanvas, PALETTE_MIME } from '../topology/InfraCanvas'
 import { useIsMobile } from '@/hooks/use-mobile'
 import type { CanvasPositions, Point } from '../../lib/infraCanvasLayout'
@@ -107,6 +109,15 @@ export function CanvasPage({ projectId }: { projectId: string }) {
       description={t('description')}
       icon={<LayoutGridGlassIcon size="1.4em" />}
       status={<Badge variant="info">{t('beta')}</Badge>}
+      actions={
+        <>
+          <ViewModeSwitch surface="project" />
+          <ProjectViewActions
+            projectId={projectId}
+            projectName={project.name}
+          />
+        </>
+      }
       width="full"
       aside={
         <CanvasDraftPanel

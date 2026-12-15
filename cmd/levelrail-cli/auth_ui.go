@@ -18,6 +18,9 @@ func authUIUsage(prog string) string {
   %[1]s auth ui layout get [flags]            show your saved sidebar, pins and cards
   %[1]s auth ui layout set --file <f|-> [flags]  save a layout JSON document
   %[1]s auth ui layout reset [flags]          back to the mode's layout
+  %[1]s auth ui view-mode get [flags]         show your saved dashboard or canvas view per surface
+  %[1]s auth ui view-mode set <project|infra> <dashboard|canvas> [flags]
+  %[1]s auth ui view-mode reset [flags]       back to the dashboard view
 
 Takes --token, --api-url, --profile, --json, --output and --query like other commands.
 `, prog)
@@ -31,7 +34,7 @@ func runAuthUI(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	var what, verb string
 	if len(args) > 1 {
 		switch args[0] {
-		case "mode", "layout":
+		case "mode", "layout", "view-mode":
 			what = args[0]
 		}
 		switch args[1] {
@@ -51,7 +54,7 @@ func runAuthUI(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if !ok {
 		return exitCode
 	}
-	var mode string
+	var mode, surface string
 	var doc json.RawMessage
 	if verb == "set" && what == "mode" {
 		if len(fs.Args()) != 1 {
@@ -59,6 +62,13 @@ func runAuthUI(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return exitUsage
 		}
 		mode = fs.Args()[0]
+	}
+	if verb == "set" && what == "view-mode" {
+		if len(fs.Args()) != 2 {
+			_, _ = fmt.Fprintf(stderr, "%s: %s needs a surface (project or infra) and a mode (dashboard or canvas)\n", prog, name)
+			return exitUsage
+		}
+		surface, mode = fs.Args()[0], fs.Args()[1]
 	}
 	if verb == "set" && what == "layout" {
 		raw, err := readAppearanceInput(*file, stdin)
@@ -86,6 +96,19 @@ func runAuthUI(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		if r.Mode != nil {
 			text = *r.Mode
 		}
+	} else if what == "view-mode" {
+		call := client.GetMeViewMode
+		switch verb {
+		case "set":
+			call = func(ctx context.Context) (apiclient.MeViewMode, error) {
+				return client.SetMeViewMode(ctx, surface, mode)
+			}
+		case "reset":
+			call = client.ResetMeViewMode
+		}
+		r, e := call(ctx)
+		out, err = r, e
+		text = "project: " + orDefaultView(r.Project) + "\ninfra: " + orDefaultView(r.Infra)
 	} else {
 		call := client.GetMeLayout
 		switch verb {
@@ -104,4 +127,11 @@ func runAuthUI(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", name, err))
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, out, func() { _, _ = fmt.Fprintln(stdout, text) })
+}
+
+func orDefaultView(m string) string {
+	if m == "" {
+		return "dashboard (default)"
+	}
+	return m
 }

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3034 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3037 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2177,6 +2177,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handleDeleteMeUIMode", Description: ""},
 	{Method: "GET", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handleGetMeUIMode", Description: ""},
 	{Method: "PUT", Path: "/api/v1/me/preferences/ui-mode", Ability: "Public", Group: "Other", Handler: "handlePutMeUIMode", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/me/preferences/view-mode", Ability: "Public", Group: "Other", Handler: "handleDeleteMeViewMode", Description: "Drops both saved modes so the dashboard applies."},
+	{Method: "GET", Path: "/api/v1/me/preferences/view-mode", Ability: "Public", Group: "Other", Handler: "handleGetMeViewMode", Description: "Returns the caller's own saved view mode per surface."},
+	{Method: "PUT", Path: "/api/v1/me/preferences/view-mode", Ability: "Public", Group: "Other", Handler: "handlePutMeViewMode", Description: "Saves {\"surface\":\"project|infra\",\"mode\":\"dashboard|canvas\"}, keeping the other surface."},
 	{Method: "GET", Path: "/api/v1/me/quickstart", Ability: "Public", Group: "Other", Handler: "handleGetMeQuickstart", Description: "Returns the caller's first-deploy checklist, derived from live state."},
 	{Method: "POST", Path: "/api/v1/me/quickstart/dismiss", Ability: "Public", Group: "Other", Handler: "handleDismissMeQuickstart", Description: "Hides the quickstart for the caller."},
 	{Method: "POST", Path: "/api/v1/me/quickstart/reset", Ability: "Public", Group: "Other", Handler: "handleResetMeQuickstart", Description: "Clears the caller's skips and dismissal."},

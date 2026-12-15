@@ -28,7 +28,7 @@ Usage:
   levelrail-cli auth code-login [flags]      show or change the auth.code_login setting
   levelrail-cli auth activity [flags]        show your own account activity feed
   levelrail-cli auth preferences get|set     your timezone, language, theme, landing page and avatar
-  levelrail-cli auth ui mode|layout <verb>   your usage mode and saved layout
+  levelrail-cli auth ui mode|layout|view-mode <verb>   your usage mode, saved layout and view
   levelrail-cli auth export [flags]          download a zip of your own account data
   levelrail-cli auth unlink <provider>       remove a linked sign-in provider
   levelrail-cli auth email-change request|confirm  change your account email
@@ -223,7 +223,7 @@ Mint an approver while signed in with your password, or use the dashboard:
 
 ## levelrail-cli auth ui
 
-Subcommands: layout, mode
+Subcommands: layout, mode, view-mode
 
 ```
 Usage:
@@ -233,6 +233,9 @@ Usage:
   levelrail-cli auth ui layout get [flags]            show your saved sidebar, pins and cards
   levelrail-cli auth ui layout set --file <f|-> [flags]  save a layout JSON document
   levelrail-cli auth ui layout reset [flags]          back to the mode's layout
+  levelrail-cli auth ui view-mode get [flags]         show your saved dashboard or canvas view per surface
+  levelrail-cli auth ui view-mode set <project|infra> <dashboard|canvas> [flags]
+  levelrail-cli auth ui view-mode reset [flags]       back to the dashboard view
 
 Takes --token, --api-url, --profile, --json, --output and --query like other commands.
 ```
@@ -249,6 +252,9 @@ Usage:
   levelrail-cli auth ui layout get [flags]            show your saved sidebar, pins and cards
   levelrail-cli auth ui layout set --file <f|-> [flags]  save a layout JSON document
   levelrail-cli auth ui layout reset [flags]          back to the mode's layout
+  levelrail-cli auth ui view-mode get [flags]         show your saved dashboard or canvas view per surface
+  levelrail-cli auth ui view-mode set <project|infra> <dashboard|canvas> [flags]
+  levelrail-cli auth ui view-mode reset [flags]       back to the dashboard view
 
 Takes --token, --api-url, --profile, --json, --output and --query like other commands.
 ```
@@ -265,6 +271,28 @@ Usage:
   levelrail-cli auth ui layout get [flags]            show your saved sidebar, pins and cards
   levelrail-cli auth ui layout set --file <f|-> [flags]  save a layout JSON document
   levelrail-cli auth ui layout reset [flags]          back to the mode's layout
+  levelrail-cli auth ui view-mode get [flags]         show your saved dashboard or canvas view per surface
+  levelrail-cli auth ui view-mode set <project|infra> <dashboard|canvas> [flags]
+  levelrail-cli auth ui view-mode reset [flags]       back to the dashboard view
+
+Takes --token, --api-url, --profile, --json, --output and --query like other commands.
+```
+
+## levelrail-cli auth ui view-mode
+
+Subcommands: get, reset, set
+
+```
+Usage:
+  levelrail-cli auth ui mode get [flags]              show your own usage mode
+  levelrail-cli auth ui mode set <mode> [flags]       server, home, hybrid or computer
+  levelrail-cli auth ui mode reset [flags]            follow the instance setting ui.mode
+  levelrail-cli auth ui layout get [flags]            show your saved sidebar, pins and cards
+  levelrail-cli auth ui layout set --file <f|-> [flags]  save a layout JSON document
+  levelrail-cli auth ui layout reset [flags]          back to the mode's layout
+  levelrail-cli auth ui view-mode get [flags]         show your saved dashboard or canvas view per surface
+  levelrail-cli auth ui view-mode set <project|infra> <dashboard|canvas> [flags]
+  levelrail-cli auth ui view-mode reset [flags]       back to the dashboard view
 
 Takes --token, --api-url, --profile, --json, --output and --query like other commands.
 ```

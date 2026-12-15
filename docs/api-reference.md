@@ -3263,6 +3263,9 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/aws | AbilityRoot | handleDeleteAWSHub |
 | GET | /api/v1/aws/inventory | AbilityRoot | handleAWSInventory |
 | GET | /api/v1/hubs/inventory | AbilityRoot | handleHubsInventory |
+| GET | /api/v1/me/preferences/view-mode | Public | handleGetMeViewMode |
+| PUT | /api/v1/me/preferences/view-mode | Public | handlePutMeViewMode |
+| DELETE | /api/v1/me/preferences/view-mode | Public | handleDeleteMeViewMode |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

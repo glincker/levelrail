@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { lazy, Suspense, useEffect } from 'react'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import {
@@ -26,17 +26,16 @@ import {
   RowSkeleton as DatabaseRowSkeleton,
 } from '../../../components/DatabaseRow'
 import { Breadcrumbs } from '../../../components/Breadcrumbs'
-import { DeleteProjectDialog } from '../../../components/DeleteProjectDialog'
-import { CloneProjectDialog } from '../../../components/projects/CloneProjectDialog'
 import { ArtifactRetentionCard } from '../../../components/projects/ArtifactRetentionCard'
 import { ImageSigningCard } from '../../../components/projects/ImageSigningCard'
 import { ScanPolicyCard } from '../../../components/projects/ScanPolicyCard'
 import { RestorePointsCard } from '../../../components/projects/RestorePointsCard'
-import { ExportProjectDialog } from '../../../components/projects/ExportProjectDialog'
-import { PauseResumeProjectButton } from '../../../components/PauseResumeProjectButton'
 import { MoveToOrganizationDialog } from '../../../components/MoveToOrganizationDialog'
-import { RestartProjectButton } from '../../../components/RestartProjectButton'
 import { CanvasLink } from '../../../components/canvas/CanvasLink'
+import { ProjectViewActions } from '../../../components/viewMode/ProjectViewActions'
+import { ViewModeSwitch } from '../../../components/viewMode/ViewModeSwitch'
+import { useViewMode } from '../../../hooks/useViewMode'
+import { parseViewMode, VIEW_PARAM } from '../../../lib/viewMode'
 import { RiskyApprovalsSwitch } from '../../../components/projects/riskyapprovals/RiskyApprovalsSwitch'
 import { QuotaCard } from '../../../components/teams/QuotaCard'
 import { ProjectSpendCard } from '../../../components/spend/ProjectSpendCard'
@@ -44,10 +43,7 @@ import { ProjectEnvironmentsPanel } from '../../../components/ProjectEnvironment
 import { ProjectEnvEditor } from '../../../components/ProjectEnvEditor'
 import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
 import { ProjectCreateActions } from '../../../components/projects/ProjectCreateActions'
-import {
-  forgetViewedProject,
-  rememberViewedProject,
-} from '../../../lib/createProject'
+import { rememberViewedProject } from '../../../lib/createProject'
 import { resourceErrorComponent } from '@/components/resourceErrorComponent'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { buttonVariants } from '@/components/ui/button'
@@ -72,7 +68,18 @@ import { cn } from '@/lib/utils'
 // straight to root instead of being forced into this page's own Outlet:
 // routes/projects/$id.tsx is a thin pass-through layout for exactly that
 // reason, see its own comment.
+// Canvas stays out of the first-load bundle until someone opens that view.
+const CanvasPage = lazy(() =>
+  import('../../../components/canvas/CanvasPage').then((m) => ({
+    default: m.CanvasPage,
+  })),
+)
+
 export const Route = createFileRoute('/projects/$id/')({
+  validateSearch: (search: Record<string, unknown>): { view?: string } => {
+    const view = parseViewMode(search[VIEW_PARAM])
+    return view ? { view } : {}
+  },
   loader: ({ context: { queryClient }, params: { id } }) =>
     Promise.all([
       queryClient.ensureQueryData(projectDetailQueryOptions(id)),
@@ -88,8 +95,8 @@ export const Route = createFileRoute('/projects/$id/')({
 
 function ProjectDetailPage() {
   const { id } = Route.useParams()
-  const navigate = useNavigate()
   const { t } = useTranslation('createFrom')
+  const view = useViewMode('project')
   useEffect(() => {
     rememberViewedProject(id)
   }, [id])
@@ -107,6 +114,14 @@ function ProjectDetailPage() {
   const projectApps = apps.filter((a) => a.project_id === id)
   const projectDatabases = databases.filter((d) => d.project_id === id)
   const isEmpty = projectApps.length === 0 && projectDatabases.length === 0
+
+  if (view.mode === 'canvas' && !view.isMobile) {
+    return (
+      <Suspense fallback={<ProjectDetailPending />}>
+        <CanvasPage projectId={id} />
+      </Suspense>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -128,30 +143,11 @@ function ProjectDetailPage() {
                 Topology
               </Link>
             )}
-            <CanvasLink projectId={project.id} />
-            {isEmpty ? null : (
-              <PauseResumeProjectButton id={project.id} name={project.name} />
-            )}
-            <CloneProjectDialog
+            <ViewModeSwitch surface="project" />
+            {view.available ? null : <CanvasLink projectId={project.id} />}
+            <ProjectViewActions
               projectId={project.id}
               projectName={project.name}
-            />
-            <ExportProjectDialog
-              projectId={project.id}
-              projectName={project.name}
-              appNames={projectApps.map((a) => a.name)}
-            />
-            <RestartProjectButton
-              id={project.id}
-              disabled={projectApps.length === 0}
-            />
-            <DeleteProjectDialog
-              id={project.id}
-              name={project.name}
-              onDeleted={() => {
-                forgetViewedProject(project.id)
-                void navigate({ to: '/projects' })
-              }}
             />
           </>
         }

@@ -10,6 +10,10 @@ import {
   useProject,
 } from '../../../queries/projects'
 import { InfraCanvas } from '../../../components/topology/InfraCanvas'
+import { CanvasMobileList } from '../../../components/canvas/CanvasMobileList'
+import { ViewModeSwitch } from '../../../components/viewMode/ViewModeSwitch'
+import { useViewMode } from '../../../hooks/useViewMode'
+import { parseViewMode, VIEW_PARAM } from '../../../lib/viewMode'
 import { Breadcrumbs } from '../../../components/Breadcrumbs'
 import { routeErrorMessage } from '../../../lib/apiError'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -20,6 +24,10 @@ import { PageTemplate } from '@/components/shell/PageTemplate'
 // Interactive canvas over GET /api/v1/projects/{id}/topology. Same
 // standalone-route shape $id/environments/$envId.tsx uses.
 export const Route = createFileRoute('/projects/$id/topology')({
+  validateSearch: (search: Record<string, unknown>): { view?: string } => {
+    const view = parseViewMode(search[VIEW_PARAM])
+    return view ? { view } : {}
+  },
   loader: ({ context: { queryClient }, params: { id } }) =>
     Promise.all([
       queryClient.ensureQueryData(projectDetailQueryOptions(id)),
@@ -36,12 +44,14 @@ function ProjectTopologyPage() {
   const { data: project } = useProject(id)
   const { data: graph } = useLiveProjectTopology(id)
   const empty = graph.nodes.length === 0
+  const view = useViewMode('infra')
 
   return (
     <PageTemplate
       breadcrumb={<Breadcrumbs projectId={id} />}
       title={t('title', { name: project.name })}
       description={t('description')}
+      actions={<ViewModeSwitch surface="infra" />}
     >
       {empty ? (
         <EmptyState
@@ -58,6 +68,8 @@ function ProjectTopologyPage() {
             </Link>
           }
         />
+      ) : view.mode === 'dashboard' || view.isMobile ? (
+        <CanvasMobileList graph={graph} />
       ) : (
         <InfraCanvas projectId={id} graph={graph} />
       )}

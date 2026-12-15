@@ -1,4 +1,9 @@
 {
+  "viewSwitch": {
+    "label": "Vista",
+    "dashboard": "Panel",
+    "canvas": "Canvas"
+  },
   "title": "{{name}}: Lienzo",
   "description": "Añade apps y bases de datos y conéctalas entre sí. Cada cambio es un borrador que revisas como un plan antes de guardar nada.",
   "beta": "Beta",
