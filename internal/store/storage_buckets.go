@@ -168,6 +168,9 @@ func (db *DB) DeleteStorageBucket(ctx context.Context, id string) error {
 	if err := deleteBucketWebhooksFor(ctx, tx, id); err != nil {
 		return err
 	}
+	if err := deleteBucketUploadWatchFor(ctx, tx, id); err != nil {
+		return err
+	}
 	res, err := tx.ExecContext(ctx, `DELETE FROM storage_buckets WHERE id = ?`, id)
 	if err != nil {
 		return fmt.Errorf("store: delete storage bucket %q: %w", id, err)

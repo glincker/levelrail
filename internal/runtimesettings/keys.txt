@@ -282,6 +282,11 @@ bucket_webhooks.max_attempts
 bucket_webhooks.per_bucket_max
 bucket_webhooks.retry_base_seconds
 bucket_webhooks.timeout_seconds
+bucket_webhooks.upload_watch_head_timeout_seconds
+bucket_webhooks.upload_watch_max
+bucket_webhooks.upload_watch_max_hours
+bucket_webhooks.upload_watch_seconds
+bucket_webhooks.upload_watch_total_max
 build.buildkit_info_timeout
 build.buildkit_probe_timeout
 build.buildkit_ready_timeout

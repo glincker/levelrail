@@ -686,6 +686,7 @@ func (rt *Router) handleUploadBucketObject(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: bucket upload failed", err, slog.String("bucket_id", b.ID))
 		return
 	}
+	rt.noteConsoleUpload(ctx, b, key)
 	rt.emitBucketEvent(ctx, b, bucketwebhook.ObjectCreated, key[len(b.Prefix):], size)
 	writeJSON(w, http.StatusCreated, objectstore.Object{Key: key[len(b.Prefix):], Size: size, LastModified: time.Now().UTC()})
 }
@@ -853,6 +854,7 @@ func (rt *Router) handlePresignBucketObject(w http.ResponseWriter, r *http.Reque
 			rt.presignError(w, err, b.ID)
 			return
 		}
+		rt.watchPresignedUpload(ctx, b, key, ttl)
 	} else {
 		url, err = client.PresignGet(ctx, key, ttl)
 		if err != nil {

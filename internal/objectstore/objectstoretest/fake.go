@@ -101,6 +101,7 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Content-Length", strconv.Itoa(len(o.data)))
 		w.Header().Set("ETag", `"fake"`)
+		w.Header().Set("Last-Modified", o.mod.UTC().Format(http.TimeFormat))
 		w.WriteHeader(http.StatusOK)
 	case r.Method == http.MethodPut:
 		if s.FailPuts {

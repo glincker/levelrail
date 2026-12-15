@@ -155,6 +155,9 @@ func (db *DB) DeleteBuiltinBucket(ctx context.Context, id string) error {
 	if err := deleteBucketWebhooksFor(ctx, tx, id); err != nil {
 		return err
 	}
+	if err := deleteBucketUploadWatchFor(ctx, tx, id); err != nil {
+		return err
+	}
 	target := BuiltinTargetID(id)
 	for _, q := range []struct{ query, arg string }{
 		{`DELETE FROM storage_bucket_bindings WHERE bucket_id = ?`, id},

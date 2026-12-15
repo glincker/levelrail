@@ -991,6 +991,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUCKET_WEBHOOK_PER_BUCKET_MAX` | [`bucket_webhooks.per_bucket_max`](/runtime-settings#observability) | `10` |
 | `APP_BUCKET_WEBHOOK_RETRY_BASE_SECONDS` | [`bucket_webhooks.retry_base_seconds`](/runtime-settings#observability) | `30` |
 | `APP_BUCKET_WEBHOOK_TIMEOUT_SECONDS` | [`bucket_webhooks.timeout_seconds`](/runtime-settings#observability) | `10` |
+| `APP_BUCKET_WEBHOOK_UPLOAD_WATCH_HEAD_TIMEOUT_SECONDS` | [`bucket_webhooks.upload_watch_head_timeout_seconds`](/runtime-settings#observability) | `5` |
+| `APP_BUCKET_WEBHOOK_UPLOAD_WATCH_MAX` | [`bucket_webhooks.upload_watch_max`](/runtime-settings#observability) | `1000` |
+| `APP_BUCKET_WEBHOOK_UPLOAD_WATCH_MAX_HOURS` | [`bucket_webhooks.upload_watch_max_hours`](/runtime-settings#observability) | `24` |
+| `APP_BUCKET_WEBHOOK_UPLOAD_WATCH_SECONDS` | [`bucket_webhooks.upload_watch_seconds`](/runtime-settings#observability) | `30` |
+| `APP_BUCKET_WEBHOOK_UPLOAD_WATCH_TOTAL_MAX` | [`bucket_webhooks.upload_watch_total_max`](/runtime-settings#observability) | `20000` |
 | `APP_CLOUD_AWS_NAME_PREFIX` | [`cloud.aws.name_prefix`](/runtime-settings#observability) | `levelrail` |
 | `APP_CLOUD_CLOUDFRONT_MAX_INVALIDATION_PATHS` | [`cloud.cloudfront.max_invalidation_paths`](/runtime-settings#observability) | `50` |
 | `APP_CLOUD_DOCTOR_DEEP_MIN_INTERVAL_SECONDS` | [`cloud.doctor.deep_min_interval_seconds`](/runtime-settings#observability) | `10` |

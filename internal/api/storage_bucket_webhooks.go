@@ -94,6 +94,9 @@ func (rt *Router) RunBucketWebhooks(ctx context.Context) error {
 	if svc == nil {
 		return nil
 	}
+	if u := rt.uploadWatcher(); u != nil {
+		go u.run(ctx)
+	}
 	return svc.Run(ctx)
 }
 
