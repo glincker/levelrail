@@ -148,7 +148,7 @@ export function CreateAlertRuleDialog({
     defaultValues: ALERT_RULE_DEFAULT_VALUES,
   })
   const tPreset = useUntypedNamespaceT('alertSetup')
-  // Starts open so the full form is one glance away until a preset is picked.
+  // Opening the dialog picks a preset and collapses this; Custom opens it again.
   const [advancedOpen, setAdvancedOpen] = useState(true)
   const kind = watch('kind')
   const presetFields = watch([
@@ -195,6 +195,17 @@ export function CreateAlertRuleDialog({
 
   function applyPreset(id: string) {
     if (id === CUSTOM_PRESET_ID) {
+      // Custom is a blank slate: preset-owned fields go back to the form defaults.
+      const d = ALERT_RULE_DEFAULT_VALUES
+      setValue('kind', d.kind)
+      setValue('metric', d.metric)
+      setValue('comparator', d.comparator)
+      setValue('threshold', d.threshold)
+      setValue('forDuration', d.forDuration)
+      setValue('restartCountThreshold', d.restartCountThreshold)
+      setValue('restartWindow', d.restartWindow)
+      if (ALERT_PRESETS.some((p) => presetName(p.id) === getValues('name')))
+        setValue('name', '')
       setAdvancedOpen(true)
       return
     }
@@ -221,6 +232,8 @@ export function CreateAlertRuleDialog({
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
+    // Recommend first: a new rule starts on the first common rule (crash loop).
+    if (next) applyPreset(ALERT_PRESETS[0].id)
     if (!next) {
       reset(ALERT_RULE_DEFAULT_VALUES)
       setAdvancedOpen(true)
