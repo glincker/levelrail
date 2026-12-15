@@ -571,6 +571,7 @@
     "common:deploySettings.cards.freeze",
     "common:deploySettings.cards.githubActions",
     "common:deploySettings.cards.hooks",
+    "common:deploySettings.cards.identity",
     "common:deploySettings.cards.imageAutoUpdate",
     "common:deploySettings.cards.imageRetention",
     "common:deploySettings.cards.port",

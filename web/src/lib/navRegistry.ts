@@ -962,6 +962,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'hubs-inventory',
+    path: '/hubs/inventory',
+    area: 'hubs',
+    titleKey: 'shell.nav.hubs-inventory',
+    icon: 'Server',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+  },
+  {
     id: 'hubs-digitalocean',
     path: '/hubs/digitalocean',
     area: 'hubs',

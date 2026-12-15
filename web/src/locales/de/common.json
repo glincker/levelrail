@@ -33,7 +33,8 @@
   },
   "shell": {
     "nav": {
-      "hubs-aws": "AWS"
+      "hubs-aws": "AWS",
+      "hubs-inventory": "Inventar"
     }
   }
 }

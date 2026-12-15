@@ -129,6 +129,7 @@ describe('hub registry', () => {
       'cloudflare',
       'hetzner',
       'digitalocean',
+      'aws',
     ])
     for (const hub of HUBS) expect(hub.to).toBe(`/hubs/${hub.id}`)
   })

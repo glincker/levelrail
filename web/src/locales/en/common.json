@@ -641,6 +641,7 @@
       "hubs-cloudflare": "Cloudflare",
       "hubs-hetzner": "Hetzner",
       "hubs-aws": "AWS",
+      "hubs-inventory": "Inventory",
       "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
