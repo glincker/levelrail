@@ -1,4 +1,27 @@
-import type { DocsManifest, DocsSearchBodies } from '../types/docs'
+import type {
+  DocPageMeta,
+  DocsManifest,
+  DocsSearchBodies,
+  ShippedDocsManifest,
+} from '../types/docs'
+import { uniqueSlug } from './slugify'
+
+// Rebuilds heading ids the same way the rendered page anchors them, per page.
+export function hydrateDocsManifest(m: ShippedDocsManifest): DocsManifest {
+  const pages: Record<string, DocPageMeta> = {}
+  for (const [route, page] of Object.entries(m.pages)) {
+    const seen = new Map<string, number>()
+    pages[route] = {
+      ...page,
+      headings: page.headings.map(([text, level]) => ({
+        id: uniqueSlug(text, seen),
+        text,
+        level,
+      })),
+    }
+  }
+  return { categories: m.categories, pages }
+}
 
 // One typed wrapper around the dynamic import of the manifest virtual
 // module, used by every /help route's loader instead of importing it
@@ -7,8 +30,10 @@ import type { DocsManifest, DocsSearchBodies } from '../types/docs'
 // import would pull all 32 pages' headings into the main bundle).
 export function loadDocsManifest(): Promise<DocsManifest> {
   return (
-    import('virtual:docs-manifest') as Promise<{ default: DocsManifest }>
-  ).then((mod) => mod.default)
+    import('virtual:docs-manifest') as Promise<{
+      default: ShippedDocsManifest
+    }>
+  ).then((mod) => hydrateDocsManifest(mod.default))
 }
 
 // Search text is split out so the eager manifest chunk stays small; fetched

@@ -723,22 +723,6 @@
     "lostDescription": "Zustandslose Apps ziehen jetzt auf fehlerfreie Nodes um. Alles mit node-lokalen Daten bleibt, bis Sie entscheiden. Kehrt der Node zurück, werden veraltete Kopien gestoppt.",
     "planMove": "{{name}} zieht nach {{node}} um",
     "planDecide": "{{name}} wartet auf Ihre Entscheidung",
-    "timeline": {
-      "title": "Verlauf",
-      "empty": "Mit diesem Node ist noch nichts passiert.",
-      "loadFailed": "Der Verlauf konnte nicht geladen werden.",
-      "step": {
-        "unreachable": "Node antwortet nicht mehr",
-        "recovering": "Node ist zurück, Wartezeit vor dem Abschluss",
-        "resolved": "Node erholt, Ausfall beendet",
-        "lost": "Node als verloren markiert",
-        "move": "{{name}} nach {{target}} verschoben",
-        "fail": "{{name}} konnte nicht verschoben werden",
-        "fence": "Veraltete Kopie von {{name}} gestoppt",
-        "wait": "Warten auf die Rückkehr des Nodes für {{name}}",
-        "restore": "{{name}} zur Wiederherstellung auf {{target}} platziert"
-      }
-    },
     "lostDone": "Node als verloren markiert",
     "saving": "Wird gespeichert",
     "mode": "Wenn der Node nicht erreichbar ist",

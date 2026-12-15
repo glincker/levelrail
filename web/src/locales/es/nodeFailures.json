@@ -1,0 +1,18 @@
+{
+  "timeline": {
+    "title": "Cronología",
+    "empty": "Todavía no ha pasado nada con este nodo.",
+    "loadFailed": "No se pudo cargar la cronología.",
+    "step": {
+      "unreachable": "El nodo dejó de responder",
+      "recovering": "El nodo volvió, en espera antes de cerrar el fallo",
+      "resolved": "Nodo recuperado, fallo cerrado",
+      "lost": "Nodo marcado como perdido",
+      "move": "{{name}} movido a {{target}}",
+      "fail": "No se pudo mover {{name}}",
+      "fence": "Copia obsoleta de {{name}} detenida",
+      "wait": "Esperando el regreso del nodo para {{name}}",
+      "restore": "{{name}} colocado en {{target}} para restaurar"
+    }
+  }
+}

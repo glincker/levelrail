@@ -1,0 +1,18 @@
+{
+  "timeline": {
+    "title": "时间线",
+    "empty": "此节点尚未发生任何事件。",
+    "loadFailed": "无法加载时间线。",
+    "step": {
+      "unreachable": "节点停止响应",
+      "recovering": "节点已恢复，正在等待确认",
+      "resolved": "节点已恢复，故障已解除",
+      "lost": "节点已标记为丢失",
+      "move": "{{name}} 已迁移到 {{target}}",
+      "fail": "无法迁移 {{name}}",
+      "fence": "已停止 {{name}} 的过期副本",
+      "wait": "正在等待节点返回以处理 {{name}}",
+      "restore": "{{name}} 已放置到 {{target}} 以便恢复"
+    }
+  }
+}

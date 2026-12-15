@@ -33,6 +33,7 @@ export const NAMESPACES = [
   'golive',
   'nodes',
   'nodePatch',
+  'nodeFailures',
   'access',
   'logPipeline',
   'logBudgets',

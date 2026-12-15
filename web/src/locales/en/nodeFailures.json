@@ -1,0 +1,18 @@
+{
+  "timeline": {
+    "title": "Timeline",
+    "empty": "Nothing has happened to this node yet.",
+    "loadFailed": "Could not load the timeline.",
+    "step": {
+      "unreachable": "Node stopped answering",
+      "recovering": "Node is back, holding before it is cleared",
+      "resolved": "Node recovered, failure cleared",
+      "lost": "Node marked lost",
+      "move": "{{name}} moved to {{target}}",
+      "fail": "{{name}} could not be moved",
+      "fence": "Stale copy of {{name}} stopped",
+      "wait": "Waiting for the node to return for {{name}}",
+      "restore": "{{name}} placed on {{target}} for restore"
+    }
+  }
+}

@@ -731,22 +731,6 @@
     "lostDescription": "Les apps sans état se déplacent maintenant vers des nodes sains. Tout ce qui a des données locales au node reste en place jusqu'à votre décision. Si le node revient, les copies périmées sont arrêtées.",
     "planMove": "{{name}} se déplace vers {{node}}",
     "planDecide": "{{name}} attend votre décision",
-    "timeline": {
-      "title": "Chronologie",
-      "empty": "Rien ne s'est encore passé sur ce nœud.",
-      "loadFailed": "Impossible de charger la chronologie.",
-      "step": {
-        "unreachable": "Le nœud ne répond plus",
-        "recovering": "Le nœud est de retour, délai avant clôture",
-        "resolved": "Nœud rétabli, panne clôturée",
-        "lost": "Nœud déclaré perdu",
-        "move": "{{name}} déplacé vers {{target}}",
-        "fail": "{{name}} n'a pas pu être déplacé",
-        "fence": "Copie obsolète de {{name}} arrêtée",
-        "wait": "Attente du retour du nœud pour {{name}}",
-        "restore": "{{name}} placé sur {{target}} pour restauration"
-      }
-    },
     "lostDone": "Node marqué comme perdu",
     "saving": "Enregistrement",
     "mode": "Quand le node est injoignable",

@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNodeFailureTimeline } from '../queries/nodeFailure'
 import { formatAbsoluteTime, formatRelativeTime } from '../lib/relativeTime'
@@ -53,24 +53,23 @@ function stepKey(e: NodeFailureTimelineEvent): StepKey {
 
 // Vertical history of one failing node, newest step first, read from the audit log.
 export function NodeFailureTimeline({ nodeId }: { nodeId: string }) {
-  const { t } = useTranslation('nodes')
+  // Own namespace keeps the large nodes locale chunk from growing.
+  const t = useUntypedNamespaceT('nodeFailures')
   const timeline = useNodeFailureTimeline(nodeId, VISIBLE_STEPS)
 
   return (
-    <section className="space-y-2" aria-label={t('failure.timeline.title')}>
+    <section className="space-y-2" aria-label={t('timeline.title')}>
       <h3 className="text-sm font-medium text-foreground">
-        {t('failure.timeline.title')}
+        {t('timeline.title')}
       </h3>
       {timeline.isPending ? (
         <Skeleton className="h-10 w-full" />
       ) : timeline.isError ? (
         <p className="text-sm text-muted-foreground">
-          {t('failure.timeline.loadFailed')}
+          {t('timeline.loadFailed')}
         </p>
       ) : timeline.data.events.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t('failure.timeline.empty')}
-        </p>
+        <p className="text-sm text-muted-foreground">{t('timeline.empty')}</p>
       ) : (
         <ol className="space-y-3 border-l border-border pl-4">
           {timeline.data.events.map((e) => {
@@ -85,7 +84,7 @@ export function NodeFailureTimeline({ nodeId }: { nodeId: string }) {
                   className={`absolute -left-[1.3125rem] top-1.5 size-2 rounded-full ${DOT[key] ?? 'bg-muted-foreground'}`}
                 />
                 <p className="text-sm text-foreground">
-                  {t(`failure.timeline.step.${key}`, {
+                  {t(`timeline.step.${key}`, {
                     name: e.name ?? '',
                     target: e.target ?? '?',
                   })}

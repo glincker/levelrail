@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { UseMutationResult } from '@tanstack/react-query'
@@ -38,13 +38,19 @@ import { CloneRestoreDialog } from './CloneRestoreDialog'
 import { CloneRestoreHistoryTable } from './CloneRestoreHistoryTable'
 import { DrillScheduleRow } from './backups/DrillScheduleRow'
 import { RestoreTestRow } from './backups/RestoreTestRow'
-import { BackupScheduleForm } from './BackupScheduleForm'
 import { BackupScheduleSuggestion } from './backups/BackupScheduleSuggestion'
 import { EncryptedBackupBadge } from './EncryptedBackupBadge'
 import { BackupVerificationBadge } from './BackupVerificationBadge'
 import { RestoreStatusCell } from './RestoreStatusCell'
 import type { BackupHistoryRecord } from '../types/backupHistory'
 import type { DatabaseResource } from '../types/databaseDetail'
+
+// The preset-first schedule editor loads on its own to keep this section's chunk small.
+const BackupScheduleForm = lazy(() =>
+  import('./BackupScheduleForm').then((m) => ({
+    default: m.BackupScheduleForm,
+  })),
+)
 
 // Trigger-and-history section for one database's backups, wired against
 // POST/GET /api/v1/databases/{name}/backups (internal/api/backups.go).
@@ -486,7 +492,9 @@ export function BackupsSection({ database }: { database: DatabaseResource }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <BackupScheduleSuggestion database={database} />
-        <BackupScheduleForm database={database} />
+        <Suspense fallback={null}>
+          <BackupScheduleForm database={database} />
+        </Suspense>
         <TriggerBackupRow databaseName={databaseName} />
         <RestoreTestRow databaseName={databaseName} />
         <DrillScheduleRow databaseName={databaseName} />

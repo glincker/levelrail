@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo, type ComponentProps } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
+import { useUntypedNamespaceT, type UntypedT } from '@/i18n/untypedNamespaceT'
 import { BellRingGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -11,13 +11,37 @@ import {
 } from '@/components/ui/responsive-table'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { AlertTemplatePicker } from './AlertTemplatePicker'
-import { CreateAlertRuleDialog } from './CreateAlertRuleDialog'
 import { EditAlertRuleDialog } from './EditAlertRuleDialog'
 import { LogRuleCondition } from './LogRuleCondition'
 import { EditLogRuleDialog } from './EditLogRuleDialog'
 import { DeleteAlertRuleDialog } from './DeleteAlertRuleDialog'
 import { RuleNoiseDialog } from './RuleNoiseDialog'
 import { RecentChanges } from './RecentChanges'
+import { Button } from '@/components/ui/button'
+
+// The create form (presets, preview chart, every rule kind) loads on its own so the
+// alerts page stays light; the trigger shows at once while it streams in.
+const CreateAlertRuleDialogLazy = lazy(() =>
+  import('./CreateAlertRuleDialog').then((m) => ({
+    default: m.CreateAlertRuleDialog,
+  })),
+)
+
+function CreateAlertRuleDialog(
+  props: ComponentProps<typeof CreateAlertRuleDialogLazy>,
+) {
+  return (
+    <Suspense
+      fallback={
+        <Button size="sm" disabled>
+          Create rule
+        </Button>
+      }
+    >
+      <CreateAlertRuleDialogLazy {...props} />
+    </Suspense>
+  )
+}
 import { SilenceRuleMenu } from './SilenceRuleMenu'
 import { AppSloCard } from './AppSloCard'
 import { SloSuggestion } from './SloSuggestion'
@@ -73,7 +97,7 @@ const COUNT_KEYS = {
 
 function buildColumns(
   appName: string,
-  t: TFunction<'alertSetup'>,
+  t: UntypedT,
 ): ResponsiveColumn<AlertRule>[] {
   return [
     {
@@ -214,7 +238,7 @@ export function AlertRulesPanel({
   volumes?: AppVolume[]
 }) {
   const { t } = useTranslation('common')
-  const { t: ta } = useTranslation('alertSetup')
+  const ta = useUntypedNamespaceT('alertSetup')
   const { data, isLoading, error } = useAlertRules(appName)
   const rules = data ?? []
   const columns = useMemo(() => buildColumns(appName, ta), [appName, ta])
