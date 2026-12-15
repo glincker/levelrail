@@ -158404,6 +158404,84 @@
         "x-required-ability": "read"
       }
     },
+    "/api/v1/hubs/inventory": {
+      "get": {
+        "description": "Lists provider objects (servers, firewalls, networks, volumes, DNS zones, load balancers) across every connected hub from each hub's cached reads (hub, kind, region, q, unlinked, limit, offset). One failing hub is reported in errors and never fails the call.\n\nRequires the `root` ability.",
+        "operationId": "handleHubsInventory",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "root"
+            ]
+          }
+        ],
+        "summary": "Lists provider objects (servers, firewalls, networks, volumes, DNS zones, load balancers) across every connected hub from each hub's cached reads (hub, kind, region, q, unlinked, limit, offset).",
+        "tags": [
+          "Other"
+        ],
+        "x-required-ability": "root"
+      }
+    },
     "/api/v1/hubs/{id}": {
       "get": {
         "description": "Returns one provider hub by id in the same shape as a list entry, without calling the provider. Unknown ids answer 404 hub_not_found. Cached counters are included for root callers only.\n\nRequires the `read` ability.",

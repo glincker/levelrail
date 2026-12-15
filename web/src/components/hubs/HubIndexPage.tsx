@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
+import { buttonVariants } from '@/components/ui/button'
 import { BrandTile } from '@/components/BrandLogoBadge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -147,6 +148,14 @@ export function HubIndexPage() {
       title={t('hubs.title')}
       description={t('hubs.description')}
       width="wide"
+      actions={
+        <Link
+          to="/hubs/inventory"
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        >
+          {t('hubs.inventoryLink')}
+        </Link>
+      }
     >
       {hubs.isError ? (
         <p role="status" className="mb-3 text-xs text-muted-foreground">

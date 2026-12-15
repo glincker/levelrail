@@ -1822,6 +1822,7 @@
     "title": "Hubs",
     "description": "Connect a provider once and manage its DNS, tunnels, storage and more from one place.",
     "listLabel": "Available hubs",
+    "inventoryLink": "Inventory across hubs",
     "connected": "Connected",
     "notConnected": "Not connected",
     "comingSoon": "Coming soon",

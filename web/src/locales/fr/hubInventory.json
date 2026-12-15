@@ -1,0 +1,45 @@
+{
+  "title": "Inventaire des hubs",
+  "description": "Ce qui tourne où, sur tous les hubs connectés. Lecture seule.",
+  "filters": {
+    "label": "Filtres",
+    "allHubs": "Tous les hubs",
+    "unlinked": "Non lié",
+    "region": "Région",
+    "search": "Rechercher"
+  },
+  "summary": {
+    "label": "Résumé",
+    "total": "{{count}} objets",
+    "cost": "Environ {{amount}} par mois",
+    "costUnknown": "Coût mensuel non communiqué"
+  },
+  "partial": "Certains hubs n'ont pas pu être lus",
+  "partialItem": "{{hub}} : {{error}}",
+  "error": "Impossible de charger l'inventaire",
+  "empty": "Aucun objet ne correspond. Connectez un hub ou retirez les filtres.",
+  "col": {
+    "hub": "Hub",
+    "kind": "Type",
+    "name": "Nom",
+    "region": "Région",
+    "state": "État",
+    "address": "Adresse",
+    "labels": "Étiquettes",
+    "cost": "Coût mensuel",
+    "linked": "Lié"
+  },
+  "kind": {
+    "server": "Serveur",
+    "firewall": "Pare-feu",
+    "network": "Réseau",
+    "volume": "Volume",
+    "dns_zone": "Zone DNS",
+    "load_balancer": "Répartiteur de charge"
+  },
+  "linked": {
+    "node": "Nœud {{name}}",
+    "app": "App {{name}}",
+    "none": "Non lié"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "title": "服务中心资源清单",
+  "description": "查看所有已连接服务中心里什么运行在哪里。只读。",
+  "filters": {
+    "label": "筛选",
+    "allHubs": "全部服务中心",
+    "unlinked": "未关联",
+    "region": "区域",
+    "search": "搜索"
+  },
+  "summary": {
+    "label": "概览",
+    "total": "共 {{count}} 个对象",
+    "cost": "每月约 {{amount}}",
+    "costUnknown": "未提供月度费用"
+  },
+  "partial": "部分服务中心无法读取",
+  "partialItem": "{{hub}}：{{error}}",
+  "error": "无法加载资源清单",
+  "empty": "没有匹配的对象。请连接服务中心或清除筛选。",
+  "col": {
+    "hub": "服务中心",
+    "kind": "类型",
+    "name": "名称",
+    "region": "区域",
+    "state": "状态",
+    "address": "地址",
+    "labels": "标签",
+    "cost": "月费用",
+    "linked": "关联"
+  },
+  "kind": {
+    "server": "服务器",
+    "firewall": "防火墙",
+    "network": "网络",
+    "volume": "存储卷",
+    "dns_zone": "DNS 区域",
+    "load_balancer": "负载均衡器"
+  },
+  "linked": {
+    "node": "节点 {{name}}",
+    "app": "应用 {{name}}",
+    "none": "未关联"
+  }
+}

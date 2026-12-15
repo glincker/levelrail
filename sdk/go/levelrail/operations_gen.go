@@ -1489,6 +1489,7 @@ var Operations = map[string]Operation{
 	"handleHubLocalSources":                    {Method: "GET", Path: "/api/v1/migration/hub/local-sources", HasBody: false, Stream: false},
 	"handleHubReceipt":                         {Method: "GET", Path: "/api/v1/migration/hub/sessions/{id}/receipt", HasBody: false, Stream: false},
 	"handleHubReveal":                          {Method: "POST", Path: "/api/v1/migration/hub/sessions/{id}/items/{db}/reveal", HasBody: true, Stream: false},
+	"handleHubsInventory":                      {Method: "GET", Path: "/api/v1/hubs/inventory", HasBody: false, Stream: false},
 	"handleIAMAnalyze":                         {Method: "GET", Path: "/api/v1/iam/analyze", HasBody: false, Stream: false},
 	"handleIAMCatalog":                         {Method: "GET", Path: "/api/v1/iam/catalog", HasBody: false, Stream: false},
 	"handleIAMEffective":                       {Method: "GET", Path: "/api/v1/iam/principals/{principal_type}/{principal_id}/effective", HasBody: false, Stream: false},

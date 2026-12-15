@@ -3,6 +3,7 @@
     "title": "Hubs",
     "description": "Verbinde einen Anbieter einmal und verwalte DNS, Tunnel, Speicher und mehr an einem Ort.",
     "listLabel": "Verfügbare Hubs",
+    "inventoryLink": "Inventar aller Hubs",
     "connected": "Verbunden",
     "notConnected": "Nicht verbunden",
     "comingSoon": "Demnächst",

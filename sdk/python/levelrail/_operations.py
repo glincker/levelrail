@@ -1497,6 +1497,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleHubLocalSources": Operation("GET", "/api/v1/migration/hub/local-sources", False, False),
     "handleHubReceipt": Operation("GET", "/api/v1/migration/hub/sessions/{id}/receipt", False, False),
     "handleHubReveal": Operation("POST", "/api/v1/migration/hub/sessions/{id}/items/{db}/reveal", True, False),
+    "handleHubsInventory": Operation("GET", "/api/v1/hubs/inventory", False, False),
     "handleIAMAnalyze": Operation("GET", "/api/v1/iam/analyze", False, False),
     "handleIAMCatalog": Operation("GET", "/api/v1/iam/catalog", False, False),
     "handleIAMEffective": Operation("GET", "/api/v1/iam/principals/{principal_type}/{principal_id}/effective", False, False),

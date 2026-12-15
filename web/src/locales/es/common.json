@@ -1822,6 +1822,7 @@
     "title": "Hubs",
     "description": "Conecta un proveedor una vez y gestiona su DNS, túneles, almacenamiento y más desde un solo lugar.",
     "listLabel": "Hubs disponibles",
+    "inventoryLink": "Inventario de todos los hubs",
     "connected": "Conectado",
     "notConnected": "No conectado",
     "comingSoon": "Próximamente",

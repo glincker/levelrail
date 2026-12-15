@@ -3262,6 +3262,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/aws/recheck | AbilityRoot | handleRecheckAWSHub |
 | DELETE | /api/v1/aws | AbilityRoot | handleDeleteAWSHub |
 | GET | /api/v1/aws/inventory | AbilityRoot | handleAWSInventory |
+| GET | /api/v1/hubs/inventory | AbilityRoot | handleHubsInventory |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

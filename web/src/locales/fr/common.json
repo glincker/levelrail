@@ -3,6 +3,7 @@
     "title": "Hubs",
     "description": "Connectez un fournisseur une fois et gérez son DNS, ses tunnels, son stockage et plus depuis un seul endroit.",
     "listLabel": "Hubs disponibles",
+    "inventoryLink": "Inventaire de tous les hubs",
     "connected": "Connecté",
     "notConnected": "Non connecté",
     "comingSoon": "Bientôt disponible",

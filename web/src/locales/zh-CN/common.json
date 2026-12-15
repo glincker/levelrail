@@ -1809,6 +1809,7 @@
     "title": "服务中心",
     "description": "只需连接一次服务商，即可在一处管理其 DNS、隧道、存储等。",
     "listLabel": "可用的服务中心",
+    "inventoryLink": "所有服务中心的资源清单",
     "connected": "已连接",
     "notConnected": "未连接",
     "comingSoon": "即将推出",

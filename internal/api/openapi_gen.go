@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3033 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3034 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2016,6 +2016,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/hub", Ability: "AbilityRead", Group: "Other", Handler: "handleGetHub", Description: ""},
 	{Method: "GET", Path: "/api/v1/hub/queue", Ability: "AbilityRead", Group: "Other", Handler: "handleGetHubQueue", Description: "Queue rows are scoped to the caller's apps; runner rows carry counts only."},
 	{Method: "GET", Path: "/api/v1/hubs", Ability: "AbilityRead", Group: "Other", Handler: "handleListHubs", Description: "Lists every provider hub with its stored connection state and enabled features, without calling the provider. Cached counters are included for root callers only."},
+	{Method: "GET", Path: "/api/v1/hubs/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleHubsInventory", Description: "Lists provider objects (servers, firewalls, networks, volumes, DNS zones, load balancers) across every connected hub from each hub's cached reads (hub, kind, region, q, unlinked, limit, offset). One failing hub is reported in errors and never fails the call."},
 	{Method: "GET", Path: "/api/v1/hubs/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetProviderHub", Description: "Returns one provider hub by id in the same shape as a list entry, without calling the provider. Unknown ids answer 404 hub_not_found. Cached counters are included for root callers only."},
 	{Method: "GET", Path: "/api/v1/iac/unmanaged", Ability: "AbilityRead", Group: "Other", Handler: "handleIaCUnmanaged", Description: "Apps and databases that no stack owns, limited to what the caller can read. Previews are left out."},
 	{Method: "GET", Path: "/api/v1/images", Ability: "AbilityRead", Group: "Other", Handler: "handleListImageInventory", Description: ""},

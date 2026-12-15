@@ -1806,6 +1806,7 @@
     "title": "ハブ",
     "description": "プロバイダーを一度接続すれば、DNS、トンネル、ストレージなどを一か所で管理できます。",
     "listLabel": "利用可能なハブ",
+    "inventoryLink": "全ハブのインベントリ",
     "connected": "接続済み",
     "notConnected": "未接続",
     "comingSoon": "近日対応",
