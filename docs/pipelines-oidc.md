@@ -176,6 +176,8 @@ Rotation generates a fresh key and signs every new token with it immediately. Th
 
 ## Next steps
 
+Running apps can use the same issuer through [workload identity](/workload-identity).
+
 <CardGroup cols={2}>
 <Card title="Pipelines" href="/pipelines">
 

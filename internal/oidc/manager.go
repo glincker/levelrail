@@ -24,6 +24,9 @@ const (
 // unlikely given masking) is useless soon after the job finishes.
 const DefaultTTL = 10 * time.Minute
 
+// DefaultMaxTTL caps a per-request token lifetime.
+const DefaultMaxTTL = time.Hour
+
 // DefaultKeyRetireGrace is how long a rotated-out key stays published in
 // the JWKS when RotateKey's retireAfter is zero: long enough that every
 // token minted under it (DefaultTTL-lived) expires on its own, and that
@@ -52,6 +55,8 @@ type Config struct {
 	// the tokens.
 	IssuerURL string
 	TTL       time.Duration
+	// MaxTTL caps a per-request TTL; DefaultMaxTTL when zero.
+	MaxTTL time.Duration
 	// KeyRetireGrace is the default RotateKey uses when its own
 	// retireAfter is zero. DefaultKeyRetireGrace when this is also zero.
 	KeyRetireGrace time.Duration
@@ -88,6 +93,9 @@ func NewManager(cfg Config) (*Manager, error) {
 	}
 	if cfg.TTL <= 0 {
 		cfg.TTL = DefaultTTL
+	}
+	if cfg.MaxTTL <= 0 {
+		cfg.MaxTTL = DefaultMaxTTL
 	}
 	if cfg.KeyRetireGrace <= 0 {
 		cfg.KeyRetireGrace = DefaultKeyRetireGrace
@@ -235,16 +243,24 @@ func (m *Manager) IssueToken(ctx context.Context, req TokenRequest) (string, err
 		return "", err
 	}
 	now := m.cfg.Now().UTC()
+	ttl := m.cfg.TTL
+	if req.TTL > 0 {
+		ttl = min(req.TTL, m.cfg.MaxTTL)
+	}
 	return m.active.sign(claims{
-		Issuer:     m.cfg.IssuerURL,
-		Subject:    req.Subject,
-		Audience:   req.Audience,
-		IssuedAt:   now.Unix(),
-		NotBefore:  now.Unix(),
-		ExpiresAt:  now.Add(m.cfg.TTL).Unix(),
-		Repo:       req.Repo,
-		Ref:        req.Ref,
-		PipelineID: req.PipelineID,
+		Issuer:      m.cfg.IssuerURL,
+		Subject:     req.Subject,
+		Audience:    req.Audience,
+		IssuedAt:    now.Unix(),
+		NotBefore:   now.Unix(),
+		ExpiresAt:   now.Add(ttl).Unix(),
+		Repo:        req.Repo,
+		Ref:         req.Ref,
+		PipelineID:  req.PipelineID,
+		App:         req.App,
+		Project:     req.Project,
+		Environment: req.Environment,
+		Node:        req.Node,
 	})
 }
 

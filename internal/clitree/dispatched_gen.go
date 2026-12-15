@@ -475,6 +475,7 @@ var DispatchedVerbs = []string{
 	"iam-catalog",
 	"iam-principals",
 	"iam-resources",
+	"identity",
 	"idle",
 	"ignore",
 	"image",

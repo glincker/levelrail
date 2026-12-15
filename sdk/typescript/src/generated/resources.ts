@@ -647,6 +647,8 @@ export function createResources(op: Bind) {
       getAppWarm: op("handleGetAppWarm"),
       /** Get App Watch Requires `read`. GET /api/v1/apps/{name}/watch */
       getAppWatch: op("handleGetAppWatch"),
+      /** Returns the app's identity setting, its issuer and subject, and trust setups per provider. Requires `read`. GET /api/v1/apps/{name}/identity */
+      getAppWorkloadIdentity: op("handleGetAppWorkloadIdentity"),
       /** Get Auto Rollback Requires `read`. GET /api/v1/apps/{name}/auto-rollback */
       getAutoRollback: op("handleGetAutoRollback"),
       /** Get Auto Rollback SLO Burn Requires `read`. GET /api/v1/apps/{name}/auto-rollback-slo-burn */
@@ -1329,6 +1331,8 @@ export function createResources(op: Bind) {
       setAppVolumes: op("handleSetAppVolumes"),
       /** Set App Warm Requires `root`. PUT /api/v1/apps/{name}/warm */
       setAppWarm: op("handleSetAppWarm"),
+      /** Changes only the fields sent; enabling needs a reachable issuer and an audience. Requires `write`. PUT /api/v1/apps/{name}/identity */
+      setAppWorkloadIdentity: op("handleSetAppWorkloadIdentity"),
       /** Set Auto Rollback Requires `deploy`. PUT /api/v1/apps/{name}/auto-rollback */
       setAutoRollback: op("handleSetAutoRollback"),
       /** Set Auto Rollback SLO Burn Requires `deploy`. PUT /api/v1/apps/{name}/auto-rollback-slo-burn */

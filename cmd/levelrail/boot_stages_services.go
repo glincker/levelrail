@@ -516,10 +516,12 @@ func (s *bootState) startReconciler() {
 		dockerAPI = gs
 		s.later(gs.Close)
 	}
+	workloadIdentity := newWorkloadIdentity(ctx, db, dataDirFromEnv(), func() *runtimesettings.Service { return s.apiRouter.RuntimeSettings() }, logger)
 	// The ingress adds or drops its tunnel handler, so a switch must not wait for the resync.
 	tunnelpeer.SetOnToggle(func() { engine.NudgeController("ingress") })
 	sourceDeps := dynamicSourceDeps{
 		dockerAPI:                    dockerAPI,
+		workloadIdentity:             workloadIdentity,
 		spreadPlan:                   routerSpreadPlanner(s.apiRouter),
 		agentTunnels:                 agentTunnels,
 		deployGate:                   gate,

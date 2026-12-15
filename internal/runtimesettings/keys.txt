@@ -857,6 +857,9 @@ iac.drift_check_interval_seconds
 iac.plan_value_max
 iac.secret_match_min_len
 iac.v1_hash_accepted
+identity.mount_path
+identity.refresh_interval
+identity.token_ttl
 images.integrity_interval
 images.keep_per_app
 images.max_pull_mb

@@ -67,6 +67,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsStartOrder(prog, args[1:], stdout, stderr, lookupEnv)
 	case "start-after":
 		return runAppsStartAfter(prog, args[1:], stdout, stderr, lookupEnv)
+	case "identity":
+		return runAppsIdentity(prog, args[1:], stdout, stderr, lookupEnv)
 	case "devices":
 		return runAppsDevices(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restart-history":
@@ -426,6 +428,7 @@ func appsUsage(prog string) string {
   %[1]s apps audit                                 host ports in use plus apps missing limits, probes or a pinned tag
   %[1]s apps start-order                           boot order of every app and database as ordered stages
   %[1]s apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
+  %[1]s apps identity <name> [show|enable --audience AUD|disable]   give a running app signed identity tokens for cloud trust
   %[1]s apps devices <name> [--grant|--revoke PATH]   give an app a USB, video or GPU device (admin)
   %[1]s apps restart-history <name>     when the container restarted, exit code, out of memory
   %[1]s apps restart-schedule <name> [--schedule EXPR|--clear]   restart an app on a cron or interval schedule

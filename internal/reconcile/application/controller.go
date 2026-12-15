@@ -333,9 +333,10 @@ type Controller struct {
 	deviceFS             dockerguard.DeviceFS
 	// deviceSkips holds why granted devices were left out of this pass.
 	deviceSkips      []string
-	dockerAPI        DockerAPISockets      // nil fails closed: no docker_api grant is applied, see WithDockerAPI
-	policySwept      sync.Map              // container IDs already brought to the desired restart policy
-	applied          AppliedConfigRecorder // nil is valid: pending changes just aren't tracked
+	workloadIdentity WorkloadIdentityMounts // nil adds no identity mount, see WithWorkloadIdentity
+	dockerAPI        DockerAPISockets       // nil fails closed: no docker_api grant is applied, see WithDockerAPI
+	policySwept      sync.Map               // container IDs already brought to the desired restart policy
+	applied          AppliedConfigRecorder  // nil is valid: pending changes just aren't tracked
 	lastHeldUntil    time.Time
 	now              func() time.Time // nil uses time.Now; tests step a fake clock
 	unconfirmedMu    sync.Mutex
@@ -1758,6 +1759,9 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	spec.RestartPolicy = c.restartPolicyFor(ctx, desired)
 	c.applyMeshBind(ctx, desired, &spec)
 	if err := c.applyDockerAPI(desired, &spec); err != nil {
+		return err
+	}
+	if err := c.applyWorkloadIdentity(ctx, desired, &spec); err != nil {
 		return err
 	}
 	if err := c.applyHostGrants(ctx, desired, &spec); err != nil {

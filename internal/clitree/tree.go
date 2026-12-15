@@ -69,6 +69,7 @@ var Tree = map[string]*Node{
 		"audit":                   nil,
 		"start-order":             nil,
 		"start-after":             nil,
+		"identity":                nil,
 		"devices":                 nil,
 		"unprotect":               nil,
 		"lock":                    nil,

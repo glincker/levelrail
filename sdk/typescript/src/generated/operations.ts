@@ -470,6 +470,8 @@ export const operations = {
   handleDiscoverAppHealth: ["POST","/api/v1/apps/{name}/health/discover",1,0],
   handleGetAppHookRuns: ["GET","/api/v1/apps/{name}/hook-runs",0,0],
   handleAppIaCGitExport: ["POST","/api/v1/apps/{name}/iac/export",1,0],
+  handleGetAppWorkloadIdentity: ["GET","/api/v1/apps/{name}/identity",0,0],
+  handleSetAppWorkloadIdentity: ["PUT","/api/v1/apps/{name}/identity",1,0],
   handleGetImageRetention: ["GET","/api/v1/apps/{name}/image-retention",0,0],
   handleSetImageRetention: ["PUT","/api/v1/apps/{name}/image-retention",1,0],
   handlePreviewImageRetention: ["POST","/api/v1/apps/{name}/image-retention/preview",1,0],

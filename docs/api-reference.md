@@ -971,6 +971,8 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/aliases | AbilityWrite | handleSetAppAliases |
 | POST | /api/v1/apps/{name}/cdn/purge | AbilityWrite | handlePurgeAppCDN |
 | GET | /api/v1/apps/{name}/builds/{id}/attestation | AbilityRead | handleGetBuildAttestation |
+| GET | /api/v1/apps/{name}/identity | AbilityRead | handleGetAppWorkloadIdentity |
+| PUT | /api/v1/apps/{name}/identity | AbilityWrite | handleSetAppWorkloadIdentity |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

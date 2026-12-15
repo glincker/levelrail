@@ -581,6 +581,7 @@ func wireOIDC(ctx context.Context, cfg *pipeline.Config, apiRouter *api.Router, 
 		IssuerURL:      issuerURL,
 		TTL:            envDuration("APP_OIDC_TOKEN_TTL", 0),
 		KeyRetireGrace: envDuration("APP_OIDC_KEY_RETIRE_GRACE", 0),
+		MaxTTL:         envDuration("APP_OIDC_MAX_TOKEN_TTL", 0),
 	})
 	if err != nil {
 		logger.Warn("pipeline: oidc not configured", slog.String("error", err.Error()))
@@ -591,6 +592,7 @@ func wireOIDC(ctx context.Context, cfg *pipeline.Config, apiRouter *api.Router, 
 			Audience: req.Audience, Subject: req.Subject, Repo: req.Repo, Ref: req.Ref, PipelineID: req.PipelineID,
 		})
 	}
+	workloadIdentityIssuer.Set(mgr)
 	apiRouter.SetOIDCManager(mgr, issuerURL, oidcJWKSRateLimit())
 	apiRouter.SetOIDCRotator(mgr)
 
