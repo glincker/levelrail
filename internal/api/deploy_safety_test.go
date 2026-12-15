@@ -108,6 +108,10 @@ func TestDeployFreezeBlocksManualDeployUnlessOverridden(t *testing.T) {
 	if len(attempts) != 1 || attempts[0].Reason != "FreezeOverride: hotfix CVE" {
 		t.Fatalf("attempts = %+v", attempts)
 	}
+	rows, err := db.ListAuditEntries(context.Background(), 50, nil, store.AuditEntryFilter{Action: AuditActionDeployFreezeOverride})
+	if err != nil || len(rows) != 1 || !strings.Contains(rows[0].Detail, `"app":"web"`) || !strings.Contains(rows[0].Detail, "hotfix CVE") || rows[0].ActorID == "" {
+		t.Fatalf("override audit rows = %+v err = %v", rows, err)
+	}
 }
 
 func TestDeployFreezeValidationAndGlobal(t *testing.T) {

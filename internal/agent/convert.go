@@ -109,30 +109,31 @@ func volumesFromPB(vs []*agentpb.VolumeMount) []docker.VolumeMount {
 
 func containerSpecToPB(s docker.ContainerSpec) *agentpb.ContainerSpec {
 	return runtimeToPB(s, &agentpb.ContainerSpec{
-		Name:         s.Name,
-		Image:        s.Image,
-		Ports:        portBindingsToPB(s.Ports),
-		Env:          s.Env,
-		Resources:    resourcesToPB(s.Resources),
-		Volumes:      volumesToPB(s.Volumes),
-		Dns:          s.DNS,
-		CapAdd:       s.CapAdd,
-		NetworkMode:  s.NetworkMode,
-		Gpu:          gpuToPB(s.GPU),
-		Command:      s.Command,
-		ShmSizeBytes: s.ShmSizeBytes,
-		ExtraHosts:   s.ExtraHosts,
-		Labels:       s.Labels,
-		NetworkName:  networkName(s.Network),
-		NetworkAlias: networkAlias(s.Network),
-		Entrypoint:   s.Entrypoint,
-		UsernsMode:   s.UsernsMode,
-		SecurityOpt:  s.SecurityOpt,
-		Devices:      s.Devices,
-		User:         s.User,
-		WorkingDir:   s.WorkingDir,
-		BindMounts:   bindMountsToPB(s.BindMounts),
-		Files:        fileMountsToPB(s.Files),
+		Name:           s.Name,
+		Image:          s.Image,
+		Ports:          portBindingsToPB(s.Ports),
+		Env:            s.Env,
+		Resources:      resourcesToPB(s.Resources),
+		Volumes:        volumesToPB(s.Volumes),
+		Dns:            s.DNS,
+		CapAdd:         s.CapAdd,
+		NetworkMode:    s.NetworkMode,
+		Gpu:            gpuToPB(s.GPU),
+		Command:        s.Command,
+		ShmSizeBytes:   s.ShmSizeBytes,
+		ExtraHosts:     s.ExtraHosts,
+		Labels:         s.Labels,
+		NetworkName:    networkName(s.Network),
+		NetworkAlias:   networkAlias(s.Network),
+		NetworkAliases: networkAliases(s.Network),
+		Entrypoint:     s.Entrypoint,
+		UsernsMode:     s.UsernsMode,
+		SecurityOpt:    s.SecurityOpt,
+		Devices:        s.Devices,
+		User:           s.User,
+		WorkingDir:     s.WorkingDir,
+		BindMounts:     bindMountsToPB(s.BindMounts),
+		Files:          fileMountsToPB(s.Files),
 	})
 }
 
@@ -194,11 +195,19 @@ func networkAlias(n *docker.NetworkAttachment) string {
 	return n.Alias
 }
 
-func networkFromPB(name, alias string) *docker.NetworkAttachment {
+// networkAliases carries the extra DNS names; without them a remote container answers only to its primary alias.
+func networkAliases(n *docker.NetworkAttachment) []string {
+	if n == nil {
+		return nil
+	}
+	return n.Aliases
+}
+
+func networkFromPB(name, alias string, aliases []string) *docker.NetworkAttachment {
 	if name == "" {
 		return nil
 	}
-	return &docker.NetworkAttachment{Name: name, Alias: alias}
+	return &docker.NetworkAttachment{Name: name, Alias: alias, Aliases: aliases}
 }
 
 func gpuToPB(g *docker.GPURequest) *agentpb.GPURequest {
@@ -234,7 +243,7 @@ func containerSpecFromPB(s *agentpb.ContainerSpec) docker.ContainerSpec {
 		ShmSizeBytes: s.ShmSizeBytes,
 		ExtraHosts:   s.ExtraHosts,
 		Labels:       s.Labels,
-		Network:      networkFromPB(s.NetworkName, s.NetworkAlias),
+		Network:      networkFromPB(s.NetworkName, s.NetworkAlias, s.NetworkAliases),
 		Entrypoint:   s.Entrypoint,
 		UsernsMode:   s.UsernsMode,
 		SecurityOpt:  s.SecurityOpt,

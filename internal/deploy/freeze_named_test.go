@@ -100,3 +100,41 @@ func TestCheckFreezeNamesTheWindow(t *testing.T) {
 		t.Fatalf("message does not name the window: %s", msg)
 	}
 }
+
+// A weekly window that spans the spring-forward change keeps its absolute length and
+// the next week's start follows the new UTC offset.
+func TestFreezeActiveAtAcrossDST(t *testing.T) {
+	chi, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		t.Skip("tzdata unavailable")
+	}
+	// Saturday 22:00 for 8h; clocks jump 02:00 to 03:00 on Sunday 2026-03-08.
+	f := store.DeployFreeze{ID: "dst", Name: "weekend", Kind: store.FreezeKindWeekly, Enabled: true, Timezone: "America/Chicago",
+		Scope: store.FreezeScopeAll, Weekdays: []int{6}, StartTime: "22:00", DurationMinutes: 480}
+	start := time.Date(2026, 3, 7, 22, 0, 0, 0, chi)
+	end := start.Add(8 * time.Hour)
+	tests := []struct {
+		name string
+		at   time.Time
+		on   bool
+	}{
+		{"before start", start.Add(-time.Minute), false},
+		{"at start", start, true},
+		{"after the jump", time.Date(2026, 3, 8, 3, 30, 0, 0, chi), true},
+		{"last minute", end.Add(-time.Minute), true},
+		{"at end", end, false},
+		{"next Saturday uses new offset", time.Date(2026, 3, 14, 22, 0, 0, 0, chi), true},
+		{"next Saturday one hour early", time.Date(2026, 3, 14, 21, 59, 0, 0, chi), false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			on, until := FreezeActiveAt(f, tt.at)
+			if on != tt.on {
+				t.Fatalf("active = %v at %v, want %v", on, tt.at, tt.on)
+			}
+			if tt.name == "at start" && !until.Equal(end) {
+				t.Fatalf("end = %v, want %v", until, end)
+			}
+		})
+	}
+}

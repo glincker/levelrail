@@ -4109,6 +4109,9 @@ type ContainerSpec struct {
 	// registry_bearer is a short-lived pull token for the built-in registry in token mode. An agent
 	// that predates it ignores the field, and its pulls keep using the htpasswd login.
 	RegistryBearer string `protobuf:"bytes,32,opt,name=registry_bearer,json=registryBearer,proto3" json:"registry_bearer,omitempty"`
+	// network_aliases are the extra DNS names beside network_alias. An agent that predates it
+	// ignores the field and keeps only the primary alias.
+	NetworkAliases []string `protobuf:"bytes,33,rep,name=network_aliases,json=networkAliases,proto3" json:"network_aliases,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -4365,6 +4368,13 @@ func (x *ContainerSpec) GetRegistryBearer() string {
 		return x.RegistryBearer
 	}
 	return ""
+}
+
+func (x *ContainerSpec) GetNetworkAliases() []string {
+	if x != nil {
+		return x.NetworkAliases
+	}
+	return nil
 }
 
 type Ulimit struct {
@@ -10429,7 +10439,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
 	"\x0econtainer_path\x18\x02 \x01(\tR\rcontainerPath\x12\x1b\n" +
 	"\tread_only\x18\x03 \x01(\bR\breadOnly\x12\x17\n" +
-	"\ano_copy\x18\x04 \x01(\bR\x06noCopy\"\xca\v\n" +
+	"\ano_copy\x18\x04 \x01(\bR\x06noCopy\"\xf3\v\n" +
 	"\rContainerSpec\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05image\x18\x02 \x01(\tR\x05image\x125\n" +
@@ -10470,7 +10480,8 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\bcap_drop\x18\x1e \x03(\tR\acapDrop\x12\x1d\n" +
 	"\n" +
 	"pids_limit\x18\x1f \x01(\x03R\tpidsLimit\x12'\n" +
-	"\x0fregistry_bearer\x18  \x01(\tR\x0eregistryBearer\x1a6\n" +
+	"\x0fregistry_bearer\x18  \x01(\tR\x0eregistryBearer\x12'\n" +
+	"\x0fnetwork_aliases\x18! \x03(\tR\x0enetworkAliases\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
