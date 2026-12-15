@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -42,7 +43,7 @@ func TestMetricsScrape_RuntimeSettingTurnsEndpointOff(t *testing.T) {
 	}
 }
 
-func TestMetricsScrape_IncludesReconcileLag(t *testing.T) {
+func TestMetricsScrape_IncludesReconcileLagAndQueue(t *testing.T) {
 	t.Parallel()
 	rt, db, _ := newExportRouter(t)
 	const plaintext = "scrape-lag-fixture-token" //nolint:gosec // fake fixture
@@ -51,9 +52,17 @@ func TestMetricsScrape_IncludesReconcileLag(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	rt.SetControlPlaneProbe(ControlPlaneProbe{Lag: func() map[string]time.Duration {
-		return map[string]time.Duration{"app": 42 * time.Second}
-	}})
+	rt.SetControlPlaneProbe(ControlPlaneProbe{
+		Lag: func() map[string]time.Duration {
+			return map[string]time.Duration{"app": 42 * time.Second}
+		},
+		Reconcile: func() reconcile.Stats {
+			return reconcile.Stats{Queue: &reconcile.QueueStats{
+				Workers: 4, Depth: 7, InFlight: 2, OldestWait: 9 * time.Second, SlowPath: 1, ShedTotal: 3,
+				Kinds: []reconcile.KindStats{{Kind: "app", Depth: 7, InFlight: 2, OldestWait: 9 * time.Second}},
+			}}
+		},
+	})
 	req := httptest.NewRequest(http.MethodGet, "/metrics", nil)
 	req.Header.Set("Authorization", "Bearer "+plaintext)
 	rec := httptest.NewRecorder()
@@ -61,7 +70,17 @@ func TestMetricsScrape_IncludesReconcileLag(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", rec.Code)
 	}
-	if !strings.Contains(rec.Body.String(), `reconcile_controller_lag_seconds{reconciler="app"} 42`) {
-		t.Fatalf("lag series missing from scrape:\n%s", rec.Body.String())
+	body := rec.Body.String()
+	for _, want := range []string{
+		`reconcile_controller_lag_seconds{reconciler="app"} 42`,
+		"reconcile_queue_depth 7\n",
+		"reconcile_queue_in_flight 2\n",
+		"reconcile_queue_oldest_wait_seconds 9\n",
+		"reconcile_queue_shed_total 3\n",
+		`reconcile_queue_kind_depth{kind="app"} 7`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("%q missing from scrape:\n%s", want, body)
+		}
 	}
 }
