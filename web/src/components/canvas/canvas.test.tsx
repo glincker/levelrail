@@ -111,6 +111,13 @@ function props(
 }
 
 describe('CanvasReviewDialog', () => {
+  it('stops saying nothing changed once the draft is applied', () => {
+    const outcome = { iac: null, steps: [], ok: true }
+    render(wrap(<CanvasReviewDialog {...props({ outcome })} />))
+    expect(screen.queryByText(/Nothing has been changed/)).toBeNull()
+    expect(screen.getByText(en.review.descriptionApplied)).toBeTruthy()
+  })
+
   it('shows the server plan and applies on request', async () => {
     const p = props()
     render(wrap(<CanvasReviewDialog {...p} />))

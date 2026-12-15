@@ -84,6 +84,7 @@
   "review": {
     "title": "Revisar alterações",
     "description": "Isto é o que aplicar faria. Nada foi alterado ainda.",
+    "descriptionApplied": "O resultado de aplicar este rascunho.",
     "planning": "Montando o plano...",
     "planError": {
       "title": "Não foi possível montar o plano",

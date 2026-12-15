@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { ProjectTopologyGraph } from '../../types/projectTopology'
@@ -16,7 +16,7 @@ export function CanvasDraftPanel({
   onConnect: (app: string, database: string, envVar: string) => void
   onDisconnect: (app: string, database: string) => void
 }) {
-  const { t } = useTranslation('canvas')
+  const t = useUntypedNamespaceT('canvas')
   const labelOf = new Map(graph.nodes.map((n) => [n.id, n.label]))
   const apps = graph.nodes.filter((n) => n.kind === 'app').map((n) => n.label)
   const databases = graph.nodes

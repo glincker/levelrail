@@ -83,6 +83,7 @@
   "review": {
     "title": "Revisar los cambios",
     "description": "Esto es lo que haría la aplicación. Aún no se ha cambiado nada.",
+    "descriptionApplied": "El resultado de aplicar este borrador.",
     "planning": "Creando el plan...",
     "planError": {
       "title": "No se pudo crear el plan",

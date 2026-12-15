@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { LayersGlassIcon } from '@thesvg/ui-react'
 import { BrandIcon } from '@/components/BrandIcon'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ export function CanvasPalette({
   draggable: boolean
   onAdd: (item: PaletteItem) => void
 }) {
-  const { t } = useTranslation('canvas')
+  const t = useUntypedNamespaceT('canvas')
   return (
     <div
       role="toolbar"

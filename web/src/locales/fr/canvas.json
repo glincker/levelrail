@@ -84,6 +84,7 @@
   "review": {
     "title": "Examiner les changements",
     "description": "Voici ce que l'application ferait. Rien n'a encore été modifié.",
+    "descriptionApplied": "Le résultat de l'application de ce brouillon.",
     "planning": "Construction du plan...",
     "planError": {
       "title": "Le plan n'a pas pu être construit",

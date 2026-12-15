@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import type { TFunction } from 'i18next'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { DraftOp } from '../../lib/canvasDraft'
@@ -31,7 +31,7 @@ export function CanvasChangeBar({
   onDiscard: () => void
   onReview: () => void
 }) {
-  const { t } = useTranslation('canvas')
+  const t = useUntypedNamespaceT('canvas')
   const listId = useId()
   const [expanded, setExpanded] = useState(false)
   if (ops.length === 0) return null

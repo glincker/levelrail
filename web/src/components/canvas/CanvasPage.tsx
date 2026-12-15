@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { LayoutGridGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -54,7 +54,7 @@ const dbEngine = (item: PaletteItem): DraftEngine =>
   item === 'app' ? 'postgres' : item
 
 export function CanvasPage({ projectId }: { projectId: string }) {
-  const { t } = useTranslation('canvas')
+  const t = useUntypedNamespaceT('canvas')
   const { data: project } = useProject(projectId)
   const { data: live } = useLiveProjectTopology(projectId)
   const iacOn = useExperimentalFeatures().includes('iac')

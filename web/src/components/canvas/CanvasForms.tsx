@@ -1,6 +1,6 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { useId, useState, type FormEvent } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -44,7 +44,7 @@ export function AddAppDialog({
   onAdd: (name: string, image: string, port: number) => void
   initialName?: string
 }) {
-  const { t } = useTranslation('canvas')
+  const t = useUntypedNamespaceT('canvas')
   const uid = useId()
   const [name, setName] = useState(initialName)
   const [image, setImage] = useState('')
@@ -147,7 +147,7 @@ export function AddDatabaseDialog({
   initialName?: string
   initialEngine?: DraftEngine
 }) {
-  const { t } = useTranslation('canvas')
+  const t = useUntypedNamespaceT('canvas')
   const uid = useId()
   const [name, setName] = useState(initialName)
   const [engine, setEngine] = useState<DraftEngine>(initialEngine)
@@ -242,12 +242,19 @@ export function ConnectForm({
   existing?: readonly string[]
   onConnect: (app: string, database: string, envVar: string) => void
 }) {
-  const { t } = useTranslation('canvas')
+  const t = useUntypedNamespaceT('canvas')
   const uid = useId()
-  const [app, setApp] = useState('')
-  const [database, setDatabase] = useState('')
+  const [pickedApp, setApp] = useState('')
+  const [pickedDb, setDatabase] = useState('')
   const [envVar, setEnvVar] = useState('')
   const envErr = !validateEnvVar(envVar.trim())
+  // Prefill so a first connection is one click: first app, first database not yet wired to it.
+  const app = apps.includes(pickedApp) ? pickedApp : (apps[0] ?? '')
+  const database = databases.includes(pickedDb)
+    ? pickedDb
+    : (databases.find((d) => !existing.includes(`${app}>${d}`)) ??
+      databases[0] ??
+      '')
   const duplicate = existing.includes(`${app}>${database}`)
 
   if (apps.length === 0 || databases.length === 0) {
@@ -275,7 +282,6 @@ export function ConnectForm({
           value={app}
           onChange={(e) => setApp(e.target.value)}
         >
-          <option value="">{t('connect.choose')}</option>
           {apps.map((a) => (
             <option key={a} value={a}>
               {a}
@@ -291,7 +297,6 @@ export function ConnectForm({
           value={database}
           onChange={(e) => setDatabase(e.target.value)}
         >
-          <option value="">{t('connect.choose')}</option>
           {databases.map((d) => (
             <option key={d} value={d}>
               {d}

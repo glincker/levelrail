@@ -83,6 +83,7 @@
   "review": {
     "title": "Review changes",
     "description": "This is what applying would do. Nothing has been changed yet.",
+    "descriptionApplied": "The result of applying this draft.",
     "planning": "Building the plan...",
     "planError": {
       "title": "The plan could not be built",

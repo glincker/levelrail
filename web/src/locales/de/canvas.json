@@ -83,6 +83,7 @@
   "review": {
     "title": "Änderungen prüfen",
     "description": "Das würde das Anwenden bewirken. Bisher wurde nichts geändert.",
+    "descriptionApplied": "Das Ergebnis des Anwendens dieses Entwurfs.",
     "planning": "Plan wird erstellt...",
     "planError": {
       "title": "Der Plan konnte nicht erstellt werden",

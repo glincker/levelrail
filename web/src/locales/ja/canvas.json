@@ -82,6 +82,7 @@
   "review": {
     "title": "変更を確認",
     "description": "適用すると行われる内容です。まだ何も変更されていません。",
+    "descriptionApplied": "この下書きを適用した結果です。",
     "planning": "計画を作成中...",
     "planError": {
       "title": "計画を作成できませんでした",

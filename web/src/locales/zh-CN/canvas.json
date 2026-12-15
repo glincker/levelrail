@@ -82,6 +82,7 @@
   "review": {
     "title": "审阅更改",
     "description": "这是应用后会执行的操作。目前还没有任何更改。",
+    "descriptionApplied": "应用此草稿的结果。",
     "planning": "正在生成计划...",
     "planError": {
       "title": "无法生成计划",

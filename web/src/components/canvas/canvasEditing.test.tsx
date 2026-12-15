@@ -162,12 +162,29 @@ describe('ConnectForm', () => {
       screen.getByRole('button', { name: 'Add connection' }),
     )
     expect(onConnect).toHaveBeenCalledWith('web', 'main', '')
-    expect(screen.getByLabelText<HTMLSelectElement>('App').value).toBe('')
+    expect(screen.getByLabelText<HTMLSelectElement>('App').value).toBe('web')
+  })
+
+  it('prefills the first app and the first unconnected database', () => {
+    render(
+      wrap(
+        <ConnectForm
+          apps={['web']}
+          databases={['main', 'cache']}
+          existing={['web>main']}
+          onConnect={vi.fn()}
+        />,
+      ),
+    )
+    expect(screen.getByLabelText<HTMLSelectElement>('App').value).toBe('web')
+    expect(screen.getByLabelText<HTMLSelectElement>('Database').value).toBe(
+      'cache',
+    )
     expect(
       screen
         .getByRole('button', { name: 'Add connection' })
         .hasAttribute('disabled'),
-    ).toBe(true)
+    ).toBe(false)
   })
 
   it('blocks a connection that already exists', async () => {

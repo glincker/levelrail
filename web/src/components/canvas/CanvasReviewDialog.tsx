@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -34,7 +34,7 @@ export interface CanvasReviewDialogProps {
 }
 
 export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
-  const { t } = useTranslation('canvas')
+  const t = useUntypedNamespaceT('canvas')
   const {
     open,
     hasServerPlan,
@@ -69,7 +69,9 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t('review.title')}</DialogTitle>
-          <DialogDescription>{t('review.description')}</DialogDescription>
+          <DialogDescription>
+            {outcome ? t('review.descriptionApplied') : t('review.description')}
+          </DialogDescription>
         </DialogHeader>
 
         {planning ? (
