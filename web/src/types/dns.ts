@@ -60,7 +60,7 @@ export interface DnsZonesResponse {
   meta?: { cloudflare?: CloudflareMeta }
 }
 
-export interface DnsRecordSet {
+export interface DnsRecordSet extends SourceFields {
   name: string
   type: string
   ttl: number

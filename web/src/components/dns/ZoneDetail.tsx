@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import {
   ArrowUpDownGlassIcon,
@@ -29,6 +29,11 @@ import { RecordDialog } from './RecordDialog'
 import { RecordsTable } from './RecordsTable'
 import { TemplateDialog } from './TemplateDialog'
 import { formatDateTime } from '@/lib/formatDate'
+import { LazySourceFilterBar } from '../cloudflareSource/lazy'
+import {
+  usePendingRefetch,
+  useSourceFilter,
+} from '../../hooks/useCloudflareSource'
 
 type Modal =
   | { kind: 'none' }
@@ -43,7 +48,22 @@ type Modal =
 export function ZoneDetail({ zoneRef }: { zoneRef: string }) {
   const { t } = useTranslation('dns')
   const { data: ov } = useSuspenseQuery(dnsZoneQueryOptions(zoneRef))
-  const { data: recs } = useSuspenseQuery(dnsRecordsQueryOptions(zoneRef))
+  const urlSource = useSearch({ from: '/dns/$zone' }).source
+  const navigate = useNavigate({ from: '/dns/$zone' })
+  const {
+    connected: cfConnected,
+    source,
+    setSource,
+  } = useSourceFilter(urlSource, (next) => {
+    void navigate({
+      search: next === 'all' ? {} : { source: next },
+      replace: true,
+    })
+  })
+  const { data: recs, refetch } = useSuspenseQuery(
+    dnsRecordsQueryOptions(zoneRef, source),
+  )
+  const pending = usePendingRefetch(recs.meta?.cloudflare, refetch)
   const delegation = useDnsDelegation(zoneRef, !ov.zone.private)
   const [modal, setModal] = useState<Modal>({ kind: 'none' })
   const close = () => setModal({ kind: 'none' })
@@ -177,7 +197,14 @@ export function ZoneDetail({ zoneRef }: { zoneRef: string }) {
             <TabsTrigger value="health">{t('zone.tab.health')}</TabsTrigger>
           ) : null}
         </TabsList>
-        <TabsContent value="records">
+        <TabsContent value="records" className="space-y-3">
+          <LazySourceFilterBar
+            connected={cfConnected}
+            source={source}
+            onChange={setSource}
+            pending={pending}
+            stale={recs.meta?.cloudflare?.stale === true}
+          />
           <RecordsTable
             records={recs.records}
             onAdd={() => setModal({ kind: 'record' })}

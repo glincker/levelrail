@@ -6,9 +6,14 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { routeErrorMessage } from '@/lib/apiError'
 import { ZoneDetail } from '../../components/dns/ZoneDetail'
+import { isSourceFilter, type SourceFilter } from '../../lib/cloudflareSource'
 import { dnsRecordsQueryOptions, dnsZoneQueryOptions } from '../../queries/dns'
 
 export const Route = createFileRoute('/dns/$zone')({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { source?: SourceFilter } =>
+    isSourceFilter(search.source) ? { source: search.source } : {},
   loader: ({ context: { queryClient }, params: { zone } }) =>
     Promise.all([
       queryClient.ensureQueryData(dnsZoneQueryOptions(zone)),

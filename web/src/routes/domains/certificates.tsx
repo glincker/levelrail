@@ -111,6 +111,7 @@ function CertificatesTab() {
         source={source}
         onChange={setSource}
         pending={pending}
+        stale={cloudflareMetaOf(domains)?.stale === true}
       />
       <CertBudgetCard />
       <CTWatchCard />

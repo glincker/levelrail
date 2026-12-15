@@ -8,6 +8,11 @@ const Bar = lazy(() =>
 const Badge = lazy(() =>
   import('./CloudflareBadge').then((m) => ({ default: m.CloudflareBadge })),
 )
+const Apex = lazy(() =>
+  import('./CloudflareApexActions').then((m) => ({
+    default: m.CloudflareApexActions,
+  })),
+)
 const Reach = lazy(() =>
   import('./CloudflareReachNote').then((m) => ({
     default: m.CloudflareReachNote,
@@ -36,6 +41,14 @@ export function LazyCloudflareReachNote(props: ComponentProps<typeof Reach>) {
   return (
     <Suspense fallback={null}>
       <Reach {...props} />
+    </Suspense>
+  )
+}
+
+export function LazyCloudflareApexActions(props: ComponentProps<typeof Apex>) {
+  return (
+    <Suspense fallback={null}>
+      <Apex {...props} />
     </Suspense>
   )
 }

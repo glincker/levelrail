@@ -12,16 +12,27 @@ export function PendingChip() {
   )
 }
 
+export function StaleChip() {
+  const { t } = useTranslation('accessSetup')
+  return (
+    <Badge variant="muted" role="status">
+      {t('cloudflareSource.stale')}
+    </Badge>
+  )
+}
+
 export function SourceFilterBar({
   connected,
   source,
   onChange,
   pending,
+  stale = false,
 }: Readonly<{
   connected: boolean
   source: SourceFilter
   onChange: (next: SourceFilter) => void
   pending: boolean
+  stale?: boolean
 }>) {
   const { t } = useTranslation('accessSetup')
   if (!connected) return null
@@ -37,7 +48,7 @@ export function SourceFilterBar({
         }))}
         className="w-64"
       />
-      {pending ? <PendingChip /> : null}
+      {pending ? <PendingChip /> : stale ? <StaleChip /> : null}
     </div>
   )
 }

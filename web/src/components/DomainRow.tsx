@@ -88,7 +88,10 @@ import {
   StandaloneTargetCell,
 } from './domains/StandaloneRowParts'
 import { CopyAsCommand } from './CopyAsCommand'
-import { LazyCloudflareBadge } from './cloudflareSource/lazy'
+import {
+  LazyCloudflareApexActions,
+  LazyCloudflareBadge,
+} from './cloudflareSource/lazy'
 
 const FLAGS: {
   key: keyof Pick<
@@ -687,7 +690,12 @@ export function DomainRowActions({ domain }: { domain: Domain }) {
 
   return (
     <>
-      {isStandaloneDomain(domain) ? (
+      {domain.kind === 'cloudflare' ? (
+        <LazyCloudflareApexActions
+          hostname={domain.domain}
+          zoneId={domain.zone_id}
+        />
+      ) : isStandaloneDomain(domain) ? (
         <StandaloneRowActions
           domain={domain}
           onShowRecord={onShowRecord}
