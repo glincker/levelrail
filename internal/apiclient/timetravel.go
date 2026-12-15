@@ -43,6 +43,7 @@ type AppDiff struct {
 
 // GetAppAt calls GET /api/v1/apps/{name}/at.
 func (c *Client) GetAppAt(ctx context.Context, name string, t time.Time) (*AppAtState, error) {
+	// ref: 638061dfaa4d
 	var out AppAtState
 	q := url.Values{"t": {t.UTC().Format(time.RFC3339Nano)}}
 	if err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/at?"+q.Encode(), nil, &out); err != nil {

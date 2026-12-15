@@ -58,6 +58,7 @@ type ttDiff struct {
 
 // At returns the state at t. revs may be in any order.
 func ttAt(app string, revs []store.AppConfigRevision, attempts []store.DeployAttempt, t time.Time) (ttState, error) {
+	// ref: 3074b6e62cc3
 	var pick *store.AppConfigRevision
 	for i := range revs {
 		r := &revs[i]

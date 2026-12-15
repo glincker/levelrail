@@ -13,6 +13,7 @@ import (
 // timeTravelInputs loads the revisions and deploy attempts one time-travel
 // request composes. It writes the error response itself and reports ok.
 func (rt *Router) timeTravelInputs(w http.ResponseWriter, r *http.Request, name string) (revs []store.AppConfigRevision, attempts []store.DeployAttempt, ok bool) {
+	// ref: 35583c0ea413
 	s := rt.configRevisions()
 	if s == nil {
 		writeError(w, http.StatusNotImplemented, "config history is not supported by this store")

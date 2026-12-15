@@ -10,6 +10,7 @@ import (
 
 // parseTravelTime accepts an RFC 3339 timestamp or a look-back such as 2h or 36h.
 func parseTravelTime(v string, now time.Time) (time.Time, error) {
+	// ref: 3b505c7bd09b
 	if t, err := time.Parse(time.RFC3339, v); err == nil {
 		return t, nil
 	}

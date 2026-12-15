@@ -6,13 +6,28 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-
-	"github.com/glincker/levelrail/internal/reconcile"
+	"time"
 )
+
+// ReconcileQueue and ReconcileKind mirror the reconcile queue stats so metrics
+// does not depend on the reconcile package.
+type ReconcileQueue struct {
+	Workers, Depth, InFlight, SlowPath int
+	OldestWait                         time.Duration
+	ShedTotal                          int64
+	Kinds                              []ReconcileKind
+}
+
+// ReconcileKind is one kind row of ReconcileQueue.
+type ReconcileKind struct {
+	Kind            string
+	Depth, InFlight int
+	OldestWait      time.Duration
+}
 
 // WriteReconcileQueue renders the reconcile work queue in the Prometheus text
 // format, with kinds sorted so scrapes are stable. The prefix is the caller's.
-func WriteReconcileQueue(w io.Writer, prefix string, s reconcile.QueueStats) error {
+func WriteReconcileQueue(w io.Writer, prefix string, s ReconcileQueue) error {
 	// ref: 8be5d5fc2573
 	type series struct{ name, typ, help, value string }
 	g := func(name, help string, v float64) series {
@@ -29,16 +44,16 @@ func WriteReconcileQueue(w io.Writer, prefix string, s reconcile.QueueStats) err
 			return err
 		}
 	}
-	kinds := append([]reconcile.KindStats(nil), s.Kinds...)
+	kinds := append([]ReconcileKind(nil), s.Kinds...)
 	sort.Slice(kinds, func(i, j int) bool { return kinds[i].Kind < kinds[j].Kind })
 	esc := strings.NewReplacer(`\`, `\\`, "\n", `\n`, `"`, `\"`)
 	per := []struct {
 		name, help string
-		val        func(reconcile.KindStats) float64
+		val        func(ReconcileKind) float64
 	}{
-		{"kind_depth", "Keys waiting in the reconcile queue, per kind.", func(k reconcile.KindStats) float64 { return float64(k.Depth) }},
-		{"kind_in_flight", "Keys a reconcile worker is running now, per kind.", func(k reconcile.KindStats) float64 { return float64(k.InFlight) }},
-		{"kind_oldest_wait_seconds", "Age of the oldest waiting key, per kind, seconds.", func(k reconcile.KindStats) float64 { return k.OldestWait.Seconds() }},
+		{"kind_depth", "Keys waiting in the reconcile queue, per kind.", func(k ReconcileKind) float64 { return float64(k.Depth) }},
+		{"kind_in_flight", "Keys a reconcile worker is running now, per kind.", func(k ReconcileKind) float64 { return float64(k.InFlight) }},
+		{"kind_oldest_wait_seconds", "Age of the oldest waiting key, per kind, seconds.", func(k ReconcileKind) float64 { return k.OldestWait.Seconds() }},
 	}
 	for _, p := range per {
 		name := prefix + "reconcile_queue_" + p.name

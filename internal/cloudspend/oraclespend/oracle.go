@@ -1,4 +1,6 @@
-package cloudspend
+// Package oraclespend reads Oracle Cloud spend. It lives apart from cloudspend so
+// the signing dependency stays out of packages that only need the shared types.
+package oraclespend
 
 import (
 	"bytes"
@@ -13,6 +15,7 @@ import (
 	"regexp"
 	"time"
 
+	"github.com/glincker/levelrail/internal/cloudspend"
 	"github.com/glincker/levelrail/internal/ocisign"
 )
 
@@ -27,16 +30,17 @@ var oracleRegionRe = regexp.MustCompile(`^[a-z0-9-]{3,40}$`)
 
 // OracleReader reads the Usage API and the Budgets API with a signed key.
 type OracleReader struct {
-	cfg    func() Config
+	cfg    func() cloudspend.Config
 	signer ocisign.Signer
 	tenant string
 	// usageBase and budgetBase replace the regional hosts in tests.
 	usageBase, budgetBase string
 }
 
-func init() { Register(ProviderOracle, newOracleFromCreds) }
+func init() { cloudspend.Register(cloudspend.ProviderOracle, newOracleFromCreds) }
 
-func newOracleFromCreds(c Credentials, cfg func() Config) (Reader, error) {
+func newOracleFromCreds(c cloudspend.Credentials, cfg func() cloudspend.Config) (cloudspend.Reader, error) {
+	// ref: dce53d41cb9e
 	region := c["home_region"]
 	session := c["session_token"] != ""
 	if !oracleRegionRe.MatchString(region) || c["tenancy_ocid"] == "" || (!session && (c["user_ocid"] == "" || c["fingerprint"] == "")) {
@@ -60,7 +64,7 @@ func newOracleFromCreds(c Credentials, cfg func() Config) (Reader, error) {
 
 // NewOracleReader builds a reader with explicit bases; tests pass a plain
 // HTTP fake and a signer with AllowInsecure set.
-func NewOracleReader(signer ocisign.Signer, tenant, usageBase, budgetBase string, cfg func() Config) *OracleReader {
+func NewOracleReader(signer ocisign.Signer, tenant, usageBase, budgetBase string, cfg func() cloudspend.Config) *OracleReader {
 	return &OracleReader{cfg: cfg, signer: signer, tenant: tenant, usageBase: usageBase, budgetBase: budgetBase}
 }
 
@@ -79,8 +83,8 @@ func parseRSAKey(p string) (*rsa.PrivateKey, error) {
 	return nil, errors.New("cloudspend: oracle private key is not an RSA key")
 }
 
-// Provider implements Reader.
-func (r *OracleReader) Provider() Provider { return ProviderOracle }
+// Provider implements cloudspend.Reader.
+func (r *OracleReader) Provider() cloudspend.Provider { return cloudspend.ProviderOracle }
 
 type ociUsageRequest struct {
 	TenantID        string       `json:"tenantId"`
@@ -121,16 +125,16 @@ func (r *OracleReader) post(ctx context.Context, path string, in any, out any) (
 
 func (r *OracleReader) send(req *http.Request, body []byte, out any) (http.Header, error) {
 	if err := r.signer.Sign(req, body); err != nil {
-		return nil, &ProviderError{Code: "sign"}
+		return nil, &cloudspend.ProviderError{Code: "sign"}
 	}
-	return doJSON(httpClient(r.cfg()), req, out)
+	return cloudspend.DoJSON(cloudspend.HTTPClient(r.cfg()), req, out)
 }
 
 // usage runs one summarized-usage query and follows the next-page header.
 func (r *OracleReader) usage(ctx context.Context, req ociUsageRequest) ([]ociUsageItem, error) {
 	var all []ociUsageItem
 	page := ""
-	for i := 0; i < r.cfg().pages(); i++ {
+	for i := 0; i < r.cfg().MaxPagesOrOne(); i++ {
 		path := oracleUsagePath
 		if page != "" {
 			path += "?page=" + url.QueryEscape(page)
@@ -159,21 +163,21 @@ func (r *OracleReader) request(start, end time.Time, groupBy ...string) ociUsage
 
 // Spend reads cost by service, and by resource when asked. Daily granularity
 // needs midnight UTC bounds, and the data lags real use by hours.
-func (r *OracleReader) Spend(ctx context.Context, q SpendQuery) (SpendReport, error) {
+func (r *OracleReader) Spend(ctx context.Context, q cloudspend.SpendQuery) (cloudspend.SpendReport, error) {
 	cfg := r.cfg()
-	now := cfg.now()
-	start, end := q.period(now)
-	rep := newReport(q.AccountID, ProviderOracle, start, end, SourceUsageAPI)
-	items, err := r.usage(ctx, r.request(dayStart(start), dayStart(end).AddDate(0, 0, 1), "service"))
+	now := cfg.Clock()
+	start, end := q.Period(now)
+	rep := cloudspend.NewReport(q.AccountID, cloudspend.ProviderOracle, start, end, cloudspend.SourceUsageAPI)
+	items, err := r.usage(ctx, r.request(cloudspend.DayStart(start), cloudspend.DayStart(end).AddDate(0, 0, 1), "service"))
 	if err != nil {
-		return SpendReport{}, err
+		return cloudspend.SpendReport{}, err
 	}
 	rep.ByService = ociLines(items, func(i ociUsageItem) string { return i.Service })
-	rep.Totals = TotalsByCurrency(rep.ByService)
+	rep.Totals = cloudspend.TotalsByCurrency(rep.ByService)
 	if q.ByResource {
-		items, err := r.usage(ctx, r.request(dayStart(start), dayStart(end).AddDate(0, 0, 1), "resourceId"))
+		items, err := r.usage(ctx, r.request(cloudspend.DayStart(start), cloudspend.DayStart(end).AddDate(0, 0, 1), "resourceId"))
 		if err != nil {
-			return SpendReport{}, err
+			return cloudspend.SpendReport{}, err
 		}
 		rep.ByResource = ociLines(items, func(i ociUsageItem) string { return i.Resource })
 		for i := range rep.ByResource {
@@ -181,57 +185,57 @@ func (r *OracleReader) Spend(ctx context.Context, q SpendQuery) (SpendReport, er
 		}
 	}
 	rep.FetchedAt = now
-	asOf := dayStart(now)
+	asOf := cloudspend.DayStart(now)
 	rep.DataAsOf = &asOf
 	return rep, nil
 }
 
-func ociLines(items []ociUsageItem, name func(ociUsageItem) string) []Line {
-	sums := map[Line]float64{}
+func ociLines(items []ociUsageItem, name func(ociUsageItem) string) []cloudspend.Line {
+	sums := map[cloudspend.Line]float64{}
 	for _, it := range items {
 		if it.Amount == nil {
 			continue
 		}
-		sums[Line{Name: name(it), Currency: it.Currency}] += *it.Amount
+		sums[cloudspend.Line{Name: name(it), Currency: it.Currency}] += *it.Amount
 	}
-	return flattenLines(sums)
+	return cloudspend.FlattenLines(sums)
 }
 
 // Forecast asks the Usage API for a BASIC forecast over the whole month and
 // sums what it returns, falling back to linear when it returns nothing.
-func (r *OracleReader) Forecast(ctx context.Context, q SpendQuery) (SpendForecast, error) {
-	now := r.cfg().now()
-	end := nextMonth(now)
-	req := r.request(monthStart(now), end, "service")
-	req.Forecast = &ociForecast{Type: "BASIC", Started: dayStart(now).Format(time.RFC3339), Ended: end.Format(time.RFC3339)}
+func (r *OracleReader) Forecast(ctx context.Context, q cloudspend.SpendQuery) (cloudspend.SpendForecast, error) {
+	now := r.cfg().Clock()
+	end := cloudspend.NextMonth(now)
+	req := r.request(cloudspend.MonthStart(now), end, "service")
+	req.Forecast = &ociForecast{Type: "BASIC", Started: cloudspend.DayStart(now).Format(time.RFC3339), Ended: end.Format(time.RFC3339)}
 	items, err := r.usage(ctx, req)
 	if err == nil {
 		if lines := ociLines(items, func(ociUsageItem) string { return "" }); len(lines) > 0 {
-			t := TotalsByCurrency(lines)[0]
-			return SpendForecast{
-				AccountID: q.AccountID, Provider: ProviderOracle, Currency: t.Currency, Amount: t.Amount,
-				Source: ForecastProvider, PeriodEnd: end, Estimated: true,
+			t := cloudspend.TotalsByCurrency(lines)[0]
+			return cloudspend.SpendForecast{
+				AccountID: q.AccountID, Provider: cloudspend.ProviderOracle, Currency: t.Currency, Amount: t.Amount,
+				Source: cloudspend.ForecastProvider, PeriodEnd: end, Estimated: true,
 			}, nil
 		}
 	}
 	rep, serr := r.Spend(ctx, q)
 	if serr != nil {
-		return SpendForecast{}, serr
+		return cloudspend.SpendForecast{}, serr
 	}
-	return firstForecast(linearForecast(ProviderOracle, rep, now))
+	return cloudspend.FirstForecast(cloudspend.LinearForecasts(cloudspend.ProviderOracle, rep, now))
 }
 
 // Budgets lists active budgets in the tenancy. The Budgets API documents no currency
 // field, so an empty one is filled from the usage currency.
-func (r *OracleReader) Budgets(ctx context.Context, _ SpendQuery) ([]ProviderBudget, error) {
-	out := []ProviderBudget{}
+func (r *OracleReader) Budgets(ctx context.Context, _ cloudspend.SpendQuery) ([]cloudspend.ProviderBudget, error) {
+	out := []cloudspend.ProviderBudget{}
 	page := ""
-	for i := 0; i < r.cfg().pages(); i++ {
+	for i := 0; i < r.cfg().MaxPagesOrOne(); i++ {
 		v := url.Values{"compartmentId": {r.tenant}, "targetType": {"ALL"}, "lifecycleState": {"ACTIVE"}}
 		if page != "" {
 			v.Set("page", page)
 		}
-		req, err := get(ctx, r.budgetBase+oracleBudgetPath+"?"+v.Encode())
+		req, err := cloudspend.GetRequest(ctx, r.budgetBase+oracleBudgetPath+"?"+v.Encode())
 		if err != nil {
 			return nil, err
 		}
@@ -250,9 +254,9 @@ func (r *OracleReader) Budgets(ctx context.Context, _ SpendQuery) ([]ProviderBud
 			return nil, err
 		}
 		for _, b := range rows {
-			out = append(out, ProviderBudget{
+			out = append(out, cloudspend.ProviderBudget{
 				ID: b.ID, Name: b.Name, Amount: b.Amount, Currency: b.Currency, ActualSpend: b.Actual,
-				ForecastedSpend: b.Forecasted, Period: b.Reset, DataAsOf: parseTime(b.TimeSpendAt),
+				ForecastedSpend: b.Forecasted, Period: b.Reset, DataAsOf: cloudspend.ParseTime(b.TimeSpendAt),
 			})
 		}
 		if page = hdr.Get("opc-next-page"); page == "" {
@@ -264,7 +268,7 @@ func (r *OracleReader) Budgets(ctx context.Context, _ SpendQuery) ([]ProviderBud
 }
 
 // fillBudgetCurrency copies the account's usage currency onto budgets that carry none.
-func (r *OracleReader) fillBudgetCurrency(ctx context.Context, bs []ProviderBudget) {
+func (r *OracleReader) fillBudgetCurrency(ctx context.Context, bs []cloudspend.ProviderBudget) {
 	need := false
 	for _, b := range bs {
 		need = need || b.Currency == ""
@@ -272,8 +276,8 @@ func (r *OracleReader) fillBudgetCurrency(ctx context.Context, bs []ProviderBudg
 	if !need {
 		return
 	}
-	now := r.cfg().now()
-	items, err := r.usage(ctx, r.request(dayStart(now).AddDate(0, 0, -7), dayStart(now).AddDate(0, 0, 1), "service"))
+	now := r.cfg().Clock()
+	items, err := r.usage(ctx, r.request(cloudspend.DayStart(now).AddDate(0, 0, -7), cloudspend.DayStart(now).AddDate(0, 0, 1), "service"))
 	if err != nil {
 		return
 	}

@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/cloudconn"
 	"github.com/glincker/levelrail/internal/cloudspend"
+	_ "github.com/glincker/levelrail/internal/cloudspend/oraclespend"
 	"github.com/glincker/levelrail/internal/provision"
 )
 

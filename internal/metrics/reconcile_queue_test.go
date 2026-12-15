@@ -5,15 +5,13 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/glincker/levelrail/internal/reconcile"
 )
 
 func TestWriteReconcileQueue(t *testing.T) {
 	var b bytes.Buffer
-	err := WriteReconcileQueue(&b, "lr_", reconcile.QueueStats{
+	err := WriteReconcileQueue(&b, "lr_", ReconcileQueue{
 		Workers: 4, Depth: 3, InFlight: 1, OldestWait: 2500 * time.Millisecond, SlowPath: 1, ShedTotal: 7,
-		Kinds: []reconcile.KindStats{{Kind: "mesh", Depth: 2, OldestWait: time.Second}, {Kind: "app", Depth: 1, InFlight: 1}},
+		Kinds: []ReconcileKind{{Kind: "mesh", Depth: 2, OldestWait: time.Second}, {Kind: "app", Depth: 1, InFlight: 1}},
 	})
 	if err != nil {
 		t.Fatal(err)

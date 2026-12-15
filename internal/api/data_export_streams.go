@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dataexport"
 	"github.com/glincker/levelrail/internal/metrics"
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -69,7 +70,7 @@ func (rt *Router) handleScrapeMetrics(w http.ResponseWriter, r *http.Request) {
 		}
 		if p != nil && p.Reconcile != nil {
 			if q := p.Reconcile().Queue; q != nil {
-				if err := metrics.WriteReconcileQueue(&buf, prefix, *q); err != nil {
+				if err := metrics.WriteReconcileQueue(&buf, prefix, reconcileQueueMetrics(*q)); err != nil {
 					rt.internalError(w, "api: scrape metrics: render reconcile queue", err)
 					return
 				}
@@ -175,4 +176,16 @@ func (rt *Router) handleExportAuditLog(w http.ResponseWriter, r *http.Request) {
 	if err := finish(); err != nil {
 		rt.logger.Warn("api: export audit log flush failed", slog.String("error", err.Error()))
 	}
+}
+
+// reconcileQueueMetrics converts queue stats to the metrics package's own type.
+func reconcileQueueMetrics(q reconcile.QueueStats) metrics.ReconcileQueue {
+	out := metrics.ReconcileQueue{
+		Workers: q.Workers, Depth: q.Depth, InFlight: q.InFlight, SlowPath: q.SlowPath,
+		OldestWait: q.OldestWait, ShedTotal: q.ShedTotal,
+	}
+	for _, k := range q.Kinds {
+		out.Kinds = append(out.Kinds, metrics.ReconcileKind{Kind: k.Kind, Depth: k.Depth, InFlight: k.InFlight, OldestWait: k.OldestWait})
+	}
+	return out
 }

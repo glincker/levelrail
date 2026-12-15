@@ -19,7 +19,7 @@ func httpClient(cfg Config) *http.Client {
 // doJSON sends one request and decodes the reply. A failure keeps only the
 // status and a short type name, so provider bodies and OCIDs never travel up.
 func doJSON(c *http.Client, req *http.Request, out any) (http.Header, error) {
-	resp, err := c.Do(req)
+	resp, err := c.Do(req) //nolint:gosec // G704: requests come from provider readers that target the provider's own billing API
 	if err != nil {
 		return nil, &ProviderError{Code: "transport"}
 	}
