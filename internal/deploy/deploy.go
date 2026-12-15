@@ -523,7 +523,7 @@ func (p *Pipeline) finishDeploy(ctx context.Context, req Request, res *build.Res
 	}
 	applyNextCache(&desired, req, prevDesired)
 	p.applyNextCacheCA(ctx, req, &desired)
-	markGeneratedEnv(&desired, req)
+	markGeneratedEnv(&desired, req, injectDefaultPort(&desired)...)
 	p.keepVettedRefs(ctx, &desired)
 	resolution := p.buildResolution(ctx, res.Tag, res.ExporterResponse)
 	resolution.apply(&desired)

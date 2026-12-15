@@ -102,6 +102,10 @@ func WindowActive(w store.DeployFreezeWindow, now time.Time) (bool, time.Time, e
 	if start.IsZero() || start.After(wall) {
 		return false, time.Time{}, nil
 	}
+	// Frequent crons overlap: the window ends from the latest start not after now.
+	for next := sched.Next(start); !next.IsZero() && !next.After(wall); next = sched.Next(start) {
+		start = next
+	}
 	endWall := start.Add(w.Duration)
 	end := time.Date(endWall.Year(), endWall.Month(), endWall.Day(), endWall.Hour(), endWall.Minute(), endWall.Second(), 0, loc)
 	return true, end, nil

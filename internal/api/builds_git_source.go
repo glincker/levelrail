@@ -16,40 +16,40 @@ import (
 // manual register action uses, so a create-with-repo app deploys on push.
 // An existing source is never changed; a different repo only yields a note.
 // It returns a short human note, empty when nothing needs saying.
-func (rt *Router) ensureBuildGitSource(r *http.Request, name string, req triggerBuildRequest, buildType string) string {
+func (rt *Router) ensureBuildGitSource(r *http.Request, name string, req triggerBuildRequest, buildType string) (string, *pushWebhookStatus) {
 	if rt.gitSources == nil || rt.gitSourceSecrets == nil || req.RepoURL == "" || req.Ref == "" || buildType == spec.BuildImage {
-		return ""
+		return "", nil
 	}
 	ctx := withRequestOrigin(r.Context(), r)
 	gs, err := rt.gitSources.GetGitSource(ctx, name)
 	if err == nil && gs != nil {
 		if sameRepoURL(gs.RepoURL, req.RepoURL) {
-			return ""
+			return "", nil
 		}
-		return fmt.Sprintf("kept the app's existing git source %s: it differs from the built repository %s", redactURLCredentials(gs.RepoURL), redactURLCredentials(req.RepoURL))
+		return fmt.Sprintf("kept the app's existing git source %s: it differs from the built repository %s", redactURLCredentials(gs.RepoURL), redactURLCredentials(req.RepoURL)), nil
 	}
 	if !errors.Is(err, store.ErrGitSourceNotFound) {
 		rt.logger.Warn("api: trigger build: load git source failed", slog.String("name", name), slog.String("error", err.Error()))
-		return ""
+		return "", nil
 	}
 	if !rt.callerHasAbility(r, AbilityWriteSensitive) {
-		return "the git source was not connected: connecting a repository needs write access to sensitive data"
+		return "the git source was not connected: connecting a repository needs write access to sensitive data", nil
 	}
 
 	btype, err := normalizeGitSourceBuildType(buildType)
 	if err != nil {
-		return ""
+		return "", nil
 	}
 	base, path, err := validateGitSourceBuildPaths(btype, req.Build.BaseDirectory, req.Build.Path)
 	if err != nil || (btype == spec.BuildRailpack && path != "") {
-		return ""
+		return "", nil
 	}
 	if err := validateGitSourceStaticBuild(name, btype, path, "", ""); err != nil {
-		return "the git source was not connected: " + err.Error()
+		return "the git source was not connected: " + err.Error(), nil
 	}
 	if !gitsshkey.IsSSHURL(req.RepoURL) {
 		if err := requireHTTPOrHTTPSScheme(req.RepoURL); err != nil {
-			return ""
+			return "", nil
 		}
 	}
 	spa := req.Build.StaticSPA
@@ -59,21 +59,36 @@ func (rt *Router) ensureBuildGitSource(r *http.Request, name string, req trigger
 	})
 	if err != nil {
 		rt.logger.Warn("api: trigger build: connect git source failed", slog.String("name", name), slog.String("error", err.Error()))
-		return "the git source could not be connected: " + err.Error()
+		return "the git source could not be connected: " + err.Error(), nil
 	}
 	if !result.Creating {
-		return ""
+		return "", nil
 	}
 	saved, err := rt.gitSources.GetGitSource(ctx, name)
 	if err != nil {
-		return ""
+		return "", nil
 	}
 	regErr := rt.registerGitSourceWebhook(ctx, name, *saved)
 	rt.recordWebhookRegistration(ctx, name, regErr)
 	note := "connected " + redactURLCredentials(req.RepoURL) + " as the app's git source"
 	if regErr != nil {
 		rt.logger.Warn("api: trigger build: register git source webhook failed", slog.String("name", name), slog.String("error", regErr.Error()))
-		return note + "; the push webhook was not registered: " + regErr.Error()
+		return note + "; the push webhook was not registered: " + regErr.Error(), &pushWebhookStatus{Reason: regErr.Error(), NextStep: webhookNextStep(name, regErr)}
 	}
-	return note + " and registered its push webhook"
+	return note + " and registered its push webhook", &pushWebhookStatus{Registered: true}
+}
+
+// pushWebhookStatus is the structured result of registering the push webhook, so a client can
+// say plainly that push-to-deploy is off and what turns it on.
+type pushWebhookStatus struct {
+	Registered bool   `json:"registered"`
+	Reason     string `json:"reason,omitempty"`
+	NextStep   string `json:"next_step,omitempty"`
+}
+
+func webhookNextStep(name string, err error) string {
+	if errors.Is(err, errWebhookNoPublicURL) {
+		return "set the public URL, then run: levelrail-cli apps git-source register-webhook " + name
+	}
+	return "connect a git provider and run: levelrail-cli apps git-source register-webhook " + name + ", or add the webhook by hand (levelrail-cli apps git-source webhook " + name + " prints its URL and secret)"
 }

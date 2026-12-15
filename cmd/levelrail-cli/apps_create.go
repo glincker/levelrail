@@ -905,6 +905,10 @@ func triggerCreatePlanBuild(ctx context.Context, client *Client, created appReso
 	if err == nil && res.GitSourceNote != "" && !jsonOut {
 		_, _ = fmt.Fprintln(stderr, res.GitSourceNote)
 	}
+	if err == nil && res.Webhook != nil && !res.Webhook.Registered && !jsonOut {
+		_, _ = fmt.Fprintf(stderr, "warning: push-to-deploy is OFF for %q, pushes will not deploy it (%s)\n", created.Name, res.Webhook.Reason)
+		_, _ = fmt.Fprintf(stderr, "next: %s\n", res.Webhook.NextStep)
+	}
 	return err
 }
 

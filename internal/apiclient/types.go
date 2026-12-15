@@ -442,6 +442,15 @@ type BuildTriggerResponse struct {
 	WaitReason    string `json:"wait_reason,omitempty"`
 	// GitSourceNote says what the build did to the app's git source.
 	GitSourceNote string `json:"git_source_note,omitempty"`
+	// Webhook says whether push-to-deploy was set up when the build connected a git source.
+	Webhook *BuildWebhookOutcome `json:"webhook,omitempty"`
+}
+
+// BuildWebhookOutcome mirrors internal/api pushWebhookStatus.
+type BuildWebhookOutcome struct {
+	Registered bool   `json:"registered"`
+	Reason     string `json:"reason,omitempty"`
+	NextStep   string `json:"next_step,omitempty"`
 }
 
 // DeployTriggerRequest mirrors internal/api's deployTriggerRequest

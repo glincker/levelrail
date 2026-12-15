@@ -154,6 +154,8 @@ type triggerBuildResponse struct {
 	WaitReason    string `json:"wait_reason,omitempty"`
 	// GitSourceNote says what the build did to the app's git source: connected it, or kept a different one.
 	GitSourceNote string `json:"git_source_note,omitempty"`
+	// Webhook is set when the build connected a new git source: whether push-to-deploy is on.
+	Webhook *pushWebhookStatus `json:"webhook,omitempty"`
 }
 
 // isGitHubHTTPSRepoURL reports whether repoURL is an https remote on
@@ -453,6 +455,7 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var gitNote string
+	var gitHook *pushWebhookStatus
 	var inline inlineMeta
 	if req.InlineSource != nil {
 		var status int
@@ -482,7 +485,7 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if req.Ref != "" {
-			gitNote = rt.ensureBuildGitSource(r, name, req, buildType)
+			gitNote, gitHook = rt.ensureBuildGitSource(r, name, req, buildType)
 		}
 		if gitsshkey.IsSSHURL(req.RepoURL) {
 			if msg := rt.sshTriggerRefusal(r.Context(), name, req.RepoURL); msg != "" {
@@ -561,7 +564,7 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 			markLaunched()
 			rt.auditInlineSource(r, name, inline)
 			rt.auditPagesURLDeploy(r, name, stagedURL)
-			resp.GitSourceNote = gitNote
+			resp.GitSourceNote, resp.Webhook = gitNote, gitHook
 			contractDone()
 			writeJSON(w, http.StatusAccepted, resp)
 			return
@@ -581,7 +584,7 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 	rt.auditInlineSource(r, name, inline)
 	rt.auditPagesURLDeploy(r, name, stagedURL)
 	contractDone()
-	writeJSON(w, http.StatusAccepted, triggerBuildResponse{ID: run.id, GitSourceNote: gitNote})
+	writeJSON(w, http.StatusAccepted, triggerBuildResponse{ID: run.id, GitSourceNote: gitNote, Webhook: gitHook})
 }
 
 // specServiceFromDesired reconstructs the parts of a spec.Service that

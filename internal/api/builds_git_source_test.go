@@ -122,3 +122,13 @@ func TestTriggerBuildSSHConnectsSourceThenNeedsDeployKey(t *testing.T) {
 		t.Fatalf("webhook registered again for an existing source")
 	}
 }
+
+func TestWebhookNextStepNamesTheFix(t *testing.T) {
+	got := webhookNextStep("web", errWebhookNoProvider)
+	if !strings.Contains(got, "connect a git provider") || !strings.Contains(got, "git-source register-webhook web") {
+		t.Fatalf("next step = %q", got)
+	}
+	if got := webhookNextStep("web", errWebhookNoPublicURL); !strings.Contains(got, "public URL") {
+		t.Fatalf("next step = %q", got)
+	}
+}

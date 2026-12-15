@@ -4517,7 +4517,11 @@ func (c *Client) StreamDeployLog(ctx context.Context, name, deployID string, onE
 // meant to run indefinitely until the caller's own context is canceled
 // (e.g. Ctrl+C).
 func (c *Client) streamLogEvents(ctx context.Context, path string, onEntry func(LogStreamEntry) error) error {
-	return streamSSE(ctx, c, http.MethodGet, path, nil, onEntry)
+	// Builders emit lines with their own newline; callers add one more.
+	return streamSSE(ctx, c, http.MethodGet, path, nil, func(e LogStreamEntry) error {
+		e.Line = strings.TrimRight(e.Line, "\r\n")
+		return onEntry(e)
+	})
 }
 
 // streamSSE decodes each "data: " line as a T and calls onEvent in arrival order.

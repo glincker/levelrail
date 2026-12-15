@@ -84,3 +84,19 @@ func TestClient_StreamDeployLog_CallbackStopsEarly(t *testing.T) {
 		t.Errorf("StreamDeployLog() delivered %d entries before stopping, want 1", len(got))
 	}
 }
+
+func TestClient_StreamDeployLog_TrimsLineNewline(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = fmt.Fprint(w, `data: {"line":"step 1\r\n","stream":"stdout"}`+"\n\n")
+	}))
+	t.Cleanup(srv.Close)
+	var got string
+	err := NewClient(srv.URL, "t").StreamDeployLog(context.Background(), "web", "d", func(e LogStreamEntry) error {
+		got = e.Line
+		return nil
+	})
+	if err != nil || got != "step 1" {
+		t.Fatalf("line = %q, err = %v", got, err)
+	}
+}
