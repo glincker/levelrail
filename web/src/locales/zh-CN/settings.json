@@ -243,7 +243,29 @@
       "allowChanges": "允许更改",
       "readOnlyNote": "只读：此令牌可以查看应用、部署和日志，但不能更改任何内容。",
       "allowChangesOn": "此令牌可以更改配置。请在下方准确选择。",
-      "allowChangesWarning": "能够更改内容的令牌可能被任何持有它的对象滥用，包括被日志或环境变量值中的文本欺骗的 AI 助手。请只授予集成所需的权限。"
+      "allowChangesWarning": "能够更改内容的令牌可能被任何持有它的对象滥用，包括被日志或环境变量值中的文本欺骗的 AI 助手。请只授予集成所需的权限。",
+      "presets": {
+        "label": "令牌用途",
+        "advanced": "高级",
+        "items": {
+          "read": {
+            "label": "只读",
+            "caption": "查看应用、部署和日志"
+          },
+          "deploy": {
+            "label": "从 CI 部署",
+            "caption": "只读加部署与回滚"
+          },
+          "full": {
+            "label": "完全访问",
+            "caption": "读取、写入和部署,不含 root"
+          },
+          "custom": {
+            "label": "自定义",
+            "caption": "自行选择每个权限范围"
+          }
+        }
+      }
     },
     "devFixtureBadge": "开发固件，仅限本地",
     "devFixtureRootWarning": "使用公开已知密钥的完全访问权限。绝不要将此服务器暴露到网络上。",
@@ -4725,5 +4747,23 @@
     "stale": "地址已消失",
     "revert": "还原",
     "reverted": "已恢复之前的绑定"
+  },
+  "invite": {
+    "roleLabel": "角色",
+    "advanced": "高级",
+    "roles": {
+      "viewer": {
+        "label": "查看者",
+        "caption": "可查看应用、日志和指标"
+      },
+      "operator": {
+        "label": "操作员",
+        "caption": "可部署和管理应用"
+      },
+      "admin": {
+        "label": "管理员",
+        "caption": "全部权限,包括用户和令牌"
+      }
+    }
   }
 }

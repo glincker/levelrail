@@ -250,7 +250,29 @@
       "allowChanges": "Allow changes",
       "readOnlyNote": "Read only: this token can view apps, deploys and logs but cannot change anything.",
       "allowChangesOn": "This token can change configuration. Pick exactly what below.",
-      "allowChangesWarning": "A token that can change things can be misused by anything that holds it, including an AI assistant tricked by text in logs or env values. Grant only what the integration needs."
+      "allowChangesWarning": "A token that can change things can be misused by anything that holds it, including an AI assistant tricked by text in logs or env values. Grant only what the integration needs.",
+      "presets": {
+        "label": "Token use",
+        "advanced": "Advanced",
+        "items": {
+          "read": {
+            "label": "Read only",
+            "caption": "View apps, deploys and logs"
+          },
+          "deploy": {
+            "label": "Deploy from CI",
+            "caption": "Read plus deploys and rollbacks"
+          },
+          "full": {
+            "label": "Full access",
+            "caption": "Read, write and deploy, no root"
+          },
+          "custom": {
+            "label": "Custom",
+            "caption": "Pick every scope yourself"
+          }
+        }
+      }
     },
     "devFixtureBadge": "Dev fixture, local only",
     "devFixtureRootWarning": "Full access with a publicly known secret. Never expose this server to a network.",
@@ -4775,5 +4797,23 @@
     "stale": "Address gone",
     "revert": "Revert",
     "reverted": "Restored the previous bind"
+  },
+  "invite": {
+    "roleLabel": "Role",
+    "advanced": "Advanced",
+    "roles": {
+      "viewer": {
+        "label": "Viewer",
+        "caption": "Can view apps, logs and metrics"
+      },
+      "operator": {
+        "label": "Operator",
+        "caption": "Can deploy and manage apps"
+      },
+      "admin": {
+        "label": "Admin",
+        "caption": "Everything, including users and tokens"
+      }
+    }
   }
 }

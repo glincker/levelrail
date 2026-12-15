@@ -16,7 +16,8 @@ export function RecommendFirstShell({
   label: string
   recommended: ReactNode
   advanced: ReactNode
-  footer: ReactNode
+  /** Omit when the host dialog renders its own footer. */
+  footer?: ReactNode
   advancedOpen: boolean
   onAdvancedChange: (open: boolean) => void
   advancedLabel: string
@@ -57,9 +58,11 @@ export function RecommendFirstShell({
           {advancedOpen ? advanced : null}
         </div>
       </div>
-      <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-border bg-card py-2">
-        {footer}
-      </div>
+      {footer ? (
+        <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-border bg-card py-2">
+          {footer}
+        </div>
+      ) : null}
     </Root>
   )
 }
