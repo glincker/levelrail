@@ -81,7 +81,7 @@ Exit codes are stable and shared by every command:
 | --- | --- |
 | 0 | Success |
 | 1 | Usage error (unknown command, missing argument, bad flag); also a failed check for `control-plane-backups verify`, a critical item for `attention`, and a `doctor` report that is not all clear (any output format, `--json` included) |
-| 2 | Validation error: well-formed flags, but the request they describe is invalid; also "changes pending" for `diff` and for `apply --dry-run --exit-code`, and an invalid file for `apps validate-spec` |
+| 2 | Validation error: well-formed flags, but the request they describe is invalid; also "changes pending" for `diff` and for `apply --dry-run --exit-code`, an invalid file for `apps validate-spec`, and a blocked `upgrade check` |
 | 3 | Network error: the control plane could not be reached |
 | 4 | API error: the control plane replied with a non-2xx status (use `code` and `http_status` in the JSON error to tell auth, not found and conflict apart) |
 | 5 | Deploy failed: `apps wait` reached a failed deploy |
@@ -314,6 +314,7 @@ levelrail-cli apps moves get <name> <id> [flags]
 - `apps promote` promotes the app's image onto a sibling app in another environment. `--release` promotes a specific release id from `releases list` instead of the one the app is bound to. When the `deploys.promote_min_healthy` runtime setting is set, an early promotion is refused with the time left; `--override-soak` promotes anyway and is audited. `--preview` also prints the image's scan findings by severity; the `promote.vuln_gate` runtime setting can refuse a promote into a protected environment above a severity, and `--force` overrides it. With `promote.vuln_gate_action` set to `hold` the promote goes to the approvers with the findings instead.
 - `apps rollback --wait` blocks until the rollback deploy is healthy (`--timeout`, default 5m): exit 0 healthy, 5 failed, 6 timed out.
 - `apps previews create --wait` waits until the preview is healthy, then prints its URL (`--json` includes `url`): exit 0 healthy, 5 failed or held for approval, 6 timed out.
+- `environments promote --dry-run` (alias of `--preview`) shows what each target app would change and sends no promotion; `--idempotency-key KEY` makes a retried CI run apply once (default derived from project, environments and CI run id). `--dry-run` with `--wait` is a usage error.
 - `environments promote --wait` waits for every promoted app to be healthy (`--timeout`, default 5m): exit 0, 5 failed, 6 timed out.
 - `apps rollback --release ID` redeploys that release by its digest pinned ref and retargets the binding. Both `--release` flags need `APP_RELEASE_BINDINGS=on` on the server and answer 404 for a release that does not belong to the app.
 - `apps apply` restarts an app so saved env, secret and config changes reach the running container; it does nothing when nothing is pending.

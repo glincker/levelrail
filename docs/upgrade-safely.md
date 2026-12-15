@@ -54,6 +54,14 @@ The same facts are in `GET /api/v1/updates/self-upgrade/plan` (`disk`, `downtime
 
 `levelrail-cli upgrade --check` takes no backup and changes nothing. It lists what blocks the upgrade in the order to clear it (free disk for the restore point, newest control plane backup, migration plan, Docker version), the exact command for each, and one last line: `go` or `no go`. It exits 1 on no go. The same list and verdict are in the dashboard preflight card and in `GET /api/v1/updates/preflight` (`blockers`, `verdict`, `verdict_line`).
 
+## Gate a script on readiness
+
+`levelrail-cli upgrade check [--json]` reports whether the control plane can be upgraded now: the preflight blockers (stale backup, disk, signature, Docker), whether the plan can be applied, and node agents that are behind the control plane. It changes nothing. Exit code 0 means ready, 2 means blocked, 3 or 4 mean the API could not be read. With `--json` the output is `{"ready": bool, "blockers": [{"code", "message", "fix"}], "warnings": [...]}`.
+
+```bash
+levelrail-cli upgrade check --json >/dev/null && levelrail-cli upgrade --apply
+```
+
 ## The backup before every upgrade
 
 Every real upgrade takes a control plane backup first and keeps it as the restore point. If the backup fails, the upgrade is refused and nothing changes. `levelrail-cli upgrade --apply` also refuses when the disk check says there is not enough space. To go on anyway, add `--skip-backup` (CLI, or `sudo levelrail self-upgrade --skip-backup`): the binary still rolls back automatically, but the database cannot be restored and the migration trial is skipped. To restore a backup by hand:
