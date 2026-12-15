@@ -494,7 +494,7 @@ var Tree = map[string]*Node{
 	"me":                       {Subs: map[string]*Node{"appearance": {Subs: map[string]*Node{"get": nil, "set": nil, "reset": nil}}}},
 	"quickstart":               {Subs: map[string]*Node{"show": nil, "skip": nil, "unskip": nil, "dismiss": nil, "reset": nil}},
 	"onboarding":               {Subs: map[string]*Node{"status": nil, "skip": nil, "reset": nil}},
-	"proxy":                    {Subs: map[string]*Node{"import": {Subs: map[string]*Node{"nginx": nil}}, "setup": nil, "status": nil, "routes": nil, "apply": nil, "verify": nil, "disable": nil}},
+	"proxy":                    {Subs: map[string]*Node{"import": {Subs: map[string]*Node{"nginx": nil}}, "import-nginx": nil, "setup": nil, "status": nil, "routes": nil, "apply": nil, "verify": nil, "disable": nil}},
 	"auth-engine":              {Subs: map[string]*Node{"status": nil}},
 	"api":                      nil,
 	"api-docs":                 nil,

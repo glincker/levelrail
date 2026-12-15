@@ -487,6 +487,7 @@ var DispatchedVerbs = []string{
 	"import-bundle",
 	"import-hosted",
 	"import-metadata",
+	"import-nginx",
 	"in-place",
 	"inbox",
 	"incident",

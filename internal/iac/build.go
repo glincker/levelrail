@@ -298,6 +298,8 @@ func buildOne(d *Document, opts Options, s *issueSink) *Resource {
 		return buildAlert(d, s)
 	case KindCronJob:
 		return buildCron(d, s)
+	case KindProxyIntegration:
+		r.Fields = buildProxyIntegration(d, s)
 	}
 	return r
 }

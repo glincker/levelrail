@@ -38,6 +38,9 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 	prefix := fs.String("prefix", nginxconf.DefaultPrefix, "directory nginx loaded its files from, for absolute include paths")
 	strict := fs.Bool("strict", false, "exit non-zero when any directive is unsupported")
 	force := fs.Bool("force", false, "replace existing files in --out")
+	container := fs.String("container", "", "nginx container to validate and reload; with --cert-dir and --dynamic-dir also writes a ProxyIntegration document")
+	certDir := fs.String("cert-dir", "", "certificate directory inside the nginx container")
+	dynamicDir := fs.String("dynamic-dir", "", "host directory the managed nginx files are written to")
 	asJSON := fs.Bool("json", false, "print the report as JSON")
 	fs.Var(apps, "app", "app for a host name, upstream or address, as NAME=APP (repeatable)")
 	fs.Usage = func() {
@@ -79,6 +82,14 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "import nginx: %v\n", err)
 		return exitValidation
+	}
+	if *container != "" && *certDir != "" && *dynamicDir != "" {
+		doc, err := iac.RenderProxyDocument(map[string]string{"integration": "nginx_file", "container": *container, "cert_dir": *certDir, "dynamic_dir": *dynamicDir})
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "import nginx: %v\n", err)
+			return exitValidation
+		}
+		res.Files = append(res.Files, nginxconf.File{Name: "proxy-integration.yaml", Data: []byte(doc)})
 	}
 	report, err := json.MarshalIndent(res.Report, "", "  ")
 	if err != nil {

@@ -43,7 +43,9 @@ type State struct {
 	nodeNames         map[string]string
 	profiles          map[string]wireProfile
 	// settings maps a declared key to its live value; nil means the key is unknown.
-	settings   map[string]*liveSetting
+	settings map[string]*liveSetting
+	// proxy is the live managed proxy, read only when a ProxyIntegration is declared.
+	proxy      *liveProxy
 	apps       map[string]*liveApp
 	lbs        map[string]wireLB
 	domains    map[string]*liveDomain
@@ -235,6 +237,9 @@ func (l loader) base(ctx context.Context, res []*Resource) error {
 		return err
 	}
 	if err := l.settings(ctx, res); err != nil {
+		return err
+	}
+	if err := l.proxyIntegration(ctx, res); err != nil {
 		return err
 	}
 	for _, r := range res {
