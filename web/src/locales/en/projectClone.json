@@ -27,5 +27,8 @@
     "skipped": "Skipped ({{count}})",
     "empty": "Nothing to create."
   },
-  "done": "Project cloned."
+  "done": "Project cloned.",
+  "lifecycleHintLabel": "Project permissions",
+  "moreActions": "More project actions",
+  "deleteAction": "Delete"
 }

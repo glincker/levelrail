@@ -27,5 +27,8 @@
     "skipped": "已跳过（{{count}}）",
     "empty": "没有可创建的内容。"
   },
-  "done": "项目已克隆。"
+  "done": "项目已克隆。",
+  "lifecycleHintLabel": "项目权限",
+  "moreActions": "更多项目操作",
+  "deleteAction": "删除"
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { PauseGlassIcon, PlayGlassIcon } from '@thesvg/ui-react'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Button } from '@/components/ui/button'
+import { InfoTip } from '@/components/kit'
 import { toast } from '@/components/ui/toast'
 import { useStartProject, useStopProject } from '../queries/projects'
 import type { ProjectLifecycleResult } from '../types/projectDetail'
@@ -23,10 +24,10 @@ export function PauseResumeProjectButton({
   id: string
   name: string
 }) {
-  const { t } = useTranslation('projectClone')
+  const t = useUntypedNamespaceT('projectClone')
   const stopProject = useStopProject()
   const startProject = useStartProject()
-  const { t: tr } = useTranslation('resources')
+  const tr = useUntypedNamespaceT('resources')
   const [skipped, setSkipped] = useState<
     (NonNullable<ProjectLifecycleResult['skipped_apps']>[number] & {
       database?: boolean
@@ -60,7 +61,7 @@ export function PauseResumeProjectButton({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex items-center gap-2">
       <Button
         variant="outline"
         size="sm"
@@ -103,9 +104,9 @@ export function PauseResumeProjectButton({
         onForce={forced ? undefined : () => stop(true)}
         onClose={() => setSkipped([])}
       />
-      <p className="basis-full text-xs text-muted-foreground">
+      <InfoTip label={t('lifecycleHintLabel')} side="bottom">
         {t('lifecycleDatabaseHint')}
-      </p>
+      </InfoTip>
     </div>
   )
 }

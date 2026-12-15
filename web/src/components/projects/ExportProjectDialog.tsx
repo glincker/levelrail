@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { DownloadGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { isStepUpRequired } from '../../queries/envProtection'
@@ -42,13 +42,24 @@ export function ExportProjectDialog({
   projectId,
   projectName,
   appNames,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   projectId: string
   projectName: string
   appNames: string[]
+  /** Controlled mode: a menu item opens the dialog and no trigger button renders. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const { t } = useTranslation('projectExport')
-  const [open, setOpen] = useState(false)
+  const t = useUntypedNamespaceT('projectExport')
+  const [innerOpen, setInnerOpen] = useState(false)
+  const controlled = controlledOpen !== undefined
+  const open = controlled ? controlledOpen : innerOpen
+  const setOpen = (next: boolean) => {
+    setInnerOpen(next)
+    onOpenChange?.(next)
+  }
   const [includeSecrets, setIncludeSecrets] = useState(false)
   const [stepIndex, setStepIndex] = useState<number | null>(null)
   const [localError, setLocalError] = useState<string | null>(null)
@@ -108,18 +119,20 @@ export function ExportProjectDialog({
           if (!next) reset()
         }}
       >
-        <DialogTrigger
-          render={
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={appNames.length === 0}
-            />
-          }
-        >
-          <DownloadGlassIcon size="1.4em" aria-hidden="true" />
-          {t('trigger')}
-        </DialogTrigger>
+        {controlled ? null : (
+          <DialogTrigger
+            render={
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={appNames.length === 0}
+              />
+            }
+          >
+            <DownloadGlassIcon size="1.4em" aria-hidden="true" />
+            {t('trigger')}
+          </DialogTrigger>
+        )}
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t('title')}</DialogTitle>
