@@ -118,7 +118,7 @@ func TestRun_AppVolumeBackupsRestore_DryRunSendsNoPost(t *testing.T) {
 	if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != exitOK || !strings.Contains(stdout.String(), `"dry_run": true`) {
 		t.Fatalf("exit = %d stdout %q stderr %q", got, stdout.String(), stderr.String())
 	}
-	args[4] = "missing"
+	args[5] = "missing"
 	if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != exitAPIError {
 		t.Fatalf("missing backup exit = %d, want %d", got, exitAPIError)
 	}
