@@ -25,6 +25,7 @@
     "remove": "下書きから削除: {{label}}",
     "review": "変更を確認",
     "discard": "下書きを破棄",
+    "restored": "保存されていない下書きを復元しました",
     "details": "詳細"
   },
   "appForm": {

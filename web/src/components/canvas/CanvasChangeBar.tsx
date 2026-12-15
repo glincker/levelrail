@@ -24,12 +24,14 @@ export function CanvasChangeBar({
   onRemoveOp,
   onDiscard,
   onReview,
+  restored = false,
 }: {
   ops: readonly DraftOp[]
   canReview: boolean
   onRemoveOp: (id: string) => void
   onDiscard: () => void
   onReview: () => void
+  restored?: boolean
 }) {
   const t = useUntypedNamespaceT('canvas')
   const listId = useId()
@@ -69,6 +71,11 @@ export function CanvasChangeBar({
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto px-1 font-medium" aria-live="polite">
           {t('draft.count', { count: ops.length })}
+          {restored ? (
+            <span className="ml-2 text-xs font-normal text-muted-foreground">
+              {t('draft.restored')}
+            </span>
+          ) : null}
         </p>
         <Button
           type="button"

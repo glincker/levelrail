@@ -27,6 +27,7 @@
     "remove": "Remover do rascunho: {{label}}",
     "review": "Revisar alterações",
     "discard": "Descartar rascunho",
+    "restored": "Seu rascunho não salvo foi restaurado",
     "details": "Detalhes"
   },
   "appForm": {

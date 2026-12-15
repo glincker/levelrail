@@ -1,0 +1,121 @@
+import type { CanvasPositions } from './infraCanvasLayout'
+import { DRAFT_ENGINES, type DraftOp } from './canvasDraft'
+import type { ProjectTopologyGraph } from '../types/projectTopology'
+
+const VERSION = 1
+export const draftStorageKey = (projectId: string) =>
+  `levelrail.canvas.draft.v${VERSION}.${projectId}`
+
+export interface StoredDraft {
+  ops: DraftOp[]
+  placements: CanvasPositions
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+const str = (v: unknown): v is string => typeof v === 'string' && v !== ''
+
+function isOp(v: unknown): v is DraftOp {
+  if (!isObj(v) || !str(v.id)) return false
+  switch (v.type) {
+    case 'add-app':
+      return str(v.name) && str(v.image) && typeof v.port === 'number'
+    case 'add-database':
+      return (
+        str(v.name) &&
+        str(v.version) &&
+        DRAFT_ENGINES.some((e) => e === v.engine)
+      )
+    case 'connect':
+      return str(v.app) && str(v.database) && typeof v.envVar === 'string'
+    case 'disconnect':
+      return str(v.app) && str(v.database)
+    default:
+      return false
+  }
+}
+
+const isPoint = (v: unknown): v is { x: number; y: number } =>
+  isObj(v) && typeof v.x === 'number' && typeof v.y === 'number'
+
+// Drops entries that point at apps or databases that no longer exist.
+export function pruneDraft(
+  draft: StoredDraft,
+  live: ProjectTopologyGraph,
+): StoredDraft {
+  const apps = new Set(
+    live.nodes.filter((n) => n.kind === 'app').map((n) => n.label),
+  )
+  const dbs = new Set(
+    live.nodes.filter((n) => n.kind === 'database').map((n) => n.label),
+  )
+  const ops: DraftOp[] = []
+  for (const op of draft.ops) {
+    if (op.type === 'add-app') apps.add(op.name)
+    else if (op.type === 'add-database') dbs.add(op.name)
+    else if (!apps.has(op.app) || !dbs.has(op.database)) continue
+    ops.push(op)
+  }
+  const added = new Set(
+    ops.flatMap((o) =>
+      o.type === 'add-app'
+        ? [`app:${o.name}`]
+        : o.type === 'add-database'
+          ? [`database:${o.name}`]
+          : [],
+    ),
+  )
+  const placements: CanvasPositions = {}
+  for (const [id, at] of Object.entries(draft.placements)) {
+    if (added.has(id)) placements[id] = at
+  }
+  return { ops, placements }
+}
+
+export function loadDraft(projectId: string): StoredDraft | null {
+  try {
+    const raw = window.localStorage.getItem(draftStorageKey(projectId))
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (
+      !isObj(parsed) ||
+      parsed.v !== VERSION ||
+      !Array.isArray(parsed.ops) ||
+      !parsed.ops.every(isOp) ||
+      !isObj(parsed.placements) ||
+      !Object.values(parsed.placements).every(isPoint)
+    ) {
+      clearDraft(projectId)
+      return null
+    }
+    return {
+      ops: parsed.ops,
+      placements: parsed.placements as CanvasPositions,
+    }
+  } catch {
+    clearDraft(projectId)
+    return null
+  }
+}
+
+export function saveDraft(projectId: string, draft: StoredDraft): void {
+  if (draft.ops.length === 0) return clearDraft(projectId)
+  try {
+    window.localStorage.setItem(
+      draftStorageKey(projectId),
+      JSON.stringify({ v: VERSION, ...draft }),
+    )
+  } catch {
+    // Storage can be blocked or full; the draft just stays in memory.
+  }
+}
+
+export function clearDraft(projectId: string): void {
+  try {
+    window.localStorage.removeItem(draftStorageKey(projectId))
+  } catch {
+    // Nothing to clear when storage is unavailable.
+  }
+}
+
+// ref: c82311e77306

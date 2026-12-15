@@ -26,6 +26,7 @@
     "remove": "Quitar del borrador: {{label}}",
     "review": "Revisar los cambios",
     "discard": "Descartar el borrador",
+    "restored": "Se restauró tu borrador sin guardar",
     "details": "Detalles"
   },
   "appForm": {

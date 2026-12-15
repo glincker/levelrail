@@ -27,6 +27,7 @@
     "remove": "Retirer du brouillon : {{label}}",
     "review": "Examiner les changements",
     "discard": "Abandonner le brouillon",
+    "restored": "Votre brouillon non enregistré a été restauré",
     "details": "Détails"
   },
   "appForm": {

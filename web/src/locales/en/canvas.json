@@ -26,6 +26,7 @@
     "remove": "Remove from draft: {{label}}",
     "review": "Review changes",
     "discard": "Discard draft",
+    "restored": "Restored your unsaved draft",
     "details": "Details"
   },
   "appForm": {

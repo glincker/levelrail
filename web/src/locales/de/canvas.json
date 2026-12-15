@@ -26,6 +26,7 @@
     "remove": "Aus Entwurf entfernen: {{label}}",
     "review": "Änderungen prüfen",
     "discard": "Entwurf verwerfen",
+    "restored": "Dein nicht gespeicherter Entwurf wurde wiederhergestellt",
     "details": "Details"
   },
   "appForm": {

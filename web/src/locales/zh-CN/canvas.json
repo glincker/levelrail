@@ -25,6 +25,7 @@
     "remove": "从草稿中移除：{{label}}",
     "review": "审阅更改",
     "discard": "丢弃草稿",
+    "restored": "已恢复你未保存的草稿",
     "details": "详情"
   },
   "appForm": {

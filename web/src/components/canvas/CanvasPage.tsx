@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { LayoutGridGlassIcon } from '@thesvg/ui-react'
@@ -15,6 +15,7 @@ import { ProjectViewActions } from '../viewMode/ProjectViewActions'
 import { InfraCanvas, PALETTE_MIME } from '../topology/InfraCanvas'
 import { useIsMobile } from '@/hooks/use-mobile'
 import type { CanvasPositions, Point } from '../../lib/infraCanvasLayout'
+import type { ProjectTopologyGraph } from '../../types/projectTopology'
 import { CanvasChangeBar } from './CanvasChangeBar'
 import { CanvasMobileList } from './CanvasMobileList'
 import { CanvasPalette } from './CanvasPalette'
@@ -34,6 +35,13 @@ import {
   type DraftEngine,
   type DraftOp,
 } from '../../lib/canvasDraft'
+import {
+  clearDraft,
+  loadDraft,
+  pruneDraft,
+  saveDraft,
+  type StoredDraft,
+} from '../../lib/canvasDraftStorage'
 import { useLiveProjectTopology } from '../../queries/projectTopology'
 import { useProject } from '../../queries/projects'
 import { CanvasDraftPanel } from './CanvasDraftPanel'
@@ -42,6 +50,21 @@ import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
 
 let opCounter = 0
 const nextId = () => `op-${++opCounter}`
+
+// Restored ids must not collide with ids handed out later in this session.
+function restoreDraft(
+  projectId: string,
+  live: ProjectTopologyGraph,
+): StoredDraft | null {
+  const stored = loadDraft(projectId)
+  if (!stored) return null
+  const draft = pruneDraft(stored, live)
+  for (const op of draft.ops) {
+    const n = Number(op.id.replace('op-', ''))
+    if (Number.isInteger(n) && n > opCounter) opCounter = n
+  }
+  return draft.ops.length > 0 ? draft : null
+}
 
 interface Adding {
   seq: number
@@ -58,17 +81,32 @@ export function CanvasPage({ projectId }: { projectId: string }) {
   const { data: project } = useProject(projectId)
   const { data: live } = useLiveProjectTopology(projectId)
   const iacOn = useExperimentalFeatures().includes('iac')
-  const [ops, setOps] = useState<DraftOp[]>([])
+  const [restored] = useState(() => restoreDraft(projectId, live))
+  const [showRestored, setShowRestored] = useState(restored !== null)
+  const [ops, setOps] = useState<DraftOp[]>(restored?.ops ?? [])
   const [adding, setAdding] = useState<Adding>({
     seq: 0,
     open: false,
     item: 'app',
   })
-  const [placements, setPlacements] = useState<CanvasPositions>({})
+  const [placements, setPlacements] = useState<CanvasPositions>(
+    restored?.placements ?? {},
+  )
   const isMobile = useIsMobile()
 
   const graph = useMemo(() => effectiveGraph(live, ops), [live, ops])
   const review = useCanvasReview(projectId, project.name, ops)
+
+  useEffect(() => {
+    saveDraft(projectId, { ops, placements })
+  }, [projectId, ops, placements])
+
+  function discard() {
+    setOps([])
+    setPlacements({})
+    setShowRestored(false)
+    clearDraft(projectId)
+  }
 
   function startAdd(item: PaletteItem, at?: Point) {
     setAdding((cur) => ({ seq: cur.seq + 1, open: true, item, at }))
@@ -99,7 +137,7 @@ export function CanvasPage({ projectId }: { projectId: string }) {
         ? { title: t('toast.applied'), type: 'success' }
         : { title: t('toast.failed'), type: 'error' },
     )
-    if (result.ok) setOps([])
+    if (result.ok) discard()
   }
 
   return (
@@ -150,7 +188,8 @@ export function CanvasPage({ projectId }: { projectId: string }) {
           ops={ops}
           canReview={iacOn}
           onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
-          onDiscard={() => setOps([])}
+          onDiscard={discard}
+          restored={showRestored}
           onReview={review.review}
         />
       </div>
