@@ -229,8 +229,8 @@ func finishDoctorExtras(stdout, stderr io.Writer, of outputFlags, data any, repo
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
-	if of.Format == outputTable && !report.OK {
-		// Reuses exitUsage's value (1) as the generic not-all-clean exit code.
+	if !report.OK {
+		// Same exit for every output format so CI gates on --json too; reuses exitUsage's value (1).
 		return exitUsage
 	}
 	return exitOK
