@@ -40,7 +40,7 @@ func TestDigitalOceanWritesDryRunChangesNothing(t *testing.T) {
 		{http.MethodPut, doDroplet + "/tags", `{"tags":["blue"],"dry_run":true}`, `"add":["blue"],"remove":["prod"]`},
 		{http.MethodPut, doFirewall, `{"inbound_rules":[],"dry_run":true}`, `"step_up":{"required":true`},
 		{http.MethodPost, doRecords, `{"type":"A","name":"api","data":"203.0.113.20","dry_run":true}`, `"dry_run":true`},
-		{http.MethodPut, doRecords + "/3", `{"data":"203.0.113.30","dry_run":true}`, `"data":"203.0.113.30"`},
+		{http.MethodPut, doRecords + "/3", `{"data":"203.0.113.30","dry_run":true}`, `"step_up":{"required":true`},
 		{http.MethodDelete, doRecords + "/3", `{"dry_run":true}`, `"step_up":{"required":true`},
 	}
 	for _, c := range cases {
@@ -78,7 +78,7 @@ func TestDigitalOceanWritesCallTheFakeAndAudit(t *testing.T) {
 	if rec = doPolicy(t, rt, cookie, http.MethodPost, doRecords, `{"type":"A","name":"api","data":"203.0.113.20","ttl":300}`); rec.Code != http.StatusOK || f.RecordCount() != 2 {
 		t.Fatalf("create record %d: %s", rec.Code, rec.Body)
 	}
-	if rec = doPolicy(t, rt, cookie, http.MethodPut, doRecords+"/3", `{"data":"203.0.113.31"}`); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"name":"www"`) {
+	if rec = doPolicy(t, rt, cookie, http.MethodPut, doRecords+"/3", `{"ttl":600}`); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"name":"www"`) {
 		t.Fatalf("update record %d: %s", rec.Code, rec.Body)
 	}
 	entries, err := rt.auditLog.ListAuditEntries(context.Background(), 100, nil, store.AuditEntryFilter{})
@@ -109,6 +109,8 @@ func TestDigitalOceanWritesNeedStepUpAndRoot(t *testing.T) {
 		{http.MethodPut, doDroplet + "/tags", `{"tags":[]}`},
 		{http.MethodPut, doFirewall, `{"inbound_rules":[]}`},
 		{http.MethodDelete, doRecords + "/3", ""},
+		{http.MethodPut, doRecords + "/3", `{"data":"203.0.113.31"}`},
+		{http.MethodPut, doRecords + "/3", `{"name":"mail"}`},
 	} {
 		rec := doPolicy(t, rt, cookie, c.method, c.path, c.body)
 		if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), `"step_up_required"`) {

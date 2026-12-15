@@ -43,7 +43,7 @@ func digitalOceanUsage(prog string) string {
   %[1]s digitalocean droplet tags ID --tag T [--clear] [--dry-run] [--otp CODE]   replace the droplet tags (step-up when a firewall tag is removed)
   %[1]s digitalocean firewall rules-set ID --file F|- [--dry-run] [--otp CODE]    replace rules (step-up when rules are removed)
   %[1]s digitalocean record create DOMAIN --type T --name N --data D [--ttl N] [--dry-run]
-  %[1]s digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run]
+  %[1]s digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run] [--otp CODE]
   %[1]s digitalocean record delete DOMAIN ID [--dry-run] [--otp CODE]        delete a DNS record (step-up)
   %[1]s digitalocean action get ID                 status of an action a write started
 

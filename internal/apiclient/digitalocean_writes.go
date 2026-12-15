@@ -62,26 +62,39 @@ type DigitalOceanRules struct {
 	Outbound json.RawMessage `json:"outbound_rules,omitempty"`
 }
 
-func doPath(format string, args ...string) string {
+func doPath(format string, args ...string) (string, error) {
 	// ref: 3930dfa4ea90
 	esc := make([]any, len(args))
 	for i, a := range args {
+		// PathEscape keeps dot segments, and a path-cleaning proxy would turn them into another route.
+		if a == "" || a == "." || a == ".." {
+			return "", fmt.Errorf("invalid path argument %q", a)
+		}
 		esc[i] = url.PathEscape(a)
 	}
-	return fmt.Sprintf("/api/v1/digitalocean"+format, esc...)
+	return fmt.Sprintf("/api/v1/digitalocean"+format, esc...), nil
+}
+
+// doCall sends one DigitalOcean hub request after validating the path arguments.
+func (c *Client) doCall(ctx context.Context, method string, body, out any, format string, args ...string) error {
+	path, err := doPath(format, args...)
+	if err != nil {
+		return err
+	}
+	return c.do(ctx, method, path, body, out)
 }
 
 // DigitalOceanDropletAction calls POST /api/v1/digitalocean/droplets/{id}/actions/{action}.
 func (c *Client) DigitalOceanDropletAction(ctx context.Context, id, action string, dryRun bool) (DigitalOceanWrite, error) {
 	var out DigitalOceanWrite
-	err := c.do(ctx, http.MethodPost, doPath("/droplets/%s/actions/%s", id, action), map[string]bool{"dry_run": dryRun}, &out)
+	err := c.doCall(ctx, http.MethodPost, map[string]bool{"dry_run": dryRun}, &out, "/droplets/%s/actions/%s", id, action)
 	return out, err
 }
 
 // DigitalOceanSnapshotDroplet calls POST /api/v1/digitalocean/droplets/{id}/snapshot.
 func (c *Client) DigitalOceanSnapshotDroplet(ctx context.Context, id, name string, dryRun bool) (DigitalOceanWrite, error) {
 	var out DigitalOceanWrite
-	err := c.do(ctx, http.MethodPost, doPath("/droplets/%s/snapshot", id), map[string]any{"name": name, "dry_run": dryRun}, &out)
+	err := c.doCall(ctx, http.MethodPost, map[string]any{"name": name, "dry_run": dryRun}, &out, "/droplets/%s/snapshot", id)
 	return out, err
 }
 
@@ -91,7 +104,7 @@ func (c *Client) DigitalOceanSetDropletTags(ctx context.Context, id string, tags
 		tags = []string{}
 	}
 	var out DigitalOceanWrite
-	err := c.do(ctx, http.MethodPut, doPath("/droplets/%s/tags", id), map[string]any{"tags": tags, "dry_run": dryRun}, &out)
+	err := c.doCall(ctx, http.MethodPut, map[string]any{"tags": tags, "dry_run": dryRun}, &out, "/droplets/%s/tags", id)
 	return out, err
 }
 
@@ -102,7 +115,7 @@ func (c *Client) DigitalOceanSetFirewallRules(ctx context.Context, id string, ru
 		DryRun bool `json:"dry_run"`
 	}{rules, dryRun}
 	var out DigitalOceanWrite
-	err := c.do(ctx, http.MethodPut, doPath("/firewalls/%s/rules", id), body, &out)
+	err := c.doCall(ctx, http.MethodPut, body, &out, "/firewalls/%s/rules", id)
 	return out, err
 }
 
@@ -114,25 +127,29 @@ type digitalOceanRecordBody struct {
 // DigitalOceanCreateRecord calls POST /api/v1/digitalocean/domains/{domain}/records.
 func (c *Client) DigitalOceanCreateRecord(ctx context.Context, domain string, rec DigitalOceanRecord, dryRun bool) (DigitalOceanWrite, error) {
 	var out DigitalOceanWrite
-	err := c.do(ctx, http.MethodPost, doPath("/domains/%s/records", domain), digitalOceanRecordBody{rec, dryRun}, &out)
+	err := c.doCall(ctx, http.MethodPost, digitalOceanRecordBody{rec, dryRun}, &out, "/domains/%s/records", domain)
 	return out, err
 }
 
 // DigitalOceanUpdateRecord calls PUT /api/v1/digitalocean/domains/{domain}/records/{id}; fields left empty keep their value.
 func (c *Client) DigitalOceanUpdateRecord(ctx context.Context, domain, id string, rec DigitalOceanRecord, dryRun bool) (DigitalOceanWrite, error) {
 	var out DigitalOceanWrite
-	err := c.do(ctx, http.MethodPut, doPath("/domains/%s/records/%s", domain, id), digitalOceanRecordBody{rec, dryRun}, &out)
+	err := c.doCall(ctx, http.MethodPut, digitalOceanRecordBody{rec, dryRun}, &out, "/domains/%s/records/%s", domain, id)
 	return out, err
 }
 
 // DigitalOceanDeleteRecord calls DELETE /api/v1/digitalocean/domains/{domain}/records/{id}.
 func (c *Client) DigitalOceanDeleteRecord(ctx context.Context, domain, id string, dryRun bool) (DigitalOceanWrite, error) {
 	var out DigitalOceanWrite
-	err := c.do(ctx, http.MethodDelete, doPath("/domains/%s/records/%s", domain, id), map[string]bool{"dry_run": dryRun}, &out)
+	err := c.doCall(ctx, http.MethodDelete, map[string]bool{"dry_run": dryRun}, &out, "/domains/%s/records/%s", domain, id)
 	return out, err
 }
 
 // GetDigitalOceanAction calls GET /api/v1/digitalocean/actions/{id}.
 func (c *Client) GetDigitalOceanAction(ctx context.Context, id string) (DigitalOceanAction, error) {
-	return getJSON[DigitalOceanAction](ctx, c, doPath("/actions/%s", id))
+	path, err := doPath("/actions/%s", id)
+	if err != nil {
+		return DigitalOceanAction{}, err
+	}
+	return getJSON[DigitalOceanAction](ctx, c, path)
 }

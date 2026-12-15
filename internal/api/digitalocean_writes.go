@@ -21,6 +21,7 @@ const (
 	digitalOceanTagsReason     = "removes a tag a firewall uses to protect this droplet"
 	digitalOceanRulesReason    = "removes firewall rules"
 	digitalOceanRecordReason   = "deletes a DNS record"
+	digitalOceanRepointReason  = "changes where a DNS record points"
 
 	auditDigitalOceanDropletPrefix = "digitalocean.droplet."
 	auditDigitalOceanSnapshot      = "digitalocean.droplet.snapshot"
@@ -395,8 +396,17 @@ func (rt *Router) handleDigitalOceanRecordUpdate(w http.ResponseWriter, r *http.
 		return
 	}
 	res := digitalOceanRecordResource(domain, cur)
+	// Repointing a live record can take over its traffic or mail, so it needs the same step-up as a delete.
+	critical := !strings.EqualFold(next.Type, cur.Type) || !strings.EqualFold(next.Name, cur.Name) || next.Data != cur.Data
+	reason := ""
+	if critical {
+		reason = digitalOceanRepointReason
+	}
 	if wantsDryRun(r, req.DryRun) {
-		writeJSON(w, http.StatusOK, newDigitalOceanPlan(res, cur, map[string]any{"record": next}, false, ""))
+		writeJSON(w, http.StatusOK, newDigitalOceanPlan(res, cur, map[string]any{"record": next}, critical, reason))
+		return
+	}
+	if !rt.requireHubStepUp(w, r, digitalOceanHubID, critical, reason) {
 		return
 	}
 	rec, err := hub.UpdateRecord(r.Context(), domain, id, next)

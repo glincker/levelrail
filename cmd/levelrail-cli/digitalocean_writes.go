@@ -153,12 +153,12 @@ func digitalOceanRecordCommands() map[string]apiCmd {
 			}},
 		"update": {label: "digitalocean record update", usage: digitalOceanUsage, args: 2,
 			setup: func(fs *flag.FlagSet) {
-				f.dryFlag(fs)
+				f.stepFlags(fs)
 				f.recordFlags(fs)
 			},
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
-				out, err := c.DigitalOceanUpdateRecord(ctx, pos[0], pos[1], f.record(), f.dry)
-				return out, func(w io.Writer) { printDigitalOceanWrite(w, out) }, err
+				out, err := c.DigitalOceanUpdateRecord(apiclient.WithStepUpOTP(ctx, f.otp), pos[0], pos[1], f.record(), f.dry)
+				return out, func(w io.Writer) { printDigitalOceanWrite(w, out) }, stepUpHint(err)
 			}},
 		"delete": {label: "digitalocean record delete", usage: digitalOceanUsage, args: 2,
 			setup: f.stepFlags,

@@ -58,3 +58,23 @@ func TestRun_HubDigitalOcean_ConnectInventoryWrites(t *testing.T) {
 		t.Fatalf("record body %q out %q", got, out)
 	}
 }
+
+func TestRun_HubDigitalOcean_RecordUpdateSendsOTPAndRejectsDotSegments(t *testing.T) {
+	var otp string
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		otp = r.Header.Get("X-Levelrail-Step-Up-OTP")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"dry_run":false,"resource":{"kind":"domain_records","id":"9","name":"www","domain":"example.test"},"actions":[],"record":{"id":"9","type":"A","name":"www","data":"203.0.113.10"}}`))
+	}))
+	defer srv.Close()
+
+	runCLIExpectOK(t, []string{"hub", "digitalocean", "record", "update", "example.test", "9", "--data", "203.0.113.10", "--otp", "123456", "--api-url", srv.URL})
+	if otp != "123456" {
+		t.Fatalf("step-up header %q", otp)
+	}
+	if _, code := runCLICode([]string{"hub", "digitalocean", "record", "delete", "..", "..", "--api-url", srv.URL}); code == exitOK || calls != 1 {
+		t.Fatalf("dot segments: exit %d, %d requests", code, calls)
+	}
+}

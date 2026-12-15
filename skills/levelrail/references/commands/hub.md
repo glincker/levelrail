@@ -390,7 +390,7 @@ Usage:
   levelrail-cli hub digitalocean droplet tags ID --tag T [--clear] [--dry-run] [--otp CODE]   replace the droplet tags (step-up when a firewall tag is removed)
   levelrail-cli hub digitalocean firewall rules-set ID --file F|- [--dry-run] [--otp CODE]    replace rules (step-up when rules are removed)
   levelrail-cli hub digitalocean record create DOMAIN --type T --name N --data D [--ttl N] [--dry-run]
-  levelrail-cli hub digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run]
+  levelrail-cli hub digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run] [--otp CODE]
   levelrail-cli hub digitalocean record delete DOMAIN ID [--dry-run] [--otp CODE]        delete a DNS record (step-up)
   levelrail-cli hub digitalocean action get ID                 status of an action a write started
 
@@ -415,7 +415,7 @@ Usage:
   levelrail-cli hub digitalocean droplet tags ID --tag T [--clear] [--dry-run] [--otp CODE]   replace the droplet tags (step-up when a firewall tag is removed)
   levelrail-cli hub digitalocean firewall rules-set ID --file F|- [--dry-run] [--otp CODE]    replace rules (step-up when rules are removed)
   levelrail-cli hub digitalocean record create DOMAIN --type T --name N --data D [--ttl N] [--dry-run]
-  levelrail-cli hub digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run]
+  levelrail-cli hub digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run] [--otp CODE]
   levelrail-cli hub digitalocean record delete DOMAIN ID [--dry-run] [--otp CODE]        delete a DNS record (step-up)
   levelrail-cli hub digitalocean action get ID                 status of an action a write started
 
@@ -440,7 +440,7 @@ Usage:
   levelrail-cli hub digitalocean droplet tags ID --tag T [--clear] [--dry-run] [--otp CODE]   replace the droplet tags (step-up when a firewall tag is removed)
   levelrail-cli hub digitalocean firewall rules-set ID --file F|- [--dry-run] [--otp CODE]    replace rules (step-up when rules are removed)
   levelrail-cli hub digitalocean record create DOMAIN --type T --name N --data D [--ttl N] [--dry-run]
-  levelrail-cli hub digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run]
+  levelrail-cli hub digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run] [--otp CODE]
   levelrail-cli hub digitalocean record delete DOMAIN ID [--dry-run] [--otp CODE]        delete a DNS record (step-up)
   levelrail-cli hub digitalocean action get ID                 status of an action a write started
 
@@ -465,7 +465,7 @@ Usage:
   levelrail-cli hub digitalocean droplet tags ID --tag T [--clear] [--dry-run] [--otp CODE]   replace the droplet tags (step-up when a firewall tag is removed)
   levelrail-cli hub digitalocean firewall rules-set ID --file F|- [--dry-run] [--otp CODE]    replace rules (step-up when rules are removed)
   levelrail-cli hub digitalocean record create DOMAIN --type T --name N --data D [--ttl N] [--dry-run]
-  levelrail-cli hub digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run]
+  levelrail-cli hub digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run] [--otp CODE]
   levelrail-cli hub digitalocean record delete DOMAIN ID [--dry-run] [--otp CODE]        delete a DNS record (step-up)
   levelrail-cli hub digitalocean action get ID                 status of an action a write started
 
@@ -490,7 +490,7 @@ Usage:
   levelrail-cli hub digitalocean droplet tags ID --tag T [--clear] [--dry-run] [--otp CODE]   replace the droplet tags (step-up when a firewall tag is removed)
   levelrail-cli hub digitalocean firewall rules-set ID --file F|- [--dry-run] [--otp CODE]    replace rules (step-up when rules are removed)
   levelrail-cli hub digitalocean record create DOMAIN --type T --name N --data D [--ttl N] [--dry-run]
-  levelrail-cli hub digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run]
+  levelrail-cli hub digitalocean record update DOMAIN ID [--type T] [--name N] [--data D] [--ttl N] [--dry-run] [--otp CODE]
   levelrail-cli hub digitalocean record delete DOMAIN ID [--dry-run] [--otp CODE]        delete a DNS record (step-up)
   levelrail-cli hub digitalocean action get ID                 status of an action a write started
 
