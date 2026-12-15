@@ -244,12 +244,13 @@ Usage:
   levelrail-cli hub cloudflare r2 create NAME [--location auto|wnam|enam|weur|eeur|apac|oc] [--storage-class Standard|InfrequentAccess] [--dry-run]
   levelrail-cli hub cloudflare r2 delete NAME [--force] [--dry-run] [--otp CODE]
   levelrail-cli hub cloudflare r2 public NAME [--r2-dev on|off] [--domain HOST --zone ZONE_ID [--off]] [--dry-run] [--otp CODE]
-  levelrail-cli hub cloudflare r2 use-for-backups NAME --name TARGET --key-id-file FILE --secret-file FILE|- [--no-encrypt] [--dry-run]
+  levelrail-cli hub cloudflare r2 use-for-backups NAME --name TARGET [--create-bucket] [--key-id-file FILE --secret-file FILE|-] [--no-encrypt] [--dry-run]
 
 Delete is critical and needs --otp (a dry run needs none). It answers bucket_not_empty while objects remain (Levelrail never deletes objects)
 and bucket_in_use while a backup target points at the bucket; --force overrides only the second.
 Making a bucket public is critical and needs --otp; a custom domain also needs dns.write on its zone (32 character zone id).
-use-for-backups creates a normal backup target on the bucket and tests the connection. The keys are read from files and never printed.
+use-for-backups creates a normal backup target on the bucket and tests the connection. Without key files it mints an R2 token scoped to that bucket and stores
+the keys in the secret store; --create-bucket makes the bucket first when it is missing. Keys are never printed.
 ```
 
 ## levelrail-cli hub cloudflare registrar
