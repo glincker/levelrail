@@ -16,6 +16,7 @@ import type projectClone from '../locales/en/projectClone.json'
 import type projectRestorePoints from '../locales/en/projectRestorePoints.json'
 import type gitBotIdentity from '../locales/en/gitBotIdentity.json'
 import type projectArtifactRetention from '../locales/en/projectArtifactRetention.json'
+import type projectImageSigning from '../locales/en/projectImageSigning.json'
 import type slowRequests from '../locales/en/slowRequests.json'
 import type hotSpots from '../locales/en/hotSpots.json'
 import type buildLogs from '../locales/en/buildLogs.json'
@@ -551,6 +552,7 @@ declare module 'i18next' {
       projectRestorePoints: typeof projectRestorePoints
       gitBotIdentity: typeof gitBotIdentity
       projectArtifactRetention: typeof projectArtifactRetention
+      projectImageSigning: typeof projectImageSigning
       slowRequests: typeof slowRequests
       hotSpots: typeof hotSpots
       buildLogs: typeof buildLogs

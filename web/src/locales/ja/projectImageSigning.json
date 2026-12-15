@@ -1,0 +1,43 @@
+{
+  "title": "イメージ署名",
+  "description": "デプロイ前に、信頼する公開鍵でイメージの署名を確認します。",
+  "modeLabel": "署名モード",
+  "mode": {
+    "default": "既定",
+    "off": "オフ",
+    "warn": "警告",
+    "enforce": "強制"
+  },
+  "effective": {
+    "off": "オフ",
+    "warn": "警告",
+    "enforce": "強制"
+  },
+  "instanceDefault": "インスタンスの既定",
+  "keysTitle": "信頼する鍵",
+  "noKeys": "信頼する鍵はまだありません。",
+  "copy": "フィンガープリントをコピー",
+  "copied": "コピーしました",
+  "remove": "鍵 {{fingerprint}} を削除",
+  "pendingKey": "新規",
+  "addLabel": "公開鍵を追加",
+  "addPlaceholder": "-----BEGIN PUBLIC KEY-----",
+  "add": "鍵を追加",
+  "badPem": "公開鍵は -----BEGIN PUBLIC KEY----- で始まります。",
+  "enforceNoKeys": "信頼する鍵がない状態で強制にすると、すべてのデプロイがブロックされます。先に鍵を追加してください。",
+  "save": "保存",
+  "checkLabel": "イメージを確認",
+  "checkPlaceholder": "ghcr.io/acme/app:1.2.0",
+  "verify": "検証",
+  "verifying": "確認中...",
+  "verifiedWith": "鍵 {{fingerprint}} で署名を検証しました。",
+  "verified": "署名を検証しました。",
+  "notVerified": "未検証: {{reason}}",
+  "reasons": {
+    "no_signature": "イメージに署名がありません。",
+    "bad_signature": "署名がどの信頼する鍵とも一致しません。",
+    "digest_mismatch": "署名されたダイジェストがイメージと一致しません。",
+    "registry_error": "レジストリに接続できませんでした。",
+    "no_keys": "このプロジェクトには信頼する鍵がありません。"
+  }
+}

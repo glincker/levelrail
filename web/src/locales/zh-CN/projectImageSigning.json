@@ -1,0 +1,43 @@
+{
+  "title": "镜像签名",
+  "description": "部署前使用受信任的公钥检查镜像签名。",
+  "modeLabel": "签名模式",
+  "mode": {
+    "default": "默认",
+    "off": "关闭",
+    "warn": "警告",
+    "enforce": "强制"
+  },
+  "effective": {
+    "off": "关闭",
+    "warn": "警告",
+    "enforce": "强制"
+  },
+  "instanceDefault": "实例默认",
+  "keysTitle": "受信任的密钥",
+  "noKeys": "还没有受信任的密钥。",
+  "copy": "复制指纹",
+  "copied": "已复制",
+  "remove": "移除密钥 {{fingerprint}}",
+  "pendingKey": "新增",
+  "addLabel": "添加公钥",
+  "addPlaceholder": "-----BEGIN PUBLIC KEY-----",
+  "add": "添加密钥",
+  "badPem": "公钥以 -----BEGIN PUBLIC KEY----- 开头。",
+  "enforceNoKeys": "没有受信任的密钥时启用强制会阻止所有部署。请先添加密钥。",
+  "save": "保存",
+  "checkLabel": "检查镜像",
+  "checkPlaceholder": "ghcr.io/acme/app:1.2.0",
+  "verify": "验证",
+  "verifying": "检查中...",
+  "verifiedWith": "已使用密钥 {{fingerprint}} 验证签名。",
+  "verified": "签名已验证。",
+  "notVerified": "未通过验证：{{reason}}",
+  "reasons": {
+    "no_signature": "镜像没有签名。",
+    "bad_signature": "签名与任何受信任的密钥都不匹配。",
+    "digest_mismatch": "已签名的摘要与镜像不一致。",
+    "registry_error": "无法连接镜像仓库。",
+    "no_keys": "此项目没有受信任的密钥。"
+  }
+}

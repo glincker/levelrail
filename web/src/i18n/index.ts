@@ -264,6 +264,7 @@ export const NAMESPACES = [
   'projectRestorePoints',
   'gitBotIdentity',
   'projectArtifactRetention',
+  'projectImageSigning',
   'projectHealth',
   'certBudget',
   'appRows',
@@ -323,10 +324,9 @@ i18n.on('languageChanged', setActiveLocale)
 setActiveLocale(i18n.language)
 if (typeof document !== 'undefined') syncDocumentLanguage(i18n)
 // The namespace union is too deep for the typed t(), so call it untyped.
-const untypedT = i18n.t.bind(i18n) as (
-  k: string,
-  o: { defaultValue: string },
-) => string
+const untypedT = (
+  i18n.t as unknown as (k: string, o: { defaultValue: string }) => string
+).bind(i18n)
 setTranslator((key, defaultValue) => untypedT(key, { defaultValue }))
 
 export default i18n

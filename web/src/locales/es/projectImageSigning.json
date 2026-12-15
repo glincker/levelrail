@@ -1,0 +1,43 @@
+{
+  "title": "Firma de imágenes",
+  "description": "Comprueba las firmas de las imágenes con claves públicas de confianza antes de un despliegue.",
+  "modeLabel": "Modo de firma",
+  "mode": {
+    "default": "Predeterminado",
+    "off": "Desactivado",
+    "warn": "Avisar",
+    "enforce": "Exigir"
+  },
+  "effective": {
+    "off": "Desactivado",
+    "warn": "Avisar",
+    "enforce": "Exigir"
+  },
+  "instanceDefault": "valor de la instancia",
+  "keysTitle": "Claves de confianza",
+  "noKeys": "Aún no hay claves de confianza.",
+  "copy": "Copiar huella",
+  "copied": "Copiado",
+  "remove": "Quitar la clave {{fingerprint}}",
+  "pendingKey": "nueva",
+  "addLabel": "Añadir clave pública",
+  "addPlaceholder": "-----BEGIN PUBLIC KEY-----",
+  "add": "Añadir clave",
+  "badPem": "Una clave pública empieza por -----BEGIN PUBLIC KEY-----.",
+  "enforceNoKeys": "Exigir sin claves de confianza bloquearía todos los despliegues. Añade una clave primero.",
+  "save": "Guardar",
+  "checkLabel": "Comprobar una imagen",
+  "checkPlaceholder": "ghcr.io/acme/app:1.2.0",
+  "verify": "Verificar",
+  "verifying": "Comprobando...",
+  "verifiedWith": "Firma verificada con la clave {{fingerprint}}.",
+  "verified": "Firma verificada.",
+  "notVerified": "No verificada: {{reason}}",
+  "reasons": {
+    "no_signature": "La imagen no tiene firma.",
+    "bad_signature": "La firma no coincide con ninguna clave de confianza.",
+    "digest_mismatch": "El digest firmado no coincide con la imagen.",
+    "registry_error": "No se pudo contactar con el registro.",
+    "no_keys": "Este proyecto no tiene claves de confianza."
+  }
+}

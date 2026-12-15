@@ -1,0 +1,43 @@
+{
+  "title": "Image-Signierung",
+  "description": "Prüft Image-Signaturen vor einem Deploy gegen vertrauenswürdige öffentliche Schlüssel.",
+  "modeLabel": "Signaturmodus",
+  "mode": {
+    "default": "Standard",
+    "off": "Aus",
+    "warn": "Warnen",
+    "enforce": "Erzwingen"
+  },
+  "effective": {
+    "off": "Aus",
+    "warn": "Warnen",
+    "enforce": "Erzwingen"
+  },
+  "instanceDefault": "Instanz-Standard",
+  "keysTitle": "Vertrauenswürdige Schlüssel",
+  "noKeys": "Noch keine vertrauenswürdigen Schlüssel.",
+  "copy": "Fingerabdruck kopieren",
+  "copied": "Kopiert",
+  "remove": "Schlüssel {{fingerprint}} entfernen",
+  "pendingKey": "neu",
+  "addLabel": "Öffentlichen Schlüssel hinzufügen",
+  "addPlaceholder": "-----BEGIN PUBLIC KEY-----",
+  "add": "Schlüssel hinzufügen",
+  "badPem": "Ein öffentlicher Schlüssel beginnt mit -----BEGIN PUBLIC KEY-----.",
+  "enforceNoKeys": "Erzwingen ohne vertrauenswürdige Schlüssel würde jeden Deploy blockieren. Füge zuerst einen Schlüssel hinzu.",
+  "save": "Speichern",
+  "checkLabel": "Image prüfen",
+  "checkPlaceholder": "ghcr.io/acme/app:1.2.0",
+  "verify": "Prüfen",
+  "verifying": "Prüfe...",
+  "verifiedWith": "Signatur mit Schlüssel {{fingerprint}} verifiziert.",
+  "verified": "Signatur verifiziert.",
+  "notVerified": "Nicht verifiziert: {{reason}}",
+  "reasons": {
+    "no_signature": "Das Image hat keine Signatur.",
+    "bad_signature": "Die Signatur passt zu keinem vertrauenswürdigen Schlüssel.",
+    "digest_mismatch": "Der signierte Digest passt nicht zum Image.",
+    "registry_error": "Die Registry ist nicht erreichbar.",
+    "no_keys": "Dieses Projekt hat keine vertrauenswürdigen Schlüssel."
+  }
+}

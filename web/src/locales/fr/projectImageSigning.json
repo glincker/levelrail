@@ -1,0 +1,43 @@
+{
+  "title": "Signature d'images",
+  "description": "Vérifie les signatures des images avec des clés publiques de confiance avant un déploiement.",
+  "modeLabel": "Mode de signature",
+  "mode": {
+    "default": "Par défaut",
+    "off": "Désactivé",
+    "warn": "Avertir",
+    "enforce": "Imposer"
+  },
+  "effective": {
+    "off": "Désactivé",
+    "warn": "Avertir",
+    "enforce": "Imposer"
+  },
+  "instanceDefault": "défaut de l'instance",
+  "keysTitle": "Clés de confiance",
+  "noKeys": "Aucune clé de confiance pour le moment.",
+  "copy": "Copier l'empreinte",
+  "copied": "Copié",
+  "remove": "Retirer la clé {{fingerprint}}",
+  "pendingKey": "nouvelle",
+  "addLabel": "Ajouter une clé publique",
+  "addPlaceholder": "-----BEGIN PUBLIC KEY-----",
+  "add": "Ajouter la clé",
+  "badPem": "Une clé publique commence par -----BEGIN PUBLIC KEY-----.",
+  "enforceNoKeys": "Imposer sans clé de confiance bloquerait tous les déploiements. Ajoutez d'abord une clé.",
+  "save": "Enregistrer",
+  "checkLabel": "Vérifier une image",
+  "checkPlaceholder": "ghcr.io/acme/app:1.2.0",
+  "verify": "Vérifier",
+  "verifying": "Vérification...",
+  "verifiedWith": "Signature vérifiée avec la clé {{fingerprint}}.",
+  "verified": "Signature vérifiée.",
+  "notVerified": "Non vérifiée : {{reason}}",
+  "reasons": {
+    "no_signature": "L'image n'a pas de signature.",
+    "bad_signature": "La signature ne correspond à aucune clé de confiance.",
+    "digest_mismatch": "Le digest signé ne correspond pas à l'image.",
+    "registry_error": "Le registre est injoignable.",
+    "no_keys": "Ce projet n'a aucune clé de confiance."
+  }
+}
