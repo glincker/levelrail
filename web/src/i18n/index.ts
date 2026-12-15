@@ -223,6 +223,7 @@ export const NAMESPACES = [
   'deployPolicies',
   'cloudflareHub',
   'hetznerHub',
+  'digitaloceanHub',
   'deployFreezes',
   'webhookAttempts',
   'vacationFreeze',

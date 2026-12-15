@@ -951,6 +951,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'hubs-digitalocean',
+    path: '/hubs/digitalocean',
+    area: 'hubs',
+    titleKey: 'shell.nav.hubs-digitalocean',
+    icon: 'Server',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: true,
+  },
+  {
     id: 'settings-cloudflare-tunnel',
     path: '/settings/cloudflare-tunnel',
     area: 'settings-domains',

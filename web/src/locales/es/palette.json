@@ -211,6 +211,7 @@
       "nav-service-map": "Llamadas entre tus apps, vistas en las trazas guardadas.",
       "nav-hubs": "Hubs de proveedores cloud y si cada uno está conectado.",
       "nav-hubs-hetzner": "Servidores cloud, firewalls, volúmenes e IPs del proyecto Hetzner conectado.",
+      "nav-hubs-digitalocean": "Droplets, dominios, volúmenes, firewalls y más de la cuenta DigitalOcean conectada.",
       "nav-hubs-cloudflare": "Mira qué funciones de Cloudflare permite el token conectado.",
       "nav-hubs-cloudflare-overview": "Abre esta pestaña del hub de Cloudflare.",
       "nav-hubs-cloudflare-token": "Abre esta pestaña del hub de Cloudflare.",

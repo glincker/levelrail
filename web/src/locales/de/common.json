@@ -9,7 +9,8 @@
     "error": "Status nicht verfügbar",
     "summary": {
       "cloudflare": "DNS, Tunnel, R2, Pages, Workers, Zertifikate und Access.",
-      "hetzner": "Cloud-Server, Firewalls, Volumes und IPs, mit geplanten Power-Aktionen."
+      "hetzner": "Cloud-Server, Firewalls, Volumes und IPs, mit geplanten Power-Aktionen.",
+      "digitalocean": "Droplets, Domains und DNS-Einträge, Volumes, Firewalls, Load Balancer und Kubernetes, mit geplanten Änderungen."
     },
     "degraded": "Eingeschränkt",
     "connect": "Verbinden",

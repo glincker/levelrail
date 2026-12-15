@@ -645,7 +645,8 @@
       "service-map": "Mapa de serviços",
       "hubs": "Todos os hubs",
       "hubs-cloudflare": "Cloudflare",
-      "hubs-hetzner": "Hetzner"
+      "hubs-hetzner": "Hetzner",
+      "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
       "label": "Navegação rápida (segure L)"
@@ -1836,7 +1837,8 @@
     "error": "Status indisponível",
     "summary": {
       "cloudflare": "DNS, túneis, R2, Pages, Workers, certificados e Access.",
-      "hetzner": "Servidores cloud, firewalls, volumes e IPs, com ações de energia planejadas."
+      "hetzner": "Servidores cloud, firewalls, volumes e IPs, com ações de energia planejadas.",
+      "digitalocean": "Droplets, domínios e registros DNS, volumes, firewalls, balanceadores e Kubernetes, com mudanças planejadas."
     },
     "degraded": "Degradado",
     "connect": "Conectar",

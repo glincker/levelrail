@@ -211,6 +211,7 @@
       "nav-service-map": "Вызовы между вашими приложениями по сохраненным трассировкам.",
       "nav-hubs": "Хабы облачных провайдеров и состояние их подключения.",
       "nav-hubs-hetzner": "Облачные серверы, брандмауэры, тома и IP подключённого проекта Hetzner.",
+      "nav-hubs-digitalocean": "Droplet, домены, тома, брандмауэры и другое в подключенном аккаунте DigitalOcean.",
       "nav-hubs-cloudflare": "Какие функции Cloudflare доступны подключённому токену.",
       "nav-hubs-cloudflare-overview": "Открывает эту вкладку хаба Cloudflare.",
       "nav-hubs-cloudflare-token": "Открывает эту вкладку хаба Cloudflare.",

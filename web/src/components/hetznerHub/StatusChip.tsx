@@ -1,6 +1,14 @@
 import { Badge } from '@/components/ui/badge'
 
-const GOOD = new Set(['running', 'available', 'active', 'attached'])
+const GOOD = new Set([
+  'running',
+  'available',
+  'active',
+  'attached',
+  'online',
+  'succeeded',
+])
+const BAD = new Set(['errored', 'error', 'failed', 'degraded'])
 const BUSY = new Set([
   'initializing',
   'starting',
@@ -9,15 +17,22 @@ const BUSY = new Set([
   'rebuilding',
   'deleting',
   'creating',
+  'new',
+  'provisioning',
+  'waiting',
+  'upgrading',
+  'deprovisioning',
 ])
 
-// Hetzner statuses are provider text, shown as is.
+// Provider statuses are provider text, shown as is.
 export function StatusChip({ status }: Readonly<{ status: string }>) {
   const variant = GOOD.has(status)
     ? 'success'
-    : BUSY.has(status)
-      ? 'warning'
-      : 'muted'
+    : BAD.has(status)
+      ? 'destructive'
+      : BUSY.has(status)
+        ? 'warning'
+        : 'muted'
   return <Badge variant={variant}>{status || '-'}</Badge>
 }
 

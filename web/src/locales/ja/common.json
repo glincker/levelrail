@@ -627,7 +627,8 @@
       "service-map": "サービスマップ",
       "hubs": "すべてのハブ",
       "hubs-cloudflare": "Cloudflare",
-      "hubs-hetzner": "Hetzner"
+      "hubs-hetzner": "Hetzner",
+      "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
       "label": "クイックナビゲーション (Lキーを長押し)"
@@ -1810,7 +1811,8 @@
     "error": "状態を取得できません",
     "summary": {
       "cloudflare": "DNS、トンネル、R2、Pages、Workers、証明書、Access。",
-      "hetzner": "クラウドサーバー、ファイアウォール、ボリューム、IP。電源操作は事前プラン付き。"
+      "hetzner": "クラウドサーバー、ファイアウォール、ボリューム、IP。電源操作は事前プラン付き。",
+      "digitalocean": "Droplet、ドメインとDNSレコード、ボリューム、ファイアウォール、ロードバランサー、Kubernetes。変更は事前プラン付き。"
     },
     "degraded": "一部障害",
     "connect": "接続",

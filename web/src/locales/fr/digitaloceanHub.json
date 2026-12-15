@@ -1,0 +1,182 @@
+{
+  "title": "DigitalOcean",
+  "description": "Connectez un compte DigitalOcean pour voir ses droplets, domaines, volumes, pare-feu et plus, et les modifier avec le plan affiché d’abord.",
+  "rootOnly": "Seul le propriétaire peut utiliser ce hub.",
+  "unavailableTitle": "DigitalOcean n’est pas configuré sur ce serveur",
+  "unavailableBody": "Le hub DigitalOcean n’est pas configuré ici, il n’y a donc rien à connecter.",
+  "error": "DigitalOcean n’a pas pu être chargé",
+  "checked": "Vérifié {{when}}",
+  "recheck": "Revérifier",
+  "rechecking": "Vérification",
+  "limited": "Ce jeton ne peut pas lire : {{kinds}}.",
+  "kinds": "Types de ressources",
+  "spaces": "Spaces demande des clés Spaces et n’est pas lisible avec un jeton d’API.",
+  "status": {
+    "active": "Actif",
+    "limited": "Limité",
+    "invalid": "Invalide",
+    "notConnected": "Non connecté"
+  },
+  "disconnect": {
+    "action": "Déconnecter",
+    "title": "Déconnecter DigitalOcean",
+    "body": "Le jeton enregistré est supprimé. Vos droplets et domaines chez DigitalOcean ne sont pas touchés.",
+    "confirm": "Déconnecter"
+  },
+  "connect": {
+    "tokenLabel": "Jeton d’API",
+    "tokenPlaceholder": "Collez un jeton d’accès personnel",
+    "submit": "Connecter",
+    "connecting": "Connexion",
+    "scopeHint": "Un jeton avec l’accès {{scope}} suffit pour consulter. Les modifications demandent un jeton avec accès en écriture.",
+    "createToken": "Créer un jeton"
+  },
+  "kind": {
+    "droplets": "Droplets",
+    "domains": "Domaines",
+    "volumes": "Volumes",
+    "firewalls": "Pare-feu",
+    "load_balancers": "Répartiteurs de charge",
+    "kubernetes_clusters": "Kubernetes"
+  },
+  "overview": {
+    "show": "Afficher",
+    "shown": "Affiché"
+  },
+  "col": {
+    "name": "Nom",
+    "status": "Statut",
+    "region": "Région",
+    "details": "Détails",
+    "tags": "Étiquettes",
+    "created": "Créé"
+  },
+  "attr": {
+    "size": "Taille",
+    "ips": "IP",
+    "public_ipv4": "IPv4 publique",
+    "vcpus": "vCPU",
+    "memory_mb": "Mémoire (Mo)",
+    "disk_gb": "Disque (Go)",
+    "image": "Image",
+    "volumes": "Volumes",
+    "ttl": "TTL",
+    "size_gb": "Taille (Go)",
+    "droplet_id": "Droplet",
+    "filesystem": "Système de fichiers",
+    "rules_in": "Règles entrantes",
+    "rules_out": "Règles sortantes",
+    "droplets": "Droplets",
+    "algorithm": "Algorithme",
+    "version": "Version",
+    "node_pools": "Pools de nœuds",
+    "nodes": "Nœuds"
+  },
+  "inventory": {
+    "empty": "Rien ici pour l’instant.",
+    "error": "Cette liste n’a pas pu être chargée"
+  },
+  "droplet": {
+    "description": "Chaque changement montre d’abord son plan. Rien ne se passe tant que vous ne l’appliquez pas.",
+    "actions": "Actions du droplet"
+  },
+  "verb": {
+    "power_on": "Allumer",
+    "reboot": "Redémarrer",
+    "power_cycle": "Éteindre et rallumer",
+    "shutdown": "Arrêter",
+    "power_off": "Couper l’alimentation"
+  },
+  "expect": {
+    "power_on": "actif",
+    "reboot": "redémarrage",
+    "power_cycle": "redémarrage",
+    "shutdown": "éteint",
+    "power_off": "éteint"
+  },
+  "snapshot": {
+    "name": "Nom de l’instantané",
+    "preview": "Voir l’instantané",
+    "apply": "Créer l’instantané",
+    "label": "Instantané"
+  },
+  "tags": {
+    "label": "Étiquettes (séparées par des virgules)",
+    "placeholder": "web, prod",
+    "preview": "Voir les étiquettes",
+    "apply": "Appliquer les étiquettes"
+  },
+  "plan": {
+    "title": "Plan",
+    "checking": "Vérification du changement auprès de DigitalOcean",
+    "critical": "Critique",
+    "stepUp": "Ce changement demande une nouvelle confirmation avant de s’exécuter.",
+    "stepUpReason": "Ce changement demande une nouvelle confirmation : {{reason}}.",
+    "typeName": "Saisissez {{name}} pour confirmer",
+    "cancel": "Annuler",
+    "applying": "Application",
+    "done": "Terminé",
+    "started": "Démarré. DigitalOcean indique la progression ci-dessous.",
+    "saved": "Enregistré.",
+    "action": "Action",
+    "record": "Enregistrement",
+    "deleted": "supprimé",
+    "removed": "retiré",
+    "added": "ajouté",
+    "noChange": "Rien ne changerait.",
+    "rulesDiff": "Changements de règles"
+  },
+  "progress": {
+    "label": "Progression de l’action",
+    "running": "En cours",
+    "success": "Terminé",
+    "error": "Échec"
+  },
+  "firewall": {
+    "description": "Retirez des règles ou ajoutez-en une pour voir le changement. Le plan s’affiche avant toute application.",
+    "inbound": "Règles entrantes",
+    "outbound": "Règles sortantes",
+    "remove": "Retirer",
+    "keep": "Garder",
+    "discard": "Annuler",
+    "addRule": "Ajouter une règle",
+    "direction": "Sens",
+    "protocol": "Protocole",
+    "ports": "Ports",
+    "peers": "Adresses",
+    "add": "Ajouter la règle",
+    "pending": "Changements : {{count}}",
+    "preview": "Voir le changement",
+    "apply": "Appliquer les règles"
+  },
+  "rules": {
+    "in": "entrant",
+    "out": "sortant",
+    "anyone": "tout le monde"
+  },
+  "domain": {
+    "description": "Enregistrements DNS de ce domaine. Chaque changement montre d’abord son plan.",
+    "empty": "Ce domaine n’a aucun enregistrement.",
+    "records": "Enregistrements DNS",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "addRecord": "Ajouter un enregistrement",
+    "editRecord": "Modifier un enregistrement",
+    "preview": "Voir l’enregistrement",
+    "cancelEdit": "Annuler la modification",
+    "applyCreate": "Créer l’enregistrement",
+    "applyUpdate": "Mettre à jour l’enregistrement",
+    "applyDelete": "Supprimer l’enregistrement"
+  },
+  "record": {
+    "type": "Type",
+    "name": "Nom",
+    "data": "Valeur",
+    "ttl": "TTL",
+    "priority": "Priorité",
+    "port": "Port",
+    "weight": "Poids",
+    "flags": "Flags",
+    "tag": "Étiquette"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "title": "DigitalOcean",
+  "description": "Подключите аккаунт DigitalOcean, чтобы видеть droplet, домены, тома, брандмауэры и другое и менять их, предварительно просмотрев план.",
+  "rootOnly": "Этот хаб доступен только владельцу.",
+  "unavailableTitle": "DigitalOcean не настроен на этом сервере",
+  "unavailableBody": "Хаб DigitalOcean здесь не настроен, поэтому подключать нечего.",
+  "error": "Не удалось загрузить DigitalOcean",
+  "checked": "Проверено {{when}}",
+  "recheck": "Проверить снова",
+  "rechecking": "Проверка",
+  "limited": "Этот токен не может читать: {{kinds}}.",
+  "kinds": "Типы ресурсов",
+  "spaces": "Для Spaces нужны ключи Spaces, с API-токеном их прочитать нельзя.",
+  "status": {
+    "active": "Активен",
+    "limited": "Ограничен",
+    "invalid": "Недействителен",
+    "notConnected": "Не подключен"
+  },
+  "disconnect": {
+    "action": "Отключить",
+    "title": "Отключить DigitalOcean",
+    "body": "Сохраненный токен будет удален. Ваши droplet и домены в DigitalOcean не затрагиваются.",
+    "confirm": "Отключить"
+  },
+  "connect": {
+    "tokenLabel": "API-токен",
+    "tokenPlaceholder": "Вставьте персональный токен доступа",
+    "submit": "Подключить",
+    "connecting": "Подключение",
+    "scopeHint": "Для просмотра достаточно токена с доступом {{scope}}. Для изменений нужен токен с правом записи.",
+    "createToken": "Создать токен"
+  },
+  "kind": {
+    "droplets": "Droplet",
+    "domains": "Домены",
+    "volumes": "Тома",
+    "firewalls": "Брандмауэры",
+    "load_balancers": "Балансировщики",
+    "kubernetes_clusters": "Kubernetes"
+  },
+  "overview": {
+    "show": "Показать",
+    "shown": "Показано"
+  },
+  "col": {
+    "name": "Имя",
+    "status": "Статус",
+    "region": "Регион",
+    "details": "Подробности",
+    "tags": "Теги",
+    "created": "Создан"
+  },
+  "attr": {
+    "size": "Размер",
+    "ips": "IP",
+    "public_ipv4": "Публичный IPv4",
+    "vcpus": "vCPU",
+    "memory_mb": "Память (МБ)",
+    "disk_gb": "Диск (ГБ)",
+    "image": "Образ",
+    "volumes": "Тома",
+    "ttl": "TTL",
+    "size_gb": "Размер (ГБ)",
+    "droplet_id": "Droplet",
+    "filesystem": "Файловая система",
+    "rules_in": "Входящие правила",
+    "rules_out": "Исходящие правила",
+    "droplets": "Droplet",
+    "algorithm": "Алгоритм",
+    "version": "Версия",
+    "node_pools": "Пулы узлов",
+    "nodes": "Узлы"
+  },
+  "inventory": {
+    "empty": "Пока ничего нет.",
+    "error": "Не удалось загрузить этот список"
+  },
+  "droplet": {
+    "description": "Каждое изменение сначала показывает план. Пока вы не примените его, ничего не происходит.",
+    "actions": "Действия с droplet"
+  },
+  "verb": {
+    "power_on": "Включить",
+    "reboot": "Перезагрузить",
+    "power_cycle": "Выключить и включить",
+    "shutdown": "Завершить работу",
+    "power_off": "Отключить питание"
+  },
+  "expect": {
+    "power_on": "активен",
+    "reboot": "перезагрузка",
+    "power_cycle": "перезагрузка",
+    "shutdown": "выключен",
+    "power_off": "выключен"
+  },
+  "snapshot": {
+    "name": "Имя снимка",
+    "preview": "Просмотреть снимок",
+    "apply": "Создать снимок",
+    "label": "Снимок"
+  },
+  "tags": {
+    "label": "Теги (через запятую)",
+    "placeholder": "web, prod",
+    "preview": "Просмотреть теги",
+    "apply": "Применить теги"
+  },
+  "plan": {
+    "title": "План",
+    "checking": "Проверка изменения в DigitalOcean",
+    "critical": "Критично",
+    "stepUp": "Это изменение требует повторного подтверждения перед выполнением.",
+    "stepUpReason": "Это изменение требует повторного подтверждения: {{reason}}.",
+    "typeName": "Введите {{name}} для подтверждения",
+    "cancel": "Отмена",
+    "applying": "Применение",
+    "done": "Готово",
+    "started": "Запущено. DigitalOcean сообщает ход выполнения ниже.",
+    "saved": "Сохранено.",
+    "action": "Действие",
+    "record": "Запись",
+    "deleted": "удалено",
+    "removed": "убрано",
+    "added": "добавлено",
+    "noChange": "Ничего не изменится.",
+    "rulesDiff": "Изменения правил"
+  },
+  "progress": {
+    "label": "Ход выполнения действия",
+    "running": "Выполняется",
+    "success": "Готово",
+    "error": "Ошибка"
+  },
+  "firewall": {
+    "description": "Уберите правила или добавьте одно, чтобы увидеть изменение. План показывается до применения.",
+    "inbound": "Входящие правила",
+    "outbound": "Исходящие правила",
+    "remove": "Убрать",
+    "keep": "Оставить",
+    "discard": "Отменить",
+    "addRule": "Добавить правило",
+    "direction": "Направление",
+    "protocol": "Протокол",
+    "ports": "Порты",
+    "peers": "Адреса",
+    "add": "Добавить правило",
+    "pending": "Изменений: {{count}}",
+    "preview": "Просмотреть изменение",
+    "apply": "Применить правила"
+  },
+  "rules": {
+    "in": "вход",
+    "out": "выход",
+    "anyone": "любой"
+  },
+  "domain": {
+    "description": "DNS-записи этого домена. Каждое изменение сначала показывает план.",
+    "empty": "У этого домена нет записей.",
+    "records": "DNS-записи",
+    "edit": "Изменить",
+    "delete": "Удалить",
+    "addRecord": "Добавить запись",
+    "editRecord": "Изменить запись",
+    "preview": "Просмотреть запись",
+    "cancelEdit": "Отменить изменение",
+    "applyCreate": "Создать запись",
+    "applyUpdate": "Обновить запись",
+    "applyDelete": "Удалить запись"
+  },
+  "record": {
+    "type": "Тип",
+    "name": "Имя",
+    "data": "Значение",
+    "ttl": "TTL",
+    "priority": "Приоритет",
+    "port": "Порт",
+    "weight": "Вес",
+    "flags": "Флаги",
+    "tag": "Тег"
+  }
+}

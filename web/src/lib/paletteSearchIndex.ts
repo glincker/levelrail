@@ -38,6 +38,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-hubs': 'hubs cloud provider connect account integrations',
   'nav-hubs-hetzner':
     'hetzner cloud servers firewalls volumes floating primary ips labels power reboot connect hub',
+  'nav-hubs-digitalocean':
+    'digitalocean droplets domains dns records volumes firewalls load balancers kubernetes snapshot tags power reboot connect hub',
   'nav-hubs-cloudflare':
     'cloudflare api token scopes permissions dns tunnels r2 pages workers access certificates connect hub',
   'settings-deploy-freezes':
