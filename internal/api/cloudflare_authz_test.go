@@ -304,3 +304,18 @@ func TestCloudflareOwnerDenyReachesSessionLink(t *testing.T) {
 		t.Fatalf("session link under an owner zone Deny = %d, want 403", code)
 	}
 }
+
+func TestCloudflareSessionWithoutAbilityGets403BeforeZoneValidation(t *testing.T) {
+	rt, db := newTestRouter(t)
+	rt.cloudflareHub = consoleHubFake{}
+	bootstrapTestAdmin(t, db)
+	if err := db.CreateUser(context.Background(), store.User{ID: "viewer", Email: "viewer@x.test", DisplayName: "viewer", Abilities: []string{"read"}, CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	cookie := sessionCookieForTest(t, rt, "viewer")
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/cloudflare/zones/not-a-zone-id/dns", `{}`))
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("read-only session on a zone write with a non-hex zone = %d %s, want 403", rec.Code, rec.Body.String())
+	}
+}

@@ -58,3 +58,28 @@ func TestBucketWebhookLifecycle(t *testing.T) {
 		t.Fatal("delivery log must go with the webhook")
 	}
 }
+
+func TestDeleteStorageBucketDropsItsWebhooks(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	seedAssetTarget(t, db)
+	if _, err := db.CreateStorageBucket(ctx, StorageBucket{ID: "bkt_d", Name: "d-bucket", TargetID: "tgt1", Prefix: "d/"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.CreateBucketWebhook(ctx, BucketWebhook{ID: "bwh_d1", BucketID: "bkt_d", URL: "https://example.com/h"}, 5); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	if _, err := db.AddBucketWebhookDelivery(ctx, BucketWebhookDelivery{ID: "bwd_d1", WebhookID: "bwh_d1", EventID: "e1", EventType: "object.created", Payload: "{}", State: WebhookPending, NextAttemptAt: now, CreatedAt: now}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeleteStorageBucket(ctx, "bkt_d"); err != nil {
+		t.Fatalf("delete: %v", err)
+	}
+	if list, err := db.ListBucketWebhooks(ctx, "bkt_d"); err != nil || len(list) != 0 {
+		t.Fatalf("webhooks left: %+v %v", list, err)
+	}
+	if log, err := db.ListBucketWebhookDeliveries(ctx, "bwh_d1", 10); err != nil || len(log) != 0 {
+		t.Fatalf("deliveries left: %+v %v", log, err)
+	}
+}

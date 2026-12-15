@@ -151,6 +151,22 @@ func (db *DB) DeleteBucketWebhook(ctx context.Context, id string) error {
 	return tx.Commit()
 }
 
+// bucketWebhookExecer is satisfied by both *DB and *sql.Tx so a bucket delete can run it either way.
+type bucketWebhookExecer interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
+// deleteBucketWebhooksFor drops every webhook of a bucket and its delivery log, so a deleted bucket leaves no signing secrets behind.
+func deleteBucketWebhooksFor(ctx context.Context, ex bucketWebhookExecer, bucketID string) error {
+	if _, err := ex.ExecContext(ctx, `DELETE FROM bucket_webhook_deliveries WHERE webhook_id IN (SELECT id FROM bucket_webhooks WHERE bucket_id = ?)`, bucketID); err != nil {
+		return fmt.Errorf("store: delete bucket %q webhook deliveries: %w", bucketID, err)
+	}
+	if _, err := ex.ExecContext(ctx, `DELETE FROM bucket_webhooks WHERE bucket_id = ?`, bucketID); err != nil {
+		return fmt.Errorf("store: delete bucket %q webhooks: %w", bucketID, err)
+	}
+	return nil
+}
+
 // AddBucketWebhookDelivery inserts a delivery; a repeated (webhook, event) pair is ignored and reported as false.
 func (db *DB) AddBucketWebhookDelivery(ctx context.Context, d BucketWebhookDelivery) (bool, error) {
 	var delivered any

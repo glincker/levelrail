@@ -309,6 +309,21 @@ func (rt *Router) requireCloudflareAccess(action string, scopeFn func(*http.Requ
 			if !in.Root && !denied && principalType == store.PrincipalTypeToken && !hasAbility(abilities, ability) {
 				return false, nil
 			}
+			// A session without the ability and without any live grant has no route to this action either, so it
+			// learns nothing from a 400. A grant holder may exceed its abilities and falls through.
+			if !in.Root && !denied && principalType != store.PrincipalTypeToken && !hasAbility(abilities, ability) {
+				db, ok := rt.cloudflareGrantStore()
+				if !ok {
+					return false, nil
+				}
+				grants, gerr := rt.cloudflareGrantsFor(ctx, db, principalType, principalID)
+				if gerr != nil {
+					return false, gerr
+				}
+				if !anyLiveCloudflareGrant(grants, time.Now().UTC()) {
+					return false, nil
+				}
+			}
 			// A zone name would dodge a zone-scoped deny, so only a root caller with no policies may use one.
 			if res.Zone != "" && !cloudflareZoneIDRE.MatchString(res.Zone) && !denied {
 				if !in.Root || rt.hasAttachedPolicies(ctx, principalType, principalID) {
