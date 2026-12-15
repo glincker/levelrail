@@ -19,6 +19,7 @@ const (
 )
 
 func init() {
+	// ref: 1f9a49b7bde7
 	// ref: 9be41d0c6a73
 	Register(Definition{
 		Key: KeyIdentityRefreshInterval, Category: CategorySecurity, Kind: KindDuration, Default: "30s",

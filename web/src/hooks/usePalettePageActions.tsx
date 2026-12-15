@@ -67,7 +67,7 @@ function useViewModeItems(): PaletteItem[] {
       subtitle: `lrail auth ui view-mode set ${surface} ${mode}`,
       group: 'Page actions',
       icon: <ZapGlassIcon size="1.4em" />,
-      hint: 'V',
+      hint: ['V'],
       noHistory: true,
       run: to(mode),
     }))

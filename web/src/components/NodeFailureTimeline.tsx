@@ -19,8 +19,36 @@ const DOT: Record<string, string> = {
 // Recent steps shown in the card; the server caps what a client may ask for.
 const VISIBLE_STEPS = 20
 
-function stepKey(e: NodeFailureTimelineEvent): string {
-  return e.phase ?? e.action ?? 'unreachable'
+type StepKey =
+  | 'unreachable'
+  | 'recovering'
+  | 'resolved'
+  | 'lost'
+  | 'move'
+  | 'fail'
+  | 'fence'
+  | 'wait'
+  | 'restore'
+
+const STEP_KEYS: readonly string[] = [
+  'unreachable',
+  'recovering',
+  'resolved',
+  'lost',
+  'move',
+  'fail',
+  'fence',
+  'wait',
+  'restore',
+]
+
+function isStepKey(k: string): k is StepKey {
+  return STEP_KEYS.includes(k)
+}
+
+function stepKey(e: NodeFailureTimelineEvent): StepKey {
+  const k = e.phase ?? e.action ?? 'unreachable'
+  return isStepKey(k) ? k : 'unreachable'
 }
 
 // Vertical history of one failing node, newest step first, read from the audit log.

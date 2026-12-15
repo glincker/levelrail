@@ -154,6 +154,12 @@ export const SETTING_COMMANDS: Record<SettingId, Entry> = {
     (a) => [`apps devices ${a}`],
     (a, v) => [`apps devices ${a} --grant ${val(v, 'path', '/dev/ttyUSB0')}`],
   ),
+  identity: set(
+    (a) => [`apps identity ${a}`],
+    (a, v) => [
+      `apps identity ${a} enable --audience ${val(v, 'audience', 'AUDIENCE')}`,
+    ],
+  ),
   startAfter: set(
     (a) => [`apps start-after ${a}`],
     (a, v) => [`apps start-after ${a} --set ${val(v, 'set', 'database:NAME')}`],

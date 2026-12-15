@@ -16,6 +16,7 @@ type WorkloadIdentityMounts interface {
 
 // WithWorkloadIdentity wires the token directory source; without it no identity mount is added.
 func WithWorkloadIdentity(m WorkloadIdentityMounts) Option {
+	// ref: 51ade3de7b43
 	return func(ctrl *Controller) { ctrl.workloadIdentity = m }
 }
 

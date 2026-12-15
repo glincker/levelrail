@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -47,6 +49,7 @@ func (l *LateIssuer) Set(i Issuer) { l.p.Store(&i) }
 
 // IssueToken delegates to the installed issuer.
 func (l *LateIssuer) IssueToken(ctx context.Context, req oidc.TokenRequest) (string, error) {
+	// ref: 0e91db940d96
 	i := l.p.Load()
 	if i == nil {
 		return "", errors.New("no OIDC issuer is configured on this install")
@@ -57,6 +60,24 @@ func (l *LateIssuer) IssueToken(ctx context.Context, req oidc.TokenRequest) (str
 type issued struct {
 	at  time.Time
 	ttl time.Duration
+	gid int
+}
+
+// containerGID returns the numeric group of a "uid:gid" container user, or 0 when the
+// user is a name, has no group or runs as root; those keep owner-only token files.
+func containerGID(user string) int {
+	uid, gid, ok := strings.Cut(strings.TrimSpace(user), ":")
+	if !ok {
+		return 0
+	}
+	if _, err := strconv.ParseUint(uid, 10, 32); err != nil {
+		return 0
+	}
+	g, err := strconv.ParseUint(gid, 10, 32)
+	if err != nil || g == 0 {
+		return 0
+	}
+	return int(g)
 }
 
 // Worker keeps each enabled app's token files fresh under Root.
@@ -145,14 +166,15 @@ func (w *Worker) syncApp(ctx context.Context, wi store.AppWorkloadIdentity) erro
 	}
 	project, env := w.names(ctx, svc)
 	dir := w.Dir(wi.App)
-	if err := os.MkdirAll(dir, 0o750); err != nil {
-		return fmt.Errorf("workload identity: create dir: %w", err)
+	gid := containerGID(svc.User)
+	if err := w.prepareDir(dir, gid); err != nil {
+		return err
 	}
 	ttl := w.ttl(ctx, wi)
 	for _, aud := range wi.Audiences {
 		path := filepath.Join(dir, FileName(aud))
 		key := wi.App + "\x00" + aud
-		if !w.due(key, path, ttl) {
+		if !w.due(key, path, ttl, gid) {
 			continue
 		}
 		tok, err := w.Issuer.IssueToken(ctx, oidc.TokenRequest{
@@ -162,24 +184,43 @@ func (w *Worker) syncApp(ctx context.Context, wi store.AppWorkloadIdentity) erro
 		if err != nil {
 			return fmt.Errorf("workload identity: mint for %q: %w", wi.App, err)
 		}
-		if err := writeAtomic(path, tok); err != nil {
+		grouped, err := writeAtomic(path, tok, gid)
+		if err != nil {
 			return err
 		}
+		if gid > 0 && !grouped {
+			w.Logger.Warn("workload identity: could not share token with container group", slog.String("app", wi.App))
+		}
 		w.mu.Lock()
-		w.issued[key] = issued{at: w.now(), ttl: ttl}
+		w.issued[key] = issued{at: w.now(), ttl: ttl, gid: gid}
 		w.mu.Unlock()
 	}
 	return nil
 }
 
-func (w *Worker) due(key, path string, ttl time.Duration) bool {
+// prepareDir makes the app's token directory 0750 with the container group, or 0700 without one.
+func (w *Worker) prepareDir(dir string, gid int) error {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return fmt.Errorf("workload identity: create dir: %w", err)
+	}
+	mode := os.FileMode(0o700)
+	if gid > 0 && os.Chown(dir, -1, gid) == nil {
+		mode = 0o750
+	}
+	if err := os.Chmod(dir, mode); err != nil {
+		return fmt.Errorf("workload identity: secure dir: %w", err)
+	}
+	return nil
+}
+
+func (w *Worker) due(key, path string, ttl time.Duration, gid int) bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if w.issued == nil {
 		w.issued = map[string]issued{}
 	}
 	got, ok := w.issued[key]
-	if !ok || got.ttl != ttl {
+	if !ok || got.ttl != ttl || got.gid != gid {
 		return true
 	}
 	if _, err := os.Stat(path); err != nil {
@@ -214,14 +255,19 @@ func (w *Worker) prune(keep map[string]bool) {
 	}
 }
 
-// writeAtomic replaces path with 0600 content in one rename so a reader never sees half a token.
-func writeAtomic(path, content string) error {
+// writeAtomic replaces path in one rename so a reader never sees half a token. The file is 0640
+// with group gid when that group could be set, otherwise 0600; never world readable.
+func writeAtomic(path, content string, gid int) (grouped bool, err error) {
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".tok-*")
 	if err != nil {
-		return fmt.Errorf("workload identity: write token: %w", err)
+		return false, fmt.Errorf("workload identity: write token: %w", err)
 	}
 	name := tmp.Name()
-	err = tmp.Chmod(0o600)
+	mode := os.FileMode(0o600)
+	if gid > 0 && tmp.Chown(-1, gid) == nil {
+		mode, grouped = 0o640, true
+	}
+	err = tmp.Chmod(mode)
 	if err == nil {
 		_, err = tmp.WriteString(content)
 	}
@@ -233,7 +279,7 @@ func writeAtomic(path, content string) error {
 	}
 	if err != nil {
 		_ = os.Remove(name)
-		return fmt.Errorf("workload identity: write token: %w", err)
+		return false, fmt.Errorf("workload identity: write token: %w", err)
 	}
-	return nil
+	return grouped, nil
 }

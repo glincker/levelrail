@@ -70,6 +70,7 @@
     "healthProbe": "Health-Probe",
     "sleep": "Ruhezustand bei Leerlauf",
     "startAfter": "Start nach",
+    "identity": "Workload-Identität",
     "devices": "Geräte"
   },
   "chips": {

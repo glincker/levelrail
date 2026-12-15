@@ -21,6 +21,7 @@ type identitySettings struct {
 }
 
 func (s identitySettings) svc() *runtimesettings.Service {
+	// ref: a59d83a73649
 	if v := s.live(); v != nil {
 		return v
 	}

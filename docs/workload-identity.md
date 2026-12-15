@@ -43,7 +43,11 @@ Disabling removes the token files within one refresh check.
 | `identity.token_ttl` | `APP_IDENTITY_TOKEN_TTL` | 15m |
 | `identity.mount_path` | `APP_IDENTITY_MOUNT_PATH` | `/var/run/levelrail/identity` |
 
-A per-app lifetime is capped by `APP_OIDC_MAX_TOKEN_TTL` (default 1h). Token files are mode 0600 and owned by the control plane user, so the app must run as that user or root to read them.
+A per-app lifetime is capped by `APP_OIDC_MAX_TOKEN_TTL` (default 1h). 
+
+## File access
+
+Each app's token directory and files belong to the control plane user, never to everyone. When the app's configured user is numeric `uid:gid` (for example `1000:1000`), the directory is mode 0750 and the files 0640 with that numeric group, so the container user can read them through group access. In every other case (a user name, a uid without a group, group 0, or a group that cannot be set) the directory is 0700 and the files 0600, which root containers can still read. Nothing is world readable. Set the app's user as `uid:gid` if a non-root container needs its tokens.
 
 ## Limits
 

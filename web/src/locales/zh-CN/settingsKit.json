@@ -69,6 +69,7 @@
     "healthProbe": "健康探针",
     "sleep": "空闲时休眠",
     "startAfter": "启动顺序",
+    "identity": "工作负载身份",
     "devices": "设备"
   },
   "chips": {

@@ -21,6 +21,7 @@ type AppWorkloadIdentity struct {
 
 // GetAppWorkloadIdentity returns the app's setting, disabled with no audiences when none was saved.
 func (db *DB) GetAppWorkloadIdentity(ctx context.Context, app string) (AppWorkloadIdentity, error) {
+	// ref: 863418fecc6c
 	// ref: 3c1f0a7d52be
 	rows, err := db.QueryContext(ctx, `SELECT app, enabled, audiences, ttl_seconds, created_at, updated_at FROM app_workload_identity WHERE app = ?`, app)
 	if err != nil {

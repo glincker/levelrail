@@ -39,6 +39,7 @@ type setWorkloadIdentityRequest struct {
 }
 
 func (rt *Router) loadWorkloadIdentityApp(w http.ResponseWriter, r *http.Request) (string, *store.DesiredService, workloadIdentityStore, bool) {
+	// ref: 01d9586051c6
 	// ref: 61d9b0e4f2a7
 	name := r.PathValue("name")
 	st, ok := rt.apps.(workloadIdentityStore)

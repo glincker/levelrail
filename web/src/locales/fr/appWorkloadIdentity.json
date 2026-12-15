@@ -1,0 +1,18 @@
+{
+  "title": "Identité de charge de travail",
+  "description": "Donne à cette app des jetons signés de courte durée pour s'identifier auprès d'AWS, GCP, Azure ou Vault sans clés stockées.",
+  "enable": "Émettre des jetons d'identité",
+  "notConfigured": "Aucune URL d'émetteur joignable. Définissez d'abord l'URL du tableau de bord ou APP_OIDC_ISSUER_URL.",
+  "needAudience": "Ajoutez une audience avant d'activer.",
+  "audience": "Audience",
+  "audiences": "Audiences",
+  "audiencePlaceholder": "Audience, par exemple sts.amazonaws.com",
+  "add": "Ajouter",
+  "remove": "Retirer l'audience {{audience}}",
+  "issuer": "Émetteur",
+  "subject": "Sujet",
+  "mount": "Chemin du jeton",
+  "trust": "Configuration de confiance par fournisseur",
+  "saved": "Paramètres d'identité enregistrés",
+  "failed": "Échec du changement d'identité"
+}

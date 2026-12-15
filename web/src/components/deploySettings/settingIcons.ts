@@ -27,6 +27,7 @@ import {
   UsbGlassIcon,
   AlarmClockGlassIcon,
   ListOrderedGlassIcon,
+  ServiceUserGlassIcon,
   WebhookGlassIcon,
   WorkflowGlassIcon,
 } from '@thesvg/ui-react'
@@ -55,6 +56,7 @@ export const SETTING_ICONS: Record<
   imageRetention: ArchiveGlassIcon,
   appExpiry: ClockGlassIcon,
   startAfter: ListOrderedGlassIcon,
+  identity: ServiceUserGlassIcon,
   devices: UsbGlassIcon,
   restartSchedule: AlarmClockGlassIcon,
   scheduled: CalendarClockGlassIcon,

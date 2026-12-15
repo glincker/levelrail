@@ -13,6 +13,7 @@ const DefaultProject = "default"
 
 // Subject is the OIDC "sub" claim a trust policy matches: app:<project>/<app>.
 func Subject(project, app string) string {
+	// ref: 3b2cd9bc67ad
 	// ref: 4a7e1c90d3b8
 	if project == "" {
 		project = DefaultProject

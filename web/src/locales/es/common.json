@@ -839,6 +839,7 @@
       "restartSchedule": "Reinicia la app según un horario cron o por intervalo.",
       "ciTemplates": "Te da un archivo de pipeline listo para tu sistema CI.",
       "startAfter": "Espera a otras apps o bases de datos antes de iniciar esta app.",
+      "identity": "Da a esta app tokens firmados para identificarse ante AWS, GCP, Azure o Vault.",
       "devices": "Da a la app una radio USB, una cámara o un nodo de render de GPU."
     }
   },

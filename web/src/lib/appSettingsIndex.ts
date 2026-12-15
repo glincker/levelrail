@@ -50,6 +50,11 @@ export const APP_SETTINGS: readonly AppSettingEntry[] = [
   entry('safety', 'freeze', 'window holiday block deploys'),
   entry('safety', 'supplyChain', 'vulnerability scan cve sbom gate'),
   entry('safety', 'secretScan', 'leaked credentials tokens'),
+  entry(
+    'safety',
+    'identity',
+    'workload oidc token federation aws gcp azure vault',
+  ),
   entry('safety', 'imageRetention', 'keep images cleanup disk'),
   entry('safety', 'appExpiry', 'expire delete temporary ttl'),
   entry('automation', 'startAfter', 'boot order depends on wait database'),

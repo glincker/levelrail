@@ -8,6 +8,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"math/big"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -89,5 +91,36 @@ func TestAppTokenVerifiesAgainstJWKS(t *testing.T) {
 	digest := sha256.Sum256([]byte(parts[0] + "." + parts[1]))
 	if !ecdsa.Verify(pub, digest[:], new(big.Int).SetBytes(sig[:32]), new(big.Int).SetBytes(sig[32:])) {
 		t.Fatal("signature does not verify against the JWKS")
+	}
+}
+
+func TestContainerGID(t *testing.T) {
+	t.Parallel()
+	for user, want := range map[string]int{"1000:1000": 1000, "1000:2000": 2000, "": 0, "app": 0, "1000": 0, "app:app": 0, "0:0": 0, "1000:0": 0, "1000:x": 0} {
+		if got := containerGID(user); got != want {
+			t.Errorf("containerGID(%q) = %d, want %d", user, got, want)
+		}
+	}
+}
+
+func TestWriteAtomicNeverWorldReadable(t *testing.T) {
+	t.Parallel()
+	p := filepath.Join(t.TempDir(), "tok")
+	if _, err := writeAtomic(p, "x", 0); err != nil {
+		t.Fatal(err)
+	}
+	st, err := os.Stat(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Mode().Perm() != 0o600 {
+		t.Errorf("no group: mode %v, want 0600", st.Mode().Perm())
+	}
+	if _, err := writeAtomic(p, "y", os.Getgid()); err != nil {
+		t.Fatal(err)
+	}
+	st, _ = os.Stat(p)
+	if st.Mode().Perm()&0o007 != 0 {
+		t.Errorf("with group: mode %v is world accessible", st.Mode().Perm())
 	}
 }

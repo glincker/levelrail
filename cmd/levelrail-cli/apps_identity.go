@@ -10,6 +10,7 @@ import (
 )
 
 func appsIdentityUsage(prog string) string {
+	// ref: a7573f84ef9b
 	// ref: 85f0c3b21e9d
 	return fmt.Sprintf(`Usage:
   %[1]s apps identity <app-name> [show] [flags]

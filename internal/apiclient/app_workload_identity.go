@@ -35,6 +35,7 @@ type AppWorkloadIdentityUpdate struct {
 }
 
 func workloadIdentityPath(name string) string {
+	// ref: b0438b1ae32b
 	// ref: d2c85e17ab40
 	return "/api/v1/apps/" + url.PathEscape(name) + "/identity"
 }
