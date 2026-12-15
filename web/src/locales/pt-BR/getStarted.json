@@ -194,6 +194,16 @@
     "error": "Não foi possível fazer deploy do app de exemplo: {{message}}",
     "open": "Abrir app de exemplo"
   },
+  "sampleTemplate": {
+    "title": "Implante um app de exemplo",
+    "description": "Inicia um pequeno kit de ferramentas PDF com as configurações padrão. Você pode removê-lo depois.",
+    "cta": "Implantar app de exemplo",
+    "creating": "Implantando...",
+    "open": "Abrir app de exemplo",
+    "pick": "Escolher outro modelo",
+    "error": "Não foi possível implantar o app de exemplo: {{message}}",
+    "started": "O app de exemplo está rodando. Abra-o para ver o endereço."
+  },
   "first": {
     "title": "Faça deploy do seu primeiro app",
     "titleLive": "Seu primeiro app está em execução",

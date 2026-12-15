@@ -194,6 +194,16 @@
     "error": "无法部署示例应用：{{message}}",
     "open": "打开示例应用"
   },
+  "sampleTemplate": {
+    "title": "部署示例应用",
+    "description": "使用默认设置启动一个小型 PDF 工具。之后可以随时移除。",
+    "cta": "部署示例应用",
+    "creating": "部署中...",
+    "open": "打开示例应用",
+    "pick": "选择其他模板",
+    "error": "无法部署示例应用：{{message}}",
+    "started": "示例应用已在运行。打开即可查看其地址。"
+  },
   "first": {
     "title": "部署你的第一个应用",
     "titleLive": "你的第一个应用正在运行",

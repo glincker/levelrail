@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { RocketGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -30,6 +30,7 @@ import { CreateResourceWizard } from '../CreateResourceWizard'
 import { RuntimeSettingsReview } from './RuntimeSettingsReview'
 import { SampleAppButton } from './SampleAppButton'
 import { SampleProjectCard } from './SampleProjectCard'
+import { SampleTemplateCard } from './SampleTemplateCard'
 import { StepCard } from './StepCard'
 
 function errorMessage(err: unknown): string {
@@ -37,7 +38,7 @@ function errorMessage(err: unknown): string {
 }
 
 export function GetStartedHub() {
-  const { t } = useTranslation('getStarted')
+  const t = useUntypedNamespaceT('getStarted')
   const {
     data: guide,
     error,
@@ -66,7 +67,7 @@ export function GetStartedHub() {
 }
 
 export function GuideBody({ guide }: { guide: SetupGuide }) {
-  const { t } = useTranslation('getStarted')
+  const t = useUntypedNamespaceT('getStarted')
   const isRoot = useIsRoot()
   const setStep = useSetGuideStep()
   const setHidden = useSetGuideHidden()
@@ -175,6 +176,8 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
           </p>
         ) : null}
       </section>
+
+      {isRoot ? <SampleTemplateCard /> : null}
 
       {isRoot ? <SampleProjectCard /> : null}
 

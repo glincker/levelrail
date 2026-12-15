@@ -194,6 +194,16 @@
     "error": "No se pudo desplegar la aplicación de ejemplo: {{message}}",
     "open": "Abrir la aplicación de ejemplo"
   },
+  "sampleTemplate": {
+    "title": "Despliega una app de ejemplo",
+    "description": "Inicia un pequeño kit de herramientas PDF con los ajustes por defecto. Puedes quitarla después.",
+    "cta": "Desplegar app de ejemplo",
+    "creating": "Desplegando...",
+    "open": "Abrir app de ejemplo",
+    "pick": "Elegir otra plantilla",
+    "error": "No se pudo desplegar la app de ejemplo: {{message}}",
+    "started": "La app de ejemplo está en marcha. Ábrela para ver su dirección."
+  },
   "first": {
     "title": "Despliega tu primera aplicación",
     "titleLive": "Tu primera aplicación está en ejecución",

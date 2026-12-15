@@ -194,6 +194,16 @@
     "error": "Could not deploy the sample app: {{message}}",
     "open": "Open sample app"
   },
+  "sampleTemplate": {
+    "title": "Deploy a sample app",
+    "description": "Starts a small PDF toolkit with default settings. You can remove it later.",
+    "cta": "Deploy sample app",
+    "creating": "Deploying...",
+    "open": "Open sample app",
+    "pick": "Pick another template",
+    "error": "Could not deploy the sample app: {{message}}",
+    "started": "Sample app is running. Open it to get its address."
+  },
   "first": {
     "title": "Deploy your first app",
     "titleLive": "Your first app is running",
