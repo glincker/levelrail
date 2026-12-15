@@ -36,6 +36,9 @@ const (
 // ErrInvalidRequest means the request cannot be a valid DigitalOcean write; the text names the field.
 var ErrInvalidRequest = errors.New("invalid digitalocean request")
 
+// ErrPartialTags wraps a tag apply error raised after at least one droplet tag call landed.
+var ErrPartialTags = errors.New("digitalocean tag change stopped partway")
+
 var tagPattern = regexp.MustCompile(`^[A-Za-z0-9:_-]+$`)
 
 // ValidDropletAction reports whether verb is a power action the hub runs.
@@ -81,19 +84,25 @@ func NormalizeTags(tags []string) ([]string, error) {
 }
 
 // DiffTags returns the tags to add and to remove to turn current into desired.
+// DigitalOcean treats tags that differ only in case as one tag, so the diff does too.
 func DiffTags(current, desired []string) (add, remove []string) {
 	add, remove = []string{}, []string{}
 	for _, t := range desired {
-		if !slices.Contains(current, t) {
+		if !ContainsTag(current, t) {
 			add = append(add, t)
 		}
 	}
 	for _, t := range current {
-		if !slices.Contains(desired, t) {
+		if !ContainsTag(desired, t) {
 			remove = append(remove, t)
 		}
 	}
 	return add, remove
+}
+
+// ContainsTag reports whether tags holds t, ignoring case the way DigitalOcean does.
+func ContainsTag(tags []string, t string) bool {
+	return slices.ContainsFunc(tags, func(x string) bool { return strings.EqualFold(x, t) })
 }
 
 // Action is one DigitalOcean action: poll it with GetAction, the request path never waits.
@@ -217,25 +226,33 @@ func (c *Client) ApplyDropletTags(ctx context.Context, id string, add, remove []
 	if !ValidID(id) {
 		return ErrInvalidRequest
 	}
-	res := map[string]any{"resources": []map[string]string{{"resource_id": id, "resource_type": "droplet"}}}
-	for _, t := range add {
+	for _, t := range append(slices.Clone(add), remove...) {
 		if !ValidTag(t) {
 			return ErrInvalidRequest
-		}
-		if _, err := c.write(ctx, http.MethodPost, "/v2/tags", map[string]string{"name": t}); err != nil && !tagExists(err) {
-			return err
-		}
-		if _, err := c.write(ctx, http.MethodPost, "/v2/tags/"+url.PathEscape(t)+"/resources", res); err != nil {
-			return err
 		}
 	}
+	res := map[string]any{"resources": []map[string]string{{"resource_id": id, "resource_type": "droplet"}}}
+	done := 0
+	fail := func(err error) error {
+		if done > 0 {
+			return fmt.Errorf("%w: %w", ErrPartialTags, err)
+		}
+		return err
+	}
+	for _, t := range add {
+		if _, err := c.write(ctx, http.MethodPost, "/v2/tags", map[string]string{"name": t}); err != nil && !tagExists(err) {
+			return fail(err)
+		}
+		if _, err := c.write(ctx, http.MethodPost, "/v2/tags/"+url.PathEscape(t)+"/resources", res); err != nil {
+			return fail(err)
+		}
+		done++
+	}
 	for _, t := range remove {
-		if !ValidTag(t) {
-			return ErrInvalidRequest
-		}
 		if _, err := c.write(ctx, http.MethodDelete, "/v2/tags/"+url.PathEscape(t)+"/resources", res); err != nil {
-			return err
+			return fail(err)
 		}
+		done++
 	}
 	return nil
 }

@@ -233,6 +233,10 @@ func (rt *Router) handleDigitalOceanDropletTags(w http.ResponseWriter, r *http.R
 	}
 	add, remove := dohub.DiffTags(d.Tags, want)
 	critical, err := digitalOceanTagsGuardFirewall(r.Context(), hub, remove)
+	if errors.Is(err, dohub.ErrForbidden) {
+		writeError(w, http.StatusBadGateway, "the stored digitalocean token cannot read firewalls, which a tag removal checks first")
+		return
+	}
 	if err != nil {
 		rt.digitalOceanWriteError(w, "api: digitalocean tags", err)
 		return
@@ -248,6 +252,10 @@ func (rt *Router) handleDigitalOceanDropletTags(w http.ResponseWriter, r *http.R
 	rt.auditDigitalOceanWrite(r, auditDigitalOceanTags, res, err)
 	if err != nil {
 		// Tags apply one call at a time, so answer with what the droplet holds now after a partial failure.
+		if !errors.Is(err, dohub.ErrPartialTags) {
+			rt.digitalOceanWriteError(w, "api: digitalocean tags", err)
+			return
+		}
 		if now, gerr := hub.GetDroplet(r.Context(), res.ID); gerr == nil {
 			writeJSON(w, http.StatusBadGateway, map[string]any{"error": "the tag change stopped partway, tags shows what the droplet holds now", "tags": now.Tags})
 			return
@@ -459,7 +467,7 @@ func digitalOceanTagsGuardFirewall(ctx context.Context, hub DigitalOceanHubServi
 	}
 	for _, fw := range fws {
 		for _, t := range fw.Tags {
-			if slices.Contains(remove, t) {
+			if dohub.ContainsTag(remove, t) {
 				return true, nil
 			}
 		}

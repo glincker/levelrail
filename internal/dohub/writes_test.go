@@ -2,7 +2,9 @@ package dohub
 
 import (
 	"context"
+	"errors"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
@@ -94,5 +96,30 @@ func TestWriteValidationRefusesBeforeAnyCall(t *testing.T) {
 	}
 	if f.Writes() != 0 {
 		t.Fatalf("a refused request still wrote %d times", f.Writes())
+	}
+}
+
+func TestApplyDropletTagsMarksOnlyRealPartialFailures(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodDelete {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(srv.Close)
+	c := NewClient(testToken).WithBase(srv.URL)
+	ctx := context.Background()
+
+	err := c.ApplyDropletTags(ctx, dohubtest.DropletID, []string{"blue"}, []string{"prod"})
+	if !errors.Is(err, ErrPartialTags) || !errors.Is(err, ErrForbidden) {
+		t.Fatalf("add landed then remove failed: %v", err)
+	}
+	err = c.ApplyDropletTags(ctx, dohubtest.DropletID, nil, []string{"prod"})
+	if err == nil || errors.Is(err, ErrPartialTags) {
+		t.Fatalf("first call failed, nothing changed: %v", err)
+	}
+	if add, remove := DiffTags([]string{"prod"}, []string{"Prod", "blue"}); !slices.Equal(add, []string{"blue"}) || len(remove) != 0 {
+		t.Fatalf("case only rename diff add=%v remove=%v", add, remove)
 	}
 }
