@@ -51,7 +51,8 @@ function ScheduleRow({
     schedule.next_wake
       ? t('row.nextWake', { time: when(schedule.next_wake) })
       : null,
-    schedule.last_result
+    // The run-now status line already says it; repeating it here read as two runs.
+    schedule.last_result && schedule.last_result !== ran
       ? t('row.lastResult', { result: schedule.last_result })
       : null,
   ].filter(Boolean)
@@ -174,7 +175,7 @@ function ScheduleRow({
 
 /** SleepSchedulesSection lists, creates and deletes sleep schedules; it loads only once opened. */
 export default function SleepSchedulesSection() {
-  const { t } = useTranslation('sleepSchedules')
+  const t = useUntypedNamespaceT('sleepSchedules')
   const [open, setOpen] = useState(false)
   const canDeploy = useCanDeploy()
   const [template, setTemplate] = useState<SleepSchedule | undefined>()

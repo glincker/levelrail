@@ -85,9 +85,15 @@ export default function SleepScheduleEditor({
     base?.sleep_cron ?? start?.sleep ?? '',
   )
   const [wakeCron, setWakeCron] = useState(base?.wake_cron ?? start?.wake ?? '')
-  const [name, setName] = useState<string | null>(
-    editing ? editing.name : template ? `${template.name} copy` : null,
-  )
+  // A name that is still its preset's label follows the preset, so switching presets in edit does not leave "Nights" on a weekend schedule.
+  const [name, setName] = useState<string | null>(() => {
+    if (template && !editing) return `${template.name} copy`
+    if (!editing) return null
+    const label = t(
+      `preset.${presetFor(editing.sleep_cron ?? '', editing.wake_cron ?? '')}`,
+    )
+    return editing.name === label ? null : editing.name
+  })
   const [timezone, setTimezone] = useState(
     () =>
       base?.timezone ??

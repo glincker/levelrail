@@ -1,12 +1,17 @@
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { useRegisterPageTitle } from './shell/pageTitleStore'
 
 export type PageBannerSize = 'hero' | 'compact'
 
 // Keys carry their namespace prefix (e.g. "functions:banner.title").
 // The banner is the page header: it registers the title and renders the h1.
+function namespaceOf(key: string): string {
+  const i = key.indexOf(':')
+  return i > 0 ? key.slice(0, i) : 'common'
+}
+
 export function PageBanner({
   icon,
   titleKey,
@@ -27,10 +32,13 @@ export function PageBanner({
   size?: PageBannerSize
   className?: string
 }) {
-  const { t } = useTranslation()
-  const title = titleText ?? t(titleKey, { defaultValue: titleKey })
+  // Loading each key's namespace here: a page whose other components never ask for it would show the raw key.
+  const tTitle = useUntypedNamespaceT(namespaceOf(titleKey))
+  const tDescription = useUntypedNamespaceT(namespaceOf(descriptionKey))
+  const title = titleText ?? tTitle(titleKey, { defaultValue: titleKey })
   const description =
-    descriptionText ?? t(descriptionKey, { defaultValue: descriptionKey })
+    descriptionText ??
+    tDescription(descriptionKey, { defaultValue: descriptionKey })
   useRegisterPageTitle(title)
   const compact = size === 'compact'
   // Art is reserved for the hero size; compact is a plain title row.

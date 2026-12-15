@@ -129,8 +129,26 @@ describe('SleepSchedulesSection', () => {
       })
     })
 
-    it('pauses a schedule and shows the run now result', async () => {
-      rows.list = [row]
+    it('renames a preset-named schedule when its preset changes', async () => {
+      rows.list = [{ ...row, sleep_cron: '0 20 * * *' }]
+      await openSection()
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Edit schedule Nights' }),
+      )
+      fireEvent.click(
+        await screen
+          .findAllByRole('radio', { name: /Weekends off/ })
+          .then((r) => r[r.length - 1] as HTMLElement),
+      )
+      fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+      await waitFor(() => expect(update).toHaveBeenCalled())
+      expect(update.mock.calls[0]?.[0]).toMatchObject({
+        changes: { name: 'Weekends off', sleep_cron: '0 20 * * 5' },
+      })
+    })
+
+    it('pauses a schedule and shows the run now result once', async () => {
+      rows.list = [{ ...row, last_result: 'slept 1 app' }]
       await openSection()
       fireEvent.click(
         screen.getByRole('button', { name: 'Pause schedule Nights' }),
