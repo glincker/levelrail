@@ -157,6 +157,8 @@
               "tutorials/cloudflare-protect-an-app",
               "tutorials/import-dns-records-from-cloudflare",
               "tutorials/back-up-to-cloudflare-r2",
+              "tutorials/rehearse-a-control-plane-restore",
+              "tutorials/recover-an-app-after-losing-its-volume",
               "multi-node-quickstart",
               "tutorials/self-host-vaultwarden",
               "troubleshooting",

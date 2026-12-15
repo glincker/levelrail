@@ -53,6 +53,16 @@ Schedule backups to S3, R2, or any S3-compatible bucket, verify them, and restor
 Create an R2 bucket and a bucket scoped backup target from the Cloudflare hub, then run a first backup.
 
 </Card>
+<Card title="Rehearse a control plane restore" href="/tutorials/rehearse-a-control-plane-restore">
+
+Dry run a snapshot against the live instance, restore it into a scratch directory and boot a second copy to prove it.
+
+</Card>
+<Card title="Recover an app after losing its volume" href="/tutorials/recover-an-app-after-losing-its-volume">
+
+Back up an app volume, destroy it, restore it and compare a marker file, with the measured time of each step.
+
+</Card>
 </CardGroup>
 
 ## Self-host an app
