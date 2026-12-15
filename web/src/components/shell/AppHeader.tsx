@@ -34,11 +34,6 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
 
   return (
     <>
-      <div
-        aria-hidden="true"
-        data-main-sentinel=""
-        className="pointer-events-none absolute top-0 left-0 h-px w-px"
-      />
       <header
         aria-label={t('shell.topBar')}
         data-scrolled={scrolled}

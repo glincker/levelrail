@@ -136,9 +136,11 @@ describe('SettingsLayout', () => {
     ).toBe('true')
   })
 
-  it('clips the shell main only while mounted', () => {
+  it('does not clip or listen on the window scroll', () => {
     const main = document.createElement('main')
+    main.id = 'main-content'
     document.body.appendChild(main)
+    const spy = vi.spyOn(window, 'addEventListener')
     const view = render(
       <AllI18n>
         <SettingsLayout sections={items}>
@@ -147,9 +149,10 @@ describe('SettingsLayout', () => {
       </AllI18n>,
       { container: main.appendChild(document.createElement('div')) },
     )
-    expect(main.classList.contains('overflow-y-clip!')).toBe(true)
+    expect(main.className).toBe('')
+    expect(spy.mock.calls.some(([type]) => type === 'scroll')).toBe(false)
     view.unmount()
-    expect(main.classList.contains('overflow-y-clip!')).toBe(false)
+    spy.mockRestore()
     main.remove()
   })
 
