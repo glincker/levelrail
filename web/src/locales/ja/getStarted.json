@@ -310,5 +310,26 @@
       "deploying": "デプロイ中",
       "created": "作成済み"
     }
+  },
+  "quickstart": {
+    "title": "最初のデプロイ",
+    "progress": "{{total}}件中{{done}}件",
+    "dismiss": "クイックスタートを閉じる",
+    "skip": "スキップ",
+    "unskip": "元に戻す",
+    "optional": "任意",
+    "skippedCount": "{{count}}件スキップ済み",
+    "steps": {
+      "connect_source": "ソースを接続",
+      "first_deploy": "最初のアプリをデプロイ",
+      "open_app": "アプリを開く",
+      "connect_hub": "ハブを接続"
+    },
+    "cta": {
+      "connect_source": "接続",
+      "first_deploy": "デプロイ",
+      "open_app": "開く",
+      "connect_hub": "接続"
+    }
   }
 }

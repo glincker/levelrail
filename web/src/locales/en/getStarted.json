@@ -310,5 +310,27 @@
       "deploying": "Deploying",
       "created": "Created"
     }
+  },
+  "quickstart": {
+    "title": "First deploy",
+    "progress": "{{done}} of {{total}}",
+    "dismiss": "Dismiss quickstart",
+    "skip": "Skip",
+    "unskip": "Undo skip",
+    "optional": "Optional",
+    "skippedCount_one": "{{count}} skipped",
+    "skippedCount_other": "{{count}} skipped",
+    "steps": {
+      "connect_source": "Connect a source",
+      "first_deploy": "Deploy your first app",
+      "open_app": "Open your app",
+      "connect_hub": "Connect a hub"
+    },
+    "cta": {
+      "connect_source": "Connect",
+      "first_deploy": "Deploy",
+      "open_app": "Open",
+      "connect_hub": "Connect"
+    }
   }
 }

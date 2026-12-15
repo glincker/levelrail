@@ -1,0 +1,161 @@
+import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import {
+  ArrowRightGlassIcon,
+  CircleCheckGlassIcon,
+  CircleDashedGlassIcon,
+  XGlassIcon,
+} from '@thesvg/ui-react'
+import { ApiError } from '../../lib/apiError'
+import {
+  useMeQuickstart,
+  useQuickstartAction,
+  type MeQuickstart,
+  type QuickstartStepId,
+} from '../../queries/meQuickstart'
+
+const ghost =
+  'rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground pointer-coarse:min-h-10'
+
+export function QuickstartCardView({
+  data,
+  onAction,
+}: {
+  data: MeQuickstart
+  onAction: (
+    action: 'skip' | 'unskip' | 'dismiss',
+    step?: QuickstartStepId,
+  ) => void
+}) {
+  const { t } = useTranslation('getStarted')
+  const open = data.steps.filter((s) => !s.skipped)
+  const skipped = data.steps.filter((s) => s.skipped)
+  return (
+    <section
+      aria-label={t('quickstart.title')}
+      className="space-y-2 rounded-lg border border-border bg-card p-3"
+    >
+      <div className="flex items-center gap-2">
+        <h2 className="min-w-0 flex-1 text-sm font-semibold text-foreground">
+          {t('quickstart.title')}
+        </h2>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {t('quickstart.progress', { done: data.done, total: data.total })}
+        </span>
+        <button
+          type="button"
+          aria-label={t('quickstart.dismiss')}
+          onClick={() => {
+            onAction('dismiss')
+          }}
+          className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <XGlassIcon aria-hidden className="size-4.5" />
+        </button>
+      </div>
+      <progress
+        aria-label={t('quickstart.title')}
+        max={Math.max(data.total, 1)}
+        value={data.done}
+        className="h-0.5 w-full overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+      />
+      <ul className="divide-y divide-border">
+        {open.map((s) => (
+          <li
+            key={s.id}
+            data-step={s.id}
+            className="flex items-center gap-2 py-1.5 first:pt-0 last:pb-0"
+          >
+            {s.done ? (
+              <CircleCheckGlassIcon
+                aria-hidden
+                className="size-5 shrink-0 text-tone-success"
+              />
+            ) : (
+              <CircleDashedGlassIcon
+                aria-hidden
+                className="size-5 shrink-0 text-muted-foreground"
+              />
+            )}
+            <span
+              className={`min-w-0 flex-1 text-sm ${s.done ? 'text-muted-foreground line-through' : 'text-foreground'}`}
+            >
+              {t(`quickstart.steps.${s.id}`)}
+              {s.optional ? (
+                <span className="text-xs text-muted-foreground">
+                  {' '}
+                  ({t('quickstart.optional')})
+                </span>
+              ) : null}
+            </span>
+            {s.done ? null : (
+              <>
+                <button
+                  type="button"
+                  className={ghost}
+                  onClick={() => {
+                    onAction('skip', s.id)
+                  }}
+                >
+                  {t('quickstart.skip')}
+                </button>
+                {s.href ? (
+                  <Link
+                    to={s.href}
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground underline-offset-2 hover:underline pointer-coarse:min-h-10"
+                  >
+                    {t(`quickstart.cta.${s.id}`)}
+                    <ArrowRightGlassIcon aria-hidden className="size-4" />
+                  </Link>
+                ) : null}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      {skipped.length > 0 ? (
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer hover:text-foreground">
+            {t('quickstart.skippedCount', { count: skipped.length })}
+          </summary>
+          <ul className="mt-1 space-y-1">
+            {skipped.map((s) => (
+              <li key={s.id} className="flex items-center gap-2">
+                <span className="min-w-0 flex-1">
+                  {t(`quickstart.steps.${s.id}`)}
+                </span>
+                <button
+                  type="button"
+                  className={ghost}
+                  onClick={() => {
+                    onAction('unskip', s.id)
+                  }}
+                >
+                  {t('quickstart.unskip')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </section>
+  )
+}
+
+/** QuickstartCard is the per-user first-deploy checklist; it hides on dismissal, errors and 403. */
+export function QuickstartCard() {
+  const { data, error } = useMeQuickstart()
+  const act = useQuickstartAction()
+  if (!data || data.dismissed) return null
+  if (error instanceof ApiError && error.status === 403) return null
+  return (
+    <QuickstartCardView
+      data={data}
+      onAction={(action, step) => {
+        act.mutate({ action, step })
+      }}
+    />
+  )
+}
+
+export default QuickstartCard

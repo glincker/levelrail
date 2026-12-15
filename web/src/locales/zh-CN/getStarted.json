@@ -310,5 +310,26 @@
       "deploying": "部署中",
       "created": "已创建"
     }
+  },
+  "quickstart": {
+    "title": "首次部署",
+    "progress": "已完成 {{done}} / {{total}}",
+    "dismiss": "关闭快速入门",
+    "skip": "跳过",
+    "unskip": "撤销",
+    "optional": "可选",
+    "skippedCount": "已跳过 {{count}} 项",
+    "steps": {
+      "connect_source": "连接代码源",
+      "first_deploy": "部署第一个应用",
+      "open_app": "打开应用",
+      "connect_hub": "连接 Hub"
+    },
+    "cta": {
+      "connect_source": "连接",
+      "first_deploy": "部署",
+      "open_app": "打开",
+      "connect_hub": "连接"
+    }
   }
 }

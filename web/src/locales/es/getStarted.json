@@ -310,5 +310,27 @@
       "deploying": "Desplegando",
       "created": "Creada"
     }
+  },
+  "quickstart": {
+    "title": "Primer despliegue",
+    "progress": "{{done}} de {{total}}",
+    "dismiss": "Ocultar inicio rápido",
+    "skip": "Omitir",
+    "unskip": "Deshacer",
+    "optional": "Opcional",
+    "skippedCount_one": "{{count}} omitido",
+    "skippedCount_other": "{{count}} omitidos",
+    "steps": {
+      "connect_source": "Conectar un origen",
+      "first_deploy": "Desplegar tu primera app",
+      "open_app": "Abrir tu app",
+      "connect_hub": "Conectar un hub"
+    },
+    "cta": {
+      "connect_source": "Conectar",
+      "first_deploy": "Desplegar",
+      "open_app": "Abrir",
+      "connect_hub": "Conectar"
+    }
   }
 }

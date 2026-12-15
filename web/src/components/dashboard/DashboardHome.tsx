@@ -36,6 +36,7 @@ import { DashboardViews } from './DashboardViews'
 import { ScopeIndicator } from './ScopeIndicator'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 
+const QuickstartCard = lazy(() => import('./QuickstartCard'))
 const SleepSummaryCard = lazy(() => import('./SleepSummaryCard'))
 const RecoveryCard = lazy(() => import('./RecoveryCard'))
 
@@ -334,6 +335,11 @@ export function DashboardHome({
         <div className="min-w-0 space-y-4 empty:hidden">
           {hasApps ? null : <RecommendationsLine showSetup={isRoot} />}
           <ModeCard />
+          {isRoot ? (
+            <Suspense fallback={null}>
+              <QuickstartCard />
+            </Suspense>
+          ) : null}
           {isRoot ? <FirstRunChecklist /> : null}
           <Suspense fallback={null}>
             <DashboardNotices />

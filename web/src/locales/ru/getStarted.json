@@ -310,5 +310,29 @@
       "deploying": "Развертывание",
       "created": "Создана"
     }
+  },
+  "quickstart": {
+    "title": "Первый деплой",
+    "progress": "{{done}} из {{total}}",
+    "dismiss": "Скрыть быстрый старт",
+    "skip": "Пропустить",
+    "unskip": "Вернуть",
+    "optional": "Необязательно",
+    "skippedCount_one": "{{count}} пропущен",
+    "skippedCount_few": "{{count}} пропущено",
+    "skippedCount_many": "{{count}} пропущено",
+    "skippedCount_other": "{{count}} пропущено",
+    "steps": {
+      "connect_source": "Подключите источник",
+      "first_deploy": "Разверните первое приложение",
+      "open_app": "Откройте приложение",
+      "connect_hub": "Подключите хаб"
+    },
+    "cta": {
+      "connect_source": "Подключить",
+      "first_deploy": "Развернуть",
+      "open_app": "Открыть",
+      "connect_hub": "Подключить"
+    }
   }
 }
