@@ -657,6 +657,8 @@ export function createResources(op: Bind) {
       getBadgeSettings: op("handleGetBadgeSettings"),
       /** Base images of the running build and whether their tags moved. Requires `read`. GET /api/v1/apps/{name}/base-image */
       getBaseImage: op("handleGetBaseImage"),
+      /** Returns the signed build attestation of an app build. Requires `read`. GET /api/v1/apps/{name}/builds/{id}/attestation */
+      getBuildAttestation: op("handleGetBuildAttestation"),
       /** Get CI Templates Requires `read`. GET /api/v1/apps/{name}/ci/templates */
       getCITemplates: op("handleGetCITemplates"),
       /** Get CI Workflow Requires `read`. GET /api/v1/apps/{name}/ci/workflow */

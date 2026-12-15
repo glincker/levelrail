@@ -279,6 +279,7 @@ func (s *bootState) wireRouter() {
 	apiRouter.SetMigrationAgent(s.migrationAgent)
 	// Per-project image signing policies live in the store; without this the routes answer 501.
 	apiRouter.SetImageSigning(db)
+	apiRouter.SetBuildAttestations(db)
 	setupEdgeFirewall(ctx, logger, b, apiRouter, secretsManager)
 	setupIaCPlanHashKey(secretsManager)
 	setupCloudEngine(ctx, db, secretsManager, apiRouter.RuntimeSettings, agentDataDir)

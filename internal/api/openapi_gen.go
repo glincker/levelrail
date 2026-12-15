@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3029 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3032 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -188,6 +188,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/build-speed", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleBuildSpeed", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/build-stats", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleBuildStats", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/builds", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleTriggerBuild", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/builds/{id}/attestation", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetBuildAttestation", Description: "Returns the signed build attestation of an app build."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/builds/{id}/cancel", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCancelBuild", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/builds/{id}/retry", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRetryBuild", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/bundle", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "", Description: "App overview bundle: fixed reads for one app, each replayed as the caller with its own gates."},
@@ -2756,6 +2757,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/projects/{id}/restore-schedule", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handlePutRestoreSchedule", Description: "Saves the schedule for a project (PUT .../restore-schedule)."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/start", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleStartProject", Description: ""},
 	{Method: "POST", Path: "/api/v1/projects/{id}/stop", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleStopProject", Description: "Stop/start (handleStopProject/handleStartProject's own doc comments): same AbilityDeploy tier as the per-app POST /api/v1/apps/{name}/stop and .../start routes, the same class of lifecycle action, applied to every app and database in the project at once. The handler then applies each resource's own route checks, so databases additionally need write:sensitive."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/supply-chain-policy", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetProjectScanPolicy", Description: "Returns the scan policy a project hands to its apps."},
+	{Method: "PUT", Path: "/api/v1/projects/{id}/supply-chain-policy", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handlePutProjectScanPolicy", Description: "Sets or clears the scan policy a project hands to its apps."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/topology", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetProjectTopology", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/git-source", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleDeleteGitSource", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/git-source", Ability: "AbilityRead", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleGetGitSource", Description: "Git source (a deferred follow-up, git_sources.go): persist a repo/branch/build config per app so a git push can auto-deploy it, the multi-app evolution of internal/webhook's own single-app, env-var-configured Config. AbilityWriteSensitive for PUT/DELETE, matching PUT .../secrets/{key} above: connecting a repo accepts an optional live deploy token in the same request body."},

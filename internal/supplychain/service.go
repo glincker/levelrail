@@ -61,6 +61,8 @@ type Deps struct {
 	Rescan RescanStore
 	// Search indexes packages and findings for fleet search; nil turns search off.
 	Search SearchStore
+	// Projects lets apps inherit a project gate; nil skips the project step.
+	Projects ProjectPolicies
 }
 
 // Live is the runtime settings reader; *runtimesettings.Service satisfies it.

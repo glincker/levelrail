@@ -153,6 +153,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsDeploySafety(prog, args[1:], stdout, stderr, lookupEnv)
 	case "inspect":
 		return runAppsInspect(prog, args[1:], stdout, stderr, lookupEnv)
+	case "attestation":
+		return runAppsAttestation(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploys":
 		return runAppsDeploys(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "promote":
@@ -490,6 +492,7 @@ func appsUsage(prog string) string {
   %[1]s apps recently-deleted list|restore [kind name] [flags]   restore a deleted app or database within the undo window
   %[1]s apps auto-rollback-slo-burn set|status <name> [mode] [flags]   how an app reacts when an SLO burn-rate alert fires: off, auto, dry_run, pause_for_human
   %[1]s apps inspect <app> <view> [flags]                         read-only diagnostics: effective-config, pending-changes, failure-context, rollback-targets, image-status
+  %[1]s apps attestation <name> [--build ID] [--verify] [--json]   signed build attestation, verified against the instance key and image digest
   %[1]s apps deploys list <name> [flags]                          real, row-per-attempt deploy history, newest first
   %[1]s apps deploys compare <name> --from ID [--to ID] [flags]   diff two deploy attempts, or one against the current live state
   %[1]s apps promote <name> --to ENVIRONMENT_ID [--target NAME] [--preview] [flags]   promote name's image onto a sibling app in another environment

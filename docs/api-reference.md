@@ -970,6 +970,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/aliases | AbilityRead | handleGetAppAliases |
 | PUT | /api/v1/apps/{name}/aliases | AbilityWrite | handleSetAppAliases |
 | POST | /api/v1/apps/{name}/cdn/purge | AbilityWrite | handlePurgeAppCDN |
+| GET | /api/v1/apps/{name}/builds/{id}/attestation | AbilityRead | handleGetBuildAttestation |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1359,6 +1360,8 @@ Endpoints for:
 | GET | /api/v1/projects/{id}/image-signing | AbilityRead | handleGetImageSigning |
 | PUT | /api/v1/projects/{id}/image-signing | AbilityWrite | handleSetImageSigning |
 | POST | /api/v1/projects/{id}/image-signing/verify | AbilityWrite | handleVerifyImageSigning |
+| GET | /api/v1/projects/{id}/supply-chain-policy | AbilityRead | handleGetProjectScanPolicy |
+| PUT | /api/v1/projects/{id}/supply-chain-policy | AbilityWrite | handlePutProjectScanPolicy |
 
 ## Nodes
 

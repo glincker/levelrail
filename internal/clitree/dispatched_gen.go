@@ -68,6 +68,7 @@ var DispatchedVerbs = []string{
 	"attack-mode",
 	"attempts",
 	"attention",
+	"attestation",
 	"audience-preview",
 	"audiences",
 	"audit",

@@ -86,6 +86,7 @@ Usage:
   levelrail-cli apps recently-deleted list|restore [kind name] [flags]   restore a deleted app or database within the undo window
   levelrail-cli apps auto-rollback-slo-burn set|status <name> [mode] [flags]   how an app reacts when an SLO burn-rate alert fires: off, auto, dry_run, pause_for_human
   levelrail-cli apps inspect <app> <view> [flags]                         read-only diagnostics: effective-config, pending-changes, failure-context, rollback-targets, image-status
+  levelrail-cli apps attestation <name> [--build ID] [--verify] [--json]   signed build attestation, verified against the instance key and image digest
   levelrail-cli apps deploys list <name> [flags]                          real, row-per-attempt deploy history, newest first
   levelrail-cli apps deploys compare <name> --from ID [--to ID] [flags]   diff two deploy attempts, or one against the current live state
   levelrail-cli apps promote <name> --to ENVIRONMENT_ID [--target NAME] [--preview] [flags]   promote name's image onto a sibling app in another environment

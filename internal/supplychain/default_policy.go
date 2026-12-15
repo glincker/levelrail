@@ -97,19 +97,32 @@ func (s *Service) SaveDefaultPolicy(ctx context.Context, patch SettingsPatch, ac
 	return cur, nil
 }
 
-// effectiveSettings is the single fallback call site: apps without a stored policy inherit the instance default.
+// effectiveSettings is the single fallback call site: an app's own policy wins, then its project's, then the instance default.
 func (s *Service) effectiveSettings(ctx context.Context, app string) (Settings, error) {
 	st, err := s.deps.Store.GetSettings(ctx, app)
 	if err != nil || st.Explicit {
+		st.Source = SourceApp
 		return st, err
+	}
+	var project *GateMode
+	if s.deps.Projects != nil {
+		pid, perr := s.deps.Projects.AppProject(ctx, app)
+		if perr != nil {
+			return Settings{}, perr
+		}
+		if pid != "" {
+			g, ok, gerr := s.deps.Projects.GetProjectGate(ctx, pid)
+			if gerr != nil {
+				return Settings{}, gerr
+			}
+			if ok {
+				project = &g
+			}
+		}
 	}
 	def, err := s.DefaultPolicy(ctx)
 	if err != nil {
 		return Settings{}, err
 	}
-	st.Enabled, st.Gate = def.Enabled, def.Gate
-	if st.Gate == "" {
-		st.Gate = GateOff
-	}
-	return st, nil
+	return ResolvePolicy(st, project, def), nil
 }
