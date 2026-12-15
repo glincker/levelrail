@@ -1,0 +1,24 @@
+{
+  "title": "服务",
+  "deployAll": "全部部署",
+  "rollbackAll": "全部回滚",
+  "deployTitle": "部署所有服务",
+  "rollbackTitle": "回滚所有服务",
+  "planHint": "服务将按此顺序运行。确认前不会有任何更改。",
+  "planLoading": "正在生成计划...",
+  "planLabel": "计划",
+  "applying": "正在应用...",
+  "loadFailed": "无法加载服务。",
+  "resultOk": "完成：已执行 {{count}} 个步骤。",
+  "resultFailed": "在 {{name}} 处停止。",
+  "resultRolledBack": "已回滚：{{list}}。",
+  "kind": {
+    "app": "应用",
+    "database": "数据库"
+  },
+  "step": {
+    "deploy": "部署",
+    "rollback": "回滚",
+    "wait": "等待"
+  }
+}

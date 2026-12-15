@@ -1,0 +1,24 @@
+{
+  "title": "Servicios",
+  "deployAll": "Desplegar todo",
+  "rollbackAll": "Revertir todo",
+  "deployTitle": "Desplegar todos los servicios",
+  "rollbackTitle": "Revertir todos los servicios",
+  "planHint": "Los servicios se ejecutan en este orden. Nada cambia hasta que confirmes.",
+  "planLoading": "Creando el plan...",
+  "planLabel": "Plan",
+  "applying": "Aplicando...",
+  "loadFailed": "No se pudieron cargar los servicios.",
+  "resultOk": "Listo: {{count}} pasos completados.",
+  "resultFailed": "Detenido en {{name}}.",
+  "resultRolledBack": "Revertido: {{list}}.",
+  "kind": {
+    "app": "App",
+    "database": "Base de datos"
+  },
+  "step": {
+    "deploy": "desplegar",
+    "rollback": "revertir",
+    "wait": "esperar"
+  }
+}

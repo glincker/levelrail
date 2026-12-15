@@ -40,6 +40,7 @@ import { RiskyApprovalsSwitch } from '../../../components/projects/riskyapproval
 import { QuotaCard } from '../../../components/teams/QuotaCard'
 import { ProjectSpendCard } from '../../../components/spend/ProjectSpendCard'
 import { ProjectEnvironmentsPanel } from '../../../components/ProjectEnvironmentsPanel'
+import { ProjectServicesPanel } from '../../../components/projects/ProjectServicesPanel'
 import { ProjectEnvEditor } from '../../../components/ProjectEnvEditor'
 import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
 import { ProjectCreateActions } from '../../../components/projects/ProjectCreateActions'
@@ -182,6 +183,7 @@ function ProjectDetailPage() {
         />
       ) : (
         <>
+          <ProjectServicesPanel projectId={id} />
           {projectApps.length > 0 ? (
             <Card>
               <CardHeader>

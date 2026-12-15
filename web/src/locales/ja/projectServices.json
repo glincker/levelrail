@@ -1,0 +1,24 @@
+{
+  "title": "サービス",
+  "deployAll": "すべてデプロイ",
+  "rollbackAll": "すべてロールバック",
+  "deployTitle": "すべてのサービスをデプロイ",
+  "rollbackTitle": "すべてのサービスをロールバック",
+  "planHint": "サービスはこの順序で実行されます。確認するまで何も変更されません。",
+  "planLoading": "プランを作成中...",
+  "planLabel": "プラン",
+  "applying": "適用中...",
+  "loadFailed": "サービスを読み込めませんでした。",
+  "resultOk": "完了: {{count}} ステップが終了しました。",
+  "resultFailed": "{{name}} で停止しました。",
+  "resultRolledBack": "ロールバック済み: {{list}}。",
+  "kind": {
+    "app": "アプリ",
+    "database": "データベース"
+  },
+  "step": {
+    "deploy": "デプロイ",
+    "rollback": "ロールバック",
+    "wait": "待機"
+  }
+}

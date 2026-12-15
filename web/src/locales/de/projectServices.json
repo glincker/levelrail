@@ -1,0 +1,24 @@
+{
+  "title": "Dienste",
+  "deployAll": "Alle bereitstellen",
+  "rollbackAll": "Alle zurückrollen",
+  "deployTitle": "Alle Dienste bereitstellen",
+  "rollbackTitle": "Alle Dienste zurückrollen",
+  "planHint": "Die Dienste laufen in dieser Reihenfolge. Nichts ändert sich vor deiner Bestätigung.",
+  "planLoading": "Plan wird erstellt...",
+  "planLabel": "Plan",
+  "applying": "Wird angewendet...",
+  "loadFailed": "Dienste konnten nicht geladen werden.",
+  "resultOk": "Fertig: {{count}} Schritte abgeschlossen.",
+  "resultFailed": "Gestoppt bei {{name}}.",
+  "resultRolledBack": "Zurückgerollt: {{list}}.",
+  "kind": {
+    "app": "App",
+    "database": "Datenbank"
+  },
+  "step": {
+    "deploy": "bereitstellen",
+    "rollback": "zurückrollen",
+    "wait": "warten"
+  }
+}

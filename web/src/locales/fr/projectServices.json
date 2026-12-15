@@ -1,0 +1,24 @@
+{
+  "title": "Services",
+  "deployAll": "Tout déployer",
+  "rollbackAll": "Tout annuler",
+  "deployTitle": "Déployer tous les services",
+  "rollbackTitle": "Annuler le déploiement de tous les services",
+  "planHint": "Les services s'exécutent dans cet ordre. Rien ne change avant votre confirmation.",
+  "planLoading": "Création du plan...",
+  "planLabel": "Plan",
+  "applying": "Application...",
+  "loadFailed": "Impossible de charger les services.",
+  "resultOk": "Terminé : {{count}} étapes effectuées.",
+  "resultFailed": "Arrêté à {{name}}.",
+  "resultRolledBack": "Annulé : {{list}}.",
+  "kind": {
+    "app": "App",
+    "database": "Base de données"
+  },
+  "step": {
+    "deploy": "déployer",
+    "rollback": "annuler",
+    "wait": "attendre"
+  }
+}
