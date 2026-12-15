@@ -21,11 +21,12 @@ person approves it with --approve-batch.
 
 Flags:
   --from ENV, --to ENV   source and target environment
-  --preview              show the whole diff without promoting
+  --preview, --dry-run   show the whole diff without promoting (sends no promotion)
   --confirm              confirm promoting into a protected environment
   --include-env          also apply added and removed plain env keys
   --force                promote even if a source app is unhealthy
   --approve-batch BATCH  approve every promotion in a batch
+  --idempotency-key KEY  a retried run with the same key is applied once (default: from project, envs and CI run id)
   --wait                 block until every promoted app is healthy; exit 0 healthy, 5 failed, 6 timed out
   --timeout string       with --wait, give up and exit 6 after this long (default 5m)
 `, prog)
@@ -35,10 +36,12 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "environments promote", "print the result as JSON to stdout and nothing else", stderr)
 	var req apiclient.EnvironmentPromoteRequest
 	var preview bool
-	var batch string
+	var batch, idemKey string
 	fs.StringVar(&req.From, "from", "", "source environment ID")
 	fs.StringVar(&req.To, "to", "", "destination environment ID")
 	fs.BoolVar(&preview, "preview", false, "show the diff without promoting")
+	fs.BoolVar(&preview, "dry-run", false, "alias for --preview")
+	fs.StringVar(&idemKey, "idempotency-key", "", "override the derived Idempotency-Key so a retried run is applied once")
 	fs.BoolVar(&req.Confirm, "confirm", false, "confirm promoting into a protected environment")
 	fs.BoolVar(&req.IncludeEnv, "include-env", false, "also apply added and removed plain env keys")
 	fs.BoolVar(&req.Force, "force", false, "promote even if a source app is unhealthy")
@@ -68,6 +71,9 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 	if req.From == "" || req.To == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--from and --to are required"))
 	}
+	if preview && *waitP {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--dry-run and --preview cannot be combined with --wait, nothing is promoted"))
+	}
 	if preview {
 		prev, err := client.PreviewEnvironmentPromote(ctx, project, req.From, req.To)
 		if err != nil {
@@ -92,7 +98,10 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 			}
 		}
 	}
-	res, err := client.PromoteEnvironment(ctx, project, req)
+	if idemKey == "" {
+		idemKey = idempotencyKey(lookupEnv, time.Now(), "environments-promote", project, req.From, req.To)
+	}
+	res, err := client.PromoteEnvironment(apiclient.WithIdempotencyKey(ctx, idemKey), project, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("promote environment: %w", err))
 	}

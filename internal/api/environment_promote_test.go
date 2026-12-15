@@ -112,3 +112,24 @@ func TestBulkEnvironmentPromoteBatchApproval(t *testing.T) {
 		t.Fatalf("approved batch must promote the image, got %q", svc.Image)
 	}
 }
+
+func TestBulkEnvironmentPromoteIdempotencyKeyReplays(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedBulkPromoteFixture(t, db)
+	body := `{"from":"env_stg","to":"env_prod","confirm":true}`
+	do := func() *httptest.ResponseRecorder {
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/projects/proj_1/environments/promote", body)
+		req.Header.Set(headerIdempotencyKey, "promote-k1")
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		return rec
+	}
+	first, second := do(), do()
+	if first.Code != http.StatusAccepted || second.Code != http.StatusAccepted {
+		t.Fatalf("statuses = %d, %d; body = %s", first.Code, second.Code, second.Body.String())
+	}
+	if second.Header().Get(headerIdempotentReplayed) != "true" || second.Body.String() != first.Body.String() {
+		t.Fatalf("second call must replay the first result, got %q", second.Body.String())
+	}
+}
