@@ -203,6 +203,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			return resolveNodeTransport(client, agentRegistry, nodeID)
 		}),
 		imageVerifyOption(logger),
+		imageSignatureAPIOption(signatureCtx(d.ctx), db, logger, secretsManager),
 		// Applied unconditionally: scheduledTaskRunner is always non-nil.
 		api.WithScheduledTaskRunner(scheduledTaskRunner),
 		api.WithJobLimits(jobsPerAppCap(scheduledTaskRunner)),

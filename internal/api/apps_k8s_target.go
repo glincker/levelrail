@@ -210,6 +210,9 @@ func (rt *Router) createK8sTargetApp(w http.ResponseWriter, r *http.Request, req
 	if !rt.directDeployGate(w, r, req.Name) || !rt.policyAdmit(w, r, gate) {
 		return
 	}
+	if rt.refuseUnsignedService(ctx, w, desired) {
+		return
+	}
 	if !rt.deployK8sTarget(w, r, c, dreq) {
 		return
 	}
@@ -278,6 +281,9 @@ func (rt *Router) updateK8sTargetApp(w http.ResponseWriter, r *http.Request, exi
 	next.Image, next.Port, next.Replicas, next.Env, next.Domains = req.Image, req.Port, req.Replicas, req.Env, req.Domains
 	gate := next
 	if !rt.directDeployGate(w, r, existing.Name) || !rt.policyAdmit(w, r, gate) {
+		return
+	}
+	if rt.refuseUnsignedService(ctx, w, next) {
 		return
 	}
 	if !rt.deployK8sTarget(w, r, c, dreq) {

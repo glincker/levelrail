@@ -102,12 +102,12 @@ func newDeployHarness(t *testing.T, kube *httptest.Server) func(method, path, bo
 // testInstanceID is the install id the harness pins, so tests can label seeded objects as ours.
 const testInstanceID = "inst-test"
 
-func newDeployEnv(t *testing.T, kube *httptest.Server, extra map[string]string) (func(method, path, body string) *httptest.ResponseRecorder, *store.DB) {
+func newDeployEnv(t *testing.T, kube *httptest.Server, extra map[string]string, opts ...Option) (func(method, path, body string) *httptest.ResponseRecorder, *store.DB) {
 	t.Helper()
 	caB64 := base64.StdEncoding.EncodeToString(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: kube.Certificate().Raw}))
 	db := openTestDB(t)
 	sec := &fakeK8sSecrets{vals: map[string]string{}}
-	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db, WithNodeProviderSecrets(sec))
+	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db, append([]Option{WithNodeProviderSecrets(sec)}, opts...)...)
 	if _, err := db.ExecContext(context.Background(), `INSERT INTO k8s_instance (singleton, id) VALUES (1, ?)`, testInstanceID); err != nil {
 		t.Fatal(err)
 	}

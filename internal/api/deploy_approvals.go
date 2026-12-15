@@ -527,6 +527,9 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		if derr := rt.verifyPromotionDigest(ctx, image); derr != nil {
 			return deployApprovalDecisionResponse{}, derr
 		}
+		if st, msg := rt.enforceImageSignatureFor(ctx, a.ServiceName, image); st != 0 {
+			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{st, msg}
+		}
 		undo, rerr := rt.retargetBinding(ctx, *svc, a.ReleaseID, bindingReasonPromote, a.ApprovedByName, a.ID)
 		if rerr != nil {
 			return deployApprovalDecisionResponse{}, rerr
@@ -584,6 +587,9 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		} else {
 			contractDone()
 		}
+	}
+	if msg, ok := signatureRefusal(err); ok {
+		return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, msg}
 	}
 	if err != nil && a.Pull && a.Action != store.DeployApprovalActionPromote {
 		rt.logger.Error("api: approve deploy approval: fresh pull failed", slog.String("error", err.Error()), slog.String("id", a.ID))

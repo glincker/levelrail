@@ -266,6 +266,10 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 	}
 
 	if req.QueueWhileOffline && rt.offlineNodeFor(r.Context(), existing) != nil {
+		if st, msg := rt.enforceImageSignatureFor(r.Context(), name, req.Image); st != 0 {
+			writeError(w, st, msg)
+			return
+		}
 		updated, err := rt.setDesiredImage(r.Context(), existing, req.Image)
 		if err != nil {
 			rt.internalError(w, "api: queue deploy for offline node failed", err, slog.String("name", name))
@@ -307,6 +311,10 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		}
 		if errors.Is(err, store.ErrDesiredImageRefused) {
 			writeError(w, http.StatusForbidden, imageRefusedMessage)
+			return
+		}
+		if msg, ok := signatureRefusal(err); ok {
+			writeError(w, http.StatusConflict, msg)
 			return
 		}
 		if req.Pull {

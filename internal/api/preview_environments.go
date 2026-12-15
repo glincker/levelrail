@@ -14,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploycontext"
+	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -501,6 +502,7 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 	svcSpec.Domains = domainSlice(wantDomain)
 	svcSpec.Env = injectPreviewEnv(svcSpec.Env, vars, rt.previewURLFor(ctx, wantDomain))
 	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true}
+	ctx = imagesig.WithProjectID(ctx, prod.ProjectID)
 
 	_, deployErr := rt.builder.Deploy(ctx, req, build.SlogProgress(rt.logger))
 	usedDomain = wantDomain
@@ -578,6 +580,10 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	}
 	defer release()
 
+	ctx, err = rt.previewSignatureScope(ctx, appName, appName+"-"+primaryKey)
+	if err != nil {
+		return "", false, fmt.Errorf("load signing policy for %q: %w", appName, err)
+	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
 		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName,
 	}, nil)

@@ -255,6 +255,9 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q already exists on the node, likely left by an earlier app of this name; remove it or choose another name", v))
 		return
 	}
+	if rt.refuseUnsignedService(r.Context(), w, desired) {
+		return
+	}
 	if st, msg := rt.checkServiceImageRepo(r.Context(), desired); st != 0 {
 		writeError(w, st, msg)
 		return

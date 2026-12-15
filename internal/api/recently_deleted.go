@@ -365,6 +365,9 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 		return err
 	}
 	delete(svc.Labels, undoRemoveDNSLabel)
+	if st, msg := rt.enforceServiceImageSignature(ctx, svc); st != 0 {
+		return errRestoreConflict(msg)
+	}
 	node, project := svc.NodeID, svc.ProjectID
 	svc.AppID = ""
 	if err := rt.restoreParkedSecrets(ctx, e.Name); err != nil {

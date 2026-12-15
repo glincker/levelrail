@@ -351,6 +351,7 @@ type Router struct {
 	imageInventory          ImageInventoryResolver                                        // nil: /api/v1/images routes return 501
 	imageVerifyKey          *ecdsa.PublicKey
 	imageVerifyMode         string
+	imageSigGate            *imagesig.Gate // nil: only the boot policy applies
 	imageVerifyIssue        string
 	imageVerifyRequested    string
 	imageVerifier           *imagelife.Verifier

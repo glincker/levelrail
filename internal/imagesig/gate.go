@@ -61,21 +61,90 @@ type Gate struct {
 	BuildRecords func(ctx context.Context, image, digest string) (rec buildrecord.Signed, ok bool, err error)
 	// BuildKey is the control plane key build records are checked against.
 	BuildKey func() ed25519.PublicKey
+	// EnvMode and EnvKeys are the boot-time policy; an enforcing EnvMode applies to every app.
+	EnvMode string
+	EnvKeys []string
+}
+
+type projectCtxKey struct{}
+
+// WithProjectID names the project of an app that is not saved yet, so the policy
+// lookup does not depend on a stored app row.
+func WithProjectID(ctx context.Context, projectID string) context.Context {
+	if projectID == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, projectCtxKey{}, projectID)
+}
+
+// ProjectIDFrom returns the project set by WithProjectID, or "".
+func ProjectIDFrom(ctx context.Context) string {
+	id, _ := ctx.Value(projectCtxKey{}).(string)
+	return id
+}
+
+// Effective is the one policy decision for app: enforce when either the boot
+// policy or the project and instance settings say so. The keys are the
+// project's own; callers add the boot keys. A non-nil error means the project
+// policy could not be read and the mode is the fallback.
+func (g Gate) Effective(ctx context.Context, app string) (mode string, keys []string, err error) {
+	if g.Policy != nil {
+		mode, keys, err = g.Policy(ctx, app)
+	}
+	if err != nil {
+		mode, keys = "", nil
+	}
+	global := g.global(ctx)
+	// An instance enforce is a floor: a project setting can raise the mode, never lower it.
+	if mode == "" || global == ModeEnforce {
+		mode = global
+	}
+	if strings.TrimSpace(g.EnvMode) == ModeEnforce {
+		mode = ModeEnforce
+	}
+	return mode, keys, err
+}
+
+// LocalBuildVerified reports whether imageID is an image Levelrail built for
+// app, proven by its signed build record. Nothing else counts as a local build.
+func (g Gate) LocalBuildVerified(ctx context.Context, app, image, imageID string) bool {
+	if imageID == "" {
+		return false
+	}
+	res, handled := g.verifyBuildRecord(ctx, app, image, imageID)
+	return handled && res.Verified
 }
 
 // CheckImage runs the check for the image a deploy resolved. It returns nil
 // when the mode is off, when the image verifies, and in warn mode on failure.
 func (g Gate) CheckImage(ctx context.Context, app, attemptID, image, digest string, auth *docker.RegistryAuth) error {
-	mode, keys, err := g.Policy(ctx, app)
-	if err != nil {
-		mode, keys = g.global(ctx), nil
-		if mode == ModeEnforce {
-			return fmt.Errorf("%w: policy could not be read", ErrInvalid)
+	return g.check(ctx, app, attemptID, image, digest, auth, false)
+}
+
+// CheckRollbackImage is CheckImage for an automatic rollback. When the policy cannot be read it
+// still lets an image through that verifies by its build record or the instance keys.
+func (g Gate) CheckRollbackImage(ctx context.Context, app, attemptID, image, digest string, auth *docker.RegistryAuth) error {
+	return g.check(ctx, app, attemptID, image, digest, auth, true)
+}
+
+func (g Gate) check(ctx context.Context, app, attemptID, image, digest string, auth *docker.RegistryAuth, rollback bool) error {
+	mode, keys, err := g.Effective(ctx, app)
+	if err != nil && rollback {
+		if res := g.verify(ctx, app, image, digest, g.EnvKeys, auth); res.Verified {
+			if g.Record != nil {
+				g.Record(ctx, Event{App: app, AttemptID: attemptID, Image: image, Digest: digest, Mode: ModeEnforce, Outcome: OutcomeVerified, Reason: res.Reason, KeyFingerprint: res.KeyFingerprint})
+			}
+			return nil
 		}
 	}
-	if mode == "" {
-		mode = g.global(ctx)
+	// A failed lookup may hide a project level enforce, so it refuses whatever the fallback mode is.
+	if err != nil {
+		if g.Record != nil {
+			g.Record(ctx, Event{App: app, AttemptID: attemptID, Image: image, Digest: digest, Mode: ModeEnforce, Outcome: OutcomeBlocked, Reason: ReasonPolicyUnread})
+		}
+		return fmt.Errorf("%w: policy could not be read", ErrInvalid)
 	}
+	keys = append(append([]string(nil), keys...), g.EnvKeys...)
 	if mode != ModeWarn && mode != ModeEnforce {
 		return nil
 	}
@@ -180,6 +249,8 @@ func Describe(reason string) string {
 		return "the signature was made for a different digest"
 	case ReasonRegistryError:
 		return "the registry could not be read"
+	case ReasonPolicyUnread:
+		return "the project policy could not be read"
 	case ReasonNoKeys:
 		return "no trusted keys are configured for this project"
 	}

@@ -153,6 +153,10 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 			writeError(w, st, msg)
 			return
 		}
+		if st, msg := rt.enforceImageSignatureFor(r.Context(), name, desired.Image); st != 0 {
+			writeError(w, st, msg)
+			return
+		}
 	}
 	portsRelease, portsOK := rt.admitPublishedPorts(w, r, appID, []store.DesiredService{*existing}, []store.DesiredService{desired})
 	if !portsOK {

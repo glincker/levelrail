@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"sync/atomic"
 
 	"github.com/glincker/levelrail/internal/docker"
 )
@@ -14,10 +15,38 @@ type ImageSignatureHook interface {
 	CheckImage(ctx context.Context, app, attemptID, image, digest string, auth *docker.RegistryAuth) error
 }
 
+// rollbackSignatureHook is a gate that can tell an automatic rollback to an image it already trusts apart.
+type rollbackSignatureHook interface {
+	CheckRollbackImage(ctx context.Context, app, attemptID, image, digest string, auth *docker.RegistryAuth) error
+}
+
 // WithImageSignature enables the per-project image signature check.
 func WithImageSignature(h ImageSignatureHook) Option {
 	// ref: f7b8fb216cc0
 	return func(p *Pipeline) { p.imageSig = h }
+}
+
+// defaultImageSignature is the process-wide gate every ImageTrigger falls back to,
+// so auto-update, rollback and pipeline paths cannot skip the policy by omission.
+var defaultImageSignature atomic.Pointer[ImageSignatureHook]
+
+// SetDefaultImageSignature installs the shared gate used by triggers that set no hook of their own.
+func SetDefaultImageSignature(h ImageSignatureHook) {
+	if h == nil {
+		defaultImageSignature.Store(nil)
+		return
+	}
+	defaultImageSignature.Store(&h)
+}
+
+func (t ImageTrigger) signatureHook() ImageSignatureHook {
+	if t.Signature != nil {
+		return t.Signature
+	}
+	if h := defaultImageSignature.Load(); h != nil {
+		return *h
+	}
+	return nil
 }
 
 var registryDigest = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
@@ -25,14 +54,6 @@ var registryDigest = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
 func (p *Pipeline) checkImageSignature(ctx context.Context, req Request, res ImageResolution, credentialID string) error {
 	if p.imageSig == nil {
 		return nil
-	}
-	digest := docker.ImageDigestOf(res.Image)
-	if digest == "" && res.LocalID == "" && registryDigest.MatchString(res.Digest) {
-		digest = res.Digest
-	}
-	// A local build is identified by its image ID so its signed build record can be matched.
-	if digest == "" && res.LocalID != "" {
-		digest = res.LocalID
 	}
 	var auth *docker.RegistryAuth
 	if credentialID != "" && p.registryAuth != nil {
@@ -42,8 +63,25 @@ func (p *Pipeline) checkImageSignature(ctx context.Context, req Request, res Ima
 		}
 		auth = a
 	}
-	if err := p.imageSig.CheckImage(ctx, req.ServiceName, req.AttemptID, res.Image, digest, auth); err != nil {
-		return fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	return checkResolvedImage(ctx, p.imageSig, req.ServiceName, req.AttemptID, res, auth, false)
+}
+
+// checkResolvedImage feeds the digest-pinned or local-ID identity of a resolved image to the hook.
+func checkResolvedImage(ctx context.Context, h ImageSignatureHook, app, attemptID string, res ImageResolution, auth *docker.RegistryAuth, autoRollback bool) error {
+	digest := docker.ImageDigestOf(res.Image)
+	if digest == "" && res.LocalID == "" && registryDigest.MatchString(res.Digest) {
+		digest = res.Digest
+	}
+	// A local build is identified by its image ID so its signed build record can be matched.
+	if digest == "" && res.LocalID != "" {
+		digest = res.LocalID
+	}
+	check := h.CheckImage
+	if rh, ok := h.(rollbackSignatureHook); ok && autoRollback {
+		check = rh.CheckRollbackImage
+	}
+	if err := check(ctx, app, attemptID, res.Image, digest, auth); err != nil {
+		return fmt.Errorf("deploy: service %q: %w", app, err)
 	}
 	return nil
 }

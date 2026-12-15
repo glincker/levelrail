@@ -42,7 +42,12 @@ type imageSigningResource struct {
 	Mode          string            `json:"mode"`
 	EffectiveMode string            `json:"effective_mode"`
 	Keys          []imageSigningKey `json:"keys"`
+	// Warning is set when the policy refuses every image that is not a Levelrail build.
+	Warning string `json:"warning,omitempty"`
 }
+
+// imageSigningWarnNoKeys: enforce with no trusted key passes only images Levelrail built and signed.
+const imageSigningWarnNoKeys = "enforce_without_keys"
 
 type setImageSigningRequest struct {
 	Mode string   `json:"mode"`
@@ -86,16 +91,24 @@ func (rt *Router) imageSigningView(ctx context.Context, id string) (imageSigning
 		return imageSigningResource{}, err
 	}
 	out := imageSigningResource{ProjectID: id, Mode: cur.Mode, EffectiveMode: cur.Mode, Keys: []imageSigningKey{}}
-	if out.EffectiveMode == "" {
-		out.EffectiveMode = imagesig.ModeOff
-		if rt.runtimeSettings != nil {
-			out.EffectiveMode = rt.runtimeSettings.String(ctx, runtimesettings.KeyImageSignatureMode)
+	instance := imagesig.ModeOff
+	if rt.runtimeSettings != nil {
+		instance = strings.TrimSpace(rt.runtimeSettings.String(ctx, runtimesettings.KeyImageSignatureMode))
+	}
+	// Same rule as the deploy gate: an instance enforce is a floor a project cannot lower.
+	if out.EffectiveMode == "" || instance == imagesig.ModeEnforce || rt.imageSignatureMode() == ImageVerifyEnforce {
+		out.EffectiveMode = instance
+		if rt.imageSignatureMode() == ImageVerifyEnforce {
+			out.EffectiveMode = imagesig.ModeEnforce
 		}
 	}
 	for _, k := range cur.Keys {
 		if parsed, err := imagesig.ParseKey(k); err == nil {
 			out.Keys = append(out.Keys, imageSigningKey{Fingerprint: parsed.Fingerprint, PEM: k})
 		}
+	}
+	if out.EffectiveMode == imagesig.ModeEnforce && len(out.Keys) == 0 && rt.imageVerifyKey == nil {
+		out.Warning = imageSigningWarnNoKeys
 	}
 	return out, nil
 }
@@ -145,8 +158,8 @@ func (rt *Router) handleSetImageSigning(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: image signing: save", err)
 		return
 	}
-	rt.auditOrgAction(r, AuditActionImageSigningChanged, id, map[string]any{"project_id": id, "mode": req.Mode, "keys": len(keys)})
 	out, err := rt.imageSigningView(r.Context(), id)
+	rt.auditOrgAction(r, AuditActionImageSigningChanged, id, map[string]any{"project_id": id, "mode": req.Mode, "keys": len(keys), "warning": out.Warning})
 	if err != nil {
 		rt.internalError(w, "api: image signing: load", err)
 		return

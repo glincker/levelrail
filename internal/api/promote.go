@@ -181,7 +181,7 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 	if rel != nil {
 		sigRef = rel.ImageRef
 	}
-	if status, msg := rt.enforceImageSignature(r.Context(), sigRef); status != 0 {
+	if status, msg := rt.enforceImageSignatureFor(r.Context(), res.target.Name, sigRef); status != 0 {
 		writeError(w, status, msg)
 		return
 	}

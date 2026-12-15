@@ -66,7 +66,7 @@ func (rt *Router) imageSignaturePolicy() imageSignaturePolicyResponse {
 		out.Issues = append(out.Issues, imageSignatureIssue{Code: sigIssueKeyUnreadable, Message: "the public key could not be loaded, so signature checks are off"})
 	}
 	if requested == ImageVerifyEnforce && rt.imageVerifyKey == nil {
-		out.Issues = append(out.Issues, imageSignatureIssue{Code: sigIssueEnforceNoKey, Message: "enforcement was requested but no usable public key is configured, so nothing is being enforced"})
+		out.Issues = append(out.Issues, imageSignatureIssue{Code: sigIssueEnforceNoKey, Message: "enforcement is on but no usable public key is configured, so only images Levelrail built and signed itself can deploy"})
 	}
 	if rt.imageVerifyKey != nil && requested != ImageVerifyEnforce {
 		out.Issues = append(out.Issues, imageSignatureIssue{Code: sigIssueKeyButNotForced, Message: "a key is loaded but enforcement is off: unsigned images can still be promoted"})

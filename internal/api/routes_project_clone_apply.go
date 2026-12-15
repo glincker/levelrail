@@ -140,6 +140,7 @@ func (rt *Router) applyProjectClone(r *http.Request, plan *projectClonePlan) (er
 	}
 	for i := range plan.services {
 		svc := plan.services[i]
+		svc.ProjectID = id
 		if err := rt.saveClonedService(ctx, svc); err != nil {
 			return fmt.Errorf("save app %q: %w", svc.Name, err)
 		}
@@ -187,6 +188,9 @@ func (rt *Router) saveClonedService(ctx context.Context, svc store.DesiredServic
 	defer lockAppName(svc.Name)()
 	if err := rt.appNameFree(ctx, svc.Name); err != nil {
 		return err
+	}
+	if st, msg := rt.enforceServiceImageSignature(ctx, svc); st != 0 {
+		return errors.New(msg)
 	}
 	if st, msg := rt.checkServiceImageRepo(ctx, svc); st != 0 {
 		return errors.New(msg)

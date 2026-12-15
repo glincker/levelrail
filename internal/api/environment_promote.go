@@ -244,7 +244,7 @@ func (rt *Router) bulkPromoteGate(r *http.Request, req environmentPromoteRequest
 	if frozen {
 		return "deploy freeze: " + reason, nil
 	}
-	if status, msg := rt.enforceImageSignature(r.Context(), promoteImageRef(src)); status != 0 {
+	if status, msg := rt.enforceImageSignatureFor(r.Context(), dst.Name, promoteImageRef(src)); status != 0 {
 		return msg, nil
 	}
 	return "", nil

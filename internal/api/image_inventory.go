@@ -99,7 +99,8 @@ func queryIntOr(r *http.Request, key string, def int) int {
 }
 
 func (rt *Router) imageSignatureMode() string {
-	if rt.imageVerifyMode == ImageVerifyEnforce && rt.imageVerifyKey != nil {
+	// Enforce without a usable key still refuses unproven images, so it reports enforce.
+	if rt.imageVerifyMode == ImageVerifyEnforce || rt.imageVerifyRequested == ImageVerifyEnforce {
 		return ImageVerifyEnforce
 	}
 	return ImageVerifyOff
@@ -430,7 +431,15 @@ func (rt *Router) handleImageVerify(w http.ResponseWriter, r *http.Request) {
 }
 
 func (rt *Router) verifyImageRef(ctx context.Context, ref string) imageVerifyResponse {
-	err := rt.imageVerifier.Verify(ctx, ref, rt.imageVerifyKey, imagelife.Credentials{})
+	return rt.verifyImageRefWith(ctx, ref, rt.imageVerifyKey)
+}
+
+func (rt *Router) verifyImageRefWith(ctx context.Context, ref string, key *ecdsa.PublicKey) imageVerifyResponse {
+	v := rt.imageVerifier
+	if v == nil {
+		v = imagelife.NewVerifier()
+	}
+	err := v.Verify(ctx, ref, key, imagelife.Credentials{})
 	switch {
 	case err == nil:
 		return imageVerifyResponse{Status: verifyStatusVerified, Message: "signature matches the configured public key"}
@@ -439,21 +448,6 @@ func (rt *Router) verifyImageRef(ctx context.Context, ref string) imageVerifyRes
 	default:
 		return imageVerifyResponse{Status: verifyStatusFailed, Message: err.Error()}
 	}
-}
-
-// enforceImageSignature returns a non-zero HTTP status when enforcement is on
-// and image is not a digest-pinned, correctly signed reference.
-func (rt *Router) enforceImageSignature(ctx context.Context, image string) (int, string) {
-	if rt.imageSignatureMode() != ImageVerifyEnforce {
-		return 0, ""
-	}
-	if docker.ImageDigestOf(image) == "" {
-		return http.StatusConflict, "signature enforcement is on and this image is not pinned to a registry digest, so it cannot be verified"
-	}
-	if res := rt.verifyImageRef(ctx, image); res.Status != verifyStatusVerified {
-		return http.StatusConflict, "signature enforcement is on and the image failed verification: " + res.Message
-	}
-	return 0, ""
 }
 
 // ImageVerifyConfigFromEnv loads the signature public key from the file named

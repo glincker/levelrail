@@ -1,9 +1,15 @@
 package api
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/imagesig"
 )
 
 const targetAppBody = `{"name":"whoami","image":"traefik/whoami:v1.10","port":80,"target":{"kind":"kubernetes","cluster":"dev"}}`
@@ -17,6 +23,28 @@ func TestAppTargetRefusedWhenOff(t *testing.T) {
 	}
 	if len(k.patches) != 0 {
 		t.Fatal("a refused create must not reach the cluster")
+	}
+}
+
+// A cluster app is checked by the same signature policy before anything reaches the cluster.
+func TestAppTargetRefusedUnderSignatureEnforce(t *testing.T) {
+	kube, k := startDeployKube(t, nil)
+	gate := imagesig.Gate{
+		GlobalMode: func(context.Context) string { return imagesig.ModeEnforce },
+		Registry: func(string, *docker.RegistryAuth, time.Duration) (imagesig.Registry, error) {
+			return nil, errors.New("registry down")
+		},
+	}
+	do, db := newDeployEnv(t, kube, map[string]string{"APP_K8S_APP_TARGET_ENABLED": "true"}, WithImageSignatureGate(gate))
+	rec := do("POST", "/api/v1/apps", targetAppBody)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "signature enforcement") {
+		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
+	}
+	if len(k.patches) != 0 {
+		t.Fatal("a refused create must not reach the cluster")
+	}
+	if _, err := db.GetDesiredService(context.Background(), "whoami"); err == nil {
+		t.Fatal("a refused create must not save the app")
 	}
 }
 

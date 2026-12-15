@@ -224,7 +224,7 @@ func (rt *Router) ExecuteScheduledDeploy(ctx context.Context, d store.ScheduledD
 	} else if blocking := policy.Blocking(policy.Evaluate(set, rt.subjectWithBackup(ctx, set, candidate))); len(blocking) > 0 {
 		return scheduledeploy.Outcome{}, fmt.Errorf("blocked by deploy policy: %s", blocking[0].Message)
 	}
-	if status, msg := rt.enforceImageSignature(ctx, d.Image); status != 0 {
+	if status, msg := rt.enforceImageSignatureFor(ctx, d.ServiceName, d.Image); status != 0 {
 		return scheduledeploy.Outcome{}, errors.New(msg)
 	}
 	if protected {
