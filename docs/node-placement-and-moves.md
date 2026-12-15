@@ -176,7 +176,7 @@ levelrail-cli nodes failure-timeline <id> --limit 20
 levelrail-cli nodes failure-resolve <id> app <name> --wait
 ```
 
-Defaults come from `APP_NODE_FAILURE_MODE`, `APP_NODE_FAILURE_GRACE` (5m), `APP_NODE_FAILURE_GRACE_WINDOWS` (30m, the default for Windows nodes, which are often desktops that sleep), `APP_NODE_FAILURE_RECOVERY_HOLD` (2m) and `APP_NODE_FAILURE_INTERVAL` (15s). The timeline returns 50 steps by default (`APP_NODE_FAILURE_TIMELINE_LIMIT`) and never more than `APP_NODE_FAILURE_TIMELINE_MAX_LIMIT` (200). The node page has a **Failure handling** card with the same settings, and unresolved nodes appear on the attention list. Each app lives on one node today, so there is no "other replicas keep serving" case yet. This has been tested with fakes, not on real hosts.
+Defaults come from `APP_NODE_FAILURE_MODE`, `APP_NODE_FAILURE_GRACE` (5m), `APP_NODE_FAILURE_GRACE_WINDOWS` (30m, the default for Windows nodes, which are often desktops that sleep), `APP_NODE_FAILURE_RECOVERY_HOLD` (2m) and `APP_NODE_FAILURE_INTERVAL` (15s). The timeline returns 50 steps by default (`APP_NODE_FAILURE_TIMELINE_LIMIT`) and never more than `APP_NODE_FAILURE_TIMELINE_MAX_LIMIT` (200). The node page has a **Failure handling** card with the same settings, and unresolved nodes appear on the attention list. To watch a node fail and recover on a real server, follow [survive a node loss](/tutorials/survive-a-node-loss).
 
 ### The spread scheduler
 
