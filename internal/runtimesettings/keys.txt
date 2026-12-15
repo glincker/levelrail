@@ -1139,6 +1139,8 @@ projects.clone_max_apps
 projects.clone_placeholder_domain
 projects.default_environment
 projects.default_environment_name
+projects.deploy.health_poll_seconds
+projects.deploy.health_timeout_seconds
 projects.import_max_bytes
 projects.import_max_concurrent
 projects.import_max_concurrent_global

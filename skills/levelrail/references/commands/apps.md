@@ -1662,6 +1662,7 @@ Usage:
   levelrail-cli apps projects image-signing get|set|verify <id> [flags]  image signature policy
   levelrail-cli apps projects env-get <id> [flags]                 show a project's shared env vars
   levelrail-cli apps projects env-set <id> --var KEY=VALUE [flags]   replace a project's shared env vars
+  levelrail-cli apps projects services|deploy|rollback <id> [--apply]   service graph, ordered deploy and rollback of a project
   levelrail-cli apps projects topology <id> [flags]                diagram-ready graph of a project's apps, databases, and volumes
   levelrail-cli apps projects apps <id> [flags]                    list the apps in a project
   levelrail-cli apps projects databases <id> [flags]               list the databases in a project

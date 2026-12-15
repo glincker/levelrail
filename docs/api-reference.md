@@ -1367,6 +1367,9 @@ Endpoints for:
 | POST | /api/v1/projects/{id}/image-signing/verify | AbilityWrite | handleVerifyImageSigning |
 | GET | /api/v1/projects/{id}/supply-chain-policy | AbilityRead | handleGetProjectScanPolicy |
 | PUT | /api/v1/projects/{id}/supply-chain-policy | AbilityWrite | handlePutProjectScanPolicy |
+| GET | /api/v1/projects/{id}/services | AbilityRead | handleGetProjectServices |
+| POST | /api/v1/projects/{id}/deploy | AbilityWrite | handleProjectDeploy |
+| POST | /api/v1/projects/{id}/rollback | AbilityWrite | handleProjectRollback |
 
 ## Nodes
 

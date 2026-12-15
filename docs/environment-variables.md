@@ -813,6 +813,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROJECT_CLONE_PLACEHOLDER_DOMAIN` | [`projects.clone_placeholder_domain`](/runtime-settings#deploys) | `clone.invalid` |
 | `APP_PROJECTS_DEFAULT_ENVIRONMENT` | [`projects.default_environment`](/runtime-settings#deploys) | `false` |
 | `APP_PROJECTS_DEFAULT_ENVIRONMENT_NAME` | [`projects.default_environment_name`](/runtime-settings#deploys) | `production` |
+| `APP_PROJECT_DEPLOY_HEALTH_POLL_SECONDS` | [`projects.deploy.health_poll_seconds`](/runtime-settings#deploys) | `2` |
+| `APP_PROJECT_DEPLOY_HEALTH_TIMEOUT_SECONDS` | [`projects.deploy.health_timeout_seconds`](/runtime-settings#deploys) | `120` |
 | `APP_PROJECT_IMPORT_MAX_BYTES` | [`projects.import_max_bytes`](/runtime-settings#deploys) | `268435456` |
 | `APP_PROJECT_IMPORT_MAX_CONCURRENT` | [`projects.import_max_concurrent`](/runtime-settings#deploys) | `2` |
 | `APP_PROJECT_IMPORT_MAX_CONCURRENT_GLOBAL` | [`projects.import_max_concurrent_global`](/runtime-settings#deploys) | `8` |

@@ -41,6 +41,12 @@ func runAppsProjects(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsProjectsEnvGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "env-set":
 		return runAppsProjectsEnvSet(prog, args[1:], stdout, stderr, lookupEnv)
+	case "services":
+		return runAppsProjectsServices(prog, args[1:], stdout, stderr, lookupEnv)
+	case "deploy":
+		return runAppsProjectsOrdered("deploy")(prog, args[1:], stdout, stderr, lookupEnv)
+	case "rollback":
+		return runAppsProjectsOrdered("rollback")(prog, args[1:], stdout, stderr, lookupEnv)
 	case "topology":
 		return runAppsProjectsTopology(prog, args[1:], stdout, stderr, lookupEnv)
 	case "apps":
@@ -81,6 +87,7 @@ func appsProjectsUsage(prog string) string {
   %[1]s apps projects image-signing get|set|verify <id> [flags]  image signature policy
   %[1]s apps projects env-get <id> [flags]                 show a project's shared env vars
   %[1]s apps projects env-set <id> --var KEY=VALUE [flags]   replace a project's shared env vars
+  %[1]s apps projects services|deploy|rollback <id> [--apply]   service graph, ordered deploy and rollback of a project
   %[1]s apps projects topology <id> [flags]                diagram-ready graph of a project's apps, databases, and volumes
   %[1]s apps projects apps <id> [flags]                    list the apps in a project
   %[1]s apps projects databases <id> [flags]               list the databases in a project

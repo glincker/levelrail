@@ -206,6 +206,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/projects/{id}/databases",
 	"GET /api/v1/projects/{id}/environments",
 	"GET /api/v1/projects/{id}/quota",
+	"GET /api/v1/projects/{id}/services",
 	"GET /api/v1/projects/{id}/topology",
 	"GET /api/v1/search/saved",
 	"GET /api/v1/service-map",
