@@ -17,7 +17,8 @@ import (
 const (
 	digitalOceanWriteBodyLimit = 1 << 16
 
-	digitalOceanPowerOffReason = "powers a droplet off without shutting it down"
+	digitalOceanPowerOffReason = "cuts droplet power without shutting it down"
+	digitalOceanTagsReason     = "removes a tag a firewall uses to protect this droplet"
 	digitalOceanRulesReason    = "removes firewall rules"
 	digitalOceanRecordReason   = "deletes a DNS record"
 
@@ -154,7 +155,7 @@ func (rt *Router) handleDigitalOceanDropletAction(w http.ResponseWriter, r *http
 	if !ok {
 		return
 	}
-	critical := verb == dohub.ActionPowerOff
+	critical := verb == dohub.ActionPowerOff || verb == dohub.ActionPowerCycle
 	if wantsDryRun(r, body.DryRun) {
 		writeJSON(w, http.StatusOK, newDigitalOceanPlan(res, d, map[string]string{"action": verb}, critical, digitalOceanPowerOffReason))
 		return
@@ -231,13 +232,26 @@ func (rt *Router) handleDigitalOceanDropletTags(w http.ResponseWriter, r *http.R
 		return
 	}
 	add, remove := dohub.DiffTags(d.Tags, want)
+	critical, err := digitalOceanTagsGuardFirewall(r.Context(), hub, remove)
+	if err != nil {
+		rt.digitalOceanWriteError(w, "api: digitalocean tags", err)
+		return
+	}
 	if wantsDryRun(r, req.DryRun) {
-		writeJSON(w, http.StatusOK, newDigitalOceanPlan(res, d, map[string]any{"tags": want, "add": add, "remove": remove}, false, ""))
+		writeJSON(w, http.StatusOK, newDigitalOceanPlan(res, d, map[string]any{"tags": want, "add": add, "remove": remove}, critical, digitalOceanTagsReason))
+		return
+	}
+	if !rt.requireHubStepUp(w, r, digitalOceanHubID, critical, digitalOceanTagsReason) {
 		return
 	}
 	err = hub.ApplyDropletTags(r.Context(), res.ID, add, remove)
 	rt.auditDigitalOceanWrite(r, auditDigitalOceanTags, res, err)
 	if err != nil {
+		// Tags apply one call at a time, so answer with what the droplet holds now after a partial failure.
+		if now, gerr := hub.GetDroplet(r.Context(), res.ID); gerr == nil {
+			writeJSON(w, http.StatusBadGateway, map[string]any{"error": "the tag change stopped partway, tags shows what the droplet holds now", "tags": now.Tags})
+			return
+		}
 		rt.digitalOceanWriteError(w, "api: digitalocean tags", err)
 		return
 	}
@@ -432,4 +446,23 @@ func (rt *Router) handleGetDigitalOceanAction(w http.ResponseWriter, r *http.Req
 		return
 	}
 	writeJSON(w, http.StatusOK, act)
+}
+
+// digitalOceanTagsGuardFirewall reports whether removing these tags takes the droplet out of a firewall that targets it by tag.
+func digitalOceanTagsGuardFirewall(ctx context.Context, hub DigitalOceanHubService, remove []string) (bool, error) {
+	if len(remove) == 0 {
+		return false, nil
+	}
+	fws, err := hub.Inventory(ctx, dohub.KindFirewalls, "")
+	if err != nil {
+		return false, err
+	}
+	for _, fw := range fws {
+		for _, t := range fw.Tags {
+			if slices.Contains(remove, t) {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
 }

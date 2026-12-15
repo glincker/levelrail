@@ -224,7 +224,8 @@ func collect[T any](ctx context.Context, c *Client, path string, q url.Values, k
 		}
 		path, q = np, nq
 	}
-	return out, nil
+	// A cut list would show wrong totals, so past the page cap the read fails instead.
+	return nil, &APIError{Status: http.StatusBadGateway, Message: "list is larger than the hub reads"}
 }
 
 func cloneQuery(q url.Values) url.Values {

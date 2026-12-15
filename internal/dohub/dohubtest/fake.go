@@ -16,7 +16,7 @@ import (
 // Fixed objects the fake serves.
 const (
 	DropletID   = "7"
-	FirewallID  = "fw-1"
+	FirewallID  = "bb4b2611-3d72-467b-8602-280330ecd65c"
 	Domain      = "example.test"
 	RecordID    = "3"
 	ActionID    = "42"
@@ -51,7 +51,7 @@ func New(token string) *Fake {
 		token:    token,
 		tags:     []string{"prod"},
 		inbound:  json.RawMessage(`[{"protocol":"tcp","ports":"22","sources":{"addresses":["0.0.0.0/0"]}}]`),
-		outbound: json.RawMessage(`[{"protocol":"tcp","ports":"0","destinations":{"addresses":["0.0.0.0/0"]}}]`),
+		outbound: json.RawMessage(`[{"protocol":"tcp","ports":"0","destinations":{"addresses":["0.0.0.0/0"]}},{"protocol":"icmp","ports":"0","destinations":{"addresses":["0.0.0.0/0"]}}]`),
 		records:  map[string]json.RawMessage{RecordID: json.RawMessage(`{"id":3,"type":"A","name":"www","data":"203.0.113.9","ttl":300}`)},
 		nextRec:  100,
 	}
@@ -134,6 +134,8 @@ func (f *Fake) serve(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, `{"tag":{}}`)
 	case strings.HasPrefix(p, "/v2/tags/") && strings.HasSuffix(p, "/resources"):
 		f.tagResource(w, r.Method, strings.TrimSuffix(strings.TrimPrefix(p, "/v2/tags/"), "/resources"))
+	case p == "/v2/firewalls" && r.Method == http.MethodGet:
+		_, _ = fmt.Fprintf(w, `{"firewalls":[{"id":%q,"name":"edge","status":"succeeded","inbound_rules":[],"outbound_rules":[],"droplet_ids":[],"tags":["prod"]}],"links":{},"meta":{"total":1}}`, FirewallID)
 	case p == "/v2/firewalls/"+FirewallID:
 		f.firewall(w, r.Method, raw)
 	case strings.HasPrefix(p, "/v2/domains/"+Domain+"/records"):

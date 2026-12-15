@@ -53,10 +53,15 @@ func ValidID(id string) bool {
 	return err == nil
 }
 
-// ValidDomain reports whether name is usable as one path segment.
+// ValidDomain reports whether name is a hostname, so it can never be a dot segment that walks to another endpoint.
 func ValidDomain(name string) bool {
-	return name != "" && len(name) <= maxDomainLen && !strings.ContainsAny(name, "/\\ ?#%\t\r\n")
+	return len(name) <= maxDomainLen && domainPattern.MatchString(name)
 }
+
+var (
+	domainPattern   = regexp.MustCompile(`^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$`)
+	firewallPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+)
 
 // ValidTag reports whether tag follows DigitalOcean's naming rule.
 func ValidTag(tag string) bool { return len(tag) <= maxTagLen && tagPattern.MatchString(tag) }
@@ -285,9 +290,15 @@ type Firewall struct {
 	Tags          []string       `json:"tags"`
 }
 
+// ruleSet also clears the "0" ports DigitalOcean returns on icmp rules, so a rule read back validates and diffs like the one sent.
 func ruleSet(rules []FirewallRule) []FirewallRule {
 	if rules == nil {
 		return []FirewallRule{}
+	}
+	for i := range rules {
+		if rules[i].Protocol == "icmp" && rules[i].Ports == "0" {
+			rules[i].Ports = ""
+		}
 	}
 	return rules
 }
@@ -312,7 +323,7 @@ func decodeFirewall(raw []byte) (Firewall, error) {
 
 // GetFirewall reads one firewall with its rules live.
 func (c *Client) GetFirewall(ctx context.Context, id string) (Firewall, error) {
-	if id == "" || strings.ContainsAny(id, "/\\ ?#%") {
+	if !firewallPattern.MatchString(id) {
 		return Firewall{}, ErrInvalidRequest
 	}
 	raw, err := c.get(ctx, "/v2/firewalls/"+url.PathEscape(id), nil)
@@ -360,7 +371,7 @@ func ValidateRules(rules []FirewallRule, inbound bool) error {
 		if takesPort && r.Ports == "" {
 			return badRule(dir, i, "ports is required for "+r.Protocol+" (a number, a range such as 8000-9000, or 0 for all)")
 		}
-		if !takesPort && r.Ports != "" {
+		if !takesPort && r.Ports != "" && r.Ports != "0" {
 			return badRule(dir, i, "ports is only for tcp and udp")
 		}
 		target, other := r.Sources, r.Destinations
@@ -383,7 +394,11 @@ func ValidateRules(rules []FirewallRule, inbound bool) error {
 }
 
 func ruleKey(r FirewallRule) string {
-	return strings.Join([]string{r.Protocol, r.Ports, r.Sources.key(), r.Destinations.key()}, "|")
+	ports := r.Ports
+	if r.Protocol == "icmp" && ports == "0" {
+		ports = ""
+	}
+	return strings.Join([]string{r.Protocol, ports, r.Sources.key(), r.Destinations.key()}, "|")
 }
 
 // DiffRules splits two rule lists into rules only in next (added) and only in current (removed).

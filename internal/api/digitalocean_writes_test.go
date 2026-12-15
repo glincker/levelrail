@@ -27,7 +27,7 @@ func newDigitalOceanWriteRouter(t *testing.T) (*Router, *http.Cookie, *dohubtest
 
 const (
 	doDroplet  = "/api/v1/digitalocean/droplets/7"
-	doFirewall = "/api/v1/digitalocean/firewalls/fw-1/rules"
+	doFirewall = "/api/v1/digitalocean/firewalls/bb4b2611-3d72-467b-8602-280330ecd65c/rules"
 	doRecords  = "/api/v1/digitalocean/domains/example.test/records"
 )
 
@@ -104,6 +104,8 @@ func TestDigitalOceanWritesNeedStepUpAndRoot(t *testing.T) {
 	rt, cookie, f := newDigitalOceanWriteRouter(t)
 	for _, c := range []struct{ method, path, body string }{
 		{http.MethodPost, doDroplet + "/actions/power_off", ""},
+		{http.MethodPost, doDroplet + "/actions/power_cycle", ""},
+		{http.MethodPut, doDroplet + "/tags", `{"tags":[]}`},
 		{http.MethodPut, doFirewall, `{"inbound_rules":[]}`},
 		{http.MethodDelete, doRecords + "/3", ""},
 	} {

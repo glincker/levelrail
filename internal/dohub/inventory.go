@@ -252,6 +252,9 @@ func fetchDomainRecords(ctx context.Context, c *Client, domain string) ([]Item, 
 	if domain == "" {
 		return nil, ErrDomainRequired
 	}
+	if !ValidDomain(domain) {
+		return nil, ErrInvalidRequest
+	}
 	type row struct {
 		ID       int64  `json:"id"`
 		Type     string `json:"type"`
