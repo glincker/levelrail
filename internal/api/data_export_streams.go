@@ -185,7 +185,9 @@ func reconcileQueueMetrics(q reconcile.QueueStats) metrics.ReconcileQueue {
 		OldestWait: q.OldestWait, ShedTotal: q.ShedTotal,
 	}
 	for _, k := range q.Kinds {
-		out.Kinds = append(out.Kinds, metrics.ReconcileKind{Kind: k.Kind, Depth: k.Depth, InFlight: k.InFlight, OldestWait: k.OldestWait})
+		out.Kinds = append(out.Kinds, metrics.ReconcileKind{Kind: k.Kind, Depth: k.Depth, InFlight: k.InFlight, OldestWait: k.OldestWait,
+			Retries: k.Retries, Dropped: k.Dropped, Parked: k.Parked,
+			DurationBounds: reconcile.DurationBounds, DurationCounts: k.DurationCounts, DurationCount: k.DurationCount, DurationSum: k.DurationSum})
 	}
 	return out
 }

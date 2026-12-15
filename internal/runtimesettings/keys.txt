@@ -1207,7 +1207,11 @@ reconcile.kind_cap
 reconcile.lag_warn_seconds
 reconcile.requeue_max
 reconcile.resync_seconds
+reconcile.retry_base_ms
 reconcile.retry_budget
+reconcile.retry_budget_per_minute
+reconcile.retry_cap_ms
+reconcile.retry_max
 reconcile.status_timeout
 reconcile.workers
 registry.dockerhub.limit_warn_percent

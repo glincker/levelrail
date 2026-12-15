@@ -95,6 +95,7 @@ type Engine struct {
 	requeue requeueState
 
 	pressure          pressureState
+	retry             retryLedger
 	requeueMaxSource  func() time.Duration
 	workersSource     func() int
 	kindCapSource     func() int
@@ -401,6 +402,7 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 	result, panicked, err := e.safeReconcile(ctx, c)
 	e.guard.After(c.Name(), err, panicked)
 	e.recordOutcome(c.Name(), err != nil || panicked)
+	e.retry.observe(c.Name(), time.Since(start), err != nil || panicked)
 	defer func() { e.lag.observed(c.Name(), start, true) }()
 	dur := time.Since(start)
 	e.recordController(c.Name(), dur)
@@ -575,6 +577,7 @@ func (e *Engine) Run(ctx context.Context, events <-chan docker.Event, resyncInte
 
 		case <-ticker.C:
 			e.logger.Debug("resync tick")
+			e.retry.unparkAll()
 			resyncInterval = e.refreshResync(ticker, resyncInterval)
 			trigger()
 

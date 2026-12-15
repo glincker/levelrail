@@ -34,6 +34,18 @@ func (e *Engine) scheduleRequeue(name string, base time.Duration) {
 
 	limit := e.requeueLimit()
 	delay := base
+	d, ok, active := e.retry.admit(name, time.Now())
+	if !ok {
+		// Parked until the next full resync instead of hot looping.
+		return
+	}
+	if active {
+		time.AfterFunc(e.jittered(d), func() {
+			e.markControllerDirty(name)
+			e.nudgeOnly()
+		})
+		return
+	}
 	for i := 0; i < n && delay < limit; i++ {
 		delay *= 2
 	}

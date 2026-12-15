@@ -785,6 +785,14 @@ func (s *bootState) serve() error {
 	engine.SetWorkersSource(func() int { return rs.Int(rsCtx, runtimesettings.KeyReconcileWorkers) })
 	engine.SetKindCapSource(func() int { return rs.Int(rsCtx, runtimesettings.KeyReconcileKindCap) })
 	engine.SetRetryBudgetSource(func() int { return rs.Int(rsCtx, runtimesettings.KeyReconcileRetryBudget) })
+	engine.SetRetryPolicySource(func() reconcile.RetryPolicy {
+		return reconcile.RetryPolicy{
+			Max:       rs.Int(rsCtx, runtimesettings.KeyReconcileRetryMax),
+			Base:      time.Duration(rs.Int(rsCtx, runtimesettings.KeyReconcileRetryBaseMS)) * time.Millisecond,
+			Cap:       time.Duration(rs.Int(rsCtx, runtimesettings.KeyReconcileRetryCapMS)) * time.Millisecond,
+			PerMinute: rs.Int(rsCtx, runtimesettings.KeyReconcileRetryBudgetPerMinute),
+		}
+	})
 	engine.SetEventDrivenSource(func() bool { return rs.Bool(rsCtx, runtimesettings.KeyReconcileEventDriven) })
 	engine.SetStatusTimeoutSource(func() time.Duration { return rs.Duration(rsCtx, runtimesettings.KeyReconcileStatusTimeout) })
 	agent.SetCallBoundsSource(func() agent.CallBounds {
