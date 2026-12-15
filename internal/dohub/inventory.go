@@ -99,57 +99,62 @@ func (c *Client) Fetch(ctx context.Context, kind, domain string) ([]Item, error)
 	return nil, fmt.Errorf("dohub: unknown kind %q", kind)
 }
 
-func fetchDroplets(ctx context.Context, c *Client) ([]Item, error) {
-	type row struct {
-		ID     int64   `json:"id"`
-		Name   string  `json:"name"`
-		Status string  `json:"status"`
-		Size   string  `json:"size_slug"`
-		Region slugRef `json:"region"`
-		Image  struct {
-			Slug string `json:"slug"`
-			Name string `json:"name"`
-		} `json:"image"`
-		Networks struct {
-			V4 []struct {
-				IP   string `json:"ip_address"`
-				Type string `json:"type"`
-			} `json:"v4"`
-			V6 []struct {
-				IP string `json:"ip_address"`
-			} `json:"v6"`
-		} `json:"networks"`
-		Tags      []string `json:"tags"`
-		VCPUs     int      `json:"vcpus"`
-		Memory    int      `json:"memory"`
-		Disk      int      `json:"disk"`
-		Volumes   []string `json:"volume_ids"`
-		CreatedAt string   `json:"created_at"`
+type dropletRow struct {
+	ID     int64   `json:"id"`
+	Name   string  `json:"name"`
+	Status string  `json:"status"`
+	Size   string  `json:"size_slug"`
+	Region slugRef `json:"region"`
+	Image  struct {
+		Slug string `json:"slug"`
+		Name string `json:"name"`
+	} `json:"image"`
+	Networks struct {
+		V4 []struct {
+			IP   string `json:"ip_address"`
+			Type string `json:"type"`
+		} `json:"v4"`
+		V6 []struct {
+			IP string `json:"ip_address"`
+		} `json:"v6"`
+	} `json:"networks"`
+	Tags      []string `json:"tags"`
+	VCPUs     int      `json:"vcpus"`
+	Memory    int      `json:"memory"`
+	Disk      int      `json:"disk"`
+	Volumes   []string `json:"volume_ids"`
+	CreatedAt string   `json:"created_at"`
+}
+
+func (r dropletRow) item() Item {
+	it := newItem(KindDroplets, strconv.FormatInt(r.ID, 10), r.Name)
+	it.Status, it.Region, it.Size, it.CreatedAt = r.Status, r.Region.Slug, r.Size, r.CreatedAt
+	if r.Tags != nil {
+		it.Tags = r.Tags
 	}
-	rows, err := collect[row](ctx, c, "/v2/droplets", nil, "droplets")
+	for _, n := range r.Networks.V4 {
+		it.IPs = append(it.IPs, n.IP)
+		if n.Type == "public" {
+			setIf(it.Attrs, "public_ipv4", n.IP)
+		}
+	}
+	for _, n := range r.Networks.V6 {
+		it.IPs = append(it.IPs, n.IP)
+	}
+	it.Attrs["vcpus"], it.Attrs["memory_mb"], it.Attrs["disk_gb"] = itoa(r.VCPUs), itoa(r.Memory), itoa(r.Disk)
+	it.Attrs["volumes"] = itoa(len(r.Volumes))
+	setIf(it.Attrs, "image", firstNonEmpty(r.Image.Slug, r.Image.Name))
+	return it
+}
+
+func fetchDroplets(ctx context.Context, c *Client) ([]Item, error) {
+	rows, err := collect[dropletRow](ctx, c, "/v2/droplets", nil, "droplets")
 	if err != nil {
 		return nil, err
 	}
 	out := make([]Item, 0, len(rows))
 	for _, r := range rows {
-		it := newItem(KindDroplets, strconv.FormatInt(r.ID, 10), r.Name)
-		it.Status, it.Region, it.Size, it.CreatedAt = r.Status, r.Region.Slug, r.Size, r.CreatedAt
-		if r.Tags != nil {
-			it.Tags = r.Tags
-		}
-		for _, n := range r.Networks.V4 {
-			it.IPs = append(it.IPs, n.IP)
-			if n.Type == "public" {
-				setIf(it.Attrs, "public_ipv4", n.IP)
-			}
-		}
-		for _, n := range r.Networks.V6 {
-			it.IPs = append(it.IPs, n.IP)
-		}
-		it.Attrs["vcpus"], it.Attrs["memory_mb"], it.Attrs["disk_gb"] = itoa(r.VCPUs), itoa(r.Memory), itoa(r.Disk)
-		it.Attrs["volumes"] = itoa(len(r.Volumes))
-		setIf(it.Attrs, "image", firstNonEmpty(r.Image.Slug, r.Image.Name))
-		out = append(out, it)
+		out = append(out, r.item())
 	}
 	return out, nil
 }

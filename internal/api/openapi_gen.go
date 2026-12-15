@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3016 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3024 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1823,6 +1823,14 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/digitalocean", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteDigitalOceanHub", Description: "Disconnects DigitalOcean and deletes the stored token."},
 	{Method: "GET", Path: "/api/v1/digitalocean", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetDigitalOceanHub", Description: "Returns the DigitalOcean connection and the last token check, never the token."},
 	{Method: "PUT", Path: "/api/v1/digitalocean", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutDigitalOceanHub", Description: "Validates a DigitalOcean API token, stores it in the secrets manager and records which inventory it can read."},
+	{Method: "GET", Path: "/api/v1/digitalocean/actions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetDigitalOceanAction", Description: "Reads the status of one DigitalOcean action started by a write."},
+	{Method: "POST", Path: "/api/v1/digitalocean/domains/{domain}/records", Ability: "AbilityRoot", Group: "Other", Handler: "handleDigitalOceanRecordCreate", Description: "Adds a DNS record to a domain; dry_run answers the plan."},
+	{Method: "DELETE", Path: "/api/v1/digitalocean/domains/{domain}/records/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDigitalOceanRecordDelete", Description: "Deletes a DNS record of a domain after step-up; dry_run answers the plan."},
+	{Method: "PUT", Path: "/api/v1/digitalocean/domains/{domain}/records/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDigitalOceanRecordUpdate", Description: "Updates a DNS record of a domain; fields left out keep their current value, dry_run answers the plan."},
+	{Method: "POST", Path: "/api/v1/digitalocean/droplets/{id}/actions/{action}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDigitalOceanDropletAction", Description: "Runs power_on, power_cycle, reboot, shutdown or power_off (step-up) on a droplet; dry_run answers the plan and the action id is polled on /actions/{id}."},
+	{Method: "POST", Path: "/api/v1/digitalocean/droplets/{id}/snapshot", Ability: "AbilityRoot", Group: "Other", Handler: "handleDigitalOceanDropletSnapshot", Description: "Starts a snapshot of a droplet named in the body; dry_run answers the plan."},
+	{Method: "PUT", Path: "/api/v1/digitalocean/droplets/{id}/tags", Ability: "AbilityRoot", Group: "Other", Handler: "handleDigitalOceanDropletTags", Description: "Replaces the tags of a droplet; dry_run lists the tags to add and remove."},
+	{Method: "PUT", Path: "/api/v1/digitalocean/firewalls/{id}/rules", Ability: "AbilityRoot", Group: "Other", Handler: "handleDigitalOceanFirewallRules", Description: "Replaces the inbound and outbound rules of a firewall; a change that removes rules needs step-up, dry_run answers the plan."},
 	{Method: "GET", Path: "/api/v1/digitalocean/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleDigitalOceanInventory", Description: "Lists droplets, regions, sizes, domains, domain records (domain), volumes, firewalls, load balancers or Kubernetes clusters (kind, limit, offset), served from a short cache."},
 	{Method: "POST", Path: "/api/v1/digitalocean/recheck", Ability: "AbilityRoot", Group: "Other", Handler: "handleRecheckDigitalOceanHub", Description: "Re-runs the read-only check of the stored DigitalOcean token."},
 	{Method: "GET", Path: "/api/v1/dns/authority", Ability: "AbilityRead", Group: "Other", Handler: "handleDNSAuthority", Description: ""},

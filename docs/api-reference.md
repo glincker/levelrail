@@ -3245,6 +3245,14 @@ Routes that do not fit an existing group.
 | POST | /api/v1/digitalocean/recheck | AbilityRoot | handleRecheckDigitalOceanHub |
 | DELETE | /api/v1/digitalocean | AbilityRoot | handleDeleteDigitalOceanHub |
 | GET | /api/v1/digitalocean/inventory | AbilityRoot | handleDigitalOceanInventory |
+| POST | /api/v1/digitalocean/droplets/{id}/actions/{action} | AbilityRoot | handleDigitalOceanDropletAction |
+| POST | /api/v1/digitalocean/droplets/{id}/snapshot | AbilityRoot | handleDigitalOceanDropletSnapshot |
+| PUT | /api/v1/digitalocean/droplets/{id}/tags | AbilityRoot | handleDigitalOceanDropletTags |
+| PUT | /api/v1/digitalocean/firewalls/{id}/rules | AbilityRoot | handleDigitalOceanFirewallRules |
+| POST | /api/v1/digitalocean/domains/{domain}/records | AbilityRoot | handleDigitalOceanRecordCreate |
+| PUT | /api/v1/digitalocean/domains/{domain}/records/{id} | AbilityRoot | handleDigitalOceanRecordUpdate |
+| DELETE | /api/v1/digitalocean/domains/{domain}/records/{id} | AbilityRoot | handleDigitalOceanRecordDelete |
+| GET | /api/v1/digitalocean/actions/{id} | AbilityRoot | handleGetDigitalOceanAction |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

@@ -28,6 +28,17 @@ type DigitalOceanHubService interface {
 	Recheck(ctx context.Context) (dohub.Status, error)
 	Disconnect(ctx context.Context) error
 	Inventory(ctx context.Context, kind, domain string) ([]dohub.Item, error)
+	DropletAction(ctx context.Context, id, verb string) (dohub.Action, error)
+	SnapshotDroplet(ctx context.Context, id, name string) (dohub.Action, error)
+	GetAction(ctx context.Context, id string) (dohub.Action, error)
+	GetDroplet(ctx context.Context, id string) (dohub.Item, error)
+	ApplyDropletTags(ctx context.Context, id string, add, remove []string) error
+	GetFirewall(ctx context.Context, id string) (dohub.Firewall, error)
+	SetFirewallRules(ctx context.Context, cur dohub.Firewall, inbound, outbound []dohub.FirewallRule) (dohub.Firewall, error)
+	GetRecord(ctx context.Context, domain, id string) (dohub.Record, error)
+	CreateRecord(ctx context.Context, domain string, r dohub.Record) (dohub.Record, error)
+	UpdateRecord(ctx context.Context, domain, id string, r dohub.Record) (dohub.Record, error)
+	DeleteRecord(ctx context.Context, domain, id string) error
 }
 
 type digitalOceanConnectRequest struct {
@@ -190,7 +201,7 @@ func (digitalOceanHubSource) ID() string { return digitalOceanHubID }
 
 func (digitalOceanHubSource) InventoryKinds() []string { return dohub.Kinds() }
 
-// Sync and drift stay unsupported: this wave only reads.
+// Sync and drift stay unsupported: the hub reads inventory and runs operator writes only.
 func (digitalOceanHubSource) Sync(context.Context) error { return hubs.ErrUnsupported }
 
 func (digitalOceanHubSource) Drift(context.Context) (int, error) { return 0, hubs.ErrUnsupported }

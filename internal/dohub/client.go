@@ -2,6 +2,7 @@
 package dohub
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -53,7 +54,7 @@ func (e *APIError) Error() string {
 	return fmt.Sprintf("digitalocean returned %d: %s", e.Status, e.Message)
 }
 
-// Client is a read only client on one token.
+// Client is a client on one token; reads and the hub writes share one request path.
 type Client struct {
 	token string
 	base  string
@@ -82,8 +83,12 @@ func sleepCtx(ctx context.Context, d time.Duration) {
 	}
 }
 
-// get sends one GET and retries a 429 after the wait DigitalOcean names.
 func (c *Client) get(ctx context.Context, path string, q url.Values) ([]byte, error) {
+	return c.send(ctx, http.MethodGet, path, q, nil)
+}
+
+// send retries a 429 after the wait DigitalOcean names; a 429 means nothing was done, so a write may retry.
+func (c *Client) send(ctx context.Context, method, path string, q url.Values, payload []byte) ([]byte, error) {
 	if c == nil || c.token == "" {
 		return nil, ErrNotConnected
 	}
@@ -92,7 +97,7 @@ func (c *Client) get(ctx context.Context, path string, q url.Values) ([]byte, er
 		u += "?" + q.Encode()
 	}
 	for attempt := 0; ; attempt++ {
-		body, wait, err := c.once(ctx, u)
+		body, wait, err := c.once(ctx, method, u, payload)
 		if wait < 0 {
 			return body, err
 		}
@@ -107,10 +112,17 @@ func (c *Client) get(ctx context.Context, path string, q url.Values) ([]byte, er
 }
 
 // once returns a negative wait unless the API answered 429.
-func (c *Client) once(ctx context.Context, u string) ([]byte, time.Duration, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+func (c *Client) once(ctx context.Context, method, u string, payload []byte) ([]byte, time.Duration, error) {
+	var rd io.Reader
+	if payload != nil {
+		rd = bytes.NewReader(payload)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, u, rd)
 	if err != nil {
 		return nil, -1, ErrUnreachable
+	}
+	if payload != nil {
+		req.Header.Set("Content-Type", "application/json")
 	}
 	req.Header.Set("Authorization", "Bearer "+c.token)
 	req.Header.Set("User-Agent", userAgent)
