@@ -305,6 +305,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSecurity(prog, args[1:], stdout, stderr, lookupEnv)
 	case "flags":
 		return runFlags(prog, args[1:], stdout, stderr, lookupEnv)
+	case "sandboxes":
+		return runSandboxes(prog, args[1:], stdout, stderr, lookupEnv)
 	case "tags":
 		return runTags(prog, args[1:], stdout, stderr, lookupEnv)
 	case "dashboards":

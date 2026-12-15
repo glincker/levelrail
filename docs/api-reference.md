@@ -3278,6 +3278,11 @@ Routes that do not fit an existing group.
 | GET | /api/v1/me/preferences/view-mode | Public | handleGetMeViewMode |
 | PUT | /api/v1/me/preferences/view-mode | Public | handlePutMeViewMode |
 | DELETE | /api/v1/me/preferences/view-mode | Public | handleDeleteMeViewMode |
+| POST | /api/v1/sandboxes | AbilityDeploy | handleCreateSandbox |
+| GET | /api/v1/sandboxes | AbilityRead | handleListSandboxes |
+| GET | /api/v1/sandboxes/{id} | AbilityRead | handleGetSandbox |
+| POST | /api/v1/sandboxes/{id}/extend | AbilityDeploy | handleExtendSandbox |
+| DELETE | /api/v1/sandboxes/{id} | AbilityDeploy | handleDeleteSandbox |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

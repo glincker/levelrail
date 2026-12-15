@@ -856,6 +856,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RUNTIME_TMPFS_MAX_BYTES` | [`runtime.tmpfs_max_bytes`](/runtime-settings#deploys) | `1073741824` |
 | `APP_RUNTIME_ULIMIT_BYTES_MAX` | [`runtime.ulimit_bytes_max`](/runtime-settings#deploys) | `1073741824` |
 | `APP_RUNTIME_ULIMIT_COUNT_MAX` | [`runtime.ulimit_count_max`](/runtime-settings#deploys) | `4194304` |
+| `APP_SANDBOXES_DEFAULT_TTL_SECONDS` | [`sandboxes.default_ttl_seconds`](/runtime-settings#deploys) | `28800` |
+| `APP_SANDBOXES_MAX_ACTIVE_PER_USER` | [`sandboxes.max_active_per_user`](/runtime-settings#deploys) | `5` |
+| `APP_SANDBOXES_MAX_ACTIVE_TOTAL` | [`sandboxes.max_active_total`](/runtime-settings#deploys) | `50` |
+| `APP_SANDBOXES_MAX_TTL_SECONDS` | [`sandboxes.max_ttl_seconds`](/runtime-settings#deploys) | `604800` |
+| `APP_SANDBOXES_SWEEP_INTERVAL_SECONDS` | [`sandboxes.sweep_interval_seconds`](/runtime-settings#deploys) | `60` |
 | `SCHEDULE_OVERVIEW_DAYS` | [`schedules.overview_days`](/runtime-settings#deploys) | `7` |
 | `SCHEDULE_OVERVIEW_PER_ITEM` | [`schedules.overview_per_item`](/runtime-settings#deploys) | `25` |
 | `APP_SLEEP_BULK_MAX_TARGETS` | [`sleep.bulk.max_targets`](/runtime-settings#deploys) | `50` |

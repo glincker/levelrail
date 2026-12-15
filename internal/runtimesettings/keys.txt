@@ -1275,6 +1275,11 @@ runtime.tmpfs_max
 runtime.tmpfs_max_bytes
 runtime.ulimit_bytes_max
 runtime.ulimit_count_max
+sandboxes.default_ttl_seconds
+sandboxes.max_active_per_user
+sandboxes.max_active_total
+sandboxes.max_ttl_seconds
+sandboxes.sweep_interval_seconds
 scheduled_tasks.history_keep
 scheduled_tasks.max_output_bytes
 schedules.overview_days

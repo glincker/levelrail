@@ -888,6 +888,7 @@ var DispatchedVerbs = []string{
 	"runtime",
 	"runtimes",
 	"saml",
+	"sandboxes",
 	"save",
 	"save-as-template",
 	"saved",

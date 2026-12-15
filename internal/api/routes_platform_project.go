@@ -140,6 +140,12 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/environments/{id}/defaults", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleDeleteEnvironmentDefaults)))
 	mux.HandleFunc("GET /api/v1/environments/{id}/clone/preview", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleEnvironmentClonePreview)))
 	mux.HandleFunc("POST /api/v1/environments/{id}/clone", rt.requireAbility(AbilityDeploy, rt.requireEnvironmentGrant(AbilityDeploy, rt.handleEnvironmentClone)))
+	// Sandboxes (sandboxes.go): short-lived clones with a git ref, owner-scoped, reaped on expiry.
+	mux.HandleFunc("POST /api/v1/sandboxes", rt.requireAbility(AbilityDeploy, rt.handleCreateSandbox))
+	mux.HandleFunc("GET /api/v1/sandboxes", rt.requireAbility(AbilityRead, rt.handleListSandboxes))
+	mux.HandleFunc("GET /api/v1/sandboxes/{id}", rt.requireAbility(AbilityRead, rt.handleGetSandbox))
+	mux.HandleFunc("POST /api/v1/sandboxes/{id}/extend", rt.requireAbility(AbilityDeploy, rt.handleExtendSandbox))
+	mux.HandleFunc("DELETE /api/v1/sandboxes/{id}", rt.requireAbility(AbilityDeploy, rt.handleDeleteSandbox))
 
 	// Deploy approvals (deploy_approvals.go): the real two-person gate
 	// behind a protected environment's confirm: true, replacing a

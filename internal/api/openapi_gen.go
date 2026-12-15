@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3049 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3054 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2417,6 +2417,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/resources/views", Ability: "AbilityWrite", Group: "Other", Handler: "handleListResourceViews", Description: ""},
 	{Method: "POST", Path: "/api/v1/resources/views", Ability: "AbilityWrite", Group: "Other", Handler: "handleSaveResourceView", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/resources/views/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteResourceView", Description: ""},
+	{Method: "GET", Path: "/api/v1/sandboxes", Ability: "AbilityRead", Group: "Other", Handler: "handleListSandboxes", Description: "Lists the sandboxes the caller owns, or all of them for root."},
+	{Method: "POST", Path: "/api/v1/sandboxes", Ability: "AbilityDeploy", Group: "Other", Handler: "handleCreateSandbox", Description: "Sandboxes (sandboxes.go): short-lived clones with a git ref, owner-scoped, reaped on expiry."},
+	{Method: "DELETE", Path: "/api/v1/sandboxes/{id}", Ability: "AbilityDeploy", Group: "Other", Handler: "handleDeleteSandbox", Description: "Tears down a sandbox and everything it created."},
+	{Method: "GET", Path: "/api/v1/sandboxes/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetSandbox", Description: "Returns one sandbox with its status, URLs and expiry."},
+	{Method: "POST", Path: "/api/v1/sandboxes/{id}/extend", Ability: "AbilityDeploy", Group: "Other", Handler: "handleExtendSandbox", Description: "Adds ttl_seconds to a sandbox expiry, refused when the remaining lifetime would pass sandboxes.max_ttl_seconds."},
 	{Method: "GET", Path: "/api/v1/saved-views", Ability: "AbilityRead", Group: "Other", Handler: "handleListSavedViews", Description: ""},
 	{Method: "POST", Path: "/api/v1/saved-views", Ability: "AbilityWrite", Group: "Other", Handler: "handleSaveView", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/saved-views/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteSavedView", Description: ""},
