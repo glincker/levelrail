@@ -9,6 +9,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dohub"
 	"github.com/glincker/levelrail/internal/dohub/dohubtest"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -21,7 +22,7 @@ func newDigitalOceanWriteRouter(t *testing.T) (*Router, *http.Cookie, *dohubtest
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)
 	mem := hetznerMemSecrets{dohub.SecretService + "/" + dohub.SecretKey: doTestToken}
-	rt.digitalOceanHub = dohub.New(mem).WithBase(f.URL())
+	rt.digitalOceanHub = dohub.New(mem, secrets.ErrValueNotFound).WithBase(f.URL())
 	return rt, cookie, f
 }
 

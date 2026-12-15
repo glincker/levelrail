@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/dohub"
+	"github.com/glincker/levelrail/internal/secrets"
 )
 
 func TestDigitalOceanHubConnectInventoryAndSummary(t *testing.T) {
@@ -36,7 +37,7 @@ func TestDigitalOceanHubConnectInventoryAndSummary(t *testing.T) {
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)
 	mem := hetznerMemSecrets{}
-	rt.digitalOceanHub = dohub.New(mem).WithBase(fake.URL)
+	rt.digitalOceanHub = dohub.New(mem, secrets.ErrValueNotFound).WithBase(fake.URL)
 
 	rec := doPolicy(t, rt, cookie, http.MethodPut, "/api/v1/digitalocean", `{"token":"`+token+`"}`)
 	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), token) || !strings.Contains(rec.Body.String(), `"connected":true`) || !strings.Contains(rec.Body.String(), `"not_readable_kinds":["spaces"]`) {
@@ -98,7 +99,7 @@ func TestDigitalOceanHubRejectsBadTokenAndIsUnconfigured501(t *testing.T) {
 		t.Fatalf("unconfigured %d", rec.Code)
 	}
 	mem := hetznerMemSecrets{}
-	rt.digitalOceanHub = dohub.New(mem).WithBase(fake.URL)
+	rt.digitalOceanHub = dohub.New(mem, secrets.ErrValueNotFound).WithBase(fake.URL)
 	if rec := doPolicy(t, rt, cookie, http.MethodPut, "/api/v1/digitalocean", `{"token":"dop_v1_bad"}`); rec.Code != http.StatusBadRequest || len(mem) != 0 {
 		t.Fatalf("bad token %d stored %v", rec.Code, mem)
 	}

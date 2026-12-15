@@ -1058,6 +1058,8 @@
     "common:shell.nav.help",
     "common:shell.nav.hubs",
     "common:shell.nav.hubs-cloudflare",
+    "common:shell.nav.hubs-digitalocean",
+    "common:shell.nav.hubs-hetzner",
     "common:shell.nav.iam-policies",
     "common:shell.nav.inbox",
     "common:shell.nav.incidents",

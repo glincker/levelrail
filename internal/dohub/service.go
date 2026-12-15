@@ -7,8 +7,6 @@ import (
 	"fmt"
 	"strings"
 	"time"
-
-	"github.com/glincker/levelrail/internal/secrets"
 )
 
 // Secret slots: the token, and the last check kept beside it so no table is needed.
@@ -91,13 +89,17 @@ func helpData() Help { return Help{TokenURL: TokensURL, Scope: "read"} }
 
 // Service connects, rechecks and disconnects the token and serves inventory reads.
 type Service struct {
-	secrets Secrets
-	base    string
-	sleep   func(context.Context, time.Duration)
+	secrets  Secrets
+	notFound error
+	base     string
+	sleep    func(context.Context, time.Duration)
 }
 
-// New returns a Service on the live API.
-func New(sec Secrets) *Service { return &Service{secrets: sec, base: BaseURL} }
+// New returns a Service on the live API. notFound is the store's missing value
+// error, passed in so this package stays off the secrets import graph.
+func New(sec Secrets, notFound error) *Service {
+	return &Service{secrets: sec, notFound: notFound, base: BaseURL}
+}
 
 // WithBase points the service at another API host, for tests.
 func (s *Service) WithBase(base string) *Service { s.base = base; return s }
@@ -214,7 +216,7 @@ func (s *Service) Recheck(ctx context.Context) (Status, error) {
 
 func (s *Service) token(ctx context.Context) (string, error) {
 	tok, err := s.secrets.Resolve(ctx, SecretService, SecretKey)
-	if errors.Is(err, secrets.ErrValueNotFound) || (err == nil && tok == "") {
+	if errors.Is(err, s.notFound) || (err == nil && tok == "") {
 		return "", ErrNotConnected
 	}
 	return tok, err
@@ -240,7 +242,7 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 	}
 	var chk Check
 	raw, err := s.secrets.Resolve(ctx, SecretService, checkKey)
-	if err != nil && !errors.Is(err, secrets.ErrValueNotFound) {
+	if err != nil && !errors.Is(err, s.notFound) {
 		return Status{}, err
 	}
 	if json.Unmarshal([]byte(raw), &chk) != nil {

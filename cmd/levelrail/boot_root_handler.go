@@ -276,7 +276,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		opts = append(opts, api.WithCloudflareDNSSecrets(secretsManager))
 		opts = append(opts, api.WithCloudflareHub(cloudflarehub.New(db, secretsManager, nil)))
 		opts = append(opts, api.WithHetznerHub(hetznerhub.New(secretsManager)))
-		opts = append(opts, api.WithDigitalOceanHub(dohub.New(secretsManager)))
+		opts = append(opts, api.WithDigitalOceanHub(dohub.New(secretsManager, secrets.ErrValueNotFound)))
 		// Route53 DNS-01's access key pair (a second, independent ACME
 		// DNS-01 provider from Cloudflare DNS-01 above) goes through the
 		// same secretsManager, same nil-interface hazard.

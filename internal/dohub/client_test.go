@@ -94,7 +94,7 @@ func TestInspectScopedTokenWithoutAccount(t *testing.T) {
 		}
 	}))
 	defer srv.Close()
-	chk, err := New(memSecrets{}).WithBase(srv.URL).Inspect(context.Background(), testToken)
+	chk, err := New(memSecrets{}, secrets.ErrValueNotFound).WithBase(srv.URL).Inspect(context.Background(), testToken)
 	if err != nil || !chk.Valid || chk.AccountReadable || chk.Status != StatusLimited || chk.Counts[KindDroplets] != 3 {
 		t.Fatalf("check %+v err %v", chk, err)
 	}
@@ -107,7 +107,7 @@ func TestConnectInvalidTokenStoresNothing(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusUnauthorized) }))
 	defer srv.Close()
 	mem := memSecrets{}
-	if _, err := New(mem).WithBase(srv.URL).Connect(context.Background(), testToken); !errors.Is(err, ErrInvalidToken) || len(mem) != 0 {
+	if _, err := New(mem, secrets.ErrValueNotFound).WithBase(srv.URL).Connect(context.Background(), testToken); !errors.Is(err, ErrInvalidToken) || len(mem) != 0 {
 		t.Fatalf("err %v stored %v", err, mem)
 	}
 }
