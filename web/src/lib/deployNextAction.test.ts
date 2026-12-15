@@ -64,6 +64,26 @@ describe('recommendNextAction', () => {
       'retry',
     ],
     ['unknown cutover', { stageKey: 'cutover', hasLastGood: false }, 'retry'],
+    [
+      'known cause, nothing to roll back to',
+      {
+        stageKey: 'rollout',
+        causeId: 'health-check-timeout',
+        hasLastGood: false,
+        hasFix: true,
+      },
+      'fix',
+    ],
+    [
+      'known cause with good still rolls back',
+      {
+        stageKey: 'health-check',
+        causeId: 'health-check-timeout',
+        hasLastGood: true,
+        hasFix: true,
+      },
+      'rollback',
+    ],
   ]
   it.each(cases)('%s', (_n, input, want) => {
     expect(recommendNextAction(input)).toBe(want)

@@ -94,6 +94,10 @@
     "retry": {
       "why": "A causa ainda não está clara. Tente o deploy de novo e leia os logs.",
       "action": "Tentar deploy de novo"
+    },
+    "fix": {
+      "why": "Aplique a correção provável acima e tente o deploy de novo.",
+      "action": "Tentar deploy de novo"
     }
   }
 }

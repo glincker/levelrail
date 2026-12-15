@@ -1,13 +1,15 @@
 import { recommendDeployAction } from './deployRecommendedAction'
 import type { DeployStage } from './deployStages'
 
-export type NextActionKind = 'logs' | 'rollback' | 'registry' | 'retry'
+export type NextActionKind = 'logs' | 'rollback' | 'registry' | 'fix' | 'retry'
 
 export interface NextActionInput {
   stageKey: DeployStage['key']
   // Server failure code, or the client log-rule id when the server gave none.
   causeId?: string
   hasLastGood: boolean
+  // The page already shows a likely cause and fix for this failure.
+  hasFix?: boolean
 }
 
 const REGISTRY_CODES = new Set([
@@ -37,7 +39,7 @@ export function recommendNextAction(input: NextActionInput): NextActionKind {
   if (shared === 'buildLog') return 'logs'
   if (shared === 'rollback') return 'rollback'
   if (runtime && input.hasLastGood && !isServerCode(id)) return 'rollback'
-  return 'retry'
+  return input.hasFix ? 'fix' : 'retry'
 }
 
 function isServerCode(id: string): boolean {

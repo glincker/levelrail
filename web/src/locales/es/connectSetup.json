@@ -94,6 +94,10 @@
     "retry": {
       "why": "La causa aún no está clara. Reintenta el despliegue y lee los registros.",
       "action": "Reintentar despliegue"
+    },
+    "fix": {
+      "why": "Aplica la corrección probable de arriba y reintenta el despliegue.",
+      "action": "Reintentar despliegue"
     }
   }
 }

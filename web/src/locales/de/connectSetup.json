@@ -94,6 +94,10 @@
     "retry": {
       "why": "Die Ursache ist noch unklar. Deploy wiederholen und dann die Logs lesen.",
       "action": "Deploy wiederholen"
+    },
+    "fix": {
+      "why": "Den wahrscheinlichen Fix oben anwenden und dann den Deploy wiederholen.",
+      "action": "Deploy wiederholen"
     }
   }
 }

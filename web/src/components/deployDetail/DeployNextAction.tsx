@@ -48,7 +48,7 @@ export function DeployNextAction({
         </p>
         <p className="text-sm text-foreground">{t(`deployNext.${kind}.why`)}</p>
       </div>
-      {kind === 'retry' ? (
+      {kind === 'retry' || kind === 'fix' ? (
         retryControl
       ) : kind === 'registry' ? (
         <Button size="sm" render={<Link to="/settings/registry-credentials" />}>

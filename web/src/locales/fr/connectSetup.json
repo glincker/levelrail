@@ -94,6 +94,10 @@
     "retry": {
       "why": "La cause n'est pas encore claire. Relancez le déploiement puis lisez les journaux.",
       "action": "Relancer le déploiement"
+    },
+    "fix": {
+      "why": "Appliquez la correction probable ci-dessus, puis relancez le déploiement.",
+      "action": "Relancer le déploiement"
     }
   }
 }

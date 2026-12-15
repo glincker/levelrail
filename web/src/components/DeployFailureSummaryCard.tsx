@@ -83,6 +83,7 @@ export function DeployFailureSummaryCard({
     stageKey: summary.stageKey,
     causeId: summary.cause?.id,
     hasLastGood: Boolean(lastGood),
+    hasFix: Boolean(summary.cause) || Boolean(summary.fixes?.length),
   })
   const long = summary.message.length > MESSAGE_PREVIEW_CHARS
   const shown =
@@ -246,7 +247,7 @@ export function DeployFailureSummaryCard({
               View full logs
             </Button>
           )}
-          {next === 'retry' ? null : retrySplit}
+          {next === 'retry' || next === 'fix' ? null : retrySplit}
           {lastGood && next !== 'rollback' ? (
             <Button
               type="button"
