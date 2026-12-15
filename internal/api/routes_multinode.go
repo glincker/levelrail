@@ -42,6 +42,7 @@ func (rt *Router) registerMultiNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/nodes/{id}/reservations/{purpose}", rt.requireAbility(AbilityRoot, rt.handleClearNodeReservation))
 	mux.HandleFunc("GET /api/v1/nodes/{id}/failure", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleGetNodeFailure))
 	mux.HandleFunc("PUT /api/v1/nodes/{id}/failure-policy", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleSetNodeFailurePolicy))
+	mux.HandleFunc("GET /api/v1/nodes/{id}/failure/timeline", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodeFailureTimeline))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/failure/lost", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleMarkNodeLost))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/failure/resolve", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleResolveNodeFailure))
 	mux.HandleFunc("GET /api/v1/mesh/connectivity", rt.requireAbility(AbilityRoot, rt.handleMeshConnectivity))

@@ -715,6 +715,22 @@
     "lostDescription": "无状态应用现在会迁移到健康的节点。任何带有节点本地数据的内容会保持原位，直到你做出决定。如果节点恢复，过期的副本会被停止。",
     "planMove": "{{name}} 将迁移到 {{node}}",
     "planDecide": "{{name}} 等待你的决定",
+    "timeline": {
+      "title": "时间线",
+      "empty": "此节点尚未发生任何事件。",
+      "loadFailed": "无法加载时间线。",
+      "step": {
+        "unreachable": "节点停止响应",
+        "recovering": "节点已恢复，正在等待确认",
+        "resolved": "节点已恢复，故障已解除",
+        "lost": "节点已标记为丢失",
+        "move": "{{name}} 已迁移到 {{target}}",
+        "fail": "无法迁移 {{name}}",
+        "fence": "已停止 {{name}} 的过期副本",
+        "wait": "正在等待节点返回以处理 {{name}}",
+        "restore": "{{name}} 已放置到 {{target}} 以便恢复"
+      }
+    },
     "lostDone": "节点已标记为丢失",
     "saving": "保存中",
     "mode": "当节点不可达时",

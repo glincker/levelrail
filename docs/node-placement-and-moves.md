@@ -167,15 +167,16 @@ An opt-in, deterministic policy decides what happens once a node has sent no hea
 - Stateless apps (no volumes) are placed on a healthy node by the normal scheduler.
 - Apps with node-local volumes and all databases are never moved automatically, because that would lose or split their data. They show as **needs your decision** with three choices: **Wait**, **Restore on another node** (places it on a healthy node, then restore its data from a backup there) or **Mark node lost**, which also moves the stateless apps now.
 - A node that drops again while recovering does not cause new moves. When it returns, stale copies of anything moved are stopped first, and the node is made schedulable again after a hold period.
-- Every automatic action is written to the audit log.
+- Every automatic action is written to the audit log. The node page and `nodes failure-timeline <id>` read those rows back as a timeline, newest first: phase changes (unreachable, recovering, lost, resolved) and each move, fence, wait or failure.
 
 ```bash
 levelrail-cli nodes failure-policy set <id> --mode auto --grace 300
 levelrail-cli nodes lost <id> --dry-run
+levelrail-cli nodes failure-timeline <id> --limit 20
 levelrail-cli nodes failure-resolve <id> app <name> --wait
 ```
 
-Defaults come from `APP_NODE_FAILURE_MODE`, `APP_NODE_FAILURE_GRACE` (5m), `APP_NODE_FAILURE_GRACE_WINDOWS` (30m, the default for Windows nodes, which are often desktops that sleep), `APP_NODE_FAILURE_RECOVERY_HOLD` (2m) and `APP_NODE_FAILURE_INTERVAL` (15s). The node page has a **Failure handling** card with the same settings, and unresolved nodes appear on the attention list. Each app lives on one node today, so there is no "other replicas keep serving" case yet. This has been tested with fakes, not on real hosts.
+Defaults come from `APP_NODE_FAILURE_MODE`, `APP_NODE_FAILURE_GRACE` (5m), `APP_NODE_FAILURE_GRACE_WINDOWS` (30m, the default for Windows nodes, which are often desktops that sleep), `APP_NODE_FAILURE_RECOVERY_HOLD` (2m) and `APP_NODE_FAILURE_INTERVAL` (15s). The timeline returns 50 steps by default (`APP_NODE_FAILURE_TIMELINE_LIMIT`) and never more than `APP_NODE_FAILURE_TIMELINE_MAX_LIMIT` (200). The node page has a **Failure handling** card with the same settings, and unresolved nodes appear on the attention list. Each app lives on one node today, so there is no "other replicas keep serving" case yet. This has been tested with fakes, not on real hosts.
 
 ### The spread scheduler
 

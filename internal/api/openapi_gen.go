@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3032 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3033 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1338,6 +1338,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/nodes/{id}/failure-policy", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSetNodeFailurePolicy", Description: ""},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/failure/lost", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleMarkNodeLost", Description: ""},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/failure/resolve", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleResolveNodeFailure", Description: ""},
+	{Method: "GET", Path: "/api/v1/nodes/{id}/failure/timeline", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleNodeFailureTimeline", Description: "Lists what happened to a failing node over time, newest step first."},
 	{Method: "PUT", Path: "/api/v1/nodes/{id}/guardrails", Ability: "AbilityRoot", Group: "Nodes", Handler: "handlePutNodeGuardrails", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/health", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeHealth", Description: "Health, cordon, drain, same AbilityRoot boundary as every other node route above."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/labels", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeLabels", Description: ""},

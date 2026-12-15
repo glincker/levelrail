@@ -731,6 +731,22 @@
     "lostDescription": "Os apps sem estado passam agora para nodes saudáveis. Tudo o que tem dados locais ao node permanece onde está até você decidir. Se o node voltar, as cópias desatualizadas são paradas.",
     "planMove": "{{name}} vai para {{node}}",
     "planDecide": "{{name}} aguarda a sua decisão",
+    "timeline": {
+      "title": "Linha do tempo",
+      "empty": "Nada aconteceu com este nó ainda.",
+      "loadFailed": "Não foi possível carregar a linha do tempo.",
+      "step": {
+        "unreachable": "O nó parou de responder",
+        "recovering": "O nó voltou, aguardando antes de encerrar",
+        "resolved": "Nó recuperado, falha encerrada",
+        "lost": "Nó marcado como perdido",
+        "move": "{{name}} movido para {{target}}",
+        "fail": "Não foi possível mover {{name}}",
+        "fence": "Cópia obsoleta de {{name}} parada",
+        "wait": "Aguardando a volta do nó para {{name}}",
+        "restore": "{{name}} colocado em {{target}} para restauração"
+      }
+    },
     "lostDone": "Node marcado como perdido",
     "saving": "Salvando",
     "mode": "Quando o node estiver inacessível",

@@ -1719,6 +1719,8 @@ export function createResources(op: Bind) {
       nodeDoctor: op("handleNodeDoctor"),
       /** Node Domains Requires `root`. GET /api/v1/nodes/domains */
       nodeDomains: op("handleNodeDomains"),
+      /** Lists what happened to a failing node over time, newest step first. Requires `root`. GET /api/v1/nodes/{id}/failure/timeline */
+      nodeFailureTimeline: op("handleNodeFailureTimeline"),
       /** Node Patch Apply Requires `root`. POST /api/v1/nodes/{id}/patch/apply */
       nodePatchApply: op("handleNodePatchApply"),
       /** Node Patch Preview Requires `root`. POST /api/v1/nodes/{id}/patch/preview */

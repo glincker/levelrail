@@ -2070,6 +2070,7 @@ var Operations = map[string]Operation{
 	"handleNodeCleanup":                        {Method: "POST", Path: "/api/v1/nodes/{id}/cleanup", HasBody: true, Stream: false},
 	"handleNodeDoctor":                         {Method: "GET", Path: "/api/v1/nodes/{id}/doctor", HasBody: false, Stream: false},
 	"handleNodeDomains":                        {Method: "GET", Path: "/api/v1/nodes/domains", HasBody: false, Stream: false},
+	"handleNodeFailureTimeline":                {Method: "GET", Path: "/api/v1/nodes/{id}/failure/timeline", HasBody: false, Stream: false},
 	"handleNodePatchApply":                     {Method: "POST", Path: "/api/v1/nodes/{id}/patch/apply", HasBody: true, Stream: false},
 	"handleNodePatchPreview":                   {Method: "POST", Path: "/api/v1/nodes/{id}/patch/preview", HasBody: true, Stream: false},
 	"handleNodeScaleInPreview":                 {Method: "GET", Path: "/api/v1/nodes/scale-in/preview", HasBody: false, Stream: false},

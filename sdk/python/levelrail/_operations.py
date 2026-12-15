@@ -2078,6 +2078,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleNodeCleanup": Operation("POST", "/api/v1/nodes/{id}/cleanup", True, False),
     "handleNodeDoctor": Operation("GET", "/api/v1/nodes/{id}/doctor", False, False),
     "handleNodeDomains": Operation("GET", "/api/v1/nodes/domains", False, False),
+    "handleNodeFailureTimeline": Operation("GET", "/api/v1/nodes/{id}/failure/timeline", False, False),
     "handleNodePatchApply": Operation("POST", "/api/v1/nodes/{id}/patch/apply", True, False),
     "handleNodePatchPreview": Operation("POST", "/api/v1/nodes/{id}/patch/preview", True, False),
     "handleNodeScaleInPreview": Operation("GET", "/api/v1/nodes/scale-in/preview", False, False),

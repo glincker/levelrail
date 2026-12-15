@@ -41,6 +41,7 @@ Usage:
   levelrail-cli nodes thresholds get|set <id> [--cpu N] [--memory N]       per-node CPU, memory and disk alert percents
   levelrail-cli nodes lost <id> [--dry-run] [--yes]                          declare a node lost, showing the plan first
   levelrail-cli nodes failure-resolve <id> <kind> <name> --wait|--restore    decide for an app or database with node-local data
+  levelrail-cli nodes failure-timeline <id> [--limit N]                      what happened to a failing node, newest first
   levelrail-cli nodes allocations [flags]                                requested versus allocatable CPU, memory and disk per node
   levelrail-cli nodes connectivity [flags]                                   WireGuard health of every node pair
   levelrail-cli nodes build-trust <node> <server|managed|personal>           set a node's builder tier

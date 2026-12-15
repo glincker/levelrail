@@ -723,6 +723,22 @@
     "lostDescription": "Stateless apps move to healthy nodes now. Anything with node-local data stays put until you decide. If the node returns, stale copies are stopped.",
     "planMove": "{{name}} moves to {{node}}",
     "planDecide": "{{name}} waits for your decision",
+    "timeline": {
+      "title": "Timeline",
+      "empty": "Nothing has happened to this node yet.",
+      "loadFailed": "Could not load the timeline.",
+      "step": {
+        "unreachable": "Node stopped answering",
+        "recovering": "Node is back, holding before it is cleared",
+        "resolved": "Node recovered, failure cleared",
+        "lost": "Node marked lost",
+        "move": "{{name}} moved to {{target}}",
+        "fail": "{{name}} could not be moved",
+        "fence": "Stale copy of {{name}} stopped",
+        "wait": "Waiting for the node to return for {{name}}",
+        "restore": "{{name}} placed on {{target}} for restore"
+      }
+    },
     "lostDone": "Node marked lost",
     "saving": "Saving",
     "mode": "When the node is unreachable",

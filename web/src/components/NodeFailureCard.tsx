@@ -27,6 +27,7 @@ import {
   useResolveNodeFailure,
   useSetNodeFailurePolicy,
 } from '../queries/nodeFailure'
+import { NodeFailureTimeline } from './NodeFailureTimeline'
 import type { NodeFailureAction, NodeFailureStatus } from '../types/nodeFailure'
 
 const MODES = ['off', 'notify', 'auto'] as const
@@ -281,6 +282,7 @@ export function NodeFailureCard({ nodeId }: { nodeId: string }) {
                 {t('failure.markLost')}
               </Button>
             ) : null}
+            <NodeFailureTimeline nodeId={nodeId} />
             <PolicyForm
               key={`${status.policy.mode}-${status.policy.grace_seconds}`}
               nodeId={nodeId}

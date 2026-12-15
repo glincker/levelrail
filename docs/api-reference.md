@@ -1452,6 +1452,7 @@ Endpoints for:
 | GET | /api/v1/nodes/{id}/maintenance | AbilityRead | handleListNodeMaintenance |
 | POST | /api/v1/nodes/{id}/maintenance | AbilityRoot | handleCreateNodeMaintenance |
 | DELETE | /api/v1/nodes/{id}/maintenance/{window} | AbilityRoot | handleDeleteNodeMaintenance |
+| GET | /api/v1/nodes/{id}/failure/timeline | AbilityRoot | handleNodeFailureTimeline |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 

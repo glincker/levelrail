@@ -2154,6 +2154,7 @@ export const operations = {
   handleSetNodeFailurePolicy: ["PUT","/api/v1/nodes/{id}/failure-policy",1,0],
   handleMarkNodeLost: ["POST","/api/v1/nodes/{id}/failure/lost",1,0],
   handleResolveNodeFailure: ["POST","/api/v1/nodes/{id}/failure/resolve",1,0],
+  handleNodeFailureTimeline: ["GET","/api/v1/nodes/{id}/failure/timeline",0,0],
   handlePutNodeGuardrails: ["PUT","/api/v1/nodes/{id}/guardrails",1,0],
   handleGetNodeHealth: ["GET","/api/v1/nodes/{id}/health",0,0],
   handleGetNodeLabels: ["GET","/api/v1/nodes/{id}/labels",0,0],
