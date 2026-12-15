@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"path/filepath"
+	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/ingress"
@@ -33,6 +34,33 @@ type staticDeploysResponse struct {
 	Deploys []staticDeployEntry `json:"deploys"`
 }
 
+// staticDeployPager is the optional bounded read; stores without it fall back to the full load.
+type staticDeployPager interface {
+	ListDeployAttemptsWindow(ctx context.Context, serviceName string, limit, offset int) ([]store.DeployAttempt, int, error)
+	ListStaticRetentionCandidates(ctx context.Context, serviceName string, after *store.DeployAttemptKey, limit int) ([]store.DeployAttempt, error)
+}
+
+// retainedFromPages reads retention candidates a batch at a time until KeepDeploys are retained
+// or the candidates run out, so the result equals RetainedDeploys over the full history.
+func retainedFromPages(ctx context.Context, pg staticDeployPager, name, svcDir string) ([]staticroutes.RetainedDeploy, error) {
+	keep := staticroutes.KeepDeploys()
+	var cands []store.DeployAttempt
+	var after *store.DeployAttemptKey
+	for {
+		batch, err := pg.ListStaticRetentionCandidates(ctx, name, after, keep)
+		if err != nil {
+			return nil, err
+		}
+		cands = append(cands, batch...)
+		got := staticroutes.RetainedDeploys(cands, svcDir)
+		if len(got) >= keep || len(batch) < keep {
+			return got, nil
+		}
+		k := store.KeyOf(batch[len(batch)-1])
+		after = &k
+	}
+}
+
 // handleListStaticSiteDeploys handles GET /api/v1/static-sites/{name}/deploys.
 func (rt *Router) handleListStaticSiteDeploys(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
@@ -51,22 +79,38 @@ func (rt *Router) handleListStaticSiteDeploys(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusNotFound, "static site not found")
 		return
 	}
-	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	svcDir := filepath.Dir(filepath.Clean(site.RootDir))
+	var page []store.DeployAttempt
+	var retainedList []staticroutes.RetainedDeploy
+	if pg, ok := rt.deployAttempts.(staticDeployPager); ok {
+		limit, offset := pageWindow(r, ctxListMaxLimit(ctx))
+		var total int
+		if page, total, err = pg.ListDeployAttemptsWindow(ctx, name, limit, offset); err == nil {
+			w.Header().Set("X-Total-Count", strconv.Itoa(total))
+			if filepath.Base(svcDir) == name {
+				retainedList, err = retainedFromPages(ctx, pg, name, svcDir)
+			}
+		}
+	} else {
+		var attempts []store.DeployAttempt
+		if attempts, err = rt.deployAttempts.ListDeployAttempts(ctx, name); err == nil {
+			if filepath.Base(svcDir) == name {
+				retainedList = staticroutes.RetainedDeploys(attempts, svcDir)
+			}
+			page = pageQueryDefault(w, r, attempts, ctxListMaxLimit(ctx))
+		}
+	}
 	if err != nil {
 		rt.internalError(w, "api: list static deploys: attempts", err, slog.String("name", name))
 		return
 	}
-	svcDir := filepath.Dir(filepath.Clean(site.RootDir))
 	retained := map[string]string{}
-	if filepath.Base(svcDir) == name {
-		for _, d := range staticroutes.RetainedDeploys(attempts, svcDir) {
-			retained[d.Attempt.ID] = d.Dir
-		}
+	for _, d := range retainedList {
+		retained[d.Attempt.ID] = d.Dir
 	}
 	fallback, _ := rt.autoHost(ctx, name)
 	out := staticDeploysResponse{Deploys: []staticDeployEntry{}}
-	// Retention above needs every attempt; only the response is paged.
-	for _, a := range pageQueryDefault(w, r, attempts, ctxListMaxLimit(ctx)) {
+	for _, a := range page {
 		e := staticDeployEntry{
 			ID: a.ID, Status: a.Status, Source: a.Source, CommitSHA: a.CommitSHA,
 			StartedAt: a.StartedAt.UTC().Format(time.RFC3339),

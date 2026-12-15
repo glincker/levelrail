@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -108,6 +110,44 @@ func TestStaticSiteDeploysPageToEnd(t *testing.T) {
 	total, pages := walkPages(t, rt.handleListStaticSiteDeploys, "/api/v1/static-sites/web/deploys", map[string]string{"name": "web"}, 2)
 	if total != "5" || len(pages) != 3 {
 		t.Fatalf("total %q pages %d, want 5 and 3", total, len(pages))
+	}
+}
+
+// Retention reads candidates apart from the page, so retained deploys on later pages keep Live and Promotable.
+func TestStaticSiteDeploysRetainedOnLaterPages(t *testing.T) {
+	rt, db, _ := newSafetyRouter(t, inspectResolver{})
+	rt.staticRootDir = t.TempDir()
+	t.Setenv("APP_PAGES_KEEP_DEPLOYS", "3")
+	ctx := context.Background()
+	svcDir := filepath.Join(t.TempDir(), "web")
+	// Only the three oldest deploys still have files, so the candidate loop needs a second batch.
+	for i := range 3 {
+		if err := os.MkdirAll(filepath.Join(svcDir, fmt.Sprintf("sha%d", i)), 0o750); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.SaveStaticSite(ctx, store.StaticSite{Name: "web", Domains: []string{"web.example.com"}, RootDir: filepath.Join(svcDir, "sha0")}); err != nil {
+		t.Fatal(err)
+	}
+	base := time.Now().Add(-time.Hour)
+	for i := range 6 {
+		id := fmt.Sprintf("dep_%d", i)
+		if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{ID: id, ServiceName: "web", Image: "web:v1", CommitSHA: fmt.Sprintf("sha%d", i), Status: store.DeployAttemptStatusSucceeded, StartedAt: base.Add(time.Duration(i) * time.Minute)}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SetDeployAttemptDigest(ctx, id, "sha256:"+strings.Repeat(string(rune('a'+i)), 64), store.DigestReasonStaticTree); err != nil {
+			t.Fatal(err)
+		}
+	}
+	total, pages := walkPages(t, rt.handleListStaticSiteDeploys, "/api/v1/static-sites/web/deploys", map[string]string{"name": "web"}, 2)
+	if total != "6" || len(pages) != 3 {
+		t.Fatalf("total %q pages %d, want 6 and 3", total, len(pages))
+	}
+	if strings.Contains(pages[0], `"promotable":true`) || !strings.Contains(pages[1], `"id":"dep_2"`) || !strings.Contains(pages[1], `"promotable":true`) {
+		t.Fatalf("retained deploy on page 2 lost promotable: %v", pages)
+	}
+	if !strings.Contains(pages[2], `"live":true`) || !strings.Contains(pages[2], `"promotable":true`) {
+		t.Fatalf("page 3 want one live and one promotable deploy: %s", pages[2])
 	}
 }
 
