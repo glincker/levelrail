@@ -1,0 +1,3 @@
+-----> Scaling for blog
+web: 2
+worker: 1

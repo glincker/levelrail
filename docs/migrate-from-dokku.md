@@ -69,6 +69,16 @@ levelrail-cli import apps --from docker-ssh --ssh root@dokku.example.com --ssh-k
 ```
 You see "Staged (stopped and not routed)" and a session id. Use `--plan` instead of `--apply` to look first.
 
+### Read the Dokku config over SSH (optional)
+The `dokku-ssh` source runs read-only `dokku` subcommands on the host (`config:export`, `domains:report`, `ports:report`, `storage:report`, `ps:scale`, `builder:report`, `git:report`, `letsencrypt:report` and the datastore `:list` and `:links`) with the same login and host key pinning. It adds domains, ports, storage, scale, env key names and a linked database note to the plan. The SSH user must be allowed to run `dokku`.
+```bash
+levelrail-cli import apps --from dokku-ssh --ssh dokku@dokku.example.com --ssh-key ~/.ssh/old_key \
+  --fingerprint SHA256:... --plan
+levelrail-cli import apps --from dokku-ssh --ssh dokku@dokku.example.com --ssh-key ~/.ssh/old_key \
+  --fingerprint SHA256:... --app-name blog --apply
+```
+Use `--plan` first: it lists env variable names, never values. `--app-name` limits the read to one app. Apply stages the apps through the same plan as `docker-ssh`. Database contents do not move with it, see step 5. Cap one command's output with `APP_IMPORT_DOKKU_MAX_OUTPUT_BYTES` and its time with `APP_MIGRATE_SSH_TIMEOUT`.
+
 ### 3. Move images and volumes
 ```bash
 levelrail-cli import apps --session SESSION_ID --transfer-images
@@ -141,6 +151,17 @@ dokku git:report APP
 dokku postgres:links DB   # or redis:links DB, optional
 ```
 Echo each command line with a leading `$ ` so the output is matched to its app. Anything that cannot move, such as Let's Encrypt certificates or nginx settings, shows up as a note with a manual step.
+
+**Reading the host directly.** The Dokku source runs the read-only commands above for you over an SSH session: `apps:list`, then `config:export`, `domains:report`, `ports:report`, `storage:report`, `ps:scale`, `builder:report`, `git:report` and `letsencrypt:report` per app, plus `<engine>:list` and `<engine>:links` for postgres, mysql, mariadb, mongo and redis services. App and service names are checked against Dokku's own name rules and passed as separate arguments, never through a shell string. Nothing is changed on the host.
+
+| Dokku setting | In the dry run plan |
+| --- | --- |
+| Config variables | Keys are listed without values; secrets go to the secret store and stay redacted |
+| Domains (without the default suffix), ports, storage mounts, web scale | Mapped to the app |
+| Other process types such as `worker` | A note to create a separate app |
+| Linked postgres, redis and similar services | A managed database entry and a note that the data stays on the Dokku host until you dump and restore it |
+| Let's Encrypt state | A note; certificates are issued again once DNS points here |
+| A command that fails or is not installed | A gap note naming the command |
 
 **Where did my Dokku commands go?** See the [command map](/migration-reference-docker#dokku-command-map).
 

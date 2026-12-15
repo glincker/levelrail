@@ -130,6 +130,9 @@ func (rt *Router) openImportSource(w http.ResponseWriter, req platformImportRequ
 	if platform == platformimport.DockerSSH {
 		return rt.openDockerSSHSource(w, req)
 	}
+	if platform == platformimport.DokkuSSH {
+		return rt.openDokkuSSHSource(w, req)
+	}
 	if platform == platformimport.Docker || platform == platformimport.Compose || platform == platformimport.Dokku {
 		return openFileImportSource(w, platform, req)
 	}

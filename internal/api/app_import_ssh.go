@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dockerssh"
+	"github.com/glincker/levelrail/internal/dokkussh"
 	"github.com/glincker/levelrail/internal/imagemove"
 	"github.com/glincker/levelrail/internal/platformimport"
 	"github.com/glincker/levelrail/internal/sshprovision"
@@ -94,7 +95,7 @@ func (r *platformImportRequest) wipeSecrets() { r.SSH.wipe() }
 // normalizeSSH validates a docker-ssh request and derives its source URL so
 // the session is identified by the SSH target, never by a credential.
 func (r *platformImportRequest) normalizeSSH() error {
-	if r.Platform != string(platformimport.DockerSSH) {
+	if r.Platform != string(platformimport.DockerSSH) && r.Platform != string(platformimport.DokkuSSH) {
 		return nil
 	}
 	t, err := r.SSH.target()
@@ -138,6 +139,49 @@ func (rt *Router) openDockerSSHSource(w http.ResponseWriter, req platformImportR
 		rt.logger.Warn("api: docker-ssh import: host key verification disabled for this session", slog.String("host", cfg.Host))
 	}
 	return platformimport.DockerSSHSource{Reader: rt.appImportLive.inspectReaderFor(cfg)}, true
+}
+
+const (
+	envDokkuMaxOutput     = "APP_IMPORT_DOKKU_MAX_OUTPUT_BYTES"
+	defaultDokkuMaxOutput = 16 << 20
+)
+
+// openDokkuSSHSource builds the read-only source for a dokku-ssh request:
+// the same login, host key pinning and address policy as docker-ssh.
+func (rt *Router) openDokkuSSHSource(w http.ResponseWriter, req platformImportRequest) (platformimport.Source, bool) {
+	policy, err := platformImportPolicy(req)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return nil, false
+	}
+	cfg, err := req.SSH.config(policy)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return nil, false
+	}
+	if cfg.Fingerprint == "" && !cfg.InsecureHostKey {
+		writeError(w, http.StatusBadRequest, "host_key_fingerprint is required: read the server's fingerprint first and confirm it (or set insecure_host_key)")
+		return nil, false
+	}
+	if cfg.InsecureHostKey {
+		rt.logger.Warn("api: dokku-ssh import: host key verification disabled for this session", slog.String("host", cfg.Host))
+	}
+	src := platformimport.DokkuSSHSource{Runner: rt.appImportLive.dokkuRunnerFor(cfg)}
+	if name := strings.TrimSpace(req.AppName); name != "" {
+		src.Apps = []string{name}
+	}
+	return src, true
+}
+
+func (s *appImportState) dokkuRunnerFor(cfg dockerssh.Config) platformimport.DokkuRunner {
+	s.mu.Lock()
+	f := s.newDokkuRunner
+	s.mu.Unlock()
+	if f != nil {
+		return f(cfg)
+	}
+	return &dokkussh.Runner{Cfg: cfg, CommandTimeout: envDuration(envSSHTimeout, defaultSSHTimeout),
+		MaxOutput: int64(envInt(envDokkuMaxOutput, defaultDokkuMaxOutput))}
 }
 
 type sshProbeRequest struct {

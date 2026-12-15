@@ -1,0 +1,2 @@
+=====> blog storage information
+       Storage run mounts:            -v /var/lib/dokku/data/storage/blog:/app/uploads

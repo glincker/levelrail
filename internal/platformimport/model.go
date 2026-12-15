@@ -24,6 +24,8 @@ const (
 	Docker Platform = "docker"
 	// DockerSSH reads one host's Docker socket through an SSH login, no platform API.
 	DockerSSH Platform = "docker-ssh"
+	// DokkuSSH runs read-only dokku subcommands on a host through the same SSH login.
+	DokkuSSH Platform = "dokku-ssh"
 )
 
 // Source discovers the neutral model from one source platform.

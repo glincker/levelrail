@@ -64,10 +64,10 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	fs := flag.NewFlagSet(prog+" import apps", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, importAppsUsage(prog)) }
-	fs.StringVar(&f.from, "from", "coolify", "source platform: coolify, dokploy, caprover, docker, docker-ssh, compose or dokku")
+	fs.StringVar(&f.from, "from", "coolify", "source platform: coolify, dokploy, caprover, docker, docker-ssh, dokku-ssh, compose or dokku")
 	fs.StringVar(&f.url, "url", "", "source platform base URL")
 	fs.StringVar(&f.snapshot, "snapshot", "", "source file: docker inspect JSON, a compose file or a dokku env dump (- for stdin)")
-	fs.StringVar(&f.appName, "app-name", "", "the app an env-only dokku dump belongs to; a report dump names its own apps (--from dokku)")
+	fs.StringVar(&f.appName, "app-name", "", "the one app to read (--from dokku-ssh) or the app an env-only dokku dump belongs to (--from dokku); a report dump names its own apps")
 	fs.StringVar(&f.token, "token", "", "source token (prefer "+envImportSourceToken+" or --token-stdin)")
 	fs.BoolVar(&f.tokenStdin, "token-stdin", false, "read the source token from the first line of stdin")
 	fs.BoolVar(&f.plan, "plan", false, "print the inventory, verdicts and preflight, create nothing")
@@ -88,8 +88,8 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	fs.BoolVar(&f.allowLoopback, "allow-loopback", false, "allow a loopback source (control plane also needs "+"APP_IMPORT_ALLOW_LOOPBACK=true)")
 	fs.DurationVar(&f.wait, "wait", 15*time.Minute, "how long --verify and --transfer-images wait")
 	f.images.register(fs)
-	fs.StringVar(&f.ssh.fingerprint, "fingerprint", "", "host key fingerprint to pin for --from docker-ssh, SHA256:... (omit it to list the server's keys)")
-	fs.BoolVar(&f.ssh.insecureHostKey, "insecure-host-key", false, "skip host key verification for --from docker-ssh (unsafe, warned on every surface)")
+	fs.StringVar(&f.ssh.fingerprint, "fingerprint", "", "host key fingerprint to pin for --from docker-ssh or dokku-ssh, SHA256:... (omit it to list the server's keys)")
+	fs.BoolVar(&f.ssh.insecureHostKey, "insecure-host-key", false, "skip host key verification for --from docker-ssh or dokku-ssh (unsafe, warned on every surface)")
 	fs.StringVar(&f.ssh.socket, "ssh-socket", "", "Docker socket path on the old host for --from docker-ssh (default /var/run/docker.sock)")
 	fs.BoolVar(&f.ssh.testOnly, "test-connection", false, "with --from docker-ssh: log in and count containers, volumes and images, change nothing")
 	fs.BoolVar(&f.ssh.copyVolumes, "copy-volumes", false, "copy a docker-ssh session's volumes through the ssh tunnel, read only on the old host (needs --session)")
@@ -133,7 +133,7 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	case isFileImportSource(f.from) && f.snapshot == "":
 		_, _ = fmt.Fprintf(stderr, "%s: --snapshot FILE is required with --from %s\n", prog, f.from)
 		return exitUsage
-	case f.from != platformDockerSSH && !isFileImportSource(f.from) && f.url == "":
+	case !isSSHImportSource(f.from) && !isFileImportSource(f.from) && f.url == "":
 		_, _ = fmt.Fprintf(stderr, "%s: --url is required\n", prog)
 		return exitUsage
 	}
@@ -141,7 +141,7 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	var conn *apiclient.AppImportSSH
 	srcURL := f.url
 	switch {
-	case f.from == platformDockerSSH:
+	case isSSHImportSource(f.from):
 		c, code, ok := prepareImportSSH(ctx, prog, client, f, stdin, stdout, stderr, lookupEnv)
 		if !ok {
 			return code

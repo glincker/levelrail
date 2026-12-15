@@ -1,0 +1,2 @@
+=====> blog git information
+       Git deploy branch:             main
