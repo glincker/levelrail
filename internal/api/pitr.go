@@ -442,7 +442,7 @@ func (rt *Router) handleListBaseBackupHistory(w http.ResponseWriter, r *http.Req
 	for _, h := range history {
 		out = append(out, toBaseBackupHistoryResource(h))
 	}
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }
 
 type triggerPITRRestoreRequest struct {
@@ -564,7 +564,7 @@ func (rt *Router) handleListPITRRestoreHistory(w http.ResponseWriter, r *http.Re
 	for _, h := range history {
 		out = append(out, toPITRRestoreHistoryResource(h))
 	}
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }
 
 // randomPITRRestoreHistoryID mirrors randomRestoreHistoryID's exact

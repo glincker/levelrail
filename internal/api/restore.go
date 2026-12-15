@@ -201,7 +201,7 @@ func (rt *Router) handleListRestoreHistory(w http.ResponseWriter, r *http.Reques
 	for _, h := range history {
 		out = append(out, toRestoreHistoryResource(h))
 	}
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }
 
 // randomRestoreHistoryID mirrors randomBackupHistoryID's exact shape,

@@ -465,7 +465,7 @@ func (rt *Router) handleListNodeProvisions(w http.ResponseWriter, r *http.Reques
 	for _, p := range provisions {
 		out = append(out, toNodeProvisionResource(p))
 	}
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }
 
 // handleGetNodeProvision handles GET /api/v1/node-provisions/{id}:
