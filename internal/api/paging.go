@@ -35,6 +35,21 @@ func pageQueryDefault[T any](w http.ResponseWriter, r *http.Request, items []T, 
 	return pageQuery(w, r, items)
 }
 
+// pageWindow resolves the limit and offset a store-bounded list route reads with: the limit
+// defaults to def and never exceeds the list ceiling, so the query itself stays bounded.
+func pageWindow(r *http.Request, def int) (limit, offset int) {
+	q := r.URL.Query()
+	limit = def
+	if n, err := strconv.Atoi(q.Get("limit")); err == nil && n > 0 {
+		limit = n
+	}
+	limit = min(limit, ctxListMaxLimit(r.Context()))
+	if n, err := strconv.Atoi(q.Get("offset")); err == nil && n > 0 {
+		offset = n
+	}
+	return limit, offset
+}
+
 // pageInfo is the envelope block struct-shaped list responses carry when the
 // caller sent limit or offset. NextOffset is omitted on the last page.
 type pageInfo struct {

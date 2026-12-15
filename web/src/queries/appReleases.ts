@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type { AppReleasesResponse } from '../types/appRelease'
+import { fetchAllPages } from '../lib/fetchAllPages'
 import { appKeys } from './apps'
 
 export const appReleasesKeys = {
@@ -11,12 +12,18 @@ export const appReleasesKeys = {
 export async function fetchAppReleases(
   appName: string,
 ): Promise<AppReleasesResponse> {
-  const res = await fetch(
+  const pages = await fetchAllPages<AppReleasesResponse>(
     `/api/v1/apps/${encodeURIComponent(appName)}/releases`,
+    (b) => b.releases?.length ?? 0,
+    'fetch app releases',
+    [404, 501],
   )
-  if (res.status === 404 || res.status === 501) return { releases: [] }
-  if (!res.ok) throw new Error(`fetch app releases failed: ${res.status}`)
-  return (await res.json()) as AppReleasesResponse
+  const [first] = pages
+  if (!first) return { releases: [] }
+  return {
+    ...first,
+    releases: pages.flatMap((b) => b.releases ?? []),
+  }
 }
 
 export function useAppReleases(appName: string) {

@@ -63,7 +63,7 @@ func (c *Client) SetPredeploySnapshotSettings(ctx context.Context, app string, s
 
 // ListPredeploySnapshots calls GET /api/v1/apps/{name}/predeploy-snapshots.
 func (c *Client) ListPredeploySnapshots(ctx context.Context, app string) ([]PredeploySnapshot, error) {
-	return getJSON[[]PredeploySnapshot](ctx, c, "/api/v1/apps/"+PathEscape(app)+"/predeploy-snapshots")
+	return getAllPages[PredeploySnapshot](ctx, c, "/api/v1/apps/"+PathEscape(app)+"/predeploy-snapshots")
 }
 
 // RollbackWithData calls POST /api/v1/apps/{name}/deploys/{deployId}/rollback-with-data.

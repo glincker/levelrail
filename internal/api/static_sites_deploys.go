@@ -65,7 +65,8 @@ func (rt *Router) handleListStaticSiteDeploys(w http.ResponseWriter, r *http.Req
 	}
 	fallback, _ := rt.autoHost(ctx, name)
 	out := staticDeploysResponse{Deploys: []staticDeployEntry{}}
-	for _, a := range attempts {
+	// Retention above needs every attempt; only the response is paged.
+	for _, a := range pageQueryDefault(w, r, attempts, ctxListMaxLimit(ctx)) {
 		e := staticDeployEntry{
 			ID: a.ID, Status: a.Status, Source: a.Source, CommitSHA: a.CommitSHA,
 			StartedAt: a.StartedAt.UTC().Format(time.RFC3339),

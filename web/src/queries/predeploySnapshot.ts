@@ -16,6 +16,7 @@ import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
 import { postJson } from './deployControl'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { fetchAllPages } from '../lib/fetchAllPages'
 
 export const predeploySnapshotKeys = {
   settings: (appName: string) =>
@@ -88,11 +89,14 @@ export function useSetPredeploySettings(appName: string) {
 export function usePredeploySnapshots(appName: string, enabled = true) {
   return useQuery({
     queryKey: predeploySnapshotKeys.list(appName),
-    queryFn: () =>
-      getJson<PredeploySnapshot[]>(
-        `${base(appName)}/predeploy-snapshots`,
-        'fetch pre-deploy snapshots',
-      ),
+    queryFn: async () =>
+      (
+        await fetchAllPages<PredeploySnapshot[]>(
+          `${base(appName)}/predeploy-snapshots`,
+          (b) => b.length,
+          'fetch pre-deploy snapshots',
+        )
+      ).flat(),
     enabled,
     retry: false,
   })

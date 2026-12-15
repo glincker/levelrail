@@ -9,7 +9,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { ProbeAttempt } from '../types/probeAttempt'
 import { appKeys } from './apps'
-import { ApiError, readErrorMessage } from '../lib/apiError'
+import { fetchAllPages } from '../lib/fetchAllPages'
 
 export const probeAttemptKeys = {
   list: (appName: string, deployId: string) =>
@@ -20,17 +20,12 @@ export async function fetchProbeAttempts(
   appName: string,
   deployId: string,
 ): Promise<ProbeAttempt[]> {
-  const res = await fetch(
+  const pages = await fetchAllPages<ProbeAttempt[] | null>(
     `/api/v1/apps/${encodeURIComponent(appName)}/deploys/${encodeURIComponent(deployId)}/probes`,
+    (b) => b?.length ?? 0,
+    'fetch probe attempts',
   )
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `fetch probe attempts failed: ${res.status}`),
-    )
-  }
-  const body = (await res.json()) as ProbeAttempt[] | null
-  return body ?? []
+  return pages.flatMap((b) => b ?? [])
 }
 
 // Polls only while the deploy attempt is still running, matching

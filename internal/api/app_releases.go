@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -13,6 +14,13 @@ import (
 )
 
 // releaseReader is satisfied by *store.DB; a Store without it lists nothing.
+// releasePager is the optional bounded read; stores without it fall back to the full load.
+type releasePager interface {
+	ListReleasesPage(ctx context.Context, app string, limit, offset int) ([]store.Release, int, error)
+	ListBindingHistoryPage(ctx context.Context, app string, limit, offset int) ([]store.BindingHistoryEntry, error)
+	ListBindingReasons(ctx context.Context, app string, releaseIDs []string) (map[string]string, error)
+}
+
 type releaseReader interface {
 	ListReleasesByApp(ctx context.Context, app string) ([]store.Release, error)
 	GetEnvironmentBinding(ctx context.Context, app string) (*store.EnvironmentBinding, error)
@@ -65,20 +73,41 @@ func (rt *Router) handleListAppReleases(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusOK, out)
 		return
 	}
-	rels, err := rd.ListReleasesByApp(ctx, name)
+	var rels []store.Release
+	var hist []store.BindingHistoryEntry
+	var reasons map[string]string
+	var err error
+	if pg, ok := rd.(releasePager); ok {
+		limit, offset := pageWindow(r, ctxListMaxLimit(ctx))
+		var total int
+		if rels, total, err = pg.ListReleasesPage(ctx, name, limit, offset); err == nil {
+			w.Header().Set("X-Total-Count", strconv.Itoa(total))
+			// The timeline is the newest window; reasons follow the releases on this page.
+			hist, err = pg.ListBindingHistoryPage(ctx, name, limit, 0)
+		}
+		if err == nil {
+			ids := make([]string, len(rels))
+			for i, rel := range rels {
+				ids[i] = rel.ID
+			}
+			reasons, err = pg.ListBindingReasons(ctx, name, ids)
+		}
+	} else {
+		if rels, err = rd.ListReleasesByApp(ctx, name); err == nil {
+			rels = pageQueryDefault(w, r, rels, ctxListMaxLimit(ctx))
+			hist, err = rd.ListBindingHistory(ctx, name)
+		}
+	}
 	if err != nil {
 		rt.internalError(w, "api: list releases failed", err, slog.String("name", name))
 		return
 	}
-	hist, err := rd.ListBindingHistory(ctx, name)
-	if err != nil {
-		rt.internalError(w, "api: list release history failed", err, slog.String("name", name))
-		return
-	}
-	reasons := make(map[string]string, len(hist))
-	for _, h := range hist {
-		if _, seen := reasons[h.ReleaseID]; !seen {
-			reasons[h.ReleaseID] = h.Reason
+	if reasons == nil {
+		reasons = make(map[string]string, len(hist))
+		for _, h := range hist {
+			if _, seen := reasons[h.ReleaseID]; !seen {
+				reasons[h.ReleaseID] = h.Reason
+			}
 		}
 	}
 	for i := len(hist) - 1; i >= 0; i-- {

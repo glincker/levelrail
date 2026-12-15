@@ -29,6 +29,11 @@ const (
 )
 
 // PredeploySnapshotStore is the store surface the pre-deploy snapshot feature needs.
+// predeploySnapshotPager is the optional bounded read, so the list route never loads a whole history.
+type predeploySnapshotPager interface {
+	ListPredeploySnapshotsPage(ctx context.Context, app string, limit, offset int) ([]store.PredeploySnapshot, int, error)
+}
+
 type PredeploySnapshotStore interface {
 	GetPredeploySnapshotSettings(ctx context.Context, app string) (store.PredeploySnapshotSettings, error)
 	SetPredeploySnapshotSettings(ctx context.Context, app string, s store.PredeploySnapshotSettings) error
@@ -165,7 +170,19 @@ func (rt *Router) handleListPredeploySnapshots(w http.ResponseWriter, r *http.Re
 		return
 	}
 	name := r.PathValue("name")
-	rows, err := rt.predeploySnapshots.ListPredeploySnapshots(r.Context(), name)
+	var rows []store.PredeploySnapshot
+	var err error
+	bounded := false
+	if pg, ok := rt.predeploySnapshots.(predeploySnapshotPager); ok {
+		limit, offset := pageWindow(r, ctxListMaxLimit(r.Context()))
+		var total int
+		if rows, total, err = pg.ListPredeploySnapshotsPage(r.Context(), name, limit, offset); err == nil {
+			w.Header().Set("X-Total-Count", strconv.Itoa(total))
+			bounded = true
+		}
+	} else {
+		rows, err = rt.predeploySnapshots.ListPredeploySnapshots(r.Context(), name)
+	}
 	if err != nil {
 		rt.internalError(w, "api: list predeploy snapshots failed", err, slog.String("name", name))
 		return
@@ -173,6 +190,9 @@ func (rt *Router) handleListPredeploySnapshots(w http.ResponseWriter, r *http.Re
 	out := make([]predeploySnapshotResource, 0, len(rows))
 	for _, p := range rows {
 		out = append(out, toPredeploySnapshotResource(p))
+	}
+	if !bounded {
+		out = pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context()))
 	}
 	writeJSON(w, http.StatusOK, out)
 }

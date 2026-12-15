@@ -3,6 +3,7 @@ package apiclient
 import (
 	"context"
 	"net/http"
+	"strconv"
 	"strings"
 )
 
@@ -156,11 +157,27 @@ type StaticSiteDeploy struct {
 
 // ListStaticSiteDeploys calls GET /api/v1/static-sites/{name}/deploys.
 func (c *Client) ListStaticSiteDeploys(ctx context.Context, name string) ([]StaticSiteDeploy, error) {
-	var out struct {
-		Deploys []StaticSiteDeploy `json:"deploys"`
+	var all []StaticSiteDeploy
+	path := "/api/v1/static-sites/" + PathEscape(name) + "/deploys"
+	for offset := 0; ; {
+		url := path
+		if offset > 0 {
+			url += "?offset=" + strconv.Itoa(offset)
+		}
+		var page struct {
+			Deploys []StaticSiteDeploy `json:"deploys"`
+		}
+		h, err := c.doHeaders(ctx, http.MethodGet, url, nil, &page)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, page.Deploys...)
+		total, terr := strconv.Atoi(h.Get("X-Total-Count"))
+		offset += len(page.Deploys)
+		if terr != nil || len(page.Deploys) == 0 || offset >= total {
+			return all, nil
+		}
 	}
-	err := c.do(ctx, http.MethodGet, "/api/v1/static-sites/"+PathEscape(name)+"/deploys", nil, &out)
-	return out.Deploys, err
 }
 
 // StaticSitePreview is one entry of GET /api/v1/static-sites/{name}/previews.
