@@ -26,6 +26,22 @@ The Saved menu is on every tab of an app's Logs page. Picking a query from Live,
 
 API: `GET/POST /api/v1/logs/queries`, `PUT/DELETE /api/v1/logs/queries/{id}`. At most `APP_LOG_SAVED_QUERY_MAX` (default 100) per user.
 
+## Search apps, nodes and hub activity
+
+`GET /api/v1/logs/search` and `levelrail-cli logs find` search one time range across every app you can read. Add `source` (repeatable, `app` by default) to widen the search:
+
+| Source | What it covers | Who may ask |
+| --- | --- | --- |
+| `app` | Log lines of each app you can read | Anyone with read access |
+| `node` | Log lines stored for each node | Root only |
+| `hub` | Recorded hub requests, rendered as lines (`warn` and above keep failed requests) | Root only |
+
+A caller without root who asks for `node` or `hub` gets a 403 instead of a narrowed result. Results carry a `source` field. The dashboard page at `/log-search` has a source filter and keeps the search in the URL, so a link reproduces it. Limits come from the runtime settings `telemetry.log_search_all_max_apps`, `telemetry.log_search_all_max_rows` and `telemetry.log_search_all_max_window`.
+
+```bash
+levelrail-cli logs find --q "timeout" --level warn --source app --source hub --since 6h
+```
+
 ## Search syntax
 
 The search box and `apps logs --q` take an expression, not just a phrase.

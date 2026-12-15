@@ -18,7 +18,7 @@ Usage:
   levelrail-cli logs fetch --target ID --key KEY [--out FILE]   download one archived object (gzip NDJSON)
   levelrail-cli logs query <app> [--level L] [--since 30m] [--deploy ID] [--text T] [--max-lines N]   capped excerpt of the newest matching lines
   levelrail-cli logs search <app> [--q T] [--level L] [--container ID] [--stream S] [--field k=v]... [--since 1h] [--limit N]   full text and structured field search
-  levelrail-cli logs find [--q T] [--level L] [--app A]... [--since 1h] [--limit N]   one search across every app you can read
+  levelrail-cli logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N]   one search across every app you can read
   levelrail-cli logs failure <app>                     last 200 lines of the crashlooping container or the failed deploy
   levelrail-cli logs access [--app A] [--status 5xx] [--path /p] [--q T] [--since 1h]   search recent HTTP requests at the edge
   levelrail-cli logs signatures <app> [--since 24h] [--new]   top clusters of similar error lines
@@ -57,7 +57,7 @@ Usage:
   levelrail-cli logs fetch --target ID --key KEY [--out FILE]   download one archived object (gzip NDJSON)
   levelrail-cli logs query <app> [--level L] [--since 30m] [--deploy ID] [--text T] [--max-lines N]   capped excerpt of the newest matching lines
   levelrail-cli logs search <app> [--q T] [--level L] [--container ID] [--stream S] [--field k=v]... [--since 1h] [--limit N]   full text and structured field search
-  levelrail-cli logs find [--q T] [--level L] [--app A]... [--since 1h] [--limit N]   one search across every app you can read
+  levelrail-cli logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N]   one search across every app you can read
   levelrail-cli logs failure <app>                     last 200 lines of the crashlooping container or the failed deploy
   levelrail-cli logs access [--app A] [--status 5xx] [--path /p] [--q T] [--since 1h]   search recent HTTP requests at the edge
   levelrail-cli logs signatures <app> [--since 24h] [--new]   top clusters of similar error lines

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { SearchGlassIcon } from '@thesvg/ui-react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
@@ -15,6 +14,7 @@ import {
   useSaveLogQuery,
   useSavedLogQueries,
 } from '../../queries/logExplorer'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { formatDateTime } from '@/lib/formatDate'
 
 const RANGE_KEYS = ['15m', '1h', '6h', '24h', '7d'] as const
@@ -26,13 +26,21 @@ const RANGES: Record<RangeKey, number> = {
   '24h': 24 * 60 * 60_000,
   '7d': 7 * 24 * 60 * 60_000,
 }
+const SOURCE_KEYS = ['app', 'node', 'hub'] as const
 const LEVELS = ['', 'debug', 'info', 'warn', 'error', 'fatal']
 
 export function LogSearchAllPage() {
-  const { t } = useTranslation('logSearchAll')
-  const [q, setQ] = useState('')
-  const [level, setLevel] = useState('')
-  const [range, setRange] = useState<RangeKey>('1h')
+  const t = useUntypedNamespaceT('logSearchAll')
+  // Shareable state: the query string seeds the form and follows each search.
+  const initial = new URLSearchParams(window.location.search)
+  const [q, setQ] = useState(initial.get('q') ?? '')
+  const [level, setLevel] = useState(initial.get('level') ?? '')
+  const [range, setRange] = useState<RangeKey>(
+    RANGE_KEYS.find((k) => k === initial.get('range')) ?? '1h',
+  )
+  const [source, setSource] = useState(
+    SOURCE_KEYS.find((k) => k === initial.get('source')) ?? 'app',
+  )
   const [name, setName] = useState('')
   const [submitted, setSubmitted] = useState<AllLogSearchParams | null>(null)
   const result = useAllLogSearch(submitted)
@@ -42,9 +50,12 @@ export function LogSearchAllPage() {
 
   const run = () => {
     const now = Date.now()
+    const next = new URLSearchParams({ q, level, range, source })
+    window.history.replaceState(null, '', `?${next.toString()}`)
     setSubmitted({
       q,
       level,
+      sources: [source],
       fromIso: new Date(now - RANGES[range]).toISOString(),
       toIso: new Date(now).toISOString(),
     })
@@ -76,6 +87,19 @@ export function LogSearchAllPage() {
           {LEVELS.map((l) => (
             <option key={l} value={l}>
               {l === '' ? t('anyLevel') : l}
+            </option>
+          ))}
+        </NativeSelect>
+        <NativeSelect
+          value={source}
+          onChange={(e) =>
+            setSource(SOURCE_KEYS.find((k) => k === e.target.value) ?? 'app')
+          }
+          aria-label={t('sourceLabel')}
+        >
+          {SOURCE_KEYS.map((k) => (
+            <option key={k} value={k}>
+              {t(`source.${k}`)}
             </option>
           ))}
         </NativeSelect>
@@ -179,7 +203,11 @@ export function LogSearchAllPage() {
                   <span className="shrink-0 text-muted-foreground">
                     {formatDateTime(e.timestamp)}
                   </span>
-                  <span className="shrink-0 font-semibold">{e.app}</span>
+                  <span className="shrink-0 font-semibold">
+                    {e.source === 'app'
+                      ? e.app
+                      : `${t(`source.${e.source}`)}: ${e.app}`}
+                  </span>
                   <span className="min-w-0 break-all">{e.message}</span>
                 </li>
               ))}

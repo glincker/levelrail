@@ -21,5 +21,11 @@
     "6h": "Últimas 6 horas",
     "24h": "Últimas 24 horas",
     "7d": "Últimos 7 dias"
+  },
+  "sourceLabel": "Origem",
+  "source": {
+    "app": "Aplicativos",
+    "node": "Nós (root)",
+    "hub": "Atividade do hub (root)"
   }
 }

@@ -4,6 +4,7 @@ import type { LogEntry } from '../types/logs'
 
 export interface AllLogEntry extends LogEntry {
   app: string
+  source: 'app' | 'node' | 'hub'
 }
 
 export interface AllLogSearchResponse {
@@ -17,6 +18,7 @@ export interface AllLogSearchResponse {
 export interface AllLogSearchParams {
   q: string
   level: string
+  sources: string[]
   fromIso: string
   toIso: string
 }
@@ -27,6 +29,7 @@ export async function fetchAllLogs(
   const qs = new URLSearchParams({ from: p.fromIso, to: p.toIso })
   if (p.q) qs.set('q', p.q)
   if (p.level) qs.set('level', p.level)
+  for (const src of p.sources) qs.append('source', src)
   const res = await fetch(`/api/v1/logs/search?${qs.toString()}`)
   if (!res.ok) {
     throw new ApiError(
