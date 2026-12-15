@@ -1,4 +1,5 @@
 import type { FileRouteTypes } from '@/routeTree.gen'
+import { useAwsStatus } from '@/queries/awsHub'
 import { useCloudflareHub } from '@/queries/cloudflareHub'
 import { useDoStatus } from '@/queries/digitaloceanHub'
 import { useHetznerStatus } from '@/queries/hetznerHub'
@@ -25,6 +26,7 @@ export interface HubDefinition {
   summaryKey:
     | 'hubs.summary.cloudflare'
     | 'hubs.summary.hetzner'
+    | 'hubs.summary.aws'
     | 'hubs.summary.digitalocean'
   /** Listed but not openable yet; leave unset until a provider is announced. */
   comingSoon?: boolean
@@ -41,6 +43,13 @@ function useCloudflareStatus(): HubStatus {
 
 function useHetznerProbe(): HubStatus {
   const q = useHetznerStatus()
+  if (q.isPending) return 'loading'
+  if (q.isError) return 'error'
+  return q.data.connected ? 'connected' : 'not-connected'
+}
+
+function useAwsProbe(): HubStatus {
+  const q = useAwsStatus()
   if (q.isPending) return 'loading'
   if (q.isError) return 'error'
   return q.data.connected ? 'connected' : 'not-connected'
@@ -78,6 +87,14 @@ export const HUBS: readonly HubDefinition[] = [
     to: '/hubs/digitalocean',
     summaryKey: 'hubs.summary.digitalocean',
     useStatus: useDoProbe,
+  },
+  {
+    id: 'aws',
+    name: 'AWS',
+    brand: 'aws',
+    to: '/hubs/aws',
+    summaryKey: 'hubs.summary.aws',
+    useStatus: useAwsProbe,
   },
 ]
 

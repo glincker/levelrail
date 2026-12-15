@@ -14,9 +14,11 @@ import (
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/archive"
+	"github.com/glincker/levelrail/internal/awshub"
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/cloudconn"
 	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
@@ -276,6 +278,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		opts = append(opts, api.WithCloudflareDNSSecrets(secretsManager))
 		opts = append(opts, api.WithCloudflareHub(cloudflarehub.New(db, secretsManager, nil).WithSecretNotFound(secrets.ErrValueNotFound)))
 		opts = append(opts, api.WithHetznerHub(hetznerhub.New(secretsManager)))
+		opts = append(opts, api.WithAWSHub(awshub.New(secretsManager, cloudconn.NewAWSProvider(cloudconn.AWSOptions{}))))
 		opts = append(opts, api.WithDigitalOceanHub(dohub.New(secretsManager, secrets.ErrValueNotFound)))
 		// Route53 DNS-01's access key pair (a second, independent ACME
 		// DNS-01 provider from Cloudflare DNS-01 above) goes through the

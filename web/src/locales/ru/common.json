@@ -1855,6 +1855,7 @@
     "error": "Статус недоступен",
     "summary": {
       "cloudflare": "DNS, туннели, R2, Pages, Workers, сертификаты и Access.",
+      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
       "hetzner": "Облачные серверы, брандмауэры, тома и IP с планом перед действием.",
       "digitalocean": "Droplet, домены и записи DNS, тома, брандмауэры, балансировщики и Kubernetes, с планом изменений."
     },

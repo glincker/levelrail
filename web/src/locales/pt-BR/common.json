@@ -1837,6 +1837,7 @@
     "error": "Status indisponível",
     "summary": {
       "cloudflare": "DNS, túneis, R2, Pages, Workers, certificados e Access.",
+      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
       "hetzner": "Servidores cloud, firewalls, volumes e IPs, com ações de energia planejadas.",
       "digitalocean": "Droplets, domínios e registros DNS, volumes, firewalls, balanceadores e Kubernetes, com mudanças planejadas."
     },

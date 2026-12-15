@@ -1811,6 +1811,7 @@
     "error": "状態を取得できません",
     "summary": {
       "cloudflare": "DNS、トンネル、R2、Pages、Workers、証明書、Access。",
+      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
       "hetzner": "クラウドサーバー、ファイアウォール、ボリューム、IP。電源操作は事前プラン付き。",
       "digitalocean": "Droplet、ドメインとDNSレコード、ボリューム、ファイアウォール、ロードバランサー、Kubernetes。変更は事前プラン付き。"
     },

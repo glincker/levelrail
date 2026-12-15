@@ -37,6 +37,7 @@ func (rt *Router) hubRegistry() *hubs.Registry {
 	reg.Register(cloudflareHubSource{rt: rt})
 	reg.Register(hetznerHubSource{rt: rt})
 	reg.Register(digitalOceanHubSource{rt: rt})
+	reg.Register(awsHubSource{rt: rt})
 	v, _ := hubRegistries.LoadOrStore(rt, reg)
 	return v.(*hubs.Registry)
 }

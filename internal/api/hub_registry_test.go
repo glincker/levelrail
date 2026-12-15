@@ -44,10 +44,10 @@ func TestListHubsSummaryDegradedAndNoLeakForReadCaller(t *testing.T) {
 
 	rec := doPolicy(t, rt, cookie, http.MethodGet, "/api/v1/hubs", "")
 	var out hubListResponse
-	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 3 {
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 4 {
 		t.Fatalf("root %d: %s", rec.Code, rec.Body)
 	}
-	h := out.Hubs[0]
+	h := out.Hubs[1]
 	if h.Status != hubStatusDegraded || h.Error != "last inventory sync failed" || h.Summary["zones"] != 2 || h.Summary["drift_open"] != 4 || h.Summary["tunnels_healthy"] != 1 {
 		t.Fatalf("root hub: %+v", h)
 	}
@@ -61,10 +61,10 @@ func TestListHubsSummaryDegradedAndNoLeakForReadCaller(t *testing.T) {
 	rec = httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, req)
 	out = hubListResponse{}
-	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 3 {
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 4 {
 		t.Fatalf("reader %d: %s", rec.Code, rec.Body)
 	}
-	if out.Hubs[0].Summary != nil || strings.Contains(rec.Body.String(), "summary") || strings.Contains(rec.Body.String(), "features") {
+	if out.Hubs[1].Summary != nil || strings.Contains(rec.Body.String(), "summary") || strings.Contains(rec.Body.String(), "features") {
 		t.Fatalf("reader got root-only fields: %s", rec.Body)
 	}
 	if got := tokenCheckLabel("upstream says <b>no</b>"); got != cloudflarehub.StatusInvalid {
@@ -79,13 +79,13 @@ func TestListHubsCloudflareDisconnectedAndConnected(t *testing.T) {
 	get := func() hubListResponse {
 		rec := doPolicy(t, rt, cookie, http.MethodGet, "/api/v1/hubs", "")
 		var out hubListResponse
-		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 3 {
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || len(out.Hubs) != 4 {
 			t.Fatalf("hubs %d: %s", rec.Code, rec.Body)
 		}
 		return out
 	}
 
-	h := get().Hubs[0]
+	h := get().Hubs[1]
 	if h.ID != "cloudflare" || h.Connected || h.Status != hubStatusDisconnected || h.CheckedAt != nil || len(h.Features) != 0 {
 		t.Fatalf("disconnected: %+v", h)
 	}
@@ -96,7 +96,7 @@ func TestListHubsCloudflareDisconnectedAndConnected(t *testing.T) {
 			{Feature: cloudflarehub.FeatureDNS, Enabled: true}, {Feature: cloudflarehub.FeatureR2},
 		}},
 	}}
-	h = get().Hubs[0]
+	h = get().Hubs[1]
 	if !h.Connected || h.Status != hubStatusOK || h.CheckedAt == nil || len(h.Features) != 1 || h.Features[0] != "dns" {
 		t.Fatalf("connected: %+v", h)
 	}

@@ -1827,6 +1827,7 @@
     "error": "Status unavailable",
     "summary": {
       "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificates and Access.",
+      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
       "hetzner": "Cloud servers, firewalls, volumes and IPs, with planned power actions.",
       "digitalocean": "Droplets, domains and DNS records, volumes, firewalls, load balancers and Kubernetes, with planned changes."
     },

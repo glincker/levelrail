@@ -3253,6 +3253,11 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/digitalocean/domains/{domain}/records/{id} | AbilityRoot | handleDigitalOceanRecordUpdate |
 | DELETE | /api/v1/digitalocean/domains/{domain}/records/{id} | AbilityRoot | handleDigitalOceanRecordDelete |
 | GET | /api/v1/digitalocean/actions/{id} | AbilityRoot | handleGetDigitalOceanAction |
+| GET | /api/v1/aws | AbilityRoot | handleGetAWSHub |
+| PUT | /api/v1/aws | AbilityRoot | handlePutAWSHub |
+| POST | /api/v1/aws/recheck | AbilityRoot | handleRecheckAWSHub |
+| DELETE | /api/v1/aws | AbilityRoot | handleDeleteAWSHub |
+| GET | /api/v1/aws/inventory | AbilityRoot | handleAWSInventory |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

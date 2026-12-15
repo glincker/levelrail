@@ -13,6 +13,7 @@ import (
 
 // hubProviders maps a provider id to its command runner; new provider hubs register here.
 var hubProviders = map[string]func(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int{
+	"aws":          runAWS,
 	"cloudflare":   runCloudflare,
 	"digitalocean": runDigitalOcean,
 	"hetzner":      runHetzner,

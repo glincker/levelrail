@@ -9,6 +9,7 @@
     "error": "Status nicht verfügbar",
     "summary": {
       "cloudflare": "DNS, Tunnel, R2, Pages, Workers, Zertifikate und Access.",
+      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
       "hetzner": "Cloud-Server, Firewalls, Volumes und IPs, mit geplanten Power-Aktionen.",
       "digitalocean": "Droplets, Domains und DNS-Einträge, Volumes, Firewalls, Load Balancer und Kubernetes, mit geplanten Änderungen."
     },

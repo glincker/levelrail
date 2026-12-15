@@ -9,6 +9,7 @@
     "error": "Statut indisponible",
     "summary": {
       "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificats et Access.",
+      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
       "hetzner": "Serveurs cloud, pare-feu, volumes et IP, avec des actions d’alimentation planifiées.",
       "digitalocean": "Droplets, domaines et enregistrements DNS, volumes, pare-feu, répartiteurs de charge et Kubernetes, avec des changements planifiés."
     },

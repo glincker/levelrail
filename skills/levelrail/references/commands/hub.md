@@ -15,6 +15,7 @@ Usage:
   levelrail-cli hub cloudflare <subcommand>   same as levelrail-cli cloudflare ...
   levelrail-cli hub hetzner <subcommand>   same as levelrail-cli hetzner ...
   levelrail-cli hub digitalocean <subcommand>   same as above for DigitalOcean
+  levelrail-cli hub aws <subcommand>   same as levelrail-cli aws ... (read-only inventory)
 ```
 
 ## levelrail-cli hub cloudflare

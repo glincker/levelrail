@@ -871,6 +871,7 @@ type Router struct {
 	cloudflareInventory          cloudflarehub.InventoryStore                               // nil is valid: the inventory routes return 501
 	cloudflareHub                CloudflareHubService                                       // nil is valid: /api/v1/cloudflare returns 501 and the DNS fallback is off
 	hetznerHub                   HetznerHubService                                          // nil is valid: /api/v1/hetzner returns 501
+	awsHub                       AWSHubService                                              // nil is valid: /api/v1/aws returns 501
 	digitalOceanHub              DigitalOceanHubService                                     // nil is valid: /api/v1/digitalocean returns 501
 	cloudflareDNSTokenResolver   CloudflareDNSTokenResolver                                 // nil is valid: dns-records routes return 501, same shape as cloudflareDNSSecrets above but resolves the plaintext token instead of just checking presence
 	route53DNSCredentialResolver Route53DNSCredentialResolver                               // nil is valid: dns-records routes return 501, same shape as cloudflareDNSTokenResolver above
