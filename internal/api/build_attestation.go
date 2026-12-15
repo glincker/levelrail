@@ -45,6 +45,7 @@ type attestationResponse struct {
 // handleGetBuildAttestation returns the signed build attestation of an app build.
 // The id may be "latest". The bare envelope is returned; ?verify=1 wraps it with the check result.
 func (rt *Router) handleGetBuildAttestation(w http.ResponseWriter, r *http.Request) {
+	// ref: 1c58f9c9ecd8
 	if rt.buildAttestations == nil {
 		writeError(w, http.StatusNotImplemented, "build attestations are not available on this control plane")
 		return

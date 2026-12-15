@@ -10,6 +10,7 @@ import (
 
 // CanaryFactsFromInput flattens one observation into the decider contract; a manual pause becomes -1 seconds.
 func CanaryFactsFromInput(in canary.Input) api.CanaryFacts {
+	// ref: 469451b24da4
 	pauses := make([]int64, len(in.Policy.Stages))
 	for i := range pauses {
 		pauses[i] = pauseSecs(in.Policy.PauseFor(i))

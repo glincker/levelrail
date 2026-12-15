@@ -22,6 +22,7 @@ type BuildAttestation struct {
 
 // GetBuildAttestation calls GET /api/v1/apps/{name}/builds/{id}/attestation?verify=1; id may be "latest".
 func (c *Client) GetBuildAttestation(ctx context.Context, name, buildID string) (BuildAttestation, error) {
+	// ref: a2036dac9c79
 	return getJSON[BuildAttestation](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/builds/"+PathEscape(buildID)+"/attestation?verify=1")
 }
 

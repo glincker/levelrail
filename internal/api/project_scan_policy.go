@@ -31,6 +31,7 @@ type projectScanPolicyRequest struct {
 }
 
 func newProjectScanPolicyResource(id string, g supplychain.GateMode, set bool) projectScanPolicyResource {
+	// ref: 952dd467aafe
 	out := projectScanPolicyResource{ProjectID: id, Set: set}
 	if set {
 		out.Policy, out.Gate = supplychain.PolicyWord(g), string(g)

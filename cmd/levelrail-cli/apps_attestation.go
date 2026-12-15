@@ -8,6 +8,7 @@ import (
 
 // runAppsAttestation implements "apps attestation <name> [--build ID] [--verify] [--json]".
 func runAppsAttestation(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 5e6c62d1c7a9
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps attestation", "print the attestation as JSON", stderr)
 	var buildID string
 	var verify bool

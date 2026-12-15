@@ -10,5 +10,6 @@ import (
 
 // JudgeCanary keeps the server's own stage machine: roll back on a breach, hold until traffic and time allow, then advance.
 func (engine) JudgeCanary(_ context.Context, f api.CanaryFacts) (api.CanaryVerdict, error) {
+	// ref: 3d74cea378c4
 	return adapt.CanaryDecisionToVerdict(canary.Decide(adapt.CanaryInputFromFacts(f))), nil
 }

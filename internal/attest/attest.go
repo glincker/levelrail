@@ -95,6 +95,7 @@ type Signer interface {
 
 // PAE is the DSSE pre-authentication encoding of a payload.
 func PAE(payloadType string, payload []byte) []byte {
+	// ref: 45d928371c42
 	return []byte("DSSEv1 " + strconv.Itoa(len(payloadType)) + " " + payloadType + " " + strconv.Itoa(len(payload)) + " " + string(payload))
 }
 

@@ -33,6 +33,7 @@ type ProjectPolicies interface {
 
 // ParseProjectPolicy maps a UI word to a gate. inherit is true when the project follows the instance default.
 func ParseProjectPolicy(s string) (gate GateMode, inherit bool, err error) {
+	// ref: df00bfed208b
 	switch w := strings.TrimSpace(s); w {
 	case PolicyInherit, "":
 		return "", true, nil

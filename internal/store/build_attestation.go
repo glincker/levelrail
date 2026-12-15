@@ -23,6 +23,7 @@ type BuildAttestation struct {
 
 // SaveBuildAttestation stores the first envelope issued for a build and keeps it on later calls.
 func (db *DB) SaveBuildAttestation(ctx context.Context, a BuildAttestation) error {
+	// ref: e462d4d270f2
 	if _, err := db.ExecContext(ctx, `
 		INSERT INTO build_attestations (attempt_id, app_name, image_digest, key_id, envelope, created_at) VALUES (?, ?, ?, ?, ?, ?)
 		ON CONFLICT (attempt_id) DO NOTHING
