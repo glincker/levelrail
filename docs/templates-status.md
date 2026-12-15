@@ -47,7 +47,7 @@ Last run: 2026-12-15 on an amd64 host with 2 vCPU. **99 of 109 passed (91%).** T
 | `goatcounter` | pass | 26 |  |
 | `gotenberg` | pass | 89 |  |
 | `gotify` | pass | 34 |  |
-| `grafana` | fail | 129 | container lrsmoke-grafana-grafana-1 is unhealthy |
+| `grafana` | pass | 129 |  |
 | `headscale` | pass | 26 |  |
 | `heimdall` | pass | 99 |  |
 | `homepage` | pass | 32 |  |
@@ -56,7 +56,7 @@ Last run: 2026-12-15 on an amd64 host with 2 vCPU. **99 of 109 passed (91%).** T
 | `influxdb` | pass | 38 |  |
 | `it-tools` | pass | 54 |  |
 | `jellyfin` | pass | 80 |  |
-| `kavita` | fail | 112 | container lrsmoke-kavita-kavita-1 is unhealthy |
+| `kavita` | pass | 112 |  |
 | `keycloak` | pass | 27 |  |
 | `kopia` | pass | 31 |  |
 | `librespeed` | pass | 29 |  |
@@ -87,10 +87,10 @@ Last run: 2026-12-15 on an amd64 host with 2 vCPU. **99 of 109 passed (91%).** T
 | `pairdrop` | pass | 33 |  |
 | `paperless-ngx` | pass | 144 |  |
 | `penpot` | pass | 212 |  |
-| `pgadmin` | fail | 153 | container lrsmoke-pgadmin-pgadmin-1 is unhealthy |
+| `pgadmin` | pass | 153 |  |
 | `phpmyadmin` | pass | 64 |  |
 | `plausible` | pass | 154 |  |
-| `pocket-id` | fail | 45 | container lrsmoke-pocket-id-pocket-id-1 is unhealthy |
+| `pocket-id` | pass | 45 |  |
 | `pocketbase` | pass | 27 |  |
 | `portainer` | pass | 37 |  |
 | `privatebin` | pass | 37 |  |
@@ -118,19 +118,21 @@ Last run: 2026-12-15 on an amd64 host with 2 vCPU. **99 of 109 passed (91%).** T
 | `verdaccio` | pass | 61 |  |
 | `vikunja` | fail | 145 | harness counted the one-shot volume-owner container (exit 0) as a failure; harness fixed |
 | `wakapi` | pass | 64 |  |
-| `wallos` | fail | 130 | container lrsmoke-wallos-wallos-1 is unhealthy |
+| `wallos` | pass | 130 |  |
 | `woodpecker` | fail | 44 | container lrsmoke-woodpecker-woodpecker-agent-1 exited (1) |
-| `wordpress` | fail | 178 | container lrsmoke-wordpress-wordpress-1 is unhealthy |
+| `wordpress` | pass | 178 |  |
 
 ## Known failures
 
 | Template | Cause | Status |
 | --- | --- | --- |
 | `woodpecker` | The agent needs a container backend, which means mounting the Docker socket into the agent. The template does not mount it, so the agent exits with "can't detect an available backend engine". The server starts and passes its own check. | Left as is: a CI runner with socket access is host-level exec, so adding it needs an explicit owner decision. |
-| `grafana`, `kavita`, `mattermost`, `pgadmin`, `pocket-id`, `wallos`, `wordpress` | The container runs but its own healthcheck never passed within the wait on this run (for `grafana` and `pgadmin` the in-container probe gets connection refused on the app port). All but `mattermost` passed on the previous run. | Being triaged: slow first boot on a small host versus a probe on the wrong port or address. |
+| `mattermost` | Unhealthy on the last run. The image is amd64-only so it could not be run on the arm64 triage host. The template now waits for a healthy Postgres (`depends_on`) and has a 90s `start_period`. | Unverified until a run on amd64. |
 | `snapdrop` | The pinned image has no manifest that matches this host platform, so the pull fails. | Pin a multi-platform tag. |
 | `mattermost`, `cyberchef`, `flame`, `mailhog`, `snapdrop` on arm64 | The pinned images publish only linux/amd64, so they fail on Apple silicon and arm64 nodes. `cyberchef`, `flame` and `mailhog` pass on amd64. | Image limit, not a template bug. |
 | `redlib` | Passed on this run. On the previous host its startup OAuth handshake with Reddit returned 401. | Depends on the network the host is on. |
+
+Fixed 2026-12-15: `grafana` ships `curl` but no `wget` (probe now uses `curl`, plus a 60s `start_period`); `pgadmin` ships neither, so it probes with the bundled Python; `kavita`, `pocket-id`, `wallos` and `wordpress` pass on a fresh run (first boot is slow on a small host), `pocket-id` gained a `start_period`.
 
 Fixed in the last pass (template, not harness): `gotify`, `vaultwarden`, `pgadmin`, `jellyfin`, `nextcloud`, `open-webui`, `immich` and `penpot` probed with a binary their image does not ship, so each healthcheck now tries `curl` and falls back to `wget` (the platform still turns it into an HTTP probe); `actual-budget` and `authentik` use the image's own health tool; `changedetection` probes with Python; `memos` tries `wget` first; `umami`, `directus` and `outline` start their database first (healthcheck plus `depends_on`); `directus` gained the missing `DB_PORT`; `outline` sets `PGSSLMODE=disable` for its bundled Postgres; `penpot` frontend points at the real `backend` and `exporter` service names. The harness now resolves `SERVICE_FQDN_*` to a full URL like the platform does (it broke `ghost`).
 

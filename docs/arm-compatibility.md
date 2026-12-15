@@ -213,7 +213,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `gotenberg` | listed | pass |
 | `gotify` | listed | pass |
 | `gotosocial` | listed | not tested |
-| `grafana` | listed | fail |
+| `grafana` | listed | pass |
 | `grafana-alloy` | unknown | not tested |
 | `grafana-postgres` | listed | not tested |
 | `gramps-web` | listed | not tested |
@@ -278,7 +278,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `kapowarr` | unknown | not tested |
 | `karakeep` | listed | not tested |
 | `karma` | unknown | not tested |
-| `kavita` | listed | fail |
+| `kavita` | listed | pass |
 | `keila` | unknown | not tested |
 | `kellnr` | unknown | not tested |
 | `kener` | unknown | not tested |
@@ -469,7 +469,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `paymenter` | listed | not tested |
 | `penpot` | listed | pass |
 | `perplexica` | listed | not tested |
-| `pgadmin` | listed | fail |
+| `pgadmin` | listed | pass |
 | `pgbackweb` | listed | not tested |
 | `pgvector` | listed | not tested |
 | `pgweb` | listed | not tested |
@@ -492,7 +492,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `plex` | listed | not tested |
 | `plik` | listed | not tested |
 | `plunk` | listed | not tested |
-| `pocket-id` | listed | fail |
+| `pocket-id` | listed | pass |
 | `pocketbase` | listed | pass |
 | `portabase` | unknown | not tested |
 | `portainer` | listed | pass |
@@ -667,7 +667,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `wakapi` | listed | pass |
 | `wallabag` | listed | not tested |
 | `wallabag-postgres` | unknown | not tested |
-| `wallos` | listed | fail |
+| `wallos` | listed | pass |
 | `wbo` | listed | not tested |
 | `weaviate` | listed | not tested |
 | `web-check` | listed | not tested |
@@ -684,7 +684,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `wishlist` | unknown | not tested |
 | `wizarr` | listed | not tested |
 | `woodpecker` | listed | fail |
-| `wordpress` | listed | fail |
+| `wordpress` | listed | pass |
 | `worker-redis-queue-starter` | listed | not tested |
 | `wyoming-openwakeword` | unknown | not tested |
 | `wyoming-piper` | unknown | not tested |
