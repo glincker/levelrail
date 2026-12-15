@@ -102,14 +102,14 @@
     "failedFallback": "Le déplacement a échoué en cours de route. Consultez les étapes ci-dessus pour la phase en échec.",
     "rolledBackHint": "{{name}} est toujours sur son node d'origine. Corrigez l'erreur ci-dessus, puis réessayez le déplacement.",
     "failedHint": "Le déplacement s'est arrêté à la phase marquée en échec. Corrigez la cause, puis relancez le déplacement.",
-    "recommended": "Recommandé",
-    "reasonFewest": "Le moins de charges ({{count}}), en ligne et accepte du travail",
     "reasonReady": "En ligne et accepte des charges",
     "others": "Autres nodes",
     "workloads": "{{count}} charges",
     "noReady": "Aucun autre node n'est en ligne et planifiable pour le moment. Mettez un node en ligne ou réactivez-en un, puis réessayez.",
     "advanced": "Plus d'options",
-    "cardsLabel": "Node cible"
+    "cardsLabel": "Node cible",
+    "automaticCard": "Automatique (recommandé)",
+    "automaticCaption": "Le planificateur choisit le meilleur node prêt."
   },
   "phase": {
     "preflight": "Contrôles préalables",

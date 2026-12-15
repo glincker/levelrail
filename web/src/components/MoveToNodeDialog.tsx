@@ -40,17 +40,6 @@ function isEligible(n: NodeResource): boolean {
   return n.schedulable && n.status === 'online'
 }
 
-// Fewest placed workloads wins; without counts the first ready node does.
-function pickRecommended(targets: NodeResource[]): NodeResource | undefined {
-  const ready = targets.filter(isEligible)
-  return ready.reduce<NodeResource | undefined>((best, n) => {
-    if (!best) return n
-    return (n.resource_count ?? Infinity) < (best.resource_count ?? Infinity)
-      ? n
-      : best
-  }, undefined)
-}
-
 function effectiveCurrentNode(
   nodes: NodeResource[],
   currentNodeId: string | undefined,
@@ -90,8 +79,7 @@ export function MoveToNodeDialog({
   const currentId = effectiveCurrentNode(nodes, currentNodeId)
   const targets = nodes.filter((n) => n.id !== currentId)
 
-  const recommended = pickRecommended(targets)
-  const targetNodeId = chosenNodeId ?? recommended?.id ?? AUTOMATIC_VALUE
+  const targetNodeId = chosenNodeId ?? AUTOMATIC_VALUE
 
   const status = move.data?.status
   const running =
@@ -138,24 +126,23 @@ export function MoveToNodeDialog({
       : (targets.find((n) => n.id === targetNodeId)?.name ?? targetNodeId)
 
   const noTargets = nodeList.isSuccess && targets.length === 0
-  const noReady = nodeList.isSuccess && targets.length > 0 && !recommended
+  const noReady =
+    nodeList.isSuccess && targets.length > 0 && !targets.some(isEligible)
   const cards = [
-    ...(recommended ? [recommended] : []),
-    ...targets.filter((n) => isEligible(n) && n.id !== recommended?.id),
-  ].map((n) => ({
-    id: n.id,
-    label: n.name,
-    caption:
-      n.id === recommended?.id
-        ? `${tx('move.recommended')}: ${
-            n.resource_count === undefined
-              ? tx('move.reasonReady')
-              : tx('move.reasonFewest', { count: n.resource_count })
-          }`
-        : n.resource_count === undefined
+    {
+      id: AUTOMATIC_VALUE,
+      label: tx('move.automaticCard'),
+      caption: tx('move.automaticCaption'),
+    },
+    ...targets.filter(isEligible).map((n) => ({
+      id: n.id,
+      label: n.name,
+      caption:
+        n.resource_count === undefined
           ? tx('move.reasonReady')
           : tx('move.workloads', { count: n.resource_count }),
-  }))
+    })),
+  ]
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -190,11 +177,7 @@ export function MoveToNodeDialog({
                 advancedLabel={tx('move.advanced')}
                 onSubmit={() => undefined}
                 recommended={
-                  noReady ? (
-                    <p role="status" className="text-sm text-muted-foreground">
-                      {tx('move.noReady')}
-                    </p>
-                  ) : cards.length > 0 ? (
+                  <div className="space-y-2">
                     <PresetCards
                       ariaLabel={tx('move.cardsLabel')}
                       cards={cards}
@@ -202,11 +185,15 @@ export function MoveToNodeDialog({
                       onChange={setChosenNodeId}
                       className="sm:grid-cols-2 lg:grid-cols-2"
                     />
-                  ) : (
-                    <p className="text-sm text-muted-foreground">
-                      {t('move.automatic')}
-                    </p>
-                  )
+                    {noReady ? (
+                      <p
+                        role="status"
+                        className="text-sm text-muted-foreground"
+                      >
+                        {tx('move.noReady')}
+                      </p>
+                    ) : null}
+                  </div>
                 }
                 advanced={
                   <div className="space-y-1.5">
@@ -337,7 +324,7 @@ export function MoveToNodeDialog({
               {moveId === null ? (
                 <Button
                   type="button"
-                  disabled={start.isPending || noTargets || noReady}
+                  disabled={start.isPending || noTargets}
                   onClick={handleMove}
                 >
                   {start.isPending ? t('move.starting') : t('move.start')}

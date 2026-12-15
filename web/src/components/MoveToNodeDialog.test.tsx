@@ -159,23 +159,38 @@ describe('MoveToNodeDialog', () => {
     ).toBeVisible()
   })
 
-  it('preselects the recommended node and moves in one click', async () => {
+  it('submits automatic placement by default', async () => {
     const fetchMock = mockFetchRoutes({
       'GET /api/v1/nodes': () =>
-        jsonResponse([
-          localNode,
-          { ...workerNode, id: 'node-2', name: 'worker-2', resource_count: 4 },
-          { ...workerNode, resource_count: 1 },
-        ]),
+        jsonResponse([localNode, { ...workerNode, resource_count: 1 }]),
       'POST /api/v1/apps/web/move': () => jsonResponse(baseMove({}), 202),
       'GET /api/v1/node-moves/mv_1': () => jsonResponse(baseMove({})),
     })
     renderDialog()
     await openDialog()
-    expect(screen.getByRole('radio', { name: /worker-1/ })).toBeChecked()
     expect(
-      screen.getByText(/Recommended: Fewest workloads \(1\)/),
-    ).toBeVisible()
+      screen.getByRole('radio', { name: /Automatic \(recommended\)/ }),
+    ).toBeChecked()
+    fireEvent.click(submitButton())
+    await screen.findByText('Moving')
+    const post = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+    )
+    expect(JSON.parse((post?.[1] as RequestInit).body as string)).toEqual({
+      node_id: '',
+    })
+  })
+
+  it('sends the node id of a clicked node card', async () => {
+    const fetchMock = mockFetchRoutes({
+      'GET /api/v1/nodes': () =>
+        jsonResponse([localNode, { ...workerNode, resource_count: 1 }]),
+      'POST /api/v1/apps/web/move': () => jsonResponse(baseMove({}), 202),
+      'GET /api/v1/node-moves/mv_1': () => jsonResponse(baseMove({})),
+    })
+    renderDialog()
+    await openDialog()
+    fireEvent.click(await screen.findByRole('radio', { name: /worker-1/ }))
     fireEvent.click(submitButton())
     await screen.findByText('Moving')
     const post = fetchMock.mock.calls.find(
@@ -186,7 +201,7 @@ describe('MoveToNodeDialog', () => {
     })
   })
 
-  it('disables the move when no other node is ready', async () => {
+  it('explains when no other node is ready but keeps automatic', async () => {
     mockFetchRoutes({
       'GET /api/v1/nodes': () =>
         jsonResponse([localNode, { ...workerNode, schedulable: false }]),
@@ -194,10 +209,10 @@ describe('MoveToNodeDialog', () => {
     renderDialog()
     fireEvent.click(screen.getByText('Move'))
     expect(await screen.findByText(/No other node is online/)).toBeVisible()
-    expect(submitButton().closest('button')).toBeDisabled()
+    expect(submitButton().closest('button')).toBeEnabled()
   })
 
-  it('starts the recommended move and shows completion', async () => {
+  it('starts an automatic move and shows completion', async () => {
     const fetchMock = mockFetchRoutes({
       'GET /api/v1/nodes': () => jsonResponse([localNode, workerNode]),
       'POST /api/v1/apps/web/move': () => jsonResponse(baseMove({}), 202),
@@ -227,7 +242,7 @@ describe('MoveToNodeDialog', () => {
       ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
     )
     expect(JSON.parse((post?.[1] as RequestInit).body as string)).toEqual({
-      node_id: 'node-1',
+      node_id: '',
     })
   })
 
