@@ -71,5 +71,7 @@ func (s *Service) Roll(ctx context.Context) (Status, error) {
 	if err := s.secrets.SetValue(ctx, SecretService, SecretKey, fresh); err != nil {
 		return Status{}, fmt.Errorf("cloudflarehub: save rolled token (the old value no longer works, use Replace): %w", err)
 	}
-	return s.Recheck(ctx)
+	st, err := s.recheckLocked(ctx)
+	st.Rotated = true
+	return st, err
 }

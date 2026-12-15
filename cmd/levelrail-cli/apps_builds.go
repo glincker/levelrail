@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 )
 
 // Builds are async like webhook deploys: the response is a deploy attempt id, and progress shows in deploys history.
@@ -97,7 +98,8 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 
 	// Without an explicit build type the server defaults to dockerfile, so use the app's saved settings.
 	if buildType == "" {
-		if gs, gerr := client.GetGitSource(ctx, name); gerr == nil && gs.BuildType != "" {
+		// Saved settings describe the saved repo only, and an image app has no repo build.
+		if gs, gerr := client.GetGitSource(ctx, name); gerr == nil && gs.BuildType != "" && gs.BuildType != "image" && sameRepo(gs.RepoURL, repo) {
 			req.Build.Type = gs.BuildType
 			if dockerfile == "" {
 				req.Build.Path = gs.BuildPath
@@ -120,4 +122,14 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "build triggered for app %q, deploy attempt %q (check \"apps deploys list %s\" or \"apps deploys logs %s %s\")\n", name, result.ID, name, name, result.ID)
 	})
+}
+
+// sameRepo compares repository URLs, ignoring case, a trailing slash and a .git suffix.
+func sameRepo(a, b string) bool {
+	norm := func(u string) string {
+		u = strings.ToLower(strings.TrimSpace(u))
+		u = strings.TrimSuffix(u, "/")
+		return strings.TrimSuffix(u, ".git")
+	}
+	return a != "" && norm(a) == norm(b)
 }

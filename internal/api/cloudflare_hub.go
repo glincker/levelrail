@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
@@ -35,6 +36,9 @@ func (rt *Router) cloudflareHubOr501(w http.ResponseWriter) (CloudflareHubServic
 
 func (rt *Router) cloudflareHubError(w http.ResponseWriter, msg string, err error) {
 	switch {
+	case errors.Is(err, hubs.ErrRestoreFailed):
+		rt.logger.Error(msg, slog.String("error", err.Error()))
+		writeError(w, http.StatusInternalServerError, hubs.ErrRestoreFailed.Error())
 	case errors.Is(err, hubs.ErrTokenNarrower):
 		writeTokenNarrower(w, err)
 	case errors.Is(err, cloudflarehub.ErrGlobalKey), errors.Is(err, cloudflarehub.ErrEmptyToken), errors.Is(err, cloudflarehub.ErrInvalidToken):
@@ -103,6 +107,9 @@ func (rt *Router) handleRollCloudflareHub(w http.ResponseWriter, r *http.Request
 		return
 	}
 	st, err := hub.Roll(r.Context())
+	if st.Rotated {
+		rt.auditHubRotate(r, "cloudflare", false, err)
+	}
 	if err != nil {
 		rt.cloudflareHubError(w, "api: roll cloudflare hub", err)
 		return

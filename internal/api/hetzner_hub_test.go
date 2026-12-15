@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -11,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/hetznerhub"
+	"github.com/glincker/levelrail/internal/hubs"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -201,5 +203,19 @@ func TestHetznerHubNarrowerRotationAnswers409AndKeepsToken(t *testing.T) {
 	}
 	if rec = doPolicy(t, rt, cookie, http.MethodPut, "/api/v1/hetzner", `{"token":"`+narrow+`","allow_narrower":true}`); rec.Code != http.StatusOK || mem[slot] != narrow {
 		t.Fatalf("allowed %d: %s", rec.Code, rec.Body)
+	}
+}
+
+func TestHubErrorRestoreFailedTellsOperatorToRecheck(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	err := errors.Join(errors.New("save check"), hubs.ErrRestoreFailed)
+	for name, mapErr := range map[string]func(http.ResponseWriter, string, error){
+		"hetzner": rt.hetznerHubError, "digitalocean": rt.digitalOceanHubError, "cloudflare": rt.cloudflareHubError,
+	} {
+		rec := httptest.NewRecorder()
+		mapErr(rec, "api: connect hub", err)
+		if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "recheck") {
+			t.Fatalf("%s: %d %s", name, rec.Code, rec.Body)
+		}
 	}
 }

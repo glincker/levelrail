@@ -137,12 +137,19 @@ func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower boo
 		return Status{Help: HelpData(), Check: &chk}, ErrInvalidToken
 	}
 	prevHub, hubErr := s.store.GetCloudflareHub(ctx)
-	if hubErr == nil {
+	hubMissing := errors.Is(hubErr, store.ErrCloudflareHubNotFound)
+	switch {
+	case hubErr != nil && !hubMissing && !allowNarrower:
+		// The stored rights cannot be read, so the narrower check cannot run either.
+		return Status{}, fmt.Errorf("cloudflarehub: read stored hub: %w", hubErr)
+	case hubErr == nil:
 		var old Check
-		if json.Unmarshal([]byte(prevHub.LastCheck), &old) == nil {
-			if err := hubs.Guard(rights(old), rights(chk), allowNarrower); err != nil {
-				return Status{}, err
+		if err := json.Unmarshal([]byte(prevHub.LastCheck), &old); err != nil {
+			if prevHub.LastCheck != "" && !allowNarrower {
+				return Status{}, fmt.Errorf("cloudflarehub: stored check is unreadable, recheck first or allow a narrower token: %w", err)
 			}
+		} else if err := hubs.Guard(rights(old), rights(chk), allowNarrower); err != nil {
+			return Status{}, err
 		}
 	}
 	rotated, err := hubs.Apply(ctx, hubs.Rotation{Secrets: s.secrets, Service: SecretService, Key: SecretKey, Token: token,
@@ -152,7 +159,7 @@ func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower boo
 			if s.notFound != nil {
 				return errors.Is(e, s.notFound)
 			}
-			return hubErr != nil
+			return hubMissing
 		},
 		Save: func(ctx context.Context) error { return s.record(ctx, chk) },
 		Undo: func(ctx context.Context) error {
@@ -176,8 +183,15 @@ func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower boo
 	return st, err
 }
 
-// Recheck re-runs the inspection with the stored token.
+// Recheck re-runs the inspection with the stored token. It holds the write lock so a
+// slow check of an old token never records over a newer token's check.
 func (s *Service) Recheck(ctx context.Context) (Status, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.recheckLocked(ctx)
+}
+
+func (s *Service) recheckLocked(ctx context.Context) (Status, error) {
 	if _, err := s.store.GetCloudflareHub(ctx); err != nil {
 		return Status{}, mapNotFound(err)
 	}

@@ -138,6 +138,12 @@ func TestRun_AppsBuilds_Trigger_UsesSavedBuildType(t *testing.T) {
 	if gotBody.Build.Type != "static" {
 		t.Errorf("build type = %q, want the explicit static", gotBody.Build.Type)
 	}
+	// A different repo than the saved one gets no saved settings.
+	gotBody = buildTriggerRequest{}
+	runCLIExpectOK(t, []string{"apps", "builds", "trigger", "web", "--repo", "https://example.com/org/other", "--ref", "main", "--api-url", srv.URL})
+	if gotBody.Build.Type != "" {
+		t.Errorf("build type = %q, want none for a repo other than the saved one", gotBody.Build.Type)
+	}
 }
 
 func TestRun_AppsBuilds_Trigger_MissingRepo(t *testing.T) {

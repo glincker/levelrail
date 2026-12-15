@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -66,6 +67,9 @@ func (rt *Router) digitalOceanHubOr501(w http.ResponseWriter) (DigitalOceanHubSe
 
 func (rt *Router) digitalOceanHubError(w http.ResponseWriter, msg string, err error) {
 	switch {
+	case errors.Is(err, hubs.ErrRestoreFailed):
+		rt.logger.Error(msg, slog.String("error", err.Error()))
+		writeError(w, http.StatusInternalServerError, hubs.ErrRestoreFailed.Error())
 	case errors.Is(err, hubs.ErrTokenNarrower):
 		writeTokenNarrower(w, err)
 	case errors.Is(err, dohub.ErrEmptyToken), errors.Is(err, dohub.ErrMalformedToken), errors.Is(err, dohub.ErrInvalidToken), errors.Is(err, dohub.ErrDomainRequired), errors.Is(err, dohub.ErrInvalidRequest):

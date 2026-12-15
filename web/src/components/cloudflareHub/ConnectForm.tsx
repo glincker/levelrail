@@ -55,8 +55,8 @@ export function ConnectForm({
             disabled={disabled}
             onChange={(e) => {
               setToken(e.target.value)
-              // A new token needs its own plan, so drop a confirm meant for the old one.
-              if (connect.error) connect.reset()
+              // A new token needs its own check, so drop any reply meant for the old one.
+              connect.reset()
             }}
             placeholder={t('tokenPlaceholder')}
             className="h-8 text-sm"

@@ -38,7 +38,7 @@ func TestRun_HubDigitalOcean_ConnectInventoryWrites(t *testing.T) {
 		t.Fatal(err)
 	}
 	out, _ := runCLIExpectOK(t, []string{"hub", "digitalocean", "connect", "--token-file", file, "--api-url", srv.URL})
-	if bodies["PUT /api/v1/digitalocean"] != `{"token":"dop_v1_abc123token"}` || !strings.Contains(out, "token check: active") || strings.Contains(out, "abc123") {
+	if bodies["PUT /api/v1/digitalocean"] != `{"allow_narrower":false,"token":"dop_v1_abc123token"}` || !strings.Contains(out, "token check: active") || strings.Contains(out, "abc123") {
 		t.Fatalf("connect body %q out %q", bodies["PUT /api/v1/digitalocean"], out)
 	}
 

@@ -37,7 +37,7 @@ func TestRun_HubHetzner_ConnectInventoryStatus(t *testing.T) {
 		t.Fatal(err)
 	}
 	out, _ := runCLIExpectOK(t, []string{"hub", "hetzner", "connect", "--token-file", file, "--api-url", srv.URL})
-	if gotBody != `{"token":"abc123token"}` || !strings.Contains(out, "token check: active") {
+	if gotBody != `{"allow_narrower":false,"token":"abc123token"}` || !strings.Contains(out, "token check: active") {
 		t.Fatalf("connect body %q out %q", gotBody, out)
 	}
 

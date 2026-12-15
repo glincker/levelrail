@@ -201,7 +201,12 @@ func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower boo
 	if !chk.Valid {
 		return Status{Help: helpData(), Check: &chk}, ErrInvalidToken
 	}
-	if cur, err := s.Status(ctx); err == nil && cur.Connected && cur.Check != nil {
+	cur, curErr := s.Status(ctx)
+	if curErr != nil && !allowNarrower {
+		// Without the stored rights the narrower check cannot run.
+		return Status{}, curErr
+	}
+	if curErr == nil && cur.Connected && cur.Check != nil {
 		if err := hubs.Guard(cur.Check.Readable, chk.Readable, allowNarrower); err != nil {
 			return Status{}, err
 		}
@@ -217,8 +222,11 @@ func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower boo
 	return st, err
 }
 
-// Recheck re-runs the inspection with the stored token.
+// Recheck re-runs the inspection with the stored token, under the write lock so it
+// never records an old token's check over a newer token.
 func (s *Service) Recheck(ctx context.Context) (Status, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	token, err := s.token(ctx)
 	if err != nil {
 		return Status{}, err
