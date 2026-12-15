@@ -227,7 +227,8 @@ export function effectiveGraph(
       const id =
         op.type === 'remove-app' ? appNodeId(op.name) : databaseNodeId(op.name)
       const i = nodes.findIndex((n) => n.id === id)
-      if (i >= 0) nodes[i] = { ...nodes[i], removed: true }
+      const hit = nodes[i]
+      if (hit) nodes[i] = { ...hit, removed: true }
     } else {
       edges = edges.filter(
         (e) =>

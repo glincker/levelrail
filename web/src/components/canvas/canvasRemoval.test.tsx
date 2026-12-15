@@ -29,25 +29,27 @@ const live = {
     },
   ],
 }
+const [liveApp, liveDb] = live.nodes
+if (!liveApp || !liveDb) throw new Error('fixture needs two nodes')
 let n = 0
 const nextId = () => `op-${++n}`
 
 describe('queueRemoval', () => {
   it('queues the removal with a disconnect per connection, and undo drops both', () => {
-    const ops = queueRemoval([], live, live.nodes[1], nextId)
+    const ops = queueRemoval([], live, liveDb, nextId)
     expect(ops.map((o) => o.type)).toEqual(['remove-database', 'disconnect'])
     const shown = effectiveGraph(live, ops)
     expect(shown.nodes.find((x) => x.id === 'database:main')?.removed).toBe(
       true,
     )
     expect(shown.edges).toHaveLength(0)
-    expect(removeOp(ops, ops[0].id)).toEqual([])
+    expect(removeOp(ops, ops[0]?.id ?? '')).toEqual([])
   })
 
   it('ignores draft nodes and survives persistence only for live items', () => {
-    expect(
-      queueRemoval([], live, { ...live.nodes[0], draft: true }, nextId),
-    ).toEqual([])
+    expect(queueRemoval([], live, { ...liveApp, draft: true }, nextId)).toEqual(
+      [],
+    )
     const ops: DraftOp[] = [{ id: 'a', type: 'remove-app', name: 'gone' }]
     expect(pruneDraft({ ops, placements: {} }, live).ops).toEqual([])
     const kept: DraftOp[] = [{ id: 'b', type: 'remove-app', name: 'web' }]
