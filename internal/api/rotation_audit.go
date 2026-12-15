@@ -37,7 +37,7 @@ func (rt *Router) auditKeyRotation(r *http.Request, action, targetID string, sta
 	}
 	detail, _ := json.Marshal(map[string]string{"outcome": outcome, "target": targetID})
 	entry := store.AuditEntry{
-		ID: id, Ability: action, Method: r.Method, Path: r.URL.Path, StatusCode: status,
+		ID: id, Ability: action, Method: r.Method, Path: auditRequestPath(r.URL.Path), StatusCode: status,
 		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: clientKindFromUserAgent(r.UserAgent()),
 		Action: action, RemoteAddr: clientIP(r), Detail: string(detail),
 	}

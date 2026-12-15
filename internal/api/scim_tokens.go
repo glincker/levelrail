@@ -126,6 +126,7 @@ func (rt *Router) handleRotateSCIMToken(w http.ResponseWriter, r *http.Request) 
 	}
 	next, err := rt.mintSCIMToken(r, old.Name)
 	if err != nil {
+		rt.auditKeyRotation(r, auditActionSCIMTokenRotate, old.ID, http.StatusInternalServerError)
 		rt.internalError(w, "api: rotate scim token failed", err)
 		return
 	}

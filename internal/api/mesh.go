@@ -284,6 +284,7 @@ func (rt *Router) handleRotateNodeMeshKey(w http.ResponseWriter, r *http.Request
 		// cannot rotate a key at all (a degraded/partial configuration),
 		// not the normal "remote node" case network.MultiSink now handles
 		// for real.
+		rt.auditKeyRotation(r, auditActionMeshKeyRotate, id, http.StatusNotImplemented)
 		writeError(w, http.StatusNotImplemented, "key rotation is not available on this control plane's current mesh configuration")
 		return
 	case err != nil:

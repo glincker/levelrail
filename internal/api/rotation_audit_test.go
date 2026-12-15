@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/oidc"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -22,6 +23,9 @@ func TestRotationAudit(t *testing.T) {
 		body   string
 		setup  func(t *testing.T, rt *Router, db *store.DB)
 		target string
+		// want is the expected response and row status, 200 when zero.
+		want   int
+		stepUp bool
 	}{
 		{
 			name: "master key", action: auditActionMasterKeyRotate, path: "/api/v1/system/master-key/rotate",
@@ -47,16 +51,38 @@ func TestRotationAudit(t *testing.T) {
 			},
 			target: "node_a",
 		},
+		{
+			name: "dek busy", action: auditActionEncryptionKeyRotate, path: "/api/v1/system/encryption-keys/rotate",
+			body: `{"service":"web"}`, want: http.StatusConflict, stepUp: true, target: "web",
+			setup: func(_ *testing.T, rt *Router, db *store.DB) {
+				rt.SetEncryptionKeys(&fakeKeyRotator{rotateErr: secrets.ErrDEKRotationBusy}, db)
+			},
+		},
+		{
+			name: "mesh not supported", action: auditActionMeshKeyRotate, path: "/api/v1/nodes/node_a/mesh/rotate-key",
+			want: http.StatusNotImplemented, target: "node_a",
+			setup: func(t *testing.T, rt *Router, db *store.DB) {
+				seedNode(t, db, "node_a", "alpha")
+				rt.SetMesh(nil, &fakeMeshRotator{err: network.ErrRotationNotSupported})
+			},
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			rt, db := newTestRouter(t)
 			tc.setup(t, rt, db)
 			cookie := loginTestSession(t, rt, db)
+			if tc.stepUp {
+				keysStepUp(t, rt, cookie)
+			}
+			want := tc.want
+			if want == 0 {
+				want = http.StatusOK
+			}
 
 			rec := httptest.NewRecorder()
 			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, tc.path, tc.body))
-			if rec.Code != http.StatusOK {
+			if rec.Code != want {
 				t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
 			}
 			entries, err := db.ListAuditEntries(context.Background(), 100, nil, store.AuditEntryFilter{})
@@ -73,7 +99,7 @@ func TestRotationAudit(t *testing.T) {
 				t.Fatalf("rows for %s = %d, want 1", tc.action, len(rows))
 			}
 			row := rows[0]
-			if row.StatusCode != http.StatusOK || row.ActorID == "" {
+			if row.StatusCode != want || row.ActorID == "" {
 				t.Errorf("row = %+v", row)
 			}
 			if tc.target != "" && !strings.Contains(row.Detail, tc.target) {

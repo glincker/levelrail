@@ -72,11 +72,13 @@ func (rt *Router) handleRotateMasterKey(w http.ResponseWriter, r *http.Request) 
 	if rt.masterKeyFilePath != "" {
 		if wrapErr != nil {
 			rt.logger.Error("api: wrap rotated master key failed", slog.String("error", wrapErr.Error()))
+			rt.auditKeyRotation(r, auditActionMasterKeyRotate, "", http.StatusBadGateway)
 			writeError(w, http.StatusBadGateway, "could not prepare the new master key for storage; nothing was changed")
 			return
 		}
 		if err := secrets.StagePendingMasterKeyFile(rt.masterKeyFilePath, toPersist); err != nil {
 			rt.logger.Error("api: stage rotated master key file failed", slog.String("error", err.Error()), slog.String("path", rt.masterKeyFilePath))
+			rt.auditKeyRotation(r, auditActionMasterKeyRotate, "", http.StatusInternalServerError)
 			writeError(w, http.StatusInternalServerError, "could not stage the new master key file; nothing was changed")
 			return
 		}

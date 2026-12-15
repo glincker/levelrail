@@ -331,8 +331,7 @@ func (rt *Router) handleRotateDEK(w http.ResponseWriter, r *http.Request) {
 	if req.All {
 		res, err := rt.encryptionKeys.rotator.RotateAll(r.Context(), actor)
 		if err != nil {
-			rt.auditKeyRotation(r, auditActionEncryptionKeyRotate, "all", http.StatusInternalServerError)
-			rt.writeRotationError(w, err)
+			rt.auditKeyRotation(r, auditActionEncryptionKeyRotate, "all", rt.writeRotationError(w, err))
 			return
 		}
 		out := rotateDEKResponse{RunID: res.RunID, Resumed: res.Resumed, Total: res.Total, Rotated: res.Rotated,
@@ -347,27 +346,32 @@ func (rt *Router) handleRotateDEK(w http.ResponseWriter, r *http.Request) {
 
 	res, err := rt.encryptionKeys.rotator.RotateOne(r.Context(), req.Service)
 	if err != nil {
-		rt.auditKeyRotation(r, auditActionEncryptionKeyRotate, req.Service, http.StatusInternalServerError)
-		rt.writeRotationError(w, err)
+		rt.auditKeyRotation(r, auditActionEncryptionKeyRotate, req.Service, rt.writeRotationError(w, err))
 		return
 	}
 	rt.auditKeyRotation(r, auditActionEncryptionKeyRotate, req.Service, http.StatusOK)
 	writeJSON(w, http.StatusOK, rotateDEKResponse{App: res.Service, Values: res.Values, RotatedAt: &res.RotatedAt, Complete: true})
 }
 
-func (rt *Router) writeRotationError(w http.ResponseWriter, err error) {
+// writeRotationError answers a failed DEK rotation and returns the status it
+// wrote, so the audit row matches the response.
+func (rt *Router) writeRotationError(w http.ResponseWriter, err error) int {
+	status, msg := http.StatusInternalServerError, ""
 	switch {
 	case errors.Is(err, secrets.ErrDEKRotationBusy):
-		writeError(w, http.StatusConflict, "a data key rotation is already running")
+		status, msg = http.StatusConflict, "a data key rotation is already running"
 	case errors.Is(err, store.ErrServiceDEKNotFound):
-		writeError(w, http.StatusNotFound, "that app has no data key yet")
+		status, msg = http.StatusNotFound, "that app has no data key yet"
 	case errors.Is(err, store.ErrDEKRotationConflict):
-		writeError(w, http.StatusConflict, "secret values changed during rotation, nothing was changed, retry")
+		status, msg = http.StatusConflict, "secret values changed during rotation, nothing was changed, retry"
 	case errors.Is(err, secrets.ErrDEKUnwrap):
-		writeError(w, http.StatusConflict, "the data key does not unwrap under the active master key, nothing was changed")
+		status, msg = http.StatusConflict, "the data key does not unwrap under the active master key, nothing was changed"
 	default:
 		rt.internalError(w, "api: data key rotation failed", err)
+		return status
 	}
+	writeError(w, status, msg)
+	return status
 }
 
 // keyRotationOwner confirms a fresh step-up: the dashboard's grant for a
