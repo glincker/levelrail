@@ -1698,7 +1698,10 @@
   "license": "GPL-3.0",
   "license_class": "copyleft",
   "license_url": "https://github.com/RobinLinus/snapdrop/blob/master/LICENSE",
-  "description": "Local network file sharing in the browser, inspired by AirDrop. Runs as a single container from the snapdrop image, listening on port 80; data is kept in named volumes."
+  "description": "Local network file sharing in the browser, inspired by AirDrop. Runs as a single container from the snapdrop image, listening on port 80; data is kept in named volumes.",
+  "status": "deprecated",
+  "status_reason": "the upstream image is no longer published",
+  "replaced_by": "pairdrop"
  },
  "snipe-it": {
   "description": "IT asset management for tracking hardware, licenses, and accessories, and who currently has what. Runs 2 containers (db, snipeit), with snipeit listening on port 80 and keeps its data in named volumes."
