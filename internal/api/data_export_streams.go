@@ -56,14 +56,23 @@ func (rt *Router) handleScrapeMetrics(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !scope.restricted() {
-		if p := rt.cpHealth.probe.Load(); p != nil && p.Lag != nil {
-			prefix := levelrailMetricPrefix
-			if pf, ok := svc.(interface{ MetricPrefix() string }); ok {
-				prefix = pf.MetricPrefix()
-			}
+		p := rt.cpHealth.probe.Load()
+		prefix := levelrailMetricPrefix
+		if pf, ok := svc.(interface{ MetricPrefix() string }); ok {
+			prefix = pf.MetricPrefix()
+		}
+		if p != nil && p.Lag != nil {
 			if err := metrics.WriteReconcileLag(&buf, prefix, p.Lag()); err != nil {
 				rt.internalError(w, "api: scrape metrics: render reconcile lag", err)
 				return
+			}
+		}
+		if p != nil && p.Reconcile != nil {
+			if q := p.Reconcile().Queue; q != nil {
+				if err := metrics.WriteReconcileQueue(&buf, prefix, *q); err != nil {
+					rt.internalError(w, "api: scrape metrics: render reconcile queue", err)
+					return
+				}
 			}
 		}
 	}

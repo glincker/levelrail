@@ -31,6 +31,18 @@ The response includes `resource_count`: how many placed services contributed a s
 Container restart count, build duration and deploy frequency are recorded as discrete events or computed client-side from deploy-attempt history, not as continuous collectors.
 </Note>
 
+## Reconciler series on the scrape
+
+`GET /metrics` also carries the reconcile engine for callers with platform scope. Names carry the instance prefix.
+
+| Series | Meaning |
+| --- | --- |
+| `reconcile_controller_lag_seconds{reconciler}` | Age of the oldest desired change a reconciler has not yet observed |
+| `reconcile_queue_workers`, `reconcile_queue_depth`, `reconcile_queue_in_flight` | Queue workers, waiting keys and running keys |
+| `reconcile_queue_oldest_wait_seconds`, `reconcile_queue_slow_path` | Oldest wait and keys parked on the slow path |
+| `reconcile_queue_kind_depth{kind}`, `_kind_in_flight{kind}`, `_kind_oldest_wait_seconds{kind}` | The same view per resource kind |
+| `reconcile_queue_shed_total` | Counter of keys shed under backpressure |
+
 ## App metrics endpoint
 
 An app that serves metrics in the text exposition format can have them stored next to platform metrics. Set the container port and path once:
