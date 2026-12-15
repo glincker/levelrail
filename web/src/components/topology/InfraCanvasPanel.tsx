@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ interface Props {
   edges: ProjectTopologyEdge[]
   onClose: () => void
   onSelect: (id: string) => void
+  actions?: ReactNode
 }
 
 export function InfraCanvasPanel({
@@ -26,6 +28,7 @@ export function InfraCanvasPanel({
   edges,
   onClose,
   onSelect,
+  actions,
 }: Props) {
   const { t } = useTranslation('infraCanvas')
   const related = neighbours(edges, node.id)
@@ -64,6 +67,8 @@ export function InfraCanvasPanel({
       {node.kind === 'app' && !node.draft ? (
         <InfraCanvasActions appName={node.label} />
       ) : null}
+
+      {actions}
 
       <InfraCanvasNodeLinks node={node} ownerApp={ownerApp} />
 

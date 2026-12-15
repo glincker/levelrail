@@ -79,7 +79,9 @@
     "addApp": "Añadir la app {{name}} ({{image}})",
     "addDatabase": "Añadir la base de datos {{engine}} {{name}}",
     "connect": "Conectar {{app}} a {{database}}",
-    "disconnect": "Desconectar {{app}} de {{database}}"
+    "disconnect": "Desconectar {{app}} de {{database}}",
+    "removeApp": "Eliminar la app {{name}}",
+    "removeDatabase": "Eliminar la base de datos {{name}}"
   },
   "review": {
     "title": "Revisar los cambios",
@@ -116,6 +118,19 @@
       "applied": "Aplicado",
       "failed": "Fallido: {{error}}",
       "skipped": "Omitido"
+    },
+    "removals": {
+      "title": "Eliminaciones",
+      "note": "Se borran una a una después de los demás cambios, primero las apps y luego las bases de datos. Los volúmenes de datos se conservan.",
+      "app": "Eliminar la app {{name}}",
+      "database": "Eliminar la base de datos {{name}}",
+      "impact": "{{volumes}} volumen(es), {{domains}} dominio(s)",
+      "type": "Escriba {{name}} para confirmar",
+      "dataKept": "Los datos se conservan: un elemento eliminado se puede restaurar desde Eliminados recientemente."
+    },
+    "guard": {
+      "title": "Aplicación detenida",
+      "body": "El plan o la lista de eliminaciones cambió desde la revisión: {{items}}. Cierre este diálogo y revise de nuevo."
     }
   },
   "toast": {
@@ -137,5 +152,12 @@
       "redis": "Añadir base de datos Redis",
       "mysql": "Añadir base de datos MySQL"
     }
+  },
+  "removed": {
+    "status": "Se eliminará",
+    "remove": "Eliminar",
+    "undo": "Deshacer eliminación",
+    "removeLabel": "Poner en cola la eliminación de {{name}}",
+    "undoLabel": "Deshacer la eliminación de {{name}}"
   }
 }

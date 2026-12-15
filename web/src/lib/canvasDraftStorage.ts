@@ -30,6 +30,9 @@ function isOp(v: unknown): v is DraftOp {
       return str(v.app) && str(v.database) && typeof v.envVar === 'string'
     case 'disconnect':
       return str(v.app) && str(v.database)
+    case 'remove-app':
+    case 'remove-database':
+      return str(v.name)
     default:
       return false
   }
@@ -53,7 +56,11 @@ export function pruneDraft(
   for (const op of draft.ops) {
     if (op.type === 'add-app') apps.add(op.name)
     else if (op.type === 'add-database') dbs.add(op.name)
-    else if (!apps.has(op.app) || !dbs.has(op.database)) continue
+    else if (op.type === 'remove-app') {
+      if (!apps.has(op.name)) continue
+    } else if (op.type === 'remove-database') {
+      if (!dbs.has(op.name)) continue
+    } else if (!apps.has(op.app) || !dbs.has(op.database)) continue
     ops.push(op)
   }
   const added = new Set(

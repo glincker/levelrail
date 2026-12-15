@@ -1,5 +1,5 @@
 import { Fragment, lazy, Suspense, useMemo, useRef, useState } from 'react'
-import type { PointerEvent } from 'react'
+import type { PointerEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   MinimizeGlassIcon,
@@ -9,7 +9,10 @@ import {
   PlusGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import type { ProjectTopologyGraph } from '../../types/projectTopology'
+import type {
+  ProjectTopologyGraph,
+  ProjectTopologyNode,
+} from '../../types/projectTopology'
 import { useDatabases } from '@/queries/databases'
 import { useInfraCanvas } from '../../hooks/useInfraCanvas'
 import {
@@ -39,6 +42,7 @@ export function InfraCanvas({
   placements,
   onDropItem,
   onConnectNodes,
+  nodeActions,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
@@ -46,6 +50,7 @@ export function InfraCanvas({
   placements?: CanvasPositions
   onDropItem?: (item: string, at: Point) => void
   onConnectNodes?: (appId: string, targetId: string) => void
+  nodeActions?: (node: ProjectTopologyNode) => ReactNode
 }) {
   const { t } = useTranslation('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -286,6 +291,7 @@ export function InfraCanvas({
           edges={fullGraph.edges}
           onClose={() => setSelectedId(null)}
           onSelect={setSelectedId}
+          actions={nodeActions?.(selected)}
         />
       ) : null}
     </div>

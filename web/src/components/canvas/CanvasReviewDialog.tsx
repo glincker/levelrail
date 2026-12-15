@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { type UntypedT, useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -9,11 +10,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
+import { TONE } from '@/components/kit/tone'
+import { cn } from '@/lib/utils'
 import { IacPlanView, IacResultView } from '../IacPlanView'
 import { IacIssuesError, type IacPlan } from '../../queries/iac'
 import type { ApiError } from '../../lib/apiError'
-import type { CanvasOutcome } from '../../hooks/useCanvasReview'
+import type {
+  CanvasOutcome,
+  PlanGuardError,
+  RemovalPreview,
+} from '../../hooks/useCanvasReview'
 import type { ConnectionStep, ResolvedSteps } from '../../lib/canvasDraft'
 
 export interface CanvasReviewDialogProps {
@@ -23,6 +32,8 @@ export interface CanvasReviewDialogProps {
   planning: boolean
   planError: ApiError | null
   applyError: ApiError | null
+  guardError: PlanGuardError | null
+  removals: RemovalPreview[]
   applying: boolean
   outcome: CanvasOutcome | null
   resolved: ResolvedSteps
@@ -41,27 +52,45 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
     planning,
     planError,
     applyError,
+    guardError,
+    removals,
     applying,
     outcome,
     resolved,
     lookupsLoading,
-    onClose,
+    onClose: close,
     onRetry,
     onApply,
   } = props
+  const [typed, setTyped] = useState<Record<string, string>>({})
+  const onClose = () => {
+    setTyped({})
+    close()
+  }
+  const confirmed = removals.every(
+    (r) => !r.hasData || typed[r.step.name] === r.step.name,
+  )
+  const removalsLoading = removals.some((r) => r.loading)
 
   const serverPending = plan
     ? plan.summary.create + plan.summary.update + plan.summary.delete > 0
     : false
   const nothing =
-    !planError && !planning && !serverPending && resolved.steps.length === 0
+    !planError &&
+    !planning &&
+    !serverPending &&
+    resolved.steps.length === 0 &&
+    removals.length === 0
   const canApply =
     !planning &&
     !planError &&
     !applying &&
     !lookupsLoading &&
+    !removalsLoading &&
+    confirmed &&
+    !guardError &&
     (!hasServerPlan || (plan !== null && plan.summary.error === 0)) &&
-    (serverPending || resolved.steps.length > 0)
+    (serverPending || resolved.steps.length > 0 || removals.length > 0)
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -165,6 +194,84 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
           </Alert>
         ) : null}
 
+        {!outcome && removals.length > 0 ? (
+          <section
+            aria-labelledby="canvas-removals-heading"
+            className={cn(
+              'space-y-2 rounded-lg border p-3',
+              TONE.warning.border,
+              TONE.warning.soft,
+            )}
+          >
+            <h3
+              id="canvas-removals-heading"
+              className={cn('text-sm font-medium', TONE.warning.text)}
+            >
+              {t('review.removals.title')}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {t('review.removals.note')}
+            </p>
+            <ul className="space-y-2 text-sm">
+              {removals.map((r) => (
+                <li
+                  key={`${r.step.kind}:${r.step.name}`}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1"
+                >
+                  <span className={cn('font-medium', TONE.warning.text)}>
+                    {t(`review.removals.${r.step.kind}`, { name: r.step.name })}
+                  </span>
+                  {r.volumes > 0 || r.domains > 0 ? (
+                    <span className="text-xs text-muted-foreground">
+                      {t('review.removals.impact', {
+                        volumes: r.volumes,
+                        domains: r.domains,
+                      })}
+                    </span>
+                  ) : null}
+                  {r.hasData ? (
+                    <span className="ml-auto flex items-center gap-2">
+                      <Label
+                        htmlFor={`canvas-rm-${r.step.name}`}
+                        className="text-xs"
+                      >
+                        {t('review.removals.type', { name: r.step.name })}
+                      </Label>
+                      <Input
+                        id={`canvas-rm-${r.step.name}`}
+                        value={typed[r.step.name] ?? ''}
+                        autoComplete="off"
+                        spellCheck={false}
+                        className="h-8 w-40 font-mono"
+                        onChange={(e) =>
+                          setTyped((cur) => ({
+                            ...cur,
+                            [r.step.name]: e.target.value,
+                          }))
+                        }
+                      />
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-muted-foreground">
+              {t('review.removals.dataKept')}
+            </p>
+          </section>
+        ) : null}
+
+        {guardError ? (
+          <Alert variant="destructive">
+            <AlertDescription>
+              <p className="font-medium">{t('review.guard.title')}</p>
+              <p>
+                {t('review.guard.body', { items: guardError.items.join(', ') })}
+              </p>
+            </AlertDescription>
+          </Alert>
+        ) : null}
+
         {nothing && !outcome ? (
           <p className="text-sm text-muted-foreground">{t('review.nothing')}</p>
         ) : null}
@@ -192,6 +299,19 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
             ) : null}
             {outcome.iac ? (
               <IacResultView results={outcome.iac.results} />
+            ) : null}
+            {outcome.removals.length > 0 ? (
+              <ul className="space-y-1 text-sm">
+                {outcome.removals.map((r) => (
+                  <li
+                    key={`${r.step.kind}:${r.step.name}`}
+                    className={TONE.warning.text}
+                  >
+                    {t(`review.removals.${r.step.kind}`, { name: r.step.name })}
+                    : {statusText(t, r.status, r.error)}
+                  </li>
+                ))}
+              </ul>
             ) : null}
             {outcome.steps.length > 0 ? (
               <ul className="space-y-1 text-sm">

@@ -2,6 +2,8 @@ import { useId, useState } from 'react'
 import { type UntypedT, useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { TONE } from '@/components/kit/tone'
+import { cn } from '@/lib/utils'
 import type { DraftOp } from '../../lib/canvasDraft'
 
 function opLabel(t: UntypedT, op: DraftOp): string {
@@ -14,6 +16,10 @@ function opLabel(t: UntypedT, op: DraftOp): string {
       return t('ops.connect', { app: op.app, database: op.database })
     case 'disconnect':
       return t('ops.disconnect', { app: op.app, database: op.database })
+    case 'remove-app':
+      return t('ops.removeApp', { name: op.name })
+    case 'remove-database':
+      return t('ops.removeDatabase', { name: op.name })
   }
 }
 
@@ -49,9 +55,18 @@ export function CanvasChangeBar({
         >
           {ops.map((op) => {
             const label = opLabel(t, op)
+            const removing =
+              op.type === 'remove-app' || op.type === 'remove-database'
             return (
               <li key={op.id} className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 break-words">{label}</span>
+                <span
+                  className={cn(
+                    'min-w-0 flex-1 break-words',
+                    removing && TONE.warning.text,
+                  )}
+                >
+                  {label}
+                </span>
                 <Button
                   type="button"
                   size="icon-sm"

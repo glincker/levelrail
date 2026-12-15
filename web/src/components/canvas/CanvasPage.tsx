@@ -15,9 +15,14 @@ import { ProjectViewActions } from '../viewMode/ProjectViewActions'
 import { InfraCanvas, PALETTE_MIME } from '../topology/InfraCanvas'
 import { useIsMobile } from '@/hooks/use-mobile'
 import type { CanvasPositions, Point } from '../../lib/infraCanvasLayout'
-import type { ProjectTopologyGraph } from '../../types/projectTopology'
+import type {
+  ProjectTopologyGraph,
+  ProjectTopologyNode,
+} from '../../types/projectTopology'
 import { CanvasChangeBar } from './CanvasChangeBar'
 import { CanvasMobileList } from './CanvasMobileList'
+import { CanvasNodeRemove } from './CanvasNodeRemove'
+import { StepUpDialog } from '../env/StepUpDialog'
 import { CanvasPalette } from './CanvasPalette'
 import { isPaletteItem, type PaletteItem } from './paletteItems'
 import { useCanvasReview } from '../../hooks/useCanvasReview'
@@ -29,6 +34,7 @@ import {
   databaseNodeId,
   effectiveGraph,
   hasPlanOps,
+  queueRemoval,
   removeConnection,
   removeOp,
   suggestName,
@@ -121,10 +127,36 @@ export function CanvasPage({ projectId }: { projectId: string }) {
     setOps((cur) => addConnection(cur, live, app, database, envVar, nextId()))
   const disconnect = (app: string, database: string) =>
     setOps((cur) => removeConnection(cur, app, database, nextId()))
+  const queueNodeRemoval = (node: ProjectTopologyNode) =>
+    setOps((cur) => queueRemoval(cur, live, node, nextId))
+  // Undo drops the remove op, and removeOp takes the disconnects it queued along.
+  const undoNodeRemoval = (node: ProjectTopologyNode) =>
+    setOps((cur) => {
+      const op = cur.find(
+        (o) =>
+          (o.type === 'remove-app' || o.type === 'remove-database') &&
+          o.name === node.label &&
+          (o.type === 'remove-app') === (node.kind === 'app'),
+      )
+      return op ? removeOp(cur, op.id) : cur
+    })
+  const nodeActions = (node: ProjectTopologyNode) => (
+    <CanvasNodeRemove
+      node={node}
+      onRemove={queueNodeRemoval}
+      onUndo={undoNodeRemoval}
+      className="max-sm:h-11"
+    />
+  )
   function connectNodes(appId: string, targetId: string) {
     const app = graph.nodes.find((n) => n.id === appId)
     const db = graph.nodes.find((n) => n.id === targetId)
-    if (app?.kind === 'app' && db?.kind === 'database') {
+    if (
+      app?.kind === 'app' &&
+      db?.kind === 'database' &&
+      !app.removed &&
+      !db.removed
+    ) {
       connect(app.label, db.label, '')
     }
   }
@@ -213,7 +245,11 @@ export function CanvasPage({ projectId }: { projectId: string }) {
           />
         </div>
       ) : isMobile ? (
-        <CanvasMobileList graph={graph} onDisconnect={disconnect} />
+        <CanvasMobileList
+          graph={graph}
+          onDisconnect={disconnect}
+          nodeActions={nodeActions}
+        />
       ) : (
         <InfraCanvas
           projectId={projectId}
@@ -223,6 +259,7 @@ export function CanvasPage({ projectId }: { projectId: string }) {
             if (isPaletteItem(item)) startAdd(item, at)
           }}
           onConnectNodes={connectNodes}
+          nodeActions={nodeActions}
         />
       )}
 
@@ -262,6 +299,8 @@ export function CanvasPage({ projectId }: { projectId: string }) {
         planning={review.planning}
         planError={review.planError}
         applyError={review.applyError}
+        guardError={review.guardError}
+        removals={review.removals}
         applying={review.applying}
         outcome={review.outcome}
         resolved={review.resolved}
@@ -269,6 +308,11 @@ export function CanvasPage({ projectId }: { projectId: string }) {
         onClose={review.close}
         onRetry={review.review}
         onApply={() => void onApply()}
+      />
+      <StepUpDialog
+        scope={review.stepUp.scope}
+        onVerified={() => void review.stepUp.onVerified()}
+        onCancel={review.stepUp.cancel}
       />
     </PageTemplate>
   )

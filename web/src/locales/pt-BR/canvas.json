@@ -80,7 +80,9 @@
     "addApp": "Adicionar o app {{name}} ({{image}})",
     "addDatabase": "Adicionar o banco de dados {{engine}} {{name}}",
     "connect": "Conectar {{app}} a {{database}}",
-    "disconnect": "Desconectar {{app}} de {{database}}"
+    "disconnect": "Desconectar {{app}} de {{database}}",
+    "removeApp": "Remover o app {{name}}",
+    "removeDatabase": "Remover o banco de dados {{name}}"
   },
   "review": {
     "title": "Revisar alterações",
@@ -117,6 +119,19 @@
       "applied": "Aplicado",
       "failed": "Falhou: {{error}}",
       "skipped": "Ignorado"
+    },
+    "removals": {
+      "title": "Remoções",
+      "note": "São apagadas uma a uma depois das outras mudanças, apps antes de bancos de dados. Os volumes de dados são mantidos.",
+      "app": "Remover o app {{name}}",
+      "database": "Remover o banco de dados {{name}}",
+      "impact": "{{volumes}} volume(s), {{domains}} domínio(s)",
+      "type": "Digite {{name}} para confirmar",
+      "dataKept": "Os dados são mantidos: um item removido pode ser restaurado em Excluídos recentemente."
+    },
+    "guard": {
+      "title": "Aplicação interrompida",
+      "body": "O plano ou a lista de remoções mudou desde a revisão: {{items}}. Feche este diálogo e revise de novo."
     }
   },
   "toast": {
@@ -138,5 +153,12 @@
       "redis": "Adicionar banco de dados Redis",
       "mysql": "Adicionar banco de dados MySQL"
     }
+  },
+  "removed": {
+    "status": "Será removido",
+    "remove": "Remover",
+    "undo": "Desfazer remoção",
+    "removeLabel": "Enfileirar a remoção de {{name}}",
+    "undoLabel": "Desfazer a remoção de {{name}}"
   }
 }

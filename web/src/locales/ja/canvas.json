@@ -78,7 +78,9 @@
     "addApp": "アプリ{{name}}({{image}})を追加",
     "addDatabase": "{{engine}}データベース{{name}}を追加",
     "connect": "{{app}}を{{database}}に接続",
-    "disconnect": "{{app}}と{{database}}の接続を解除"
+    "disconnect": "{{app}}と{{database}}の接続を解除",
+    "removeApp": "アプリ {{name}} を削除",
+    "removeDatabase": "データベース {{name}} を削除"
   },
   "review": {
     "title": "変更を確認",
@@ -115,6 +117,19 @@
       "applied": "適用済み",
       "failed": "失敗: {{error}}",
       "skipped": "スキップ"
+    },
+    "removals": {
+      "title": "削除",
+      "note": "他の変更の後に1件ずつ削除されます。アプリが先、データベースが後です。データボリュームは消去されず保持されます。",
+      "app": "アプリ {{name}} を削除",
+      "database": "データベース {{name}} を削除",
+      "impact": "ボリューム {{volumes}} 件、ドメイン {{domains}} 件",
+      "type": "確認のため {{name}} を入力",
+      "dataKept": "データは保持されます。削除した項目は「最近削除した項目」から復元できます。"
+    },
+    "guard": {
+      "title": "適用を停止しました",
+      "body": "確認後にプランまたは削除リストが変わりました: {{items}}。このダイアログを閉じてもう一度確認してください。"
     }
   },
   "toast": {
@@ -136,5 +151,12 @@
       "redis": "Redis データベースを追加",
       "mysql": "MySQL データベースを追加"
     }
+  },
+  "removed": {
+    "status": "削除予定",
+    "remove": "削除",
+    "undo": "削除を元に戻す",
+    "removeLabel": "{{name}} の削除を予約",
+    "undoLabel": "{{name}} の削除を取り消す"
   }
 }

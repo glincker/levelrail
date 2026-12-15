@@ -24,7 +24,18 @@ export type DraftOp =
       database: string
       envVar: string
     }
-  | { id: string; type: 'disconnect'; app: string; database: string }
+  | {
+      id: string
+      type: 'disconnect'
+      app: string
+      database: string
+      // Id of the remove op that queued this disconnect, so undo drops both.
+      via?: string
+    }
+  | { id: string; type: 'remove-app'; name: string }
+  | { id: string; type: 'remove-database'; name: string }
+
+export type RemovalStep = { kind: 'app' | 'database'; name: string }
 
 export type ConnectionStep =
   | { kind: 'connect'; app: string; database: string; envVar: string }
@@ -76,12 +87,14 @@ export function validatePort(port: number): boolean {
   return Number.isInteger(port) && port >= 1 && port <= 65535
 }
 
-// Removing a node from the draft also drops any connection that pointed at it.
+// Removing an op from the draft also drops any connection that pointed at it,
+// and the disconnects a queued removal added.
 export function removeOp(ops: readonly DraftOp[], id: string): DraftOp[] {
   const target = ops.find((o) => o.id === id)
   if (!target) return [...ops]
   return ops.filter((o) => {
     if (o.id === id) return false
+    if (o.type === 'disconnect' && o.via === id) return false
     if (target.type === 'add-app') return !('app' in o) || o.app !== target.name
     if (target.type === 'add-database') {
       return !('database' in o) || o.database !== target.name
@@ -134,6 +147,52 @@ export function removeConnection(
   return [...ops, { id, type: 'disconnect', app, database }]
 }
 
+// Queues removal of an applied app or database plus a disconnect for each of
+// its live connections, and drops draft connects that pointed at it.
+export function queueRemoval(
+  ops: readonly DraftOp[],
+  graph: ProjectTopologyGraph,
+  node: Pick<ProjectTopologyNode, 'id' | 'kind' | 'label' | 'draft'>,
+  newId: () => string,
+): DraftOp[] {
+  if (node.draft || (node.kind !== 'app' && node.kind !== 'database')) {
+    return [...ops]
+  }
+  const type = node.kind === 'app' ? 'remove-app' : 'remove-database'
+  if (ops.some((o) => o.type === type && o.name === node.label)) {
+    return [...ops]
+  }
+  const id = newId()
+  const touches = (o: DraftOp) =>
+    node.kind === 'app'
+      ? 'app' in o && o.app === node.label
+      : 'database' in o && o.database === node.label
+  const next = ops.filter((o) => !(o.type === 'connect' && touches(o)))
+  next.push({ id, type, name: node.label })
+  for (const e of effectiveGraph(graph, ops).edges) {
+    if (e.kind !== 'database_binding') continue
+    const app = e.from.replace(/^app:/, '')
+    const database = e.to.replace(/^database:/, '')
+    if (!touches({ id: '', type: 'disconnect', app, database })) continue
+    next.push({ id: newId(), type: 'disconnect', app, database, via: id })
+  }
+  return next
+}
+
+export const removalSteps = (ops: readonly DraftOp[]): RemovalStep[] => [
+  ...ops.flatMap((o) =>
+    o.type === 'remove-app' ? [{ kind: 'app' as const, name: o.name }] : [],
+  ),
+  ...ops.flatMap((o) =>
+    o.type === 'remove-database'
+      ? [{ kind: 'database' as const, name: o.name }]
+      : [],
+  ),
+]
+
+export const hasRemovals = (ops: readonly DraftOp[]) =>
+  ops.some((o) => o.type === 'remove-app' || o.type === 'remove-database')
+
 // The graph the canvas draws: live topology plus the draft, new nodes marked Draft.
 export function effectiveGraph(
   graph: ProjectTopologyGraph,
@@ -164,6 +223,11 @@ export function effectiveGraph(
         to: databaseNodeId(op.database),
         kind: 'database_binding',
       })
+    } else if (op.type === 'remove-app' || op.type === 'remove-database') {
+      const id =
+        op.type === 'remove-app' ? appNodeId(op.name) : databaseNodeId(op.name)
+      const i = nodes.findIndex((n) => n.id === id)
+      if (i >= 0) nodes[i] = { ...nodes[i], removed: true }
     } else {
       edges = edges.filter(
         (e) =>

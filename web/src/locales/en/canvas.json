@@ -79,7 +79,9 @@
     "addApp": "Add app {{name}} ({{image}})",
     "addDatabase": "Add {{engine}} database {{name}}",
     "connect": "Connect {{app}} to {{database}}",
-    "disconnect": "Disconnect {{app}} from {{database}}"
+    "disconnect": "Disconnect {{app}} from {{database}}",
+    "removeApp": "Remove app {{name}}",
+    "removeDatabase": "Remove database {{name}}"
   },
   "review": {
     "title": "Review changes",
@@ -116,6 +118,19 @@
       "applied": "Applied",
       "failed": "Failed: {{error}}",
       "skipped": "Skipped"
+    },
+    "removals": {
+      "title": "Removals",
+      "note": "These are deleted one by one after the other changes, apps before databases. Data volumes are kept, not erased.",
+      "app": "Remove app {{name}}",
+      "database": "Remove database {{name}}",
+      "impact": "Has {{volumes}} volume(s), {{domains}} domain(s)",
+      "type": "Type {{name}} to confirm",
+      "dataKept": "Data is kept: a removed item can be restored from Recently deleted."
+    },
+    "guard": {
+      "title": "Apply stopped",
+      "body": "The plan or removal list changed since you reviewed it: {{items}}. Close this dialog and review again."
     }
   },
   "toast": {
@@ -137,5 +152,12 @@
       "redis": "Add Redis database",
       "mysql": "Add MySQL database"
     }
+  },
+  "removed": {
+    "status": "Removing",
+    "remove": "Remove",
+    "undo": "Undo remove",
+    "removeLabel": "Queue removal of {{name}}",
+    "undoLabel": "Undo removal of {{name}}"
   }
 }

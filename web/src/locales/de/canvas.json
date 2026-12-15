@@ -79,7 +79,9 @@
     "addApp": "App {{name}} hinzufügen ({{image}})",
     "addDatabase": "{{engine}}-Datenbank {{name}} hinzufügen",
     "connect": "{{app}} mit {{database}} verbinden",
-    "disconnect": "{{app}} von {{database}} trennen"
+    "disconnect": "{{app}} von {{database}} trennen",
+    "removeApp": "App {{name}} entfernen",
+    "removeDatabase": "Datenbank {{name}} entfernen"
   },
   "review": {
     "title": "Änderungen prüfen",
@@ -116,6 +118,19 @@
       "applied": "Angewendet",
       "failed": "Fehlgeschlagen: {{error}}",
       "skipped": "Übersprungen"
+    },
+    "removals": {
+      "title": "Entfernungen",
+      "note": "Diese werden nach den übrigen Änderungen einzeln gelöscht, Apps vor Datenbanken. Datenvolumes bleiben erhalten.",
+      "app": "App {{name}} entfernen",
+      "database": "Datenbank {{name}} entfernen",
+      "impact": "{{volumes}} Volume(s), {{domains}} Domain(s)",
+      "type": "{{name}} zur Bestätigung eingeben",
+      "dataKept": "Daten bleiben erhalten: Ein entferntes Element lässt sich unter Kürzlich gelöscht wiederherstellen."
+    },
+    "guard": {
+      "title": "Anwenden gestoppt",
+      "body": "Plan oder Entfernungsliste haben sich seit der Prüfung geändert: {{items}}. Schließen Sie den Dialog und prüfen Sie erneut."
     }
   },
   "toast": {
@@ -137,5 +152,12 @@
       "redis": "Redis-Datenbank hinzufügen",
       "mysql": "MySQL-Datenbank hinzufügen"
     }
+  },
+  "removed": {
+    "status": "Wird entfernt",
+    "remove": "Entfernen",
+    "undo": "Entfernen rückgängig",
+    "removeLabel": "Entfernen von {{name}} vormerken",
+    "undoLabel": "Entfernen von {{name}} rückgängig machen"
   }
 }

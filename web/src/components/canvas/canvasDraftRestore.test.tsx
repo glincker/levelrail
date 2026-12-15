@@ -34,7 +34,12 @@ vi.mock('../../hooks/useExperimental', () => ({
   useExperimentalFeatures: () => ['iac'],
 }))
 vi.mock('../../hooks/useCanvasReview', () => ({
-  useCanvasReview: () => ({ open: false, review: vi.fn(), close: vi.fn() }),
+  useCanvasReview: () => ({
+    open: false,
+    review: vi.fn(),
+    close: vi.fn(),
+    stepUp: { scope: null, onVerified: vi.fn(), cancel: vi.fn() },
+  }),
 }))
 vi.mock('../../queries/projects', () => ({
   useProject: () => ({ data: { name: 'demo' } }),
@@ -42,6 +47,7 @@ vi.mock('../../queries/projects', () => ({
 vi.mock('../../queries/projectTopology', () => ({
   useLiveProjectTopology: () => ({ data: live }),
 }))
+vi.mock('../env/StepUpDialog', () => ({ StepUpDialog: () => null }))
 vi.mock('./CanvasReviewDialog', () => ({ CanvasReviewDialog: () => null }))
 vi.mock('./CanvasForms', () => ({
   AddAppDialog: () => null,

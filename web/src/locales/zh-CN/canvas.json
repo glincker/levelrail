@@ -78,7 +78,9 @@
     "addApp": "添加应用 {{name}}（{{image}}）",
     "addDatabase": "添加 {{engine}} 数据库 {{name}}",
     "connect": "将 {{app}} 连接到 {{database}}",
-    "disconnect": "断开 {{app}} 与 {{database}} 的连接"
+    "disconnect": "断开 {{app}} 与 {{database}} 的连接",
+    "removeApp": "移除应用 {{name}}",
+    "removeDatabase": "移除数据库 {{name}}"
   },
   "review": {
     "title": "审阅更改",
@@ -115,6 +117,19 @@
       "applied": "已应用",
       "failed": "失败：{{error}}",
       "skipped": "已跳过"
+    },
+    "removals": {
+      "title": "移除项",
+      "note": "其他更改应用后逐项删除，先应用后数据库。数据卷会保留，不会被清除。",
+      "app": "移除应用 {{name}}",
+      "database": "移除数据库 {{name}}",
+      "impact": "{{volumes}} 个卷，{{domains}} 个域名",
+      "type": "输入 {{name}} 以确认",
+      "dataKept": "数据会保留：已移除的项目可在“最近删除”中恢复。"
+    },
+    "guard": {
+      "title": "已停止应用",
+      "body": "自审阅后计划或移除列表已更改：{{items}}。请关闭此对话框并重新审阅。"
     }
   },
   "toast": {
@@ -136,5 +151,12 @@
       "redis": "添加 Redis 数据库",
       "mysql": "添加 MySQL 数据库"
     }
+  },
+  "removed": {
+    "status": "将移除",
+    "remove": "移除",
+    "undo": "撤销移除",
+    "removeLabel": "将 {{name}} 加入移除队列",
+    "undoLabel": "撤销移除 {{name}}"
   }
 }

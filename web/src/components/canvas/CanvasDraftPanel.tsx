@@ -18,9 +18,11 @@ export function CanvasDraftPanel({
 }) {
   const t = useUntypedNamespaceT('canvas')
   const labelOf = new Map(graph.nodes.map((n) => [n.id, n.label]))
-  const apps = graph.nodes.filter((n) => n.kind === 'app').map((n) => n.label)
+  const apps = graph.nodes
+    .filter((n) => n.kind === 'app' && !n.removed)
+    .map((n) => n.label)
   const databases = graph.nodes
-    .filter((n) => n.kind === 'database')
+    .filter((n) => n.kind === 'database' && !n.removed)
     .map((n) => n.label)
   const bindings = graph.edges.filter((e) => e.kind === 'database_binding')
   const existing = bindings.map(

@@ -80,7 +80,9 @@
     "addApp": "Ajouter l'app {{name}} ({{image}})",
     "addDatabase": "Ajouter la base de données {{engine}} {{name}}",
     "connect": "Relier {{app}} à {{database}}",
-    "disconnect": "Déconnecter {{app}} de {{database}}"
+    "disconnect": "Déconnecter {{app}} de {{database}}",
+    "removeApp": "Supprimer l'app {{name}}",
+    "removeDatabase": "Supprimer la base de données {{name}}"
   },
   "review": {
     "title": "Examiner les changements",
@@ -117,6 +119,19 @@
       "applied": "Appliqué",
       "failed": "Échec : {{error}}",
       "skipped": "Ignoré"
+    },
+    "removals": {
+      "title": "Suppressions",
+      "note": "Elles sont exécutées une par une après les autres changements, les apps avant les bases de données. Les volumes de données sont conservés.",
+      "app": "Supprimer l'app {{name}}",
+      "database": "Supprimer la base de données {{name}}",
+      "impact": "{{volumes}} volume(s), {{domains}} domaine(s)",
+      "type": "Saisissez {{name}} pour confirmer",
+      "dataKept": "Les données sont conservées : un élément supprimé peut être restauré depuis Supprimés récemment."
+    },
+    "guard": {
+      "title": "Application arrêtée",
+      "body": "Le plan ou la liste de suppressions a changé depuis la revue : {{items}}. Fermez cette fenêtre et relancez la revue."
     }
   },
   "toast": {
@@ -138,5 +153,12 @@
       "redis": "Ajouter une base de données Redis",
       "mysql": "Ajouter une base de données MySQL"
     }
+  },
+  "removed": {
+    "status": "Suppression prévue",
+    "remove": "Supprimer",
+    "undo": "Annuler la suppression",
+    "removeLabel": "Mettre en file la suppression de {{name}}",
+    "undoLabel": "Annuler la suppression de {{name}}"
   }
 }
