@@ -14,7 +14,8 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { StatusPill, type Tone } from '@/components/kit'
+import { StatusPill } from '@/components/kit/StatusPill'
+import type { Tone } from '@/components/kit/tone'
 import { LazyCleanUpDockerDialog } from '../LazyCleanUpDockerDialog'
 import type { AttentionItem } from '../../lib/attention'
 import { attentionHref, type AttentionLevel } from '../../lib/attentionSummary'

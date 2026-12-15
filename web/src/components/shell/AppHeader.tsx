@@ -6,8 +6,8 @@ import { SearchGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
-import { Kbd } from '@/components/kit'
-import { TeamSwitcher } from '../teams/TeamSwitcher'
+import { Kbd } from '@/components/kit/Kbd'
+import { LazyTeamSwitcher } from '../teams/LazyTeamSwitcher'
 import { ScopePicker } from '../environments/ScopePicker'
 import { CliModal } from '../cli/CliModal'
 import { CliStatusBadge } from '../cli/CliStatusBadge'
@@ -92,7 +92,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
           ) : null}
           <div className="ml-auto flex min-w-0 items-center gap-2">
             <div className="flex min-w-0 items-center gap-2 @max-md:hidden @xl:gap-2.5">
-              <TeamSwitcher />
+              <LazyTeamSwitcher />
               <CliStatusBadge />
             </div>
             <StatusChip />
