@@ -47,7 +47,10 @@
     "ofTotal": "/ {{total}}",
     "error": "エラー",
     "attributes": "属性",
-    "none": "属性はありません。"
+    "none": "属性はありません。",
+    "viewLogs": "このスパンのログを開く",
+    "spanId": "スパンID",
+    "spanTitle": "スパン {{name}}"
   },
   "switch": {
     "title": "スイッチ1つでトレース",
@@ -104,5 +107,9 @@
       "header_changed": "OTEL_EXPORTER_OTLP_HEADERSはスイッチが設定した後に変更または削除されました。",
       "stale_key": "取り込みキーがローテーションまたは削除されました。変数を更新してください。"
     }
+  },
+  "palette": {
+    "keywords": "traces,トレース",
+    "item": "トレース: {{app}}"
   }
 }

@@ -1329,6 +1329,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RETENTION_BATCH_PAUSE` | [`telemetry.retention_batch_pause`](/runtime-settings#observability) | `50ms` |
 | `APP_RETENTION_BATCH_ROWS` | [`telemetry.retention_batch_rows`](/runtime-settings#observability) | `5000` |
 | `APP_RETENTION_SWEEP_BUDGET` | [`telemetry.retention_sweep_budget`](/runtime-settings#observability) | `10s` |
+| `APP_TRACES_LIST_DEFAULT` | [`telemetry.traces_list_default`](/runtime-settings#observability) | `50` |
+| `APP_TRACES_LIST_MAX` | [`telemetry.traces_list_max`](/runtime-settings#observability) | `200` |
 | `APP_VISITOR_BOT_PATTERNS` | [`telemetry.visitor_bot_patterns`](/runtime-settings#observability) | empty |
 | `APP_VISITOR_HISTORY_RETENTION` | [`telemetry.visitor_history_retention`](/runtime-settings#observability) | `168h0m0s` |
 | `APP_VISITOR_SALT_ROTATION` | [`telemetry.visitor_salt_rotation`](/runtime-settings#observability) | `24h0m0s` |

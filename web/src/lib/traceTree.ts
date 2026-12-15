@@ -59,3 +59,17 @@ export function formatDuration(ns: number): string {
   if (ns < 1_000_000_000) return `${(ns / 1_000_000).toFixed(1)}ms`
   return `${(ns / 1_000_000_000).toFixed(2)}s`
 }
+
+// Padding around a span when jumping to the app's logs, so lines logged just
+// before and after the span still show.
+const LOG_PAD_MS = Number(import.meta.env.VITE_TRACE_LOG_PAD_MS ?? 30_000)
+
+/** logsWindow is the ISO time range of the app's logs that belong to a span. */
+export function logsWindow(span: TraceSpan): { from: string; to: string } {
+  const startMs = span.start_ns / 1_000_000
+  const endMs = (span.start_ns + span.duration_ns) / 1_000_000
+  return {
+    from: new Date(startMs - LOG_PAD_MS).toISOString(),
+    to: new Date(endMs + LOG_PAD_MS).toISOString(),
+  }
+}

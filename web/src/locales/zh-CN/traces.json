@@ -47,7 +47,10 @@
     "ofTotal": "共 {{total}}",
     "error": "错误",
     "attributes": "属性",
-    "none": "没有属性。"
+    "none": "没有属性。",
+    "viewLogs": "打开此 span 的日志",
+    "spanId": "Span ID",
+    "spanTitle": "Span {{name}}"
   },
   "switch": {
     "title": "一键开启链路追踪",
@@ -104,5 +107,9 @@
       "header_changed": "OTEL_EXPORTER_OTLP_HEADERS 在开关设置后被更改或删除。",
       "stale_key": "接入密钥已轮换或删除。请更新变量。"
     }
+  },
+  "palette": {
+    "keywords": "traces,链路,追踪",
+    "item": "链路追踪: {{app}}"
   }
 }

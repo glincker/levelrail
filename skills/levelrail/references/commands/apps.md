@@ -2031,8 +2031,8 @@ Subcommands: get, list
 
 ```
 Usage:
-  levelrail-cli apps traces list <app> [--errors] [--min-ms N] [--from T] [--to T] [--limit N] [flags]
-  levelrail-cli apps traces get <app> <trace-id> [flags]   print one trace as a tree of spans
+  levelrail-cli apps traces list <app> [--errors] [--min-ms N] [--since D] [--from T] [--to T] [--limit N] [flags]
+  levelrail-cli apps traces get <app> <trace-id> [--attrs] [flags]   print one trace as a tree of spans (alias: show)
   levelrail-cli apps tracing preview <app> [--runtime R] [--endpoint URL]   what the switch would set; once on, whether spans arrived
   levelrail-cli apps tracing on <app> [--runtime R] [--endpoint URL] [--confirm]   set the OTEL variables (key as a secret) and redeploy
   levelrail-cli apps tracing off <app> [--confirm]          remove only what the switch added and redeploy
@@ -2050,8 +2050,8 @@ Subcommands: disable, enable, off, on, preview, status
 
 ```
 Usage:
-  levelrail-cli apps traces list <app> [--errors] [--min-ms N] [--from T] [--to T] [--limit N] [flags]
-  levelrail-cli apps traces get <app> <trace-id> [flags]   print one trace as a tree of spans
+  levelrail-cli apps traces list <app> [--errors] [--min-ms N] [--since D] [--from T] [--to T] [--limit N] [flags]
+  levelrail-cli apps traces get <app> <trace-id> [--attrs] [flags]   print one trace as a tree of spans (alias: show)
   levelrail-cli apps tracing preview <app> [--runtime R] [--endpoint URL]   what the switch would set; once on, whether spans arrived
   levelrail-cli apps tracing on <app> [--runtime R] [--endpoint URL] [--confirm]   set the OTEL variables (key as a secret) and redeploy
   levelrail-cli apps tracing off <app> [--confirm]          remove only what the switch added and redeploy

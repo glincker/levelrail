@@ -91,12 +91,12 @@ Set them on the app, redeploy, and use any OpenTelemetry SDK with its OTLP/HTTP 
 | Status and message | The span (`error` marks the trace as failed) |
 | Attributes | The span's attributes, plus `service.name` from the resource. Values are cut at 1 KiB |
 
-Spans belong to the app whose key sent them, whatever `service.name` says. One export may carry up to 5000 spans and 8 MiB (after gzip). Spans age out with the logs retention window, `APP_LOGS_RETENTION`.
+Spans belong to the app whose key sent them, whatever `service.name` says. One export may carry up to 5000 spans and 8 MiB (after gzip). Spans age out with the logs retention window, `APP_LOGS_RETENTION`. Trace list page sizes are the live settings `telemetry.traces_list_default` and `telemetry.traces_list_max` (`APP_TRACES_LIST_DEFAULT`, `APP_TRACES_LIST_MAX`).
 
 ## Read them
 
-- **Dashboard**: Observe, Traces lists traces newest first, filters by window, minimum duration and errors only, and opens a waterfall.
-- **CLI**: `levelrail-cli apps traces list web --errors --min-ms 250`, then `levelrail-cli apps traces get web <trace-id>` for the tree.
+- **Dashboard**: Observe, Traces lists traces newest first, filters by window, minimum duration and errors only, and opens a waterfall. Click a span to see its attributes and jump to the app's logs around that time. The filters and the open trace are in the URL (`?trace=<id>&errors=true&min=250&window=360`), so a link reproduces the view. Searching the command palette for "traces" and an app name opens its Traces tab.
+- **CLI**: `levelrail-cli apps traces list web --errors --min-ms 250 --since 6h`, then `levelrail-cli apps traces show web <trace-id> --attrs` (alias of `get`) for the tree with span attributes.
 - **API**: `GET /api/v1/apps/{name}/traces` and `GET /api/v1/apps/{name}/traces/{id}`. The switch is `GET`, `POST` and `DELETE /api/v1/apps/{name}/tracing/switch`.
 
 ## Keys

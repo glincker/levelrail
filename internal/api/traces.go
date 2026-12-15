@@ -326,12 +326,15 @@ func (rt *Router) handleListTraces(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	lim := rt.RuntimeSettings().TracesListLimits(r.Context())
+	f.Limit = lim.Default
 	if v := q.Get("limit"); v != "" {
 		if f.Limit, err = strconv.Atoi(v); err != nil || f.Limit < 1 {
 			writeError(w, http.StatusBadRequest, "limit must be a positive integer")
 			return
 		}
 	}
+	f.Limit = min(f.Limit, lim.Max)
 	out, err := rt.traces.ListTraces(r.Context(), f)
 	if err != nil {
 		rt.internalError(w, "api: list traces", err, slog.String("name", name))

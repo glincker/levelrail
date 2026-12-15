@@ -47,7 +47,10 @@
     "ofTotal": "of {{total}}",
     "error": "Error",
     "attributes": "Attributes",
-    "none": "No attributes."
+    "none": "No attributes.",
+    "viewLogs": "Open logs for this span",
+    "spanId": "Span ID",
+    "spanTitle": "Span {{name}}"
   },
   "switch": {
     "title": "Trace with one switch",
@@ -104,5 +107,9 @@
       "header_changed": "OTEL_EXPORTER_OTLP_HEADERS was changed or removed after the switch set it.",
       "stale_key": "The ingest key was rotated or removed. Update the variables to fix it."
     }
+  },
+  "palette": {
+    "keywords": "traces",
+    "item": "Traces: {{app}}"
   }
 }

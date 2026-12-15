@@ -74,3 +74,31 @@ func TestRun_AppsTracesListFlagsReachTheAPI(t *testing.T) {
 		}
 	}
 }
+
+func TestRun_AppsTracesShowPrintsAttributesAndSinceSetsFrom(t *testing.T) {
+	var rawQuery string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		rawQuery = r.URL.RawQuery
+		w.Header().Set("Content-Type", "application/json")
+		if strings.HasSuffix(r.URL.Path, "/traces") {
+			_, _ = w.Write([]byte("[]"))
+			return
+		}
+		_, _ = w.Write([]byte(`[{"trace_id":"t","span_id":"a","name":"GET /pay","start_ns":1000000000,"duration_ns":50000000,"attributes":{"http.method":"GET"}}]`))
+	}))
+	defer srv.Close()
+	var stdout, stderr bytes.Buffer
+	if code := run("levelrail-cli-test", []string{"apps", "traces", "show", "web", "t", "--attrs", "--api-url", srv.URL}, &stdout, &stderr, envMap()); code != exitOK {
+		t.Fatalf("show exit = %d stderr=%q", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), `{"http.method":"GET"}`) {
+		t.Errorf("attributes missing:\n%s", stdout.String())
+	}
+	stdout.Reset()
+	if code := run("levelrail-cli-test", []string{"apps", "traces", "list", "web", "--since", "30m", "--api-url", srv.URL}, &stdout, &stderr, envMap()); code != exitOK {
+		t.Fatalf("list exit = %d stderr=%q", code, stderr.String())
+	}
+	if !strings.Contains(rawQuery, "from=") {
+		t.Errorf("query %q lacks from", rawQuery)
+	}
+}

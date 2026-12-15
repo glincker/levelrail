@@ -1442,6 +1442,8 @@ telemetry.metrics_retention
 telemetry.retention_batch_pause
 telemetry.retention_batch_rows
 telemetry.retention_sweep_budget
+telemetry.traces_list_default
+telemetry.traces_list_max
 telemetry.visitor_bot_patterns
 telemetry.visitor_history_retention
 telemetry.visitor_salt_rotation

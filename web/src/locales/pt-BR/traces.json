@@ -47,7 +47,10 @@
     "ofTotal": "de {{total}}",
     "error": "Erro",
     "attributes": "Atributos",
-    "none": "Sem atributos."
+    "none": "Sem atributos.",
+    "viewLogs": "Abrir os logs deste span",
+    "spanId": "ID do span",
+    "spanTitle": "Span {{name}}"
   },
   "switch": {
     "title": "Rastreamento com uma chave",
@@ -104,5 +107,9 @@
       "header_changed": "OTEL_EXPORTER_OTLP_HEADERS foi alterada ou removida depois que a chave a definiu.",
       "stale_key": "A chave de ingestão foi rotacionada ou removida. Atualize as variáveis."
     }
+  },
+  "palette": {
+    "keywords": "traces,rastros,rastreamento",
+    "item": "Traces: {{app}}"
   }
 }

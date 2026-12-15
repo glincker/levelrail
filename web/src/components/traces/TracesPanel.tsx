@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { BinaryTreeGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -23,17 +22,33 @@ import { TraceSwitchCard } from './TraceSwitchCard'
 import { TraceWaterfall } from './TraceWaterfall'
 import { TracingSetupCard } from './TracingSetupCard'
 import { formatTime } from '@/lib/formatDate'
+import {
+  DEFAULT_WINDOW,
+  TRACE_WINDOWS as WINDOWS,
+  parseTracesSearch,
+  type TracesSearch,
+} from '../../lib/tracesSearch'
 
 const SETUP_ID = 'tracing-setup'
-const WINDOWS = ['15', '60', '360', '1440'] as const
 
 /** TracesPanel is the app's Traces section: setup, filters, list, waterfall. */
-export function TracesPanel({ app }: { app: string }) {
+export function TracesPanel({
+  app,
+  search,
+  onSearch,
+}: {
+  app: string
+  search: TracesSearch
+  onSearch: (next: TracesSearch) => void
+}) {
   const { t } = useTranslation('traces')
-  const [windowMinutes, setWindowMinutes] = useState<string>('60')
-  const [errorsOnly, setErrorsOnly] = useState(false)
-  const [minMs, setMinMs] = useState('')
-  const [selected, setSelected] = useState<string | null>(null)
+  const windowMinutes = search.window ?? DEFAULT_WINDOW
+  const errorsOnly = search.errors ?? false
+  const minMs = search.min ? String(search.min) : ''
+  const selected = search.trace ?? null
+  const update = (patch: Partial<TracesSearch>) => {
+    onSearch(parseTracesSearch({ ...search, ...patch }))
+  }
   const tracing = useTracing(app)
   const tracingOff = tracing.data ? !tracing.data.enabled : false
   const list = useTraces(app, {
@@ -42,6 +57,8 @@ export function TracesPanel({ app }: { app: string }) {
     windowMinutes: Number(windowMinutes),
   })
 
+  const inList = list.data?.some((tr) => tr.trace_id === selected) ?? true
+
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
@@ -49,6 +66,29 @@ export function TracesPanel({ app }: { app: string }) {
         <TraceSwitchCard app={app} />
         <TracingSetupCard app={app} />
       </div>
+
+      {selected && !inList ? (
+        <Card>
+          <CardHeader className="flex-row items-center justify-between gap-3">
+            <CardTitle className="truncate font-mono text-sm">
+              {t('detail.title', { id: selected })}
+            </CardTitle>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                update({ trace: undefined })
+              }}
+            >
+              {t('detail.close')}
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <TraceWaterfall app={app} id={selected} />
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader className="gap-3">
@@ -59,7 +99,8 @@ export function TracesPanel({ app }: { app: string }) {
               <Select
                 value={windowMinutes}
                 onValueChange={(v) => {
-                  if (typeof v === 'string') setWindowMinutes(v)
+                  if (typeof v === 'string')
+                    update({ window: WINDOWS.find((w) => w === v) })
                 }}
               >
                 <SelectTrigger className="w-44">
@@ -82,12 +123,17 @@ export function TracesPanel({ app }: { app: string }) {
                 value={minMs}
                 className="w-32"
                 onChange={(e) => {
-                  setMinMs(e.target.value)
+                  update({ min: Number(e.target.value) })
                 }}
               />
             </label>
             <label className="flex items-center gap-2 pb-2 text-sm text-foreground">
-              <Switch checked={errorsOnly} onCheckedChange={setErrorsOnly} />
+              <Switch
+                checked={errorsOnly}
+                onCheckedChange={(v) => {
+                  update({ errors: v })
+                }}
+              />
               {t('filters.errorsOnly')}
             </label>
           </div>
@@ -132,9 +178,10 @@ export function TracesPanel({ app }: { app: string }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setSelected((cur) =>
-                        cur === tr.trace_id ? null : tr.trace_id,
-                      )
+                      update({
+                        trace:
+                          selected === tr.trace_id ? undefined : tr.trace_id,
+                      })
                     }}
                     aria-expanded={selected === tr.trace_id}
                     className={cn(
