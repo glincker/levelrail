@@ -614,6 +614,7 @@
       "hubs": "ハブ"
     },
     "nav": {
+      "sandboxes": "サンドボックス",
       "update-center": "アップデートセンター",
       "build-server": "ビルドサーバー",
       "launch": "ランチャー",

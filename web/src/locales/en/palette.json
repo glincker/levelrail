@@ -166,6 +166,7 @@
       "nav-storage": "Disk use on your nodes: images, containers, volumes and build cache, with cleanup.",
       "nav-resources": "Every resource across your instance in one list.",
       "nav-fleet": "Audit apps for risky settings and see the start order.",
+      "nav-sandboxes": "Short-lived copies of an app or environment on a git ref.",
       "nav-oncall": "Who is on call now, rotations and overrides.",
       "nav-resource-advisor": "Right-sizing suggestions for CPU and memory.",
       "nav-network": "Topology of nodes, apps and the links between them.",

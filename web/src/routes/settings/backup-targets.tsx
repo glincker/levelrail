@@ -8,6 +8,7 @@ import { LocalBackupStatusStrip } from '../../components/LocalBackupStatusStrip'
 import { BackupCopiesSection } from '../../components/BackupCopiesSection'
 import { PeerBackupCard } from '../../components/PeerBackupCard'
 import { CreateBackupTargetDialog } from '../../components/CreateBackupTargetDialog'
+import { R2BackupTargetDialog } from '../../components/R2BackupTargetDialog'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Badge } from '@/components/ui/badge'
@@ -43,7 +44,12 @@ function BackupTargetsPage() {
           {t('backupTargetsPage.count', { count: targets.length })}
         </Badge>
       }
-      actions={<CreateBackupTargetDialog />}
+      actions={
+        <>
+          <R2BackupTargetDialog />
+          <CreateBackupTargetDialog />
+        </>
+      }
       aside={<BackupTargetsRail targets={targets} />}
       asideLabel={t('backupTargetsPage.rail.label')}
       banners={

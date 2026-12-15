@@ -644,6 +644,7 @@
       "hubs": "Хабы"
     },
     "nav": {
+      "sandboxes": "Песочницы",
       "update-center": "Центр обновлений",
       "build-server": "Сервер сборки",
       "launch": "Запуск",

@@ -1,0 +1,32 @@
+{
+  "aws": {
+    "region": "Region",
+    "accessKeyId": "Zugriffsschlüssel-ID",
+    "secretAccessKey": "Geheimer Zugriffsschlüssel",
+    "sessionToken": "Sitzungstoken (optional)",
+    "baseUrl": "URL des privaten Endpunkts (optional)",
+    "errRegion": "Geben Sie eine Region wie us-east-1 ein.",
+    "errKeys": "Geben Sie Zugriffsschlüssel-ID und geheimen Schlüssel ein. Beide dürfen weder Doppelpunkt noch Leerzeichen enthalten.",
+    "keepHint": "Schlüssel sind nur beschreibbar. Lassen Sie alle drei leer, um die gespeicherten zu behalten. Referenzform:"
+  },
+  "r2": {
+    "trigger": "Cloudflare-R2-Bucket verwenden",
+    "title": "Cloudflare-R2-Bucket verwenden",
+    "description": "Machen Sie einen Bucket Ihres verbundenen Cloudflare-Kontos zum Backup-Ziel.",
+    "formLabel": "R2-Backup-Ziel",
+    "bucket": "Bucket",
+    "newBucket": "Name des neuen Buckets",
+    "pickBucket": "Bucket wählen",
+    "targetName": "Zielname",
+    "createBucket": "Bucket erstellen",
+    "ownKeys": "Eigene Schlüssel verwenden",
+    "accessKeyId": "Zugriffsschlüssel-ID",
+    "secretAccessKey": "Geheimer Zugriffsschlüssel",
+    "mintHint": "Ohne eigene Schlüssel erstellt Levelrail ein Token, das auf diesen Bucket beschränkt ist.",
+    "errBucket": "Ein Bucket-Name hat 3 bis 63 Zeichen: Kleinbuchstaben, Ziffern und Bindestriche.",
+    "errKeys": "Geben Sie Zugriffsschlüssel-ID und geheimen Schlüssel an.",
+    "created": "Backup-Ziel \"{{name}}\" erstellt.",
+    "saving": "Wird erstellt...",
+    "submit": "Ziel erstellen"
+  }
+}

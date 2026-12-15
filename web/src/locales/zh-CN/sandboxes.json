@@ -1,0 +1,65 @@
+{
+  "title": "沙盒",
+  "description": "基于 git ref 的应用或环境的短期副本。会自动过期并清除其创建的内容。",
+  "noUrls": "无",
+  "expired": "已过期",
+  "left": {
+    "days": "剩余 {{days}} 天 {{hours}} 小时",
+    "hours": "剩余 {{hours}} 小时 {{minutes}} 分钟",
+    "minutes": "剩余 {{minutes}} 分钟"
+  },
+  "col": {
+    "name": "名称",
+    "source": "来源",
+    "ref": "Ref",
+    "status": "状态",
+    "expires": "到期",
+    "urls": "URL"
+  },
+  "status": {
+    "building": "构建中",
+    "ready": "就绪",
+    "failed": "失败",
+    "expired": "已过期"
+  },
+  "empty": {
+    "title": "暂无沙盒",
+    "description": "创建一个，即可在不开 pull request 的情况下试用分支或提交。"
+  },
+  "extend": {
+    "action": "延长",
+    "title": "延长“{{name}}”",
+    "description": "所加小时数会累加到当前到期时间，上限为服务器最大值。",
+    "hours": "增加的小时数",
+    "confirm": "延长",
+    "pending": "延长中..."
+  },
+  "delete": {
+    "action": "删除",
+    "title": "删除“{{name}}”？",
+    "consequence": "其应用、环境和 URL 将立即移除。",
+    "confirm": "删除沙盒",
+    "pending": "删除中..."
+  },
+  "create": {
+    "trigger": "新建沙盒",
+    "title": "新建沙盒",
+    "description": "把应用或环境克隆到某个 git ref。会自动过期。",
+    "formLabel": "新建沙盒",
+    "source": "来源",
+    "sourcePlaceholder": "选择来源",
+    "sourceApp": "应用 {{name}}",
+    "sourceEnvironment": "环境 {{name}}",
+    "ref": "Git ref",
+    "name": "名称（可选）",
+    "namePlaceholder": "自动生成",
+    "ttlHours": "存活时长（小时）",
+    "ttlPlaceholder": "服务器默认值",
+    "hint": "ref 可以是分支、标签或提交。密钥值不会被复制。",
+    "errSource": "请选择来源。",
+    "errRef": "请输入 git ref。",
+    "errTtl": "存活时长必须是正数小时。",
+    "creating": "创建中...",
+    "submit": "创建沙盒"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "title": "サンドボックス",
+  "description": "git ref 上のアプリまたは環境の短命なコピーです。自動で期限切れになり、作成したものを削除します。",
+  "noUrls": "なし",
+  "expired": "期限切れ",
+  "left": {
+    "days": "残り {{days}}日 {{hours}}時間",
+    "hours": "残り {{hours}}時間 {{minutes}}分",
+    "minutes": "残り {{minutes}}分"
+  },
+  "col": {
+    "name": "名前",
+    "source": "ソース",
+    "ref": "Ref",
+    "status": "ステータス",
+    "expires": "期限",
+    "urls": "URL"
+  },
+  "status": {
+    "building": "ビルド中",
+    "ready": "準備完了",
+    "failed": "失敗",
+    "expired": "期限切れ"
+  },
+  "empty": {
+    "title": "サンドボックスはありません",
+    "description": "プルリクエストを開かずにブランチやコミットを試すには、作成してください。"
+  },
+  "extend": {
+    "action": "延長",
+    "title": "「{{name}}」を延長",
+    "description": "追加した時間は現在の期限に加算されます。上限はサーバーの最大値です。",
+    "hours": "追加する時間",
+    "confirm": "延長",
+    "pending": "延長中..."
+  },
+  "delete": {
+    "action": "削除",
+    "title": "「{{name}}」を削除しますか？",
+    "consequence": "アプリ、環境、URL をすぐに削除します。",
+    "confirm": "サンドボックスを削除",
+    "pending": "削除中..."
+  },
+  "create": {
+    "trigger": "新規サンドボックス",
+    "title": "新規サンドボックス",
+    "description": "アプリまたは環境を git ref にクローンします。自動で期限切れになります。",
+    "formLabel": "新規サンドボックス",
+    "source": "ソース",
+    "sourcePlaceholder": "ソースを選択",
+    "sourceApp": "アプリ {{name}}",
+    "sourceEnvironment": "環境 {{name}}",
+    "ref": "Git ref",
+    "name": "名前（任意）",
+    "namePlaceholder": "自動生成",
+    "ttlHours": "有効時間（時間）",
+    "ttlPlaceholder": "サーバーの既定値",
+    "hint": "ref にはブランチ、タグ、コミットを指定します。シークレット値はコピーされません。",
+    "errSource": "ソースを選択してください。",
+    "errRef": "git ref を入力してください。",
+    "errTtl": "有効時間は正の時間数にしてください。",
+    "creating": "作成中...",
+    "submit": "サンドボックスを作成"
+  }
+}

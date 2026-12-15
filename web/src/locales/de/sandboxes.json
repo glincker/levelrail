@@ -1,0 +1,65 @@
+{
+  "title": "Sandboxes",
+  "description": "Kurzlebige Kopien einer App oder Umgebung auf einem Git-Ref. Sie laufen von selbst ab und entfernen, was sie erstellt haben.",
+  "noUrls": "Keine",
+  "expired": "Abgelaufen",
+  "left": {
+    "days": "noch {{days}} Tg. {{hours}} Std.",
+    "hours": "noch {{hours}} Std. {{minutes}} Min.",
+    "minutes": "noch {{minutes}} Min."
+  },
+  "col": {
+    "name": "Name",
+    "source": "Quelle",
+    "ref": "Ref",
+    "status": "Status",
+    "expires": "Läuft ab",
+    "urls": "URLs"
+  },
+  "status": {
+    "building": "Wird gebaut",
+    "ready": "Bereit",
+    "failed": "Fehlgeschlagen",
+    "expired": "Abgelaufen"
+  },
+  "empty": {
+    "title": "Keine Sandboxes",
+    "description": "Erstellen Sie eine, um einen Branch oder Commit ohne Pull Request auszuprobieren."
+  },
+  "extend": {
+    "action": "Verlängern",
+    "title": "\"{{name}}\" verlängern",
+    "description": "Die Stunden werden zum aktuellen Ablauf addiert, bis zum Maximum des Servers.",
+    "hours": "Stunden hinzufügen",
+    "confirm": "Verlängern",
+    "pending": "Wird verlängert..."
+  },
+  "delete": {
+    "action": "Löschen",
+    "title": "\"{{name}}\" löschen?",
+    "consequence": "Apps, Umgebung und URLs werden jetzt entfernt.",
+    "confirm": "Sandbox löschen",
+    "pending": "Wird gelöscht..."
+  },
+  "create": {
+    "trigger": "Neue Sandbox",
+    "title": "Neue Sandbox",
+    "description": "Eine App oder Umgebung auf einem Git-Ref klonen. Sie läuft von selbst ab.",
+    "formLabel": "Neue Sandbox",
+    "source": "Quelle",
+    "sourcePlaceholder": "Quelle wählen",
+    "sourceApp": "App {{name}}",
+    "sourceEnvironment": "Umgebung {{name}}",
+    "ref": "Git-Ref",
+    "name": "Name (optional)",
+    "namePlaceholder": "Automatisch",
+    "ttlHours": "Lebensdauer in Stunden",
+    "ttlPlaceholder": "Serverstandard",
+    "hint": "Der Ref ist ein Branch, Tag oder Commit. Geheime Werte werden nie kopiert.",
+    "errSource": "Wählen Sie eine Quelle.",
+    "errRef": "Geben Sie einen Git-Ref ein.",
+    "errTtl": "Die Lebensdauer muss eine positive Stundenzahl sein.",
+    "creating": "Wird erstellt...",
+    "submit": "Sandbox erstellen"
+  }
+}

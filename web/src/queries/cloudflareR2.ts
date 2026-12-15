@@ -90,9 +90,11 @@ export interface PublicInput {
 
 export interface BackupTargetInput {
   name: string
-  access_key_id: string
-  secret_access_key: string
+  // Both empty or absent means the server mints a bucket scoped token.
+  access_key_id?: string
+  secret_access_key?: string
   encrypt_dumps?: boolean
+  create_bucket?: boolean
   dry_run: boolean
 }
 

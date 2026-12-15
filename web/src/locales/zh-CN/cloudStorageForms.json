@@ -1,0 +1,32 @@
+{
+  "aws": {
+    "region": "区域",
+    "accessKeyId": "访问密钥 ID",
+    "secretAccessKey": "秘密访问密钥",
+    "sessionToken": "会话令牌（可选）",
+    "baseUrl": "私有端点 URL（可选）",
+    "errRegion": "请输入区域，例如 us-east-1。",
+    "errKeys": "请输入访问密钥 ID 和秘密访问密钥，两者都不能包含冒号或空格。",
+    "keepHint": "密钥只可写入。三项都留空即保留已存储的密钥。引用格式："
+  },
+  "r2": {
+    "trigger": "使用 Cloudflare R2 存储桶",
+    "title": "使用 Cloudflare R2 存储桶",
+    "description": "把已连接的 Cloudflare 账户中的存储桶设为备份目标。",
+    "formLabel": "R2 备份目标",
+    "bucket": "存储桶",
+    "newBucket": "新存储桶名称",
+    "pickBucket": "选择存储桶",
+    "targetName": "目标名称",
+    "createBucket": "创建存储桶",
+    "ownKeys": "使用我自己的密钥",
+    "accessKeyId": "访问密钥 ID",
+    "secretAccessKey": "秘密访问密钥",
+    "mintHint": "不使用自己的密钥时，Levelrail 会创建仅限此存储桶的令牌。",
+    "errBucket": "存储桶名称为 3 到 63 个字符，仅限小写字母、数字和连字符。",
+    "errKeys": "请同时输入访问密钥 ID 和秘密访问密钥。",
+    "created": "备份目标“{{name}}”已创建。",
+    "saving": "创建中...",
+    "submit": "创建目标"
+  }
+}

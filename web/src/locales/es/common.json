@@ -470,6 +470,7 @@
       "hubs": "Hubs"
     },
     "nav": {
+      "sandboxes": "Sandboxes",
       "update-center": "Centro de actualizaciones",
       "build-server": "Servidor de compilación",
       "launch": "Lanzador",

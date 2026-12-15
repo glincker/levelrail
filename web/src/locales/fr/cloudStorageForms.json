@@ -1,0 +1,32 @@
+{
+  "aws": {
+    "region": "Région",
+    "accessKeyId": "ID de clé d'accès",
+    "secretAccessKey": "Clé d'accès secrète",
+    "sessionToken": "Jeton de session (facultatif)",
+    "baseUrl": "URL du point de terminaison privé (facultatif)",
+    "errRegion": "Saisissez une région comme us-east-1.",
+    "errKeys": "Saisissez l'ID de clé d'accès et la clé secrète. Aucun ne peut contenir de deux-points ni d'espace.",
+    "keepHint": "Les clés sont en écriture seule. Laissez les trois vides pour conserver celles enregistrées. Forme de référence :"
+  },
+  "r2": {
+    "trigger": "Utiliser un bucket Cloudflare R2",
+    "title": "Utiliser un bucket Cloudflare R2",
+    "description": "Transformez un bucket de votre compte Cloudflare connecté en cible de sauvegarde.",
+    "formLabel": "Cible de sauvegarde R2",
+    "bucket": "Bucket",
+    "newBucket": "Nom du nouveau bucket",
+    "pickBucket": "Choisir un bucket",
+    "targetName": "Nom de la cible",
+    "createBucket": "Créer le bucket",
+    "ownKeys": "Utiliser mes propres clés",
+    "accessKeyId": "ID de clé d'accès",
+    "secretAccessKey": "Clé d'accès secrète",
+    "mintHint": "Sans clés propres, Levelrail crée un jeton limité à ce bucket.",
+    "errBucket": "Un nom de bucket compte de 3 à 63 caractères : minuscules, chiffres et tirets.",
+    "errKeys": "Saisissez l'ID de clé d'accès et la clé secrète.",
+    "created": "Cible de sauvegarde \"{{name}}\" créée.",
+    "saving": "Création...",
+    "submit": "Créer la cible"
+  }
+}

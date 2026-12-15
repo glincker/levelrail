@@ -1,0 +1,287 @@
+import { useEffect, useState } from 'react'
+import { FlaskConicalGlassIcon } from '@thesvg/ui-react'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { PageTemplate } from '@/components/shell/PageTemplate'
+import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { EmptyState } from '@/components/ui/empty-state'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import {
+  ResponsiveTable,
+  type ResponsiveColumn,
+} from '@/components/ui/responsive-table'
+import { StatusBadge } from '@/components/ui/status-badge'
+import { TableSkeleton } from '@/components/ui/table-skeleton'
+import { useCanDeploy } from '../../hooks/useCanDeploy'
+import {
+  useDeleteSandbox,
+  useExtendSandbox,
+  useSandboxes,
+  type Sandbox,
+} from '../../queries/sandboxes'
+import { CreateSandboxDialog } from './CreateSandboxDialog'
+
+const COUNTDOWN_TICK_MS = 30_000
+const SECONDS_PER_HOUR = 3600
+const MS_PER_MINUTE = 60_000
+
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setNow(Date.now())
+    }, COUNTDOWN_TICK_MS)
+    return () => {
+      window.clearInterval(id)
+    }
+  }, [])
+  return now
+}
+
+// Whole minutes left, never negative; the label picks days, hours or minutes.
+function remainingMinutes(expiresAt: string, now: number): number {
+  return Math.max(0, Math.floor((Date.parse(expiresAt) - now) / MS_PER_MINUTE))
+}
+
+function Countdown({ expiresAt, now }: { expiresAt: string; now: number }) {
+  const t = useUntypedNamespaceT('sandboxes')
+  const mins = remainingMinutes(expiresAt, now)
+  if (mins === 0) return <span>{t('expired')}</span>
+  const hours = Math.floor(mins / 60)
+  const label =
+    hours >= 24
+      ? t('left.days', { days: Math.floor(hours / 24), hours: hours % 24 })
+      : hours >= 1
+        ? t('left.hours', { hours, minutes: mins % 60 })
+        : t('left.minutes', { minutes: mins })
+  return <span title={new Date(expiresAt).toLocaleString()}>{label}</span>
+}
+
+function ExtendDialog({
+  sandbox,
+  onClose,
+}: {
+  sandbox: Sandbox
+  onClose: () => void
+}) {
+  const t = useUntypedNamespaceT('sandboxes')
+  const extend = useExtendSandbox()
+  const [hours, setHours] = useState('1')
+  const value = Number(hours)
+  const valid = Number.isFinite(value) && value > 0
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => {
+        if (!o) onClose()
+      }}
+      title={t('extend.title', { name: sandbox.name })}
+      description={t('extend.description')}
+      confirmLabel={t('extend.confirm')}
+      pendingLabel={t('extend.pending')}
+      pending={extend.isPending}
+      confirmDisabled={!valid}
+      error={extend.isError ? extend.error.message : null}
+      onConfirm={() => {
+        extend.mutate(
+          {
+            id: sandbox.id,
+            ttl_seconds: Math.round(value * SECONDS_PER_HOUR),
+          },
+          { onSuccess: onClose },
+        )
+      }}
+    >
+      <Field>
+        <FieldLabel htmlFor="sb-extend-hours">{t('extend.hours')}</FieldLabel>
+        <Input
+          id="sb-extend-hours"
+          type="number"
+          min={0}
+          step="any"
+          inputMode="decimal"
+          value={hours}
+          onChange={(e) => {
+            setHours(e.target.value)
+          }}
+        />
+      </Field>
+    </ConfirmDialog>
+  )
+}
+
+function DeleteDialog({
+  sandbox,
+  onClose,
+}: {
+  sandbox: Sandbox
+  onClose: () => void
+}) {
+  const t = useUntypedNamespaceT('sandboxes')
+  const del = useDeleteSandbox()
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => {
+        if (!o) onClose()
+      }}
+      tone="destructive"
+      title={t('delete.title', { name: sandbox.name })}
+      consequences={[t('delete.consequence')]}
+      confirmLabel={t('delete.confirm')}
+      pendingLabel={t('delete.pending')}
+      pending={del.isPending}
+      error={del.isError ? del.error.message : null}
+      onConfirm={() => {
+        del.mutate(sandbox.id, { onSuccess: onClose })
+      }}
+    />
+  )
+}
+
+export function SandboxesPage() {
+  const t = useUntypedNamespaceT('sandboxes')
+  const { data, isPending, isError, error } = useSandboxes()
+  const canWrite = useCanDeploy()
+  const now = useNow()
+  const [extending, setExtending] = useState<Sandbox | null>(null)
+  const [deleting, setDeleting] = useState<Sandbox | null>(null)
+
+  const columns: ResponsiveColumn<Sandbox>[] = [
+    {
+      id: 'name',
+      header: t('col.name'),
+      primary: true,
+      cell: (s) => <span className="font-medium">{s.name}</span>,
+    },
+    {
+      id: 'source',
+      header: t('col.source'),
+      priority: 2,
+      cell: (s) => (
+        <code className="text-xs">
+          {s.source_app || s.source_environment_id}
+        </code>
+      ),
+    },
+    {
+      id: 'ref',
+      header: t('col.ref'),
+      priority: 2,
+      cell: (s) => <code className="text-xs">{s.ref}</code>,
+    },
+    {
+      id: 'status',
+      header: t('col.status'),
+      cell: (s) => (
+        <StatusBadge state={s.status} label={t(`status.${s.status}`)} />
+      ),
+    },
+    {
+      id: 'expires',
+      header: t('col.expires'),
+      cell: (s) => <Countdown expiresAt={s.expires_at} now={now} />,
+    },
+    {
+      id: 'urls',
+      header: t('col.urls'),
+      priority: 3,
+      cell: (s) =>
+        s.urls.length === 0 ? (
+          <span className="text-muted-foreground">{t('noUrls')}</span>
+        ) : (
+          <ul className="space-y-0.5">
+            {s.urls.map((u) => (
+              <li key={u}>
+                <a
+                  href={u}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs underline-offset-2 hover:underline"
+                >
+                  {u}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ),
+    },
+  ]
+
+  return (
+    <PageTemplate
+      icon={<FlaskConicalGlassIcon size="1.4em" />}
+      title={t('title')}
+      description={t('description')}
+      width="wide"
+      actions={canWrite ? <CreateSandboxDialog /> : null}
+    >
+      {isPending ? (
+        <TableSkeleton columnCount={5} />
+      ) : isError ? (
+        <p role="alert" className="text-destructive text-sm">
+          {error.message}
+        </p>
+      ) : data.length === 0 ? (
+        <EmptyState
+          className="gap-2 border-0 bg-transparent py-4"
+          icon={<FlaskConicalGlassIcon className="size-6" />}
+          title={t('empty.title')}
+          description={t('empty.description')}
+        />
+      ) : (
+        <ResponsiveTable
+          rows={data}
+          columns={columns}
+          getRowId={(s) => s.id}
+          ariaLabel={t('title')}
+          renderActions={(s) =>
+            canWrite ? (
+              <div className="flex items-center justify-end gap-2">
+                {s.status !== 'expired' ? (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    onClick={() => {
+                      setExtending(s)
+                    }}
+                  >
+                    {t('extend.action')}
+                  </Button>
+                ) : null}
+                <Button
+                  size="xs"
+                  variant="destructive"
+                  onClick={() => {
+                    setDeleting(s)
+                  }}
+                >
+                  {t('delete.action')}
+                </Button>
+              </div>
+            ) : null
+          }
+        />
+      )}
+      {extending ? (
+        <ExtendDialog
+          sandbox={extending}
+          onClose={() => {
+            setExtending(null)
+          }}
+        />
+      ) : null}
+      {deleting ? (
+        <DeleteDialog
+          sandbox={deleting}
+          onClose={() => {
+            setDeleting(null)
+          }}
+        />
+      ) : null}
+    </PageTemplate>
+  )
+}
+
+// ref: fde2e9805eb0

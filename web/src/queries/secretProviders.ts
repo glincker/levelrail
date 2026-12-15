@@ -9,7 +9,8 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
-export type SecretProviderType = 'doppler' | 'infisical' | 'onepassword'
+export type SecretProviderType =
+  'doppler' | 'infisical' | 'onepassword' | 'aws_secrets_manager'
 
 export interface SecretProvider {
   name: string
@@ -18,6 +19,7 @@ export interface SecretProvider {
   environment: string
   path?: string
   base_url?: string
+  region?: string
   self_hosted: boolean
   has_token: boolean
   client_id?: string
@@ -33,6 +35,7 @@ export interface PutSecretProviderRequest {
   environment?: string
   path?: string
   base_url?: string
+  region?: string
   // Empty or omitted keeps the stored token.
   token?: string
 }

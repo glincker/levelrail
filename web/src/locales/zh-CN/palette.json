@@ -166,6 +166,7 @@
       "nav-storage": "你的节点上的磁盘用量：镜像、容器、卷和构建缓存，并可清理。",
       "nav-resources": "整个实例中的所有资源汇总在一个列表中。",
       "nav-fleet": "检查应用的风险设置，并查看启动顺序。",
+      "nav-sandboxes": "基于 git ref 的应用或环境的短期副本。",
       "nav-oncall": "当前值班人员、轮换和替班。",
       "nav-resource-advisor": "针对 CPU 和内存的规格调整建议。",
       "nav-network": "节点、应用以及它们之间连接的拓扑。",

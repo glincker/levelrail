@@ -112,6 +112,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: false,
   },
   {
+    id: 'sandboxes',
+    path: '/sandboxes',
+    area: 'apps',
+    titleKey: 'shell.nav.sandboxes',
+    icon: 'FlaskConical',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+  },
+  {
     id: 'oncall',
     path: '/oncall',
     area: 'apps',

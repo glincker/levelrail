@@ -303,6 +303,8 @@ export const NAMESPACES = [
   'domainAttach',
   'domainDetail',
   'buildPatches',
+  'sandboxes',
+  'cloudStorageForms',
 ] as const
 
 void i18n

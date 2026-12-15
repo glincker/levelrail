@@ -33,6 +33,7 @@
   },
   "shell": {
     "nav": {
+      "sandboxes": "Sandboxes",
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventaire"
     }

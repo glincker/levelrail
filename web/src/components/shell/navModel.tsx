@@ -18,6 +18,7 @@ export type GlobalTo =
   | '/deploy-timeline'
   | '/images'
   | '/fleet'
+  | '/sandboxes'
   | '/oncall'
   | '/storage'
   | '/builds'
@@ -437,6 +438,7 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   folded('update-center', 'Update center', '/update-center', glass('Upload')),
   folded('assets', 'Assets', '/assets', glass('Images')),
   folded('fleet', 'Fleet', '/fleet', glass('ShieldCheck')),
+  folded('sandboxes', 'Sandboxes', '/sandboxes', glass('FlaskConical')),
   folded('oncall', 'On-call', '/oncall', glass('Bell')),
   folded('dns', 'DNS', '/dns', glass('List'), {
     requiresRoute: true,

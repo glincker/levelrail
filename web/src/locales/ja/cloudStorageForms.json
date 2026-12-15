@@ -1,0 +1,32 @@
+{
+  "aws": {
+    "region": "リージョン",
+    "accessKeyId": "アクセスキーID",
+    "secretAccessKey": "シークレットアクセスキー",
+    "sessionToken": "セッショントークン（任意）",
+    "baseUrl": "プライベートエンドポイントURL（任意）",
+    "errRegion": "us-east-1 のようなリージョンを入力してください。",
+    "errKeys": "アクセスキーIDとシークレットアクセスキーを入力してください。コロンと空白は使えません。",
+    "keepHint": "キーは書き込み専用です。保存済みのキーを使う場合は3つとも空のままにします。参照形式："
+  },
+  "r2": {
+    "trigger": "Cloudflare R2 バケットを使う",
+    "title": "Cloudflare R2 バケットを使う",
+    "description": "接続済みの Cloudflare アカウントのバケットをバックアップ先にします。",
+    "formLabel": "R2 バックアップ先",
+    "bucket": "バケット",
+    "newBucket": "新しいバケット名",
+    "pickBucket": "バケットを選択",
+    "targetName": "ターゲット名",
+    "createBucket": "バケットを作成する",
+    "ownKeys": "自分のキーを使う",
+    "accessKeyId": "アクセスキーID",
+    "secretAccessKey": "シークレットアクセスキー",
+    "mintHint": "自分のキーがない場合、Levelrail がこのバケットに限定したトークンを作成します。",
+    "errBucket": "バケット名は小文字、数字、ハイフンで3〜63文字です。",
+    "errKeys": "アクセスキーIDとシークレットアクセスキーの両方を入力してください。",
+    "created": "バックアップ先「{{name}}」を作成しました。",
+    "saving": "作成中...",
+    "submit": "ターゲットを作成"
+  }
+}

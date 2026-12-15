@@ -1,0 +1,65 @@
+{
+  "title": "Sandboxes",
+  "description": "Cópias de curta duração de um app ou ambiente em uma ref do git. Expiram sozinhas e removem o que criaram.",
+  "noUrls": "Nenhuma",
+  "expired": "Expirado",
+  "left": {
+    "days": "restam {{days}} d {{hours}} h",
+    "hours": "restam {{hours}} h {{minutes}} min",
+    "minutes": "restam {{minutes}} min"
+  },
+  "col": {
+    "name": "Nome",
+    "source": "Origem",
+    "ref": "Ref",
+    "status": "Status",
+    "expires": "Expira",
+    "urls": "URLs"
+  },
+  "status": {
+    "building": "Compilando",
+    "ready": "Pronta",
+    "failed": "Falhou",
+    "expired": "Expirada"
+  },
+  "empty": {
+    "title": "Nenhuma sandbox",
+    "description": "Crie uma para testar uma branch ou commit sem abrir um pull request."
+  },
+  "extend": {
+    "action": "Estender",
+    "title": "Estender \"{{name}}\"",
+    "description": "As horas são somadas à expiração atual, até o máximo do servidor.",
+    "hours": "Horas a adicionar",
+    "confirm": "Estender",
+    "pending": "Estendendo..."
+  },
+  "delete": {
+    "action": "Excluir",
+    "title": "Excluir \"{{name}}\"?",
+    "consequence": "Seus apps, ambiente e URLs são removidos agora.",
+    "confirm": "Excluir sandbox",
+    "pending": "Excluindo..."
+  },
+  "create": {
+    "trigger": "Nova sandbox",
+    "title": "Nova sandbox",
+    "description": "Clone um app ou ambiente em uma ref do git. Ela expira sozinha.",
+    "formLabel": "Nova sandbox",
+    "source": "Origem",
+    "sourcePlaceholder": "Escolha uma origem",
+    "sourceApp": "App {{name}}",
+    "sourceEnvironment": "Ambiente {{name}}",
+    "ref": "Ref do git",
+    "name": "Nome (opcional)",
+    "namePlaceholder": "Gerado",
+    "ttlHours": "Duração em horas",
+    "ttlPlaceholder": "Padrão do servidor",
+    "hint": "A ref é uma branch, tag ou commit. Valores secretos nunca são copiados.",
+    "errSource": "Escolha uma origem.",
+    "errRef": "Informe uma ref do git.",
+    "errTtl": "A duração deve ser um número positivo de horas.",
+    "creating": "Criando...",
+    "submit": "Criar sandbox"
+  }
+}

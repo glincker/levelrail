@@ -617,6 +617,7 @@
       "hubs": "服务中心"
     },
     "nav": {
+      "sandboxes": "沙盒",
       "update-center": "更新中心",
       "build-server": "构建服务器",
       "launch": "启动台",

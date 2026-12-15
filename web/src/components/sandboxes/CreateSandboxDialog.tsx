@@ -1,0 +1,209 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { useAppListOptional } from '../../queries/apps'
+import {
+  useCreateSandbox,
+  type CreateSandboxInput,
+} from '../../queries/sandboxes'
+
+const SECONDS_PER_HOUR = 3600
+
+interface SourceOption {
+  value: string
+  kind: 'app' | 'environment'
+  id: string
+  label: string
+}
+
+function CreateForm({ onDone }: { onDone: () => void }) {
+  const t = useUntypedNamespaceT('sandboxes')
+  const apps = useAppListOptional()
+  const create = useCreateSandbox()
+  const [source, setSource] = useState('')
+  const [ref, setRef] = useState('main')
+  const [name, setName] = useState('')
+  const [hours, setHours] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  // Environments come from the apps already listed, so no second query is needed.
+  const options = useMemo<SourceOption[]>(() => {
+    const list = apps.data ?? []
+    const envs = new Map<string, string>()
+    for (const a of list) {
+      if (a.environment_id) {
+        envs.set(a.environment_id, a.environment_name || a.environment_id)
+      }
+    }
+    return [
+      ...[...envs].map(([id, label]) => ({
+        value: `environment:${id}`,
+        kind: 'environment' as const,
+        id,
+        label: t('create.sourceEnvironment', { name: label }),
+      })),
+      ...list.map((a) => ({
+        value: `app:${a.name}`,
+        kind: 'app' as const,
+        id: a.name,
+        label: t('create.sourceApp', { name: a.name }),
+      })),
+    ]
+    // t is stable per language and only formats labels.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apps.data])
+
+  const chosen =
+    options.find((o) => o.value === source) ??
+    (source === '' ? options[0] : undefined)
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!chosen) {
+      setError(t('create.errSource'))
+      return
+    }
+    if (!ref.trim()) {
+      setError(t('create.errRef'))
+      return
+    }
+    const h = hours.trim() === '' ? null : Number(hours)
+    if (h !== null && (!Number.isFinite(h) || h <= 0)) {
+      setError(t('create.errTtl'))
+      return
+    }
+    setError(null)
+    const body: CreateSandboxInput = {
+      ref: ref.trim(),
+      ...(chosen.kind === 'app'
+        ? { source_app: chosen.id }
+        : { source_environment_id: chosen.id }),
+      ...(name.trim() ? { name: name.trim() } : {}),
+      ...(h !== null ? { ttl_seconds: Math.round(h * SECONDS_PER_HOUR) } : {}),
+    }
+    create.mutate(body, { onSuccess: onDone })
+  }
+
+  const message = error ?? (create.isError ? create.error.message : null)
+
+  return (
+    <form
+      onSubmit={submit}
+      className="space-y-3"
+      aria-label={t('create.formLabel')}
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field>
+          <FieldLabel htmlFor="sb-source">{t('create.source')}</FieldLabel>
+          <Select
+            value={chosen?.value ?? ''}
+            onValueChange={(v) => {
+              setSource(v ?? '')
+            }}
+          >
+            <SelectTrigger id="sb-source" className="w-full">
+              <SelectValue placeholder={t('create.sourcePlaceholder')} />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="sb-ref">{t('create.ref')}</FieldLabel>
+          <Input
+            id="sb-ref"
+            value={ref}
+            autoComplete="off"
+            onChange={(e) => {
+              setRef(e.target.value)
+            }}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="sb-name">{t('create.name')}</FieldLabel>
+          <Input
+            id="sb-name"
+            value={name}
+            autoComplete="off"
+            placeholder={t('create.namePlaceholder')}
+            onChange={(e) => {
+              setName(e.target.value)
+            }}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="sb-ttl">{t('create.ttlHours')}</FieldLabel>
+          <Input
+            id="sb-ttl"
+            type="number"
+            min={0}
+            step="any"
+            inputMode="decimal"
+            value={hours}
+            placeholder={t('create.ttlPlaceholder')}
+            onChange={(e) => {
+              setHours(e.target.value)
+            }}
+          />
+        </Field>
+      </div>
+      <p className="text-muted-foreground text-xs">{t('create.hint')}</p>
+      {message ? (
+        <p role="alert" className="text-destructive text-sm">
+          {message}
+        </p>
+      ) : null}
+      <DialogFooter>
+        <Button type="submit" disabled={create.isPending}>
+          {create.isPending ? t('create.creating') : t('create.submit')}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+export function CreateSandboxDialog() {
+  const t = useUntypedNamespaceT('sandboxes')
+  const [open, setOpen] = useState(false)
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button />}>{t('create.trigger')}</DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t('create.title')}</DialogTitle>
+          <DialogDescription>{t('create.description')}</DialogDescription>
+        </DialogHeader>
+        <CreateForm
+          onDone={() => {
+            setOpen(false)
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+// ref: 6e81466cba3b
