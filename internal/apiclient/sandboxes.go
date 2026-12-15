@@ -45,16 +45,12 @@ func (c *Client) CreateSandbox(ctx context.Context, req SandboxRequest) (Sandbox
 
 // ListSandboxes calls GET /api/v1/sandboxes.
 func (c *Client) ListSandboxes(ctx context.Context) ([]SandboxResource, error) {
-	var out []SandboxResource
-	err := c.do(ctx, http.MethodGet, "/api/v1/sandboxes", nil, &out)
-	return out, err
+	return getJSON[[]SandboxResource](ctx, c, "/api/v1/sandboxes")
 }
 
 // GetSandbox calls GET /api/v1/sandboxes/{id}.
 func (c *Client) GetSandbox(ctx context.Context, id string) (SandboxResource, error) {
-	var out SandboxResource
-	err := c.do(ctx, http.MethodGet, sandboxPath(id), nil, &out)
-	return out, err
+	return getJSON[SandboxResource](ctx, c, sandboxPath(id))
 }
 
 // ExtendSandbox calls POST /api/v1/sandboxes/{id}/extend.

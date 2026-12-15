@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -53,8 +52,7 @@ func (rt *Router) awsHubOr501(w http.ResponseWriter) (AWSHubService, bool) {
 func (rt *Router) awsHubError(w http.ResponseWriter, msg string, err error) {
 	switch {
 	case errors.Is(err, hubs.ErrRestoreFailed):
-		rt.logger.Error(msg, slog.String("error", err.Error()))
-		writeError(w, http.StatusInternalServerError, hubs.ErrRestoreFailed.Error())
+		rt.internalError(w, msg, err)
 	case errors.Is(err, hubs.ErrTokenNarrower):
 		writeTokenNarrower(w, err)
 	case errors.Is(err, awshub.ErrBadInput), errors.Is(err, awshub.ErrInvalidCredentials):

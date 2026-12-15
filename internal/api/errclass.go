@@ -13,6 +13,7 @@ import (
 	dockerclient "github.com/docker/docker/client"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/hubs"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -123,6 +124,9 @@ func classifyCause(err error) *typedError {
 	text := strings.ToLower(err.Error())
 	var netErr net.Error
 	switch {
+	case errors.Is(err, hubs.ErrRestoreFailed):
+		// The operator must run a recheck, so the cause is the message, not a generic 500.
+		return mk(http.StatusInternalServerError, errCodeInternal, hubs.ErrRestoreFailed.Error(), nil)
 	case errors.Is(err, syscall.ENOSPC) || strings.Contains(text, "no space left on device"):
 		return mk(http.StatusInsufficientStorage, errCodeDiskFull,
 			"The server is out of disk space. Free some space and try again.",

@@ -301,6 +301,7 @@
   },
   {
     "code": "internal_error",
+    "status": 500,
     "summary": "Internal error."
   },
   {

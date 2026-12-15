@@ -133,6 +133,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/projects/{id}/pipelines",
 	"GET /api/v1/projects/{id}/artifact-retention",
 	"GET /api/v1/projects/{id}/image-signing",
+	"GET /api/v1/projects/{id}/supply-chain-policy",
 	"GET /api/v1/projects/{id}/pipelines/{pname}",
 	"GET /api/v1/auth/device/activity",
 	"GET /api/v1/backup-targets",

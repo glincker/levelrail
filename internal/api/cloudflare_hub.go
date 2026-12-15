@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
@@ -37,8 +36,7 @@ func (rt *Router) cloudflareHubOr501(w http.ResponseWriter) (CloudflareHubServic
 func (rt *Router) cloudflareHubError(w http.ResponseWriter, msg string, err error) {
 	switch {
 	case errors.Is(err, hubs.ErrRestoreFailed):
-		rt.logger.Error(msg, slog.String("error", err.Error()))
-		writeError(w, http.StatusInternalServerError, hubs.ErrRestoreFailed.Error())
+		rt.internalError(w, msg, err)
 	case errors.Is(err, hubs.ErrTokenNarrower):
 		writeTokenNarrower(w, err)
 	case errors.Is(err, cloudflarehub.ErrGlobalKey), errors.Is(err, cloudflarehub.ErrEmptyToken), errors.Is(err, cloudflarehub.ErrInvalidToken):

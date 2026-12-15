@@ -63,9 +63,7 @@ type ProjectRunResource struct {
 // GetProjectServices calls GET /api/v1/projects/{id}/services.
 func (c *Client) GetProjectServices(ctx context.Context, id string) (ProjectServicesResource, error) {
 	// ref: fcb6d619ef44
-	var out ProjectServicesResource
-	err := c.do(ctx, http.MethodGet, "/api/v1/projects/"+PathEscape(id)+"/services", nil, &out)
-	return out, err
+	return getJSON[ProjectServicesResource](ctx, c, "/api/v1/projects/"+PathEscape(id)+"/services")
 }
 
 // RunProjectAction calls POST /api/v1/projects/{id}/deploy or /rollback; apply false returns the plan only.

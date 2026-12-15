@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -62,8 +61,7 @@ func (rt *Router) hetznerHubOr501(w http.ResponseWriter) (HetznerHubService, boo
 func (rt *Router) hetznerHubError(w http.ResponseWriter, msg string, err error) {
 	switch {
 	case errors.Is(err, hubs.ErrRestoreFailed):
-		rt.logger.Error(msg, slog.String("error", err.Error()))
-		writeError(w, http.StatusInternalServerError, hubs.ErrRestoreFailed.Error())
+		rt.internalError(w, msg, err)
 	case errors.Is(err, hubs.ErrTokenNarrower):
 		writeTokenNarrower(w, err)
 	case errors.Is(err, hetznerhub.ErrEmptyToken), errors.Is(err, hetznerhub.ErrMalformedToken), errors.Is(err, hetznerhub.ErrInvalidToken):

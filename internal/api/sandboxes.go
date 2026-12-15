@@ -163,8 +163,7 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req sandboxCreateRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, sandboxBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !decodeReqLimit(w, r, &req, sandboxBodyLimit) {
 		return
 	}
 	ctx := r.Context()
@@ -602,7 +601,10 @@ func (rt *Router) handleExtendSandbox(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req sandboxExtendRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, sandboxBodyLimit)).Decode(&req); err != nil || req.TTLSeconds < 1 {
+	if !decodeReqLimit(w, r, &req, sandboxBodyLimit) {
+		return
+	}
+	if req.TTLSeconds < 1 {
 		writeError(w, http.StatusBadRequest, "ttl_seconds must be a positive number")
 		return
 	}
