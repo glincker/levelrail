@@ -66,15 +66,15 @@ func TestBucketUploadWatchDedupeAndTotalCap(t *testing.T) {
 	if len(rows) != 1 || !rows[0].ExpiresAt.Equal(base.Add(time.Hour)) || rows[0].LastSeenETag != "e1" {
 		t.Fatalf("upsert should keep one row, the later expiry and the seen state: %+v", rows)
 	}
-	add("b", "b2", "k", 3, time.Minute, 10)
+	add("b", "b2", "k", 3, 30*time.Second, 10)
 	add("c", "b3", "k", 4, time.Minute, 2)
 	rows, _ = db.NextBucketUploadWatches(ctx, 10)
 	if len(rows) != 2 {
 		t.Fatalf("rows = %d; want the global cap of 2", len(rows))
 	}
 	for _, r := range rows {
-		if r.BucketID == "b1" {
-			t.Fatal("the globally oldest watch survived the cap")
+		if r.BucketID == "b2" {
+			t.Fatal("the watch closest to expiry survived the cap")
 		}
 	}
 }

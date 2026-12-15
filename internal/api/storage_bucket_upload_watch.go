@@ -255,7 +255,10 @@ func (rt *Router) noteConsoleUpload(ctx context.Context, b store.StorageBucket, 
 	if err != nil {
 		return
 	}
-	info, err := c.Head(ctx, key)
+	secs := u.limit(ctx, runtimesettings.KeyBucketWebhookWatchHeadSecs, runtimesettings.BucketWebhookWatchHeadSecsDef)
+	hctx, cancel := context.WithTimeout(ctx, time.Duration(secs)*time.Second)
+	info, err := c.Head(hctx, key)
+	cancel()
 	if err != nil || info.LastModified.IsZero() {
 		return
 	}

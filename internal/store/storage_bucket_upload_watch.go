@@ -36,14 +36,14 @@ func (db *DB) AddBucketUploadWatch(ctx context.Context, w BucketUploadWatch, max
 	}
 	if maxRows > 0 {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM storage_bucket_upload_watch WHERE bucket_id = ? AND id IN (
-			SELECT id FROM storage_bucket_upload_watch WHERE bucket_id = ? ORDER BY issued_at DESC, id DESC LIMIT -1 OFFSET ?)`,
+			SELECT id FROM storage_bucket_upload_watch WHERE bucket_id = ? ORDER BY expires_at DESC, id DESC LIMIT -1 OFFSET ?)`,
 			w.BucketID, w.BucketID, maxRows); err != nil {
 			return fmt.Errorf("store: trim upload watch: %w", err)
 		}
 	}
 	if totalMax > 0 {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM storage_bucket_upload_watch WHERE id IN (
-			SELECT id FROM storage_bucket_upload_watch ORDER BY issued_at DESC, id DESC LIMIT -1 OFFSET ?)`, totalMax); err != nil {
+			SELECT id FROM storage_bucket_upload_watch ORDER BY expires_at DESC, id DESC LIMIT -1 OFFSET ?)`, totalMax); err != nil {
 			return fmt.Errorf("store: trim upload watch total: %w", err)
 		}
 	}

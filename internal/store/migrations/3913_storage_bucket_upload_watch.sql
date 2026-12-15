@@ -11,4 +11,5 @@ CREATE TABLE storage_bucket_upload_watch (
     UNIQUE (bucket_id, object_key)
 );
 CREATE INDEX storage_bucket_upload_watch_expires ON storage_bucket_upload_watch (expires_at);
-CREATE INDEX storage_bucket_upload_watch_bucket ON storage_bucket_upload_watch (bucket_id, issued_at);
+CREATE INDEX storage_bucket_upload_watch_bucket ON storage_bucket_upload_watch (bucket_id, expires_at);
+CREATE INDEX storage_bucket_upload_watch_queue ON storage_bucket_upload_watch (last_checked_at, expires_at);
