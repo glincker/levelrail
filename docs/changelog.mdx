@@ -4,6 +4,216 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="1.7.5" description="2026-12-15">
+**release**
+
+* 1.7.5 (#2024)
+
+
+**Features**
+
+* adopt running stacks in place with dry run, restart proof and move-back export
+* alert rule actions, system mirrors health, outbound reachability probe, placement filter chain, quota headroom, endpoint list and lint fixes
+* apply, confirm, close ports and roll back Cloudflare protect rollouts with auto-revert
+* apps agent-safe sets an egress allowlist and credential broker routes in one dry-run-first step, egress policy changes get their own audit rows
+* apps secrets set --broker stores a key undeclared behind a credential broker route so the app only sees a placeholder
+* attach and detach domain dialogs with dry-run preview, step-up and Cloudflare badge
+* brand badges for issuers and DNS hosts, certificate type and status badges
+* cache purge from the API and CLI with coalesced purge on deploy, per app opt-out and Cloudflare rate limit retry
+* calm equal-height access route strip, no hover motion
+* CLI verbs for 42 more API routes (databases, apps, domains, agents, cloudflare, builds)
+* CLI verbs for 71 more API routes (summaries, catalogs, limits, policy tools, mail tools)
+* CLI verbs for compose services, log download, backup pins and database previews, plus the product family name policy
+* Cloudflare Access tab
+* Cloudflare activity filters, export and saved filters
+* Cloudflare activity filters, export and saved filters API
+* Cloudflare Activity tab
+* Cloudflare Cache and Analytics tab
+* Cloudflare certificate expiry warning runtime setting
+* Cloudflare Certificates tab
+* Cloudflare console tabs
+* Cloudflare console zones overview with settings toggles, dry run diffs and ownership guard
+* Cloudflare DNS editor
+* Cloudflare drift alert event and settings
+* Cloudflare drift alerts row
+* Cloudflare grants editor
+* Cloudflare hub Access apps list, add, update and remove
+* Cloudflare hub activity feed API and CLI with filters, drill-down and CSV export
+* Cloudflare hub cache purge, dev mode and zone analytics
+* Cloudflare hub certificates: origin certs, SSL mode and expiry alerts
+* cloudflare hub DNS editor with BIND and JSON import and export
+* Cloudflare hub grants for teams with scoped actions, deny wins and SSO team mapping
+* Cloudflare hub overview cards
+* Cloudflare hub overview endpoint
+* Cloudflare hub R2 buckets, public access and backup targets
+* Cloudflare hub shows cache freshness, section errors and sync cooldown
+* Cloudflare hub tunnels API and CLI with hostnames, auto CNAME and run snippets
+* Cloudflare hub two level navigation
+* Cloudflare hub with one stored token, feature matrix and expiry alerts, plus dashboard for the hub, deploy freezes, webhook attempts and the DNS key guide
+* Cloudflare hub Workers and Pages list, deployments and rollback
+* Cloudflare inventory sync strip, drift tab and managed-by chips
+* Cloudflare inventory sync with managed-by tags, drift detection and adopt, ignore or revert
+* Cloudflare links on the app page
+* Cloudflare protect status and read-only plan for the dashboard and apps
+* Cloudflare R2 tab
+* Cloudflare registrar beta
+* Cloudflare token manager
+* Cloudflare token manager and registrar endpoints
+* Cloudflare Tunnels tab
+* Cloudflare Workers and Pages tab
+* Cloudflare zone favicons fetched by the server with an SSRF guard
+* Cloudflare zone security settings
+* Cloudflare zone security settings API
+* Cloudflare zones tab and console polish
+* cost anomaly detection with a cost_anomaly alert, an anomalies list and command tree entries for database extensions and expiring secrets
+* costs export, second admin approval for risky actions and app incident timeline
+* dashboard credential brokers, recovery runbook, cache volumes, domain export and move, CI required checks and safe risky approvals toggle
+* dashboard for extensions, secret expiry, tag protection, cost anomalies, bucket webhooks, node maintenance, rollback dry run and one-time share page
+* dashboard views for app links, office hours and fleet audit, and fix approved restore replay
+* dashboard views for endpoints, image pre-pull, mirror health, quota headroom and risky approvals
+* dated template proof ledger, proof command and fresh Proven badge
+* deploy freeze windows, webhook attempt log, typed DNS credential validation, bucket lifecycle rules and dashboard for on-call, aliases, restore reports and header rules
+* distinct Workers and Pages logos
+* DNS editor dry runs and error codes
+* domain detail aggregate across apps and Cloudflare
+* domain detail page with health checks and Cloudflare sections
+* domain detail redesigned as a tabbed console with health strip, attention card and grouped DNS table
+* domain detail shows DNS answers and app activity for domains without a Cloudflare zone
+* domains and Cloudflare hub in one loop: unified reads, attach and detach
+* Domains, DNS and Certificates show Cloudflare data with a source filter
+* dry run plans and stable conflict codes for Cloudflare DNS writes
+* floating side sheets with minimize, full screen expand and resize
+* German and French translations for the domains namespace
+* header match rules on app domain forwarders
+* Hetzner Cloud hub with connect, recheck and read-only inventory
+* Hetzner hub server actions, labels, firewall rules and delete with dry run and step-up
+* hub detail route GET /api/v1/hubs/&#123;id&#125; with client and CLI verb
+* hub status from the hubs endpoint
+* hubs cards show summary counters and error text
+* Hubs navigation group and hub registry
+* hubs overview shows loading, connect and feature count states
+* image prepull, cloud-init in join commands and an image pull size cap
+* network service aliases for apps on private networks
+* node maintenance windows that cordon placements, mute node alerts and optionally drain at start
+* office hours, app links and fleet audit
+* offline bundle install, ordered update mirrors, mirrors on Codeberg and Quay, hook time report, template shape test
+* OLED glass popover and menu surface with focus scrim
+* on-call schedules with rotations, overrides and step escalation of unacked alerts
+* onboarding quickstart checklist derived from server state, with CLI
+* one-time secret share links that reveal a value once and then expire
+* overlapping route panels and path line on the domains page
+* per-app public status page toggle
+* per-project image signature verification on deploy with warn and enforce modes
+* postgres extension manager
+* preset picker for the rollout policy sheet
+* Protect this Levelrail posture card and guided sheet
+* Protect UI follows the final rollout contract with confirm host, step-up apply, one-time token secret and manual close commands
+* protected image tag patterns that keep matching images out of prune and gc, with a reason per skipped image
+* provider neutral hubs registry API
+* provider-neutral hub list endpoint and hub CLI subcommands
+* provider-neutral step-up gate for critical hub actions with inline OTP for the CLI
+* re-run restore verification on demand from the API and CLI
+* redesign sidebar header, get started card and nav scrollbar
+* render Mintlify tags, code titles, pager and feedback in in-app docs
+* replica promotion driver that fences the old writer, promotes the copy and moves the database to its node
+* replica promotion request, node capacity reservations and runbook inbox output
+* restore drill windows, disk autopilot, Codeberg git provider and internal reference ids
+* restore verification report with checksum and row count probe
+* roll the Cloudflare hub token in place with a fix hint when the token cannot roll
+* secret expiry dates with tiered warnings, an expiring list and a secret_expiring alert
+* settings compare-and-set, mirror serve state, replica promotion run state machine and narrow layouts
+* shared chart kit and Cache analytics chart redo
+* shared zone picker for the Cloudflare hub tabs
+* sheet control plate behind the panel
+* sidebar footer is one compact user row with icon actions, version chip under the logo
+* signed object event webhooks for storage buckets
+* SSO team column and team grant chips
+* stack rollback dry run and a live revision keep limit that prunes old failed or superseded revisions
+* start order view, bundle host checks and cloud-config header fix
+* step-up for critical Cloudflare hub actions
+* typed error codes and error handling examples in the Go, TypeScript and Python SDKs
+
+
+**Bug Fixes**
+
+* Access cover check passes staticcheck
+* authorize Cloudflare zone writes before validation, client command names in docs, and test expectations for the domains source
+* auto placement skips nodes with no traffic path from the control plane
+* cert warning window from runtime setting
+* classify the hub, freeze and Cloudflare console routes in the guards, keep background pre-push off release branches and pin its base before the ref moves
+* cleanup output reports candidates versus removable with a reason per skipped item, the real free-space numbers and freed bytes
+* Cloudflare activity by and result, export truncation, range check, drift webhooks link
+* cloudflare activity export truncation marker
+* Cloudflare activity item shape tolerance
+* Cloudflare activity paging, export streaming and input checks
+* Cloudflare breaker ignores cancelled calls, degraded hub reads refresh after the cooldown
+* Cloudflare cert writes record audit rows
+* Cloudflare overview never shows skeleton forever
+* Cloudflare overview recent activity shows the action once
+* Cloudflare source reads tolerate responses without headers and tests supply a query client
+* Cloudflare token and registrar review fixes
+* default alert rules fix surfaces a failed rule read instead of showing healthy
+* dispatch Cloudflare activity filters through the command tree
+* DNS record deep link and tunnel poll stop
+* fr and de hub strings
+* guard failures from the Hubs and Cloudflare inventory changes
+* harden egress audit rows, cap egress policy input, live status history depth
+* Hetzner hub destructive writes require step-up
+* hubs list shows readers state only and maps token check status
+* image signature failure class and end to end policy and verify test
+* in-app docs search matches words across title, headings and body
+* ingress reload retires kept-alive connections with Connection: close before the old server shuts down, so a reused connection no longer drops a request
+* keep nested Go modules out of the changed-dirs lint list so root golangci-lint can typecheck
+* limits verbs spell their quota paths so the parity report counts them
+* list Hetzner hub and project image signing verbs in the CLI command tree
+* mark the three intentional single-value parameters for unparam lint
+* measure embedded web size in file bytes, not disk blocks
+* overview grant checks in memory
+* Pages list page sizes the Pages API accepts
+* parity CLI verbs and quickstart skip accept --json and report unknown flags
+* perf guard measures the packed embed that releases ship
+* plain sheet panel always has a close button until the controls load
+* Protect states for every step
+* quickstart CLI treats --help anywhere as help and never posts a flag as a step id
+* R2 real dry run plans and hidden states
+* readable truncation marker in Cloudflare activity export
+* review hub locale strings
+* sheet controls sit in a top-right corner notch instead of a plate on the left edge
+* sheet notch edge uses a literal ring colour instead of an undefined token
+* sheet panel and content render on the first paint, only the controls load lazily
+* stack Cloudflare activity rows on narrow screens
+* token mint group guard and audit rows
+* translate Cloudflare hub palette entries
+* tunnel hostnames grant and step-up errors
+* type the zone security test fixture
+* warm up the page budget test before timing so a busy runner no longer flakes it
+* Workers split sources and rollback errors
+
+
+**Performance**
+
+* audit filter indexes, shared Cloudflare fan-out slots and a quickstart CLI fix
+* batched lookups for migration parity tasks, app models and pipeline overview
+* batched lookups for model, policy attachment, scheduled task and drill reads
+* batched lookups replace per-row queries on the busiest list routes
+* cache degraded Cloudflare overview briefly and share the certificate read
+* Cloudflare hub cache scoped per router, sections bounded, stale reads tested
+* Cloudflare hub read layer with rate guard and stale serving
+* Cloudflare query caching
+* Cloudflare route prefetch, slow-request retry, session refresh control
+* compress the docs path index so first load stays inside the budget
+* lazy brand icon names for hub tabs
+* lazy-load Cloudflare source UI and move its strings out of the domains namespace
+* lazy-load demo sign-in entry and analytics to keep first load inside budget
+* load sheet controls on first use
+* load the account menu body on first open to trim the first load
+* load the docs loader map lazily with the first doc
+* one preview query per deployments page and a tunable list page ceiling
+* reconciler backpressure with jittered retries, per-kind caps and a backlog metric
+* split four heavy chunks to meet their budgets
+* trim eager shell weight
+</Update>
+
 <Update label="1.7.4" description="2026-12-13">
 **Features**
 
