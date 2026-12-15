@@ -886,5 +886,47 @@
     "size": "Tamanho",
     "lastError": "A última cópia falhou: {{error}}",
     "lossWindow_many": "Uma restauração pode perder até {{count}} minutos de gravações."
+  },
+  "scheduleForm": {
+    "formLabel": "Agenda de backups",
+    "advanced": "Avançado",
+    "scheduleLabel": "Frequência dos backups",
+    "retentionLabel": "Quantos backups manter",
+    "presets": {
+      "nightly": {
+        "label": "Toda noite",
+        "caption": "Todos os dias às 03:00"
+      },
+      "sixHours": {
+        "label": "A cada 6 horas",
+        "caption": "Quatro execuções por dia"
+      },
+      "weekly": {
+        "label": "Semanal",
+        "caption": "Domingo às 03:00"
+      },
+      "custom": {
+        "label": "Personalizado"
+      }
+    },
+    "retention": {
+      "last7": {
+        "label": "Últimos 7",
+        "caption": "Manter os 7 mais recentes"
+      },
+      "last30": {
+        "label": "Últimos 30",
+        "caption": "Manter os 30 mais recentes"
+      },
+      "days30": {
+        "label": "30 dias",
+        "caption": "Apagar os mais antigos"
+      },
+      "all": {
+        "label": "Manter todos",
+        "caption": "Sem limpeza"
+      },
+      "customCaption": "Definido em Avançado"
+    }
   }
 }

@@ -7,7 +7,13 @@ import SleepSchedulesSection from './SleepSchedulesSection'
 const create = vi.fn()
 vi.mock('../../hooks/useCanDeploy', () => ({ useCanDeploy: () => true }))
 vi.mock('../../queries/apps', () => ({
-  useAppListOptional: () => ({ data: [{ name: 'web' }] }),
+  appKeys: { all: ['apps'] },
+  useAppListOptional: () => ({
+    data: [{ name: 'web', sleep: { idle_minutes: 30, sleeping: false } }],
+  }),
+}))
+vi.mock('../../queries/projects', () => ({
+  useProjectListOptional: () => ({ data: [] }),
 }))
 vi.mock('../../queries/databases', () => ({
   useDatabases: () => ({ data: [] }),
@@ -36,14 +42,12 @@ describe('SleepSchedulesSection', () => {
     fireEvent(details, new Event('toggle'))
     await screen.findByText(/current permissions/)
     expect(screen.getByText(/stopped by hand/)).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('Preset'), {
-      target: { value: 'weekends' },
-    })
-    fireEvent.click(screen.getByLabelText('web'))
+    fireEvent.click(await screen.findByRole('radio', { name: /Weekends off/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'All idle apps' }))
     fireEvent.click(screen.getByRole('button', { name: 'Create schedule' }))
     await waitFor(() => expect(create).toHaveBeenCalled())
     expect(create.mock.calls[0]?.[0]).toMatchObject({
-      name: 'weekends',
+      name: 'Weekends off',
       sleep_cron: '0 20 * * 5',
       wake_cron: '0 7 * * 1',
       apps: ['web'],

@@ -2,14 +2,17 @@
   "title": "Schlafpläne",
   "rules": "Ein Zeitplan läuft mit den aktuellen Rechten der Person oder des Tokens, die ihn erstellt haben. Er weckt nie etwas, das von Hand gestoppt wurde. Bei Apps muss Schlafen bei Inaktivität aktiv sein.",
   "loading": "Zeitpläne werden geladen...",
-  "empty": "Noch keine Zeitpläne.",
+  "empty": "Noch keine Zeitpläne. Wählen Sie unten eine Vorlage.",
   "preset": {
     "nights": "Nächte",
-    "weekends": "Wochenenden"
+    "weekends": "Wochenende frei",
+    "business": "Nur Geschäftszeiten",
+    "lunch": "Mittagspause",
+    "custom": "Eigene"
   },
   "form": {
     "label": "Neuer Schlafplan",
-    "preset": "Vorlage",
+    "preset": "Vorlagen",
     "name": "Name",
     "sleepCron": "Schlafen (Cron)",
     "wakeCron": "Wecken (Cron)",
@@ -27,6 +30,47 @@
     "delete": "Löschen",
     "confirm": "Löschen bestätigen",
     "deleteLabel": "Zeitplan {{name}} löschen",
-    "confirmLabel": "Löschen von Zeitplan {{name}} bestätigen"
+    "confirmLabel": "Löschen von Zeitplan {{name}} bestätigen",
+    "template": "Als Vorlage",
+    "templateLabel": "Zeitplan {{name}} als Vorlage nutzen"
+  },
+  "saves": {
+    "hours": "Spart etwa {{hours}} Stunden pro Woche",
+    "custom": "Eigene Zeiten festlegen"
+  },
+  "preview": {
+    "grid": "Wochenvorschau, markierte Stunden schlafen"
+  },
+  "tz": {
+    "search": "Zeitzonen suchen",
+    "none": "Keine Zeitzone gefunden"
+  },
+  "targets": {
+    "legend": "Ziele",
+    "search": "Apps und Datenbanken suchen",
+    "empty": "Keine Treffer.",
+    "all": "Alle inaktiven Apps",
+    "by_project": "Nach Projekt",
+    "by_tag": "Nach Tag",
+    "choose": "Auswählen...",
+    "off": "{{count}} Apps haben Schlafen bei Inaktivität aus.",
+    "enable": "Schlafen dafür aktivieren"
+  },
+  "runs": {
+    "button": "Nächste {{count}} Läufe ansehen",
+    "label": "Nächste Läufe",
+    "sleep": "Schlafen",
+    "wake": "Wecken",
+    "none": "Keine anstehenden Läufe."
+  },
+  "adv": {
+    "show": "Erweitert",
+    "hide": "Erweitert ausblenden",
+    "help": "Minute Stunde Tag Monat Wochentag",
+    "invalid": "Kein gültiger Cron mit 5 Feldern",
+    "skip": "Nicht verwendet",
+    "daily": "Jeden Tag um {{time}}",
+    "days": "Jeden {{days}} um {{time}}",
+    "custom": "Eigener Zeitplan"
   }
 }

@@ -2,14 +2,17 @@
   "title": "Programaciones de suspensión",
   "rules": "Una programación se ejecuta con los permisos actuales de la persona o el token que la creó. Nunca despierta nada detenido a mano. Las apps necesitan la suspensión por inactividad activada.",
   "loading": "Cargando programaciones...",
-  "empty": "Aún no hay programaciones.",
+  "empty": "Aún no hay horarios. Elige una plantilla abajo.",
   "preset": {
     "nights": "Noches",
-    "weekends": "Fines de semana"
+    "weekends": "Fines de semana libres",
+    "business": "Solo horario laboral",
+    "lunch": "Pausa de comida",
+    "custom": "Personalizado"
   },
   "form": {
     "label": "Nueva programación de suspensión",
-    "preset": "Plantilla",
+    "preset": "Plantillas",
     "name": "Nombre",
     "sleepCron": "Suspender (cron)",
     "wakeCron": "Despertar (cron)",
@@ -27,6 +30,47 @@
     "delete": "Eliminar",
     "confirm": "Confirmar eliminación",
     "deleteLabel": "Eliminar la programación {{name}}",
-    "confirmLabel": "Confirmar la eliminación de {{name}}"
+    "confirmLabel": "Confirmar la eliminación de {{name}}",
+    "template": "Usar como plantilla",
+    "templateLabel": "Usar el horario {{name}} como plantilla"
+  },
+  "saves": {
+    "hours": "Ahorra unas {{hours}} horas a la semana",
+    "custom": "Define tus horarios"
+  },
+  "preview": {
+    "grid": "Vista semanal, las horas sombreadas duermen"
+  },
+  "tz": {
+    "search": "Buscar zonas horarias",
+    "none": "Sin zona horaria"
+  },
+  "targets": {
+    "legend": "Destinos",
+    "search": "Buscar apps y bases de datos",
+    "empty": "Sin coincidencias.",
+    "all": "Todas las apps inactivas",
+    "by_project": "Por proyecto",
+    "by_tag": "Por etiqueta",
+    "choose": "Elegir...",
+    "off": "{{count}} apps tienen el reposo por inactividad desactivado.",
+    "enable": "Activar reposo en estas"
+  },
+  "runs": {
+    "button": "Ver las próximas {{count}} ejecuciones",
+    "label": "Próximas ejecuciones",
+    "sleep": "Reposo",
+    "wake": "Despertar",
+    "none": "Sin ejecuciones próximas."
+  },
+  "adv": {
+    "show": "Avanzado",
+    "hide": "Ocultar avanzado",
+    "help": "minuto hora día mes día de la semana",
+    "invalid": "No es un cron válido de 5 campos",
+    "skip": "Sin uso",
+    "daily": "Cada día a las {{time}}",
+    "days": "Cada {{days}} a las {{time}}",
+    "custom": "Horario personalizado"
   }
 }

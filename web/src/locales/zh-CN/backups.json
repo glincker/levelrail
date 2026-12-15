@@ -865,5 +865,47 @@
     "noCopy": "尚无副本",
     "size": "大小",
     "lastError": "上次复制失败：{{error}}"
+  },
+  "scheduleForm": {
+    "formLabel": "备份计划",
+    "advanced": "高级",
+    "scheduleLabel": "备份频率",
+    "retentionLabel": "保留多少份备份",
+    "presets": {
+      "nightly": {
+        "label": "每晚",
+        "caption": "每天 03:00"
+      },
+      "sixHours": {
+        "label": "每 6 小时",
+        "caption": "每天四次"
+      },
+      "weekly": {
+        "label": "每周",
+        "caption": "周日 03:00"
+      },
+      "custom": {
+        "label": "自定义"
+      }
+    },
+    "retention": {
+      "last7": {
+        "label": "最近 7 份",
+        "caption": "保留最新 7 份"
+      },
+      "last30": {
+        "label": "最近 30 份",
+        "caption": "保留最新 30 份"
+      },
+      "days30": {
+        "label": "30 天",
+        "caption": "删除更早的"
+      },
+      "all": {
+        "label": "全部保留",
+        "caption": "不清理"
+      },
+      "customCaption": "在高级中设置"
+    }
   }
 }

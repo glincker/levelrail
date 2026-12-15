@@ -2,14 +2,17 @@
   "title": "Agendamentos de suspensão",
   "rules": "Um agendamento roda com as permissões atuais da pessoa ou do token que o criou. Ele nunca acorda nada parado manualmente. Os apps precisam da suspensão por inatividade ativada.",
   "loading": "Carregando agendamentos...",
-  "empty": "Nenhum agendamento ainda.",
+  "empty": "Nenhuma agenda ainda. Escolha um modelo abaixo.",
   "preset": {
     "nights": "Noites",
-    "weekends": "Fins de semana"
+    "weekends": "Fins de semana off",
+    "business": "Só horário comercial",
+    "lunch": "Pausa do almoço",
+    "custom": "Personalizado"
   },
   "form": {
     "label": "Novo agendamento de suspensão",
-    "preset": "Modelo",
+    "preset": "Modelos",
     "name": "Nome",
     "sleepCron": "Suspender (cron)",
     "wakeCron": "Acordar (cron)",
@@ -27,6 +30,47 @@
     "delete": "Excluir",
     "confirm": "Confirmar exclusão",
     "deleteLabel": "Excluir o agendamento {{name}}",
-    "confirmLabel": "Confirmar a exclusão de {{name}}"
+    "confirmLabel": "Confirmar a exclusão de {{name}}",
+    "template": "Usar como modelo",
+    "templateLabel": "Usar a agenda {{name}} como modelo"
+  },
+  "saves": {
+    "hours": "Economiza cerca de {{hours}} horas por semana",
+    "custom": "Defina seus horários"
+  },
+  "preview": {
+    "grid": "Prévia semanal, horas sombreadas ficam dormindo"
+  },
+  "tz": {
+    "search": "Buscar fusos horários",
+    "none": "Nenhum fuso encontrado"
+  },
+  "targets": {
+    "legend": "Alvos",
+    "search": "Buscar apps e bancos de dados",
+    "empty": "Nada encontrado.",
+    "all": "Todos os apps ociosos",
+    "by_project": "Por projeto",
+    "by_tag": "Por tag",
+    "choose": "Escolher...",
+    "off": "{{count}} apps estão com repouso por inatividade desligado.",
+    "enable": "Ativar repouso para estes"
+  },
+  "runs": {
+    "button": "Ver as próximas {{count}} execuções",
+    "label": "Próximas execuções",
+    "sleep": "Repouso",
+    "wake": "Despertar",
+    "none": "Nenhuma execução futura."
+  },
+  "adv": {
+    "show": "Avançado",
+    "hide": "Ocultar avançado",
+    "help": "minuto hora dia mês dia da semana",
+    "invalid": "Cron de 5 campos inválido",
+    "skip": "Não usado",
+    "daily": "Todo dia às {{time}}",
+    "days": "Toda {{days}} às {{time}}",
+    "custom": "Agenda personalizada"
   }
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   fillIfEmpty,
@@ -40,6 +40,16 @@ import {
   type ScheduleFormValues,
 } from '../lib/cronSchedule'
 import { CronScheduleFields } from './CronScheduleFields'
+import { PresetCards, type PresetCard } from './schedule/PresetCards'
+import { RecommendFirstShell } from './schedule/RecommendFirstShell'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
+import {
+  BACKUP_CRON_PRESETS,
+  CUSTOM_PRESET_ID,
+  RETENTION_PRESETS,
+  presetIdFor,
+  retentionIdFor,
+} from '../lib/cronPresets'
 
 function scheduleSummary(database: DatabaseResource): string {
   const retention = scheduleRetentionSummary(
@@ -166,7 +176,8 @@ export function BackupScheduleFormView({
   onClear: () => void
   footer?: ReactNode
 }) {
-  const { control, register, handleSubmit, watch, formState } =
+  const t = useUntypedNamespaceT('backups')
+  const { control, register, handleSubmit, watch, formState, setValue } =
     useForm<ScheduleFormValues>({
       resolver: zodResolver(scheduleSchema),
       values,
@@ -174,6 +185,77 @@ export function BackupScheduleFormView({
     })
 
   const frequency = watch('frequency')
+  const cronNow = toCron({
+    frequency,
+    time: watch('time'),
+    weekday: watch('weekday'),
+    customCron: watch('customCron'),
+  })
+  const schedulePreset = presetIdFor(cronNow, BACKUP_CRON_PRESETS)
+  const retentionPreset = retentionIdFor(watch('retain'), watch('retainDays'))
+  // Open Advanced when the saved schedule or retention matches no card.
+  const [advancedOpen, setAdvancedOpen] = useState(
+    presetIdFor(toCron(values), BACKUP_CRON_PRESETS) === CUSTOM_PRESET_ID ||
+      retentionIdFor(values.retain, values.retainDays) === CUSTOM_PRESET_ID,
+  )
+
+  const scheduleCards: PresetCard[] = [
+    ...BACKUP_CRON_PRESETS.map((p) => ({
+      id: p.id,
+      label: t(`scheduleForm.presets.${p.id}.label`),
+      caption: t(`scheduleForm.presets.${p.id}.caption`),
+    })),
+    ...(schedulePreset === CUSTOM_PRESET_ID
+      ? [
+          {
+            id: CUSTOM_PRESET_ID,
+            label: t('scheduleForm.presets.custom.label'),
+            caption: cronNow,
+          },
+        ]
+      : []),
+  ]
+  const retentionCards: PresetCard[] = [
+    ...RETENTION_PRESETS.map((p) => ({
+      id: p.id,
+      label: t(`scheduleForm.retention.${p.id}.label`),
+      caption: t(`scheduleForm.retention.${p.id}.caption`),
+    })),
+    ...(retentionPreset === CUSTOM_PRESET_ID
+      ? [
+          {
+            id: CUSTOM_PRESET_ID,
+            label: t('scheduleForm.presets.custom.label'),
+            caption: t('scheduleForm.retention.customCaption'),
+          },
+        ]
+      : []),
+  ]
+
+  function pickSchedule(id: string) {
+    const preset = BACKUP_CRON_PRESETS.find((p) => p.id === id)
+    if (!preset) {
+      setAdvancedOpen(true)
+      return
+    }
+    const next = fromCron(preset.cron)
+    const opts = { shouldDirty: true, shouldValidate: true }
+    setValue('frequency', next.frequency, opts)
+    setValue('time', next.time, opts)
+    setValue('weekday', next.weekday, opts)
+    setValue('customCron', next.customCron, opts)
+  }
+
+  function pickRetention(id: string) {
+    const preset = RETENTION_PRESETS.find((p) => p.id === id)
+    if (!preset) {
+      setAdvancedOpen(true)
+      return
+    }
+    const opts = { shouldDirty: true, shouldValidate: true }
+    setValue('retain', preset.retain, opts)
+    setValue('retainDays', preset.retainDays, opts)
+  }
 
   // No backup targets to schedule against yet: the trigger row already
   // shows the "connect a target" prompt in this same card, so this
@@ -182,7 +264,9 @@ export function BackupScheduleFormView({
     return null
   }
 
-  const submit = handleSubmit(onSubmit)
+  const submit = handleSubmit(onSubmit, () => {
+    setAdvancedOpen(true)
+  })
 
   return (
     <div className="space-y-3 rounded-lg border border-border p-4">
@@ -208,79 +292,101 @@ export function BackupScheduleFormView({
         ) : null}
       </div>
 
-      <form
-        onSubmit={(e) => {
-          void submit(e)
+      <RecommendFirstShell
+        label={t('scheduleForm.formLabel')}
+        advancedLabel={t('scheduleForm.advanced')}
+        advancedOpen={advancedOpen}
+        onAdvancedChange={setAdvancedOpen}
+        onSubmit={() => {
+          void submit()
         }}
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-      >
-        <Field>
-          <FieldLabel htmlFor={`${idPrefix}-target`}>Backup target</FieldLabel>
-          <Controller
-            control={control}
-            name="targetId"
-            render={({ field }) => (
-              <Select
-                value={field.value}
-                onValueChange={(value: string | null) => {
-                  field.onChange(value ?? '')
-                }}
-              >
-                <SelectTrigger id={`${idPrefix}-target`} className="w-full">
-                  <SelectValue placeholder="Choose a backup target..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {targets.map((target) => (
-                    <SelectItem key={target.id} value={target.id}>
-                      {target.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-          <FieldError errors={[formState.errors.targetId]} />
-        </Field>
-
-        <CronScheduleFields<ScheduleFormValues>
-          idPrefix={idPrefix}
-          control={control}
-          register={register}
-          formState={formState}
-          frequency={frequency}
-        />
-
-        <Field>
-          <FieldLabel htmlFor={`${idPrefix}-retain`}>
-            Keep last N backups
-          </FieldLabel>
-          <Input
-            id={`${idPrefix}-retain`}
-            inputMode="numeric"
-            className="max-w-32"
-            {...register('retain')}
-          />
-          <FieldDescription>0 means no limit on count.</FieldDescription>
-          <FieldError errors={[formState.errors.retain]} />
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor={`${idPrefix}-retain-days`}>
-            Delete backups older than (days)
-          </FieldLabel>
-          <Input
-            id={`${idPrefix}-retain-days`}
-            inputMode="numeric"
-            className="max-w-32"
-            {...register('retainDays')}
-          />
-          <FieldDescription>
-            0 means no age limit. Applies independently of the count above.
-          </FieldDescription>
-          <FieldError errors={[formState.errors.retainDays]} />
-        </Field>
-
-        <div className="flex items-end sm:col-span-2">
+        recommended={
+          <div className="space-y-3">
+            <Field className="sm:max-w-xs">
+              <FieldLabel htmlFor={`${idPrefix}-target`}>
+                Backup target
+              </FieldLabel>
+              <Controller
+                control={control}
+                name="targetId"
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={(value: string | null) => {
+                      field.onChange(value ?? '')
+                    }}
+                  >
+                    <SelectTrigger id={`${idPrefix}-target`} className="w-full">
+                      <SelectValue placeholder="Choose a backup target..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {targets.map((target) => (
+                        <SelectItem key={target.id} value={target.id}>
+                          {target.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              <FieldError errors={[formState.errors.targetId]} />
+            </Field>
+            <PresetCards
+              cards={scheduleCards}
+              value={schedulePreset}
+              onChange={pickSchedule}
+              ariaLabel={t('scheduleForm.scheduleLabel')}
+              className="sm:grid-cols-4 lg:grid-cols-4"
+            />
+            <PresetCards
+              cards={retentionCards}
+              value={retentionPreset}
+              onChange={pickRetention}
+              ariaLabel={t('scheduleForm.retentionLabel')}
+              className="sm:grid-cols-4 lg:grid-cols-4"
+            />
+          </div>
+        }
+        advanced={
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <CronScheduleFields<ScheduleFormValues>
+              idPrefix={idPrefix}
+              control={control}
+              register={register}
+              formState={formState}
+              frequency={frequency}
+            />
+            <Field>
+              <FieldLabel htmlFor={`${idPrefix}-retain`}>
+                Keep last N backups
+              </FieldLabel>
+              <Input
+                id={`${idPrefix}-retain`}
+                inputMode="numeric"
+                className="max-w-32"
+                {...register('retain')}
+              />
+              <FieldDescription>0 means no limit on count.</FieldDescription>
+              <FieldError errors={[formState.errors.retain]} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${idPrefix}-retain-days`}>
+                Delete backups older than (days)
+              </FieldLabel>
+              <Input
+                id={`${idPrefix}-retain-days`}
+                inputMode="numeric"
+                className="max-w-32"
+                {...register('retainDays')}
+              />
+              <FieldDescription>
+                0 means no age limit. Applies independently of the count above.
+              </FieldDescription>
+              <FieldError errors={[formState.errors.retainDays]} />
+            </Field>
+          </div>
+        }
+        footer={
           <Button type="submit" size="sm" disabled={submitPending}>
             {submitPending
               ? 'Saving...'
@@ -288,8 +394,8 @@ export function BackupScheduleFormView({
                 ? 'Update schedule'
                 : 'Enable scheduled backups'}
           </Button>
-        </div>
-      </form>
+        }
+      />
 
       {submitError ? (
         <Alert variant="destructive">

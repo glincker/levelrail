@@ -876,5 +876,47 @@
     "noCopy": "No copy yet",
     "size": "Size",
     "lastError": "Last copy failed: {{error}}"
+  },
+  "scheduleForm": {
+    "formLabel": "Backup schedule",
+    "advanced": "Advanced",
+    "scheduleLabel": "Backup frequency",
+    "retentionLabel": "How many backups to keep",
+    "presets": {
+      "nightly": {
+        "label": "Nightly",
+        "caption": "Every day at 03:00"
+      },
+      "sixHours": {
+        "label": "Every 6 hours",
+        "caption": "Four runs a day"
+      },
+      "weekly": {
+        "label": "Weekly",
+        "caption": "Sunday at 03:00"
+      },
+      "custom": {
+        "label": "Custom"
+      }
+    },
+    "retention": {
+      "last7": {
+        "label": "Last 7",
+        "caption": "Keep 7 newest"
+      },
+      "last30": {
+        "label": "Last 30",
+        "caption": "Keep 30 newest"
+      },
+      "days30": {
+        "label": "30 days",
+        "caption": "Delete older ones"
+      },
+      "all": {
+        "label": "Keep all",
+        "caption": "No cleanup"
+      },
+      "customCaption": "Set in Advanced"
+    }
   }
 }

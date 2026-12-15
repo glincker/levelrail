@@ -139,7 +139,15 @@
     "memoryHint": "Somente container novo. Vazio usa o limite do próprio app.",
     "cpu": "Limite de CPU (millicores)",
     "warnAfter": "Avisar após (segundos)",
-    "warnAfterHint": "Dispara o alerta de execução longa demais quando uma execução passa deste valor. 0 desativa."
+    "warnAfterHint": "Dispara o alerta de execução longa demais quando uma execução passa deste valor. 0 desativa.",
+    "presetsLabel": "Agendas comuns",
+    "presets": {
+      "every15": "A cada 15 minutos",
+      "hourly": "De hora em hora",
+      "nightly": "Diário à noite",
+      "weekly": "Semanal",
+      "custom": "Personalizado"
+    }
   },
   "delete": {
     "trigger": "Excluir",

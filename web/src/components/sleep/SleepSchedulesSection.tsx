@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useCanDeploy } from '../../hooks/useCanDeploy'
@@ -7,14 +7,16 @@ import {
   useSleepSchedules,
   type SleepSchedule,
 } from '../../queries/sleepSchedules'
-import { SleepScheduleForm } from './SleepScheduleForm'
+const SleepScheduleEditor = lazy(() => import('./SleepScheduleEditor'))
 
 function ScheduleRow({
   schedule,
   canDelete,
+  onTemplate,
 }: {
   schedule: SleepSchedule
   canDelete: boolean
+  onTemplate: (s: SleepSchedule) => void
 }) {
   const { t, i18n } = useTranslation('sleepSchedules')
   const { remove } = useSleepScheduleActions()
@@ -52,6 +54,19 @@ function ScheduleRow({
         <Button
           type="button"
           size="sm"
+          variant="ghost"
+          aria-label={t('row.templateLabel', { name: schedule.name })}
+          onClick={() => {
+            onTemplate(schedule)
+          }}
+        >
+          {t('row.template')}
+        </Button>
+      ) : null}
+      {canDelete ? (
+        <Button
+          type="button"
+          size="sm"
           variant={confirming ? 'destructive' : 'ghost'}
           disabled={remove.isPending}
           aria-label={t(confirming ? 'row.confirmLabel' : 'row.deleteLabel', {
@@ -85,6 +100,7 @@ export default function SleepSchedulesSection() {
   const { t } = useTranslation('sleepSchedules')
   const [open, setOpen] = useState(false)
   const canDeploy = useCanDeploy()
+  const [template, setTemplate] = useState<SleepSchedule | undefined>()
   const { data, error, isPending } = useSleepSchedules(open)
   return (
     <details
@@ -112,11 +128,29 @@ export default function SleepSchedulesSection() {
           ) : (
             <ul className="divide-y divide-border">
               {data.map((s) => (
-                <ScheduleRow key={s.id} schedule={s} canDelete={canDeploy} />
+                <ScheduleRow
+                  key={s.id}
+                  schedule={s}
+                  canDelete={canDeploy}
+                  onTemplate={setTemplate}
+                />
               ))}
             </ul>
           )}
-          {canDeploy && !error ? <SleepScheduleForm /> : null}
+          {canDeploy && !error ? (
+            <Suspense
+              fallback={
+                <p role="status" className="text-sm text-muted-foreground">
+                  {t('loading')}
+                </p>
+              }
+            >
+              <SleepScheduleEditor
+                key={template?.id ?? 'new'}
+                template={template}
+              />
+            </Suspense>
+          ) : null}
         </div>
       ) : null}
     </details>

@@ -139,7 +139,15 @@
     "memoryHint": "Fresh container only. Empty uses the app's own limit.",
     "cpu": "CPU limit (millicores)",
     "warnAfter": "Warn after (seconds)",
-    "warnAfterHint": "Raises the running-too-long alert once a run exceeds this. 0 disables it."
+    "warnAfterHint": "Raises the running-too-long alert once a run exceeds this. 0 disables it.",
+    "presets": {
+      "every15": "Every 15 minutes",
+      "hourly": "Hourly",
+      "nightly": "Daily at night",
+      "weekly": "Weekly",
+      "custom": "Custom"
+    },
+    "presetsLabel": "Common schedules"
   },
   "delete": {
     "trigger": "Delete",

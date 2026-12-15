@@ -1,7 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { useTranslation } from 'react-i18next'
 import { CirclePlusGlassIcon, PencilGlassIcon } from '@thesvg/ui-react'
 import {
   Sheet,
@@ -51,7 +50,14 @@ import {
   toRequest,
   type JobFormValues,
 } from '../lib/jobForm'
-import { toCron } from '../lib/cronSchedule'
+import { fromCron, toCron } from '../lib/cronSchedule'
+import {
+  CUSTOM_PRESET_ID,
+  JOB_CRON_PRESETS,
+  presetIdFor,
+} from '../lib/cronPresets'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
+import { PresetCards, type PresetCard } from './schedule/PresetCards'
 import { jobErrorMessage } from '../lib/jobAccess'
 import { CronScheduleFields } from './CronScheduleFields'
 import { CronPreview } from './CronPreview'
@@ -70,7 +76,8 @@ export function JobDialog({
   // The app's other jobs, offered as the upstream of a chain.
   jobs?: ScheduledTask[]
 }) {
-  const { t } = useTranslation('jobs')
+  const t = useUntypedNamespaceT('jobs')
+  const tu = t
   const [open, setOpen] = useState(false)
   const isEdit = task !== undefined
   const createTask = useCreateScheduledTask(appName)
@@ -79,7 +86,7 @@ export function JobDialog({
   const specManaged = task?.source === 'spec'
 
   const defaultValues = task ? toFormValues(task) : DEFAULT_JOB_VALUES
-  const { control, register, handleSubmit, formState, reset, watch } =
+  const { control, register, handleSubmit, formState, reset, watch, setValue } =
     useForm<JobFormValues>({
       resolver: zodResolver(jobSchema),
       defaultValues,
@@ -96,6 +103,35 @@ export function JobDialog({
     weekday: watch('weekday'),
     customCron: watch('customCron'),
   })
+
+  const presetId = presetIdFor(cron, JOB_CRON_PRESETS)
+  const presetCards: PresetCard[] = [
+    ...JOB_CRON_PRESETS.map((p) => ({
+      id: p.id,
+      label: tu(`dialog.presets.${p.id}`),
+      caption: p.cron,
+    })),
+    ...(presetId === CUSTOM_PRESET_ID
+      ? [
+          {
+            id: CUSTOM_PRESET_ID,
+            label: tu('dialog.presets.custom'),
+            caption: cron,
+          },
+        ]
+      : []),
+  ]
+
+  function pickPreset(id: string) {
+    const preset = JOB_CRON_PRESETS.find((p) => p.id === id)
+    if (!preset) return
+    const next = fromCron(preset.cron)
+    const opts = { shouldDirty: true, shouldValidate: true }
+    setValue('frequency', next.frequency, opts)
+    setValue('time', next.time, opts)
+    setValue('weekday', next.weekday, opts)
+    setValue('customCron', next.customCron, opts)
+  }
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -247,13 +283,22 @@ export function JobDialog({
 
           {chained ? null : (
             <>
-              <CronScheduleFields<JobFormValues>
-                idPrefix="job-schedule"
-                control={control}
-                register={register}
-                formState={formState}
-                frequency={frequency}
+              <PresetCards
+                cards={presetCards}
+                value={presetId}
+                onChange={pickPreset}
+                ariaLabel={tu('dialog.presetsLabel')}
+                className="sm:grid-cols-4 lg:grid-cols-4"
               />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <CronScheduleFields<JobFormValues>
+                  idPrefix="job-schedule"
+                  control={control}
+                  register={register}
+                  formState={formState}
+                  frequency={frequency}
+                />
+              </div>
 
               <Field>
                 <FieldLabel htmlFor="job-timezone">
