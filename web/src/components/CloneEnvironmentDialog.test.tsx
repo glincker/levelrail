@@ -73,7 +73,7 @@ function json(body: unknown): Promise<Response> {
 function stubFetch() {
   const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : (input as Request).url
-    const path = url.split('?')[0]
+    const path = url.split('?')[0] ?? url
     if (init?.method === 'POST') {
       return json({
         environment: { ...sourceEnv, id: 'env-new', name: 'prod-staging' },

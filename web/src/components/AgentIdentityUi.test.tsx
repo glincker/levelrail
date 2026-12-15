@@ -178,6 +178,7 @@ describe('CreateTokenDialog agent name', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }))
     await userEvent.type(screen.getByLabelText('Name'), 'agent-tok')
+    await userEvent.click(screen.getByRole('button', { name: 'Advanced' }))
     await userEvent.type(screen.getByLabelText(/Agent name/), 'Claude Code')
     await userEvent.click(
       screen.getAllByRole('button', { name: 'Create token' }).at(-1)!,
