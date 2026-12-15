@@ -1,0 +1,133 @@
+{
+  "title": "Hetzner",
+  "description": "Verbinde ein Hetzner-Cloud-Projekt, um Server, Firewalls, Volumes und IPs zu sehen und mit vorab gezeigtem Plan zu ändern.",
+  "rootOnly": "Nur der Eigentümer kann diesen Hub nutzen.",
+  "unavailableTitle": "Hetzner ist auf diesem Server nicht eingerichtet",
+  "unavailableBody": "Der Hetzner-Hub ist hier nicht konfiguriert, es gibt nichts zu verbinden.",
+  "error": "Hetzner konnte nicht geladen werden",
+  "checked": "Geprüft {{when}}",
+  "recheck": "Erneut prüfen",
+  "rechecking": "Prüfe",
+  "limited": "Dieses Token kann nicht lesen: {{kinds}}.",
+  "kinds": "Ressourcentypen",
+  "status": {
+    "active": "Aktiv",
+    "limited": "Eingeschränkt",
+    "invalid": "Ungültig",
+    "notConnected": "Nicht verbunden"
+  },
+  "disconnect": {
+    "action": "Trennen",
+    "title": "Hetzner trennen",
+    "body": "Das gespeicherte Token wird entfernt. Deine Server und Firewalls bei Hetzner bleiben unberührt.",
+    "confirm": "Trennen"
+  },
+  "connect": {
+    "tokenLabel": "API-Token",
+    "tokenPlaceholder": "Projekt-API-Token einfügen",
+    "submit": "Verbinden",
+    "connecting": "Verbinde",
+    "scopeHint": "Die Berechtigung {{scope}} reicht zum Ansehen. Änderungen brauchen Lesen und Schreiben.",
+    "createToken": "Token erstellen"
+  },
+  "kind": {
+    "servers": "Server",
+    "firewalls": "Firewalls",
+    "volumes": "Volumes",
+    "floating_ips": "Floating IPs",
+    "primary_ips": "Primary IPs"
+  },
+  "col": {
+    "name": "Name",
+    "status": "Status",
+    "location": "Standort",
+    "details": "Details",
+    "labels": "Labels",
+    "created": "Erstellt"
+  },
+  "attr": {
+    "server_type": "Typ",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "image": "Image",
+    "private_ip": "Private IP",
+    "volumes": "Volumes",
+    "firewalls": "Firewalls",
+    "rules_in": "Eingehende Regeln",
+    "rules_out": "Ausgehende Regeln",
+    "applied_to": "Angewendet auf",
+    "size_gb": "Größe (GB)",
+    "server_id": "Server",
+    "ip": "IP",
+    "type": "Typ",
+    "assignee_type": "Zugewiesen an"
+  },
+  "inventory": {
+    "empty": "Noch nichts vorhanden.",
+    "error": "Diese Liste konnte nicht geladen werden"
+  },
+  "server": {
+    "description": "Jede Änderung zeigt zuerst ihren Plan. Es passiert nichts, bis du ihn anwendest.",
+    "actions": "Server-Aktionen"
+  },
+  "verb": {
+    "poweron": "Einschalten",
+    "reboot": "Neustarten",
+    "shutdown": "Herunterfahren",
+    "delete": "Löschen"
+  },
+  "expect": {
+    "poweron": "läuft",
+    "reboot": "startet neu",
+    "shutdown": "aus"
+  },
+  "labels": {
+    "title": "Labels (ein key=value pro Zeile)",
+    "placeholder": "env=prod",
+    "invalid": "Jede Zeile braucht einen Schlüssel vor dem Gleichheitszeichen.",
+    "preview": "Labels ansehen",
+    "apply": "Labels anwenden"
+  },
+  "plan": {
+    "title": "Plan",
+    "checking": "Änderung wird mit Hetzner geprüft",
+    "critical": "Kritisch",
+    "stepUp": "Diese Änderung braucht vor der Ausführung eine frische Bestätigung.",
+    "stepUpReason": "Diese Änderung braucht eine frische Bestätigung: {{reason}}.",
+    "typeName": "Tippe {{name}} zur Bestätigung",
+    "cancel": "Abbrechen",
+    "applying": "Wende an",
+    "done": "Fertig",
+    "started": "Gestartet. Hetzner meldet den Fortschritt unten.",
+    "saved": "Gespeichert.",
+    "action": "Aktion",
+    "server": "Server",
+    "deleted": "gelöscht",
+    "gone": "weg",
+    "removed": "entfernt",
+    "added": "hinzugefügt",
+    "noChange": "Es würde sich nichts ändern.",
+    "rulesDiff": "Regeländerungen"
+  },
+  "progress": {
+    "label": "Fortschritt der Aktion",
+    "running": "Läuft",
+    "success": "Fertig",
+    "error": "Fehlgeschlagen"
+  },
+  "firewall": {
+    "description": "Entferne Regeln, um die Änderung vorab zu sehen. Der Plan erscheint vor jeder Anwendung.",
+    "empty": "Diese Firewall hat keine Regeln.",
+    "rules": "Firewall-Regeln",
+    "remove": "Entfernen",
+    "keep": "Behalten",
+    "pending": "Zu entfernende Regeln: {{count}}",
+    "preview": "Änderung ansehen",
+    "apply": "Regeln anwenden"
+  },
+  "rules": {
+    "in": "ein",
+    "out": "aus",
+    "anyone": "alle"
+  }
+}

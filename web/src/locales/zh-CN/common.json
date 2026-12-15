@@ -629,7 +629,8 @@
       "integrations-aws-link": "关联 AWS 账号",
       "service-map": "服务地图",
       "hubs": "全部服务中心",
-      "hubs-cloudflare": "Cloudflare"
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner"
     },
     "quickNav": {
       "label": "快速导航（按住 L）"
@@ -1811,7 +1812,8 @@
     "comingSoon": "即将推出",
     "error": "状态不可用",
     "summary": {
-      "cloudflare": "DNS、隧道、R2、Pages、Workers、证书和 Access。"
+      "cloudflare": "DNS、隧道、R2、Pages、Workers、证书和 Access。",
+      "hetzner": "云服务器、防火墙、卷和 IP，电源操作先预览计划。"
     },
     "degraded": "性能下降",
     "connect": "连接",

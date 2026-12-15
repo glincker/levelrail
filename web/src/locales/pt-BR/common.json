@@ -644,7 +644,8 @@
       "integrations-aws-link": "Vincular conta AWS",
       "service-map": "Mapa de serviços",
       "hubs": "Todos os hubs",
-      "hubs-cloudflare": "Cloudflare"
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner"
     },
     "quickNav": {
       "label": "Navegação rápida (segure L)"
@@ -1834,7 +1835,8 @@
     "comingSoon": "Em breve",
     "error": "Status indisponível",
     "summary": {
-      "cloudflare": "DNS, túneis, R2, Pages, Workers, certificados e Access."
+      "cloudflare": "DNS, túneis, R2, Pages, Workers, certificados e Access.",
+      "hetzner": "Servidores cloud, firewalls, volumes e IPs, com ações de energia planejadas."
     },
     "degraded": "Degradado",
     "connect": "Conectar",

@@ -656,7 +656,8 @@
       "integrations-aws-link": "Привязать аккаунт AWS",
       "service-map": "Карта сервисов",
       "hubs": "Все хабы",
-      "hubs-cloudflare": "Cloudflare"
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner"
     },
     "quickNav": {
       "label": "Быстрая навигация (удерживайте L)"
@@ -1852,7 +1853,8 @@
     "comingSoon": "Скоро",
     "error": "Статус недоступен",
     "summary": {
-      "cloudflare": "DNS, туннели, R2, Pages, Workers, сертификаты и Access."
+      "cloudflare": "DNS, туннели, R2, Pages, Workers, сертификаты и Access.",
+      "hetzner": "Облачные серверы, брандмауэры, тома и IP с планом перед действием."
     },
     "degraded": "Работает с ошибками",
     "connect": "Подключить",

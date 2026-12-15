@@ -1,5 +1,6 @@
 import type { FileRouteTypes } from '@/routeTree.gen'
 import { useCloudflareHub } from '@/queries/cloudflareHub'
+import { useHetznerStatus } from '@/queries/hetznerHub'
 import type { HubHealth } from '@/queries/hubs'
 
 export type HubStatus =
@@ -20,7 +21,7 @@ export interface HubDefinition {
   brand: string
   to: FileRouteTypes['to']
   /** Key in the common namespace for the one line summary. */
-  summaryKey: 'hubs.summary.cloudflare'
+  summaryKey: 'hubs.summary.cloudflare' | 'hubs.summary.hetzner'
   /** Listed but not openable yet; leave unset until a provider is announced. */
   comingSoon?: boolean
   /** Probe used only when the hubs endpoint is missing or has no row for this hub. */
@@ -29,6 +30,13 @@ export interface HubDefinition {
 
 function useCloudflareStatus(): HubStatus {
   const q = useCloudflareHub()
+  if (q.isPending) return 'loading'
+  if (q.isError) return 'error'
+  return q.data.connected ? 'connected' : 'not-connected'
+}
+
+function useHetznerProbe(): HubStatus {
+  const q = useHetznerStatus()
   if (q.isPending) return 'loading'
   if (q.isError) return 'error'
   return q.data.connected ? 'connected' : 'not-connected'
@@ -43,6 +51,14 @@ export const HUBS: readonly HubDefinition[] = [
     to: '/hubs/cloudflare',
     summaryKey: 'hubs.summary.cloudflare',
     useStatus: useCloudflareStatus,
+  },
+  {
+    id: 'hetzner',
+    name: 'Hetzner',
+    brand: 'hetzner',
+    to: '/hubs/hetzner',
+    summaryKey: 'hubs.summary.hetzner',
+    useStatus: useHetznerProbe,
   },
 ]
 

@@ -24,6 +24,7 @@ export type GlobalTo =
   | '/hub'
   | '/hubs'
   | '/hubs/cloudflare'
+  | '/hubs/hetzner'
   | '/projects'
   | '/templates'
   | '/tags'
@@ -330,6 +331,12 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Cloudflare',
         to: '/hubs/cloudflare',
         icon: glass('Cloud'),
+      },
+      {
+        id: 'hubs-hetzner',
+        label: 'Hetzner',
+        to: '/hubs/hetzner',
+        icon: glass('Server'),
       },
       {
         id: 'hubs',

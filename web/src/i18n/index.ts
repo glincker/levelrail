@@ -222,6 +222,7 @@ export const NAMESPACES = [
   'tags',
   'deployPolicies',
   'cloudflareHub',
+  'hetznerHub',
   'deployFreezes',
   'webhookAttempts',
   'vacationFreeze',
@@ -320,6 +321,11 @@ i18n.on('initialized', () => setActiveLocale(i18n.language))
 i18n.on('languageChanged', setActiveLocale)
 setActiveLocale(i18n.language)
 if (typeof document !== 'undefined') syncDocumentLanguage(i18n)
-setTranslator((key, defaultValue) => i18n.t(key, { defaultValue }))
+// The namespace union is too deep for the typed t(), so call it untyped.
+const untypedT = i18n.t.bind(i18n) as (
+  k: string,
+  o: { defaultValue: string },
+) => string
+setTranslator((key, defaultValue) => untypedT(key, { defaultValue }))
 
 export default i18n

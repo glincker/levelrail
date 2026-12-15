@@ -1,0 +1,133 @@
+{
+  "title": "Hetzner",
+  "description": "Conecte um projeto Hetzner Cloud para ver servidores, firewalls, volumes e IPs e alterá-los com um plano mostrado antes.",
+  "rootOnly": "Só o proprietário pode usar este hub.",
+  "unavailableTitle": "O Hetzner não está configurado neste servidor",
+  "unavailableBody": "O hub do Hetzner não está configurado aqui, não há nada para conectar.",
+  "error": "Não foi possível carregar o Hetzner",
+  "checked": "Verificado {{when}}",
+  "recheck": "Verificar de novo",
+  "rechecking": "Verificando",
+  "limited": "Este token não consegue ler: {{kinds}}.",
+  "kinds": "Tipos de recurso",
+  "status": {
+    "active": "Ativo",
+    "limited": "Limitado",
+    "invalid": "Inválido",
+    "notConnected": "Não conectado"
+  },
+  "disconnect": {
+    "action": "Desconectar",
+    "title": "Desconectar o Hetzner",
+    "body": "O token guardado é removido. Seus servidores e firewalls na Hetzner não são alterados.",
+    "confirm": "Desconectar"
+  },
+  "connect": {
+    "tokenLabel": "Token de API",
+    "tokenPlaceholder": "Cole um token de API do projeto",
+    "submit": "Conectar",
+    "connecting": "Conectando",
+    "scopeHint": "A permissão {{scope}} basta para navegar. Alterações precisam de leitura e escrita.",
+    "createToken": "Criar um token"
+  },
+  "kind": {
+    "servers": "Servidores",
+    "firewalls": "Firewalls",
+    "volumes": "Volumes",
+    "floating_ips": "IPs flutuantes",
+    "primary_ips": "IPs primários"
+  },
+  "col": {
+    "name": "Nome",
+    "status": "Status",
+    "location": "Local",
+    "details": "Detalhes",
+    "labels": "Rótulos",
+    "created": "Criado"
+  },
+  "attr": {
+    "server_type": "Tipo",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "image": "Imagem",
+    "private_ip": "IP privado",
+    "volumes": "Volumes",
+    "firewalls": "Firewalls",
+    "rules_in": "Regras de entrada",
+    "rules_out": "Regras de saída",
+    "applied_to": "Aplicado a",
+    "size_gb": "Tamanho (GB)",
+    "server_id": "Servidor",
+    "ip": "IP",
+    "type": "Tipo",
+    "assignee_type": "Atribuído a"
+  },
+  "inventory": {
+    "empty": "Nada aqui ainda.",
+    "error": "Não foi possível carregar esta lista"
+  },
+  "server": {
+    "description": "Toda alteração mostra o plano primeiro. Nada acontece até você aplicar.",
+    "actions": "Ações do servidor"
+  },
+  "verb": {
+    "poweron": "Ligar",
+    "reboot": "Reiniciar",
+    "shutdown": "Desligar",
+    "delete": "Excluir"
+  },
+  "expect": {
+    "poweron": "em execução",
+    "reboot": "reiniciando",
+    "shutdown": "desligado"
+  },
+  "labels": {
+    "title": "Rótulos (uma chave=valor por linha)",
+    "placeholder": "env=prod",
+    "invalid": "Cada linha precisa de uma chave antes do sinal de igual.",
+    "preview": "Ver rótulos",
+    "apply": "Aplicar rótulos"
+  },
+  "plan": {
+    "title": "Plano",
+    "checking": "Verificando a alteração com o Hetzner",
+    "critical": "Crítico",
+    "stepUp": "Esta alteração precisa de uma nova confirmação antes de rodar.",
+    "stepUpReason": "Esta alteração precisa de uma nova confirmação: {{reason}}.",
+    "typeName": "Digite {{name}} para confirmar",
+    "cancel": "Cancelar",
+    "applying": "Aplicando",
+    "done": "Concluir",
+    "started": "Iniciado. O Hetzner informa o progresso abaixo.",
+    "saved": "Salvo.",
+    "action": "Ação",
+    "server": "Servidor",
+    "deleted": "excluído",
+    "gone": "removido",
+    "removed": "removido",
+    "added": "adicionado",
+    "noChange": "Nada mudaria.",
+    "rulesDiff": "Mudanças de regras"
+  },
+  "progress": {
+    "label": "Progresso da ação",
+    "running": "Em andamento",
+    "success": "Concluído",
+    "error": "Falhou"
+  },
+  "firewall": {
+    "description": "Remova regras para ver a mudança. O plano aparece antes de aplicar qualquer coisa.",
+    "empty": "Este firewall não tem regras.",
+    "rules": "Regras do firewall",
+    "remove": "Remover",
+    "keep": "Manter",
+    "pending": "Regras a remover: {{count}}",
+    "preview": "Ver mudança",
+    "apply": "Aplicar regras"
+  },
+  "rules": {
+    "in": "entrada",
+    "out": "saída",
+    "anyone": "qualquer um"
+  }
+}

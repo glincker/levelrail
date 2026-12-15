@@ -210,6 +210,7 @@
       "settings-agents": "Identitäten, Tokens und Verbindung für KI-Agenten.",
       "nav-service-map": "Aufrufe zwischen deinen Apps, aus gespeicherten Traces.",
       "nav-hubs": "Cloud-Anbieter-Hubs und ob sie verbunden sind.",
+      "nav-hubs-hetzner": "Cloud-Server, Firewalls, Volumes und IPs des verbundenen Hetzner-Projekts.",
       "nav-hubs-cloudflare": "Zeigt, welche Cloudflare-Funktionen das Token nutzen kann.",
       "nav-hubs-cloudflare-overview": "Öffnet diesen Tab des Cloudflare-Hubs.",
       "nav-hubs-cloudflare-token": "Öffnet diesen Tab des Cloudflare-Hubs.",

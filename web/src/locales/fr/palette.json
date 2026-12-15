@@ -210,6 +210,7 @@
       "settings-agents": "Identités, jetons et connexion des agents IA.",
       "nav-service-map": "Appels entre vos applications, observés dans les traces enregistrées.",
       "nav-hubs": "Hubs des fournisseurs cloud et leur état de connexion.",
+      "nav-hubs-hetzner": "Serveurs cloud, pare-feu, volumes et IP du projet Hetzner connecté.",
       "nav-hubs-cloudflare": "Voyez quelles fonctions Cloudflare le jeton connecté permet.",
       "nav-hubs-cloudflare-overview": "Ouvre cet onglet du hub Cloudflare.",
       "nav-hubs-cloudflare-token": "Ouvre cet onglet du hub Cloudflare.",

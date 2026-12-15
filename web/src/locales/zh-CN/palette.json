@@ -210,6 +210,7 @@
       "settings-agents": "AI 代理的身份、令牌与连接。",
       "nav-service-map": "根据已存储的链路追踪显示应用之间的调用。",
       "nav-hubs": "云服务商中心及其连接状态。",
+      "nav-hubs-hetzner": "已连接 Hetzner 项目的云服务器、防火墙、卷和 IP。",
       "nav-hubs-cloudflare": "查看已连接令牌可使用的 Cloudflare 功能。",
       "nav-hubs-cloudflare-overview": "打开 Cloudflare 中心的此标签页。",
       "nav-hubs-cloudflare-token": "打开 Cloudflare 中心的此标签页。",

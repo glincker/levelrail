@@ -1,0 +1,133 @@
+{
+  "title": "Hetzner",
+  "description": "Hetzner Cloud プロジェクトを接続すると、サーバー、ファイアウォール、ボリューム、IP を確認し、先にプランを見てから変更できます。",
+  "rootOnly": "このハブを使えるのはオーナーだけです。",
+  "unavailableTitle": "このサーバーでは Hetzner が設定されていません",
+  "unavailableBody": "Hetzner ハブがここで設定されていないため、接続するものがありません。",
+  "error": "Hetzner を読み込めませんでした",
+  "checked": "{{when}}に確認",
+  "recheck": "再確認",
+  "rechecking": "確認中",
+  "limited": "このトークンでは読み取れません: {{kinds}}。",
+  "kinds": "リソースの種類",
+  "status": {
+    "active": "有効",
+    "limited": "制限あり",
+    "invalid": "無効",
+    "notConnected": "未接続"
+  },
+  "disconnect": {
+    "action": "切断",
+    "title": "Hetzner を切断",
+    "body": "保存されたトークンを削除します。Hetzner 上のサーバーとファイアウォールには触れません。",
+    "confirm": "切断"
+  },
+  "connect": {
+    "tokenLabel": "API トークン",
+    "tokenPlaceholder": "プロジェクトの API トークンを貼り付け",
+    "submit": "接続",
+    "connecting": "接続中",
+    "scopeHint": "閲覧には {{scope}} 権限で足ります。変更には読み書き権限が必要です。",
+    "createToken": "トークンを作成"
+  },
+  "kind": {
+    "servers": "サーバー",
+    "firewalls": "ファイアウォール",
+    "volumes": "ボリューム",
+    "floating_ips": "フローティング IP",
+    "primary_ips": "プライマリ IP"
+  },
+  "col": {
+    "name": "名前",
+    "status": "状態",
+    "location": "ロケーション",
+    "details": "詳細",
+    "labels": "ラベル",
+    "created": "作成"
+  },
+  "attr": {
+    "server_type": "タイプ",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "image": "イメージ",
+    "private_ip": "プライベート IP",
+    "volumes": "ボリューム",
+    "firewalls": "ファイアウォール",
+    "rules_in": "受信ルール",
+    "rules_out": "送信ルール",
+    "applied_to": "適用先",
+    "size_gb": "サイズ (GB)",
+    "server_id": "サーバー",
+    "ip": "IP",
+    "type": "タイプ",
+    "assignee_type": "割り当て先"
+  },
+  "inventory": {
+    "empty": "まだ何もありません。",
+    "error": "この一覧を読み込めませんでした"
+  },
+  "server": {
+    "description": "変更は必ず先にプランを表示します。適用するまで何も起きません。",
+    "actions": "サーバー操作"
+  },
+  "verb": {
+    "poweron": "電源オン",
+    "reboot": "再起動",
+    "shutdown": "シャットダウン",
+    "delete": "削除"
+  },
+  "expect": {
+    "poweron": "実行中",
+    "reboot": "再起動中",
+    "shutdown": "停止"
+  },
+  "labels": {
+    "title": "ラベル (1 行に key=value)",
+    "placeholder": "env=prod",
+    "invalid": "各行に等号の前のキーが必要です。",
+    "preview": "ラベルをプレビュー",
+    "apply": "ラベルを適用"
+  },
+  "plan": {
+    "title": "プラン",
+    "checking": "Hetzner で変更を確認中",
+    "critical": "重大",
+    "stepUp": "この変更は実行前に再確認が必要です。",
+    "stepUpReason": "この変更は再確認が必要です: {{reason}}。",
+    "typeName": "確認のため {{name}} を入力",
+    "cancel": "キャンセル",
+    "applying": "適用中",
+    "done": "完了",
+    "started": "開始しました。進捗は下に表示されます。",
+    "saved": "保存しました。",
+    "action": "操作",
+    "server": "サーバー",
+    "deleted": "削除",
+    "gone": "なし",
+    "removed": "削除",
+    "added": "追加",
+    "noChange": "変更はありません。",
+    "rulesDiff": "ルールの変更"
+  },
+  "progress": {
+    "label": "操作の進捗",
+    "running": "実行中",
+    "success": "完了",
+    "error": "失敗"
+  },
+  "firewall": {
+    "description": "ルールを削除すると変更を確認できます。適用の前にプランを表示します。",
+    "empty": "このファイアウォールにルールはありません。",
+    "rules": "ファイアウォールルール",
+    "remove": "削除",
+    "keep": "残す",
+    "pending": "削除するルール: {{count}}",
+    "preview": "変更をプレビュー",
+    "apply": "ルールを適用"
+  },
+  "rules": {
+    "in": "受信",
+    "out": "送信",
+    "anyone": "全員"
+  }
+}

@@ -626,7 +626,8 @@
       "integrations-aws-link": "AWSアカウントを連携",
       "service-map": "サービスマップ",
       "hubs": "すべてのハブ",
-      "hubs-cloudflare": "Cloudflare"
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner"
     },
     "quickNav": {
       "label": "クイックナビゲーション (Lキーを長押し)"
@@ -1808,7 +1809,8 @@
     "comingSoon": "近日対応",
     "error": "状態を取得できません",
     "summary": {
-      "cloudflare": "DNS、トンネル、R2、Pages、Workers、証明書、Access。"
+      "cloudflare": "DNS、トンネル、R2、Pages、Workers、証明書、Access。",
+      "hetzner": "クラウドサーバー、ファイアウォール、ボリューム、IP。電源操作は事前プラン付き。"
     },
     "degraded": "一部障害",
     "connect": "接続",

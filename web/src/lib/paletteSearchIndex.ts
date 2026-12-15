@@ -36,6 +36,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-heartbeat': 'heartbeat dead man ping uptime monitor notify',
   'settings-deploy-policies': 'ci gate deploy policy checks required status',
   'nav-hubs': 'hubs cloud provider connect account integrations',
+  'nav-hubs-hetzner':
+    'hetzner cloud servers firewalls volumes floating primary ips labels power reboot connect hub',
   'nav-hubs-cloudflare':
     'cloudflare api token scopes permissions dns tunnels r2 pages workers access certificates connect hub',
   'settings-deploy-freezes':

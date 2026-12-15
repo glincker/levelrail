@@ -210,6 +210,7 @@
       "settings-agents": "AI エージェントの ID、トークン、接続。",
       "nav-service-map": "保存されたトレースから見た、アプリ間の呼び出しです。",
       "nav-hubs": "クラウドプロバイダーのハブと接続状態。",
+      "nav-hubs-hetzner": "接続した Hetzner プロジェクトのクラウドサーバー、ファイアウォール、ボリューム、IP。",
       "nav-hubs-cloudflare": "接続したトークンで使える Cloudflare 機能を確認します。",
       "nav-hubs-cloudflare-overview": "Cloudflare ハブのこのタブを開きます。",
       "nav-hubs-cloudflare-token": "Cloudflare ハブのこのタブを開きます。",

@@ -8,7 +8,8 @@
     "comingSoon": "Bientôt disponible",
     "error": "Statut indisponible",
     "summary": {
-      "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificats et Access."
+      "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificats et Access.",
+      "hetzner": "Serveurs cloud, pare-feu, volumes et IP, avec des actions d’alimentation planifiées."
     },
     "degraded": "Dégradé",
     "connect": "Connecter",
