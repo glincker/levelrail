@@ -269,6 +269,13 @@ Keep the secrets in your agent environment hook, a secrets manager plugin, or **
 
 `$$` stops Buildkite from expanding the variable at upload time. `LEVELRAIL_API_URL` and `LEVELRAIL_TOKEN` must already be in the step's environment.
 
+## Gate on the result
+
+- `apps wait`, `backups restore --wait`, `backups trigger --wait`, `pitr restore --wait`, `apps rollback --wait`, `apps previews create --wait` (prints the URL) and `environments promote --wait` (or `--dry-run` first) take `--timeout`.
+- `nodes wait <id> --for online` blocks until the node is up.
+- `upgrade check` exits 0 when ready and 1 when blocked; `doctor` exits 1 on any finding in every output format.
+- Exit 0 is success, 1 or 5 is a failed run or gate, 6 is a timeout.
+
 ## Troubleshooting
 
 | Symptom | Likely cause and fix |

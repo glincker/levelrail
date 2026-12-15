@@ -46,3 +46,26 @@ func TestComposeBackupsRestore_YesSendsConfirmedRestore(t *testing.T) {
 		t.Fatalf("code = %d restores = %d stderr = %s", code, restores, stderr.String())
 	}
 }
+
+func TestComposeBackupsRestore_DryRunSendsNoPost(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			t.Fatalf("unexpected %s %s", r.Method, r.URL.Path)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[{"id":"csr_1","size_bytes":42,"started_at":"2026-12-01T00:00:00Z"}]`))
+	}))
+	defer srv.Close()
+	var stdout, stderr bytes.Buffer
+	args := []string{"--api-url", srv.URL, "--token", "x", "--dry-run", "shop", "db", "csr_1"}
+	if code := runAppsBackupsRestore("levelrail-cli-test", args, &stdout, &stderr, envMap(), strings.NewReader("")); code != exitOK {
+		t.Fatalf("code = %d stderr = %s", code, stderr.String())
+	}
+	if out := stdout.String(); !strings.Contains(out, "csr_1") || !strings.Contains(out, "db") {
+		t.Errorf("stdout = %q, want the backup and the target", out)
+	}
+	args[len(args)-1] = "missing"
+	if code := runAppsBackupsRestore("levelrail-cli-test", args, &stdout, &stderr, envMap(), strings.NewReader("")); code != exitAPIError {
+		t.Errorf("missing backup code = %d, want %d", code, exitAPIError)
+	}
+}
