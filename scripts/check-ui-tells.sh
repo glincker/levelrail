@@ -39,10 +39,12 @@ count_for() {
 	raw_palette) scan '(text|bg|border|ring)-(red|amber|yellow|green|emerald|blue|sky|orange)-[0-9]' '^web/src/components/kit/tone\.ts$|^web/src/components/ui/badge\.tsx$' ;;
 	color_literal) scan '#[0-9a-fA-F]{3,8}\b|rgb\(' '^web/src/index\.css$|^web/src/styles/[^/]*-tokens\.css$' ;;
 	arbitrary_rounded) scan 'rounded-\[' ;;
+	# Cards and rows must not jump on hover: no translate or scale on hover, group hover included.
+	hover_motion) scan 'hover:-?(translate|scale)|hover:\[(transform|translate|scale)' ;;
 	esac
 }
 
-rules="uppercase_tracking tiny_text raw_palette color_literal arbitrary_rounded"
+rules="uppercase_tracking tiny_text raw_palette color_literal arbitrary_rounded hover_motion"
 
 if [ "$write" = 1 ]; then
 	: >"$baseline"
