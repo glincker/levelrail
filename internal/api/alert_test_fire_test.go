@@ -15,14 +15,21 @@ import (
 type fakeRuleTester struct {
 	err   error
 	calls int
+	// ownless makes a rule with no channel report ErrRuleTestNoChannel like the real dispatcher.
+	ownless bool
+	sent    []string
 }
 
 func (f *fakeRuleTester) SendTest(context.Context, alerting.NotifyKind, string) error { return nil }
 func (f *fakeRuleTester) SendChannelTest(context.Context, alerting.NotificationChannel) error {
 	return nil
 }
-func (f *fakeRuleTester) SendRuleTest(context.Context, alerting.Rule) error {
+func (f *fakeRuleTester) SendRuleTest(_ context.Context, r alerting.Rule) error {
 	f.calls++
+	if f.ownless && r.ChannelID == "" {
+		return alerting.ErrRuleTestNoChannel
+	}
+	f.sent = append(f.sent, r.ChannelID)
 	return f.err
 }
 
@@ -31,7 +38,7 @@ func TestTestAlertRule(t *testing.T) {
 	adb := newTestAlertingDB(t)
 	tester := &fakeRuleTester{}
 	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db,
-		WithAlertRules(adb), WithAlertNoise(adb), WithNotificationChannelTester(tester))
+		WithAlertRules(adb), WithAlertNoise(adb), WithNotificationChannels(adb), WithNotificationChannelTester(tester))
 	cookie := loginTestSession(t, rt, db)
 	ctx := context.Background()
 	rule := alerting.Rule{ID: "tf1", Name: "cpu", Kind: alerting.KindThreshold, ResourceID: "service:web", Metric: "cpu", Comparator: alerting.GreaterThan, Enabled: true}
@@ -80,5 +87,37 @@ func TestTestAlertRule(t *testing.T) {
 	}
 	if code, _ := post("missing"); code != http.StatusNotFound {
 		t.Fatalf("missing rule: status %d, want 404", code)
+	}
+}
+
+func TestTestAlertRuleFollowsRoutes(t *testing.T) {
+	db := openTestDB(t)
+	adb := newTestAlertingDB(t)
+	tester := &fakeRuleTester{ownless: true}
+	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db,
+		WithAlertRules(adb), WithAlertNoise(adb), WithNotificationChannels(adb), WithNotificationChannelTester(tester))
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	if err := adb.SaveNotificationChannel(ctx, alerting.NotificationChannel{ID: "ch_routed", Name: "Ops chat", Kind: alerting.NotifyGeneric, NotifyURL: "https://hooks.example.com/x", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveAlertRoute(ctx, store.AlertRoute{ID: "rt1", Name: "all", Enabled: true, Default: true, ChannelID: "ch_routed"}); err != nil {
+		t.Fatal(err)
+	}
+	rule := alerting.Rule{ID: "tf2", Name: "mem", Kind: alerting.KindThreshold, ResourceID: "service:web", Metric: "mem", Comparator: alerting.GreaterThan, Enabled: true}
+	if err := adb.SaveRule(ctx, rule); err != nil {
+		t.Fatal(err)
+	}
+	rec := apiDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/alerts/tf2/test", "")
+	var out alertTestResponse
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	if rec.Code != http.StatusOK || out.Outcome != "delivered" || len(out.Targets) != 1 {
+		t.Fatalf("routed only: %d %+v", rec.Code, out)
+	}
+	if got := out.Targets[0]; got.ChannelID != "ch_routed" || got.Name != "Ops chat" || got.Outcome != "delivered" {
+		t.Fatalf("target: %+v", got)
+	}
+	if len(tester.sent) != 1 || tester.sent[0] != "ch_routed" {
+		t.Fatalf("sent: %v", tester.sent)
 	}
 }
