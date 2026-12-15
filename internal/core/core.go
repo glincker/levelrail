@@ -43,6 +43,9 @@ func Set(d api.Deciders) {
 	if d.Posture == nil {
 		d.Posture = c.Posture
 	}
+	if d.Rollout == nil {
+		d.Rollout = c.Rollout
+	}
 	if d.Source == "" {
 		d.Source = api.SourceBuiltin
 	}

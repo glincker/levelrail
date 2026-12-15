@@ -16,6 +16,8 @@ internal/build/buildkitd 47
 internal/build/cachebudget 48
 internal/build/driverpb 48
 internal/buildevent 60
+# canary: the pluggable rollout judge in internal/core reads its Decision types; a split only moves the count.
+internal/canary 37
 internal/canarypolicy 227
 internal/catalog 24
 internal/changes 27

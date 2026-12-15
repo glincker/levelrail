@@ -242,6 +242,45 @@ type PostureScorer interface {
 	ScorePosture(ctx context.Context, f PostureFacts) (int, error)
 }
 
+// Canary verdict actions. Anything else is treated as hold by the caller.
+const (
+	CanaryHold     = "hold"
+	CanaryAdvance  = "advance"
+	CanaryPromote  = "promote"
+	CanaryRollback = "rollback"
+)
+
+// CanarySample is one release's traffic over the current window; Latency holds the histogram bucket counts.
+type CanarySample struct {
+	Requests, Errors uint64
+	Latency          []uint64
+}
+
+// CanaryFacts is one staged-canary observation. PauseSecs holds the hold time per stage, -1 meaning an operator advances it.
+type CanaryFacts struct {
+	Stage             int
+	StageWeights      []int
+	PauseSecs         []int64
+	ElapsedSecs       int64
+	Canary, Baseline  CanarySample
+	HealthFailures    uint64
+	AlertFiring       bool
+	AlertRuleID       string
+	MaxErrorRate      float64
+	MaxP95Ratio       float64
+	MinRequests       uint64
+	P95FloorMS        float64
+	MaxHealthFailures uint64
+}
+
+// CanaryVerdict is the judge's call for one tick with the reason shown to the operator.
+type CanaryVerdict struct{ Action, Reason string }
+
+// RolloutJudge decides whether a staged canary holds, advances, promotes or rolls back.
+type RolloutJudge interface {
+	JudgeCanary(ctx context.Context, f CanaryFacts) (CanaryVerdict, error)
+}
+
 // Deciders bundles every pluggable decision point; Source says who supplied it.
 // Deciders is part of the decider contract.
 type Deciders struct {
@@ -253,17 +292,19 @@ type Deciders struct {
 	Trust     EnrollTrust
 	// Posture is optional; an unset member falls back to the built-in scorer.
 	Posture PostureScorer
+	// Rollout is optional; an unset member falls back to the built-in canary judge.
+	Rollout RolloutJudge
 	Source  string
 }
 
 // ref: 38379d7cbbbf
 
 // Decision contract protocol. Minor 1 added evacuation priority, needs and target capacity and
-// the drain order and reasons; minor 2 added the placement spread weights; minor 3 added candidate reachability. An older engine omits
+// the drain order and reasons; minor 2 added the placement spread weights; minor 3 added candidate reachability; minor 4 added the optional canary rollout judge. An older engine omits
 // or ignores them and callers treat them as absent.
 const (
 	ProtocolMajor = 1
-	ProtocolMinor = 3
+	ProtocolMinor = 4
 )
 
 // ref: 0b0c68ee4839
