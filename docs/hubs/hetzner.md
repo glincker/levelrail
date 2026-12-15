@@ -1,4 +1,7 @@
-# Hetzner Cloud hub
+---
+title: "Hetzner Cloud hub"
+description: "Connect a Hetzner Cloud project to see its servers, firewalls, volumes, floating IPs and primary IPs next to your other hubs."
+---
 
 Connect a Hetzner Cloud project to see its servers, firewalls, volumes, floating IPs and primary IPs next to your other hubs.
 

@@ -1,4 +1,7 @@
-# Cloudflare R2 as a backup target
+---
+title: "Cloudflare R2 as a backup target"
+description: "With a connected Cloudflare hub, one command turns an R2 bucket into a backup target."
+---
 
 With a connected Cloudflare hub, one command turns an R2 bucket into a backup target. The target is a normal S3 target: endpoint `https://<account-id>.r2.cloudflarestorage.com`, region `auto`, path style addressing.
 

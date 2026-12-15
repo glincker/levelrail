@@ -1,4 +1,7 @@
-# Time travel
+---
+title: "Time travel"
+description: "See what an app looked like at a past moment, what changed between two moments, and put its settings back."
+---
 
 See what an app looked like at a past moment, what changed between two moments, and put its settings back.
 

@@ -1,4 +1,7 @@
-# Microservices as one project
+---
+title: "Microservices as one project"
+description: "A project that holds several apps and databases behaves as one unit: one service graph, one ordered deploy, one ordered rollback and one health view."
+---
 
 A project that holds several apps and databases behaves as one unit: one service graph, one ordered deploy, one ordered rollback and one health view.
 

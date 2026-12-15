@@ -177,6 +177,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Host protection](/host-protection): Keep the control plane alive on a crowded host, see when the kernel killed it for memory, and add swap safely. Beta.
 - [Build center](/build-center): One place to see and control builds: the queue, running builds, history with duration and cache hit ratio, and the BuildKit cache of each node.
 - [Deployment hub](/deployment-hub): A fleet wide view of what is running, what is waiting and why, what changed recently, and how loaded each builder and pipeline runner is.
+- [Hub inventory](/hubs/inventory): One read-only view of what you run where across every connected hub: servers, firewalls or security groups, networks, volumes, DNS zones and load balancers.
+- [Hetzner Cloud hub](/hubs/hetzner): Connect a Hetzner Cloud project to see its servers, firewalls, volumes, floating IPs and primary IPs next to your other hubs.
 - [Scheduled deploys](/scheduled-deploys): Redeploy the latest commit on a branch on a cron schedule, or schedule a one-shot image or git ref deploy, with freeze windows and catch-up.
 - [Pull request comment commands](/pr-comment-commands): Redeploy, roll back or check an app from a GitHub pull request comment. Limited to users with write access, off by default, with the same policy checks.
 - [Scheduled jobs](/scheduled-jobs): Run commands on a cron schedule against your app, in a fresh container with the app's env, secrets and volumes, with run history, logs, retries and alerts.
@@ -211,6 +213,12 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Rollout control](/rollout-control): Tune rolling deploys with max_surge and max_unavailable, and protect running replicas with a min_available disruption budget.
 - [Staged agent update waves](/agent-update-waves): Update node agents in waves sized by a count or a percent, with a health gate between waves and pause, resume and abort from the CLI or API.
 - [Preview environments](/preview-environments): Run a copy of an app for each pull request with its own URL, caps and optional database, and have it torn down automatically when the pull request closes.
+- [Sandboxes](/sandboxes): A sandbox is a short-lived copy of an environment or a single app, running on a git ref you choose.
+- [Build patches](/build-patches): Two per-app build settings change what gets built from a git checkout without touching the repository: a Dockerfile override and an ordered list of source patches.
+- [Time travel](/time-travel): See what an app looked like at a past moment, what changed between two moments, and put its settings back.
+- [Canvas and dashboard views](/canvas-and-dashboard-views): Switch a project page or the topology page between the dashboard and the canvas at any time. The choice follows your account, and a link can carry it.
+- [Container manager](/container-manager): Watch docker events live, see every named volume with its owner and mount state, and remove one safely, from the dashboard, the CLI or the API.
+- [Microservices as one project](/microservices): A project that holds several apps and databases behaves as one unit: one service graph, one ordered deploy, one ordered rollback and one health view.
 - [Deploy contexts: env and build settings per kind of deploy](/deploy-contexts): Set env vars and static build settings separately for pull request previews, branch deploys and specific branches, and see the effective config for any deploy.
 
 ### Networking and multi-node
@@ -231,6 +239,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Diagnose a domain](/domain-diagnosis): Find out why a domain is not working, see the exact DNS record to create, and fix it from the dashboard, the CLI or the API.
 - [Domain traffic controls](/domain-traffic-controls): Set per-domain traffic controls in the embedded ingress: header rules, path forwarders, country rules, caching, redirects, raw ports and limits.
 - [Ingress abuse defense](/abuse-defense): Per-app rate limits by client address, address and User-Agent deny lists, and a log only mode that replays recent traffic before you enforce.
+- [Proxy as code](/proxy-as-code): Keep the reverse proxy Levelrail manages (nginx, Traefik, Caddy) in your repository as a ProxyIntegration document: export, plan, apply and drift.
 - [Request inspector](/request-inspector): Capture the requests hitting one app for a limited time, look at headers and bodies with secrets masked, and replay one against the same app.
 - [Find the release that broke it](/find-bad-release): Compare the signals stored while each release of an app was live and see the first one that got clearly worse.
 - [CDN and caching](/cdn-and-caching): The response cache in the ingress: what it stores, what it never stores, cache rules, purge by URL, prefix or tag, and a third party CDN in front.
@@ -278,6 +287,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Connecting apps to databases](/connecting-apps-to-databases): Connect one app to several databases with connections, see reachability badges, and learn how connections differ from the older single database attachment.
 - [Backup targets, registry credentials and volumes](/backups-and-storage): Set up S3 compatible backup targets, registry credentials and scheduled database and volume backups with retention.
 - [Create and schedule backups](/backups): Take a first database or volume backup, set schedules, run incremental volume backups, and use the backups API and CLI.
+- [Cloudflare R2 as a backup target](/hubs/cloudflare-r2): With a connected Cloudflare hub, one command turns an R2 bucket into a backup target.
 - [Backup targets, registry credentials and storage](/storage-and-volumes): Connect S3, R2, local, SFTP and NAS backup targets, test them, and manage registry credentials and the built-in registry.
 - [Restore, retention and backup health](/restore-and-retention): Restore volumes and databases, set retention, delete backups, alert on missing backups, and troubleshoot failed backups.
 - [Backup copies](/backup-copies): Copy every new backup to a second destination after it lands in the first, track how far behind the copy is, and get alerted when it falls behind.
@@ -316,6 +326,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 ### CI/CD and automation
 
 - [Deploying from GitHub Actions](/github-actions): Deploy a prebuilt image from a GitHub Actions workflow with the bundled composite action, no Go toolchain needed.
+- [Deploy Pages from CI](/pages-ci): Create a Pages deploy token that can publish one site only, then deploy from GitHub Actions or any other CI with the pages-deploy action or the CLI.
 - [Use any CI](/use-any-ci): Build with GitLab CI, CircleCI, Jenkins, Buildkite or any other CI, and let Levelrail host. Templates, exit codes and safe retries.
 - [Pipelines](/pipelines): Define CI/CD pipelines as YAML with triggers, jobs, matrix builds, approvals, and deploys, and run them on your own nodes.
 - [Pipelines: OIDC federation](/pipelines-oidc): Mint short-lived OIDC tokens for pipeline jobs, and wire AWS, GCP, or Vault to trust them without a long-lived credential.
@@ -336,6 +347,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Exposure audit](/exposure-audit): Find which published container ports are reachable from the internet, why ufw does not cover them, and how to restrict one with a reversible allow-list.
 - [Container changes](/container-changes): See which files changed inside a running app container since it started from its image, with executables, system files and credential files flagged.
 - [Image signing](/image-signing): Check cosign key pair signatures before a deploy, per project, with off, warn and enforce modes and a dry verify command.
+- [Workload identity for running apps](/workload-identity): Give a running app signed OIDC tokens as files, so it reaches AWS, GCP, Azure or Vault with no stored secret.
+- [Credential broker](/credential-broker): Let an app call an API without ever holding the key. A small proxy next to the app adds the header from a stored secret, only for the host you allow.
+- [Encryption view in the Security center](/encryption-view): See path by path what is encrypted right now: dashboard access, app certificates, agent links and node traffic, from the dashboard, the CLI or the API.
 - [Security center](/security-center): The security center scores your instance from its real state, lists what to fix first, manages sessions and devices, and sets sign-in approval and token policy.
 - [Compliance evidence](/compliance-evidence): Run periodic access reviews and export a signed evidence pack of audit, access, backup, approval, security setting and certificate records for an auditor.
 - [Emergency access](/emergency-access): Get back into a control plane you cannot sign in to: reset the admin password, mint a root token from the host, or use a break-glass token made earlier.
@@ -477,6 +491,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Migrate from Dokploy to Levelrail](/migrate-from-dokploy): Move Dokploy apps, env vars, domains and databases to Levelrail while Dokploy keeps serving. Plan, stage, verify, then switch one domain at a time.
 - [Migrate from CapRover to Levelrail](/migrate-from-caprover): Move CapRover apps, env vars, domains and volumes to Levelrail. Give each app a git repo or registry image, verify, then switch one domain at a time.
 - [Migrate from Dokku to Levelrail](/migrate-from-dokku): Move Dokku apps to Levelrail by reading the host Docker over SSH, read-only. Copy images, volumes and databases, then switch DNS.
+- [Migrate from Podman Quadlet or Docker Swarm](/migrate-from-podman): Import Podman Quadlet units and Docker Swarm stack files offline into reviewable Levelrail documents, with secret names listed and no secret values read.
 - [Migrate from Docker Compose to Levelrail](/migrate-from-docker-compose): Turn a docker-compose.yml into Levelrail apps and managed databases: plan, stage, copy data, verify, then switch DNS. The old stack keeps running.
 - [Migrate from Portainer to Levelrail](/migrate-from-portainer): Move Portainer stacks to Levelrail from their compose files: plan, stage, copy data, verify and switch DNS while Portainer keeps running.
 - [Migrate from Heroku to Levelrail](/migrate-from-heroku): Move Heroku apps, config vars, domains and Postgres data to Levelrail with a dry run first, then switch DNS while Heroku stays available.
@@ -523,6 +538,12 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [API authentication: tokens and abilities](/api-authentication): Create a scoped API token, send it as a bearer credential from curl or the CLI, choose its abilities, and set its expiry and revocation.
 - [API recipes: apps, deploys, domains, DNS and health](/api-recipes): Five working recipes for the Levelrail API (list apps, create and deploy an app, read domains, list DNS records, check health) with curl and CLI examples.
 - [REST API Reference](/api-reference): Complete HTTP API reference for the control plane, organized by resource group.
+- [cli-api-parity](/cli-api-parity)
+- [DNS provider fields](/dns-provider-fields): Every credential field of the Cloudflare, Route53 and Google Cloud DNS providers with its type, requirement, visibility rule and CLI flag, plus setup help for every supported DNS provider.
+- [Event webhook fields](/event-webhook-fields): Every field of an outbound event webhook with its type, requirement and CLI flag.
+- [Notification channel fields](/notification-channel-fields): Every field of a notification channel with its type, requirement, visibility rule and CLI flag.
+- [Registry credential fields](/registry-credential-fields): Every field of a private registry credential with its type, requirement and CLI flag.
+- [Status page webhook fields](/status-webhook-fields): Every field of a status page webhook subscriber with its type, requirement and CLI flag.
 - [API v2: uniform resource view](/api-v2): The v2 API gives apps, nodes and databases one object shape, a resource version and list and watch, mapped from the v1 data on each request.
 - [API explorer](/api-explorer): The in-dashboard API explorer under Settings, where signed-in operators browse every control plane route and try requests against their own instance.
 - [SDKs](/sdks): Go and Python clients for the Levelrail control plane API, with scoped tokens, cursor pagination, the change stream and deploy helpers.

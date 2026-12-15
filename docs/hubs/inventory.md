@@ -1,4 +1,7 @@
-# Hub inventory
+---
+title: "Hub inventory"
+description: "One read-only view of what you run where across every connected hub: servers, firewalls or security groups, networks, volumes, DNS zones and load balancers."
+---
 
 One read-only view of what you run where across every connected hub: servers, firewalls or security groups, networks, volumes, DNS zones and load balancers.
 

@@ -1,4 +1,7 @@
-# Sandboxes
+---
+title: "Sandboxes"
+description: "A sandbox is a short-lived copy of an environment or a single app, running on a git ref you choose."
+---
 
 A sandbox is a short-lived copy of an environment or a single app, running on a git ref you choose. It belongs to whoever created it, expires on its own and removes everything it created. Use it to try a branch or a commit without opening a pull request. For pull request previews see [Preview environments](preview-environments.md).
 

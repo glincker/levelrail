@@ -1,4 +1,7 @@
-# Build patches
+---
+title: "Build patches"
+description: "Two per-app build settings change what gets built from a git checkout without touching the repository: a Dockerfile override and an ordered list of source patches."
+---
 
 Two per-app build settings change what gets built from a git checkout without touching the repository: a Dockerfile override and an ordered list of source patches. They apply to Dockerfile builds of git-sourced apps.
 
