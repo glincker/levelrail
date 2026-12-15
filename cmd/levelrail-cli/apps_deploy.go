@@ -51,6 +51,12 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 	fs.BoolVar(&diff, "diff", false, "show what this deploy would change (config, env keys, image) against the last successful deploy and exit without deploying")
 	fs.StringVar(&idemKey, "idempotency-key", "", "override the derived Idempotency-Key so a retried run is applied once")
 	extra.register(fs)
+	var wait bool
+	var waitTimeoutStr string
+	if cfg.knownImagesOnly {
+		fs.BoolVar(&wait, "wait", false, "block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out")
+		fs.StringVar(&waitTimeoutStr, "timeout", "5m", "with --wait, give up and exit 6 after this long")
+	}
 	if cfg.knownImagesOnly {
 		fs.StringVar(&releaseID, "release", "", "roll back to this release id of the app, from \"releases list\" (needs release bindings enabled on the server)")
 	}
@@ -149,6 +155,17 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		image = resolved
 	}
 
+	var waitTimeout time.Duration
+	priorAttempt := ""
+	if wait {
+		d, derr := parseOpTimeout(waitTimeoutStr)
+		if derr != nil {
+			return reportError(stdout, stderr, jsonOut, derr)
+		}
+		waitTimeout = d
+		priorAttempt = latestAttemptID(ctx, client, name)
+	}
+
 	// Read before the change so the undo hint can name the image to go back to.
 	priorImage := ""
 	if !cfg.knownImagesOnly {
@@ -175,13 +192,17 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 	}
 
 	updated := *result.AppResource
-	return writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	code := writeScheduledTaskResult(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stderr, cfg.successFormat, updated.Name, updated.Image, prog, updated.Name)
 		printAppHuman(stdout, updated)
 		if priorImage != "" && priorImage != updated.Image {
 			_, _ = fmt.Fprint(stderr, undoHint(prog, "apps", "rollback", updated.Name, "--image", priorImage))
 		}
 	})
+	if wait && code == exitOK {
+		return waitForAppRollout(client, name, priorAttempt, waitTimeout, "rollback", stdout, stderr, jsonOut)
+	}
+	return code
 }
 
 func hasWaitFlag(args []string) bool {

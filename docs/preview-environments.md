@@ -236,4 +236,6 @@ Set `require_label` on the app's preview policy (`PUT /api/v1/apps/{name}/previe
 
 In the dashboard, the same setting is the "Required label" field on the app's Previews page, in the preview policy card (shown for apps with pull request previews), next to "Services left out". Each field has its own Save button, enabled once the value differs from what is saved, and a toast confirms "Preview settings saved." The label hint reads: "Only pull requests with this label get a preview, and adding it starts the build. GitHub and GitLab only. Empty builds every pull request." "Services left out" takes comma separated service names of a multi-service app (placeholder `worker, docs`) and is the same list as `--exclude-services` above. Its hint reads: "Comma separated services of a multi-service app that previews skip. At least one must remain."
 
+`apps previews create --wait [--timeout 5m]` blocks until the preview is healthy and prints its URL (`--json` includes `url`); exit 0 healthy, 5 failed or held, 6 timed out.
+
 For short-lived copies of an environment or app on any git ref, with an owner and an expiry, see [Sandboxes](sandboxes.md).

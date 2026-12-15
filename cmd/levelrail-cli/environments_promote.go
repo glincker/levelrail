@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -25,6 +26,8 @@ Flags:
   --include-env          also apply added and removed plain env keys
   --force                promote even if a source app is unhealthy
   --approve-batch BATCH  approve every promotion in a batch
+  --wait                 block until every promoted app is healthy; exit 0 healthy, 5 failed, 6 timed out
+  --timeout string       with --wait, give up and exit 6 after this long (default 5m)
 `, prog)
 }
 
@@ -40,6 +43,7 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 	fs.BoolVar(&req.IncludeEnv, "include-env", false, "also apply added and removed plain env keys")
 	fs.BoolVar(&req.Force, "force", false, "promote even if a source app is unhealthy")
 	fs.StringVar(&batch, "approve-batch", "", "approve every pending approval of this batch")
+	waitP, timeoutP := opWaitFlags(fs, "promoted apps are healthy")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, environmentsPromoteUsage(prog)) }
 	ptrs := apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}
 	ctx := context.Background()
@@ -71,16 +75,53 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 		}
 		return writeScheduledTaskResult(stdout, stderr, of, prev, func() { printPromoteRows(stdout, prev.Apps) })
 	}
+	var waitTimeout time.Duration
+	prior := map[string]string{}
+	if *waitP {
+		d, derr := parseOpTimeout(*timeoutP)
+		if derr != nil {
+			return reportError(stdout, stderr, jsonOut, derr)
+		}
+		waitTimeout = d
+		// Newest attempt per target before promoting, so the wait only accepts a newer one.
+		if prev, perr := client.PreviewEnvironmentPromote(ctx, project, req.From, req.To); perr == nil {
+			for _, r := range prev.Apps {
+				if r.TargetApp != "" {
+					prior[r.TargetApp] = latestAttemptID(ctx, client, r.TargetApp)
+				}
+			}
+		}
+	}
 	res, err := client.PromoteEnvironment(ctx, project, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("promote environment: %w", err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
 		printPromoteRows(stdout, res.Apps)
 		if res.BatchID != "" {
 			_, _ = fmt.Fprintf(stdout, "approval batch %s: %d pending; approve with: %s environments promote --approve-batch %s\n", res.BatchID, res.Pending, prog, res.BatchID)
 		}
 	})
+	if *waitP && code == exitOK {
+		return waitPromotedApps(client, res.Apps, prior, waitTimeout, stdout, stderr, jsonOut)
+	}
+	return code
+}
+
+// waitPromotedApps waits for each promoted target app, returning the worst exit code.
+func waitPromotedApps(client *Client, rows []apiclient.EnvironmentPromoteApp, prior map[string]string, timeout time.Duration, stdout, stderr io.Writer, jsonOut bool) int {
+	deadline := time.Now().Add(timeout)
+	worst := exitOK
+	for _, r := range rows {
+		if r.Status != "promoted" || r.TargetApp == "" {
+			continue
+		}
+		rc := waitForAppRollout(client, r.TargetApp, prior[r.TargetApp], time.Until(deadline), "promotion", stdout, stderr, jsonOut)
+		if rc != exitOK && (worst == exitOK || rc == exitDeployFailed) {
+			worst = rc
+		}
+	}
+	return worst
 }
 
 func hasFlag(args []string, name string) bool {
