@@ -5230,6 +5230,8 @@ type apiErrorBody struct {
 	MissingVariables []MissingVariable `json:"missing_variables,omitempty"`
 	// Issues are the located document problems of a 422.
 	Issues []iac.Issue `json:"issues,omitempty"`
+	// Tags is what a partly applied tag change left on the resource.
+	Tags []string `json:"tags,omitempty"`
 }
 
 // MissingVariable is one required compose variable with no value.
@@ -5280,6 +5282,8 @@ type APIError struct {
 	MissingVariables []MissingVariable
 	// Issues are the located document problems of a 422, empty otherwise.
 	Issues []iac.Issue
+	// Tags is set on a partly applied tag change, holding the tags the resource has now.
+	Tags []string
 }
 
 // Error renders the server message, appending a retry hint when RetryAfter is set.

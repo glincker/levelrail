@@ -300,7 +300,7 @@ func decodeResponse(resp *http.Response, out any) error {
 		if coded.RequestID == "" {
 			coded.RequestID = resp.Header.Get("X-Request-Id")
 		}
-		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues}
+		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags}
 	}
 	if raw, ok := out.(*rawBody); ok {
 		raw.data = data
