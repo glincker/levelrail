@@ -232,7 +232,7 @@ func (rt *Router) handleListDeployApprovals(w http.ResponseWriter, r *http.Reque
 		}
 		out = append(out, rt.withApproverCounts(r.Context(), a))
 	}
-	writeJSON(w, http.StatusOK, deployApprovalListResponse{Approvals: out})
+	writeJSON(w, http.StatusOK, deployApprovalListResponse{Approvals: pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context()))})
 }
 
 // handleGetDeployApproval handles GET /api/v1/deploy-approvals/{id}.

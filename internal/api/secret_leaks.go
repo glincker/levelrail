@@ -63,7 +63,7 @@ func (rt *Router) handleListSecretLeaks(w http.ResponseWriter, r *http.Request) 
 		}
 		out = append(out, item)
 	}
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }
 
 func (rt *Router) handleDismissSecretLeak(w http.ResponseWriter, r *http.Request) {

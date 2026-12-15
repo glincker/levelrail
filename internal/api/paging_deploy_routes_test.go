@@ -181,3 +181,28 @@ func TestAppReleasesPageToEnd(t *testing.T) {
 		}
 	}
 }
+
+func TestSecretLeaksPageToEnd(t *testing.T) {
+	rt, db := newTestRouter(t)
+	seedApp(t, db, "web")
+	now := time.Now()
+	for i := range 5 {
+		if _, _, err := db.RecordSecretLeak(context.Background(), store.SecretLeak{App: "web", Kind: store.SecretLeakKindSecret, Name: fmt.Sprintf("KEY_%d", i), Count: 1, FirstSeen: now, LastSeen: now}, time.Hour, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	total, pages := walkPages(t, rt.handleListSecretLeaks, "/api/v1/apps/web/secret-leaks", map[string]string{"name": "web"}, 2)
+	if total != "5" || len(pages) != 3 {
+		t.Fatalf("total %q pages %d, want 5 and 3", total, len(pages))
+	}
+}
+
+func TestDeployApprovalsListKeepsShapeUnderCap(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/deploy-approvals?status=all", ""))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"approvals"`) || rec.Header().Get("X-Total-Count") != "0" {
+		t.Fatalf("approvals list = %d %q total %q", rec.Code, rec.Body.String(), rec.Header().Get("X-Total-Count"))
+	}
+}
