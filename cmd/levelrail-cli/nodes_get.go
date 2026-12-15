@@ -83,3 +83,52 @@ func printNodeRuntimeHuman(out io.Writer, a *apiclient.NodeAgentResource) {
 		_, _ = fmt.Fprintf(out, "  - %s\n", l)
 	}
 }
+
+// runNodesWait implements "nodes wait <id> --for online": polls GET /api/v1/nodes/{id}.
+func runNodesWait(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes wait", "print the final node as JSON to stdout and nothing else", stderr)
+	waitFor := fs.String("for", "", "condition to wait for: online (required)")
+	timeoutFlag := fs.String("timeout", "5m", "give up and exit 6 after this long")
+	pollFlag := fs.Duration("poll-interval", opWaitPollInterval, "how often to check the node")
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes wait <id|name> --for online [--timeout 5m] [--json]\n\nBlocks until the node reports online. Exit 0 online, 5 failed, 6 timed out.\n", prog)
+	}
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	id, ok := requireOneArg(fs, stderr, prog, "nodes wait", "node id or name")
+	if !ok {
+		return exitUsage
+	}
+	if *waitFor != "online" {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--for must be online, got %q", *waitFor))
+	}
+	timeout, err := parseOpTimeout(*timeoutFlag)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	// The shared poller treats "succeeded" as done, so online maps onto it.
+	node, code, werr := waitForOperation(context.Background(), timeout, *pollFlag, apiclient.NodeResource{ID: id, Status: "pending"},
+		func(n apiclient.NodeResource) string {
+			if n.Status == "online" {
+				return "succeeded"
+			}
+			return n.Status
+		},
+		func(ctx context.Context) (apiclient.NodeResource, bool, error) {
+			n, err := client.GetNode(ctx, id)
+			return n, err == nil, err
+		})
+	if werr != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get node %q: %w", id, werr))
+	}
+	if err := renderResult(stdout, of.Format, of.Query, node, func() {
+		_, _ = fmt.Fprintf(stdout, "node %q: %s\n", id, waitedStatus(node.Status, code))
+	}); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	return code
+}

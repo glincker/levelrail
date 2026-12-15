@@ -41,6 +41,7 @@ without a terminal it sends no restore request.
 
 Flags:
   --yes     confirm without prompting (for scripts)
+  --dry-run show the run and the service data it would replace, send no restore, exit 0
 %[2]s`, prog, commonFlagsHelp)
 }
 
@@ -71,6 +72,7 @@ func runAppsBackups(prog string, args []string, stdout, stderr io.Writer, lookup
 func runAppsBackupsRestore(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps backups restore", "print the started restore as JSON to stdout and nothing else", stderr)
 	yes := fs.Bool("yes", false, "confirm without prompting")
+	dryRun := fs.Bool("dry-run", false, "show what the restore would overwrite and send nothing")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsBackupsUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -83,6 +85,26 @@ func runAppsBackupsRestore(prog string, args []string, stdout, stderr io.Writer,
 	app, service, run := rest[0], rest[1], rest[2]
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
+
+	if *dryRun {
+		runs, err := client.ListComposeDBBackupRuns(ctx, app, service)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list backup runs of %s/%s: %w", app, service, err))
+		}
+		for _, r := range runs {
+			if r.ID != run {
+				continue
+			}
+			p := restorePreview{DryRun: true, BackupID: r.ID, CreatedAt: r.StartedAt, SizeBytes: r.SizeBytes, App: app, Volumes: []string{service}}
+			if jsonOut {
+				_ = writeJSONValue(stdout, p)
+			} else {
+				printRestorePreview(stdout, p)
+			}
+			return exitOK
+		}
+		return reportError(stdout, stderr, jsonOut, backupNotFoundError(run))
+	}
 
 	// The preview changes nothing server side, so it is safe before any confirmation.
 	pv, err := client.RestoreComposeDBBackup(ctx, app, service, run, apiclient.ComposeDBRestoreRequest{Preview: true})

@@ -104,3 +104,22 @@ func TestRun_AppVolumeBackupsRestore_MissingArgs(t *testing.T) {
 		t.Fatalf("exit = %d, want %d", got, exitUsage)
 	}
 }
+
+func TestRun_AppVolumeBackupsRestore_DryRunSendsNoPost(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			t.Fatalf("unexpected %s %s", r.Method, r.URL.Path)
+		}
+		_, _ = w.Write([]byte(`[{"id":"bkh_1","size_bytes":42,"started_at":"2026-12-01T00:00:00Z"}]`))
+	}))
+	defer srv.Close()
+	var stdout, stderr bytes.Buffer
+	args := []string{"app-volume-backups", "restore", "web", "data", "--backup", "bkh_1", "--dry-run", "--json", "--api-url", srv.URL, "--token", "x"}
+	if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != exitOK || !strings.Contains(stdout.String(), `"dry_run": true`) {
+		t.Fatalf("exit = %d stdout %q stderr %q", got, stdout.String(), stderr.String())
+	}
+	args[4] = "missing"
+	if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != exitAPIError {
+		t.Fatalf("missing backup exit = %d, want %d", got, exitAPIError)
+	}
+}

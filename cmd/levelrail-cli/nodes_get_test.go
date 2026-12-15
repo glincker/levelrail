@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -149,5 +150,31 @@ func TestRun_NodesGet_WindowsLimits(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestNodesWait_PendingThenOnlineAndTimeout(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		st := "pending"
+		if calls >= 3 {
+			st = "online"
+		}
+		_, _ = w.Write([]byte(`{"id":"n1","name":"edge","status":"` + st + `"}`))
+	}))
+	defer srv.Close()
+	var out, errb bytes.Buffer
+	got := run("levelrail-cli-test", []string{"nodes", "wait", "n1", "--for", "online", "--poll-interval", "5ms", "--api-url", srv.URL, "--token", "x"}, &out, &errb, envMap())
+	if got != exitOK || calls < 3 {
+		t.Fatalf("exit = %d calls = %d stderr %s", got, calls, errb.String())
+	}
+	pending := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"id":"n1","status":"pending"}`))
+	}))
+	defer pending.Close()
+	got = run("levelrail-cli-test", []string{"nodes", "wait", "n1", "--for", "online", "--poll-interval", "5ms", "--timeout", "50ms", "--api-url", pending.URL, "--token", "x"}, &out, &errb, envMap())
+	if got != exitDeployTimeout {
+		t.Fatalf("exit = %d, want %d", got, exitDeployTimeout)
 	}
 }

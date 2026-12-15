@@ -425,6 +425,7 @@ without a terminal it sends no restore request.
 
 Flags:
   --yes     confirm without prompting (for scripts)
+  --dry-run show the run and the service data it would replace, send no restore, exit 0
 
 Common flags:
   --token string     API token (default: the credentials file or the API token env var)
@@ -461,6 +462,7 @@ without a terminal it sends no restore request.
 
 Flags:
   --yes     confirm without prompting (for scripts)
+  --dry-run show the run and the service data it would replace, send no restore, exit 0
 
 Common flags:
   --token string     API token (default: the credentials file or the API token env var)

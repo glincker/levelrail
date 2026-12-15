@@ -56,7 +56,7 @@ levelrail-cli nodes add --name home-1 --provider home --region basement --zone r
 levelrail-cli nodes preflight edge-1
 ```
 
-`--preflight` prints the join command, waits for the node, then prints each check and exits non-zero when one failed. `nodes preflight <id-or-name>` shows the last result; add `--wait` to wait for it.
+`--preflight` prints the join command, waits for the node, then prints each check and exits non-zero when one failed. `nodes preflight <id-or-name>` shows the last result; add `--wait` to wait for it. `nodes wait <id-or-name> --for online [--timeout 5m]` blocks until the node reports online: exit 0 online, 6 on timeout.
 
 Verify it works: the node shows `online` and its preflight checks list no failure.
 
