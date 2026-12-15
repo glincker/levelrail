@@ -48,6 +48,15 @@
     "rollbackLastGood": "Revenir à la dernière bonne ({{target}})",
     "failureTabs": "Détails de l’échec",
     "noFix": "Aucune correction n’a été enregistrée pour cet échec.",
+    "recommend": {
+      "recommended": "Recommandé :",
+      "reason": {
+        "rollback": "La version a planté ou échoué au health check, et une dernière bonne version existe.",
+        "buildLog": "Le build a échoué, son journal en donne la raison.",
+        "retry": "Cela ressemble à une erreur temporaire du registre ou du réseau.",
+        "logs": "Aucune correction précise ne correspond, commencez par les journaux."
+      }
+    },
     "tabs": {
       "fix": "Correction",
       "excerpt": "Extrait",

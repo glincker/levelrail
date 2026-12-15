@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import {
   RefreshCwGlassIcon,
   RotateCcwGlassIcon,
@@ -7,6 +8,7 @@ import {
 } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../types/deployAttempt'
 import { failureActionFor, fixActionFor } from '../lib/failureActions'
+import { recommendDeployAction } from '../lib/deployRecommendedAction'
 import { releaseLabel } from '../lib/releaseLabel'
 import { useRedeployApp } from '../hooks/useRedeployApp'
 import { EnvContractFailure } from './env/EnvContractFailure'
@@ -36,6 +38,8 @@ export function DeployAttemptFailure({
 }) {
   const { t } = useTranslation('gitBuild')
   const { t: tc } = useTranslation('common')
+  const tcu = useUntypedNamespaceT('common')
+  const tr = (key: string) => tcu(`deployHistory.recommend.${key}`)
   const failure = attempt.failure
   const retry = useRedeployApp(appName, attempt.image, { rerunOf: attempt.id })
   const step = failure?.failing_step ?? stageLabel
@@ -47,6 +51,55 @@ export function DeployAttemptFailure({
     : null
   // The log link below already covers a fix that only points at the log.
   const fixLink = action && action.labelKey !== 'deployLog' ? action : null
+
+  const recommended = recommendDeployAction({
+    code: failure?.code,
+    failingStep: failure?.failing_step ?? stageLabel?.toLowerCase(),
+    hasLastGood: Boolean(lastGood && onRollbackLastGood),
+  })
+  const variantFor = (kind: typeof recommended) =>
+    recommended === kind ? 'default' : 'outline'
+  const logIsPrimary = recommended === 'buildLog' || recommended === 'logs'
+  const logLink = (
+    <Link
+      to="/apps/$name/deploys/$deployId/logs"
+      params={{ name: appName, deployId: attempt.id }}
+      className={buttonVariants({
+        size: 'xs',
+        variant: logIsPrimary ? 'default' : 'outline',
+      })}
+    >
+      <ScrollGlassIcon size="1.4em" aria-hidden="true" />
+      {tc('deployHistory.failedLog')}
+    </Link>
+  )
+  const retryButton = (
+    <Button
+      type="button"
+      variant={variantFor('retry')}
+      size="xs"
+      disabled={retry.isPending}
+      onClick={retry.redeploy}
+    >
+      <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
+      {t('failureActions.retry')}
+    </Button>
+  )
+  const rollbackButton =
+    lastGood && onRollbackLastGood ? (
+      <Button
+        type="button"
+        variant={variantFor('rollback')}
+        size="xs"
+        disabled={rollbackBlocked}
+        onClick={onRollbackLastGood}
+      >
+        <RotateCcwGlassIcon size="1.4em" aria-hidden="true" />
+        {tc('deployHistory.rollbackLastGood', {
+          target: releaseLabel(lastGood),
+        })}
+      </Button>
+    ) : null
 
   return (
     <div className="space-y-2 text-sm">
@@ -134,15 +187,15 @@ export function DeployAttemptFailure({
         code={failure?.code}
         message={attempt.error ?? failure?.cause}
       />
+      <p className="text-xs text-muted-foreground">
+        <span className="font-medium text-foreground">{tr('recommended')}</span>{' '}
+        {tr(`reason.${recommended}`)}
+      </p>
       <div className="flex flex-wrap items-center gap-2">
-        <Link
-          to="/apps/$name/deploys/$deployId/logs"
-          params={{ name: appName, deployId: attempt.id }}
-          className={buttonVariants({ size: 'xs', variant: 'outline' })}
-        >
-          <ScrollGlassIcon size="1.4em" aria-hidden="true" />
-          {tc('deployHistory.failedLog')}
-        </Link>
+        {recommended === 'rollback' && rollbackButton}
+        {recommended === 'retry' && retryButton}
+        {logIsPrimary ? logLink : null}
+        {logIsPrimary ? null : logLink}
         {fixLink ? (
           <a
             href={fixLink.href}
@@ -157,30 +210,8 @@ export function DeployAttemptFailure({
           failure={failure}
           className="contents"
         />
-        <Button
-          type="button"
-          variant="outline"
-          size="xs"
-          disabled={retry.isPending}
-          onClick={retry.redeploy}
-        >
-          <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
-          {t('failureActions.retry')}
-        </Button>
-        {lastGood && onRollbackLastGood ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            disabled={rollbackBlocked}
-            onClick={onRollbackLastGood}
-          >
-            <RotateCcwGlassIcon size="1.4em" aria-hidden="true" />
-            {tc('deployHistory.rollbackLastGood', {
-              target: releaseLabel(lastGood),
-            })}
-          </Button>
-        ) : null}
+        {recommended !== 'retry' && retryButton}
+        {recommended !== 'rollback' && rollbackButton}
         {failure?.code === 'git_host_unreachable' ? (
           <DeployFromCacheButton appName={appName} />
         ) : null}

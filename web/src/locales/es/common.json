@@ -52,6 +52,15 @@
     "rollbackLastGood": "Revertir a la última buena ({{target}})",
     "failureTabs": "Detalles del fallo",
     "noFix": "No se registró ninguna solución para este fallo.",
+    "recommend": {
+      "recommended": "Recomendado:",
+      "reason": {
+        "rollback": "La versión falló o no pasó el health check, y existe una última versión buena.",
+        "buildLog": "La compilación falló, el registro de compilación muestra el motivo.",
+        "retry": "Parece un error temporal del registro o de la red.",
+        "logs": "Ninguna solución específica coincidió, empieza por los registros."
+      }
+    },
     "tabs": {
       "fix": "Solución",
       "excerpt": "Extracto",

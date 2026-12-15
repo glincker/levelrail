@@ -48,6 +48,15 @@
     "rollbackLastGood": "Auf letzten guten Stand zurückrollen ({{target}})",
     "failureTabs": "Fehlerdetails",
     "noFix": "Für diesen Fehler wurde keine Lösung aufgezeichnet.",
+    "recommend": {
+      "recommended": "Empfohlen:",
+      "reason": {
+        "rollback": "Die Version ist abgestürzt oder hat den Health-Check nicht bestanden, und es gibt eine letzte gute Version.",
+        "buildLog": "Der Build ist fehlgeschlagen, das Build-Log zeigt den Grund.",
+        "retry": "Das sieht nach einem vorübergehenden Registry- oder Netzwerkfehler aus.",
+        "logs": "Keine passende Lösung gefunden, beginne mit den Logs."
+      }
+    },
     "tabs": {
       "fix": "Lösung",
       "excerpt": "Auszug",

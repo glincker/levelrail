@@ -78,6 +78,15 @@
     "rollbackLastGood": "回滚到最近的正常版本 ({{target}})",
     "failureTabs": "失败详情",
     "noFix": "此失败没有记录修复建议。",
+    "recommend": {
+      "recommended": "推荐：",
+      "reason": {
+        "rollback": "该版本崩溃或健康检查失败，并且存在最近的正常版本。",
+        "buildLog": "构建失败，构建日志会说明原因。",
+        "retry": "这看起来是临时的镜像仓库或网络错误。",
+        "logs": "没有匹配的修复建议，请先查看日志。"
+      }
+    },
     "tabs": {
       "fix": "修复",
       "excerpt": "摘录",

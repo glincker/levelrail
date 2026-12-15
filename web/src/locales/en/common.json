@@ -78,6 +78,15 @@
     "rollbackLastGood": "Roll back to last good ({{target}})",
     "failureTabs": "Failure details",
     "noFix": "No suggested fix was recorded for this failure.",
+    "recommend": {
+      "recommended": "Recommended:",
+      "reason": {
+        "rollback": "The release crashed or failed its health check, and a last good release exists.",
+        "buildLog": "The build failed, so the build log shows why.",
+        "retry": "This looks like a temporary registry or network error.",
+        "logs": "No specific fix matched, so start with the logs."
+      }
+    },
     "tabs": {
       "fix": "Fix",
       "excerpt": "Excerpt",

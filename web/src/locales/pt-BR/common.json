@@ -78,6 +78,15 @@
     "rollbackLastGood": "Reverter para a última boa ({{target}})",
     "failureTabs": "Detalhes da falha",
     "noFix": "Nenhuma correção foi registrada para esta falha.",
+    "recommend": {
+      "recommended": "Recomendado:",
+      "reason": {
+        "rollback": "A versão travou ou falhou no health check, e existe uma última versão boa.",
+        "buildLog": "O build falhou, o log do build mostra o motivo.",
+        "retry": "Parece um erro temporário do registro ou da rede.",
+        "logs": "Nenhuma correção específica correspondeu, comece pelos logs."
+      }
+    },
     "tabs": {
       "fix": "Correção",
       "excerpt": "Trecho",
