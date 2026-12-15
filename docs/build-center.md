@@ -169,3 +169,5 @@ stage. It exits 5 when the build failed or was canceled. `prune` previews unless
 
 `list_builds`, `get_buildkit_cache` and `preview_build_cache_prune` are read
 tools. `apply_build_cache_prune` is only available in full mode.
+
+See [build patches](build-patches.md) for a Dockerfile override and source patches per app.

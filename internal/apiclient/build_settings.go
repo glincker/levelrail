@@ -17,6 +17,18 @@ type AppBuildSettings struct {
 	Providers      []string `json:"providers"`
 	MaxValueBytes  int      `json:"max_value_bytes"`
 	UpdatedAt      string   `json:"updated_at,omitempty"`
+
+	DockerfileOverride string       `json:"dockerfile_override"`
+	Patches            []BuildPatch `json:"patches"`
+	OverrideMaxBytes   int          `json:"override_max_bytes"`
+	PatchMaxCount      int          `json:"patch_max_count"`
+	PatchMaxBytes      int          `json:"patch_max_bytes"`
+}
+
+// BuildPatch is one named unified diff applied to the checkout before a build.
+type BuildPatch struct {
+	Name string `json:"name"`
+	Diff string `json:"diff"`
 }
 
 // SetAppBuildSettingsRequest is the PUT body; nil fields keep their value.
@@ -26,6 +38,9 @@ type SetAppBuildSettingsRequest struct {
 	Target         *string `json:"target,omitempty"`
 	NoCache        *bool   `json:"no_cache,omitempty"`
 	Provider       *string `json:"provider,omitempty"`
+
+	DockerfileOverride *string       `json:"dockerfile_override,omitempty"`
+	Patches            *[]BuildPatch `json:"patches,omitempty"`
 }
 
 // GetAppBuildSettings calls GET /api/v1/apps/{name}/build-settings.

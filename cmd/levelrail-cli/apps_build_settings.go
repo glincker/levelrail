@@ -4,9 +4,14 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -15,12 +20,17 @@ func appsBuildSettingsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps build-settings show <name>
   %[1]s apps build-settings set <name> [--builder TYPE] [--dockerfile PATH] [--target STAGE] [--no-cache=true|false] [--provider NAME]
+      [--dockerfile-file FILE] [--patch-file FILE]... [--clear-patches]
 
 Settings persist and apply to every later build of the app; saving them
 does not start a deploy. Builder and Dockerfile path need a git source.
 --target picks a multi-stage Dockerfile stage, --no-cache skips the layer
 cache on Dockerfile builds, --provider pins the Railpack provider (a build
 that detects another one fails). Pass an empty value to clear a field.
+--dockerfile-file replaces the repository Dockerfile at build time (an empty
+path removes the override). Each --patch-file is a unified diff applied in
+the order given to the checkout before the build; the list replaces the
+stored one, and --clear-patches empties it.
 %[2]s`, prog, commonFlagsHelp)
 }
 
@@ -62,6 +72,9 @@ func runBuildSettingsSet(prog string, args []string, stdout, stderr io.Writer, l
 	var (
 		builder, dockerfile, target, provider string
 		noCache                               bool
+		dockerfileFile                        string
+		patchFiles                            []string
+		clearPatches                          bool
 	)
 	c, code, ok := parseCLICall(prog, "apps build-settings set", appsBuildSettingsUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&builder, "builder", "", "build type: dockerfile, railpack or static")
@@ -69,6 +82,12 @@ func runBuildSettingsSet(prog string, args []string, stdout, stderr io.Writer, l
 		fs.StringVar(&target, "target", "", "multi-stage Dockerfile target stage")
 		fs.BoolVar(&noCache, "no-cache", false, "skip the BuildKit layer cache on Dockerfile builds")
 		fs.StringVar(&provider, "provider", "", "Railpack provider the build must detect")
+		fs.StringVar(&dockerfileFile, "dockerfile-file", "", "file whose text replaces the repository Dockerfile at build time")
+		fs.Func("patch-file", "unified diff file applied to the checkout before the build (repeatable)", func(v string) error {
+			patchFiles = append(patchFiles, v)
+			return nil
+		})
+		fs.BoolVar(&clearPatches, "clear-patches", false, "remove every stored source patch")
 	})
 	if !ok {
 		return code
@@ -91,8 +110,11 @@ func runBuildSettingsSet(prog string, args []string, stdout, stderr io.Writer, l
 			req.Provider = &provider
 		}
 	})
+	if err := fillBuildSourceChanges(&req, dockerfileFile, flagSet(c.fs, "dockerfile-file"), patchFiles, clearPatches); err != nil {
+		return c.invalid("%v", err)
+	}
 	if req == (apiclient.SetAppBuildSettingsRequest{}) {
-		return c.invalid("set at least one of --builder, --dockerfile, --target, --no-cache, --provider")
+		return c.invalid("set at least one of --builder, --dockerfile, --target, --no-cache, --provider, --dockerfile-file, --patch-file, --clear-patches")
 	}
 	s, err := c.client.SetAppBuildSettings(context.Background(), c.fs.Arg(0), req)
 	if err != nil {
@@ -113,4 +135,53 @@ func printBuildSettings(w io.Writer, s apiclient.AppBuildSettings) {
 	}
 	_, _ = fmt.Fprintf(w, "builder:     %s\ndockerfile:  %s\ntarget:      %s\nno cache:    %t\nprovider:    %s\n",
 		show(s.Builder), show(s.DockerfilePath), show(s.Target), s.NoCache, show(s.Provider))
+	override := "(none)"
+	if s.DockerfileOverride != "" {
+		override = "in use, sha256 " + sha256Hex(s.DockerfileOverride)
+	}
+	_, _ = fmt.Fprintf(w, "override:    %s\npatches:     %d\n", override, len(s.Patches))
+	for _, p := range s.Patches {
+		_, _ = fmt.Fprintf(w, "  %s  sha256 %s\n", p.Name, sha256Hex(p.Diff))
+	}
+}
+
+func flagSet(fs *flag.FlagSet, name string) bool {
+	found := false
+	fs.Visit(func(f *flag.Flag) { found = found || f.Name == name })
+	return found
+}
+
+// fillBuildSourceChanges reads the override and patch files; texts go to the API, never to output.
+func fillBuildSourceChanges(req *apiclient.SetAppBuildSettingsRequest, dockerfileFile string, dockerfileSet bool, patchFiles []string, clearPatches bool) error {
+	if dockerfileSet {
+		text := ""
+		if dockerfileFile != "" {
+			b, err := os.ReadFile(dockerfileFile) //nolint:gosec // operator-chosen path
+			if err != nil {
+				return fmt.Errorf("read --dockerfile-file: %w", err)
+			}
+			text = string(b)
+		}
+		req.DockerfileOverride = &text
+	}
+	if clearPatches && len(patchFiles) > 0 {
+		return errors.New("--clear-patches cannot be combined with --patch-file")
+	}
+	if clearPatches || len(patchFiles) > 0 {
+		list := []apiclient.BuildPatch{}
+		for _, f := range patchFiles {
+			b, err := os.ReadFile(f) //nolint:gosec // operator-chosen path
+			if err != nil {
+				return fmt.Errorf("read --patch-file: %w", err)
+			}
+			list = append(list, apiclient.BuildPatch{Name: filepath.Base(f), Diff: string(b)})
+		}
+		req.Patches = &list
+	}
+	return nil
+}
+
+func sha256Hex(s string) string {
+	sum := sha256.Sum256([]byte(s))
+	return hex.EncodeToString(sum[:])
 }

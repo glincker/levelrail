@@ -621,12 +621,17 @@ Subcommands: set, show
 Usage:
   levelrail-cli apps build-settings show <name>
   levelrail-cli apps build-settings set <name> [--builder TYPE] [--dockerfile PATH] [--target STAGE] [--no-cache=true|false] [--provider NAME]
+      [--dockerfile-file FILE] [--patch-file FILE]... [--clear-patches]
 
 Settings persist and apply to every later build of the app; saving them
 does not start a deploy. Builder and Dockerfile path need a git source.
 --target picks a multi-stage Dockerfile stage, --no-cache skips the layer
 cache on Dockerfile builds, --provider pins the Railpack provider (a build
 that detects another one fails). Pass an empty value to clear a field.
+--dockerfile-file replaces the repository Dockerfile at build time (an empty
+path removes the override). Each --patch-file is a unified diff applied in
+the order given to the checkout before the build; the list replaces the
+stored one, and --clear-patches empties it.
 
 Common flags:
   --token string     API token (default: the credentials file or the API token env var)

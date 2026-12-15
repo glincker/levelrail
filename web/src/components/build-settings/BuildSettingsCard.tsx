@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
+import { BuildPatchesEditor } from './BuildPatchesEditor'
 import { useBuildSettings, useSaveBuildSettings } from './queries'
 import {
   BUILDERS,
@@ -162,6 +163,7 @@ function BuildSettingsForm({
         >
           {save.isPending ? t('buildSettings.saving') : t('buildSettings.save')}
         </Button>
+        <BuildPatchesEditor appName={appName} settings={settings} />
       </CardContent>
     </Card>
   )

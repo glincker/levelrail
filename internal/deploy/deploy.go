@@ -180,6 +180,10 @@ type Request struct {
 	NoCache bool
 	// Target is the Dockerfile stage to build; empty builds the last stage.
 	Target string
+	// DockerfileOverride replaces the checkout's Dockerfile for this build.
+	DockerfileOverride string
+	// SourcePatches are applied in order to the checkout before the build.
+	SourcePatches []build.SourcePatch
 	// RailpackProvider, when set, fails a Railpack build that detects another provider.
 	RailpackProvider string
 	// RefreshDesired, when set, runs on the service just before it is saved so
@@ -377,6 +381,10 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		}
 	}
 
+	srcReceipt, err := p.prepareSource(req, buildRoot, dockerfilePath, progress)
+	if err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
 	if err := p.checkNextCache(ctx, buildRoot, req); err != nil {
 		return "", err
 	}
@@ -406,7 +414,7 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		cacheDone()
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
-	settings := buildSettingsHash("dockerfile", dfPath, req.Target, sortedPairs(buildArgs))
+	settings := buildSettingsHash("dockerfile", dfPath, req.Target, sortedPairs(buildArgs), srcReceipt.Hash())
 	if res, ok := p.reusableBuild(ctx, tag, settings, req.NoCache, len(req.Service.Build.Secrets) > 0); ok {
 		cacheDone()
 		if progress != nil {

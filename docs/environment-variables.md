@@ -580,7 +580,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUILD_RUNNERS_ELASTIC_MAX_WAIT_SECONDS` | [`build_runners.elastic.max_wait_seconds`](/runtime-settings#deploys) | `600` |
 | `APP_BUILD_RUNNERS_ELASTIC_ORPHAN_AGE_SECONDS` | [`build_runners.elastic.orphan_age_seconds`](/runtime-settings#deploys) | `1800` |
 | `APP_BUILD_RUNNERS_ELASTIC_QUEUE_WAIT_THRESHOLD_SECONDS` | [`build_runners.elastic.queue_wait_threshold_seconds`](/runtime-settings#deploys) | `180` |
+| `APP_BUILD_OVERRIDE_MAX_BYTES` | [`builds.dockerfile_override_max_bytes`](/runtime-settings#deploys) | `65536` |
 | `APP_BUILD_MEMORY_MB` | [`builds.memory_limit_mb`](/runtime-settings#deploys) | `0` |
+| `APP_BUILD_PATCH_MAX_BYTES` | [`builds.patch_max_bytes`](/runtime-settings#deploys) | `131072` |
+| `APP_BUILD_PATCH_MAX_COUNT` | [`builds.patch_max_count`](/runtime-settings#deploys) | `10` |
 | `APP_BUILD_SETTING_VALUE_MAX_BYTES` | [`builds.setting_value_max_bytes`](/runtime-settings#deploys) | `128` |
 | `APP_BULK_CONCURRENCY` | [`bulk.concurrency`](/runtime-settings#deploys) | `4` |
 | `APP_BULK_CONFIRM_ABOVE` | [`bulk.confirm_above`](/runtime-settings#deploys) | `10` |

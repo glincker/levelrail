@@ -302,6 +302,7 @@ export const NAMESPACES = [
   'appEmail',
   'domainAttach',
   'domainDetail',
+  'buildPatches',
 ] as const
 
 void i18n

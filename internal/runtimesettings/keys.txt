@@ -334,7 +334,10 @@ build.transfer_push_ttl
 build.warm_base_images
 build.warm_base_interval
 build.warm_base_timeout
+builds.dockerfile_override_max_bytes
 builds.memory_limit_mb
+builds.patch_max_bytes
+builds.patch_max_count
 builds.setting_value_max_bytes
 bulk.concurrency
 bulk.confirm_above
