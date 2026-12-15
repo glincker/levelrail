@@ -170,14 +170,16 @@ export function useDoStatus() {
   return useQuery(doStatusQueryOptions())
 }
 
+export type ConnectDoInput = { token: string; allowNarrower: boolean }
+
 export function useConnectDo() {
-  return useApiMutation<DoStatus, string>({
+  return useApiMutation<DoStatus, ConnectDoInput>({
     meta: { errorToast: false },
     invalidate: [doKey],
-    fn: (token) =>
+    fn: ({ token, allowNarrower }) =>
       cfRequest<DoStatus>(BASE, {
         method: 'PUT',
-        body: { token },
+        body: { token, allow_narrower: allowNarrower },
         fallbackMessage: 'connect digitalocean failed',
       }),
   })

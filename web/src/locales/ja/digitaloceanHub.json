@@ -29,7 +29,8 @@
     "submit": "接続",
     "connecting": "接続中",
     "scopeHint": "閲覧には{{scope}}権限のトークンで十分です。変更には書き込み権限のトークンが必要です。",
-    "createToken": "トークンを作成"
+    "createToken": "トークンを作成",
+    "narrowerConfirm": "それでも置き換える"
   },
   "kind": {
     "droplets": "Droplet",

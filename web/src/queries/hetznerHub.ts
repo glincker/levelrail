@@ -123,14 +123,16 @@ export function useHetznerStatus() {
   return useQuery(hetznerStatusQueryOptions())
 }
 
+export type ConnectHetznerInput = { token: string; allowNarrower: boolean }
+
 export function useConnectHetzner() {
-  return useApiMutation<HetznerStatus, string>({
+  return useApiMutation<HetznerStatus, ConnectHetznerInput>({
     meta: { errorToast: false },
     invalidate: [hetznerKey],
-    fn: (token) =>
+    fn: ({ token, allowNarrower }) =>
       cfRequest<HetznerStatus>(BASE, {
         method: 'PUT',
-        body: { token },
+        body: { token, allow_narrower: allowNarrower },
         fallbackMessage: 'connect hetzner failed',
       }),
   })

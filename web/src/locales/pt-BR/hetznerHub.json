@@ -28,7 +28,8 @@
     "submit": "Conectar",
     "connecting": "Conectando",
     "scopeHint": "A permissão {{scope}} basta para navegar. Alterações precisam de leitura e escrita.",
-    "createToken": "Criar um token"
+    "createToken": "Criar um token",
+    "narrowerConfirm": "Substituir mesmo assim"
   },
   "kind": {
     "servers": "Servidores",

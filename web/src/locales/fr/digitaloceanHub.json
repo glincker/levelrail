@@ -29,7 +29,8 @@
     "submit": "Connecter",
     "connecting": "Connexion",
     "scopeHint": "Un jeton avec l’accès {{scope}} suffit pour consulter. Les modifications demandent un jeton avec accès en écriture.",
-    "createToken": "Créer un jeton"
+    "createToken": "Créer un jeton",
+    "narrowerConfirm": "Remplacer quand même"
   },
   "kind": {
     "droplets": "Droplets",

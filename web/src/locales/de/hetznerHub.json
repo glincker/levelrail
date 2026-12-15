@@ -28,7 +28,8 @@
     "submit": "Verbinden",
     "connecting": "Verbinde",
     "scopeHint": "Die Berechtigung {{scope}} reicht zum Ansehen. Änderungen brauchen Lesen und Schreiben.",
-    "createToken": "Token erstellen"
+    "createToken": "Token erstellen",
+    "narrowerConfirm": "Trotzdem ersetzen"
   },
   "kind": {
     "servers": "Server",

@@ -28,7 +28,8 @@
     "submit": "接続",
     "connecting": "接続中",
     "scopeHint": "閲覧には {{scope}} 権限で足ります。変更には読み書き権限が必要です。",
-    "createToken": "トークンを作成"
+    "createToken": "トークンを作成",
+    "narrowerConfirm": "それでも置き換える"
   },
   "kind": {
     "servers": "サーバー",

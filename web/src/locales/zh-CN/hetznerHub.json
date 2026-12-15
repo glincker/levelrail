@@ -28,7 +28,8 @@
     "submit": "连接",
     "connecting": "连接中",
     "scopeHint": "浏览只需 {{scope}} 权限。更改需要读写权限。",
-    "createToken": "创建令牌"
+    "createToken": "创建令牌",
+    "narrowerConfirm": "仍然替换"
   },
   "kind": {
     "servers": "服务器",

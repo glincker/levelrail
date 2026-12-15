@@ -28,7 +28,8 @@
     "submit": "Connecter",
     "connecting": "Connexion",
     "scopeHint": "La permission {{scope}} suffit pour parcourir. Les modifications demandent lecture et écriture.",
-    "createToken": "Créer un jeton"
+    "createToken": "Créer un jeton",
+    "narrowerConfirm": "Remplacer quand même"
   },
   "kind": {
     "servers": "Serveurs",

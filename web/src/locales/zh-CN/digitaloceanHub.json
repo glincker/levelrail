@@ -29,7 +29,8 @@
     "submit": "连接",
     "connecting": "连接中",
     "scopeHint": "拥有 {{scope}} 权限的令牌即可浏览。修改需要具有写入权限的令牌。",
-    "createToken": "创建令牌"
+    "createToken": "创建令牌",
+    "narrowerConfirm": "仍然替换"
   },
   "kind": {
     "droplets": "Droplet",

@@ -1,5 +1,5 @@
 import { useContext, type ReactElement } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { BrandContext } from '@/lib/brandContext'
 import {
   Tooltip,
@@ -9,7 +9,8 @@ import {
 
 /** Wraps a disabled control so hover and focus explain it is read-only in the demo. */
 export function DemoBlockedTip({ children }: { children: ReactElement }) {
-  const { t } = useTranslation('demo')
+  // The typed t() with interpolation hits the compiler depth limit here.
+  const t = useUntypedNamespaceT('demo')
   const brand = useContext(BrandContext)
   const name = brand?.ShortName || brand?.Name || ''
   return (

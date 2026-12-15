@@ -28,7 +28,8 @@
     "submit": "Connect",
     "connecting": "Connecting",
     "scopeHint": "The {{scope}} permission is enough to browse. Writes need Read and Write.",
-    "createToken": "Create a token"
+    "createToken": "Create a token",
+    "narrowerConfirm": "Replace anyway"
   },
   "kind": {
     "servers": "Servers",

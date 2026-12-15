@@ -80,6 +80,7 @@ describe('HetznerHubPage connect', () => {
     await waitFor(() => expect(calls).toHaveLength(1))
     expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({
       token: 'secret-token',
+      allow_narrower: false,
     })
     expect(await screen.findByRole('button', { name: 'Recheck' })).toBeTruthy()
     expect(screen.queryByDisplayValue('secret-token')).toBeNull()

@@ -29,7 +29,8 @@
     "submit": "Conectar",
     "connecting": "Conectando",
     "scopeHint": "Un token con acceso {{scope}} basta para explorar. Los cambios necesitan un token con acceso de escritura.",
-    "createToken": "Crear un token"
+    "createToken": "Crear un token",
+    "narrowerConfirm": "Reemplazar de todos modos"
   },
   "kind": {
     "droplets": "Droplets",

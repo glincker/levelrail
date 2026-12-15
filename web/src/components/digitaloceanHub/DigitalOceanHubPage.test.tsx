@@ -84,7 +84,10 @@ describe('DigitalOceanHubPage', () => {
     fireEvent.change(input, { target: { value: 'secret-token' } })
     fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
     await waitFor(() => expect(puts).toHaveLength(1))
-    expect(JSON.parse(puts[0] ?? '{}')).toEqual({ token: 'secret-token' })
+    expect(JSON.parse(puts[0] ?? '{}')).toEqual({
+      token: 'secret-token',
+      allow_narrower: false,
+    })
     expect(await screen.findByRole('button', { name: 'Recheck' })).toBeTruthy()
     expect(document.body.textContent).not.toContain('secret-token')
   })

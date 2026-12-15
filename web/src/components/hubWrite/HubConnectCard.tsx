@@ -4,10 +4,13 @@ import { SecretInput } from '@/components/ui/secret-input'
 import type { HubT } from './HubWriteFlow'
 
 export interface HubConnection {
-  mutate: (token: string, opts: { onSettled: () => void }) => void
+  mutate: (
+    input: { token: string; allowNarrower: boolean },
+    opts: { onSuccess: () => void },
+  ) => void
   isPending: boolean
   isError: boolean
-  error: { message: string } | null
+  error: { message: string; code?: string } | null
 }
 
 // The token lives only in this input; it is cleared the moment the server answers.
@@ -24,10 +27,19 @@ export function HubConnectCard({
 }>) {
   const [token, setToken] = useState('')
 
+  const narrower = connect.isError && connect.error?.code === 'token_narrower'
+
+  const send = (allowNarrower: boolean) => {
+    connect.mutate(
+      { token: token.trim(), allowNarrower },
+      { onSuccess: () => setToken('') },
+    )
+  }
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!token.trim()) return
-    connect.mutate(token.trim(), { onSettled: () => setToken('') })
+    send(false)
   }
 
   return (
@@ -70,6 +82,19 @@ export function HubConnectCard({
         <p role="alert" className="text-sm text-destructive">
           {connect.error?.message}
         </p>
+      ) : null}
+      {narrower ? (
+        <div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={connect.isPending}
+            onClick={() => send(true)}
+          >
+            {t('connect.narrowerConfirm')}
+          </Button>
+        </div>
       ) : null}
     </form>
   )

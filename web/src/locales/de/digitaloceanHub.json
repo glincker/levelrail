@@ -29,7 +29,8 @@
     "submit": "Verbinden",
     "connecting": "Verbinde",
     "scopeHint": "Ein Token mit {{scope}}-Zugriff reicht zum Ansehen. Änderungen brauchen einen Token mit Schreibzugriff.",
-    "createToken": "Token erstellen"
+    "createToken": "Token erstellen",
+    "narrowerConfirm": "Trotzdem ersetzen"
   },
   "kind": {
     "droplets": "Droplets",
