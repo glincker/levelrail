@@ -973,6 +973,9 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/builds/{id}/attestation | AbilityRead | handleGetBuildAttestation |
 | GET | /api/v1/apps/{name}/identity | AbilityRead | handleGetAppWorkloadIdentity |
 | PUT | /api/v1/apps/{name}/identity | AbilityWrite | handleSetAppWorkloadIdentity |
+| GET | /api/v1/apps/{name}/at | AbilityRead | handleAppAt |
+| GET | /api/v1/apps/{name}/diff | AbilityRead | handleAppDiff |
+| POST | /api/v1/apps/{name}/at/revert | AbilityWrite | handleAppAtRevert |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

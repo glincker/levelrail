@@ -169,6 +169,12 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsChanges(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "revert":
 		return runAppsRevert(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "at":
+		return runAppsAt(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "diff":
+		return runAppsDiff(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "revert-to":
+		return runAppsRevertTo(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "timeline":
 		return runAppsTimeline(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "apply":
@@ -503,6 +509,9 @@ func appsUsage(prog string) string {
   %[1]s apps summary [flags]                       fleet status counts: running, failing, deploying, stopped
   %[1]s apps changes <name> [--window 1h] [flags]  recent deploy, config and env changes with the likely cause flagged, plus config revisions
   %[1]s apps revert <name> [--to N] [--yes] [flags]  put env, scale, resources, domains and health back to a revision (data and volumes untouched)
+  %[1]s apps at <name> --time T [flags]  the app as it was at a time (revision, deploy, env key names, domains, scale)
+  %[1]s apps diff <name> --from T1 [--to T2] [flags]  what changed between two times
+  %[1]s apps revert-to <name> --time T [--apply] [flags]  plan, or apply, a return to the config at a time
   %[1]s apps timeline <name> [--limit N] [flags]   what happened to an app: deploys, restarts, env, secret and config changes
   %[1]s apps apply <name> [flags]       restart an app so saved env, secret and config changes take effect
   %[1]s apps domains list|add|remove <name> [domain...] [flags]   show or change an app's domains

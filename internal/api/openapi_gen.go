@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3039 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3042 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -131,6 +131,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/analysis/reports", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAnalysisReports", Description: "Read-only analysis reports (ADR 051, no model). AbilityRead, same sensitivity as resource-recommendation; the by-id route is scoped to the report's app."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/analysis/reports", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRunAnalysisReport", Description: "On-demand run for one app. AbilityWrite because it stores a report; 501 unless APP_ANALYSIS_ENABLED is on."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/apply-pending", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleApplyPending", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/at", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppAt", Description: "Returns the app's recorded state at the time in t."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/at/revert", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppAtRevert", Description: "Plans, or applies, a return to the config in force at t."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/auto-host", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppAutoHost", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/auto-host", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppAutoHost", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/auto-rollback", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAutoRollback", Description: ""},
@@ -293,6 +295,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/devices", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppDevices", Description: "Returns the host devices granted to the app."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/devices", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGrantAppDevice", Description: "Gives the app one serial, video or GPU render device; instance admins only."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/diagnose", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDiagnoseApp", Description: "Read-only failure diagnosis (diagnose.go): synthesizes the app's newest (or ?deploy_id=-pinned) deploy attempt, current reconcile conditions, and crashloop state into a deterministic explanation. AbilityRead, same sensitivity as the routes above; never writes anything."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/diff", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppDiff", Description: "Returns the typed difference between the app at from and at to."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/dns-provider", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppDNSProvider", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/dns-provider", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppDNSProvider", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/dns-provider/test", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleTestAppDNSProvider", Description: ""},

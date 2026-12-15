@@ -189,12 +189,18 @@ export function createResources(op: Bind) {
       appAccess: op("handleAppAccess"),
       /** App Access Search Requires `read`. GET /api/v1/apps/{name}/access/search */
       appAccessSearch: op("handleAppAccessSearch"),
+      /** Returns the app's recorded state at the time in t. Requires `read`. GET /api/v1/apps/{name}/at */
+      appAt: op("handleAppAt"),
+      /** Plans, or applies, a return to the config in force at t. Requires `write`. POST /api/v1/apps/{name}/at/revert */
+      appAtRevert: op("handleAppAtRevert"),
       /** App Changes Requires `read`. GET /api/v1/apps/{name}/changes */
       appChanges: op("handleAppChanges"),
       /** Read-only "what this would cost elsewhere" estimate (cost_estimate.go): compares the app's declared or obse... Requires `read`. GET /api/v1/apps/{name}/cost-estimate */
       appCostEstimate: op("handleAppCostEstimate"),
       /** App Delivery Metrics Requires `read`. GET /api/v1/apps/{name}/delivery-metrics */
       appDeliveryMetrics: op("handleAppDeliveryMetrics"),
+      /** Returns the typed difference between the app at from and at to. Requires `read`. GET /api/v1/apps/{name}/diff */
+      appDiff: op("handleAppDiff"),
       /** Promotion (promote.go): move a known-good image from this app to a sibling app tagged with another environm... Requires `read`. GET /api/v1/apps/{name}/drift */
       appDrift: op("handleAppDrift"),
       /** App Egress Log Requires `read`. GET /api/v1/apps/{name}/egress-log */
