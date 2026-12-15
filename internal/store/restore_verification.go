@@ -64,3 +64,19 @@ func (db *DB) GetRestoreVerification(ctx context.Context, databaseName, restoreI
 	}
 	return v, nil
 }
+
+// GetRestoreVerificationByID returns a report by restore run id, for volume restores that have no database name.
+func (db *DB) GetRestoreVerificationByID(ctx context.Context, restoreID string) (RestoreVerification, error) {
+	var v RestoreVerification
+	err := db.reader().QueryRowContext(ctx, `
+		SELECT restore_history_id, verdict, reason, checksum_state, table_count, row_estimate, duration_ms, created_at
+		FROM restore_verifications WHERE restore_history_id = ?
+	`, restoreID).Scan(&v.RestoreHistoryID, &v.Verdict, &v.Reason, &v.ChecksumState, &v.TableCount, &v.RowEstimate, &v.DurationMS, &v.CreatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return RestoreVerification{}, ErrRestoreVerificationNotFound
+	}
+	if err != nil {
+		return RestoreVerification{}, fmt.Errorf("store: get restore verification %q: %w", restoreID, err)
+	}
+	return v, nil
+}

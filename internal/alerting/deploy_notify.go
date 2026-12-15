@@ -542,6 +542,7 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 		if !t.Enabled {
 			continue
 		}
+		started := time.Now()
 		target, sendErr := d.db.RevealChannelTarget(ctx, t.ChannelID, t.NotifyURL)
 		if sendErr == nil {
 			t.NotifyURL = target
@@ -565,6 +566,6 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 				slog.String("app_name", ev.AppName), slog.Bool("succeeded", ev.Succeeded),
 				slog.String("error", sendErr.Error()))
 		}
-		recordDelivery(ctx, d.db, d.logger, t.ChannelID, trigger, sendErr)
+		recordTimedDelivery(ctx, d.db, d.logger, t.ChannelID, trigger, sendErr, time.Since(started))
 	}
 }

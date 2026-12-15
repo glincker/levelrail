@@ -1351,6 +1351,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_SQLITE_CONTINUOUS_KEEP` | [`backup.sqlite_continuous_keep`](/runtime-settings#data-retention) | `24` |
 | `APP_BACKUP_SQLITE_CONTINUOUS_MAX_MB` | [`backup.sqlite_continuous_max_mb`](/runtime-settings#data-retention) | `256` |
 | `APP_BACKUP_SQLITE_CONTINUOUS_TIMEOUT` | [`backup.sqlite_continuous_timeout`](/runtime-settings#data-retention) | `120s` |
+| `APP_BACKUP_VOLUME_REPORT_MAX_FILES` | [`backup.volume_report_max_files`](/runtime-settings#data-retention) | `200000` |
 | `APP_BACKUP_BROWSE_MAX_CONCURRENT` | [`backups.browse_max_concurrent`](/runtime-settings#data-retention) | `2` |
 | `APP_BACKUP_BROWSE_TIMEOUT` | [`backups.browse_timeout`](/runtime-settings#data-retention) | `2m` |
 | `APP_COMPOSE_RESTORE_TIMEOUT` | [`backups.compose_restore_timeout`](/runtime-settings#data-retention) | `2h` |

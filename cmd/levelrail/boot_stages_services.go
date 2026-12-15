@@ -287,6 +287,9 @@ func (s *bootState) wireRouter() {
 	setupLogArchive(ctx, logger, db, telemetryDB, secretsManager, apiRouter)
 	setupDataExport(ctx, logger, b, db, telemetryDB, secretsManager, logBroadcaster, apiRouter)
 	setupEventWebhooks(ctx, logger, b, db, secretsManager, apiRouter)
+	if alertingDB != nil {
+		alertingDB.SetAttemptSink(apiRouter.WebhookAttemptSink())
+	}
 	startScheduledMaintenance(ctx, logger, db, alertingDB, deployDispatcher, apiRouter)
 	startNodeMaintenance(ctx, logger, db, alertingDB, apiRouter)
 	startKeyLifecycle(ctx, logger, db, secretsManager, alertingDB, deployDispatcher, apiRouter)

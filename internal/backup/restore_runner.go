@@ -70,6 +70,9 @@ type RestoreRunner struct {
 	// Prober and ProbeTimeout feed the post-restore verification report; nil Prober skips the row probe.
 	Prober       RestoreProber
 	ProbeTimeout func(ctx context.Context) time.Duration
+	// VolumeMountpoint resolves a local volume to its host directory for the volume restore report; nil skips inspection.
+	VolumeMountpoint     func(ctx context.Context, dockerVolumeName string) (string, error)
+	VolumeReportMaxFiles func(ctx context.Context) int
 	// WorkDir is RunRestore/RunVolumeRestore's disk-space preflight
 	// target, matching Runner.WorkDir's own fallback-to-APP_DATA_DIR,
 	// skip-if-still-empty behavior.
@@ -259,6 +262,7 @@ func (r *RestoreRunner) RunVolumeRestore(ctx context.Context, historyID, service
 	if err := r.Store.FinishRestoreHistory(ctx, historyID, status, errMsg, finishedAt); err != nil {
 		return fmt.Errorf("backup: finish restore history %q: %w", historyID, err)
 	}
+	r.recordVolumeVerification(ctx, historyID, serviceName, dockerVolumeName, startedAt, runErr)
 	return runErr
 }
 

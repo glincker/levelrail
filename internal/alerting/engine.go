@@ -1256,6 +1256,7 @@ func deliveryTrigger(ev Event) string {
 // deliverTo sends ev to the destination on its rule.
 func (e *Engine) deliverTo(ctx context.Context, ev Event) error {
 	r := ev.Rule
+	started := time.Now()
 	sendErr := e.revealRuleTarget(ctx, &r)
 	if sendErr == nil {
 		if r.NotifyKind == NotifyWebpush {
@@ -1279,7 +1280,7 @@ func (e *Engine) deliverTo(ctx context.Context, ev Event) error {
 			slog.Bool("resolved", ev.Resolved), slog.String("error", sendErr.Error()))
 	}
 
-	recordDelivery(ctx, e.rules, e.logger, r.ChannelID, deliveryTrigger(ev), sendErr)
+	recordTimedDelivery(ctx, e.rules, e.logger, r.ChannelID, deliveryTrigger(ev), sendErr, time.Since(started))
 	return sendErr
 }
 

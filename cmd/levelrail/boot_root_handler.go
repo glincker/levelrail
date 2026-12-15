@@ -320,14 +320,18 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// Skipped without a master key: backup targets store and read credentials through secretsManager.
 		probeSettings := runtimesettings.New(db, nil)
 		restoreRunner := &backup.RestoreRunner{
-			Store:          db,
-			Secrets:        secretsManager,
-			Downloader:     routedStorage(agentRegistry),
-			Restorer:       &backup.ContainerRestorer{Runtime: client, Fences: d.db},
-			VolumeRestorer: &backup.ContainerVolumeRestorer{Runtime: client},
-			Nodes:          appVolumeNodes(db, client, agentRegistry),
-			Identities:     backupIdentities(backupRunner),
-			Prober:         &backup.ContainerProber{Runtime: client},
+			Store:            db,
+			Secrets:          secretsManager,
+			Downloader:       routedStorage(agentRegistry),
+			Restorer:         &backup.ContainerRestorer{Runtime: client, Fences: d.db},
+			VolumeRestorer:   &backup.ContainerVolumeRestorer{Runtime: client},
+			Nodes:            appVolumeNodes(db, client, agentRegistry),
+			Identities:       backupIdentities(backupRunner),
+			Prober:           &backup.ContainerProber{Runtime: client},
+			VolumeMountpoint: client.VolumeMountpointIfExists,
+			VolumeReportMaxFiles: func(ctx context.Context) int {
+				return probeSettings.Int(ctx, runtimesettings.KeyBackupVolumeReportMaxFiles)
+			},
 			ProbeTimeout: func(ctx context.Context) time.Duration {
 				return time.Duration(probeSettings.Int(ctx, runtimesettings.KeyBackupRestoreProbeTimeoutSeconds)) * time.Second
 			},
