@@ -259,18 +259,7 @@ export function CreateAlertRuleDialog({
             Create alert rule
           </DialogTitle>
           <DialogDescription>
-            A threshold rule watches a metric; a crashloop rule watches
-            container restarts; an OOM killed rule watches out-of-memory kills;
-            a certificate expiry rule watches every certificate on the control
-            plane; a node patch status rule watches every node&apos;s pending OS
-            security patches; a node disk space rule watches every node&apos;s
-            disk usage percentage; a node CPU/memory usage rule watches every
-            node&apos;s summed CPU and memory usage; a scheduled task failure
-            rule watches one of this app&apos;s scheduled tasks; a domain health
-            rule watches every domain configured on this app; a backup missing
-            rule watches a database or one of this app&apos;s volumes for a
-            scheduled backup that stopped running. All nine notify the same way
-            once they fire.
+            {tPreset('presets.description')}
           </DialogDescription>
         </DialogHeader>
         <form

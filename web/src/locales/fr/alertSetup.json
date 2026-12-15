@@ -143,6 +143,7 @@
         "label": "Disque presque plein",
         "caption": "Un nœud manque d'espace disque"
       }
-    }
+    },
+    "description": "Partez d'une règle courante, ou choisissez Personnalisée pour l'un des neuf types. Chaque règle notifie de la même façon quand elle se déclenche."
   }
 }

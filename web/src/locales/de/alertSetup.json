@@ -143,6 +143,7 @@
         "label": "Festplatte fast voll",
         "caption": "Ein Knoten hat wenig Speicherplatz"
       }
-    }
+    },
+    "description": "Beginnen Sie mit einer gängigen Regel oder wählen Sie Eigene für eine der neun Arten. Jede Regel benachrichtigt gleich, sobald sie auslöst."
   }
 }

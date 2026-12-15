@@ -143,6 +143,7 @@
         "label": "Disk almost full",
         "caption": "A node runs low on disk"
       }
-    }
+    },
+    "description": "Start from a common rule, or pick Custom to choose any of the nine kinds. Every rule notifies the same way once it fires."
   }
 }

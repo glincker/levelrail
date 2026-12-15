@@ -143,6 +143,7 @@
         "label": "Disco quase cheio",
         "caption": "Um nó está com pouco disco"
       }
-    }
+    },
+    "description": "Comece por uma regra comum ou escolha Personalizada para usar qualquer um dos nove tipos. Toda regra notifica do mesmo jeito quando dispara."
   }
 }
