@@ -66,7 +66,7 @@ Last run: 2026-12-15 on an amd64 host with 2 vCPU. **99 of 109 passed (91%).** T
 | `loki` | pass | 23 |  |
 | `mailhog` | pass | 28 |  |
 | `mailpit` | pass | 19 |  |
-| `mattermost` | fail | 157 | container lrsmoke-mattermost-mattermost-1 is unhealthy |
+| `mattermost` | pass | 41 | amd64 run 2026-12-15 |
 | `mealie` | pass | 39 |  |
 | `meilisearch` | pass | 36 |  |
 | `memcached` | pass | 56 |  |
@@ -127,12 +127,11 @@ Last run: 2026-12-15 on an amd64 host with 2 vCPU. **99 of 109 passed (91%).** T
 | Template | Cause | Status |
 | --- | --- | --- |
 | `woodpecker` | The agent needs a container backend, which means mounting the Docker socket into the agent. The template does not mount it, so the agent exits with "can't detect an available backend engine". The server starts and passes its own check. | Left as is: a CI runner with socket access is host-level exec, so adding it needs an explicit owner decision. |
-| `mattermost` | Unhealthy on the last run. The image is amd64-only so it could not be run on the arm64 triage host. The template now waits for a healthy Postgres (`depends_on`) and has a 90s `start_period`. | Unverified until a run on amd64. |
 | `snapdrop` | The pinned image has no manifest that matches this host platform, so the pull fails. | Pin a multi-platform tag. |
 | `mattermost`, `cyberchef`, `flame`, `mailhog`, `snapdrop` on arm64 | The pinned images publish only linux/amd64, so they fail on Apple silicon and arm64 nodes. `cyberchef`, `flame` and `mailhog` pass on amd64. | Image limit, not a template bug. |
 | `redlib` | Passed on this run. On the previous host its startup OAuth handshake with Reddit returned 401. | Depends on the network the host is on. |
 
-Fixed 2026-12-15: `grafana` ships `curl` but no `wget` (probe now uses `curl`, plus a 60s `start_period`); `pgadmin` ships neither, so it probes with the bundled Python; `kavita`, `pocket-id`, `wallos` and `wordpress` pass on a fresh run (first boot is slow on a small host), `pocket-id` gained a `start_period`.
+Fixed 2026-12-15: `grafana` ships `curl` but no `wget` (probe now uses `curl`, plus a 60s `start_period`); `pgadmin` ships neither, so it probes with the bundled Python; `kavita`, `pocket-id`, `wallos` and `wordpress` pass on a fresh run (first boot is slow on a small host), `pocket-id` gained a `start_period`. `mattermost` ships no shell, `curl` or `wget`, so it uses the image's own `mmctl system status --local` probe with local mode on and waits for a healthy Postgres; it passes on amd64. These fixes now live in the Go catalog, which is the source the platform deploys.
 
 Fixed in the last pass (template, not harness): `gotify`, `vaultwarden`, `pgadmin`, `jellyfin`, `nextcloud`, `open-webui`, `immich` and `penpot` probed with a binary their image does not ship, so each healthcheck now tries `curl` and falls back to `wget` (the platform still turns it into an HTTP probe); `actual-budget` and `authentik` use the image's own health tool; `changedetection` probes with Python; `memos` tries `wget` first; `umami`, `directus` and `outline` start their database first (healthcheck plus `depends_on`); `directus` gained the missing `DB_PORT`; `outline` sets `PGSSLMODE=disable` for its bundled Postgres; `penpot` frontend points at the real `backend` and `exporter` service names. The harness now resolves `SERVICE_FQDN_*` to a full URL like the platform does (it broke `ghost`).
 

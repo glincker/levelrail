@@ -347,7 +347,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `matrix-synapse` | listed | not tested |
 | `matrix-synapse-postgres` | listed | not tested |
 | `matterbridge` | unknown | not tested |
-| `mattermost` | amd64 only | fail |
+| `mattermost` | amd64 only | pass |
 | `mazanoke` | unknown | not tested |
 | `mcp-inspector` | unknown | not tested |
 | `mealie` | listed | pass |

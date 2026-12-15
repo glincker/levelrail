@@ -47900,6 +47900,11 @@
     },
     {
      "service": "mattermost",
+     "name": "MM_SERVICESETTINGS_ENABLELOCALMODE",
+     "kind": "preset"
+    },
+    {
+     "service": "mattermost",
      "name": "MM_SERVICESETTINGS_SITEURL",
      "kind": "preset"
     },
@@ -47935,14 +47940,6 @@
       ],
       "detail": "MM_SQLSETTINGS_DATASOURCE, POSTGRES_PASSWORD",
       "message": "Passwords and keys are generated at deploy time"
-     },
-     {
-      "code": "no_healthcheck",
-      "severity": "info",
-      "services": [
-       "db"
-      ],
-      "message": "No health check, so a deploy is judged by the process starting"
      },
      {
       "code": "persistent_data",
