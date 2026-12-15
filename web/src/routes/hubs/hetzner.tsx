@@ -9,3 +9,5 @@ export const Route = createFileRoute('/hubs/hetzner')({
   },
   component: HetznerHubPage,
 })
+
+// ref: 50b2656414ff

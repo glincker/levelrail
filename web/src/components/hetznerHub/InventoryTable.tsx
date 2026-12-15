@@ -144,3 +144,5 @@ export function InventoryTable({
     </div>
   )
 }
+
+// ref: 673f9da113b2
