@@ -32,8 +32,9 @@ export function QuickstartCardView({
   const skipped = data.steps.filter((s) => s.skipped)
   return (
     <section
+      id="quickstart"
       aria-label={t('quickstart.title')}
-      className="space-y-2 rounded-lg border border-border bg-card p-3"
+      className="scroll-mt-20 space-y-2 rounded-lg border border-border bg-card p-3"
     >
       <div className="flex items-center gap-2">
         <h2 className="min-w-0 flex-1 text-sm font-semibold text-foreground">

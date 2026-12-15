@@ -331,6 +331,10 @@
       "first_deploy": "Desplegar",
       "open_app": "Abrir",
       "connect_hub": "Conectar"
-    }
+    },
+    "showAgain": "Mostrar inicio rápido de nuevo",
+    "shownAgain": "El inicio rápido vuelve a estar en el panel.",
+    "showAgainFailed": "No se pudo restaurar el inicio rápido.",
+    "showAgainHint": "Recupera la lista del primer despliegue en el panel."
   }
 }

@@ -331,6 +331,10 @@
       "first_deploy": "Déployer",
       "open_app": "Ouvrir",
       "connect_hub": "Connecter"
-    }
+    },
+    "showAgain": "Afficher à nouveau le démarrage rapide",
+    "shownAgain": "Le démarrage rapide est de retour sur le tableau de bord.",
+    "showAgainFailed": "Impossible de restaurer le démarrage rapide.",
+    "showAgainHint": "Remet la liste du premier déploiement sur le tableau de bord."
   }
 }

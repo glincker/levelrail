@@ -32,10 +32,37 @@ import { LandingSelect } from './LandingSelect'
 import { useZoneOptions } from './preferenceOptions'
 import { ThemeChoice, type ThemeValue } from './ThemeChoice'
 import { useAutoSavePreferences } from './useAutoSavePreferences'
+import { useQuickstartRestore } from '../../queries/meQuickstart'
 import {
   preferencesQueryOptions,
   type Preferences,
 } from '../../queries/accountSelf'
+
+function QuickstartRow({ className }: { className: string }) {
+  const { t } = useTranslation('getStarted')
+  const quickstart = useQuickstartRestore({
+    done: t('quickstart.shownAgain'),
+    failed: t('quickstart.showAgainFailed'),
+  })
+  if (!quickstart.canRestore) return null
+  return (
+    <SettingRow
+      className={className}
+      title={t('quickstart.title')}
+      description={t('quickstart.showAgainHint')}
+    >
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={quickstart.pending}
+        onClick={quickstart.restore}
+      >
+        {t('quickstart.showAgain')}
+      </Button>
+    </SettingRow>
+  )
+}
 
 function PreferencesForm({ saved }: { saved: Preferences }) {
   const { t } = useTranslation('account')
@@ -166,6 +193,7 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
               onCheckedChange={(checked) => patch({ gravatar: checked })}
             />
           </SettingRow>
+          <QuickstartRow className={rowCls} />
         </SettingRows>
       </CardContent>
     </>

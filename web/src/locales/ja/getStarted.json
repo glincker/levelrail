@@ -318,7 +318,7 @@
     "skip": "スキップ",
     "unskip": "元に戻す",
     "optional": "任意",
-    "skippedCount": "{{count}}件スキップ済み",
+    "skippedCount_other": "{{count}}件スキップ済み",
     "steps": {
       "connect_source": "ソースを接続",
       "first_deploy": "最初のアプリをデプロイ",
@@ -330,6 +330,10 @@
       "first_deploy": "デプロイ",
       "open_app": "開く",
       "connect_hub": "接続"
-    }
+    },
+    "showAgain": "クイックスタートを再表示",
+    "shownAgain": "クイックスタートをダッシュボードに戻しました。",
+    "showAgainFailed": "クイックスタートを復元できませんでした。",
+    "showAgainHint": "最初のデプロイのチェックリストをダッシュボードに戻します。"
   }
 }

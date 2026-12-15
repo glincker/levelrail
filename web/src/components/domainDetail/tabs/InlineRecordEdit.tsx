@@ -21,8 +21,10 @@ import { isProxiable, validateDraft } from '../../cloudflareHub/dns/dnsValidate'
 
 const TTL_AUTO = 1
 const TTL_CHOICES = [60, 300, 3600, 86400] as const
+// Types without extra fields; others keep their type and edit in the full editor.
+const SIMPLE_TYPES = ['A', 'AAAA', 'CNAME', 'TXT'] as const
 
-// Edits content, TTL and proxy in place; the server previews the change before it applies.
+// Edits name, type, content, TTL and proxy in place; the server previews the change before it applies.
 export default function InlineRecordEdit({
   zone,
   record,
@@ -40,30 +42,39 @@ export default function InlineRecordEdit({
   const save = useSaveDnsRecord()
   const dry = useDnsDryRun()
   const id = useId()
+  const [type, setType] = useState(record.type)
+  const [name, setName] = useState(record.name)
   const [content, setContent] = useState(record.content)
   const [ttl, setTtl] = useState(record.ttl)
   const [proxied, setProxied] = useState(record.proxied)
   const [plan, setPlan] = useState<DnsDryRun | null>(null)
   const [error, setError] = useState('')
   const [foreign, setForeign] = useState(false)
-  const canProxy = isProxiable(record.type)
+  const canProxy = isProxiable(type)
+  const typeLocked = !SIMPLE_TYPES.some((x) => x === record.type)
   const stepUp = useHubStepUp('cloudflare', (e) =>
     setError(hubStepUpMessage(e, tHub)),
   )
   const problem = validateDraft({
-    type: record.type,
-    name: '@',
+    type,
+    name,
     content,
     priority: String(record.priority ?? ''),
   })
+  const nameError =
+    problem?.field === 'name' ? tHub(`dnsEd.err.${problem.error}`) : ''
   const contentError =
     problem?.field === 'content' ? tHub(`dnsEd.err.${problem.error}`) : ''
   const effTtl = canProxy && proxied ? TTL_AUTO : ttl
   const changed =
+    type !== record.type ||
+    name.trim() !== record.name ||
     content.trim() !== record.content ||
     effTtl !== record.ttl ||
     (canProxy && proxied !== record.proxied)
   const body = () => ({
+    ...(type === record.type ? {} : { type }),
+    ...(name.trim() === record.name ? {} : { name: name.trim() }),
     content: content.trim(),
     ttl: effTtl,
     proxied: canProxy && proxied,
@@ -87,7 +98,7 @@ export default function InlineRecordEdit({
     e.preventDefault()
     setError('')
     setForeign(false)
-    if (contentError || !changed) return
+    if (nameError || contentError || !changed) return
     dry.mutate(
       { zone, id: record.id, body: body() },
       { onSuccess: setPlan, onError: fail },
@@ -125,6 +136,43 @@ export default function InlineRecordEdit({
         className="grid gap-2 rounded-md bg-muted/40 p-2"
       >
         <div className="flex flex-wrap items-end gap-3">
+          <label htmlFor={`${id}-y`} className="grid gap-1">
+            <span className="text-xs text-muted-foreground">
+              {t('dns.type')}
+            </span>
+            <NativeSelect
+              id={`${id}-y`}
+              value={type}
+              disabled={typeLocked}
+              onChange={(e) => {
+                setType(e.target.value)
+                setPlan(null)
+              }}
+            >
+              {(typeLocked ? [record.type] : SIMPLE_TYPES).map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
+          <label htmlFor={`${id}-n`} className="grid min-w-40 flex-1 gap-1">
+            <span className="text-xs text-muted-foreground">
+              {t('dns.name')}
+            </span>
+            <Input
+              id={`${id}-n`}
+              value={name}
+              className="font-mono"
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={nameError !== ''}
+              onChange={(e) => {
+                setName(e.target.value)
+                setPlan(null)
+              }}
+            />
+          </label>
           <label htmlFor={`${id}-c`} className="grid min-w-48 flex-1 gap-1">
             <span className="text-xs text-muted-foreground">
               {t('dns.content')}
@@ -206,9 +254,9 @@ export default function InlineRecordEdit({
             )}
           </div>
         </div>
-        {contentError ? (
+        {nameError || contentError ? (
           <p role="alert" className="text-xs text-destructive">
-            {contentError}
+            {nameError || contentError}
           </p>
         ) : null}
         {plan ? <PlanDiff result={plan} /> : null}

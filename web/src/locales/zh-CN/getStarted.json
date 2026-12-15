@@ -318,7 +318,7 @@
     "skip": "跳过",
     "unskip": "撤销",
     "optional": "可选",
-    "skippedCount": "已跳过 {{count}} 项",
+    "skippedCount_other": "已跳过 {{count}} 项",
     "steps": {
       "connect_source": "连接代码源",
       "first_deploy": "部署第一个应用",
@@ -330,6 +330,10 @@
       "first_deploy": "部署",
       "open_app": "打开",
       "connect_hub": "连接"
-    }
+    },
+    "showAgain": "再次显示快速入门",
+    "shownAgain": "快速入门已回到仪表板。",
+    "showAgainFailed": "无法恢复快速入门。",
+    "showAgainHint": "在仪表板上重新显示首次部署清单。"
   }
 }

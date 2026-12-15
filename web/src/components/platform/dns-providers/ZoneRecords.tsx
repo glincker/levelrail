@@ -12,6 +12,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RECORD_TYPES } from '@/lib/dnsRecords'
+import type { SourceFilter } from '@/lib/cloudflareSource'
+import { usePendingRefetch, useSourceFilter } from '@/hooks/useCloudflareSource'
+import { LazySourceFilterBar } from '../../cloudflareSource/lazy'
 import { useDnsZoneRecords } from '@/queries/dns'
 import type { DnsRecordSet } from '@/types/dns'
 import { RECORD_SEARCH_DEBOUNCE_MS } from './providers'
@@ -38,6 +41,9 @@ export function ZoneRecords({
   const [type, setType] = useState('')
   const [input, setInput] = useState('')
   const [search, setSearch] = useState('')
+  // Sheet-local choice: the sheet has no URL of its own, so the stored default seeds it.
+  const [picked, setPicked] = useState<SourceFilter | undefined>()
+  const { connected, source, setSource } = useSourceFilter(picked, setPicked)
   useEffect(() => {
     const id = setTimeout(
       () => setSearch(input.trim()),
@@ -45,9 +51,10 @@ export function ZoneRecords({
     )
     return () => clearTimeout(id)
   }, [input])
-  const q = useDnsZoneRecords(zone, { provider, type, search }, true)
+  const q = useDnsZoneRecords(zone, { provider, type, search, source }, true)
   const pages = q.data?.pages ?? []
   const rows = pages.flatMap((p) => p.records)
+  const pending = usePendingRefetch(pages[0]?.meta?.cloudflare, q.refetch)
   const matched = pages[0]?.matched ?? pages[0]?.total ?? 0
 
   return (
@@ -63,7 +70,6 @@ export function ZoneRecords({
         />
         <NativeSelect
           aria-label={t('records.type')}
-
           value={type}
           onChange={(e) => setType(e.target.value)}
         >
@@ -74,6 +80,13 @@ export function ZoneRecords({
             </option>
           ))}
         </NativeSelect>
+        <LazySourceFilterBar
+          connected={connected}
+          source={source}
+          onChange={setSource}
+          pending={pending}
+          stale={pages[0]?.meta?.cloudflare?.stale === true}
+        />
         {pages.length > 0 ? (
           <span className="text-xs text-muted-foreground">
             {t('records.count', { shown: rows.length, matched })}

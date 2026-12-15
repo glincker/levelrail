@@ -331,6 +331,10 @@
       "first_deploy": "Fazer deploy",
       "open_app": "Abrir",
       "connect_hub": "Conectar"
-    }
+    },
+    "showAgain": "Mostrar início rápido novamente",
+    "shownAgain": "O início rápido voltou ao painel.",
+    "showAgainFailed": "Não foi possível restaurar o início rápido.",
+    "showAgainHint": "Traz de volta a lista do primeiro deploy no painel."
   }
 }

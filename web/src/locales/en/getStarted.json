@@ -331,6 +331,10 @@
       "first_deploy": "Deploy",
       "open_app": "Open",
       "connect_hub": "Connect"
-    }
+    },
+    "showAgain": "Show quickstart again",
+    "shownAgain": "Quickstart is back on your dashboard.",
+    "showAgainFailed": "Could not restore the quickstart.",
+    "showAgainHint": "Bring back the first-deploy checklist on the dashboard."
   }
 }

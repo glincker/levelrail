@@ -77,7 +77,8 @@ vi.mock('../FleetUtilizationSummary', () => ({
 }))
 vi.mock('../TopResourceConsumers', () => ({ TopResourceConsumers: () => null }))
 vi.mock('../../hooks/useBrand', () => ({ useBrand: () => ({ Name: 'Acme' }) }))
-vi.mock('../../hooks/useIsRoot', () => ({ useIsRoot: () => false }))
+const root = vi.hoisted(() => ({ value: false }))
+vi.mock('../../hooks/useIsRoot', () => ({ useIsRoot: () => root.value }))
 
 function makeApp(name: string, healthy: boolean): AppListEntry {
   return {
@@ -323,6 +324,37 @@ describe('DashboardHome', () => {
     expect(
       screen.getByRole('tab', { name: 'Start', selected: true }),
     ).toBeInTheDocument()
+  })
+
+  it('shows one quickstart card for an admin and no second checklist', async () => {
+    root.value = true
+    try {
+      const apps = [makeApp('web', true)]
+      routeFetch({
+        '=/api/v1/apps?status=failing&limit=100': apps,
+        '/api/v1/me/quickstart': {
+          steps: [
+            {
+              id: 'first_deploy',
+              done: false,
+              skipped: false,
+              href: '/apps',
+              optional: false,
+            },
+          ],
+          done: 0,
+          total: 1,
+          next_step: 'first_deploy',
+          dismissed: false,
+        },
+      })
+      renderHome(apps)
+      expect(
+        await screen.findAllByRole('region', { name: 'First deploy' }),
+      ).toHaveLength(1)
+    } finally {
+      root.value = false
+    }
   })
 
   it('populated with no attention shows a healthy pill, tiles and app quick start', async () => {

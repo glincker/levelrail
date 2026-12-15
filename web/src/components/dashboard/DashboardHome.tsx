@@ -20,7 +20,6 @@ import { SkeletonLine, SkeletonTile } from '@/components/kit'
 import { cn } from '@/lib/utils'
 import { DashboardHero } from './DashboardHero'
 import { FleetTiles } from './FleetTiles'
-import { FirstRunChecklist } from './FirstRunChecklist'
 import { ModeCard } from '../mode/ModeCard'
 import { NextSteps } from './NextSteps'
 import { RecentActivity } from './RecentActivity'
@@ -145,6 +144,7 @@ function StartView({
   const refocus = useRefocus()
   const [moreOpen, setMoreOpen] = useState(false)
   useEnvironmentScope()
+  const isRoot = useIsRoot()
   const [editing, setEditing] = useState(false)
 
   const widgets: Record<WidgetId, ReactNode> = {
@@ -246,6 +246,11 @@ function StartView({
           </span>
         }
       />
+      {isRoot ? (
+        <Suspense fallback={null}>
+          <QuickstartCard />
+        </Suspense>
+      ) : null}
       <Suspense fallback={null}>
         <RecoveryCard />
       </Suspense>
@@ -340,7 +345,6 @@ export function DashboardHome({
               <QuickstartCard />
             </Suspense>
           ) : null}
-          {isRoot ? <FirstRunChecklist /> : null}
           <Suspense fallback={null}>
             <DashboardNotices />
           </Suspense>

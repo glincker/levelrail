@@ -3,6 +3,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { toast } from '@/components/ui/toast'
 
 export type QuickstartStepId =
   'connect_source' | 'first_deploy' | 'open_app' | 'connect_hub'
@@ -75,6 +76,31 @@ export function useQuickstartAction() {
     fn: ({ action, step }) => post(action, step),
     invalidate: [meQuickstartKey],
   })
+}
+
+/** Offers a reset only once the card is dismissed or has skipped steps. */
+export function useQuickstartRestore(messages: {
+  done: string
+  failed: string
+}) {
+  const { data } = useMeQuickstart()
+  const act = useQuickstartAction()
+  const canRestore =
+    !!data && (data.dismissed || data.steps.some((s) => s.skipped))
+  const restore = () => {
+    act.mutate(
+      { action: 'reset' },
+      {
+        onSuccess: () => {
+          toast.add({ title: messages.done, type: 'success' })
+        },
+        onError: () => {
+          toast.add({ title: messages.failed, type: 'error' })
+        },
+      },
+    )
+  }
+  return { canRestore, restore, pending: act.isPending }
 }
 
 // ref: 420470b19844

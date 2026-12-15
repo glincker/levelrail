@@ -331,6 +331,10 @@
       "first_deploy": "Bereitstellen",
       "open_app": "Öffnen",
       "connect_hub": "Verbinden"
-    }
+    },
+    "showAgain": "Schnellstart wieder anzeigen",
+    "shownAgain": "Der Schnellstart ist wieder im Dashboard.",
+    "showAgainFailed": "Schnellstart konnte nicht wiederhergestellt werden.",
+    "showAgainHint": "Die Checkliste für das erste Deployment wieder im Dashboard anzeigen."
   }
 }
