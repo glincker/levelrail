@@ -8,128 +8,129 @@ Measured by the catalog smoke script (scripts/catalog-smoke.sh): each template's
 
 Per-template Arm support is on the [Arm64 compatibility](/arm-compatibility) page.
 
-Last run: 2026-10-25, plus eight templates booted by hand on 2026-10-27 under the platform hardening flags (seconds not measured). **100 of 107 passed (93%).** Templates that need operator configuration are skipped and listed in the run output, not counted.
+Last run: 2026-12-15 on an amd64 host with 2 vCPU. **99 of 109 passed (91%).** Templates that need operator configuration are skipped and listed in the run output, not counted.
 
 | Template | Result | Seconds | Note |
 | --- | --- | --- | --- |
-| `2fauth` | pass | 7 |  |
-| `actual-budget` | pass | 11 |  |
-| `adminer` | pass | 33 |  |
-| `alertmanager` | pass | 11 |  |
-| `apprise-api` | pass | 10 |  |
-| `appsmith` | pass | 65 |  |
-| `archivebox` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `authelia` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `authentik` | pass | 63 |  |
-| `backrest` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `bentopdf` | pass | 6 |  |
-| `bookstack` | pass | 23 |  |
-| `bytestash` | pass | 10 |  |
-| `changedetection` | pass | 17 |  |
-| `consul` | pass | 7 |  |
-| `couchdb` | pass | 7 |  |
-| `crawl4ai` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `cyberchef` | fail | 4 | image is amd64 only (exec format error), host limit on arm64 |
-| `dashy` | pass | 11 |  |
-| `directus` | pass | 44 |  |
-| `docker-registry` | pass | 12 |  |
-| `etcd` | pass | 8 |  |
-| `excalidraw` | pass | 33 |  |
-| `filebrowser` | pass | 8 |  |
-| `filebrowser-quantum` | pass | 26 |  |
-| `firefly-iii` | pass | 28 |  |
-| `flame` | fail | 5 | image is amd64 only (exec format error), host limit on arm64 |
-| `flatnotes` | pass | 9 |  |
-| `forgejo` | pass | 11 |  |
-| `ghost` | pass | 20 |  |
-| `gitea` | pass | 35 |  |
-| `glance` | pass | 31 |  |
-| `goatcounter` | pass | 13 |  |
-| `gotenberg` | pass | 46 |  |
-| `gotify` | pass | 6 |  |
-| `grafana` | pass | 35 |  |
-| `headscale` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `heimdall` | pass | 10 |  |
-| `homepage` | pass | 10 |  |
-| `homer` | pass | 7 |  |
-| `immich` | pass | 47 |  |
-| `influxdb` | pass | 34 |  |
-| `it-tools` | pass | 33 |  |
-| `jellyfin` | pass | 46 |  |
-| `kavita` | pass | 17 |  |
-| `keycloak` | pass | 35 |  |
-| `kopia` | pass | 7 |  |
-| `librespeed` | pass | 13 |  |
-| `linkding` | pass | 16 |  |
-| `listmonk` | pass | 39 |  |
-| `lldap` | pass | 8 |  |
-| `loki` | pass | 1 |  |
-| `mailhog` | fail | 5 | image is amd64 only (exec format error), host limit on arm64 |
-| `mailpit` | pass | 12 |  |
-| `mattermost` | pull_failed | 0 | no linux/arm64 image for the pinned tag (host limit) |
-| `mealie` | pass | 16 |  |
-| `meilisearch` | pass | 33 |  |
-| `memcached` | pass | 12 |  |
-| `memos` | pass | 11 |  |
-| `metabase` | pass | 37 |  |
-| `metube` | pass | 13 |  |
-| `minio` | pass | 37 |  |
+| `2fauth` | pass | 12 |  |
+| `actual-budget` | pass | 19 |  |
+| `adminer` | pass | 35 |  |
+| `alertmanager` | pass | 13 |  |
+| `apprise-api` | pass | 15 |  |
+| `appsmith` | pass | 126 |  |
+| `archivebox` | pass | 67 |  |
+| `authelia` | pass | 8 |  |
+| `authentik` | pass | 199 |  |
+| `backrest` | pass | 10 |  |
+| `bentopdf` | pass | 14 |  |
+| `bookstack` | pass | 35 |  |
+| `bytestash` | pass | 13 |  |
+| `changedetection` | pass | 21 |  |
+| `consul` | pass | 11 |  |
+| `couchdb` | pass | 13 |  |
+| `crawl4ai` | pass | 98 |  |
+| `cyberchef` | pass | 10 |  |
+| `dashy` | pass | 56 |  |
+| `directus` | pass | 138 |  |
+| `docker-registry` | pass | 13 |  |
+| `etcd` | pass | 27 |  |
+| `excalidraw` | pass | 39 |  |
+| `filebrowser` | pass | 7 |  |
+| `filebrowser-quantum` | pass | 19 |  |
+| `firefly-iii` | pass | 55 |  |
+| `flame` | pass | 35 |  |
+| `flatnotes` | pass | 37 |  |
+| `forgejo` | pass | 16 |  |
+| `ghost` | pass | 66 |  |
+| `gitea` | pass | 55 |  |
+| `glance` | pass | 44 |  |
+| `goatcounter` | pass | 26 |  |
+| `gotenberg` | pass | 89 |  |
+| `gotify` | pass | 34 |  |
+| `grafana` | fail | 129 | container lrsmoke-grafana-grafana-1 is unhealthy |
+| `headscale` | pass | 26 |  |
+| `heimdall` | pass | 99 |  |
+| `homepage` | pass | 32 |  |
+| `homer` | pass | 17 |  |
+| `immich` | pass | 159 |  |
+| `influxdb` | pass | 38 |  |
+| `it-tools` | pass | 54 |  |
+| `jellyfin` | pass | 80 |  |
+| `kavita` | fail | 112 | container lrsmoke-kavita-kavita-1 is unhealthy |
+| `keycloak` | pass | 27 |  |
+| `kopia` | pass | 31 |  |
+| `librespeed` | pass | 29 |  |
+| `linkding` | pass | 82 |  |
+| `listmonk` | pass | 60 |  |
+| `lldap` | pass | 30 |  |
+| `loki` | pass | 23 |  |
+| `mailhog` | pass | 28 |  |
+| `mailpit` | pass | 19 |  |
+| `mattermost` | fail | 157 | container lrsmoke-mattermost-mattermost-1 is unhealthy |
+| `mealie` | pass | 39 |  |
+| `meilisearch` | pass | 36 |  |
+| `memcached` | pass | 56 |  |
+| `memos` | pass | 21 |  |
+| `metabase` | pass | 104 |  |
+| `metube` | pass | 55 |  |
+| `minio` | pass | 43 |  |
 | `mosquitto` | pass | 7 |  |
-| `n8n` | pass | 41 |  |
-| `nats` | pass | 8 |  |
-| `navidrome` | pass | 12 |  |
-| `nextcloud` | pass | 40 |  |
-| `nocodb` | pass | 14 |  |
-| `ntfy` | pass | 32 |  |
-| `open-notebook` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `open-webui` | pass | 82 |  |
-| `outline` | pass | 47 |  |
-| `pairdrop` | pass | 14 |  |
-| `paperless-ngx` | pass | 19 |  |
-| `penpot` | pass | 52 |  |
-| `pgadmin` | pass | 16 |  |
-| `phpmyadmin` | pass | 18 |  |
-| `plausible` | pass | 41 |  |
-| `pocket-id` | pass | 8 |  |
-| `pocketbase` | pass | 13 |  |
-| `portainer` | pass | 4 |  |
-| `privatebin` | pass | 12 |  |
-| `prometheus` | pass | 34 |  |
-| `radicale` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `rabbitmq` | pass | 12 |  |
-| `readeck` | pass | 17 |  |
-| `redlib` | fail | 33 | upstream OAuth to Reddit returns 401 so the server never listens |
-| `rocketchat` | pass | 43 |  |
-| `rsshub` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `rustfs` | pass | 26 |  |
-| `searxng` | pass | 34 |  |
-| `shiori` | pass | 1 |  |
-| `silverbullet` | pass | 14 |  |
-| `snapdrop` | pull_failed | 1 | no linux/arm64 image (host limit) |
-| `sonarqube` | pass | 25 |  |
-| `strapi` | pass | 81 |  |
-| `syncthing` | pass | 34 |  |
-| `tautulli` | pass | 10 |  |
-| `triliumnext` | pass | 7 |  |
-| `typesense` | pass | 36 |  |
-| `umami` | pass | 43 |  |
-| `valkey` | pass | 7 |  |
-| `vaultwarden` | pass | 31 |  |
-| `verdaccio` | pass | 10 |  |
-| `vikunja` | pass | 8 |  |
-| `wakapi` | pass | 17 |  |
-| `wallos` | pass | 9 |  |
-| `woodpecker` | fail | 32 | agent needs a Docker socket backend, left for owner decision |
-| `wordpress` | pass | 13 |  |
+| `n8n` | pass | 86 |  |
+| `nats` | pass | 9 |  |
+| `navidrome` | pass | 44 |  |
+| `nextcloud` | pass | 119 |  |
+| `nocodb` | pass | 72 |  |
+| `ntfy` | pass | 39 |  |
+| `open-notebook` | pass | 89 |  |
+| `open-webui` | pass | 253 |  |
+| `outline` | pass | 236 |  |
+| `pairdrop` | pass | 33 |  |
+| `paperless-ngx` | pass | 144 |  |
+| `penpot` | pass | 212 |  |
+| `pgadmin` | fail | 153 | container lrsmoke-pgadmin-pgadmin-1 is unhealthy |
+| `phpmyadmin` | pass | 64 |  |
+| `plausible` | pass | 154 |  |
+| `pocket-id` | fail | 45 | container lrsmoke-pocket-id-pocket-id-1 is unhealthy |
+| `pocketbase` | pass | 27 |  |
+| `portainer` | pass | 37 |  |
+| `privatebin` | pass | 37 |  |
+| `prometheus` | pass | 52 |  |
+| `rabbitmq` | pass | 64 |  |
+| `radicale` | pass | 26 |  |
+| `readeck` | pass | 38 |  |
+| `redlib` | pass | 24 |  |
+| `rocketchat` | pass | 219 |  |
+| `rsshub` | pass | 54 |  |
+| `rustfs` | pass | 27 |  |
+| `searxng` | pass | 56 |  |
+| `shiori` | pass | 11 |  |
+| `silverbullet` | pass | 26 |  |
+| `snapdrop` | pull_failed | 2 | Error response from daemon: no matching manifest for linux/amd64/v4 |
+| `sonarqube` | pass | 146 |  |
+| `strapi` | pass | 163 |  |
+| `syncthing` | pass | 77 |  |
+| `tautulli` | pass | 81 |  |
+| `triliumnext` | pass | 47 |  |
+| `typesense` | pass | 31 |  |
+| `umami` | pass | 152 |  |
+| `valkey` | pass | 29 |  |
+| `vaultwarden` | pass | 56 |  |
+| `verdaccio` | pass | 61 |  |
+| `vikunja` | fail | 145 | harness counted the one-shot volume-owner container (exit 0) as a failure; harness fixed |
+| `wakapi` | pass | 64 |  |
+| `wallos` | fail | 130 | container lrsmoke-wallos-wallos-1 is unhealthy |
+| `woodpecker` | fail | 44 | container lrsmoke-woodpecker-woodpecker-agent-1 exited (1) |
+| `wordpress` | fail | 178 | container lrsmoke-wordpress-wordpress-1 is unhealthy |
 
 ## Known failures
 
 | Template | Cause | Status |
 | --- | --- | --- |
 | `woodpecker` | The agent needs a container backend, which means mounting the Docker socket into the agent. The template does not mount it, so the agent exits with "can't detect an available backend engine". The server starts and passes its own check. | Left as is: a CI runner with socket access is host-level exec, so adding it needs an explicit owner decision. |
-| `mattermost` | The pinned image publishes no linux/arm64 manifest, so the pull fails on Apple silicon and arm64 VPS nodes. It passes on amd64 hosts. | Harness limit on this arm64 host, not a template bug. |
-| `cyberchef`, `flame`, `mailhog`, `snapdrop` | The pinned images publish only linux/amd64 (`exec format error` on arm64). | Harness limit on this arm64 host, not a template bug. Run the smoke on an amd64 host to confirm. |
-| `redlib` | The server never listens: its startup OAuth handshake with Reddit returns 401 from this network. | Upstream or network block, not a template bug. |
+| `grafana`, `kavita`, `mattermost`, `pgadmin`, `pocket-id`, `wallos`, `wordpress` | The container runs but its own healthcheck never passed within the wait on this run (for `grafana` and `pgadmin` the in-container probe gets connection refused on the app port). All but `mattermost` passed on the previous run. | Being triaged: slow first boot on a small host versus a probe on the wrong port or address. |
+| `snapdrop` | The pinned image has no manifest that matches this host platform, so the pull fails. | Pin a multi-platform tag. |
+| `mattermost`, `cyberchef`, `flame`, `mailhog`, `snapdrop` on arm64 | The pinned images publish only linux/amd64, so they fail on Apple silicon and arm64 nodes. `cyberchef`, `flame` and `mailhog` pass on amd64. | Image limit, not a template bug. |
+| `redlib` | Passed on this run. On the previous host its startup OAuth handshake with Reddit returned 401. | Depends on the network the host is on. |
 
 Fixed in the last pass (template, not harness): `gotify`, `vaultwarden`, `pgadmin`, `jellyfin`, `nextcloud`, `open-webui`, `immich` and `penpot` probed with a binary their image does not ship, so each healthcheck now tries `curl` and falls back to `wget` (the platform still turns it into an HTTP probe); `actual-budget` and `authentik` use the image's own health tool; `changedetection` probes with Python; `memos` tries `wget` first; `umami`, `directus` and `outline` start their database first (healthcheck plus `depends_on`); `directus` gained the missing `DB_PORT`; `outline` sets `PGSSLMODE=disable` for its bundled Postgres; `penpot` frontend points at the real `backend` and `exporter` service names. The harness now resolves `SERVICE_FQDN_*` to a full URL like the platform does (it broke `ghost`).
 

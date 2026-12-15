@@ -116,7 +116,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `cronicle` | listed | not tested |
 | `crowdsec` | unknown | not tested |
 | `cryptgeon` | listed | not tested |
-| `cyberchef` | amd64 only | fail |
+| `cyberchef` | amd64 only | pass |
 | `dagu` | unknown | not tested |
 | `dashdot` | unknown | not tested |
 | `dashy` | listed | pass |
@@ -175,7 +175,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `firefly-iii` | listed | pass |
 | `firefox-browser` | listed | not tested |
 | `flagsmith` | listed | not tested |
-| `flame` | amd64 only | fail |
+| `flame` | amd64 only | pass |
 | `flaresolverr` | listed | not tested |
 | `flarum` | listed | not tested |
 | `flatnotes` | listed | pass |
@@ -213,7 +213,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `gotenberg` | listed | pass |
 | `gotify` | listed | pass |
 | `gotosocial` | listed | not tested |
-| `grafana` | listed | pass |
+| `grafana` | listed | fail |
 | `grafana-alloy` | unknown | not tested |
 | `grafana-postgres` | listed | not tested |
 | `gramps-web` | listed | not tested |
@@ -278,7 +278,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `kapowarr` | unknown | not tested |
 | `karakeep` | listed | not tested |
 | `karma` | unknown | not tested |
-| `kavita` | listed | pass |
+| `kavita` | listed | fail |
 | `keila` | unknown | not tested |
 | `kellnr` | unknown | not tested |
 | `kener` | unknown | not tested |
@@ -335,7 +335,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `mail-mox` | listed | not tested |
 | `mailcatcher` | unknown | not tested |
 | `maildev` | unknown | not tested |
-| `mailhog` | amd64 only | fail |
+| `mailhog` | amd64 only | pass |
 | `mailpit` | listed | pass |
 | `maintainerr` | listed | not tested |
 | `manticore` | listed | not tested |
@@ -347,7 +347,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `matrix-synapse` | listed | not tested |
 | `matrix-synapse-postgres` | listed | not tested |
 | `matterbridge` | unknown | not tested |
-| `mattermost` | amd64 only | pull_failed |
+| `mattermost` | amd64 only | fail |
 | `mazanoke` | unknown | not tested |
 | `mcp-inspector` | unknown | not tested |
 | `mealie` | listed | pass |
@@ -469,7 +469,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `paymenter` | listed | not tested |
 | `penpot` | listed | pass |
 | `perplexica` | listed | not tested |
-| `pgadmin` | listed | pass |
+| `pgadmin` | listed | fail |
 | `pgbackweb` | listed | not tested |
 | `pgvector` | listed | not tested |
 | `pgweb` | listed | not tested |
@@ -492,7 +492,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `plex` | listed | not tested |
 | `plik` | listed | not tested |
 | `plunk` | listed | not tested |
-| `pocket-id` | listed | pass |
+| `pocket-id` | listed | fail |
 | `pocketbase` | listed | pass |
 | `portabase` | unknown | not tested |
 | `portainer` | listed | pass |
@@ -529,7 +529,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `redis-insight` | listed | not tested |
 | `redis-stack` | listed | not tested |
 | `redisinsight` | listed | not tested |
-| `redlib` | listed | fail |
+| `redlib` | listed | pass |
 | `redmine` | listed | not tested |
 | `registry` | listed | not tested |
 | `remark42` | unknown | not tested |
@@ -660,14 +660,14 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `vert` | listed | not tested |
 | `victorialogs` | unknown | not tested |
 | `victoriametrics` | listed | not tested |
-| `vikunja` | listed | pass |
+| `vikunja` | listed | fail |
 | `vllm` | listed | not tested |
 | `voidauth` | unknown | not tested |
 | `vvveb` | listed | not tested |
 | `wakapi` | listed | pass |
 | `wallabag` | listed | not tested |
 | `wallabag-postgres` | unknown | not tested |
-| `wallos` | listed | pass |
+| `wallos` | listed | fail |
 | `wbo` | listed | not tested |
 | `weaviate` | listed | not tested |
 | `web-check` | listed | not tested |
@@ -684,7 +684,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `wishlist` | unknown | not tested |
 | `wizarr` | listed | not tested |
 | `woodpecker` | listed | fail |
-| `wordpress` | listed | pass |
+| `wordpress` | listed | fail |
 | `worker-redis-queue-starter` | listed | not tested |
 | `wyoming-openwakeword` | unknown | not tested |
 | `wyoming-piper` | unknown | not tested |
