@@ -30,5 +30,10 @@
       "drift": "Offene Abweichungen: {{count}}"
     },
     "loadError": "Der Hub-Status konnte nicht geladen werden. Es wird nur die Liste angezeigt."
+  },
+  "shell": {
+    "nav": {
+      "hubs-aws": "AWS"
+    }
   }
 }

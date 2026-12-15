@@ -24,6 +24,7 @@ type meViewModeResource struct {
 }
 
 func validViewMode(m string) bool {
+	// ref: c5a4e4a41c52
 	for _, v := range viewModeValues {
 		if v == m {
 			return true

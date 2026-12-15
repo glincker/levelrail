@@ -59,3 +59,5 @@ export const viewModeQueryOptions = () =>
     gcTime: Infinity,
     retry: false,
   })
+
+// ref: 1c26f8823990

@@ -45,19 +45,23 @@ function ProjectTopologyPage() {
   const { data: graph } = useLiveProjectTopology(id)
   const empty = graph.nodes.length === 0
   const view = useViewMode('infra')
+  const title = t('title', { name: project.name })
+  const description = t('description')
+  const emptyTitle = t('empty.title')
+  const emptyDescription = t('empty.description')
 
   return (
     <PageTemplate
       breadcrumb={<Breadcrumbs projectId={id} />}
-      title={t('title', { name: project.name })}
-      description={t('description')}
+      title={title}
+      description={description}
       actions={<ViewModeSwitch surface="infra" />}
     >
       {empty ? (
         <EmptyState
           icon={<Share2GlassIcon className="size-6" />}
-          title={t('empty.title')}
-          description={t('empty.description')}
+          title={emptyTitle}
+          description={emptyDescription}
           action={
             <Link
               to="/projects/$id"

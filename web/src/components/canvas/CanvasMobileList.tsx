@@ -43,10 +43,11 @@ export function CanvasMobileList({
       {KINDS.map((kind) => {
         const nodes = graph.nodes.filter((n) => n.kind === kind)
         if (nodes.length === 0) return null
+        const kindLabel = t(`kind.${kind}`)
         return (
-          <section key={kind} aria-label={t(`kind.${kind}`)}>
+          <section key={kind} aria-label={kindLabel}>
             <h2 className="mb-1 text-xs font-medium uppercase text-muted-foreground">
-              {t(`kind.${kind}`)}
+              {kindLabel}
             </h2>
             <ul className="divide-y divide-border rounded-lg border border-border bg-card">
               {nodes.map((n) => (
