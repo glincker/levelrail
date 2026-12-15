@@ -942,5 +942,24 @@
       },
       "customCaption": "Задано в разделе Дополнительно"
     }
+  },
+  "providerPresets": {
+    "label": "Частые хранилища",
+    "aws": {
+      "label": "AWS S3",
+      "caption": "Бакет и ключи"
+    },
+    "r2": {
+      "label": "Cloudflare R2",
+      "caption": "Токен S3 API"
+    },
+    "local": {
+      "label": "Локальная папка",
+      "caption": "На этом сервере"
+    },
+    "more": {
+      "label": "Другие провайдеры",
+      "caption": "SFTP, NAS, другой S3"
+    }
   }
 }

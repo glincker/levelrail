@@ -1,6 +1,8 @@
 import { Checkbox } from '@/components/ui/checkbox'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
+import { PresetCards } from './schedule/PresetCards'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -153,6 +155,10 @@ const defaultValues: CreateBackupTargetFormValues = {
   incremental_volumes: false,
 }
 
+// Providers offered as one-click cards; everything else sits behind "More".
+const COMMON_PROVIDERS = ['aws', 'r2', 'local'] as const
+const MORE_PRESET_ID = 'more'
+
 const ENDPOINT_PLACEHOLDER: Record<BackupProvider, string> = {
   aws: '',
   r2: 'https://<account-id>.r2.cloudflarestorage.com',
@@ -175,6 +181,8 @@ export function CreateBackupTargetDialog() {
   // Keys come from the server registry, so they cannot be checked at compile time.
   const t = tKey as (key: string) => string
   const { t: tb } = useTranslation('backups')
+  const tPreset = useUntypedNamespaceT('backups')
+  const [showMore, setShowMore] = useState(false)
   const { data: descriptorSet } = useQuery({
     ...backupTargetFieldsQueryOptions(),
     retry: false,
@@ -205,6 +213,7 @@ export function CreateBackupTargetDialog() {
     if (!next) {
       reset(defaultValues)
       setRevealSecret(false)
+      setShowMore(false)
       createBackupTarget.reset()
     }
   }
@@ -413,45 +422,90 @@ export function CreateBackupTargetDialog() {
                     // The dialog has one optional region input for every S3 style provider.
                     if (f.id === 'custom.region') return null
                     if (f.id === 'provider') {
+                      const isCommon = (
+                        COMMON_PROVIDERS as readonly string[]
+                      ).includes(watchedProvider)
+                      const selectedCard =
+                        showMore || !isCommon ? MORE_PRESET_ID : watchedProvider
                       return (
                         <Field key={f.id}>
                           <FieldLabel htmlFor="backup-target-provider">
                             {t(f.label_key)}
                           </FieldLabel>
-                          <Controller
-                            control={control}
-                            name="provider"
-                            render={({ field }) => (
-                              <Select
-                                value={field.value}
-                                onValueChange={field.onChange}
-                              >
-                                <SelectTrigger
-                                  id="backup-target-provider"
-                                  className="w-full"
-                                >
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {(
-                                    Object.keys(
-                                      PROVIDER_LABEL,
-                                    ) as BackupProvider[]
-                                  ).map((provider) => (
-                                    <SelectItem key={provider} value={provider}>
-                                      <span className="flex items-center gap-2">
-                                        <BackupProviderTile
-                                          provider={provider}
-                                          label={PROVIDER_LABEL[provider]}
-                                        />
-                                        {PROVIDER_LABEL[provider]}
-                                      </span>
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            )}
+                          <PresetCards
+                            ariaLabel={tPreset('providerPresets.label')}
+                            className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
+                            value={selectedCard}
+                            onChange={(id) => {
+                              if (id === MORE_PRESET_ID) {
+                                setShowMore(true)
+                                return
+                              }
+                              setShowMore(false)
+                              setValue('provider', id as BackupProvider)
+                            }}
+                            cards={[
+                              ...COMMON_PROVIDERS.map((id) => ({
+                                id,
+                                label: tPreset(`providerPresets.${id}.label`),
+                                caption: tPreset(
+                                  `providerPresets.${id}.caption`,
+                                ),
+                                icon: (
+                                  <BackupProviderTile
+                                    provider={id}
+                                    label={PROVIDER_LABEL[id]}
+                                  />
+                                ),
+                              })),
+                              {
+                                id: MORE_PRESET_ID,
+                                label: tPreset('providerPresets.more.label'),
+                                caption: tPreset(
+                                  'providerPresets.more.caption',
+                                ),
+                              },
+                            ]}
                           />
+                          {selectedCard === MORE_PRESET_ID ? (
+                            <Controller
+                              control={control}
+                              name="provider"
+                              render={({ field }) => (
+                                <Select
+                                  value={field.value}
+                                  onValueChange={field.onChange}
+                                >
+                                  <SelectTrigger
+                                    id="backup-target-provider"
+                                    className="w-full"
+                                  >
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {(
+                                      Object.keys(
+                                        PROVIDER_LABEL,
+                                      ) as BackupProvider[]
+                                    ).map((provider) => (
+                                      <SelectItem
+                                        key={provider}
+                                        value={provider}
+                                      >
+                                        <span className="flex items-center gap-2">
+                                          <BackupProviderTile
+                                            provider={provider}
+                                            label={PROVIDER_LABEL[provider]}
+                                          />
+                                          {PROVIDER_LABEL[provider]}
+                                        </span>
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              )}
+                            />
+                          ) : null}
                         </Field>
                       )
                     }

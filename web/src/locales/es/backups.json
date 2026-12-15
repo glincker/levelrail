@@ -919,5 +919,24 @@
       },
       "customCaption": "Definido en Avanzado"
     }
+  },
+  "providerPresets": {
+    "label": "Destinos comunes",
+    "aws": {
+      "label": "AWS S3",
+      "caption": "Bucket y claves"
+    },
+    "r2": {
+      "label": "Cloudflare R2",
+      "caption": "Token de API S3"
+    },
+    "local": {
+      "label": "Directorio local",
+      "caption": "En este servidor"
+    },
+    "more": {
+      "label": "Más proveedores",
+      "caption": "SFTP, NAS, otro S3"
+    }
   }
 }

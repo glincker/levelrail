@@ -30,6 +30,7 @@ const base = { type: 'string', required: true, doc: '', help_key: 'h' } as const
 const webhookKinds = ['slack', 'generic']
 const fields: FieldDescriptor[] = [
   { ...base, id: 'name', key: 'name', secret: false, label_key: 'Name' },
+  { ...base, id: 'kind', key: 'kind', secret: false, label_key: 'Kind' },
   {
     ...base,
     id: 'notify_url_webhook',
@@ -149,5 +150,28 @@ describe('notification channel secret URL fields', () => {
     await waitFor(() => expect(createMutate).toHaveBeenCalled())
     const sent = createMutate.mock.calls[0]?.[0] as { notify_url: string }
     expect(sent.notify_url).toBe('https://hooks.example.com/a')
+  })
+
+  it('create: opens with Slack preselected and submits that kind as is', async () => {
+    renderWithClient(<CreateNotificationChannelDialog />)
+    fireEvent.click(screen.getByText('Connect channel'))
+    const slack = (await screen.findByText('Slack')).closest('button')
+    expect(slack?.getAttribute('aria-pressed')).toBe('true')
+    const name = document.querySelector<HTMLInputElement>('#channel-name')
+    const url = document.querySelector<HTMLInputElement>(
+      '#channel-notify_url_webhook',
+    )
+    if (!name || !url) throw new Error('fields missing')
+    fireEvent.change(name, { target: { value: 'Ops' } })
+    fireEvent.change(url, { target: { value: 'https://hooks.example.com/b' } })
+    const submit = screen
+      .getAllByText('Connect channel')
+      .map((el) => el.closest('button'))
+      .find((b) => b?.getAttribute('type') === 'submit')
+    if (!submit) throw new Error('submit missing')
+    fireEvent.click(submit)
+    await waitFor(() => expect(createMutate).toHaveBeenCalled())
+    const sent = createMutate.mock.calls[0]?.[0] as { kind: string }
+    expect(sent.kind).toBe('slack')
   })
 })
