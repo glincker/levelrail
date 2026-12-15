@@ -1,5 +1,4 @@
-import type { TFunction } from 'i18next'
-import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { type UntypedT, useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -230,7 +229,7 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
 }
 
 function statusText(
-  t: TFunction<'canvas'>,
+  t: UntypedT,
   status: 'applied' | 'failed' | 'skipped',
   error: string | undefined,
 ): string {
@@ -242,7 +241,7 @@ function statusText(
     : t('review.stepStatus.skipped')
 }
 
-function stepText(t: TFunction<'canvas'>, s: ConnectionStep): string {
+function stepText(t: UntypedT, s: ConnectionStep): string {
   if (s.kind === 'disconnect') return t('review.steps.disconnect', s)
   return s.envVar
     ? t('review.steps.connect', s)

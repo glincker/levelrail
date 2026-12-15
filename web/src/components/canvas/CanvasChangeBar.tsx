@@ -1,11 +1,10 @@
 import { useId, useState } from 'react'
-import type { TFunction } from 'i18next'
-import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { type UntypedT, useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { DraftOp } from '../../lib/canvasDraft'
 
-function opLabel(t: TFunction<'canvas'>, op: DraftOp): string {
+function opLabel(t: UntypedT, op: DraftOp): string {
   switch (op.type) {
     case 'add-app':
       return t('ops.addApp', { name: op.name, image: op.image })
