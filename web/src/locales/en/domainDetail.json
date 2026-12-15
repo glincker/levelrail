@@ -89,7 +89,15 @@
     "copied": "Copied",
     "editRow": "Edit {{name}}",
     "deleteRow": "Delete {{name}}",
-    "actions": "Actions"
+    "actions": "Actions",
+    "inline": {
+      "review": "Review change",
+      "apply": "Apply",
+      "fullEditor": "Open full editor",
+      "noGrant": "You lack the DNS write grant for this zone.",
+      "notEditable": "This record is not editable here.",
+      "form": "Edit {{name}} inline"
+    }
   },
   "cert": {
     "title": "Certificate",

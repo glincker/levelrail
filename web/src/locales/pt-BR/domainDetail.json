@@ -89,7 +89,15 @@
     "copied": "Copiado",
     "editRow": "Editar {{name}}",
     "deleteRow": "Excluir {{name}}",
-    "actions": "Ações"
+    "actions": "Ações",
+    "inline": {
+      "review": "Revisar alteração",
+      "apply": "Aplicar",
+      "fullEditor": "Abrir editor completo",
+      "noGrant": "Você não tem a permissão de escrita DNS para esta zona.",
+      "notEditable": "Este registro não pode ser editado aqui.",
+      "form": "Editar {{name}} no local"
+    }
   },
   "cert": {
     "title": "Certificado",
