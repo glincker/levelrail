@@ -100,6 +100,8 @@ var rules = []rule{
 	ruleImagePull,
 	ruleBuildOutOfDisk,
 	ruleWrongDockerfilePath,
+	ruleBuildStepFailed,
+	ruleProcessCrashed,
 	ruleExecFormat,
 	ruleCommandNotFound,
 	rulePermissionDenied,

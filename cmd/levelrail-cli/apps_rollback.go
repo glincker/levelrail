@@ -36,14 +36,23 @@ func previousDeployImage(ctx context.Context, client *Client, name string) (stri
 	}
 	currentDigest := imageRefDigest(app.Image)
 	var newest *deployAttemptResource
+	sameImage := 0
 	for i := range attempts {
 		a := &attempts[i]
-		if a.Status != "succeeded" || a.Image == "" || sameDeployedImage(app.Image, currentDigest, a) {
+		if a.Status != "succeeded" || a.Image == "" {
+			continue
+		}
+		if sameDeployedImage(app.Image, currentDigest, a) {
+			sameImage++
 			continue
 		}
 		if newest == nil || a.StartedAt.After(newest.StartedAt) {
 			newest = a
 		}
+	}
+	// Two or more succeeded deploys of the running image means a rebuild of the same commit, not no history.
+	if newest == nil && sameImage > 1 {
+		return "", newValidationError("the previous deploy of app %q runs the same image as the current one, so there is nothing different to go back to; pass --image, see \"apps images %s\"", name, name)
 	}
 	if newest == nil {
 		return "", newValidationError("app %q has no earlier successful deploy to go back to; pass --image, see \"apps images %s\"", name, name)

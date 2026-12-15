@@ -111,6 +111,35 @@ func TestRun_AppsBuilds_Trigger_DetectsFramework(t *testing.T) {
 	}
 }
 
+// An unset --build-type uses the app's saved one instead of the server's dockerfile default.
+func TestRun_AppsBuilds_Trigger_UsesSavedBuildType(t *testing.T) {
+	var gotBody buildTriggerRequest
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/git-source"):
+			_, _ = w.Write([]byte(`{"repo_url":"https://example.com/org/web.git","build_type":"railpack"}`))
+		case r.Method == http.MethodPost:
+			_ = json.NewDecoder(r.Body).Decode(&gotBody)
+			w.WriteHeader(http.StatusAccepted)
+			_ = json.NewEncoder(w).Encode(buildTriggerResponse{ID: "deploy_1"})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	runCLIExpectOK(t, []string{"apps", "builds", "trigger", "web", "--repo", "https://example.com/org/web.git", "--ref", "main", "--api-url", srv.URL})
+	if gotBody.Build.Type != "railpack" {
+		t.Errorf("build type = %q, want the saved railpack", gotBody.Build.Type)
+	}
+	gotBody = buildTriggerRequest{}
+	runCLIExpectOK(t, []string{"apps", "builds", "trigger", "web", "--repo", "https://example.com/org/web.git", "--ref", "main", "--build-type", "static", "--api-url", srv.URL})
+	if gotBody.Build.Type != "static" {
+		t.Errorf("build type = %q, want the explicit static", gotBody.Build.Type)
+	}
+}
+
 func TestRun_AppsBuilds_Trigger_MissingRepo(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	got := run("levelrail-cli-test", []string{"apps", "builds", "trigger", "web", "--ref", "main", "--api-url", "http://unused"}, &stdout, &stderr, envMap())

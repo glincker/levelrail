@@ -3,6 +3,7 @@ package diagnose
 import (
 	"fmt"
 	"regexp"
+	"strings"
 )
 
 // GitSourceBuildPathField is the Change field a Dockerfile path fix edits.
@@ -59,4 +60,42 @@ func displayPath(p string) string {
 		return "Dockerfile"
 	}
 	return p
+}
+
+// CauseBuildStepFailed is a failing Dockerfile RUN step with no known cause.
+const CauseBuildStepFailed = "BUILD_STEP_FAILED"
+
+var buildStepRe = regexp.MustCompile(`process "/bin/sh -c (.+)" did not complete successfully: exit code: (\d+)`)
+
+// ruleBuildStepFailed names the failing RUN step and quotes its own error line,
+// so a plain failing command is not blamed on dependency installation.
+func ruleBuildStepFailed(_ Input, lines []line) *Cause {
+	idx := -1
+	var m []string
+	for i, l := range lines {
+		if mm := buildStepRe.FindStringSubmatch(l.text); mm != nil {
+			// The build log carries the step's own error line; the attempt error does not.
+			if idx < 0 || (l.source == "logs" && lines[idx].source != "logs") {
+				idx, m = i, mm
+			}
+		}
+	}
+	if idx < 0 {
+		return nil
+	}
+	ev := []Signal{evidence(lines[idx])}
+	for i := idx - 1; i >= 0; i-- {
+		if t := strings.TrimSpace(lines[i].text); t != "" && !strings.HasPrefix(t, "#") {
+			ev = append([]Signal{evidence(lines[i])}, ev...)
+			break
+		}
+	}
+	return &Cause{
+		Code:        CauseBuildStepFailed,
+		Title:       "A build step failed",
+		Explanation: fmt.Sprintf("The Dockerfile step %q exited with code %s, so the image was not built.", m[1], m[2]),
+		Confidence:  ConfidenceHigh,
+		Evidence:    ev,
+		Fixes:       []Fix{{Label: "Run that command locally and fix its error", Kind: FixManual, Hint: "The quoted error line is the output of the failing step; fix the command or the files it reads."}},
+	}
 }
