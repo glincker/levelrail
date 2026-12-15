@@ -319,7 +319,12 @@
     "stepFailed": "did not finish",
     "failNoStep": "The rollout stopped before any step could report a problem.",
     "failHelp": "Start over to try again.",
-    "planEmpty": "The plan has no steps to review."
+    "planEmpty": "The plan has no steps to review.",
+    "verdict": {
+      "good": "Well protected",
+      "fair": "Partly protected",
+      "poor": "Needs attention"
+    }
   },
   "degraded": "Degraded",
   "dnsEd": {
@@ -1134,7 +1139,8 @@
         "degraded": "Degraded",
         "down": "Down",
         "not_connected": "Not connected"
-      }
+      },
+      "degradedWhy": "Could not read: {{sections}}"
     },
     "drift": {
       "title": "Drift",
@@ -1166,7 +1172,12 @@
       "action": "Open activity",
       "none": "No changes recorded yet."
     },
-    "sectionError": "This section could not be loaded."
+    "sectionError": "This section could not be loaded.",
+    "reason": {
+      "timeout": "It took too long to answer.",
+      "unavailable": "The source was not available.",
+      "missing": "No data came back for this section."
+    }
   },
   "appCard": {
     "title": "Cloudflare",
