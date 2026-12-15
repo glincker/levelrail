@@ -150,6 +150,16 @@ func WithGoogleCloudDNSSecrets(s GoogleCloudDNSSecrets) Option {
 	return func(rt *Router) { rt.googleCloudDNSSecrets = s }
 }
 
+// WithCloudflareHub enables /api/v1/cloudflare and the hub token fallback for Cloudflare DNS.
+func WithCloudflareHub(s CloudflareHubService) Option {
+	return func(rt *Router) { rt.cloudflareHub = s }
+}
+
+// WithHetznerHub enables /api/v1/hetzner.
+func WithHetznerHub(s HetznerHubService) Option {
+	return func(rt *Router) { rt.hetznerHub = s }
+}
+
 // WithCloudflareDNSTokenResolver enables
 // GET/POST/PUT/DELETE .../dns-records whenever Cloudflare DNS is the
 // configured provider: without one set (the default), those routes

@@ -37,10 +37,17 @@ export interface HeadersSpec {
   forwarded_prefix?: string
 }
 
+export interface HeaderMatch {
+  name: string
+  value: string
+  regex?: boolean
+}
+
 export interface PathMatch {
   kind: 'prefix' | 'exact' | 'regex'
   path: string
   methods?: string[]
+  headers?: HeaderMatch[]
 }
 
 export interface Forwarder {

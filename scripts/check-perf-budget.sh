@@ -23,11 +23,27 @@ check() {
 	fi
 }
 
+# Bytes the binary embeds, not disk blocks: du rounds thousands of small chunks up
+# to whole blocks. Summing per-file lines also survives find splitting into batches.
+dist_bytes() { # <dir> [extension]: all files, or one extension with its .br/.gz siblings
+	local dir="$1" e="${2:-}"
+	if [ -z "$e" ]; then set -- -name '*'; else set -- \( -name "*.$e" -o -name "*.$e.br" -o -name "*.$e.gz" \); fi
+	find "$dir" -type f "$@" -exec wc -c {} + 2>/dev/null | awk '$2 != "total" { t += $1 } END { print t + 0 }'
+}
+
 if [ -d web/dist ]; then
-	check web_dist_mb "$(du -sk web/dist | awk '{ printf "%.1f", $1 / 1024 }')"
+	# Measure what releases embed: a copy packed by the same step the release build runs.
+	measured=web/dist
+	if [ -f web/scripts/pack-embed.mjs ] && command -v node >/dev/null 2>&1; then
+		packdir="$(mktemp -d)"
+		trap 'rm -rf "$packdir"' EXIT
+		cp -R web/dist "$packdir/dist"
+		node web/scripts/pack-embed.mjs "$packdir/dist" >/dev/null
+		measured="$packdir/dist"
+	fi
+	check web_dist_mb "$(dist_bytes "$measured" | awk '{ printf "%.1f", $1 / 1048576 }')"
 	for ext in js css svg; do
-		kb="$(find web/dist -type f -name "*.$ext" -exec wc -c {} + 2>/dev/null | awk '$2 == "total" { t = $1 } END { printf "%.0f", t / 1024 }')"
-		check "embedded_${ext}_kb" "${kb:-0}"
+		check "embedded_${ext}_kb" "$(dist_bytes "$measured" "$ext" | awk '{ printf "%.0f", $1 / 1024 }')"
 	done
 fi
 

@@ -1,0 +1,13 @@
+{
+  "title": "Estado de los mirrors",
+  "channel": "Canal {{channel}}",
+  "refresh": "Revisar mirrors de nuevo",
+  "loadError": "No se pudieron revisar los mirrors.",
+  "empty": "No hay mirrors de respaldo configurados.",
+  "latency": "{{ms}} ms",
+  "status": {
+    "ok": "Al día",
+    "behind": "Atrasado",
+    "down": "Sin conexión"
+  }
+}

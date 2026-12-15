@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UploadGlassIcon } from '@thesvg/ui-react'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -23,6 +24,12 @@ import {
 import type { StorageBucket } from '../../types/storageBuckets'
 import { BucketFileList } from './BucketFileList'
 import { BucketSettings } from './BucketSettings'
+
+const BucketWebhooksSection = lazy(() =>
+  import('./BucketWebhooksSection').then((m) => ({
+    default: m.BucketWebhooksSection,
+  })),
+)
 
 /** BucketBrowserDialog lists, uploads and deletes the files of one bucket and edits its limits. */
 export function BucketBrowserDialog({
@@ -154,6 +161,12 @@ function BrowserBody({ bucket }: Readonly<{ bucket: StorageBucket }>) {
           onLoadMore={() => void objects.fetchNextPage()}
         />
       )}
+      <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+        <BucketWebhooksSection
+          key={`${bucket.id}-hooks`}
+          bucketId={bucket.id}
+        />
+      </Suspense>
       <BucketSettings key={bucket.id} bucket={bucket} />
     </>
   )

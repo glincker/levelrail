@@ -60,7 +60,7 @@ export function buildCatalog(input: CatalogInput): ResourceRef[] {
       context: d.service_name,
       to: '/domains/$domain',
       params: { domain: d.domain },
-      search: { app: d.service_name },
+      search: { app: '' },
     })
   }
   for (const c of input.certificates ?? []) {

@@ -85,6 +85,9 @@
     "deleted": "Connection deleted"
   },
   "mappings": {
+    "team": "Teams",
+    "teamAdd": "Add team",
+    "teamNone": "No teams",
     "title": "Group to role mappings",
     "description": "When someone signs in, or a directory group changes, the highest priority matching group decides their role. Group names match case-insensitively.",
     "group": "Group name",

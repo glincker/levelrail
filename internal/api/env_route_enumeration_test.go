@@ -16,6 +16,7 @@ var envRouteLine = regexp.MustCompile(`HandleFunc\("(PUT|POST|PATCH) (/[^"]*)"[^
 var envRouteCoverage = map[string]string{ //nolint:gosec // handler names, not credentials
 	"handlePutAppEnv":                   "validated: checkEnvWrite",
 	"handleApplyEnvPlan":                "validated: validateEnvPlan and checkEnvWrite",
+	"handleSetSecretExpiry":             "exempt: sets only an expiry date on an existing secret, never a key or value",
 	"handleSetSecret":                   "validated: checkEnvWrite",
 	"handleSetAppPreviewEnvOverride":    "validated: checkAppOverrideEnv",
 	"handleSetAppBranchEnv":             "validated: checkAppOverrideEnv",

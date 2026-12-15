@@ -381,6 +381,11 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: ShieldCheckGlassIcon,
       },
       {
+        id: 'deploy-freezes',
+        to: '/settings/deploy-freezes',
+        icon: ShieldCheckGlassIcon,
+      },
+      {
         id: 'build-performance',
         to: '/settings/build-performance',
         icon: ClockGlassIcon,

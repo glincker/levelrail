@@ -108,6 +108,16 @@ export const ALERT_KIND_COPY = {
     description: 'alertKinds.ups_on_battery.description',
     action: 'alertKinds.ups_on_battery.action',
   },
+  secret_expiring: {
+    label: 'alertKinds.secret_expiring.label',
+    description: 'alertKinds.secret_expiring.description',
+    action: 'alertKinds.secret_expiring.action',
+  },
+  cost_anomaly: {
+    label: 'alertKinds.cost_anomaly.label',
+    description: 'alertKinds.cost_anomaly.description',
+    action: 'alertKinds.cost_anomaly.action',
+  },
   query_watch: {
     label: 'alertKinds.query_watch.label',
     description: 'alertKinds.query_watch.description',

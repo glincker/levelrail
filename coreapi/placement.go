@@ -15,6 +15,8 @@ type Candidate struct {
 	Requested   PlaceResources
 	Taints      []PlaceTaint
 	Workloads   []LabelSet
+	// Unreachable marks a node the control plane has no traffic path to (mesh off, no tunnel).
+	Unreachable bool
 }
 
 // LabelSet is the labels of one workload already on a node.

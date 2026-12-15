@@ -22,6 +22,8 @@ type samlPlan struct {
 	created      bool
 	nameID       string
 	wasLinked    bool
+	groups       []string
+	groupsFound  bool
 	// joined marks an instance membership this sign-in added, undone when it is refused.
 	joined bool
 }
@@ -67,7 +69,7 @@ func (rt *Router) samlPlanSignIn(ctx context.Context, c store.SSOConnection, ide
 		if rt.accountDisabled(ctx, legacy) {
 			return samlPlan{}, samlErrDisabled, nil
 		}
-		return samlPlan{expectEngine: linked, legacyID: legacy, desiredRole: desired, nameID: ident.NameID, wasLinked: true}, "", nil
+		return samlPlan{expectEngine: linked, legacyID: legacy, desiredRole: desired, nameID: ident.NameID, wasLinked: true, groups: ident.Groups, groupsFound: ident.Groups != nil}, "", nil
 	}
 	existing, err := rt.auth.GetUserByEmail(ctx, ident.Email)
 	switch {
@@ -87,7 +89,7 @@ func (rt *Router) samlPlanSignIn(ctx context.Context, c store.SSOConnection, ide
 		if err != nil {
 			return samlPlan{}, samlErrInternal, err
 		}
-		return samlPlan{expectEngine: engine, legacyID: existing.ID, desiredRole: desired, nameID: ident.NameID, joined: joined}, "", nil
+		return samlPlan{expectEngine: engine, legacyID: existing.ID, desiredRole: desired, nameID: ident.NameID, joined: joined, groups: ident.Groups, groupsFound: ident.Groups != nil}, "", nil
 	case !errors.Is(err, store.ErrUserNotFound):
 		return samlPlan{}, samlErrInternal, err
 	}
@@ -116,7 +118,7 @@ func (rt *Router) samlProvision(ctx context.Context, c store.SSOConnection, iden
 	if err := rt.sso.CreateProvisionedUser(rt.provisionCtx(ctx), u, roleID); err != nil {
 		return samlPlan{}, samlErrInternal, fmt.Errorf("provision saml user: %w", err)
 	}
-	plan := samlPlan{legacyID: id, desiredRole: roleID, created: true, nameID: ident.NameID}
+	plan := samlPlan{legacyID: id, desiredRole: roleID, created: true, nameID: ident.NameID, groups: ident.Groups, groupsFound: ident.Groups != nil}
 	engine, err := rt.libSessions.SyncUser(ctx, toLibUser(u))
 	if err != nil {
 		rt.samlRollback(ctx, plan)
@@ -144,6 +146,9 @@ func (rt *Router) samlSettleUser(ctx context.Context, c store.SSOConnection, pla
 	if rt.accountDisabled(ctx, user.ID) {
 		return store.User{}, samlErrDisabled, nil
 	}
+	if samlShouldSyncTeams(c, plan) {
+		rt.syncSSOTeams(ctx, user.ID, plan.groups)
+	}
 	if !c.SyncRoles || plan.created {
 		return *user, "", nil
 	}
@@ -158,6 +163,11 @@ func (rt *Router) samlSettleUser(ctx context.Context, c store.SSOConnection, pla
 		return store.User{}, samlErrInternal, err
 	}
 	return synced, "", nil
+}
+
+// samlShouldSyncTeams mirrors OAuth: teams follow groups only when sync is on and the assertion carried groups.
+func samlShouldSyncTeams(c store.SSOConnection, plan samlPlan) bool {
+	return c.SyncRoles && plan.groupsFound
 }
 
 // samlUnlinkRaceHook lets a test write a concurrent link between the read and

@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { DatabaseGlassIcon } from '@thesvg/ui-react'
 import { ControlPlaneBackupsCard } from '../../components/ControlPlaneBackupsCard'
 import { ControlPlaneDrCard } from '../../components/ControlPlaneDrCard'
+import { ControlPlaneRunbookCard } from '../../components/controlPlaneRunbook/ControlPlaneRunbookCard'
 import { ArchivesCard } from '../../components/ArchivesCard'
 import { ControlPlaneStandbyCard } from '../../components/ControlPlaneStandbyCard'
 import { PageHeader } from '@/components/shell/PageHeader'
@@ -31,6 +32,7 @@ function ControlPlaneBackupPage() {
       </div>
       <ControlPlaneBackupsCard />
       <ControlPlaneDrCard />
+      <ControlPlaneRunbookCard />
       <ControlPlaneStandbyCard />
       <ArchivesCard />
     </div>

@@ -111,6 +111,10 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, errorsAsJSON, err)
 	}
 
+	if hasParityExtra(args[0], args) {
+		return runParityExtra(prog, args[0], args, stdout, stderr, lookupEnv)
+	}
+
 	switch args[0] {
 	case "-h", "--help":
 		printLogo(stdout, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
@@ -147,6 +151,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runVM(prog, args[1:], stdout, stderr, lookupEnv)
 	case "ports":
 		return runPorts(prog, args[1:], stdout, stderr, lookupEnv)
+	case "bundle":
+		return runBundle(prog, args[1:], stdout, stderr, lookupEnv)
 	case "launchd":
 		return runLaunchd(prog, args[1:], stdout, stderr, lookupEnv)
 	case "builders":
@@ -255,6 +261,12 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runPushSubscriptions(prog, args[1:], stdout, stderr, lookupEnv)
 	case "providers":
 		return runProviderAccounts(prog, args[1:], stdout, stderr, lookupEnv)
+	case "cloudflare":
+		return runCloudflare(prog, args[1:], stdout, stderr, lookupEnv)
+	case "freeze":
+		return runFreeze(prog, args[1:], stdout, stderr, lookupEnv)
+	case "oncall":
+		return runOnCall(prog, args[1:], stdout, stderr, lookupEnv)
 	case "alerts":
 		return runAlerts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status-page":
@@ -345,6 +357,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runOtel(prog, args[1:], stdout, stderr, lookupEnv)
 	case "event-webhooks":
 		return runEventWebhooks(prog, args[1:], stdout, stderr, lookupEnv)
+	case "webhooks":
+		return runWebhooks(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cdn":
 		return runCDN(prog, args[1:], stdout, stderr, lookupEnv)
 	case "instance":
@@ -427,6 +441,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSetup(prog, args[1:], stdout, stderr, lookupEnv)
 	case "me":
 		return runMe(prog, args[1:], stdout, stderr, lookupEnv)
+	case "quickstart":
+		return runQuickstart(prog, args[1:], stdout, stderr, lookupEnv)
 	case "onboarding":
 		return runOnboarding(prog, args[1:], stdout, stderr, lookupEnv)
 	case "proxy":
@@ -571,6 +587,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runAI(prog, args[1:], stdout, stderr, lookupEnv)
 	case "environments":
 		return runEnvironments(prog, args[1:], stdout, stderr, lookupEnv)
+	case "summary", "catalog", "limits", "policy-tools", "mailtools":
+		return runParityWave1(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprint(stderr, unknownErrorBlock(stderr, prog, nil, args))
 		return exitUsage
@@ -604,6 +622,7 @@ Usage:
   %[1]s apps restart <name> [flags]     recreate the running container, no image change
   %[1]s apps status <name> [flags]   show an app's current reconcile conditions
   %[1]s apps network <name> [flags]   show the live traffic path: container port, host port, running
+  %[1]s apps aliases <name> [--set a,b | --clear]   extra DNS names for this app on shared private networks
   %[1]s apps logs <name> [flags]     search an app's stored log entries
   %[1]s apps exec <name> -- <cmd> [args...]   run a command in the app's container, exits with its real exit code
   %[1]s apps run <name> [--service S] -- <cmd> [args...]   run a command once in a fresh container, exits with its exit code
@@ -670,6 +689,8 @@ Usage:
   %[1]s export destinations list|create|test|status|enable|disable|delete, export audit   send logs, audit events and metrics to your own tools
   %[1]s otel destinations list|add|test|remove                 OTLP/HTTP metric and log export to your own collector
   %[1]s event-webhooks list|create|test|deliveries|replay|enable|disable|rotate-secret|delete   signed outbound event webhooks with a delivery log
+  %[1]s cloudflare connect|status|scopes|test|disconnect   one Cloudflare API token with a feature matrix of what it can do
+  %[1]s webhooks deliveries list|show|redeliver   attempt log (status, duration, error) for outbound webhooks, with redelivery
   %[1]s signers list|add|remove|test [flags]                      trusted image signers for the signature policy rule
   %[1]s policy list|set|check [flags]                           deploy guardrails: registries, probes, limits, mounts, labels, replicas
   %[1]s app-types list|apply|check [flags]                      admin-defined app types and spec conformance checks
@@ -710,6 +731,11 @@ Usage:
   %[1]s diagnose <app|database|domain|node> <name> [flags]    why isn't this running: ranked causes, evidence and next actions
   %[1]s attention [flags]                                     everything failing right now: apps, nodes, certificates, doctor checks
   %[1]s tui [--read-only] [flags]                             interactive terminal UI: apps, databases, deploys, logs, restart
+  %[1]s summary <area>               read-only roll-ups: backups, security, usage, slo, cloud, sleep and more
+  %[1]s catalog <list>               built-in templates, presets, schemas and field descriptors
+  %[1]s limits <kind>-show|set|clear <id>  resource limits per environment, project or team
+  %[1]s policy-tools validate|preview|match|versions|render   check access policies before attaching
+  %[1]s mailtools <subcommand>       mail template history, test sends, system email keys
   %[1]s advisor findings|summary|apply|dismiss|snooze [flags]  resource advice (beta): limits, idle apps, database tuning
   %[1]s resources list|tag|untag|views [flags]                 every app, database, node, domain, bucket and network in one list, tags, bulk tag with --dry-run, saved views
   %[1]s supply-chain gate show|set open|closed [flags]         scan gate behaviour when a scan fails
@@ -731,6 +757,7 @@ Usage:
   %[1]s setup status|next|skip|undo|reset [flags]             the Get started checklist: what is left before production
   %[1]s me appearance [get|set <file|->|reset] [flags]       your dashboard look, synced to your account (reset needs --yes)
   %[1]s onboarding status|skip|reset [flags]                  your first-run flow (reset needs --yes)
+  %[1]s quickstart [show|skip ID|unskip ID|dismiss|reset]     your first-deploy checklist
   %[1]s proxy [--domain D] [--verify] [flags]                 put the dashboard behind the proxy that owns ports 80 and 443
   %[1]s proxy setup|install|status|apply|verify|disable [flags] let this server manage its routes in that proxy (Traefik)
   %[1]s explain <kind[.field]>                                 document a resource kind or field from the embedded schema

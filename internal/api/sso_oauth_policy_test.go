@@ -591,3 +591,52 @@ func TestOIDCSkipsAuditForAnonymousNoise(t *testing.T) {
 		t.Errorf("an anonymous bad-state request wrote %d audit rows", n)
 	}
 }
+
+func TestSSOGroupMappingsPutKeepsOmittedTeams(t *testing.T) {
+	h := newOAuthHarness(t, modeLibrary)
+	if err := h.db.SaveOrganization(context.Background(), store.Organization{ID: "team_a", Name: "a", Slug: "a", CreatedAt: time.Now().UTC().Format(time.RFC3339)}); err != nil {
+		t.Fatal(err)
+	}
+	put := func(body string) string {
+		rec := h.admin(http.MethodPut, "/api/v1/sso/group-mappings", body)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("put %s: status %d %s", body, rec.Code, rec.Body.String())
+		}
+		return rec.Body.String()
+	}
+	put(`{"mappings":[{"group":"Ops","role_id":"role_operator","team_ids":["team_a"]}]}`)
+	tests := []struct {
+		name, body string
+		hasTeam    bool
+	}{
+		{"omitted team_ids keeps the stored teams", `{"mappings":[{"group":" ops ","role_id":"role_operator","priority":3}]}`, true},
+		{"explicit empty list clears them", `{"mappings":[{"group":"ops","role_id":"role_operator","team_ids":[]}]}`, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := strings.Contains(put(tc.body), "team_a"); got != tc.hasTeam {
+				t.Errorf("team_a present = %v, want %v", got, tc.hasTeam)
+			}
+		})
+	}
+}
+
+func TestSAMLTeamSyncNeedsGroupsAndSyncOn(t *testing.T) {
+	tests := []struct {
+		name string
+		sync bool
+		plan samlPlan
+		want bool
+	}{
+		{"groups present and sync on", true, samlPlan{groupsFound: true}, true},
+		{"no groups attribute", true, samlPlan{}, false},
+		{"sync off", false, samlPlan{groupsFound: true}, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := samlShouldSyncTeams(store.SSOConnection{SyncRoles: tc.sync}, tc.plan); got != tc.want {
+				t.Errorf("got %v, want %v", got, tc.want)
+			}
+		})
+	}
+}

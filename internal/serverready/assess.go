@@ -37,6 +37,7 @@ const (
 	CheckMemory        = "memory"
 	CheckFirewall      = "firewall"
 	CheckDNS           = "dns"
+	CheckOutbound      = "outbound"
 )
 
 // Proxy kinds recognised by process or container image name.
@@ -87,6 +88,9 @@ type Facts struct {
 	// DockerSocketWorldWritable and DockerTCPExposed flag an exposed daemon.
 	DockerSocketPath          string `json:"docker_socket_path,omitempty"`
 	DockerSocketWorldWritable bool   `json:"docker_socket_world_writable"`
+
+	// Outbound holds one reachability result per probed target, empty when none was probed.
+	Outbound []OutboundResult `json:"outbound,omitempty"`
 
 	DiskFreeGB float64 `json:"disk_free_gb"`
 	DiskPath   string  `json:"disk_path,omitempty"`
@@ -214,6 +218,9 @@ func Assess(f Facts, th Thresholds) Report {
 	r.Checks = append(r.Checks, portChecks...)
 	r.Proxy = proxy
 	r.Checks = append(r.Checks, diskCheck(f, th), memoryCheck(f, th), firewallCheck(f, th))
+	if len(f.Outbound) > 0 {
+		r.Checks = append(r.Checks, outboundCheck(f))
+	}
 	if f.Domain != "" {
 		r.Checks = append(r.Checks, dnsCheck(f))
 	}
@@ -495,4 +502,30 @@ func containsStr(xs []string, v string) bool {
 		}
 	}
 	return false
+}
+
+// OutboundResult is whether one release or registry host answered.
+type OutboundResult struct {
+	Target string `json:"target"`
+	OK     bool   `json:"ok"`
+	Error  string `json:"error,omitempty"`
+}
+
+// outboundCheck warns, never fails: an offline bundle install needs no network.
+func outboundCheck(f Facts) Check {
+	c := Check{ID: CheckOutbound, Name: "Outbound reachability"}
+	var down []string
+	for _, o := range f.Outbound {
+		if !o.OK {
+			down = append(down, o.Target)
+		}
+	}
+	if len(down) == 0 {
+		c.Status, c.Detail = StatusPass, "release and registry hosts answer"
+		return c
+	}
+	c.Status = StatusWarn
+	c.Detail = "not reachable: " + strings.Join(down, ", ")
+	c.Fix = "Use an offline bundle (levelrail-cli bundle create on a connected machine) or point the installer at a mirror."
+	return c
 }

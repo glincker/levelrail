@@ -437,7 +437,7 @@ func (rt *Router) handleListBuilds(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	limit := queryIntOr(r, "limit", buildCenterDefaultLimit)
-	if limit <= 0 || limit > buildCenterMaxLimit {
+	if limit <= 0 || limit > rt.listMaxLimit(r.Context(), buildCenterMaxLimit) {
 		limit = buildCenterDefaultLimit
 	}
 	cursor, ok := parseKeysetCursor(w, r)

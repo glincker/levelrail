@@ -129,7 +129,8 @@ for f in "${files[@]}"; do
 	esac
 	case "$f" in
 	*.go)
-		case "$f" in tools/* | kit/* | integrations/terraform-provider/*) continue ;; esac
+		# Nested modules: root golangci-lint cannot typecheck them (core-lane vets coreapi).
+		case "$f" in tools/* | kit/* | coreapi/* | integrations/terraform-provider/* | */testdata/* | test/fixtures/*) continue ;; esac
 		dir="$(dirname "$f")"
 		[ -d "$dir" ] && lint_dirs["./$dir/"]=1
 		;;

@@ -4,6 +4,8 @@ Levelrail is built in the open, by GLINR Studios and its contributors, as one pl
 
 The source code is available under the [Apache License 2.0](LICENSE). The Levelrail name and logos are trademarks of GLINR Studios, and the license does not grant rights to them (Apache 2.0, section 6).
 
+The product family names and codes, such as Levelrail AP1 Apps, are covered too. See [PRODUCT-NAMES](licensing/PRODUCT-NAMES.md).
+
 ## Using the name
 
 - You may refer to Levelrail accurately by name: "works with Levelrail", "deploys to Levelrail", "built on Levelrail", in docs, tutorials, reviews, talks and package descriptions.

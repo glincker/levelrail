@@ -116,21 +116,44 @@ func (rt *Router) candidatesFrom(ctx context.Context, inv placementInventory) ([
 			return nil, err
 		}
 	}
+	// Reservations are headroom: placement counts them like requested resources.
+	var reserved map[string]store.NodeReservation
+	if rs, ok := rt.multiNode.storeOrNil().(nodeReservationStore); ok {
+		var err error
+		if reserved, err = rs.SumNodeReservations(ctx); err != nil {
+			return nil, err
+		}
+	}
+	maint := rt.nodeMaintenanceUntil(ctx)
 	out := make([]placement.Candidate, 0, len(inv.nodes))
 	for _, n := range inv.nodes {
 		load, requested := inv.counts[n.ID], inv.requested[n.ID]
+		if res, ok := reserved[n.ID]; ok {
+			requested = requested.Add(placement.Resources{CPUMilli: res.CPUMilli, MemoryBytes: res.MemoryBytes})
+		}
 		if n.ID == rt.localNodeID {
 			load += inv.counts[""]
 			requested = requested.Add(inv.requested[""])
 		}
 		nodeLabels := withDomainLabels(labels[n.ID], n)
 		out = append(out, placement.Candidate{
-			ID: n.ID, Name: n.Name, Labels: nodeLabels, Schedulable: n.Schedulable && rt.nodeBlockReason(ctx, n.ID) == "",
+			MaintenanceUntil: maint[n.ID],
+			ID:               n.ID, Name: n.Name, Labels: nodeLabels, Schedulable: n.Schedulable && rt.nodeBlockReason(ctx, n.ID) == "",
 			Online: n.Status == store.NodeStatusOnline, RelayOnly: roles[n.ID] == store.NodeRoleClusterAgent, Load: load,
 			Capacity: rt.usableCapacity(ctx, n.ID), Requested: requested, Taints: toPlacementTaints(taints[n.ID]),
+			Unreachable: !rt.hasTrafficPath(ctx, n.ID),
 		})
 	}
 	return out, nil
+}
+
+// hasTrafficPath is the reachability fact the placement decider filters on: local, tunneled or a usable mesh path.
+func (rt *Router) hasTrafficPath(ctx context.Context, nodeID string) bool {
+	if rt.meshPaths == nil || rt.isLocalNode(nodeID) || rt.viaAgentTunnel(nodeID) {
+		return true
+	}
+	path, err := rt.meshPaths.Path(ctx, nodeID)
+	return err == nil && (path.Local || path.Usable)
 }
 
 // withDomainLabels fills region, provider and zone from the node row unless

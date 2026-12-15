@@ -9,6 +9,12 @@ import { AppExposurePanel } from '../../../components/AppExposurePanel'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
+const AppAliasesCard = lazy(() =>
+  import('../../../components/AppAliasesCard').then((m) => ({
+    default: m.AppAliasesCard,
+  })),
+)
+
 const AppEgressReportCard = lazy(() =>
   import('../../../components/AppEgressReportCard').then((m) => ({
     default: m.AppEgressReportCard,
@@ -41,6 +47,7 @@ function NetworkSection() {
       <AppExposurePanel appName={name} />
       <AppEgressPolicyCard appName={name} />
       <Suspense fallback={null}>
+        <AppAliasesCard appName={name} />
         <AppEgressReportCard appName={name} />
       </Suspense>
     </div>

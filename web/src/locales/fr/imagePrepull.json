@@ -1,0 +1,11 @@
+{
+  "title": "Pré-télécharger une image",
+  "node": "Nœud",
+  "local": "Ce serveur",
+  "image": "Image",
+  "pull": "Pré-télécharger",
+  "pulling": "Téléchargement...",
+  "done": "{{ref}} est prête sur le nœud.",
+  "rootOnly": "Seul Root peut pré-télécharger des images.",
+  "imagePlaceholder": "nginx:1.27"
+}

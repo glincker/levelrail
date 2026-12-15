@@ -1,0 +1,9 @@
+{
+  "room": "Place pour {{count}} de plus",
+  "memory": "{{amount}} Mo libres",
+  "cpu": "{{amount}} cœurs libres",
+  "none": "Plus de place",
+  "loading": "Chargement des quotas",
+  "error": "Impossible de charger les quotas",
+  "retry": "Réessayer"
+}

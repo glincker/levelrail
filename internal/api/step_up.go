@@ -32,7 +32,7 @@ const (
 	auditActionStepUpNeedCode = "step_up.code_required"
 )
 
-var validStepUpActions = map[string]bool{stepUpActionReveal: true, stepUpActionExport: true, stepUpActionManage: true}
+var validStepUpActions = map[string]bool{stepUpActionReveal: true, stepUpActionExport: true, stepUpActionManage: true, stepUpActionHubCritical: true}
 
 type stepUpGrant struct {
 	userID  string

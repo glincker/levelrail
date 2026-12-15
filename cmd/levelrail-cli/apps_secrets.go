@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -28,9 +29,11 @@ func runAppsSecrets(prog string, args []string, stdout, stderr io.Writer, lookup
 	case "list":
 		return runAppsSecretsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "set":
-		return runAppsSecretsSet(prog, args[1:], stdout, stderr, lookupEnv)
+		return runAppsSecretsSet(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "delete":
 		return runAppsSecretsDelete(prog, args[1:], stdout, stderr, lookupEnv)
+	case "expiry":
+		return runAppsSecretsExpiry(prog, args[1:], stdout, stderr, lookupEnv)
 	case "lock":
 		return runAppsSecretsLock(prog, args[1:], stdout, stderr, lookupEnv)
 	case "build-time":
@@ -56,6 +59,7 @@ func appsSecretsUsage(prog string) string {
   %[1]s apps secrets delete <name> <key> [--force] [flags]         delete a secret's value and stop injecting it
   %[1]s apps secrets lock <name> <key> --locked=true|false [flags]  toggle a secret's overwrite guard
   %[1]s apps secrets build-time <name> <key> --enabled=true|false [flags]  allow or deny a secret in app.yaml build.secrets
+  %[1]s apps secrets expiry <name> <key> --expires D|--clear [flags]  set or clear a secret's expiry date
   %[1]s apps secrets rotation <list|due|set|remove|rotate> ...      scheduled rotation policies
   %[1]s apps secrets leaks <name> [--all] [--dismiss ID] [flags]    list secrets seen in the app's own logs
 
@@ -95,7 +99,7 @@ func runAppsSecretsList(prog string, args []string, stdout, stderr io.Writer, lo
 	return exitOK
 }
 
-func runAppsSecretsSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+func runAppsSecretsSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, _, _, _ := apiFlagSet(prog, "apps secrets set", "unused for this subcommand", stderr)
 	var overwriteLocked bool
 	var envFile string
@@ -104,9 +108,17 @@ func runAppsSecretsSet(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.BoolVar(&buildTime, "build-time", false, "also enable the secret for app.yaml build.secrets (off by default); a Dockerfile can read it during the build")
 	fs.BoolVar(&overwriteLocked, "force", false, "overwrite the value even if the key is locked")
 	fs.StringVar(&envFile, "env-file", "", "bulk-set every key in this .env-format file as a secret, instead of a single key/value pair")
+	var broker apiclient.AppBrokerRoute
+	fs.StringVar(&broker.Name, "broker", "", "hold the key in a credential broker route of this name; the app only sees a placeholder. Pass - as the value to read it from stdin")
+	fs.StringVar(&broker.Upstream, "upstream", "", "with --broker: https base URL the proxy may reach")
+	fs.StringVar(&broker.Header, "header", "Authorization", "with --broker: header the proxy sets")
+	fs.StringVar(&broker.ValuePrefix, "prefix", "", "with --broker: text put before the secret in the header, such as \"Bearer \"")
+	fs.StringVar(&broker.BaseURLEnv, "base-url-env", "", "with --broker: env var that receives the proxy base URL")
+	var expires string
+	fs.StringVar(&expires, "expires", "", "optional expiry for a single key as a date (2026-12-31), RFC3339 time or duration (90d, 12w)")
 	retry := bindEnvRetryFlags(fs, lookupEnv)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps secrets set <name> <key> <value> [--build-time] [flags]\n  %s apps secrets set <name> --env-file <path> [--build-time] [flags]\n\nSets (or rotates) one secret's encrypted value, or every key in a\n.env-format file as its own secret. Values are never printed back.\n--build-time also allows app.yaml build.secrets to mount the secret.\nA stale env version caused only by other keys is retried (--retries, --no-retry, env LEVELRAIL_ENV_RETRIES).\n\nFlags:\n", prog, prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps secrets set <name> <key> <value> [--build-time] [flags]\n  %s apps secrets set <name> <key> <value> --broker <route> --upstream <url> [flags]\n  %s apps secrets set <name> --env-file <path> [--build-time] [flags]\n\nSets (or rotates) one secret's encrypted value, or every key in a\n.env-format file as its own secret. Values are never printed back.\n--build-time also allows app.yaml build.secrets to mount the secret.\n--broker keeps the key in a credential broker: <key> gets a placeholder.\nWith --broker a value of - is read from stdin, keeping it out of shell history.\nA stale env version caused only by other keys is retried (--retries, --no-retry, env LEVELRAIL_ENV_RETRIES).\n\nFlags:\n", prog, prog, prog)
 		fs.PrintDefaults()
 	}
 
@@ -119,6 +131,23 @@ func runAppsSecretsSet(prog string, args []string, stdout, stderr io.Writer, loo
 	tokenFlag, apiURLFlag, profileFlag := *tokenFlagP, *apiURLFlagP, *profileFlagP
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	brokered := broker.Name != "" || broker.Upstream != ""
+	if brokered && (broker.Name == "" || broker.Upstream == "" || buildTime || envFile != "") {
+		_, _ = fmt.Fprintf(stderr, "%s: apps secrets set --broker needs --upstream and cannot be combined with --build-time or --env-file\n", prog)
+		return exitUsage
+	}
+	expiresAt := ""
+	if expires != "" {
+		if envFile != "" || brokered {
+			_, _ = fmt.Fprintf(stderr, "%s: apps secrets set --expires applies to a single key and cannot be combined with --env-file or --broker\n", prog)
+			return exitUsage
+		}
+		v, err := parseExpiresFlag(expires, time.Now())
+		if err != nil {
+			return reportError(stdout, stderr, false, newValidationError("%s", err.Error()))
+		}
+		expiresAt = v
+	}
 	if envFile != "" {
 		rest, ok := requireArgs(fs, stderr, prog, "apps secrets set", "an app name", 1)
 		if !ok {
@@ -137,11 +166,27 @@ func runAppsSecretsSet(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 	name, key, value := rest[0], rest[1], rest[2]
 
+	if brokered {
+		if value == "-" {
+			b, err := io.ReadAll(io.LimitReader(stdin, maxStdinSecretBytes+1))
+			if err != nil || len(b) > maxStdinSecretBytes {
+				return reportError(stdout, stderr, false, newValidationError("read the secret value from stdin failed or it is over %d bytes", maxStdinSecretBytes))
+			}
+			value = strings.TrimRight(string(b), "\r\n")
+		}
+		return runAppsSecretsSetBrokered(client, prog, name, key, value, overwriteLocked, apply, broker, stdout, stderr)
+	}
+
 	replaced, err := setSecretMaybeBuildTime(client, prog, name, key, value, overwriteLocked, buildTime, nil, *retry)
 	if err != nil {
 		return reportError(stdout, stderr, false, fmt.Errorf("set secret %q for app %q: %w", key, name, err))
 	}
 	printSecretSet(stdout, key, name, replaced)
+	if expiresAt != "" {
+		if err := client.SetSecretExpiry(context.Background(), name, key, expiresAt); err != nil {
+			return reportError(stdout, stderr, false, fmt.Errorf("secret %q was set but its expiry failed: %w", key, err))
+		}
+	}
 	return afterConfigWrite(context.Background(), client, prog, name, apply, stdout, stderr)
 }
 
@@ -258,6 +303,51 @@ func setSecretMaybeBuildTime(client *Client, prog, name, key, value string, over
 	ver.app.EnvVersion = res.EnvVersion
 	ver.app.SecretEnv = append(slices.Clone(ver.app.SecretEnv), key)
 	return false, nil
+}
+
+// maxStdinSecretBytes bounds a value piped on stdin, far above any API key or token.
+const maxStdinSecretBytes = 64 << 10
+
+// runAppsSecretsSetBrokered stores the key undeclared, so the app never receives it, then saves the route whose
+// placeholder takes the key's env name. An existing key is only rotated behind a route that already holds it.
+func runAppsSecretsSetBrokered(client *Client, prog, name, key, value string, overwriteLocked, apply bool, route apiclient.AppBrokerRoute, stdout, stderr io.Writer) int {
+	ctx := context.Background()
+	if value == "" {
+		return reportError(stdout, stderr, false, newValidationError("the secret value is empty"))
+	}
+	keys, err := client.ListSecrets(ctx, name)
+	if err != nil {
+		return reportError(stdout, stderr, false, fmt.Errorf("list secrets for app %q: %w", name, err))
+	}
+	existed := slices.ContainsFunc(keys, func(k secretKeyResource) bool { return k.Key == key })
+	if existed {
+		routes, err := client.ListAppBrokers(ctx, name)
+		if err != nil {
+			return reportError(stdout, stderr, false, fmt.Errorf("list credential brokers for app %q: %w", name, err))
+		}
+		held := slices.ContainsFunc(routes.Routes, func(r apiclient.AppBrokerRoute) bool {
+			return r.Name == route.Name && r.Upstream == route.Upstream && r.SecretName == key
+		})
+		if !held {
+			_, _ = fmt.Fprintf(stderr, "%s: secret %q already exists and no route %q to %s holds it; add the route with apps broker set first, so the stored value is not replaced before a route is known good\n", prog, key, route.Name, route.Upstream)
+			return exitUsage
+		}
+	}
+	if err := client.SetSecretUndeclared(ctx, name, key, value, overwriteLocked); err != nil {
+		return reportError(stdout, stderr, false, fmt.Errorf("set secret %q for app %q: %w", key, name, err))
+	}
+	route.SecretName, route.KeyEnv = key, key
+	if _, err := client.SetAppBroker(ctx, name, route); err != nil {
+		if !existed {
+			if derr := client.DeleteSecret(ctx, name, key, true); derr != nil {
+				_, _ = fmt.Fprintf(stderr, "%s: secret %q is stored undeclared but could not be removed: %v\n", prog, key, derr)
+			}
+		}
+		return reportError(stdout, stderr, false, fmt.Errorf("set credential broker %q for app %q: %w", route.Name, name, err))
+	}
+	printSecretSet(stdout, key, name, false)
+	_, _ = fmt.Fprintf(stdout, "route %q holds %q, the app sees a placeholder\n", route.Name, key)
+	return afterConfigWrite(ctx, client, prog, name, apply, stdout, stderr)
 }
 
 func replacePlainWithSecret(ctx context.Context, client *Client, name, key, value string, overwriteLocked bool, buildTime *bool, ver *envVersionTracker) (bool, error) {

@@ -1,0 +1,14 @@
+{
+  "header": "Prüfung",
+  "none": "Nicht geprüft",
+  "pass": "Geprüft",
+  "fail": "Fehlgeschlagen",
+  "checksum": {
+    "matched": "Prüfsumme stimmt",
+    "mismatch": "Prüfsumme weicht ab",
+    "unchecked": "Prüfsumme nicht geprüft"
+  },
+  "probe": "{{tables}} Tabellen, ca. {{rows}} Zeilen",
+  "noProbe": "Keine Stichprobe",
+  "duration": "{{ms}} ms"
+}

@@ -287,3 +287,13 @@ func TestRun_Templates_List_CategoryFilter(t *testing.T) {
 		t.Errorf("--category list = %q, want only grafana", out)
 	}
 }
+
+func TestFilterProof(t *testing.T) {
+	all := []apiclient.ServiceTemplateListItem{{ID: "a", ProofStatus: "proven"}, {ID: "b", ProofStatus: "none"}}
+	if got := filterProof(all, "PROVEN"); len(got) != 1 || got[0].ID != "a" {
+		t.Errorf("proven filter: %+v", got)
+	}
+	if got := filterProof(all, ""); len(got) != 2 {
+		t.Errorf("no filter must keep every template, got %d", len(got))
+	}
+}

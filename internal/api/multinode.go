@@ -75,6 +75,14 @@ func (rt *Router) SetMeshPeerStatus(src NodeMeshStatusSource) {
 	}
 }
 
+// storeOrNil is the placement store, or nil when multi-node is off.
+func (m *multiNodeState) storeOrNil() PlacementStore {
+	if m == nil {
+		return nil
+	}
+	return m.store
+}
+
 func (rt *Router) requireMultiNode(w http.ResponseWriter) bool {
 	if rt.multiNode == nil {
 		writeError(w, http.StatusNotImplemented, "multi-node placement is not configured on this control plane")

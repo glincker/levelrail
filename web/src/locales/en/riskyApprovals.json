@@ -1,0 +1,11 @@
+{
+  "label": "Second admin for risky actions",
+  "explainer": "When on, production deploys and restores of this project wait for a second admin to approve them.",
+  "pendingLink": "Pending approvals",
+  "loading": "Loading",
+  "noPermission": "You need permission to change settings.",
+  "loadError": "The setting could not be loaded.",
+  "saveError": "The change was not saved.",
+  "retry": "Retry",
+  "conflict": "Changed by someone else, reloaded."
+}

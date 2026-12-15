@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { CheckboxField, FieldMessage, NativeSelect } from './PolicyShared'
 import { moveItem, splitList } from './policyUtils'
+import { HeaderMatchEditor } from './HeaderMatchEditor'
 import type { Forwarder } from '../../queries/domainPolicyTypes'
 
 function errorsUnder(errors: Record<string, string>, prefix: string) {
@@ -21,12 +22,14 @@ export function ForwarderEditor({
   errors,
   apps,
   max,
+  maxValueLen = 0,
 }: {
   rules: Forwarder[]
   onChange: (rules: Forwarder[]) => void
   errors: Record<string, string>
   apps: string[]
   max: number
+  maxValueLen?: number
 }) {
   const { t } = useTranslation('domainPolicies')
   const update = (i: number, patch: Partial<Forwarder>) =>
@@ -261,6 +264,14 @@ export function ForwarderEditor({
                 />
               </div>
             ) : null}
+            <HeaderMatchEditor
+              idPrefix={`fw-${i}`}
+              headers={r.match.headers ?? []}
+              maxValueLen={maxValueLen}
+              onChange={(headers) =>
+                update(i, { match: { ...r.match, headers } })
+              }
+            />
             {errorsUnder(errors, `rules[${i}].`).map(([k, v]) => (
               <FieldMessage
                 key={k}

@@ -1,6 +1,6 @@
 {
   "chunks": {
-    "BackupsSection": 35000,
+    "BackupsSection": 35512,
     "CreateResourceWizard": 120000,
     "EnvironmentEditor": 40000,
     "RepoImportFlow": 37000,
@@ -9,7 +9,7 @@
     "_domain": 50000,
     "_id": 88000,
     "_name": 42000,
-    "_virtual_docs-manifest": 368000,
+    "_virtual_docs-manifest": 374371,
     "_virtual_docs-search-bodies": 575000,
     "_zone": 39000,
     "account": 82500,
@@ -25,7 +25,7 @@
     "cleanup": 49500,
     "cli-reference": 219000,
     "cloudreve": 159000,
-    "control-plane-backup": 44000,
+    "control-plane-backup": 45578,
     "cytoscape.esm": 501000,
     "databases": 105500,
     "deploy-safety": 38000,
@@ -33,7 +33,7 @@
     "deploying-apps": 69000,
     "deployments": 63000,
     "dns-providers": 37000,
-    "docsContent": 57000,
+    "docsContent": 58120,
     "domains": 121500,
     "domains-and-ingress": 93000,
     "explorer": 62000,
@@ -65,7 +65,7 @@
     "nodes": 97000,
     "notification-channels": 38000,
     "observability": 99000,
-    "overview": 168500,
+    "overview": 173083,
     "pipelines": 68000,
     "plugins": 45000,
     "postgresql": 39000,
@@ -84,7 +84,7 @@
     "tanstack": 160000,
     "template-catalog": 140000,
     "ui-kit": 79000,
-    "updates": 123000,
+    "updates": 124642,
     "vendor": 320000
   }
 }

@@ -54,6 +54,8 @@ const (
 	AppEventVolumeOverlapStateful = "volume_overlap_stateful"
 	// AppEventImageRebuild marks the one automatic rebuild of a built image removed from the server; Keys holds the image ref.
 	AppEventImageRebuild = "image_rebuild"
+	// AppEventImageSignature records an image signature check at deploy: verified, warned or blocked.
+	AppEventImageSignature = "image_signature"
 	// AppEventImageLost marks a built image removed from the server that was not rebuilt automatically.
 	AppEventImageLost = "image_lost"
 )

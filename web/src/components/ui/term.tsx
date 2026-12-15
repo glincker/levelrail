@@ -49,6 +49,7 @@ export function Term({ term, children, className }: TermProps) {
         {label}
       </PopoverTrigger>
       <PopoverContent
+        scrim={false}
         side="top"
         className="w-64 max-w-[calc(100vw-2rem)] rounded-xl p-3 text-xs font-normal normal-case leading-relaxed shadow-floating"
       >

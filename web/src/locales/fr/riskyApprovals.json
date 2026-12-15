@@ -1,0 +1,11 @@
+{
+  "label": "Second admin pour les actions risquées",
+  "explainer": "Une fois activé, les déploiements en production et les restaurations de ce projet attendent l'approbation d'un second admin.",
+  "pendingLink": "Approbations en attente",
+  "loading": "Chargement",
+  "noPermission": "Vous n'avez pas la permission de modifier les réglages.",
+  "loadError": "Impossible de charger le réglage.",
+  "saveError": "La modification n'a pas été enregistrée.",
+  "retry": "Réessayer",
+  "conflict": "Modifié par quelqu'un d'autre, rechargé."
+}

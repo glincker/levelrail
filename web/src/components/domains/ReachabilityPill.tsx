@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@/components/ui/badge'
 import { useDoctorReachability } from '../../queries/doctorReachability'
 
 // Compact status for the Domains page: one pill and a link to the full
@@ -16,16 +15,20 @@ export function ReachabilityPill({
   if (!data) return <>{fallback}</>
   const ok = data.status === 'ok'
   return (
-    <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      <Badge variant={ok ? 'success' : 'warning'}>
-        {ok ? t('reachability.pillOk') : t('reachability.pillWarn')}
-      </Badge>
-      <Link
-        to="/settings/system-status"
-        className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
-      >
-        {t('reachability.openChecklist')}
-      </Link>
-    </span>
+    <Link
+      to="/settings/system-status"
+      aria-label={`${ok ? t('reachability.pillOk') : t('reachability.pillWarn')}. ${t('reachability.openChecklist')}`}
+      className="flex items-center gap-1.5 rounded-full px-2 py-0.5 text-foreground ring-1 ring-foreground/10 outline-none ring-inset hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span
+        aria-hidden="true"
+        className={
+          ok
+            ? 'size-2 rounded-full bg-tone-success'
+            : 'size-2 rotate-45 rounded-xs bg-tone-warning'
+        }
+      />
+      {ok ? t('reachability.pillOk') : t('reachability.pillWarn')}
+    </Link>
   )
 }

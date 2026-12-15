@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/internal/bucketwebhook"
 	"github.com/glincker/levelrail/internal/spool"
 	"io"
 	"log/slog"
@@ -685,6 +686,7 @@ func (rt *Router) handleUploadBucketObject(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: bucket upload failed", err, slog.String("bucket_id", b.ID))
 		return
 	}
+	rt.emitBucketEvent(ctx, b, bucketwebhook.ObjectCreated, key[len(b.Prefix):], size)
 	writeJSON(w, http.StatusCreated, objectstore.Object{Key: key[len(b.Prefix):], Size: size, LastModified: time.Now().UTC()})
 }
 
@@ -768,6 +770,7 @@ func (rt *Router) handleDeleteBucketObject(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: bucket delete object failed", err, slog.String("bucket_id", b.ID))
 		return
 	}
+	rt.emitBucketEvent(ctx, b, bucketwebhook.ObjectDeleted, key[len(b.Prefix):], 0)
 	w.WriteHeader(http.StatusNoContent)
 }
 

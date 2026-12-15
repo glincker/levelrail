@@ -1,14 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  GlobeGlassIcon,
-  PlusGlassIcon,
-  ServerGlassIcon,
-} from '@thesvg/ui-react'
-import { Badge } from '@/components/ui/badge'
+import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { SelectableCard } from '@/components/ui/selectable-card'
 import { InfoTip } from '@/components/kit/InfoTip'
 import { cn } from '@/lib/utils'
 import { useIsRoot } from '../../hooks/useIsRoot'
@@ -27,28 +21,17 @@ import { usePublicIp } from '../../lib/publicIp'
 import { usePlatformStatus } from '../platform/usePlatformStatus'
 import { ProxySetupCard } from '../ProxySetupCard'
 import { SetupStepHint } from '../getStarted/SetupStepHint'
-import { BrandIcon } from '../BrandIcon'
 import { dashboardTarget } from '../../lib/accessSetup'
 import { AccessChecks } from './AccessChecks'
 import { ApplyAccessDialog } from './AccessSuggestionBanner'
 import { ReachabilityPill } from './ReachabilityPill'
 import { DnsRecordsTable, ServerAddressDetails } from './ServerAddressCard'
+import { LazyCloudflareReachNote } from '../cloudflareSource/lazy'
 
 const ANCHOR = 'access'
 
-const STATE_BADGE = {
-  ready: 'success',
-  incomplete: 'warning',
-  not_set_up: 'muted',
-} as const
-
-function ModeIcon({ mode }: { mode: AccessMode }) {
-  if (mode === 'tunnel') {
-    return <BrandIcon name="cloudflare" className="size-5" />
-  }
-  const Icon = mode === 'ip' ? ServerGlassIcon : GlobeGlassIcon
-  return <Icon className="size-5" aria-hidden="true" />
-}
+// Own chunk so the Domains route stays inside its size budget.
+const RoutesStrip = lazy(() => import('./AccessRoutesStrip'))
 
 function HeaderStatus({ onAdd }: { onAdd: () => void }) {
   const { t } = useTranslation('domains')
@@ -58,20 +41,29 @@ function HeaderStatus({ onAdd }: { onAdd: () => void }) {
     <>
       <span className="flex items-center gap-1 text-xs text-muted-foreground">
         {t('statusBar.httpsLabel')}
-        <InfoTip label={t('statusBar.httpsLabel')}>
+        <InfoTip compact label={t('statusBar.httpsLabel')}>
           {t('statusBar.httpsTip')}
         </InfoTip>
         {httpsOff === undefined ? (
           <span>{t('statusBar.unknown')}</span>
         ) : (
-          <Badge variant={httpsOff ? 'warning' : 'success'}>
+          <span className="flex items-center gap-1.5 rounded-full px-2 py-0.5 text-foreground ring-1 ring-foreground/10 ring-inset">
+            <span
+              aria-hidden="true"
+              className={cn(
+                'size-2',
+                httpsOff
+                  ? 'rotate-45 rounded-xs bg-tone-warning'
+                  : 'rounded-full bg-tone-success',
+              )}
+            />
             {httpsOff ? t('statusBar.httpsOff') : t('statusBar.httpsOn')}
-          </Badge>
+          </span>
         )}
       </span>
       <span className="flex items-center gap-1 text-xs text-muted-foreground">
         {t('statusBar.portsLabel')}
-        <InfoTip label={t('statusBar.portsLabel')}>
+        <InfoTip compact label={t('statusBar.portsLabel')}>
           {t('statusBar.portsTip')}
         </InfoTip>
         <ReachabilityPill fallback={<span>{t('statusBar.unknown')}</span>} />
@@ -82,9 +74,9 @@ function HeaderStatus({ onAdd }: { onAdd: () => void }) {
             href="#parked-domains-heading"
             className="rounded-md hover:opacity-80"
           >
-            <Badge variant="muted">
+            <span className="text-xs text-muted-foreground underline underline-offset-4">
               {t('statusBar.parked', { count: parked.length })}
-            </Badge>
+            </span>
           </a>
         ) : null}
         {httpsOff ? (
@@ -105,7 +97,7 @@ function HeaderStatus({ onAdd }: { onAdd: () => void }) {
   )
 }
 
-function Choices({ setup }: { setup: AccessSetup }) {
+function Choices({ setup, onAdd }: { setup: AccessSetup; onAdd: () => void }) {
   const { t } = useTranslation('accessSetup')
   const isRoot = useIsRoot()
   const { refetch } = useAccessSetup()
@@ -133,6 +125,8 @@ function Choices({ setup }: { setup: AccessSetup }) {
     const chosen = o.mode === 'domain' ? setup.domain : ''
     return chosen || dashboardTarget(o) || t(`mode.${o.mode}.none`)
   }
+  const values: Partial<Record<AccessMode, string>> = {}
+  for (const o of setup.options) values[o.mode] = summary(o)
   const option = setup.options.find((o) => o.mode === viewing)
   const addressProblem = Boolean(
     address && (address.behind_nat || address.tls_terminated_upstream),
@@ -141,42 +135,31 @@ function Choices({ setup }: { setup: AccessSetup }) {
 
   return (
     <div ref={ref} className="space-y-2">
-      <div className="grid gap-2 sm:grid-cols-3">
-        {setup.options.map((o) => (
-          <SelectableCard
-            key={o.mode}
-            selected={viewing === o.mode}
-            onSelect={() => {
-              setViewing(viewing === o.mode ? null : o.mode)
-            }}
-            className="min-w-0 space-y-1 p-3"
-          >
-            <span className="flex items-center gap-2 pr-4 text-sm font-medium">
-              <ModeIcon mode={o.mode} />
-              {t(`mode.${o.mode}.name`)}
-            </span>
-            <span className="block truncate font-mono text-xs text-muted-foreground">
-              {summary(o)}
-            </span>
-            <span className="flex flex-wrap items-center gap-1">
-              <Badge variant={STATE_BADGE[o.state]}>
-                {t(`state.${o.state}`)}
-              </Badge>
-              {o.mode === setup.mode ? (
-                <Badge variant="muted">{t(`inUse.${setup.mode_source}`)}</Badge>
-              ) : null}
-              {o.mode === 'ip' && addressProblem ? (
-                <Badge variant="warning">{t('mode.ip.check')}</Badge>
-              ) : null}
-            </span>
-          </SelectableCard>
-        ))}
-      </div>
+      <Suspense
+        fallback={
+          <div
+            aria-hidden="true"
+            className="min-h-40 rounded-lg bg-muted/30 min-[720px]:min-h-36"
+          />
+        }
+      >
+        <RoutesStrip
+          setup={setup}
+          values={values}
+          viewing={viewing}
+          addressProblem={addressProblem}
+          isRoot={isRoot}
+          onSelect={(mode) => {
+            setViewing(viewing === mode ? null : mode)
+          }}
+          onAdd={onAdd}
+        />
+      </Suspense>
       {option ? (
         <div
           role="group"
           aria-label={t(`mode.${option.mode}.name`)}
-          className="space-y-2 rounded-md border border-border px-3 py-2"
+          className="space-y-2 rounded-lg bg-muted/40 px-3 py-2 ring-1 ring-foreground/10 ring-inset"
         >
           <div className="flex flex-wrap items-center gap-2">
             <p className="min-w-0 flex-1 text-xs text-muted-foreground">
@@ -204,6 +187,9 @@ function Choices({ setup }: { setup: AccessSetup }) {
             <p role="alert" className="text-xs text-destructive">
               {choose.error.message}
             </p>
+          ) : null}
+          {option.mode === 'domain' || option.mode === 'tunnel' ? (
+            <LazyCloudflareReachNote mode={option.mode} />
           ) : null}
           {option.mode === 'ip' ? <ServerAddressDetails /> : null}
           <AccessChecks
@@ -259,15 +245,18 @@ export function AccessPanel({ onAdd }: { onAdd: () => void }) {
       <section
         id={ANCHOR}
         aria-labelledby="access-panel-title"
-        className="scroll-mt-4 space-y-2 rounded-lg border border-border bg-card p-3"
+        className="scroll-mt-4 space-y-3"
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          <h2 id="access-panel-title" className="text-sm font-semibold">
+          <h2
+            id="access-panel-title"
+            className="text-sm font-medium text-muted-foreground"
+          >
             {t('title')}
           </h2>
           <HeaderStatus onAdd={onAdd} />
         </div>
-        {setup ? <Choices setup={setup} /> : null}
+        {setup ? <Choices setup={setup} onAdd={onAdd} /> : null}
         {isError ? <ServerAddressDetails /> : null}
       </section>
       {proxyDetected ? <ProxySetupCard /> : null}

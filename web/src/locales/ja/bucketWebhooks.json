@@ -1,0 +1,36 @@
+{
+  "title": "Webhook",
+  "description": "このバケットでオブジェクトがアップロードまたは削除されたときに、署名付きHTTPリクエストを送信します。",
+  "loading": "Webhookを読み込み中...",
+  "empty": "Webhookはまだありません。",
+  "url": "エンドポイントURL",
+  "phUrl": "https://example.com/hooks",
+  "prefix": "キーのプレフィックス",
+  "phPrefix": "uploads/",
+  "eventsLabel": "イベント",
+  "events": {
+    "created": "アップロード",
+    "deleted": "削除"
+  },
+  "add": "Webhookを追加",
+  "adding": "追加中...",
+  "addTitle": "Webhookを追加",
+  "needAbility": "Webhookを変更するには書き込み権限が必要です。",
+  "delete": "削除",
+  "deleteTitle": "このWebhookを削除しますか?",
+  "deleteConsequence": "このURLへのイベント送信が止まり、配信ログも削除されます。",
+  "deleteLabel": "Webhook {{url}} を削除",
+  "secret": {
+    "once": "署名シークレットは今回のみ表示されます。閉じる前にコピーしてください。",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "dismiss": "完了"
+  },
+  "deliveries": {
+    "show": "配信履歴",
+    "hide": "閉じる",
+    "empty": "配信履歴はまだありません。",
+    "attempts_one": "{{count}}回の試行",
+    "attempts_other": "{{count}}回の試行"
+  }
+}

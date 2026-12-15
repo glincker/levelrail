@@ -21,6 +21,7 @@ import { usePlatformStatus } from '../../components/platform/usePlatformStatus'
 import { AccessPanel } from '../../components/domains/AccessPanel'
 import { AccessSuggestionBanner } from '../../components/domains/AccessSuggestionBanner'
 import { accessSetupQueryOptions } from '../../queries/accessSetup'
+import { DomainAttachButton } from '../../components/domainAttach/DomainAttachActions'
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { proxyCertStatus } from '../../lib/certStatus'
@@ -36,13 +37,28 @@ const AddDomainsDialog = lazy(() =>
 )
 const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
 import { CopyListView } from '../../components/CopyListView'
+import { DomainTools } from '../../components/domainMove/DomainTools'
 import { PageTemplate } from '../../components/shell/PageTemplate'
+import { LazySourceFilterBar } from '../../components/cloudflareSource/lazy'
+import {
+  usePendingRefetch,
+  useSourceFilter,
+} from '../../hooks/useCloudflareSource'
+import {
+  cloudflareMetaOf,
+  isSourceFilter,
+  type SourceFilter,
+} from '../../lib/cloudflareSource'
 
 // The loader primes every query the page uses, so nothing fetches in a
 // component body. Old /domains#dashboard-url links land on the new page.
 export const Route = createFileRoute('/domains/')({
-  validateSearch: (search: Record<string, unknown>): { q?: string } =>
-    typeof search.q === 'string' && search.q !== '' ? { q: search.q } : {},
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { q?: string; source?: SourceFilter } => ({
+    ...(typeof search.q === 'string' && search.q !== '' ? { q: search.q } : {}),
+    ...(isSourceFilter(search.source) ? { source: search.source } : {}),
+  }),
   beforeLoad: ({ location }) => {
     if (location.hash === DASHBOARD_URL_ANCHOR) {
       redirect({
@@ -68,7 +84,24 @@ export const Route = createFileRoute('/domains/')({
 
 function DomainsPage() {
   const { t } = useTranslation('domains')
-  const { data: domains } = useSuspenseQuery(domainsQueryOptions())
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const { connected, source, setSource } = useSourceFilter(
+    search.source,
+    (next) => {
+      void navigate({
+        search: (prev) => ({
+          ...prev,
+          source: next === 'all' ? undefined : next,
+        }),
+        replace: true,
+      })
+    },
+  )
+  const { data: domains, refetch } = useSuspenseQuery(
+    domainsQueryOptions(source),
+  )
+  const pending = usePendingRefetch(cloudflareMetaOf(domains), refetch)
   const { data: certificates } = useSuspenseQuery(certificatesQueryOptions())
   const { data: apps } = useSuspenseQuery(appListQueryOptions())
   const [addOpen, setAddOpen] = useState(false)
@@ -80,10 +113,12 @@ function DomainsPage() {
     hintOpen,
     closeHint,
   } = useListKeyboard<HTMLDivElement>()
-  const query = Route.useSearch().q ?? ''
-  const navigate = Route.useNavigate()
+  const query = search.q ?? ''
   const setQuery = (next: string) => {
-    void navigate({ search: next ? { q: next } : {}, replace: true })
+    void navigate({
+      search: (prev) => ({ ...prev, q: next || undefined }),
+      replace: true,
+    })
   }
 
   const { data: proxy } = useProxyIntegration()
@@ -140,6 +175,7 @@ function DomainsPage() {
                   {t('banner.noAppsAction')}
                 </Button>
               ) : null}
+              <DomainAttachButton />
               <HelpLink
                 path="/domains-and-ingress"
                 label={t('page.helpLabel')}
@@ -152,6 +188,12 @@ function DomainsPage() {
         />
       }
     >
+      <LazySourceFilterBar
+        connected={connected}
+        source={source}
+        onChange={setSource}
+        pending={pending}
+      />
       <AccessSuggestionBanner />
       <AccessPanel
         onAdd={() => {
@@ -192,6 +234,7 @@ function DomainsPage() {
               toolbar={
                 <>
                   <CopyListView resource="domains" partial={query !== ''} />
+                  <DomainTools domains={domains} apps={appChoices} />
                   <Suspense fallback={null}>
                     <SavedViewsMenu
                       list="domains"

@@ -43,6 +43,7 @@ const crashloopLogLookback = 15 * time.Minute
 // Engine evaluates enabled rules each tick and notifies only on firing or resolved transitions, never on repeats.
 type Engine struct {
 	routing *alertRouting
+	actions *ruleActions
 
 	cpuPolicy  func() CPUAlertPolicy
 	logHazards func(context.Context) ([]string, bool)
@@ -123,6 +124,8 @@ type Engine struct {
 	backupCopyDefault time.Duration
 	backupSize        BackupSizeSource
 	backupSizePolicy  func(context.Context) BackupSizePolicy
+	costAnomaly       CostAnomalySource
+	anomalyTracker    *budgetTracker
 	unprotected       UnprotectedBackupSource
 	unprotectedPolicy func(context.Context) UnprotectedBackupPolicy
 	durations         DurationSource
@@ -131,6 +134,7 @@ type Engine struct {
 	registryRefresh RegistryRefreshSource
 	dnsCredentials  DNSCredentialSource
 	secretRefs      SecretRefSource
+	secretExpiry    SecretExpirySource
 	certWrites      CertWriteSource
 
 	restoreDrills        RestoreDrillSource
@@ -265,6 +269,9 @@ func (e *Engine) SetDNSCredentials(src DNSCredentialSource) { e.dnsCredentials =
 // SetSecretRefs enables kind=secret_ref_failing rules.
 func (e *Engine) SetSecretRefs(src SecretRefSource) { e.secretRefs = src }
 
+// SetSecretExpiry enables kind=secret_expiring rules.
+func (e *Engine) SetSecretExpiry(src SecretExpirySource) { e.secretExpiry = src }
+
 // SetCertWrites enables kind=cert_write_failing rules.
 func (e *Engine) SetCertWrites(src CertWriteSource) { e.certWrites = src }
 
@@ -358,6 +365,12 @@ func (e *Engine) SetDatabaseHealth(src DatabaseHealthSource) { e.databaseHealth 
 func (e *Engine) SetBudgets(src BudgetSource) {
 	e.budgets = src
 	e.budgetTracker = newBudgetTracker()
+}
+
+// SetCostAnomaly enables kind=cost_anomaly rules; the source reads its thresholds live.
+func (e *Engine) SetCostAnomaly(src CostAnomalySource) {
+	e.costAnomaly = src
+	e.anomalyTracker = newBudgetTracker()
 }
 
 // SetNodeCertThresholds sets the default warning window and critical
@@ -850,6 +863,15 @@ func (e *Engine) Tick(ctx context.Context) error {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
 			}
+		case KindSecretExpiring:
+			if e.secretExpiry == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = EvaluateSecretExpiring(ctx, e.secretExpiry, r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
 		case KindDatabaseCrashLoop, KindDatabaseDiskGrowth, KindDatabaseConnectionsSaturated, KindDatabaseBackupMissing, KindDatabaseCacheHitLow, KindDatabaseLongQueries:
 			if e.databaseAlerts == nil || e.databaseAlertsPolicy == nil {
 				continue
@@ -927,6 +949,15 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 			next, backupMissingNoticeText = EvaluateUPSOnBattery(e.upsPower, r, now)
+		case KindCostAnomaly:
+			if e.costAnomaly == nil {
+				continue
+			}
+			next, backupMissingNoticeText, budgetKeys, err = EvaluateCostAnomaly(ctx, e.costAnomaly, r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
 		case KindBudgetThreshold:
 			if e.budgets == nil {
 				continue
@@ -988,7 +1019,12 @@ func (e *Engine) Tick(ctx context.Context) error {
 				e.watchTracker.forget(r.ID)
 				e.watchTracker.record(r.ID, watchIDs)
 			}
+			if r.Kind == KindCostAnomaly {
+				e.anomalyTracker.forget(r.ID)
+				e.anomalyTracker.record(r.ID, budgetKeys)
+			}
 			e.dispatch(ctx, next, false, certNotices, patchNotices, diskSpaceNotices, resourceUsageNotices, domainHealthNotices, nodeNotices, taskFailureNotice, backupMissingNoticeText, sloNotice, versionSkewNotice)
+			e.runRuleAction(ctx, next)
 			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource {
 				MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger)
 			}
@@ -1013,6 +1049,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 			if r.Kind == KindQueryWatch {
 				e.watchTracker.forget(r.ID)
 			}
+			if r.Kind == KindCostAnomaly {
+				e.anomalyTracker.forget(r.ID)
+			}
 			e.dispatch(ctx, next, true, nil, nil, nil, nil, nil, nil, "", "", "", "")
 		case stillFiring:
 			if e.escalationDue(ctx, next, now) {
@@ -1025,6 +1064,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 				e.dispatch(ctx, next, false, certNotices, nil, nil, nil, nil, nil, "", "", "", "")
 			}
 			if r.Kind == KindQueryWatch && e.watchTracker.record(r.ID, watchIDs) {
+				e.dispatch(ctx, next, false, nil, nil, nil, nil, nil, nil, "", backupMissingNoticeText, "", "")
+			}
+			if r.Kind == KindCostAnomaly && e.anomalyTracker.record(r.ID, budgetKeys) {
 				e.dispatch(ctx, next, false, nil, nil, nil, nil, nil, nil, "", backupMissingNoticeText, "", "")
 			}
 			if r.Kind == KindBudgetThreshold && e.budgetTracker.record(r.ID, budgetKeys) {
@@ -1110,7 +1152,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 	if (r.Kind == KindDomainHealth || r.Kind == KindDomainNotResolving || r.Kind == KindDomainTrafficDrop) && !resolved {
 		ev.DomainHealthNotices = domainHealthNotices
 	}
-	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindCertWriteFailing || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || IsDefaultRule(r)) && !resolved {
+	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || IsDefaultRule(r)) && !resolved {
 		ev.BackupMissingNotice = backupMissingNotice
 	}
 	if r.Kind == KindVersionSkew && !resolved {

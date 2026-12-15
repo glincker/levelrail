@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { toast } from '@/components/ui/toast'
+import { QuotaHeadroomNote } from './QuotaHeadroomNote'
 import { ApiError } from '../../lib/apiError'
 import {
   quotaQueryOptions,
@@ -108,6 +109,7 @@ function UsageRow({ q, k }: { q: QuotaResource; k: QuotaResourceKey }) {
           ) : warn ? (
             <Badge variant="muted">{t('quota.nearLimit')}</Badge>
           ) : null}
+          <QuotaHeadroomNote q={q} k={k} />
         </span>
       </div>
       {limit > 0 && <Progress value={pct} aria-label={label} />}
@@ -219,9 +221,43 @@ export function QuotaCard({
   scopeId: string
 }) {
   const { t } = useTranslation('teams')
-  const { data: q } = useQuery(quotaQueryOptions(scope, scopeId))
-  if (q === undefined) {
-    return null
+  const {
+    data: q,
+    isError,
+    isPending,
+    refetch,
+  } = useQuery(quotaQueryOptions(scope, scopeId))
+  const { t: th } = useTranslation('quotaHeadroom')
+  if (isError) {
+    return (
+      <Card>
+        <CardContent className="flex items-center gap-3 py-4 text-sm text-muted-foreground">
+          <span role="alert">{th('error')}</span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void refetch()
+            }}
+          >
+            {th('retry')}
+          </Button>
+        </CardContent>
+      </Card>
+    )
+  }
+  if (isPending || q === undefined) {
+    if (scopeId === '') return null
+    return (
+      <Card>
+        <CardContent
+          role="status"
+          className="py-4 text-sm text-muted-foreground"
+        >
+          {th('loading')}
+        </CardContent>
+      </Card>
+    )
   }
   return (
     <Card>

@@ -20,7 +20,7 @@ func init() {
 	key := f("googlecloud.service_account_json", "service_account_json", TypeText, true, when("googlecloud"), "key-file", "service account JSON key, write only (the CLI reads it from a file)")
 	key.Secret, key.FlagFile = true, true
 
-	Register(Resource{Name: DNSProvider, Docs: Docs{File: "dns-provider-fields.md", Title: "DNS provider fields", Description: "Every credential field of the Cloudflare, Route53 and Google Cloud DNS providers with its type, requirement, visibility rule and CLI flag."}, Fields: []Field{
+	Register(Resource{Name: DNSProvider, Docs: Docs{File: "dns-provider-fields.md", Title: "DNS provider fields", Description: "Every credential field of the Cloudflare, Route53 and Google Cloud DNS providers with its type, requirement, visibility rule and CLI flag, plus setup help for every supported DNS provider."}, Providers: DNSProviderHelp, Fields: []Field{
 		provider,
 		f("cloudflare.token", "token", TypeSecret, true, when("cloudflare"), "cf-api-token", "Cloudflare API token with Zone:DNS:Edit scope, write only"),
 		ph(f("route53.access_key_id", "access_key_id", TypeSecret, true, when("route53"), "aws-access-key-id", "AWS IAM access key ID, write only"), "AKIA..."),

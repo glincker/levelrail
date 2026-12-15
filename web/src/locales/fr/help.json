@@ -48,5 +48,28 @@
     "description": "Chaque guide fourni avec ce plan de contrôle, consultable et lisible sans connexion Internet. Choisissez une tâche ci-dessous ou recherchez ci-dessus.",
     "more_one": "{{count}} guide de plus",
     "more_other": "{{count}} guides de plus"
+  },
+  "callout": {
+    "note": "Remarque",
+    "tip": "Astuce",
+    "warning": "Attention",
+    "info": "Info"
+  },
+  "pager": {
+    "label": "Navigation de la page",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "feedback": {
+    "question": "Cette page vous a-t-elle aidé ?",
+    "yes": "Oui",
+    "no": "Non",
+    "thanks": "Merci pour votre retour.",
+    "editOnGitHub": "Modifier sur GitHub"
+  },
+  "search": {
+    "placeholder": "Rechercher dans la documentation...",
+    "label": "Rechercher dans la documentation",
+    "empty": "Aucun résultat pour « {{query}} ». Essayez moins de mots ou d'autres mots, ou parcourez toutes les pages dans la barre latérale."
   }
 }

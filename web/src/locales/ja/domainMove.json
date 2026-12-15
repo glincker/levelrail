@@ -1,0 +1,21 @@
+{
+  "export": "CSVを書き出す",
+  "exporting": "書き出し中...",
+  "move": "ドメインを移動",
+  "title": "ドメインを移動",
+  "description": "まず変更内容を確認し、確定すると別のアプリに切り替わります。",
+  "domain": "ドメイン",
+  "pickDomain": "ドメインを選択",
+  "target": "移動先のアプリ",
+  "pickTarget": "アプリを選択",
+  "check": "確認",
+  "checking": "確認中...",
+  "needAbility": "ドメインの移動には write:sensitive 権限が必要です。",
+  "planFallback": "{{domain}} のトラフィックを {{from}} から {{to}} に移します。",
+  "done": "{{domain}} は新しいアプリを指すようになりました。",
+  "confirmTitle": "{{domain}} を {{to}} に移動しますか?",
+  "confirmConsequence": "このドメインのトラフィックは直ちに {{from}} に届かなくなります。",
+  "apply": "移動を実行",
+  "confirmApply": "移動を確定",
+  "close": "閉じる"
+}

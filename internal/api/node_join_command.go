@@ -5,7 +5,9 @@ import (
 	"github.com/glincker/levelrail/internal/cloudmeta"
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/placement"
+	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/version"
 	"net"
 	"strconv"
 	"strings"
@@ -95,6 +97,8 @@ type joinCommands struct {
 	// MacOS is only set while the macos-agent feature is on, so a UI never
 	// shows an install command for an agent that is not shipped yet.
 	MacOS string `json:"macos,omitempty"`
+	// CloudInit is a cloud-init user-data for a blank machine: installs Docker and enrolls the agent. Set only with a node name.
+	CloudInit string `json:"cloud_init,omitempty"`
 }
 
 // macOSEnv is the join env the macOS agent needs: the same inputs as the
@@ -164,6 +168,15 @@ func (rt *Router) buildJoinCommands(ctx context.Context, addr, token, caFingerpr
 		Docker: strings.Join(docker, " "),
 		Podman: strings.Join(podman, " "),
 		Binary: "sudo " + strings.Join(env, " ") + " " + agent,
+	}
+	if nodeName != "" && caFingerprint != "" {
+		if ci, err := provision.RenderCloudInit(provision.CloudInitParams{
+			ControlPlaneAddr: addr, JoinToken: token, CAFingerprint: caFingerprint, NodeName: nodeName,
+			AgentName: agent, DisplayName: rt.brand.Name, AgentVersion: version.Version, MeshEnabled: mesh,
+			RegistryMirrorPrefix: rt.registryMirrorPrefix(ctx), MirrorFallbacks: rt.registryMirrorFallbacks(ctx),
+		}); err == nil {
+			out.CloudInit = ci
+		}
 	}
 	if experimental.Enabled(experimental.MacOSAgent) {
 		// No sudo and no container-only env: the macOS agent runs as the user.

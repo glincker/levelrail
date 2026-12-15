@@ -16,7 +16,8 @@ func newTestHostinger(t *testing.T) (*Hostinger, *hostingerfake.Server) {
 	f := hostingerfake.New()
 	t.Cleanup(f.Close)
 	h := NewHostinger(f.URL, f.Token, WithHostingerPoll(time.Millisecond, 50*time.Millisecond))
-	h.sleep = func(context.Context, time.Duration) error { return nil }
+	// A real tick keeps the bounded-wait case independent of how fast the fake answers.
+	h.sleep = func(context.Context, time.Duration) error { time.Sleep(time.Millisecond); return nil }
 	return h, f
 }
 

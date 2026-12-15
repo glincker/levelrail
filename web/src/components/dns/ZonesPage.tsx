@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -10,6 +10,13 @@ import { dnsZonesQueryOptions } from '../../queries/dns'
 import type { DnsZone } from '../../types/dns'
 import { DelegationWizard } from './DelegationWizard'
 import { VirtualRows } from './VirtualRows'
+import { LazyCloudflareBadge } from '../cloudflareSource/lazy'
+import { ConnectNudge } from '../cloudflareSource/ConnectNudge'
+import { LazySourceFilterBar } from '../cloudflareSource/lazy'
+import {
+  usePendingRefetch,
+  useSourceFilter,
+} from '../../hooks/useCloudflareSource'
 
 const GRID =
   'grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,3fr)] items-center gap-3 px-4'
@@ -20,13 +27,16 @@ function ZoneRow({ zone }: { zone: DnsZone }) {
     <div
       className={`${GRID} h-12 border-b border-border text-sm last:border-b-0`}
     >
-      <Link
-        to="/dns/$zone"
-        params={{ zone: zone.name }}
-        className="truncate font-mono font-medium text-foreground hover:underline"
-      >
-        {zone.name}
-      </Link>
+      <span className="flex min-w-0 flex-wrap items-center gap-2">
+        <Link
+          to="/dns/$zone"
+          params={{ zone: zone.name }}
+          className="truncate font-mono font-medium text-foreground hover:underline"
+        >
+          {zone.name}
+        </Link>
+        <LazyCloudflareBadge row={zone} withHubLink />
+      </span>
       <span className="flex gap-1">
         <Badge variant={zone.status === 'active' ? 'success' : 'muted'}>
           {zone.status ?? t('zones.unknown')}
@@ -48,7 +58,20 @@ function ZoneRow({ zone }: { zone: DnsZone }) {
 /** ZonesPage lists every zone the connected provider can see, with the onboarding wizard. */
 export function ZonesPage() {
   const { t } = useTranslation('dns')
-  const { data } = useSuspenseQuery(dnsZonesQueryOptions())
+  const urlSource = useSearch({ from: '/dns/' }).source
+  const navigate = useNavigate({ from: '/dns/' })
+  const {
+    connected: cfConnected,
+    source,
+    setSource,
+  } = useSourceFilter(urlSource, (next) => {
+    void navigate({
+      search: next === 'all' ? {} : { source: next },
+      replace: true,
+    })
+  })
+  const { data, refetch } = useSuspenseQuery(dnsZonesQueryOptions(source))
+  const pending = usePendingRefetch(data.meta?.cloudflare, refetch)
   const [wizard, setWizard] = useState(false)
   const connected = data.provider !== 'none'
 
@@ -83,6 +106,13 @@ export function ZonesPage() {
             </Button>
           )
         }
+      />
+      <ConnectNudge />
+      <LazySourceFilterBar
+        connected={cfConnected}
+        source={source}
+        onChange={setSource}
+        pending={pending}
       />
       {empty ? null : (
         <VirtualRows

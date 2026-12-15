@@ -95,7 +95,11 @@ func (c *Client) SetAdvisorFindingState(ctx context.Context, id, verb, duration 
 		body = map[string]string{"duration": duration}
 	}
 	var out AdvisorFinding
-	err := c.do(ctx, http.MethodPost, "/api/v1/resource-advisor/findings/"+PathEscape(id)+"/"+verb, body, &out)
+	path, err := actionPath("finding", verb, id)
+	if err != nil {
+		return out, err
+	}
+	err = c.do(ctx, http.MethodPost, path, body, &out)
 	return out, err
 }
 

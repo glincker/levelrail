@@ -45,6 +45,10 @@ func runSecrets(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runSecretsKeyEscrowCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "ages":
 		return runSecretsAges(prog, args[1:], stdout, stderr, lookupEnv)
+	case "expiring":
+		return runSecretsExpiring(prog, args[1:], stdout, stderr, lookupEnv)
+	case "share":
+		return runSecretsShare(prog, args[1:], stdout, stderr, lookupEnv)
 	case "stale":
 		return runSecretsStale(prog, args[1:], stdout, stderr, lookupEnv)
 	case "scan":
@@ -66,7 +70,8 @@ func secretsUsage(prog string) string {
   %[1]s secrets rotate-master-key --new-key-file PATH [flags]
   %[1]s secrets binding-status [flags]
   %[1]s secrets rebind [flags]
-  %[1]s secrets ages <app> | stale [flags]
+  %[1]s secrets ages <app> | stale | expiring [--days N] [flags]
+  %[1]s secrets share create [--from-app APP --key KEY | --stdin] [--ttl 24h] | list | revoke ID [flags]
   %[1]s secrets scan [<app> | --path DIR] [flags]
   %[1]s secrets connection list|create|update|delete|test [flags]
   %[1]s secrets key-status | rotate-dek <app>|--all | key-policy [flags]

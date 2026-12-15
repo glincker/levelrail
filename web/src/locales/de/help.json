@@ -48,5 +48,28 @@
     "description": "Jede mit dieser Steuerungsebene mitgelieferte Anleitung, durchsuchbar und ohne Internetverbindung lesbar. Wählen Sie unten eine Aufgabe oder suchen Sie oben.",
     "more_one": "{{count}} weitere Anleitung",
     "more_other": "{{count}} weitere Anleitungen"
+  },
+  "callout": {
+    "note": "Hinweis",
+    "tip": "Tipp",
+    "warning": "Warnung",
+    "info": "Info"
+  },
+  "pager": {
+    "label": "Seitennavigation",
+    "previous": "Zurück",
+    "next": "Weiter"
+  },
+  "feedback": {
+    "question": "War das hilfreich?",
+    "yes": "Ja",
+    "no": "Nein",
+    "thanks": "Danke für die Rückmeldung.",
+    "editOnGitHub": "Auf GitHub bearbeiten"
+  },
+  "search": {
+    "placeholder": "Dokumentation durchsuchen...",
+    "label": "Dokumentation durchsuchen",
+    "empty": "Keine Treffer für „{{query}}“. Versuche weniger oder andere Wörter oder durchsuche alle Seiten in der Seitenleiste."
   }
 }

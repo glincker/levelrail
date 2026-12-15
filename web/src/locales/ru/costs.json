@@ -184,5 +184,10 @@
     "cost": "Cost",
     "empty": "No costs recorded for this month.",
     "error": "Could not load the monthly report."
+  },
+  "export": {
+    "label": "Экспорт",
+    "csv": "Экспорт в CSV",
+    "json": "Экспорт в JSON"
   }
 }

@@ -80,7 +80,7 @@ If this keeps happening on every deploy of a given app, turn on "Auto-rollback o
 </Step>
 <Step title="Still stuck?">
 
-[Deploying apps](/deploying-apps#deploy-and-watch-a-rollout) explains what a rollout does and how it fails, and `levelrail-cli apps diagnose <name>` runs the cause detection described under [Deploy preflight and failure diagnosis](#deploy-preflight-and-failure-diagnosis).
+[Deploy and roll back](/deploying-apps-deploy-and-roll-back#deploy-and-watch-a-rollout) explains what a rollout does and how it fails, and `levelrail-cli apps diagnose <name>` runs the cause detection described under [Deploy preflight and failure diagnosis](#deploy-preflight-and-failure-diagnosis).
 
 For anything that is not ready, `levelrail-cli diagnose <app|database|domain|node> <name>` (or `GET /api/v1/diagnose/{kind}/{name}`) says how long it has been that way, the ranked likely causes with their evidence, and the next actions. The app, database and domain pages show the same thing as a "Why is this not running?" panel, expanded once a resource has been not ready for longer than `APP_STUCK_THRESHOLD` (default `5m`).
 
@@ -120,7 +120,7 @@ The control plane snapshots its database before applying new migrations. Start t
 
 <Accordion title="A rollback target is missing" id="a-rollback-target-is-missing">
 
-Levelrail pins the previous N images specifically so garbage collection can't orphan a rollback target. If one is still missing, check `levelrail-cli apps deploys list <name>` for what's actually retained, then see [Deploying apps](/deploying-apps#roll-back).
+Levelrail pins the previous N images specifically so garbage collection can't orphan a rollback target. If one is still missing, check `levelrail-cli apps deploys list <name>` for what's actually retained, then see [Deploy and roll back](/deploying-apps-deploy-and-roll-back#roll-back).
 
 </Accordion>
 
@@ -396,7 +396,7 @@ Remove tokens, passwords, API keys and anything from `master.key` before you pos
 
 Open a [GitHub Discussion](https://github.com/glincker/levelrail/discussions) with your `app.yaml`, the relevant log output, and what you already tried. For anything that looks like a real bug, [file an issue](https://github.com/glincker/levelrail/issues) instead.
 
-## See also
+## Next steps
 
 - [Getting started](/getting-started) for initial setup and first deploy
 - [Deploying apps](/deploying-apps) for health checks and deploy strategies

@@ -573,6 +573,10 @@
         "title": "Deploy policies",
         "description": "Guardrails checked before every deploy: registries, probes, limits, mounts, labels."
       },
+      "deploy-freezes": {
+        "title": "Deploy freezes",
+        "description": "Block deploys during a release window or on a weekly schedule."
+      },
       "build-performance": {
         "title": "Build performance",
         "description": "Build timeout and how many builds run at once."
@@ -3276,6 +3280,9 @@
     "pruneDone": "Removed {{count}} records, freed {{size}}"
   },
   "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    },
     "empty": {
       "title": "No account connected",
       "description": {

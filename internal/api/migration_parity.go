@@ -131,6 +131,14 @@ func (rt *Router) migrationVerifyTarget(ctx context.Context) (migrateverify.Targ
 	if err != nil {
 		return migrateverify.Target{}, fmt.Errorf("list databases: %w", err)
 	}
+	names := make([]string, len(svcs))
+	for i := range svcs {
+		names[i] = svcs[i].Name
+	}
+	tasksByApp, err := rt.tasksForServices(ctx, names)
+	if err != nil {
+		return migrateverify.Target{}, fmt.Errorf("list jobs: %w", err)
+	}
 	var t migrateverify.Target
 	for i := range svcs {
 		s := &svcs[i]
@@ -146,11 +154,7 @@ func (rt *Router) migrationVerifyTarget(ctx context.Context) (migrateverify.Targ
 		for _, b := range s.BindMounts {
 			app.Volumes = append(app.Volumes, b.ContainerPath)
 		}
-		tasks, err := rt.scheduledTasks.ListScheduledTasksForService(ctx, s.Name)
-		if err != nil {
-			return migrateverify.Target{}, fmt.Errorf("list jobs of %q: %w", s.Name, err)
-		}
-		for _, task := range tasks {
+		for _, task := range tasksByApp[s.Name] {
 			app.Jobs = append(app.Jobs, migrateverify.Job{Name: task.Name, Schedule: task.Schedule, Enabled: task.Enabled})
 		}
 		t.Apps = append(t.Apps, app)

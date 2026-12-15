@@ -40,7 +40,7 @@ The second command prompts for the value, so the token never lands in your shell
 </Step>
 <Step title="Let the server pull your image">
 
-If the image is public, skip this. For a private `ghcr.io` package, give Levelrail pull credentials once. See [Registry credentials](/backups-and-storage#registry-credentials), and test them with `levelrail-cli registry-credentials test <id>` before the first deploy.
+If the image is public, skip this. For a private `ghcr.io` package, give Levelrail pull credentials once. See [Registry credentials](/storage-and-volumes#registry-credentials), and test them with `levelrail-cli registry-credentials test <id>` before the first deploy.
 
 </Step>
 <Step title="Add the workflow">

@@ -140,7 +140,7 @@ export function RecentBubbles({
                     onPointerUp={r.onPointerUp}
                     onPointerCancel={r.onPointerCancel}
                     className={cn(
-                      'palette-pill flex size-11 touch-none items-center justify-center rounded-full text-foreground outline-none select-none motion-safe:transition-[scale,opacity] hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring active:scale-95 group-data-[reordering=true]/bubbles:hover:scale-100 [&_svg]:size-6',
+                      'palette-pill flex size-11 touch-none items-center justify-center rounded-full text-foreground outline-none select-none motion-safe:transition-[scale,opacity] focus-visible:ring-2 focus-visible:ring-ring active:scale-95 [&_svg]:size-6',
                       'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:fill-mode-backwards',
                       lifted && 'scale-110 ring-2 ring-ring',
                       STAGGER[i] ?? 'delay-300',

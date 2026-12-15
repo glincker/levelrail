@@ -1,0 +1,9 @@
+{
+  "room": "还可再加 {{count}} 个",
+  "memory": "剩余 {{amount}} MB",
+  "cpu": "剩余 {{amount}} 核",
+  "none": "已无余量",
+  "loading": "正在加载配额",
+  "error": "无法加载配额",
+  "retry": "重试"
+}

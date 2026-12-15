@@ -19,6 +19,19 @@ describe('TemplateVerifiedBadge', () => {
     )
     expect(screen.getByText('Verified')).toBeTruthy()
   })
+
+  it('shows the pass date when given', async () => {
+    const i18n = createInstance()
+    await i18n
+      .use(initReactI18next)
+      .init({ lng: 'en', resources: { en: { templates } } })
+    render(
+      <I18nextProvider i18n={i18n}>
+        <TemplateVerifiedBadge date="2026-12-01" />
+      </I18nextProvider>,
+    )
+    expect(screen.getByText('Verified 2026-12-01')).toBeTruthy()
+  })
 })
 
 describe('filterTemplates verifiedOnly', () => {

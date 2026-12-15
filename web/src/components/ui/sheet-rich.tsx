@@ -1,0 +1,360 @@
+import * as React from 'react'
+import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
+import { useTranslation } from 'react-i18next'
+import {
+  Maximize2GlassIcon,
+  MaximizeGlassIcon,
+  MinimizeGlassIcon,
+  ShrinkGlassIcon,
+  XGlassIcon,
+} from '@thesvg/ui-react'
+
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import {
+  SHEET_BASE,
+  SHEET_SIDE,
+  SheetOverlay,
+  SheetPortal,
+} from '@/components/ui/sheet'
+import {
+  clampSheetWidth,
+  readSheetWidth,
+  registerChip,
+  SHEET_CHIP_PITCH,
+  SHEET_DEFAULT_W,
+  SHEET_KEY_STEP,
+  SHEET_KEY_STEP_LARGE,
+  SHEET_MAX_W,
+  SHEET_MIN_W,
+  SHEET_RUBBER_BAND,
+  SHEET_SWIPE_DISTANCE,
+  SHEET_SWIPE_VELOCITY,
+  SHEET_WIDE_W,
+  SheetStateContext,
+  useChipIndex,
+  writeSheetWidth,
+} from '@/components/ui/sheet-support'
+
+// Minimize, expand, resize, swipe and the control plate live here so the base Sheet stays small; sheet.tsx loads this file on first use.
+// Expanded goes edge to edge from sm up: no gap, no curve, no width cap.
+const SHEET_FULL =
+  'sm:inset-0 sm:h-dvh sm:w-full sm:max-w-none sm:rounded-none sm:ring-0'
+
+// A minimized sheet is the same popup shrunk to a chip, so its children stay mounted.
+const SHEET_CHIP =
+  'right-3 bottom-[calc(0.75rem+var(--sheet-chip-offset))] h-11 w-72 max-w-[calc(100%-1.5rem)] gap-0 overflow-hidden rounded-xl'
+
+type PillButtonProps = React.ComponentProps<typeof Button> & { label: string }
+
+function PillButton({ label, className, children, ...props }: PillButtonProps) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label={label}
+      title={label}
+      className={cn('size-7 rounded-full hover:bg-foreground/10', className)}
+      {...props}
+    >
+      {children}
+    </Button>
+  )
+}
+
+function RichSheetContent({
+  className,
+  children,
+  side = 'right',
+  showCloseButton = true,
+  sizeKey,
+  style,
+  ...props
+}: SheetPrimitive.Popup.Props & {
+  side?: 'top' | 'right' | 'bottom' | 'left'
+  showCloseButton?: boolean
+  // Keys the persisted width; defaults to the SheetTitle text.
+  sizeKey?: string
+}) {
+  const { t } = useTranslation('common')
+  const { minimized, setMinimized } = React.useContext(SheetStateContext)
+  const id = React.useId()
+  const popupRef = React.useRef<HTMLDivElement>(null)
+  const closeRef = React.useRef<HTMLButtonElement>(null)
+  const restoreFocus = React.useRef(false)
+  const resize = React.useRef<{ x: number; w: number } | null>(null)
+  const swipe = React.useRef<{
+    y: number
+    lastY: number
+    lastT: number
+    v: number
+  } | null>(null)
+  const widthRef = React.useRef<number | null>(null)
+  const [width, setWidth] = React.useState<number | null>(null)
+  const [expanded, setExpanded] = React.useState(false)
+  const [storeKey, setStoreKey] = React.useState(sizeKey ?? '')
+  const [title, setTitle] = React.useState('')
+  const [dragY, setDragY] = React.useState<number | null>(null)
+  const chipIndex = useChipIndex(id)
+  const resizable = side === 'left' || side === 'right'
+
+  React.useLayoutEffect(() => {
+    if (!resizable) return
+    const key =
+      sizeKey ??
+      popupRef.current
+        ?.querySelector('[data-slot="sheet-title"]')
+        ?.textContent?.trim() ??
+      ''
+    setStoreKey(key)
+    const saved = key ? readSheetWidth(key) : null
+    if (saved !== null) {
+      const clamped = clampSheetWidth(saved, window.innerWidth)
+      widthRef.current = clamped
+      setWidth(clamped)
+    }
+  }, [resizable, sizeKey])
+
+  React.useEffect(() => {
+    if (!minimized) return undefined
+    return registerChip(id)
+  }, [minimized, id])
+
+  React.useEffect(() => {
+    if (!minimized && restoreFocus.current) {
+      restoreFocus.current = false
+      popupRef.current?.focus()
+    }
+  }, [minimized])
+
+  const minimize = () => {
+    setTitle(
+      popupRef.current
+        ?.querySelector('[data-slot="sheet-title"]')
+        ?.textContent?.trim() ?? '',
+    )
+    setMinimized(true)
+  }
+  const restore = () => {
+    restoreFocus.current = true
+    setMinimized(false)
+  }
+
+  const commitWidth = (next: number | null) => {
+    widthRef.current = next
+    setWidth(next)
+    if (storeKey) writeSheetWidth(storeKey, next)
+  }
+  const growsLeft = side === 'right'
+  const effective = expanded ? SHEET_WIDE_W : (width ?? SHEET_DEFAULT_W)
+
+  const onResizeDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = popupRef.current
+    if (!el) return
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    resize.current = { x: e.clientX, w: el.offsetWidth }
+  }
+  const onResizeMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = resize.current
+    if (!r) return
+    const dx = e.clientX - r.x
+    const next = clampSheetWidth(
+      r.w + (growsLeft ? -dx : dx),
+      window.innerWidth,
+    )
+    setExpanded(false)
+    widthRef.current = next
+    setWidth(next)
+  }
+  const onResizeUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!resize.current) return
+    resize.current = null
+    e.currentTarget.releasePointerCapture(e.pointerId)
+    if (storeKey && widthRef.current !== null)
+      writeSheetWidth(storeKey, widthRef.current)
+  }
+  const onResizeKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    const step = e.shiftKey ? SHEET_KEY_STEP_LARGE : SHEET_KEY_STEP
+    const wider = (e.key === 'ArrowLeft') === growsLeft
+    setExpanded(false)
+    commitWidth(
+      clampSheetWidth(effective + (wider ? step : -step), window.innerWidth),
+    )
+  }
+  const resetWidth = () => {
+    setExpanded(false)
+    commitWidth(null)
+  }
+
+  const onSwipeDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId)
+    swipe.current = { y: e.clientY, lastY: e.clientY, lastT: e.timeStamp, v: 0 }
+    setDragY(0)
+  }
+  const onSwipeMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = swipe.current
+    if (!s) return
+    const dy = e.clientY - s.y
+    const dt = Math.max(1, e.timeStamp - s.lastT)
+    s.v = (e.clientY - s.lastY) / dt
+    s.lastY = e.clientY
+    s.lastT = e.timeStamp
+    setDragY(dy >= 0 ? dy : dy * SHEET_RUBBER_BAND)
+  }
+  const onSwipeUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = swipe.current
+    if (!s) return
+    swipe.current = null
+    e.currentTarget.releasePointerCapture(e.pointerId)
+    const dy = e.clientY - s.y
+    if (dy > SHEET_SWIPE_DISTANCE || (dy > 0 && s.v > SHEET_SWIPE_VELOCITY)) {
+      closeRef.current?.click()
+    }
+    setDragY(null)
+  }
+
+  const vars: Record<string, string> = {}
+  if (resizable && (expanded || width !== null))
+    vars['--glinr-sheet-w'] =
+      `${clampSheetWidth(effective, typeof window === 'undefined' ? SHEET_MAX_W : window.innerWidth)}px`
+  if (minimized)
+    vars['--sheet-chip-offset'] =
+      `${Math.max(0, chipIndex) * SHEET_CHIP_PITCH}px`
+  if (dragY !== null) vars['--sheet-drag'] = `${dragY}px`
+  const popupStyle = {
+    ...(typeof style === 'object' ? style : {}),
+    ...vars,
+  }
+
+  return (
+    <SheetPortal>
+      <SheetOverlay
+        className={cn(minimized && 'pointer-events-none opacity-0!')}
+      />
+      <SheetPrimitive.Popup
+        ref={popupRef}
+        data-slot="sheet-content"
+        data-side={side}
+        data-minimized={minimized ? '' : undefined}
+        data-expanded={expanded ? '' : undefined}
+        data-dragging={dragY !== null ? '' : undefined}
+        className={
+          minimized
+            ? cn(SHEET_BASE, SHEET_CHIP)
+            : cn(
+                SHEET_BASE,
+                SHEET_SIDE[side],
+                className,
+                expanded && SHEET_FULL,
+              )
+        }
+        style={popupStyle}
+        {...props}
+      >
+        <div className={minimized ? 'hidden' : 'contents'}>{children}</div>
+        {minimized && (
+          <div className="flex h-11 items-center gap-1 pr-1.5 pl-3">
+            <button
+              type="button"
+              onClick={restore}
+              className="min-w-0 flex-1 truncate rounded-md text-left text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring)"
+            >
+              {title}
+            </button>
+            <PillButton label={t('sheet.restore')} onClick={restore}>
+              <MaximizeGlassIcon size="1.2em" />
+            </PillButton>
+            <SheetPrimitive.Close
+              render={<PillButton label={t('sheet.close')} />}
+            >
+              <XGlassIcon size="1.2em" />
+            </SheetPrimitive.Close>
+          </div>
+        )}
+        {!minimized && resizable && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={t('sheet.resize')}
+            aria-valuemin={SHEET_MIN_W}
+            aria-valuemax={SHEET_MAX_W}
+            aria-valuenow={effective}
+            tabIndex={0}
+            title={t('sheet.resize')}
+            onPointerDown={onResizeDown}
+            onPointerMove={onResizeMove}
+            onPointerUp={onResizeUp}
+            onPointerCancel={onResizeUp}
+            onKeyDown={onResizeKey}
+            onDoubleClick={resetWidth}
+            className={cn(
+              'absolute inset-y-0 z-20 hidden w-2 cursor-col-resize touch-none outline-none hover:bg-foreground/8 focus-visible:bg-foreground/12 sm:block',
+              growsLeft ? 'left-0' : 'right-0',
+            )}
+          />
+        )}
+        {!minimized && showCloseButton && resizable && (
+          <div
+            aria-hidden
+            title={t('sheet.swipe')}
+            onPointerDown={onSwipeDown}
+            onPointerMove={onSwipeMove}
+            onPointerUp={onSwipeUp}
+            onPointerCancel={onSwipeUp}
+            className="absolute inset-x-0 top-0 z-20 flex h-6 touch-none items-start justify-center pt-2 sm:hidden"
+          >
+            <span className="h-1 w-9 rounded-full bg-foreground/20" />
+          </div>
+        )}
+        {!minimized && showCloseButton && (
+          <div
+            data-slot="sheet-controls"
+            className={cn(
+              'absolute top-0 right-0 z-30 flex items-center gap-0.5 rounded-tr-[inherit] rounded-bl-2xl bg-muted p-1.5 pr-2 pl-2 shadow-[-1px_1px_0_0_oklch(1_0_0/0.06)]',
+            )}
+          >
+            <PillButton label={t('sheet.minimize')} onClick={minimize}>
+              <MinimizeGlassIcon size="1.2em" />
+            </PillButton>
+            {resizable && (
+              <PillButton
+                label={expanded ? t('sheet.shrink') : t('sheet.expand')}
+                aria-pressed={expanded}
+                onClick={() => setExpanded((v) => !v)}
+                className="max-sm:hidden"
+              >
+                {expanded ? (
+                  <ShrinkGlassIcon size="1.2em" />
+                ) : (
+                  <Maximize2GlassIcon size="1.2em" />
+                )}
+              </PillButton>
+            )}
+            <SheetPrimitive.Close
+              data-slot="sheet-close"
+              ref={closeRef}
+              render={
+                <PillButton
+                  label={t('sheet.close')}
+                  className="pointer-fine:w-auto pointer-fine:gap-1.5 pointer-fine:px-1.5"
+                />
+              }
+            >
+              <XGlassIcon size="1.2em" />
+              <kbd className="hidden text-[0.625rem] leading-none font-medium text-muted-foreground pointer-fine:inline">
+                {t('sheet.esc')}
+              </kbd>
+            </SheetPrimitive.Close>
+          </div>
+        )}
+      </SheetPrimitive.Popup>
+    </SheetPortal>
+  )
+}
+
+export default RichSheetContent
+
+// ref: 757fff434931

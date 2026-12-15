@@ -86,6 +86,9 @@
     "deleted": "Conexão excluída"
   },
   "mappings": {
+    "team": "Equipes",
+    "teamAdd": "Adicionar equipe",
+    "teamNone": "Sem equipes",
     "title": "Mapeamentos de grupo para função",
     "description": "Quando alguém faz login, ou um grupo do diretório muda, o grupo correspondente de maior prioridade decide a função da pessoa. Os nomes de grupo são comparados sem diferenciar maiúsculas de minúsculas.",
     "group": "Nome do grupo",

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -162,7 +163,11 @@ func (rt *Router) buildImageEntries(ctx context.Context, inv docker.ImageInvento
 	if err := rt.applyAppImageKeep(ctx, apps, ret.requested); err != nil {
 		return nil, err
 	}
-	return imagelife.Build(records, apps, ret.KeepPerApp, time.Duration(ret.MinAgeHrs)*time.Hour, time.Now()), nil
+	entries := imagelife.Build(records, apps, ret.KeepPerApp, time.Duration(ret.MinAgeHrs)*time.Hour, time.Now())
+	if err := rt.protectImageTags(ctx, entries); err != nil {
+		return nil, err
+	}
+	return entries, nil
 }
 
 func (rt *Router) imageInventoryFor(w http.ResponseWriter, nodeID string) (docker.ImageInventory, bool) {
@@ -282,6 +287,25 @@ type imageGCResponse struct {
 	ReclaimMaxBytes int64          `json:"reclaim_max_bytes"`
 	ReclaimExact    bool           `json:"reclaim_exact"`
 	Retention       imageRetention `json:"retention"`
+	// Skipped lists images kept by a protected tag rule, with the reason.
+	Skipped []imageGCSkipped `json:"skipped"`
+}
+
+type imageGCSkipped struct {
+	ID     string   `json:"id"`
+	Tags   []string `json:"tags"`
+	Reason string   `json:"reason"`
+}
+
+// skippedByTagRule picks the images a protected tag rule kept out of the plan.
+func skippedByTagRule(entries []imagelife.Entry) []imageGCSkipped {
+	out := []imageGCSkipped{}
+	for _, e := range entries {
+		if strings.HasPrefix(e.ProtectReason, imagelife.TagProtectPrefix) {
+			out = append(out, imageGCSkipped{ID: e.ID, Tags: e.Tags, Reason: e.ProtectReason})
+		}
+	}
+	return out
 }
 
 // handleImageGC handles POST /api/v1/images/gc: removes images no app can
@@ -314,7 +338,7 @@ func (rt *Router) handleImageGC(w http.ResponseWriter, r *http.Request) {
 	}
 	plan := imagelife.PlanGC(entries)
 	plan.Remove = retentionSafeRemovals(plan.Remove)
-	resp := imageGCResponse{DryRun: req.DryRun, Candidates: plan.Remove, Removed: []string{}, Failed: []imageGCFailure{}, ReclaimMaxBytes: plan.ReclaimMaxBytes, ReclaimExact: plan.ReclaimExact, Retention: ret}
+	resp := imageGCResponse{DryRun: req.DryRun, Candidates: plan.Remove, Removed: []string{}, Failed: []imageGCFailure{}, ReclaimMaxBytes: plan.ReclaimMaxBytes, ReclaimExact: plan.ReclaimExact, Retention: ret, Skipped: skippedByTagRule(entries)}
 	if !req.DryRun {
 		var refs []string
 		for _, e := range plan.Remove {

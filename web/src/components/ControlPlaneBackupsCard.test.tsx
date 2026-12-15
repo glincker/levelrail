@@ -33,6 +33,11 @@ function renderCard() {
   )
 }
 
+// The status endpoint returns an object, every other read here is a list.
+const idleStatus = { retain: 7, schedule_off: false }
+const reply = (url: string, list: unknown): Response =>
+  json(url.endsWith('/status') ? idleStatus : list)
+
 describe('ControlPlaneBackupsCard', () => {
   const fetchMock = vi.fn()
 
@@ -45,7 +50,9 @@ describe('ControlPlaneBackupsCard', () => {
   })
 
   it('lists backups with a download link and the master key notice', async () => {
-    fetchMock.mockResolvedValue(json([backup]))
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(reply(url, [backup])),
+    )
     renderCard()
     expect(await screen.findByText(backup.name)).toBeTruthy()
     expect(screen.getByText('abcdef012345')).toBeTruthy()
@@ -70,7 +77,7 @@ describe('ControlPlaneBackupsCard', () => {
   })
 
   it('shows never verified, then verifies with POST and toasts the result', async () => {
-    fetchMock.mockImplementation((_url: string, init?: RequestInit) =>
+    fetchMock.mockImplementation((url: string, init?: RequestInit) =>
       Promise.resolve(
         init?.method === 'POST'
           ? json({
@@ -79,7 +86,7 @@ describe('ControlPlaneBackupsCard', () => {
               checks: [{ name: 'checksum', ok: true, detail: 'match' }],
               verified_at: '2026-09-24T00:00:00Z',
             })
-          : json([backup]),
+          : reply(url, [backup]),
       ),
     )
     renderCard()
@@ -105,7 +112,7 @@ describe('ControlPlaneBackupsCard', () => {
       verified_at: '2026-09-24T00:00:00Z',
       verified_ok: false,
     }
-    fetchMock.mockImplementation((_url: string, init?: RequestInit) =>
+    fetchMock.mockImplementation((url: string, init?: RequestInit) =>
       Promise.resolve(
         init?.method === 'POST'
           ? json({
@@ -114,7 +121,7 @@ describe('ControlPlaneBackupsCard', () => {
               checks: [{ name: 'checksum', ok: false, detail: 'mismatch' }],
               verified_at: '2026-09-24T00:00:00Z',
             })
-          : json([failed]),
+          : reply(url, [failed]),
       ),
     )
     renderCard()
@@ -150,7 +157,9 @@ describe('ControlPlaneBackupsCard', () => {
   })
 
   it('shows the empty state', async () => {
-    fetchMock.mockResolvedValue(json([]))
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(reply(url, [])),
+    )
     renderCard()
     expect(await screen.findByText(/no backups yet/i)).toBeTruthy()
   })
@@ -167,8 +176,10 @@ describe('ControlPlaneBackupsCard', () => {
   })
 
   it('creates a backup with POST and refreshes the list', async () => {
-    fetchMock.mockImplementation((_url: string, init?: RequestInit) =>
-      Promise.resolve(init?.method === 'POST' ? json(backup, 201) : json([])),
+    fetchMock.mockImplementation((url: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'POST' ? json(backup, 201) : reply(url, []),
+      ),
     )
     renderCard()
     await userEvent.click(
@@ -188,11 +199,11 @@ describe('ControlPlaneBackupsCard', () => {
   })
 
   it('deletes a backup after confirming', async () => {
-    fetchMock.mockImplementation((_url: string, init?: RequestInit) =>
+    fetchMock.mockImplementation((url: string, init?: RequestInit) =>
       Promise.resolve(
         init?.method === 'DELETE'
           ? new Response(null, { status: 204 })
-          : json([backup]),
+          : reply(url, [backup]),
       ),
     )
     renderCard()

@@ -23,7 +23,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { Button } from './ui/button'
 import { Alert, AlertDescription } from './ui/alert'
 import { PageSpinner } from './ui/page-spinner'
-import { DemoLoginEntry } from './demo/DemoLoginEntry'
 import { RegisterForm } from './RegisterForm'
 import { OAuthButtons } from './OAuthButtons'
 import { OAuthErrorBanner } from './OAuthErrorBanner'
@@ -49,6 +48,11 @@ const DEV_MODE_USERNAME = 'dev'
 const DEV_MODE_PASSWORD = 'dev'
 
 const RestorePreflight = lazy(() => import('./RestorePreflight'))
+const DemoLoginEntry = lazy(() =>
+  import('./demo/DemoLoginEntry').then((m) => ({
+    default: m.DemoLoginEntry,
+  })),
+)
 
 type LoginTab = 'sign-in' | 'register'
 
@@ -233,7 +237,9 @@ export function LoginScreen({
           <div className="space-y-3">{signInContent}</div>
         )}
         {isRegister ? <OAuthButtons /> : null}
-        <DemoLoginEntry />
+        <Suspense fallback={null}>
+          <DemoLoginEntry />
+        </Suspense>
       </div>
 
       {devMode.data?.enabled ? (

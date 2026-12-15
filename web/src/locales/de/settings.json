@@ -161,6 +161,10 @@
       "deploy-policies": {
         "title": "Deploy-Richtlinien"
       },
+      "deploy-freezes": {
+        "title": "Deploy-Sperren",
+        "description": "Deploys in einem Release-Fenster oder wöchentlich blockieren."
+      },
       "build-performance": {
         "title": "Build-Leistung",
         "description": "Build-Timeout und wie viele Builds gleichzeitig laufen."
@@ -1439,5 +1443,10 @@
     "stale": "Adresse fehlt",
     "revert": "Zurücksetzen",
     "reverted": "Vorherige Bindung wiederhergestellt"
+  },
+  "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    }
   }
 }

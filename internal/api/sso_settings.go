@@ -23,10 +23,44 @@ type ssoGroupMappingResource struct {
 	Group    string `json:"group"`
 	RoleID   string `json:"role_id"`
 	Priority int    `json:"priority"`
+	// TeamIDs are optional: clients that omit it map the role only.
+	TeamIDs []string `json:"team_ids,omitempty"`
 }
 
 type ssoGroupMappingsBody struct {
 	Mappings []ssoGroupMappingResource `json:"mappings"`
+}
+
+// ssoGroupMappingPut is one PUT row. A nil TeamIDs keeps the stored teams of that group, only [] clears them.
+type ssoGroupMappingPut struct {
+	Group    string    `json:"group"`
+	RoleID   string    `json:"role_id"`
+	Priority int       `json:"priority"`
+	TeamIDs  *[]string `json:"team_ids,omitempty"`
+}
+
+type ssoGroupMappingsPutBody struct {
+	Mappings []ssoGroupMappingPut `json:"mappings"`
+}
+
+// carryMappingTeams fills the teams of rows that omitted team_ids from the stored mapping of the same group.
+func carryMappingTeams(rows []ssoGroupMappingPut, stored []store.SSOGroupMapping) []store.SSOGroupMapping {
+	byGroup := make(map[string][]string, len(stored))
+	for _, m := range stored {
+		byGroup[strings.ToLower(strings.TrimSpace(m.Group))] = m.TeamIDs
+	}
+	out := make([]store.SSOGroupMapping, 0, len(rows))
+	for _, m := range rows {
+		g := strings.TrimSpace(m.Group)
+		m2 := store.SSOGroupMapping{Group: g, RoleID: m.RoleID, Priority: m.Priority}
+		if m.TeamIDs != nil {
+			m2.TeamIDs = *m.TeamIDs
+		} else {
+			m2.TeamIDs = byGroup[strings.ToLower(g)]
+		}
+		out = append(out, m2)
+	}
+	return out
 }
 
 type ssoSettingsResource struct {
@@ -56,7 +90,7 @@ func (rt *Router) handleListSSOGroupMappings(w http.ResponseWriter, r *http.Requ
 	}
 	out := ssoGroupMappingsBody{Mappings: make([]ssoGroupMappingResource, 0, len(ms))}
 	for _, m := range ms {
-		out.Mappings = append(out.Mappings, ssoGroupMappingResource(m))
+		out.Mappings = append(out.Mappings, ssoGroupMappingResource{Group: m.Group, RoleID: m.RoleID, Priority: m.Priority, TeamIDs: m.TeamIDs})
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -66,7 +100,7 @@ func (rt *Router) handlePutSSOGroupMappings(w http.ResponseWriter, r *http.Reque
 	if !rt.ssoReady(w) {
 		return
 	}
-	var body ssoGroupMappingsBody
+	var body ssoGroupMappingsPutBody
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
@@ -75,25 +109,32 @@ func (rt *Router) handlePutSSOGroupMappings(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, "at most 200 group mappings")
 		return
 	}
-	ms := make([]store.SSOGroupMapping, 0, len(body.Mappings))
 	for _, m := range body.Mappings {
 		g := strings.TrimSpace(m.Group)
 		if g == "" || len(g) > maxSSOGroupNameLen || m.RoleID == "" {
 			writeError(w, http.StatusBadRequest, "every mapping needs a group (at most 256 characters) and a role_id")
 			return
 		}
-		ms = append(ms, store.SSOGroupMapping{Group: g, RoleID: m.RoleID, Priority: m.Priority})
 	}
+	stored, err := rt.sso.ListSSOGroupMappings(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: list sso group mappings failed", err)
+		return
+	}
+	ms := carryMappingTeams(body.Mappings, stored)
 	for _, m := range ms {
 		if err := rt.ssoGrantableRole(r.Context(), m.RoleID); errors.Is(err, errSSORoleGrantsRoot) {
 			writeError(w, http.StatusBadRequest, "a group mapping cannot grant a role that holds root: grant root to a person directly")
 			return
 		}
 	}
-	err := rt.sso.ReplaceSSOGroupMappings(r.Context(), ms, time.Now())
+	err = rt.sso.ReplaceSSOGroupMappings(r.Context(), ms, time.Now())
 	switch {
 	case errors.Is(err, store.ErrSSOGroupDuplicate):
 		writeError(w, http.StatusBadRequest, "a group is mapped more than once")
+		return
+	case errors.Is(err, store.ErrOrganizationNotFound):
+		writeError(w, http.StatusBadRequest, "a team_id does not name a team")
 		return
 	case errors.Is(err, store.ErrRoleNotFound):
 		writeError(w, http.StatusBadRequest, "a role_id does not name a stored role")

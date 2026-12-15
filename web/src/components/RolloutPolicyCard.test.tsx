@@ -120,4 +120,70 @@ describe('RolloutPolicyCard', () => {
     rerender(ui('api'))
     await waitFor(() => expect(field()).toHaveValue('5'))
   })
+  function setup(policy: Record<string, string>) {
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'PUT'
+          ? json({})
+          : json({
+              app: 'web',
+              strategy: 'rolling',
+              replicas: 4,
+              policy,
+              progress: null,
+            }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RolloutPolicyCard appName="web" />
+      </QueryClientProvider>,
+    )
+    return fetchMock
+  }
+
+  it('saves the values of a picked preset', async () => {
+    const fetchMock = setup({ max_surge: '1' })
+    await userEvent.click(
+      await screen.findByRole('radio', { name: /presets.zeroDowntime.name/ }),
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: /rolloutPolicy.save/ }),
+    )
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find(([, i]) => i?.method === 'PUT')
+      expect(JSON.parse(put?.[1]?.body as string)).toMatchObject({
+        max_surge: '25%',
+        max_unavailable: '0',
+      })
+    })
+  })
+
+  it('switches to Custom when a number is edited', async () => {
+    setup({ max_surge: '25%', max_unavailable: '25%' })
+    const balanced = await screen.findByRole('radio', {
+      name: /presets.balanced.name/,
+    })
+    expect(balanced).toHaveAttribute('aria-checked', 'true')
+    const surge = document.getElementById('rollout-max_surge')!
+    await userEvent.clear(surge)
+    await userEvent.type(surge, '2')
+    expect(balanced).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getAllByText(/presets.custom/).length).toBeGreaterThan(0)
+  })
+
+  it('blocks save while a value is invalid', async () => {
+    setup({ max_surge: '25%', max_unavailable: '25%' })
+    const surge = await waitFor(() => {
+      const el = document.getElementById('rollout-max_surge')
+      if (!el) throw new Error('not rendered')
+      return el
+    })
+    await userEvent.clear(surge)
+    await userEvent.type(surge, 'abc')
+    expect(
+      screen.getByRole('button', { name: /rolloutPolicy.save/ }),
+    ).toBeDisabled()
+  })
 })

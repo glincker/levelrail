@@ -141,11 +141,26 @@ func printJanitorReport(out io.Writer, rep apiclient.JanitorReport) {
 		}
 	}
 	_ = tw.Flush()
+	candidates, removable := 0, 0
+	for _, st := range rep.Stages {
+		for _, it := range st.Items {
+			switch it.Action {
+			case "would_remove", "removed", "would_quarantine", "quarantined":
+				candidates++
+				removable++
+			case "kept":
+				candidates++
+			}
+		}
+	}
+	if candidates > 0 {
+		_, _ = fmt.Fprintf(out, "%d candidates, %d removable (reasons for kept items are in the NOTE column)\n", candidates, removable)
+	}
 	if rep.DryRun {
 		_, _ = fmt.Fprintln(out, "preview only, nothing was removed")
 		return
 	}
-	_, _ = fmt.Fprintf(out, "reclaimed %s\n", humanBytes(rep.ReclaimedBytes))
+	_, _ = fmt.Fprintf(out, "freed %s\n", humanBytes(rep.ReclaimedBytes))
 }
 
 func runJanitorPolicy(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

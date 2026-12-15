@@ -483,6 +483,23 @@ func (db *DB) AppendStackRevision(ctx context.Context, in NewStackRevision, now 
 	}, nil
 }
 
+// PruneStackRevisions deletes the oldest finished (failed or superseded)
+// revisions beyond keep, never the pinned one. It returns how many were removed.
+func (db *DB) PruneStackRevisions(ctx context.Context, stackID string, keep int) (int, error) {
+	if keep < 1 {
+		return 0, nil
+	}
+	res, err := db.ExecContext(ctx, `DELETE FROM stack_revisions WHERE stack_id = ? AND status IN (?, ?)
+		AND number <= (SELECT COALESCE(MAX(number), 0) FROM stack_revisions WHERE stack_id = ?) - ?
+		AND number != (SELECT pinned_revision FROM stacks WHERE id = ?)`,
+		stackID, StackRevFailed, StackRevSuperseded, stackID, keep, stackID)
+	if err != nil {
+		return 0, fmt.Errorf("store: prune stack revisions: %w", err)
+	}
+	n, _ := res.RowsAffected()
+	return int(n), nil
+}
+
 // SetStackRevisionStatus moves a revision to next if the lifecycle allows it,
 // stamping finished_at and result on a terminal status. Reaching applied or
 // partial supersedes every older applied or partial revision of the stack.

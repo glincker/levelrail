@@ -15,6 +15,8 @@ case " ${GOFLAGS:-} " in *" -trimpath "*) ;; *) export GOFLAGS="${GOFLAGS:+$GOFL
 exec 3>&2
 # shellcheck source=scripts/lib/slot.sh
 . scripts/lib/slot.sh
+# shellcheck source=scripts/lib/hooktime.sh
+. scripts/lib/hooktime.sh
 
 fail=0
 # Names the first failing step so the last output line says what to fix.
@@ -24,7 +26,7 @@ mark_fail() { fail=1; [ -n "$failed_step" ] || failed_step="$1"; }
 # Hook-only lint budget: a loaded laptop outran the CI value (.golangci.yml, 12m) twice on big changes.
 hook_lint_timeout="${LEVELRAIL_HOOK_LINT_TIMEOUT:-25m}"
 
-echo "pre-commit: gofmt"
+hook_step "gofmt"
 staged_go_files=$(git diff --cached --name-only --diff-filter=ACM -- '*.go')
 if [ -n "$staged_go_files" ]; then
 	# xargs, not a bare $(...) expansion inside gofmt -l: an empty
@@ -42,7 +44,7 @@ fi
 # the first commit already carries them. Nothing else is ever staged. A crash of
 # regen itself fails open; a real stale or failed generator blocks.
 # REGEN_PRECOMMIT=off skips it (pre-push and CI still check).
-echo "pre-commit: regenerate generated files"
+hook_step "regenerate generated files"
 if [ "${REGEN_PRECOMMIT:-on}" = off ]; then
 	echo "skipped by REGEN_PRECOMMIT=off, pre-push and CI still check generated files"
 else
@@ -64,7 +66,7 @@ else
 	rm -f "$regen_log"
 fi
 
-echo "pre-commit: migration version collisions"
+hook_step "migration version collisions"
 staged_migrations=$(git diff --cached --name-only --diff-filter=ACM -- 'internal/store/migrations/*.sql')
 if [ -n "$staged_migrations" ]; then
 	if ! scripts/check-migration-versions.sh; then
@@ -72,14 +74,14 @@ if [ -n "$staged_migrations" ]; then
 	fi
 fi
 
-echo "pre-commit: UI tells ratchet"
+hook_step "UI tells ratchet"
 if [ -n "$(git diff --cached --name-only --diff-filter=ACMR -- web/src)" ]; then
 	if ! LEVELRAIL_UI_TELLS_MODE=ratchet sh scripts/check-ui-tells.sh; then
 		mark_fail "UI tells"
 	fi
 fi
 
-echo "pre-commit: gitleaks (staged changes)"
+hook_step "gitleaks (staged changes)"
 if command -v gitleaks >/dev/null; then
 	if ! gitleaks protect --staged --redact --no-banner -c .gitleaks.toml; then
 		echo "possible secret staged, commit aborted. If it is a false positive, extend .gitleaks.toml."
@@ -94,11 +96,17 @@ fi
 # whole tree, so a commit pays for what it touched, not for the repo.
 go_pkg_dirs=$(git diff --cached --name-only --diff-filter=ACMR -- '*.go' ':!tools/*' ':!kit/*' ':!coreapi/*' ':!integrations/terraform-provider/*' | xargs -n1 dirname 2>/dev/null | sort -u | while read -r d; do [ -d "$d" ] && echo "./$d"; done)
 go_mod_staged=$(git diff --cached --name-only -- go.mod go.sum)
+# A clean merge commit brings in already-linted commits, so only edited merges pay for lint (LEVELRAIL_HOOK_MERGE_LINT=on forces it).
+if [ "${LEVELRAIL_HOOK_MERGE_LINT:-off}" != on ] && hook_is_merge_commit; then
+	echo "merge commit, lint and vet skipped"
+	go_pkg_dirs=""
+	go_mod_staged=""
+fi
 
 # golangci-lint (with tests) already compiles and vets the same packages, so
 # the standalone vet and build run only when lint does not: not installed, or
 # no staged package to lint (a go.mod-only change still gets a whole-tree vet).
-echo "pre-commit: go vet + golangci-lint (changed packages, lint on new issues only)"
+hook_step "go vet + golangci-lint (changed packages, lint on new issues only)"
 vet_log="$(mktemp)"
 vet_pid=""
 lint_runs=0
@@ -176,7 +184,7 @@ if [ -n "$vet_pid" ]; then
 fi
 rm -f "$vet_log"
 
-echo "pre-commit: kit (vet, lint, build, brand strings)"
+hook_step "kit (vet, lint, build, brand strings)"
 staged_kit_files=$(git diff --cached --name-only --diff-filter=ACM -- 'kit/')
 if [ -n "$staged_kit_files" ]; then
 	if ! go -C kit vet ./... 2>&1; then
@@ -199,7 +207,7 @@ if [ -n "$staged_kit_files" ]; then
 	fi
 fi
 
-echo "pre-commit: terraform-provider (vet, build, brand strings)"
+hook_step "terraform-provider (vet, build, brand strings)"
 staged_tf_files=$(git diff --cached --name-only --diff-filter=ACM -- 'integrations/terraform-provider/')
 if [ -n "$staged_tf_files" ]; then
 	if ! go -C integrations/terraform-provider vet ./... 2>&1; then
@@ -216,7 +224,7 @@ fi
 # This script itself is excluded from the sweep below: the search
 # pattern has to contain the literal em/en dash characters it's looking
 # for, which would otherwise flag itself.
-echo "pre-commit: em dash / en dash sweep"
+hook_step "em dash / en dash sweep"
 staged_files=$(git diff --cached --name-only --diff-filter=ACM | grep -v '^scripts/git-hooks/pre-commit$')
 # One grep over the whole staged list instead of a process per file.
 dash_hits="$(printf '%s\n' "$staged_files" | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done | xargs grep -l "—\|–" 2>/dev/null | tr '\n' ' ')"
@@ -231,7 +239,7 @@ fi
 # >>>>>>> markers into docs/api-reference.md (generated, so nobody's own
 # diff review caught it). Catch it for every staged file, not just that
 # one, before it lands again.
-echo "pre-commit: merge conflict markers"
+hook_step "merge conflict markers"
 marker_hits="$(printf '%s\n' "$staged_files" | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done | xargs grep -lE '^(<{7}|={7}|>{7})([^=<>]|$)' 2>/dev/null | tr '\n' ' ')"
 [ -n "$marker_hits" ] && marker_hits=" $marker_hits"
 if [ -n "$marker_hits" ]; then
@@ -239,7 +247,7 @@ if [ -n "$marker_hits" ]; then
 	mark_fail "merge conflict markers"
 fi
 
-echo "pre-commit: comment density (new Go/TS/TSX lines only, >8 consecutive)"
+hook_step "comment density (new Go/TS/TSX lines only, >8 consecutive)"
 staged_go_files_density=$(git diff --cached --name-only --diff-filter=ACM -- '*.go' 'web/*.ts' 'web/*.tsx')
 bloat_hits=""
 for f in $staged_go_files_density; do
@@ -261,7 +269,7 @@ if [ -n "$bloat_hits" ]; then
 	mark_fail "comment density"
 fi
 
-echo "pre-commit: go build (changed packages, only when golangci-lint is not run)"
+hook_step "go build (changed packages, only when golangci-lint is not run)"
 if [ -n "$go_pkg_dirs" ] && [ "$lint_runs" -eq 0 ]; then
 	# shellcheck disable=SC2086
 	if ! go build $go_pkg_dirs 2>&1; then
@@ -269,7 +277,7 @@ if [ -n "$go_pkg_dirs" ] && [ "$lint_runs" -eq 0 ]; then
 	fi
 fi
 
-echo "pre-commit: web (eslint, prettier; tsc -b runs in pre-push)"
+hook_step "web (eslint, prettier; tsc -b runs in pre-push)"
 staged_web_files=$(git diff --cached --name-only --diff-filter=ACM -- 'web/*.ts' 'web/*.tsx')
 if [ -n "$staged_web_files" ]; then
 	rel_web_files=$(echo "$staged_web_files" | sed 's#^web/##')
@@ -297,7 +305,7 @@ fi
 # a staged file. This script is excluded from the sweep, the same reason the
 # em/en dash sweep above excludes it: its own source contains the names it
 # searches for.
-echo "pre-commit: icon library sweep (UI icons are @thesvg/ui-react only, ADR 053)"
+hook_step "icon library sweep (UI icons are @thesvg/ui-react only, ADR 053)"
 # Lockfiles list transitive dependencies (e.g. @glinui/ui pulls lucide-react); the rule is about our own imports.
 staged_all_files=$(git diff --cached --name-only --diff-filter=ACM | grep -v -e '^scripts/git-hooks/pre-commit$' -e '^scripts/check-icon-rules\.sh$' -e '^adr/014-phosphor-icons\.md$' -e '^adr/053-thesvg-ui-icons\.md$' -e '^CHANGELOG\.md$' -e '^docs/changelog\.mdx$' -e 'package-lock\.json$')
 icon_lib_hits="$(printf '%s\n' "$staged_all_files" | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done | xargs grep -l -E "lucide-react|@phosphor-icons" 2>/dev/null | tr '\n' ' ')"
@@ -310,7 +318,7 @@ fi
 
 # Icon and logo rules: brand marks from @thesvg/react through BrandIcon, UI
 # icons from @thesvg/ui-react (scripts/check-icon-rules.sh, ADR 053).
-echo "pre-commit: icon and logo rules"
+hook_step "icon and logo rules"
 staged_web_src=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^web/src/.*\.(ts|tsx)$')
 if [ -n "$staged_web_src" ]; then
 	# shellcheck disable=SC2086
@@ -320,7 +328,7 @@ if [ -n "$staged_web_src" ]; then
 fi
 
 # No literal JSX text in new web files (scripts/check-i18n.sh, docs/i18n.md).
-echo "pre-commit: i18n gate"
+hook_step "i18n gate"
 if ! scripts/check-i18n.sh; then
 	mark_fail "i18n gate"
 fi
@@ -328,7 +336,7 @@ fi
 # The installer CI job runs this exact shellcheck command and fails on info-level
 # findings, which cost a full CI cycle to discover. Keep the file list in sync
 # with the install.sh job in .github/workflows/ci.yml.
-echo "pre-commit: shellcheck (installer scripts)"
+hook_step "shellcheck (installer scripts)"
 install_scripts="install.sh install-cli.sh scripts/test-install-sh.sh scripts/test-install-cli.sh"
 staged_install_scripts=""
 for f in $install_scripts; do
@@ -355,6 +363,7 @@ if git diff --cached --name-only -- README.md | grep -q . && ls docs/i18n/README
 	fi
 fi
 
+hook_time_report
 if [ "$fail" -ne 0 ]; then
 	echo ""
 	echo "pre-commit checks failed, commit aborted."

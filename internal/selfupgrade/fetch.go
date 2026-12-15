@@ -51,6 +51,9 @@ type Fetcher struct {
 	// FallbackURL is tried once when the primary BaseURL fails. A release
 	// from it is refused unless it carries a signature bundle.
 	FallbackURL string
+	// FallbackURLs are further mirrors tried in order after FallbackURL.
+	// Each release from them needs a signature bundle too.
+	FallbackURLs []string
 }
 
 // ErrFallbackUnsigned is returned when only the fallback source answered and it published no signature.
@@ -76,19 +79,30 @@ func WithProgress(ctx context.Context, fn func(Progress)) context.Context {
 // dir. The checksums file is required, the bundle is optional.
 func (f Fetcher) Fetch(ctx context.Context, tag, asset, dir string) (Fetched, error) {
 	out, err := f.fetchFrom(ctx, tag, asset, dir)
-	if err == nil || f.FallbackURL == "" || ctx.Err() != nil || !ValidTag(tag) {
+	if err == nil || ctx.Err() != nil || !ValidTag(tag) {
 		return out, err
 	}
-	fb := f
-	fb.BaseURL, fb.FallbackURL = f.FallbackURL, ""
-	alt, altErr := fb.fetchFrom(ctx, tag, asset, dir)
-	switch {
-	case altErr != nil:
-		return Fetched{}, fmt.Errorf("%w; fallback source also failed: %w", err, altErr)
-	case alt.BundlePath == "":
-		return Fetched{}, fmt.Errorf("%w; %w", err, ErrFallbackUnsigned)
+	var bases []string
+	for _, b := range append([]string{f.FallbackURL}, f.FallbackURLs...) {
+		if b != "" && b != f.BaseURL {
+			bases = append(bases, b)
+		}
 	}
-	return alt, nil
+	for _, base := range bases {
+		fb := f
+		fb.BaseURL, fb.FallbackURL, fb.FallbackURLs = base, "", nil
+		alt, altErr := fb.fetchFrom(ctx, tag, asset, dir)
+		switch {
+		case altErr != nil:
+			err = fmt.Errorf("%w; fallback source also failed: %w", err, altErr)
+		case alt.BundlePath == "":
+			// An unsigned mirror release is never accepted, the next mirror may still serve a signed one.
+			err = fmt.Errorf("%w; %w", err, ErrFallbackUnsigned)
+		default:
+			return alt, nil
+		}
+	}
+	return Fetched{}, err
 }
 
 func (f Fetcher) fetchFrom(ctx context.Context, tag, asset, dir string) (Fetched, error) {

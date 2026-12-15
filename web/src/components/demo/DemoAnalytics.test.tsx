@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   resetDemoAnalyticsForTest,
@@ -8,6 +8,9 @@ import { setDemoInfo, type DemoInfo } from '@/lib/demoStore'
 import { DemoAnalytics } from './DemoAnalytics'
 
 const demo: DemoInfo = { enabled: true, gtm: { id: 'GTM-ABC123' } }
+
+// The component loads the analytics module lazily, so negative checks wait one macrotask.
+const settle = () => new Promise((r) => setTimeout(r, 20))
 
 function gtmScripts(): number {
   return document.head.querySelectorAll('script[src*="googletagmanager"]')
@@ -22,44 +25,48 @@ describe('DemoAnalytics on the login route', () => {
     document.head.innerHTML = ''
   })
 
-  it('loads GTM and emits demo_landing_viewed when the demo is enabled', () => {
+  it('loads GTM and emits demo_landing_viewed when the demo is enabled', async () => {
     vi.stubGlobal('navigator', { doNotTrack: null })
     setDemoInfo(demo)
     render(<DemoAnalytics />)
-    expect(gtmScripts()).toBe(1)
+    await waitFor(() => expect(gtmScripts()).toBe(1))
     expect(
       window.dataLayer?.filter((e) => e.event === 'demo_landing_viewed'),
     ).toHaveLength(1)
   })
 
-  it('loads PostHog when configured', () => {
+  it('loads PostHog when configured', async () => {
     vi.stubGlobal('navigator', { doNotTrack: null })
     setDemoInfo({
       enabled: true,
       analytics: { provider: 'posthog', host: 'https://ph.test', token: 't' },
     })
     render(<DemoAnalytics />)
-    expect(
-      document.head.querySelector(
-        'script[src="https://ph.test/static/array.js"]',
-      ),
-    ).not.toBeNull()
+    await waitFor(() =>
+      expect(
+        document.head.querySelector(
+          'script[src="https://ph.test/static/array.js"]',
+        ),
+      ).not.toBeNull(),
+    )
   })
 
   it.each([
     ['Do Not Track', { doNotTrack: '1' }],
     ['Global Privacy Control', { globalPrivacyControl: true }],
-  ])('loads nothing with %s', (_n, nav) => {
+  ])('loads nothing with %s', async (_n, nav) => {
     vi.stubGlobal('navigator', nav)
     setDemoInfo(demo)
     render(<DemoAnalytics />)
+    await settle()
     expect(document.head.querySelector('script')).toBeNull()
   })
 
-  it('loads nothing on a real instance', () => {
+  it('loads nothing on a real instance', async () => {
     vi.stubGlobal('navigator', { doNotTrack: null })
     setDemoInfo({ enabled: false, gtm: { id: 'GTM-ABC123' } })
     render(<DemoAnalytics />)
+    await settle()
     expect(document.head.querySelector('script')).toBeNull()
   })
 

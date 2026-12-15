@@ -69,9 +69,12 @@ type ncHost struct {
 }
 
 type ncResponse struct {
-	Status string   `xml:"Status,attr"`
-	Errors []string `xml:"Errors>Error"`
-	Zones  []struct {
+	Status string `xml:"Status,attr"`
+	Errors []struct {
+		Number string `xml:"Number,attr"`
+		Text   string `xml:",chardata"`
+	} `xml:"Errors>Error"`
+	Zones []struct {
 		Name string `xml:"Name,attr"`
 	} `xml:"CommandResponse>DomainGetListResult>Domain"`
 	HostsResult struct {
@@ -116,13 +119,46 @@ func (n *Namecheap) call(ctx context.Context, command string, extra url.Values) 
 		return nil, fmt.Errorf("namecheap: %s: unreadable answer", command)
 	}
 	if !strings.EqualFold(out.Status, "OK") {
-		msg := strings.Join(out.Errors, "; ")
-		if msg == "" {
-			msg = "request failed"
+		ne := &NamecheapError{Command: command}
+		texts := make([]string, 0, len(out.Errors))
+		for _, e := range out.Errors {
+			ne.Codes = append(ne.Codes, strings.TrimSpace(e.Number))
+			texts = append(texts, e.Text)
 		}
-		return nil, fmt.Errorf("namecheap: %s: %s", command, msg)
+		ne.Message = strings.Join(texts, "; ")
+		if ne.Message == "" {
+			ne.Message = "request failed"
+		}
+		return nil, ne
 	}
 	return &out, nil
+}
+
+// ErrNotOnProviderDNS means the domain's name servers are not the provider's, so its host API cannot edit records.
+var ErrNotOnProviderDNS = errors.New("namecheap: the domain does not use Namecheap DNS, change its records where its nameservers point")
+
+// NamecheapError is a failed API answer with the numeric codes Namecheap reports.
+type NamecheapError struct {
+	Command string
+	Codes   []string
+	Message string
+}
+
+func (e *NamecheapError) Error() string { return "namecheap: " + e.Command + ": " + e.Message }
+
+// classify maps Namecheap error numbers to an outcome and one fix hint.
+func (e *NamecheapError) classify() classified {
+	for _, c := range e.Codes {
+		switch c {
+		case "1011150":
+			return classified{OutcomeIPBlocked, "Namecheap does not accept this server's address. Add the client IP in the credential to the API allowlist in your Namecheap account."}
+		case "1011102":
+			return classified{OutcomeInvalid, "Namecheap rejected the API key, or API access is not enabled. Enable API access and copy the key again."}
+		case "2019166", "2030166":
+			return classified{OutcomeError, "This domain does not use Namecheap DNS. Change its records where its name servers point."}
+		}
+	}
+	return classified{outcome: OutcomeError}
 }
 
 // ListZones implements Provider.
@@ -175,7 +211,7 @@ func (n *Namecheap) getHosts(ctx context.Context, zone Zone) ([]ncHost, error) {
 		return nil, err
 	}
 	if strings.EqualFold(r.HostsResult.OurDNS, "false") {
-		return nil, errors.New("namecheap: the domain does not use Namecheap DNS, change its records where its nameservers point")
+		return nil, ErrNotOnProviderDNS
 	}
 	if len(r.HostsResult.Hosts) == 0 {
 		return nil, errors.New("namecheap: refusing to change a domain whose current records could not be read or are empty")

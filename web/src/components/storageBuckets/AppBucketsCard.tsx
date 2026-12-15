@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   FolderGlassIcon,
@@ -36,7 +36,12 @@ import type { AppDetail } from '../../types/appDetail'
 import type { StorageBucket } from '../../types/storageBuckets'
 import { BucketBrowserDialog } from './BucketBrowserDialog'
 import { BucketStateBadge } from './BucketStateBadge'
-import { CreateBucketDialog } from './CreateBucketDialog'
+
+const CreateBucketDialog = lazy(() =>
+  import('./CreateBucketDialog').then((m) => ({
+    default: m.CreateBucketDialog,
+  })),
+)
 
 const BYTES_PER_MB = 1024 * 1024
 
@@ -230,13 +235,17 @@ export function AppBucketsCard({ app }: Readonly<{ app: AppDetail }>) {
           </div>
         ) : null}
       </CardContent>
-      <CreateBucketDialog
-        key={creating ? 'open' : 'closed'}
-        appName={app.name}
-        open={creating}
-        onOpenChange={setCreating}
-        onCreated={() => setNeedsRestart(true)}
-      />
+      {creating ? (
+        <Suspense fallback={null}>
+          <CreateBucketDialog
+            key="open"
+            appName={app.name}
+            open={creating}
+            onOpenChange={setCreating}
+            onCreated={() => setNeedsRestart(true)}
+          />
+        </Suspense>
+      ) : null}
       <BucketBrowserDialog
         bucket={browsing}
         onClose={() => setBrowsing(null)}

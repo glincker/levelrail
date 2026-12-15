@@ -584,7 +584,8 @@
       "platform": "Plataforma",
       "access": "Segurança",
       "ai": "IA",
-      "more": "Mais"
+      "more": "Mais",
+      "hubs": "Hubs"
     },
     "nav": {
       "update-center": "Central de atualizações",
@@ -635,11 +636,15 @@
       "resource-advisor": "Consultor de recursos",
       "usage": "Uso e custo",
       "resources": "Recursos",
+      "fleet": "Frota",
+      "oncall": "Plantão",
       "security": "Segurança",
       "console": "Console",
       "integrations": "Integrações",
       "integrations-aws-link": "Vincular conta AWS",
-      "service-map": "Mapa de serviços"
+      "service-map": "Mapa de serviços",
+      "hubs": "Todos os hubs",
+      "hubs-cloudflare": "Cloudflare"
     },
     "quickNav": {
       "label": "Navegação rápida (segure L)"
@@ -670,7 +675,9 @@
       "allNormal": "Tudo está funcionando",
       "issues_one": "{{count}} problema requer atenção",
       "issues_many": "{{count}} problemas requerem atenção",
-      "issues_other": "{{count}} problemas requerem atenção"
+      "issues_other": "{{count}} problemas requerem atenção",
+      "settings": "Configurações",
+      "customize": "Personalizar barra lateral"
     },
     "banner": {
       "dismiss": "Dispensar",
@@ -1807,5 +1814,39 @@
     "revoke": "Revogar",
     "linkLabel": "Link do feed de calendário",
     "shownOnce": "Copie agora, ele é exibido apenas uma vez. Qualquer pessoa com este link pode ler seu feed."
+  },
+  "sheet": {
+    "minimize": "Minimizar",
+    "restore": "Restaurar",
+    "expand": "Expandir",
+    "shrink": "Reduzir",
+    "close": "Fechar",
+    "esc": "Esc",
+    "resize": "Redimensionar o painel. Arraste ou use as setas. Clique duplo redefine.",
+    "swipe": "Arraste para baixo para fechar"
+  },
+  "hubs": {
+    "title": "Hubs",
+    "description": "Conecte um provedor uma vez e gerencie DNS, túneis, armazenamento e mais em um só lugar.",
+    "listLabel": "Hubs disponíveis",
+    "connected": "Conectado",
+    "notConnected": "Não conectado",
+    "comingSoon": "Em breve",
+    "error": "Status indisponível",
+    "summary": {
+      "cloudflare": "DNS, túneis, R2, Pages, Workers, certificados e Access."
+    },
+    "degraded": "Degradado",
+    "connect": "Conectar",
+    "features": "Recursos: {{count}}",
+    "checked": "Verificado {{when}}",
+    "counters": {
+      "zones": "Zonas: {{count}}",
+      "dnsRecords": "Registros DNS: {{count}}",
+      "tunnels": "Túneis: {{count}}",
+      "tunnelsHealthy": "Túneis: {{healthy}} de {{count}} saudáveis",
+      "drift": "Desvios abertos: {{count}}"
+    },
+    "loadError": "Não foi possível carregar o status dos hubs. Mostrando apenas a lista."
   }
 }

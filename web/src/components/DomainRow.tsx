@@ -53,6 +53,7 @@ import {
   tlsTone,
 } from '../lib/domainTls'
 import { ShareBar } from './kit/ShareBar'
+import { DetachHost } from './domainAttach/DomainAttachActions'
 import { RenewCertButton } from './domains/RenewCertButton'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { CertTruthBadge } from './CertTruthBadge'
@@ -87,6 +88,7 @@ import {
   StandaloneTargetCell,
 } from './domains/StandaloneRowParts'
 import { CopyAsCommand } from './CopyAsCommand'
+import { LazyCloudflareBadge } from './cloudflareSource/lazy'
 
 const FLAGS: {
   key: keyof Pick<
@@ -299,7 +301,7 @@ function ExpiryLine({
   )
 }
 
-type Lifecycle = 'park' | 'move' | 'delete'
+type Lifecycle = 'park' | 'move' | 'delete' | 'detach'
 
 function RowActions({
   domain,
@@ -315,6 +317,7 @@ function RowActions({
   onLifecycle: (kind: Lifecycle) => void
 }) {
   const { t } = useTranslation('domains')
+  const { t: tAttach } = useTranslation('domainAttach')
   const { copied, copy } = useCopyToClipboard()
   const { data: ingress } = useQuery(ingressSettingsQueryOptions())
   const setPrimary = useUpdateIngressSettings()
@@ -413,6 +416,14 @@ function RowActions({
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => {
+                onLifecycle('detach')
+              }}
+            >
+              <UnlinkGlassIcon size="1.4em" />
+              {tAttach('detachRow')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
                 onLifecycle('delete')
               }}
             >
@@ -456,7 +467,17 @@ export function DomainNameCell({
   return (
     <div className="min-w-0">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-        {isStandaloneDomain(domain) ? (
+        {domain.kind === 'cloudflare' ? (
+          <Link
+            to="/domains/$domain"
+            params={{ domain: domain.domain }}
+            search={{ app: '' }}
+            title={domain.domain}
+            className={NAME_LINK}
+          >
+            {domain.domain}
+          </Link>
+        ) : isStandaloneDomain(domain) ? (
           <Link
             to="/domains/$domain"
             params={{ domain: domain.domain }}
@@ -491,6 +512,7 @@ export function DomainNameCell({
         {domain.automatic ? (
           <Badge variant="outline">{t('page.row.automatic')}</Badge>
         ) : null}
+        <LazyCloudflareBadge row={domain} withHubLink />
         {domain.domain.startsWith('*.') ? (
           <Badge variant="outline" title={t('page.row.wildcardHint')}>
             {t('page.row.wildcard')}
@@ -703,6 +725,13 @@ export function DomainRowActions({ domain }: { domain: Domain }) {
           />
         </span>
       )}
+      {lifecycle === 'detach' ? (
+        <DetachHost
+          appId={domain.service_name}
+          hostname={domain.domain}
+          onClose={() => setLifecycle(null)}
+        />
+      ) : null}
       {lifecycle === 'park' ? (
         <ParkDomainDialog
           app={domain.service_name}

@@ -471,6 +471,10 @@ type DomainStore interface {
 // (DomainEditor.tsx): this page stays deliberately read-only, see
 // DomainRow.tsx's own doc comment for why.
 type domainResource struct {
+	// Source, ManagedBy and ZoneID tag where the row comes from; the last two are set only for a connected Cloudflare zone.
+	Source             string `json:"source"`
+	ManagedBy          string `json:"managed_by,omitempty"`
+	ZoneID             string `json:"zone_id,omitempty"`
 	Domain             string `json:"domain"`
 	ServiceName        string `json:"service_name"`
 	WAFEnabled         bool   `json:"waf_enabled"`
@@ -524,6 +528,10 @@ type domainResource struct {
 // each one queried once here rather than per domain, so this stays a
 // fixed number of queries regardless of how many domains exist.
 func (rt *Router) handleListDomains(w http.ResponseWriter, r *http.Request) {
+	source, ok := readSource(w, r)
+	if !ok {
+		return
+	}
 	domains, err := rt.domains.ListServiceDomains(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: list domains failed", err)
@@ -584,6 +592,7 @@ func (rt *Router) handleListDomains(w http.ResponseWriter, r *http.Request) {
 	out = append(out, rt.standaloneDomainRows(r, func(d string) domainResource {
 		return domainResource{WAFEnabled: wafEnabled[d], HasRedirect: hasRedirect[d], MaintenanceEnabled: inMaintenance[d], HasBasicAuth: hasBasicAuth[d], ACMEFailure: acmeFailureFor(d)}
 	})...)
+	out = rt.mergeCloudflareDomains(w, r, out, source)
 	out = pageQueryDefault(w, r, out, appListMaxLimit)
 	rt.annotateDomainTLS(r.Context(), out)
 	rt.annotateDomainReachability(r.Context(), out)

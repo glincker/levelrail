@@ -239,3 +239,16 @@ func TestMergePublishedAttachesContainer(t *testing.T) {
 		t.Fatalf("got %+v", got)
 	}
 }
+
+func TestOutboundCheckWarnsNeverFails(t *testing.T) {
+	f := Facts{OS: "linux", Arch: "amd64", Systemd: true, Outbound: []OutboundResult{{Target: "ghcr.io:443"}, {Target: "github.com:443", OK: true}}}
+	var got Check
+	for _, c := range Assess(f, Thresholds{}).Checks {
+		if c.ID == CheckOutbound {
+			got = c
+		}
+	}
+	if got.Status != StatusWarn || !strings.Contains(got.Detail, "ghcr.io:443") || strings.Contains(got.Detail, "github.com") {
+		t.Fatalf("unexpected check %+v", got)
+	}
+}

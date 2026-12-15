@@ -569,7 +569,8 @@
       "platform": "平台",
       "access": "安全",
       "ai": "AI",
-      "more": "更多"
+      "more": "更多",
+      "hubs": "服务中心"
     },
     "nav": {
       "update-center": "更新中心",
@@ -620,11 +621,15 @@
       "resource-advisor": "资源顾问",
       "usage": "用量与成本",
       "resources": "资源",
+      "fleet": "机群",
+      "oncall": "值班",
       "security": "安全",
       "console": "控制台",
       "integrations": "集成",
       "integrations-aws-link": "关联 AWS 账号",
-      "service-map": "服务地图"
+      "service-map": "服务地图",
+      "hubs": "全部服务中心",
+      "hubs-cloudflare": "Cloudflare"
     },
     "quickNav": {
       "label": "快速导航（按住 L）"
@@ -653,7 +658,9 @@
       "help": "帮助",
       "docs": "文档",
       "allNormal": "一切运行正常",
-      "issues_other": "{{count}} 个问题需要处理"
+      "issues_other": "{{count}} 个问题需要处理",
+      "settings": "设置",
+      "customize": "自定义侧边栏"
     },
     "banner": {
       "dismiss": "忽略",
@@ -1784,5 +1791,39 @@
     "revoke": "撤销",
     "linkLabel": "日历订阅链接",
     "shownOnce": "请立即复制，链接仅显示一次。任何拥有此链接的人都可以读取你的订阅内容。"
+  },
+  "sheet": {
+    "minimize": "最小化",
+    "restore": "还原",
+    "expand": "展开",
+    "shrink": "收缩",
+    "close": "关闭",
+    "esc": "Esc",
+    "resize": "调整面板大小。拖动或使用方向键。双击重置。",
+    "swipe": "向下拖动以关闭"
+  },
+  "hubs": {
+    "title": "服务中心",
+    "description": "只需连接一次服务商，即可在一处管理其 DNS、隧道、存储等。",
+    "listLabel": "可用的服务中心",
+    "connected": "已连接",
+    "notConnected": "未连接",
+    "comingSoon": "即将推出",
+    "error": "状态不可用",
+    "summary": {
+      "cloudflare": "DNS、隧道、R2、Pages、Workers、证书和 Access。"
+    },
+    "degraded": "性能下降",
+    "connect": "连接",
+    "features": "功能:{{count}}",
+    "checked": "检查于 {{when}}",
+    "counters": {
+      "zones": "区域:{{count}}",
+      "dnsRecords": "DNS 记录:{{count}}",
+      "tunnels": "隧道:{{count}}",
+      "tunnelsHealthy": "隧道:{{count}} 个中 {{healthy}} 个正常",
+      "drift": "未解决的漂移:{{count}}"
+    },
+    "loadError": "无法加载服务中心状态,仅显示列表。"
   }
 }

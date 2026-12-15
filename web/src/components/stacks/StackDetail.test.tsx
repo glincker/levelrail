@@ -17,6 +17,9 @@ function mockApi(s: Stack) {
   const fetchMock = vi.fn((url: string, init?: RequestInit) => {
     const method = init?.method ?? 'GET'
     if (url.includes('/rollback')) {
+      if ((init?.body as string).includes('dry_run')) {
+        return Promise.resolve(jsonResponse({ stack: s.name, changes: [] }))
+      }
       return Promise.resolve(
         jsonResponse({
           stack: s.name,
@@ -67,10 +70,18 @@ describe('StackDetail', () => {
       await screen.findByText(/Secrets are not rolled back/),
     ).toBeInTheDocument()
     expect(screen.getByText(/Data is not rolled back/)).toBeInTheDocument()
-    expect(
-      fetchMock.mock.calls.some(([u]) => String(u).includes('/rollback')),
-    ).toBe(false)
-    fireEvent.click(screen.getByRole('button', { name: 'Roll back' }))
+    const realRollbacks = () =>
+      fetchMock.mock.calls.filter(
+        ([u, i]) =>
+          String(u).includes('/rollback') &&
+          !(i?.body as string).includes('dry_run'),
+      )
+    expect(realRollbacks()).toHaveLength(0)
+    const confirm = screen.getByRole('button', { name: 'Roll back' })
+    await waitFor(() => {
+      expect(confirm).toBeEnabled()
+    })
+    fireEvent.click(confirm)
     await waitFor(() => {
       expect(
         fetchMock.mock.calls.some(([u]) =>

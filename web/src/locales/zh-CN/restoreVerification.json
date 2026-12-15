@@ -1,0 +1,14 @@
+{
+  "header": "验证",
+  "none": "未验证",
+  "pass": "已验证",
+  "fail": "失败",
+  "checksum": {
+    "matched": "校验和一致",
+    "mismatch": "校验和不一致",
+    "unchecked": "未检查校验和"
+  },
+  "probe": "{{tables}} 张表,约 {{rows}} 行",
+  "noProbe": "无探测",
+  "duration": "{{ms}} ms"
+}

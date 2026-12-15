@@ -3,12 +3,14 @@ package dnsrecords
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 const purgeTestToken = "tok-secret-value"
@@ -86,5 +88,46 @@ func TestSSLMode(t *testing.T) {
 	got, err := api.SSLMode(context.Background(), "example.com.")
 	if err != nil || got != "flexible" {
 		t.Fatalf("mode = %q err = %v", got, err)
+	}
+}
+
+func TestPurgeHosts_RetriesOnceOnRateLimit(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		limited int
+		wantErr error
+	}{
+		{"one 429 then success", 1, nil},
+		{"429 twice is a recorded failure", 99, ErrRateLimited},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var purgeCalls int
+			f := &fakeCF{}
+			inner := f.handler(t)
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if strings.HasSuffix(r.URL.Path, "/purge_cache") {
+					purgeCalls++
+					if purgeCalls <= tc.limited {
+						w.Header().Set("Retry-After", "2")
+						w.WriteHeader(http.StatusTooManyRequests)
+						return
+					}
+				}
+				inner.ServeHTTP(w, r)
+			}))
+			t.Cleanup(srv.Close)
+			var waited []time.Duration
+			c := &CloudflareAPI{Token: purgeTestToken, BaseURL: srv.URL, Sleep: func(d time.Duration) { waited = append(waited, d) }}
+			err := c.PurgeHosts(context.Background(), "example.com", []string{"app.example.com"})
+			if !errors.Is(err, tc.wantErr) {
+				t.Fatalf("err = %v, want %v", err, tc.wantErr)
+			}
+			if len(waited) != 1 || waited[0] != 2*time.Second {
+				t.Fatalf("waited = %v, want one Retry-After wait of 2s", waited)
+			}
+			if tc.wantErr == nil && len(f.purges) != 1 {
+				t.Fatalf("purges = %v", f.purges)
+			}
+		})
 	}
 }

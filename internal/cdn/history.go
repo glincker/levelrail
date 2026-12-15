@@ -17,6 +17,7 @@ const (
 	TriggerPublish  = "publish"
 	TriggerDeploy   = "deploy"
 	TriggerRollback = "rollback"
+	TriggerManual   = "manual"
 )
 
 // ScopeHosts is a purge of every URL under the app's hostnames.
@@ -32,6 +33,11 @@ type PurgeRecord struct {
 	Hosts    int       `json:"hosts"`
 	OK       bool      `json:"ok"`
 	Error    string    `json:"error,omitempty"`
+	// Kind, Count, Source and By describe a zone purge: what was cleared, how many items, who asked and which actor.
+	Kind   string `json:"kind,omitempty"`
+	Count  int    `json:"count,omitempty"`
+	Source string `json:"source,omitempty"`
+	By     string `json:"by,omitempty"`
 }
 
 // History keeps the newest purge records per app in memory.

@@ -9,8 +9,6 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-const nodeListMaxLimit = 500
-
 // nodeFilterStore is the optional filtered-list surface; *store.DB has
 // it. Mirrors appFilterStore (apps_list.go): NodeStore keeps its plain
 // unfiltered ListNodes, so every existing caller of that interface is
@@ -29,7 +27,7 @@ func parseNodeListFilter(r *http.Request) store.NodeListFilter {
 	q := r.URL.Query()
 	f := store.NodeListFilter{Query: strings.TrimSpace(q.Get("q"))}
 	if n, err := strconv.Atoi(q.Get("limit")); err == nil && n > 0 {
-		f.Limit = min(n, nodeListMaxLimit)
+		f.Limit = min(n, ctxListMaxLimit(r.Context()))
 	}
 	if n, err := strconv.Atoi(q.Get("offset")); err == nil && n > 0 {
 		f.Offset = n

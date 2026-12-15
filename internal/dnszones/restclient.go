@@ -193,3 +193,29 @@ func deleteFlat(ctx context.Context, b flatBackend, zone Zone, k Key) error {
 	}
 	return nil
 }
+
+// classifyHTTPError maps the status of a token API answer to an outcome. Providers whose
+// errors need more than the status (Porkbun, GoDaddy) refine it in their own file.
+func classifyHTTPError(he *HTTPError) classified {
+	switch he.Provider {
+	case ProviderPorkbun:
+		return classifyPorkbun(he)
+	case ProviderGoDaddy:
+		return classifyGoDaddy(he)
+	}
+	return classifyStatus(he.Status)
+}
+
+func classifyStatus(status int) classified {
+	switch {
+	case status == http.StatusUnauthorized:
+		return classified{outcome: OutcomeInvalid}
+	case status == http.StatusForbidden:
+		return classified{outcome: OutcomeDenied}
+	case status == http.StatusTooManyRequests:
+		return classified{outcome: OutcomeRateLimited}
+	case status >= 500:
+		return classified{outcome: OutcomeUnreachable}
+	}
+	return classified{outcome: OutcomeError}
+}

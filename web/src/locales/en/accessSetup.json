@@ -117,5 +117,38 @@
     "confirm": "Apply",
     "pending": "Applying...",
     "changed": "The suggestion changed. Review the new values, then apply again."
+  },
+  "cloudflareSource": {
+    "filterLabel": "Source",
+    "all": "All",
+    "levelrail": "Levelrail",
+    "cloudflare": "Cloudflare",
+    "badge": "Cloudflare",
+    "badgeTip": "Managed through your Cloudflare token",
+    "hubLink": "Managed in Cloudflare hub",
+    "loading": "Loading Cloudflare data",
+    "nudge": "Connect Cloudflare to manage zones and records here.",
+    "connect": "Connect Cloudflare",
+    "dismiss": "Dismiss",
+    "reach": {
+      "zones_one": "{{count}} Cloudflare zone available",
+      "zones_other": "{{count}} Cloudflare zones available",
+      "openDns": "Open DNS in the hub",
+      "openTunnels": "Open tunnels in the hub",
+      "tunnelOk": "Tunnel healthy",
+      "tunnelAttention": "Tunnel needs attention"
+    }
+  },
+  "strip": {
+    "label": "Routes into this server",
+    "connectTunnel": "Connect tunnel",
+    "addDomain": "Add domain",
+    "pathLabel": "Traffic path",
+    "path": {
+      "internet": "Internet",
+      "edge": "Edge",
+      "server": "Server",
+      "app": "App"
+    }
   }
 }

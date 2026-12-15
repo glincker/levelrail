@@ -118,5 +118,38 @@
     "confirm": "Aplicar",
     "pending": "Aplicando...",
     "changed": "La sugerencia ha cambiado. Revisa los nuevos valores y aplica de nuevo."
+  },
+  "cloudflareSource": {
+    "filterLabel": "Origen",
+    "all": "Todos",
+    "levelrail": "Levelrail",
+    "cloudflare": "Cloudflare",
+    "badge": "Cloudflare",
+    "badgeTip": "Gestionado con tu token de Cloudflare",
+    "hubLink": "Gestionado en el hub de Cloudflare",
+    "loading": "Cargando datos de Cloudflare",
+    "nudge": "Conecta Cloudflare para gestionar zonas y registros aquí.",
+    "connect": "Conectar Cloudflare",
+    "dismiss": "Descartar",
+    "reach": {
+      "zones_one": "{{count}} zona de Cloudflare disponible",
+      "zones_other": "{{count}} zonas de Cloudflare disponibles",
+      "openDns": "Abrir DNS en el hub",
+      "openTunnels": "Abrir túneles en el hub",
+      "tunnelOk": "Túnel en buen estado",
+      "tunnelAttention": "El túnel necesita atención"
+    }
+  },
+  "strip": {
+    "label": "Rutas hacia este servidor",
+    "connectTunnel": "Conectar túnel",
+    "addDomain": "Añadir dominio",
+    "pathLabel": "Ruta del tráfico",
+    "path": {
+      "internet": "Internet",
+      "edge": "Edge",
+      "server": "Servidor",
+      "app": "App"
+    }
   }
 }

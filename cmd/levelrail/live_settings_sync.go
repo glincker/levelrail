@@ -21,6 +21,7 @@ func applyLiveSettings(ctx context.Context, rs *runtimesettings.Service) {
 		return
 	}
 	docker.SetPullConcurrency(rs.Int(ctx, runtimesettings.KeyImagesPullConcurrency))
+	docker.SetPullSizeCapMB(rs.Int(ctx, runtimesettings.KeyImagesMaxPullMB))
 	docker.SetLogRotationSource(func() docker.LogRotation {
 		size, files := rs.ContainerLogRotation(context.Background())
 		return docker.LogRotation{MaxSizeMB: size, MaxFiles: files}

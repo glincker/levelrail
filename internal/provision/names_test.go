@@ -5,7 +5,7 @@ import "testing"
 func TestRenderCloudInitMatchesLegacyOutput(t *testing.T) {
 	l := "level" + "rail-agent"
 	img := "ghcr.io/glincker/" + l + ":1.2.3"
-	want := `#cloud-init
+	want := `#cloud-config
 write_files:
   - path: /etc/` + l + `.env
     permissions: '0600'

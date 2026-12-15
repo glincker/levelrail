@@ -135,6 +135,23 @@ function useInvalidateStacks() {
   return () => queryClient.invalidateQueries({ queryKey: stackKeys.all })
 }
 
+// Dry run: the server returns the plan diff for the revision and applies nothing.
+export function stackRollbackPlanQueryOptions(name: string, n: number | null) {
+  return queryOptions({
+    queryKey: ['stack-rollback-plan', name, n] as const,
+    enabled: n !== null,
+    retry: false,
+    gcTime: 0,
+    staleTime: 0,
+    queryFn: () =>
+      request<StackDiff>(
+        `${base(name)}/revisions/${String(n)}/rollback`,
+        json('POST', { dry_run: true }),
+        'preview rollback',
+      ),
+  })
+}
+
 export function useRollbackStack(name: string) {
   const invalidate = useInvalidateStacks()
   return useMutation({

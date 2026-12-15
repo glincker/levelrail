@@ -566,7 +566,8 @@
       "platform": "プラットフォーム",
       "access": "セキュリティ",
       "ai": "AI",
-      "more": "その他"
+      "more": "その他",
+      "hubs": "ハブ"
     },
     "nav": {
       "update-center": "アップデートセンター",
@@ -617,11 +618,15 @@
       "resource-advisor": "リソースアドバイザー",
       "usage": "使用量とコスト",
       "resources": "リソース",
+      "fleet": "フリート",
+      "oncall": "オンコール",
       "security": "セキュリティ",
       "console": "コンソール",
       "integrations": "連携",
       "integrations-aws-link": "AWSアカウントを連携",
-      "service-map": "サービスマップ"
+      "service-map": "サービスマップ",
+      "hubs": "すべてのハブ",
+      "hubs-cloudflare": "Cloudflare"
     },
     "quickNav": {
       "label": "クイックナビゲーション (Lキーを長押し)"
@@ -650,7 +655,9 @@
       "help": "ヘルプ",
       "docs": "ドキュメント",
       "allNormal": "すべて動いています",
-      "issues_other": "{{count}}件の問題に対応が必要です"
+      "issues_other": "{{count}}件の問題に対応が必要です",
+      "settings": "設定",
+      "customize": "サイドバーをカスタマイズ"
     },
     "banner": {
       "dismiss": "閉じる",
@@ -1781,5 +1788,39 @@
     "revoke": "取り消す",
     "linkLabel": "カレンダーフィードのリンク",
     "shownOnce": "表示は一度だけなので、今すぐコピーしてください。このリンクを知っている人は誰でもフィードを閲覧できます。"
+  },
+  "sheet": {
+    "minimize": "最小化",
+    "restore": "元に戻す",
+    "expand": "拡大",
+    "shrink": "縮小",
+    "close": "閉じる",
+    "esc": "Esc",
+    "resize": "パネルのサイズ変更。ドラッグするか矢印キーを使います。ダブルクリックでリセット。",
+    "swipe": "下にドラッグして閉じる"
+  },
+  "hubs": {
+    "title": "ハブ",
+    "description": "プロバイダーを一度接続すれば、DNS、トンネル、ストレージなどを一か所で管理できます。",
+    "listLabel": "利用可能なハブ",
+    "connected": "接続済み",
+    "notConnected": "未接続",
+    "comingSoon": "近日対応",
+    "error": "状態を取得できません",
+    "summary": {
+      "cloudflare": "DNS、トンネル、R2、Pages、Workers、証明書、Access。"
+    },
+    "degraded": "一部障害",
+    "connect": "接続",
+    "features": "機能: {{count}}",
+    "checked": "確認 {{when}}",
+    "counters": {
+      "zones": "ゾーン: {{count}}",
+      "dnsRecords": "DNSレコード: {{count}}",
+      "tunnels": "トンネル: {{count}}",
+      "tunnelsHealthy": "トンネル: {{count}}件中{{healthy}}件が正常",
+      "drift": "未解決のドリフト: {{count}}"
+    },
+    "loadError": "ハブの状態を読み込めませんでした。一覧のみ表示しています。"
   }
 }

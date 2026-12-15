@@ -85,7 +85,7 @@ func TestRestartSchedule_DueAppRestartedOnceAndAudited(t *testing.T) {
 	if n, _ := rt.SweepAppRestartSchedules(ctx, now); n != 0 {
 		t.Fatalf("second sweep restarted %d apps", n)
 	}
-	s, _ := db.GetAppRestartSchedule(ctx, "web")
+	s, _ := db.GetAppRestartSchedule(ctx, "web", "")
 	if s == nil || s.LastStatus != store.AppRestartStatusSucceeded || s.NextRunAt <= now.Format(time.RFC3339) {
 		t.Fatalf("row after run = %+v", s)
 	}
@@ -147,7 +147,7 @@ func TestRestartSchedule_SkippedNeverForced(t *testing.T) {
 			if after.RestartNonce != before.RestartNonce || after.Suspended != before.Suspended {
 				t.Fatal("skipped app was restarted or started")
 			}
-			s, _ := db.GetAppRestartSchedule(ctx, "app")
+			s, _ := db.GetAppRestartSchedule(ctx, "app", "")
 			if s.LastStatus != store.AppRestartStatusSkipped || !strings.Contains(s.LastReason, tc.reason) {
 				t.Fatalf("row = %+v, want skipped with %q", s, tc.reason)
 			}
@@ -172,7 +172,7 @@ func TestRestartSchedule_RecreatedAppDoesNotInherit(t *testing.T) {
 		t.Fatal(err)
 	}
 	seedApp(t, db, "web")
-	if s, _ := db.GetAppRestartSchedule(ctx, "web"); s != nil {
+	if s, _ := db.GetAppRestartSchedule(ctx, "web", ""); s != nil {
 		t.Fatalf("recreated app inherited %+v", s)
 	}
 	// A stale row from another life is dropped by the sweep, never fired.
@@ -190,7 +190,7 @@ func TestRestartSchedule_RecreatedAppDoesNotInherit(t *testing.T) {
 	if restartNonce(t, db) != before {
 		t.Fatal("new app restarted by an old schedule")
 	}
-	if s, _ := db.GetAppRestartSchedule(ctx, "web"); s != nil {
+	if s, _ := db.GetAppRestartSchedule(ctx, "web", ""); s != nil {
 		t.Fatal("stale row not removed")
 	}
 }
@@ -219,7 +219,7 @@ func TestRestartSchedule_FailureBacksOff(t *testing.T) {
 	if _, err := rt.SweepAppRestartSchedules(ctx, now); err == nil {
 		t.Fatal("failed restart reported no error")
 	}
-	s, _ := db.GetAppRestartSchedule(ctx, "web")
+	s, _ := db.GetAppRestartSchedule(ctx, "web", "")
 	if s.LastStatus != store.AppRestartStatusFailed || s.Failures != 1 {
 		t.Fatalf("row = %+v", s)
 	}
@@ -231,7 +231,7 @@ func TestRestartSchedule_FailureBacksOff(t *testing.T) {
 	if _, err := rt.SweepAppRestartSchedules(ctx, now.Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
-	if s2, _ := db.GetAppRestartSchedule(ctx, "web"); s2.Failures != 1 {
+	if s2, _ := db.GetAppRestartSchedule(ctx, "web", ""); s2.Failures != 1 {
 		t.Fatalf("retried inside backoff: %+v", s2)
 	}
 	if restartBackoff(time.Minute, 3) != 4*time.Minute || restartBackoff(time.Hour, 40) != restartBackoffCeiling {
@@ -264,7 +264,7 @@ func TestRestartSchedule_RePutKeepsFloorAfterRun(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("re-put = %d %s", rec.Code, rec.Body.String())
 	}
-	s, _ := db.GetAppRestartSchedule(ctx, "web")
+	s, _ := db.GetAppRestartSchedule(ctx, "web", "")
 	next, _ := time.Parse(time.RFC3339, s.NextRunAt)
 	if next.Before(now.Add(restartMinIntervalBounds.def)) {
 		t.Fatalf("re-put moved next run to %s, inside the floor after %s", s.NextRunAt, now)
@@ -295,7 +295,7 @@ func TestRestartSchedule_PolicyReadErrorBacksOffNotRestart(t *testing.T) {
 	if restartNonce(t, db) != before {
 		t.Fatal("restarted with an unreadable disruption budget")
 	}
-	s, _ := db.GetAppRestartSchedule(ctx, "web")
+	s, _ := db.GetAppRestartSchedule(ctx, "web", "")
 	next, _ := time.Parse(time.RFC3339, s.NextRunAt)
 	if s.Failures != 1 || s.LastStatus != store.AppRestartStatusFailed || next.Sub(now) < restartBackoffBounds.def {
 		t.Fatalf("row = %+v, want a backed off failure", s)
@@ -332,7 +332,7 @@ func TestRestartSchedule_ErroringRowsDoNotStarveHealthy(t *testing.T) {
 		t.Fatalf("healthy app restarted %d times, want 1", restarted)
 	}
 	for _, n := range []string{"bad1", "bad2", "bad3", "bad4"} {
-		if s, _ := db.GetAppRestartSchedule(ctx, n); s.Failures != 1 {
+		if s, _ := db.GetAppRestartSchedule(ctx, n, ""); s.Failures != 1 {
 			t.Fatalf("%s row = %+v, want one backed off failure", n, s)
 		}
 	}

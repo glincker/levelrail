@@ -364,6 +364,7 @@ type RestoreProofResource struct {
 	LastDrillAt    string `json:"last_drill_at,omitempty"`
 	LastDrillState string `json:"last_drill_status,omitempty"`
 	LatestBackupID string `json:"latest_backup_id,omitempty"`
+	RPOSeconds     int64  `json:"rpo_seconds,omitempty"`
 }
 
 // RestoreProof mirrors internal/api's restoreProofResponse.
@@ -374,6 +375,7 @@ type RestoreProof struct {
 	Total         int                    `json:"total"`
 	LastProvenAt  string                 `json:"last_proven_at,omitempty"`
 	IntervalHours int                    `json:"interval_hours"`
+	RPOSeconds    int64                  `json:"rpo_seconds,omitempty"`
 	LocalOnly     bool                   `json:"local_only,omitempty"`
 	Resources     []RestoreProofResource `json:"resources"`
 }

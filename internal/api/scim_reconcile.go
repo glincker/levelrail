@@ -462,8 +462,15 @@ func (rt *Router) scimDeprovision(r *http.Request, tokenID, legacy string) error
 func (rt *Router) scimSyncRoles(r *http.Request, tokenID string, engineIDs []string) error {
 	ctx := r.Context()
 	mappings, err := rt.sso.ListSSOGroupMappings(ctx)
-	if err != nil || len(mappings) == 0 {
+	if err != nil {
 		return err
+	}
+	// Teams sync even with no mappings left, so a removed mapping drops its members.
+	for _, id := range engineIDs {
+		rt.scimSyncTeams(ctx, id)
+	}
+	if len(mappings) == 0 {
+		return nil
 	}
 	s, err := rt.sso.GetSSOSettings(ctx)
 	if err != nil {
@@ -480,6 +487,19 @@ func (rt *Router) scimSyncRoles(r *http.Request, tokenID string, engineIDs []str
 		}
 	}
 	return nil
+}
+
+// scimSyncTeams applies the mapped teams of a directory user's groups.
+func (rt *Router) scimSyncTeams(ctx context.Context, engineID string) {
+	du, found, err := rt.authEngine.DirectoryUser(ctx, engineID)
+	if err != nil || !found || !du.Member {
+		return
+	}
+	legacy, err := rt.authEngine.LegacyUserFor(ctx, engineID)
+	if err != nil || legacy == "" {
+		return
+	}
+	rt.syncSSOTeams(ctx, legacy, du.Groups)
 }
 
 func (rt *Router) scimSyncRole(r *http.Request, tokenID, engineID string, mappings []store.SSOGroupMapping, fallback string) error {

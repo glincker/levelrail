@@ -150,6 +150,11 @@ System endpoints for:
 | GET | /api/v1/system/private-access | AbilityRead | handleGetPrivateAccess |
 | POST | /api/v1/system/private-access/apply | AbilityRoot | handleApplyPrivateAccess |
 | POST | /api/v1/system/private-access/revert | AbilityRoot | handleRevertPrivateAccess |
+| GET | /api/v1/system/disk-autopilot | AbilityRead | handleGetDiskAutopilot |
+| PUT | /api/v1/system/disk-autopilot | AbilityRoot | handlePutDiskAutopilot |
+| POST | /api/v1/system/disk-autopilot/run | AbilityRoot | handleRunDiskAutopilot |
+| GET | /api/v1/system/endpoints | AbilityRead | handleSystemEndpoints |
+| GET | /api/v1/system/mirrors | AbilityRead | handleSystemMirrors |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -956,6 +961,15 @@ Endpoints for:
 | GET | /api/v1/git/repos/{owner}/{repo}/author | AbilityReadSensitive | handleGitAuthor |
 | POST | /api/v1/apps/{name}/iac/export | AbilityWriteSensitive | handleAppIaCGitExport |
 | DELETE | /api/v1/apps/{name}/budget/override | AbilityRoot | handleSpendOverrideRevoke |
+| GET | /api/v1/apps/{name}/status-page | AbilityRead | handleGetAppStatusPage |
+| PUT | /api/v1/apps/{name}/status-page | AbilityWrite | handleSetAppStatusPage |
+| GET | /api/v1/apps/{name}/links | AbilityRead | handleListAppLinks |
+| POST | /api/v1/apps/{name}/links | AbilityWrite | handleAddAppLink |
+| DELETE | /api/v1/apps/{name}/links/{id} | AbilityWrite | handleDeleteAppLink |
+| GET | /api/v1/apps/{name}/incident-timeline | AbilityRead | handleGetIncidentTimeline |
+| GET | /api/v1/apps/{name}/aliases | AbilityRead | handleGetAppAliases |
+| PUT | /api/v1/apps/{name}/aliases | AbilityWrite | handleSetAppAliases |
+| POST | /api/v1/apps/{name}/cdn/purge | AbilityWrite | handlePurgeAppCDN |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1018,6 +1032,7 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/git-source/deploy | AbilityDeploy | handleGitSourceDeploy |
 | POST | /api/v1/apps/{name}/previews | AbilityDeploy | handleCreatePreviewFromImage |
 | GET | /api/v1/apps/{name}/git-source/decisions | AbilityRead | handleListGitPushDecisions |
+| PUT | /api/v1/apps/{name}/secrets/{key}/expiry | AbilityWrite | handleSetSecretExpiry |
 
 ## Telemetry
 
@@ -1219,6 +1234,12 @@ Endpoints for:
 | POST | /api/v1/databases/{name}/oplog-capture | AbilityWriteSensitive | handleEnableOplogCapture |
 | DELETE | /api/v1/databases/{name}/oplog-capture | AbilityWriteSensitive | handleDisableOplogCapture |
 | GET | /api/v1/databases/{name}/oplog-capture | AbilityRead | handleGetOplogCapture |
+| POST | /api/v1/databases/{name}/copies/{node}/promote | AbilityRoot | handlePromoteDatabaseReplica |
+| GET | /api/v1/databases/{name}/replica/status | AbilityRead | handleDatabaseReplicaStatus |
+| POST | /api/v1/databases/{name}/replica/run | AbilityRoot | handleRunDatabasePromotion |
+| GET | /api/v1/databases/{name}/extensions | AbilityRead | handleListDatabaseExtensions |
+| PUT | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleEnableDatabaseExtension |
+| DELETE | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleDisableDatabaseExtension |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
@@ -1335,6 +1356,9 @@ Endpoints for:
 | DELETE | /api/v1/projects/{id}/pipelines/{pname} | AbilityWrite | handleDeleteProjectPipeline |
 | POST | /api/v1/projects/{id}/pipelines/{pname}/apply | AbilityDeploy | handleApplyProjectPipeline |
 | POST | /api/v1/projects/{id}/environments/ladder | AbilityWrite | handleCreateEnvironmentLadder |
+| GET | /api/v1/projects/{id}/image-signing | AbilityRead | handleGetImageSigning |
+| PUT | /api/v1/projects/{id}/image-signing | AbilityWrite | handleSetImageSigning |
+| POST | /api/v1/projects/{id}/image-signing/verify | AbilityWrite | handleVerifyImageSigning |
 
 ## Nodes
 
@@ -1419,6 +1443,12 @@ Endpoints for:
 | GET | /api/v1/nodes/{id}/wake | AbilityRoot | handleGetNodeWake |
 | PUT | /api/v1/nodes/{id}/wake | AbilityRoot | handleSetNodeWake |
 | POST | /api/v1/nodes/{id}/wake | AbilityRoot | handleWakeNode |
+| GET | /api/v1/nodes/{id}/reservations | AbilityRoot | handleListNodeReservations |
+| PUT | /api/v1/nodes/{id}/reservations/{purpose} | AbilityRoot | handleSetNodeReservation |
+| DELETE | /api/v1/nodes/{id}/reservations/{purpose} | AbilityRoot | handleClearNodeReservation |
+| GET | /api/v1/nodes/{id}/maintenance | AbilityRead | handleListNodeMaintenance |
+| POST | /api/v1/nodes/{id}/maintenance | AbilityRoot | handleCreateNodeMaintenance |
+| DELETE | /api/v1/nodes/{id}/maintenance/{window} | AbilityRoot | handleDeleteNodeMaintenance |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -1684,6 +1714,9 @@ Endpoints for:
 | GET | /api/v1/domains/{domain}/tls-check | AbilityRead | handleDomainTLSCheck |
 | PUT | /api/v1/backup-targets/{id}/incremental-volumes | AbilityWriteSensitive | handleSetBackupTargetIncremental |
 | POST | /api/v1/backup-targets/pair-peer | AbilityWriteSensitive | handlePairPeerBackupTarget |
+| POST | /api/v1/domains/attach | AbilityWrite | handleAttachDomain |
+| POST | /api/v1/domains/detach | AbilityWrite | handleDetachDomain |
+| GET | /api/v1/domains/{hostname} | AbilityRead | handleGetDomainDetail |
 
 ## Built-in Container Registry
 
@@ -1783,6 +1816,8 @@ Endpoints for:
 | GET | /api/v1/backups/protect/plan | AbilityRead | handlePlanBackupProtect |
 | POST | /api/v1/backups/protect | AbilityDeploy | handleApplyBackupProtect |
 | GET | /api/v1/backups/posture | AbilityRead | handleBackupPosture |
+| GET | /api/v1/databases/{name}/restores/{restoreId}/verification | AbilityRead | handleGetRestoreVerification |
+| POST | /api/v1/databases/{name}/restores/{restoreId}/verify | AbilityWrite | handleVerifyRestore |
 
 ## App Volume Backups / Restore
 
@@ -3071,6 +3106,139 @@ Routes that do not fit an existing group.
 | POST | /api/v1/pipelines/graph | AbilityRead | handlePipelineGraph |
 | GET | /api/v1/pipelines/cache-volumes | AbilityRead | handleListPipelineCacheVolumes |
 | POST | /api/v1/pipelines/cache-volumes/prune | AbilityRoot | handlePrunePipelineCacheVolumes |
+| POST | /api/v1/migration/adopt/in-place | AbilityRoot | handleAdoptInPlace |
+| GET | /api/v1/migration/adopt/in-place/export | AbilityRoot | handleAdoptInPlaceExport |
+| POST | /api/v1/images/prepull | AbilityRoot | handleImagePrepull |
+| GET | /api/v1/start-order | AbilityRoot | handleGetStartOrder |
+| GET | /api/v1/fleet-audit | AbilityRead | handleGetFleetAudit |
+| GET | /api/v1/costs/export | AbilityRead | handleCostExport |
+| GET | /api/v1/images/protected-tags | AbilityRead | handleListImageProtectedTags |
+| POST | /api/v1/images/protected-tags | AbilityWrite | handleAddImageProtectedTag |
+| DELETE | /api/v1/images/protected-tags | AbilityWrite | handleDeleteImageProtectedTag |
+| GET | /api/v1/costs/anomalies | AbilityRead | handleCostAnomalies |
+| GET | /api/v1/secrets/expiring | AbilityRoot | handleListExpiringSecrets |
+| GET | /api/v1/maintenance | AbilityRead | handleListAllMaintenance |
+| GET | /api/v1/oncall/schedules | AbilityRead | handleListOnCallSchedules |
+| POST | /api/v1/oncall/schedules | AbilityWrite | handleCreateOnCallSchedule |
+| GET | /api/v1/oncall/schedules/{id} | AbilityRead | handleGetOnCallSchedule |
+| PUT | /api/v1/oncall/schedules/{id} | AbilityWrite | handleUpdateOnCallSchedule |
+| DELETE | /api/v1/oncall/schedules/{id} | AbilityWrite | handleDeleteOnCallSchedule |
+| GET | /api/v1/oncall/now | AbilityRead | handleOnCallNow |
+| POST | /api/v1/oncall/schedules/{id}/overrides | AbilityWrite | handleAddOnCallOverride |
+| DELETE | /api/v1/oncall/schedules/{id}/overrides/{override_id} | AbilityWrite | handleDeleteOnCallOverride |
+| POST | /api/v1/secret-shares | AbilityWrite | handleCreateSecretShare |
+| GET | /api/v1/secret-shares | AbilityWrite | handleListSecretShares |
+| DELETE | /api/v1/secret-shares/{id} | AbilityWrite | handleRevokeSecretShare |
+| GET | /s/{token} | Public | handleShareMetadata |
+| POST | /s/{token} | Public | handleOpenSecretShare |
+| GET | /api/v1/storage/buckets/{id}/webhooks | AbilityRead | handleListBucketWebhooks |
+| POST | /api/v1/storage/buckets/{id}/webhooks | AbilityWrite | handleCreateBucketWebhook |
+| DELETE | /api/v1/storage/buckets/{id}/webhooks/{webhookId} | AbilityWrite | handleDeleteBucketWebhook |
+| GET | /api/v1/storage/buckets/{id}/webhooks/{webhookId}/deliveries | AbilityRead | handleListBucketWebhookDeliveries |
+| GET | /api/v1/deploy-freezes | AbilityRead | handleListDeployFreezes |
+| POST | /api/v1/deploy-freezes | AbilityRoot | handleCreateDeployFreeze |
+| GET | /api/v1/deploy-freezes/active | AbilityRead | handleActiveDeployFreeze |
+| GET | /api/v1/deploy-freezes/{id} | AbilityRead | handleGetDeployFreeze |
+| PUT | /api/v1/deploy-freezes/{id} | AbilityRoot | handleUpdateDeployFreeze |
+| DELETE | /api/v1/deploy-freezes/{id} | AbilityRoot | handleDeleteDeployFreeze |
+| GET | /api/v1/webhook-deliveries | AbilityRoot | handleListWebhookAttempts |
+| GET | /api/v1/webhook-deliveries/{id} | AbilityRoot | handleGetWebhookAttempt |
+| POST | /api/v1/webhook-deliveries/{id}/redeliver | AbilityRoot | handleRedeliverWebhook |
+| GET | /api/v1/cloudflare | AbilityRoot | handleGetCloudflareHub |
+| PUT | /api/v1/cloudflare | AbilityRoot | handlePutCloudflareHub |
+| POST | /api/v1/cloudflare/recheck | AbilityRoot | handleRecheckCloudflareHub |
+| DELETE | /api/v1/cloudflare | AbilityRoot | handleDeleteCloudflareHub |
+| GET | /api/v1/storage/buckets/{id}/lifecycle | AbilityRead | handleGetBucketLifecycle |
+| PUT | /api/v1/storage/buckets/{id}/lifecycle | AbilityWrite | handlePutBucketLifecycle |
+| POST | /api/v1/storage/buckets/{id}/lifecycle/dry-run | AbilityWriteSensitive | handleBucketLifecycleDryRun |
+| POST | /api/v1/cloudflare/roll | AbilityRoot | handleRollCloudflareHub |
+| GET | /api/v1/cloudflare/zones | AbilityRoot | handleListCloudflareZones |
+| GET | /api/v1/cloudflare/zones/{zone} | AbilityRoot | handleGetCloudflareZone |
+| PATCH | /api/v1/cloudflare/zones/{zone}/settings | AbilityRoot | handlePatchCloudflareZoneSettings |
+| POST | /api/v1/cloudflare/sync | AbilityRoot | handleStartCloudflareSync |
+| GET | /api/v1/cloudflare/sync | AbilityRoot | handleGetCloudflareSync |
+| GET | /api/v1/cloudflare/inventory | AbilityRoot | handleListCloudflareInventory |
+| GET | /api/v1/cloudflare/inventory/summary | AbilityRoot | handleCloudflareInventorySummary |
+| GET | /api/v1/cloudflare/drift | AbilityRoot | handleListCloudflareDrift |
+| POST | /api/v1/cloudflare/drift/{kind}/{cf_id} | AbilityRoot | handleResolveCloudflareDrift |
+| GET | /api/v1/hubs | AbilityRead | handleListHubs |
+| GET | /api/v1/cloudflare/protect/status | AbilityRoot | handleCloudflareProtectStatus |
+| POST | /api/v1/cloudflare/protect/plan | AbilityRoot | handleCloudflareProtectPlan |
+| POST | /api/v1/cloudflare/protect/apply | AbilityRoot | handleCloudflareProtectApply |
+| POST | /api/v1/cloudflare/protect/confirm | AbilityRoot | handleCloudflareProtectConfirm |
+| POST | /api/v1/cloudflare/protect/close-ports | AbilityRoot | handleCloudflareProtectClosePorts |
+| POST | /api/v1/cloudflare/protect/rollback | AbilityRoot | handleCloudflareProtectRollback |
+| GET | /api/v1/cloudflare/protect/rollouts | AbilityRoot | handleCloudflareProtectRollouts |
+| GET | /api/v1/cloudflare/zones/{zone}/dns | Public | handleListCloudflareDNS |
+| POST | /api/v1/cloudflare/zones/{zone}/dns | Public | handleCreateCloudflareDNS |
+| PATCH | /api/v1/cloudflare/zones/{zone}/dns/{id} | Public | handlePatchCloudflareDNS |
+| DELETE | /api/v1/cloudflare/zones/{zone}/dns/{id} | Public | handleDeleteCloudflareDNS |
+| GET | /api/v1/cloudflare/zones/{zone}/dns/export | Public | handleExportCloudflareDNS |
+| POST | /api/v1/cloudflare/zones/{zone}/dns/import | Public | handleImportCloudflareDNS |
+| GET | /api/v1/cloudflare/tunnels | Public | handleListCloudflareTunnels |
+| POST | /api/v1/cloudflare/tunnels | Public | handleCreateCloudflareTunnel |
+| GET | /api/v1/cloudflare/tunnels/{id}/run | Public | handleGetCloudflareTunnelRun |
+| DELETE | /api/v1/cloudflare/tunnels/{id} | Public | handleDeleteCloudflareTunnel |
+| PUT | /api/v1/cloudflare/tunnels/{id}/hostnames | Public | handlePutCloudflareTunnelHostnames |
+| GET | /api/v1/cloudflare/tunnels/{id}/status | Public | handleGetCloudflareTunnelStatus |
+| GET | /api/v1/cloudflare/activity | Public | handleListCloudflareActivity |
+| GET | /api/v1/cloudflare/activity/{id} | Public | handleGetCloudflareActivity |
+| GET | /api/v1/cloudflare/grants | Public | handleListCloudflareGrants |
+| POST | /api/v1/cloudflare/grants | Public | handleCreateCloudflareGrant |
+| GET | /api/v1/cloudflare/grants/me | Public | handleGetCloudflareGrantsMe |
+| PATCH | /api/v1/cloudflare/grants/{id} | Public | handlePatchCloudflareGrant |
+| DELETE | /api/v1/cloudflare/grants/{id} | Public | handleDeleteCloudflareGrant |
+| GET | /api/v1/cloudflare/certificates | Public | handleListCloudflareCertificates |
+| POST | /api/v1/cloudflare/certificates/origin | Public | handleIssueCloudflareOriginCert |
+| DELETE | /api/v1/cloudflare/certificates/origin/{id} | Public | handleRevokeCloudflareOriginCert |
+| PUT | /api/v1/cloudflare/zones/{zone_id}/ssl-mode | Public | handlePutCloudflareSSLMode |
+| GET | /api/v1/cloudflare/r2/buckets | Public | handleListCloudflareR2Buckets |
+| POST | /api/v1/cloudflare/r2/buckets | Public | handleCreateCloudflareR2Bucket |
+| DELETE | /api/v1/cloudflare/r2/buckets/{name} | Public | handleDeleteCloudflareR2Bucket |
+| PUT | /api/v1/cloudflare/r2/buckets/{name}/public | Public | handlePutCloudflareR2Public |
+| POST | /api/v1/cloudflare/r2/buckets/{name}/backup-target | Public | handleCreateCloudflareR2BackupTarget |
+| GET | /api/v1/cloudflare/access/apps | Public | handleListCloudflareAccessApps |
+| POST | /api/v1/cloudflare/access/apps | Public | handleCreateCloudflareAccessApp |
+| PATCH | /api/v1/cloudflare/access/apps/{id} | Public | handlePatchCloudflareAccessApp |
+| DELETE | /api/v1/cloudflare/access/apps/{id} | Public | handleDeleteCloudflareAccessApp |
+| GET | /api/v1/cloudflare/workers | Public | handleListCloudflareWorkers |
+| GET | /api/v1/cloudflare/workers/{name}/deployments | Public | handleListCloudflareWorkerDeployments |
+| POST | /api/v1/cloudflare/workers/{name}/rollback | Public | handleRollbackCloudflareWorker |
+| GET | /api/v1/cloudflare/pages/{project}/deployments | Public | handleListCloudflarePagesDeployments |
+| POST | /api/v1/cloudflare/pages/{project}/rollback | Public | handleRollbackCloudflarePages |
+| GET | /api/v1/cloudflare/zones/{zone_id}/cache | Public | handleGetCloudflareCache |
+| POST | /api/v1/cloudflare/zones/{zone_id}/cache/purge | Public | handlePurgeCloudflareCache |
+| PUT | /api/v1/cloudflare/zones/{zone_id}/cache/development-mode | Public | handlePutCloudflareDevMode |
+| GET | /api/v1/cloudflare/zones/{zone_id}/analytics | Public | handleGetCloudflareAnalytics |
+| GET | /api/v1/cloudflare/overview | AbilityRead | handleGetCloudflareOverview |
+| GET | /api/v1/cloudflare/tokens | AbilityRoot | handleListCloudflareTokens |
+| POST | /api/v1/cloudflare/tokens | AbilityRoot | handleMintCloudflareToken |
+| DELETE | /api/v1/cloudflare/tokens/{id} | AbilityRoot | handleRevokeCloudflareToken |
+| GET | /api/v1/cloudflare/registrar/domains | AbilityRoot | handleListCloudflareRegistrar |
+| PUT | /api/v1/cloudflare/registrar/domains/{name} | AbilityRoot | handleUpdateCloudflareRegistrar |
+| GET | /api/v1/cloudflare/activity/export | Public | handleExportCloudflareActivity |
+| GET | /api/v1/cloudflare/activity/filters | Public | handleListCloudflareActivityFilters |
+| POST | /api/v1/cloudflare/activity/filters | Public | handleCreateCloudflareActivityFilter |
+| DELETE | /api/v1/cloudflare/activity/filters/{id} | Public | handleDeleteCloudflareActivityFilter |
+| GET | /api/v1/cloudflare/zones/{zone_id}/security | Public | handleGetCloudflareSecurity |
+| PUT | /api/v1/cloudflare/zones/{zone_id}/security | Public | handlePutCloudflareSecurity |
+| GET | /api/v1/cloudflare/zones/{zone_id}/favicon | Public | handleGetCloudflareZoneFavicon |
+| GET | /api/v1/me/quickstart | Public | handleGetMeQuickstart |
+| POST | /api/v1/me/quickstart/skip | Public | handleSkipMeQuickstart |
+| POST | /api/v1/me/quickstart/unskip | Public | handleUnskipMeQuickstart |
+| POST | /api/v1/me/quickstart/dismiss | Public | handleDismissMeQuickstart |
+| POST | /api/v1/me/quickstart/reset | Public | handleResetMeQuickstart |
+| GET | /api/v1/hubs/{id} | AbilityRead | handleGetProviderHub |
+| GET | /api/v1/hetzner | AbilityRoot | handleGetHetznerHub |
+| PUT | /api/v1/hetzner | AbilityRoot | handlePutHetznerHub |
+| POST | /api/v1/hetzner/recheck | AbilityRoot | handleRecheckHetznerHub |
+| DELETE | /api/v1/hetzner | AbilityRoot | handleDeleteHetznerHub |
+| GET | /api/v1/hetzner/inventory | AbilityRoot | handleHetznerInventory |
+| POST | /api/v1/hetzner/servers/{id}/actions/{action} | AbilityRoot | handleHetznerServerAction |
+| PATCH | /api/v1/hetzner/servers/{id}/labels | AbilityRoot | handleHetznerServerLabels |
+| PUT | /api/v1/hetzner/firewalls/{id}/rules | AbilityRoot | handleHetznerFirewallRules |
+| DELETE | /api/v1/hetzner/servers/{id} | AbilityRoot | handleHetznerServerDelete |
+| GET | /api/v1/hetzner/actions/{id} | AbilityRoot | handleGetHetznerAction |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

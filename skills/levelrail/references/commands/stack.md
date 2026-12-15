@@ -25,7 +25,7 @@ Commands:
   history <name> [--limit N]            revisions, newest first
   show-revision <name> <n>              documents, plan and result of one revision
   diff <name> <n> [--against M|live]    compare a revision with another or with live state
-  rollback <name> <n> [--yes]           apply the documents of revision n as a new revision
+  rollback <name> <n> [--dry-run] [--yes]  apply the documents of revision n as a new revision
   approve <name> <n> [--secret ...]     approve a pending revision (root, never the requester)
   reject <name> <n> [--reason TEXT]     reject a pending revision (root)
   pin <name> <n>                        refuse applies except a rollback to revision n

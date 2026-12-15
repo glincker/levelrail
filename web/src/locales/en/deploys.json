@@ -601,7 +601,43 @@
     "min_ready": "Min ready",
     "drain_delay": "Drain delay",
     "durationPlaceholder": "e.g. 30s or 10m",
-    "durationFormat": "A duration (30s, 10m)"
+    "durationFormat": "A duration (30s, 10m)",
+    "presets": {
+      "label": "Rollout style",
+      "now": "Style: {{name}}",
+      "custom": {
+        "name": "Custom"
+      },
+      "current": {
+        "name": "Current",
+        "hint": "Your saved values."
+      },
+      "zeroDowntime": {
+        "name": "Zero downtime",
+        "hint": "Starts new replicas first, never drops one."
+      },
+      "balanced": {
+        "name": "Balanced",
+        "hint": "Swaps a quarter at a time."
+      },
+      "fast": {
+        "name": "Fast",
+        "hint": "Replaces most replicas at once."
+      },
+      "oneAtATime": {
+        "name": "One at a time",
+        "hint": "Slowest and cheapest, one replica per step."
+      }
+    },
+    "preview": {
+      "title": "Rollout preview",
+      "cellsLabel": "{{count}} replicas",
+      "old": "Old",
+      "new": "New",
+      "down": "Out of service",
+      "surge": "Extra",
+      "capacity": "Lowest capacity during rollout: {{percent}}%"
+    }
   },
   "page": {
     "title": "Deployments",

@@ -18,7 +18,6 @@ import (
 
 const (
 	cleanupRunsDefaultLimit = 50
-	cleanupRunsMaxLimit     = 500
 	envCleanupExportMax     = "APP_CLEANUP_EXPORT_MAX"
 	defaultCleanupExportMax = 10000
 	// CleanupPreviewKey is the stable key of the informational first-run review item.
@@ -247,7 +246,7 @@ func cleanupRunsFilter(r *http.Request) (cleanup.RunsFilter, string) {
 		if err != nil || n < 1 {
 			return f, "limit must be a positive number"
 		}
-		f.Limit = min(n, cleanupRunsMaxLimit)
+		f.Limit = min(n, ctxListMaxLimit(r.Context()))
 	}
 	if v := q.Get("cursor"); v != "" {
 		n, err := strconv.ParseInt(v, 10, 64)

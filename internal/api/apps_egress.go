@@ -2,15 +2,21 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
+)
+
+// Body size of a PUT egress policy, and how many hosts an audit row spells out before "+N more".
+const (
+	egressBodyLimit       = 1 << 20
+	egressAuditHostsShown = 20
 )
 
 // egressHostRe restricts allow hosts to a hostname or IPv4 literal: the
@@ -74,9 +80,8 @@ func (rt *Router) handleGetAppEgressPolicy(w http.ResponseWriter, r *http.Reques
 func (rt *Router) handleSetAppEgressPolicy(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 
-	var req setEgressPolicyRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[setEgressPolicyRequest](w, r, egressBodyLimit)
+	if !ok {
 		return
 	}
 	policy, msg := rt.checkEgressPolicy(r.Context(), req.Mode, req.Allow)
@@ -100,8 +105,37 @@ func (rt *Router) handleSetAppEgressPolicy(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	rt.auditEgressPolicy(r, name, "egress_policy.set", policy)
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusOK, egressPolicyResourceFrom(name, policy))
+}
+
+// auditEgressPolicy names who changed where an app may connect, with host:port entries only.
+func (rt *Router) auditEgressPolicy(r *http.Request, app, action string, policy *store.ServiceEgressPolicy) {
+	ptype, pid, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		// The row is still written: a change nobody can attribute is worse than one with an unknown actor.
+		rt.logger.Warn("api: audit egress policy: resolve caller failed", slog.String("name", app), slog.String("error", err.Error()))
+		ptype, pid = "unknown", "unknown"
+	}
+	hosts := "unrestricted"
+	if policy != nil {
+		parts := make([]string, len(policy.Allow))
+		for i, a := range policy.Allow {
+			parts[i] = a.Host + ":" + strconv.Itoa(a.Port)
+			if a.PortEnd > a.Port {
+				parts[i] += "-" + strconv.Itoa(a.PortEnd)
+			}
+		}
+		if len(parts) > egressAuditHostsShown {
+			more := len(parts) - egressAuditHostsShown
+			parts = append(parts[:egressAuditHostsShown], "+"+strconv.Itoa(more)+" more")
+		}
+		hosts = strings.Join(parts, ",")
+	}
+	// Detached so a client disconnect cannot cancel the write of a change that already applied.
+	rt.auditSignIn(context.WithoutCancel(r.Context()), r, signInActor{kind: ptype, id: pid, name: pid}, action,
+		"/api/v1/apps/"+app+"/egress-policy allow="+hosts, http.StatusOK)
 }
 
 // checkEgressPolicy validates a requested policy and returns it, or the reason it is refused.
@@ -111,6 +145,9 @@ func (rt *Router) checkEgressPolicy(ctx context.Context, mode string, in []egres
 	}
 	if len(in) == 0 {
 		return nil, "allow must have at least one entry"
+	}
+	if limit := rt.egressMaxEntries(ctx); len(in) > limit {
+		return nil, "allow has " + strconv.Itoa(len(in)) + " entries, the limit is " + strconv.Itoa(limit)
 	}
 	allow := make([]store.ServiceEgressAllow, len(in))
 	for i, a := range in {
@@ -155,6 +192,7 @@ func (rt *Router) handleClearAppEgressPolicy(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	rt.auditEgressPolicy(r, name, "egress_policy.cleared", nil)
 	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -165,4 +203,12 @@ func (rt *Router) egressMaxPortSpan(ctx context.Context) int {
 		return runtimesettings.DNSEgressMaxPortSpanDefault
 	}
 	return rt.runtimeSettings.Int(ctx, runtimesettings.KeyDNSEgressMaxPortSpan)
+}
+
+// egressMaxEntries reads dns.egress_max_entries live, like the port span.
+func (rt *Router) egressMaxEntries(ctx context.Context) int {
+	if rt.runtimeSettings == nil {
+		return runtimesettings.DNSEgressMaxEntriesDefault
+	}
+	return rt.runtimeSettings.Int(ctx, runtimesettings.KeyDNSEgressMaxEntries)
 }

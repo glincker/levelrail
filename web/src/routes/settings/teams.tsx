@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +18,10 @@ import { TeamMembersCard } from '../../components/teams/TeamMembersCard'
 import { TeamRoleBadge } from '../../components/teams/TeamRoleBadge'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { teamListQueryOptions, useCreateTeam } from '../../queries/teams'
+
+const TeamGrantsCard = lazy(
+  () => import('../../components/teams/TeamGrantsCard'),
+)
 
 export const Route = createFileRoute('/settings/teams')({
   loader: ({ context: { queryClient } }) =>
@@ -140,6 +144,9 @@ function TeamsSettingsPage() {
           )}
           <TeamMembersCard team={team} root={root} />
           <QuotaCard scope="team" scopeId={team.id} />
+          <Suspense fallback={null}>
+            <TeamGrantsCard teamId={team.id} />
+          </Suspense>
           {manager && <TeamInvitesCard team={team} root={root} />}
           {manager && <TeamEventsCard teamId={team.id} />}
         </>

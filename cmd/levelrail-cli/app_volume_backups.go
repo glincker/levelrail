@@ -23,6 +23,8 @@ func runAppVolumeBackups(prog string, args []string, stdout, stderr io.Writer, l
 		return runAppVolumeBackupsTrigger(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runAppVolumeBackupsDelete(prog, args[1:], stdout, stderr, lookupEnv)
+	case "pin", "unpin":
+		return runAppVolumeBackupsPin(prog, args[0] == "pin", args[1:], stdout, stderr, lookupEnv)
 	case "download":
 		return runAppVolumeBackupsDownload(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore":

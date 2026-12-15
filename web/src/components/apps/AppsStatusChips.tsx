@@ -62,7 +62,7 @@ export function AppsStatusChips({
             className={cn(
               'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 pointer-coarse:min-h-10 text-sm transition-colors duration-150',
               on
-                ? 'border-ring bg-tone-accent-soft text-foreground'
+                ? 'choice-active text-foreground'
                 : 'border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground',
               counts?.[bucket] === 0 && !on && 'text-muted-foreground/70',
             )}

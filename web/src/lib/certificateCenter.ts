@@ -1,6 +1,7 @@
 import type { CertificateStatus } from '../queries/certificates'
 import type { Domain } from '../queries/domains'
 import { effectiveDomainCert } from './certStatus'
+import type { SourceFields } from './cloudflareSource'
 
 // One row of the certificate center (routes/domains/certificates.tsx):
 // a domain joined with its stored certificate, if any. appName is
@@ -13,6 +14,7 @@ export interface CertificateCenterRow {
   appName?: string
   cert?: CertificateStatus
   tlsOwner?: Domain['tls_owner']
+  origin?: SourceFields
 }
 
 // mergeCertificateCenterRows joins every app-owned domain (GET
@@ -36,6 +38,7 @@ export function mergeCertificateCenterRows(
       appName: d.service_name,
       cert: effectiveDomainCert(d, certByDomain.get(d.domain)),
       tlsOwner: d.tls_owner,
+      origin: d,
     })
   }
   for (const c of certificates) {

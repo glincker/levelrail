@@ -87,23 +87,56 @@ func (rt *Router) handleListAppModels(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := make([]appModelResource, 0, len(list))
+	allowed := make([]store.AppModelAttachment, 0, len(list))
 	for _, a := range list {
 		denied, err := rt.firstDeniedRef(r, AbilityRead, []resourceRef{modelRef(a.ModelName)})
 		if err != nil {
 			rt.internalError(w, "api: list app models: authz", err)
 			return
 		}
-		if denied != nil {
-			continue
+		if denied == nil {
+			allowed = append(allowed, a)
 		}
-		v, err := rt.models.Get(r.Context(), a.ModelName)
-		if err != nil {
-			rt.writeModelError(w, "list app models", err)
-			return
-		}
-		out = append(out, appModelJSON(a, v))
+	}
+	views, err := rt.modelViewsFor(r.Context(), allowed)
+	if err != nil {
+		rt.writeModelError(w, "list app models", err)
+		return
+	}
+	for _, a := range allowed {
+		out = append(out, appModelJSON(a, views[a.ModelName]))
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// modelViewsFor reads the attached models: one List call (a fixed few queries) for several rows,
+// a plain Get for one, so the cost no longer grows per attachment.
+func (rt *Router) modelViewsFor(ctx context.Context, atts []store.AppModelAttachment) (map[string]models.View, error) {
+	out := make(map[string]models.View, len(atts))
+	if len(atts) == 1 {
+		v, err := rt.models.Get(ctx, atts[0].ModelName)
+		if err != nil {
+			return nil, err
+		}
+		out[atts[0].ModelName] = v
+		return out, nil
+	}
+	if len(atts) == 0 {
+		return out, nil
+	}
+	all, err := rt.models.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, v := range all {
+		out[v.Model.Name] = v
+	}
+	for _, a := range atts {
+		if _, ok := out[a.ModelName]; !ok {
+			return nil, store.ErrModelNotFound
+		}
+	}
+	return out, nil
 }
 
 // handleAttachAppModel attaches a model to an app with its own key.

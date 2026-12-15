@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -172,8 +173,12 @@ func (rt *Router) defaultAlertsFix() fixit.Fix {
 		Detect: func(ctx context.Context) (fixit.Applicability, error) {
 			a := fixit.Applicability{Changes: []fixit.Change{}}
 			missing, err := rt.missingDefaultAlerts(ctx)
-			if err != nil || len(missing) == 0 {
+			if errors.Is(err, fixit.ErrCannotFixHere) || (err == nil && len(missing) == 0) {
 				return a, nil
+			}
+			if err != nil {
+				// A failed rule read must not show as healthy while rules are missing.
+				return a, err
 			}
 			a.Failing = true
 			ids := make([]string, 0, len(missing))

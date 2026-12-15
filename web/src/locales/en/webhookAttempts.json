@@ -1,0 +1,16 @@
+{
+  "title": "Attempts",
+  "loading": "Loading attempts...",
+  "empty": "No attempts recorded.",
+  "outcome": {
+    "ok": "Delivered",
+    "failed": "HTTP error",
+    "error": "No response"
+  },
+  "attempt": "Attempt {{count}}",
+  "duration": "{{ms}} ms",
+  "redeliver": "Redeliver",
+  "queued": "Redelivery queued",
+  "gone": "That payload is no longer available.",
+  "redeliverFailed": "Redeliver failed: {{message}}"
+}

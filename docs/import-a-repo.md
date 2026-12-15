@@ -126,7 +126,7 @@ warning: the Dockerfile has no EXPOSE; set the port the app listens on
 warning: no listening port could be detected; set the port the app listens on
 ```
 
-Detection explains the setup; the build still fails at its own `RUN` step, which is what this fixture exists to show. See [When a deploy fails](/deploying-apps#when-a-deploy-fails).
+Detection explains the setup; the build still fails at its own `RUN` step, which is what this fixture exists to show. See [When a deploy fails](/deploying-apps-deploy-and-roll-back#when-a-deploy-fails).
 
 ## What are the limits? {#limits}
 

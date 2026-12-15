@@ -154,3 +154,47 @@ func (c *Client) ApplyAdoptFolder(ctx context.Context, req AdoptFolderApply) (Ad
 	err := c.do(ctx, http.MethodPost, "/api/v1/migration/adopt/folders/apply", req, &out)
 	return out, err
 }
+
+// AdoptInPlaceRecord is one stack an in-place adopt would record or has recorded.
+type AdoptInPlaceRecord struct {
+	Name       string           `json:"name"`
+	Containers []AdoptContainer `json:"containers"`
+}
+
+// AdoptInPlaceResult proves the host was left alone.
+type AdoptInPlaceResult struct {
+	Adopted          []string `json:"adopted"`
+	Restarts         int      `json:"restarts"`
+	PortsIdentical   bool     `json:"ports_identical"`
+	VolumesIdentical bool     `json:"volumes_identical"`
+}
+
+// AdoptInPlace is the plan, plus the result when it was applied.
+type AdoptInPlace struct {
+	Plan struct {
+		Records []AdoptInPlaceRecord `json:"records"`
+		Skipped []AdoptNote          `json:"skipped"`
+	} `json:"plan"`
+	Result *AdoptInPlaceResult `json:"result,omitempty"`
+}
+
+// AdoptExport is the move-back compose export of an adopted stack.
+type AdoptExport struct {
+	App   string `json:"app"`
+	Files []struct {
+		Name    string `json:"name"`
+		Content string `json:"content"`
+	} `json:"files"`
+}
+
+// AdoptInPlace calls POST /api/v1/migration/adopt/in-place; apply false only plans.
+func (c *Client) AdoptInPlace(ctx context.Context, apply bool) (AdoptInPlace, error) {
+	var out AdoptInPlace
+	err := c.do(ctx, http.MethodPost, "/api/v1/migration/adopt/in-place", map[string]bool{"apply": apply}, &out)
+	return out, err
+}
+
+// AdoptExport calls GET /api/v1/migration/adopt/in-place/export.
+func (c *Client) AdoptExport(ctx context.Context, app string) (AdoptExport, error) {
+	return getJSON[AdoptExport](ctx, c, "/api/v1/migration/adopt/in-place/export?"+url.Values{"app": {app}}.Encode())
+}

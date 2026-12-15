@@ -1,0 +1,16 @@
+{
+  "title": "Versuche",
+  "loading": "Lade Versuche...",
+  "empty": "Keine Versuche aufgezeichnet.",
+  "outcome": {
+    "ok": "Zugestellt",
+    "failed": "HTTP-Fehler",
+    "error": "Keine Antwort"
+  },
+  "attempt": "Versuch {{count}}",
+  "duration": "{{ms}} ms",
+  "redeliver": "Erneut senden",
+  "queued": "Erneute Zustellung eingereiht",
+  "gone": "Diese Nutzlast ist nicht mehr verfügbar.",
+  "redeliverFailed": "Erneutes Senden fehlgeschlagen: {{message}}"
+}

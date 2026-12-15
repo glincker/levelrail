@@ -121,6 +121,27 @@ function mockApi(
         )
       if (url.endsWith('/mail/mailboxes'))
         return json([box('jo'), box('ann', { suspended: true })])
+      if (url.endsWith('/mail/system-email')) {
+        return json({
+          enabled: false,
+          active: false,
+          certificate_pinned: false,
+          has_previous_provider: false,
+          domains: [],
+        })
+      }
+      if (url.endsWith('/mail/ports')) {
+        return json({
+          app: 'mail',
+          installed: true,
+          ports: [],
+          web_listener: 'private',
+          port_25_note: '',
+          warning: '',
+          next_step: '',
+          bind_scope_note: '',
+        })
+      }
       return json({})
     }),
   )

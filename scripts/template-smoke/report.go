@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/scripts/smokerecord"
@@ -17,7 +18,14 @@ import (
 // recordPasses writes each passing template into the committed catalog data.
 // A template whose digests cannot be resolved is still recorded, without one.
 func recordPasses(ctx context.Context, results []result, o options, stderr io.Writer) {
+	now := time.Now()
 	for _, r := range results {
+		if r.Status == statusFail {
+			if err := catalog.RecordFailure("internal/catalog/verified.json", r.ID, r.Summary, now); err != nil {
+				_, _ = fmt.Fprintln(stderr, "template-smoke:", err)
+			}
+			continue
+		}
 		if r.Status != statusPass {
 			continue
 		}
@@ -34,7 +42,13 @@ func recordPasses(ctx context.Context, results []result, o options, stderr io.Wr
 		if err != nil {
 			_, _ = fmt.Fprintln(stderr, "template-smoke: recording without digests:", err)
 		}
-		run := smokerecord.Run{Arch: runtime.GOARCH, HTTPStatus: r.HTTPStatus, RunURL: o.runURL, Digests: digests}
+		var total int64
+		for _, ref := range refs {
+			if n, ok := localImageSize(ctx, ref); ok {
+				total += n
+			}
+		}
+		run := smokerecord.Run{Arch: runtime.GOARCH, HTTPStatus: r.HTTPStatus, RunURL: o.runURL, Digests: digests, At: now, ImageBytes: total}
 		if err := smokerecord.Apply("internal/catalog/verified.json", "internal/catalog/images.lock.json", t, run); err != nil {
 			_, _ = fmt.Fprintln(stderr, "template-smoke:", err)
 		}

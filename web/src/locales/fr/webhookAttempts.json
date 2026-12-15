@@ -1,0 +1,16 @@
+{
+  "title": "Tentatives",
+  "loading": "Chargement des tentatives...",
+  "empty": "Aucune tentative enregistrée.",
+  "outcome": {
+    "ok": "Livré",
+    "failed": "Erreur HTTP",
+    "error": "Pas de réponse"
+  },
+  "attempt": "Tentative {{count}}",
+  "duration": "{{ms}} ms",
+  "redeliver": "Relivrer",
+  "queued": "Relivraison en file",
+  "gone": "Ce contenu n'est plus disponible.",
+  "redeliverFailed": "Échec de la relivraison : {{message}}"
+}

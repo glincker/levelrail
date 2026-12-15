@@ -135,6 +135,8 @@ func (rt *Router) appBuildRunning(ctx context.Context, name string) (bool, error
 	return false, nil
 }
 
+// handleGetAppBuildCache reports the size of one app's build cache.
+//
 // handleGetAppBuildCache handles GET /api/v1/apps/{name}/build-cache.
 func (rt *Router) handleGetAppBuildCache(w http.ResponseWriter, r *http.Request) {
 	id, siblings, ok := rt.appCacheScope(w, r, true)

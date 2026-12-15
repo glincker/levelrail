@@ -1,0 +1,11 @@
+{
+  "title": "イメージを事前取得",
+  "node": "ノード",
+  "local": "このサーバー",
+  "image": "イメージ",
+  "pull": "事前取得",
+  "pulling": "取得中...",
+  "done": "{{ref}} をノードに取得しました。",
+  "rootOnly": "イメージの事前取得は Root のみ可能です。",
+  "imagePlaceholder": "nginx:1.27"
+}

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/agent"
@@ -16,6 +17,7 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/dbmask"
@@ -25,6 +27,7 @@ import (
 	"github.com/glincker/levelrail/internal/email"
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/gpu"
+	"github.com/glincker/levelrail/internal/hetznerhub"
 	"github.com/glincker/levelrail/internal/hostdiag"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/nodefailure"
@@ -186,6 +189,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithDoctorMinCPUCount(doctorMinCPUCount(logger)),
 		api.WithDoctorAgentAdvertise(agentAdvertiseHost(), ingressPortFromAddr(agentAddr())),
 		api.WithDoctorDiskIOWarnLatency(doctorDiskIOWarnLatency(logger)),
+		replicaPromoteOption(db, client, agentRegistry),
 		api.WithExecRuntime(func(nodeID string) (docker.Runtime, error) {
 			return execNodeTransport(client, agentRegistry, nodeID)
 		}),
@@ -269,6 +273,8 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// Tunnel connector token above) goes through the same
 		// secretsManager, same nil-interface hazard.
 		opts = append(opts, api.WithCloudflareDNSSecrets(secretsManager))
+		opts = append(opts, api.WithCloudflareHub(cloudflarehub.New(db, secretsManager, nil)))
+		opts = append(opts, api.WithHetznerHub(hetznerhub.New(secretsManager)))
 		// Route53 DNS-01's access key pair (a second, independent ACME
 		// DNS-01 provider from Cloudflare DNS-01 above) goes through the
 		// same secretsManager, same nil-interface hazard.
@@ -312,6 +318,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// this block.
 		opts = append(opts, api.WithOAuthSecrets(secretsManager))
 		// Skipped without a master key: backup targets store and read credentials through secretsManager.
+		probeSettings := runtimesettings.New(db, nil)
 		restoreRunner := &backup.RestoreRunner{
 			Store:          db,
 			Secrets:        secretsManager,
@@ -320,6 +327,10 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			VolumeRestorer: &backup.ContainerVolumeRestorer{Runtime: client},
 			Nodes:          appVolumeNodes(db, client, agentRegistry),
 			Identities:     backupIdentities(backupRunner),
+			Prober:         &backup.ContainerProber{Runtime: client},
+			ProbeTimeout: func(ctx context.Context) time.Duration {
+				return time.Duration(probeSettings.Int(ctx, runtimesettings.KeyBackupRestoreProbeTimeoutSeconds)) * time.Second
+			},
 		}
 		// pitrRunner's Nudge is the engine, so a PITR wipe's suspend and unsuspend are picked up immediately.
 		baseBackupRunner := newBaseBackupRunner(db, secretsManager, client, backupRunner, logger)
@@ -506,6 +517,7 @@ func composeMux(apiHandler http.Handler, webhookHandler http.Handler, webHandler
 	mux.Handle("/api/", apiHandler)
 	mux.Handle("/public/", apiHandler)
 	mux.Handle("/gate/", apiHandler)
+	mux.Handle("/s/", shareLinkHandler(apiHandler, webHandler))
 	mux.Handle("/mail/unsubscribe", apiHandler)
 	// The ingress catch-all dials this exact path; without it the SPA would answer 200.
 	mux.Handle(ingressdriver.DiagnosticPath, apiHandler)
@@ -514,4 +526,23 @@ func composeMux(apiHandler http.Handler, webhookHandler http.Handler, webHandler
 	}
 	mux.Handle("/", webHandler)
 	return mux
+}
+
+// shareLinkHandler serves the SPA page for a browser opening /s/{token} and the API for
+// everything else. The page load never touches the share: only the page's POST consumes it.
+func shareLinkHandler(apiHandler, webHandler http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		accept := r.Header.Get("Accept")
+		if r.Method != http.MethodGet || !strings.Contains(accept, "text/html") || strings.Contains(accept, "application/json") {
+			apiHandler.ServeHTTP(w, r)
+			return
+		}
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		// Served anonymously so a stale session cookie cannot redirect the recipient to sign in.
+		anon := r.Clone(r.Context())
+		anon.Header.Del("Cookie")
+		webHandler.ServeHTTP(w, anon)
+	})
 }

@@ -40,7 +40,12 @@ func TestChannelReleaseMirrorFallback(t *testing.T) {
 				Beta: func(context.Context) (*upgrade.Release, error) { return nil, blocked },
 				Edge: func(context.Context) (*upgrade.Release, error) { return nil, blocked },
 			}
-			got, ok := rt.channelReleaseVia(context.Background(), tc.channel, func() string { return tc.base })
+			got, ok := rt.channelReleaseVia(context.Background(), tc.channel, func() []string {
+				if tc.base == "" {
+					return nil
+				}
+				return []string{tc.base}
+			})
 			if ok != tc.wantOK {
 				t.Fatalf("ok = %v, want %v", ok, tc.wantOK)
 			}
@@ -67,7 +72,7 @@ func TestStableReleaseUsesMirrorWhenPagesBlocked(t *testing.T) {
 	discoverMirror = func(context.Context, string, string) (selfupgrade.Discovered, error) {
 		return selfupgrade.Discovered{Tag: "v1.5.9", Source: "mirror"}, nil
 	}
-	if _, err := fetchLatestReleaseVia(context.Background(), ""); err == nil {
+	if _, err := fetchLatestReleaseVia(context.Background()); err == nil {
 		t.Fatal("no mirror set should fail")
 	}
 	got, err := fetchLatestReleaseVia(context.Background(), "https://m.test")

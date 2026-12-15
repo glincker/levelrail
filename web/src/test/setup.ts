@@ -22,3 +22,9 @@ afterEach(() => {
   // run).
   window.localStorage.clear()
 })
+
+// Sheets show a plain panel until their control code loads; load it up front so tests see one stable tree.
+const { loadRich } = (await import('@/components/ui/sheet')) as {
+  loadRich: () => Promise<void>
+}
+await loadRich()

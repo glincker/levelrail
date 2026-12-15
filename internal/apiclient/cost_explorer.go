@@ -103,3 +103,38 @@ func (c *Client) UpdateCostBudget(ctx context.Context, id string, body map[strin
 func (c *Client) DeleteCostBudget(ctx context.Context, id string) error {
 	return c.del(ctx, "/api/v1/costs/budgets/"+PathEscape(id))
 }
+
+// CostExport is GET /api/v1/costs/export: flat chargeback rows.
+type CostExport struct {
+	Rows       []usagecost.ExportRow `json:"rows"`
+	Currency   string                `json:"currency"`
+	Configured bool                  `json:"configured"`
+}
+
+// ExportCosts calls GET /api/v1/costs/export.
+func (c *Client) ExportCosts(ctx context.Context, q CostExploreQuery) (CostExport, error) {
+	path := "/api/v1/costs/export"
+	if v := q.values(); len(v) > 0 {
+		path += "?" + v.Encode()
+	}
+	return getJSON[CostExport](ctx, c, path)
+}
+
+// CostAnomalies is GET /api/v1/costs/anomalies.
+type CostAnomalies struct {
+	Anomalies    []costbudget.Anomaly `json:"anomalies"`
+	Currency     string               `json:"currency"`
+	Multiplier   float64              `json:"multiplier"`
+	MinAmount    float64              `json:"min_amount"`
+	BaselineDays int                  `json:"baseline_days"`
+	Days         int                  `json:"days"`
+}
+
+// ListCostAnomalies calls GET /api/v1/costs/anomalies; days 0 uses the server default.
+func (c *Client) ListCostAnomalies(ctx context.Context, days int) (CostAnomalies, error) {
+	path := "/api/v1/costs/anomalies"
+	if days > 0 {
+		path += "?days=" + strconv.Itoa(days)
+	}
+	return getJSON[CostAnomalies](ctx, c, path)
+}

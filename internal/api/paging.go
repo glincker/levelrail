@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// pageQuery applies optional limit (capped at appListMaxLimit) and offset query params to items
+// pageQuery applies optional limit (capped at the list page ceiling) and offset query params to items
 // and sets X-Total-Count to the unpaged length. Without limit the full list is returned.
 func pageQuery[T any](w http.ResponseWriter, r *http.Request, items []T) []T {
 	w.Header().Set("X-Total-Count", strconv.Itoa(len(items)))
@@ -18,7 +18,7 @@ func pageQuery[T any](w http.ResponseWriter, r *http.Request, items []T) []T {
 	}
 	items = items[offset:]
 	if n, err := strconv.Atoi(q.Get("limit")); err == nil && n > 0 {
-		items = items[:min(n, appListMaxLimit, len(items))]
+		items = items[:min(n, ctxListMaxLimit(r.Context()), len(items))]
 	}
 	return items
 }

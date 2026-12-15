@@ -59,7 +59,7 @@ export function AppsFirstRun() {
               <ArrowRightGlassIcon
                 aria-hidden="true"
                 size="1.4em"
-                className="shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+                className="shrink-0 text-muted-foreground"
               />
             </Link>
           </li>

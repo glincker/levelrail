@@ -197,3 +197,13 @@ describe('job_failing kind', () => {
     })
   })
 })
+
+describe('platform wide kinds', () => {
+  it.each(['secret_expiring', 'cost_anomaly'] as const)(
+    'offers %s and needs no threshold fields',
+    (kind) => {
+      expect(ALERT_KIND_OPTIONS.some((o) => o.value === kind)).toBe(true)
+      expect(buildAlertRuleRequest(values({ kind }), 'web').kind).toBe(kind)
+    },
+  )
+})

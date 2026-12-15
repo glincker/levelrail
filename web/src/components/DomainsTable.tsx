@@ -312,8 +312,8 @@ export function DomainsTable({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="relative w-full max-w-xs">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="relative w-full sm:w-64">
           <SearchGlassIcon
             className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -329,50 +329,50 @@ export function DomainsTable({
             }}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label={t('page.filter.label')}
-            className="flex flex-wrap items-center gap-1"
-          >
-            {FILTERS.map((f) => (
-              <button
-                key={f}
-                type="button"
-                aria-pressed={status === f}
-                onClick={() => {
-                  setStatus(f)
-                }}
-                className={cn(
-                  'h-(--glinr-badge-h) rounded-(--glinr-radius-pill) border px-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none',
-                  status === f
-                    ? 'border-primary bg-primary/10 text-foreground'
-                    : 'border-border text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {t(`page.filter.${f}`)}
-              </button>
-            ))}
-          </div>
-          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            {t('page.sort.label')}
-            <NativeSelect
-              value={sortKey}
-              onChange={(e) => {
-                const next = e.target.value as SortKey
-                setSortKey(next)
-                saveTableSort('domains', next)
+        <div
+          role="group"
+          aria-label={t('page.filter.label')}
+          className="flex flex-wrap items-center gap-0.5 rounded-lg p-0.5 ring-1 ring-foreground/10 ring-inset"
+        >
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={status === f}
+              onClick={() => {
+                setStatus(f)
               }}
-              className="h-8 text-xs"
+              className={cn(
+                'h-7 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none',
+                status === f
+                  ? 'bg-foreground/10 text-foreground'
+                  : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground',
+              )}
             >
-              {SORTS.map((k) => (
-                <option key={k} value={k}>
-                  {t(`page.sort.${k}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          </label>
-          <span className="text-xs text-muted-foreground">
+              {t(`page.filter.${f}`)}
+            </button>
+          ))}
+        </div>
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          {t('page.sort.label')}
+          <NativeSelect
+            value={sortKey}
+            onChange={(e) => {
+              const next = e.target.value as SortKey
+              setSortKey(next)
+              saveTableSort('domains', next)
+            }}
+            className="h-8 text-xs"
+          >
+            {SORTS.map((k) => (
+              <option key={k} value={k}>
+                {t(`page.sort.${k}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </label>
+        <div className="flex items-center gap-1 sm:ml-auto">
+          <span className="mr-1 text-xs text-muted-foreground">
             {t('page.count', { count: visible.length })}
           </span>
           {toolbar}

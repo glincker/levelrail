@@ -3,10 +3,13 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -182,5 +185,31 @@ func TestHandleClearAppEgressPolicy_AppNotFound(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/apps/missing/egress-policy", ""))
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusNotFound, rec.Body.String())
+	}
+}
+
+func TestHandleSetAppEgressPolicy_CapsEntriesAndBody(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+
+	var entries strings.Builder
+	for i := 0; i <= runtimesettings.DNSEgressMaxEntriesDefault; i++ {
+		if i > 0 {
+			entries.WriteString(",")
+		}
+		fmt.Fprintf(&entries, `{"host":"h%d.example.com","port":443}`, i)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/egress-policy", `{"mode":"allowlist","allow":[`+entries.String()+`]}`))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("over cap status = %d, want 400, body = %s", rec.Code, rec.Body.String())
+	}
+
+	big := `{"mode":"allowlist","pad":"` + strings.Repeat("x", egressBodyLimit) + `","allow":[]}`
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/egress-policy", big))
+	if rec.Code != http.StatusBadRequest && rec.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("oversize body status = %d, want 400 or 413", rec.Code)
 	}
 }

@@ -1,0 +1,16 @@
+{
+  "title": "試行",
+  "loading": "試行を読み込み中...",
+  "empty": "記録された試行はありません。",
+  "outcome": {
+    "ok": "配信済み",
+    "failed": "HTTP エラー",
+    "error": "応答なし"
+  },
+  "attempt": "{{count}} 回目",
+  "duration": "{{ms}} ms",
+  "redeliver": "再配信",
+  "queued": "再配信を受け付けました",
+  "gone": "そのペイロードはもう利用できません。",
+  "redeliverFailed": "再配信に失敗しました: {{message}}"
+}

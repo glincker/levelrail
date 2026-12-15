@@ -21,3 +21,11 @@ func TestRedactSecretPath(t *testing.T) {
 		}
 	}
 }
+
+func TestRedactSecretPathHidesShareToken(t *testing.T) {
+	for _, in := range []string{"/s/tok123", "//s/tok123", "/s/./tok123"} {
+		if got := RedactSecretPath(in); got != "/s/redacted" {
+			t.Errorf("RedactSecretPath(%q) = %q", in, got)
+		}
+	}
+}

@@ -34,3 +34,20 @@ func TestValidate(t *testing.T) {
 		}
 	}
 }
+
+func TestPullLine(t *testing.T) {
+	const ref = "ghcr.io/glincker/levelrail-agent:1.7"
+	if got := PullLine(ref, nil); got != "/usr/bin/docker pull "+ref {
+		t.Errorf("no fallbacks: %q", got)
+	}
+	got := PullLine(ref, []string{"docker.io/levelrail", "quay.io/levelrail", "ghcr.io/glincker", "bad://x"})
+	want := "/bin/sh -c '( docker pull docker.io/levelrail/levelrail-agent:1.7 && docker tag docker.io/levelrail/levelrail-agent:1.7 " + ref +
+		" ) || ( docker pull quay.io/levelrail/levelrail-agent:1.7 && docker tag quay.io/levelrail/levelrail-agent:1.7 " + ref +
+		" ) || docker pull " + ref + "'"
+	if got != want {
+		t.Errorf("got %q\nwant %q", got, want)
+	}
+	if c := Candidates("docker.io/moby/buildkit:v1", []string{"docker.io/x"}); len(c) != 1 {
+		t.Errorf("foreign ref must not be rewritten: %v", c)
+	}
+}

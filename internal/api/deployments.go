@@ -189,21 +189,23 @@ func (rt *Router) toDeploymentResourceWith(d store.Deployment, phaseRows map[str
 	return res
 }
 
-// attachPreviewURLs fills preview_image_url with one preview lookup per
-// distinct app on the page; rows are already scoped to readable apps.
+// attachPreviewURLs fills preview_image_url with one preview lookup for
+// every distinct app on the page; rows are already scoped to readable apps.
 func (rt *Router) attachPreviewURLs(ctx context.Context, items []deploymentResource) {
 	if rt.preview == nil {
 		return
 	}
-	byApp := make(map[string]map[string]string)
+	seen := make(map[string]bool, len(items))
+	var apps []string
 	for i := range items {
-		app := items[i].App
-		urls, seen := byApp[app]
-		if !seen {
-			urls = rt.previewImageURLs(ctx, app)
-			byApp[app] = urls
+		if app := items[i].App; !seen[app] {
+			seen[app] = true
+			apps = append(apps, app)
 		}
-		if u, ok := urls[items[i].ID]; ok {
+	}
+	byApp := rt.previewImageURLsMany(ctx, apps)
+	for i := range items {
+		if u, ok := byApp[items[i].App][items[i].ID]; ok {
 			items[i].PreviewImageURL = &u
 		}
 	}

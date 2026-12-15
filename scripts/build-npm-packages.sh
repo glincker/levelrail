@@ -66,6 +66,33 @@ done
 
 main="$out/levelrail-cli"
 mkdir -p "$main/bin"
+# Server binary packages are a download fallback for install.sh when github.com is
+# blocked. They carry the release's checksums.txt and signature so the installer
+# runs the same verification whichever source served the bytes.
+for arch in amd64 arm64; do
+	src="$dist/levelrail-linux-${arch}"
+	[ -f "$src" ] && [ -f "$dist/checksums.txt" ] || continue
+	dir="$out/levelrail-server-linux-${arch}"
+	mkdir -p "$dir"
+	cp "$src" "$dir/levelrail-linux-${arch}"
+	chmod 755 "$dir/levelrail-linux-${arch}"
+	cp "$dist/checksums.txt" "$dir/checksums.txt"
+	[ ! -f "$dist/checksums.txt.sigstore.json" ] || cp "$dist/checksums.txt.sigstore.json" "$dir/"
+	cp "$root/LICENSE" "$dir/LICENSE"
+	cat >"$dir/package.json" <<EOF3
+{
+  "name": "levelrail-server-linux-${arch}",
+  "version": "${version}",
+  "description": "Levelrail server binary for linux/${arch}, used by install.sh when GitHub is unreachable. Do not install directly.",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/glincker/levelrail.git" },
+  "os": ["linux"],
+  "cpu": ["$([ "$arch" = amd64 ] && echo x64 || echo arm64)"],
+  "files": ["levelrail-linux-${arch}", "checksums.txt", "checksums.txt.sigstore.json", "LICENSE"]
+}
+EOF3
+done
+
 cp "$root/deploy/packaging/npm/levelrail-cli.js" "$main/bin/levelrail-cli.js"
 chmod 755 "$main/bin/levelrail-cli.js"
 cp "$root/deploy/packaging/npm/README.md" "$main/README.md"

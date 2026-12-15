@@ -1,0 +1,11 @@
+{
+  "title": "Precargar una imagen",
+  "node": "Nodo",
+  "local": "Este servidor",
+  "image": "Imagen",
+  "pull": "Precargar",
+  "pulling": "Descargando...",
+  "done": "{{ref}} está lista en el nodo.",
+  "rootOnly": "Solo Root puede precargar imágenes.",
+  "imagePlaceholder": "nginx:1.27"
+}

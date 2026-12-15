@@ -1,0 +1,11 @@
+{
+  "title": "预拉取镜像",
+  "node": "节点",
+  "local": "本服务器",
+  "image": "镜像",
+  "pull": "预拉取",
+  "pulling": "拉取中...",
+  "done": "{{ref}} 已在节点上就绪。",
+  "rootOnly": "只有 Root 可以预拉取镜像。",
+  "imagePlaceholder": "nginx:1.27"
+}

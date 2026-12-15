@@ -265,10 +265,11 @@ type Pipeline struct {
 
 	attest      bool // request BuildKit SBOM and provenance on Dockerfile builds
 	buildGate   BuildGate
-	supplyChain SupplyChainHook // nil skips SBOM storage and the scan gate
-	secretScan  SecretScanHook  // nil skips deploy-time secret scanning
-	envContract EnvContractHook // nil skips the env contract gate
-	spendGuard  SpendGuardHook  // nil skips the block_deploys spend cap guard
+	supplyChain SupplyChainHook    // nil skips SBOM storage and the scan gate
+	secretScan  SecretScanHook     // nil skips deploy-time secret scanning
+	envContract EnvContractHook    // nil skips the env contract gate
+	spendGuard  SpendGuardHook     // nil skips the block_deploys spend cap guard
+	imageSig    ImageSignatureHook // nil skips the image signature check
 
 	locks PublishLocks // nil is valid: no publish lock is ever consulted
 
@@ -604,6 +605,9 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
 	resolution.apply(&desired)
+	if err := p.checkImageSignature(ctx, req, resolution, pullCredentialID); err != nil {
+		return "", err
+	}
 	// Private registries need a credential the scanner container does not get, so they are skipped.
 	if h, ok := p.supplyChain.(ImageSupplyChainHook); ok && desired.RegistryCredentialID == "" {
 		if err := h.AfterImage(ctx, req.ServiceName, req.AttemptID, desired.Image); err != nil {

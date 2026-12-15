@@ -1,0 +1,13 @@
+{
+  "title": "ミラーの状態",
+  "channel": "チャンネル {{channel}}",
+  "refresh": "ミラーを再確認",
+  "loadError": "ミラーを確認できませんでした。",
+  "empty": "フォールバックミラーは未設定です。",
+  "latency": "{{ms}} ms",
+  "status": {
+    "ok": "最新",
+    "behind": "遅れ",
+    "down": "到達不可"
+  }
+}

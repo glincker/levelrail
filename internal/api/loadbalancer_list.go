@@ -15,7 +15,6 @@ import (
 
 const (
 	lbListDefaultLimit = 100
-	lbListMaxLimit     = 500
 )
 
 // Summary states for GET /api/v1/loadbalancers.
@@ -90,7 +89,7 @@ func (rt *Router) readableAppFilter(r *http.Request) (func(app string) bool, err
 func lbListPage(r *http.Request) (limit, offset int) {
 	limit = lbListDefaultLimit
 	if n, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && n > 0 {
-		limit = min(n, lbListMaxLimit)
+		limit = min(n, ctxListMaxLimit(r.Context()))
 	}
 	if n, err := strconv.Atoi(r.URL.Query().Get("offset")); err == nil && n > 0 {
 		offset = n

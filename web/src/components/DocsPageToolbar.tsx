@@ -19,7 +19,11 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useBrand } from '@/hooks/useBrand'
 import { usePinnedPages } from '@/hooks/usePinnedPages'
-import { routePathToDocsSiteUrl, routePathWithHash } from '@/lib/docsPathMapper'
+import {
+  docsSourceUrl,
+  routePathToDocsSiteUrl,
+  routePathWithHash,
+} from '@/lib/docsPathMapper'
 import { cn } from '@/lib/utils'
 
 interface DocsPageToolbarProps {
@@ -45,7 +49,7 @@ export function DocsPageToolbar({
   const { isPinned, toggle } = usePinnedPages()
 
   const githubHref = brand.RepoURL
-    ? `${brand.RepoURL}/blob/main/docs/${file}`
+    ? docsSourceUrl(brand.RepoURL, file, 'blob')
     : null
   const currentHash = typeof window !== 'undefined' ? window.location.hash : ''
   const docsHref = brand.DocsURL

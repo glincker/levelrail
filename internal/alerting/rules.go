@@ -52,6 +52,8 @@ const (
 	KindBackupCopyBehind Kind = "backup_copy_behind"
 	// KindBackupSizeAnomaly is platform-wide: it fires when the newest successful backup is far smaller than the ones before it.
 	KindBackupSizeAnomaly Kind = "backup_size_anomaly"
+	// KindCostAnomaly is platform-wide: it fires when an app or the total costs far more today than its trailing baseline.
+	KindCostAnomaly Kind = "cost_anomaly"
 	// KindBackupUnprotected is platform-wide: it fires while a database or app volume has no backup schedule or never ran a backup.
 	KindBackupUnprotected Kind = "backup_unprotected"
 	// KindRegistryRefreshFailing is platform-wide: it fires while a cloud registry credential cannot refresh.
@@ -69,6 +71,8 @@ const (
 
 	// KindSecretRefFailing is platform-wide: it fires while an app env reference to an external secret store does not resolve.
 	KindSecretRefFailing Kind = "secret_ref_failing" //nolint:gosec // a rule kind name, not a credential
+	// KindSecretExpiring is platform-wide: it fires once per secret per warning tier as an app secret nears its expiry date.
+	KindSecretExpiring Kind = "secret_expiring" //nolint:gosec // a rule kind name, not a credential
 	// KindCertWriteFailing is platform-wide: it fires while a certificate write to storage failed and no later write for that domain succeeded.
 	KindCertWriteFailing Kind = "cert_write_failing"
 
@@ -200,6 +204,9 @@ type Rule struct {
 	// Runbook is a URL or short note telling the responder what to do; it rides on the notification and the Inbox item.
 	Runbook string
 
+	// Action is one of the Action* kinds run once when the rule starts firing, empty for none.
+	Action string
+
 	// Evaluation state, read-only from a caller's perspective: only the
 	// evaluator (evaluate.go, crashloop.go) writes these, via
 	// UpdateState below.
@@ -233,8 +240,8 @@ func (db *DB) SaveRule(ctx context.Context, r Rule) error {
 			backup_resource_kind, backup_database_name, backup_service_name, backup_volume_name,
 			channel_id, notify_url, notify_kind, enabled,
 			severity, labels_json, consecutive_failures, flap_threshold, flap_window_seconds,
-			slo_json, log_rule_json, escalate_channel_id, escalate_after_seconds, runbook, created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			slo_json, log_rule_json, escalate_channel_id, escalate_after_seconds, runbook, action, created_at, updated_at
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (id) DO UPDATE SET
 			name = excluded.name,
 			kind = excluded.kind,
@@ -264,6 +271,7 @@ func (db *DB) SaveRule(ctx context.Context, r Rule) error {
 			escalate_channel_id = excluded.escalate_channel_id,
 			escalate_after_seconds = excluded.escalate_after_seconds,
 			runbook = excluded.runbook,
+			action = excluded.action,
 			updated_at = excluded.updated_at
 	`,
 		r.ID, r.Name, string(r.Kind), r.ResourceID,
@@ -272,7 +280,7 @@ func (db *DB) SaveRule(ctx context.Context, r Rule) error {
 		r.BackupResourceKind, r.BackupDatabaseName, r.BackupServiceName, r.BackupVolumeName,
 		nullIfEmpty(r.ChannelID), r.NotifyURL, string(r.NotifyKind), boolToInt(r.Enabled),
 		severityOrDefault(r.Severity), encodeLabels(r.Labels), r.ConsecutiveFailures, r.FlapThreshold, int64(r.FlapWindow.Seconds()),
-		encodeSLO(r.SLO), encodeLogRule(r.LogRule), r.EscalateChannelID, int64(r.EscalateAfter.Seconds()), r.Runbook, now, now,
+		encodeSLO(r.SLO), encodeLogRule(r.LogRule), r.EscalateChannelID, int64(r.EscalateAfter.Seconds()), r.Runbook, nullIfEmpty(r.Action), now, now,
 	)
 	if err != nil {
 		return fmt.Errorf("alerting: save rule %q: %w", r.ID, err)
@@ -402,7 +410,7 @@ const ruleSelectColumns = `
 		r.channel_id, COALESCE(c.notify_url, r.notify_url), COALESCE(c.kind, r.notify_kind),
 		r.enabled, c.enabled,
 		r.severity, r.labels_json, r.consecutive_failures, r.flap_threshold, r.flap_window_seconds,
-		r.slo_json, r.log_rule_json, r.escalate_channel_id, r.escalate_after_seconds, r.runbook,
+		r.slo_json, r.log_rule_json, r.escalate_channel_id, r.escalate_after_seconds, r.runbook, r.action,
 		r.pending_since, r.firing, r.firing_since, r.last_evaluated_at, r.last_value
 	FROM alert_rules r
 	LEFT JOIN notification_channels c ON c.id = r.channel_id`
@@ -423,6 +431,7 @@ func scanRule(scan func(dest ...any) error) (*Rule, error) {
 		flapWindowSeconds            int64
 		sloJSON, logRuleJSON         string
 		escalateAfterSeconds         int64
+		action                       sql.NullString
 	)
 	err := scan(
 		&r.ID, &r.Name, &kind, &r.ResourceID,
@@ -432,7 +441,7 @@ func scanRule(scan func(dest ...any) error) (*Rule, error) {
 		&channelID, &r.NotifyURL, &notifyKind,
 		&enabledInt, &channelEnabled,
 		&r.Severity, &labelsJSON, &r.ConsecutiveFailures, &r.FlapThreshold, &flapWindowSeconds,
-		&sloJSON, &logRuleJSON, &r.EscalateChannelID, &escalateAfterSeconds, &r.Runbook,
+		&sloJSON, &logRuleJSON, &r.EscalateChannelID, &escalateAfterSeconds, &r.Runbook, &action,
 		&pendingSince, &firingInt, &firingSince, &lastEvaluatedAt, &lastValue,
 	)
 	if err != nil {
@@ -454,6 +463,7 @@ func scanRule(scan func(dest ...any) error) (*Rule, error) {
 	r.SLO = decodeSLO(sloJSON)
 	r.LogRule = decodeLogRule(logRuleJSON)
 	r.EscalateAfter = time.Duration(escalateAfterSeconds) * time.Second
+	r.Action = action.String
 
 	pendingT, err := parseNullableTime(pendingSince)
 	if err != nil {

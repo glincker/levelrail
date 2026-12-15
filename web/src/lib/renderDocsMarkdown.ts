@@ -4,6 +4,12 @@ import { stripFrontmatter } from './frontmatter'
 import { resolveDocLink, resolveDocImageSrc } from './docsLinks'
 import { uniqueSlug } from './slugify'
 import { escapeHtml, vitepressContainerExtension } from './vitepressContainers'
+import {
+  createMintlifyExtension,
+  parseFenceInfo,
+  renderFence,
+  sanitizeDocsHtml,
+} from './mintlifyTags'
 import type { DocsManifest } from '../types/docs'
 
 interface RenderState {
@@ -11,6 +17,7 @@ interface RenderState {
   manifest: DocsManifest
   docsBaseUrl: string
   headingIds: Map<string, number>
+  idCounter: number
 }
 
 const emptyManifest: DocsManifest = { categories: [], pages: {} }
@@ -19,6 +26,7 @@ let state: RenderState = {
   manifest: emptyManifest,
   docsBaseUrl: '',
   headingIds: new Map(),
+  idCounter: 0,
 }
 
 // One Marked instance for the whole app, with custom renderers reading
@@ -28,7 +36,19 @@ let state: RenderState = {
 // never does.
 const md = new Marked({ gfm: true })
 md.use({
-  extensions: [vitepressContainerExtension],
+  extensions: [
+    vitepressContainerExtension,
+    createMintlifyExtension(() => ({
+      resolve: (href) =>
+        resolveDocLink(
+          href,
+          state.currentFile,
+          state.manifest,
+          state.docsBaseUrl,
+        ),
+      nextId: () => ++state.idCounter,
+    })),
+  ],
   renderer: {
     heading(token: Tokens.Heading) {
       const id = uniqueSlug(token.text, state.headingIds)
@@ -59,8 +79,13 @@ md.use({
       const title = token.title ? ` title="${escapeHtml(token.title)}"` : ''
       return `<img src="${src}" alt="${alt}"${title} class="my-4 rounded-lg border border-border" />`
     },
+    html(token: Tokens.HTML | Tokens.Tag) {
+      return sanitizeDocsHtml(token.text)
+    },
     code(token: Tokens.Code) {
-      if (token.lang !== 'mermaid') return false
+      if (token.lang !== 'mermaid') {
+        return `${renderFence(token.text, parseFenceInfo(token.lang ?? ''), true)}\n`
+      }
       // DocsRenderer hydrates this placeholder into an SVG in a useEffect
       // (mermaid needs a live DOM node); the raw source stays visible
       // here as a fallback if that render pass never runs.
@@ -76,6 +101,12 @@ export function renderDocsMarkdown(
   manifest: DocsManifest,
   docsBaseUrl: string,
 ): string {
-  state = { currentFile, manifest, docsBaseUrl, headingIds: new Map() }
+  state = {
+    currentFile,
+    manifest,
+    docsBaseUrl,
+    headingIds: new Map(),
+    idCounter: 0,
+  }
   return md.parse(stripFrontmatter(markdown), { async: false })
 }

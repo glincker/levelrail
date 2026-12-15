@@ -18,6 +18,11 @@ const (
 
 const bytesPerMB = 1 << 20
 
+// TagProtector is an optional RegistryTags extension: it reports tags an operator marked protected.
+type TagProtector interface {
+	ProtectedTag(ctx context.Context, repository, tag string) bool
+}
+
 // RegistryGCReport is what garbage collection found unreferenced in the registry volume.
 type RegistryGCReport struct {
 	Blobs int
@@ -118,7 +123,19 @@ func (t *registryTagsTarget) plan(ctx context.Context, keep int) ([]prunePlan, e
 		if err != nil {
 			return nil, err
 		}
-		if drop := registrycatalog.PlanPrune(tags, keep, use[r]); len(drop) > 0 {
+		keepTags := use[r]
+		if tp, ok := t.src.(TagProtector); ok {
+			keepTags = make(map[string]bool, len(use[r])+len(tags))
+			for k, v := range use[r] {
+				keepTags[k] = v
+			}
+			for _, ti := range tags {
+				if tp.ProtectedTag(ctx, r, ti.Tag) {
+					keepTags[ti.Tag] = true
+				}
+			}
+		}
+		if drop := registrycatalog.PlanPrune(tags, keep, keepTags); len(drop) > 0 {
 			out = append(out, prunePlan{repo: r, tags: drop})
 		}
 	}

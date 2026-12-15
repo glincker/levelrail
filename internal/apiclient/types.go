@@ -1939,6 +1939,12 @@ type ServiceTemplateListItem struct {
 	RecommendedMemoryBytes int64  `json:"recommended_memory_bytes,omitempty"`
 	RequiresGPU            bool   `json:"requires_gpu,omitempty"`
 	Verified               bool   `json:"verified"`
+	ProvenOn               string `json:"proven_on,omitempty"`
+	ProofStatus            string `json:"proof_status,omitempty"`
+	PassedAt               string `json:"passed_at,omitempty"`
+	ProofAgeDays           int    `json:"proof_age_days,omitempty"`
+	ImageBytes             int64  `json:"image_bytes,omitempty"`
+	FailReason             string `json:"fail_reason,omitempty"`
 	TemplateFacts
 }
 
@@ -2106,6 +2112,7 @@ type SetSecretRequest struct {
 	Value           string `json:"value"`
 	OverwriteLocked bool   `json:"overwrite_locked"`
 	BuildTime       *bool  `json:"build_time,omitempty"`
+	DeclareEnv      *bool  `json:"declare_env,omitempty"`
 }
 
 // SecretKeyResource mirrors internal/api's secretKeyResource
@@ -2118,6 +2125,8 @@ type SecretKeyResource struct {
 	BuildTime bool   `json:"build_time"`
 	UpdatedAt string `json:"updated_at"`
 	Stale     bool   `json:"stale"`
+	// ExpiresAt is the optional expiry date (RFC3339), empty when none.
+	ExpiresAt string `json:"expires_at,omitempty"`
 }
 
 // SetSecretBuildTimeRequest mirrors internal/api's setSecretBuildTimeRequest.
@@ -2756,6 +2765,7 @@ type CreateAlertRuleRequest struct {
 	EscalateChannelID   string            `json:"escalate_channel_id,omitempty"`
 	EscalateAfter       string            `json:"escalate_after,omitempty"`
 	Runbook             string            `json:"runbook,omitempty"`
+	Action              string            `json:"action,omitempty"`
 }
 
 // UpdateAlertRuleRequest is the same shape as CreateAlertRuleRequest:
@@ -4225,6 +4235,7 @@ type AlertRuleResource struct {
 	EscalateChannelID   string            `json:"escalate_channel_id,omitempty"`
 	EscalateAfter       string            `json:"escalate_after,omitempty"`
 	Runbook             string            `json:"runbook,omitempty"`
+	Action              string            `json:"action,omitempty"`
 	Silenced            bool              `json:"silenced,omitempty"`
 	SilencedBy          string            `json:"silenced_by,omitempty"`
 

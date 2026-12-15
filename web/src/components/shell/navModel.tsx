@@ -17,9 +17,13 @@ export type GlobalTo =
   | '/pages'
   | '/deploy-timeline'
   | '/images'
+  | '/fleet'
+  | '/oncall'
   | '/storage'
   | '/builds'
   | '/hub'
+  | '/hubs'
+  | '/hubs/cloudflare'
   | '/projects'
   | '/templates'
   | '/tags'
@@ -318,6 +322,25 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
     ],
   },
   {
+    id: 'hubs',
+    label: 'Hubs',
+    items: [
+      {
+        id: 'hubs-cloudflare',
+        label: 'Cloudflare',
+        to: '/hubs/cloudflare',
+        icon: glass('Cloud'),
+      },
+      {
+        id: 'hubs',
+        label: 'All hubs',
+        to: '/hubs',
+        icon: glass('Plug'),
+        exact: true,
+      },
+    ],
+  },
+  {
     id: 'platform',
     label: 'Platform',
     items: [
@@ -411,6 +434,8 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   ),
   folded('update-center', 'Update center', '/update-center', glass('Upload')),
   folded('assets', 'Assets', '/assets', glass('Images')),
+  folded('fleet', 'Fleet', '/fleet', glass('ShieldCheck')),
+  folded('oncall', 'On-call', '/oncall', glass('Bell')),
   folded('dns', 'DNS', '/dns', glass('List'), {
     requiresRoute: true,
   }),

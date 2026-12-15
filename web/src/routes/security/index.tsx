@@ -13,6 +13,7 @@ import {
 } from '../../components/security/PostureOverview'
 import { SessionsPanel } from '../../components/security/SessionsPanel'
 import { PolicyPanel } from '../../components/security/PolicyPanel'
+import { ExpiringSecretsCard } from '../../components/security/ExpiringSecretsCard'
 import { RotationsPanel } from '../../components/security/RotationsPanel'
 import { CompliancePanel } from '../../components/security/CompliancePanel'
 import { AdvisoriesPanel } from '../../components/security/AdvisoriesPanel'
@@ -158,7 +159,10 @@ function SecurityCenterPage() {
           <PolicyPanel />
         </TabsContent>
         <TabsContent value="rotations" className="pt-4">
-          <RotationsPanel />
+          <div className="space-y-4">
+            <ExpiringSecretsCard isRoot={isRoot} />
+            <RotationsPanel />
+          </div>
         </TabsContent>
         <TabsContent value="compliance" className="pt-4">
           <CompliancePanel />

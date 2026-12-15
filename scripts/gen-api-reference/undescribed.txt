@@ -1087,6 +1087,7 @@ POST /api/v1/apps/{name}/builds
 POST /api/v1/apps/{name}/builds/{id}/cancel
 POST /api/v1/apps/{name}/builds/{id}/retry
 POST /api/v1/apps/{name}/cache/purge
+POST /api/v1/apps/{name}/cdn/purge
 POST /api/v1/apps/{name}/cdn/resync
 POST /api/v1/apps/{name}/cdn/setup
 POST /api/v1/apps/{name}/ci/trusts

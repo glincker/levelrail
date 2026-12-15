@@ -85,6 +85,9 @@
     "deleted": "Conexión eliminada"
   },
   "mappings": {
+    "team": "Equipos",
+    "teamAdd": "Añadir equipo",
+    "teamNone": "Sin equipos",
     "title": "Asignación de grupos a roles",
     "description": "Cuando alguien inicia sesión, o cambia un grupo del directorio, el grupo coincidente de mayor prioridad decide su rol. Los nombres de grupo no distinguen mayúsculas de minúsculas.",
     "group": "Nombre del grupo",

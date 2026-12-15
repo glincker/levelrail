@@ -15,6 +15,9 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { toast } from '@/components/ui/toast'
 import { useSecretKeys } from '../../queries/secrets'
+import { useRuntimeSettings } from '../../queries/runtimeSettings'
+import { secretExpiryState } from '../../lib/secretExpiry'
+import { SecretExpiryControl } from './SecretExpiryControl'
 import {
   useAppRotationPolicies,
   useDeleteRotationPolicy,
@@ -26,12 +29,14 @@ import {
 } from '../../queries/secretRotation'
 import { formatDate } from '../../lib/format'
 import { useRestartApp } from '../../queries/apps'
+import { useAbilities } from '@/hooks/useAbilities'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
 import { SecretBuildTimeToggle } from './SecretBuildTimeToggle'
 import { RotateValueDialog } from './RotateValueDialog'
 import { RotationPolicyDialog } from './RotationPolicyDialog'
 
 const PREVIOUS_SUFFIX = '_PREVIOUS'
+const EXPIRY_WARN_KEY = 'secrets.expiry_warn_days'
 
 type BadgeVariant = 'success' | 'warning' | 'destructive' | 'muted'
 
@@ -71,16 +76,30 @@ export function SecretRotationSection({ appName }: { appName: string }) {
   const replace = useRotateSecretValue(appName)
   const redeploy = useRestartApp()
   const canEditBuild = useCanWriteSensitive()
+  const { can } = useAbilities()
+  const [onlySoon, setOnlySoon] = useState(false)
+  const warnSetting = useRuntimeSettings([EXPIRY_WARN_KEY]).data?.settings.find(
+    (x) => x.key === EXPIRY_WARN_KEY,
+  )
+  const parsedWarn = Number.parseInt(String(warnSetting?.value ?? ''), 10)
+  const warnDays = Number.isNaN(parsedWarn) ? undefined : parsedWarn
 
   const byKey = useMemo(
     () => new Map((policies.data ?? []).map((p) => [p.key, p])),
     [policies.data],
   )
-  const visible = (keys.data ?? []).filter(
+  const nonPrevious = (keys.data ?? []).filter(
     (k) => !k.key.endsWith(PREVIOUS_SUFFIX),
   )
+  const [now] = useState(() => Date.now())
+  const soon = nonPrevious.filter((k) => {
+    const st = secretExpiryState(k.expiresAt, warnDays, now)
+    return st === 'soon' || st === 'expired'
+  })
+  const visible = onlySoon ? soon : nonPrevious
   const secretKeys = visible.map((k) => k.key)
   const buildEnabled = new Map(visible.map((k) => [k.key, k.buildTime]))
+  const expiresAt = new Map(visible.map((k) => [k.key, k.expiresAt]))
   const anyBuildEnabled = visible.some((k) => k.buildTime)
 
   const rotateMessage = (key: string) =>
@@ -94,6 +113,20 @@ export function SecretRotationSection({ appName }: { appName: string }) {
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>{t('description')}</CardDescription>
+        {warnDays === undefined ? null : (
+          <Button
+            type="button"
+            size="sm"
+            variant={onlySoon ? 'default' : 'outline'}
+            className="w-fit"
+            aria-pressed={onlySoon}
+            onClick={() => {
+              setOnlySoon((v) => !v)
+            }}
+          >
+            {t('expiry.filterCount', { count: soon.length })}
+          </Button>
+        )}
         {anyBuildEnabled ? (
           <p className="text-xs text-muted-foreground">
             {t('buildTime.listHint')}
@@ -156,8 +189,10 @@ export function SecretRotationSection({ appName }: { appName: string }) {
         {secretKeys.length === 0 ? (
           <EmptyState
             icon={<RefreshCwGlassIcon size="1.4em" />}
-            title={t('empty.title')}
-            description={t('empty.description')}
+            title={onlySoon ? t('expiry.filter') : t('empty.title')}
+            description={
+              onlySoon ? t('expiry.filterEmpty') : t('empty.description')
+            }
           />
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
@@ -204,6 +239,13 @@ export function SecretRotationSection({ appName }: { appName: string }) {
                     ) : null}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    <SecretExpiryControl
+                      appName={appName}
+                      secretKey={key}
+                      expiresAt={expiresAt.get(key)}
+                      warnDays={warnDays}
+                      canEdit={can('write')}
+                    />
                     <SecretBuildTimeToggle
                       appName={appName}
                       secretKey={key}

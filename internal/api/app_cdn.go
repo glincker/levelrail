@@ -18,6 +18,12 @@ type appCDNStore interface {
 	SetAppDNSProxied(ctx context.Context, app string, proxied *bool, actor string) error
 }
 
+// appCDNPurgeStore holds the per-app setting to purge the edge cache after a deploy.
+type appCDNPurgeStore interface {
+	GetAppPurgeOnDeploy(ctx context.Context, app string) (bool, error)
+	SetAppPurgeOnDeploy(ctx context.Context, app string, on bool, actor string) error
+}
+
 type appCDNResource struct {
 	App string `json:"app"`
 	// Proxied is the override; null means the app follows the global setting.
@@ -26,6 +32,8 @@ type appCDNResource struct {
 	GlobalProxied bool `json:"global_proxied"`
 	// Effective is what new DNS records for this app's domains use.
 	Effective bool `json:"effective"`
+	// PurgeOnDeploy clears the edge cache once after each deploy; on unless the app opted out.
+	PurgeOnDeploy bool `json:"purge_on_deploy"`
 	// SSLMode and SSLWarning come from the DNS provider and are only set when
 	// the app's records are proxied and the provider could be read.
 	SSLMode    string `json:"ssl_mode,omitempty"`
@@ -34,6 +42,25 @@ type appCDNResource struct {
 
 type appCDNRequest struct {
 	Proxied *bool `json:"proxied"`
+	// PurgeOnDeploy is left alone when omitted. A request with only this field never clears the proxy override.
+	PurgeOnDeploy *bool `json:"purge_on_deploy"`
+}
+
+func (rt *Router) appCDNPurgeStore() appCDNPurgeStore {
+	st, _ := rt.apps.(appCDNPurgeStore)
+	return st
+}
+
+func (rt *Router) appPurgeOnDeploy(ctx context.Context, app string) bool {
+	st := rt.appCDNPurgeStore()
+	if st == nil {
+		return true
+	}
+	on, err := st.GetAppPurgeOnDeploy(ctx, app)
+	if err != nil {
+		rt.logger.Warn("api: app cdn: read purge on deploy failed", slog.String("error", err.Error()), slog.String("app", app))
+	}
+	return on
 }
 
 func (rt *Router) appCDNStore() appCDNStore {
@@ -69,6 +96,7 @@ func (rt *Router) appCDNResource(ctx context.Context, app string) (appCDNResourc
 			res.Proxied, res.Effective = &v, v
 		}
 	}
+	res.PurgeOnDeploy = rt.appPurgeOnDeploy(ctx, app)
 	return res, nil
 }
 
@@ -110,9 +138,22 @@ func (rt *Router) handlePutAppCDN(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_, _, actor, _ := rt.currentActor(r)
-	if err := st.SetAppDNSProxied(r.Context(), name, req.Proxied, actor); err != nil {
-		rt.internalError(w, "api: app cdn: save failed", err, slog.String("name", name))
-		return
+	if req.PurgeOnDeploy != nil {
+		ps := rt.appCDNPurgeStore()
+		if ps == nil {
+			writeError(w, http.StatusNotImplemented, "purge on deploy is not available")
+			return
+		}
+		if err := ps.SetAppPurgeOnDeploy(r.Context(), name, *req.PurgeOnDeploy, actor); err != nil {
+			rt.internalError(w, "api: app cdn: save purge on deploy failed", err, slog.String("name", name))
+			return
+		}
+	}
+	if req.Proxied != nil || req.PurgeOnDeploy == nil {
+		if err := st.SetAppDNSProxied(r.Context(), name, req.Proxied, actor); err != nil {
+			rt.internalError(w, "api: app cdn: save failed", err, slog.String("name", name))
+			return
+		}
 	}
 	res, err := rt.appCDNResource(r.Context(), name)
 	if err != nil {

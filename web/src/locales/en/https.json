@@ -109,6 +109,23 @@
     "ownDomainTitle": "Or use your own domain",
     "sslipReady": "HTTPS is ready on the free hostname. You can continue, or set up your own domain too."
   },
+  "certBadge": {
+    "type": {
+      "universal": "Universal",
+      "advanced": "Advanced",
+      "origin": "Origin",
+      "edge": "Edge",
+      "custom": "Custom"
+    },
+    "status": {
+      "active": "Active",
+      "pending": "Pending validation",
+      "expiresIn": "Expires in {{days}} d",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "validity": "{{percent}}% of validity left"
+  },
   "certTable": {
     "internalBadge": "Internal CA",
     "internalHint": "Signed by this server's own short-lived CA and renewed automatically. Browsers show a warning until you enable HTTPS.",

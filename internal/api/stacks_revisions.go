@@ -297,6 +297,11 @@ func (rt *Router) handleStackRollback(w http.ResponseWriter, r *http.Request) {
 		rt.writeStackError(w, "rollback", err)
 		return
 	}
+	if req.DryRun {
+		// The diff handler shows what revision n would change against live state, without applying.
+		rt.handleStackDiff(w, r)
+		return
+	}
 	files, err := decodeRenderedFiles(target.RenderedDocs)
 	if err != nil {
 		rt.internalError(w, "api: stack revision documents unreadable", err)

@@ -211,33 +211,9 @@ func (rt *Router) handleSetDomainTLSCert(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	key := store.DomainTLSCertSecretsKey(domain)
-	prev, hadPrev, err := rt.snapshotTLSCert(r.Context(), domain, key)
-	if err != nil {
-		rt.logger.Error("api: snapshot previous domain tls cert failed", slog.String("error", err.Error()), slog.String("domain", domain))
-		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertSaveCert, "could not read the current certificate before replacing it, nothing was changed")
-		return
-	}
-
-	steps := []struct {
-		code, label, envKey, value string
-	}{
-		{errCodeTLSCertSaveCert, "certificate", store.DomainTLSCertCertificateEnvKey, req.Cert},
-		{errCodeTLSCertSaveKey, "private key", store.DomainTLSCertPrivateKeyEnvKey, req.Key},
-	}
-	for _, st := range steps {
-		if err := rt.domainTLSCertSecrets.SetValue(r.Context(), key, st.envKey, st.value); err != nil {
-			rt.rollbackTLSCert(r.Context(), domain, key, prev, hadPrev)
-			rt.logger.Error("api: save domain tls "+st.label+" failed", slog.String("error", err.Error()), slog.String("domain", domain))
-			writeCodedError(w, http.StatusInternalServerError, st.code, "saving the "+st.label+" failed, the upload was rolled back and nothing changed")
-			return
-		}
-	}
-
-	if err := rt.domainTLSCert.SetDomainTLSCert(r.Context(), domain, time.Now().UTC(), leaf.NotAfter); err != nil {
-		rt.rollbackTLSCert(r.Context(), domain, key, prev, hadPrev)
-		rt.logger.Error("api: set domain tls cert failed", slog.String("error", err.Error()), slog.String("domain", domain))
-		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertSaveRow, "recording the certificate failed, the upload was rolled back and nothing changed")
+	if code, msg, err := rt.saveDomainTLSCert(r.Context(), domain, req.Cert, req.Key, leaf); err != nil {
+		rt.logger.Error("api: save domain tls cert failed", slog.String("error", err.Error()), slog.String("domain", domain))
+		writeCodedError(w, http.StatusInternalServerError, code, msg)
 		return
 	}
 
@@ -250,6 +226,34 @@ func (rt *Router) handleSetDomainTLSCert(w http.ResponseWriter, r *http.Request)
 	res := toDomainTLSCertResource(domain, cert, found)
 	rt.annotateTLSCertApplied(r.Context(), &res, cert)
 	writeJSON(w, http.StatusOK, res)
+}
+
+// saveDomainTLSCert writes a validated pair for domain and rolls back on any failed step. Shared with the
+// Cloudflare origin certificate install so both paths store key material the same way. The error is
+// for logs only; code and msg are safe to return.
+func (rt *Router) saveDomainTLSCert(ctx context.Context, domain, certPEM, keyPEM string, leaf *x509.Certificate) (code, msg string, err error) {
+	key := store.DomainTLSCertSecretsKey(domain)
+	prev, hadPrev, err := rt.snapshotTLSCert(ctx, domain, key)
+	if err != nil {
+		return errCodeTLSCertSaveCert, "could not read the current certificate before replacing it, nothing was changed", err
+	}
+	steps := []struct {
+		code, label, envKey, value string
+	}{
+		{errCodeTLSCertSaveCert, "certificate", store.DomainTLSCertCertificateEnvKey, certPEM},
+		{errCodeTLSCertSaveKey, "private key", store.DomainTLSCertPrivateKeyEnvKey, keyPEM},
+	}
+	for _, st := range steps {
+		if err := rt.domainTLSCertSecrets.SetValue(ctx, key, st.envKey, st.value); err != nil {
+			rt.rollbackTLSCert(ctx, domain, key, prev, hadPrev)
+			return st.code, "saving the " + st.label + " failed, the upload was rolled back and nothing changed", err
+		}
+	}
+	if err := rt.domainTLSCert.SetDomainTLSCert(ctx, domain, time.Now().UTC(), leaf.NotAfter); err != nil {
+		rt.rollbackTLSCert(ctx, domain, key, prev, hadPrev)
+		return errCodeTLSCertSaveRow, "recording the certificate failed, the upload was rolled back and nothing changed", err
+	}
+	return "", "", nil
 }
 
 type tlsCertSnapshot struct{ cert, key string }

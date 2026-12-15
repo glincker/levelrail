@@ -1,0 +1,8 @@
+{
+  "title": "Points d'accès",
+  "copy": "Copier l'URL de {{name}}",
+  "loadError": "Impossible de charger la liste des points d'accès.",
+  "empty": "Aucun point d'accès listé.",
+  "authNone": "Sans jeton",
+  "authToken": "Jeton"
+}

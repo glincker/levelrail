@@ -578,7 +578,8 @@
       "platform": "Platform",
       "access": "Security",
       "ai": "AI",
-      "more": "More"
+      "more": "More",
+      "hubs": "Hubs"
     },
     "nav": {
       "launch": "Launcher",
@@ -588,6 +589,8 @@
       "apps": "Apps",
       "deployments": "Deployments",
       "schedules": "Schedules",
+      "fleet": "Fleet",
+      "oncall": "On-call",
       "projects": "Projects",
       "templates": "Templates",
       "tags": "Tags",
@@ -633,7 +636,9 @@
       "console": "Console",
       "integrations": "Integrations",
       "integrations-aws-link": "Link AWS account",
-      "service-map": "Service map"
+      "service-map": "Service map",
+      "hubs": "All hubs",
+      "hubs-cloudflare": "Cloudflare"
     },
     "quickNav": {
       "label": "Quick navigation (hold L)"
@@ -663,7 +668,9 @@
       "docs": "Docs",
       "allNormal": "Everything is running",
       "issues_one": "{{count}} issue needs attention",
-      "issues_other": "{{count}} issues need attention"
+      "issues_other": "{{count}} issues need attention",
+      "settings": "Settings",
+      "customize": "Customize sidebar"
     },
     "banner": {
       "dismiss": "Dismiss",
@@ -1797,5 +1804,39 @@
     "revoke": "Revoke",
     "linkLabel": "Calendar feed link",
     "shownOnce": "Copy it now, it is shown only once. Anyone with this link can read your feed."
+  },
+  "sheet": {
+    "minimize": "Minimize",
+    "restore": "Restore",
+    "expand": "Expand",
+    "shrink": "Shrink",
+    "close": "Close",
+    "esc": "esc",
+    "resize": "Resize panel. Drag, or use the arrow keys. Double click resets.",
+    "swipe": "Drag down to close"
+  },
+  "hubs": {
+    "title": "Hubs",
+    "description": "Connect a provider once and manage its DNS, tunnels, storage and more from one place.",
+    "listLabel": "Available hubs",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "comingSoon": "Coming soon",
+    "error": "Status unavailable",
+    "summary": {
+      "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificates and Access."
+    },
+    "degraded": "Degraded",
+    "connect": "Connect",
+    "features": "Features: {{count}}",
+    "checked": "Checked {{when}}",
+    "counters": {
+      "zones": "Zones: {{count}}",
+      "dnsRecords": "DNS records: {{count}}",
+      "tunnels": "Tunnels: {{count}}",
+      "tunnelsHealthy": "Tunnels: {{healthy}} of {{count}} healthy",
+      "drift": "Open drift: {{count}}"
+    },
+    "loadError": "Hub status could not be loaded. Showing the list only."
   }
 }

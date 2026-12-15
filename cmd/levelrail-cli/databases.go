@@ -91,8 +91,16 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesPublicAccess(prog, rest, stdout, stderr, lookupEnv)
 	case "copies":
 		return runDatabasesCopies(prog, rest, stdout, stderr, lookupEnv)
+	case "replica":
+		return runDatabasesReplica(prog, rest, stdout, stderr, lookupEnv)
+	case "restore-preview", "branch-capabilities", "keys":
+		return runDatabasesParity(prog, sub, rest, stdout, stderr, lookupEnv)
+	case "pending-settings":
+		return runDatabasesPendingSettings(prog, rest, stdout, stderr, lookupEnv)
 	case "pooler":
 		return runDatabasesPooler(prog, rest, stdout, stderr, lookupEnv)
+	case "extensions":
+		return runDatabasesExtensions(prog, rest, stdout, stderr, lookupEnv)
 	case "params":
 		return runDatabasesParams(prog, rest, stdout, stderr, lookupEnv)
 	case "export":
@@ -217,6 +225,7 @@ func databasesUsage(prog string) string {
   %[1]s databases set-node <name> <node-id> [flags]  move a database to another node
   %[1]s databases clear-node <name> [flags]  move a database back to the local node
   %[1]s databases copies list|add|remove <name> [flags]  PostgreSQL read copies in other zones
+  %[1]s databases replica promote <name> --node ID --fence P  promote a read replica to primary
   %[1]s databases public-access set <name> [flags]    expose a database on a host port
   %[1]s databases public-access clear <name> [flags]  return a database to internal-network-only
   %[1]s databases credentials <name> [flags]  print the owner password (owner only, audited)
@@ -238,6 +247,7 @@ func databasesUsage(prog string) string {
   %[1]s databases set-version <name> <version> [flags]  minor or patch image change, same data
   %[1]s databases major-upgrade <name> --version V [flags]  guarded Postgres major upgrade with rollback snapshot
   %[1]s databases major-upgrades <name> [flags]  list a database's major upgrade attempts
+  %[1]s databases extensions list|enable|disable <name> [ext] [flags]  PostgreSQL extensions (vector, postgis, pg_trgm)
   %[1]s databases major-upgrade-rollback <name> <id> [flags]  restore the pre-upgrade data
   %[1]s databases major-upgrade-discard <name> <id> [flags]  delete a rollback snapshot to free disk
   %[1]s databases upgrades [<name>] [flags]  available versions, security and end-of-life status, upgrade history

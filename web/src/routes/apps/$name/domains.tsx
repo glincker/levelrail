@@ -4,6 +4,7 @@ import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { useApp } from '../../../queries/apps'
 import { certificatesQueryOptions } from '../../../queries/certificates'
 import { AppMaintenanceToggle } from '../../../components/maintenance/AppMaintenanceToggle'
+import { DomainAttachButton } from '../../../components/domainAttach/DomainAttachActions'
 import { DomainEditor } from '../../../components/DomainEditor'
 import { AppIngressLimitsCard } from '../../../components/AppIngressLimitsCard'
 import { ShieldRecommendedCard } from '../../../components/ShieldRecommendedCard'
@@ -27,7 +28,10 @@ function DomainsSection() {
 
   return (
     <div className="space-y-4">
-      <AppMaintenanceToggle appName={name} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <AppMaintenanceToggle appName={name} />
+        <DomainAttachButton appId={name} />
+      </div>
       <DomainEditor app={app} />
       {showDomainExtras(app.domains) ? (
         <>

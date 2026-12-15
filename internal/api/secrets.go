@@ -20,6 +20,8 @@ type setSecretRequest struct {
 	// BuildTime, when set, enables or disables the secret for build.secrets
 	// after the value is saved. Nil leaves the stored flag unchanged.
 	BuildTime *bool `json:"build_time,omitempty"`
+	// DeclareEnv false stores the value without injecting it, for a key only a credential broker reads.
+	DeclareEnv *bool `json:"declare_env,omitempty"`
 }
 
 // handleSetSecret handles PUT /api/v1/apps/{name}/secrets/{key}. It sets
@@ -84,6 +86,12 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Undeclared, only a broker reads it; a plain copy would still reach the app, so that is refused.
+	declare := req.DeclareEnv == nil || *req.DeclareEnv
+	if _, plain := app.Env[key]; plain && !declare {
+		writeError(w, http.StatusConflict, "this key exists as a plain variable, unset it before storing it undeclared")
+		return
+	}
 	err = rt.secrets.SetValueGuarded(r.Context(), name, key, req.Value, req.OverwriteLocked)
 	if errors.Is(err, secrets.ErrSecretLocked) {
 		writeError(w, http.StatusConflict, "this key is locked, set overwrite_locked to confirm replacing it")
@@ -99,7 +107,10 @@ func (rt *Router) handleSetSecret(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if _, err := rt.declareSecretEnv(r.Context(), name, key, true); err != nil {
+	if declare {
+		_, err = rt.declareSecretEnv(r.Context(), name, key, true)
+	}
+	if err != nil {
 		rt.logger.Error("api: set secret: declare failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("key", key))
 		writeError(w, http.StatusInternalServerError, "the secret value was saved but declaring the key failed, retry the request")
 		return
@@ -244,6 +255,8 @@ type secretKeyResource struct {
 	// letting a UI show a secret's age and flag it as due for rotation.
 	UpdatedAt string `json:"updated_at"`
 	Stale     bool   `json:"stale"`
+	// ExpiresAt is the optional expiry date (RFC3339), omitted when none.
+	ExpiresAt string `json:"expires_at,omitempty"`
 }
 
 // handleListSecrets handles GET /api/v1/apps/{name}/secrets: every known
@@ -287,6 +300,9 @@ func (rt *Router) handleListSecrets(w http.ResponseWriter, r *http.Request) {
 			BuildTime: k.BuildTime,
 			UpdatedAt: k.UpdatedAt.UTC().Format(time.RFC3339),
 			Stale:     rt.secretIsStale(k.UpdatedAt),
+		}
+		if k.ExpiresAt != nil {
+			out[i].ExpiresAt = k.ExpiresAt.UTC().Format(time.RFC3339)
 		}
 	}
 	writeJSON(w, http.StatusOK, out)

@@ -3,6 +3,7 @@ import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { PageSpinner } from '@/components/ui/page-spinner'
 import { DocsRenderer } from '../../components/DocsRenderer'
 import { DocsPageToolbar } from '../../components/DocsPageToolbar'
+import { DocsPageFooter } from '../../components/DocsPageFooter'
 import { OfflineDocsNotice } from '../../components/OfflineDocsNotice'
 import { loadDocsManifest } from '../../lib/docsManifestLoader'
 import { useBrand } from '../../hooks/useBrand'
@@ -59,6 +60,11 @@ function HelpDocPage() {
         currentFile={page.file}
         manifest={manifest}
         docsBaseUrl={brand.DocsURL}
+      />
+      <DocsPageFooter
+        manifest={manifest}
+        routePath={routePath}
+        file={page.file}
       />
     </>
   )

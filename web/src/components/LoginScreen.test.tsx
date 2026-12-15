@@ -4,6 +4,12 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Brand } from '../types/brand'
 import { CommonI18n } from '../test/commonI18n'
+import i18next from 'i18next'
+import { I18nextProvider, initReactI18next } from 'react-i18next'
+import commonEn from '../locales/en/common.json'
+import signInEn from '../locales/en/signIn.json'
+import uiSharedEn from '../locales/en/uiShared.json'
+import demoEn from '../locales/en/demo.json'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -278,5 +284,65 @@ describe('LoginScreen', () => {
       await screen.findByRole('button', { name: /Quick dev login/ }),
     )
     expect(await screen.findByTestId('approval-match')).toHaveTextContent('57')
+  })
+  it('mounts the lazy demo entry without stealing focus and reaches it by keyboard', async () => {
+    const calls: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = input instanceof Request ? input.url : String(input)
+        calls.push(url)
+        const body = url.endsWith('/api/v1/demo')
+          ? { enabled: true }
+          : url.endsWith('/api/v1/auth/setup-status')
+            ? { needs_setup: false }
+            : url.includes('/oauth/providers')
+              ? []
+              : { enabled: false }
+        return Promise.resolve(
+          new Response(JSON.stringify(body), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }),
+    )
+    const demoI18n = i18next.createInstance()
+    await demoI18n.use(initReactI18next).init({
+      lng: 'en',
+      ns: ['common', 'uiShared', 'signIn', 'demo'],
+      defaultNS: 'common',
+      resources: {
+        en: {
+          common: commonEn,
+          uiShared: uiSharedEn,
+          signIn: signInEn,
+          demo: demoEn,
+        },
+      },
+    })
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <I18nextProvider i18n={demoI18n}>
+          <ThemeProvider>
+            <LoginScreen />
+          </ThemeProvider>
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    const user = userEvent.setup()
+    const username = await screen.findByLabelText('Username')
+    username.focus()
+    const demo = await screen.findByRole('button', { name: 'Explore the demo' })
+    expect(username).toHaveFocus()
+    const MAX_TABS = 40
+    for (let i = 0; i < MAX_TABS && document.activeElement !== demo; i++) {
+      await user.tab()
+    }
+    expect(demo).toHaveFocus()
+    await user.keyboard('{Enter}')
+    await waitFor(() => {
+      expect(calls.some((u) => u.endsWith('/api/v1/demo/session'))).toBe(true)
+    })
   })
 })

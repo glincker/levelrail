@@ -1,0 +1,36 @@
+{
+  "title": "Webhooks",
+  "description": "Signierte HTTP-Aufrufe, wenn in diesem Bucket Objekte hochgeladen oder gelöscht werden.",
+  "loading": "Webhooks werden geladen...",
+  "empty": "Noch keine Webhooks.",
+  "url": "Endpunkt-URL",
+  "phUrl": "https://example.com/hooks",
+  "prefix": "Schlüsselpräfix",
+  "phPrefix": "uploads/",
+  "eventsLabel": "Ereignisse",
+  "events": {
+    "created": "Upload",
+    "deleted": "Löschen"
+  },
+  "add": "Webhook hinzufügen",
+  "adding": "Wird hinzugefügt...",
+  "addTitle": "Webhook hinzufügen",
+  "needAbility": "Zum Ändern von Webhooks brauchst du Schreibzugriff.",
+  "delete": "Löschen",
+  "deleteTitle": "Diesen Webhook löschen?",
+  "deleteConsequence": "Es werden keine Ereignisse mehr an diese URL gesendet und das Zustellprotokoll wird entfernt.",
+  "deleteLabel": "Webhook {{url}} löschen",
+  "secret": {
+    "once": "Das Signaturgeheimnis wird nur jetzt angezeigt. Kopiere es, bevor du schließt.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "dismiss": "Fertig"
+  },
+  "deliveries": {
+    "show": "Zustellungen",
+    "hide": "Ausblenden",
+    "empty": "Noch keine Zustellungen.",
+    "attempts_one": "{{count}} Versuch",
+    "attempts_other": "{{count}} Versuche"
+  }
+}

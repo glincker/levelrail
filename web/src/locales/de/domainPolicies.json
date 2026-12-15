@@ -171,7 +171,25 @@
     "timeout": "Zeitlimit (s)",
     "stripPrefix": "Das passende Präfix entfernen",
     "websocket": "WebSocket-Upgrades durchreichen",
-    "add": "Weiterleitung hinzufügen"
+    "add": "Weiterleitung hinzufügen",
+    "headers": {
+      "name": "Header",
+      "type": "Abgleich",
+      "exact": "Gleich",
+      "regex": "Regex",
+      "value": "Wert",
+      "add": "Header-Bedingung hinzufügen",
+      "remove": "Header-Bedingung entfernen",
+      "problems": {
+        "name": "Header-Namen: Buchstaben, Ziffern und Bindestriche, höchstens 64 Zeichen.",
+        "duplicate": "Jeder Header darf pro Regel nur einmal vorkommen.",
+        "valueRequired": "Ein Wert ist erforderlich.",
+        "valueChars": "Keine Steuerzeichen, { oder }.",
+        "valueTooLong": "Der Wert ist zu lang.",
+        "wildcard": "Für Muster Regex nutzen, * ist hier nicht erlaubt.",
+        "regex": "Kein gültiges RE2-Muster (kein Lookaround, keine Rückverweise)."
+      }
+    }
   },
   "geo": {
     "title": "Geolokalisierung",

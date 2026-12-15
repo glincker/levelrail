@@ -1,0 +1,8 @@
+{
+  "title": "端点",
+  "copy": "复制 {{name}} 的 URL",
+  "loadError": "无法加载端点列表。",
+  "empty": "没有端点。",
+  "authNone": "无需令牌",
+  "authToken": "令牌"
+}

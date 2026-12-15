@@ -40,6 +40,7 @@ import {
   lockedSearch,
   type ExperimentalFeature,
 } from '../lib/experimental'
+import { cloudflareTabEntries } from './cloudflareHub/paletteEntries'
 import type { SearchSpan } from '../queries/search'
 import { registryPath } from '../lib/navRegistry'
 import { allGlobalItems, chordFor } from './shell/navModel'
@@ -502,6 +503,7 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     '/settings/notification-channels',
     'Settings',
   ),
+  ...cloudflareTabEntries(),
 ]
 
 // Settings pages come from settingsNav; a nav page whose destination is

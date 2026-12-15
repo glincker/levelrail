@@ -16,6 +16,10 @@ type dnsRecordView struct {
 	Managed            bool `json:"managed,omitempty"`
 	ReadOnly           bool `json:"read_only"`
 	ManagedByLevelrail bool `json:"managed_by_levelrail"`
+	// Source, ManagedBy and ZoneID tag rows that come from the connected Cloudflare account.
+	Source    string `json:"source"`
+	ManagedBy string `json:"managed_by,omitempty"`
+	ZoneID    string `json:"zone_id,omitempty"`
 }
 
 type dnsRecordsListResponse struct {
@@ -26,6 +30,7 @@ type dnsRecordsListResponse struct {
 	Total        int                   `json:"total"`
 	Matched      int                   `json:"matched"`
 	NextCursor   string                `json:"next_cursor,omitempty"`
+	Meta         *cloudflareListMeta   `json:"meta,omitempty"`
 }
 
 func filterSets(sets []dnszones.RecordSet, typ, q string) []dnszones.RecordSet {
@@ -44,14 +49,33 @@ func filterSets(sets []dnszones.RecordSet, typ, q string) []dnszones.RecordSet {
 
 // handleListDNSZoneRecords handles GET /api/v1/dns/zones/{zone}/records?type=&search=&limit=&cursor=.
 func (rt *Router) handleListDNSZoneRecords(w http.ResponseWriter, r *http.Request) {
+	source, ok := readSource(w, r)
+	if !ok {
+		return
+	}
 	p, z, ok := rt.requireZone(w, r)
 	if !ok {
 		return
 	}
-	sets, err := p.ListRecordSets(r.Context(), z)
-	if err != nil {
-		rt.dnsProviderError(w, "list records", err)
-		return
+	var (
+		sets []dnszones.RecordSet
+		meta *cloudflareListMeta
+		cf   bool
+	)
+	if cf = p.Name() == hubProviderCloudflare && rt.cloudflareHub != nil && rt.hubLayerActive(); cf {
+		// Cloudflare records are served from the hub cache only.
+		var m cloudflareReadMeta
+		sets, m = rt.cachedCloudflareRecordSets(r, z.ID)
+		meta = &cloudflareListMeta{Cloudflare: m}
+		if source == sourceLevelrail {
+			sets = nil
+		}
+	} else if source != sourceCloudflare {
+		var err error
+		if sets, err = p.ListRecordSets(r.Context(), z); err != nil {
+			rt.dnsProviderError(w, "list records", err)
+			return
+		}
 	}
 	q := r.URL.Query()
 	search := q.Get("search")
@@ -69,9 +93,13 @@ func (rt *Router) handleListDNSZoneRecords(w http.ResponseWriter, r *http.Reques
 	views := make([]dnsRecordView, 0, len(page))
 	for _, s := range page {
 		ro := dnszones.IsManagedApexType(s) || s.Alias != nil
-		views = append(views, dnsRecordView{RecordSet: s, Managed: ro, ReadOnly: ro, ManagedByLevelrail: ledger[ledgerKey(s.Name, s.Type)]})
+		v := dnsRecordView{RecordSet: s, Managed: ro, ReadOnly: ro, ManagedByLevelrail: ledger[ledgerKey(s.Name, s.Type)], Source: sourceLevelrail}
+		if cf {
+			v.Source, v.ManagedBy, v.ZoneID = sourceCloudflare, hubProviderCloudflare, z.ID
+		}
+		views = append(views, v)
 	}
-	writeJSON(w, http.StatusOK, dnsRecordsListResponse{Zone: z, Provider: p.Name(), Capabilities: p.Capabilities(), Records: views, Total: total, Matched: len(sets), NextCursor: next})
+	writeJSON(w, http.StatusOK, dnsRecordsListResponse{Zone: z, Provider: p.Name(), Capabilities: p.Capabilities(), Records: views, Total: total, Matched: len(sets), NextCursor: next, Meta: meta})
 }
 
 type dnsRecordWriteResponse struct {

@@ -13,6 +13,7 @@ Usage:
   levelrail-cli dns zones delete <zone> --confirm <zone> [--force]    delete a zone (force when it still has records)
   levelrail-cli dns zones nameservers <zone>                         the name servers to set at your registrar
   levelrail-cli dns zones verify <zone>                              check delegation through public resolvers
+  levelrail-cli dns providers list|help|validate|test|add            DNS provider setup help and credential checks
   levelrail-cli dns records list|add|update|delete|import|export|template <zone> [flags]
   levelrail-cli dns check <name> [--type T] [--zone Z]                answers from resolvers and the zone's own servers
   levelrail-cli dns who-answers <domain>                             name servers, answers, proxy and the failover risks
@@ -51,6 +52,7 @@ Usage:
   levelrail-cli dns zones delete <zone> --confirm <zone> [--force]    delete a zone (force when it still has records)
   levelrail-cli dns zones nameservers <zone>                         the name servers to set at your registrar
   levelrail-cli dns zones verify <zone>                              check delegation through public resolvers
+  levelrail-cli dns providers list|help|validate|test|add            DNS provider setup help and credential checks
   levelrail-cli dns records list|add|update|delete|import|export|template <zone> [flags]
   levelrail-cli dns check <name> [--type T] [--zone Z]                answers from resolvers and the zone's own servers
   levelrail-cli dns who-answers <domain>                             name servers, answers, proxy and the failover risks
@@ -79,6 +81,7 @@ Usage:
   levelrail-cli dns zones delete <zone> --confirm <zone> [--force]    delete a zone (force when it still has records)
   levelrail-cli dns zones nameservers <zone>                         the name servers to set at your registrar
   levelrail-cli dns zones verify <zone>                              check delegation through public resolvers
+  levelrail-cli dns providers list|help|validate|test|add            DNS provider setup help and credential checks
   levelrail-cli dns records list|add|update|delete|import|export|template <zone> [flags]
   levelrail-cli dns check <name> [--type T] [--zone Z]                answers from resolvers and the zone's own servers
   levelrail-cli dns who-answers <domain>                             name servers, answers, proxy and the failover risks

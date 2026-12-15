@@ -126,12 +126,17 @@ func (rt *Router) handleEnvironmentClonePreview(w http.ResponseWriter, r *http.R
 	}
 
 	apps := make([]environmentCloneAppPreview, 0, len(source))
+	sourceNames := make([]string, 0, len(source))
 	for _, svc := range source {
-		tasks, err := rt.scheduledTasks.ListScheduledTasksForService(r.Context(), svc.Name)
-		if err != nil {
-			rt.internalError(w, "api: preview environment clone: list scheduled tasks failed", err, slog.String("app", svc.Name))
-			return
-		}
+		sourceNames = append(sourceNames, svc.Name)
+	}
+	tasksByApp, err := rt.tasksForServices(r.Context(), sourceNames)
+	if err != nil {
+		rt.internalError(w, "api: preview environment clone: list scheduled tasks failed", err, slog.String("id", id))
+		return
+	}
+	for _, svc := range source {
+		tasks := tasksByApp[svc.Name]
 		apps = append(apps, environmentCloneAppPreview{
 			SourceApp:             svc.Name,
 			SuggestedNewName:      defaultClonedAppName(svc, newName),

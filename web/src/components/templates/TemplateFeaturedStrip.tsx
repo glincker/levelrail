@@ -75,7 +75,7 @@ export function TemplateFeaturedStrip({
           return (
             <li
               key={template.id}
-              className="flex w-64 shrink-0 snap-start flex-col gap-2 rounded-xl border border-border bg-card p-3 transition-[transform,border-color] motion-safe:hover:-translate-y-0.5 hover:border-primary/50"
+              className="flex w-64 shrink-0 snap-start flex-col gap-2 rounded-xl border border-border bg-card p-3 transition-colors hover:border-primary/50"
             >
               <Link
                 to="/templates/$id"

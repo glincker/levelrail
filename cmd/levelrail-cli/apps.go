@@ -61,6 +61,10 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsFreeze(prog, args[1:], stdout, stderr, lookupEnv)
 	case "expiry":
 		return runAppsExpiry(prog, args[1:], stdout, stderr, lookupEnv)
+	case "audit":
+		return runAppsAudit(prog, args[1:], stdout, stderr, lookupEnv)
+	case "start-order":
+		return runAppsStartOrder(prog, args[1:], stdout, stderr, lookupEnv)
 	case "start-after":
 		return runAppsStartAfter(prog, args[1:], stdout, stderr, lookupEnv)
 	case "devices":
@@ -69,6 +73,12 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsRestartHistory(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restart-schedule":
 		return runAppsRestartSchedule(prog, args[1:], stdout, stderr, lookupEnv)
+	case "incident":
+		return runAppsIncident(prog, args[1:], stdout, stderr, lookupEnv)
+	case "links":
+		return runAppsLinks(prog, args[1:], stdout, stderr, lookupEnv)
+	case "office-hours":
+		return runAppsOfficeHours(prog, args[1:], stdout, stderr, lookupEnv)
 	case "protect", "unprotect":
 		return runAppsProtect(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	case "lock", "unlock", "publish":
@@ -99,6 +109,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsURLs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "game-status":
 		return runAppsGameStatus(prog, args[1:], stdout, stderr, lookupEnv)
+	case "status-page":
+		return runAppsStatusPage(prog, args[1:], stdout, stderr, lookupEnv)
 	case "login-gate":
 		return runAppsLoginGate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "guest-link":
@@ -201,6 +213,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsExposure(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "open-network":
 		return runAppsOpenNetwork(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "aliases":
+		return runAppsAliases(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "network":
 		return runAppsNetwork(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "export":
@@ -357,6 +371,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsBadge(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "broker":
 		return runAppsBroker(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "agent-safe":
+		return runAppsAgentSafe(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "egress":
 		return runAppsEgress(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "kafka":
@@ -375,7 +391,12 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsNextCache(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "next-image-cache":
 		return runAppsNextImageCache(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "compose-service":
+		return runAppsComposeService(prog, args[1:], stdout, stderr, lookupEnv)
 	case "vitals":
+		if len(args) > 1 && args[1] == "rotate-key" {
+			return runAppsVitalsRotateKey(prog, args[2:], stdout, stderr, lookupEnv)
+		}
 		return runAppsVitals(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "volumes":
 		return runAppsVolumes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
@@ -400,10 +421,15 @@ func appsUsage(prog string) string {
   %[1]s apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix
   %[1]s apps skew <name> [flags]      show skew protection and the held previous release
   %[1]s apps expiry <name> [--at TIME|--in DUR|--clear]   stop an app at a date, delete it after a grace period
+  %[1]s apps audit                                 host ports in use plus apps missing limits, probes or a pinned tag
+  %[1]s apps start-order                           boot order of every app and database as ordered stages
   %[1]s apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
   %[1]s apps devices <name> [--grant|--revoke PATH]   give an app a USB, video or GPU device (admin)
   %[1]s apps restart-history <name>     when the container restarted, exit code, out of memory
   %[1]s apps restart-schedule <name> [--schedule EXPR|--clear]   restart an app on a cron or interval schedule
+  %[1]s apps office-hours <name> [--stop EXPR --start EXPR|--clear]   stop an app on one schedule and start it on another
+  %[1]s apps incident <name> [--from 6h|TIME] [--to TIME]   alerts, deploys and node changes in one window, oldest first
+  %[1]s apps links list|add|remove <name> ...   keep https links (runbook, dashboard) with an app
   %[1]s apps maintenance show|set|clear <app> [flags]   maintenance page on every domain of the app, all or none
   %[1]s apps deploy <name> [flags]   deploy an image to an existing app
   %[1]s apps ci token|trust <name> [flags]   deploy from any CI with OIDC: mint a deploy token, manage which pipelines are trusted
@@ -434,6 +460,7 @@ func appsUsage(prog string) string {
   %[1]s apps urls <name> [flags]   where the app can be reached now: ports, local and LAN addresses, domains, internal DNS name
   %[1]s apps game-status <name> [flags]   game server online state, players, latency and the address players join
   %[1]s apps login-gate get|enable|disable <name> [flags]   require sign-in on every domain of an app
+  %[1]s apps status-page <name> [--enable|--disable] [--title T] [flags]   publish an app on the public status page
   %[1]s apps guest-link list|create|revoke <name> [flags]    invite someone to one signed-in app
   %[1]s apps cdn get|set|resync <name> [flags]    per app Cloudflare proxy setting, with a safe re-sync of existing DNS records
   %[1]s apps abuse get|set|dry-run <name> [flags]   per app rate limit and deny lists, log_only first, with a replay of recent traffic
@@ -490,6 +517,7 @@ func appsUsage(prog string) string {
   %[1]s apps resource-recommendation <name> [flags]   suggest memory/CPU limits from historical usage
   %[1]s apps cost <name> [flags]   estimate what this app's CPU/memory would cost under reference providers (not a real bill)
   %[1]s apps network <name> [flags]   show the live traffic path: container port, host port, running
+  %[1]s apps aliases <name> [--set a,b | --clear]   extra DNS names for this app on shared private networks
   %[1]s apps exposure <name> [--mode proxied|direct] [--host-port N] [--port N] [--preview] [check]   change container port or direct host-port exposure, probe reachability
   %[1]s apps export <name> [--format compose] [--out DIR|-]   write the app as plain docker-compose.yml, .env.example and README.md (no secret values)
   %[1]s apps logs <name> [flags]     search an app's stored log entries, or --follow to stream live
@@ -560,6 +588,7 @@ func appsUsage(prog string) string {
   %[1]s apps alert-history|buckets|badge <name> [flags]   read the app's alert history, bound buckets or badge settings
   %[1]s apps broker <verb> [flags]        list/set/remove an app's credential broker routes
   %[1]s apps egress <verb> [flags]        get/set/clear an app's outbound network allowlist
+  %[1]s apps agent-safe <name> [flags]    allowlist plus credential broker for an AI agent, in one step
   %[1]s apps kafka <name> [flags]         topics and consumer group lag of a Kafka cluster app
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes
   %[1]s apps containers <name> [flags]    per replica container: state, image, ports, usage

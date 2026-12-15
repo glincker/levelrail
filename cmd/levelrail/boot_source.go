@@ -436,6 +436,12 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithModelAttachments(deps.db, newModelHostResolver().BaseURL),
 		application.WithAppEmailEnv(appEmailEnv(deps)),
 		application.WithCredentialBroker(deps.db, brokerSettingsFor(deps)),
+		application.WithImageMirrorFallbacks(func(ctx context.Context) []string {
+			if s := deps.settingsService(); s != nil {
+				return s.List(ctx, runtimesettings.KeyRegistryMirrorFallbacks)
+			}
+			return nil
+		}),
 		application.WithBrokerMemory(func(ctx context.Context) int {
 			if s := deps.settingsService(); s != nil {
 				return s.Int(ctx, runtimesettings.KeyEgressBrokerMemoryMiB)

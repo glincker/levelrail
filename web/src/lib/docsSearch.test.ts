@@ -219,3 +219,46 @@ describe('search with split bodies', () => {
     },
   )
 })
+
+describe('searchDocsGrouped in-app matching', () => {
+  const pages: DocsManifest = {
+    categories: [],
+    pages: {
+      '/api-reference': {
+        file: 'api-reference.md',
+        title: 'API reference',
+        headings: [{ id: 'tokens', text: 'Tokens', level: 2 }],
+      },
+      '/backups': {
+        file: 'backups.md',
+        title: 'Backups',
+        headings: [{ id: 'restore-and-retention', text: 'Restore', level: 2 }],
+      },
+      '/notes': {
+        file: 'notes.md',
+        title: 'Notes',
+        headings: [],
+      },
+    },
+  }
+  const bodies = {
+    '/notes': 'Use the api reference when you restore volumes late in a page.',
+    '/backups': 'Snapshots run nightly.',
+  }
+  const opts = { includeUnpublished: true }
+  const limits = { pages: 10, headings: 2 }
+
+  it('matches multi-word queries across title, hyphens and body, title first', () => {
+    const hits = searchDocsGrouped(pages, 'api reference', limits, bodies, opts)
+    expect(hits.map((h) => h.path)).toEqual(['/api-reference', '/notes'])
+  })
+
+  it('finds a page by body text only', () => {
+    const hits = searchDocsGrouped(pages, 'nightly', limits, bodies, opts)
+    expect(hits.map((h) => h.path)).toEqual(['/backups'])
+  })
+
+  it('returns nothing when no word matches', () => {
+    expect(searchDocsGrouped(pages, 'zzzz', limits, bodies, opts)).toEqual([])
+  })
+})

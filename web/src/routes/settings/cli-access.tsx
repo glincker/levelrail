@@ -5,6 +5,7 @@ import { tokenListQueryOptions } from '../../queries/tokens'
 import { useCliTokenRows } from '../../queries/myCredentials'
 import { TokenTable } from '../../components/TokenTable'
 import { ConnectedClientsCard } from '../../components/mcp/ConnectedClientsCard'
+import { EndpointsCatalogPanel } from '../../components/endpoints/EndpointsCatalogPanel'
 import { CliServerCard } from '../../components/settings/CliServerCard'
 import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
@@ -98,6 +99,7 @@ function CliAccessPage() {
       }
     >
       <CliServerCard />
+      <EndpointsCatalogPanel />
 
       <DeviceAuthRequestTable
         requests={requests}

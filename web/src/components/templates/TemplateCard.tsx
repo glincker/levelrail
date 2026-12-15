@@ -127,7 +127,9 @@ function Chips({ template }: { template: ServiceTemplateListItem }) {
           {t('marketplace.card.recent')}
         </Badge>
       )}
-      {template.verified && <TemplateVerifiedBadge className="text-xs" />}
+      {template.proven_on && (
+        <TemplateVerifiedBadge className="text-xs" date={template.proven_on} />
+      )}
       {services > 1 && (
         <Badge variant="outline" className="text-xs">
           {t('marketplace.card.services', { count: services })}
@@ -160,7 +162,7 @@ function Chips({ template }: { template: ServiceTemplateListItem }) {
 }
 
 const CARD_SHELL =
-  'group/card relative flex rounded-xl border border-border bg-card transition-[transform,opacity,border-color] motion-safe:hover:-translate-y-0.5 hover:border-primary/50 focus-within:border-primary/50'
+  'group/card relative flex rounded-xl border border-border bg-card transition-[opacity,border-color] hover:border-primary/50 focus-within:border-primary/50'
 
 /** TemplateCard is one catalog entry as a card (comfortable) or a row (compact). */
 export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {

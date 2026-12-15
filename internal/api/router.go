@@ -77,8 +77,10 @@ import (
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/appsleep"
 	"github.com/glincker/levelrail/internal/archive"
+	"github.com/glincker/levelrail/internal/bucketwebhook"
 	"github.com/glincker/levelrail/internal/certflow"
 	"github.com/glincker/levelrail/internal/cloudconn"
+	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/compliance"
 	"github.com/glincker/levelrail/internal/dbaudit"
 	"github.com/glincker/levelrail/internal/dbmask"
@@ -86,9 +88,11 @@ import (
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/hostdiag"
 	"github.com/glincker/levelrail/internal/hostpressure"
+	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodeinsight"
+	"github.com/glincker/levelrail/internal/nodemaint"
 	"github.com/glincker/levelrail/internal/nodescale"
 	"github.com/glincker/levelrail/internal/reconcile/cloudflaretunnel"
 	"github.com/glincker/levelrail/internal/repolayout"
@@ -165,6 +169,10 @@ import (
 
 // Router wires every internal/api handler onto one http.Handler.
 type Router struct {
+	// hubScope keeps one router's Cloudflare read cache entries apart from another's in the shared layer.
+	hubScopeOnce sync.Once
+	hubScope     string
+
 	doctorEdge *DoctorIngressEdge // set via SetDoctorIngressEdge
 	// nil is valid: the resilience check reports the route snapshot as off.
 	ingressResilience *IngressResilience
@@ -269,6 +277,8 @@ type Router struct {
 	statusSampler           *statuspage.Service
 	statusHooks             *statuswebhook.Service // nil is valid: webhook routes return 501
 	statusHooksStore        statuswebhook.Store
+	bucketHooks             *bucketwebhook.Service // built on first use from the bucket store; nil answers 501
+	bucketHooksOnce         sync.Once
 	statusTemplates         statusTemplateStore
 	statusLimiter           *apiRateLimiter
 	subscribeLimiterOnce    sync.Once
@@ -304,6 +314,7 @@ type Router struct {
 	imageGuard              *rollbackref.Guard // nil is valid: no rollback image protection or integrity routes
 	pruneScan               func() hostdiag.PruneScan
 	deviceFS                *dockerguard.DeviceFS // nil reads the host, see app_devices.go
+	replicaPromoteDriver    ReplicaPromoteDriver  // nil answers a typed not-implemented error
 	localNodeID             string                // "" means "not mesh-enabled", set via WithLocalNodeID; the one node HostDiskCollector/HostMemoryCollector's readings are real for
 	meshZone                string                // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
 	readiness               ReadinessProbes
@@ -349,7 +360,10 @@ type Router struct {
 	orphanedVolumes         OrphanedVolumeManager // nil is valid: GET/POST /system/volumes/orphaned* return 501, same shape as dockerPruner above
 	janitor                 *janitor.Engine       // nil is valid: /system/janitor* return 501, and the disk fix falls back to a plain prune
 	janitorStore            janitor.Store         // set with janitor
-	nodeGuard               *nodeGuardState       // nil is valid: node capacity routes return 501 and nothing is blocked
+	autopilot               *janitor.Autopilot    // built lazily over janitor
+	autopilotOnce           sync.Once
+	autopilotHooks          DiskAutopilotHooks
+	nodeGuard               *nodeGuardState // nil is valid: node capacity routes return 501 and nothing is blocked
 	nodePatchOnce           sync.Once
 	nodePatch               *nodePatcher             // built lazily on first use; tests set it before the first request
 	orphanReaper            *orphans.Reaper          // nil is valid: GET /system/orphans and POST /system/orphans/reap return 501
@@ -659,8 +673,10 @@ type Router struct {
 	dataExport                   DataExportService               // nil is valid: export routes and GET /metrics return 501
 	cleanup                      *cleanup.Center                 // nil is valid: /api/v1/cleanup returns 501
 	eventWebhooks                EventWebhookService             // nil is valid: event webhook routes return 501
+	webhookAttempts              WebhookAttemptStore             // nil answers 501 on /api/v1/webhook-deliveries
 	ups                          UPSController                   // nil is valid: the UPS routes report disabled
 	scheduledMaintenance         ScheduledMaintenanceStore       // nil is valid: scheduled maintenance routes return 501
+	nodeMaint                    *nodemaint.Manager              // nil is valid: node maintenance routes return 501
 	registryCredentials          RegistryCredentialStore         // always set, same "core Store interface" shape as backupTargets above
 	registryRefresher            RegistryTokenRefresher          // nil is valid: registry presets return 501
 	registryCredentialSecrets    RegistryCredentialSecretsSetter // nil is valid: POST /api/v1/registry-credentials returns 501, same shape as backupSecrets above
@@ -852,6 +868,9 @@ type Router struct {
 	cloudflareDNSSecrets         CloudflareDNSSecrets                                       // nil is valid: PUT/DELETE /api/v1/settings/cloudflare-dns return 501, same shape as cloudflareTunnelSecrets above
 	route53DNS                   Route53DNSStore                                            // always set, same shape as cloudflareDNS above: a second, independent ACME DNS-01 provider, not a replacement
 	route53DNSSecrets            Route53DNSSecrets                                          // nil is valid: PUT/DELETE /api/v1/settings/route53-dns return 501, same shape as cloudflareDNSSecrets above
+	cloudflareInventory          cloudflarehub.InventoryStore                               // nil is valid: the inventory routes return 501
+	cloudflareHub                CloudflareHubService                                       // nil is valid: /api/v1/cloudflare returns 501 and the DNS fallback is off
+	hetznerHub                   HetznerHubService                                          // nil is valid: /api/v1/hetzner returns 501
 	cloudflareDNSTokenResolver   CloudflareDNSTokenResolver                                 // nil is valid: dns-records routes return 501, same shape as cloudflareDNSSecrets above but resolves the plaintext token instead of just checking presence
 	route53DNSCredentialResolver Route53DNSCredentialResolver                               // nil is valid: dns-records routes return 501, same shape as cloudflareDNSTokenResolver above
 	dnsVerifyProvider            func(name string) dnszones.Provider                        // nil outside tests: a client is built from the submitted credential
@@ -904,6 +923,8 @@ type Router struct {
 	pipelineRunner               PipelineRunner                                             // nil is valid: run/cancel/rerun return 501
 	pipelineExtras               PipelineExtraStore                                         // nil is valid: artifact and webhook trigger routes return 501
 	artifactRetention            ArtifactRetentionStore                                     // nil is valid: the per-project artifact routes return 501
+	imageSigning                 ImageSigningStore                                          // nil is valid: the image signing routes return 501
+	imageSigRegistry             func(image string) (imagesig.Registry, error)              // nil uses the HTTP registry client; tests set it
 	pipelineArtifactFiles        PipelineArtifactFiles                                      // nil is valid: artifact downloads return 501
 	pipelineWebhookMaxBody       int64                                                      // inbound pipeline webhook body cap in bytes, 0 means the default
 	pipelineWebhookKeep          int                                                        // deliveries kept per pipeline, 0 means the default
@@ -1127,6 +1148,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	rt := &Router{
 		predeploySnapshots:          predeployStoreOf(s),
 		projectRestorePoints:        projectRestorePointStoreOf(s),
+		cloudflareInventory:         cloudflareInventoryStoreOf(s),
 		nodeWake:                    nodeWakeStoreOf(s),
 		cloudConnRows:               cloudConnStoreOf(s),
 		k8sClusterRows:              k8sClusterStoreOf(s),
@@ -1311,7 +1333,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	// package's own tests, no Option needed.
 	rt.dnsRecordManager = rt.resolveDNSRecordManager
 	rt.fetchLatestRelease = func(ctx context.Context) (*githubRelease, error) {
-		return fetchLatestReleaseVia(ctx, rt.fallbackMirrorBase(ctx))
+		return fetchLatestReleaseVia(ctx, rt.fallbackMirrorEntries(ctx)...)
 	}
 	rt.fetch = rt.gitCheckout
 	rt.gitSourceFetch = rt.gitCheckoutWithToken

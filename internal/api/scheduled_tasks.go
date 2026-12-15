@@ -47,6 +47,28 @@ type ScheduledTaskStarter interface {
 	Start(ctx context.Context, task store.ScheduledTask, trigger string) (runID string, err error)
 }
 
+// scheduledTaskBatcher lists the tasks of many services in one query.
+type scheduledTaskBatcher interface {
+	ListScheduledTasksForServices(ctx context.Context, names []string) (map[string][]store.ScheduledTask, error)
+}
+
+// tasksForServices loads the tasks of every named service with one query when the store can batch,
+// else one query per service.
+func (rt *Router) tasksForServices(ctx context.Context, names []string) (map[string][]store.ScheduledTask, error) {
+	if b, ok := rt.scheduledTasks.(scheduledTaskBatcher); ok {
+		return b.ListScheduledTasksForServices(ctx, names)
+	}
+	out := make(map[string][]store.ScheduledTask, len(names))
+	for _, n := range names {
+		tasks, err := rt.scheduledTasks.ListScheduledTasksForService(ctx, n)
+		if err != nil {
+			return nil, err
+		}
+		out[n] = tasks
+	}
+	return out, nil
+}
+
 // defaultJobsMaxPerApp is the per-app job cap when no option sets one.
 const defaultJobsMaxPerApp = 20
 

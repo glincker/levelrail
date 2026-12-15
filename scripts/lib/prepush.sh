@@ -76,6 +76,12 @@ prepush_needs_bundle() { # reads stdin
 	return 1
 }
 
+# Both CI bundle checks over one existing build in $1 (the web dir): first load,
+# then the per-chunk ratchet. Never builds, so the web tier stays one vite run.
+prepush_bundle_checks() { # $1 = web dir with dist/ already built
+	(cd "$1" && node scripts/check-bundle-size.js && node scripts/bundle-report.js)
+}
+
 # "ready" when an open, non-draft, same-repo PR to main exists for the branch and
 # has no conflict, so its CI run really starts. Any gh error prints nothing.
 _prepush_pr_state() { # <branch>
@@ -111,4 +117,16 @@ prepush_nested_module() { # <dir>
 		d="$(dirname "$d")"
 	done
 	return 1
+}
+
+# prepush_background_base <fallback sha>: reads the pushed refs on stdin. Fails for
+# main, master and release refs (they never detach); else prints the remote sha the
+# push starts from, pinned before the ref moves, or the fallback for a new branch.
+prepush_background_base() {
+	local base="" _l _ls ref sha
+	while read -r _l _ls ref sha; do
+		case "$ref" in refs/heads/main | refs/heads/master | refs/heads/release/*) return 1 ;; esac
+		case "$sha" in "" | *[!0]*) [ -z "$base" ] && base="$sha" ;; esac
+	done
+	printf '%s\n' "${base:-$1}"
 }

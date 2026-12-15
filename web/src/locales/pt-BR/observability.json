@@ -251,7 +251,11 @@
       "description": "Dispara enquanto os e-mails de saída continuam falhando no envio.",
       "action": "Verifique as configurações do provedor de e-mail e os erros de entrega recentes e depois envie um e-mail de teste."
     },
-    "ups_on_battery": {"label": "Nobreak na bateria", "description": "Dispara enquanto o nobreak informa que está usando a bateria.", "action": "Verifique a energia. A parada ordenada só age quando a bateria está fraca."},
+    "ups_on_battery": {
+      "label": "Nobreak na bateria",
+      "description": "Dispara enquanto o nobreak informa que está usando a bateria.",
+      "action": "Verifique a energia. A parada ordenada só age quando a bateria está fraca."
+    },
     "cleanup_failing": {
       "label": "Limpeza de dados falhando",
       "description": "Dispara enquanto as execuções de limpeza de dados agendadas ou manuais continuam falhando.",
@@ -301,6 +305,16 @@
       "label": "Um volume de app precisa de atenção",
       "description": "Dispara quando um volume de app passa do limite de tamanho, está prestes a encher, cresce rápido demais, para de reportar ou o backup está atrasado.",
       "action": "Libere espaço no volume, aumente o orçamento ou verifique o nó e o agendamento de backup."
+    },
+    "secret_expiring": {
+      "label": "Segredo prestes a expirar",
+      "description": "Dispara uma vez por segredo em cada nível de aviso quando um segredo de app se aproxima da data de expiração.",
+      "action": "Faça a rotação do segredo no provedor, salve o novo valor e defina uma nova data de expiração."
+    },
+    "cost_anomaly": {
+      "label": "Anomalia de custo",
+      "description": "Dispara quando um app, ou o total, custa hoje muito mais que o custo diário habitual.",
+      "action": "Abra a página de custos para ver a principal causa e confira os deploys, o escalonamento e o tráfego recentes desse app."
     }
   },
   "budgetThreshold": {

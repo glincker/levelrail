@@ -11,6 +11,7 @@ const (
 	EventAppsUpdate                 = "apps.update"
 	EventCleanupFailed              = "cleanup.failed"
 	EventCleanupRun                 = "cleanup.run"
+	EventCloudflareDrift            = "cloudflare.drift"
 	EventDatabasesCreate            = "databases.create"
 	EventDatabasesDelete            = "databases.delete"
 	EventGitConnectionsExpiring     = "git_connections.expiring"
@@ -48,6 +49,7 @@ var EventTypes = []string{
 	EventAppsUpdate,
 	EventCleanupFailed,
 	EventCleanupRun,
+	EventCloudflareDrift,
 	EventDatabasesCreate,
 	EventDatabasesDelete,
 	EventGitConnectionsExpiring,

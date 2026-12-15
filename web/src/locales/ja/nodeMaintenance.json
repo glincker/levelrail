@@ -1,0 +1,27 @@
+{
+  "title": "メンテナンス",
+  "description": "このノードを隔離し、アラートを止め、必要なら先にドレインする時間枠です。",
+  "maxDays_one": "1つの枠は最大{{count}}日までです。",
+  "maxDays_other": "1つの枠は最大{{count}}日までです。",
+  "loading": "メンテナンス枠を読み込み中...",
+  "empty": "予定されたメンテナンス枠はありません。",
+  "start": "開始",
+  "end": "終了",
+  "reason": "理由",
+  "phReason": "カーネル更新",
+  "weekly": "毎週",
+  "drain": "ドレイン",
+  "add": "予約",
+  "adding": "予約中...",
+  "addTitle": "メンテナンスを予約",
+  "needAbility": "メンテナンス枠を変更できるのは管理者のみです。",
+  "delete": "削除",
+  "deleteTitle": "この枠を削除しますか?",
+  "deleteConsequence": "枠が開いている場合、ノードの隔離が解除されアラートが再開します。",
+  "deleteLabel": "メンテナンス枠を削除",
+  "badge": "メンテナンス",
+  "state": {
+    "active": "実施中",
+    "pending": "予定"
+  }
+}

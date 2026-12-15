@@ -22,6 +22,7 @@ import (
 	"github.com/glincker/levelrail/internal/dataexport"
 	"github.com/glincker/levelrail/internal/eventhook/eventtypes"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/whlog"
 	"github.com/glincker/levelrail/kit/backoff"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -69,6 +70,8 @@ type Deps struct {
 	Logger        *slog.Logger
 	HTTPClient    *http.Client
 	Now           func() time.Time
+	// Attempts, when set, logs every send attempt with status and duration.
+	Attempts *whlog.Sink
 }
 
 // Event is one thing that happened, as handed to Emit.
@@ -268,10 +271,12 @@ func (s *Service) deliverDue(ctx context.Context) {
 func (s *Service) attempt(ctx context.Context, dl store.EventWebhookDelivery) {
 	w, err := s.d.Store.GetEventWebhook(ctx, dl.WebhookID)
 	status, sendErr := 0, err
+	began := time.Now()
 	if err == nil {
 		status, sendErr = s.send(ctx, w, dl.EventID, dl.EventType, []byte(dl.Payload))
 	}
 	dl.Attempts++
+	s.logAttempt(ctx, dl, status, sendErr, time.Since(began))
 	dl.ResponseStatus = status
 	dl.LastError = ""
 	if sendErr != nil {
@@ -288,6 +293,19 @@ func (s *Service) attempt(ctx context.Context, dl store.EventWebhookDelivery) {
 		// The receiver may already have the event; the row stays pending and
 		// is re-sent with the same event id so the receiver can dedupe.
 		s.d.Logger.Warn("eventhook: record delivery result", slog.String("delivery", dl.ID), slog.String("error", err.Error()))
+	}
+}
+
+func (s *Service) logAttempt(ctx context.Context, dl store.EventWebhookDelivery, status int, sendErr error, took time.Duration) {
+	msg := whlog.ErrText(sendErr)
+	if sendErr == nil && (status < 200 || status >= 300) {
+		msg = fmt.Sprintf("endpoint answered HTTP %d", status)
+	}
+	sum, size := whlog.Digest([]byte(dl.Payload))
+	err := s.d.Attempts.Record(ctx, whlog.Attempt{Kind: whlog.KindEvent, TargetID: dl.WebhookID, DeliveryID: dl.ID, Event: dl.EventType,
+		Attempt: dl.Attempts, StatusCode: status, DurationMS: took.Milliseconds(), Error: msg, PayloadSHA256: sum, PayloadBytes: size})
+	if err != nil {
+		s.d.Logger.Warn("eventhook: log attempt", slog.String("delivery", dl.ID), slog.String("error", err.Error()))
 	}
 }
 

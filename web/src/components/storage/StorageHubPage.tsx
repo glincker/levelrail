@@ -17,6 +17,8 @@ import { RoleGate } from '@/components/ui/RoleGate'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAbilities } from '@/hooks/useAbilities'
 import { DockerHealthCard } from '../images/DockerHealthCard'
+import { ImagePrepullCard } from '../images/ImagePrepullCard'
+import { ProtectedTagsCard } from '../images/ProtectedTagsCard'
 import { SignaturePolicyCard } from '../images/SignaturePolicyCard'
 import { PageTemplate } from '../shell/PageTemplate'
 import { useImageInventory } from '../../queries/imageInventory'
@@ -91,6 +93,9 @@ export function StorageHubPage({
   const settings = useRuntimeSettings(POLICY_SETTING_KEYS)
   const history = useDiskHistory(30)
   const local = node === ''
+  const prepullRef =
+    images.data?.images.find((i) => i.in_use && i.tags.length > 0)?.tags[0] ??
+    ''
   const active = parseFilter(filter)
 
   const free = status.data?.data_dir_free_bytes
@@ -236,12 +241,14 @@ export function StorageHubPage({
               />
             </CollapsibleTrigger>
             <CollapsiblePanel className="mt-3 flex flex-col gap-4">
+              <ImagePrepullCard key={prepullRef} defaultRef={prepullRef} />
               <DockerHealthCard
                 canFix={can('root')}
                 onFreeSpace={() => {
                   onDrawerChange(true)
                 }}
               />
+              <ProtectedTagsCard />
               {images.data ? (
                 <SignaturePolicyCard mode={images.data.signatures.mode} />
               ) : null}

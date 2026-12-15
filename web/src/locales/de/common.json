@@ -1,0 +1,26 @@
+{
+  "hubs": {
+    "title": "Hubs",
+    "description": "Verbinde einen Anbieter einmal und verwalte DNS, Tunnel, Speicher und mehr an einem Ort.",
+    "listLabel": "Verfügbare Hubs",
+    "connected": "Verbunden",
+    "notConnected": "Nicht verbunden",
+    "comingSoon": "Demnächst",
+    "error": "Status nicht verfügbar",
+    "summary": {
+      "cloudflare": "DNS, Tunnel, R2, Pages, Workers, Zertifikate und Access."
+    },
+    "degraded": "Eingeschränkt",
+    "connect": "Verbinden",
+    "features": "Funktionen: {{count}}",
+    "checked": "Geprüft {{when}}",
+    "counters": {
+      "zones": "Zonen: {{count}}",
+      "dnsRecords": "DNS-Einträge: {{count}}",
+      "tunnels": "Tunnel: {{count}}",
+      "tunnelsHealthy": "Tunnel: {{healthy}} von {{count}} fehlerfrei",
+      "drift": "Offene Abweichungen: {{count}}"
+    },
+    "loadError": "Der Hub-Status konnte nicht geladen werden. Es wird nur die Liste angezeigt."
+  }
+}

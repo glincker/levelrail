@@ -149,10 +149,11 @@ export function SavedViewsMenu({
   return (
     <Popover>
       <PopoverTrigger
-        render={<Button type="button" size="sm" variant="outline" />}
+        aria-label={t('savedViews.button')}
+        title={t('savedViews.button')}
+        render={<Button type="button" size="icon-sm" variant="ghost" />}
       >
-        <BookmarkGlassIcon size="1.4em" />
-        {t('savedViews.button')}
+        <BookmarkGlassIcon size="1.4em" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 space-y-3">
         {items.length === 0 ? (

@@ -560,25 +560,33 @@ func (rt *Router) handleCreateBackupTarget(w http.ResponseWriter, r *http.Reques
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	if target, ok := rt.createBackupTarget(w, r, req); ok {
+		writeJSON(w, http.StatusCreated, toBackupTargetResource(target))
+	}
+}
+
+// createBackupTarget validates and stores one target with its secrets. It writes the error
+// answer itself, so callers such as the Cloudflare R2 route share the same storage path.
+func (rt *Router) createBackupTarget(w http.ResponseWriter, r *http.Request, req createBackupTargetRequest) (store.BackupTarget, bool) {
 	if err := validateCreateBackupTargetRequest(r.Context(), req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
-		return
+		return store.BackupTarget{}, false
 	}
 
 	encryptDumps, ok := rt.resolveCreateEncryption(w, req.EncryptDumps)
 	if !ok {
-		return
+		return store.BackupTarget{}, false
 	}
 
 	if p := incrementalProblem(req.Provider, req.PrivateKey, req.PrivateKeyPassphrase); req.IncrementalVolumes && p != "" {
 		writeError(w, http.StatusBadRequest, p)
-		return
+		return store.BackupTarget{}, false
 	}
 
 	id, err := randomBackupTargetID()
 	if err != nil {
 		rt.internalError(w, "api: create backup target: generate id failed", err)
-		return
+		return store.BackupTarget{}, false
 	}
 
 	target := store.BackupTarget{
@@ -596,14 +604,14 @@ func (rt *Router) handleCreateBackupTarget(w http.ResponseWriter, r *http.Reques
 	if req.IncrementalVolumes {
 		if err := rt.ensureResticPassword(r.Context(), id); err != nil {
 			rt.internalError(w, "api: create backup target: set repository password failed", err, slog.String("id", id))
-			return
+			return store.BackupTarget{}, false
 		}
 	}
 	switch req.Provider {
 	case backupProviderShare:
 		shareID, ok := rt.resolveBackupShare(w, r, req.ShareID)
 		if !ok {
-			return
+			return store.BackupTarget{}, false
 		}
 		shareStored(&target, shareID, req.Bucket)
 	case backupProviderLocal:
@@ -613,7 +621,7 @@ func (rt *Router) handleCreateBackupTarget(w http.ResponseWriter, r *http.Reques
 		sftpStored(&target, req.Endpoint, req.Bucket, req.HostKey)
 		if err := rt.setSFTPSecrets(r.Context(), id, req.AccessKeyID, req.SecretAccessKey, req.PrivateKey, req.PrivateKeyPassphrase); err != nil {
 			rt.internalError(w, "api: create backup target: set sftp credentials failed", err, slog.String("id", id))
-			return
+			return store.BackupTarget{}, false
 		}
 	default:
 		if req.Provider == backupProviderWebDAV {
@@ -623,24 +631,24 @@ func (rt *Router) handleCreateBackupTarget(w http.ResponseWriter, r *http.Reques
 		if req.CABundle != "" {
 			if err := rt.backupSecrets.SetValue(r.Context(), secretsKey, "ca_bundle", req.CABundle); err != nil {
 				rt.internalError(w, "api: create backup target: set ca_bundle failed", err, slog.String("id", id))
-				return
+				return store.BackupTarget{}, false
 			}
 		}
 		if err := rt.backupSecrets.SetValue(r.Context(), secretsKey, "access_key_id", req.AccessKeyID); err != nil {
 			rt.internalError(w, "api: create backup target: set access_key_id failed", err, slog.String("id", id))
-			return
+			return store.BackupTarget{}, false
 		}
 		if err := rt.backupSecrets.SetValue(r.Context(), secretsKey, "secret_access_key", req.SecretAccessKey); err != nil {
 			rt.internalError(w, "api: create backup target: set secret_access_key failed", err, slog.String("id", id))
-			return
+			return store.BackupTarget{}, false
 		}
 	}
 	if err := rt.backupTargets.SaveBackupTarget(r.Context(), target); err != nil {
 		rt.internalError(w, "api: create backup target: save failed", err, slog.String("id", id))
-		return
+		return store.BackupTarget{}, false
 	}
 
-	writeJSON(w, http.StatusCreated, toBackupTargetResource(target))
+	return target, true
 }
 
 // handleUpdateBackupTarget handles PUT /api/v1/backup-targets/{id}:

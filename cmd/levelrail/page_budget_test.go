@@ -96,7 +96,9 @@ func TestPageRequestBudget(t *testing.T) {
 			}
 			var bytes, largest int
 			var largestTarget string
-			rounds := make([]time.Duration, max(fx.TimeRounds, 1))
+			// Round 0 is a warmup (sizes and statuses only): boot-time background work and cold
+			// caches would otherwise land in the timed median on a busy runner.
+			rounds := make([]time.Duration, max(fx.TimeRounds, 1)+1)
 			for round := range rounds {
 				for _, entry := range page.Requests {
 					want, target, ok := strings.Cut(entry, " ")
@@ -121,6 +123,7 @@ func TestPageRequestBudget(t *testing.T) {
 					}
 				}
 			}
+			rounds = rounds[1:]
 			slices.Sort(rounds)
 			kb := float64(bytes) / 1024
 			ms := float64(rounds[len(rounds)/2].Microseconds()) / 1000

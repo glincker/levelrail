@@ -304,5 +304,9 @@
       "desc": "Verfügbarkeit pro Monat",
       "help": "Berechnet aus den Prüfungen der Statusseite."
     }
+  },
+  "presets": {
+    "customValues": "Eigene Werte",
+    "custom": "Benutzerdefiniert"
   }
 }

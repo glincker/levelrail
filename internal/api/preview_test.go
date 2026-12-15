@@ -21,6 +21,8 @@ type fakePreview struct {
 	settings map[string]preview.AppSettings
 	captured []string
 	deleted  []string
+
+	listManyCalls int
 }
 
 func newFakePreview(t *testing.T) *fakePreview {
@@ -74,6 +76,16 @@ func (f *fakePreview) List(_ context.Context, app string) ([]preview.Record, err
 		if r.App == app {
 			out = append(out, r)
 		}
+	}
+	return out, nil
+}
+
+func (f *fakePreview) ListMany(ctx context.Context, apps []string) (map[string][]preview.Record, error) {
+	f.listManyCalls++
+	out := make(map[string][]preview.Record, len(apps))
+	for _, a := range apps {
+		recs, _ := f.List(ctx, a)
+		out[a] = recs
 	}
 	return out, nil
 }

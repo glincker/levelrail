@@ -109,5 +109,12 @@
     "title": "{{label}} sur les dernières 24 heures",
     "threshold": "Seuil {{value}}",
     "crossed": "{{count}} points sur {{total}} ont franchi le seuil"
+  },
+  "incidentTimeline": {
+    "title": "Chronologie de l'incident",
+    "window": "Fenêtre de temps",
+    "loading": "Chargement",
+    "empty": "Rien d'enregistré sur cette période.",
+    "probable": "Cause probable (premier événement) :"
   }
 }

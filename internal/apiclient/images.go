@@ -115,6 +115,46 @@ type ImageGCResource struct {
 	ReclaimMaxBytes int64          `json:"reclaim_max_bytes"`
 	ReclaimExact    bool           `json:"reclaim_exact"`
 	Retention       ImageRetention `json:"retention"`
+	// Skipped lists images kept by a protected tag rule.
+	Skipped []ImageGCSkipped `json:"skipped"`
+}
+
+// ImageGCSkipped is an image a protected tag rule kept out of the plan.
+type ImageGCSkipped struct {
+	ID     string   `json:"id"`
+	Tags   []string `json:"tags"`
+	Reason string   `json:"reason"`
+}
+
+// ImageProtectedTag is one protected tag rule: a tag glob in a scope (global, app:<name> or repo:<glob>).
+type ImageProtectedTag struct {
+	Scope   string `json:"scope"`
+	Pattern string `json:"pattern"`
+}
+
+// ImageProtectedTagsResource is the rule list of /api/v1/images/protected-tags.
+type ImageProtectedTagsResource struct {
+	Rules []ImageProtectedTag `json:"rules"`
+}
+
+// ListImageProtectedTags calls GET /api/v1/images/protected-tags.
+func (c *Client) ListImageProtectedTags(ctx context.Context) (ImageProtectedTagsResource, error) {
+	return getJSON[ImageProtectedTagsResource](ctx, c, "/api/v1/images/protected-tags")
+}
+
+// AddImageProtectedTag calls POST /api/v1/images/protected-tags.
+func (c *Client) AddImageProtectedTag(ctx context.Context, req ImageProtectedTag) (ImageProtectedTagsResource, error) {
+	var out ImageProtectedTagsResource
+	err := c.do(ctx, http.MethodPost, "/api/v1/images/protected-tags", req, &out)
+	return out, err
+}
+
+// RemoveImageProtectedTag calls DELETE /api/v1/images/protected-tags.
+func (c *Client) RemoveImageProtectedTag(ctx context.Context, req ImageProtectedTag) (ImageProtectedTagsResource, error) {
+	var out ImageProtectedTagsResource
+	q := url.Values{"scope": {req.Scope}, "pattern": {req.Pattern}}
+	err := c.do(ctx, http.MethodDelete, "/api/v1/images/protected-tags?"+q.Encode(), nil, &out)
+	return out, err
 }
 
 // ImageVerifyRequest is the body of POST /api/v1/images/verify.
@@ -215,5 +255,19 @@ type ImageRemoveResource struct {
 func (c *Client) RemoveImages(ctx context.Context, req ImageRemoveRequest) (ImageRemoveResource, error) {
 	var out ImageRemoveResource
 	err := c.do(ctx, http.MethodPost, "/api/v1/images/remove", req, &out)
+	return out, err
+}
+
+// ImagePrepullResource is the result of POST /api/v1/images/prepull.
+type ImagePrepullResource struct {
+	Node   string `json:"node"`
+	Ref    string `json:"ref"`
+	Pulled bool   `json:"pulled"`
+}
+
+// PrepullImage calls POST /api/v1/images/prepull.
+func (c *Client) PrepullImage(ctx context.Context, node, ref string) (ImagePrepullResource, error) {
+	var out ImagePrepullResource
+	err := c.do(ctx, http.MethodPost, "/api/v1/images/prepull", map[string]string{"node": node, "ref": ref}, &out)
 	return out, err
 }

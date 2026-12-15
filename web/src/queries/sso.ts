@@ -55,6 +55,8 @@ export interface SSOGroupMapping {
   group: string
   role_id: string
   priority: number
+  // One group may map to several teams; absent on older servers.
+  team_ids?: string[]
 }
 
 export interface SSOSettings {

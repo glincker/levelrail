@@ -58,7 +58,7 @@ export function DatabasesStatusStrip({
             className={cn(
               'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors duration-150 pointer-coarse:min-h-10 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               on
-                ? 'border-ring bg-tone-accent-soft text-foreground'
+                ? 'choice-active text-foreground'
                 : 'border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground',
             )}
           >

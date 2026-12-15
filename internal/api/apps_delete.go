@@ -27,6 +27,9 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseIfProtected(w, r, name) {
 		return
 	}
+	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.holdRiskyAction(w, r, svc.EnvironmentID, name, store.DeployApprovalActionDeleteApp) {
+		return
+	}
 	if rt.removeK8sTargetApp(w, r, name) {
 		return
 	}

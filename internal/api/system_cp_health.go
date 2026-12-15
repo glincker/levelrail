@@ -195,6 +195,17 @@ type cpQueue struct {
 	Depth             int     `json:"queue_depth"`
 	InFlight          int     `json:"in_flight"`
 	OldestWaitSeconds float64 `json:"oldest_wait_seconds"`
+	// Kinds lists the backlog per controller kind; SlowPath counts controllers out of retry budget.
+	Kinds     []cpQueueKind `json:"kinds"`
+	SlowPath  int           `json:"slow_path"`
+	ShedTotal int64         `json:"shed_total"`
+}
+
+type cpQueueKind struct {
+	Kind              string  `json:"kind"`
+	Depth             int     `json:"depth"`
+	InFlight          int     `json:"in_flight"`
+	OldestWaitSeconds float64 `json:"oldest_wait_seconds"`
 }
 
 type cpFootprint struct {
@@ -264,7 +275,11 @@ func (rt *Router) cpHealthSnapshot() (cpHealthResource, bool) {
 			res.Reconcile.Costs = append(res.Reconcile.Costs, cpControllerCost{Name: c.Name, Runs: c.Runs, Errors: c.Errors, TotalMS: durMS(c.Total), MaxMS: durMS(c.Max)})
 		}
 		if q := rs.Queue; q != nil {
-			res.Reconcile.Queue = &cpQueue{Workers: q.Workers, Depth: q.Depth, InFlight: q.InFlight, OldestWaitSeconds: q.OldestWait.Seconds()}
+			cq := &cpQueue{Workers: q.Workers, Depth: q.Depth, InFlight: q.InFlight, OldestWaitSeconds: q.OldestWait.Seconds(), SlowPath: q.SlowPath, ShedTotal: q.ShedTotal, Kinds: []cpQueueKind{}}
+			for _, k := range q.Kinds {
+				cq.Kinds = append(cq.Kinds, cpQueueKind{Kind: k.Kind, Depth: k.Depth, InFlight: k.InFlight, OldestWaitSeconds: k.OldestWait.Seconds()})
+			}
+			res.Reconcile.Queue = cq
 		}
 		if !rs.LastPassAt.IsZero() {
 			res.Reconcile.LagSeconds = now.Sub(rs.LastPassAt).Seconds()

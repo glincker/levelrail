@@ -280,6 +280,9 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: create app failed", err, slog.String("name", req.Name))
 		return
 	}
+	if desired.Egress != nil {
+		rt.auditEgressPolicy(r, req.Name, "egress_policy.set", desired.Egress)
+	}
 
 	if req.ProjectID != "" {
 		if err := rt.apps.UpdateServiceProject(r.Context(), req.Name, req.ProjectID); err != nil {

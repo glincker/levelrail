@@ -263,6 +263,9 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 	if _, err := db.ExecContext(ctx, `DELETE FROM app_restart_schedule WHERE app_name = ?`, name); err != nil {
 		return fmt.Errorf("store: delete desired service %q: clear restart schedule: %w", name, err)
 	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM app_links WHERE app_name = ?`, name); err != nil {
+		return fmt.Errorf("store: delete desired service %q: clear app links: %w", name, err)
+	}
 	if err := db.DeleteAppTimelineData(ctx, name); err != nil {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)
 	}

@@ -146,3 +146,12 @@ func (g *GoDaddy) DeleteRecordSet(ctx context.Context, zone Zone, k Key) error {
 	}
 	return err
 }
+
+// classifyGoDaddy keeps the plain status mapping; a 403 is reported as denied with the
+// hint that production keys can be refused for the account.
+func classifyGoDaddy(he *HTTPError) classified {
+	if he.Status == http.StatusForbidden {
+		return classified{OutcomeDenied, "GoDaddy refused the key. Use a production key from the same account that owns the domains."}
+	}
+	return classifyStatus(he.Status)
+}

@@ -226,7 +226,7 @@ func Names(members []string, apps []store.App, services []store.DesiredService) 
 	}
 	for _, s := range mine {
 		var aliases []string
-		for _, name := range []string{appName[s.AppID], short[s.Name]} {
+		for _, name := range append([]string{appName[s.AppID], short[s.Name]}, s.InternalDNSNames...) {
 			switch {
 			case name == "" || slices.Contains(aliases, name):
 			case reservedName(strings.ToLower(name)) || len(set.claimed[strings.ToLower(name)]) > 1:

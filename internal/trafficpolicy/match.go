@@ -2,6 +2,7 @@ package trafficpolicy
 
 import (
 	"fmt"
+	"net/http"
 	"regexp"
 	"strings"
 )
@@ -13,11 +14,52 @@ const (
 	MatchRegex  = "regex"
 )
 
-// Match selects requests by path and, optionally, method.
+// HeaderMatch requires a request header to equal Value, or to match it as an
+// RE2 expression when Regex is set. A rule's header matches are all required.
+type HeaderMatch struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+	Regex bool   `json:"regex,omitempty"`
+}
+
+// Match selects requests by path and, optionally, method and headers.
 type Match struct {
-	Kind    string   `json:"kind"`
-	Path    string   `json:"path"`
-	Methods []string `json:"methods,omitempty"`
+	Kind    string        `json:"kind"`
+	Path    string        `json:"path"`
+	Methods []string      `json:"methods,omitempty"`
+	Headers []HeaderMatch `json:"headers,omitempty"`
+}
+
+var headerNameRe = regexp.MustCompile(`^[A-Za-z0-9-]{1,64}$`)
+
+func validateHeaderMatches(col *collector, field string, hs []HeaderMatch, l Limits) {
+	if len(hs) > l.MaxMatchHeaders {
+		col.add(field+".headers", "at most %d header matches per rule", l.MaxMatchHeaders)
+		return
+	}
+	seen := map[string]bool{}
+	for i, h := range hs {
+		f := fmt.Sprintf("%s.headers[%d]", field, i)
+		if key := strings.ToLower(h.Name); seen[key] {
+			col.add(f+".name", "each header can be matched once per rule")
+		} else {
+			seen[key] = true
+		}
+		if !headerNameRe.MatchString(h.Name) {
+			col.add(f+".name", "must be a header name of letters, digits and hyphens")
+		}
+		if h.Value == "" || len(h.Value) > l.MaxRegexLen || !SafeHeaderValue(h.Value) || strings.ContainsAny(h.Value, "{}") {
+			col.add(f+".value", "must be a plain value of 1 to %d bytes without braces", l.MaxRegexLen)
+			continue
+		}
+		if h.Regex {
+			if _, err := regexp.Compile(h.Value); err != nil {
+				col.add(f+".value", "is not a valid RE2 regular expression: %v", err)
+			}
+		} else if strings.Contains(h.Value, "*") {
+			col.add(f+".value", "must not contain *; set regex for patterns")
+		}
+	}
 }
 
 var httpMethods = map[string]bool{
@@ -49,6 +91,7 @@ func validateMatch(col *collector, field string, m Match, l Limits, allowedMetho
 	default:
 		col.add(field+".kind", "must be prefix, exact or regex")
 	}
+	validateHeaderMatches(col, field, m.Headers, l)
 	if allowedMethods == nil {
 		allowedMethods = httpMethods
 	}
@@ -62,6 +105,30 @@ func validateMatch(col *collector, field string, m Match, l Limits, allowedMetho
 // Matches reports whether method and path satisfy m. Used by previews and
 // the cache handler; the Caddy config uses native matchers instead.
 func (m Match) Matches(method, path string) bool {
+	return m.MatchesRequest(method, path, nil)
+}
+
+// MatchesRequest is Matches plus the request headers; a rule with header
+// matches never matches when h is nil.
+func (m Match) MatchesRequest(method, path string, h http.Header) bool {
+	for _, hm := range m.Headers {
+		got := h.Values(hm.Name)
+		ok := false
+		for _, v := range got {
+			if hm.Regex {
+				re, err := regexp.Compile(hm.Value)
+				ok = err == nil && re.MatchString(v)
+			} else {
+				ok = v == hm.Value
+			}
+			if ok {
+				break
+			}
+		}
+		if !ok {
+			return false
+		}
+	}
 	if len(m.Methods) > 0 {
 		ok := false
 		for _, want := range m.Methods {
@@ -108,6 +175,13 @@ func (m Match) Describe() string {
 	}
 	if len(m.Methods) > 0 {
 		s = strings.Join(m.Methods, ", ") + " " + s
+	}
+	for _, h := range m.Headers {
+		op := "="
+		if h.Regex {
+			op = "~"
+		}
+		s += " with header " + h.Name + op + h.Value
 	}
 	return s
 }

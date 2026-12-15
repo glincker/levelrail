@@ -153,7 +153,7 @@ func (e *Engine) buildCache(ctx context.Context, p Policy, dry, pressure bool, n
 	}
 	age := time.Duration(p.BuildCacheMaxAgeHours) * time.Hour
 	reason := "idle past the age limit"
-	if pressure || (p.BuildCacheBudgetMB > 0 && total > p.BuildCacheBudgetMB<<20) {
+	if !p.strictCacheAge && (pressure || (p.BuildCacheBudgetMB > 0 && total > p.BuildCacheBudgetMB<<20)) {
 		age = time.Hour
 		reason = "cache over budget or disk short"
 	}

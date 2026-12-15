@@ -1,0 +1,26 @@
+{
+  "title": "保護されたイメージタグ",
+  "description": "これらのパターンに一致するタグは、保持ポリシー、prune、ガベージコレクションで削除されません。",
+  "loading": "保護タグを読み込み中...",
+  "empty": "保護されたタグはまだありません。",
+  "scope": {
+    "label": "範囲",
+    "global": "すべて",
+    "app": "1 つのアプリ",
+    "repo": "リポジトリ",
+    "appName": "アプリ名",
+    "repoGlob": "リポジトリのパターン"
+  },
+  "pattern": "タグのパターン",
+  "phPattern": "release-*",
+  "phApp": "web",
+  "phRepo": "ghcr.io/acme/*",
+  "add": "保護する",
+  "adding": "保護中...",
+  "addTitle": "タグパターンを保護",
+  "remove": "保護を解除",
+  "removeTitle": "{{pattern}} の保護を解除しますか?",
+  "removeLabel": "{{pattern}} の保護を解除",
+  "removeConsequence": "一致するタグのイメージは、次の保持または prune の実行で削除される可能性があります。",
+  "needAbility": "保護タグを変更するには書き込み権限が必要です。"
+}

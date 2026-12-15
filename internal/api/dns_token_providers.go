@@ -41,7 +41,16 @@ type updateDNSTokenRequest struct {
 type dnsTokenTestResponse struct {
 	OK    bool     `json:"ok"`
 	Zones []string `json:"zones,omitempty"`
-	Error string   `json:"error,omitempty"`
+	// Error is the plain fix hint, never provider text.
+	Error      string                     `json:"error,omitempty"`
+	Validation *dnszones.ValidationResult `json:"validation,omitempty"`
+}
+
+// dnsTokenTestRequest optionally names a zone to probe and a credential to check without saving it.
+type dnsTokenTestRequest struct {
+	Zone string `json:"zone,omitempty"`
+	// Credential, when set, is validated instead of the stored one and is never saved.
+	Credential string `json:"credential,omitempty"`
 }
 
 func (rt *Router) dnsTokenProviderName(w http.ResponseWriter, r *http.Request) (string, bool) {
@@ -161,27 +170,33 @@ func (rt *Router) handleTestDNSTokenProvider(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusNotImplemented, dnsTokenNoMasterKey)
 		return
 	}
-	raw, err := rt.dnsTokenSecrets.Resolve(r.Context(), store.DNSTokenSecretsKey(name), store.DNSTokenEnvKey)
-	if err != nil || raw == "" {
-		writeJSON(w, http.StatusOK, dnsTokenTestResponse{Error: "no credential is stored yet"})
+	req, ok := decodeJSON[dnsTokenTestRequest](w, r, 64<<10, decodeAllowEmpty())
+	if !ok {
 		return
+	}
+	raw := req.Credential
+	if raw == "" {
+		stored, err := rt.dnsTokenSecrets.Resolve(r.Context(), store.DNSTokenSecretsKey(name), store.DNSTokenEnvKey)
+		if err != nil || stored == "" {
+			writeJSON(w, http.StatusOK, dnsTokenTestResponse{Error: "no credential is stored yet"})
+			return
+		}
+		raw = stored
 	}
 	p, err := rt.newDNSTokenProvider(name, raw)
 	if err != nil {
-		writeJSON(w, http.StatusOK, dnsTokenTestResponse{Error: err.Error()})
+		writeJSON(w, http.StatusOK, dnsTokenTestResponse{Error: "the credential has the wrong format for " + name + ", see the provider help"})
 		return
 	}
-	zones, err := p.ListZones(r.Context())
-	if err != nil {
-		rt.logger.Warn("api: dns provider test failed", slog.String("provider", name), slog.String("error", err.Error()))
-		writeJSON(w, http.StatusOK, dnsTokenTestResponse{Error: err.Error()})
-		return
+	vctx, cancel := context.WithTimeout(r.Context(), dnsVerifyTimeout)
+	defer cancel()
+	res := dnszones.Validate(vctx, p, dnszones.ValidateOptions{Zone: req.Zone})
+	out := dnsTokenTestResponse{OK: res.OK, Zones: res.ZoneNames, Validation: &res}
+	if !res.OK {
+		rt.logger.Warn("api: dns provider test failed", slog.String("provider", name), slog.String("outcome", res.Outcome))
+		out.Error = res.FixHint
 	}
-	names := make([]string, 0, len(zones))
-	for _, z := range zones {
-		names = append(names, z.Name)
-	}
-	writeJSON(w, http.StatusOK, dnsTokenTestResponse{OK: true, Zones: names})
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (rt *Router) newDNSTokenProvider(name, credential string) (dnszones.Provider, error) {

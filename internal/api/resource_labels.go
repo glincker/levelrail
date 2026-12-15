@@ -223,6 +223,8 @@ func (rt *Router) registerResourceLabelRoutes(mux *http.ServeMux) {
 		mux.HandleFunc("PATCH "+base, rt.requireAbilityForResource(AbilityWrite, k.resource, rt.labelsHandler(k.kind, applyLabelPatch)))
 	}
 	rt.registerResourceNotesRoutes(mux)
+	rt.registerAppLinksRoutes(mux)
+	rt.registerSecretExpiryRoutes(mux)
 }
 
 // filterNodesByLabels keeps nodes whose stored labels satisfy sel.

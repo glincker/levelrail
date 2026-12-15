@@ -1,0 +1,27 @@
+{
+  "title": "Manutenção",
+  "description": "Janelas que isolam este nó, silenciam seus alertas e podem drená-lo antes.",
+  "maxDays_one": "Uma janela pode durar até {{count}} dia.",
+  "maxDays_other": "Uma janela pode durar até {{count}} dias.",
+  "loading": "Carregando janelas de manutenção...",
+  "empty": "Nenhuma janela de manutenção agendada.",
+  "start": "Início",
+  "end": "Fim",
+  "reason": "Motivo",
+  "phReason": "Atualização do kernel",
+  "weekly": "Semanal",
+  "drain": "Drenar",
+  "add": "Agendar",
+  "adding": "Agendando...",
+  "addTitle": "Agendar manutenção",
+  "needAbility": "Somente um admin pode alterar janelas de manutenção.",
+  "delete": "Excluir",
+  "deleteTitle": "Excluir esta janela?",
+  "deleteConsequence": "O nó volta a receber cargas e seus alertas são retomados se a janela estiver aberta.",
+  "deleteLabel": "Excluir janela de manutenção",
+  "badge": "Manutenção",
+  "state": {
+    "active": "Aberta",
+    "pending": "Próxima"
+  }
+}

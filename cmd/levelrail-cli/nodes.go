@@ -79,6 +79,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesCapacity(prog, rest, stdout, stderr, lookupEnv)
 	case "cleanup":
 		return runNodesCleanup(prog, rest, stdout, stderr, lookupEnv)
+	case "autopilot":
+		return runNodesAutopilot(prog, rest, stdout, stderr, lookupEnv)
 	case "mesh":
 		return runNodesMesh(prog, rest, stdout, stderr, lookupEnv)
 	case "rotate-key":
@@ -123,6 +125,10 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesDrains(prog, rest, stdout, stderr, lookupEnv)
 	case "taint":
 		return runNodesTaint(prog, rest, stdout, stderr, lookupEnv)
+	case "reserve":
+		return runNodesReserve(prog, rest, stdout, stderr, lookupEnv)
+	case "maintenance":
+		return runNodesMaintenance(prog, rest, stdout, stderr, lookupEnv)
 	case "groups":
 		return runNodesGroups(prog, rest, stdout, stderr, lookupEnv)
 	case "label":
@@ -186,6 +192,8 @@ func nodesUsage(prog string) string {
   %[1]s nodes labels <id> [key=value ...] [flags]                    show or replace a node's labels
   %[1]s nodes label <id> <amd64|arm64|key[=value]|-key> ...           add or remove labels a pipeline runs_on can match
   %[1]s nodes taint <id> [key[=value]:Effect ...] [--clear]          show or replace the taints that keep workloads off a node
+  %[1]s nodes reserve list|set|clear <id> [purpose] [flags]          keep CPU and memory of a node back from placement
+  %[1]s nodes maintenance list|add|remove [<id>] [flags]              schedule a window that cordons a node and mutes its alerts
   %[1]s nodes placement <app|database> <name> [key=value ...]        show or set which node labels a resource requires
   %[1]s nodes targets [flags]                                        deploy targets grouped by cloud account
   %[1]s nodes zones [flags]                                          failure domains with their nodes and workloads
@@ -212,6 +220,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes capacity-forecast <id> [flags]                        project disk/memory usage forward, roughly how many days until full
   %[1]s nodes capacity <node> [flags]                               show disk, inode, memory and swap headroom against thresholds
   %[1]s nodes cleanup <node> --dry-run|--yes [flags]                preview or run the safe cleanup on the control plane node
+  %[1]s nodes autopilot status|enable|disable|run [--dry-run]       disk cleanup autopilot for the control plane node
   %[1]s nodes mesh [flags]                                           show this control plane's live WireGuard mesh state and peers
   %[1]s nodes rotate-key <id> [flags]                                rotate a node's WireGuard key (local or remote)
   %[1]s nodes rejoin-mesh <id> [flags]                               force an immediate mesh resync for a peer that looks stuck

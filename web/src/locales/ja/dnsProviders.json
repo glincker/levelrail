@@ -192,5 +192,33 @@
     "cancel": "キャンセル",
     "failed": "レコードを削除できませんでした。",
     "alias": "{{target}} へのエイリアス"
+  },
+  "guide": {
+    "beta": "ベータ",
+    "title": "このキーの取得方法",
+    "scopes": "必要な権限",
+    "ipAllowlist": "プロバイダーは許可リストの IP アドレスからの呼び出しのみ受け付けます",
+    "keyPage": "キーのページを開く",
+    "docs": "プロバイダーのドキュメント"
+  },
+  "validation": {
+    "title": "検証結果",
+    "outcome": {
+      "ok": "有効",
+      "invalid": "無効な認証情報",
+      "denied": "権限が拒否されました",
+      "unreachable": "到達不能",
+      "ip_blocked": "IP が許可されていません",
+      "not_eligible": "アカウントが対象外",
+      "rate_limited": "レート制限",
+      "error": "エラー"
+    },
+    "missing": "不足している権限",
+    "writeProven": "書き込みを確認済み",
+    "readOnly": "現時点では読み取りのみ",
+    "retryable": "再試行可能",
+    "expires": "有効期限",
+    "expired": "期限切れ",
+    "zones_other": "表示できるゾーン: {{count}} 件"
   }
 }

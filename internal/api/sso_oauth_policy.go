@@ -166,6 +166,9 @@ func (rt *Router) settleOAuthUser(w http.ResponseWriter, r *http.Request, provid
 		}
 		user = &synced
 	}
+	if out.Facts.Claims.GroupsFound {
+		rt.syncSSOTeams(ctx, user.ID, out.Facts.Claims.Groups)
+	}
 	return oauthSettled{user: *user, session: session, created: created}, true
 }
 

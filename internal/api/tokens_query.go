@@ -17,7 +17,6 @@ const (
 	tokenStatusExpiring = "expiring"
 
 	emergencyTokenName = "emergency (host)"
-	tokenListMaxLimit  = 500
 	tokenListDefLimit  = 100
 )
 
@@ -85,7 +84,7 @@ type tokenListQuery struct {
 }
 
 // parseTokenListQuery reports Paged false when no new parameter is present, which keeps the old array response.
-func parseTokenListQuery(v url.Values) (tokenListQuery, bool) {
+func parseTokenListQuery(v url.Values, maxLimit int) (tokenListQuery, bool) {
 	q := tokenListQuery{Sort: "created", Desc: true, Limit: tokenListDefLimit}
 	for _, k := range []string{"q", "status", "ability", "name", "kind", "expires_before", "sort", "order", "limit", "cursor", "groups"} {
 		if v.Has(k) {
@@ -121,7 +120,7 @@ func parseTokenListQuery(v url.Values) (tokenListQuery, bool) {
 		if err != nil || n < 1 {
 			return q, false
 		}
-		q.Limit = min(n, tokenListMaxLimit)
+		q.Limit = min(n, maxLimit)
 	}
 	if raw := v.Get("cursor"); raw != "" {
 		n, err := strconv.Atoi(raw)

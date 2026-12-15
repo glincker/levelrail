@@ -35,6 +35,11 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-dr-report': 'recovery disaster dr report restore rto rpo',
   'settings-heartbeat': 'heartbeat dead man ping uptime monitor notify',
   'settings-deploy-policies': 'ci gate deploy policy checks required status',
+  'nav-hubs': 'hubs cloud provider connect account integrations',
+  'nav-hubs-cloudflare':
+    'cloudflare api token scopes permissions dns tunnels r2 pages workers access certificates connect hub',
+  'settings-deploy-freezes':
+    'deploy freeze block window release weekend code freeze lock',
   'settings-cloudflare-tunnel':
     'tunnel cloudflare cloudflared expose hostname no ports token zero trust connector logs nat cgnat firewall ufw 502',
   'nav-deploy-timeline': 'deploy deploys history releases timeline events',
@@ -63,6 +68,10 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-clusters': 'kubernetes k8s k3s cluster kubeconfig namespace node pods',
   'nav-storage':
     'storage disk space images docker container registry layers prune cache volumes',
+  'nav-fleet':
+    'fleet audit port conflict memory limit health check floating tag replica start order boot',
+  'nav-oncall':
+    'on-call oncall rotation schedule pager escalation override shift',
   'nav-resources': 'resource cpu memory disk inventory all',
   'nav-resource-advisor': 'advisor rightsize cpu memory recommendation sizing',
   'nav-network': 'topology map graph nodes links',

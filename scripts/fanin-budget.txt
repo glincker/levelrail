@@ -64,6 +64,7 @@ internal/mysqlssl 52
 internal/network 59
 internal/nodefailure 36
 internal/nodescale 47
+internal/ocisign 21
 internal/pages 31
 internal/pipeline 25
 internal/pkgregistry 31
@@ -94,9 +95,11 @@ internal/updatewindow 97
 internal/usagecost 216
 internal/vault 37
 internal/version 40
+internal/whlog 231
 kit/cronexpr 227
 kit/diskspace 54
 kit/forecast 25
+kit/httpx 22
 kit/ids 100
 kit/netguard 241
 kit/pathfilter 29

@@ -2,31 +2,79 @@ package api
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"sync"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/selfupgrade"
+	"github.com/glincker/levelrail/kit/semver"
 	"github.com/glincker/levelrail/kit/upgrade"
 )
 
 // discoverMirror is swapped in tests; production reads the mirror's latest.json.
-var discoverMirror = func(ctx context.Context, base, channel string) (selfupgrade.Discovered, error) {
-	return selfupgrade.Discoverer{Repo: githubRepo}.FromMirror(ctx, base, channel)
+// An entry is "base" or "base|latest_json_url".
+var discoverMirror = func(ctx context.Context, entry, channel string) (selfupgrade.Discovered, error) {
+	e, err := runtimesettings.ParseMirrorEntry(entry)
+	if err != nil {
+		return selfupgrade.Discovered{}, err
+	}
+	return selfupgrade.Discoverer{Repo: githubRepo}.FromMirrorListing(ctx, e.Base, e.Discovery, channel)
 }
 
-// fallbackMirrorBase is the live updates.fallback_release_base_url, empty when unset.
-func (rt *Router) fallbackMirrorBase(ctx context.Context) string {
-	if rt == nil || rt.runtimeSettings == nil {
-		return ""
+// discoverMirrors asks each mirror entry and returns the newest tag it heard, so a
+// stale first mirror cannot hold the update path back. Non-semver tags (edge) keep the first answer.
+func discoverMirrors(ctx context.Context, entries []string, channel string) (selfupgrade.Discovered, error) {
+	var errs []error
+	var best selfupgrade.Discovered
+	have := false
+	for _, e := range entries {
+		if strings.TrimSpace(e) == "" {
+			continue
+		}
+		found, err := discoverMirror(ctx, e, channel)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		if !have {
+			best, have = found, true
+			continue
+		}
+		if cmp, ok := semver.Compare(found.Tag, best.Tag); ok && cmp > 0 {
+			best = found
+		}
 	}
-	return strings.TrimSpace(rt.runtimeSettings.String(ctx, runtimesettings.KeyUpdatesFallbackBaseURL))
+	if have {
+		return best, nil
+	}
+	if len(errs) == 0 {
+		return selfupgrade.Discovered{}, errors.New("no fallback mirror is configured")
+	}
+	return selfupgrade.Discovered{}, errors.Join(errs...)
+}
+
+// fallbackMirrorEntries is the live ordered mirror list as "base|listing" entries:
+// updates.fallback_release_base_url first, then updates.fallback_mirrors.
+func (rt *Router) fallbackMirrorEntries(ctx context.Context) []string {
+	if rt == nil || rt.runtimeSettings == nil {
+		return nil
+	}
+	var out []string
+	for _, e := range runtimesettings.FallbackMirrorsFrom(ctx, rt.runtimeSettings) {
+		if e.Discovery != "" {
+			out = append(out, e.Base+"|"+e.Discovery)
+		} else {
+			out = append(out, e.Base)
+		}
+	}
+	return out
 }
 
 // mirrorRelease names the channel's newest tag from the mirror listing. Like the
 // public release pages it carries no notes, so callers treat it as a fallback.
-func mirrorRelease(ctx context.Context, base, channel string) (*upgrade.Release, error) {
-	found, err := discoverMirror(ctx, base, channel)
+func mirrorRelease(ctx context.Context, entries []string, channel string) (*upgrade.Release, error) {
+	found, err := discoverMirrors(ctx, entries, channel)
 	if err != nil {
 		return nil, err
 	}
@@ -71,10 +119,10 @@ func (s *channelState) fromMirror(channel, tag string) bool {
 // mirror listing, then the stale cache. A stale answer is flagged so automatic
 // updates hold, the same rule stable already follows.
 func (rt *Router) channelRelease(ctx context.Context, channel string) (*upgrade.Release, bool) {
-	return rt.channelReleaseVia(ctx, channel, func() string { return rt.fallbackMirrorBase(ctx) })
+	return rt.channelReleaseVia(ctx, channel, func() []string { return rt.fallbackMirrorEntries(ctx) })
 }
 
-func (rt *Router) channelReleaseVia(ctx context.Context, channel string, mirrorBase func() string) (*upgrade.Release, bool) {
+func (rt *Router) channelReleaseVia(ctx context.Context, channel string, mirrors func() []string) (*upgrade.Release, bool) {
 	if release, ok := rt.channelUpdatesCache.Fresh(updatesCacheTTL, channel); ok {
 		return release, true
 	}
@@ -84,8 +132,8 @@ func (rt *Router) channelReleaseVia(ctx context.Context, channel string, mirrorB
 		rt.channels.record(channel, false, "")
 		return fetched, true
 	}
-	if base := mirrorBase(); base != "" {
-		if rel, merr := mirrorRelease(ctx, base, channel); merr == nil {
+	if entries := mirrors(); len(entries) > 0 {
+		if rel, merr := mirrorRelease(ctx, entries, channel); merr == nil {
 			rt.channelUpdatesCache.Set(channel, rel)
 			rt.channels.record(channel, false, rel.Tag)
 			return rel, true
@@ -98,11 +146,11 @@ func (rt *Router) channelReleaseVia(ctx context.Context, channel string, mirrorB
 // discoverForChannel is the self-upgrade release list fallback: beta installs
 // learn their prerelease from the mirror listing, others the newest stable tag.
 func (rt *Router) discoverForChannel(ctx context.Context) (*githubRelease, error) {
-	mirror := rt.fallbackMirrorBase(ctx)
-	if rt.currentUpdateChannel(ctx) == upgrade.ChannelBeta && mirror != "" {
+	mirror := rt.fallbackMirrorEntries(ctx)
+	if rt.currentUpdateChannel(ctx) == upgrade.ChannelBeta && len(mirror) > 0 {
 		if rel, err := mirrorRelease(ctx, mirror, upgrade.ChannelBeta); err == nil {
 			return &githubRelease{TagName: rel.Tag, HTMLURL: rel.URL, PublishedAt: rel.PublishedAt, Fallback: true}, nil
 		}
 	}
-	return discoverStableReleaseVia(ctx, mirror)
+	return discoverStableReleaseVia(ctx, mirror...)
 }

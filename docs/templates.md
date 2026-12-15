@@ -4,14 +4,18 @@ description: "Seven starter-kit templates that show multi-service Compose wiring
 "og:url": "https://docs.levelrail.com/templates"
 ---
 
-The `Starter Kits` category of the [template catalog](/template-catalog) holds seven small multi-service templates. Unlike the rest of the catalog, where each entry deploys one open-source project, these show wiring patterns across two or three services: a web tier talking to a database, a worker pulling from a queue, a reverse proxy fanning out to backends.
+Starter kits are seven small multi-service templates in the [template catalog](/template-catalog). Unlike the rest of the catalog, where each entry deploys one open-source project, these show wiring patterns across two or three services: a web tier talking to a database, a worker pulling from a queue, a reverse proxy fanning out to backends. Use them to see how services, environment variables and start order fit together, then swap in your own images.
 
 Swap the `web`, `api` or `worker` service's `image:` for your own build output. The environment variable names and the `depends_on:` graph are the part meant to be copied as is.
 
 <img src="/assets/screenshots/templates-catalog-light.png" alt="Levelrail service templates page with category filters and the Starter Kits cards at the top" className="block dark:hidden" />
 <img src="/assets/screenshots/templates-catalog.png" alt="Levelrail service templates page with category filters and the Starter Kits cards at the top" className="hidden dark:block" />
 
-How to deploy any template, and how `$SERVICE_...` variables work, is covered in [Templates and registry](/templates-and-registry).
+## Prerequisites
+
+- A Levelrail server you can deploy to, with an account that can create apps.
+- The `levelrail-cli` tool, if you deploy from the terminal (see [CLI reference](/cli-reference)).
+- Your own image for each service you want to run in production. The templates run a minimal server built from each base image, so they work without any build step.
 
 ## The seven templates
 
@@ -31,12 +35,32 @@ How to deploy any template, and how `$SERVICE_...` variables work, is covered in
 
 Every template with a real dependency declares `depends_on:` on it. The reconciler waits until the dependency's container is running before it creates the dependent service's container. This is Compose's `service_started` behavior: it orders startup but does not wait for the dependency to be healthy, and a `condition:` key is accepted with no additional effect. In `nginx-multi-backend-starter` the `proxy` service depends on both `orders` and `payments`.
 
+<Note>
+`depends_on:` orders startup only. If your service must wait until the database accepts connections, retry the connection in your code.
+</Note>
+
 ## Deploy one
 
 <Tabs>
 <Tab title="Dashboard">
 
-Go to **Apps**, choose **New app**, then **Browse templates**. Search for "Starter Kits", pick a template, review the pre-filled Compose body, and deploy.
+<Steps>
+<Step title="Open Browse templates">
+
+Go to **Apps**, choose **New app**, then **Browse templates**.
+
+</Step>
+<Step title="Pick a starter kit">
+
+Search for "Starter Kits" and pick a template.
+
+</Step>
+<Step title="Review and deploy">
+
+Review the pre-filled Compose body, then deploy.
+
+</Step>
+</Steps>
 
 </Tab>
 <Tab title="CLI">
@@ -50,16 +74,34 @@ levelrail-cli templates deploy node-postgres-starter --name my-app
 </Tab>
 </Tabs>
 
+Once deployed, check the app's **Access details** card for the address and the generated credentials.
+
 ## Access details
 
 An app deployed from a template records its template id and returns it as `template_id` on `GET /api/v1/apps/{name}`. Its app page then shows an **Access details** card on the overview, and the app header menu has **Open access details**, which opens the same content in a dialog. Apps without a recorded id show it too when they carry generated `SERVICE_PASSWORD_*`, `SERVICE_USER_*` or `SERVICE_FQDN_*` keys or are trials.
 
 The card shows the app address, the generated credentials, and the template's setup notes. Credential values stay masked until you press reveal. Reveal follows the app's environment policy: it is unavailable when reveal is disabled or secrets are write only, may ask for step-up confirmation, and a denied reveal shows an error. The same flow is the app's environment page, or `levelrail-cli apps env get <app> <KEY> --reveal` with the `secrets:reveal` ability. The browse templates dialog shows the same result after a deploy.
 
+<Tip>
+Use `levelrail-cli apps env get <app> <KEY> --reveal` in scripts that need a generated value, and keep it out of shell history and logs.
+</Tip>
+
 ## Caveats
 
 Each template's Compose body is checked structurally in the test suite (parse, validation, expansion into services, dependency cycles, health check presence). Templates are reference wiring, not production-ready apps: the `web`, `api` and `worker` services run a minimal server built from their base image's own runtime (Node's `http` module, Python's `http.server`) so that nothing needs installing at start. Replace them with your own image.
 
+<Warning>
+The minimal servers are placeholders. Do not expose a template's default service to users without replacing its image.
+</Warning>
+
 ## Shipping a config file with a template
 
 Apps that need a config file at start declare it as a top-level Compose `configs:` entry with inline `content:` and reference it from the service with a `target:` path. The file is written into the container before it starts. `file:` and `external:` sources are not supported. See [App files](/app-files) for limits and editing after install.
+
+## Next steps
+
+- [Template catalog](/template-catalog): every template, not only the starter kits.
+- [Templates and registry](/templates-and-registry): how deploys and `$SERVICE_...` variables work.
+- [Compose apps](/compose-apps): running your own multi-service Compose file.
+- [App files](/app-files): config files, limits and editing after install.
+- [CLI reference](/cli-reference): every `templates` and `apps env` command.

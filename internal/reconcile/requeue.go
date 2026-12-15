@@ -1,7 +1,6 @@
 package reconcile
 
 import (
-	"os"
 	"sync"
 	"time"
 )
@@ -17,7 +16,7 @@ type requeueState struct {
 }
 
 // scheduleRequeue nudges the engine after base, doubling per consecutive
-// request for the same controller up to the cap; a zero base resets the streak.
+// request for the same controller up to the cap, then spread by jitter; a zero base resets the streak.
 func (e *Engine) scheduleRequeue(name string, base time.Duration) {
 	rq := &e.requeue
 	rq.mu.Lock()
@@ -33,10 +32,7 @@ func (e *Engine) scheduleRequeue(name string, base time.Duration) {
 	rq.streak[name] = n + 1
 	rq.mu.Unlock()
 
-	limit := defaultRequeueMax
-	if d, err := time.ParseDuration(os.Getenv(EnvRequeueMax)); err == nil && d > 0 {
-		limit = d
-	}
+	limit := e.requeueLimit()
 	delay := base
 	for i := 0; i < n && delay < limit; i++ {
 		delay *= 2
@@ -44,6 +40,12 @@ func (e *Engine) scheduleRequeue(name string, base time.Duration) {
 	if delay > limit {
 		delay = limit
 	}
+	if e.isSlow(name) {
+		// A controller out of retry budget waits the full cap and is counted as shed.
+		delay = limit
+		e.pressure.shed.Add(1)
+	}
+	delay = e.jittered(delay)
 	time.AfterFunc(delay, func() {
 		e.markControllerDirty(name)
 		e.nudgeOnly()

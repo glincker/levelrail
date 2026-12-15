@@ -7,8 +7,13 @@ import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { routeErrorMessage } from '@/lib/apiError'
 import { ZonesPage } from '../../components/dns/ZonesPage'
 import { dnsZonesQueryOptions } from '../../queries/dns'
+import { isSourceFilter, type SourceFilter } from '../../lib/cloudflareSource'
 
 export const Route = createFileRoute('/dns/')({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { source?: SourceFilter } =>
+    isSourceFilter(search.source) ? { source: search.source } : {},
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(dnsZonesQueryOptions()),
   component: ZonesPage,

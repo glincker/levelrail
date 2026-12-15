@@ -95,6 +95,23 @@
     "ownDomainTitle": "O usa tu propio dominio",
     "sslipReady": "HTTPS está listo en el nombre de host gratuito. Puedes continuar, o configurar también tu propio dominio."
   },
+  "certBadge": {
+    "type": {
+      "universal": "Universal",
+      "advanced": "Avanzado",
+      "origin": "Origen",
+      "edge": "Edge",
+      "custom": "Personalizado"
+    },
+    "status": {
+      "active": "Activo",
+      "pending": "Validación pendiente",
+      "expiresIn": "Caduca en {{days}} d",
+      "expired": "Caducado",
+      "revoked": "Revocado"
+    },
+    "validity": "{{percent}} % de validez restante"
+  },
   "certTable": {
     "internalBadge": "CA interna",
     "internalHint": "Firmado por la CA propia de corta duración de este servidor y renovado automáticamente. Los navegadores muestran una advertencia hasta que actives HTTPS.",

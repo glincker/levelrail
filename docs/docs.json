@@ -109,6 +109,31 @@
             "icon": "/assets/icons/download-simple.svg"
           },
           {
+            "group": "Products",
+            "pages": [
+              "products",
+              "products/ap1",
+              "products/db1",
+              "products/br2",
+              "products/dg1",
+              "products/pt1",
+              "products/lb1",
+              "products/nc2",
+              "products/p2",
+              "products/sk1",
+              "products/i2",
+              "products/ct1",
+              "products/ia2",
+              "products/ir1",
+              "products/ac1",
+              "products/sa1",
+              "products/pn1",
+              "products/ob1",
+              "products/oc1"
+            ],
+            "icon": "/assets/icons/compass.svg"
+          },
+          {
             "group": "Add to your setup",
             "pages": [
               "go-live",
@@ -211,6 +236,12 @@
             "group": "Deploying",
             "pages": [
               "deploying-apps",
+              "deploying-apps-create",
+              "deploying-apps-deploy-and-roll-back",
+              "deploying-apps-configure",
+              "deploying-apps-promote-and-clone",
+              "deploying-apps-operate",
+              "deploying-apps-reference",
               "deploy-from-cli",
               "drop-deploy",
               "compose-apps",
@@ -339,6 +370,9 @@
               "external-databases",
               "connecting-apps-to-databases",
               "backups-and-storage",
+              "backups",
+              "storage-and-volumes",
+              "restore-and-retention",
               "backup-copies",
               "backup-target-fields",
               "log-drain-fields",
@@ -400,6 +434,7 @@
               "host-firewall",
               "exposure-audit",
               "container-changes",
+              "image-signing",
               "security-center",
               "compliance-evidence",
               "emergency-access",
@@ -620,6 +655,9 @@
               "cli-tui",
               "environment-variables",
               "runtime-settings",
+              "api-getting-started",
+              "api-authentication",
+              "api-recipes",
               "api-reference",
               "api-v2",
               "api-explorer",
@@ -651,6 +689,7 @@
               "security",
               "threat-model",
               "verify-a-release",
+              "offline-install",
               "docker-access",
               "compared-with-other-approaches",
               "comparison",
@@ -1619,6 +1658,96 @@
     }
   },
   "redirects": [
+    {
+      "source": "/products/ap1-apps",
+      "destination": "/products/ap1",
+      "permanent": true
+    },
+    {
+      "source": "/products/db1-databases",
+      "destination": "/products/db1",
+      "permanent": true
+    },
+    {
+      "source": "/products/br2-backups",
+      "destination": "/products/br2",
+      "permanent": true
+    },
+    {
+      "source": "/products/dg1-domains",
+      "destination": "/products/dg1",
+      "permanent": true
+    },
+    {
+      "source": "/products/pt1-tunnels",
+      "destination": "/products/pt1",
+      "permanent": true
+    },
+    {
+      "source": "/products/lb1-balancer",
+      "destination": "/products/lb1",
+      "permanent": true
+    },
+    {
+      "source": "/products/nc2-nodes",
+      "destination": "/products/nc2",
+      "permanent": true
+    },
+    {
+      "source": "/products/p2-placement",
+      "destination": "/products/p2",
+      "permanent": true
+    },
+    {
+      "source": "/products/sk1-secrets",
+      "destination": "/products/sk1",
+      "permanent": true
+    },
+    {
+      "source": "/products/i2-incidents",
+      "destination": "/products/i2",
+      "permanent": true
+    },
+    {
+      "source": "/products/ct1-costs",
+      "destination": "/products/ct1",
+      "permanent": true
+    },
+    {
+      "source": "/products/ia2-approvals",
+      "destination": "/products/ia2",
+      "permanent": true
+    },
+    {
+      "source": "/products/ir1-images",
+      "destination": "/products/ir1",
+      "permanent": true
+    },
+    {
+      "source": "/products/ac1-catalog",
+      "destination": "/products/ac1",
+      "permanent": true
+    },
+    {
+      "source": "/products/sa1-stacks",
+      "destination": "/products/sa1",
+      "permanent": true
+    },
+    {
+      "source": "/products/pn1-networks",
+      "destination": "/products/pn1",
+      "permanent": true
+    },
+    {
+      "source": "/products/ob1-buckets",
+      "destination": "/products/ob1",
+      "permanent": true
+    },
+    {
+      "source": "/products/oc1-console",
+      "destination": "/products/oc1",
+      "permanent": true
+    },
     {
       "source": "/self-host/ladder",
       "destination": "/self-host",

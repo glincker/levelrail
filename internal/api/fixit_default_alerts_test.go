@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -139,4 +140,18 @@ func TestFixitDefaultAlertsRoutes(t *testing.T) {
 		t.Fatalf("second apply must skip: %s", rec.Body)
 	}
 	a.assertNoSecrets(t)
+}
+
+type failingRuleLister struct{ AlertRules }
+
+func (failingRuleLister) ListRules(context.Context) ([]alerting.Rule, error) {
+	return nil, errors.New("db down")
+}
+
+func TestFixitDefaultAlertsDetectSurfacesReadError(t *testing.T) {
+	rt, _, adb := newDefaultAlertsRouter(t)
+	rt.alertRules = failingRuleLister{adb}
+	if _, err := rt.defaultAlertsFix().Detect(context.Background()); err == nil {
+		t.Fatal("a failed rule read must be an error, not healthy")
+	}
 }

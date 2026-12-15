@@ -1,0 +1,632 @@
+[
+  {
+    "code": "alert_rule_invalid",
+    "summary": "An AlertRule lacks the fields its type needs."
+  },
+  {
+    "code": "app_name_held",
+    "summary": "App name held."
+  },
+  {
+    "code": "app_name_taken",
+    "summary": "App name taken."
+  },
+  {
+    "code": "app_not_found",
+    "summary": "App not found."
+  },
+  {
+    "code": "apply_disabled",
+    "summary": "Applying changes through this API is switched off on this server."
+  },
+  {
+    "code": "approval_pending",
+    "summary": "The deploy is waiting for an approval before it can proceed."
+  },
+  {
+    "code": "backup_not_found",
+    "summary": "Backup not found."
+  },
+  {
+    "code": "build_config_error",
+    "summary": "The build could not work out what to build or run: a script the build calls is missing, or no start command was detected."
+  },
+  {
+    "code": "build_engine_unsupported",
+    "summary": "This container engine (Podman) has no BuildKit."
+  },
+  {
+    "code": "build_out_of_memory",
+    "summary": "The build ran out of memory and was killed."
+  },
+  {
+    "code": "build_step_failed",
+    "summary": "A command in the build exited with an error."
+  },
+  {
+    "code": "build_timeout",
+    "summary": "The build ran past its time limit."
+  },
+  {
+    "code": "built_image_missing",
+    "summary": "The image this control plane built for the app is no longer on the server: something outside the control plane (for example an image prune) removed it before the container was created."
+  },
+  {
+    "code": "bulk_confirm_required",
+    "summary": "Bulk confirm required."
+  },
+  {
+    "code": "bulk_too_many_apps",
+    "summary": "Bulk too many apps."
+  },
+  {
+    "code": "commit_signature_invalid",
+    "summary": "Commit signature invalid."
+  },
+  {
+    "code": "commit_signature_unknown_key",
+    "summary": "Commit signature unknown key."
+  },
+  {
+    "code": "commit_signature_unsigned",
+    "summary": "Commit signature unsigned."
+  },
+  {
+    "code": "commit_signature_unsupported",
+    "summary": "Commit signature unsupported."
+  },
+  {
+    "code": "commit_signature_unverifiable",
+    "summary": "Commit signature unverifiable."
+  },
+  {
+    "code": "compile_error",
+    "summary": "The application code failed to compile during the build."
+  },
+  {
+    "code": "compose_apply_failed",
+    "summary": "A step after a compose deploy failed; a first deploy is removed again."
+  },
+  {
+    "code": "compose_mode_conflict",
+    "summary": "An App sets both spec.compose and spec.service."
+  },
+  {
+    "code": "compose_no_deploy_unsupported",
+    "summary": "No_deploy was asked for a compose App, which deploys on save."
+  },
+  {
+    "code": "compose_path_invalid",
+    "summary": "Spec.compose.path is not a clean relative path."
+  },
+  {
+    "code": "compose_ref_missing",
+    "summary": "A referenced compose file was not sent with the request."
+  },
+  {
+    "code": "compose_rejected",
+    "summary": "A compose file breaks a strict guard rule, such as privileged or a host bind."
+  },
+  {
+    "code": "compose_secret_literal",
+    "summary": "A compose file holds what looks like a literal secret."
+  },
+  {
+    "code": "compose_too_large",
+    "summary": "A compose file or the attachment total is over its cap."
+  },
+  {
+    "code": "compose_too_many_files",
+    "summary": "The request holds more compose files than the cap."
+  },
+  {
+    "code": "compose_unsupported_key",
+    "summary": "A compose file uses a key strict mode refuses, such as build or env_file."
+  },
+  {
+    "code": "compose_var_missing",
+    "summary": "A compose ${VAR} is not declared in spec.compose.env."
+  },
+  {
+    "code": "conflict",
+    "status": 409,
+    "summary": "The request conflicts with the current state."
+  },
+  {
+    "code": "container_crashed",
+    "summary": "The container exited or is restarting repeatedly."
+  },
+  {
+    "code": "cron_http_invalid",
+    "summary": "The http request of a CronJob breaks a path, method, header or exclusivity rule."
+  },
+  {
+    "code": "cron_job_invalid",
+    "summary": "A CronJob breaks a name, command, timezone or limit rule."
+  },
+  {
+    "code": "cron_schedule_invalid",
+    "summary": "A CronJob schedule is not a valid cron expression."
+  },
+  {
+    "code": "database_busy",
+    "status": 503,
+    "summary": "Database busy."
+  },
+  {
+    "code": "database_name_taken",
+    "summary": "Database name taken."
+  },
+  {
+    "code": "database_not_found",
+    "summary": "Database not found."
+  },
+  {
+    "code": "dependency_install_failed",
+    "summary": "A dependency install step in the build failed."
+  },
+  {
+    "code": "deploy_in_progress",
+    "summary": "Deploy in progress."
+  },
+  {
+    "code": "disk_full",
+    "status": 507,
+    "summary": "The host ran out of disk space."
+  },
+  {
+    "code": "dns_name_conflict",
+    "summary": "An App claims a name another app already owns."
+  },
+  {
+    "code": "dns_name_invalid",
+    "summary": "An App dns name breaks the label, wildcard or limit rules."
+  },
+  {
+    "code": "dns_name_reserved",
+    "summary": "An App claims a reserved internal name."
+  },
+  {
+    "code": "docker_unavailable",
+    "status": 503,
+    "summary": "Docker unavailable."
+  },
+  {
+    "code": "docker_unreachable",
+    "summary": "The control plane could not reach the Docker daemon on the target node."
+  },
+  {
+    "code": "dockerfile_error",
+    "summary": "The Dockerfile is invalid or a file it references is missing from the build context."
+  },
+  {
+    "code": "domain_taken",
+    "status": 409,
+    "summary": "Domain taken."
+  },
+  {
+    "code": "emergency_locked",
+    "summary": "Emergency locked."
+  },
+  {
+    "code": "env_contract_blocked",
+    "summary": "The app's env contract is not met, so the deploy stopped before any container changed and the previous release keeps serving."
+  },
+  {
+    "code": "env_dual_home",
+    "status": 409,
+    "summary": "Env dual home."
+  },
+  {
+    "code": "env_key_invalid",
+    "status": 400,
+    "summary": "Env key invalid."
+  },
+  {
+    "code": "environment_protected",
+    "summary": "An App would be bound into a protected environment, which IaC cannot confirm."
+  },
+  {
+    "code": "forbidden",
+    "status": 403,
+    "summary": "The token is valid but may not do this."
+  },
+  {
+    "code": "freeze_window_hold",
+    "summary": "The deploy is held by a freeze window and will not start until it ends."
+  },
+  {
+    "code": "git_host_unreachable",
+    "summary": "The git host could not be reached and this commit is not in the local source cache."
+  },
+  {
+    "code": "git_source_missing",
+    "summary": "Git source missing."
+  },
+  {
+    "code": "health_check_failed",
+    "summary": "The container started but never passed its readiness health check."
+  },
+  {
+    "code": "image_corrupt",
+    "summary": "The image or one of its layers is corrupt or incomplete on the node, so Docker could not unpack or start it."
+  },
+  {
+    "code": "image_dimensions_too_large",
+    "summary": "Image dimensions too large."
+  },
+  {
+    "code": "image_import_busy",
+    "summary": "Image import busy."
+  },
+  {
+    "code": "image_invalid",
+    "summary": "Image invalid."
+  },
+  {
+    "code": "image_pull_failed",
+    "summary": "The image could not be pulled: it does not exist, the tag is wrong, or the registry denied access."
+  },
+  {
+    "code": "image_signature_invalid",
+    "summary": "The project enforces image signatures and this image has no valid signature from a trusted key, so the deploy stopped before any container changed."
+  },
+  {
+    "code": "image_too_large",
+    "summary": "Image too large."
+  },
+  {
+    "code": "image_unsupported_type",
+    "summary": "Image unsupported type."
+  },
+  {
+    "code": "image_url_blocked",
+    "summary": "Image url blocked."
+  },
+  {
+    "code": "image_url_fetch_failed",
+    "summary": "Image url fetch failed."
+  },
+  {
+    "code": "image_url_import_disabled",
+    "summary": "Image url import disabled."
+  },
+  {
+    "code": "image_url_invalid",
+    "summary": "Image url invalid."
+  },
+  {
+    "code": "immutable_field",
+    "summary": "A declared field cannot change in place."
+  },
+  {
+    "code": "internal_error",
+    "summary": "Internal error."
+  },
+  {
+    "code": "interrupted",
+    "summary": "The control plane stopped while the plan job ran."
+  },
+  {
+    "code": "invalid_document",
+    "summary": "A document in the request does not parse or validate."
+  },
+  {
+    "code": "invalid_name",
+    "summary": "A resource name breaks the rule the API enforces at creation."
+  },
+  {
+    "code": "invalid_request",
+    "summary": "The request body or parameters are malformed."
+  },
+  {
+    "code": "invalid_service_name",
+    "status": 400,
+    "summary": "Invalid service name."
+  },
+  {
+    "code": "item_failed",
+    "summary": "The item failed and no more specific code applies."
+  },
+  {
+    "code": "k8s_agent_disabled",
+    "summary": "K8s agent disabled."
+  },
+  {
+    "code": "k8s_agent_image_unset",
+    "summary": "K8s agent image unset."
+  },
+  {
+    "code": "k8s_agent_offline",
+    "summary": "K8s agent offline."
+  },
+  {
+    "code": "k8s_aks_disabled",
+    "summary": "K8s aks disabled."
+  },
+  {
+    "code": "k8s_app_target_cluster_not_connected",
+    "summary": "K8s app target cluster not connected."
+  },
+  {
+    "code": "k8s_app_target_cluster_unknown",
+    "summary": "K8s app target cluster unknown."
+  },
+  {
+    "code": "k8s_app_target_disabled",
+    "summary": "K8s app target disabled."
+  },
+  {
+    "code": "k8s_app_target_immutable",
+    "summary": "K8s app target immutable."
+  },
+  {
+    "code": "k8s_app_target_root_only",
+    "summary": "K8s app target root only."
+  },
+  {
+    "code": "k8s_app_target_unsupported",
+    "summary": "K8s app target unsupported."
+  },
+  {
+    "code": "k8s_eks_disabled",
+    "summary": "K8s eks disabled."
+  },
+  {
+    "code": "k8s_gke_disabled",
+    "summary": "K8s gke disabled."
+  },
+  {
+    "code": "k8s_local_clusters_disabled",
+    "summary": "K8s local clusters disabled."
+  },
+  {
+    "code": "k8s_revision_gone",
+    "summary": "K8s revision gone."
+  },
+  {
+    "code": "lockfile_out_of_sync",
+    "summary": "The lockfile is missing or does not match the dependency manifest, so a locked install refused to run."
+  },
+  {
+    "code": "master_key_missing",
+    "summary": "Master key missing."
+  },
+  {
+    "code": "missing_env",
+    "summary": "A required environment variable or secret has no value."
+  },
+  {
+    "code": "name_unavailable",
+    "status": 409,
+    "summary": "Name unavailable."
+  },
+  {
+    "code": "node_cluster_agent",
+    "summary": "Node cluster agent."
+  },
+  {
+    "code": "node_not_found",
+    "summary": "Node not found."
+  },
+  {
+    "code": "node_out_of_room",
+    "summary": "The node refused this deploy because it is out of room, so nothing was started and the running version keeps serving."
+  },
+  {
+    "code": "not_found",
+    "status": 404,
+    "summary": "The resource does not exist or is not visible to this token."
+  },
+  {
+    "code": "oom_killed",
+    "summary": "The container was killed for exceeding its memory limit."
+  },
+  {
+    "code": "org_accent_invalid",
+    "summary": "Org accent invalid."
+  },
+  {
+    "code": "org_banner_invalid",
+    "summary": "Org banner invalid."
+  },
+  {
+    "code": "overloaded",
+    "summary": "Overloaded."
+  },
+  {
+    "code": "ownership_conflict",
+    "summary": "Another stack or a manual change already owns the resource."
+  },
+  {
+    "code": "permission_denied",
+    "summary": "The token may not read or write the resource."
+  },
+  {
+    "code": "plan_hash_version",
+    "summary": "The saved plan was made with a plan format this server no longer accepts."
+  },
+  {
+    "code": "plan_job_not_found",
+    "summary": "No plan job has this id for the stack, or it was pruned."
+  },
+  {
+    "code": "plan_stale",
+    "summary": "The live state changed after the plan was made, so the plan no longer applies."
+  },
+  {
+    "code": "plan_superseded",
+    "summary": "A later plan replaced the saved engine plan an approval named."
+  },
+  {
+    "code": "plan_timeout",
+    "summary": "The plan job ran past cloud.engine_timeout_seconds."
+  },
+  {
+    "code": "platform_mismatch",
+    "summary": "The image was built for a different CPU architecture than the node runs (for example arm64 on an amd64 host)."
+  },
+  {
+    "code": "port_invalid",
+    "summary": "Port invalid."
+  },
+  {
+    "code": "port_not_listening",
+    "summary": "The container started but nothing is listening on the configured port."
+  },
+  {
+    "code": "protected_resource",
+    "summary": "The resource is protected from this change."
+  },
+  {
+    "code": "prune_guard",
+    "summary": "Applying would delete more resources than the prune guard allows."
+  },
+  {
+    "code": "quota_exceeded",
+    "summary": "Quota exceeded."
+  },
+  {
+    "code": "rate_limited",
+    "status": 429,
+    "summary": "Too many requests, retry after the Retry-After delay."
+  },
+  {
+    "code": "read_failed",
+    "summary": "The live state could not be read."
+  },
+  {
+    "code": "ref_app_missing",
+    "summary": "A declared resource names an app that does not exist."
+  },
+  {
+    "code": "ref_environment_missing",
+    "summary": "A declared resource names an environment that does not exist."
+  },
+  {
+    "code": "ref_project_missing",
+    "summary": "A declared resource names a project that does not exist."
+  },
+  {
+    "code": "ref_secret_missing",
+    "summary": "A declared resource names a secret that does not exist."
+  },
+  {
+    "code": "registry_auth_failed",
+    "summary": "The registry rejected the credentials, or no credential was supplied for a private registry."
+  },
+  {
+    "code": "registry_credential_not_found",
+    "summary": "An App names a registry credential the control plane does not have."
+  },
+  {
+    "code": "registry_push_failed",
+    "summary": "Pushing the built image to the registry failed."
+  },
+  {
+    "code": "registry_rate_limited",
+    "summary": "The registry refused the pull because the pull rate limit was reached (anonymous pulls share one limit per IP address)."
+  },
+  {
+    "code": "registry_unreachable",
+    "status": 502,
+    "summary": "Registry unreachable."
+  },
+  {
+    "code": "rollback_target_gone",
+    "summary": "The image this rollback targets was garbage collected, so it cannot be redeployed."
+  },
+  {
+    "code": "scan_gate_blocked",
+    "summary": "The supply chain scan gate blocked this release because the image has findings above the configured threshold."
+  },
+  {
+    "code": "schema_unknown_field",
+    "summary": "The document uses a field the schema does not define."
+  },
+  {
+    "code": "schema_version_unsupported",
+    "summary": "The document declares a schema version this server does not support."
+  },
+  {
+    "code": "source_not_cached",
+    "summary": "Deploy from cache was requested but the source cache does not hold this commit."
+  },
+  {
+    "code": "stack_locked",
+    "summary": "Another plan or apply holds the stack lock."
+  },
+  {
+    "code": "stack_source_sync",
+    "summary": "The stack is synced from a git source and cannot take a direct change."
+  },
+  {
+    "code": "step_up_code_required",
+    "status": 403,
+    "summary": "This action needs a one-time step-up code."
+  },
+  {
+    "code": "step_up_required",
+    "status": 403,
+    "summary": "This action needs a fresh step-up proof from the user."
+  },
+  {
+    "code": "sync_apply_failed",
+    "summary": "A sync apply was refused or failed; the stack is unchanged."
+  },
+  {
+    "code": "sync_disk_low",
+    "summary": "Free disk was below stacks.sync_min_free_mb, so nothing was fetched."
+  },
+  {
+    "code": "sync_limits_exceeded",
+    "summary": "The repository or its files passed a sync limit."
+  },
+  {
+    "code": "sync_path_invalid",
+    "summary": "The sync path leaves the checkout or holds a symlink."
+  },
+  {
+    "code": "sync_plan_failed",
+    "summary": "The synced documents could not be planned."
+  },
+  {
+    "code": "sync_repo_unreachable",
+    "summary": "The sync repository could not be fetched."
+  },
+  {
+    "code": "sync_secret_in_repo",
+    "summary": "A synced document holds a literal secret value."
+  },
+  {
+    "code": "synced_externally",
+    "summary": "The resource is owned by an outside source."
+  },
+  {
+    "code": "telemetry_not_configured",
+    "summary": "Telemetry not configured."
+  },
+  {
+    "code": "timeout",
+    "status": 504,
+    "summary": "Timeout."
+  },
+  {
+    "code": "token_ip_not_allowed",
+    "summary": "Token ip not allowed."
+  },
+  {
+    "code": "unauthorized",
+    "status": 401,
+    "summary": "The token is missing, expired or invalid."
+  },
+  {
+    "code": "unavailable",
+    "summary": "The control plane does not serve this resource."
+  },
+  {
+    "code": "validation_failed",
+    "status": 422,
+    "summary": "The request body or parameters were rejected."
+  }
+]

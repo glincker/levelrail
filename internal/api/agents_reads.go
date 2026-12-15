@@ -15,6 +15,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/agents/{id}/budget",
 	"GET /api/v1/analysis/reports/{id}",
 	"GET /api/v1/apps-deploy-attempts",
+	"GET /api/v1/costs/export",
 	"GET /api/v1/apps-metrics",
 	"GET /api/v1/assets/buckets/{id}/assets",
 	"GET /api/v1/assets/buckets/{id}/urls",
@@ -120,13 +121,18 @@ var agentRefusedReads = routeSet(
 
 // agentOpenReads are reviewed plain reads that stay open to an agent without production reach.
 var agentOpenReads = routeSet(
+	"GET /api/v1/fleet-audit",
 	"GET /api/v1/audit-log/anchor-key",
 	"GET /api/v1/deploy-policies/signers",
 	"GET /api/v1/ai/usage",
 	"GET /api/v1/alert-history",
+	"GET /api/v1/deploy-freezes",
+	"GET /api/v1/deploy-freezes/active",
+	"GET /api/v1/deploy-freezes/{id}",
 	"GET /api/v1/pipelines/cache-volumes",
 	"GET /api/v1/projects/{id}/pipelines",
 	"GET /api/v1/projects/{id}/artifact-retention",
+	"GET /api/v1/projects/{id}/image-signing",
 	"GET /api/v1/projects/{id}/pipelines/{pname}",
 	"GET /api/v1/auth/device/activity",
 	"GET /api/v1/backup-targets",
@@ -141,6 +147,11 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/backups/posture",
 	"GET /api/v1/backups/readiness",
 	"GET /api/v1/backups/protect/plan",
+	"GET /api/v1/cloudflare/protect/rollouts",
+	"GET /api/v1/cloudflare/zones/{zone}/dns",
+	"GET /api/v1/cloudflare/zones/{zone}/dns/export",
+	"GET /api/v1/cloudflare/tunnels",
+	"GET /api/v1/cloudflare/tunnels/{id}/status",
 	"GET /api/v1/backups/summary",
 	"GET /api/v1/control-plane/runbook",
 	"GET /api/v1/changelog",
@@ -312,11 +323,12 @@ func (rt *Router) redactProductionApps(r *http.Request, apps []appListResource) 
 	if _, restricted := rt.restrictedAgent(r); !restricted {
 		return nil
 	}
+	kinds, err := rt.agentAppEnvironmentKinds(r.Context(), apps)
+	if err != nil {
+		return err
+	}
 	for i := range apps {
-		kind, err := rt.agentEnvironmentKind(r.Context(), "app", apps[i].Name)
-		if err != nil {
-			return err
-		}
+		kind := kinds[apps[i].Name]
 		if kind != agentProductionEnvKind {
 			continue
 		}
@@ -325,4 +337,41 @@ func (rt *Router) redactProductionApps(r *http.Request, apps []appListResource) 
 		a.Command, a.Hooks, a.Labels, a.LogDrain, a.PreviewEnvOverrides = nil, nil, nil, nil, nil
 	}
 	return nil
+}
+
+// appEnvironmentBatcher resolves the environment tags of many apps in one query.
+type appEnvironmentBatcher interface {
+	EnvironmentRefsOfApps(ctx context.Context, names []string) (map[string]*store.EnvironmentRef, error)
+}
+
+// agentAppEnvironmentKinds maps each listed app to its environment kind with one lookup per page.
+func (rt *Router) agentAppEnvironmentKinds(ctx context.Context, apps []appListResource) (map[string]string, error) {
+	out := make(map[string]string, len(apps))
+	b, ok := rt.aiControl.(appEnvironmentBatcher)
+	if !ok {
+		for _, a := range apps {
+			kind, err := rt.agentEnvironmentKind(ctx, "app", a.Name)
+			if err != nil {
+				return nil, err
+			}
+			out[a.Name] = kind
+		}
+		return out, nil
+	}
+	names := make([]string, len(apps))
+	for i, a := range apps {
+		names[i] = a.Name
+	}
+	refs, err := b.EnvironmentRefsOfApps(ctx, names)
+	if err != nil {
+		return nil, err
+	}
+	for _, n := range names {
+		if ref := refs[n]; ref != nil && ref.Kind != "" {
+			out[n] = ref.Kind
+		} else {
+			out[n] = aiControlKindCustom
+		}
+	}
+	return out, nil
 }

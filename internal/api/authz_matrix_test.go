@@ -45,6 +45,8 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"GET /internal/diagnostic":                       "ingress-only hop gated by a per-process token, answers 404 without it",
 	"GET /api/v1/brand":                              "login screen needs branding before a session exists",
 	"GET /api/v1/instance":                           "CLI verifies which server it reached before sending a token; id and HMAC fingerprint only, rate limited",
+	"GET /s/{token}":                                 "share link preview, existence and expiry only and never consumes, rate limited per client address, uniform 404",
+	"POST /s/{token}":                                "one-time secret share read, the 256 bit token is the credential, hashed at rest, rate limited per client address, uniform 404 for unknown, used or expired",
 	"GET /api/v1/demo":                               "demo banner, boolean only on a real instance",
 	"POST /api/v1/demo/session":                      "demo sign-in, only registered when the instance runs in demo mode",
 	"POST /api/v1/demo/cta":                          "demo click beacon, only registered in demo mode, enum only",

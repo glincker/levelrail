@@ -5,12 +5,16 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/cdn"
+	"github.com/glincker/levelrail/internal/cloudflarehub"
+	"github.com/glincker/levelrail/internal/dnsrecords"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 const (
@@ -19,6 +23,9 @@ const (
 	// defaultCDNPurgeBudget bounds the whole purge so a slow provider
 	// cannot hold a publish or rollback response.
 	defaultCDNPurgeBudget = 20 * time.Second
+	// envCDNPurgeCoalesce seeds the window when runtime settings are absent.
+	envCDNPurgeCoalesce     = "APP_CDN_PURGE_COALESCE_SECONDS"
+	defaultCDNPurgeCoalesce = 30
 )
 
 // cdnZoneClient is what a DNS target's proxy handle offers beyond the proxied
@@ -94,8 +101,15 @@ func (rt *Router) purgeAppCache(ctx context.Context, app string) error {
 // purgeAppCacheFor is purgeAppCache that also records the attempt in the
 // purge history under trigger, so the edge status can show what cleared it.
 func (rt *Router) purgeAppCacheFor(ctx context.Context, app, trigger string) error {
+	_, err := rt.purgeAppCacheRecord(ctx, app, trigger)
+	return err
+}
+
+// purgeAppCacheRecord is purgeAppCacheFor that also returns the history record,
+// nil when nothing was purged.
+func (rt *Router) purgeAppCacheRecord(ctx context.Context, app, trigger string) (*cdn.PurgeRecord, error) {
 	if strings.EqualFold(os.Getenv(envCDNPurge), "off") {
-		return nil
+		return nil, nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, cdnPurgeBudget())
 	defer cancel()
@@ -115,7 +129,7 @@ func (rt *Router) purgeAppCacheFor(ctx context.Context, app, trigger string) err
 		rec.Provider = cdnProviderName(z.client)
 		rec.Zones = append(rec.Zones, strings.TrimSuffix(name, "."))
 		rec.Hosts += len(z.hosts)
-		if err := z.client.PurgeHosts(ctx, name, z.hosts); err != nil {
+		if err := rt.purgeClient(ctx, z.client).PurgeHosts(ctx, name, z.hosts); err != nil {
 			errs = append(errs, fmt.Errorf("zone %s: %w", strings.TrimSuffix(name, "."), err))
 		}
 	}
@@ -124,15 +138,67 @@ func (rt *Router) purgeAppCacheFor(ctx context.Context, app, trigger string) err
 		if !rec.OK {
 			rec.Error = errors.Join(errs...).Error()
 		}
-		rt.cdnPurgeHistory(ctx).Add(app, rec)
+		h := rt.cdnPurgeHistory(ctx)
+		h.Add(app, rec)
+		rt.recordZonePurges(h, names, zones, rec, trigger)
+	}
+	var out *cdn.PurgeRecord
+	if len(names) > 0 {
+		out = &rec
 	}
 	if len(errs) == 0 {
-		return nil
+		return out, nil
 	}
 	// Only provider messages reach here, which never carry the token.
 	err = fmt.Errorf("CDN cache purge failed, visitors may see the old site until it expires: %w", errors.Join(errs...))
 	rt.logger.Warn("api: cdn purge failed", slog.String("app", app), slog.String("error", err.Error()))
-	return err
+	return out, err
+}
+
+// recordZonePurges mirrors an app purge into each zone's history so the hub cache view shows it too.
+func (rt *Router) recordZonePurges(h *cdn.History, names []string, zones map[string]*cdnZone, rec cdn.PurgeRecord, trigger string) {
+	source := cdn.SourceApp
+	if trigger == cdn.TriggerDeploy {
+		source = cdn.SourceDeploy
+	}
+	for _, name := range names {
+		zr := rec
+		zr.Zones = []string{strings.TrimSuffix(name, ".")}
+		zr.Hosts = len(zones[name].hosts)
+		zr.Kind, zr.Count, zr.Source = cdn.KindHosts, zr.Hosts, source
+		h.Add(cdn.ZoneKey(name), zr)
+	}
+}
+
+// purgeClient prefers the hub token with the Cache Purge permission over the
+// DNS token, so purge works when the DNS token was scoped to DNS only.
+func (rt *Router) purgeClient(ctx context.Context, c cdnZoneClient) cdnZoneClient {
+	if cdnProviderName(c) != cdn.ProviderCloudflare {
+		return c
+	}
+	if tok := rt.hubTokenFallback(ctx, cloudflarehub.FeatureCachePurge); tok != "" {
+		return &dnsrecords.CloudflareAPI{Token: tok}
+	}
+	return c
+}
+
+// deployPurgeWarning purges after a deploy unless the app opted out, and
+// at most once per coalescing window. Rollbacks always purge. It returns a
+// warning, never an error, so a purge failure cannot fail the deploy.
+func (rt *Router) deployPurgeWarning(ctx context.Context, app, trigger string) string {
+	if trigger == cdn.TriggerDeploy {
+		if !rt.appPurgeOnDeploy(ctx, app) {
+			return ""
+		}
+		window := time.Duration(rt.tunableInt(ctx, runtimesettings.KeyCDNPurgeCoalesceSeconds, envCDNPurgeCoalesce, defaultCDNPurgeCoalesce)) * time.Second
+		if rt.runtimeSettings != nil && rt.runtimeSettings.Int(ctx, runtimesettings.KeyCDNPurgeCoalesceSeconds) == 0 {
+			window = 0
+		}
+		if !cdn.DefaultCoalescer().Allow(app, window, time.Now()) {
+			return ""
+		}
+	}
+	return rt.purgeWarningFor(ctx, app, trigger)
 }
 
 // purgeWarning is purgeAppCache for response bodies: "" on success.
@@ -191,4 +257,35 @@ func cdnProviderName(c cdnZoneClient) string {
 		return n.Name()
 	}
 	return "unknown"
+}
+
+// handlePurgeAppCDN handles POST /api/v1/apps/{name}/cdn/purge: a manual edge
+// purge of the app's hostnames. It never coalesces, the operator asked for it.
+func (rt *Router) handlePurgeAppCDN(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("name")
+	if !rt.abuseAppExists(w, r, name) {
+		return
+	}
+	rec, err := rt.purgeAppCacheRecord(r.Context(), name, cdn.TriggerManual)
+	res := appCDNPurgeResult{App: name, OK: err == nil, Zones: []string{}}
+	if rec != nil {
+		res.Zones, res.Hosts, res.Provider = rec.Zones, rec.Hosts, rec.Provider
+	}
+	if err != nil {
+		res.Warning = err.Error()
+	}
+	if rec == nil && err == nil {
+		res.Warning = "nothing to purge: the app has no proxied domain in a zone a connected CDN provider manages"
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusAccepted, res)
+}
+
+type appCDNPurgeResult struct {
+	App      string   `json:"app"`
+	OK       bool     `json:"ok"`
+	Provider string   `json:"provider,omitempty"`
+	Zones    []string `json:"zones"`
+	Hosts    int      `json:"hosts"`
+	Warning  string   `json:"warning,omitempty"`
 }

@@ -33,6 +33,7 @@ import (
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/napmem"
 	"github.com/glincker/levelrail/internal/objectstore"
+	"github.com/glincker/levelrail/internal/oncall"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -197,6 +198,7 @@ func (s *bootState) startAlerting() {
 	s.liveness().SetObserver(func(container, service string, unhealthy bool, failures int, at time.Time) {
 		appHealth.Record(container, service, unhealthy, failures, at)
 	})
+	alertingEngine.SetRuleActions(apiRouter, apiRouter.RuleActionsEnabled, apiRouter.RuleActionCooldown)
 	alertingEngine.SetAdvisoryWatch(apiRouter,
 		func(c context.Context) bool {
 			return apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyAlertsAdvisoryNotify)
@@ -241,6 +243,7 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetRegistryRefresh(registryRefreshSource{db: db})
 	alertingEngine.SetDNSCredentials(apiRouter)
 	alertingEngine.SetSecretRefs(apiRouter)
+	alertingEngine.SetSecretExpiry(apiRouter)
 	alertingEngine.SetCertWrites(certWriteSource{health: ingressdriver.DefaultCertWriteHealth()})
 	alertingEngine.SetNodeCertThresholds(nodeCertThresholds())
 	alertingEngine.SetTrafficSources(db, alerting.NewSuppressedACMESource(ingressdriver.DefaultACMEFailures(), tlsSuppress))
@@ -250,6 +253,7 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetCertExpiryPolicy(certPolicy)
 	alertingEngine.SetVersionSkew(db, upgrade.DefaultFetchers(b.RepoSlug()))
 	alertingEngine.SetBudgets(apiRouter)
+	alertingEngine.SetCostAnomaly(apiRouter)
 	alertingEngine.SetLogRulePolicySource(func() alerting.LogRulePolicy {
 		l := apiRouter.RuntimeSettings().LogRuleLimits(context.Background())
 		return alerting.LogRulePolicy{EvalEvery: l.EvalEvery, MaxWindow: l.MaxWindow, MaxRows: l.MaxRows, Samples: l.Samples}
@@ -296,6 +300,9 @@ func (s *bootState) startAlerting() {
 		alertingEngine.SetRenotify(func(c context.Context) time.Duration {
 			return time.Duration(live.Int(c, runtimesettings.KeyAlertsRenotifyInterval)) * time.Hour
 		}, alertingDB)
+		runOnCallEscalation(ctx, logger, oncall.StoreAdapter{DB: db}, alertingDB, alertingEngine, func(c context.Context) time.Duration {
+			return time.Duration(live.Int(c, runtimesettings.KeyOnCallCheckInterval)) * time.Second
+		})
 	}
 	wireWeeklyDigest(ctx, logger, apiRouter, alertingDB, db, alertingFederator, restartTracker, emailSender, apiRouter.RuntimeSettings())
 	go func() {
@@ -340,6 +347,11 @@ func (s *bootState) startAlerting() {
 	go func() {
 		if err := apiRouter.RunStatusPageSampler(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("status page sampler stopped", slog.String("error", err.Error()))
+		}
+	}()
+	go func() {
+		if err := apiRouter.RunBucketWebhooks(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("bucket webhook delivery stopped", slog.String("error", err.Error()))
 		}
 	}()
 	// Always wired: cp_backup.interval is live, so scheduling can be turned on later.
@@ -614,6 +626,8 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 	apiRouter.StartPreviewSweeper(ctx, previewSweepInterval(logger))
+	apiRouter.StartCloudflareSync(ctx)
+	apiRouter.StartCloudflareProtectRevert(ctx)
 	go func() {
 		if err := apiRouter.RunAppRestartScheduler(ctx, api.RestartScheduleTick()); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("restart scheduler stopped", slog.String("error", err.Error()))
@@ -762,6 +776,10 @@ func (s *bootState) serve() error {
 	rs, rsCtx := s.apiRouter.RuntimeSettings(), context.Background()
 	engine.SetBootPasses(bootPassDelays(logger, rs.List(rsCtx, runtimesettings.KeyBootRechecks)), rs.Duration(rsCtx, runtimesettings.KeyBootEventRecheck))
 	engine.SetResyncSource(resyncFromSettings(rsCtx, rs))
+	engine.SetRequeueMaxSource(func() time.Duration { return rs.Duration(rsCtx, runtimesettings.KeyReconcileRequeueMax) })
+	engine.SetWorkersSource(func() int { return rs.Int(rsCtx, runtimesettings.KeyReconcileWorkers) })
+	engine.SetKindCapSource(func() int { return rs.Int(rsCtx, runtimesettings.KeyReconcileKindCap) })
+	engine.SetRetryBudgetSource(func() int { return rs.Int(rsCtx, runtimesettings.KeyReconcileRetryBudget) })
 	engine.SetEventDrivenSource(func() bool { return rs.Bool(rsCtx, runtimesettings.KeyReconcileEventDriven) })
 	engine.SetStatusTimeoutSource(func() time.Duration { return rs.Duration(rsCtx, runtimesettings.KeyReconcileStatusTimeout) })
 	agent.SetCallBoundsSource(func() agent.CallBounds {

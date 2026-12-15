@@ -49,7 +49,7 @@ Commands:
   history <name> [--limit N]            revisions, newest first
   show-revision <name> <n>              documents, plan and result of one revision
   diff <name> <n> [--against M|live]    compare a revision with another or with live state
-  rollback <name> <n> [--yes]           apply the documents of revision n as a new revision
+  rollback <name> <n> [--dry-run] [--yes]  apply the documents of revision n as a new revision
   approve <name> <n> [--secret ...]     approve a pending revision (root, never the requester)
   reject <name> <n> [--reason TEXT]     reject a pending revision (root)
   pin <name> <n>                        refuse applies except a rollback to revision n
@@ -856,11 +856,16 @@ func stackRunExit(c cliCall, res apiclient.StackApplyResponse) int {
 
 func stackRollback(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var rf *stackRunFlags
+	var dryRun *bool
 	c, code, ok := parseCLICall(prog, "stack rollback", stackCmdUsage(prog, "rollback", "<name> <n> [flags]", `
 Applies the documents of revision n as a new revision. History is not rewritten.
 `+rollbackWarning+`
 
-Flags:`+stackRunFlagsHelp), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) { rf = bindStackRunFlags(fs, false) })
+Flags:
+  --dry-run                show what revision n would change against live state, apply nothing`+stackRunFlagsHelp), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		rf = bindStackRunFlags(fs, false)
+		dryRun = fs.Bool("dry-run", false, "show the diff against live state and apply nothing")
+	})
 	if !ok {
 		return code
 	}
@@ -871,6 +876,13 @@ Flags:`+stackRunFlagsHelp), args, stdout, stderr, lookupEnv, func(fs *flag.FlagS
 	n, err := parseRevision(pos[1])
 	if err != nil {
 		return c.fail(err)
+	}
+	if *dryRun {
+		d, raw, err := c.client.StackRevisionDiff(context.Background(), pos[0], n, "live")
+		if err != nil {
+			return iacFail(c, err)
+		}
+		return c.render(raw, func() { printStackDiff(c.stdout, d) })
 	}
 	secrets, err := resolveStackSecrets(rf.secrets, lookupEnv)
 	if err != nil {

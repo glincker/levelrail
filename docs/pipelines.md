@@ -747,9 +747,9 @@ Pipeline steps can read every secret of their own app, so treat write access to 
 
 ### Environments, approval and secret scope
 
-Set `environment: production` on a job to say which project environment it deploys to. When that environment is protected, the job waits for an approval from someone with the deploy ability before its first step, and the container is not started until then. An environment that is not protected runs straight through. A name the project does not have also waits, so a typo cannot skip the gate. Set the ladder up once with `levelrail apps environments ladder <project-id>`.
+Set `environment: production` on a job to say which project environment it deploys to. When that environment is protected, the job waits for an approval from someone with the deploy ability before its first step, and the container is not started until then. An environment that is not protected runs straight through. A name the project does not have also waits, so a typo cannot skip the gate. Set the ladder up once with `levelrail-cli apps environments ladder <project-id>`.
 
-A job with an environment passes secrets per step: only the steps that list a secret under `secrets:` or use <span v-pre>`${{ secrets.NAME }}`</span> receive it. Putting a secret reference in the job's `env:` is a validation error. To ship an image you already built, promote it with `levelrail apps promote <app> --to next`, which pins the recorded digest and never rebuilds.
+A job with an environment passes secrets per step: only the steps that list a secret under `secrets:` or use <span v-pre>`${{ secrets.NAME }}`</span> receive it. Putting a secret reference in the job's `env:` is a validation error. To ship an image you already built, promote it with `levelrail-cli apps promote <app> --to next`, which pins the recorded digest and never rebuilds.
 
 ### Cloud credentials via OIDC
 
@@ -888,7 +888,7 @@ Runs report to GitHub as check runs, one for the run and one per job. When the G
 
 ## Estimated cost
 
-Set the runtime setting `pipelines.cost_per_compute_minute_micros` (Settings, or `levelrail settings set`) to the price of one compute minute in millionths of your currency, for example 2000 for 0.002. Each run then shows an estimate of its summed job time times that rate, and pipeline insights add the cost of the runs in the window. The default is 0, which hides the estimate. A change applies to the next view and prices past runs too, because the estimate is computed on read.
+Set the runtime setting `pipelines.cost_per_compute_minute_micros` (Settings, or `levelrail-cli settings set`) to the price of one compute minute in millionths of your currency, for example 2000 for 0.002. Each run then shows an estimate of its summed job time times that rate, and pipeline insights add the cost of the runs in the window. The default is 0, which hides the estimate. A change applies to the next view and prices past runs too, because the estimate is computed on read.
 
 ## Permissions
 

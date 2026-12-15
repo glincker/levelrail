@@ -251,7 +251,11 @@
       "description": "Löst aus, solange das Senden ausgehender E-Mails weiter fehlschlägt.",
       "action": "Prüfen Sie die Einstellungen des E-Mail-Anbieters und die letzten Zustellungsfehler und senden Sie dann eine Test-E-Mail."
     },
-    "ups_on_battery": {"label": "USV im Batteriebetrieb", "description": "Wird ausgelöst, solange die USV Batteriebetrieb meldet.", "action": "Prüfe die Stromversorgung. Das geordnete Stoppen greift erst bei niedrigem Akkustand."},
+    "ups_on_battery": {
+      "label": "USV im Batteriebetrieb",
+      "description": "Wird ausgelöst, solange die USV Batteriebetrieb meldet.",
+      "action": "Prüfe die Stromversorgung. Das geordnete Stoppen greift erst bei niedrigem Akkustand."
+    },
     "cleanup_failing": {
       "label": "Datenbereinigung schlägt fehl",
       "description": "Löst aus, solange geplante oder manuelle Datenbereinigungsläufe weiter fehlschlagen.",
@@ -301,6 +305,16 @@
       "label": "App-Volume braucht Aufmerksamkeit",
       "description": "Wird ausgelöst, wenn ein App-Volume sein Größenlimit überschreitet, bald voll ist, zu schnell wächst, nicht mehr meldet oder sein Backup überfällig ist.",
       "action": "Schaffen Sie Platz im Volume, erhöhen Sie das Budget oder prüfen Sie Node und Backup-Zeitplan."
+    },
+    "secret_expiring": {
+      "label": "Secret läuft ab",
+      "description": "Wird pro Secret bei jeder Warnstufe ausgelöst, wenn ein App-Secret sein Ablaufdatum erreicht.",
+      "action": "Erneuere das Secret beim Anbieter, speichere den neuen Wert und setze ein neues Ablaufdatum."
+    },
+    "cost_anomaly": {
+      "label": "Kostenanomalie",
+      "description": "Wird ausgelöst, wenn eine App oder die Summe heute deutlich mehr kostet als üblich.",
+      "action": "Öffne die Kostenseite, um den Haupttreiber zu sehen, und prüfe aktuelle Deploys, Skalierung und Traffic dieser App."
     }
   },
   "budgetThreshold": {

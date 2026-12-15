@@ -18,12 +18,12 @@ var errTrustRoot = errors.New("sigstore trust root unavailable")
 
 // verifyBundle checks a keyless bundle over the artifact at artifactPath
 // without any external binary. cacheDir keeps the TUF metadata between runs.
-func verifyBundle(artifactPath, bundlePath, identityRegexp, issuer, cacheDir string) error {
+func verifyBundle(artifactPath, bundlePath, identityRegexp, issuer, cacheDir, trustedRootPath string) error {
 	b, err := bundle.LoadJSONFromPath(bundlePath)
 	if err != nil {
 		return fmt.Errorf("read signature bundle: %w", err)
 	}
-	tr, err := loadTrustedRoot(cacheDir)
+	tr, err := loadTrustedRootFrom(cacheDir, trustedRootPath)
 	if err != nil {
 		return fmt.Errorf("%w: %w", errTrustRoot, err)
 	}
@@ -33,6 +33,15 @@ func verifyBundle(artifactPath, bundlePath, identityRegexp, issuer, cacheDir str
 	}
 	defer func() { _ = f.Close() }()
 	return verifyEntity(b, tr, f, identityRegexp, issuer, verify.WithSignedCertificateTimestamps(1))
+}
+
+// loadTrustedRootFrom reads an operator supplied root file without any network
+// access, and falls back to the TUF fetch only when no file is given.
+func loadTrustedRootFrom(cacheDir, path string) (*root.TrustedRoot, error) {
+	if path != "" {
+		return root.NewTrustedRootFromPath(path)
+	}
+	return loadTrustedRoot(cacheDir)
 }
 
 func loadTrustedRoot(cacheDir string) (*root.TrustedRoot, error) {

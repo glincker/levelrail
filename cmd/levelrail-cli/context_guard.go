@@ -22,7 +22,7 @@ var contextGuardIsTTY = func(r io.Reader) bool {
 }
 
 // localOnlyVerbs only edit files on this machine, so a protected context never gates them.
-var localOnlyVerbs = map[string]bool{"config": true, "context": true, "profile": true, "alias": true, "theme": true}
+var localOnlyVerbs = map[string]bool{"config": true, "context": true, "profile": true, "alias": true, "theme": true, "bundle": true}
 
 // readTopVerbs are the only first words that never change a server; every other command is guarded.
 var readTopVerbs = map[string]bool{

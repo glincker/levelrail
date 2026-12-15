@@ -44,7 +44,7 @@ Common flags:
 
 ## levelrail-cli storage buckets
 
-Subcommands: bind, create, delete, get, list, ls, presign, put, rm, rotate-key, sweep, unbind, update, usage
+Subcommands: bind, create, delete, get, lifecycle, list, ls, presign, put, rm, rotate-key, sweep, unbind, update, usage, webhooks
 
 ```
 Usage:
@@ -61,7 +61,56 @@ Usage:
   levelrail-cli storage buckets rm <id> <key>                      delete a file
   levelrail-cli storage buckets presign <id> <key> [--method GET|PUT] [--expires 15m]
   levelrail-cli storage buckets sweep <id>                         run the expire-after-N-days rule now
+  levelrail-cli storage buckets lifecycle get|set|dry-run <id> ...   expire files by prefix and age
+  levelrail-cli storage buckets webhooks list|add|remove|deliveries <id> ...   signed object created and deleted events
   levelrail-cli storage buckets rotate-key <id>                    new secret key for a built-in bucket, restarts bound apps
+
+Common flags:
+  --token string     API token (default: the credentials file or the API token env var)
+  --api-url string   control plane base URL
+  --profile string   named credentials profile
+  --json             print the result as JSON and nothing else
+  --output string    json, ndjson, yaml, table, wide, text or name
+  --query string     JMESPath expression applied to the result
+```
+
+## levelrail-cli storage buckets lifecycle
+
+Subcommands: dry-run, get, set
+
+```
+Usage:
+  levelrail-cli storage buckets lifecycle get <bucket-id>
+  levelrail-cli storage buckets lifecycle set <bucket-id> --file rules.json
+  levelrail-cli storage buckets lifecycle dry-run <bucket-id>
+
+Rules expire objects by key prefix and age. The file holds {"rules":[{"prefix":"tmp/","expire_after_days":7,"enabled":true}]};
+set replaces the whole list, an empty prefix covers the whole bucket, and a rule without an id gets one.
+dry-run lists up to 100 objects the rules would delete and deletes nothing.
+
+Common flags:
+  --token string     API token (default: the credentials file or the API token env var)
+  --api-url string   control plane base URL
+  --profile string   named credentials profile
+  --json             print the result as JSON and nothing else
+  --output string    json, ndjson, yaml, table, wide, text or name
+  --query string     JMESPath expression applied to the result
+```
+
+## levelrail-cli storage buckets webhooks
+
+Subcommands: add, deliveries, list, remove
+
+```
+Usage:
+  levelrail-cli storage buckets webhooks list <bucket-id>
+  levelrail-cli storage buckets webhooks add <bucket-id> --url URL [--event object.created|object.deleted ...] [--prefix P]
+  levelrail-cli storage buckets webhooks remove <bucket-id> <webhook-id>
+  levelrail-cli storage buckets webhooks deliveries <bucket-id> <webhook-id>
+
+Each event is a signed JSON POST (header X-Signature, HMAC-SHA256 over timestamp, a dot and the body)
+and is retried with growing delays. Without --event a webhook gets both event types;
+--prefix limits it to keys that start with it. The signing secret is shown once, on add.
 
 Common flags:
   --token string     API token (default: the credentials file or the API token env var)

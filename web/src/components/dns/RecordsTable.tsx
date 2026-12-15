@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   PencilGlassIcon,
@@ -27,10 +27,12 @@ const ALL = 'all'
 
 function RecordRow({
   record,
+  extra,
   onEdit,
   onDelete,
 }: {
   record: DnsRecordSet
+  extra?: ReactNode
   onEdit: (r: DnsRecordSet) => void
   onDelete: (r: DnsRecordSet) => void
 }) {
@@ -71,6 +73,7 @@ function RecordRow({
         {record.managed ? (
           <Badge variant="muted">{t('records.managed')}</Badge>
         ) : null}
+        {extra}
       </span>
       <span className="flex justify-end gap-1">
         {record.managed ? null : (
@@ -107,11 +110,13 @@ function RecordRow({
 /** RecordsTable searches and filters a zone's record sets; it virtualizes past 50 rows. */
 export function RecordsTable({
   records,
+  renderExtra,
   onAdd,
   onEdit,
   onDelete,
 }: {
   records: DnsRecordSet[]
+  renderExtra?: (r: DnsRecordSet) => ReactNode
   onAdd: () => void
   onEdit: (r: DnsRecordSet) => void
   onDelete: (r: DnsRecordSet) => void
@@ -201,7 +206,12 @@ export function RecordsTable({
           rowHeight={56}
           getKey={recordId}
           renderRow={(r) => (
-            <RecordRow record={r} onEdit={onEdit} onDelete={onDelete} />
+            <RecordRow
+              record={r}
+              extra={renderExtra?.(r)}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
           )}
           header={
             <div

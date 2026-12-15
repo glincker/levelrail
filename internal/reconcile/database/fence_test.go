@@ -103,6 +103,7 @@ func TestFenceGate_StartDecisions(t *testing.T) {
 		{name: "running newer epoch is stopped", fence: writerFence(1, 1, ""), labels: map[string]string{fenceEpochLabelKey: "2"}, running: true, wantStops: 1, wantReason: reasonFencedStale},
 		{name: "running non writer is stopped", fence: writerFence(1, 1, "node-b"), labelsUnknown: true, running: true, wantStops: 1, wantReason: reasonFencedNotWriter},
 		{name: "label ahead of the store never starts", fence: writerFence(1, 1, ""), labels: map[string]string{fenceEpochLabelKey: "2"}, wantReason: reasonFencedStale},
+		{name: "old writer after a promotion is stopped", fence: writerFence(2, 2, "node-b"), labels: map[string]string{fenceEpochLabelKey: "1"}, running: true, wantStops: 1, wantReason: reasonFencedNotWriter},
 		{name: "writer is another node", fence: writerFence(1, 1, "node-b"), wantReason: reasonFencedNotWriter},
 		{name: "copies without a fence record", fence: &store.DatabaseFence{Replicas: 1}, labels: map[string]string{fenceEpochLabelKey: "0"}, wantReason: reasonFencedNotWriter},
 	} {

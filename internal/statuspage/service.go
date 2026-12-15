@@ -64,16 +64,17 @@ const (
 
 // Service samples component health and builds the public View.
 type Service struct {
-	store    Store
-	apps     AppSource
-	domains  DomainSource
-	client   *http.Client
-	cfg      Config
-	logger   *slog.Logger
-	now      func() time.Time
-	windows  WindowSource
-	monitors MonitorSource
-	sleep    SleepSource
+	store       Store
+	apps        AppSource
+	domains     DomainSource
+	client      *http.Client
+	cfg         Config
+	logger      *slog.Logger
+	now         func() time.Time
+	windows     WindowSource
+	monitors    MonitorSource
+	sleep       SleepSource
+	historyDays func(context.Context) int
 
 	mu        sync.Mutex
 	current   map[string]string
@@ -265,6 +266,18 @@ func normalize(st string) string {
 // SetSleep keeps HTTP checks from waking apps that sleep by design.
 func (s *Service) SetSleep(src SleepSource) { s.sleep = src }
 
+// SetHistoryDays reads the archive depth live, so a saved setting applies to the next build.
+func (s *Service) SetHistoryDays(f func(context.Context) int) { s.historyDays = f }
+
+func (s *Service) archiveDays(ctx context.Context) int {
+	if s.historyDays != nil {
+		if n := s.historyDays(ctx); n > 0 {
+			return n
+		}
+	}
+	return UptimeDays
+}
+
 func (s *Service) httpCheck(ctx context.Context, target string) string {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
@@ -330,7 +343,7 @@ func (s *Service) History(ctx context.Context) (View, error) {
 	}
 	gen := s.gen
 	s.mu.Unlock()
-	v, err := s.build(ctx, time.Duration(TuningFromEnv().HistoryDays)*24*time.Hour)
+	v, err := s.build(ctx, time.Duration(s.archiveDays(ctx))*24*time.Hour)
 	if err != nil {
 		return View{}, err
 	}

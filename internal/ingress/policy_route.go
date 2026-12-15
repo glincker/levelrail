@@ -47,7 +47,10 @@ type policyMatcher struct {
 	Path       []string           `json:"path,omitempty"`
 	Method     []string           `json:"method,omitempty"`
 	PathRegexp *pathRegexpMatcher `json:"path_regexp,omitempty"`
-	Expression *ExpressionMatcher `json:"expression,omitempty"`
+	// Header and HeaderRegexp are ANDed with the path matcher by Caddy.
+	Header       map[string][]string           `json:"header,omitempty"`
+	HeaderRegexp map[string]*pathRegexpMatcher `json:"header_regexp,omitempty"`
+	Expression   *ExpressionMatcher            `json:"expression,omitempty"`
 }
 
 type pathRegexpMatcher struct {

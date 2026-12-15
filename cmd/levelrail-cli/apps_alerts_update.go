@@ -13,7 +13,7 @@ var alertUpdateFields = []string{
 	"name", "kind", "metric", "comparator", "threshold", "for-duration", "restart-count-threshold",
 	"restart-window", "scheduled-task-id", "backup-resource-kind", "backup-database-name", "backup-volume-name",
 	"channel-id", "notify-url", "notify-kind", "severity", "consecutive-failures", "flap-threshold",
-	"flap-window", "escalate-channel-id", "escalate-after", "runbook",
+	"flap-window", "escalate-channel-id", "escalate-after", "runbook", "action",
 }
 
 // alertUpdateBody builds the partial body from the supplied flags only, so omitted settings stay as stored.

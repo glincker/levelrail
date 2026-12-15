@@ -1,0 +1,38 @@
+{
+  "title": "Webhooks",
+  "description": "Подписанные HTTP-вызовы при загрузке или удалении объектов в этом бакете.",
+  "loading": "Загрузка webhooks...",
+  "empty": "Webhooks пока нет.",
+  "url": "URL конечной точки",
+  "phUrl": "https://example.com/hooks",
+  "prefix": "Префикс ключа",
+  "phPrefix": "uploads/",
+  "eventsLabel": "События",
+  "events": {
+    "created": "Загрузка",
+    "deleted": "Удаление"
+  },
+  "add": "Добавить webhook",
+  "adding": "Добавление...",
+  "addTitle": "Добавить webhook",
+  "needAbility": "Для изменения webhooks нужен доступ на запись.",
+  "delete": "Удалить",
+  "deleteTitle": "Удалить этот webhook?",
+  "deleteConsequence": "События перестанут отправляться на этот URL, а журнал доставок будет удалён.",
+  "deleteLabel": "Удалить webhook {{url}}",
+  "secret": {
+    "once": "Секрет подписи показывается только сейчас. Скопируйте его, прежде чем закрыть.",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "dismiss": "Готово"
+  },
+  "deliveries": {
+    "show": "Доставки",
+    "hide": "Скрыть",
+    "empty": "Доставок пока нет.",
+    "attempts_one": "{{count}} попытка",
+    "attempts_other": "{{count}} попытки",
+    "attempts_few": "{{count}} попытки",
+    "attempts_many": "{{count}} попыток"
+  }
+}

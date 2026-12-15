@@ -63,11 +63,16 @@ func TestListRoutesReturnEmptyArrays(t *testing.T) {
 // nullableFieldAllowlist lists "path field" pairs where null is a real
 // value (an unset pointer), not a nil slice. Keep it short.
 var nullableFieldAllowlist = map[string]bool{
+	"/api/v1/cloudflare/protect/status rollout":              true,
+	"/api/v1/cloudflare/protect/status hostname":             true,
+	"/api/v1/cloudflare/access/apps team_domain":             true,
 	"/api/v1/system/mode-suggestion mode":                    true,
+	"/api/v1/me/quickstart first_deploy_seconds":             true,
 	"/api/v1/auth/login-options sso_route":                   true,
 	"/api/v1/deployments/summary failure_rate_24h":           true,
 	"/api/v1/resource-advisor/summary monthly_savings":       true,
 	"/api/v1/git/repos next_offset":                          true,
+	"/api/v1/cloudflare/activity next_cursor":                true,
 	"/api/v1/settings/ingress/edge idle_timeout_secs":        true,
 	"/api/v1/settings/ingress/edge max_body_bytes":           true,
 	"/api/v1/settings/ingress/edge max_header_bytes":         true,

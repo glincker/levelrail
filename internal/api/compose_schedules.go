@@ -109,15 +109,21 @@ func (rt *Router) handleListComposeSchedules(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	out := []composeScheduleResource{}
+	readable := services[:0:0]
+	names := make([]string, 0, len(services))
 	for _, s := range services {
-		if !rt.callerCanReadApp(r, s.Name) {
-			continue
+		if rt.callerCanReadApp(r, s.Name) {
+			readable = append(readable, s)
+			names = append(names, s.Name)
 		}
-		tasks, err := rt.scheduledTasks.ListScheduledTasksForService(r.Context(), s.Name)
-		if err != nil {
-			rt.internalError(w, "api: compose schedules: list jobs failed", err, slog.String("name", s.Name))
-			return
-		}
+	}
+	byService, err := rt.tasksForServices(r.Context(), names)
+	if err != nil {
+		rt.internalError(w, "api: compose schedules: list jobs failed", err, slog.String("app", stack))
+		return
+	}
+	for _, s := range readable {
+		tasks := byService[s.Name]
 		key := strings.TrimPrefix(s.Name, stack+"-")
 		for _, t := range tasks {
 			if isOneShotTask(t) {

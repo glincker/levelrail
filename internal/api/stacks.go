@@ -157,6 +157,18 @@ func (rt *Router) stackHistoryLimit(ctx context.Context) int {
 	return rt.runtimeSettings.Limit(ctx, runtimesettings.KeyStackHistoryLimit)
 }
 
+// pruneStackRevisions applies stacks.revision_keep after an apply; a failure
+// only leaves extra history, so it is not surfaced.
+func (rt *Router) pruneStackRevisions(ctx context.Context, ss StackStore, stackID string) {
+	p, ok := ss.(interface {
+		PruneStackRevisions(ctx context.Context, stackID string, keep int) (int, error)
+	})
+	if !ok {
+		return
+	}
+	_, _ = p.PruneStackRevisions(ctx, stackID, rt.runtimeSettings.Limit(ctx, runtimesettings.KeyStackRevisionKeep))
+}
+
 // Wire types.
 
 type stackRequest struct {
@@ -165,6 +177,7 @@ type stackRequest struct {
 	Secrets          map[string]string `json:"secrets,omitempty"`
 	Project          string            `json:"project,omitempty"`
 	Prune            bool              `json:"prune,omitempty"`
+	DryRun           bool              `json:"dry_run,omitempty"`
 	AllowMassPrune   bool              `json:"allow_mass_prune,omitempty"`
 	Adopt            bool              `json:"adopt,omitempty"`
 	NoDeploy         bool              `json:"no_deploy,omitempty"`

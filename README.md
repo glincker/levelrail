@@ -84,6 +84,8 @@ Install it on your server, <code>git push</code> or pick a one-click app, and it
   </tr>
 </table>
 
+**Products:** [AP1 Apps](https://docs.levelrail.com/products/ap1), [DB1 Databases](https://docs.levelrail.com/products/db1), [BR2 Backups](https://docs.levelrail.com/products/br2), [DG1 Domains](https://docs.levelrail.com/products/dg1), [PT1 Tunnels](https://docs.levelrail.com/products/pt1), [LB1 Balancer](https://docs.levelrail.com/products/lb1), [NC2 Nodes](https://docs.levelrail.com/products/nc2), [P2 Placement](https://docs.levelrail.com/products/p2), [SK1 Secrets](https://docs.levelrail.com/products/sk1), [I2 Incidents](https://docs.levelrail.com/products/i2), [CT1 Costs](https://docs.levelrail.com/products/ct1), [IA2 Approvals](https://docs.levelrail.com/products/ia2), [IR1 Images](https://docs.levelrail.com/products/ir1), [AC1 Catalog](https://docs.levelrail.com/products/ac1), [SA1 Stacks](https://docs.levelrail.com/products/sa1), [PN1 Networks](https://docs.levelrail.com/products/pn1), [OB1 Buckets](https://docs.levelrail.com/products/ob1), [OC1 Console](https://docs.levelrail.com/products/oc1). [How the codes work](https://docs.levelrail.com/products).
+
 <p align="center"><strong>Moving from another platform?</strong><br /><a href="docs/migrate-from-coolify.md">Coolify</a> · <a href="docs/migrate-from-vercel.md">Vercel</a> · <a href="docs/migrate-from-heroku.md">Heroku</a> · <a href="docs/migrate-from-netlify.md">Netlify</a> · <a href="docs/migrate-from-railway.md">Railway</a> · <a href="docs/migrate-from-render.md">Render</a> · <a href="docs/migrate-from-dokploy.md">Dokploy</a> · <a href="docs/migrate-from-caprover.md">CapRover</a> · <a href="docs/migrate-from-dokku.md">Dokku</a> · <a href="docs/migrate-from-portainer.md">Portainer</a></p>
 
 <details>
@@ -503,6 +505,7 @@ It can use existing Kubernetes clusters as deploy targets and create nodes on cl
 If Levelrail saves you a weekend, a [star](https://github.com/glincker/levelrail) helps other self-hosters find it.
 
 <p>
+  <a href="https://quay.io/repository/glinr/levelrail"><img src="https://img.shields.io/badge/quay.io-glinr%2Flevelrail-40B4E5?logo=redhat&amp;logoColor=white" alt="Levelrail image on Quay.io"></a>
   <a href="https://hub.docker.com/r/levelrail/levelrail"><img src="https://img.shields.io/docker/pulls/levelrail/levelrail?logo=docker&amp;logoColor=white" alt="Docker Hub pulls"></a>
   <a href="https://github.com/glincker/levelrail/actions/workflows/ci.yml"><img src="https://github.com/glincker/levelrail/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="https://www.bestpractices.dev/projects/17503"><img src="https://img.shields.io/badge/OpenSSF-Best%20Practices-4c9a2a" alt="OpenSSF Best Practices" height="20"></a>
@@ -521,4 +524,6 @@ If Levelrail saves you a weekend, a [star](https://github.com/glincker/levelrail
 ## License
 
 Apache 2.0, see [LICENSE](LICENSE). Levelrail is built and maintained by [GLINR Studios](https://glinr.com) (Gagan Singh, aka GDS K S), who also make [theSVG](https://thesvg.org). Contributions are welcome, see [CONTRIBUTING](.github/CONTRIBUTING.md). The Levelrail name and logos are trademarks of GLINR Studios, and anything built on the code must keep the [NOTICE](NOTICE) and credit Levelrail, see [TRADEMARK.md](TRADEMARK.md).
+
+Licensing policy and product names: [licensing/README.md](licensing/README.md) and [TRADEMARK.md](TRADEMARK.md).
 

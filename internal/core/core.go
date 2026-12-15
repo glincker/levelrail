@@ -40,6 +40,9 @@ func Set(d api.Deciders) {
 	if d.Trust == nil {
 		d.Trust = c.Trust
 	}
+	if d.Posture == nil {
+		d.Posture = c.Posture
+	}
 	if d.Source == "" {
 		d.Source = api.SourceBuiltin
 	}

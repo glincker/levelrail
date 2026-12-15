@@ -4,6 +4,8 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import type { DnsValidation } from './dnsProviderHelp'
+import type { DnsTokenVerification } from './dnsVerification'
 
 export type DnsTokenProviderName = 'godaddy' | 'namecheap'
 
@@ -11,12 +13,14 @@ export interface DnsTokenProviderSettings {
   provider: string
   enabled: boolean
   has_key: boolean
+  verification?: DnsTokenVerification
 }
 
 export interface DnsTokenTestResult {
   ok: boolean
   zones?: string[]
   error?: string
+  validation?: DnsValidation
 }
 
 export const dnsTokenProviderKeys = {
@@ -71,8 +75,13 @@ export function useDisconnectDnsTokenProvider(name: DnsTokenProviderName) {
 }
 
 export function useTestDnsTokenProvider(name: DnsTokenProviderName) {
-  return useApiMutation<DnsTokenTestResult>({
-    fn: () => send<DnsTokenTestResult>(`${path(name)}/test`, 'POST'),
+  return useApiMutation<
+    DnsTokenTestResult,
+    { zone?: string; credential?: string } | undefined
+  >({
+    // A credential here is checked without being saved.
+    fn: (req) =>
+      send<DnsTokenTestResult>(`${path(name)}/test`, 'POST', req ?? {}),
     invalidate: [],
   })
 }

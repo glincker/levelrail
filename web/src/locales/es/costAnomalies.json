@@ -1,0 +1,13 @@
+{
+  "title": "Anomalías de coste",
+  "rule": "Se marca cuando un día cuesta al menos {{multiplier}} veces lo habitual y más de {{amount}}. Lo habitual es la mediana de los {{days}} días anteriores.",
+  "chart": "Coste diario anómalo frente al coste habitual",
+  "error": "No se pudieron cargar las anomalías de coste: {{message}}",
+  "total": "Todas las apps",
+  "app": "App",
+  "day": "Día",
+  "amount": "Coste",
+  "baseline": "Habitual",
+  "driver": "Principal causa",
+  "self": "La propia app"
+}

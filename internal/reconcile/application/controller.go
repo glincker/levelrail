@@ -268,6 +268,7 @@ type Controller struct {
 	appEmailEnv            AppEmailEnv                 // nil is valid: no SMTP_* env is injected
 	brokerSrc              BrokerSource                // nil is valid: no credential broker, see WithCredentialBroker
 	brokerSettings         BrokerSettings
+	imageFallbacks         func(ctx context.Context) []string // nil is valid: no registry fallbacks, see WithImageMirrorFallbacks
 	brokerMemMiB           func(ctx context.Context) int
 	broker                 *brokerState
 	modelBaseURL           func(store.Model) string
@@ -1816,7 +1817,7 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		return err
 	}
 	if desired.AppID != "" && spec.NetworkMode != "host" {
-		spec.Network = &docker.NetworkAttachment{Name: NetworkName(c.networkPrefix, desired.AppID), Alias: serviceAlias(desired)}
+		spec.Network = &docker.NetworkAttachment{Name: NetworkName(c.networkPrefix, desired.AppID), Alias: serviceAlias(desired), Aliases: desired.InternalDNSNames}
 		if err := c.connectReferencedDatabases(ctx, desired, NetworkName(c.networkPrefix, desired.AppID)); err != nil {
 			return err
 		}

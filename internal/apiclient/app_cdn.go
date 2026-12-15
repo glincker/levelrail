@@ -11,6 +11,7 @@ type AppCDN struct {
 	Proxied       *bool  `json:"proxied"`
 	GlobalProxied bool   `json:"global_proxied"`
 	Effective     bool   `json:"effective"`
+	PurgeOnDeploy bool   `json:"purge_on_deploy"`
 	SSLMode       string `json:"ssl_mode,omitempty"`
 	SSLWarning    string `json:"ssl_warning,omitempty"`
 }
@@ -58,5 +59,31 @@ func (c *Client) ResyncAppCDN(ctx context.Context, app string, dryRun bool) (App
 	err := c.do(ctx, http.MethodPost, appCDNPath(app)+"/resync", struct {
 		DryRun bool `json:"dry_run"`
 	}{dryRun}, &out)
+	return out, err
+}
+
+// AppCDNPurge is the answer to POST /api/v1/apps/{name}/cdn/purge.
+type AppCDNPurge struct {
+	App      string   `json:"app"`
+	OK       bool     `json:"ok"`
+	Provider string   `json:"provider,omitempty"`
+	Zones    []string `json:"zones"`
+	Hosts    int      `json:"hosts"`
+	Warning  string   `json:"warning,omitempty"`
+}
+
+// SetAppCDNPurgeOnDeploy calls PUT /api/v1/apps/{name}/cdn with only the purge flag, so the proxy override is untouched.
+func (c *Client) SetAppCDNPurgeOnDeploy(ctx context.Context, app string, on bool) (AppCDN, error) {
+	var out AppCDN
+	err := c.do(ctx, http.MethodPut, appCDNPath(app), struct {
+		PurgeOnDeploy bool `json:"purge_on_deploy"`
+	}{on}, &out)
+	return out, err
+}
+
+// PurgeAppCDN calls POST /api/v1/apps/{name}/cdn/purge.
+func (c *Client) PurgeAppCDN(ctx context.Context, app string) (AppCDNPurge, error) {
+	var out AppCDNPurge
+	err := c.do(ctx, http.MethodPost, appCDNPath(app)+"/purge", struct{}{}, &out)
 	return out, err
 }

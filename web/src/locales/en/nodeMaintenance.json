@@ -1,0 +1,27 @@
+{
+  "title": "Maintenance",
+  "description": "Windows that cordon this node, mute its alerts and can drain it first.",
+  "maxDays_one": "A window may last up to {{count}} day.",
+  "maxDays_other": "A window may last up to {{count}} days.",
+  "loading": "Loading maintenance windows...",
+  "empty": "No maintenance windows scheduled.",
+  "start": "Starts",
+  "end": "Ends",
+  "reason": "Reason",
+  "phReason": "Kernel update",
+  "weekly": "Weekly",
+  "drain": "Drain",
+  "add": "Schedule",
+  "adding": "Scheduling...",
+  "addTitle": "Schedule maintenance",
+  "needAbility": "Only an admin can change maintenance windows.",
+  "delete": "Delete",
+  "deleteTitle": "Delete this window?",
+  "deleteConsequence": "The node is uncordoned and its alerts resume if the window is open now.",
+  "deleteLabel": "Delete maintenance window",
+  "badge": "Maintenance",
+  "state": {
+    "active": "Open now",
+    "pending": "Upcoming"
+  }
+}

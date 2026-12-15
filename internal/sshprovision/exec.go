@@ -9,6 +9,8 @@ import (
 	"sync"
 
 	"golang.org/x/crypto/ssh"
+
+	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 )
 
 // run executes cmd in a fresh session (an ssh.Session runs exactly one
@@ -217,7 +219,7 @@ func (p *Provisioner) installAgent(ctx context.Context, client *ssh.Client, para
 	if agentImage == "" {
 		agentImage = n.defaultImage()
 	}
-	unit := renderAgentUnit(n, agentImage, meshRunFlags(params.MeshEnabled))
+	unit := renderAgentUnit(n, agentImage, meshRunFlags(params.MeshEnabled), params.MirrorFallbacks)
 	if err := p.writeRemoteFile(ctx, client, n.unitPath(), unit, "644"); err != nil {
 		return fmt.Errorf("write agent systemd unit: %w", err)
 	}
@@ -276,8 +278,8 @@ func (n agentNames) dataDirCmd() string {
 	return "mkdir -p " + d + " && chown root:root " + d + " && chmod 700 " + d
 }
 
-func renderAgentUnit(n agentNames, image, meshFlags string) string {
-	return fmt.Sprintf(agentUnitTemplate, image, meshFlags, n.name, n.envPath(), n.dataDir(), n.display)
+func renderAgentUnit(n agentNames, image, meshFlags string, fallbacks []string) string {
+	return fmt.Sprintf(agentUnitTemplate, image, meshFlags, n.name, n.envPath(), n.dataDir(), n.display, registrymirror.PullLine(image, fallbacks))
 }
 
 const agentUnitTemplate = `[Unit]
@@ -289,7 +291,7 @@ Wants=network-online.target
 [Service]
 EnvironmentFile=%[4]s
 ExecStartPre=-/usr/bin/docker rm -f %[3]s
-ExecStartPre=/usr/bin/docker pull %[1]s
+ExecStartPre=%[7]s
 ExecStart=/usr/bin/docker run --rm --name %[3]s --user 0:0 --security-opt no-new-privileges --network host -v /var/run/docker.sock:/var/run/docker.sock -v %[5]s:%[5]s -e APP_CONTROL_PLANE_ADDR -e APP_JOIN_TOKEN -e APP_CA_FINGERPRINT -e APP_NODE_NAME -e APP_AGENT_IDENTITY_FILE%[2]s %[1]s
 Restart=on-failure
 RestartSec=5

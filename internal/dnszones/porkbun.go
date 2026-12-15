@@ -184,3 +184,16 @@ func (p *Porkbun) UpsertRecordSet(ctx context.Context, zone Zone, rs RecordSet) 
 func (p *Porkbun) DeleteRecordSet(ctx context.Context, zone Zone, k Key) error {
 	return deleteFlat(ctx, p, zone, k)
 }
+
+// classifyPorkbun reads the failure from the status text because Porkbun answers 400 for
+// most problems. Only the wording of the two known credential failures is matched.
+func classifyPorkbun(he *HTTPError) classified {
+	msg := strings.ToLower(he.Message)
+	switch {
+	case strings.Contains(msg, "invalid api key"):
+		return classified{OutcomeInvalid, ""}
+	case strings.Contains(msg, "not opted in"), strings.Contains(msg, "api access"):
+		return classified{OutcomeDenied, "Porkbun has API access switched off for this domain. Enable API access on the domain in the Porkbun account."}
+	}
+	return classifyStatus(he.Status)
+}

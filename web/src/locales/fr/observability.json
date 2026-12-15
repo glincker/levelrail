@@ -251,7 +251,11 @@
       "description": "Se déclenche tant que les e-mails sortants échouent à l'envoi.",
       "action": "Vérifiez les réglages du fournisseur d'e-mail et les erreurs de livraison récentes, puis envoyez un e-mail de test."
     },
-    "ups_on_battery": {"label": "Onduleur sur batterie", "description": "Se déclenche tant que l'onduleur signale un fonctionnement sur batterie.", "action": "Vérifiez l'alimentation. L'arrêt ordonné n'agit que lorsque la batterie est faible."},
+    "ups_on_battery": {
+      "label": "Onduleur sur batterie",
+      "description": "Se déclenche tant que l'onduleur signale un fonctionnement sur batterie.",
+      "action": "Vérifiez l'alimentation. L'arrêt ordonné n'agit que lorsque la batterie est faible."
+    },
     "cleanup_failing": {
       "label": "Nettoyage de données en échec",
       "description": "Se déclenche tant que les exécutions de nettoyage de données, planifiées ou manuelles, échouent.",
@@ -301,6 +305,16 @@
       "label": "Un volume d'application demande votre attention",
       "description": "Se déclenche quand un volume dépasse sa limite de taille, va bientôt être plein, grossit trop vite, ne remonte plus de mesures ou que sa sauvegarde est en retard.",
       "action": "Libérez de l'espace dans le volume, augmentez son budget ou vérifiez son nœud et sa planification de sauvegarde."
+    },
+    "secret_expiring": {
+      "label": "Secret bientôt expiré",
+      "description": "Se déclenche une fois par secret à chaque palier d'alerte quand un secret d'application approche de sa date d'expiration.",
+      "action": "Renouvelez le secret chez son fournisseur, enregistrez la nouvelle valeur, puis fixez une nouvelle date d'expiration."
+    },
+    "cost_anomaly": {
+      "label": "Anomalie de coût",
+      "description": "Se déclenche quand une application, ou le total, coûte aujourd'hui bien plus que son coût journalier habituel.",
+      "action": "Ouvrez la page des coûts pour voir le principal facteur, puis vérifiez les déploiements, la mise à l'échelle et le trafic récents de cette application."
     }
   },
   "budgetThreshold": {

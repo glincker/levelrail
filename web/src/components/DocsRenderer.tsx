@@ -2,14 +2,42 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type KeyboardEvent,
   type MouseEvent,
 } from 'react'
+import { createPortal } from 'react-dom'
+import {
+  ArrowRightGlassIcon,
+  ArrowUpRightGlassIcon,
+  ChevronRightGlassIcon,
+  InfoGlassIcon,
+  LightbulbGlassIcon,
+  StickyNoteGlassIcon,
+  TriangleAlertGlassIcon,
+} from '@thesvg/ui-react'
+import '../styles/docsMintlify.css'
+import { activateDocsTab, handleDocsTabKey } from '../lib/docsTabs'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { renderDocsMarkdown } from '../lib/renderDocsMarkdown'
 import { renderMermaidDiagrams } from '../lib/renderMermaidDiagrams'
 import type { DocsManifest } from '../types/docs'
+
+const ICONS = {
+  note: StickyNoteGlassIcon,
+  info: InfoGlassIcon,
+  tip: LightbulbGlassIcon,
+  warning: TriangleAlertGlassIcon,
+  arrow: ArrowRightGlassIcon,
+  external: ArrowUpRightGlassIcon,
+  chevron: ChevronRightGlassIcon,
+} as const
+
+function DocsIcon({ name }: { name: string }) {
+  const Icon = ICONS[name as keyof typeof ICONS]
+  return Icon ? <Icon className="size-5" /> : null
+}
 
 // Renders one bundled doc's raw markdown as sanitized-by-construction HTML
 // (marked's own escaping, plus every dynamic string this app injects
@@ -29,14 +57,34 @@ export function DocsRenderer({
   docsBaseUrl: string
 }) {
   const navigate = useNavigate()
-  const { t } = useTranslation('help')
+  const { t, i18n } = useTranslation('help')
   const copyLabel = t('code.copy')
   const copiedLabel = t('code.copied')
   const containerRef = useRef<HTMLDivElement>(null)
+  const language = i18n.resolvedLanguage
+  // The language is a dependency because callout labels are translated
+  // while the HTML string is built.
   const html = useMemo(
     () => renderDocsMarkdown(markdown, currentFile, manifest, docsBaseUrl),
-    [markdown, currentFile, manifest, docsBaseUrl],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- language re-translates callout labels
+    [markdown, currentFile, manifest, docsBaseUrl, language],
   )
+  const [iconSlots, setIconSlots] = useState<{ el: Element; name: string }[]>(
+    [],
+  )
+
+  // Icons are React components, so the HTML string carries empty slots that
+  // are filled here through portals after each render.
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+    setIconSlots(
+      Array.from(container.querySelectorAll('[data-docs-icon]')).map((el) => ({
+        el,
+        name: el.getAttribute('data-docs-icon') ?? '',
+      })),
+    )
+  }, [html])
 
   // Mermaid needs a live DOM node to measure and render into, so it runs
   // here rather than in renderDocsMarkdown. Re-runs on theme toggle too
@@ -119,6 +167,13 @@ export function DocsRenderer({
   }
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
+    if (event.target instanceof Element) {
+      const tab = event.target.closest('[role="tab"]')
+      if (tab instanceof HTMLElement) {
+        activateDocsTab(tab)
+        return
+      }
+    }
     const href = internalHrefFromTarget(event.target)
     if (!href) return
     event.preventDefault()
@@ -126,6 +181,13 @@ export function DocsRenderer({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.matches('[role="tab"]')
+    ) {
+      if (handleDocsTabKey(event.target, event.key)) event.preventDefault()
+      return
+    }
     if (event.key !== 'Enter') return
     const href = internalHrefFromTarget(event.target)
     if (!href) return
@@ -134,12 +196,17 @@ export function DocsRenderer({
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="prose-docs max-w-[72ch] text-[14.5px] leading-[1.7] text-foreground [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-lg [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-base [&_li]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_pre]:my-3 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:my-3 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_td]:border [&_td]:border-border [&_td]:p-2 [&_th]:border [&_th]:border-border [&_th]:p-2 [&_th]:text-left [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5"
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <>
+      <div
+        ref={containerRef}
+        className="prose-docs max-w-[72ch] text-[14.5px] leading-[1.7] text-foreground [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-lg [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-base [&_li]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-3 [&_pre]:my-3 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:my-3 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_td]:border [&_td]:border-border [&_td]:p-2 [&_th]:border [&_th]:border-border [&_th]:p-2 [&_th]:text-left [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5"
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+      {iconSlots.map(({ el, name }, i) =>
+        createPortal(<DocsIcon name={name} />, el, `${name}-${i}`),
+      )}
+    </>
   )
 }

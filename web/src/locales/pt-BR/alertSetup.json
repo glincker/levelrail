@@ -109,5 +109,12 @@
     "title": "{{label}} nas últimas 24 horas",
     "threshold": "Limite {{value}}",
     "crossed": "{{count}} de {{total}} pontos cruzaram o limite"
+  },
+  "incidentTimeline": {
+    "title": "Linha do tempo do incidente",
+    "window": "Janela de tempo",
+    "loading": "Carregando",
+    "empty": "Nada registrado nesta janela.",
+    "probable": "Causa provável (evento mais antigo):"
   }
 }

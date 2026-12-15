@@ -76,7 +76,7 @@ export function useCachedResourceItems(
     return resolveResources(query, buildCatalog(input), MAX_JUMP).map(
       (ref) => ({
         key: `jump-${ref.kind}-${ref.label}`,
-        label: ref.label,
+        label: ref.kind === 'domain' ? `Domain: ${ref.label}` : ref.label,
         subtitle: ref.context,
         group: 'Jump',
         icon: kindIcon(ref.kind === 'certificate' ? 'domain' : ref.kind),

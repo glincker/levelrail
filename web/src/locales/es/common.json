@@ -422,7 +422,8 @@
       "platform": "Plataforma",
       "access": "Seguridad",
       "ai": "IA",
-      "more": "Más"
+      "more": "Más",
+      "hubs": "Hubs"
     },
     "nav": {
       "update-center": "Centro de actualizaciones",
@@ -472,12 +473,16 @@
       "resource-advisor": "Asesor de recursos",
       "usage": "Uso y costo",
       "resources": "Recursos",
+      "fleet": "Flota",
+      "oncall": "Guardia",
       "security": "Centro de seguridad",
       "console": "Consola",
       "inbox": "Bandeja de entrada",
       "integrations": "Integraciones",
       "integrations-aws-link": "Vincular cuenta AWS",
-      "service-map": "Mapa de servicios"
+      "service-map": "Mapa de servicios",
+      "hubs": "Todos los hubs",
+      "hubs-cloudflare": "Cloudflare"
     },
     "quickNav": {
       "label": "Navegación rápida (mantén L)"
@@ -560,7 +565,9 @@
       "docs": "Documentación",
       "allNormal": "Todo está funcionando",
       "issues_one": "{{count}} problema requiere atención",
-      "issues_other": "{{count}} problemas requieren atención"
+      "issues_other": "{{count}} problemas requieren atención",
+      "settings": "Ajustes",
+      "customize": "Personalizar barra lateral"
     },
     "headerMore": "Más controles de la cabecera",
     "navTabs": {
@@ -1797,5 +1804,39 @@
     "revoke": "Revocar",
     "linkLabel": "Enlace de la fuente de calendario",
     "shownOnce": "Cópialo ahora, solo se muestra una vez. Cualquiera que tenga este enlace puede leer tu fuente."
+  },
+  "sheet": {
+    "minimize": "Minimizar",
+    "restore": "Restaurar",
+    "expand": "Ampliar",
+    "shrink": "Reducir",
+    "close": "Cerrar",
+    "esc": "Esc",
+    "resize": "Cambiar el tamaño del panel. Arrastra o usa las flechas. Doble clic para restablecer.",
+    "swipe": "Arrastra hacia abajo para cerrar"
+  },
+  "hubs": {
+    "title": "Hubs",
+    "description": "Conecta un proveedor una vez y gestiona su DNS, túneles, almacenamiento y más desde un solo lugar.",
+    "listLabel": "Hubs disponibles",
+    "connected": "Conectado",
+    "notConnected": "No conectado",
+    "comingSoon": "Próximamente",
+    "error": "Estado no disponible",
+    "summary": {
+      "cloudflare": "DNS, túneles, R2, Pages, Workers, certificados y Access."
+    },
+    "degraded": "Degradado",
+    "connect": "Conectar",
+    "features": "Funciones: {{count}}",
+    "checked": "Comprobado {{when}}",
+    "counters": {
+      "zones": "Zonas: {{count}}",
+      "dnsRecords": "Registros DNS: {{count}}",
+      "tunnels": "Túneles: {{count}}",
+      "tunnelsHealthy": "Túneles: {{healthy}} de {{count}} sanos",
+      "drift": "Desviaciones abiertas: {{count}}"
+    },
+    "loadError": "No se pudo cargar el estado de los hubs. Solo se muestra la lista."
   }
 }

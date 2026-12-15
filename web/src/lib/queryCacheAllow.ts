@@ -266,6 +266,12 @@ function firstPage(page: Sanitize): Sanitize {
 const anyApps: Sanitize = (data) =>
   typeof data === 'boolean' ? data : undefined
 
+// Cloudflare reads that paint the hub at once; the token itself never reaches these payloads.
+const cloudflareOverview = pick(
+  keep('health', 'drift', 'protect', 'certs', 'activity'),
+)
+const cloudflareHub = pick(keep('connected', 'check', 'checked_at', 'help'))
+
 function appsRule(key: readonly unknown[]): Sanitize | null {
   switch (key[1]) {
     case 'summary':
@@ -309,6 +315,10 @@ function ruleFor(key: readonly unknown[]): Sanitize | null {
       return key.length === 1 ? setupGuide : null
     case 'brand':
       return key.length === 1 ? brand : null
+    case 'cloudflare':
+      return kind === 'overview' && key.length === 2 ? cloudflareOverview : null
+    case 'cloudflare-hub':
+      return key.length === 1 ? cloudflareHub : null
     default:
       return null
   }

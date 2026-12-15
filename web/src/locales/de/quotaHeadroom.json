@@ -1,0 +1,9 @@
+{
+  "room": "Platz für {{count}} weitere",
+  "memory": "{{amount}} MB frei",
+  "cpu": "{{amount}} Kerne frei",
+  "none": "Kein Platz mehr",
+  "loading": "Kontingente werden geladen",
+  "error": "Kontingente konnten nicht geladen werden",
+  "retry": "Erneut versuchen"
+}

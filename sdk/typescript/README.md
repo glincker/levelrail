@@ -94,6 +94,26 @@ await lr.waitForDeploy("web", "latest", { timeoutMs: 600_000 });
 - Pass `signal` in the request options to abort, including during a retry wait or a stream.
 - Tunables: `LEVELRAIL_SDK_MAX_RETRIES`, `LEVELRAIL_SDK_RETRY_BASE_MS`, `LEVELRAIL_SDK_RETRY_MAX_MS`, `LEVELRAIL_SDK_TIMEOUT_MS`, `LEVELRAIL_SDK_PAGE_SIZE`, or the matching client options.
 
+Match on the typed codes instead of raw strings:
+
+```ts
+import { ErrorCode, isErrorCode } from "levelrail-sdk-placeholder";
+
+try {
+  await lr.deploys.getDeploy({ path: { name: "web", deployId: "d1" } });
+} catch (err) {
+  if (isErrorCode(err, ErrorCode.step_up_required)) {
+    // ask the user for a fresh step-up proof, then retry
+  } else if (isErrorCode(err, ErrorCode.not_found)) {
+    // the deploy or app does not exist
+  } else if (isErrorCode(err, ErrorCode.rate_limited)) {
+    await new Promise((r) => setTimeout(r, err.retryAfterMs ?? 1000));
+  } else {
+    throw err;
+  }
+}
+```
+
 ## Pagination
 
 ```ts

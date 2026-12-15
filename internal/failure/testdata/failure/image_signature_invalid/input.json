@@ -1,0 +1,4 @@
+{
+  "Status": "failed",
+  "Error": "deploy: service \"web\": image_signature_invalid: the signature does not match any trusted key"
+}

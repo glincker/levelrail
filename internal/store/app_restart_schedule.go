@@ -7,10 +7,11 @@ import (
 	"fmt"
 )
 
-// AppRestartSchedule is a periodic restart of one app (migrations/3234).
+// AppRestartSchedule is a periodic restart of one app (migrations/3234, 3880).
 // Times are RFC 3339 UTC strings so next_run_at sorts and compares as text.
 type AppRestartSchedule struct {
 	AppName    string `json:"app_name"`
+	Action     string `json:"action"`
 	Schedule   string `json:"schedule"`
 	Timezone   string `json:"timezone"`
 	SetBy      string `json:"set_by,omitempty"`
@@ -32,17 +33,31 @@ const (
 	AppRestartStatusFailed    = "failed"
 )
 
-const appRestartScheduleColumns = `app_name, schedule, timezone, incarnation, set_by, set_at, next_run_at, last_run_at, last_status, last_reason, failures`
+// Actions a schedule row can run; an empty action means restart.
+const (
+	AppScheduleActionRestart = "restart"
+	AppScheduleActionStop    = "stop"
+	AppScheduleActionStart   = "start"
+)
+
+const appRestartScheduleColumns = `app_name, action, schedule, timezone, incarnation, set_by, set_at, next_run_at, last_run_at, last_status, last_reason, failures`
 
 func scanAppRestartSchedule(scan func(...any) error) (AppRestartSchedule, error) {
 	var s AppRestartSchedule
-	err := scan(&s.AppName, &s.Schedule, &s.Timezone, &s.Incarnation, &s.SetBy, &s.SetAt, &s.NextRunAt, &s.LastRunAt, &s.LastStatus, &s.LastReason, &s.Failures)
+	err := scan(&s.AppName, &s.Action, &s.Schedule, &s.Timezone, &s.Incarnation, &s.SetBy, &s.SetAt, &s.NextRunAt, &s.LastRunAt, &s.LastStatus, &s.LastReason, &s.Failures)
 	return s, err
 }
 
+func normalizeScheduleAction(a string) string {
+	if a == "" {
+		return AppScheduleActionRestart
+	}
+	return a
+}
+
 // GetAppRestartSchedule returns the app's restart schedule, or nil when none is set.
-func (db *DB) GetAppRestartSchedule(ctx context.Context, app string) (*AppRestartSchedule, error) {
-	s, err := scanAppRestartSchedule(db.QueryRowContext(ctx, `SELECT `+appRestartScheduleColumns+` FROM app_restart_schedule WHERE app_name = ?`, app).Scan)
+func (db *DB) GetAppRestartSchedule(ctx context.Context, app, action string) (*AppRestartSchedule, error) {
+	s, err := scanAppRestartSchedule(db.QueryRowContext(ctx, `SELECT `+appRestartScheduleColumns+` FROM app_restart_schedule WHERE app_name = ? AND action = ?`, app, normalizeScheduleAction(action)).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -54,11 +69,11 @@ func (db *DB) GetAppRestartSchedule(ctx context.Context, app string) (*AppRestar
 
 // SetAppRestartSchedule saves s and resets its run history and failure count.
 func (db *DB) SetAppRestartSchedule(ctx context.Context, s AppRestartSchedule) error {
-	_, err := db.ExecContext(ctx, `INSERT INTO app_restart_schedule (`+appRestartScheduleColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, '', '', '', 0)
-		ON CONFLICT(app_name) DO UPDATE SET schedule = excluded.schedule, timezone = excluded.timezone,
+	_, err := db.ExecContext(ctx, `INSERT INTO app_restart_schedule (`+appRestartScheduleColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', '', '', 0)
+		ON CONFLICT(app_name, action) DO UPDATE SET schedule = excluded.schedule, timezone = excluded.timezone,
 		incarnation = excluded.incarnation, set_by = excluded.set_by, set_at = excluded.set_at,
 		next_run_at = excluded.next_run_at, last_run_at = '', last_status = '', last_reason = '', failures = 0`,
-		s.AppName, s.Schedule, s.Timezone, s.Incarnation, s.SetBy, s.SetAt, s.NextRunAt)
+		s.AppName, normalizeScheduleAction(s.Action), s.Schedule, s.Timezone, s.Incarnation, s.SetBy, s.SetAt, s.NextRunAt)
 	if err != nil {
 		return fmt.Errorf("store: set app restart schedule: %w", err)
 	}
@@ -66,8 +81,8 @@ func (db *DB) SetAppRestartSchedule(ctx context.Context, s AppRestartSchedule) e
 }
 
 // ClearAppRestartSchedule removes the schedule and reports whether one existed.
-func (db *DB) ClearAppRestartSchedule(ctx context.Context, app string) (bool, error) {
-	res, err := db.ExecContext(ctx, `DELETE FROM app_restart_schedule WHERE app_name = ?`, app)
+func (db *DB) ClearAppRestartSchedule(ctx context.Context, app, action string) (bool, error) {
+	res, err := db.ExecContext(ctx, `DELETE FROM app_restart_schedule WHERE app_name = ? AND action = ?`, app, normalizeScheduleAction(action))
 	if err != nil {
 		return false, fmt.Errorf("store: clear app restart schedule: %w", err)
 	}
@@ -97,8 +112,8 @@ func (db *DB) ListDueAppRestartSchedules(ctx context.Context, now string, limit 
 // still holds prev's next_run_at and incarnation, so two sweeps never both fire it.
 func (db *DB) RecordAppRestartRun(ctx context.Context, prev AppRestartSchedule, ranAt, status, reason string, failures int, next string) (bool, error) {
 	res, err := db.ExecContext(ctx, `UPDATE app_restart_schedule SET last_run_at = ?, last_status = ?, last_reason = ?, failures = ?, next_run_at = ?
-		WHERE app_name = ? AND incarnation = ? AND next_run_at = ?`,
-		ranAt, status, reason, failures, next, prev.AppName, prev.Incarnation, prev.NextRunAt)
+		WHERE app_name = ? AND action = ? AND incarnation = ? AND next_run_at = ?`,
+		ranAt, status, reason, failures, next, prev.AppName, normalizeScheduleAction(prev.Action), prev.Incarnation, prev.NextRunAt)
 	if err != nil {
 		return false, fmt.Errorf("store: record app restart run: %w", err)
 	}
@@ -108,7 +123,7 @@ func (db *DB) RecordAppRestartRun(ctx context.Context, prev AppRestartSchedule, 
 
 // RemoveAppRestartScheduleRow deletes s only while it still names the same life of the app.
 func (db *DB) RemoveAppRestartScheduleRow(ctx context.Context, s AppRestartSchedule) error {
-	if _, err := db.ExecContext(ctx, `DELETE FROM app_restart_schedule WHERE app_name = ? AND incarnation = ?`, s.AppName, s.Incarnation); err != nil {
+	if _, err := db.ExecContext(ctx, `DELETE FROM app_restart_schedule WHERE app_name = ? AND action = ? AND incarnation = ?`, s.AppName, normalizeScheduleAction(s.Action), s.Incarnation); err != nil {
 		return fmt.Errorf("store: remove app restart schedule: %w", err)
 	}
 	return nil

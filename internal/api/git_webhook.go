@@ -16,6 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/azuredevops"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
@@ -654,6 +655,10 @@ func detectWebhookProviderAndEvent(header http.Header) (provider, eventType stri
 		webhook.HeaderBitbucketEventKey: header.Get(webhook.HeaderBitbucketEventKey),
 		webhook.HeaderGiteaEventType:    header.Get(webhook.HeaderGiteaEventType),
 	}
+	// Some Forgejo builds send only their own event header; treat it as the Gitea one so routing is identical.
+	if headerFields[webhook.HeaderGiteaEventType] == "" {
+		headerFields[webhook.HeaderGiteaEventType] = header.Get("X-Forgejo-Event-Type")
+	}
 	switch {
 	case headerFields[webhook.HeaderGitLabEvent] != "":
 		return "gitlab", headerFields[webhook.HeaderGitLabEvent], headerFields
@@ -862,6 +867,12 @@ func verifyGitPushWebhookAuth(secret string, body []byte, header http.Header) bo
 	}
 	if sig := header.Get(webhook.HeaderHubSignature256); sig != "" {
 		return webhook.VerifySignature([]byte(secret), body, sig)
+	}
+	// Forgejo and Gitea also send the same HMAC as bare hex in their own headers; accept it when the GitHub-style one is absent.
+	for _, name := range []string{"X-Forgejo-Signature", "X-Gitea-Signature"} {
+		if sig := header.Get(name); sig != "" {
+			return giteaapp.VerifySignature(secret, body, sig)
+		}
 	}
 	return webhook.VerifySignature([]byte(secret), body, header.Get(webhook.HeaderHubSignature))
 }

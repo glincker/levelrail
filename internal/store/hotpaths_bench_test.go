@@ -105,6 +105,18 @@ func BenchmarkHotPath(b *testing.B) {
 		_, err := db.ListAuditEntries(ctx, 50, nil, AuditEntryFilter{Path: "/api/v1/apps/app-0042/deploy"})
 		return err
 	})
+	run("audit_method", func() error {
+		_, err := db.ListAuditEntries(ctx, 50, nil, AuditEntryFilter{Method: "DELETE"})
+		return err
+	})
+	run("audit_client_kind", func() error {
+		_, err := db.ListAuditEntries(ctx, 50, nil, AuditEntryFilter{ClientKind: "cli"})
+		return err
+	})
+	run("audit_failed_before", func() error {
+		_, err := db.ListAuditEntries(ctx, 50, &before, AuditEntryFilter{FailedOnly: true, Actor: "bob"})
+		return err
+	})
 	run("apps_page", func() error {
 		_, _, err := db.ListDesiredServicesFiltered(ctx, AppListFilter{Limit: 50})
 		return err

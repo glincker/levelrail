@@ -3,6 +3,7 @@ package preview
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -189,6 +190,18 @@ func (s *SQLStore) queryRecords(ctx context.Context, where string, args ...any) 
 // ListPreviewRecords lists one app's records, newest first.
 func (s *SQLStore) ListPreviewRecords(ctx context.Context, app string) ([]Record, error) {
 	return s.queryRecords(ctx, `WHERE app_name = ?`, app)
+}
+
+// ListPreviewRecordsMany lists the records of several apps in one query, newest first.
+func (s *SQLStore) ListPreviewRecordsMany(ctx context.Context, apps []string) ([]Record, error) {
+	if len(apps) == 0 {
+		return nil, nil
+	}
+	raw, err := json.Marshal(apps)
+	if err != nil {
+		return nil, fmt.Errorf("store: encode preview apps: %w", err)
+	}
+	return s.queryRecords(ctx, `WHERE app_name IN (SELECT value FROM json_each(?))`, string(raw))
 }
 
 // ListAllPreviewRecords lists every record, newest first.

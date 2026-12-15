@@ -3,7 +3,7 @@ import { ApiError } from '../lib/apiError'
 import { appKeys } from './apps'
 import { secretKeys } from './secrets'
 
-export type StepUpAction = 'reveal' | 'export' | 'manage'
+export type StepUpAction = 'reveal' | 'export' | 'manage' | 'hub_critical'
 
 // Carries the server's machine-readable refusal code (step_up_required,
 // step_up_invalid, reveal_disabled, app_write_only and so on).
@@ -18,7 +18,7 @@ export class EnvApiError extends ApiError {
 }
 
 export function isStepUpRequired(error: unknown): boolean {
-  return error instanceof EnvApiError && error.code === 'step_up_required'
+  return error instanceof ApiError && error.code === 'step_up_required'
 }
 
 async function throwEnvError(res: Response, fallback: string): Promise<never> {

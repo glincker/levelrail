@@ -1,0 +1,27 @@
+{
+  "title": "Maintenance",
+  "description": "Fenêtres qui isolent ce nœud, coupent ses alertes et peuvent le vider au préalable.",
+  "maxDays_one": "Une fenêtre peut durer jusqu'à {{count}} jour.",
+  "maxDays_other": "Une fenêtre peut durer jusqu'à {{count}} jours.",
+  "loading": "Chargement des fenêtres de maintenance...",
+  "empty": "Aucune fenêtre de maintenance planifiée.",
+  "start": "Début",
+  "end": "Fin",
+  "reason": "Motif",
+  "phReason": "Mise à jour du noyau",
+  "weekly": "Hebdomadaire",
+  "drain": "Vider",
+  "add": "Planifier",
+  "adding": "Planification...",
+  "addTitle": "Planifier une maintenance",
+  "needAbility": "Seul un admin peut modifier les fenêtres de maintenance.",
+  "delete": "Supprimer",
+  "deleteTitle": "Supprimer cette fenêtre ?",
+  "deleteConsequence": "Le nœud est réactivé et ses alertes reprennent si la fenêtre est ouverte.",
+  "deleteLabel": "Supprimer la fenêtre de maintenance",
+  "badge": "Maintenance",
+  "state": {
+    "active": "Ouverte",
+    "pending": "À venir"
+  }
+}

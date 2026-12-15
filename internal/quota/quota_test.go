@@ -43,3 +43,20 @@ func TestMergeAndPercent(t *testing.T) {
 		t.Fatal("percent")
 	}
 }
+
+func TestHeadroom(t *testing.T) {
+	got := Headroom(Amounts{Apps: 5, MemoryBytes: 100}, Amounts{Apps: 2, MemoryBytes: 150})
+	want := map[string]Remaining{
+		ResourceApps:      {Resource: ResourceApps, Left: 3},
+		ResourceMemory:    {Resource: ResourceMemory, Left: 0},
+		ResourceDatabases: {Resource: ResourceDatabases, Unlimited: true},
+	}
+	for _, r := range got {
+		if w, ok := want[r.Resource]; ok && r != w {
+			t.Errorf("%s: got %+v want %+v", r.Resource, r, w)
+		}
+	}
+	if len(got) != len(Resources) {
+		t.Fatalf("got %d rows", len(got))
+	}
+}

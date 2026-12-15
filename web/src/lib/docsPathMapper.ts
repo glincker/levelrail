@@ -24,3 +24,12 @@ export function routePathToDocsSiteUrl(
 export function routePathWithHash(routePath: string, hash?: string): string {
   return hash ? `${routePath}#${hash}` : routePath
 }
+
+/** GitHub URL of a doc's markdown source, for viewing or editing. */
+export function docsSourceUrl(
+  repoUrl: string,
+  file: string,
+  mode: 'blob' | 'edit',
+): string {
+  return `${repoUrl.replace(/\/$/, '')}/${mode}/main/docs/${file}`
+}

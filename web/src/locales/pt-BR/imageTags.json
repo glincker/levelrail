@@ -1,0 +1,26 @@
+{
+  "title": "Tags de imagem protegidas",
+  "description": "Tags que combinam com estes padrões nunca são removidas por retenção, prune ou coleta de lixo.",
+  "loading": "Carregando tags protegidas...",
+  "empty": "Nenhuma tag protegida ainda.",
+  "scope": {
+    "label": "Escopo",
+    "global": "Em todo lugar",
+    "app": "Um app",
+    "repo": "Repositório",
+    "appName": "Nome do app",
+    "repoGlob": "Padrão de repositório"
+  },
+  "pattern": "Padrão de tag",
+  "phPattern": "release-*",
+  "phApp": "web",
+  "phRepo": "ghcr.io/acme/*",
+  "add": "Proteger",
+  "adding": "Protegendo...",
+  "addTitle": "Proteger um padrão de tag",
+  "remove": "Parar de proteger",
+  "removeTitle": "Parar de proteger {{pattern}}?",
+  "removeLabel": "Parar de proteger {{pattern}}",
+  "removeConsequence": "Imagens com uma tag correspondente podem ser removidas na próxima execução de retenção ou prune.",
+  "needAbility": "Você precisa de acesso de escrita para alterar as tags protegidas."
+}

@@ -100,6 +100,12 @@ import type ingressProtection from '../locales/en/ingressProtection.json'
 import type platformSettings from '../locales/en/platformSettings.json'
 import type databaseAccess from '../locales/en/databaseAccess.json'
 import type dbNav from '../locales/en/dbNav.json'
+import type dbExtensions from '../locales/en/dbExtensions.json'
+import type imageTags from '../locales/en/imageTags.json'
+import type costAnomalies from '../locales/en/costAnomalies.json'
+import type secretShare from '../locales/en/secretShare.json'
+import type nodeMaintenance from '../locales/en/nodeMaintenance.json'
+import type bucketWebhooks from '../locales/en/bucketWebhooks.json'
 import type dbIntegrations from '../locales/en/dbIntegrations.json'
 import type dbBranches from '../locales/en/dbBranches.json'
 import type dbBackupSetup from '../locales/en/dbBackupSetup.json'
@@ -132,6 +138,8 @@ import type previewDomain from '../locales/en/previewDomain.json'
 import type lanDomain from '../locales/en/lanDomain.json'
 import type accessSetup from '../locales/en/accessSetup.json'
 import type appEmail from '../locales/en/appEmail.json'
+import type domainAttach from '../locales/en/domainAttach.json'
+import type domainDetail from '../locales/en/domainDetail.json'
 import type backups from '../locales/en/backups.json'
 import type backupPins from '../locales/en/backupPins.json'
 import type restoreProof from '../locales/en/restoreProof.json'
@@ -147,6 +155,22 @@ import type sleepHistory from '../locales/en/sleepHistory.json'
 import type settingsKit from '../locales/en/settingsKit.json'
 import type sleepSchedules from '../locales/en/sleepSchedules.json'
 import type sleepBulk from '../locales/en/sleepBulk.json'
+import type appLinks from '../locales/en/appLinks.json'
+import type officeHours from '../locales/en/officeHours.json'
+import type fleetAudit from '../locales/en/fleetAudit.json'
+import type oncall from '../locales/en/oncall.json'
+import type appAliases from '../locales/en/appAliases.json'
+import type restoreVerification from '../locales/en/restoreVerification.json'
+import type credentialBrokers from '../locales/en/credentialBrokers.json'
+import type domainMove from '../locales/en/domainMove.json'
+import type ciChecks from '../locales/en/ciChecks.json'
+import type controlPlaneRunbook from '../locales/en/controlPlaneRunbook.json'
+import type pipelineCacheVolumes from '../locales/en/pipelineCacheVolumes.json'
+import type quotaHeadroom from '../locales/en/quotaHeadroom.json'
+import type riskyApprovals from '../locales/en/riskyApprovals.json'
+import type endpointsCatalog from '../locales/en/endpointsCatalog.json'
+import type imagePrepull from '../locales/en/imagePrepull.json'
+import type mirrorHealth from '../locales/en/mirrorHealth.json'
 import type forms from '../locales/en/forms.json'
 import type splitTesting from '../locales/en/splitTesting.json'
 import type scheduledDeploy from '../locales/en/scheduledDeploy.json'
@@ -171,6 +195,9 @@ import type janitor from '../locales/en/janitor.json'
 import type cleanup from '../locales/en/cleanup.json'
 import type addons from '../locales/en/addons.json'
 import type deployPolicies from '../locales/en/deployPolicies.json'
+import type cloudflareHub from '../locales/en/cloudflareHub.json'
+import type deployFreezes from '../locales/en/deployFreezes.json'
+import type webhookAttempts from '../locales/en/webhookAttempts.json'
 import type vacationFreeze from '../locales/en/vacationFreeze.json'
 import type compliance from '../locales/en/compliance.json'
 import type deploySafety from '../locales/en/deploySafety.json'
@@ -331,6 +358,12 @@ declare module 'i18next' {
       ingressProtection: typeof ingressProtection
       databaseAccess: typeof databaseAccess
       dbNav: typeof dbNav
+      dbExtensions: typeof dbExtensions
+      imageTags: typeof imageTags
+      costAnomalies: typeof costAnomalies
+      secretShare: typeof secretShare
+      nodeMaintenance: typeof nodeMaintenance
+      bucketWebhooks: typeof bucketWebhooks
       dbIntegrations: typeof dbIntegrations
       dbBranches: typeof dbBranches
       dbBackupSetup: typeof dbBackupSetup
@@ -361,6 +394,8 @@ declare module 'i18next' {
       lanDomain: typeof lanDomain
       accessSetup: typeof accessSetup
       appEmail: typeof appEmail
+      domainAttach: typeof domainAttach
+      domainDetail: typeof domainDetail
       backupPins: typeof backupPins
       restoreProof: typeof restoreProof
       snapshotBrowser: typeof snapshotBrowser
@@ -375,6 +410,22 @@ declare module 'i18next' {
       settingsKit: typeof settingsKit
       sleepSchedules: typeof sleepSchedules
       sleepBulk: typeof sleepBulk
+      appLinks: typeof appLinks
+      officeHours: typeof officeHours
+      fleetAudit: typeof fleetAudit
+      oncall: typeof oncall
+      appAliases: typeof appAliases
+      restoreVerification: typeof restoreVerification
+      credentialBrokers: typeof credentialBrokers
+      domainMove: typeof domainMove
+      ciChecks: typeof ciChecks
+      controlPlaneRunbook: typeof controlPlaneRunbook
+      pipelineCacheVolumes: typeof pipelineCacheVolumes
+      quotaHeadroom: typeof quotaHeadroom
+      riskyApprovals: typeof riskyApprovals
+      endpointsCatalog: typeof endpointsCatalog
+      imagePrepull: typeof imagePrepull
+      mirrorHealth: typeof mirrorHealth
       forms: typeof forms
       splitTesting: typeof splitTesting
       scheduledDeploy: typeof scheduledDeploy
@@ -476,6 +527,9 @@ declare module 'i18next' {
       nextSteps: typeof nextSteps
       tags: typeof tags
       deployPolicies: typeof deployPolicies
+      cloudflareHub: typeof cloudflareHub
+      deployFreezes: typeof deployFreezes
+      webhookAttempts: typeof webhookAttempts
       vacationFreeze: typeof vacationFreeze
       deployDetail: typeof deployDetail
       staticRoutes: typeof staticRoutes

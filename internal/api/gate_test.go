@@ -111,7 +111,7 @@ func cookieNamed(rec *httptest.ResponseRecorder, name string) *http.Cookie {
 }
 
 // signIn walks the whole handoff and returns the gate session cookie.
-func (f *authGateFixture) signIn(host, uri string) *http.Cookie {
+func (f *authGateFixture) signIn(host, uri string) *http.Cookie { //nolint:unparam // uri covers deep-link returns, current cases sign in at the root
 	f.t.Helper()
 	token, state := f.mintToken(host, uri)
 	sep := "?"

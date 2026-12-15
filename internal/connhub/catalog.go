@@ -1,5 +1,7 @@
 package connhub
 
+import "github.com/glincker/levelrail/internal/gitprovider/forgepreset"
+
 // Connect methods a catalogue entry can offer.
 const (
 	ConnectOneClick     = "one_click"
@@ -16,6 +18,8 @@ type CatalogEntry struct {
 	Name           string   `json:"name"`
 	ConnectMethods []string `json:"connect_methods"`
 	CreateEndpoint string   `json:"create_endpoint,omitempty"`
+	// FixedInstanceURL is set for hosted presets such as Codeberg: the UI hides the URL field and sends the entry id as the provider.
+	FixedInstanceURL string `json:"fixed_instance_url,omitempty"`
 }
 
 func entries(category, endpoint string, methods []string, pairs ...string) []CatalogEntry {
@@ -32,6 +36,10 @@ func Catalog() []CatalogEntry {
 	out = append(out, entries(KindGit, "/api/v1/github-app/register/start", []string{ConnectOneClick}, "github", "GitHub")...)
 	out = append(out, entries(KindGit, "/api/v1/git-connections", []string{ConnectGuidedOAuth},
 		"gitlab", "GitLab", "bitbucket", "Bitbucket Cloud", "gitea", "Gitea", "forgejo", "Forgejo")...)
+	for _, p := range forgepreset.All() {
+		out = append(out, CatalogEntry{ID: p.ID, Category: KindGit, Name: p.Name, ConnectMethods: []string{ConnectGuidedOAuth, ConnectToken},
+			CreateEndpoint: "/api/v1/git-connections", FixedInstanceURL: p.InstanceURL})
+	}
 	out = append(out, entries(KindGit, "/api/v1/git-connections", []string{ConnectToken},
 		"bitbucket_server", "Bitbucket Server", "azure_devops", "Azure DevOps")...)
 	out = append(out, entries(KindRegistry, "/api/v1/registry-credentials", []string{ConnectToken},

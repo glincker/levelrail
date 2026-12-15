@@ -6,6 +6,7 @@ const (
 	KeyLogExportMaxLines             = "logs.export_max_lines"
 	KeyLogMaxLiveSubscribers         = "logs.max_live_subscribers"
 	KeyStackHistoryLimit             = "stacks.history_limit"
+	KeyStackRevisionKeep             = "stacks.revision_keep"
 	KeyMaxTagsPerApp                 = "tags.max_per_app"
 	KeyMaxTagsPerResource            = "tags.max_per_resource"
 	KeyFixitMaxPerHour               = "fixit.max_per_hour"
@@ -15,12 +16,18 @@ const (
 	KeyGitAccessNamesMax             = "git.access_names_max"
 	KeyExternalProbeConcurrency      = "databases.external_probe_concurrency"
 	KeyStatusBucketCacheSeconds      = "api.status_bucket_cache_seconds"
+	KeyAPIListMaxLimit               = "api.list_max_limit"
 	KeyExpensiveMaxInflight          = "api.expensive_max_inflight"
 	KeyExpensiveQueue                = "api.expensive_queue"
 	KeyExpensiveWaitMS               = "api.expensive_wait_ms"
 )
 
 func init() {
+	registerLimit(Definition{
+		Key: KeyAPIListMaxLimit, Category: CategoryObservability, Default: "500", Apply: ApplyLive,
+		Title:       "List page ceiling",
+		Description: "Most rows one list request may return per page, however large a limit the caller asks for. Routes with a smaller cap of their own keep it. From 50 to 5000. The next request uses a changed value.",
+	}, 50, 5000)
 	registerLimit(Definition{
 		Key: KeyExpensiveMaxInflight, Category: CategoryObservability, Default: "16", Apply: ApplyLive,
 		Title:       "Heavy reads at once",
@@ -66,6 +73,11 @@ func init() {
 		Title:       "Stack revision history",
 		Description: "Most stack revisions listed per stack. From 1 to 1000. The next request uses a changed value.",
 	}, 1, 1000)
+	registerLimit(Definition{
+		Key: KeyStackRevisionKeep, Category: CategoryDeploys, Default: "20", Env: "APP_STACK_REVISION_KEEP", Apply: ApplyLive,
+		Title:       "Stack revisions kept",
+		Description: "Most finished stack revisions stored per stack for rollback; older failed or superseded ones are deleted after the next apply. The pinned revision and unfinished ones are never deleted. From 2 to 1000.",
+	}, 2, 1000)
 	registerLimit(Definition{
 		Key: KeyMaxTagsPerApp, Category: CategoryDeploys, Default: "20", Env: "APP_MAX_TAGS_PER_APP", Apply: ApplyLive,
 		Title:       "Tags per app",

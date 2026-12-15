@@ -1,0 +1,26 @@
+{
+  "title": "Etiquetas de imagen protegidas",
+  "description": "Las etiquetas que coinciden con estos patrones nunca se eliminan por retención, prune ni recolección de basura.",
+  "loading": "Cargando etiquetas protegidas...",
+  "empty": "Aún no hay etiquetas protegidas.",
+  "scope": {
+    "label": "Alcance",
+    "global": "En todas partes",
+    "app": "Una app",
+    "repo": "Repositorio",
+    "appName": "Nombre de la app",
+    "repoGlob": "Patrón de repositorio"
+  },
+  "pattern": "Patrón de etiqueta",
+  "phPattern": "release-*",
+  "phApp": "web",
+  "phRepo": "ghcr.io/acme/*",
+  "add": "Proteger",
+  "adding": "Protegiendo...",
+  "addTitle": "Proteger un patrón de etiqueta",
+  "remove": "Dejar de proteger",
+  "removeTitle": "¿Dejar de proteger {{pattern}}?",
+  "removeLabel": "Dejar de proteger {{pattern}}",
+  "removeConsequence": "Las imágenes con una etiqueta coincidente pueden eliminarse en la próxima ejecución de retención o prune.",
+  "needAbility": "Necesitas acceso de escritura para cambiar las etiquetas protegidas."
+}

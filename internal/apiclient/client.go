@@ -234,6 +234,9 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 	if rev := ifMatchFrom(ctx); rev != "" {
 		req.Header.Set("If-Match", `"`+rev+`"`)
 	}
+	if otp := stepUpOTPFrom(ctx); otp != "" {
+		req.Header.Set(StepUpOTPHeader, otp)
+	}
 	if c.token != "" {
 		req.Header.Set(headerAuthorization, bearerPrefix+c.token)
 	}
@@ -2339,6 +2342,15 @@ func (c *Client) SetSecretWithBuildTime(ctx context.Context, name, key, value st
 		return err
 	}
 	return c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/secrets/"+PathEscape(key), SetSecretRequest{Value: value, OverwriteLocked: overwriteLocked, BuildTime: &buildTime}, nil)
+}
+
+// SetSecretUndeclared stores a value without declaring the key as env, so only a credential broker reads it.
+func (c *Client) SetSecretUndeclared(ctx context.Context, name, key, value string, overwriteLocked bool) error {
+	if err := PrecheckEnv(map[string]string{key: value}, true); err != nil {
+		return err
+	}
+	declare := false
+	return c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/secrets/"+PathEscape(key), SetSecretRequest{Value: value, OverwriteLocked: overwriteLocked, DeclareEnv: &declare}, nil)
 }
 
 // SetSecretBuildTime calls POST /api/v1/apps/{name}/secrets/{key}/build-time:
@@ -5086,6 +5098,9 @@ type RuntimeSettingsListResource struct {
 type RuntimeSettingWrite struct {
 	Value            any  `json:"value"`
 	ConfirmWeakening bool `json:"confirm_weakening,omitempty"`
+	// ExpectUpdatedAt and ExpectValue make the write compare-and-set; a mismatch is a 409.
+	ExpectUpdatedAt string `json:"expect_updated_at,omitempty"`
+	ExpectValue     any    `json:"expect_value,omitempty"`
 }
 
 // GetRuntimeSettings calls GET /api/v1/settings/runtime.
@@ -5635,5 +5650,39 @@ func (c *Client) SetNodeWake(ctx context.Context, id, mac, broadcast string) (No
 func (c *Client) WakeNode(ctx context.Context, id string) (NodeWakeResource, error) {
 	var out NodeWakeResource
 	err := c.do(ctx, http.MethodPost, nodePath(id)+"/wake", nil, &out)
+	return out, err
+}
+
+// SetSecretExpiry calls PUT /api/v1/apps/{name}/secrets/{key}/expiry; an empty value clears it.
+func (c *Client) SetSecretExpiry(ctx context.Context, name, key, expiresAt string) error {
+	body := struct {
+		ExpiresAt string `json:"expires_at"`
+	}{expiresAt}
+	return c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/secrets/"+PathEscape(key)+"/expiry", body, nil)
+}
+
+// ExpiringSecretResource is one secret near its expiry date: names and dates only.
+type ExpiringSecretResource struct {
+	App       string `json:"app"`
+	Key       string `json:"key"`
+	ExpiresAt string `json:"expires_at"`
+	DaysLeft  int    `json:"days_left"`
+	Expired   bool   `json:"expired"`
+}
+
+// ExpiringSecretsResponse is the response of GET /api/v1/secrets/expiring.
+type ExpiringSecretsResponse struct {
+	WarnDays int                      `json:"warn_days"`
+	Items    []ExpiringSecretResource `json:"items"`
+}
+
+// ExpiringSecrets calls GET /api/v1/secrets/expiring; days 0 uses the server setting.
+func (c *Client) ExpiringSecrets(ctx context.Context, days int) (ExpiringSecretsResponse, error) {
+	path := "/api/v1/secrets/expiring"
+	if days > 0 {
+		path += "?days=" + strconv.Itoa(days)
+	}
+	var out ExpiringSecretsResponse
+	err := c.do(ctx, http.MethodGet, path, nil, &out)
 	return out, err
 }

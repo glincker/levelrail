@@ -55,6 +55,7 @@ const ALLOWLIST: Record<string, string> = {
   '/settings/import-platform': 'redirect',
   '/settings/janitor': 'redirect',
   '/settings/certificates': 'redirect',
+  '/settings/cloudflare': 'redirect',
   '/dev/ui': 'test',
   '/deploy': 'deeplink',
   '/action-confirm': 'deeplink',

@@ -148,3 +148,15 @@ func init() {
 		Description: "Keep counts set on single apps, as a JSON object of app name to count. Set them from each app's deploy settings or the images retention CLI rather than by hand.",
 	})
 }
+
+// KeyImagesMaxPullMB stops an image pull whose layers total more than this many megabytes.
+const KeyImagesMaxPullMB = "images.max_pull_mb"
+
+func init() {
+	Register(Definition{
+		Key: KeyImagesMaxPullMB, Category: CategoryDeploys, Kind: KindInt, Default: "0",
+		Env: "APP_IMAGES_MAX_PULL_MB", Apply: ApplyLive, CheckValue: intRangeCheck(0, 1048576),
+		Title:       "Largest image pull",
+		Description: "Stops a pull on the control plane node once its layers add up to more than this many megabytes, so a surprise multi gigabyte image does not fill the disk. 0 turns the limit off.",
+	})
+}

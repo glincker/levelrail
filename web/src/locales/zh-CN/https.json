@@ -95,6 +95,23 @@
     "ownDomainTitle": "或使用你自己的域名",
     "sslipReady": "免费主机名上的 HTTPS 已就绪。你可以继续，也可以同时设置你自己的域名。"
   },
+  "certBadge": {
+    "type": {
+      "universal": "通用",
+      "advanced": "高级",
+      "origin": "源站",
+      "edge": "边缘",
+      "custom": "自定义"
+    },
+    "status": {
+      "active": "有效",
+      "pending": "等待验证",
+      "expiresIn": "{{days}} 天后到期",
+      "expired": "已过期",
+      "revoked": "已吊销"
+    },
+    "validity": "剩余有效期 {{percent}}%"
+  },
   "certTable": {
     "internalBadge": "内部 CA",
     "internalHint": "由此服务器自己的短期 CA 签发并自动续期。在你启用 HTTPS 之前，浏览器会显示警告。",

@@ -1,0 +1,159 @@
+{
+  "loading": "Cargando dominio",
+  "loadFailed": "No se pudo cargar este dominio.",
+  "pendingChip": "Cargando datos de Cloudflare",
+  "notFound": {
+    "title": "No se encontró {{hostname}}",
+    "back": "Volver a dominios"
+  },
+  "source": {
+    "levelrail": "Levelrail"
+  },
+  "overall": {
+    "ok": "Saludable",
+    "warn": "Requiere atención",
+    "fail": "Problemas detectados",
+    "checking": "Comprobando"
+  },
+  "state": {
+    "ok": "OK",
+    "warn": "Advertencia",
+    "fail": "Con fallos",
+    "checking": "Comprobando"
+  },
+  "on": "Activado",
+  "off": "Desactivado",
+  "actions": {
+    "open": "Abrir sitio",
+    "attach": "Asociar app",
+    "sync": "Sincronizar",
+    "hub": "Gestionar en el hub de Cloudflare",
+    "more": "Más acciones",
+    "detach": "Desvincular"
+  },
+  "health": {
+    "title": "Comprobaciones de estado",
+    "dns": "DNS resuelve",
+    "https": "HTTPS",
+    "cert": "Certificado",
+    "reachable": "Accesible",
+    "tunnel": "Túnel",
+    "drift": "Deriva de DNS",
+    "proxy": "Proxy",
+    "days": "{{n}} días restantes",
+    "latency": "{{ms}} ms",
+    "checking": "Comprobando"
+  },
+  "fix": {
+    "cert_expired": "Renovar certificado",
+    "cert_expiring": "Renovar certificado",
+    "dns_drift": "Revisar deriva",
+    "dns_not_proxied": "Activar proxy",
+    "tunnel_unhealthy": "Abrir túneles",
+    "no_always_https": "Activar Always HTTPS",
+    "dns_not_resolving": "Corregir registros DNS",
+    "unreachable": "Abrir app"
+  },
+  "routing": {
+    "title": "Enrutamiento",
+    "app": "App",
+    "target": "Destino",
+    "proxied": "Proxy",
+    "none": "Sin asociar",
+    "detach": "Desasociar",
+    "editDns": "Editar en el editor DNS"
+  },
+  "dns": {
+    "title": "Registros DNS",
+    "empty": "Este dominio no tiene registros DNS.",
+    "type": "Tipo",
+    "name": "Nombre",
+    "content": "Contenido",
+    "flags": "Indicadores",
+    "proxied": "Proxy",
+    "drift": "Deriva",
+    "managedBy": "Gestionado por {{by}}",
+    "search": "Buscar nombre o contenido",
+    "filter": "Tipo de registro",
+    "all": "Todos",
+    "other": "Otros",
+    "noMatch": "Ningún registro coincide con el filtro.",
+    "ttl": "TTL",
+    "auto": "Auto",
+    "proxy": "Proxy",
+    "dnsOnly": "Solo DNS",
+    "records": "{{count}} registros",
+    "expand": "Mostrar registros de {{name}}",
+    "collapse": "Ocultar registros de {{name}}",
+    "copy": "Copiar {{value}}",
+    "copied": "Copiado",
+    "editRow": "Editar {{name}}",
+    "deleteRow": "Eliminar {{name}}",
+    "actions": "Acciones"
+  },
+  "cert": {
+    "title": "Certificado",
+    "issuer": "Emisor",
+    "kind": "Tipo",
+    "expires": "Caduca",
+    "autoRenew": "Renovación automática",
+    "validity": "Validez del certificado"
+  },
+  "security": {
+    "title": "Seguridad",
+    "change": "Cambiar en el hub de Cloudflare",
+    "ssl": "Modo SSL",
+    "alwaysHttps": "Always HTTPS",
+    "minTls": "TLS mínimo",
+    "hsts": "HSTS"
+  },
+  "traffic": {
+    "title": "Tráfico de la zona",
+    "requests": "Solicitudes (24 h)",
+    "cached": "En caché",
+    "errors": "Errores 5xx (24 h)",
+    "chart": "Solicitudes por hora de toda la zona"
+  },
+  "activity": {
+    "title": "Actividad reciente",
+    "all": "Toda la actividad",
+    "empty": "Sin actividad reciente para este dominio."
+  },
+  "connect": {
+    "title": "Conectar este dominio a Cloudflare",
+    "cta": "Abrir el hub de Cloudflare",
+    "step1": "Añade el sitio en Cloudflare y copia los dos servidores de nombres que muestra.",
+    "step2": "Configura esos servidores de nombres en tu registrador.",
+    "step3": "Conecta un token en el hub para que Levelrail sincronice la zona."
+  },
+  "tabs": {
+    "label": "Secciones del dominio",
+    "overview": "Resumen",
+    "dns": "Registros DNS",
+    "activity": "Actividad",
+    "settings": "Ajustes"
+  },
+  "attention": {
+    "title": "Requiere atención ({{count}})"
+  },
+  "tunnel": {
+    "title": "Túnel",
+    "name": "Nombre",
+    "status": "Estado",
+    "route": "Ruta",
+    "healthy": "Correcto",
+    "unhealthy": "Con fallos",
+    "open": "Abrir túneles"
+  },
+  "zone": {
+    "title": "Servidores de nombres y plan",
+    "status": "Estado de la zona",
+    "plan": "Plan",
+    "nameserver": "Servidor de nombres"
+  },
+  "settings": {
+    "title": "Vinculación",
+    "attachBody": "Vincule este dominio a una app para que Levelrail enrute el tráfico y emita su certificado.",
+    "detachBody": "Al desvincular se detiene el enrutamiento a la app. Los registros DNS se conservan."
+  }
+}

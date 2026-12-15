@@ -1,0 +1,21 @@
+{
+  "export": "Exporter en CSV",
+  "exporting": "Export...",
+  "move": "Déplacer le domaine",
+  "title": "Déplacer un domaine",
+  "description": "Vérifie d'abord ce qui change, puis confirme pour passer le domaine à une autre app.",
+  "domain": "Domaine",
+  "pickDomain": "Choisir un domaine",
+  "target": "Déplacer vers l'app",
+  "pickTarget": "Choisir une app",
+  "check": "Vérifier",
+  "checking": "Vérification...",
+  "needAbility": "Déplacer un domaine demande la capacité write:sensitive.",
+  "planFallback": "Le trafic de {{domain}} passe de {{from}} à {{to}}.",
+  "done": "{{domain}} pointe maintenant vers sa nouvelle app.",
+  "confirmTitle": "Déplacer {{domain}} vers {{to}} ?",
+  "confirmConsequence": "Le trafic de ce domaine n'atteint plus {{from}} tout de suite.",
+  "apply": "Appliquer le déplacement",
+  "confirmApply": "Confirmer le déplacement",
+  "close": "Fermer"
+}

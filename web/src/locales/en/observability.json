@@ -251,7 +251,11 @@
       "description": "Fires while outbound emails keep failing to send.",
       "action": "Check the email provider's settings and recent delivery errors, then send a test email."
     },
-    "ups_on_battery": {"label": "UPS on battery", "description": "Fires while the UPS reports that the server is running on battery.", "action": "Check the power supply. Ordered stop, when on, acts only once the battery runs low."},
+    "ups_on_battery": {
+      "label": "UPS on battery",
+      "description": "Fires while the UPS reports that the server is running on battery.",
+      "action": "Check the power supply. Ordered stop, when on, acts only once the battery runs low."
+    },
     "cleanup_failing": {
       "label": "Data cleanup failing",
       "description": "Fires while scheduled or manual data cleanup runs keep failing.",
@@ -301,6 +305,16 @@
       "label": "App volume needs attention",
       "description": "Fires when an app volume passes its size limit, is about to fill, grows too fast, stops reporting, or its backup is overdue.",
       "action": "Free space in the volume, raise its budget, or check its node and backup schedule."
+    },
+    "secret_expiring": {
+      "label": "Secret expiring",
+      "description": "Fires once per secret at each warning step as an app secret nears its expiry date.",
+      "action": "Rotate the secret with its provider, store the new value, then set a new expiry date."
+    },
+    "cost_anomaly": {
+      "label": "Cost anomaly",
+      "description": "Fires when an app, or the total, costs far more today than its usual daily cost.",
+      "action": "Open the costs page to see the top driver, then check recent deploys, scaling and traffic for that app."
     }
   },
   "budgetThreshold": {

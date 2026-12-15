@@ -12,6 +12,7 @@ import (
 type InboxItem struct {
 	AlertHistoryEntry
 	Read      bool     `json:"read"`
+	Runbook   string   `json:"runbook,omitempty"`
 	Repeats   int      `json:"repeats,omitempty"`
 	RepeatIDs []string `json:"repeat_ids,omitempty"`
 }

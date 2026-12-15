@@ -23,6 +23,9 @@ type BucketSweeper struct {
 	Logger   *slog.Logger
 	Tick     time.Duration
 	Now      func() time.Time
+	// Lifecycle and Limits enable the per-bucket rule list; nil keeps only the single lifecycle_days rule.
+	Lifecycle LifecycleStore
+	Limits    func(ctx context.Context) LifecycleLimits
 }
 
 // Run sweeps every Tick (default hourly) until ctx ends. Buckets with no rule cost one list query.
@@ -33,7 +36,8 @@ func (s *BucketSweeper) Run(ctx context.Context) {
 	}
 	loop := footprint.Track("storage bucket sweep", tick)
 	defer loop.Active()()
-	t := time.NewTicker(tick)
+	// A timer, not a ticker, so a changed interval setting applies after the next pass.
+	t := time.NewTimer(s.nextWait(ctx, tick))
 	defer t.Stop()
 	for {
 		select {
@@ -43,8 +47,18 @@ func (s *BucketSweeper) Run(ctx context.Context) {
 			start := time.Now()
 			s.SweepAll(ctx)
 			loop.Observe(start, nil)
+			t.Reset(s.nextWait(ctx, tick))
 		}
 	}
+}
+
+func (s *BucketSweeper) nextWait(ctx context.Context, fallback time.Duration) time.Duration {
+	if s.Limits != nil {
+		if lim := s.Limits(ctx); lim.Interval > 0 {
+			return lim.Interval
+		}
+	}
+	return fallback
 }
 
 // SweepAll runs the lifecycle rule of every bucket that has one.
@@ -58,11 +72,13 @@ func (s *BucketSweeper) SweepAll(ctx context.Context) {
 		if ctx.Err() != nil {
 			return
 		}
-		if b.LifecycleDays <= 0 {
-			continue
+		if b.LifecycleDays > 0 {
+			if _, err := s.Sweep(ctx, b); err != nil {
+				s.Logger.Warn("storage buckets: sweep failed", slog.String("bucket_id", b.ID), slog.String("error", err.Error()))
+			}
 		}
-		if _, err := s.Sweep(ctx, b); err != nil {
-			s.Logger.Warn("storage buckets: sweep failed", slog.String("bucket_id", b.ID), slog.String("error", err.Error()))
+		if _, err := s.SweepRules(ctx, b); err != nil {
+			s.Logger.Warn("storage buckets: rule sweep failed", slog.String("bucket_id", b.ID), slog.String("error", err.Error()))
 		}
 	}
 }

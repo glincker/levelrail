@@ -112,6 +112,7 @@ var deployCallExempt = map[string]string{
 	"deploy_approvers.go:Router.pinnedImage":                    "only resolves a digest, deploys nothing",
 	"security_advisories_refresh.go:Router.advisoryPinnedImage": "only resolves a digest, deploys nothing",
 	"docker_integration.go:Router.handleImageStatus":            "only resolves a digest, deploys nothing",
+	"alert_actions.go:Router.runAppRuleAction":                  "automatic alert rule recovery redeploys the current image; recovery paths stay ungated",
 	"deploys.go:Router.executeConfirmedDeploy":                  "the shared executor; every operator caller gates before it",
 }
 

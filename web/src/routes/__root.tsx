@@ -124,7 +124,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: ({ location }) => {
     if (
       getStoredUsername() === null &&
-      !PUBLIC_ROUTE_PATHS.includes(location.pathname)
+      !PUBLIC_ROUTE_PATHS.includes(location.pathname) &&
+      !isShareLinkPath(location.pathname)
     ) {
       // Keep the full target so a deep link such as /deploy?repo=... survives sign-in.
       // The hash (first-run #setup= token) rides along on its own, never inside ?redirect=.
@@ -179,6 +180,11 @@ function RootLayout() {
 
 const TOKEN_LINK_PATHS = ['/accept-invite', '/reset-password']
 
+// One-time share links carry the token in the path, so match by prefix.
+function isShareLinkPath(pathname: string) {
+  return pathname.startsWith('/s/')
+}
+
 // The sidebar shell only applies once a session exists: /login itself
 // renders full-bleed with no nav chrome (there is nothing to navigate to
 // yet, and the login screen's own centered-card layout, LoginForm.tsx,
@@ -228,7 +234,11 @@ function AppShell() {
   useResetMainScroll(pathname, hash)
 
   // Emailed token links keep the bare sign-in layout even with a live session.
-  if (!username || TOKEN_LINK_PATHS.includes(pathname)) {
+  if (
+    !username ||
+    TOKEN_LINK_PATHS.includes(pathname) ||
+    isShareLinkPath(pathname)
+  ) {
     return <Outlet />
   }
 

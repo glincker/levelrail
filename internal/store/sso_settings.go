@@ -17,6 +17,8 @@ type SSOGroupMapping struct {
 	Group    string
 	RoleID   string
 	Priority int
+	// TeamIDs are the teams a member of the group also joins. Empty keeps the mapping role only.
+	TeamIDs []string
 }
 
 // SSOSettings is the singleton single sign-on settings row (migration 0751).
@@ -27,7 +29,7 @@ type SSOSettings struct {
 
 // ListSSOGroupMappings returns mappings, highest priority first.
 func (db *DB) ListSSOGroupMappings(ctx context.Context) ([]SSOGroupMapping, error) {
-	rows, err := db.QueryContext(ctx, `SELECT group_name, role_id, priority FROM sso_group_role_mappings ORDER BY priority DESC, group_name`)
+	rows, err := db.QueryContext(ctx, `SELECT group_name, role_id, priority, team_ids FROM sso_group_role_mappings ORDER BY priority DESC, group_name`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list sso group mappings: %w", err)
 	}
@@ -35,8 +37,12 @@ func (db *DB) ListSSOGroupMappings(ctx context.Context) ([]SSOGroupMapping, erro
 	var out []SSOGroupMapping
 	for rows.Next() {
 		var m SSOGroupMapping
-		if err := rows.Scan(&m.Group, &m.RoleID, &m.Priority); err != nil {
+		var teams string
+		if err := rows.Scan(&m.Group, &m.RoleID, &m.Priority, &teams); err != nil {
 			return nil, fmt.Errorf("store: scan sso group mapping: %w", err)
+		}
+		if err := json.Unmarshal([]byte(teams), &m.TeamIDs); err != nil {
+			return nil, fmt.Errorf("store: decode sso group mapping teams: %w", err)
 		}
 		out = append(out, m)
 	}
@@ -51,6 +57,11 @@ func (db *DB) ListSSOGroupMappings(ctx context.Context) ([]SSOGroupMapping, erro
 func (db *DB) ReplaceSSOGroupMappings(ctx context.Context, mappings []SSOGroupMapping, now time.Time) error {
 	seen := map[string]bool{}
 	for _, m := range mappings {
+		for _, t := range m.TeamIDs {
+			if _, err := db.GetOrganization(ctx, t); err != nil {
+				return err
+			}
+		}
 		key := strings.ToLower(strings.TrimSpace(m.Group))
 		if seen[key] {
 			return ErrSSOGroupDuplicate
@@ -69,8 +80,12 @@ func (db *DB) ReplaceSSOGroupMappings(ctx context.Context, mappings []SSOGroupMa
 		return fmt.Errorf("store: replace sso group mappings: %w", err)
 	}
 	for _, m := range mappings {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO sso_group_role_mappings (group_name, role_id, priority, created_at) VALUES (?, ?, ?, ?)`,
-			strings.TrimSpace(m.Group), m.RoleID, m.Priority, formatTime(now)); err != nil {
+		teams, err := json.Marshal(append([]string{}, m.TeamIDs...))
+		if err != nil {
+			return fmt.Errorf("store: replace sso group mappings: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO sso_group_role_mappings (group_name, role_id, priority, team_ids, created_at) VALUES (?, ?, ?, ?, ?)`,
+			strings.TrimSpace(m.Group), m.RoleID, m.Priority, string(teams), formatTime(now)); err != nil {
 			return fmt.Errorf("store: replace sso group mappings: %w", err)
 		}
 	}

@@ -8,7 +8,7 @@ Levelrail can export a running app as declarative documents and commit them to y
 
 ## What is written
 
-The export is the same output as `levelrail export --app <name>`. Environment values are written as `${{ env.NAME }}` placeholders and secrets as references, so no value reaches the repository. Settings the documents cannot express are listed in the pull request description.
+The export is the same output as `levelrail-cli export --app <name>`. Environment values are written as `${{ env.NAME }}` placeholders and secrets as references, so no value reaches the repository. Settings the documents cannot express are listed in the pull request description.
 
 ## Compare first
 
@@ -26,8 +26,8 @@ When the exported text is identical to the file, nothing is committed and `chang
 ## CLI
 
 ```sh
-levelrail git export web --repo acme/infra --drift-only
-levelrail git export web --repo acme/infra --path apps/web.yaml --pr
+levelrail-cli git export web --repo acme/infra --drift-only
+levelrail-cli git export web --repo acme/infra --path apps/web.yaml --pr
 ```
 
 ## API

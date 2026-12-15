@@ -96,3 +96,18 @@ describe('ForwarderEditor', () => {
     )
   })
 })
+
+describe('ForwarderEditor header conditions', () => {
+  it('adds a header condition and flags a bad name', async () => {
+    const user = userEvent.setup()
+    let state: Forwarder[] = []
+    renderWithProviders(<Harness initial={[]} onState={(r) => (state = r)} />)
+    await user.click(screen.getByRole('button', { name: 'Add forwarder' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Add header condition' }),
+    )
+    await user.type(screen.getByLabelText('Header'), 'bad name')
+    expect(screen.getByText(/Header names use letters/)).toBeInTheDocument()
+    expect(state[0]?.match.headers?.[0]?.name).toBe('bad name')
+  })
+})

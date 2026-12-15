@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { PlugGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
-import { AttachIntegrationDialog } from './AttachIntegrationDialog'
 import { BrandLogoBadge } from './BrandLogoBadge'
 import { logoIdForIntegration } from '../lib/brandLogos'
 import { DisconnectConnectionDialog } from './ConnectionCard'
@@ -18,6 +18,12 @@ import type { AppIntegration } from '../types/appIntegrations'
 // bucket/log-drain/database attachment cards this same Integrations tab
 // already hosts: those attach an external *resource*, this attaches a
 // curated internal/integrations catalog entry as env-var injection only.
+const AttachIntegrationDialog = lazy(() =>
+  import('./AttachIntegrationDialog').then((m) => ({
+    default: m.AttachIntegrationDialog,
+  })),
+)
+
 export function AppIntegrationsCard({ appName }: { appName: string }) {
   const integrationsQuery = useAppIntegrations(appName)
   const detach = useDetachAppIntegration(appName)
@@ -50,10 +56,19 @@ export function AppIntegrationsCard({ appName }: { appName: string }) {
     <Card>
       <CardHeader className="flex-row flex-wrap items-center justify-between space-y-0">
         <CardTitle>Third-party tools</CardTitle>
-        <AttachIntegrationDialog
-          appName={appName}
-          attachedKeys={attached.map((a) => a.integration_key)}
-        />
+        <Suspense
+          fallback={
+            <Button type="button" size="sm" disabled>
+              <PlugGlassIcon className="size-5" aria-hidden="true" />
+              Attach integration
+            </Button>
+          }
+        >
+          <AttachIntegrationDialog
+            appName={appName}
+            attachedKeys={attached.map((a) => a.integration_key)}
+          />
+        </Suspense>
       </CardHeader>
       <CardContent>
         {integrationsQuery.isLoading ? (

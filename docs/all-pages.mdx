@@ -40,6 +40,28 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Deploy a Docker app to your own server](/tutorials/deploy-a-docker-app): Deploy a Docker image to your own Linux server with Levelrail, attach a custom domain, ship a second version, and roll back in one command. About 10 minutes.
 - [Server profiles](/profiles): Choose minimal, standard or suite to decide which optional parts of the control plane start, and switch later without losing data.
 
+### Products
+
+- [Levelrail products](/products): Levelrail is one install. Its features are grouped into 18 products, each with a short code, a plain name and a docs page.
+- [Levelrail AP1 Apps](/products/ap1): Levelrail AP1 Apps is the app platform: git push deploys, previews, pipelines and rollback. Push code. The app is live.
+- [Levelrail DB1 Databases](/products/db1): Levelrail DB1 Databases is the managed database service. Your data, backed up before you ask.
+- [Levelrail BR2 Backups](/products/br2): Levelrail BR2 Backups is backup, restore and restore drills for apps, volumes and databases. A backup counts once it has restored.
+- [Levelrail DG1 Domains](/products/dg1): Levelrail DG1 Domains is the domain gateway: domains, DNS, certificates and ingress. Every domain arrives with HTTPS on board.
+- [Levelrail PT1 Tunnels](/products/pt1): Levelrail PT1 Tunnels is private tunnels that publish apps without opening a port. Live on the internet with no open ports.
+- [Levelrail LB1 Balancer](/products/lb1): Levelrail LB1 Balancer is the HTTP load balancer (experimental). Traffic only rides the healthy tracks.
+- [Levelrail NC2 Nodes](/products/nc2): Levelrail NC2 Nodes is the node control center for every server in your fleet. Every server, one control room.
+- [Levelrail P2 Placement](/products/p2): Levelrail P2 Placement is the placement planner that decides which node runs each app. The right app on the right track.
+- [Levelrail SK1 Secrets](/products/sk1): Levelrail SK1 Secrets is the secret keeper: secrets, rotation and the credential broker. Apps use secrets they never see.
+- [Levelrail I2 Incidents](/products/i2): Levelrail I2 Incidents is alerts, monitors, logs, metrics and incidents in one place. Know what broke, and why.
+- [Levelrail CT1 Costs](/products/ct1): Levelrail CT1 Costs is the cost tracker for usage, spend caps and budgets. Know what every app costs to run.
+- [Levelrail IA2 Approvals](/products/ia2): Levelrail IA2 Approvals is identity, access and approvals. Who can do what, and who approved.
+- [Levelrail IR1 Images](/products/ir1): Levelrail IR1 Images is the image registry, offline bundles and updates. Every image you need, even offline.
+- [Levelrail AC1 Catalog](/products/ac1): Levelrail AC1 Catalog is the one-click app catalog and templates. Hundreds of apps, one click each.
+- [Levelrail SA1 Stacks](/products/sa1): Levelrail SA1 Stacks is spec and apply: your setup as code. Your whole setup in one file.
+- [Levelrail PN1 Networks](/products/pn1): Levelrail PN1 Networks is private networks between your servers and apps. Servers talk privately. Nobody else listens.
+- [Levelrail OB1 Buckets](/products/ob1): Levelrail OB1 Buckets is S3 compatible object storage and volumes. S3 storage on disks you own.
+- [Levelrail OC1 Console](/products/oc1): Levelrail OC1 Console is the dashboard, CLI, desktop app and AI assistant surfaces. Drive it from web, terminal or phone.
+
 ### Add to your setup
 
 - [Go live checklist](/go-live): One guided checklist from a running app to https on your own domain, with live status, one action per step, and a timeline of what happened.
@@ -124,6 +146,12 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 ### Deploying
 
 - [Deploying and managing apps](/deploying-apps): Create, deploy, roll back, configure, promote, and operate an app on Levelrail, from the dashboard, CLI, or API.
+- [Create an app on Levelrail](/deploying-apps-create)
+- [Deploy, watch and roll back apps](/deploying-apps-deploy-and-roll-back)
+- [Configure an app](/deploying-apps-configure)
+- [Promote and clone environments](/deploying-apps-promote-and-clone)
+- [Operate a running app](/deploying-apps-operate)
+- [App deploy API, CLI and troubleshooting](/deploying-apps-reference)
 - [Deploy from your computer](/deploy-from-cli): Deploy the current directory to your Levelrail server with one command, no git remote and no registry needed, then roll back or follow the logs.
 - [Drop deploy for static sites](/drop-deploy): Drag a folder or a .zip onto a static site and it goes live, with no git and no build.
 - [Compose apps](/compose-apps): Deploy a Docker Compose file as one app and manage it: per-service status and start order, rollback to an earlier file, teardown, and installable templates.
@@ -246,6 +274,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [External databases](/external-databases): Connect a database that already runs somewhere else, or adopt a running container, without moving or changing any data, and point apps at it.
 - [Connecting apps to databases](/connecting-apps-to-databases): Connect one app to several databases with connections, see reachability badges, and learn how connections differ from the older single database attachment.
 - [Backup targets, registry credentials and volumes](/backups-and-storage): Set up S3 compatible backup targets, registry credentials and scheduled database and volume backups with retention.
+- [Create and schedule backups](/backups): Take a first database or volume backup, set schedules, run incremental volume backups, and use the backups API and CLI.
+- [Backup targets, registry credentials and storage](/storage-and-volumes): Connect S3, R2, local, SFTP and NAS backup targets, test them, and manage registry credentials and the built-in registry.
+- [Restore, retention and backup health](/restore-and-retention): Restore volumes and databases, set retention, delete backups, alert on missing backups, and troubleshoot failed backups.
 - [Backup copies](/backup-copies): Copy every new backup to a second destination after it lands in the first, track how far behind the copy is, and get alerted when it falls behind.
 - [Backup target fields](/backup-target-fields): Every field of a backup target with its type, requirement, visibility rule and CLI flag.
 - [Log drain fields](/log-drain-fields): Every field of an app log drain with its type, requirement, visibility rule and CLI flag.
@@ -301,6 +332,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Host firewall](/host-firewall): Manage allow and deny rules for the control plane host's ufw firewall from the dashboard, CLI or API, with a lockout guard against blocking essential ports.
 - [Exposure audit](/exposure-audit): Find which published container ports are reachable from the internet, why ufw does not cover them, and how to restrict one with a reversible allow-list.
 - [Container changes](/container-changes): See which files changed inside a running app container since it started from its image, with executables, system files and credential files flagged.
+- [Image signing](/image-signing): Check cosign key pair signatures before a deploy, per project, with off, warn and enforce modes and a dry verify command.
 - [Security center](/security-center): The security center scores your instance from its real state, lists what to fix first, manages sessions and devices, and sets sign-in approval and token policy.
 - [Compliance evidence](/compliance-evidence): Run periodic access reviews and export a signed evidence pack of audit, access, backup, approval, security setting and certificate records for an auditor.
 - [Emergency access](/emergency-access): Get back into a control plane you cannot sign in to: reset the admin password, mint a root token from the host, or use a break-glass token made earlier.
@@ -484,6 +516,9 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Terminal UI](/cli-tui): Run Levelrail from the terminal with a live, keyboard-driven UI for apps, databases, deploys, nodes, domains, alerts and backups.
 - [Environment variables](/environment-variables): Reference for operator-facing APP_ environment variables not covered on feature pages, with defaults, units, and which component reads each one.
 - [Runtime settings](/runtime-settings): Every runtime setting with its type, default, range, environment seed variable and where to change it.
+- [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
+- [API authentication: tokens and abilities](/api-authentication): Create a scoped API token, send it as a bearer credential from curl or the CLI, choose its abilities, and set its expiry and revocation.
+- [API recipes: apps, deploys, domains, DNS and health](/api-recipes): Five working recipes for the Levelrail API (list apps, create and deploy an app, read domains, list DNS records, check health) with curl and CLI examples.
 - [REST API Reference](/api-reference): Complete HTTP API reference for the control plane, organized by resource group.
 - [API v2: uniform resource view](/api-v2): The v2 API gives apps, nodes and databases one object shape, a resource version and list and watch, mapped from the v1 data on each request.
 - [API explorer](/api-explorer): The in-dashboard API explorer under Settings, where signed-in operators browse every control plane route and try requests against their own instance.
@@ -508,6 +543,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Security overview](/security): How Levelrail handles secrets, sessions, TLS, and access control, and where to find the detailed page for each.
 - [Threat model](/threat-model): Trust boundaries, assets, attackers, the mitigations that exist today with file references, known gaps, and how to report a vulnerability.
 - [Verify a release](/verify-a-release): Check that a Levelrail binary or image came from this repository's release workflow: checksum, cosign signature, build provenance and SBOM, with exact commands.
+- [Offline install](/offline-install): Install or upgrade Levelrail on a server with no internet access from one verified bundle that holds the binaries, install.sh and the container images pinned by digest.
 - [Docker access and the API guard](/docker-access): Every Docker Engine API call Levelrail makes, why it needs it, and the guard that refuses everything else, including privileged containers and host mounts.
 - [Levelrail vs other platforms: Coolify, Dokploy, Vercel, Heroku, Kubernetes and more](/compared-with-other-approaches): Levelrail compared with Coolify, Dokploy, CapRover, Dokku, Kamal, Heroku, Railway, Vercel, Render, Kubernetes and DIY stacks, and where each one fits.
 - [vs Coolify, Dokploy, CapRover, Dokku, and Kamal](/comparison): Honest comparison of Levelrail with Coolify, Dokploy, CapRover, Dokku and Kamal: architecture, what each is good at, and what ships without a paywall.

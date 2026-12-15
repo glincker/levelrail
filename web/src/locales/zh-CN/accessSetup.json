@@ -116,5 +116,38 @@
     "confirm": "应用",
     "pending": "应用中...",
     "changed": "建议内容已变化。请检查新的值后再次应用。"
+  },
+  "cloudflareSource": {
+    "filterLabel": "来源",
+    "all": "全部",
+    "levelrail": "Levelrail",
+    "cloudflare": "Cloudflare",
+    "badge": "Cloudflare",
+    "badgeTip": "通过你的 Cloudflare 令牌管理",
+    "hubLink": "在 Cloudflare 中心管理",
+    "loading": "正在加载 Cloudflare 数据",
+    "nudge": "连接 Cloudflare 后可在此管理区域和记录。",
+    "connect": "连接 Cloudflare",
+    "dismiss": "关闭",
+    "reach": {
+      "zones_one": "{{count}} 个可用的 Cloudflare 区域",
+      "zones_other": "{{count}} 个可用的 Cloudflare 区域",
+      "openDns": "在中心打开 DNS",
+      "openTunnels": "在中心打开隧道",
+      "tunnelOk": "隧道正常",
+      "tunnelAttention": "隧道需要处理"
+    }
+  },
+  "strip": {
+    "label": "访问此服务器的途径",
+    "connectTunnel": "连接隧道",
+    "addDomain": "添加域名",
+    "pathLabel": "流量路径",
+    "path": {
+      "internet": "互联网",
+      "edge": "边缘",
+      "server": "服务器",
+      "app": "应用"
+    }
   }
 }

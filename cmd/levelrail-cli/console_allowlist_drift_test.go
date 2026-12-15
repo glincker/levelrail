@@ -20,7 +20,8 @@ var (
 // reviewedSafeFlags are risky-looking names on allowlisted commands that only
 // filter or format an API response; each one was checked by hand.
 var reviewedSafeFlags = map[string]string{
-	"from": "a start time for a logs, metrics or traces window",
+	"from":     "a start time for a logs, metrics or traces window",
+	"download": "fetches the log export as text; the file target is the already reviewed --file",
 }
 
 // TestConsoleAllowlistFlagsReviewed runs -h for every allowlisted console

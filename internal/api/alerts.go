@@ -9,8 +9,10 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -84,6 +86,8 @@ type ruleResource struct {
 
 	// Runbook is a URL or short note shown in the notification and the Inbox item.
 	Runbook string `json:"runbook,omitempty"`
+	// Action runs once when the rule starts firing: restart_app, redeploy_app or run_cleanup.
+	Action string `json:"action,omitempty"`
 
 	// Response-only: set when an active silence or maintenance window
 	// currently mutes this rule.
@@ -97,9 +101,6 @@ type ruleResource struct {
 	LastEvaluatedAt *time.Time `json:"last_evaluated_at,omitempty"`
 	LastValue       *float64   `json:"last_value,omitempty"`
 }
-
-// maxRunbookLen bounds the runbook text so a note cannot bloat every notification.
-const maxRunbookLen = 1000
 
 func toRuleResource(r alerting.Rule) ruleResource {
 	out := ruleResource{
@@ -128,6 +129,7 @@ func toRuleResource(r alerting.Rule) ruleResource {
 		FlapThreshold:         r.FlapThreshold,
 		EscalateChannelID:     r.EscalateChannelID,
 		Runbook:               r.Runbook,
+		Action:                r.Action,
 		Firing:                r.Firing,
 		PendingSince:          r.PendingSince,
 		FiringSince:           r.FiringSince,
@@ -159,7 +161,7 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 
 	kind := alerting.Kind(a.Kind)
 	switch kind {
-	case alerting.KindThreshold, alerting.KindBudgetThreshold, alerting.KindCrashloop, alerting.KindOOMKilled, alerting.KindCertExpiry, alerting.KindPatchStatus, alerting.KindScheduledTaskFailure, alerting.KindJobFailing, alerting.KindScheduledTaskMissed, alerting.KindScheduledTaskRunningLong, alerting.KindNodeDiskSpace, alerting.KindNodeHostGuardrail, alerting.KindNodeResourceUsage, alerting.KindNodeCPU, alerting.KindNodeMemory, alerting.KindCPUPressure, alerting.KindDockerLogHazard, alerting.KindDomainHealth, alerting.KindBackupMissing, alerting.KindDatabaseConnections, alerting.KindDatabaseDisk, alerting.KindDatabaseBackupFailing, alerting.KindDatabaseDown, alerting.KindDatabaseBackupStale, alerting.KindPoolerSaturated, alerting.KindNodeOffline, alerting.KindNodeCertExpiring, alerting.KindControlPlaneBackupStale, alerting.KindLogArchiveStale, alerting.KindExportBehind, alerting.KindBackupCopyBehind, alerting.KindBackupSizeAnomaly, alerting.KindBackupUnprotected, alerting.KindDeployDurationRegression, alerting.KindRegistryRefreshFailing, alerting.KindDNSCredentialFailing, alerting.KindRestoreDrillFailed, alerting.KindReconcilerLagging, alerting.KindAuditChainBroken, alerting.KindSecretRefFailing, alerting.KindCertWriteFailing, alerting.KindDatabaseCrashLoop, alerting.KindDatabaseDiskGrowth, alerting.KindDatabaseConnectionsSaturated, alerting.KindDatabaseBackupMissing, alerting.KindDatabaseCacheHitLow, alerting.KindDatabaseLongQueries, alerting.KindSLOBurn, alerting.KindVersionSkew, alerting.KindEmailDeliveryFailing, alerting.KindCleanupFailing, alerting.KindUPSOnBattery, alerting.KindQueryWatch, alerting.KindBackupFailed, alerting.KindDeployFailed, alerting.KindMonitorDown, alerting.KindMonitorUnknown, alerting.KindAppUnhealthy, alerting.KindAdvisoryMatch, alerting.KindVulnNewCritical, alerting.KindVolumeUsage,
+	case alerting.KindThreshold, alerting.KindBudgetThreshold, alerting.KindCrashloop, alerting.KindOOMKilled, alerting.KindCertExpiry, alerting.KindPatchStatus, alerting.KindScheduledTaskFailure, alerting.KindJobFailing, alerting.KindScheduledTaskMissed, alerting.KindScheduledTaskRunningLong, alerting.KindNodeDiskSpace, alerting.KindNodeHostGuardrail, alerting.KindNodeResourceUsage, alerting.KindNodeCPU, alerting.KindNodeMemory, alerting.KindCPUPressure, alerting.KindDockerLogHazard, alerting.KindDomainHealth, alerting.KindBackupMissing, alerting.KindDatabaseConnections, alerting.KindDatabaseDisk, alerting.KindDatabaseBackupFailing, alerting.KindDatabaseDown, alerting.KindDatabaseBackupStale, alerting.KindPoolerSaturated, alerting.KindNodeOffline, alerting.KindNodeCertExpiring, alerting.KindControlPlaneBackupStale, alerting.KindLogArchiveStale, alerting.KindExportBehind, alerting.KindBackupCopyBehind, alerting.KindBackupSizeAnomaly, alerting.KindCostAnomaly, alerting.KindBackupUnprotected, alerting.KindDeployDurationRegression, alerting.KindRegistryRefreshFailing, alerting.KindDNSCredentialFailing, alerting.KindRestoreDrillFailed, alerting.KindReconcilerLagging, alerting.KindAuditChainBroken, alerting.KindSecretRefFailing, alerting.KindSecretExpiring, alerting.KindCertWriteFailing, alerting.KindDatabaseCrashLoop, alerting.KindDatabaseDiskGrowth, alerting.KindDatabaseConnectionsSaturated, alerting.KindDatabaseBackupMissing, alerting.KindDatabaseCacheHitLow, alerting.KindDatabaseLongQueries, alerting.KindSLOBurn, alerting.KindVersionSkew, alerting.KindEmailDeliveryFailing, alerting.KindCleanupFailing, alerting.KindUPSOnBattery, alerting.KindQueryWatch, alerting.KindBackupFailed, alerting.KindDeployFailed, alerting.KindMonitorDown, alerting.KindMonitorUnknown, alerting.KindAppUnhealthy, alerting.KindAdvisoryMatch, alerting.KindVulnNewCritical, alerting.KindVolumeUsage,
 		alerting.KindLogPattern, alerting.KindLogLevelRate,
 		alerting.KindCertExpiring, alerting.KindCertRenewalStalled, alerting.KindDomainNotResolving,
 		alerting.KindDomainTrafficDrop, alerting.KindParkedDomainCertExpiry, alerting.KindDomainRegistrationExpiry:
@@ -195,12 +197,15 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 	}
 
 	runbook := strings.TrimSpace(a.Runbook)
-	if len(runbook) > maxRunbookLen {
-		return alerting.Rule{}, fmt.Errorf("runbook must be at most %d characters", maxRunbookLen)
+
+	action := strings.TrimSpace(a.Action)
+	if !alerting.ValidAction(action) {
+		return alerting.Rule{}, errors.New("action must be restart_app, redeploy_app or run_cleanup")
 	}
 
 	r := alerting.Rule{
 		Runbook:               runbook,
+		Action:                action,
 		Severity:              a.Severity,
 		Labels:                a.Labels,
 		ConsecutiveFailures:   a.ConsecutiveFailures,
@@ -353,6 +358,10 @@ func parseOptionalDuration(raw string) (time.Duration, error) {
 // validateAlertRuleReferences checks that scheduled_task_id belongs to appName and channel_id names a saved channel.
 // It writes the error response and returns false on failure.
 func (rt *Router) validateAlertRuleReferences(w http.ResponseWriter, r *http.Request, appName, op string, rule alerting.Rule) bool {
+	if limit := rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyAlertRunbookMaxChars); utf8.RuneCountInString(rule.Runbook) > limit {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("runbook must be at most %d characters", limit))
+		return false
+	}
 	if rule.ScheduledTaskID != "" {
 		task, err := rt.scheduledTasks.GetScheduledTask(r.Context(), rule.ScheduledTaskID)
 		if errors.Is(err, store.ErrScheduledTaskNotFound) || (err == nil && task.ServiceName != appName) {
@@ -474,6 +483,9 @@ func (rt *Router) handleCreateAlertRule(w http.ResponseWriter, r *http.Request) 
 	if !rt.validateAlertRuleReferences(w, r, name, "create alert rule", rule) {
 		return
 	}
+	if !rt.authorizeRuleAction(w, r, name, rule, "") {
+		return
+	}
 
 	if err := rt.alertRules.SaveRule(r.Context(), rule); err != nil {
 		rt.internalError(w, "api: create alert rule failed", err, slog.String("name", name), slog.String("rule_id", id))
@@ -556,6 +568,9 @@ func (rt *Router) handleUpdateAlertRule(w http.ResponseWriter, r *http.Request) 
 	}
 
 	if !rt.validateAlertRuleReferences(w, r, name, "update alert rule", rule) {
+		return
+	}
+	if !rt.authorizeRuleAction(w, r, name, rule, existing.Action) {
 		return
 	}
 

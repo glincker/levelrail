@@ -366,3 +366,68 @@ func (db *DB) BumpDatabaseFence(ctx context.Context, name string, proof FencePro
 	}
 	return epoch, nil
 }
+
+// ErrDatabaseFenceMoved means the epoch is not the one the caller expected.
+var ErrDatabaseFenceMoved = errors.New("store: the writer fence moved since the caller read it")
+
+// FenceDatabaseWriter moves the epoch past expected while no copy carries the new one, so no node is the writer.
+// Anything started from the old epoch is refused from here on.
+func (db *DB) FenceDatabaseWriter(ctx context.Context, name string, expected uint64) (uint64, error) {
+	defer db.LockDatabaseFence(name)()
+	var epoch uint64
+	err := db.QueryRowContext(ctx, `
+		UPDATE database_fences SET epoch = epoch + 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE database_name = ? AND epoch = ? RETURNING epoch
+	`, name, expected).Scan(&epoch)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, ErrDatabaseFenceMoved
+	}
+	if err != nil {
+		return 0, fmt.Errorf("store: fence writer of database %q: %w", name, err)
+	}
+	return epoch, nil
+}
+
+// PromoteDatabaseCopy makes the replica on newPrimaryNode the writer at epoch, demotes the old writer row and moves the database to that node.
+// It refuses when the epoch moved again, so a stale promotion never names a writer.
+func (db *DB) PromoteDatabaseCopy(ctx context.Context, name, newPrimaryNode string, epoch uint64) error {
+	defer db.LockDatabaseFence(name)()
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: promote copy of database %q: begin: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	var current uint64
+	if err := tx.QueryRowContext(ctx, `SELECT epoch FROM database_fences WHERE database_name = ?`, name).Scan(&current); err != nil {
+		return fmt.Errorf("store: promote copy of database %q: read fence: %w", name, err)
+	}
+	if current != epoch {
+		return ErrDatabaseFenceMoved
+	}
+	var role string
+	if err := tx.QueryRowContext(ctx, `SELECT role FROM database_copies WHERE database_name = ? AND node_id = ?`, name, newPrimaryNode).Scan(&role); errors.Is(err, sql.ErrNoRows) {
+		return ErrDatabaseCopyNotFound
+	} else if err != nil {
+		return fmt.Errorf("store: promote copy of database %q: read copy: %w", name, err)
+	}
+	if role != DatabaseCopyReplica {
+		return fmt.Errorf("store: promote copy of database %q: the copy is not a replica", name)
+	}
+	// The old writer needs a reseed before it can follow the new one; its data stays.
+	if _, err := tx.ExecContext(ctx, `UPDATE database_copies SET role = 'replica', state = ?, message = ?
+		WHERE database_name = ? AND role = 'primary'`, DatabaseCopyNeedsReseed, "the old writer was fenced by a promotion and must be reseeded", name); err != nil {
+		return fmt.Errorf("store: promote copy of database %q: demote: %w", name, err)
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE database_copies SET role = 'primary', state = 'ready', message = '', fence_epoch = ?
+		WHERE database_name = ? AND node_id = ?`, epoch, name, newPrimaryNode); err != nil {
+		return fmt.Errorf("store: promote copy of database %q: promote: %w", name, err)
+	}
+	// The managed writer follows the data, which the caller copied to this node before calling.
+	if _, err := tx.ExecContext(ctx, `UPDATE desired_databases SET node_id = ? WHERE name = ?`, newPrimaryNode, name); err != nil {
+		return fmt.Errorf("store: promote copy of database %q: move writer node: %w", name, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: promote copy of database %q: commit: %w", name, err)
+	}
+	return nil
+}

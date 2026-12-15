@@ -102,7 +102,7 @@ func parseAppListFilter(r *http.Request) store.AppListFilter {
 		}
 	}
 	if n, err := strconv.Atoi(q.Get("limit")); err == nil && n > 0 {
-		f.Limit = min(n, appListMaxLimit)
+		f.Limit = min(n, ctxListMaxLimit(r.Context()))
 	}
 	if n, err := strconv.Atoi(q.Get("offset")); err == nil && n > 0 {
 		f.Offset = n

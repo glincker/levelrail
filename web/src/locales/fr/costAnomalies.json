@@ -1,0 +1,13 @@
+{
+  "title": "Anomalies de coût",
+  "rule": "Signalé quand une journée coûte au moins {{multiplier}} fois l'habituel et plus de {{amount}}. L'habituel est la médiane des {{days}} jours précédents.",
+  "chart": "Coût journalier anormal comparé au coût habituel",
+  "error": "Impossible de charger les anomalies de coût : {{message}}",
+  "total": "Toutes les applications",
+  "app": "Application",
+  "day": "Jour",
+  "amount": "Coût",
+  "baseline": "Habituel",
+  "driver": "Principal facteur",
+  "self": "Elle-même"
+}

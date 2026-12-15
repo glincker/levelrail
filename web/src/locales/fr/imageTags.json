@@ -1,0 +1,26 @@
+{
+  "title": "Tags d'image protégés",
+  "description": "Les tags correspondant à ces motifs ne sont jamais supprimés par la rétention, le prune ou le ramasse-miettes.",
+  "loading": "Chargement des tags protégés...",
+  "empty": "Aucun tag protégé pour l'instant.",
+  "scope": {
+    "label": "Portée",
+    "global": "Partout",
+    "app": "Une application",
+    "repo": "Dépôt",
+    "appName": "Nom de l'application",
+    "repoGlob": "Motif de dépôt"
+  },
+  "pattern": "Motif de tag",
+  "phPattern": "release-*",
+  "phApp": "web",
+  "phRepo": "ghcr.io/acme/*",
+  "add": "Protéger",
+  "adding": "Protection...",
+  "addTitle": "Protéger un motif de tag",
+  "remove": "Ne plus protéger",
+  "removeTitle": "Ne plus protéger {{pattern}} ?",
+  "removeLabel": "Ne plus protéger {{pattern}}",
+  "removeConsequence": "Les images avec un tag correspondant peuvent être supprimées à la prochaine exécution de rétention ou de prune.",
+  "needAbility": "Il faut un accès en écriture pour modifier les tags protégés."
+}

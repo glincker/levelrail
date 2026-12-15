@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LazyCloudflareBadge } from './cloudflareSource/lazy'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
@@ -16,6 +17,9 @@ import {
 } from '../lib/certStatus'
 import type { CertificateStatus } from '../queries/certificates'
 import type { CertificateCenterRow } from '../lib/certificateCenter'
+import { BrandBadge } from './brand/BrandBadge'
+import { ValidityBar } from './brand/CertBadges'
+import { certLifecycle } from './brand/certLifecycle'
 import { DomainTLSCertControl } from './DomainTLSCertControl'
 import { RenewCertificateButton } from './RenewCertificateButton'
 import { formatDateTime } from '@/lib/formatDate'
@@ -65,6 +69,9 @@ function CertificateRow({ row }: { row: CertificateCenterRow }) {
     ? isProxyManagedCert(cert)
     : row.tlsOwner === 'proxy'
   const renewalBadge = cert ? certRenewalBadge(cert) : null
+  // Only a kind the server reports maps to a brand, never a guessed issuer.
+  const issuerSlug =
+    cert?.kind === 'letsencrypt' || cert?.kind === 'internal' ? cert.kind : null
   const canOwn = Boolean(appName) && !proxyManaged
 
   let chip = (
@@ -107,13 +114,31 @@ function CertificateRow({ row }: { row: CertificateCenterRow }) {
               {domain}
             </Link>
           ) : (
-            <span className={nameClass}>{domain}</span>
+            <Link
+              to="/domains/$domain"
+              params={{ domain }}
+              search={{ app: '' }}
+              className={`${nameClass} hover:underline`}
+            >
+              {domain}
+            </Link>
           )}
+          {row.origin ? (
+            <LazyCloudflareBadge row={row.origin} withHubLink />
+          ) : null}
           {appName ? null : (
             <Badge variant="muted">{ts('certificatesPage.table.noApp')}</Badge>
           )}
         </div>
+        {issuerSlug ? <BrandBadge slug={issuerSlug} size="xs" /> : null}
         {chip}
+        {cert && !internal ? (
+          <ValidityBar
+            notBefore={cert.not_before}
+            notAfter={cert.not_after}
+            state={certLifecycle(cert.status, cert.not_after, 0).state}
+          />
+        ) : null}
         {cert ? <OcspBadge cert={cert} /> : null}
         <span
           className="w-28 text-xs text-muted-foreground"

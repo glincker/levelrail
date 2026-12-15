@@ -271,7 +271,7 @@ func (rt *Router) handleListTokens(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	query, ok := parseTokenListQuery(r.URL.Query())
+	query, ok := parseTokenListQuery(r.URL.Query(), ctxListMaxLimit(r.Context()))
 	if !ok {
 		writeError(w, http.StatusBadRequest, "invalid token list parameters")
 		return

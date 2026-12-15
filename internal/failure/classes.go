@@ -35,6 +35,7 @@ const (
 	CodeGitHostUnreachable  = "git_host_unreachable"
 	CodeSourceNotCached     = "source_not_cached"
 	CodeBuiltImageMissing   = "built_image_missing"
+	CodeImageSignatureBad   = "image_signature_invalid"
 	CodeUnknown             = "unknown"
 
 	docsPagePath = "/deploy-failures"
@@ -65,6 +66,13 @@ var classes = []class{
 		cause:    "The app's env contract is not met, so the deploy stopped before any container changed and the previous release keeps serving.",
 		fix:      "Open the env editor and set or correct the listed keys, then redeploy. The CLI can list them with apps env contract check.",
 		patterns: []string{"env contract not met"},
+	},
+	// Ahead of the registry and image classes: the message names a digest and a key, not a pull problem.
+	{
+		code:     CodeImageSignatureBad,
+		cause:    "The project enforces image signatures and this image has no valid signature from a trusted key, so the deploy stopped before any container changed.",
+		fix:      "Run levelrail-cli apps projects image-signing verify to see the reason, then sign the image with a trusted key or add the signing public key to the project policy. See docs/image-signing.md.",
+		patterns: []string{"image_signature_invalid"},
 	},
 	// Before the registry classes: a removed local build is not a pull or credential problem.
 	{

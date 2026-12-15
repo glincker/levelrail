@@ -525,6 +525,11 @@ func toNetworkingConfig(n *NetworkAttachment) *dockernetwork.NetworkingConfig {
 	if n.Alias != "" {
 		endpoint.Aliases = []string{n.Alias}
 	}
+	for _, a := range n.Aliases {
+		if a != "" && a != n.Alias {
+			endpoint.Aliases = append(endpoint.Aliases, a)
+		}
+	}
 	return &dockernetwork.NetworkingConfig{
 		EndpointsConfig: map[string]*dockernetwork.EndpointSettings{
 			n.Name: endpoint,
@@ -1387,6 +1392,11 @@ func (c *Client) pullImage(ctx context.Context, ref string, auth *RegistryAuth, 
 		}
 		pullOpts.RegistryAuth = encoded
 	}
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+	if capped := capPullEvents(onPull, cancel); capped != nil {
+		onPull = capped
+	}
 	rc, err := c.cli.ImagePull(ctx, ref, pullOpts)
 	if err != nil {
 		return fmt.Errorf("docker: pull image %q: %w%s", ref, err, pullAuthHint(ref, auth, err))
@@ -1401,6 +1411,9 @@ func (c *Client) pullImage(ctx context.Context, ref string, auth *RegistryAuth, 
 		return nil
 	}
 	if err := NewPullTracker(ref, PullConfigFromEnv(os.LookupEnv), onPull).Consume(rc); err != nil {
+		if errors.Is(context.Cause(ctx), ErrPullTooLarge) {
+			return fmt.Errorf("docker: pull image %q stopped: %w (raise images.max_pull_mb to allow it)", ref, ErrPullTooLarge)
+		}
 		return fmt.Errorf("docker: pull image %q: %w%s", ref, err, pullAuthHint(ref, auth, err))
 	}
 	return nil

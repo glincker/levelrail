@@ -258,7 +258,11 @@ func (c *Client) GetBuildQueue(ctx context.Context) (BuildQueue, error) {
 // SetBuildQueue calls POST /api/v1/builds/queue/{pause|resume|drain}.
 func (c *Client) SetBuildQueue(ctx context.Context, action, reason string) (BuildQueue, error) {
 	var out BuildQueue
-	err := c.do(ctx, http.MethodPost, "/api/v1/builds/queue/"+url.PathEscape(action), map[string]string{"reason": reason}, &out)
+	path, err := actionPath("queue", action)
+	if err != nil {
+		return out, err
+	}
+	err = c.do(ctx, http.MethodPost, path, map[string]string{"reason": reason}, &out)
 	return out, err
 }
 

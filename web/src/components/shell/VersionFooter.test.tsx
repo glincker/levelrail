@@ -65,8 +65,18 @@ describe('VersionFooterView', () => {
     })
     expect(screen.getByTestId('version-update').textContent).toContain('v0.9.1')
     expect(screen.getByTestId('health-dot').getAttribute('data-status')).toBe(
-      'healthy',
+      'update',
     )
+  })
+
+  it('hides the dot when healthy and up to date', () => {
+    show({
+      current: '0.9.1',
+      latest: '0.9.1',
+      updateAvailable: false,
+      status: 'healthy',
+    })
+    expect(screen.queryByTestId('health-dot')).toBeNull()
   })
 
   it('still says an update is available when the latest version is unknown', () => {

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -10,8 +11,12 @@ import {
 import { setTeamScope, useTeamScope } from '../../lib/teamScope'
 import { projectListQueryOptions } from '../../queries/projects'
 import { teamListQueryOptions } from '../../queries/teams'
-import { OrgSwitcher } from './OrgSwitcher'
 import { TeamRoleBadge } from './TeamRoleBadge'
+
+// Only shown with two or more teams, so the popover code loads on demand.
+const OrgSwitcher = lazy(() =>
+  import('./OrgSwitcher').then((m) => ({ default: m.OrgSwitcher })),
+)
 
 const ALL = '__all__'
 
@@ -37,13 +42,15 @@ export function TeamSwitcher() {
 
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <OrgSwitcher
-        teams={teams}
-        value={scope.team}
-        onChange={(next) => {
-          apply(next, '')
-        }}
-      />
+      <Suspense fallback={null}>
+        <OrgSwitcher
+          teams={teams}
+          value={scope.team}
+          onChange={(next) => {
+            apply(next, '')
+          }}
+        />
+      </Suspense>
       {teamProjects.length > 0 && (
         <Select
           value={scope.project === '' ? ALL : scope.project}
