@@ -128,6 +128,20 @@ levelrail-cli import apps --session SESSION_ID --rollback
 ## FAQ
 **No SSH login to give?** Import one app's variables from a dump, see [env dump](/migration-reference-docker#dokku-env-dump).
 
+**Want domains, port, storage and scale from a dump?** Paste the combined output of these commands (no host contact). Several apps work in one paste:
+```bash
+dokku apps:list
+dokku config:export APP
+dokku domains:report APP
+dokku ports:report APP
+dokku storage:report APP
+dokku ps:report APP
+dokku builder:report APP
+dokku git:report APP
+dokku postgres:links DB   # or redis:links DB, optional
+```
+Echo each command line with a leading `$ ` so the output is matched to its app. Anything that cannot move, such as Let's Encrypt certificates or nginx settings, shows up as a note with a manual step.
+
 **Where did my Dokku commands go?** See the [command map](/migration-reference-docker#dokku-command-map).
 
 **The SSH test fails** See [failures and fixes](/migrate-over-ssh#failures-and-their-fixes).

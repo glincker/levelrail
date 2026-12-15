@@ -72,7 +72,10 @@ type DokkuEnvSource struct {
 
 // Discover returns one app with the dumped variables. Dokku's own
 // generated variables (DOKKU_*, GIT_REV) are dropped.
-func (s DokkuEnvSource) Discover(_ context.Context) (*Discovery, error) {
+func (s DokkuEnvSource) Discover(ctx context.Context) (*Discovery, error) {
+	if IsDokkuReportDump(s.Data) {
+		return DokkuReportSource(s).Discover(ctx)
+	}
 	if strings.TrimSpace(s.AppName) == "" {
 		return nil, fmt.Errorf("dokku app name is required")
 	}

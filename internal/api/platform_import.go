@@ -101,7 +101,7 @@ func openFileImportSource(w http.ResponseWriter, platform platformimport.Platfor
 	case platformimport.Compose:
 		return platformimport.ComposeSource{Data: []byte(req.Snapshot)}, true
 	case platformimport.Dokku:
-		if strings.TrimSpace(req.AppName) == "" {
+		if strings.TrimSpace(req.AppName) == "" && !platformimport.IsDokkuReportDump(req.Snapshot) {
 			writeError(w, http.StatusBadRequest, "dokku_app_name is required for the dokku platform")
 			return nil, false
 		}

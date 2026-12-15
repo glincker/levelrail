@@ -67,7 +67,7 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	fs.StringVar(&f.from, "from", "coolify", "source platform: coolify, dokploy, caprover, docker, docker-ssh, compose or dokku")
 	fs.StringVar(&f.url, "url", "", "source platform base URL")
 	fs.StringVar(&f.snapshot, "snapshot", "", "source file: docker inspect JSON, a compose file or a dokku env dump (- for stdin)")
-	fs.StringVar(&f.appName, "app-name", "", "the app a dokku env dump belongs to (--from dokku)")
+	fs.StringVar(&f.appName, "app-name", "", "the app an env-only dokku dump belongs to; a report dump names its own apps (--from dokku)")
 	fs.StringVar(&f.token, "token", "", "source token (prefer "+envImportSourceToken+" or --token-stdin)")
 	fs.BoolVar(&f.tokenStdin, "token-stdin", false, "read the source token from the first line of stdin")
 	fs.BoolVar(&f.plan, "plan", false, "print the inventory, verdicts and preflight, create nothing")
@@ -131,9 +131,6 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 		return exitUsage
 	case isFileImportSource(f.from) && f.snapshot == "":
 		_, _ = fmt.Fprintf(stderr, "%s: --snapshot FILE is required with --from %s\n", prog, f.from)
-		return exitUsage
-	case f.from == "dokku" && strings.TrimSpace(f.appName) == "":
-		_, _ = fmt.Fprintf(stderr, "%s: --app-name is required with --from dokku\n", prog)
 		return exitUsage
 	case f.from != platformDockerSSH && !isFileImportSource(f.from) && f.url == "":
 		_, _ = fmt.Fprintf(stderr, "%s: --url is required\n", prog)
