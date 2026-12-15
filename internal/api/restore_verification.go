@@ -56,6 +56,56 @@ func (rt *Router) handleGetRestoreVerification(w http.ResponseWriter, r *http.Re
 	})
 }
 
+// VolumeRestoreVerificationStore is optional on the store, like RestoreVerificationStore.
+type VolumeRestoreVerificationStore interface {
+	GetVolumeRestoreVerification(ctx context.Context, serviceName, volumeName, restoreID string) (store.RestoreVerification, error)
+}
+
+// volumeRestoreVerificationResource is the report of one volume restore run.
+// FileCount and TotalBytes are -1 when not_inspected is true.
+type volumeRestoreVerificationResource struct {
+	RestoreID     string `json:"restore_id"`
+	Kind          string `json:"kind"`
+	Verdict       string `json:"verdict"`
+	Reason        string `json:"reason"`
+	ChecksumState string `json:"checksum_state"`
+	FileCount     int64  `json:"file_count"`
+	TotalBytes    int64  `json:"total_bytes"`
+	NotInspected  bool   `json:"not_inspected"`
+	DurationMS    int64  `json:"duration_ms"`
+	CreatedAt     string `json:"created_at"`
+}
+
+// handleGetVolumeRestoreVerification returns the report of one volume restore run: verdict, file count and bytes, or not inspected. AbilityRead: it only reports what an earlier restore already recorded.
+// Route: GET /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification.
+func (rt *Router) handleGetVolumeRestoreVerification(w http.ResponseWriter, r *http.Request) {
+	serviceName := r.PathValue("name")
+	volumeName := r.PathValue("volume")
+	restoreID := r.PathValue("restoreId")
+
+	src, ok := rt.restoreHistory.(VolumeRestoreVerificationStore)
+	if !ok {
+		writeError(w, http.StatusNotImplemented, "restore verification is not available")
+		return
+	}
+	if _, ok := rt.loadServiceVolume(w, r, serviceName, volumeName, "api: get volume restore verification: load service failed"); !ok {
+		return
+	}
+	v, err := src.GetVolumeRestoreVerification(r.Context(), serviceName, volumeName, restoreID)
+	if errors.Is(err, store.ErrRestoreVerificationNotFound) {
+		writeError(w, http.StatusNotFound, "no verification recorded for this restore")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: get volume restore verification failed", err, slog.String("service", serviceName), slog.String("volume", volumeName), slog.String("restore_id", restoreID))
+		return
+	}
+	writeJSON(w, http.StatusOK, volumeRestoreVerificationResource{
+		RestoreID: v.RestoreHistoryID, Kind: v.Kind, Verdict: v.Verdict, Reason: v.Reason, ChecksumState: v.ChecksumState,
+		FileCount: v.FileCount, TotalBytes: v.TotalBytes, NotInspected: v.NotInspected, DurationMS: v.DurationMS, CreatedAt: v.CreatedAt,
+	})
+}
+
 // RestoreReverifier is optional on the restore runner: it re-runs the probe of a finished restore.
 type RestoreReverifier interface {
 	StartReverify(ctx context.Context, historyID, engine, containerName, backupID string) error

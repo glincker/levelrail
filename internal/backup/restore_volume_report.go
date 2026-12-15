@@ -42,7 +42,7 @@ func walkVolume(root string, maxFiles int) (files, bytes int64, capped bool, err
 }
 
 // recordVolumeVerification saves the report for one finished volume restore in the same
-// store type databases use: TableCount holds the file count and RowEstimate the byte total.
+// store type databases use, with its own file and byte fields.
 // A remote node or unwired mountpoint is reported as not inspected, never guessed.
 func (r *RestoreRunner) recordVolumeVerification(ctx context.Context, historyID, serviceName, dockerVolumeName string, started time.Time, runErr error) {
 	saver, ok := r.Store.(restoreVerificationSaver)
@@ -50,7 +50,8 @@ func (r *RestoreRunner) recordVolumeVerification(ctx context.Context, historyID,
 		return
 	}
 	ctx = context.WithoutCancel(ctx)
-	v := store.RestoreVerification{RestoreHistoryID: historyID, ChecksumState: store.RestoreChecksumUnchecked, TableCount: -1, RowEstimate: -1}
+	v := store.RestoreVerification{RestoreHistoryID: historyID, ChecksumState: store.RestoreChecksumUnchecked, TableCount: -1, RowEstimate: -1,
+		Kind: store.RestoreKindVolume, FileCount: -1, TotalBytes: -1, NotInspected: true}
 	switch {
 	case runErr != nil:
 		v.Verdict, v.Reason = store.RestoreVerdictFail, "restore failed: "+runErr.Error()
@@ -83,7 +84,7 @@ func (r *RestoreRunner) inspectVolume(ctx context.Context, serviceName, dockerVo
 		v.Verdict = store.RestoreVerdictFail
 		return "volume restored but its files could not be read"
 	}
-	v.TableCount, v.RowEstimate = files, size
+	v.FileCount, v.TotalBytes, v.NotInspected = files, size, false
 	if capped {
 		return fmt.Sprintf("volume restored; counted the first %d files, %d bytes", files, size)
 	}

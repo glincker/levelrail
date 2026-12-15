@@ -1860,6 +1860,7 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview | AbilityRead | handleRetentionPreview |
 | POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
 | GET | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files | AbilityReadSensitive | handleListVolumeBackupFiles |
+| GET | /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification | AbilityRead | handleGetVolumeRestoreVerification |
 
 ## App Storage / Database Attach
 

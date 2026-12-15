@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3010 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3011 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -107,6 +107,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/restore-as-new", Ability: "AbilityWriteSensitive", Group: "App Volume Backups / Restore", Handler: "handleVolumeCloneRestore", Description: "Restore as a new volume (app_volume_clone_restore.go): the non-destructive counterpart just above, the same AbilityWriteSensitive tier the database clone-restore route below uses, see handleVolumeCloneRestore's own doc comment for why."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/restore-to", Ability: "AbilityWriteSensitive", Group: "App Volume Backups / Restore", Handler: "handleVolumeRestoreTo", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/restores", Ability: "AbilityRead", Group: "App Volume Backups / Restore", Handler: "handleListVolumeRestoreHistory", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification", Ability: "AbilityRead", Group: "App Volume Backups / Restore", Handler: "handleGetVolumeRestoreVerification", Description: "Returns the report of one volume restore run: verdict, file count and bytes, or not inspected."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/size-history", Ability: "AbilityRead", Group: "App Volume Backups / Restore", Handler: "handleVolumeSizeHistory", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListApps", Description: "Apps CRUD. requireAbility accepts either a session (implicitly root, there is exactly one human identity in Phase 1) or a bearer token scoped to at least the named ability, so a read-only MCP-issued token is provably unable to reach a write/deploy route, not just conventionally discouraged from calling it."},
 	{Method: "POST", Path: "/api/v1/apps", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateApp", Description: "Creates an app from an image, git source or template and queues its first deploy."},

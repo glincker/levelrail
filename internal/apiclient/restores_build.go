@@ -71,6 +71,25 @@ func (c *Client) GetRestoreVerification(ctx context.Context, name, restoreID str
 	return getJSON[RestoreVerificationResource](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/restores/"+PathEscape(restoreID)+"/verification")
 }
 
+// VolumeRestoreVerificationResource mirrors internal/api's volumeRestoreVerificationResource.
+type VolumeRestoreVerificationResource struct {
+	RestoreID     string `json:"restore_id"`
+	Kind          string `json:"kind"`
+	Verdict       string `json:"verdict"`
+	Reason        string `json:"reason"`
+	ChecksumState string `json:"checksum_state"`
+	FileCount     int64  `json:"file_count"`
+	TotalBytes    int64  `json:"total_bytes"`
+	NotInspected  bool   `json:"not_inspected"`
+	DurationMS    int64  `json:"duration_ms"`
+	CreatedAt     string `json:"created_at"`
+}
+
+// GetVolumeRestoreVerification calls GET /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification.
+func (c *Client) GetVolumeRestoreVerification(ctx context.Context, app, volume, restoreID string) (VolumeRestoreVerificationResource, error) {
+	return getJSON[VolumeRestoreVerificationResource](ctx, c, "/api/v1/apps/"+PathEscape(app)+"/volumes/"+PathEscape(volume)+"/restores/"+PathEscape(restoreID)+"/verification")
+}
+
 // RestoreVerifyAccepted mirrors internal/api's restoreVerifyAccepted.
 type RestoreVerifyAccepted struct {
 	RestoreID string `json:"restore_id"`

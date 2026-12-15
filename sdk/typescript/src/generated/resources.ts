@@ -823,6 +823,8 @@ export function createResources(op: Bind) {
       getVolumeBackupPolicy: op("handleGetVolumeBackupPolicy"),
       /** Handles GET .../backup-schedule. Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/backup-schedule */
       getVolumeBackupSchedule: op("handleGetVolumeBackupSchedule"),
+      /** Returns the report of one volume restore run: verdict, file count and bytes, or not inspected. Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification */
+      getVolumeRestoreVerification: op("handleGetVolumeRestoreVerification"),
       /** App overview bundle: fixed reads for one app, each replayed as the caller with its own gates. Requires `read`. GET /api/v1/apps/{name}/bundle */
       getapiv1appsnamebundle: op("Getapiv1appsnamebundle"),
       /** GET /api/v1/apps/{name}/notes Requires `read`. GET /api/v1/apps/{name}/notes */

@@ -1438,6 +1438,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetVitals": Operation("GET", "/api/v1/apps/{name}/vitals", False, False),
     "handleGetVolumeBackupPolicy": Operation("GET", "/api/v1/apps/{name}/volumes/{volume}/backup-policy", False, False),
     "handleGetVolumeBackupSchedule": Operation("GET", "/api/v1/apps/{name}/volumes/{volume}/backup-schedule", False, False),
+    "handleGetVolumeRestoreVerification": Operation("GET", "/api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification", False, False),
     "handleGetVulnerabilities": Operation("GET", "/api/v1/apps/{name}/deployments/{id}/vulnerabilities", False, False),
     "handleGetWebhookAttempt": Operation("GET", "/api/v1/webhook-deliveries/{id}", False, False),
     "handleGitAuthor": Operation("GET", "/api/v1/git/repos/{owner}/{repo}/author", False, False),

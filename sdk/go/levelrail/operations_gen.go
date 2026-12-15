@@ -1430,6 +1430,7 @@ var Operations = map[string]Operation{
 	"handleGetVitals":                          {Method: "GET", Path: "/api/v1/apps/{name}/vitals", HasBody: false, Stream: false},
 	"handleGetVolumeBackupPolicy":              {Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/backup-policy", HasBody: false, Stream: false},
 	"handleGetVolumeBackupSchedule":            {Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/backup-schedule", HasBody: false, Stream: false},
+	"handleGetVolumeRestoreVerification":       {Method: "GET", Path: "/api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification", HasBody: false, Stream: false},
 	"handleGetVulnerabilities":                 {Method: "GET", Path: "/api/v1/apps/{name}/deployments/{id}/vulnerabilities", HasBody: false, Stream: false},
 	"handleGetWebhookAttempt":                  {Method: "GET", Path: "/api/v1/webhook-deliveries/{id}", HasBody: false, Stream: false},
 	"handleGitAuthor":                          {Method: "GET", Path: "/api/v1/git/repos/{owner}/{repo}/author", HasBody: false, Stream: false},

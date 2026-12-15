@@ -23,19 +23,19 @@ func TestInspectVolumeCountsRestoredFiles(t *testing.T) {
 	r := &RestoreRunner{VolumeMountpoint: func(context.Context, string) (string, error) { return dir, nil }}
 	var v store.RestoreVerification
 	reason := r.inspectVolume(context.Background(), "app", "vol", &v)
-	if v.TableCount != 2 || v.RowEstimate != 8 || !strings.Contains(reason, "2 files, 8 bytes") {
+	if v.FileCount != 2 || v.TotalBytes != 8 || v.NotInspected || !strings.Contains(reason, "2 files, 8 bytes") {
 		t.Fatalf("report = %+v, %q", v, reason)
 	}
 
 	r.VolumeReportMaxFiles = func(context.Context) int { return 1 }
-	v = store.RestoreVerification{TableCount: -1, RowEstimate: -1}
-	if reason = r.inspectVolume(context.Background(), "app", "vol", &v); v.TableCount != 1 || !strings.Contains(reason, "first 1 files") {
+	v = store.RestoreVerification{Kind: store.RestoreKindVolume, FileCount: -1, TotalBytes: -1, NotInspected: true}
+	if reason = r.inspectVolume(context.Background(), "app", "vol", &v); v.FileCount != 1 || !strings.Contains(reason, "first 1 files") {
 		t.Fatalf("capped report = %+v, %q", v, reason)
 	}
 
 	r.VolumeMountpoint = nil
-	v = store.RestoreVerification{TableCount: -1, RowEstimate: -1}
-	if reason = r.inspectVolume(context.Background(), "app", "vol", &v); v.TableCount != -1 || !strings.Contains(reason, "not inspected") {
+	v = store.RestoreVerification{Kind: store.RestoreKindVolume, FileCount: -1, TotalBytes: -1, NotInspected: true}
+	if reason = r.inspectVolume(context.Background(), "app", "vol", &v); v.FileCount != -1 || !v.NotInspected || !strings.Contains(reason, "not inspected") {
 		t.Fatalf("uninspected report = %+v, %q", v, reason)
 	}
 }

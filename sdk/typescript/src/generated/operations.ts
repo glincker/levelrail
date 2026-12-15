@@ -795,6 +795,7 @@ export const operations = {
   handleVolumeCloneRestore: ["POST","/api/v1/apps/{name}/volumes/{volume}/restore-as-new",1,0],
   handleVolumeRestoreTo: ["POST","/api/v1/apps/{name}/volumes/{volume}/restore-to",1,0],
   handleListVolumeRestoreHistory: ["GET","/api/v1/apps/{name}/volumes/{volume}/restores",0,0],
+  handleGetVolumeRestoreVerification: ["GET","/api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification",0,0],
   handleVolumeSizeHistory: ["GET","/api/v1/apps/{name}/volumes/{volume}/size-history",0,0],
   handleGetAppWarm: ["GET","/api/v1/apps/{name}/warm",0,0],
   handleSetAppWarm: ["PUT","/api/v1/apps/{name}/warm",1,0],

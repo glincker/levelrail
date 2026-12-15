@@ -1134,6 +1134,7 @@ var DispatchedVerbs = []string{
 	"visitors",
 	"vitals",
 	"vm",
+	"volume-restore-report",
 	"volumes",
 	"volumes-orphaned",
 	"volumes-orphaned-cleanup",
