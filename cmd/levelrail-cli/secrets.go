@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/secrets"
 )
 
@@ -107,6 +108,7 @@ sourced from APP_MASTER_KEY rather than a file.
 
 Flags:
   --new-key-file string    path to a file holding the new master key (a key from "secrets generate-master-key", not a plain age identity; pass "-" to read from stdin instead). Required.
+  --dry-run                check that a rotation would work and change nothing (no password needed)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -121,6 +123,7 @@ func runSecretsRotateMasterKey(prog string, args []string, stdout, stderr io.Wri
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "secrets rotate-master-key", "print the rotation result as JSON to stdout and nothing else", stderr)
 	var newKeyFile string
 	fs.StringVar(&newKeyFile, "new-key-file", "", `path to a file holding the new master key (a key from "secrets generate-master-key", or an existing "master.key"); pass "-" to read from stdin instead. Required. Never pass the key itself as a bare argument, it would leak into shell history and process listings.`)
+	dryRun := fs.Bool("dry-run", false, "check readiness and change nothing; needs no password")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, secretsRotateMasterKeyUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -143,7 +146,14 @@ func runSecretsRotateMasterKey(prog string, args []string, stdout, stderr io.Wri
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	result, err := client.RotateMasterKey(context.Background(), newKey)
+	if *dryRun {
+		return runMasterKeyDryRun(client, newKey, stdout, stderr, jsonOut, of)
+	}
+
+	ctx := context.Background()
+	result, err := withStepUp(stderr, func(p *apiclient.StepUpProof) (rotateMasterKeyResult, error) {
+		return client.RotateMasterKey(ctx, newKey, p)
+	})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rotate master key: %w", err))
 	}
@@ -151,6 +161,29 @@ func runSecretsRotateMasterKey(prog string, args []string, stdout, stderr io.Wri
 	if err := renderResult(stdout, of.Format, of.Query, result, func() { printRotateMasterKeyResultHuman(stdout, result) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
+	}
+	return exitOK
+}
+
+func runMasterKeyDryRun(client *apiclient.Client, newKey string, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
+	res, err := client.RotateMasterKeyDryRun(context.Background(), newKey)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("master key dry run: %w", err))
+	}
+	if err := renderResult(stdout, of.Format, of.Query, res, func() {
+		for _, c := range res.Checks {
+			state := "ok  "
+			if !c.OK {
+				state = "FAIL"
+			}
+			_, _ = fmt.Fprintf(stdout, "%s %-13s %s\n", state, c.Name, c.Detail)
+		}
+	}); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	if !res.OK {
+		return exitCheckFailed
 	}
 	return exitOK
 }

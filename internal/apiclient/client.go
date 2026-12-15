@@ -4323,9 +4323,16 @@ func (c *Client) GetChangelog(ctx context.Context, limit int) (ChangelogResource
 // RotateMasterKey calls POST /api/v1/system/master-key/rotate: re-wraps
 // every stored DEK from the control plane's currently active master key
 // to newMasterKey, live, in one atomic step.
-func (c *Client) RotateMasterKey(ctx context.Context, newMasterKey string) (RotateMasterKeyResult, error) {
+func (c *Client) RotateMasterKey(ctx context.Context, newMasterKey string, proof *StepUpProof) (RotateMasterKeyResult, error) {
 	var out RotateMasterKeyResult
-	err := c.do(ctx, http.MethodPost, "/api/v1/system/master-key/rotate", RotateMasterKeyRequest{NewMasterKey: newMasterKey}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/master-key/rotate", RotateMasterKeyRequest{NewMasterKey: newMasterKey, StepUp: proof}, &out)
+	return out, err
+}
+
+// RotateMasterKeyDryRun checks readiness for a rotation and changes nothing.
+func (c *Client) RotateMasterKeyDryRun(ctx context.Context, newMasterKey string) (MasterKeyDryRunResult, error) {
+	var out MasterKeyDryRunResult
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/master-key/rotate", RotateMasterKeyRequest{NewMasterKey: newMasterKey, DryRun: true}, &out)
 	return out, err
 }
 

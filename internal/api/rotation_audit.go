@@ -14,6 +14,7 @@ import (
 // outcome only, never key material or key file paths.
 const (
 	auditActionMasterKeyRotate     = "master_key.rotate"
+	auditActionMasterKeyDryRun     = "master_key.rotate_dry_run"
 	auditActionEncryptionKeyRotate = "encryption_key.rotate"
 	auditActionMeshKeyRotate       = "node.mesh_key.rotate"
 	auditActionPipelineOIDCRotate  = "pipeline_oidc_key.rotate"

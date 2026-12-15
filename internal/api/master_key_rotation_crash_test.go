@@ -25,6 +25,7 @@ func TestHandleRotateMasterKey_RotatorFailure_LeavesKeyFileUntouchedAndNoStagedF
 	fake := &fakeMasterKeyRotator{rotateErr: errors.New("unwrap DEK for \"web\": wrong key")}
 	rt, db := newTestRouterWithMasterKeyRotator(t, fake, keyPath)
 	cookie := loginTestSession(t, rt, db)
+	masterKeyStepUp(t, rt, cookie)
 
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, rotateRoute, `{"newMasterKey":"super-secret-new-key"}`))
@@ -44,6 +45,7 @@ func TestHandleRotateMasterKey_StageFailure_AbortsBeforeRotating(t *testing.T) {
 	fake := &fakeMasterKeyRotator{rotatedAt: time.Now().UTC()}
 	rt, db := newTestRouterWithMasterKeyRotator(t, fake, keyPath)
 	cookie := loginTestSession(t, rt, db)
+	masterKeyStepUp(t, rt, cookie)
 
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, rotateRoute, `{"newMasterKey":"super-secret-new-key"}`))
@@ -63,6 +65,7 @@ func TestHandleRotateMasterKey_KeyNeverInResponseOrAudit(t *testing.T) {
 	fake := &fakeMasterKeyRotator{rotatedAt: time.Now().UTC()}
 	rt, db := newTestRouterWithMasterKeyRotator(t, fake, keyPath)
 	cookie := loginTestSession(t, rt, db)
+	masterKeyStepUp(t, rt, cookie)
 
 	const secret = "super-secret-new-key"
 	rec := httptest.NewRecorder()

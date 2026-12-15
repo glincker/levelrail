@@ -26,10 +26,12 @@ func TestRotationAudit(t *testing.T) {
 		// want is the expected response and row status, 200 when zero.
 		want   int
 		stepUp bool
+		// masterStepUp grants the master key scope instead of the encryption key one.
+		masterStepUp bool
 	}{
 		{
 			name: "master key", action: auditActionMasterKeyRotate, path: "/api/v1/system/master-key/rotate",
-			body: `{"newMasterKey":"` + newKeyValue + `"}`,
+			body: `{"newMasterKey":"` + newKeyValue + `"}`, masterStepUp: true,
 			setup: func(_ *testing.T, rt *Router, _ *store.DB) {
 				WithMasterKeyRotation(&fakeMasterKeyRotator{rotatedAt: time.Now()}, "")(rt)
 			},
@@ -74,6 +76,9 @@ func TestRotationAudit(t *testing.T) {
 			cookie := loginTestSession(t, rt, db)
 			if tc.stepUp {
 				keysStepUp(t, rt, cookie)
+			}
+			if tc.masterStepUp {
+				masterKeyStepUp(t, rt, cookie)
 			}
 			want := tc.want
 			if want == 0 {

@@ -134,6 +134,7 @@ func TestHandleRotateMasterKey_RebindsAfterRotation(t *testing.T) {
 			rt := NewRouter(discardLogger(), testBrand(), db,
 				WithMasterKeyRotation(&fakeMasterKeyRotator{rotatedAt: time.Now().UTC()}, ""), WithSecretBinding(tt.binder))
 			cookie := loginTestSession(t, rt, db)
+			masterKeyStepUp(t, rt, cookie)
 			rec := httptest.NewRecorder()
 			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/master-key/rotate", `{"newMasterKey":"k"}`))
 			if rec.Code != http.StatusOK {

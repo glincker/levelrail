@@ -1,17 +1,73 @@
 package api
 
 import (
-	"encoding/json"
 	"log/slog"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/secrets"
 )
 
+// masterKeyStepUpApp is the manage scope a master key rotation step-up grant covers.
+const masterKeyStepUpApp = "master-key"
+
 type rotateMasterKeyRequest struct {
-	NewMasterKey string `json:"newMasterKey"`
+	NewMasterKey string       `json:"newMasterKey"`
+	StepUp       *stepUpProof `json:"step_up,omitempty"`
+	// DryRun runs the readiness checks only and changes nothing.
+	DryRun bool `json:"dryRun,omitempty"`
+}
+
+type masterKeyCheck struct {
+	Name   string `json:"name"`
+	OK     bool   `json:"ok"`
+	Detail string `json:"detail"`
+}
+
+type masterKeyDryRunResponse struct {
+	DryRun bool             `json:"dryRun"`
+	OK     bool             `json:"ok"`
+	Checks []masterKeyCheck `json:"checks"`
+}
+
+// masterKeyDryRun reports whether a rotation would get past staging, without
+// touching the key file, the rotator or any stored key. Details never carry key material.
+func (rt *Router) masterKeyDryRun(r *http.Request, newKey string) masterKeyDryRunResponse {
+	var checks []masterKeyCheck
+	if newKey == "" {
+		checks = append(checks, masterKeyCheck{Name: "new_key", Detail: "newMasterKey is required"})
+	} else if _, err := secrets.LoadMasterKey(newKey); err != nil {
+		checks = append(checks, masterKeyCheck{Name: "new_key", Detail: "the new key is not a valid master key; generate one with secrets generate-master-key"})
+	} else {
+		checks = append(checks, masterKeyCheck{Name: "new_key", OK: true, Detail: "the new key parses as a master key"})
+	}
+	if rt.masterKeyWrapper != nil {
+		c := masterKeyCheck{Name: "wrapper", OK: true, Detail: "the external key service wraps a key"}
+		if _, err := secrets.WrapMasterKey(r.Context(), "dry-run-probe", rt.masterKeyWrapper); err != nil {
+			c = masterKeyCheck{Name: "wrapper", Detail: "the external key service could not wrap a key"}
+		}
+		checks = append(checks, c)
+	}
+	if rt.masterKeyFilePath != "" {
+		c := masterKeyCheck{Name: "key_file_dir", OK: true, Detail: "the key file directory is writable"}
+		// A temp file in the same directory proves the stage and rename would work.
+		f, err := os.CreateTemp(filepath.Dir(rt.masterKeyFilePath), ".dry-run-*")
+		if err != nil {
+			c = masterKeyCheck{Name: "key_file_dir", Detail: "the key file directory is not writable"}
+		} else {
+			_ = f.Close()
+			_ = os.Remove(f.Name())
+		}
+		checks = append(checks, c)
+	}
+	ok := true
+	for _, c := range checks {
+		ok = ok && c.OK
+	}
+	return masterKeyDryRunResponse{DryRun: true, OK: ok, Checks: checks}
 }
 
 type rotateMasterKeyResponse struct {
@@ -51,13 +107,24 @@ func (rt *Router) handleRotateMasterKey(w http.ResponseWriter, r *http.Request) 
 	}
 
 	var req rotateMasterKeyRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := decodeJSONBodyLimit(r, &req, stepUpBodyLimit); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
 	newKey := strings.TrimSpace(req.NewMasterKey)
+	if req.DryRun {
+		// No step-up for a dry run, so it still leaves an audit trail.
+		rt.auditKeyRotation(r, auditActionMasterKeyDryRun, "", http.StatusOK)
+		writeJSON(w, http.StatusOK, rt.masterKeyDryRun(r, newKey))
+		return
+	}
 	if newKey == "" {
 		writeError(w, http.StatusBadRequest, "newMasterKey is required")
+		return
+	}
+	sw := &revealStatusWriter{ResponseWriter: w}
+	if _, ok := rt.stepUpOwner(sw, r, req.StepUp, masterKeyStepUpApp, "rotate the master key", "master key rotation"); !ok {
+		rt.auditKeyRotation(r, auditActionMasterKeyRotate, "", sw.status)
 		return
 	}
 

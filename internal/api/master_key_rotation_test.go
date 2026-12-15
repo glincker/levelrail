@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -44,6 +45,14 @@ func newTestRouterWithMasterKeyRotator(t *testing.T, r MasterKeyRotator, masterK
 	t.Helper()
 	db := openTestDB(t)
 	return NewRouter(discardLogger(), testBrand(), db, WithMasterKeyRotation(r, masterKeyFilePath)), db
+}
+
+func masterKeyStepUp(t *testing.T, rt *Router, cookie *http.Cookie) {
+	t.Helper()
+	body := `{"password":"` + testAdminPassword + `","action":"manage","app":"` + masterKeyStepUpApp + `"}`
+	if rec := serveMobile(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/auth/step-up", body)); rec.Code != http.StatusOK {
+		t.Fatalf("step-up = %d %s", rec.Code, rec.Body.String())
+	}
 }
 
 func TestHandleRotateMasterKey_NotConfigured(t *testing.T) {
@@ -111,6 +120,7 @@ func TestHandleRotateMasterKey_RotatorError(t *testing.T) {
 	fake := &fakeMasterKeyRotator{rotateErr: errors.New("unwrap DEK for \"web\": wrong key")}
 	rt, db := newTestRouterWithMasterKeyRotator(t, fake, "")
 	cookie := loginTestSession(t, rt, db)
+	masterKeyStepUp(t, rt, cookie)
 
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/master-key/rotate", `{"newMasterKey":"new-key"}`))
@@ -127,6 +137,7 @@ func TestHandleRotateMasterKey_EnvSourced_WarnsInsteadOfPersisting(t *testing.T)
 	fake := &fakeMasterKeyRotator{rotatedAt: rotatedAt}
 	rt, db := newTestRouterWithMasterKeyRotator(t, fake, "") // "" means env-sourced
 	cookie := loginTestSession(t, rt, db)
+	masterKeyStepUp(t, rt, cookie)
 
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/master-key/rotate", `{"newMasterKey":"new-key-value"}`))
@@ -157,6 +168,7 @@ func TestHandleRotateMasterKey_FileSourced_PersistsNewKeyToFile(t *testing.T) {
 	fake := &fakeMasterKeyRotator{rotatedAt: time.Now().UTC()}
 	rt, db := newTestRouterWithMasterKeyRotator(t, fake, keyPath)
 	cookie := loginTestSession(t, rt, db)
+	masterKeyStepUp(t, rt, cookie)
 
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/master-key/rotate", `{"newMasterKey":"new-key-value"}`))
@@ -181,5 +193,75 @@ func TestHandleRotateMasterKey_FileSourced_PersistsNewKeyToFile(t *testing.T) {
 	}
 	if string(data) != "new-key-value" {
 		t.Errorf("persisted key file contents = %q, want %q", data, "new-key-value")
+	}
+}
+
+func TestHandleRotateMasterKey_DryRunChangesNothing(t *testing.T) {
+	keyPath := filepath.Join(t.TempDir(), "master.key")
+	if err := os.WriteFile(keyPath, []byte("old-key"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	fake := &fakeMasterKeyRotator{rotatedAt: time.Now().UTC()}
+	rt, db := newTestRouterWithMasterKeyRotator(t, fake, keyPath)
+	cookie := loginTestSession(t, rt, db)
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	body := `{"dryRun":true,"newMasterKey":"` + mk.String() + `"}`
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/master-key/rotate", body))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var got masterKeyDryRunResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if !got.DryRun || !got.OK || len(got.Checks) != 2 || got.Checks[0].Name != "new_key" || got.Checks[1].Name != "key_file_dir" {
+		t.Fatalf("dry run = %+v, want ok with new_key and key_file_dir checks", got)
+	}
+	if strings.Contains(rec.Body.String(), mk.String()) {
+		t.Error("dry run response echoes the new master key")
+	}
+	if fake.callCnt != 0 {
+		t.Errorf("RotateMasterKey called %d times in a dry run, want 0", fake.callCnt)
+	}
+	if data, _ := os.ReadFile(keyPath); string(data) != "old-key" { //nolint:gosec // test fixture path
+		t.Errorf("key file = %q, want unchanged", data)
+	}
+	entries, _ := os.ReadDir(filepath.Dir(keyPath))
+	if len(entries) != 1 {
+		t.Errorf("dir holds %d entries after a dry run, want only master.key", len(entries))
+	}
+
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/master-key/rotate", `{"dryRun":true,"newMasterKey":"not-a-key"}`))
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || got.OK {
+		t.Errorf("bad key dry run = %+v err %v, want ok false", got, err)
+	}
+}
+
+func TestHandleRotateMasterKey_NeedsStepUp(t *testing.T) {
+	fake := &fakeMasterKeyRotator{rotatedAt: time.Now().UTC()}
+	rt, db := newTestRouterWithMasterKeyRotator(t, fake, "")
+	cookie := loginTestSession(t, rt, db)
+	post := func() *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/master-key/rotate", `{"newMasterKey":"new-key-value"}`))
+		return rec
+	}
+
+	rec := post()
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), errCodeStepUpRequired) {
+		t.Fatalf("no step-up = %d %s", rec.Code, rec.Body.String())
+	}
+	if fake.callCnt != 0 {
+		t.Fatal("rotated without step-up")
+	}
+	masterKeyStepUp(t, rt, cookie)
+	if rec := post(); rec.Code != http.StatusOK || fake.callCnt != 1 {
+		t.Fatalf("with step-up = %d, calls %d", rec.Code, fake.callCnt)
 	}
 }

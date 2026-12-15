@@ -3975,7 +3975,23 @@ type ChangelogResource struct {
 // the new master key, read from a file or stdin by the CLI so it never
 // appears as a bare command-line argument.
 type RotateMasterKeyRequest struct {
-	NewMasterKey string `json:"newMasterKey"`
+	NewMasterKey string       `json:"newMasterKey"`
+	StepUp       *StepUpProof `json:"step_up,omitempty"`
+	DryRun       bool         `json:"dryRun,omitempty"`
+}
+
+// MasterKeyDryRunCheck is one readiness check of a master key rotation dry run.
+type MasterKeyDryRunCheck struct {
+	Name   string `json:"name"`
+	OK     bool   `json:"ok"`
+	Detail string `json:"detail"`
+}
+
+// MasterKeyDryRunResult mirrors internal/api's masterKeyDryRunResponse.
+type MasterKeyDryRunResult struct {
+	DryRun bool                   `json:"dryRun"`
+	OK     bool                   `json:"ok"`
+	Checks []MasterKeyDryRunCheck `json:"checks"`
 }
 
 // RotateMasterKeyResult mirrors internal/api's rotateMasterKeyResponse.
