@@ -59,7 +59,6 @@
     "latest": "最新のデプロイ",
     "earlier": "以前のデプロイ",
     "failedLog": "失敗したステージのログを表示",
-    "failedLogLabel": "{{title}}の失敗したステージのログを表示",
     "watchLog": "監視",
     "viewLogs": "ログ",
     "settingsLink": "デプロイ設定",

@@ -59,7 +59,6 @@
     "latest": "Latest deploy",
     "earlier": "Earlier deploys",
     "failedLog": "View failing stage log",
-    "failedLogLabel": "View the failing stage log for {{title}}",
     "watchLog": "Watch",
     "viewLogs": "Logs",
     "settingsLink": "Deploy settings",

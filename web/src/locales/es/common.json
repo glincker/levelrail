@@ -33,7 +33,6 @@
     "latest": "Último despliegue",
     "earlier": "Despliegues anteriores",
     "failedLog": "Ver registro de la etapa fallida",
-    "failedLogLabel": "Ver el registro de la etapa fallida de {{title}}",
     "watchLog": "Ver en vivo",
     "viewLogs": "Registros",
     "settingsLink": "Ajustes de despliegue",

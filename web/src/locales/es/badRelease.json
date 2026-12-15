@@ -1,14 +1,7 @@
 {
-  "title": "Encontrar la versión defectuosa",
-  "find": "Comparar versiones",
-  "again": "Comparar de nuevo",
-  "comparing": "Comparando versiones",
   "strip": "Versiones, de la más antigua a la más reciente",
   "firstBad": "Primera defectuosa",
   "live": "activa",
-  "details": "Detalles de la versión {{release}}",
-  "notes_one": "{{count}} nota",
-  "notes_other": "{{count}} notas",
   "status": {
     "found": "Una versión empeoró claramente",
     "recovered": "Empeoró, y una versión posterior vuelve a parecer correcta",
@@ -19,18 +12,6 @@
     "good": "Correcta",
     "worse": "Peor",
     "not_enough_data": "Datos insuficientes"
-  },
-  "signal": {
-    "restarts": "Reinicios",
-    "errorGroups": "Grupos de errores nuevos",
-    "errorRate": "Tasa de 5xx",
-    "p95": "Latencia p95",
-    "failedDeploys": "Despliegues fallidos",
-    "perHour": "{{value}} por hora",
-    "ms": "{{value}} ms",
-    "noData": "sin datos",
-    "crashLoop": "bucle de caídas",
-    "oom": "sin memoria"
   },
   "rollback": {
     "button": "Hacer rollback a {{target}}",

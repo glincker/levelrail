@@ -59,7 +59,6 @@
     "latest": "最新部署",
     "earlier": "更早的部署",
     "failedLog": "查看失败阶段日志",
-    "failedLogLabel": "查看 {{title}} 的失败阶段日志",
     "watchLog": "观看",
     "viewLogs": "日志",
     "settingsLink": "部署设置",

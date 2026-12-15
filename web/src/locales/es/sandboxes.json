@@ -50,7 +50,7 @@
     "sourcePlaceholder": "Elige un origen",
     "sourceApp": "App {{name}}",
     "sourceEnvironment": "Entorno {{name}}",
-    "ref": "Ref de git",
+    "ref": "Ref de Git",
     "name": "Nombre (opcional)",
     "namePlaceholder": "Generado",
     "ttlHours": "Duración en horas",

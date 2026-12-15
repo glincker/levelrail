@@ -524,7 +524,6 @@
     "common:deployHistory.deployNow",
     "common:deployHistory.earlier",
     "common:deployHistory.failedLog",
-    "common:deployHistory.failedLogLabel",
     "common:deployHistory.filters.all",
     "common:deployHistory.filters.author",
     "common:deployHistory.filters.branch",
