@@ -322,6 +322,20 @@ func (rt *Router) tokenExpiryWindow(ctx context.Context) time.Duration {
 func (rt *Router) handleRevokeToken(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	callerID, _ := rt.currentSessionUserID(r)
+	if raw, ok := bearerToken(r); ok {
+		// Revoking can only reduce access, so any valid token may end itself (id "self" or its own id) during an incident; never another token.
+		self, serr := rt.lookupBearerToken(r.Context(), raw)
+		if serr != nil || !rt.bearerStillUsable(r.Context(), self) {
+			writeError(w, http.StatusUnauthorized, "authentication required")
+			return
+		}
+		if id != "self" && id != self.ID {
+			writeError(w, http.StatusForbidden, "a token can only revoke itself; use a signed-in session to revoke others")
+			return
+		}
+		rt.revokeBearerSelf(w, r, self.ID)
+		return
+	}
 	if !rt.callerIsAdmin(r) {
 		owned, oerr := rt.tokens.GetAPITokenByID(r.Context(), id)
 		if oerr == nil && owned.OwnerUserID != callerID {
@@ -346,6 +360,16 @@ func (rt *Router) handleRevokeToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.recordAudit(r.Context(), r, AbilityWrite, auditActorSession, callerID, "", http.StatusNoContent)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// revokeBearerSelf finishes a self-revoke; requireAbility already audited the request with the token as actor.
+func (rt *Router) revokeBearerSelf(w http.ResponseWriter, r *http.Request, id string) {
+	err := rt.libraryRevokeToken(r.Context(), id)
+	if err != nil && !errors.Is(err, store.ErrAPITokenNotFound) {
+		rt.internalError(w, "api: revoke token failed", err, slog.String("token_id", id))
+		return
+	}
 	w.WriteHeader(http.StatusNoContent)
 }
 

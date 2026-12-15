@@ -25,8 +25,13 @@ type rotateTokenResponse struct {
 // sessionOrSelfToken lets a signed-in session or a write token reach the handler;
 // the handler then limits a bearer token to rotating itself.
 func (rt *Router) sessionOrSelfToken(next http.HandlerFunc) http.HandlerFunc {
+	return rt.sessionOrSelfTokenAt(AbilityWrite, next)
+}
+
+// sessionOrSelfTokenAt is sessionOrSelfToken with the ability a bearer token needs to reach the handler.
+func (rt *Router) sessionOrSelfTokenAt(ability string, next http.HandlerFunc) http.HandlerFunc {
 	session := rt.requireAuth(next)
-	bearer := rt.requireAbility(AbilityWrite, next)
+	bearer := rt.requireAbility(ability, next)
 	return func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := bearerToken(r); ok {
 			// The session cookie wins in requireAbility, so a bearer beside it would never be checked itself.

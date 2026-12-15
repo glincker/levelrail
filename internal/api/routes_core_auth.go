@@ -191,14 +191,11 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/auth/forgot-password", rt.handleForgotPassword)
 	mux.HandleFunc("POST /api/v1/auth/reset-password", rt.handleResetPassword)
 
-	// API tokens: create/revoke are session-only, deliberately never
-	// bearer-token authenticated (list also takes a root token). A token cannot mint or revoke another token on its
-	// own behalf; only an interactive human session can manage the
-	// token set, the same boundary that stops a leaked scoped token from
-	// escalating itself by minting a broader one.
+	// API tokens: create is session-only (list also takes a root token). A token may revoke only itself, which can only
+	// reduce access; it never mints or revokes another token, so a leaked scoped token cannot escalate.
 	mux.HandleFunc("POST /api/v1/auth/tokens", rt.requireAuth(rt.handleCreateToken))
 	mux.HandleFunc("GET /api/v1/auth/tokens", rt.sessionOrRootToken(rt.handleListTokens))
-	mux.HandleFunc("DELETE /api/v1/auth/tokens/{id}", rt.requireAuth(rt.handleRevokeToken))
+	mux.HandleFunc("DELETE /api/v1/auth/tokens/{id}", rt.sessionOrSelfTokenAt(AbilityRead, rt.handleRevokeToken))
 	mux.HandleFunc("PUT /api/v1/auth/tokens/{id}/networks", rt.requireAuth(rt.handleSetTokenNetworks))
 	mux.HandleFunc("POST /api/v1/auth/tokens/{id}/rotate", rt.sessionOrSelfToken(rt.handleRotateToken))
 	// Read-only list of idle tokens, same audience as the token list.

@@ -21,6 +21,7 @@ func runTokensRevoke(prog string, args []string, stdout, stderr io.Writer, looku
 	nameP := fs.String("name", "", "revoke every token with this exact name")
 	kindP := fs.String("kind", "", "revoke every token of this kind: emergency, agent, system or user")
 	filterP := fs.String("filter", "", "revoke tokens matching key=value pairs, comma separated (q, status, ability, name, kind, expires_before)")
+	selfP := fs.Bool("self", false, "revoke the API token making this call, no session login needed")
 	dryRunP := fs.Bool("dry-run", false, "only show how many tokens would be revoked")
 	yesP := fs.Bool("yes", false, "skip the confirmation question")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, tokensRevokeUsage(prog)) }
@@ -40,6 +41,13 @@ func runTokensRevoke(prog string, args []string, stdout, stderr io.Writer, looku
 	of := outputFlags{format, *queryFlagP}
 
 	rest := fs.Args()
+	if *selfP {
+		if len(rest) > 0 {
+			_, _ = fmt.Fprintf(stderr, "%s: --self takes no token id\n", prog)
+			return exitValidation
+		}
+		rest = []string{"self"}
+	}
 	filter, ferr := bulkFilterFromFlags(*expiredP, *nameP, *kindP, *filterP)
 	if ferr != nil {
 		_, _ = fmt.Fprintf(stderr, "%s: %s\n", prog, ferr)
@@ -62,6 +70,10 @@ func runTokensRevoke(prog string, args []string, stdout, stderr io.Writer, looku
 		return exitUsage
 	}
 	id := rest[0]
+	if *selfP && listTokenAuth(*tokenFlagP, *usernameP, *passwordP, *profileFlagP, prog, lookupEnv) == "" {
+		_, _ = fmt.Fprintf(stderr, "%s: --self needs an API token (--token, %s or the saved profile)\n", prog, apiTokenEnvHelp)
+		return exitValidation
+	}
 
 	ctx := context.Background()
 	if tok := listTokenAuth(*tokenFlagP, *usernameP, *passwordP, *profileFlagP, prog, lookupEnv); tok != "" {
@@ -160,6 +172,7 @@ profile when one is set; otherwise (or if the server wants a session) signs in
 with --username/--password (prompted if omitted, never prompted in CI mode).
 
 Flags:
+  --self                     revoke the API token making this call (an incident needs no session)
   --token string             API token to revoke with (default: %[4]s env var, then the credentials file)
   --username string          admin username (prompted if omitted)
   --password string          admin password (prompted without echo if omitted)

@@ -212,7 +212,7 @@ Endpoints for:
 | POST | /api/v1/auth/reset-password | Public | handleResetPassword |
 | POST | /api/v1/auth/tokens | Session | handleCreateToken |
 | GET | /api/v1/auth/tokens | Session | handleListTokens |
-| DELETE | /api/v1/auth/tokens/{id} | Session | handleRevokeToken |
+| DELETE | /api/v1/auth/tokens/{id} | Public | handleRevokeToken |
 | GET | /api/v1/settings/ai-assistant | AbilityRead | handleGetAIAssistantSettings |
 | PUT | /api/v1/settings/ai-assistant | AbilityRoot | handleUpdateAIAssistantSettings |
 | GET | /api/v1/settings/deploy-freeze | AbilityRead | handleGetGlobalDeployFreeze |

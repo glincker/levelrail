@@ -86975,7 +86975,7 @@
         "x-required-ability": "session"
       },
       "post": {
-        "description": "API tokens: create/revoke are session-only, deliberately never bearer-token authenticated (list also takes a root token). A token cannot mint or revoke another token on its own behalf; only an interactive human session can manage the token set, the same boundary that stops a leaked scoped token from escalating itself by minting a broader one.\n\nRequires a signed-in dashboard session.",
+        "description": "API tokens: create is session-only (list also takes a root token). A token may revoke only itself, which can only reduce access; it never mints or revokes another token, so a leaked scoped token cannot escalate.\n\nRequires a signed-in dashboard session.",
         "operationId": "handleCreateToken",
         "requestBody": {
           "content": {
@@ -87043,7 +87043,7 @@
             "sessionAuth": []
           }
         ],
-        "summary": "API tokens: create/revoke are session-only, deliberately never bearer-token authenticated (list also takes a root token).",
+        "summary": "API tokens: create is session-only (list also takes a root token).",
         "tags": [
           "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth"
         ],
@@ -87141,7 +87141,7 @@
     },
     "/api/v1/auth/tokens/{id}": {
       "delete": {
-        "description": "Requires a signed-in dashboard session.",
+        "description": "No authentication required.",
         "operationId": "handleRevokeToken",
         "parameters": [
           {
@@ -87161,16 +87161,6 @@
               }
             },
             "description": "Successful response. The body shape is not described in this document."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Not signed in."
           },
           "4XX": {
             "content": {
@@ -87203,16 +87193,11 @@
             "description": "Error response."
           }
         },
-        "security": [
-          {
-            "sessionAuth": []
-          }
-        ],
+        "security": [],
         "summary": "Revoke Token",
         "tags": [
           "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth"
-        ],
-        "x-required-ability": "session"
+        ]
       }
     },
     "/api/v1/auth/tokens/{id}/networks": {

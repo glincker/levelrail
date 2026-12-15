@@ -1799,13 +1799,13 @@ export function createResources(op: Bind) {
       bulkRevokeTokens: op("handleBulkRevokeTokens"),
       /** Removing revoked tokens is irreversible bookkeeping on the token set, so AbilityRoot. Requires `root`. POST /api/v1/auth/tokens/cleanup */
       cleanupTokens: op("handleCleanupTokens"),
-      /** API tokens: create/revoke are session-only, deliberately never bearer-token authenticated (list also takes... Requires `session`. POST /api/v1/auth/tokens */
+      /** API tokens: create is session-only (list also takes a root token). Requires `session`. POST /api/v1/auth/tokens */
       createToken: op("handleCreateToken"),
       /** List Tokens Requires `session`. GET /api/v1/auth/tokens */
       listTokens: op("handleListTokens"),
       /** Prune Tokens Requires `root`. POST /api/v1/tokens/prune */
       pruneTokens: op("handlePruneTokens"),
-      /** Revoke Token Requires `session`. DELETE /api/v1/auth/tokens/{id} */
+      /** Revoke Token DELETE /api/v1/auth/tokens/{id} */
       revokeToken: op("handleRevokeToken"),
       /** Rotate Token POST /api/v1/auth/tokens/{id}/rotate */
       rotateToken: op("handleRotateToken"),
