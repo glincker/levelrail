@@ -23,6 +23,15 @@ import {
   type ImageSigningMode,
 } from '../../queries/projectImageSigning'
 
+type SigningT = (key: string, options?: Record<string, unknown>) => string
+
+// The namespace stays out of the typed resources, which already sit at the compiler depth limit.
+function useSigningT(): SigningT {
+  const { t } = useTranslation('projectImageSigning' as never)
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+  return t as unknown as SigningT
+}
+
 const PEM_HEADER = '-----BEGIN PUBLIC KEY-----'
 
 const BADGE_VARIANT = {
@@ -42,7 +51,7 @@ function shortFingerprint(fp: string): string {
 }
 
 function CopyButton({ value }: Readonly<{ value: string }>) {
-  const { t } = useTranslation('projectImageSigning')
+  const t = useSigningT()
   const [copied, setCopied] = useState(false)
   const Icon = copied ? CheckGlassIcon : CopyGlassIcon
   return (
@@ -65,7 +74,7 @@ function CopyButton({ value }: Readonly<{ value: string }>) {
 }
 
 function CheckRow({ projectId }: Readonly<{ projectId: string }>) {
-  const { t } = useTranslation('projectImageSigning')
+  const t = useSigningT()
   const verify = useVerifyImageSigning(projectId)
   const [image, setImage] = useState('')
   const res = verify.data
@@ -140,7 +149,7 @@ function Form({
   projectId,
   current,
 }: Readonly<{ projectId: string; current: ImageSigning }>) {
-  const { t } = useTranslation('projectImageSigning')
+  const t = useSigningT()
   const save = useSaveImageSigning(projectId)
   const [mode, setMode] = useState<ImageSigningMode>(current.mode)
   const [keys, setKeys] = useState<DraftKey[]>(current.keys)
@@ -277,7 +286,7 @@ function Form({
 export function ImageSigningCard({
   projectId,
 }: Readonly<{ projectId: string }>) {
-  const { t } = useTranslation('projectImageSigning')
+  const t = useSigningT()
   const query = useImageSigning(projectId)
   const data = query.data
 
