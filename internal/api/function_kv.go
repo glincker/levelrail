@@ -239,6 +239,8 @@ func (rt *Router) handleDeleteFunctionKVValue(w http.ResponseWriter, r *http.Req
 // handleRotateFunctionKVToken handles POST /api/v1/functions/{name}/kv/token: enables the store for the
 // function or rotates its token. The token is stored as an encrypted secret and never returned.
 func (rt *Router) handleRotateFunctionKVToken(w http.ResponseWriter, r *http.Request) {
+	w, auditDone := rt.auditRotationScope(w, r, auditActionFunctionKVRotate, r.PathValue("name"))
+	defer auditDone()
 	svc, _, ok := rt.loadFunction(w, r)
 	if !ok {
 		return

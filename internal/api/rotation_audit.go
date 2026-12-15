@@ -18,7 +18,53 @@ const (
 	auditActionMeshKeyRotate       = "node.mesh_key.rotate"
 	auditActionPipelineOIDCRotate  = "pipeline_oidc_key.rotate"
 	auditActionSCIMTokenRotate     = "scim_token.rotate" //nolint:gosec // action name, not a credential
+
+	auditActionFunctionKVRotate   = "function_kv.token.rotate"         //nolint:gosec // action name, not a credential
+	auditActionGitWebhookRotate   = "git_source.webhook_secret.rotate" //nolint:gosec // action name, not a credential
+	auditActionImageHookRotate    = "image_update.webhook.rotate"
+	auditActionModelAPIKeyRotate  = "model.api_key.rotate" //nolint:gosec // action name, not a credential
+	auditActionModelKeyRotate     = "model.key.rotate"     //nolint:gosec // action name, not a credential
+	auditActionHeartbeatRotate    = "monitor.heartbeat.rotate"
+	auditActionPipelineHookRotate = "pipeline.webhook.rotate"
+	auditActionStatusHookRotate   = "status_page.webhook.rotate"
+	auditActionVitalsKeyRotate    = "vitals.key.rotate" //nolint:gosec // action name, not a credential
 )
+
+// statusCapture remembers the status a handler wrote so the audit row can
+// carry it without changing any response.
+type statusCapture struct {
+	http.ResponseWriter
+	status int
+}
+
+func (s *statusCapture) WriteHeader(code int) {
+	if s.status == 0 {
+		s.status = code
+	}
+	s.ResponseWriter.WriteHeader(code)
+}
+
+func (s *statusCapture) Write(b []byte) (int, error) {
+	if s.status == 0 {
+		s.status = http.StatusOK
+	}
+	return s.ResponseWriter.Write(b)
+}
+
+func (s *statusCapture) Unwrap() http.ResponseWriter { return s.ResponseWriter }
+
+// auditRotationScope returns a writer that records the status and a func
+// that writes the row, to be deferred at the top of a rotate handler.
+func (rt *Router) auditRotationScope(w http.ResponseWriter, r *http.Request, action, targetID string) (http.ResponseWriter, func()) {
+	sc := &statusCapture{ResponseWriter: w}
+	return sc, func() {
+		status := sc.status
+		if status == 0 {
+			status = http.StatusOK
+		}
+		rt.auditKeyRotation(r, action, targetID, status)
+	}
+}
 
 // auditKeyRotation records one rotation attempt. A failed audit write is
 // logged and never fails the request that already did the rotation.

@@ -198,6 +198,8 @@ func (rt *Router) handleRotateEnvironmentEnvSecret(w http.ResponseWriter, r *htt
 // consumers one at a time. After a failed restart a repeat call restarts only
 // the consumers that did not finish. No value is returned.
 func (rt *Router) handleRotateSharedEnvSecret(w http.ResponseWriter, r *http.Request, kind string) {
+	w, auditDone := rt.auditRotationScope(w, r, "shared_env."+kind+".secret.rotate", r.PathValue("id")+"/"+r.PathValue("key"))
+	defer auditDone()
 	if !rt.rotationReady(w) {
 		return
 	}

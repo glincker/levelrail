@@ -111,3 +111,76 @@ func TestRotationAudit(t *testing.T) {
 		})
 	}
 }
+
+func TestRotationAuditPerAppSecrets(t *testing.T) {
+	const leak = "leaked-fixture-value"
+	cases := []struct {
+		name, action, target string
+		run                  func(t *testing.T) (*store.DB, *httptest.ResponseRecorder)
+	}{
+		{
+			name: "status webhook", action: auditActionStatusHookRotate,
+			run: func(t *testing.T) (*store.DB, *httptest.ResponseRecorder) {
+				webhookEnv(t)
+				rt, db, cookie := newStatusRouter(t, 100)
+				enableStatusPage(t, rt, cookie)
+				recv := newStatusHookReceiver(t, http.StatusOK)
+				id, _ := createStatusHook(t, rt, cookie, recv.srv.URL, `["incident_opened"]`)
+				return db, apiDo(t, rt, cookie, http.MethodPost, "/api/v1/status-page/webhooks/"+id+"/rotate", "")
+			},
+		},
+		{
+			name: "vitals key", action: auditActionVitalsKeyRotate, target: "vitalsrot",
+			run: func(t *testing.T) (*store.DB, *httptest.ResponseRecorder) {
+				rt, db := newTestRouter(t)
+				cookie := loginTestSession(t, rt, db)
+				seedApp(t, db, "vitalsrot")
+				return db, apiDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/vitalsrot/vitals/rotate-key", "")
+			},
+		},
+		{
+			name: "shared env secret", action: "shared_env.project.secret.rotate", target: "proj_1/DB_PASS",
+			run: func(t *testing.T) (*store.DB, *httptest.ResponseRecorder) {
+				rt, db, _, cookie := newRotationRouter(t)
+				if err := db.SaveProject(t.Context(), store.Project{ID: "proj_1", Name: "shop", CreatedAt: "2026-12-01T00:00:00Z"}); err != nil {
+					t.Fatal(err)
+				}
+				if rec := rotationDo(t, rt, cookie, http.MethodPut, "/api/v1/projects/proj_1/env/secrets/DB_PASS", `{"value":"`+leak+`"}`); rec.Code != http.StatusNoContent {
+					t.Fatalf("set = %d: %s", rec.Code, rec.Body.String())
+				}
+				return db, rotationDo(t, rt, cookie, http.MethodPost, "/api/v1/projects/proj_1/env/secrets/DB_PASS/rotate", `{"value":"`+leak+`-next"}`)
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			db, rec := tc.run(t)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+			}
+			entries, err := db.ListAuditEntries(context.Background(), 100, nil, store.AuditEntryFilter{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var rows []store.AuditEntry
+			for _, e := range entries {
+				if e.Action == tc.action {
+					rows = append(rows, e)
+				}
+			}
+			if len(rows) != 1 {
+				t.Fatalf("rows for %s = %d, want 1", tc.action, len(rows))
+			}
+			row := rows[0]
+			if row.StatusCode != http.StatusOK || !strings.Contains(row.Detail, `"outcome":"ok"`) || row.ActorID == "" {
+				t.Errorf("row = %+v", row)
+			}
+			if tc.target != "" && !strings.Contains(row.Detail, tc.target) {
+				t.Errorf("detail %q missing target %q", row.Detail, tc.target)
+			}
+			if strings.Contains(row.Detail+row.Path, leak) {
+				t.Errorf("row leaks a secret value: %+v", row)
+			}
+		})
+	}
+}

@@ -146,6 +146,8 @@ func (rt *Router) handleCreateStatusWebhook(w http.ResponseWriter, r *http.Reque
 }
 
 func (rt *Router) handleRotateStatusWebhook(w http.ResponseWriter, r *http.Request) {
+	w, auditDone := rt.auditRotationScope(w, r, auditActionStatusHookRotate, r.PathValue("id"))
+	defer auditDone()
 	if !rt.statusWebhooksReady(w) {
 		return
 	}

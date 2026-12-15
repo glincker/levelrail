@@ -348,6 +348,8 @@ func (rt *Router) handleRestartModel(w http.ResponseWriter, r *http.Request) {
 // handleRotateModelAPIKey handles POST /api/v1/models/{name}/api-key,
 // returning the new plaintext key once.
 func (rt *Router) handleRotateModelAPIKey(w http.ResponseWriter, r *http.Request) {
+	w, auditDone := rt.auditRotationScope(w, r, auditActionModelAPIKeyRotate, r.PathValue("name"))
+	defer auditDone()
 	if !rt.modelsConfigured(w) {
 		return
 	}

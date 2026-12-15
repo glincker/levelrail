@@ -274,6 +274,8 @@ func (rt *Router) hasPushSigningSecret(ctx context.Context, name string) bool {
 
 // handleRotateImageUpdateWebhook mints a fresh webhook token, shown once.
 func (rt *Router) handleRotateImageUpdateWebhook(w http.ResponseWriter, r *http.Request) {
+	w, auditDone := rt.auditRotationScope(w, r, auditActionImageHookRotate, r.PathValue("name"))
+	defer auditDone()
 	name := r.PathValue("name")
 	if _, err := rt.apps.GetDesiredService(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
