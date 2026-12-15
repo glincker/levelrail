@@ -54,7 +54,8 @@
     "envVarHint": "Leave blank and the server picks one.",
     "submit": "Add connection",
     "choose": "Choose",
-    "needBoth": "You need at least one app and one database on the canvas to connect them."
+    "needBoth": "You need at least one app and one database on the canvas to connect them.",
+    "exists": "These two are already connected."
   },
   "connections": {
     "title": "Connections",

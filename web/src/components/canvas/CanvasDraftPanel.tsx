@@ -23,6 +23,9 @@ export function CanvasDraftPanel({
     .filter((n) => n.kind === 'database')
     .map((n) => n.label)
   const bindings = graph.edges.filter((e) => e.kind === 'database_binding')
+  const existing = bindings.map(
+    (e) => `${labelOf.get(e.from) ?? e.from}>${labelOf.get(e.to) ?? e.to}`,
+  )
   const shown = bindings.slice(0, MAX_CONNECTIONS_SHOWN)
 
   return (
@@ -31,7 +34,12 @@ export function CanvasDraftPanel({
         <h2 id="canvas-connect-heading" className="font-medium">
           {t('connect.title')}
         </h2>
-        <ConnectForm apps={apps} databases={databases} onConnect={onConnect} />
+        <ConnectForm
+          apps={apps}
+          databases={databases}
+          existing={existing}
+          onConnect={onConnect}
+        />
       </section>
 
       <section aria-labelledby="canvas-conn-heading" className="space-y-2">

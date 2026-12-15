@@ -9,6 +9,7 @@ import { suggestName, type DraftOp } from '../../lib/canvasDraft'
 import { InfraCanvasConnectHandle } from '../topology/InfraCanvasConnectHandle'
 import { PALETTE_MIME } from '../topology/InfraCanvas'
 import { CanvasChangeBar } from './CanvasChangeBar'
+import { ConnectForm } from './CanvasForms'
 import { CanvasMobileList } from './CanvasMobileList'
 import { CanvasPalette } from './CanvasPalette'
 
@@ -137,5 +138,57 @@ describe('CanvasMobileList', () => {
       }),
     )
     expect(onDisconnect).toHaveBeenCalledWith('web', 'main')
+  })
+})
+
+describe('ConnectForm', () => {
+  const pick = async (label: string, value: string) =>
+    userEvent.selectOptions(screen.getByLabelText(label), value)
+
+  it('resets after adding', async () => {
+    const onConnect = vi.fn()
+    render(
+      wrap(
+        <ConnectForm
+          apps={['web']}
+          databases={['main']}
+          onConnect={onConnect}
+        />,
+      ),
+    )
+    await pick('App', 'web')
+    await pick('Database', 'main')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Add connection' }),
+    )
+    expect(onConnect).toHaveBeenCalledWith('web', 'main', '')
+    expect(screen.getByLabelText<HTMLSelectElement>('App').value).toBe('')
+    expect(
+      screen
+        .getByRole('button', { name: 'Add connection' })
+        .hasAttribute('disabled'),
+    ).toBe(true)
+  })
+
+  it('blocks a connection that already exists', async () => {
+    const onConnect = vi.fn()
+    render(
+      wrap(
+        <ConnectForm
+          apps={['web']}
+          databases={['main']}
+          existing={['web>main']}
+          onConnect={onConnect}
+        />,
+      ),
+    )
+    await pick('App', 'web')
+    await pick('Database', 'main')
+    expect(screen.getByText('These two are already connected.')).toBeTruthy()
+    expect(
+      screen
+        .getByRole('button', { name: 'Add connection' })
+        .hasAttribute('disabled'),
+    ).toBe(true)
   })
 })

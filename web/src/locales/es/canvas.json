@@ -54,7 +54,8 @@
     "envVarHint": "Déjalo en blanco y el servidor elige una.",
     "submit": "Añadir conexión",
     "choose": "Elegir",
-    "needBoth": "Necesitas al menos una app y una base de datos en el lienzo para conectarlas."
+    "needBoth": "Necesitas al menos una app y una base de datos en el lienzo para conectarlas.",
+    "exists": "Estos dos ya están conectados."
   },
   "connections": {
     "title": "Conexiones",

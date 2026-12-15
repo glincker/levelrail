@@ -55,7 +55,8 @@
     "envVarHint": "Deixe em branco e o servidor escolhe uma.",
     "submit": "Adicionar conexão",
     "choose": "Escolher",
-    "needBoth": "Você precisa de pelo menos um app e um banco de dados no canvas para conectá-los."
+    "needBoth": "Você precisa de pelo menos um app e um banco de dados no canvas para conectá-los.",
+    "exists": "Esses dois já estão conectados."
   },
   "connections": {
     "title": "Conexões",

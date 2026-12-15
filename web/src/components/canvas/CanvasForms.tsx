@@ -233,10 +233,13 @@ export function AddDatabaseDialog({
 export function ConnectForm({
   apps,
   databases,
+  existing = [],
   onConnect,
 }: {
   apps: readonly string[]
   databases: readonly string[]
+  // "app>database" pairs already connected.
+  existing?: readonly string[]
   onConnect: (app: string, database: string, envVar: string) => void
 }) {
   const { t } = useTranslation('canvas')
@@ -245,6 +248,7 @@ export function ConnectForm({
   const [database, setDatabase] = useState('')
   const [envVar, setEnvVar] = useState('')
   const envErr = !validateEnvVar(envVar.trim())
+  const duplicate = existing.includes(`${app}>${database}`)
 
   if (apps.length === 0 || databases.length === 0) {
     return (
@@ -254,8 +258,10 @@ export function ConnectForm({
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (!app || !database || envErr) return
+    if (!app || !database || envErr || duplicate) return
     onConnect(app, database, envVar.trim())
+    setApp('')
+    setDatabase('')
     setEnvVar('')
   }
 
@@ -314,10 +320,15 @@ export function ConnectForm({
         type="submit"
         size="sm"
         variant="outline"
-        disabled={!app || !database || envErr}
+        disabled={!app || !database || envErr || duplicate}
       >
         {t('connect.submit')}
       </Button>
+      {duplicate ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t('connect.exists')}
+        </p>
+      ) : null}
     </form>
   )
 }

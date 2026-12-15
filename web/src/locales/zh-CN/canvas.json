@@ -53,7 +53,8 @@
     "envVarHint": "留空则由服务器选择。",
     "submit": "添加连接",
     "choose": "选择",
-    "needBoth": "画布上至少需要一个应用和一个数据库才能连接它们。"
+    "needBoth": "画布上至少需要一个应用和一个数据库才能连接它们。",
+    "exists": "这两项已经连接。"
   },
   "connections": {
     "title": "连接",

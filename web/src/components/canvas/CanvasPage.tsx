@@ -144,7 +144,16 @@ export function CanvasPage({ projectId }: { projectId: string }) {
         </Alert>
       )}
 
-      <CanvasPalette draggable={!isMobile} onAdd={startAdd} />
+      <div className="mb-3 space-y-2">
+        <CanvasPalette draggable={!isMobile} onAdd={startAdd} />
+        <CanvasChangeBar
+          ops={ops}
+          canReview={iacOn}
+          onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
+          onDiscard={() => setOps([])}
+          onReview={review.review}
+        />
+      </div>
 
       {graph.nodes.length === 0 ? (
         <div
@@ -177,14 +186,6 @@ export function CanvasPage({ projectId }: { projectId: string }) {
           onConnectNodes={connectNodes}
         />
       )}
-
-      <CanvasChangeBar
-        ops={ops}
-        canReview={iacOn}
-        onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
-        onDiscard={() => setOps([])}
-        onReview={review.review}
-      />
 
       <AddAppDialog
         key={`app-${adding.item === 'app' ? adding.seq : 0}`}

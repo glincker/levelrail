@@ -55,7 +55,8 @@
     "envVarHint": "Laissez vide et le serveur en choisira une.",
     "submit": "Ajouter la connexion",
     "choose": "Choisir",
-    "needBoth": "Il faut au moins une app et une base de données sur le canevas pour les relier."
+    "needBoth": "Il faut au moins une app et une base de données sur le canevas pour les relier.",
+    "exists": "Ces deux éléments sont déjà reliés."
   },
   "connections": {
     "title": "Connexions",

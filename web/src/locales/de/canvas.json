@@ -54,7 +54,8 @@
     "envVarHint": "Leer lassen, dann wählt der Server eine aus.",
     "submit": "Verbindung hinzufügen",
     "choose": "Auswählen",
-    "needBoth": "Zum Verbinden benötigen Sie mindestens eine App und eine Datenbank auf dem Canvas."
+    "needBoth": "Zum Verbinden benötigen Sie mindestens eine App und eine Datenbank auf dem Canvas.",
+    "exists": "Diese beiden sind bereits verbunden."
   },
   "connections": {
     "title": "Verbindungen",

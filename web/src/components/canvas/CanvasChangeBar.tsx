@@ -39,7 +39,7 @@ export function CanvasChangeBar({
   return (
     <section
       aria-label={t('draft.title')}
-      className="sticky bottom-3 z-20 rounded-xl border border-border bg-card p-2 text-sm shadow-lg"
+      className="rounded-xl border border-border bg-card p-2 text-sm"
     >
       {expanded ? (
         <ul
