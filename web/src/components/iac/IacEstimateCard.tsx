@@ -29,6 +29,10 @@ export default function IacEstimateCard({
   const { t } = useTranslation('settings')
   const { capacity } = estimate
   const verdict = toVerdict(capacity.verdict)
+  // All-zero rows (unsized apps, no priced load) say nothing; the unsized line explains why.
+  const costRows = (estimate.cost ?? []).filter(
+    (c) => c.delta_usd !== 0 || c.before_usd !== 0 || c.after_usd !== 0,
+  )
 
   return (
     <section
@@ -55,9 +59,9 @@ export default function IacEstimateCard({
           {t('iacEstimate.nodes', { names: capacity.nodes.join(', ') })}
         </p>
       ) : null}
-      {estimate.cost?.length ? (
+      {costRows.length ? (
         <ul className="flex flex-wrap gap-2">
-          {estimate.cost.map((c) => (
+          {costRows.map((c) => (
             <li
               key={c.key}
               className="rounded-md border border-border px-2 py-1"

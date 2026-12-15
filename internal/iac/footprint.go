@@ -227,7 +227,11 @@ func checkCapacity(f Footprint, in EstimateInput) CapacityCheck {
 	case len(short) > 0:
 		out.Verdict, out.Message = VerdictShort, "not enough free capacity for: "+strings.Join(short, ", ")
 	case len(f.Unsized) > 0:
-		out.Verdict, out.Message = VerdictUnknown, fmt.Sprintf("%d app(s) declare no CPU and memory limits, so fit cannot be claimed", len(f.Unsized))
+		subject := fmt.Sprintf("%d apps declare", len(f.Unsized))
+		if len(f.Unsized) == 1 {
+			subject = "1 app declares"
+		}
+		out.Verdict, out.Message = VerdictUnknown, subject+" no CPU and memory limits, so fit cannot be claimed"
 	case unverified:
 		out.Verdict, out.Message = VerdictUnknown, "the node taking the load has not reported its capacity"
 	case !added:
