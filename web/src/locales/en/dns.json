@@ -213,7 +213,17 @@
     "saving": "Saving...",
     "savedToast": "Saved {{name}}",
     "failedToast": "Could not save the record",
-    "warning": "Saved with a warning"
+    "warning": "Saved with a warning",
+    "advanced": "Advanced",
+    "moreTypes": "More",
+    "moreTypesCaption": "AAAA, NS, SRV and others",
+    "otherType": "Other record type",
+    "typeCaption": {
+      "A": "IPv4 address",
+      "CNAME": "Alias to another name",
+      "TXT": "Text, e.g. verification",
+      "MX": "Mail servers"
+    }
   },
   "validation": {
     "name": "The name is not a valid DNS name. A wildcard must be the leftmost label.",

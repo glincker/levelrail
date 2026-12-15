@@ -213,7 +213,17 @@
     "saving": "Wird gespeichert...",
     "savedToast": "{{name}} gespeichert",
     "failedToast": "Der Eintrag konnte nicht gespeichert werden",
-    "warning": "Mit einer Warnung gespeichert"
+    "warning": "Mit einer Warnung gespeichert",
+    "advanced": "Erweitert",
+    "moreTypes": "Mehr",
+    "moreTypesCaption": "AAAA, NS, SRV und weitere",
+    "otherType": "Anderer Eintragstyp",
+    "typeCaption": {
+      "A": "IPv4-Adresse",
+      "CNAME": "Alias auf einen anderen Namen",
+      "TXT": "Text, z. B. Verifizierung",
+      "MX": "Mailserver"
+    }
   },
   "validation": {
     "name": "Der Name ist kein gültiger DNS-Name. Ein Wildcard muss das äußerste linke Label sein.",

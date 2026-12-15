@@ -218,7 +218,17 @@
     "saving": "Enregistrement...",
     "savedToast": "{{name}} enregistré",
     "failedToast": "Impossible d'enregistrer l'enregistrement",
-    "warning": "Enregistré avec un avertissement"
+    "warning": "Enregistré avec un avertissement",
+    "advanced": "Avancé",
+    "moreTypes": "Plus",
+    "moreTypesCaption": "AAAA, NS, SRV et autres",
+    "otherType": "Autre type d'enregistrement",
+    "typeCaption": {
+      "A": "Adresse IPv4",
+      "CNAME": "Alias vers un autre nom",
+      "TXT": "Texte, par ex. vérification",
+      "MX": "Serveurs de messagerie"
+    }
   },
   "validation": {
     "name": "Le nom n'est pas un nom DNS valide. Un wildcard doit être le libellé le plus à gauche.",

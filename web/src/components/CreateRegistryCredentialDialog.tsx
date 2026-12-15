@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
+import { PresetCards, type PresetCard } from './schedule/PresetCards'
+import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { z } from 'zod'
 import {
   EyeGlassIcon,
@@ -26,13 +29,6 @@ import {
   FieldError,
   FieldLabel,
 } from '@/components/ui/field'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import { BrandTile } from './BrandLogoBadge'
 import { useRegistryCredentialFields } from '../queries/useBackupTargetFields'
@@ -41,41 +37,74 @@ import { useBrand } from '../hooks/useBrand'
 import { useCreateRegistryCredential } from '../queries/registryCredentials'
 
 type RegistryHostPreset =
-  'docker-hub' | 'ghcr' | 'gcr' | 'ecr' | 'acr' | 'custom'
+  'ghcr' | 'dockerhub' | 'gitlab' | 'ecr' | 'gar' | 'acr' | 'custom'
+
+interface RegistryPresetSpec {
+  brand?: string
+  host?: string
+  placeholder: string
+  // Suggested credential name and the fixed username some registries use.
+  name: string
+  username?: string
+  hint?: boolean
+}
+
+const PRESET_ORDER: RegistryHostPreset[] = [
+  'ghcr',
+  'dockerhub',
+  'gitlab',
+  'ecr',
+  'gar',
+  'acr',
+  'custom',
+]
 
 // Fixed-host presets fill registry_host directly; account-specific ones
-// (gcr/ecr/acr) instead clear it and fall back to the free-text input
-// with a hint, since there is no single correct hostname to fill in.
-const REGISTRY_HOST_PRESETS: Record<
-  Exclude<RegistryHostPreset, 'custom'>,
-  { label: string; host?: string; placeholder: string; hint?: string }
-> = {
-  'docker-hub': {
-    label: 'Docker Hub',
-    host: 'docker.io',
-    placeholder: 'docker.io',
-  },
+// (ecr/gar/acr) clear it and show the free-text input with a hint, since
+// there is no single correct hostname to fill in.
+const REGISTRY_HOST_PRESETS: Record<RegistryHostPreset, RegistryPresetSpec> = {
   ghcr: {
-    label: 'GitHub Container Registry (GHCR)',
+    brand: 'github',
     host: 'ghcr.io',
     placeholder: 'ghcr.io',
+    name: 'ghcr',
   },
-  gcr: {
-    label: 'Google Container / Artifact Registry',
-    placeholder: 'gcr.io or us-docker.pkg.dev/my-project/my-repo',
-    hint: 'Classic GCR (gcr.io) and Artifact Registry (region-docker.pkg.dev) hostnames both work here.',
+  dockerhub: {
+    brand: 'docker',
+    host: 'docker.io',
+    placeholder: 'docker.io',
+    name: 'docker-hub',
+  },
+  gitlab: {
+    brand: 'gitlab',
+    host: 'registry.gitlab.com',
+    placeholder: 'registry.gitlab.com',
+    name: 'gitlab',
   },
   ecr: {
-    label: 'AWS Elastic Container Registry (ECR)',
+    brand: 'ecr',
     placeholder: '123456789012.dkr.ecr.us-east-1.amazonaws.com',
-    hint: 'Per-AWS-account hostname: account-id.dkr.ecr.region.amazonaws.com',
+    name: 'ecr',
+    username: 'AWS',
+    hint: true,
+  },
+  gar: {
+    brand: 'google-artifact-registry',
+    placeholder: 'gcr.io or us-docker.pkg.dev/my-project/my-repo',
+    name: 'gar',
+    username: '_json_key',
+    hint: true,
   },
   acr: {
-    label: 'Azure Container Registry (ACR)',
+    brand: 'azure-container-registry',
     placeholder: 'myregistry.azurecr.io',
-    hint: 'Per-Azure-account hostname: registry-name.azurecr.io',
+    name: 'acr',
+    hint: true,
   },
+  custom: { placeholder: 'registry.example.com', name: '' },
 }
+
+const DEFAULT_PRESET: RegistryHostPreset = 'ghcr'
 
 // Mirrors validateCreateRegistryCredentialRequest (internal/api/
 // registry_credentials.go): name/registry_host/username/password are
@@ -98,8 +127,8 @@ type CreateRegistryCredentialFormValues = z.infer<
 >
 
 const defaultValues: CreateRegistryCredentialFormValues = {
-  name: '',
-  registry_host: '',
+  name: REGISTRY_HOST_PRESETS[DEFAULT_PRESET].name,
+  registry_host: REGISTRY_HOST_PRESETS[DEFAULT_PRESET].host ?? '',
   username: '',
   password: '',
   expires_at: '',
@@ -116,32 +145,59 @@ export function CreateRegistryCredentialDialog() {
   const displayName = brand.ShortName || brand.Name
   const [open, setOpen] = useState(false)
   const [revealPassword, setRevealPassword] = useState(false)
-  const [hostPreset, setHostPreset] = useState<RegistryHostPreset>('custom')
+  const [hostPreset, setHostPreset] =
+    useState<RegistryHostPreset>(DEFAULT_PRESET)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const tx = useUntypedNamespaceT('registryCredentials')
   const createCredential = useCreateRegistryCredential()
-  const { register, handleSubmit, formState, reset, setValue } =
+  const { register, handleSubmit, formState, reset, setValue, getValues } =
     useForm<CreateRegistryCredentialFormValues>({
       resolver: zodResolver(createRegistryCredentialSchema),
       defaultValues,
     })
 
-  const selectedPreset =
-    hostPreset === 'custom' ? undefined : REGISTRY_HOST_PRESETS[hostPreset]
+  const selectedPreset = REGISTRY_HOST_PRESETS[hostPreset]
+  const hostIsFixed = Boolean(selectedPreset.host)
+  const presetCards: PresetCard[] = PRESET_ORDER.map((id) => {
+    const label = tx(`presets.items.${id}.label`)
+    return {
+      id,
+      label,
+      caption: tx(`presets.items.${id}.caption`),
+      icon: REGISTRY_HOST_PRESETS[id].brand ? (
+        <BrandTile
+          name={REGISTRY_HOST_PRESETS[id].brand}
+          label={label}
+          size="xs"
+        />
+      ) : undefined,
+    }
+  })
 
   function handleHostPresetChange(preset: RegistryHostPreset) {
+    const next = REGISTRY_HOST_PRESETS[preset]
+    const prev = REGISTRY_HOST_PRESETS[hostPreset]
     setHostPreset(preset)
-    const known =
-      preset === 'custom' ? undefined : REGISTRY_HOST_PRESETS[preset]
-    setValue('registry_host', known?.host ?? '', {
+    setValue('registry_host', next.host ?? '', {
       shouldValidate: true,
       shouldDirty: true,
     })
+    // Only replace the suggested name and username while the operator has not typed their own.
+    const { name, username } = getValues()
+    if (name === prev.name || name === '') setValue('name', next.name)
+    if (username === (prev.username ?? '')) {
+      setValue('username', next.username ?? '')
+    }
+    // A host the operator must type is shown up front, so close Advanced for the fixed ones.
+    if (!next.host) setAdvancedOpen(false)
   }
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
       reset(defaultValues)
-      setHostPreset('custom')
+      setHostPreset(DEFAULT_PRESET)
+      setAdvancedOpen(false)
       setRevealPassword(false)
       createCredential.reset()
     }
@@ -229,182 +285,159 @@ export function CreateRegistryCredentialDialog() {
               onSubmit={(e) => {
                 void onSubmit(e)
               }}
-              className="space-y-4"
             >
-              <Field>
-                <FieldLabel htmlFor="registry-credential-name">
-                  {fields.label('name', 'Name')}
-                </FieldLabel>
-                <Input
-                  id="registry-credential-name"
-                  placeholder="e.g. ghcr-bot"
-                  {...register('name')}
-                />
-                <FieldError errors={[formState.errors.name]} />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="registry-credential-host-preset">
-                  {fields.label('registry_host', 'Registry host')}
-                </FieldLabel>
-                <Select
-                  value={hostPreset}
-                  onValueChange={(value) => {
-                    if (typeof value === 'string') {
-                      handleHostPresetChange(value)
-                    }
-                  }}
-                >
-                  <SelectTrigger
-                    id="registry-credential-host-preset"
-                    className="w-full"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="docker-hub">
-                      <span className="flex items-center gap-2">
-                        <BrandTile
-                          name="docker"
-                          label={REGISTRY_HOST_PRESETS['docker-hub'].label}
-                          size="xs"
+              <RecommendFirstShell
+                bare
+                label={tx('presets.label')}
+                advancedOpen={advancedOpen}
+                onAdvancedChange={setAdvancedOpen}
+                advancedLabel={tx('presets.advanced')}
+                onSubmit={() => undefined}
+                recommended={
+                  <>
+                    <PresetCards
+                      ariaLabel={tx('presets.label')}
+                      className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
+                      value={hostPreset}
+                      onChange={(id) => {
+                        handleHostPresetChange(id as RegistryHostPreset)
+                      }}
+                      cards={presetCards}
+                    />
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field>
+                        <FieldLabel htmlFor="registry-credential-name">
+                          {fields.label('name', 'Name')}
+                        </FieldLabel>
+                        <Input
+                          id="registry-credential-name"
+                          placeholder="e.g. ghcr-bot"
+                          {...register('name')}
                         />
-                        {REGISTRY_HOST_PRESETS['docker-hub'].label}
-                      </span>
-                    </SelectItem>
-                    <SelectItem value="ghcr">
-                      <span className="flex items-center gap-2">
-                        <BrandTile
-                          name="github"
-                          label={REGISTRY_HOST_PRESETS.ghcr.label}
-                          size="xs"
+                        <FieldError errors={[formState.errors.name]} />
+                      </Field>
+                      <Field>
+                        <FieldLabel htmlFor="registry-credential-username">
+                          {fields.label('username', 'Username')}
+                        </FieldLabel>
+                        <Input
+                          id="registry-credential-username"
+                          autoComplete="off"
+                          autoCapitalize="off"
+                          spellCheck={false}
+                          placeholder={tx(`username.${hostPreset}`, {
+                            defaultValue: '',
+                          })}
+                          {...register('username')}
                         />
-                        {REGISTRY_HOST_PRESETS.ghcr.label}
-                      </span>
-                    </SelectItem>
-                    <SelectItem value="gcr">
-                      <span className="flex items-center gap-2">
-                        <BrandTile
-                          name="google-artifact-registry"
-                          label={REGISTRY_HOST_PRESETS.gcr.label}
-                          size="xs"
+                        <FieldError errors={[formState.errors.username]} />
+                      </Field>
+                    </div>
+                    {hostIsFixed ? null : (
+                      <Field>
+                        <FieldLabel htmlFor="registry-credential-host">
+                          {fields.label('registry_host', 'Registry host')}
+                        </FieldLabel>
+                        <Input
+                          id="registry-credential-host"
+                          className="font-mono"
+                          placeholder={selectedPreset.placeholder}
+                          {...register('registry_host')}
                         />
-                        {REGISTRY_HOST_PRESETS.gcr.label}
-                      </span>
-                    </SelectItem>
-                    <SelectItem value="ecr">
-                      <span className="flex items-center gap-2">
-                        <BrandTile
-                          name="ecr"
-                          label={REGISTRY_HOST_PRESETS.ecr.label}
-                          size="xs"
-                        />
-                        {REGISTRY_HOST_PRESETS.ecr.label}
-                      </span>
-                    </SelectItem>
-                    <SelectItem value="acr">
-                      <span className="flex items-center gap-2">
-                        <BrandTile
-                          name="azure-container-registry"
-                          label={REGISTRY_HOST_PRESETS.acr.label}
-                          size="xs"
-                        />
-                        {REGISTRY_HOST_PRESETS.acr.label}
-                      </span>
-                    </SelectItem>
-                    <SelectItem value="custom">Custom</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Input
-                  id="registry-credential-host"
-                  className="font-mono"
-                  readOnly={Boolean(selectedPreset?.host)}
-                  placeholder={selectedPreset?.placeholder ?? 'ghcr.io'}
-                  {...register('registry_host')}
-                />
-                {selectedPreset?.hint ? (
-                  <FieldDescription>{selectedPreset.hint}</FieldDescription>
-                ) : null}
-                <FieldError errors={[formState.errors.registry_host]} />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="registry-credential-username">
-                  {fields.label('username', 'Username')}
-                </FieldLabel>
-                <Input
-                  id="registry-credential-username"
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  {...register('username')}
-                />
-                <FieldError errors={[formState.errors.username]} />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="registry-credential-password">
-                  {fields.label('password', 'Password (or access token)')}
-                </FieldLabel>
-                <div className="relative">
-                  <Input
-                    id="registry-credential-password"
-                    type={revealPassword ? 'text' : 'password'}
-                    className="pr-9 font-mono"
-                    autoComplete="off"
-                    {...register('password')}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRevealPassword((v) => !v)
-                    }}
-                    aria-label={revealPassword ? 'Hide value' : 'Show value'}
-                    aria-pressed={revealPassword}
-                    className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
-                  >
-                    {revealPassword ? (
-                      <EyeOffGlassIcon className="size-5" />
-                    ) : (
-                      <EyeGlassIcon className="size-5" />
+                        {selectedPreset.hint ? (
+                          <FieldDescription>
+                            {tx(`hint.${hostPreset}`)}
+                          </FieldDescription>
+                        ) : null}
+                        <FieldError errors={[formState.errors.registry_host]} />
+                      </Field>
                     )}
-                  </button>
-                </div>
-                <FieldError errors={[formState.errors.password]} />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="registry-credential-expires-at">
-                  {fields.label('expires_at', 'Expires (optional)')}
-                </FieldLabel>
-                <Input
-                  id="registry-credential-expires-at"
-                  type="date"
-                  {...register('expires_at')}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Only if you already know the expiry, e.g. a GitHub PAT or a
-                  cloud registry's short-lived token. {displayName} can't detect
-                  this on its own.
-                </p>
-                <FieldError errors={[formState.errors.expires_at]} />
-              </Field>
-
-              {generalError ? (
-                <Alert variant="destructive">
-                  <TriangleAlertGlassIcon
-                    className="text-tone-warning"
-                    size="1.7em"
-                  />
-                  <AlertDescription>{generalError}</AlertDescription>
-                </Alert>
-              ) : null}
-
-              <DialogFooter>
-                <Button type="submit" disabled={createCredential.isPending}>
-                  {createCredential.isPending ? 'Adding...' : 'Add credential'}
-                </Button>
-              </DialogFooter>
+                    <Field>
+                      <FieldLabel htmlFor="registry-credential-password">
+                        {fields.label('password', 'Password (or access token)')}
+                      </FieldLabel>
+                      <div className="relative">
+                        <Input
+                          id="registry-credential-password"
+                          type={revealPassword ? 'text' : 'password'}
+                          className="pr-9 font-mono"
+                          autoComplete="off"
+                          {...register('password')}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRevealPassword((v) => !v)
+                          }}
+                          aria-label={
+                            revealPassword ? 'Hide value' : 'Show value'
+                          }
+                          aria-pressed={revealPassword}
+                          className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
+                        >
+                          {revealPassword ? (
+                            <EyeOffGlassIcon className="size-5" />
+                          ) : (
+                            <EyeGlassIcon className="size-5" />
+                          )}
+                        </button>
+                      </div>
+                      <FieldError errors={[formState.errors.password]} />
+                    </Field>
+                    {generalError ? (
+                      <Alert variant="destructive">
+                        <TriangleAlertGlassIcon
+                          className="text-tone-warning"
+                          size="1.7em"
+                        />
+                        <AlertDescription>{generalError}</AlertDescription>
+                      </Alert>
+                    ) : null}
+                  </>
+                }
+                advanced={
+                  <div className="space-y-3">
+                    {hostIsFixed ? (
+                      <Field>
+                        <FieldLabel htmlFor="registry-credential-host">
+                          {fields.label('registry_host', 'Registry host')}
+                        </FieldLabel>
+                        <Input
+                          id="registry-credential-host"
+                          className="font-mono"
+                          readOnly
+                          placeholder={selectedPreset.placeholder}
+                          {...register('registry_host')}
+                        />
+                        <FieldError errors={[formState.errors.registry_host]} />
+                      </Field>
+                    ) : null}
+                    <Field>
+                      <FieldLabel htmlFor="registry-credential-expires-at">
+                        {fields.label('expires_at', 'Expires (optional)')}
+                      </FieldLabel>
+                      <Input
+                        id="registry-credential-expires-at"
+                        type="date"
+                        {...register('expires_at')}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Only if you already know the expiry, e.g. a GitHub PAT
+                        or a cloud registry's short-lived token. {displayName}{' '}
+                        can't detect this on its own.
+                      </p>
+                      <FieldError errors={[formState.errors.expires_at]} />
+                    </Field>
+                  </div>
+                }
+                footer={
+                  <Button type="submit" disabled={createCredential.isPending}>
+                    {createCredential.isPending
+                      ? 'Adding...'
+                      : 'Add credential'}
+                  </Button>
+                }
+              />
             </form>
           </>
         )}
