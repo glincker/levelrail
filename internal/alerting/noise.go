@@ -327,13 +327,21 @@ func (n *NoiseControl) deliver(ctx context.Context, sc alertScope, ev Event, eve
 		n.record(ctx, sc, r, event, OutcomeInhibited, "app is asleep by design; sent if it is still firing after it wakes", "", nil, now)
 		return
 	}
-	if n.cfg.GroupWindow > 0 && event == EventFired {
+	if n.groupWindow(ctx) > 0 && event == EventFired {
 		n.mu.Lock()
 		n.groups.add(targetKey(r)+"|"+r.ResourceID, ev, now)
 		n.mu.Unlock()
 		return
 	}
 	n.sendNow(ctx, sc, ev, event, "", now, send)
+}
+
+// groupWindow reads the live setting when wired, so a change applies on the next alert.
+func (n *NoiseControl) groupWindow(ctx context.Context) time.Duration {
+	if n.cfg.GroupWindowFn != nil {
+		return n.cfg.GroupWindowFn(ctx)
+	}
+	return n.cfg.GroupWindow
 }
 
 func (n *NoiseControl) holdIfFiring(ev Event, outcome, silenceID string) {
@@ -385,7 +393,7 @@ func (n *NoiseControl) Recheck(ctx context.Context, r Rule, now time.Time, send 
 	n.mu.Unlock()
 	ev := sup.ev
 	ev.Rule = r
-	if n.cfg.GroupWindow > 0 {
+	if n.groupWindow(ctx) > 0 {
 		n.mu.Lock()
 		n.groups.add(targetKey(r)+"|"+r.ResourceID, ev, now)
 		n.mu.Unlock()
@@ -398,7 +406,7 @@ func (n *NoiseControl) Recheck(ctx context.Context, r Rule, now time.Time, send 
 // Call once per evaluation tick.
 func (n *NoiseControl) Sweep(ctx context.Context, now time.Time, send SendFunc) {
 	n.mu.Lock()
-	due := n.groups.due(n.cfg.GroupWindow, now)
+	due := n.groups.due(n.groupWindow(ctx), now)
 	ended := n.flaps.sweep(now)
 	retention := n.cfg.HistoryRetention
 	if n.cfg.HistoryRetentionFn != nil {

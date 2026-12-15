@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3060 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3061 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -51,6 +51,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/alerts/{id}", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleDeleteAlertRule", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/alerts/{id}", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleUpdateAlertRule", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/alerts/{id}/silence", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleSilenceAlertRule", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/alerts/{id}/test", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleTestAlertRule", Description: "Sends one immediate test message through the rule's own channel, never grouped, delayed or counted toward rule state."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-notify-targets", Ability: "AbilityRead", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleListDeployNotifyTargets", Description: "Lists where an app sends deploy notifications."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/deploy-notify-targets", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleCreateDeployNotifyTarget", Description: "Deploy-outcome notifications (wave-2 roadmap item #5): a Slack/ Discord/Telegram/generic-webhook/email ping fired once per deploy attempt reaching a terminal state, distinct from the threshold/ crashloop alert rules just above (see internal/alerting/deploy_notify.go's own doc comment). Also fanned through *alerting.DB when configured (see WithDeployNotifyTargets)."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/deploy-notify-targets/{id}", Ability: "AbilityWrite", Group: "Alerts / Scheduled Tasks / Feature Flags / Notification Channels", Handler: "handleDeleteDeployNotifyTarget", Description: ""},

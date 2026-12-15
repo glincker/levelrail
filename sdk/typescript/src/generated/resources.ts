@@ -1509,6 +1509,8 @@ export function createResources(op: Bind) {
       supplyChainOverride: op("handleSupplyChainOverride"),
       /** Teardown Preview Environment Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/teardown */
       teardownPreviewEnvironment: op("handleTeardownPreviewEnvironment"),
+      /** Sends one immediate test message through the rule's own channel, never grouped, delayed or counted toward r... Requires `write`. POST /api/v1/apps/{name}/alerts/{id}/test */
+      testAlertRule: op("handleTestAlertRule"),
       /** Test App DNS Provider Requires `write:sensitive`. POST /api/v1/apps/{name}/dns-provider/test */
       testAppDNSProvider: op("handleTestAppDNSProvider"),
       /** Sends one message over the same SMTP connection the app receives. Requires `root`. POST /api/v1/apps/{name}/email/test */

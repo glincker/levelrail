@@ -2874,6 +2874,7 @@ var Operations = map[string]Operation{
 	"handleTeardownPreviewEnvironment":         {Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/teardown", HasBody: true, Stream: false},
 	"handleTeardownPreviewGroup":               {Method: "POST", Path: "/api/v1/preview-groups/teardown", HasBody: true, Stream: false},
 	"handleTestAIProvider":                     {Method: "POST", Path: "/api/v1/settings/ai-assistant/providers/{id}/test", HasBody: true, Stream: false},
+	"handleTestAlertRule":                      {Method: "POST", Path: "/api/v1/apps/{name}/alerts/{id}/test", HasBody: true, Stream: false},
 	"handleTestAppDNSProvider":                 {Method: "POST", Path: "/api/v1/apps/{name}/dns-provider/test", HasBody: true, Stream: false},
 	"handleTestAppEmail":                       {Method: "POST", Path: "/api/v1/apps/{name}/email/test", HasBody: true, Stream: false},
 	"handleTestBackupTarget":                   {Method: "POST", Path: "/api/v1/backup-targets/{id}/test", HasBody: true, Stream: false},

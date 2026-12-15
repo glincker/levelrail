@@ -1098,6 +1098,7 @@ Endpoints for:
 | GET | /api/v1/notification-channels/{id}/quiet-hours | AbilityRead | handleGetChannelQuietHours |
 | PUT | /api/v1/notification-channels/{id}/quiet-hours | AbilityWrite | handlePutChannelQuietHours |
 | DELETE | /api/v1/notification-channels/{id}/quiet-hours | AbilityWrite | handleDeleteChannelQuietHours |
+| POST | /api/v1/apps/{name}/alerts/{id}/test | AbilityWrite | handleTestAlertRule |
 
 ## Databases CRUD / Engines / Resources
 

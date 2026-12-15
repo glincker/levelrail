@@ -43,6 +43,7 @@ function CreateAlertRuleDialog(
   )
 }
 import { SilenceRuleMenu } from './SilenceRuleMenu'
+import { SendTestRuleButton } from './SendTestRuleButton'
 import { AppSloCard } from './AppSloCard'
 import { SloSuggestion } from './SloSuggestion'
 import {
@@ -295,6 +296,11 @@ export function AlertRulesPanel({
               ariaLabel={t('tableLabels.alertRules')}
               renderActions={(rule) => (
                 <span className="flex flex-wrap justify-end gap-2">
+                  <SendTestRuleButton
+                    appName={appName}
+                    ruleId={rule.id}
+                    ruleName={rule.name}
+                  />
                   <SilenceRuleMenu
                     appName={appName}
                     ruleId={rule.id}

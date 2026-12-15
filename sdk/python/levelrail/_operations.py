@@ -2882,6 +2882,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleTeardownPreviewEnvironment": Operation("POST", "/api/v1/apps/{name}/previews/{number}/teardown", True, False),
     "handleTeardownPreviewGroup": Operation("POST", "/api/v1/preview-groups/teardown", True, False),
     "handleTestAIProvider": Operation("POST", "/api/v1/settings/ai-assistant/providers/{id}/test", True, False),
+    "handleTestAlertRule": Operation("POST", "/api/v1/apps/{name}/alerts/{id}/test", True, False),
     "handleTestAppDNSProvider": Operation("POST", "/api/v1/apps/{name}/dns-provider/test", True, False),
     "handleTestAppEmail": Operation("POST", "/api/v1/apps/{name}/email/test", True, False),
     "handleTestBackupTarget": Operation("POST", "/api/v1/backup-targets/{id}/test", True, False),

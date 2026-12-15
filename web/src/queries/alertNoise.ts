@@ -217,3 +217,22 @@ export function useRevokeCalendarFeed() {
     invalidate: () => [calendarFeedKey],
   })
 }
+
+export interface AlertTestResult {
+  rule_id: string
+  outcome: 'delivered' | 'no_channel' | 'failed'
+  reason?: string
+  test: boolean
+}
+
+export function useTestAlertRule(appName: string) {
+  return useInvalidatingMutation({
+    mutationFn: (ruleId: string) =>
+      request<AlertTestResult>(
+        `/api/v1/apps/${encodeURIComponent(appName)}/alerts/${encodeURIComponent(ruleId)}/test`,
+        'send alert test',
+        { method: 'POST' },
+      ),
+    invalidate: () => [],
+  })
+}

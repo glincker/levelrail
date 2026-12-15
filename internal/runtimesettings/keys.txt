@@ -90,11 +90,13 @@ alerts.digest_schedule
 alerts.duration_regression_baseline
 alerts.duration_regression_percent
 alerts.duration_regression_recent
+alerts.group_window_seconds
 alerts.notify_on_sleep
 alerts.renotify_interval
 alerts.rule_action_cooldown_minutes
 alerts.rule_actions
 alerts.runbook_max_chars
+alerts.test_fire_per_minute
 api.apps_metrics_max
 api.conditional_get
 api.conditional_get_max_bytes

@@ -46,9 +46,11 @@ func alertNoiseConfig(logger *slog.Logger, settings *runtimesettings.Service) al
 		ConsecutiveFailures: warnEnvInt(logger, "APP_ALERT_CONSECUTIVE_FAILURES", 1),
 		FlapThreshold:       warnEnvInt(logger, "APP_ALERT_FLAP_THRESHOLD", alerting.DefaultFlapThreshold),
 		FlapWindow:          warnEnvDuration(logger, "APP_ALERT_FLAP_WINDOW", alerting.DefaultFlapWindow),
-		GroupWindow:         warnEnvDuration(logger, "APP_ALERT_GROUP_WINDOW", 0),
-		RateLimit:           warnEnvInt(logger, "APP_ALERT_CHANNEL_RATE_LIMIT", alerting.DefaultRateLimit),
-		RateWindow:          warnEnvDuration(logger, "APP_ALERT_CHANNEL_RATE_WINDOW", alerting.DefaultRateWindow),
+		GroupWindowFn: func(ctx context.Context) time.Duration {
+			return time.Duration(settings.Int(ctx, runtimesettings.KeyAlertsGroupWindow)) * time.Second
+		},
+		RateLimit:  warnEnvInt(logger, "APP_ALERT_CHANNEL_RATE_LIMIT", alerting.DefaultRateLimit),
+		RateWindow: warnEnvDuration(logger, "APP_ALERT_CHANNEL_RATE_WINDOW", alerting.DefaultRateWindow),
 		NotifyOnSleepFn: func(ctx context.Context) bool {
 			return settings.Bool(ctx, runtimesettings.KeyAlertsNotifyOnSleep)
 		},
