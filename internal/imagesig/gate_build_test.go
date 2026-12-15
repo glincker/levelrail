@@ -18,12 +18,15 @@ func TestGateLevelrailBuild(t *testing.T) {
 	}
 	signer := buildrecord.NewSigner(priv)
 	id := "sha256:" + testDigest[7:]
-	sign := func(app, digest string) buildrecord.Signed {
-		s, err := signer.Sign(buildrecord.Claims{App: app, Digest: digest, BuilderTrust: buildrecord.TierServer})
+	signAs := func(app, digest, tier, node string) buildrecord.Signed {
+		s, err := signer.Sign(buildrecord.Claims{App: app, Digest: digest, BuilderTrust: tier, BuilderNodeID: node})
 		if err != nil {
 			t.Fatal(err)
 		}
 		return s
+	}
+	sign := func(app, digest string) buildrecord.Signed {
+		return signAs(app, digest, buildrecord.TierServer, "")
 	}
 	tampered := sign("web", id)
 	tampered.Claims.Repo = "evil"
@@ -35,7 +38,9 @@ func TestGateLevelrailBuild(t *testing.T) {
 		{"valid", ModeEnforce, OutcomeVerified, ReasonLevelrailBuild, ptr(sign("web", id)), nil},
 		{"tampered enforce", ModeEnforce, OutcomeBlocked, ReasonBadSignature, &tampered, nil},
 		{"tampered warn", ModeWarn, OutcomeWarned, ReasonBadSignature, &tampered, nil},
-		{"other app", ModeEnforce, OutcomeBlocked, ReasonBadSignature, ptr(sign("api", id)), nil},
+		{"other app", ModeEnforce, OutcomeBlocked, ReasonNoSignature, ptr(sign("api", id)), nil},
+		{"personal builder", ModeEnforce, OutcomeBlocked, ReasonNoSignature, ptr(signAs("web", id, buildrecord.TierPersonal, "")), nil},
+		{"remote builder node", ModeEnforce, OutcomeBlocked, ReasonNoSignature, ptr(signAs("web", id, buildrecord.TierServer, "node-1")), nil},
 		{"digest mismatch", ModeEnforce, OutcomeBlocked, ReasonDigestMismatch, ptr(sign("web", "sha256:other")), nil},
 		{"lookup error", ModeEnforce, OutcomeBlocked, ReasonBadSignature, nil, errors.New("db down")},
 		{"no record falls back", ModeEnforce, OutcomeBlocked, ReasonNoSignature, nil, nil},

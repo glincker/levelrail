@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/api"
@@ -79,16 +80,26 @@ func buildPolicy(db *store.DB) func(ctx context.Context, app string) (buildrecor
 	}
 }
 
-// buildKey returns the control plane public key build records are checked with, or nil when no key can be loaded.
+// buildKey returns the control plane public key build records are checked with, loaded lazily so a transient secrets error heals; only a success is cached.
 func buildKey(ctx context.Context, mgr *secrets.Manager) func() ed25519.PublicKey {
-	if mgr == nil {
-		return func() ed25519.PublicKey { return nil }
+	var mu sync.Mutex
+	var cached ed25519.PublicKey
+	return func() ed25519.PublicKey {
+		if mgr == nil {
+			return nil
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		if cached != nil {
+			return cached
+		}
+		signer, err := buildrecord.LoadOrCreateSigner(ctx, mgr)
+		if err != nil {
+			return nil
+		}
+		cached = signer.PublicKey()
+		return cached
 	}
-	signer, err := buildrecord.LoadOrCreateSigner(ctx, mgr)
-	if err != nil {
-		return func() ed25519.PublicKey { return nil }
-	}
-	return signer.PublicKey
 }
 
 // imageBuildRecords looks a built image up by digest first, then by its exact reference.

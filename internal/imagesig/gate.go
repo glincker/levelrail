@@ -137,7 +137,7 @@ func (g Gate) verify(ctx context.Context, app, image, digest string, keys []stri
 }
 
 // verifyBuildRecord checks the record of an image Levelrail built itself. It
-// reports handled=false only when no record exists, so cosign decides then.
+// reports handled=false when no usable control plane record or key exists, so cosign decides then.
 func (g Gate) verifyBuildRecord(ctx context.Context, app, image, digest string) (Result, bool) {
 	if g.BuildRecords == nil {
 		return Result{}, false
@@ -149,11 +149,18 @@ func (g Gate) verifyBuildRecord(ctx context.Context, app, image, digest string) 
 	if !ok {
 		return Result{}, false
 	}
+	// Only control plane builds verify here; remote builder and other-app records go to cosign.
+	if rec.Claims.BuilderNodeID != "" || rec.Claims.BuilderTrust != buildrecord.TierServer || rec.Claims.App != app {
+		return Result{}, false
+	}
 	var pub ed25519.PublicKey
 	if g.BuildKey != nil {
 		pub = g.BuildKey()
 	}
-	if len(pub) != ed25519.PublicKeySize || buildrecord.Verify(pub, rec) != nil || rec.Claims.App != app {
+	if len(pub) != ed25519.PublicKeySize {
+		return Result{}, false
+	}
+	if buildrecord.Verify(pub, rec) != nil {
 		return Result{Reason: ReasonBadSignature}, true
 	}
 	if digest == "" || rec.Claims.Digest != digest {
