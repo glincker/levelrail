@@ -17,7 +17,8 @@ import (
 // handler needs, the "restore as new database" counterpart to
 // RestoreHistoryStore (restore.go).
 type CloneRestoreHistoryStore interface {
-	ListCloneRestores(ctx context.Context, sourceDatabaseName string) ([]store.CloneRestore, error)
+	ListCloneRestoresPage(ctx context.Context, sourceDatabaseName string, limit, offset int) ([]store.CloneRestore, error)
+	CountCloneRestores(ctx context.Context, sourceDatabaseName string) (int, error)
 }
 
 // CloneRestoreRunner is the surface the clone-restore trigger handler
@@ -214,14 +215,20 @@ func (rt *Router) handleListCloneRestores(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	history, err := rt.cloneRestoreHistory.ListCloneRestores(r.Context(), name)
+	limit, offset := pageWindow(r, ctxListMaxLimit(r.Context()))
+	history, err := rt.cloneRestoreHistory.ListCloneRestoresPage(r.Context(), name, limit, offset)
+	total, cerr := rt.cloneRestoreHistory.CountCloneRestores(r.Context(), name)
+	if err == nil {
+		err = cerr
+	}
 	if err != nil {
 		rt.logger.Error("api: list clone restores failed", slog.String("error", err.Error()), slog.String("name", name))
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return
 	}
+	setTotalCount(w, total)
 	out := make([]cloneRestoreResource, 0, len(history))
-	for _, h := range pageQueryDefault(w, r, history, ctxListMaxLimit(r.Context())) {
+	for _, h := range history {
 		out = append(out, toCloneRestoreResource(h))
 	}
 	writeJSON(w, http.StatusOK, out)

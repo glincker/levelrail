@@ -182,13 +182,17 @@ func (rt *Router) listPreviewEphemeralDatabaseResources(ctx context.Context, pre
 func (rt *Router) handleListPreviewEnvironments(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 
-	previews, err := rt.previewEnvironments.ListPreviewEnvironmentsByApp(r.Context(), name)
+	limit, offset := pageWindow(r, ctxListMaxLimit(r.Context()))
+	previews, err := rt.previewEnvironments.ListPreviewEnvironmentsByAppPage(r.Context(), name, limit, offset)
+	total, cerr := rt.previewEnvironments.CountPreviewEnvironmentsByApp(r.Context(), name)
+	if err == nil {
+		err = cerr
+	}
 	if err != nil {
 		rt.internalError(w, "api: list preview environments failed", err, slog.String("name", name))
 		return
 	}
-
-	previews = pageQueryDefault(w, r, previews, ctxListMaxLimit(r.Context()))
+	setTotalCount(w, total)
 	ttl := rt.previewTTLFor(rt.previewSettings(r.Context(), name))
 	domains := make([]string, 0, len(previews))
 	for _, p := range previews {

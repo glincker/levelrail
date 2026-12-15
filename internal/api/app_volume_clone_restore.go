@@ -16,7 +16,8 @@ import (
 // clone-restore history handler needs, the app service volume counterpart
 // of CloneRestoreHistoryStore (database_clone_restore.go).
 type VolumeCloneRestoreHistoryStore interface {
-	ListVolumeCloneRestores(ctx context.Context, serviceName, volumeName string) ([]store.VolumeCloneRestore, error)
+	ListVolumeCloneRestoresPage(ctx context.Context, serviceName, volumeName string, limit, offset int) ([]store.VolumeCloneRestore, error)
+	CountVolumeCloneRestores(ctx context.Context, serviceName, volumeName string) (int, error)
 }
 
 // VolumeCloneRestoreRunner is the surface the volume clone-restore handler needs, satisfied by *backup.VolumeCloneRestoreRunner.
@@ -144,13 +145,19 @@ func (rt *Router) handleListVolumeCloneRestores(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	history, err := rt.volumeCloneRestoreHistory.ListVolumeCloneRestores(r.Context(), serviceName, volumeName)
+	limit, offset := pageWindow(r, ctxListMaxLimit(r.Context()))
+	history, err := rt.volumeCloneRestoreHistory.ListVolumeCloneRestoresPage(r.Context(), serviceName, volumeName, limit, offset)
+	total, cerr := rt.volumeCloneRestoreHistory.CountVolumeCloneRestores(r.Context(), serviceName, volumeName)
+	if err == nil {
+		err = cerr
+	}
 	if err != nil {
 		rt.internalError(w, "api: list volume clone restores failed", err, slog.String("service", serviceName), slog.String("volume", volumeName))
 		return
 	}
+	setTotalCount(w, total)
 	out := make([]volumeCloneRestoreResource, 0, len(history))
-	for _, h := range pageQueryDefault(w, r, history, ctxListMaxLimit(r.Context())) {
+	for _, h := range history {
 		out = append(out, toVolumeCloneRestoreResource(h))
 	}
 	writeJSON(w, http.StatusOK, out)

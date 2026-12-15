@@ -165,10 +165,21 @@ func (db *DB) GetPreviewEnvironmentByAppAndPR(ctx context.Context, appName strin
 // ListPreviewEnvironmentsByApp returns every preview environment for
 // appName, newest first: GET /api/v1/apps/{name}/previews's read path.
 func (db *DB) ListPreviewEnvironmentsByApp(ctx context.Context, appName string) ([]PreviewEnvironment, error) {
+	return db.ListPreviewEnvironmentsByAppPage(ctx, appName, -1, 0)
+}
+
+// CountPreviewEnvironmentsByApp returns how many preview environments appName has, for X-Total-Count.
+func (db *DB) CountPreviewEnvironmentsByApp(ctx context.Context, appName string) (int, error) {
+	return db.countRows(ctx, `SELECT COUNT(*) FROM preview_environments WHERE app_name = ?`, appName)
+}
+
+// ListPreviewEnvironmentsByAppPage is ListPreviewEnvironmentsByApp bounded in SQL; a negative limit reads every row.
+func (db *DB) ListPreviewEnvironmentsByAppPage(ctx context.Context, appName string, limit, offset int) ([]PreviewEnvironment, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+previewEnvironmentColumns+`
-		FROM preview_environments WHERE app_name = ? ORDER BY pr_number DESC
-	`, appName)
+		FROM preview_environments WHERE app_name = ? ORDER BY pr_number DESC, id DESC
+		LIMIT ? OFFSET ?
+	`, appName, limit, max(offset, 0))
 	if err != nil {
 		return nil, fmt.Errorf("store: list preview environments for %q: %w", appName, err)
 	}

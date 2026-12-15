@@ -29,6 +29,8 @@ type PreviewEnvironmentStore interface {
 	UpdatePreviewEnvironment(ctx context.Context, p store.PreviewEnvironment) error
 	GetPreviewEnvironmentByAppAndPR(ctx context.Context, appName string, prNumber int) (*store.PreviewEnvironment, error)
 	ListPreviewEnvironmentsByApp(ctx context.Context, appName string) ([]store.PreviewEnvironment, error)
+	ListPreviewEnvironmentsByAppPage(ctx context.Context, appName string, limit, offset int) ([]store.PreviewEnvironment, error)
+	CountPreviewEnvironmentsByApp(ctx context.Context, appName string) (int, error)
 	DeletePreviewEnvironment(ctx context.Context, id string) error
 	ListStalePreviewEnvironments(ctx context.Context, cutoff time.Time) ([]store.PreviewEnvironment, error)
 	ListPreviewEnvironments(ctx context.Context) ([]store.PreviewEnvironment, error)

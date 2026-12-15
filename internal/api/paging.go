@@ -50,6 +50,11 @@ func pageWindow(r *http.Request, def int) (limit, offset int) {
 	return limit, offset
 }
 
+// setTotalCount sets X-Total-Count for store-bounded routes that read only one window of rows.
+func setTotalCount(w http.ResponseWriter, total int) {
+	w.Header().Set("X-Total-Count", strconv.Itoa(total))
+}
+
 // pageInfo is the envelope block struct-shaped list responses carry when the
 // caller sent limit or offset. NextOffset is omitted on the last page.
 type pageInfo struct {
