@@ -100,6 +100,10 @@ func printSleepStatusStats(out io.Writer, s apiclient.SleepStats) {
 		_, _ = fmt.Fprintf(out, "woke:    %s (%s)\n", humanAgo(*s.LastWokeAt, now), dashIfEmpty(s.LastWakeReason))
 	}
 	_, _ = fmt.Fprintf(out, "wakes:   %d in the last 7 days\n", s.WakeCount7d)
+	_, _ = fmt.Fprintf(out, "sleeps:  %d in the last 7 days (%.1f per day)\n", s.SleepCount7d, s.SleepsPerDay)
+	if s.P50WakeLatencyMs != nil && s.P95WakeLatencyMs != nil {
+		_, _ = fmt.Fprintf(out, "wake ms: p50 %d, p95 %d\n", *s.P50WakeLatencyMs, *s.P95WakeLatencyMs)
+	}
 }
 
 func printSleepState(out io.Writer, r appSleepResource, now time.Time) {

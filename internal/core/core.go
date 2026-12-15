@@ -46,6 +46,9 @@ func Set(d api.Deciders) {
 	if d.Rollout == nil {
 		d.Rollout = c.Rollout
 	}
+	if d.Sleep == nil {
+		d.Sleep = c.Sleep
+	}
 	if d.Source == "" {
 		d.Source = api.SourceBuiltin
 	}

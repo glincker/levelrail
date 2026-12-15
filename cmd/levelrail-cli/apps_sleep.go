@@ -45,7 +45,7 @@ func appsSleepUsage(prog string) string {
   %[1]s apps sleep disable <app-name>                never sleep (wakes the app first if it is asleep)
   %[1]s apps sleep list                              every app with sleep on, which are asleep, and the memory freed
   %[1]s apps sleep overview                          every app that has sleep on or could, with eligibility and blockers
-  %[1]s apps sleep status <app-name>                 show the setting, awake or asleep since when, and measured savings over 7 and 30 days
+  %[1]s apps sleep status <app-name>                 show the setting, awake or asleep since when, last slept and woke, sleeps per day, wake p50 and p95, and measured savings over 7 and 30 days
   %[1]s apps sleep suggest <app-name>                whether the app sat idle long enough to be worth sleeping, and the command to turn it on
   %[1]s apps sleep history <app-name> [--since 7d] [--limit N]   when the app slept and woke, and why
   %[1]s apps sleep now <app-name>                    put the app to sleep now instead of waiting for the idle time

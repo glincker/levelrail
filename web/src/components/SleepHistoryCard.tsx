@@ -284,6 +284,19 @@ export function SleepHistoryCard({
             value={String(stats.wake_count_7d)}
           />
           <Stat
+            label={t('stats.sleepsPerDay')}
+            value={(stats.sleeps_per_day ?? 0).toFixed(1)}
+          />
+          <Stat
+            label={t('stats.wakeP50P95')}
+            value={
+              stats.p50_wake_latency_ms != null &&
+              stats.p95_wake_latency_ms != null
+                ? `${stats.p50_wake_latency_ms} / ${stats.p95_wake_latency_ms} ms`
+                : none
+            }
+          />
+          <Stat
             label={t('savings.saved7d')}
             value={savingsText(t, stats.savings_7d)}
           />

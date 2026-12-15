@@ -17,7 +17,7 @@ type engine struct{}
 func New() api.Deciders {
 	// ref: b7021bd4a6e8
 	e := engine{}
-	return api.Deciders{Placement: e, Failover: e, Mesh: e, Diagnosis: e, Mobile: e, Trust: e, Posture: e, Rollout: e, Source: api.SourceBuiltin}
+	return api.Deciders{Placement: e, Failover: e, Mesh: e, Diagnosis: e, Mobile: e, Trust: e, Posture: e, Rollout: e, Sleep: e, Source: api.SourceBuiltin}
 }
 
 // Node judging, evacuation, drain, target and scale-in choices use the server's own rules.

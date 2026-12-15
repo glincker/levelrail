@@ -22,6 +22,7 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/canary"
 	"github.com/glincker/levelrail/internal/changes"
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/deployurls"
@@ -511,6 +512,7 @@ func (s *bootState) startSchedulers() {
 	appSleepScheduler := &appsleep.Scheduler{
 		Sleep: db, Apps: db, Traffic: telemetryDB, Nudger: engine, Events: db, Logger: logger, Cfg: sleepCfg,
 		Metrics: telemetryDB, Breakdowns: telemetryDB, Conns: portWake, Ops: db, Fleet: db, PortWake: portWake, PortSync: portWake,
+		Judge: core.JudgeSleep, Stats: db,
 		UsageWindow: func(c context.Context) time.Duration {
 			return time.Duration(apiRouter.RuntimeSettings().Limit(c, runtimesettings.KeyAppSleepUsageWindowMinutes)) * time.Minute
 		},

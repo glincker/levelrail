@@ -76,6 +76,10 @@ fix. See [What blocks sleep](#limits).
 - Real requests come from the same per-app request metrics the dashboard
   charts use, minus the ignored paths (see below). Network traffic comes from
   the container's own network counters, sampled every 15 seconds.
+- Once every check above agrees, the active sleep policy gets the last word:
+  it sees the idle time, recent request count, wake history and the hour, and
+  answers sleep or stay with a reason. The built-in policy sleeps on idle time
+  alone. A pluggable decider can replace it; if it errors, the app stays awake.
 - An app never sleeps while a deploy, build or rollback for it is running, and
   not within 5 minutes after any wake, so it cannot flap.
 - Sleeping stops the app the same way **Stop** does. Its settings, domains,
@@ -476,6 +480,9 @@ MCP clients use `get_app_sleep` (state, suggestion, history) and
 Every sleep and wake is recorded, so you can see what was asleep when, and why.
 Each event has a kind (`slept`, `woke`, `enabled`, `disabled`, `wake_failed`),
 the time, a reason and who caused it (a user, a token, or `system`).
+
+`apps sleep status` and the history card also show sleeps per day and the wake
+time p50 and p95 over the recorded wakes.
 
 | Reason | Meaning |
 | --- | --- |
