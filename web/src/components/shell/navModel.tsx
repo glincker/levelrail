@@ -334,18 +334,6 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         icon: glass('Cloud'),
       },
       {
-        id: 'hubs-hetzner',
-        label: 'Hetzner',
-        to: '/hubs/hetzner',
-        icon: glass('Server'),
-      },
-      {
-        id: 'hubs-digitalocean',
-        label: 'DigitalOcean',
-        to: '/hubs/digitalocean',
-        icon: glass('Server'),
-      },
-      {
         id: 'hubs',
         label: 'All hubs',
         to: '/hubs',
