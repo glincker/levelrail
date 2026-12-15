@@ -331,6 +331,7 @@ func (rt *Router) handleRotateDEK(w http.ResponseWriter, r *http.Request) {
 	if req.All {
 		res, err := rt.encryptionKeys.rotator.RotateAll(r.Context(), actor)
 		if err != nil {
+			rt.auditKeyRotation(r, auditActionEncryptionKeyRotate, "all", http.StatusInternalServerError)
 			rt.writeRotationError(w, err)
 			return
 		}
@@ -339,15 +340,18 @@ func (rt *Router) handleRotateDEK(w http.ResponseWriter, r *http.Request) {
 		for _, f := range res.Failed {
 			out.Failed = append(out.Failed, rotateDEKFailure{App: f.Service, Reason: f.Reason})
 		}
+		rt.auditKeyRotation(r, auditActionEncryptionKeyRotate, "all", http.StatusOK)
 		writeJSON(w, http.StatusOK, out)
 		return
 	}
 
 	res, err := rt.encryptionKeys.rotator.RotateOne(r.Context(), req.Service)
 	if err != nil {
+		rt.auditKeyRotation(r, auditActionEncryptionKeyRotate, req.Service, http.StatusInternalServerError)
 		rt.writeRotationError(w, err)
 		return
 	}
+	rt.auditKeyRotation(r, auditActionEncryptionKeyRotate, req.Service, http.StatusOK)
 	writeJSON(w, http.StatusOK, rotateDEKResponse{App: res.Service, Values: res.Values, RotatedAt: &res.RotatedAt, Complete: true})
 }
 

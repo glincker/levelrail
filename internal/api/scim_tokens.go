@@ -133,9 +133,11 @@ func (rt *Router) handleRotateSCIMToken(w http.ResponseWriter, r *http.Request) 
 		if rerr := rt.authEngine.RevokeSCIMToken(context.WithoutCancel(r.Context()), next.ID); rerr != nil {
 			rt.logger.Error("api: rotate scim token: revoking the replacement failed too", slog.String("token_id", next.ID), slog.String("error", rerr.Error()))
 		}
+		rt.auditKeyRotation(r, auditActionSCIMTokenRotate, old.ID, http.StatusInternalServerError)
 		rt.internalError(w, "api: rotate scim token failed", err)
 		return
 	}
+	rt.auditKeyRotation(r, auditActionSCIMTokenRotate, old.ID, http.StatusCreated)
 	writeJSON(w, http.StatusCreated, next)
 }
 

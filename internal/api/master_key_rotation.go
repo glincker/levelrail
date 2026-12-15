@@ -89,6 +89,7 @@ func (rt *Router) handleRotateMasterKey(w http.ResponseWriter, r *http.Request) 
 			secrets.DiscardPendingMasterKeyFile(rt.masterKeyFilePath)
 		}
 		rt.logger.Error("api: rotate master key failed", slog.String("error", err.Error()))
+		rt.auditKeyRotation(r, auditActionMasterKeyRotate, "", http.StatusBadRequest)
 		writeError(w, http.StatusBadRequest, "master key rotation failed: the new key was rejected or a stored key could not be re-wrapped; nothing was changed")
 		return
 	}
@@ -115,6 +116,7 @@ func (rt *Router) handleRotateMasterKey(w http.ResponseWriter, r *http.Request) 
 		resp.Warning = strings.TrimSpace(resp.Warning + " " + rebindWarning)
 	}
 
+	rt.auditKeyRotation(r, auditActionMasterKeyRotate, "", http.StatusOK)
 	writeJSON(w, http.StatusOK, resp)
 }
 

@@ -118,9 +118,11 @@ func (rt *Router) handleRotatePipelineOIDCKey(w http.ResponseWriter, r *http.Req
 	res, err := rt.oidcRotator.RotateKey(r.Context(), retireAfter)
 	if err != nil {
 		rt.logger.Error("api: rotate pipeline oidc key failed", slog.String("error", err.Error()))
+		rt.auditKeyRotation(r, auditActionPipelineOIDCRotate, "", http.StatusInternalServerError)
 		rt.internalError(w, "oidc: rotate signing key", err)
 		return
 	}
+	rt.auditKeyRotation(r, auditActionPipelineOIDCRotate, res.NewKID, http.StatusOK)
 	writeJSON(w, http.StatusOK, rotatePipelineOIDCKeyResponse{
 		OldKID: res.OldKID, NewKID: res.NewKID, RetireAt: res.RetireAt, RetiringCount: res.RetiringCount,
 	})
