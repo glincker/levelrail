@@ -26,5 +26,55 @@
       "gcs": "Chaves HMAC",
       "oracle": "Endpoint do namespace"
     }
+  },
+  "tokenPresets": {
+    "label": "Uso do token",
+    "advanced": "Avançado",
+    "items": {
+      "read": {
+        "label": "Somente leitura",
+        "caption": "Ver apps, deploys e logs"
+      },
+      "deploy": {
+        "label": "Deploy a partir do CI",
+        "caption": "Leitura mais deploys e rollbacks"
+      },
+      "full": {
+        "label": "Acesso total",
+        "caption": "Ler, escrever e fazer deploy, sem root"
+      },
+      "custom": {
+        "label": "Personalizado",
+        "caption": "Escolha cada escopo você mesmo"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "Papel",
+    "advanced": "Avançado",
+    "roles": {
+      "viewer": {
+        "label": "Leitor",
+        "caption": "Pode ver apps, logs e métricas"
+      },
+      "operator": {
+        "label": "Operador",
+        "caption": "Pode fazer deploy e gerenciar apps"
+      },
+      "admin": {
+        "label": "Admin",
+        "caption": "Tudo, incluindo usuários e tokens"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "Online e aceitando cargas",
+    "others": "Outros nodes",
+    "workloads": "{{count}} cargas",
+    "noReady": "Nenhum outro node está online e agendável agora. Coloque um node online ou reative um e tente de novo.",
+    "advanced": "Mais opções",
+    "cardsLabel": "Node de destino",
+    "automaticCard": "Automático (recomendado)",
+    "automaticCaption": "O agendador escolhe o melhor node pronto."
   }
 }

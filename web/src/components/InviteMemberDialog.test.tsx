@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { InviteMemberDialog } from './InviteMemberDialog'
 import settingsEn from '../locales/en/settings.json'
+import connectSetupEn from '../locales/en/connectSetup.json'
 import { roleKeys, type RoleResource } from '../queries/roles'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -13,9 +14,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['settings'],
+  ns: ['settings', 'connectSetup'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn } },
+  resources: { en: { settings: settingsEn, connectSetup: connectSetupEn } },
   interpolation: { escapeValue: false },
 })
 

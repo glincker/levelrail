@@ -26,5 +26,55 @@
       "gcs": "HMACキー",
       "oracle": "ネームスペースエンドポイント"
     }
+  },
+  "tokenPresets": {
+    "label": "トークンの用途",
+    "advanced": "詳細設定",
+    "items": {
+      "read": {
+        "label": "読み取り専用",
+        "caption": "アプリ、デプロイ、ログを表示"
+      },
+      "deploy": {
+        "label": "CI からデプロイ",
+        "caption": "読み取りに加えデプロイとロールバック"
+      },
+      "full": {
+        "label": "フルアクセス",
+        "caption": "読み取り、書き込み、デプロイ(root なし)"
+      },
+      "custom": {
+        "label": "カスタム",
+        "caption": "スコープをすべて自分で選択"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "ロール",
+    "advanced": "詳細設定",
+    "roles": {
+      "viewer": {
+        "label": "閲覧者",
+        "caption": "アプリ、ログ、メトリクスを表示できます"
+      },
+      "operator": {
+        "label": "オペレーター",
+        "caption": "アプリのデプロイと管理ができます"
+      },
+      "admin": {
+        "label": "管理者",
+        "caption": "ユーザーとトークンを含むすべて"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "オンラインでワークロードを受け入れ可能",
+    "others": "ほかのノード",
+    "workloads": "{{count}} 件のワークロード",
+    "noReady": "現在、オンラインでスケジュール可能なほかのノードがありません。ノードをオンラインにするか、コードンを解除してから再試行してください。",
+    "advanced": "その他のオプション",
+    "cardsLabel": "移動先ノード",
+    "automaticCard": "自動(おすすめ)",
+    "automaticCaption": "スケジューラが最適な準備完了ノードを選びます。"
   }
 }

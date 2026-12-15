@@ -195,7 +195,7 @@ type CreateTokenFormValues = z.infer<ReturnType<typeof createTokenSchema>>
 export function CreateTokenDialog() {
   const { t } = useTranslation('settings')
   const { t: tn } = useTranslation('tokenNetworks')
-  const tPreset = useUntypedNamespaceT('settings')
+  const tPreset = useUntypedNamespaceT('connectSetup')
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const [customPicked, setCustomPicked] = useState(false)
   const [open, setOpen] = useState(false)
@@ -254,8 +254,8 @@ export function CreateTokenDialog() {
     { id: 'custom', icon: <SlidersHorizontalGlassIcon size="1.4em" /> },
   ].map((c) => ({
     ...c,
-    label: tPreset(`tokens.create.presets.items.${c.id}.label`),
-    caption: tPreset(`tokens.create.presets.items.${c.id}.caption`),
+    label: tPreset(`tokenPresets.items.${c.id}.label`),
+    caption: tPreset(`tokenPresets.items.${c.id}.caption`),
   }))
 
   function applyPreset(id: string) {
@@ -353,10 +353,10 @@ export function CreateTokenDialog() {
           >
             <RecommendFirstShell
               bare
-              label={tPreset('tokens.create.presets.label')}
+              label={tPreset('tokenPresets.label')}
               advancedOpen={advancedOpen}
               onAdvancedChange={setAdvancedOpen}
-              advancedLabel={tPreset('tokens.create.presets.advanced')}
+              advancedLabel={tPreset('tokenPresets.advanced')}
               onSubmit={() => undefined}
               recommended={
                 <>
@@ -373,7 +373,7 @@ export function CreateTokenDialog() {
                   </Field>
 
                   <PresetCards
-                    ariaLabel={tPreset('tokens.create.presets.label')}
+                    ariaLabel={tPreset('tokenPresets.label')}
                     className="grid-cols-2 sm:grid-cols-2 lg:grid-cols-2"
                     value={selectedPreset}
                     onChange={applyPreset}

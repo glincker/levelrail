@@ -26,5 +26,55 @@
       "gcs": "Clés HMAC",
       "oracle": "Endpoint du namespace"
     }
+  },
+  "tokenPresets": {
+    "label": "Usage du jeton",
+    "advanced": "Avancé",
+    "items": {
+      "read": {
+        "label": "Lecture seule",
+        "caption": "Voir les apps, déploiements et journaux"
+      },
+      "deploy": {
+        "label": "Déployer depuis la CI",
+        "caption": "Lecture plus déploiements et rollbacks"
+      },
+      "full": {
+        "label": "Accès complet",
+        "caption": "Lire, écrire et déployer, sans root"
+      },
+      "custom": {
+        "label": "Personnalisé",
+        "caption": "Choisir chaque portée soi-même"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "Rôle",
+    "advanced": "Avancé",
+    "roles": {
+      "viewer": {
+        "label": "Lecteur",
+        "caption": "Peut voir les apps, journaux et métriques"
+      },
+      "operator": {
+        "label": "Opérateur",
+        "caption": "Peut déployer et gérer les apps"
+      },
+      "admin": {
+        "label": "Admin",
+        "caption": "Tout, y compris utilisateurs et jetons"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "En ligne et accepte des charges",
+    "others": "Autres nodes",
+    "workloads": "{{count}} charges",
+    "noReady": "Aucun autre node n'est en ligne et planifiable pour le moment. Mettez un node en ligne ou réactivez-en un, puis réessayez.",
+    "advanced": "Plus d'options",
+    "cardsLabel": "Node cible",
+    "automaticCard": "Automatique (recommandé)",
+    "automaticCaption": "Le planificateur choisit le meilleur node prêt."
   }
 }

@@ -101,15 +101,7 @@
     },
     "failedFallback": "The move failed partway through. Check the steps above for the phase that failed.",
     "rolledBackHint": "{{name}} is still on its original node. Fix the error above, then try the move again.",
-    "failedHint": "The move stopped at the phase marked failed. Fix the cause, then start the move again.",
-    "reasonReady": "Online and accepting workloads",
-    "others": "Other nodes",
-    "workloads": "{{count}} workloads",
-    "noReady": "No other node is online and schedulable right now. Bring a node online or uncordon one, then try again.",
-    "advanced": "More options",
-    "cardsLabel": "Target node",
-    "automaticCard": "Automatic (recommended)",
-    "automaticCaption": "The scheduler picks the best ready node."
+    "failedHint": "The move stopped at the phase marked failed. Fix the cause, then start the move again."
   },
   "phase": {
     "preflight": "Preflight checks",

@@ -26,5 +26,55 @@
       "gcs": "HMAC 密钥",
       "oracle": "命名空间端点"
     }
+  },
+  "tokenPresets": {
+    "label": "令牌用途",
+    "advanced": "高级",
+    "items": {
+      "read": {
+        "label": "只读",
+        "caption": "查看应用、部署和日志"
+      },
+      "deploy": {
+        "label": "从 CI 部署",
+        "caption": "只读加部署与回滚"
+      },
+      "full": {
+        "label": "完全访问",
+        "caption": "读取、写入和部署,不含 root"
+      },
+      "custom": {
+        "label": "自定义",
+        "caption": "自行选择每个权限范围"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "角色",
+    "advanced": "高级",
+    "roles": {
+      "viewer": {
+        "label": "查看者",
+        "caption": "可查看应用、日志和指标"
+      },
+      "operator": {
+        "label": "操作员",
+        "caption": "可部署和管理应用"
+      },
+      "admin": {
+        "label": "管理员",
+        "caption": "全部权限,包括用户和令牌"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "在线且可接收工作负载",
+    "others": "其他节点",
+    "workloads": "{{count}} 个工作负载",
+    "noReady": "目前没有其他在线且可调度的节点。请让节点上线或取消隔离后再试。",
+    "advanced": "更多选项",
+    "cardsLabel": "目标节点",
+    "automaticCard": "自动(推荐)",
+    "automaticCaption": "调度器会选择最合适的就绪节点。"
   }
 }

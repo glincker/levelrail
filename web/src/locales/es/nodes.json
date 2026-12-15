@@ -101,15 +101,7 @@
     },
     "failedFallback": "El movimiento falló a medio camino. Revisa los pasos de arriba para ver la fase que falló.",
     "rolledBackHint": "{{name}} sigue en su nodo original. Corrige el error de arriba y vuelve a intentar el movimiento.",
-    "failedHint": "El movimiento se detuvo en la fase marcada como fallida. Corrige la causa y vuelve a iniciar el movimiento.",
-    "reasonReady": "En línea y acepta cargas",
-    "others": "Otros nodos",
-    "workloads": "{{count}} cargas",
-    "noReady": "Ningún otro nodo está en línea y disponible ahora. Pon un nodo en línea o reactívalo y vuelve a intentarlo.",
-    "advanced": "Más opciones",
-    "cardsLabel": "Nodo de destino",
-    "automaticCard": "Automático (recomendado)",
-    "automaticCaption": "El planificador elige el mejor nodo listo."
+    "failedHint": "El movimiento se detuvo en la fase marcada como fallida. Corrige la causa y vuelve a iniciar el movimiento."
   },
   "phase": {
     "preflight": "Comprobaciones previas",

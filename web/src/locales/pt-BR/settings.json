@@ -257,29 +257,7 @@
       "allowChanges": "Permitir alterações",
       "readOnlyNote": "Somente leitura: este token pode ver apps, deploys e logs, mas não pode alterar nada.",
       "allowChangesOn": "Este token pode alterar a configuração. Escolha exatamente o quê abaixo.",
-      "allowChangesWarning": "Um token que pode alterar coisas pode ser usado indevidamente por quem o possuir, inclusive um assistente de IA enganado por texto em logs ou valores de env. Conceda somente o que a integração precisa.",
-      "presets": {
-        "label": "Uso do token",
-        "advanced": "Avançado",
-        "items": {
-          "read": {
-            "label": "Somente leitura",
-            "caption": "Ver apps, deploys e logs"
-          },
-          "deploy": {
-            "label": "Deploy a partir do CI",
-            "caption": "Leitura mais deploys e rollbacks"
-          },
-          "full": {
-            "label": "Acesso total",
-            "caption": "Ler, escrever e fazer deploy, sem root"
-          },
-          "custom": {
-            "label": "Personalizado",
-            "caption": "Escolha cada escopo você mesmo"
-          }
-        }
-      }
+      "allowChangesWarning": "Um token que pode alterar coisas pode ser usado indevidamente por quem o possuir, inclusive um assistente de IA enganado por texto em logs ou valores de env. Conceda somente o que a integração precisa."
     },
     "devFixtureBadge": "Fixture de dev, somente local",
     "devFixtureRootWarning": "Acesso total com um segredo publicamente conhecido. Nunca exponha este servidor a uma rede.",
@@ -4843,23 +4821,5 @@
     "stale": "Endereço ausente",
     "revert": "Reverter",
     "reverted": "Vínculo anterior restaurado"
-  },
-  "invite": {
-    "roleLabel": "Papel",
-    "advanced": "Avançado",
-    "roles": {
-      "viewer": {
-        "label": "Leitor",
-        "caption": "Pode ver apps, logs e métricas"
-      },
-      "operator": {
-        "label": "Operador",
-        "caption": "Pode fazer deploy e gerenciar apps"
-      },
-      "admin": {
-        "label": "Admin",
-        "caption": "Tudo, incluindo usuários e tokens"
-      }
-    }
   }
 }

@@ -1201,31 +1201,7 @@
       "project": "Projet : {{name}}"
     },
     "revoke": "Revoke",
-    "rowActions": "Actions for {{name}}",
-    "create": {
-      "presets": {
-        "label": "Usage du jeton",
-        "advanced": "Avancé",
-        "items": {
-          "read": {
-            "label": "Lecture seule",
-            "caption": "Voir les apps, déploiements et journaux"
-          },
-          "deploy": {
-            "label": "Déployer depuis la CI",
-            "caption": "Lecture plus déploiements et rollbacks"
-          },
-          "full": {
-            "label": "Accès complet",
-            "caption": "Lire, écrire et déployer, sans root"
-          },
-          "custom": {
-            "label": "Personnalisé",
-            "caption": "Choisir chaque portée soi-même"
-          }
-        }
-      }
-    }
+    "rowActions": "Actions for {{name}}"
   },
   "mobileDevices": {
     "devicesTitle": "Paired devices",
@@ -1489,24 +1465,6 @@
   "gitConnections": {
     "presets": {
       "codeberg": "Codeberg"
-    }
-  },
-  "invite": {
-    "roleLabel": "Rôle",
-    "advanced": "Avancé",
-    "roles": {
-      "viewer": {
-        "label": "Lecteur",
-        "caption": "Peut voir les apps, journaux et métriques"
-      },
-      "operator": {
-        "label": "Opérateur",
-        "caption": "Peut déployer et gérer les apps"
-      },
-      "admin": {
-        "label": "Admin",
-        "caption": "Tout, y compris utilisateurs et jetons"
-      }
     }
   }
 }

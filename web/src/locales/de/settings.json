@@ -1190,31 +1190,7 @@
       "project": "Projekt: {{name}}"
     },
     "revoke": "Revoke",
-    "rowActions": "Actions for {{name}}",
-    "create": {
-      "presets": {
-        "label": "Verwendung des Tokens",
-        "advanced": "Erweitert",
-        "items": {
-          "read": {
-            "label": "Nur lesen",
-            "caption": "Apps, Deployments und Logs ansehen"
-          },
-          "deploy": {
-            "label": "Deploy aus CI",
-            "caption": "Lesen plus Deployments und Rollbacks"
-          },
-          "full": {
-            "label": "Voller Zugriff",
-            "caption": "Lesen, schreiben und deployen, ohne Root"
-          },
-          "custom": {
-            "label": "Benutzerdefiniert",
-            "caption": "Jeden Bereich selbst wählen"
-          }
-        }
-      }
-    }
+    "rowActions": "Actions for {{name}}"
   },
   "mobileDevices": {
     "devicesTitle": "Paired devices",
@@ -1478,24 +1454,6 @@
   "gitConnections": {
     "presets": {
       "codeberg": "Codeberg"
-    }
-  },
-  "invite": {
-    "roleLabel": "Rolle",
-    "advanced": "Erweitert",
-    "roles": {
-      "viewer": {
-        "label": "Betrachter",
-        "caption": "Kann Apps, Logs und Metriken ansehen"
-      },
-      "operator": {
-        "label": "Operator",
-        "caption": "Kann Apps deployen und verwalten"
-      },
-      "admin": {
-        "label": "Admin",
-        "caption": "Alles, auch Benutzer und Tokens"
-      }
     }
   }
 }

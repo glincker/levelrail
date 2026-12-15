@@ -102,7 +102,7 @@ export function InviteMemberDialog({
   const [created, setCreated] = useState<CreateInviteResponse | null>(null)
   const [copied, setCopied] = useState(false)
   const [advancedOpen, setAdvancedOpen] = useState(false)
-  const tRole = useUntypedNamespaceT('settings')
+  const tRole = useUntypedNamespaceT('connectSetup')
   const createInvite = useCreateInvite()
   const { data: roles } = useRoles()
   const accessRoles = isFeatureVisible(

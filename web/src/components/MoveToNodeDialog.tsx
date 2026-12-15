@@ -65,7 +65,7 @@ export function MoveToNodeDialog({
   volumeNames?: string[]
 }) {
   const { t } = useTranslation('nodes')
-  const tx = useUntypedNamespaceT('nodes')
+  const tx = useUntypedNamespaceT('connectSetup')
   const [open, setOpen] = useState(false)
   const [chosenNodeId, setChosenNodeId] = useState<string | null>(null)
   const [advancedOpen, setAdvancedOpen] = useState(false)
@@ -131,16 +131,16 @@ export function MoveToNodeDialog({
   const cards = [
     {
       id: AUTOMATIC_VALUE,
-      label: tx('move.automaticCard'),
-      caption: tx('move.automaticCaption'),
+      label: tx('moveNode.automaticCard'),
+      caption: tx('moveNode.automaticCaption'),
     },
     ...targets.filter(isEligible).map((n) => ({
       id: n.id,
       label: n.name,
       caption:
         n.resource_count === undefined
-          ? tx('move.reasonReady')
-          : tx('move.workloads', { count: n.resource_count }),
+          ? tx('moveNode.reasonReady')
+          : tx('moveNode.workloads', { count: n.resource_count }),
     })),
   ]
 
@@ -174,12 +174,12 @@ export function MoveToNodeDialog({
                 label={t('move.targetLabel')}
                 advancedOpen={advancedOpen}
                 onAdvancedChange={setAdvancedOpen}
-                advancedLabel={tx('move.advanced')}
+                advancedLabel={tx('moveNode.advanced')}
                 onSubmit={() => undefined}
                 recommended={
                   <div className="space-y-2">
                     <PresetCards
-                      ariaLabel={tx('move.cardsLabel')}
+                      ariaLabel={tx('moveNode.cardsLabel')}
                       cards={cards}
                       value={targetNodeId}
                       onChange={setChosenNodeId}
@@ -190,7 +190,7 @@ export function MoveToNodeDialog({
                         role="status"
                         className="text-sm text-muted-foreground"
                       >
-                        {tx('move.noReady')}
+                        {tx('moveNode.noReady')}
                       </p>
                     ) : null}
                   </div>

@@ -26,5 +26,55 @@
       "gcs": "HMAC-Schlüssel",
       "oracle": "Namespace-Endpunkt"
     }
+  },
+  "tokenPresets": {
+    "label": "Verwendung des Tokens",
+    "advanced": "Erweitert",
+    "items": {
+      "read": {
+        "label": "Nur lesen",
+        "caption": "Apps, Deployments und Logs ansehen"
+      },
+      "deploy": {
+        "label": "Deploy aus CI",
+        "caption": "Lesen plus Deployments und Rollbacks"
+      },
+      "full": {
+        "label": "Voller Zugriff",
+        "caption": "Lesen, schreiben und deployen, ohne Root"
+      },
+      "custom": {
+        "label": "Benutzerdefiniert",
+        "caption": "Jeden Bereich selbst wählen"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "Rolle",
+    "advanced": "Erweitert",
+    "roles": {
+      "viewer": {
+        "label": "Betrachter",
+        "caption": "Kann Apps, Logs und Metriken ansehen"
+      },
+      "operator": {
+        "label": "Operator",
+        "caption": "Kann Apps deployen und verwalten"
+      },
+      "admin": {
+        "label": "Admin",
+        "caption": "Alles, auch Benutzer und Tokens"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "Online und nimmt Workloads an",
+    "others": "Andere Nodes",
+    "workloads": "{{count}} Workloads",
+    "noReady": "Aktuell ist kein anderer Node online und planbar. Bringen Sie einen Node online oder heben Sie die Sperre auf und versuchen Sie es erneut.",
+    "advanced": "Weitere Optionen",
+    "cardsLabel": "Ziel-Node",
+    "automaticCard": "Automatisch (empfohlen)",
+    "automaticCaption": "Der Scheduler wählt den besten bereiten Node."
   }
 }

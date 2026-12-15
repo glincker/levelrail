@@ -1188,31 +1188,7 @@
       "project": "プロジェクト: {{name}}"
     },
     "revoke": "Revoke",
-    "rowActions": "Actions for {{name}}",
-    "create": {
-      "presets": {
-        "label": "トークンの用途",
-        "advanced": "詳細設定",
-        "items": {
-          "read": {
-            "label": "読み取り専用",
-            "caption": "アプリ、デプロイ、ログを表示"
-          },
-          "deploy": {
-            "label": "CI からデプロイ",
-            "caption": "読み取りに加えデプロイとロールバック"
-          },
-          "full": {
-            "label": "フルアクセス",
-            "caption": "読み取り、書き込み、デプロイ(root なし)"
-          },
-          "custom": {
-            "label": "カスタム",
-            "caption": "スコープをすべて自分で選択"
-          }
-        }
-      }
-    }
+    "rowActions": "Actions for {{name}}"
   },
   "mobileDevices": {
     "devicesTitle": "Paired devices",
@@ -1475,24 +1451,6 @@
   "gitConnections": {
     "presets": {
       "codeberg": "Codeberg"
-    }
-  },
-  "invite": {
-    "roleLabel": "ロール",
-    "advanced": "詳細設定",
-    "roles": {
-      "viewer": {
-        "label": "閲覧者",
-        "caption": "アプリ、ログ、メトリクスを表示できます"
-      },
-      "operator": {
-        "label": "オペレーター",
-        "caption": "アプリのデプロイと管理ができます"
-      },
-      "admin": {
-        "label": "管理者",
-        "caption": "ユーザーとトークンを含むすべて"
-      }
     }
   }
 }

@@ -101,15 +101,7 @@
     },
     "failedFallback": "迁移在中途失败。请在上方的步骤中查看失败的阶段。",
     "rolledBackHint": "{{name}} 仍在其原来的节点上。请修复上方的错误，然后再次尝试迁移。",
-    "failedHint": "迁移在标记为失败的阶段停止。请修复原因，然后重新开始迁移。",
-    "reasonReady": "在线且可接收工作负载",
-    "others": "其他节点",
-    "workloads": "{{count}} 个工作负载",
-    "noReady": "目前没有其他在线且可调度的节点。请让节点上线或取消隔离后再试。",
-    "advanced": "更多选项",
-    "cardsLabel": "目标节点",
-    "automaticCard": "自动(推荐)",
-    "automaticCaption": "调度器会选择最合适的就绪节点。"
+    "failedHint": "迁移在标记为失败的阶段停止。请修复原因，然后重新开始迁移。"
   },
   "phase": {
     "preflight": "预检",

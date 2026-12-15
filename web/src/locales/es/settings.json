@@ -782,29 +782,7 @@
       "allowChanges": "Permitir cambios",
       "readOnlyNote": "Solo lectura: este token puede ver apps, despliegues y registros, pero no cambiar nada.",
       "allowChangesOn": "Este token puede cambiar la configuración. Elige exactamente qué abajo.",
-      "allowChangesWarning": "Un token que puede cambiar cosas puede ser mal usado por quien lo tenga, incluido un asistente de IA engañado por texto en registros o variables. Concede solo lo que la integración necesita.",
-      "presets": {
-        "label": "Uso del token",
-        "advanced": "Avanzado",
-        "items": {
-          "read": {
-            "label": "Solo lectura",
-            "caption": "Ver apps, despliegues y logs"
-          },
-          "deploy": {
-            "label": "Desplegar desde CI",
-            "caption": "Lectura más despliegues y rollbacks"
-          },
-          "full": {
-            "label": "Acceso total",
-            "caption": "Leer, escribir y desplegar, sin root"
-          },
-          "custom": {
-            "label": "Personalizado",
-            "caption": "Elige cada permiso tú mismo"
-          }
-        }
-      }
+      "allowChangesWarning": "Un token que puede cambiar cosas puede ser mal usado por quien lo tenga, incluido un asistente de IA engañado por texto en registros o variables. Concede solo lo que la integración necesita."
     },
     "created": "Creado",
     "devFixtureBadge": "Datos de prueba de desarrollo, solo local",
@@ -4797,23 +4775,5 @@
     "stale": "Dirección ausente",
     "revert": "Revertir",
     "reverted": "Enlace anterior restaurado"
-  },
-  "invite": {
-    "roleLabel": "Rol",
-    "advanced": "Avanzado",
-    "roles": {
-      "viewer": {
-        "label": "Lector",
-        "caption": "Puede ver apps, logs y métricas"
-      },
-      "operator": {
-        "label": "Operador",
-        "caption": "Puede desplegar y gestionar apps"
-      },
-      "admin": {
-        "label": "Admin",
-        "caption": "Todo, incluidos usuarios y tokens"
-      }
-    }
   }
 }

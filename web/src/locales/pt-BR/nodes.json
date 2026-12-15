@@ -101,15 +101,7 @@
     },
     "failedFallback": "A movimentação falhou no meio do caminho. Veja as etapas acima para identificar a fase que falhou.",
     "rolledBackHint": "{{name}} ainda está no node original. Corrija o erro acima e tente mover novamente.",
-    "failedHint": "A movimentação parou na fase marcada como falha. Corrija a causa e inicie a movimentação novamente.",
-    "reasonReady": "Online e aceitando cargas",
-    "others": "Outros nodes",
-    "workloads": "{{count}} cargas",
-    "noReady": "Nenhum outro node está online e agendável agora. Coloque um node online ou reative um e tente de novo.",
-    "advanced": "Mais opções",
-    "cardsLabel": "Node de destino",
-    "automaticCard": "Automático (recomendado)",
-    "automaticCaption": "O agendador escolhe o melhor node pronto."
+    "failedHint": "A movimentação parou na fase marcada como falha. Corrija a causa e inicie a movimentação novamente."
   },
   "phase": {
     "preflight": "Verificações preliminares",

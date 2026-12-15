@@ -268,29 +268,7 @@
       "minutes_few": "{{count}} minutes",
       "minutes_many": "{{count}} minutes",
       "hours_few": "{{count}} hours",
-      "hours_many": "{{count}} hours",
-      "presets": {
-        "label": "Назначение токена",
-        "advanced": "Дополнительно",
-        "items": {
-          "read": {
-            "label": "Только чтение",
-            "caption": "Просмотр приложений, деплоев и логов"
-          },
-          "deploy": {
-            "label": "Деплой из CI",
-            "caption": "Чтение, деплои и откаты"
-          },
-          "full": {
-            "label": "Полный доступ",
-            "caption": "Чтение, запись и деплой, без root"
-          },
-          "custom": {
-            "label": "Свой набор",
-            "caption": "Выберите каждую область сами"
-          }
-        }
-      }
+      "hours_many": "{{count}} hours"
     },
     "devFixtureBadge": "Тестовые данные, только локально",
     "devFixtureRootWarning": "Полный доступ с общеизвестным секретом. Никогда не открывайте этот сервер в сеть.",
@@ -4913,23 +4891,5 @@
     "stale": "Адрес пропал",
     "revert": "Откатить",
     "reverted": "Прежняя привязка восстановлена"
-  },
-  "invite": {
-    "roleLabel": "Роль",
-    "advanced": "Дополнительно",
-    "roles": {
-      "viewer": {
-        "label": "Наблюдатель",
-        "caption": "Может смотреть приложения, логи и метрики"
-      },
-      "operator": {
-        "label": "Оператор",
-        "caption": "Может деплоить и управлять приложениями"
-      },
-      "admin": {
-        "label": "Админ",
-        "caption": "Всё, включая пользователей и токены"
-      }
-    }
   }
 }

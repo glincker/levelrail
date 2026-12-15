@@ -26,5 +26,55 @@
       "gcs": "Claves HMAC",
       "oracle": "Endpoint del namespace"
     }
+  },
+  "tokenPresets": {
+    "label": "Uso del token",
+    "advanced": "Avanzado",
+    "items": {
+      "read": {
+        "label": "Solo lectura",
+        "caption": "Ver apps, despliegues y logs"
+      },
+      "deploy": {
+        "label": "Desplegar desde CI",
+        "caption": "Lectura más despliegues y rollbacks"
+      },
+      "full": {
+        "label": "Acceso total",
+        "caption": "Leer, escribir y desplegar, sin root"
+      },
+      "custom": {
+        "label": "Personalizado",
+        "caption": "Elige cada permiso tú mismo"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "Rol",
+    "advanced": "Avanzado",
+    "roles": {
+      "viewer": {
+        "label": "Lector",
+        "caption": "Puede ver apps, logs y métricas"
+      },
+      "operator": {
+        "label": "Operador",
+        "caption": "Puede desplegar y gestionar apps"
+      },
+      "admin": {
+        "label": "Admin",
+        "caption": "Todo, incluidos usuarios y tokens"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "En línea y acepta cargas",
+    "others": "Otros nodos",
+    "workloads": "{{count}} cargas",
+    "noReady": "Ningún otro nodo está en línea y disponible ahora. Pon un nodo en línea o reactívalo y vuelve a intentarlo.",
+    "advanced": "Más opciones",
+    "cardsLabel": "Nodo de destino",
+    "automaticCard": "Automático (recomendado)",
+    "automaticCaption": "El planificador elige el mejor nodo listo."
   }
 }

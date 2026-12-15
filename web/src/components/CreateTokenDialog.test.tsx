@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CreateTokenDialog } from './CreateTokenDialog'
 import settingsEn from '../locales/en/settings.json'
+import connectSetupEn from '../locales/en/connectSetup.json'
 import networksEn from '../locales/en/tokenNetworks.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -13,9 +14,15 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['settings', 'tokenNetworks'],
+  ns: ['settings', 'tokenNetworks', 'connectSetup'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn, tokenNetworks: networksEn } },
+  resources: {
+    en: {
+      settings: settingsEn,
+      tokenNetworks: networksEn,
+      connectSetup: connectSetupEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 
