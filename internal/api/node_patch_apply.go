@@ -573,7 +573,7 @@ func (rt *Router) handleListNodePatchRuns(w http.ResponseWriter, r *http.Request
 	p.mu.Lock()
 	out := append([]nodePatchRun{}, p.runs[id]...)
 	p.mu.Unlock()
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }
 
 func (rt *Router) auditNodePatch(r *http.Request, run nodePatchRun, phase string) {

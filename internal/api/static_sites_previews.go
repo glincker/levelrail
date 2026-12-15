@@ -66,7 +66,7 @@ func (rt *Router) handleListStaticSitePreviews(w http.ResponseWriter, r *http.Re
 		return
 	}
 	out := staticPreviewsResponse{Previews: []staticPreviewEntry{}}
-	for _, e := range pagespreviews.LatestPerBranch(previewEntries(all)) {
+	for _, e := range pageQueryDefault(w, r, pagespreviews.LatestPerBranch(previewEntries(all)), ctxListMaxLimit(r.Context())) {
 		host := e.Domain
 		if host == "" {
 			host, _ = rt.autoHost(ctx, e.PreviewApp)

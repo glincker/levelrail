@@ -221,7 +221,7 @@ func (rt *Router) handleListCloneRestores(w http.ResponseWriter, r *http.Request
 		return
 	}
 	out := make([]cloneRestoreResource, 0, len(history))
-	for _, h := range history {
+	for _, h := range pageQueryDefault(w, r, history, ctxListMaxLimit(r.Context())) {
 		out = append(out, toCloneRestoreResource(h))
 	}
 	writeJSON(w, http.StatusOK, out)

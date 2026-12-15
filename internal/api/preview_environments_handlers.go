@@ -188,6 +188,7 @@ func (rt *Router) handleListPreviewEnvironments(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	previews = pageQueryDefault(w, r, previews, ctxListMaxLimit(r.Context()))
 	ttl := rt.previewTTLFor(rt.previewSettings(r.Context(), name))
 	domains := make([]string, 0, len(previews))
 	for _, p := range previews {

@@ -243,7 +243,7 @@ func (rt *Router) handleListPreviews(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := make([]previewRecordResource, 0, len(recs))
-	for _, rec := range recs {
+	for _, rec := range pageQueryDefault(w, r, recs, ctxListMaxLimit(r.Context())) {
 		out = append(out, toPreviewRecordResource(app, rec))
 	}
 	writeJSON(w, http.StatusOK, out)

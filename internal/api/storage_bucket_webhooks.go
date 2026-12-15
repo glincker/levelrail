@@ -217,7 +217,7 @@ func (rt *Router) handleListBucketWebhookDeliveries(w http.ResponseWriter, r *ht
 		return
 	}
 	out := make([]bucketWebhookDeliveryResource, 0, len(list))
-	for _, d := range list {
+	for _, d := range pageQueryDefault(w, r, list, ctxListMaxLimit(r.Context())) {
 		out = append(out, bucketWebhookDeliveryResource{ID: d.ID, EventID: d.EventID, EventType: d.EventType, State: d.State, Attempts: d.Attempts,
 			StatusCode: d.LastStatus, LastError: d.LastError, CreatedAt: d.CreatedAt.UTC(), DeliveredAt: d.DeliveredAt})
 	}

@@ -330,7 +330,7 @@ func (rt *Router) handleListAppVolumeMoves(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	out := make([]appVolumeMoveResource, 0, len(moves))
-	for _, m := range moves {
+	for _, m := range pageQueryDefault(w, r, moves, ctxListMaxLimit(r.Context())) {
 		out = append(out, toAppVolumeMoveResource(m))
 	}
 	writeJSON(w, http.StatusOK, out)

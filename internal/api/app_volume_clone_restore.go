@@ -150,7 +150,7 @@ func (rt *Router) handleListVolumeCloneRestores(w http.ResponseWriter, r *http.R
 		return
 	}
 	out := make([]volumeCloneRestoreResource, 0, len(history))
-	for _, h := range history {
+	for _, h := range pageQueryDefault(w, r, history, ctxListMaxLimit(r.Context())) {
 		out = append(out, toVolumeCloneRestoreResource(h))
 	}
 	writeJSON(w, http.StatusOK, out)
