@@ -450,6 +450,8 @@ OPERATIONS: Dict[str, Operation] = {
     "handleConnectionCatalog": Operation("GET", "/api/v1/connections/catalog", False, False),
     "handleConsumeSessionLink": Operation("POST", "/api/v1/auth/session-links/consume", True, False),
     "handleConsumeSessionLinkGET": Operation("GET", "/api/v1/auth/session-links/{token}/consume", False, False),
+    "handleContainerFilesDownload": Operation("GET", "/api/v1/apps/{name}/container-files/download", False, False),
+    "handleContainerFilesList": Operation("GET", "/api/v1/apps/{name}/container-files", False, False),
     "handleControlPlaneBackupStatus": Operation("GET", "/api/v1/system/backups/status", False, False),
     "handleControlPlaneDREscrow": Operation("POST", "/api/v1/system/control-plane-dr/escrow", True, False),
     "handleConvertCIRepo": Operation("POST", "/api/v1/ci/repos/{name}/convert", True, False),

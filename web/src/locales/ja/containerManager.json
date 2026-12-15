@@ -2,7 +2,26 @@
   "tabs": {
     "containers": "コンテナ",
     "volumes": "ボリューム",
-    "events": "イベント"
+    "events": "イベント",
+    "images": "イメージ"
+  },
+  "images": {
+    "title": "イメージ",
+    "tags": "タグ",
+    "size": "サイズ",
+    "inUse": "使用中",
+    "created": "作成日時",
+    "inUseYes": "使用中",
+    "inUseNo": "未使用",
+    "untagged": "タグなしイメージ",
+    "remove": "削除",
+    "removing": "削除中...",
+    "removeTitle": "イメージ {{name}} を削除しますか?",
+    "removeBody": "このノードからイメージを削除します。後でもう一度取得またはビルドできます。",
+    "removed": "イメージ {{name}} を削除しました。",
+    "actionsFor": "{{name}} の操作",
+    "emptyTitle": "イメージがありません",
+    "emptyDescription": "このノードにはまだイメージがありません。"
   },
   "events": {
     "title": "Dockerイベント",
@@ -50,5 +69,21 @@
     "inspectHint": "この名前付きボリュームの詳細です。",
     "protected": "このボリュームは保護されているため削除できません。",
     "mountedRefusal": "コンテナがこのボリュームを接続しています。先に停止して削除してください。"
+  },
+  "actions": {
+    "terminal": "{{name}} のターミナルを開く",
+    "files": "{{name}} のファイルを参照"
+  },
+  "terminal": {
+    "title": "ターミナル: {{name}}",
+    "description": "実行中のコンテナ内の対話シェルです。管理者のみ。"
+  },
+  "files": {
+    "title": "ファイル: {{name}}",
+    "description": "実行中のコンテナのファイルシステムを読み取り専用で表示します。",
+    "breadcrumb": "現在のフォルダ",
+    "empty": "このフォルダは空です。",
+    "partial": "一覧は一部のみです。フォルダが大きすぎて全体を走査できません。",
+    "downloadFile": "{{name}} をダウンロード"
   }
 }

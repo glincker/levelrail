@@ -2,7 +2,26 @@
   "tabs": {
     "containers": "Containers",
     "volumes": "Volumes",
-    "events": "Events"
+    "events": "Events",
+    "images": "Images"
+  },
+  "images": {
+    "title": "Images",
+    "tags": "Tags",
+    "size": "Size",
+    "inUse": "In use",
+    "created": "Created",
+    "inUseYes": "In use",
+    "inUseNo": "Unused",
+    "untagged": "Untagged image",
+    "remove": "Remove",
+    "removing": "Removing...",
+    "removeTitle": "Remove image {{name}}?",
+    "removeBody": "The image is deleted from this node. It can be pulled or built again later.",
+    "removed": "Removed image {{name}}.",
+    "actionsFor": "Actions for {{name}}",
+    "emptyTitle": "No images",
+    "emptyDescription": "No images on this node yet."
   },
   "events": {
     "title": "Docker events",
@@ -50,5 +69,21 @@
     "inspectHint": "Details of this named volume.",
     "protected": "This volume is protected and cannot be removed.",
     "mountedRefusal": "A container has this volume attached. Stop and remove it first."
+  },
+  "actions": {
+    "terminal": "Open terminal for {{name}}",
+    "files": "Browse files of {{name}}"
+  },
+  "terminal": {
+    "title": "Terminal: {{name}}",
+    "description": "Interactive shell inside the running container. Admin only."
+  },
+  "files": {
+    "title": "Files: {{name}}",
+    "description": "Read-only view of the running container filesystem.",
+    "breadcrumb": "Current folder",
+    "empty": "This folder is empty.",
+    "partial": "The list is partial. The folder is too large to scan in full.",
+    "downloadFile": "Download {{name}}"
   }
 }

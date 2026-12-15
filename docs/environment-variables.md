@@ -116,6 +116,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CONNECTION_BINDING_RULE_VALUE_MAX_LEN` | [`connections.binding_rule_value_max_len`](/runtime-settings#security) | `512` |
 | `APP_CONNECTION_BINDING_RULES_MAX_BYTES` | [`connections.binding_rules_max_bytes`](/runtime-settings#security) | `4096` |
 | `APP_CONNECTION_EXPIRY_WARN` | [`connections.expiry_warn`](/runtime-settings#security) | `336h` |
+| `APP_CONTAINER_FILES_DOWNLOAD_MAX_MB` | [`container_files.download_max_mb`](/runtime-settings#security) | `100` |
+| `APP_CONTAINER_FILES_LIST_SCAN_MB` | [`container_files.list_scan_mb`](/runtime-settings#security) | `32` |
 | `APP_CONTAINER_CHANGES_CODE_ROOTS` | [`containers.changes_code_roots`](/runtime-settings#security) | `/app,/code,/opt,/srv,/usr/src/app,/usr/share/nginx/html,/var/www` |
 | `APP_CONTAINER_CHANGES_MAX_ENTRIES` | [`containers.changes_max_entries`](/runtime-settings#security) | `500` |
 | `APP_CONTAINER_CHANGES_MAX_RAW_CHANGES` | [`containers.changes_max_raw_changes`](/runtime-settings#security) | `20000` |

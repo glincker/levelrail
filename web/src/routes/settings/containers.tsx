@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import {
   BoxGlassIcon,
@@ -25,6 +26,12 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { EventsPanel } from '../../components/containerManager/EventsPanel'
 import { VolumesPanel } from '../../components/containerManager/VolumesPanel'
+import { ImagesPanel } from '../../components/containerManager/ImagesPanel'
+import { ContainerTerminalSheet } from '../../components/containerManager/ContainerTerminalSheet'
+import { ContainerFilesSheet } from '../../components/containerManager/ContainerFilesSheet'
+import { ManagedContainerActions } from '../../components/containerManager/ManagedContainerActions'
+import { appFromContainer } from '../../components/containerManager/appFromContainer'
+import { useAppListOptional } from '../../queries/apps'
 
 // Web equivalent of "levelrail-cli containers": GET
 // /api/v1/system/containers, every container Docker knows about on this
@@ -116,6 +123,13 @@ function ContainersPage() {
   const { t } = useTranslation('settings')
   const tm = useUntypedNamespaceT('containerManager')
   const { data: containers, isLoading, isError, error } = useContainers()
+  const apps = useAppListOptional().data
+  const appNames = useMemo(
+    () => new Set((apps ?? []).map((a) => a.name)),
+    [apps],
+  )
+  const [terminalApp, setTerminalApp] = useState<string | null>(null)
+  const [filesApp, setFilesApp] = useState<string | null>(null)
 
   return (
     <PageTemplate
@@ -126,6 +140,7 @@ function ContainersPage() {
       <Tabs defaultValue="containers">
         <TabsList>
           <TabsTrigger value="containers">{tm('tabs.containers')}</TabsTrigger>
+          <TabsTrigger value="images">{tm('tabs.images')}</TabsTrigger>
           <TabsTrigger value="volumes">{tm('tabs.volumes')}</TabsTrigger>
           <TabsTrigger value="events">{tm('tabs.events')}</TabsTrigger>
         </TabsList>
@@ -170,12 +185,24 @@ function ContainersPage() {
                 columns={COLUMNS}
                 getRowId={(c) => c.name}
                 ariaLabel={t('containersPage.title')}
-                renderActions={(c) =>
-                  c.managed ? null : <ContainerRowActions name={c.name} />
-                }
+                renderActions={(c) => {
+                  if (!c.managed) return <ContainerRowActions name={c.name} />
+                  const app = appFromContainer(c.name, appNames)
+                  return app ? (
+                    <ManagedContainerActions
+                      app={app}
+                      running={c.running}
+                      onTerminal={setTerminalApp}
+                      onFiles={setFilesApp}
+                    />
+                  ) : null
+                }}
               />
             )
           ) : null}
+        </TabsContent>
+        <TabsContent value="images">
+          <ImagesPanel />
         </TabsContent>
         <TabsContent value="volumes">
           <VolumesPanel />
@@ -184,6 +211,11 @@ function ContainersPage() {
           <EventsPanel />
         </TabsContent>
       </Tabs>
+      <ContainerTerminalSheet
+        app={terminalApp}
+        onClose={() => setTerminalApp(null)}
+      />
+      <ContainerFilesSheet app={filesApp} onClose={() => setFilesApp(null)} />
     </PageTemplate>
   )
 }

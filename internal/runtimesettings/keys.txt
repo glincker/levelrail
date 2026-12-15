@@ -492,6 +492,8 @@ compose.repo_file_max_bytes
 connections.binding_rule_value_max_len
 connections.binding_rules_max_bytes
 connections.expiry_warn
+container_files.download_max_mb
+container_files.list_scan_mb
 containers.changes_code_roots
 containers.changes_max_entries
 containers.changes_max_raw_changes

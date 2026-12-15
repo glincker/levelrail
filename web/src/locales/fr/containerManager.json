@@ -2,7 +2,26 @@
   "tabs": {
     "containers": "Conteneurs",
     "volumes": "Volumes",
-    "events": "Événements"
+    "events": "Événements",
+    "images": "Images"
+  },
+  "images": {
+    "title": "Images",
+    "tags": "Tags",
+    "size": "Taille",
+    "inUse": "Utilisée",
+    "created": "Créée",
+    "inUseYes": "Utilisée",
+    "inUseNo": "Inutilisée",
+    "untagged": "Image sans tag",
+    "remove": "Supprimer",
+    "removing": "Suppression...",
+    "removeTitle": "Supprimer l'image {{name}} ?",
+    "removeBody": "L'image est supprimée de ce nœud. Elle pourra être récupérée ou reconstruite plus tard.",
+    "removed": "Image {{name}} supprimée.",
+    "actionsFor": "Actions pour {{name}}",
+    "emptyTitle": "Aucune image",
+    "emptyDescription": "Aucune image sur ce nœud pour le moment."
   },
   "events": {
     "title": "Événements Docker",
@@ -50,5 +69,21 @@
     "inspectHint": "Détails de ce volume nommé.",
     "protected": "Ce volume est protégé et ne peut pas être supprimé.",
     "mountedRefusal": "Un conteneur utilise ce volume. Arrêtez-le et supprimez-le d'abord."
+  },
+  "actions": {
+    "terminal": "Ouvrir le terminal de {{name}}",
+    "files": "Parcourir les fichiers de {{name}}"
+  },
+  "terminal": {
+    "title": "Terminal : {{name}}",
+    "description": "Shell interactif dans le conteneur en cours d'exécution. Administrateurs uniquement."
+  },
+  "files": {
+    "title": "Fichiers : {{name}}",
+    "description": "Vue en lecture seule du système de fichiers du conteneur en cours d'exécution.",
+    "breadcrumb": "Dossier actuel",
+    "empty": "Ce dossier est vide.",
+    "partial": "La liste est partielle. Le dossier est trop volumineux pour être analysé en entier.",
+    "downloadFile": "Télécharger {{name}}"
   }
 }

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3058 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3060 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -247,6 +247,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/connections", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateAppConnection", Description: "Replaces an existing entry for env_var; validates database and field before saving, so failures surface at request time."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/connections/{env_var}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteAppConnection", Description: "Idempotent: removing an already-removed connection is not an error."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/container-changes", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppContainerChanges", Description: "Runtime file names (uploads, session files) can carry user data, so the same tier as the volume file browser."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/container-files", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleContainerFilesList", Description: "Lists one directory by reading the top level of its archive."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/container-files/download", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleContainerFilesDownload", Description: "Streams one regular file, refusing directories, links and anything over the runtime size cap."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/containers", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppContainers", Description: "Health & readiness score: a read-only synthesis of signals this router already exposes separately (deploys, crashloop, TLS, secrets, backups, health checks, alerting). See app_health_score.go's own doc comment."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/contexts", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteAppContext", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/contexts", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppContexts", Description: ""},

@@ -2,7 +2,26 @@
   "tabs": {
     "containers": "Contenedores",
     "volumes": "Volúmenes",
-    "events": "Eventos"
+    "events": "Eventos",
+    "images": "Imágenes"
+  },
+  "images": {
+    "title": "Imágenes",
+    "tags": "Etiquetas",
+    "size": "Tamaño",
+    "inUse": "En uso",
+    "created": "Creada",
+    "inUseYes": "En uso",
+    "inUseNo": "Sin usar",
+    "untagged": "Imagen sin etiqueta",
+    "remove": "Eliminar",
+    "removing": "Eliminando...",
+    "removeTitle": "¿Eliminar la imagen {{name}}?",
+    "removeBody": "La imagen se borra de este nodo. Se puede descargar o compilar de nuevo más tarde.",
+    "removed": "Imagen {{name}} eliminada.",
+    "actionsFor": "Acciones de {{name}}",
+    "emptyTitle": "Sin imágenes",
+    "emptyDescription": "Este nodo aún no tiene imágenes."
   },
   "events": {
     "title": "Eventos de Docker",
@@ -50,5 +69,21 @@
     "inspectHint": "Detalles de este volumen con nombre.",
     "protected": "Este volumen está protegido y no se puede eliminar.",
     "mountedRefusal": "Un contenedor tiene este volumen adjunto. Deténlo y elimínalo primero."
+  },
+  "actions": {
+    "terminal": "Abrir terminal de {{name}}",
+    "files": "Explorar archivos de {{name}}"
+  },
+  "terminal": {
+    "title": "Terminal: {{name}}",
+    "description": "Shell interactiva dentro del contenedor en ejecución. Solo administradores."
+  },
+  "files": {
+    "title": "Archivos: {{name}}",
+    "description": "Vista de solo lectura del sistema de archivos del contenedor en ejecución.",
+    "breadcrumb": "Carpeta actual",
+    "empty": "Esta carpeta está vacía.",
+    "partial": "La lista es parcial. La carpeta es demasiado grande para analizarla entera.",
+    "downloadFile": "Descargar {{name}}"
   }
 }

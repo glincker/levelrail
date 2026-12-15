@@ -2,7 +2,26 @@
   "tabs": {
     "containers": "容器",
     "volumes": "卷",
-    "events": "事件"
+    "events": "事件",
+    "images": "镜像"
+  },
+  "images": {
+    "title": "镜像",
+    "tags": "标签",
+    "size": "大小",
+    "inUse": "使用中",
+    "created": "创建时间",
+    "inUseYes": "使用中",
+    "inUseNo": "未使用",
+    "untagged": "无标签镜像",
+    "remove": "删除",
+    "removing": "正在删除...",
+    "removeTitle": "删除镜像 {{name}}?",
+    "removeBody": "镜像将从此节点删除,之后可以重新拉取或构建。",
+    "removed": "已删除镜像 {{name}}。",
+    "actionsFor": "{{name}} 的操作",
+    "emptyTitle": "没有镜像",
+    "emptyDescription": "此节点上还没有镜像。"
   },
   "events": {
     "title": "Docker 事件",
@@ -50,5 +69,21 @@
     "inspectHint": "此命名卷的详细信息。",
     "protected": "此卷受保护,无法删除。",
     "mountedRefusal": "有容器挂载了此卷。请先停止并移除该容器。"
+  },
+  "actions": {
+    "terminal": "打开 {{name}} 的终端",
+    "files": "浏览 {{name}} 的文件"
+  },
+  "terminal": {
+    "title": "终端: {{name}}",
+    "description": "运行中容器内的交互式 shell,仅限管理员。"
+  },
+  "files": {
+    "title": "文件: {{name}}",
+    "description": "以只读方式查看运行中容器的文件系统。",
+    "breadcrumb": "当前文件夹",
+    "empty": "此文件夹为空。",
+    "partial": "列表不完整,文件夹太大,无法完整扫描。",
+    "downloadFile": "下载 {{name}}"
   }
 }

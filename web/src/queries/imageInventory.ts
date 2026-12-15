@@ -1,4 +1,9 @@
-import { queryOptions, useMutation, useQuery } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export type ImageRole = 'live' | 'rollback_target' | 'recent' | 'history'
@@ -118,5 +123,33 @@ export function useValidateSignaturePolicy() {
         }),
         'validate signature policy',
       ),
+  })
+}
+
+interface ImageRemoveResult {
+  removed: string[]
+  failed: { id: string; error: string }[]
+}
+
+// One image per call; the server re-checks it against a fresh inventory and
+// reports a refusal in `failed`, which surfaces here as an error.
+export function useRemoveImage(node: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: async (id: string): Promise<ImageRemoveResult> => {
+      const body = await json<ImageRemoveResult>(
+        await fetch('/api/v1/images/remove', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ node, ids: [id] }),
+        }),
+        'remove image',
+      )
+      const failure = body.failed[0]
+      if (failure) throw new Error(failure.error)
+      return body
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: imageKeys.all }),
   })
 }

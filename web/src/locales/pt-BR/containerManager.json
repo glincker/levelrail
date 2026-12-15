@@ -2,7 +2,26 @@
   "tabs": {
     "containers": "Contêineres",
     "volumes": "Volumes",
-    "events": "Eventos"
+    "events": "Eventos",
+    "images": "Imagens"
+  },
+  "images": {
+    "title": "Imagens",
+    "tags": "Tags",
+    "size": "Tamanho",
+    "inUse": "Em uso",
+    "created": "Criada",
+    "inUseYes": "Em uso",
+    "inUseNo": "Sem uso",
+    "untagged": "Imagem sem tag",
+    "remove": "Remover",
+    "removing": "Removendo...",
+    "removeTitle": "Remover a imagem {{name}}?",
+    "removeBody": "A imagem é apagada deste nó. Ela pode ser baixada ou construída de novo depois.",
+    "removed": "Imagem {{name}} removida.",
+    "actionsFor": "Ações de {{name}}",
+    "emptyTitle": "Nenhuma imagem",
+    "emptyDescription": "Este nó ainda não tem imagens."
   },
   "events": {
     "title": "Eventos do Docker",
@@ -50,5 +69,21 @@
     "inspectHint": "Detalhes deste volume nomeado.",
     "protected": "Este volume é protegido e não pode ser removido.",
     "mountedRefusal": "Um contêiner tem este volume anexado. Pare e remova o contêiner primeiro."
+  },
+  "actions": {
+    "terminal": "Abrir terminal de {{name}}",
+    "files": "Explorar arquivos de {{name}}"
+  },
+  "terminal": {
+    "title": "Terminal: {{name}}",
+    "description": "Shell interativo dentro do contêiner em execução. Somente administradores."
+  },
+  "files": {
+    "title": "Arquivos: {{name}}",
+    "description": "Visualização somente leitura do sistema de arquivos do contêiner em execução.",
+    "breadcrumb": "Pasta atual",
+    "empty": "Esta pasta está vazia.",
+    "partial": "A lista é parcial. A pasta é grande demais para ser verificada por inteiro.",
+    "downloadFile": "Baixar {{name}}"
   }
 }

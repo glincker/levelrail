@@ -357,6 +357,10 @@ export function createResources(op: Bind) {
       closeRepair: op("handleCloseRepair"),
       /** Same tier as DELETE /apps/{name}; ?volumes=true also needs write-sensitive, checked in the handler. Requires `write`. DELETE /api/v1/apps/{name}/compose */
       composeDown: op("handleComposeDown"),
+      /** Streams one regular file, refusing directories, links and anything over the runtime size cap. Requires `root`. GET /api/v1/apps/{name}/container-files/download */
+      containerFilesDownload: op("handleContainerFilesDownload"),
+      /** Lists one directory by reading the top level of its archive. Requires `root`. GET /api/v1/apps/{name}/container-files */
+      containerFilesList: op("handleContainerFilesList"),
       /** Convert Env To Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/env/{key}/convert-to-secret */
       convertEnvToSecret: op("handleConvertEnvToSecret"),
       /** Alerting: threshold and crashloop rules scoped to one app, fanned through a *alerting.DB when configured (s... Requires `write`. POST /api/v1/apps/{name}/alerts */

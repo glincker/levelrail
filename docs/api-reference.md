@@ -980,6 +980,8 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/at | AbilityRead | handleAppAt |
 | GET | /api/v1/apps/{name}/diff | AbilityRead | handleAppDiff |
 | POST | /api/v1/apps/{name}/at/revert | AbilityWrite | handleAppAtRevert |
+| GET | /api/v1/apps/{name}/container-files | AbilityRoot | handleContainerFilesList |
+| GET | /api/v1/apps/{name}/container-files/download | AbilityRoot | handleContainerFilesDownload |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
