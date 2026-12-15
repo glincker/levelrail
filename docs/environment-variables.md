@@ -1138,6 +1138,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CHANGES_STREAM_MAX_PER_CALLER` | [`events.changes_max_streams_per_caller`](/runtime-settings#observability) | `4` |
 | `APP_CHANGES_STREAM_MIN_GAP` | [`events.changes_min_gap`](/runtime-settings#observability) | `1s` |
 | `APP_CHANGES_STREAM_SETTLE` | [`events.changes_settle`](/runtime-settings#observability) | `250ms` |
+| `APP_DOCKER_EVENTS_BUFFER` | [`events.docker_buffer`](/runtime-settings#observability) | `128` |
+| `APP_DOCKER_EVENTS_MAX_PER_SECOND` | [`events.docker_max_per_second`](/runtime-settings#observability) | `50` |
 | `APP_MAX_LIVE_STREAMS` | [`events.max_live_streams`](/runtime-settings#observability) | `500` |
 | `APP_GC_PERCENT` | [`footprint.gc_percent`](/runtime-settings#observability) | `50` |
 | `APP_GOMEMLIMIT_MB` | [`footprint.memlimit_mb`](/runtime-settings#observability) | `0` |

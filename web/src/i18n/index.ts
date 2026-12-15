@@ -195,6 +195,7 @@ export const NAMESPACES = [
   'appWorkloadIdentity',
   'proxyAsCode',
   'appTimeTravel',
+  'containerManager',
   'projectServices',
   'appDevices',
   'ups',

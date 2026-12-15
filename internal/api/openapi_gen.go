@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3045 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3049 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2965,6 +2965,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/system/disk/history", Ability: "AbilityRead", Group: "System", Handler: "handleDiskHistory", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/docker-guard", Ability: "AbilityRead", Group: "System", Handler: "handleGetDockerGuard", Description: "Docker API guard status (Security settings page): AbilityRead like system/doctor."},
 	{Method: "PUT", Path: "/api/v1/system/docker-guard", Ability: "AbilityRoot", Group: "System", Handler: "handleUpdateDockerGuard", Description: "Switching modes changes the host-protection boundary, so AbilityRoot."},
+	{Method: "GET", Path: "/api/v1/system/docker/events", Ability: "AbilityRoot", Group: "System", Handler: "handleDockerEvents", Description: "Whitelisted docker daemon events as SSE, AbilityRoot because daemon activity is fleet wide."},
 	{Method: "GET", Path: "/api/v1/system/doctor", Ability: "AbilityRead", Group: "System", Handler: "handleSystemDoctor", Description: "Doctor (levelrail-cli doctor): a superset preflight bundle of the same individual checks above, plus a few doctor-only ones (data dir writability, ingress port availability, SQLite reachability), AbilityRead like system/status above."},
 	{Method: "GET", Path: "/api/v1/system/doctor/checks", Ability: "AbilityRead", Group: "System", Handler: "handleListDoctorChecks", Description: "Lists the registered checks without running them."},
 	{Method: "POST", Path: "/api/v1/system/doctor/checks/{id}/run", Ability: "AbilityRead", Group: "System", Handler: "handleRunDoctorCheck", Description: "Re-runs one check, the Re-check button's backend."},
@@ -3025,8 +3026,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/system/ups", Ability: "AbilityRead", Group: "System", Handler: "handleGetUPS", Description: "Reports the last UPS reading and what is held stopped."},
 	{Method: "PUT", Path: "/api/v1/system/ups/password", Ability: "AbilityRoot", Group: "System", Handler: "handleSetUPSPassword", Description: "Stores the NUT password encrypted; it is never returned."},
 	{Method: "POST", Path: "/api/v1/system/ups/restore", Ability: "AbilityRoot", Group: "System", Handler: "handleRestoreUPS", Description: "Starts everything an ordered stop is still holding, in order."},
+	{Method: "GET", Path: "/api/v1/system/volumes", Ability: "AbilityRead", Group: "System", Handler: "handleListSystemVolumes", Description: "Every named volume with owner and mount state; delete refuses attached or protected ones, force plus confirm for owned."},
 	{Method: "GET", Path: "/api/v1/system/volumes/orphaned", Ability: "AbilityRead", Group: "System", Handler: "handleListOrphanedVolumes", Description: "Lists volumes that no app uses any more."},
 	{Method: "POST", Path: "/api/v1/system/volumes/orphaned/cleanup", Ability: "AbilityRoot", Group: "System", Handler: "handleCleanupOrphanedVolumes", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/system/volumes/{name}", Ability: "AbilityRoot", Group: "System", Handler: "handleDeleteSystemVolume", Description: "Removes one named volume unless it is attached or protected."},
+	{Method: "GET", Path: "/api/v1/system/volumes/{name}", Ability: "AbilityRead", Group: "System", Handler: "handleInspectSystemVolume", Description: "Returns one named volume with its owner and mount state."},
 	{Method: "GET", Path: "/api/v1/updates", Ability: "AbilityRead", Group: "System", Handler: "handleGetUpdates", Description: "Updates (Settings > Updates page): running version vs. GitHub's latest published release, AbilityRead like system/status above."},
 	{Method: "GET", Path: "/api/v1/updates/auto", Ability: "AbilityRoot", Group: "System", Handler: "handleGetUpgradePolicy", Description: ""},
 	{Method: "PUT", Path: "/api/v1/updates/auto", Ability: "AbilityRoot", Group: "System", Handler: "handleUpdateUpgradePolicy", Description: ""},

@@ -155,6 +155,10 @@ System endpoints for:
 | POST | /api/v1/system/disk-autopilot/run | AbilityRoot | handleRunDiskAutopilot |
 | GET | /api/v1/system/endpoints | AbilityRead | handleSystemEndpoints |
 | GET | /api/v1/system/mirrors | AbilityRead | handleSystemMirrors |
+| GET | /api/v1/system/volumes | AbilityRead | handleListSystemVolumes |
+| GET | /api/v1/system/volumes/{name} | AbilityRead | handleInspectSystemVolume |
+| DELETE | /api/v1/system/volumes/{name} | AbilityRoot | handleDeleteSystemVolume |
+| GET | /api/v1/system/docker/events | AbilityRoot | handleDockerEvents |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 

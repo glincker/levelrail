@@ -1,0 +1,54 @@
+{
+  "tabs": {
+    "containers": "容器",
+    "volumes": "卷",
+    "events": "事件"
+  },
+  "events": {
+    "title": "Docker 事件",
+    "rootOnly": "只有管理员可以查看守护进程事件。",
+    "filterApp": "应用",
+    "anyApp": "任意应用",
+    "filterNode": "节点",
+    "thisNode": "此节点",
+    "pause": "暂停",
+    "resume": "继续",
+    "empty": "正在等待事件。",
+    "exitCode": "退出码 {{code}}",
+    "dropped": "已跳过 {{count}} 个事件",
+    "state": {
+      "connecting": "连接中",
+      "open": "实时",
+      "error": "已断开",
+      "forbidden": "只有管理员可以查看守护进程事件。"
+    }
+  },
+  "volumes": {
+    "title": "卷",
+    "name": "名称",
+    "size": "大小",
+    "mounted": "已挂载",
+    "usedBy": "使用者",
+    "owner": "所有者",
+    "created": "创建时间",
+    "yes": "是",
+    "no": "否",
+    "mountedYes": "已挂载",
+    "mountedNo": "未挂载",
+    "sizeUnknown": "未报告大小",
+    "noOwner": "无所有者",
+    "inspect": "查看",
+    "delete": "删除",
+    "deleting": "正在删除...",
+    "deleteTitle": "删除卷 {{name}}?",
+    "deleteOwned": "此卷属于 {{owner}}。数据将永久丢失。请输入名称确认。",
+    "deleteFree": "没有容器挂载此卷,可以删除。数据将永久丢失。",
+    "deleted": "已删除卷 {{name}}。",
+    "actionsFor": "{{name}} 的操作",
+    "emptyTitle": "没有卷",
+    "emptyDescription": "此节点上还没有命名卷。",
+    "inspectHint": "此命名卷的详细信息。",
+    "protected": "此卷受保护,无法删除。",
+    "mountedRefusal": "有容器挂载了此卷。请先停止并移除该容器。"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "tabs": {
+    "containers": "Contêineres",
+    "volumes": "Volumes",
+    "events": "Eventos"
+  },
+  "events": {
+    "title": "Eventos do Docker",
+    "rootOnly": "Somente um administrador pode ver os eventos do daemon.",
+    "filterApp": "App",
+    "anyApp": "Qualquer app",
+    "filterNode": "Nó",
+    "thisNode": "Este nó",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "empty": "Aguardando eventos.",
+    "exitCode": "saída {{code}}",
+    "dropped": "{{count}} eventos ignorados",
+    "state": {
+      "connecting": "Conectando",
+      "open": "Ao vivo",
+      "error": "Desconectado",
+      "forbidden": "Somente um administrador pode ver os eventos do daemon."
+    }
+  },
+  "volumes": {
+    "title": "Volumes",
+    "name": "Nome",
+    "size": "Tamanho",
+    "mounted": "Montado",
+    "usedBy": "Usado por",
+    "owner": "Proprietário",
+    "created": "Criado",
+    "yes": "Sim",
+    "no": "Não",
+    "mountedYes": "Montado",
+    "mountedNo": "Não montado",
+    "sizeUnknown": "Tamanho não informado",
+    "noOwner": "Sem proprietário",
+    "inspect": "Inspecionar",
+    "delete": "Excluir",
+    "deleting": "Excluindo...",
+    "deleteTitle": "Excluir o volume {{name}}?",
+    "deleteOwned": "Este volume pertence a {{owner}}. Os dados são perdidos para sempre. Digite o nome para confirmar.",
+    "deleteFree": "Nada monta este volume, então ele pode ser removido. Os dados são perdidos para sempre.",
+    "deleted": "Volume {{name}} removido.",
+    "actionsFor": "Ações para {{name}}",
+    "emptyTitle": "Nenhum volume",
+    "emptyDescription": "Ainda não há volumes nomeados neste nó.",
+    "inspectHint": "Detalhes deste volume nomeado.",
+    "protected": "Este volume é protegido e não pode ser removido.",
+    "mountedRefusal": "Um contêiner tem este volume anexado. Pare e remova o contêiner primeiro."
+  }
+}

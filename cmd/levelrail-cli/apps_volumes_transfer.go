@@ -15,9 +15,11 @@ func runVolumes(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 			return runAppsVolumesExport(prog, args[1:], stdout, stderr, lookupEnv)
 		case "import":
 			return runAppsVolumesImport(prog, args[1:], stdout, stderr, lookupEnv)
+		case "list", "inspect", "rm":
+			return runVolumesSystem(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 		}
 	}
-	_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s volumes export <app> <volume> --out FILE.tar.gz [flags]\n  %[1]s volumes import <app> <volume> --in FILE.tar.gz [--force] [flags]\n", prog)
+	_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s volumes export <app> <volume> --out FILE.tar.gz [flags]\n  %[1]s volumes import <app> <volume> --in FILE.tar.gz [--force] [flags]\n  %[1]s volumes list|inspect NAME|rm NAME [--force] [flags]\n", prog)
 	return exitUsage
 }
 

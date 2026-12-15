@@ -1,0 +1,54 @@
+{
+  "tabs": {
+    "containers": "Containers",
+    "volumes": "Volumes",
+    "events": "Events"
+  },
+  "events": {
+    "title": "Docker events",
+    "rootOnly": "Only an admin can watch daemon events.",
+    "filterApp": "App",
+    "anyApp": "Any app",
+    "filterNode": "Node",
+    "thisNode": "This node",
+    "pause": "Pause",
+    "resume": "Resume",
+    "empty": "Waiting for events.",
+    "exitCode": "exit {{code}}",
+    "dropped": "{{count}} events skipped",
+    "state": {
+      "connecting": "Connecting",
+      "open": "Live",
+      "error": "Disconnected",
+      "forbidden": "Only an admin can watch daemon events."
+    }
+  },
+  "volumes": {
+    "title": "Volumes",
+    "name": "Name",
+    "size": "Size",
+    "mounted": "Mounted",
+    "usedBy": "Used by",
+    "owner": "Owner",
+    "created": "Created",
+    "yes": "Yes",
+    "no": "No",
+    "mountedYes": "Mounted",
+    "mountedNo": "Unmounted",
+    "sizeUnknown": "Size not reported",
+    "noOwner": "No owner",
+    "inspect": "Inspect",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "deleteTitle": "Delete volume {{name}}?",
+    "deleteOwned": "This volume belongs to {{owner}}. Its data is lost for good. Type the name to confirm.",
+    "deleteFree": "Nothing mounts this volume, so it can be removed. Its data is lost for good.",
+    "deleted": "Removed volume {{name}}.",
+    "actionsFor": "Actions for {{name}}",
+    "emptyTitle": "No volumes",
+    "emptyDescription": "No named volumes on this node yet.",
+    "inspectHint": "Details of this named volume.",
+    "protected": "This volume is protected and cannot be removed.",
+    "mountedRefusal": "A container has this volume attached. Stop and remove it first."
+  }
+}

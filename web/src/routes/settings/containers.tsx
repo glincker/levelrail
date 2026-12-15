@@ -21,6 +21,10 @@ import { ContainerRowActions } from '../../components/ContainerRowActions'
 import { useTranslation } from 'react-i18next'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { OrphanReaperCard } from '../../components/OrphanReaperCard'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { EventsPanel } from '../../components/containerManager/EventsPanel'
+import { VolumesPanel } from '../../components/containerManager/VolumesPanel'
 
 // Web equivalent of "levelrail-cli containers": GET
 // /api/v1/system/containers, every container Docker knows about on this
@@ -110,6 +114,7 @@ const COLUMNS: ResponsiveColumn<ContainerResource>[] = [
 
 function ContainersPage() {
   const { t } = useTranslation('settings')
+  const tm = useUntypedNamespaceT('containerManager')
   const { data: containers, isLoading, isError, error } = useContainers()
 
   return (
@@ -118,46 +123,67 @@ function ContainersPage() {
       title={t('containersPage.title')}
       description={t('containersPage.description')}
     >
-      <OrphanReaperCard />
+      <Tabs defaultValue="containers">
+        <TabsList>
+          <TabsTrigger value="containers">{tm('tabs.containers')}</TabsTrigger>
+          <TabsTrigger value="volumes">{tm('tabs.volumes')}</TabsTrigger>
+          <TabsTrigger value="events">{tm('tabs.events')}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="containers" className="space-y-4">
+          <OrphanReaperCard />
 
-      {isLoading ? <ListSkeleton rows={5} /> : null}
+          {isLoading ? <ListSkeleton rows={5} /> : null}
 
-      {isError ? (
-        error instanceof ApiError && error.status === 501 ? (
-          <Alert>
-            <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
-            <AlertTitle>{t('containersPage.notAvailable')}</AlertTitle>
-            <AlertDescription>{error.message}</AlertDescription>
-          </Alert>
-        ) : (
-          <Alert variant="destructive">
-            <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
-            <AlertTitle>{t('containersPage.listFailed')}</AlertTitle>
-            <AlertDescription>{error.message}</AlertDescription>
-          </Alert>
-        )
-      ) : null}
+          {isError ? (
+            error instanceof ApiError && error.status === 501 ? (
+              <Alert>
+                <CircleAlertGlassIcon
+                  className="text-tone-danger"
+                  size="1.4em"
+                />
+                <AlertTitle>{t('containersPage.notAvailable')}</AlertTitle>
+                <AlertDescription>{error.message}</AlertDescription>
+              </Alert>
+            ) : (
+              <Alert variant="destructive">
+                <CircleAlertGlassIcon
+                  className="text-tone-danger"
+                  size="1.4em"
+                />
+                <AlertTitle>{t('containersPage.listFailed')}</AlertTitle>
+                <AlertDescription>{error.message}</AlertDescription>
+              </Alert>
+            )
+          ) : null}
 
-      {!isLoading && !isError && containers ? (
-        containers.length === 0 ? (
-          <EmptyState
-            className="gap-2 border-0 bg-transparent py-4"
-            icon={<BoxGlassIcon className="size-6" />}
-            title={t('containersPage.emptyTitle')}
-            description={t('containersPage.emptyDescription')}
-          />
-        ) : (
-          <ResponsiveTable
-            rows={containers}
-            columns={COLUMNS}
-            getRowId={(c) => c.name}
-            ariaLabel={t('containersPage.title')}
-            renderActions={(c) =>
-              c.managed ? null : <ContainerRowActions name={c.name} />
-            }
-          />
-        )
-      ) : null}
+          {!isLoading && !isError && containers ? (
+            containers.length === 0 ? (
+              <EmptyState
+                className="gap-2 border-0 bg-transparent py-4"
+                icon={<BoxGlassIcon className="size-6" />}
+                title={t('containersPage.emptyTitle')}
+                description={t('containersPage.emptyDescription')}
+              />
+            ) : (
+              <ResponsiveTable
+                rows={containers}
+                columns={COLUMNS}
+                getRowId={(c) => c.name}
+                ariaLabel={t('containersPage.title')}
+                renderActions={(c) =>
+                  c.managed ? null : <ContainerRowActions name={c.name} />
+                }
+              />
+            )
+          ) : null}
+        </TabsContent>
+        <TabsContent value="volumes">
+          <VolumesPanel />
+        </TabsContent>
+        <TabsContent value="events">
+          <EventsPanel />
+        </TabsContent>
+      </Tabs>
     </PageTemplate>
   )
 }

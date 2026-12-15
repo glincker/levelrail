@@ -1,0 +1,54 @@
+{
+  "tabs": {
+    "containers": "Container",
+    "volumes": "Volumes",
+    "events": "Ereignisse"
+  },
+  "events": {
+    "title": "Docker-Ereignisse",
+    "rootOnly": "Nur Administratoren können Daemon-Ereignisse ansehen.",
+    "filterApp": "App",
+    "anyApp": "Jede App",
+    "filterNode": "Knoten",
+    "thisNode": "Dieser Knoten",
+    "pause": "Pause",
+    "resume": "Fortsetzen",
+    "empty": "Warte auf Ereignisse.",
+    "exitCode": "Exit {{code}}",
+    "dropped": "{{count}} Ereignisse übersprungen",
+    "state": {
+      "connecting": "Verbinde",
+      "open": "Live",
+      "error": "Getrennt",
+      "forbidden": "Nur Administratoren können Daemon-Ereignisse ansehen."
+    }
+  },
+  "volumes": {
+    "title": "Volumes",
+    "name": "Name",
+    "size": "Größe",
+    "mounted": "Eingehängt",
+    "usedBy": "Genutzt von",
+    "owner": "Besitzer",
+    "created": "Erstellt",
+    "yes": "Ja",
+    "no": "Nein",
+    "mountedYes": "Eingehängt",
+    "mountedNo": "Nicht eingehängt",
+    "sizeUnknown": "Größe nicht gemeldet",
+    "noOwner": "Kein Besitzer",
+    "inspect": "Ansehen",
+    "delete": "Löschen",
+    "deleting": "Wird gelöscht...",
+    "deleteTitle": "Volume {{name}} löschen?",
+    "deleteOwned": "Dieses Volume gehört zu {{owner}}. Die Daten gehen endgültig verloren. Zur Bestätigung den Namen eingeben.",
+    "deleteFree": "Kein Container nutzt dieses Volume, es kann entfernt werden. Die Daten gehen endgültig verloren.",
+    "deleted": "Volume {{name}} entfernt.",
+    "actionsFor": "Aktionen für {{name}}",
+    "emptyTitle": "Keine Volumes",
+    "emptyDescription": "Auf diesem Knoten gibt es noch keine benannten Volumes.",
+    "inspectHint": "Details dieses benannten Volumes.",
+    "protected": "Dieses Volume ist geschützt und kann nicht entfernt werden.",
+    "mountedRefusal": "Ein Container hat dieses Volume eingehängt. Zuerst stoppen und entfernen."
+  }
+}

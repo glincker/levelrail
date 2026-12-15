@@ -1,0 +1,54 @@
+{
+  "tabs": {
+    "containers": "コンテナ",
+    "volumes": "ボリューム",
+    "events": "イベント"
+  },
+  "events": {
+    "title": "Dockerイベント",
+    "rootOnly": "デーモンのイベントを見られるのは管理者のみです。",
+    "filterApp": "アプリ",
+    "anyApp": "すべてのアプリ",
+    "filterNode": "ノード",
+    "thisNode": "このノード",
+    "pause": "一時停止",
+    "resume": "再開",
+    "empty": "イベントを待っています。",
+    "exitCode": "終了コード {{code}}",
+    "dropped": "{{count}} 件のイベントをスキップ",
+    "state": {
+      "connecting": "接続中",
+      "open": "ライブ",
+      "error": "切断",
+      "forbidden": "デーモンのイベントを見られるのは管理者のみです。"
+    }
+  },
+  "volumes": {
+    "title": "ボリューム",
+    "name": "名前",
+    "size": "サイズ",
+    "mounted": "マウント",
+    "usedBy": "使用元",
+    "owner": "所有者",
+    "created": "作成日時",
+    "yes": "はい",
+    "no": "いいえ",
+    "mountedYes": "マウント中",
+    "mountedNo": "未マウント",
+    "sizeUnknown": "サイズ不明",
+    "noOwner": "所有者なし",
+    "inspect": "詳細",
+    "delete": "削除",
+    "deleting": "削除中...",
+    "deleteTitle": "ボリューム {{name}} を削除しますか?",
+    "deleteOwned": "このボリュームは {{owner}} のものです。データは完全に失われます。確認のため名前を入力してください。",
+    "deleteFree": "このボリュームを使うコンテナはないため削除できます。データは完全に失われます。",
+    "deleted": "ボリューム {{name}} を削除しました。",
+    "actionsFor": "{{name}} の操作",
+    "emptyTitle": "ボリュームがありません",
+    "emptyDescription": "このノードにはまだ名前付きボリュームがありません。",
+    "inspectHint": "この名前付きボリュームの詳細です。",
+    "protected": "このボリュームは保護されているため削除できません。",
+    "mountedRefusal": "コンテナがこのボリュームを接続しています。先に停止して削除してください。"
+  }
+}

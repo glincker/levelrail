@@ -3923,6 +3923,29 @@ type OrphanedVolumeResource struct {
 	CreatedAt string `json:"created_at,omitempty"`
 }
 
+// SystemVolumeResource mirrors internal/api's systemVolumeResource.
+type SystemVolumeResource struct {
+	Name      string   `json:"name"`
+	SizeBytes *int64   `json:"size_bytes,omitempty"`
+	CreatedAt string   `json:"created_at,omitempty"`
+	Owner     string   `json:"owner,omitempty"`
+	Mounted   bool     `json:"mounted"`
+	UsedBy    []string `json:"used_by,omitempty"`
+	Protected bool     `json:"protected,omitempty"`
+}
+
+// DockerEventResource mirrors internal/api's dockerEventResource.
+type DockerEventResource struct {
+	Time     string `json:"time"`
+	Type     string `json:"type"`
+	Action   string `json:"action"`
+	Name     string `json:"name"`
+	App      string `json:"app,omitempty"`
+	Node     string `json:"node,omitempty"`
+	ExitCode *int   `json:"exit_code,omitempty"`
+	Dropped  int    `json:"dropped,omitempty"`
+}
+
 // CleanupOrphanedVolumesRequest mirrors internal/api's
 // cleanupOrphanedVolumesRequest: the exact, operator-confirmed set of
 // volume names to remove.

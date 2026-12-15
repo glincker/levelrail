@@ -770,6 +770,8 @@ events.changes_heartbeat
 events.changes_max_streams_per_caller
 events.changes_min_gap
 events.changes_settle
+events.docker_buffer
+events.docker_max_per_second
 events.max_live_streams
 explorer.external_superuser_reads
 firewall.confirm_window

@@ -4299,6 +4299,45 @@ func (c *Client) CleanupOrphanedVolumes(ctx context.Context, names []string) (Cl
 	return out, err
 }
 
+// ListSystemVolumes calls GET /api/v1/system/volumes: every named volume with owner and mount state.
+func (c *Client) ListSystemVolumes(ctx context.Context) ([]SystemVolumeResource, error) {
+	var out []SystemVolumeResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/system/volumes", nil, &out)
+	return out, err
+}
+
+// GetSystemVolume calls GET /api/v1/system/volumes/{name}.
+func (c *Client) GetSystemVolume(ctx context.Context, name string) (SystemVolumeResource, error) {
+	var out SystemVolumeResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/system/volumes/"+PathEscape(name), nil, &out)
+	return out, err
+}
+
+// DeleteSystemVolume calls DELETE /api/v1/system/volumes/{name}; force sends force=true plus confirm=name.
+func (c *Client) DeleteSystemVolume(ctx context.Context, name string, force bool) error {
+	path := "/api/v1/system/volumes/" + PathEscape(name)
+	if force {
+		path += "?force=true&confirm=" + url.QueryEscape(name)
+	}
+	return c.do(ctx, http.MethodDelete, path, nil, nil)
+}
+
+// StreamDockerEvents calls GET /api/v1/system/docker/events and hands each event to onEvent until ctx ends.
+func (c *Client) StreamDockerEvents(ctx context.Context, node, app string, onEvent func(DockerEventResource) error) error {
+	q := url.Values{}
+	if node != "" {
+		q.Set("node", node)
+	}
+	if app != "" {
+		q.Set("app", app)
+	}
+	path := "/api/v1/system/docker/events"
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	return streamSSE(ctx, c, http.MethodGet, path, nil, onEvent)
+}
+
 // GetUpdates calls GET /api/v1/updates: the running control plane
 // version against GitHub's latest published release.
 func (c *Client) GetUpdates(ctx context.Context) (UpdatesResource, error) {
