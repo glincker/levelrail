@@ -106,12 +106,13 @@ func (rt *Router) handlePutDigitalOceanHub(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	st, err := hub.ConnectWith(r.Context(), req.Token, req.AllowNarrower)
+	// A rotation that stored the token is audited even when the reply below is an error.
+	if st.Rotated {
+		rt.auditHubRotate(r, "digitalocean", req.AllowNarrower, err)
+	}
 	if err != nil {
 		rt.digitalOceanHubError(w, "api: connect digitalocean hub", err)
 		return
-	}
-	if st.Rotated {
-		rt.auditHubRotate(r, "digitalocean")
 	}
 	writeJSON(w, http.StatusOK, st)
 }

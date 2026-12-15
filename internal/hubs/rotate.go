@@ -19,6 +19,9 @@ type TokenSlots interface {
 // ErrTokenNarrower means the replacement token has less access than the stored one.
 var ErrTokenNarrower = errors.New("the new token has fewer rights than the stored one")
 
+// ErrRestoreFailed means a failed rotation could not put the previous token back.
+var ErrRestoreFailed = errors.New("the new token is stored but unrecorded; the previous token could not be restored, run a recheck")
+
 // NarrowerError carries the rights the replacement would lose, never a token.
 type NarrowerError struct{ Lost []string }
 
@@ -82,14 +85,19 @@ func Apply(ctx context.Context, r Rotation) (bool, error) {
 		return had, nil
 	}
 	if !had {
-		_ = r.Secrets.DeleteAll(ctx, r.Service)
+		if err := r.Secrets.DeleteAll(ctx, r.Service); err != nil {
+			return false, errors.Join(saveErr, fmt.Errorf("hubs: drop unrecorded token: %w", err))
+		}
 		return false, saveErr
 	}
 	if err := r.Secrets.SetValue(ctx, r.Service, r.Key, prev); err != nil {
-		return false, fmt.Errorf("%w (restoring the previous token also failed)", saveErr)
+		// The new token stays stored, so report it as replaced and let the caller recheck.
+		return true, errors.Join(saveErr, ErrRestoreFailed, err)
 	}
 	if r.Undo != nil {
-		_ = r.Undo(ctx)
+		if err := r.Undo(ctx); err != nil {
+			return false, errors.Join(saveErr, fmt.Errorf("hubs: restore hub state: %w", err))
+		}
 	}
 	return false, saveErr
 }

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/hubs"
@@ -75,9 +76,18 @@ type Status struct {
 
 // Service connects, rechecks and disconnects the Cloudflare token.
 type Service struct {
+	mu        sync.Mutex // serializes token writes (connect, roll, disconnect)
 	store     Store
 	secrets   Secrets
 	inspector *Inspector
+	notFound  error
+}
+
+// WithSecretNotFound sets the store's missing value error, so a rotation can tell an
+// absent token from an unreadable one without importing the secrets package.
+func (s *Service) WithSecretNotFound(err error) *Service {
+	s.notFound = err
+	return s
 }
 
 // New returns a Service. A nil inspector uses the live API.
@@ -113,6 +123,8 @@ func rights(c Check) []string {
 
 // ConnectWith is Connect with the choice to let a narrower token replace the stored one.
 func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower bool) (Status, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	token, err := NormalizeToken(raw)
 	if err != nil {
 		return Status{}, err
@@ -134,8 +146,15 @@ func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower boo
 		}
 	}
 	rotated, err := hubs.Apply(ctx, hubs.Rotation{Secrets: s.secrets, Service: SecretService, Key: SecretKey, Token: token,
-		Missing: func(error) bool { return true },
-		Save:    func(ctx context.Context) error { return s.record(ctx, chk) },
+		// Without the sentinel, only a hub with no row counts as having no token, so a read
+		// failure on a connected hub stops the rotation instead of wiping the token.
+		Missing: func(e error) bool {
+			if s.notFound != nil {
+				return errors.Is(e, s.notFound)
+			}
+			return hubErr != nil
+		},
+		Save: func(ctx context.Context) error { return s.record(ctx, chk) },
 		Undo: func(ctx context.Context) error {
 			if hubErr != nil {
 				return nil
@@ -150,7 +169,7 @@ func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower boo
 			return s.store.SetSecretExpiry(ctx, SecretService, SecretKey, exp)
 		}})
 	if err != nil {
-		return Status{}, err
+		return Status{Rotated: rotated}, err
 	}
 	st, err := s.Status(ctx)
 	st.Rotated = rotated
@@ -224,6 +243,8 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 
 // Disconnect deletes the secret and the record. It is a no-op when nothing is connected.
 func (s *Service) Disconnect(ctx context.Context) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := s.secrets.DeleteAll(ctx, SecretService); err != nil {
 		return fmt.Errorf("cloudflarehub: delete token: %w", err)
 	}

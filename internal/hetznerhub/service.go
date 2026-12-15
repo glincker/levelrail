@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/hubs"
@@ -86,6 +87,7 @@ func helpData() Help { return Help{TokenURL: TokensURL, Scope: "read"} }
 
 // Service connects, rechecks and disconnects the Hetzner token and serves inventory reads.
 type Service struct {
+	mu      sync.Mutex // serializes token writes so a failed rotation never restores over a newer one
 	secrets Secrets
 	base    string
 	sleep   func(context.Context, time.Duration)
@@ -144,6 +146,8 @@ func (s *Service) Connect(ctx context.Context, raw string) (Status, error) {
 
 // ConnectWith is Connect with the choice to let a narrower token replace the stored one.
 func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower bool) (Status, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	token, err := NormalizeToken(raw)
 	if err != nil {
 		return Status{}, err
@@ -164,7 +168,7 @@ func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower boo
 		Missing: func(e error) bool { return errors.Is(e, secrets.ErrValueNotFound) },
 		Save:    func(ctx context.Context) error { return s.record(ctx, chk) }})
 	if err != nil {
-		return Status{}, err
+		return Status{Rotated: rotated}, err
 	}
 	st, err := s.Status(ctx)
 	st.Rotated = rotated
@@ -226,6 +230,8 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 
 // Disconnect deletes the token and the check. It is a no-op when nothing is connected.
 func (s *Service) Disconnect(ctx context.Context) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := s.secrets.DeleteAll(ctx, SecretService); err != nil {
 		return fmt.Errorf("hetznerhub: delete token: %w", err)
 	}

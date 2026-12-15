@@ -73,12 +73,13 @@ func (rt *Router) handlePutCloudflareHub(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	st, err := hub.ConnectWith(r.Context(), req.Token, req.AllowNarrower)
+	// A rotation that stored the token is audited even when the reply below is an error.
+	if st.Rotated {
+		rt.auditHubRotate(r, "cloudflare", req.AllowNarrower, err)
+	}
 	if err != nil {
 		rt.cloudflareHubError(w, "api: connect cloudflare hub", err)
 		return
-	}
-	if st.Rotated {
-		rt.auditHubRotate(r, "cloudflare")
 	}
 	writeJSON(w, http.StatusOK, st)
 }

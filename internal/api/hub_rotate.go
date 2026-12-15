@@ -32,7 +32,7 @@ func writeTokenNarrower(w http.ResponseWriter, err error) {
 }
 
 // auditHubRotate records a token replacement apart from a first connect, with no token in the detail.
-func (rt *Router) auditHubRotate(r *http.Request, hub string) {
+func (rt *Router) auditHubRotate(r *http.Request, hub string, allowNarrower bool, rotErr error) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -47,10 +47,14 @@ func (rt *Router) auditHubRotate(r *http.Request, hub string) {
 		typ = auditActorSession
 	}
 	action := hub + ".token.rotate"
-	detail, _ := json.Marshal(map[string]string{"hub": hub, "result": "ok"})
+	result, status := "ok", http.StatusOK
+	if rotErr != nil {
+		result, status = "stored_with_error", http.StatusInternalServerError
+	}
+	detail, _ := json.Marshal(map[string]any{"hub": hub, "result": result, "allow_narrower": allowNarrower})
 	entry := store.AuditEntry{
 		ID: id, ActorType: typ, ActorID: actorID, ActorName: name, Ability: AbilityRoot, Method: r.Method,
-		Path: auditRequestPath(r.URL.Path), StatusCode: http.StatusOK, RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
+		Path: auditRequestPath(r.URL.Path), StatusCode: status, RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
 		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: action, Detail: string(detail),
 	}
 	if err := rt.auditLog.SaveAuditEntry(ctx, entry); err != nil {

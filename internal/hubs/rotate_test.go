@@ -8,18 +8,25 @@ import (
 )
 
 type memSlots struct {
-	vals    map[string]string
-	failKey string
+	vals      map[string]string
+	failValue string // SetValue of this value fails
+	readErr   error
 }
 
 var errMissing = errors.New("missing")
 
 func (m *memSlots) SetValue(_ context.Context, s, k, v string) error {
+	if m.failValue != "" && v == m.failValue {
+		return errors.New("write failed")
+	}
 	m.vals[s+"/"+k] = v
 	return nil
 }
 
 func (m *memSlots) Resolve(_ context.Context, s, k string) (string, error) {
+	if m.readErr != nil {
+		return "", m.readErr
+	}
 	if v, ok := m.vals[s+"/"+k]; ok {
 		return v, nil
 	}
@@ -88,5 +95,31 @@ func TestRotationGuardAndApply(t *testing.T) {
 	}
 	if _, m, err := run(map[string]string{}, boom); !errors.Is(err, boom) || len(m.vals) != 0 {
 		t.Fatalf("failed first connect must leave nothing: %v %v", err, m.vals)
+	}
+
+	// An unreadable stored token stops the rotation instead of counting as absent.
+	unreadable := &memSlots{vals: map[string]string{"svc/token": "old"}, readErr: boom}
+	if _, err := Apply(context.Background(), Rotation{Secrets: unreadable, Service: "svc", Key: "token", Token: "new",
+		Missing: func(e error) bool { return errors.Is(e, errMissing) },
+		Save:    func(context.Context) error { return nil }}); err == nil || unreadable.vals["svc/token"] != "old" {
+		t.Fatalf("unreadable previous token: %v %v", err, unreadable.vals)
+	}
+	// A failed restore reports the new token as stored and surfaces both errors.
+	stuck := &memSlots{vals: map[string]string{"svc/token": "old"}, failValue: "old"}
+	undoErr := errors.New("undo")
+	rotated, err := Apply(context.Background(), Rotation{Secrets: stuck, Service: "svc", Key: "token", Token: "new",
+		Missing: func(e error) bool { return errors.Is(e, errMissing) },
+		Save:    func(context.Context) error { return boom },
+		Undo:    func(context.Context) error { return undoErr }})
+	if !rotated || !errors.Is(err, boom) || !errors.Is(err, ErrRestoreFailed) || stuck.vals["svc/token"] != "new" {
+		t.Fatalf("failed restore: %v %v %v", rotated, err, stuck.vals)
+	}
+	// A failing undo after a good restore is reported, not dropped.
+	m := &memSlots{vals: map[string]string{"svc/token": "old"}}
+	if _, err := Apply(context.Background(), Rotation{Secrets: m, Service: "svc", Key: "token", Token: "new",
+		Missing: func(e error) bool { return errors.Is(e, errMissing) },
+		Save:    func(context.Context) error { return boom },
+		Undo:    func(context.Context) error { return undoErr }}); !errors.Is(err, undoErr) || m.vals["svc/token"] != "old" {
+		t.Fatalf("undo error: %v %v", err, m.vals)
 	}
 }

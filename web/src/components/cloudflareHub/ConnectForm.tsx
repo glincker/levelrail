@@ -53,7 +53,11 @@ export function ConnectForm({
             spellCheck={false}
             value={token}
             disabled={disabled}
-            onChange={(e) => setToken(e.target.value)}
+            onChange={(e) => {
+              setToken(e.target.value)
+              // A new token needs its own plan, so drop a confirm meant for the old one.
+              if (connect.error) connect.reset()
+            }}
             placeholder={t('tokenPlaceholder')}
             className="h-8 text-sm"
           />

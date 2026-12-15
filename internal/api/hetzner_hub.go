@@ -100,12 +100,13 @@ func (rt *Router) handlePutHetznerHub(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	st, err := hub.ConnectWith(r.Context(), req.Token, req.AllowNarrower)
+	// A rotation that stored the token is audited even when the reply below is an error.
+	if st.Rotated {
+		rt.auditHubRotate(r, "hetzner", req.AllowNarrower, err)
+	}
 	if err != nil {
 		rt.hetznerHubError(w, "api: connect hetzner hub", err)
 		return
-	}
-	if st.Rotated {
-		rt.auditHubRotate(r, "hetzner")
 	}
 	writeJSON(w, http.StatusOK, st)
 }

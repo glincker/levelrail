@@ -54,6 +54,8 @@ func (in *Inspector) rollValue(ctx context.Context, token string) (string, error
 
 // Roll replaces the stored user token's value in place, then re-runs the check.
 func (s *Service) Roll(ctx context.Context) (Status, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if _, err := s.store.GetCloudflareHub(ctx); err != nil {
 		return Status{}, mapNotFound(err)
 	}
