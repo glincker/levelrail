@@ -136,6 +136,22 @@ func TestSearchPagingAndUsageBoost(t *testing.T) {
 	}
 }
 
+func TestSearchCountsZeroResultQueries(t *testing.T) {
+	db := storetest.Open(t)
+	svc := search.New(db, nil, staticProvider{search.KindApp, []search.Doc{appDoc("web", "frontend")}})
+	c := search.Caller{PrincipalID: "user:1", Authz: allowFunc(func(string, string, string) bool { return true })}
+	ctx := context.Background()
+	if _, err := svc.Search(ctx, c, search.Request{Q: "web"}); err != nil || svc.ZeroResults() != 0 {
+		t.Fatalf("a hit must not count: %d %v", svc.ZeroResults(), err)
+	}
+	if _, err := svc.Search(ctx, c, search.Request{Q: "   "}); err != nil || svc.ZeroResults() != 0 {
+		t.Fatalf("a blank query must not count: %d %v", svc.ZeroResults(), err)
+	}
+	if _, err := svc.Search(ctx, c, search.Request{Q: "qqzzxx"}); err != nil || svc.ZeroResults() != 1 {
+		t.Fatalf("want 1 zero-result query, got %d %v", svc.ZeroResults(), err)
+	}
+}
+
 func TestRecordUseHidesUnauthorizedRefs(t *testing.T) {
 	db := storetest.Open(t)
 	svc := search.New(db, nil, staticProvider{search.KindApp, []search.Doc{appDoc("secret", "x")}})

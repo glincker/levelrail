@@ -27,6 +27,7 @@ import { toast } from '@/components/ui/toast'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { formatBytes } from '@/lib/format'
+import { formatDateTime } from '@/lib/formatDate'
 import {
   isOwnedVolume,
   useDeleteSystemVolume,
@@ -134,9 +135,7 @@ function VolumeDrawer({
                   {t('volumes.created')}
                 </dt>
                 <dd>
-                  {volume.created_at
-                    ? new Date(volume.created_at).toLocaleString()
-                    : '-'}
+                  {volume.created_at ? formatDateTime(volume.created_at) : '-'}
                 </dd>
               </dl>
               {volume.protected ? (

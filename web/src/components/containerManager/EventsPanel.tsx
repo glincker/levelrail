@@ -10,6 +10,7 @@ import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { useDockerEvents } from '@/hooks/useDockerEvents'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { useNodeListOptional } from '@/queries/nodes'
+import { formatTime } from '@/lib/formatDate'
 
 const BAD_ACTIONS = new Set(['die', 'oom', 'kill'])
 
@@ -90,7 +91,7 @@ export function EventsPanel() {
               className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5"
             >
               <time className="font-mono text-xs text-muted-foreground">
-                {new Date(ev.time).toLocaleTimeString()}
+                {formatTime(ev.time)}
               </time>
               <Badge
                 variant={BAD_ACTIONS.has(ev.action) ? 'warning' : 'outline'}

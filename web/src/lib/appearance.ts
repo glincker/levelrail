@@ -301,7 +301,15 @@ export function setAppearance(patch: Partial<Appearance>) {
   listeners.forEach((l) => l())
 }
 
-export const PRESETS = ['default', 'focusDark', 'oled', 'paper'] as const
+export const PRESETS = [
+  'default',
+  'focusDark',
+  'oled',
+  'paper',
+  'midnight',
+  'forest',
+  'daylight',
+] as const
 export type PresetId = (typeof PRESETS)[number]
 
 export interface Preset {
@@ -332,6 +340,29 @@ export const PRESET_VALUES: Record<PresetId, Preset> = {
     appearance: { ...D, lightBase: 'paper', font: 'readable', gutter: 'roomy' },
     width: 'compact',
     density: 'comfortable',
+    theme: 'light',
+  },
+  midnight: {
+    appearance: { ...D, darkBase: 'midnight', accent: 'violet' },
+    width: 'comfortable',
+    density: 'compact',
+    theme: 'dark',
+  },
+  forest: {
+    appearance: {
+      ...D,
+      darkBase: 'graphite',
+      accent: 'green',
+      look: 'restrained',
+    },
+    width: 'comfortable',
+    density: 'compact',
+    theme: 'dark',
+  },
+  daylight: {
+    appearance: { ...D, lightBase: 'cool', accent: 'indigo' },
+    width: 'comfortable',
+    density: 'compact',
     theme: 'light',
   },
 }

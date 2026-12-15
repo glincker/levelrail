@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { FlaskConicalGlassIcon } from '@thesvg/ui-react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { formatDateTime } from '@/lib/formatDate'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -55,7 +56,7 @@ function Countdown({ expiresAt, now }: { expiresAt: string; now: number }) {
       : hours >= 1
         ? t('left.hours', { hours, minutes: mins % 60 })
         : t('left.minutes', { minutes: mins })
-  return <span title={new Date(expiresAt).toLocaleString()}>{label}</span>
+  return <span title={formatDateTime(expiresAt)}>{label}</span>
 }
 
 function ExtendDialog({

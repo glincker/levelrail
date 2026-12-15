@@ -8,6 +8,9 @@ import {
   PaletteGlassIcon,
   RefreshCwGlassIcon,
   SparklesGlassIcon,
+  SproutGlassIcon,
+  StarGlassIcon,
+  SunGlassIcon,
   TypeGlassIcon,
 } from '@thesvg/ui-react'
 import type { ComponentType, ReactNode } from 'react'
@@ -187,6 +190,9 @@ const PRESET_ICON: Record<
   focusDark: MoonGlassIcon,
   oled: ContrastGlassIcon,
   paper: BookOpenGlassIcon,
+  midnight: StarGlassIcon,
+  forest: SproutGlassIcon,
+  daylight: SunGlassIcon,
 }
 
 /** activePreset returns the preset matching every current value, or null for a custom mix. */
@@ -444,9 +450,27 @@ export function AppearanceSettings() {
     recommendedLabel: t('appearancePage.recommendedBadge'),
   }
 
+  // A preset applies live; Undo puts back the exact mix it replaced.
+  const [undo, setUndo] = useState<{
+    appearance: Appearance
+    width: typeof width
+    density: typeof density
+    theme: typeof theme
+  } | null>(null)
+
   const onPreset = (id: PresetId) => {
+    setUndo((prev) => prev ?? { appearance, width, density, theme })
     const preset = applyPreset(id)
     if (preset.theme) setTheme(preset.theme)
+  }
+
+  const onUndo = () => {
+    if (!undo) return
+    setAppearance(undo.appearance)
+    setPageWidth(undo.width)
+    setDensity(undo.density)
+    setTheme(undo.theme)
+    setUndo(null)
   }
 
   const onReset = () => {
@@ -626,6 +650,16 @@ export function AppearanceSettings() {
                 : t('appearancePage.presets.customDescription')}
             </CardDescription>
             <CardAction className="flex items-center gap-2">
+              {undo ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={onUndo}
+                >
+                  {t('appearancePage.presets.undo')}
+                </Button>
+              ) : null}
               {current ? null : (
                 <Badge variant="accent">
                   {t('appearancePage.presets.custom')}
@@ -637,7 +671,7 @@ export function AppearanceSettings() {
             <div
               role="group"
               aria-label={t('appearancePage.presets.title')}
-              className="grid grid-cols-2 gap-2 lg:grid-cols-4"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"
             >
               {PRESETS.map((id) => {
                 const Icon = PRESET_ICON[id]

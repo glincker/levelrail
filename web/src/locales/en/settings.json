@@ -4130,7 +4130,14 @@
       "paper": "Paper",
       "paperHint": "Warm light, readable font, narrow pages",
       "customDescription": "Your settings do not match a preset.",
-      "custom": "Custom"
+      "custom": "Custom",
+      "midnight": "Midnight",
+      "midnightHint": "Deep blue dark, violet accent",
+      "forest": "Forest",
+      "forestHint": "Graphite, green accent, calm surfaces",
+      "daylight": "Daylight",
+      "daylightHint": "Cool light, indigo accent",
+      "undo": "Undo"
     },
     "theme": {
       "title": "Color mode",

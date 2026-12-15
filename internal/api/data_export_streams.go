@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -81,6 +82,12 @@ func (rt *Router) handleScrapeMetrics(w http.ResponseWriter, r *http.Request) {
 		if err := rt.dbAudit.WriteMetrics(&buf, levelrailMetricPrefix); err != nil {
 			rt.internalError(w, "api: scrape metrics: render database audit", err)
 			return
+		}
+	}
+	if !scope.restricted() {
+		if svc := rt.searchService(); svc != nil {
+			name := levelrailMetricPrefix + "search_zero_result_queries_total"
+			_, _ = fmt.Fprintf(&buf, "# HELP %s Search queries that found nothing, a hint at missing docs or navigation.\n# TYPE %s counter\n%s %d\n", name, name, name, svc.ZeroResults())
 		}
 	}
 	w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")

@@ -787,7 +787,14 @@
       "paper": "ペーパー",
       "paperHint": "暖かいライト、読みやすいフォント、狭いページ",
       "customDescription": "現在の設定はどのプリセットとも一致しません。",
-      "custom": "カスタム"
+      "custom": "カスタム",
+      "midnight": "ミッドナイト",
+      "midnightHint": "深い青のダーク、バイオレットのアクセント",
+      "forest": "フォレスト",
+      "forestHint": "グラファイト、グリーンのアクセント、落ち着いた面",
+      "daylight": "デイライト",
+      "daylightHint": "クールなライト、インディゴのアクセント",
+      "undo": "元に戻す"
     },
     "theme": {
       "title": "カラーモード",

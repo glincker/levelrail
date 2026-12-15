@@ -800,7 +800,14 @@
       "paper": "Papier",
       "paperHint": "Clair chaud, police lisible, pages étroites",
       "customDescription": "Vos réglages ne correspondent à aucun préréglage.",
-      "custom": "Personnalisé"
+      "custom": "Personnalisé",
+      "midnight": "Minuit",
+      "midnightHint": "Sombre bleu profond, accent violet",
+      "forest": "Forêt",
+      "forestHint": "Graphite, accent vert, surfaces sobres",
+      "daylight": "Lumière du jour",
+      "daylightHint": "Clair froid, accent indigo",
+      "undo": "Annuler"
     },
     "theme": {
       "title": "Mode de couleur",

@@ -42,6 +42,7 @@ const EXPECTED_GLOBAL = [
   '/resource-advisor',
   '/usage',
   '/resources',
+  '/sandboxes',
   '/network',
   '/network/proxy',
   '/network/private',
