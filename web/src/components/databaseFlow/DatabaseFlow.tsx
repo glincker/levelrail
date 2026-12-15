@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
 import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -73,6 +74,7 @@ export function DatabaseFlow({
   initialEngine: wanted,
 }: Readonly<{ onClose: () => void; initialEngine?: string }>) {
   const { t } = useTranslation('databases')
+  const tx = useUntypedNamespaceT('databases')
   const navigate = useNavigate()
   const engineQuery = useDatabaseEnginesOptional()
   const engines = engineQuery.data?.length ? engineQuery.data : FALLBACK_ENGINES
@@ -101,6 +103,7 @@ export function DatabaseFlow({
   const [userName, setUserName] = useState<string | null>(null)
   const [userVersion, setUserVersion] = useState<string | null>(null)
   const [attempted, setAttempted] = useState(false)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
   const isDemo = useIsDemo()
   const [sample, setSample] = useState<{ name: string; engine: string } | null>(
     null,
@@ -225,209 +228,229 @@ export function DatabaseFlow({
         <DialogTitle>{t('flow.title')}</DialogTitle>
         <DialogDescription>{t('flow.description')}</DialogDescription>
       </DialogHeader>
-      <div className="-mx-1 min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto px-1">
-        <section className="min-w-0 space-y-2">
-          <h3 className="text-sm font-medium">{t('flow.engine')}</h3>
-          <EngineCards
-            engines={engines}
-            value={values.engine}
-            onChange={chooseEngine}
-          />
-          {CREDENTIALED_ENGINES.has(values.engine) &&
-          systemStatus.data?.secrets_configured === false ? (
-            <Alert>
-              <TriangleAlertGlassIcon
-                className="text-tone-warning"
-                size="1.7em"
-                aria-hidden="true"
-              />
-              <AlertDescription>
-                {t('flow.secretsWarning')}{' '}
-                <Link
-                  to="/settings/general"
-                  className="underline underline-offset-2"
-                >
-                  {t('flow.secretsLink')}
-                </Link>
-              </AlertDescription>
-            </Alert>
-          ) : null}
-        </section>
-
-        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-          <div className="min-w-0 space-y-1.5">
-            <Label htmlFor="database-name">{t('flow.name')}</Label>
-            <Input
-              id="database-name"
-              className="font-mono"
-              value={values.name}
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              aria-invalid={showName && nameError ? true : undefined}
-              aria-describedby="database-name-msg"
-              onChange={(e) => {
-                setUserName(e.target.value)
-              }}
-              onBlur={() => {
-                setNameBlurred(true)
-              }}
-            />
-            <div id="database-name-msg">
-              {showName && nameError ? (
-                <p role="alert" className="text-xs text-destructive">
-                  {t(`flow.errors.name.${nameError}`)}
-                </p>
-              ) : nameFree ? (
-                <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <CircleCheckGlassIcon
-                    aria-hidden="true"
-                    className="size-5 text-tone-success"
-                  />
-                  {t('flow.nameFree')}
-                </p>
-              ) : (
-                <Hint>{t('flow.nameHint')}</Hint>
-              )}
-            </div>
-          </div>
-          <div className="min-w-0 space-y-1.5">
-            <Label htmlFor="database-version">{t('flow.version')}</Label>
-            <DatabaseVersionPicker
-              id="database-version"
-              engine={values.engine}
-              value={values.version}
-              placeholder={engine.default_version}
-              onChange={(version) => {
-                setUserVersion(version)
-              }}
-            />
-            {showVersion ? (
-              <p role="alert" className="text-xs text-destructive">
-                {t('flow.errors.version.required')}
-              </p>
-            ) : (
-              <Hint>{t('flow.versionHint')}</Hint>
-            )}
-          </div>
-        </div>
-
-        <section className="min-w-0 space-y-2">
-          <h3 className="text-sm font-medium">{t('flow.size')}</h3>
-          <PresetCards
-            value={values.preset}
-            onChange={(preset) => {
-              patch({ preset })
-            }}
-          />
-          <Hint>{t('flow.sizeHint')}</Hint>
-        </section>
-
-        {supportsBackups(values.engine) ? (
-          <section className="min-w-0 space-y-3 rounded-lg border border-border p-3">
-            <div className="flex min-w-0 items-start justify-between gap-3">
-              <div className="min-w-0">
-                <Label htmlFor="database-backups">{t('flow.backups')}</Label>
-                <Hint>
-                  {backupsAvailable ? (
-                    t('flow.backupsHint')
-                  ) : (
-                    <>
-                      {t('flow.noTarget')}{' '}
+      <div className="-mx-1 min-h-0 min-w-0 flex-1 overflow-y-auto px-1">
+        <RecommendFirstShell
+          bare
+          label={t('flow.title')}
+          advancedOpen={advancedOpen || Boolean(showVersion)}
+          onAdvancedChange={setAdvancedOpen}
+          advancedLabel={tx('flow.optionsToggle')}
+          onSubmit={() => undefined}
+          recommended={
+            <>
+              <section className="min-w-0 space-y-2">
+                <h3 className="text-sm font-medium">{t('flow.engine')}</h3>
+                <EngineCards
+                  engines={engines}
+                  value={values.engine}
+                  onChange={chooseEngine}
+                />
+                {CREDENTIALED_ENGINES.has(values.engine) &&
+                systemStatus.data?.secrets_configured === false ? (
+                  <Alert>
+                    <TriangleAlertGlassIcon
+                      className="text-tone-warning"
+                      size="1.7em"
+                      aria-hidden="true"
+                    />
+                    <AlertDescription>
+                      {t('flow.secretsWarning')}{' '}
                       <Link
-                        to="/settings/backup-targets"
+                        to="/settings/general"
                         className="underline underline-offset-2"
                       >
-                        {t('flow.noTargetLink')}
+                        {t('flow.secretsLink')}
                       </Link>
-                    </>
+                    </AlertDescription>
+                  </Alert>
+                ) : null}
+              </section>
+              <div className="min-w-0 space-y-1.5">
+                <Label htmlFor="database-name">{t('flow.name')}</Label>
+                <Input
+                  id="database-name"
+                  className="font-mono"
+                  value={values.name}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  aria-invalid={showName && nameError ? true : undefined}
+                  aria-describedby="database-name-msg"
+                  onChange={(e) => {
+                    setUserName(e.target.value)
+                  }}
+                  onBlur={() => {
+                    setNameBlurred(true)
+                  }}
+                />
+                <div id="database-name-msg">
+                  {showName && nameError ? (
+                    <p role="alert" className="text-xs text-destructive">
+                      {t(`flow.errors.name.${nameError}`)}
+                    </p>
+                  ) : nameFree ? (
+                    <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <CircleCheckGlassIcon
+                        aria-hidden="true"
+                        className="size-5 text-tone-success"
+                      />
+                      {t('flow.nameFree')}
+                    </p>
+                  ) : (
+                    <Hint>{t('flow.nameHint')}</Hint>
                   )}
-                </Hint>
+                </div>
               </div>
-              <Switch
-                id="database-backups"
-                checked={values.backups && backupsAvailable}
-                disabled={!backupsAvailable}
-                onCheckedChange={(backups) => {
-                  patch({ backups })
+              <p
+                data-testid="database-summary"
+                className="min-w-0 break-words rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground"
+              >
+                {ready ? summary : t('flow.summary.empty')}
+              </p>
+              {volumeError ? (
+                <ExistingVolumePrompt
+                  volumes={volumeError.volumes}
+                  pending={pending}
+                  onChoose={(choice) => {
+                    void submit(choice)
+                  }}
+                />
+              ) : create.isError ? (
+                <ApiErrorAlert error={create.error} />
+              ) : null}
+              {dockerDown ? <ApiErrorAlert error={dockerDownError} /> : null}
+            </>
+          }
+          advanced={
+            <div className="min-w-0 space-y-5">
+              <div className="min-w-0 space-y-1.5">
+                <Label htmlFor="database-version">{t('flow.version')}</Label>
+                <DatabaseVersionPicker
+                  id="database-version"
+                  engine={values.engine}
+                  value={values.version}
+                  placeholder={engine.default_version}
+                  onChange={(version) => {
+                    setUserVersion(version)
+                  }}
+                />
+                {showVersion ? (
+                  <p role="alert" className="text-xs text-destructive">
+                    {t('flow.errors.version.required')}
+                  </p>
+                ) : (
+                  <Hint>{t('flow.versionHint')}</Hint>
+                )}
+              </div>
+              <section className="min-w-0 space-y-2">
+                <h3 className="text-sm font-medium">{t('flow.size')}</h3>
+                <PresetCards
+                  value={values.preset}
+                  onChange={(preset) => {
+                    patch({ preset })
+                  }}
+                />
+                <Hint>{t('flow.sizeHint')}</Hint>
+              </section>
+
+              {supportsBackups(values.engine) ? (
+                <section className="min-w-0 space-y-3 rounded-lg border border-border p-3">
+                  <div className="flex min-w-0 items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Label htmlFor="database-backups">
+                        {t('flow.backups')}
+                      </Label>
+                      <Hint>
+                        {backupsAvailable ? (
+                          t('flow.backupsHint')
+                        ) : (
+                          <>
+                            {t('flow.noTarget')}{' '}
+                            <Link
+                              to="/settings/backup-targets"
+                              className="underline underline-offset-2"
+                            >
+                              {t('flow.noTargetLink')}
+                            </Link>
+                          </>
+                        )}
+                      </Hint>
+                    </div>
+                    <Switch
+                      id="database-backups"
+                      checked={values.backups && backupsAvailable}
+                      disabled={!backupsAvailable}
+                      onCheckedChange={(backups) => {
+                        patch({ backups })
+                      }}
+                    />
+                  </div>
+                  {values.backups && backupsAvailable ? (
+                    <div className="min-w-0 space-y-1.5">
+                      <Label htmlFor="database-schedule">
+                        {t('flow.schedule')}
+                      </Label>
+                      <Select
+                        value={values.schedule}
+                        onValueChange={(v) => {
+                          patch({ schedule: v ?? 'daily' })
+                        }}
+                      >
+                        <SelectTrigger
+                          id="database-schedule"
+                          className="w-full"
+                        >
+                          <SelectValue>
+                            {(v: ScheduleId) => t(SCHEDULE_LABEL[v])}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SCHEDULES.map((s) => (
+                            <SelectItem key={s.id} value={s.id}>
+                              {t(SCHEDULE_LABEL[s.id])}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ) : null}
+                </section>
+              ) : null}
+
+              <Placement
+                kind={values.placement}
+                nodeId={values.nodeId}
+                onKind={(placement) => {
+                  patch({ placement })
+                }}
+                onNode={(nodeId) => {
+                  patch({ nodeId })
+                }}
+              />
+
+              <Advanced
+                projectId={values.projectId}
+                onProject={(projectId) => {
+                  patch({ projectId })
                 }}
               />
             </div>
-            {values.backups && backupsAvailable ? (
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor="database-schedule">{t('flow.schedule')}</Label>
-                <Select
-                  value={values.schedule}
-                  onValueChange={(v) => {
-                    patch({ schedule: v ?? 'daily' })
-                  }}
-                >
-                  <SelectTrigger id="database-schedule" className="w-full">
-                    <SelectValue>
-                      {(v: ScheduleId) => t(SCHEDULE_LABEL[v])}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SCHEDULES.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {t(SCHEDULE_LABEL[s.id])}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            ) : null}
-          </section>
-        ) : null}
-
-        <Placement
-          kind={values.placement}
-          nodeId={values.nodeId}
-          onKind={(placement) => {
-            patch({ placement })
-          }}
-          onNode={(nodeId) => {
-            patch({ nodeId })
-          }}
+          }
+          footer={
+            <div className="flex w-full flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={onClose}>
+                {t('flow.cancel')}
+              </Button>
+              <Button
+                type="submit"
+                disabled={pending || placementBlocksCreate(values.placement)}
+              >
+                {pending ? t('flow.submitting') : t('flow.submit')}
+              </Button>
+            </div>
+          }
         />
-
-        <Advanced
-          projectId={values.projectId}
-          onProject={(projectId) => {
-            patch({ projectId })
-          }}
-        />
-
-        {volumeError ? (
-          <ExistingVolumePrompt
-            volumes={volumeError.volumes}
-            pending={pending}
-            onChoose={(choice) => {
-              void submit(choice)
-            }}
-          />
-        ) : create.isError ? (
-          <ApiErrorAlert error={create.error} />
-        ) : null}
-        {dockerDown ? <ApiErrorAlert error={dockerDownError} /> : null}
       </div>
-      <p
-        data-testid="database-summary"
-        className="min-w-0 break-words rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground"
-      >
-        {ready ? summary : t('flow.summary.empty')}
-      </p>
-      <DialogFooter className="sm:flex-wrap">
-        <Button type="button" variant="outline" onClick={onClose}>
-          {t('flow.cancel')}
-        </Button>
-        <Button
-          type="submit"
-          disabled={pending || placementBlocksCreate(values.placement)}
-        >
-          {pending ? t('flow.submitting') : t('flow.submit')}
-        </Button>
-      </DialogFooter>
     </form>
   )
 }

@@ -1294,7 +1294,14 @@
         "cloud": "Primero hace falta un nodo nuevo en la nube. Añádelo y luego crea la base de datos en él.",
         "host": "Primero hace falta un nodo en tu host. Añádelo y luego crea la base de datos en él."
       }
-    }
+    },
+    "commonEngines": "Motores habituales",
+    "moreEngines": {
+      "label": "Más",
+      "caption": "Otros motores"
+    },
+    "optionsToggle": "Opciones: versión, tamaño, copias, ubicación",
+    "otherEngine": "Otro motor"
   },
   "provision": {
     "title": "Configurando tu base de datos",

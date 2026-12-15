@@ -1286,7 +1286,14 @@
         "cloud": "需要先有一个新的云节点。请先添加，再在其上创建数据库。",
         "host": "需要先在你的主机上有一个节点。请先添加，再在其上创建数据库。"
       }
-    }
+    },
+    "commonEngines": "常用引擎",
+    "moreEngines": {
+      "label": "更多",
+      "caption": "其他引擎"
+    },
+    "optionsToggle": "选项：版本、大小、备份、放置位置",
+    "otherEngine": "其他引擎"
   },
   "provision": {
     "title": "正在设置你的数据库",

@@ -178,70 +178,72 @@ export function AddDomainWizard({
             void next()
           }}
         >
-          <Field data-invalid={showError}>
-            <FieldLabel htmlFor="add-wizard-domain">
-              {t('addWizard.step1.domainLabel')}
-            </FieldLabel>
-            <Input
-              id="add-wizard-domain"
-              className="font-mono"
-              autoFocus
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={state.domain}
-              placeholder={t('addWizard.step1.domainPlaceholder')}
-              aria-invalid={showError}
-              onChange={(e) => {
-                setState((s) => ({ ...s, domain: e.target.value }))
-              }}
-              onBlur={() => {
-                setTouched(true)
-              }}
-            />
-            {showError ? (
-              <FieldError>
-                {t(`addWizard.errors.${problem}`, { app: owner })}
-              </FieldError>
-            ) : kind === 'apex' || kind === 'subdomain' || kind === 'www' ? (
-              <FieldHint>
-                {t(
-                  kind === 'apex'
-                    ? 'addWizard.step1.kindApex'
-                    : kind === 'www'
-                      ? 'addWizard.step1.kindWww'
-                      : 'addWizard.step1.kindSubdomain',
-                )}
-              </FieldHint>
-            ) : null}
-          </Field>
-          <Field data-invalid={touched && state.app === ''}>
-            <FieldLabel htmlFor="add-wizard-app">
-              {t('addWizard.step1.appLabel')}
-            </FieldLabel>
-            <Select
-              value={state.app || null}
-              onValueChange={(v) => {
-                setState((s) => ({ ...s, app: v ?? '' }))
-              }}
-            >
-              <SelectTrigger id="add-wizard-app" className="w-full">
-                <SelectValue
-                  placeholder={t('addWizard.step1.appPlaceholder')}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {apps.map((a) => (
-                  <SelectItem key={a.name} value={a.name}>
-                    {a.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {touched && state.app === '' ? (
-              <FieldError>{t('addWizard.errors.noApp')}</FieldError>
-            ) : null}
-          </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field data-invalid={showError}>
+              <FieldLabel htmlFor="add-wizard-domain">
+                {t('addWizard.step1.domainLabel')}
+              </FieldLabel>
+              <Input
+                id="add-wizard-domain"
+                className="font-mono"
+                autoFocus
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={state.domain}
+                placeholder={t('addWizard.step1.domainPlaceholder')}
+                aria-invalid={showError}
+                onChange={(e) => {
+                  setState((s) => ({ ...s, domain: e.target.value }))
+                }}
+                onBlur={() => {
+                  setTouched(true)
+                }}
+              />
+              {showError ? (
+                <FieldError>
+                  {t(`addWizard.errors.${problem}`, { app: owner })}
+                </FieldError>
+              ) : kind === 'apex' || kind === 'subdomain' || kind === 'www' ? (
+                <FieldHint>
+                  {t(
+                    kind === 'apex'
+                      ? 'addWizard.step1.kindApex'
+                      : kind === 'www'
+                        ? 'addWizard.step1.kindWww'
+                        : 'addWizard.step1.kindSubdomain',
+                  )}
+                </FieldHint>
+              ) : null}
+            </Field>
+            <Field data-invalid={touched && state.app === ''}>
+              <FieldLabel htmlFor="add-wizard-app">
+                {t('addWizard.step1.appLabel')}
+              </FieldLabel>
+              <Select
+                value={state.app || null}
+                onValueChange={(v) => {
+                  setState((s) => ({ ...s, app: v ?? '' }))
+                }}
+              >
+                <SelectTrigger id="add-wizard-app" className="w-full">
+                  <SelectValue
+                    placeholder={t('addWizard.step1.appPlaceholder')}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {apps.map((a) => (
+                    <SelectItem key={a.name} value={a.name}>
+                      {a.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {touched && state.app === '' ? (
+                <FieldError>{t('addWizard.errors.noApp')}</FieldError>
+              ) : null}
+            </Field>
+          </div>
           {addError ? (
             <Alert variant="destructive">
               <AlertDescription>

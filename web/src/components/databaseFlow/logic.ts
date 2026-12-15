@@ -84,6 +84,17 @@ export const CREDENTIALED_ENGINES = new Set([
   'documentdb',
 ])
 
+// Engines shown as cards up front, the rest sit behind More.
+const COMMON_ENGINE_IDS = ['postgres', 'mysql', 'redis', 'mongodb'] as const
+
+// MariaDB stands in for MySQL when the registry has no MySQL.
+export function commonEngineIds(available: readonly string[]): string[] {
+  const has = new Set(available)
+  return COMMON_ENGINE_IDS.map((id) =>
+    id === 'mysql' && !has.has('mysql') ? 'mariadb' : id,
+  ).filter((id) => has.has(id))
+}
+
 export function defaultPreset(engine: string): PresetId {
   return HEAVY_ENGINES.has(engine) ? 'medium' : 'small'
 }

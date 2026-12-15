@@ -1294,7 +1294,14 @@
         "cloud": "Needs a new cloud node first. Add it, then create the database on it.",
         "host": "Needs a node on your host first. Add it, then create the database on it."
       }
-    }
+    },
+    "commonEngines": "Common engines",
+    "moreEngines": {
+      "label": "More",
+      "caption": "Other engines"
+    },
+    "optionsToggle": "Options: version, size, backups, placement",
+    "otherEngine": "Other engine"
   },
   "provision": {
     "title": "Setting up your database",

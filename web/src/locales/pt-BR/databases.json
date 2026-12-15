@@ -1302,7 +1302,14 @@
         "cloud": "Primeiro é preciso um novo nó na nuvem. Adicione-o e depois crie o banco de dados nele.",
         "host": "Primeiro é preciso um nó no seu host. Adicione-o e depois crie o banco de dados nele."
       }
-    }
+    },
+    "commonEngines": "Mecanismos comuns",
+    "moreEngines": {
+      "label": "Mais",
+      "caption": "Outros mecanismos"
+    },
+    "optionsToggle": "Opções: versão, tamanho, backups, posicionamento",
+    "otherEngine": "Outro mecanismo"
   },
   "provision": {
     "title": "Configurando seu banco de dados",
