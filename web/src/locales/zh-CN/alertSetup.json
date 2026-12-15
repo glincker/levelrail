@@ -51,6 +51,8 @@
     "testDelivered": "已为 \"{{name}}\" 发送测试。",
     "testNoChannel": "\"{{name}}\" 没有通知渠道。",
     "testFailed": "测试失败：{{reason}}",
+    "testTargets": "已送达 {{total}} 个渠道中的 {{delivered}} 个。",
+    "testMissed": "未送达：{{names}}",
     "colKind": "类型",
     "colCondition": "条件",
     "colLastEvaluated": "上次评估",

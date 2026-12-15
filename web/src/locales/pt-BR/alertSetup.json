@@ -51,6 +51,8 @@
     "testDelivered": "Teste enviado para \"{{name}}\".",
     "testNoChannel": "\"{{name}}\" não tem canal de notificação.",
     "testFailed": "O teste falhou: {{reason}}",
+    "testTargets": "Chegou a {{delivered}} de {{total}} canais.",
+    "testMissed": "Não entregue: {{names}}",
     "colKind": "Tipo",
     "colCondition": "Condição",
     "colLastEvaluated": "Última avaliação",

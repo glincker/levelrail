@@ -51,6 +51,8 @@
     "testDelivered": "\"{{name}}\" のテストを送信しました。",
     "testNoChannel": "\"{{name}}\" には通知チャネルがありません。",
     "testFailed": "テスト失敗: {{reason}}",
+    "testTargets": "{{total}} 件中 {{delivered}} 件のチャネルに届きました。",
+    "testMissed": "未達: {{names}}",
     "colKind": "種類",
     "colCondition": "条件",
     "colLastEvaluated": "最終評価",

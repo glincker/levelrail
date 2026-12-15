@@ -223,6 +223,15 @@ export interface AlertTestResult {
   outcome: 'delivered' | 'no_channel' | 'failed'
   reason?: string
   test: boolean
+  // One entry per channel the test went to: the rule's own plus routed ones.
+  targets?: AlertTestTarget[]
+}
+
+export interface AlertTestTarget {
+  channel_id: string
+  name: string
+  outcome: 'delivered' | 'failed'
+  reason?: string
 }
 
 export function useTestAlertRule(appName: string) {

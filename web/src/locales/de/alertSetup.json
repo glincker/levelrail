@@ -51,6 +51,8 @@
     "testDelivered": "Test für \"{{name}}\" gesendet.",
     "testNoChannel": "\"{{name}}\" hat keinen Benachrichtigungskanal.",
     "testFailed": "Test fehlgeschlagen: {{reason}}",
+    "testTargets": "{{delivered}} von {{total}} Kanälen erreicht.",
+    "testMissed": "Nicht erreicht: {{names}}",
     "colKind": "Art",
     "colCondition": "Bedingung",
     "colLastEvaluated": "Zuletzt ausgewertet",

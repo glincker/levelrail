@@ -51,6 +51,8 @@
     "testDelivered": "Тест отправлен для \"{{name}}\".",
     "testNoChannel": "У \"{{name}}\" нет канала уведомлений.",
     "testFailed": "Тест не удался: {{reason}}",
+    "testTargets": "Доставлено в {{delivered}} из {{total}} каналов.",
+    "testMissed": "Не доставлено: {{names}}",
     "colKind": "Тип",
     "colCondition": "Условие",
     "colLastEvaluated": "Последняя проверка",

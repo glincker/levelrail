@@ -51,6 +51,8 @@
     "testDelivered": "Test sent for \"{{name}}\".",
     "testNoChannel": "\"{{name}}\" has no notification channel.",
     "testFailed": "Test failed: {{reason}}",
+    "testTargets": "Reached {{delivered}} of {{total}} channels.",
+    "testMissed": "Not reached: {{names}}",
     "colKind": "Kind",
     "colCondition": "Condition",
     "colLastEvaluated": "Last evaluated",
