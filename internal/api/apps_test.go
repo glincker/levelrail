@@ -220,8 +220,8 @@ func TestHandleListAppsAndSummary_CrossNodeDomainApp_NotHealthy(t *testing.T) {
 	if err := json.Unmarshal(recList.Body.Bytes(), &list); err != nil {
 		t.Fatalf("decode list: %v", err)
 	}
-	if len(list) != 1 || list[0].Status.Label != "Attention needed" {
-		t.Fatalf("list = %+v, want one app with status Attention needed", list)
+	if len(list) != 1 || list[0].Status.Label != "Healthy" {
+		t.Fatalf("list = %+v, want one Healthy app (the mesh hint must not turn a serving app red)", list)
 	}
 
 	recSummary := httptest.NewRecorder()
@@ -233,8 +233,8 @@ func TestHandleListAppsAndSummary_CrossNodeDomainApp_NotHealthy(t *testing.T) {
 	if err := json.Unmarshal(recSummary.Body.Bytes(), &sum); err != nil {
 		t.Fatalf("decode summary: %v", err)
 	}
-	if sum.Running != 0 || sum.Failing != 1 {
-		t.Errorf("summary = %+v, want Running=0 Failing=1", sum)
+	if sum.Running != 1 || sum.Failing != 0 {
+		t.Errorf("summary = %+v, want Running=1 Failing=0", sum)
 	}
 }
 

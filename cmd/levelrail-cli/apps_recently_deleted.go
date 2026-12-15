@@ -144,6 +144,9 @@ func runAppsPurge(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if len(res.DNSFailed) > 0 {
 			out["dns_failed"] = res.DNSFailed
 		}
+		if len(res.KeptVolumes) > 0 {
+			out["kept_volumes"] = res.KeptVolumes
+		}
 		b, _ := json.Marshal(out)
 		_, _ = fmt.Fprintln(stdout, string(b))
 		return exitOK
@@ -151,6 +154,10 @@ func runAppsPurge(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	_, _ = fmt.Fprintf(stdout, "purged %q; its name is free again\n", name)
 	if len(res.DNSFailed) > 0 {
 		_, _ = fmt.Fprintf(stderr, "dns records were not removed for: %s\n", strings.Join(res.DNSFailed, ", "))
+	}
+	if len(res.KeptVolumes) > 0 {
+		_, _ = fmt.Fprintf(stdout, "named data volumes left in place (purge never deletes data): %s\n", strings.Join(res.KeptVolumes, ", "))
+		_, _ = fmt.Fprintln(stdout, "remove one you no longer need with: docker volume rm <name>")
 	}
 	return exitOK
 }
