@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"database/sql"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,5 +43,43 @@ func TestOrphanHintCountsAppsMissingFromDatabase(t *testing.T) {
 	}
 	if orphanHint(0) != "" || !strings.Contains(orphanHint(-1), "containers orphans") {
 		t.Fatal("zero must be silent and unknown must still point at the command")
+	}
+}
+
+// The rollback CLI is newer than the restored database, so the orphan count
+// must read it without migrating or writing anything.
+func TestReadRestoredServicesLeavesDatabaseUntouched(t *testing.T) {
+	ctx := context.Background()
+	p := filepath.Join(t.TempDir(), "levelrail.db")
+	db, err := sql.Open("sqlite", "file:"+p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		`CREATE TABLE instance_identity (id INTEGER PRIMARY KEY, instance_id TEXT)`,
+		`INSERT INTO instance_identity VALUES (1, 'inst-a')`,
+		`CREATE TABLE desired_services (name TEXT)`,
+		`INSERT INTO desired_services VALUES ('web'), ('api')`,
+	} {
+		if _, err := db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_ = db.Close()
+	before, err := os.ReadFile(p) //nolint:gosec // test temp dir path
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	id, known, err := readRestoredServices(ctx, p)
+	if err != nil || id != "inst-a" || len(known) != 2 || !known["web"] || !known["api"] {
+		t.Fatalf("id %q known %v err %v", id, known, err)
+	}
+	after, err := os.ReadFile(p) //nolint:gosec // test temp dir path
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(before) != string(after) {
+		t.Fatal("restored database changed while counting orphans")
 	}
 }

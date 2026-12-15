@@ -1,21 +1,19 @@
 package main
 
 import (
-	"bytes"
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"strings"
 
+	"github.com/glincker/levelrail/internal/docker"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/spec"
-	"github.com/glincker/levelrail/internal/store"
 )
 
 // dropIngressSnapshot removes the saved route table so the restarted server
@@ -52,33 +50,56 @@ func orphanHint(count int) string {
 	return fmt.Sprintf("%d container(s) of this instance have no app in the restored database (nothing was removed); %s", count, review)
 }
 
-// countOrphanedContainers reads the restored database and the local Docker
+// countOrphanedContainers reads the restored database read-only (store.Open
+// would migrate it past the rolled-back release) and the local Docker
 // containers carrying this instance's label. It returns -1 when either is unavailable.
 func countOrphanedContainers(ctx context.Context, live string) int {
-	db, err := store.Open(ctx, live)
-	if err != nil {
-		return -1
-	}
-	defer func() { _ = db.Close() }()
-	id, err := db.GetOrCreateInstanceID(ctx)
+	id, known, err := readRestoredServices(ctx, live)
 	if err != nil || id == "" {
 		return -1
 	}
-	svcs, err := db.ListDesiredServices(ctx)
+	cli, err := docker.NewClient()
 	if err != nil {
 		return -1
 	}
-	known := make(map[string]bool, len(svcs))
-	for _, s := range svcs {
-		known[s.Name] = true
-	}
-	var out bytes.Buffer
-	cmd := exec.CommandContext(ctx, "docker", "ps", "-a", "--filter", "label="+spec.InstanceLabelKey+"="+id, "--format", "{{.Names}}") //nolint:gosec // fixed argv, label comes from this instance's own database
-	cmd.Stdout = &out
-	if cmd.Run() != nil {
+	defer func() { _ = cli.Close() }()
+	list, err := cli.ListContainersByLabel(ctx, spec.InstanceLabelKey+"="+id)
+	if err != nil {
 		return -1
 	}
-	return unownedContainers(strings.Fields(out.String()), known)
+	names := make([]string, 0, len(list))
+	for _, c := range list {
+		names = append(names, c.Name)
+	}
+	return unownedContainers(names, known)
+}
+
+// readRestoredServices returns the instance id and the service names without
+// running migrations or writing to the database.
+func readRestoredServices(ctx context.Context, live string) (string, map[string]bool, error) {
+	db, err := sql.Open("sqlite", "file:"+live+"?mode=ro&_pragma=busy_timeout(5000)")
+	if err != nil {
+		return "", nil, err
+	}
+	defer func() { _ = db.Close() }()
+	var id string
+	if err := db.QueryRowContext(ctx, `SELECT instance_id FROM instance_identity WHERE id = 1`).Scan(&id); err != nil {
+		return "", nil, err
+	}
+	rows, err := db.QueryContext(ctx, `SELECT name FROM desired_services`)
+	if err != nil {
+		return "", nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	known := map[string]bool{}
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return "", nil, err
+		}
+		known[name] = true
+	}
+	return id, known, rows.Err()
 }
 
 func printOrphanHint(w io.Writer, count int) {
