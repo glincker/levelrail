@@ -110,5 +110,15 @@
   },
   "usage": {
     "later": "Você pode mudar depois em Configurações."
+  },
+  "sample": {
+    "label": "Primeiro app",
+    "title": "Implantar um app de exemplo",
+    "recommended": "Recomendado",
+    "caption": "Um servidor web pequeno, no ar em cerca de um minuto. Remova quando quiser.",
+    "deploy": "Implantar",
+    "deploying": "Implantando...",
+    "other": "Repositório Git, imagem ou importação",
+    "error": "Não foi possível implantar o app de exemplo: {{message}}"
   }
 }

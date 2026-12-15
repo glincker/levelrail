@@ -110,5 +110,15 @@
   },
   "usage": {
     "later": "Vous pourrez le modifier dans les réglages."
+  },
+  "sample": {
+    "label": "Première application",
+    "title": "Déployer une application d’exemple",
+    "recommended": "Recommandé",
+    "caption": "Un petit serveur web, en ligne en une minute environ. Supprimable à tout moment.",
+    "deploy": "Déployer",
+    "deploying": "Déploiement...",
+    "other": "Dépôt Git, image ou import",
+    "error": "Impossible de déployer l’application d’exemple : {{message}}"
   }
 }

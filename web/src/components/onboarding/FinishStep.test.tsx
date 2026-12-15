@@ -42,7 +42,7 @@ describe('FinishStep', () => {
         <FinishStep />
       </Wrap>,
     )
-    expect(screen.getByRole('button', { name: /sample/i })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /sample/i })).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Create a database' }),
     ).toHaveAttribute('href', '/databases?create=1')

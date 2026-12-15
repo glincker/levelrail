@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
 import { ArrowRightGlassIcon } from '@thesvg/ui-react'
 import { buttonVariants } from '@/components/ui/button'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { TemplateLogoTile } from '../TemplateLogoTile'
-import { SampleAppButton } from '../getStarted/SampleAppButton'
+import { SampleAppDeploy } from './SampleAppDeploy'
 
 const NEXT = [
   { key: 'deploy', to: '/apps/new' },
@@ -20,16 +20,14 @@ const STARTERS = ['nginx', 'postgres', 'gitea'] as const
 
 /** FinishStep offers real first actions, next places and starter template tiles. */
 export function FinishStep() {
-  const { t } = useTranslation('onboarding')
+  const t = useUntypedNamespaceT('onboarding')
   return (
     <div className="space-y-3">
+      <SampleAppDeploy />
       <ul
         aria-label={t('finish.actionsLabel')}
         className="flex flex-wrap items-center gap-2"
       >
-        <li>
-          <SampleAppButton />
-        </li>
         {CONNECT.map((item) => (
           <li key={item.key}>
             <Link
