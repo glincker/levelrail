@@ -78,7 +78,7 @@ describe('FreezeDialog', () => {
       expect(fetchMock).toHaveBeenCalled()
     })
     const calls = fetchMock.mock.calls as unknown as [string, RequestInit][]
-    const body = JSON.parse(calls[0][1].body as string) as Record<
+    const body = JSON.parse(calls[0]?.[1]?.body as string) as Record<
       string,
       unknown
     >

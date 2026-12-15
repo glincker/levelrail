@@ -45,7 +45,7 @@ import { useRuntimeSettings } from '../queries/runtimeSettings'
 import { TOKEN_NETWORKS_MAX, parseNetworkInput } from '../lib/networkList'
 import { useIsRoot } from '../hooks/useIsRoot'
 import { SECRETS_REVEAL, SIGN_IN_APPROVE } from '../types/token'
-import type { CreateTokenResponse, TokenAbility } from '../types/token'
+import type { Ability, CreateTokenResponse, TokenAbility } from '../types/token'
 
 // 'never' sends no_expiry (root only); a ttl option sends a short lifetime the server caps at tokens.max_ttl.
 const EXPIRATION_OPTIONS = [
@@ -174,7 +174,7 @@ function expirationLabel(
 // Scope sets behind the preset cards; none includes root, signin:approve or secret reveal.
 const TOKEN_PRESETS: {
   id: string
-  abilities: TokenAbility[]
+  abilities: Ability[]
   allowChanges: boolean
 }[] = [
   { id: 'read', abilities: ['read'], allowChanges: false },

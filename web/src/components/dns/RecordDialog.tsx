@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { PresetCards, type PresetCard } from '../schedule/PresetCards'
 import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
@@ -70,7 +69,6 @@ export function RecordDialog({
   record?: DnsRecordSet
   onClose: () => void
 }) {
-  const { t } = useTranslation('dns')
   const tx = useUntypedNamespaceT('dns')
   const save = useSaveDnsRecord(zone)
   const health = useDnsHealthChecks(caps.health_checks)
@@ -187,10 +185,10 @@ export function RecordDialog({
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>
-            {record ? t('record.editTitle') : t('record.addTitle')}
+            {record ? tx('record.editTitle') : tx('record.addTitle')}
           </DialogTitle>
           <DialogDescription>
-            {t('record.lead', { zone: zoneName })}
+            {tx('record.lead', { zone: zoneName })}
           </DialogDescription>
         </DialogHeader>
         <RecommendFirstShell
@@ -204,7 +202,7 @@ export function RecordDialog({
             <>
               {record ? (
                 <div className="space-y-1.5">
-                  <Label htmlFor="dns-record-type">{t('record.type')}</Label>
+                  <Label htmlFor="dns-record-type">{tx('record.type')}</Label>
                   <Select value={type}>
                     <SelectTrigger
                       id="dns-record-type"
@@ -265,7 +263,7 @@ export function RecordDialog({
                 </div>
               )}
               <div className="space-y-1.5">
-                <Label htmlFor="dns-record-name">{t('record.name')}</Label>
+                <Label htmlFor="dns-record-name">{tx('record.name')}</Label>
                 <Input
                   id="dns-record-name"
                   value={name}
@@ -274,11 +272,11 @@ export function RecordDialog({
                   onChange={(e) => setName(e.target.value)}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {t('record.nameHint', { zone: zoneName })}
+                  {tx('record.nameHint', { zone: zoneName })}
                 </p>
               </div>
               <div className="space-y-1.5">
-                <Label>{t('record.values')}</Label>
+                <Label>{tx('record.values')}</Label>
                 <RecordValueRows type={type} rows={rows} onChange={setRows} />
               </div>
               {touched && problems.length > 0 ? (
@@ -287,7 +285,7 @@ export function RecordDialog({
                   role="alert"
                 >
                   {problems.map((p) => (
-                    <li key={p}>{t(`validation.${p}`)}</li>
+                    <li key={p}>{tx(`validation.${p}`)}</li>
                   ))}
                 </ul>
               ) : null}
@@ -307,7 +305,7 @@ export function RecordDialog({
             <div className="space-y-3">
               <div className="grid items-end gap-3 sm:grid-cols-[6rem_1fr]">
                 <div className="space-y-1.5">
-                  <Label htmlFor="dns-record-ttl">{t('record.ttl')}</Label>
+                  <Label htmlFor="dns-record-ttl">{tx('record.ttl')}</Label>
                   <Input
                     id="dns-record-ttl"
                     inputMode="numeric"
@@ -323,21 +321,21 @@ export function RecordDialog({
                       onCheckedChange={setProxied}
                     />
                     <Label htmlFor="dns-record-proxied">
-                      {t('record.proxied')}
+                      {tx('record.proxied')}
                     </Label>
                   </div>
                 ) : null}
               </div>
               {caps.proxied ? (
                 <p className="text-xs text-muted-foreground">
-                  {t('record.ttlAutoHint')}
+                  {tx('record.ttlAutoHint')}
                 </p>
               ) : null}
               {caps.routing ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor="dns-record-routing">
-                      {t('record.routing')}
+                      {tx('record.routing')}
                     </Label>
                     <Select
                       value={routing}
@@ -349,7 +347,7 @@ export function RecordDialog({
                       <SelectContent>
                         {ROUTING_POLICIES.map((p) => (
                           <SelectItem key={p} value={p}>
-                            {t(`record.routingPolicy.${p}`)}
+                            {tx(`record.routingPolicy.${p}`)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -358,7 +356,7 @@ export function RecordDialog({
                   {routing !== 'simple' ? (
                     <div className="space-y-1.5">
                       <Label htmlFor="dns-record-setid">
-                        {t('record.setIdentifier')}
+                        {tx('record.setIdentifier')}
                       </Label>
                       <Input
                         id="dns-record-setid"
@@ -370,7 +368,7 @@ export function RecordDialog({
                   {routing === 'weighted' ? (
                     <div className="space-y-1.5">
                       <Label htmlFor="dns-record-weight">
-                        {t('record.weight')}
+                        {tx('record.weight')}
                       </Label>
                       <Input
                         id="dns-record-weight"
@@ -383,7 +381,7 @@ export function RecordDialog({
                   {routing === 'failover' ? (
                     <div className="space-y-1.5">
                       <Label htmlFor="dns-record-failover">
-                        {t('record.failover')}
+                        {tx('record.failover')}
                       </Label>
                       <Select
                         value={failover}
@@ -401,10 +399,10 @@ export function RecordDialog({
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="PRIMARY">
-                            {t('record.primary')}
+                            {tx('record.primary')}
                           </SelectItem>
                           <SelectItem value="SECONDARY">
-                            {t('record.secondary')}
+                            {tx('record.secondary')}
                           </SelectItem>
                         </SelectContent>
                       </Select>
@@ -413,7 +411,7 @@ export function RecordDialog({
                   {routing !== 'simple' && caps.health_checks ? (
                     <div className="space-y-1.5">
                       <Label htmlFor="dns-record-health">
-                        {t('record.healthCheck')}
+                        {tx('record.healthCheck')}
                       </Label>
                       <Select
                         value={healthId}
@@ -444,10 +442,10 @@ export function RecordDialog({
           footer={
             <>
               <Button variant="outline" onClick={onClose}>
-                {t('common.cancel')}
+                {tx('common.cancel')}
               </Button>
               <Button disabled={save.isPending} onClick={submit}>
-                {save.isPending ? t('record.saving') : t('record.save')}
+                {save.isPending ? tx('record.saving') : tx('record.save')}
               </Button>
             </>
           }
