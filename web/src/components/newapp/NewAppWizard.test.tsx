@@ -180,6 +180,12 @@ function renderWizard() {
   )
 }
 
+async function openGit(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(
+    await screen.findByRole('button', { name: /Git repository/ }),
+  )
+}
+
 function urlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
   return input instanceof URL ? input.href : input.url
@@ -248,8 +254,10 @@ describe('NewAppWizard', () => {
   })
 
   it('shows a connect call to action when no provider is connected', async () => {
+    const user = userEvent.setup()
     mockApi({ providers: [] })
     renderWizard()
+    await openGit(user)
     expect(
       await screen.findByText('Connect a git provider'),
     ).toBeInTheDocument()
@@ -264,8 +272,10 @@ describe('NewAppWizard', () => {
   })
 
   it('leads with the public URL and puts connecting second when no provider is connected', async () => {
+    const user = userEvent.setup()
     mockApi({ providers: [] })
     renderWizard()
+    await openGit(user)
     expect(
       await screen.findByRole('heading', { name: 'Public repository URL' }),
     ).toBeInTheDocument()
@@ -290,6 +300,33 @@ describe('NewAppWizard', () => {
     ).toBeNull()
   })
 
+  it('preselects Git when a connection exists and Template otherwise', async () => {
+    mockApi()
+    const first = renderWizard()
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /Git repository/ }),
+      ).toHaveAttribute('aria-pressed', 'true')
+    })
+    expect(screen.getByRole('button', { name: /Template/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    first.unmount()
+    vi.restoreAllMocks()
+    mockApi({ providers: [] })
+    renderWizard()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Template/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+    })
+    expect(
+      screen.getByRole('button', { name: /Git repository/ }),
+    ).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('filters the repository list by search', async () => {
     const user = userEvent.setup()
     mockApi()
@@ -311,6 +348,7 @@ describe('NewAppWizard', () => {
       preview: { kind: 'rate_limited', analysis: undefined },
     })
     renderWizard()
+    await openGit(user)
     await user.type(
       await screen.findByLabelText('Repository'),
       'https://github.com/acme/private',

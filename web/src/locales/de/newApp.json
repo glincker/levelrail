@@ -91,7 +91,16 @@
       "static": {
         "title": "Statische Website",
         "hint": "Ordner oder Zip ablegen, ohne Container"
-      }
+      },
+      "import": {
+        "title": "Import",
+        "hint": "Compose, docker run oder andere Plattform"
+      },
+      "more": {
+        "title": "Mehr Wege",
+        "hint": "Import, Beispiel, statische Seite"
+      },
+      "recommended": "Empfohlen"
     },
     "sample": {
       "body": "Deployt eine kleine öffentliche Beispiel-App, damit Sie in Sekunden ein laufendes Deployment sehen."

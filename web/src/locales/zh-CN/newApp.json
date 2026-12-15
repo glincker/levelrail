@@ -91,7 +91,16 @@
       "static": {
         "title": "静态站点",
         "hint": "拖入文件夹或 zip，无需容器"
-      }
+      },
+      "import": {
+        "title": "导入",
+        "hint": "Compose、docker run 或其他平台"
+      },
+      "more": {
+        "title": "更多方式",
+        "hint": "导入、示例、静态站点"
+      },
+      "recommended": "推荐"
     },
     "sample": {
       "body": "部署一个小型公开示例应用，几秒钟内就能看到运行中的部署。"

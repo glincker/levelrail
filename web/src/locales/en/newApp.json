@@ -91,7 +91,16 @@
       "static": {
         "title": "Static site",
         "hint": "Drop a folder or zip, no container"
-      }
+      },
+      "import": {
+        "title": "Import",
+        "hint": "Compose, docker run or another platform"
+      },
+      "more": {
+        "title": "More ways",
+        "hint": "Import, sample, static site"
+      },
+      "recommended": "Recommended"
     },
     "sample": {
       "body": "Deploys a small public sample app so you can see a running deploy in seconds."

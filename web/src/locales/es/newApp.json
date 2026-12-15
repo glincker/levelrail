@@ -91,7 +91,16 @@
       "static": {
         "title": "Sitio estatico",
         "hint": "Suelta una carpeta o zip, sin contenedor"
-      }
+      },
+      "import": {
+        "title": "Importar",
+        "hint": "Compose, docker run u otra plataforma"
+      },
+      "more": {
+        "title": "Más opciones",
+        "hint": "Importar, ejemplo, sitio estático"
+      },
+      "recommended": "Recomendado"
     },
     "sample": {
       "body": "Despliega una app publica pequena para ver un despliegue en marcha en segundos."

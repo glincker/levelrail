@@ -91,7 +91,16 @@
       "static": {
         "title": "Site statique",
         "hint": "Deposez un dossier ou un zip, sans conteneur"
-      }
+      },
+      "import": {
+        "title": "Importer",
+        "hint": "Compose, docker run ou une autre plateforme"
+      },
+      "more": {
+        "title": "Plus d'options",
+        "hint": "Import, exemple, site statique"
+      },
+      "recommended": "Recommandé"
     },
     "sample": {
       "body": "Déploie une petite app d'exemple publique pour que vous voyiez un déploiement en cours en quelques secondes."
