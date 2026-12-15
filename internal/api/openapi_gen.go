@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3011 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3016 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1820,6 +1820,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/deployments/{id}/timeline/compare", Ability: "AbilityRead", Group: "Other", Handler: "handleCompareDeployTimelines", Description: ""},
 	{Method: "GET", Path: "/api/v1/deployments/{id}/timeline/stream", Ability: "AbilityRead", Group: "Other", Handler: "handleDeployTimelineStream", Description: ""},
 	{Method: "GET", Path: "/api/v1/diagnose/{kind}/{name}", Ability: "AbilityRead", Group: "Other", Handler: "handleDiagnoseStuck", Description: "Deterministic \"why is this not running\" for any reconciled resource."},
+	{Method: "DELETE", Path: "/api/v1/digitalocean", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteDigitalOceanHub", Description: "Disconnects DigitalOcean and deletes the stored token."},
+	{Method: "GET", Path: "/api/v1/digitalocean", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetDigitalOceanHub", Description: "Returns the DigitalOcean connection and the last token check, never the token."},
+	{Method: "PUT", Path: "/api/v1/digitalocean", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutDigitalOceanHub", Description: "Validates a DigitalOcean API token, stores it in the secrets manager and records which inventory it can read."},
+	{Method: "GET", Path: "/api/v1/digitalocean/inventory", Ability: "AbilityRoot", Group: "Other", Handler: "handleDigitalOceanInventory", Description: "Lists droplets, regions, sizes, domains, domain records (domain), volumes, firewalls, load balancers or Kubernetes clusters (kind, limit, offset), served from a short cache."},
+	{Method: "POST", Path: "/api/v1/digitalocean/recheck", Ability: "AbilityRoot", Group: "Other", Handler: "handleRecheckDigitalOceanHub", Description: "Re-runs the read-only check of the stored DigitalOcean token."},
 	{Method: "GET", Path: "/api/v1/dns/authority", Ability: "AbilityRead", Group: "Other", Handler: "handleDNSAuthority", Description: ""},
 	{Method: "GET", Path: "/api/v1/dns/check", Ability: "AbilityRead", Group: "Other", Handler: "handleDNSCheck", Description: ""},
 	{Method: "GET", Path: "/api/v1/dns/health-checks", Ability: "AbilityRead", Group: "Other", Handler: "handleListDNSHealthChecks", Description: ""},

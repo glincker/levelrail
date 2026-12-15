@@ -3240,6 +3240,11 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/hetzner/firewalls/{id}/rules | AbilityRoot | handleHetznerFirewallRules |
 | DELETE | /api/v1/hetzner/servers/{id} | AbilityRoot | handleHetznerServerDelete |
 | GET | /api/v1/hetzner/actions/{id} | AbilityRoot | handleGetHetznerAction |
+| GET | /api/v1/digitalocean | AbilityRoot | handleGetDigitalOceanHub |
+| PUT | /api/v1/digitalocean | AbilityRoot | handlePutDigitalOceanHub |
+| POST | /api/v1/digitalocean/recheck | AbilityRoot | handleRecheckDigitalOceanHub |
+| DELETE | /api/v1/digitalocean | AbilityRoot | handleDeleteDigitalOceanHub |
+| GET | /api/v1/digitalocean/inventory | AbilityRoot | handleDigitalOceanInventory |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
