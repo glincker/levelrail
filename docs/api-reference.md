@@ -3283,6 +3283,10 @@ Routes that do not fit an existing group.
 | GET | /api/v1/sandboxes/{id} | AbilityRead | handleGetSandbox |
 | POST | /api/v1/sandboxes/{id}/extend | AbilityDeploy | handleExtendSandbox |
 | DELETE | /api/v1/sandboxes/{id} | AbilityDeploy | handleDeleteSandbox |
+| PATCH | /api/v1/sleep/schedules/{id} | AbilityDeploy | handleUpdateSleepSchedule |
+| POST | /api/v1/sleep/schedules/{id}/pause | AbilityDeploy | handlePauseSleepSchedule |
+| POST | /api/v1/sleep/schedules/{id}/resume | AbilityDeploy | handleResumeSleepSchedule |
+| POST | /api/v1/sleep/schedules/{id}/run | AbilityDeploy | handleRunSleepSchedule |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

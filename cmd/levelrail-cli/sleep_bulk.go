@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -92,7 +94,7 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 		return exitUsage
 	}
 	verb, command := args[0], "sleep schedule "+args[0]
-	if verb != "list" && verb != "create" && verb != "delete" {
+	if !slices.Contains([]string{"list", "create", "delete", "edit", "pause", "resume", "run"}, verb) {
 		_, _ = fmt.Fprint(stderr, sleepUsage(prog))
 		return exitUsage
 	}
@@ -106,6 +108,20 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 		fs.StringVar(&s.WakeCron, "wake-cron", "", "when to wake, five field cron")
 		fs.StringVar(&apps, "apps", "", "comma separated app names")
 		fs.StringVar(&databases, "databases", "", "comma separated database names")
+	}
+	var patch apiclient.SleepSchedulePatch
+	var runAction string
+	if verb == "edit" {
+		patch.Name, patch.Timezone, patch.SleepCron, patch.WakeCron = new(string), new(string), new(string), new(string)
+		fs.StringVar(patch.Name, "name", "", "new schedule name")
+		fs.StringVar(patch.Timezone, "timezone", "", "new IANA timezone")
+		fs.StringVar(patch.SleepCron, "sleep", "", "new sleep cron, empty string clears it")
+		fs.StringVar(patch.WakeCron, "wake", "", "new wake cron, empty string clears it")
+		fs.StringVar(&apps, "apps", "", "replace the app list, comma separated")
+		fs.StringVar(&databases, "databases", "", "replace the database list, comma separated")
+	}
+	if verb == "run" {
+		fs.StringVar(&runAction, "action", "", "sleep or wake")
 	}
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, sleepUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args[1:], apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -138,10 +154,75 @@ func runSleepSchedule(prog string, args []string, stdout, stderr io.Writer, look
 	if !ok {
 		return exitUsage
 	}
+	switch verb {
+	case "edit":
+		return runSleepScheduleEdit(fs, patch, apps, databases, id, client, fail, stdout, stderr, of)
+	case "pause", "resume":
+		call := client.PauseSleepSchedule
+		if verb == "resume" {
+			call = client.ResumeSleepSchedule
+		}
+		out, err := call(ctx, id)
+		if err != nil {
+			return fail(err)
+		}
+		return writeScheduledTaskResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out) })
+	case "run":
+		if runAction != "sleep" && runAction != "wake" {
+			_, _ = fmt.Fprintf(stderr, "%s: --action must be sleep or wake\n", prog)
+			return exitValidation
+		}
+		out, err := client.RunSleepSchedule(ctx, id, runAction)
+		if err != nil {
+			return fail(err)
+		}
+		code := writeScheduledTaskResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out.Schedule); printSleepPlan(stdout, out.Plan) })
+		for _, it := range out.Plan.Items {
+			if it.Status != "done" && it.Status != "skipped" && code == exitOK {
+				code = exitCheckFailed
+			}
+		}
+		return code
+	}
 	if err := client.DeleteSleepSchedule(ctx, id); err != nil {
 		return fail(err)
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"deleted": id}, func() { _, _ = fmt.Fprintf(stdout, "deleted %s\n", id) })
+}
+
+// runSleepScheduleEdit sends only the flags the user set, so an unset flag never overwrites a stored value.
+func runSleepScheduleEdit(fs *flag.FlagSet, patch apiclient.SleepSchedulePatch, apps, databases, id string, client *apiclient.Client, fail func(error) int, stdout, stderr io.Writer, of outputFlags) int {
+	set := map[string]bool{}
+	fs.Visit(func(f *flag.Flag) { set[f.Name] = true })
+	if !set["name"] {
+		patch.Name = nil
+	}
+	if !set["timezone"] {
+		patch.Timezone = nil
+	}
+	if !set["sleep"] {
+		patch.SleepCron = nil
+	}
+	if !set["wake"] {
+		patch.WakeCron = nil
+	}
+	if set["apps"] {
+		list := splitNames(apps)
+		patch.Apps = &list
+	}
+	if set["databases"] {
+		list := splitNames(databases)
+		patch.Databases = &list
+	}
+	if len(set) == 0 {
+		_, _ = fmt.Fprintln(stderr, "sleep schedule edit: set at least one of --name, --timezone, --sleep, --wake, --apps, --databases")
+		return exitValidation
+	}
+	out, err := client.UpdateSleepSchedule(context.Background(), id, patch)
+	if err != nil {
+		return fail(err)
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, out, func() { printSleepSchedule(stdout, out) })
 }
 
 func printSleepSchedule(w io.Writer, s apiclient.SleepSchedule) {
@@ -157,10 +238,14 @@ func sleepUsage(prog string) string {
   %[1]s sleep wake --apps a,b --databases c [--plan]   wake databases, wait until ready, then apps
   %[1]s sleep schedule list                            list sleep schedules
   %[1]s sleep schedule create --name nights --timezone Europe/Berlin --sleep-cron "0 20 * * 1-5" --wake-cron "0 7 * * 1-5" --apps a,b
+  %[1]s sleep schedule edit <id> [--name n --timezone tz --sleep "cron" --wake "cron" --apps a,b --databases c]
+  %[1]s sleep schedule pause <id>                      stop a schedule without deleting it
+  %[1]s sleep schedule resume <id>                     start it again, missed runs are not replayed
+  %[1]s sleep schedule run <id> --action sleep|wake    run it now with your own permissions
   %[1]s sleep schedule delete <id>
 
 Run --plan first to see the order, blockers and dependents. A schedule runs with
-the current permissions of whoever created it. Wake never starts anything that
+the current permissions of whoever created or last edited it. Wake never starts anything that
 was stopped by hand.
 
 Flags:

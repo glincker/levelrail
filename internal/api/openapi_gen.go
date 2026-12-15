@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3054 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3058 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2483,6 +2483,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/sleep/schedules", Ability: "AbilityRead", Group: "Other", Handler: "handleListSleepSchedules", Description: "Sleep schedules run the bulk plan with their creator's current permissions; callers only see schedules whose targets they reach."},
 	{Method: "POST", Path: "/api/v1/sleep/schedules", Ability: "AbilityDeploy", Group: "Other", Handler: "handleCreateSleepSchedule", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/sleep/schedules/{id}", Ability: "AbilityDeploy", Group: "Other", Handler: "handleDeleteSleepSchedule", Description: ""},
+	{Method: "PATCH", Path: "/api/v1/sleep/schedules/{id}", Ability: "AbilityDeploy", Group: "Other", Handler: "handleUpdateSleepSchedule", Description: "Edit a sleep schedule; the editor becomes its owner and every target must be one they may sleep and wake."},
+	{Method: "POST", Path: "/api/v1/sleep/schedules/{id}/pause", Ability: "AbilityDeploy", Group: "Other", Handler: "handlePauseSleepSchedule", Description: "Pause a sleep schedule without deleting it."},
+	{Method: "POST", Path: "/api/v1/sleep/schedules/{id}/resume", Ability: "AbilityDeploy", Group: "Other", Handler: "handleResumeSleepSchedule", Description: "Resume a paused sleep schedule; runs missed while paused are not replayed."},
+	{Method: "POST", Path: "/api/v1/sleep/schedules/{id}/run", Ability: "AbilityDeploy", Group: "Other", Handler: "handleRunSleepSchedule", Description: "Run a sleep schedule now, sleep or wake, with the caller's own permissions."},
 	{Method: "GET", Path: "/api/v1/slo/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleSLOSummary", Description: ""},
 	{Method: "GET", Path: "/api/v1/ssh-node-provisions", Ability: "AbilityRoot", Group: "Other", Handler: "handleListSSHNodeProvisions", Description: ""},
 	{Method: "GET", Path: "/api/v1/ssh-node-provisions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetSSHNodeProvision", Description: ""},

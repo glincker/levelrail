@@ -19,7 +19,11 @@
     "timezone": "Zona horaria",
     "apps": "Apps",
     "databases": "Bases de datos",
-    "create": "Crear programación"
+    "create": "Crear programación",
+    "editLabel": "Editar programación de reposo",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "ownerNote": "Al guardar te conviertes en el propietario de esta programación."
   },
   "row": {
     "sleep": "Suspender {{cron}}",
@@ -32,7 +36,19 @@
     "deleteLabel": "Eliminar la programación {{name}}",
     "confirmLabel": "Confirmar la eliminación de {{name}}",
     "template": "Usar como plantilla",
-    "templateLabel": "Usar el horario {{name}} como plantilla"
+    "templateLabel": "Usar el horario {{name}} como plantilla",
+    "paused": "En pausa",
+    "edit": "Editar",
+    "editLabel": "Editar la programación {{name}}",
+    "pause": "Pausar",
+    "pauseLabel": "Pausar la programación {{name}}",
+    "resume": "Reanudar",
+    "resumeLabel": "Reanudar la programación {{name}}",
+    "sleepNow": "Dormir ahora",
+    "sleepNowLabel": "Dormir {{name}} ahora",
+    "wakeNow": "Despertar ahora",
+    "wakeNowLabel": "Despertar {{name}} ahora",
+    "ranResult": "Ejecutada ahora: {{result}}"
   },
   "saves": {
     "hours": "Ahorra unas {{hours}} horas a la semana",

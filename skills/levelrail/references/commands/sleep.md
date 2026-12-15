@@ -12,10 +12,14 @@ Usage:
   levelrail-cli sleep wake --apps a,b --databases c [--plan]   wake databases, wait until ready, then apps
   levelrail-cli sleep schedule list                            list sleep schedules
   levelrail-cli sleep schedule create --name nights --timezone Europe/Berlin --sleep-cron "0 20 * * 1-5" --wake-cron "0 7 * * 1-5" --apps a,b
+  levelrail-cli sleep schedule edit <id> [--name n --timezone tz --sleep "cron" --wake "cron" --apps a,b --databases c]
+  levelrail-cli sleep schedule pause <id>                      stop a schedule without deleting it
+  levelrail-cli sleep schedule resume <id>                     start it again, missed runs are not replayed
+  levelrail-cli sleep schedule run <id> --action sleep|wake    run it now with your own permissions
   levelrail-cli sleep schedule delete <id>
 
 Run --plan first to see the order, blockers and dependents. A schedule runs with
-the current permissions of whoever created it. Wake never starts anything that
+the current permissions of whoever created or last edited it. Wake never starts anything that
 was stopped by hand.
 
 Flags:
@@ -30,7 +34,7 @@ Flags:
 
 ## levelrail-cli sleep schedule
 
-Subcommands: create, delete, list
+Subcommands: create, delete, edit, list, pause, resume, run
 
 ```
 Usage:
@@ -38,10 +42,14 @@ Usage:
   levelrail-cli sleep wake --apps a,b --databases c [--plan]   wake databases, wait until ready, then apps
   levelrail-cli sleep schedule list                            list sleep schedules
   levelrail-cli sleep schedule create --name nights --timezone Europe/Berlin --sleep-cron "0 20 * * 1-5" --wake-cron "0 7 * * 1-5" --apps a,b
+  levelrail-cli sleep schedule edit <id> [--name n --timezone tz --sleep "cron" --wake "cron" --apps a,b --databases c]
+  levelrail-cli sleep schedule pause <id>                      stop a schedule without deleting it
+  levelrail-cli sleep schedule resume <id>                     start it again, missed runs are not replayed
+  levelrail-cli sleep schedule run <id> --action sleep|wake    run it now with your own permissions
   levelrail-cli sleep schedule delete <id>
 
 Run --plan first to see the order, blockers and dependents. A schedule runs with
-the current permissions of whoever created it. Wake never starts anything that
+the current permissions of whoever created or last edited it. Wake never starts anything that
 was stopped by hand.
 
 Flags:

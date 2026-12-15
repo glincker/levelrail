@@ -17,6 +17,11 @@ vi.mock('../../queries/databases', () => ({
   useDatabases: () => ({ data: [] }),
 }))
 vi.mock('../../queries/sleepSchedules', () => ({
+  useUpdateSleepSchedule: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+    error: null,
+  }),
   useSleepScheduleActions: () => ({
     create: { mutate: vi.fn(), isPending: false, error: null },
   }),

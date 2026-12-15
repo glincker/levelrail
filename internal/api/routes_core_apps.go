@@ -208,6 +208,14 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/sleep/schedules", rt.requireAbility(AbilityRead, rt.handleListSleepSchedules))
 	mux.HandleFunc("POST /api/v1/sleep/schedules", rt.requireAbility(AbilityDeploy, rt.handleCreateSleepSchedule))
 	mux.HandleFunc("DELETE /api/v1/sleep/schedules/{id}", rt.requireAbility(AbilityDeploy, rt.handleDeleteSleepSchedule))
+	// Edit a sleep schedule; the editor becomes its owner and every target must be one they may sleep and wake.
+	mux.HandleFunc("PATCH /api/v1/sleep/schedules/{id}", rt.requireAbility(AbilityDeploy, rt.handleUpdateSleepSchedule))
+	// Pause a sleep schedule without deleting it.
+	mux.HandleFunc("POST /api/v1/sleep/schedules/{id}/pause", rt.requireAbility(AbilityDeploy, rt.handlePauseSleepSchedule))
+	// Resume a paused sleep schedule; runs missed while paused are not replayed.
+	mux.HandleFunc("POST /api/v1/sleep/schedules/{id}/resume", rt.requireAbility(AbilityDeploy, rt.handleResumeSleepSchedule))
+	// Run a sleep schedule now, sleep or wake, with the caller's own permissions.
+	mux.HandleFunc("POST /api/v1/sleep/schedules/{id}/run", rt.requireAbility(AbilityDeploy, rt.handleRunSleepSchedule))
 	mux.HandleFunc("GET /api/v1/sleep/overview", rt.requireAbility(AbilityRead, rt.handleSleepOverview))
 	mux.HandleFunc("GET /api/v1/apps/sleep/overview", rt.requireAbility(AbilityRead, rt.handleAppsSleepOverview))
 	mux.HandleFunc("GET /api/v1/apps/{name}/restarts", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppRestarts))

@@ -19,7 +19,11 @@
     "timezone": "时区",
     "apps": "应用",
     "databases": "数据库",
-    "create": "创建计划任务"
+    "create": "创建计划任务",
+    "editLabel": "编辑休眠计划",
+    "save": "保存更改",
+    "cancel": "取消",
+    "ownerNote": "保存后您将成为此计划的所有者。"
   },
   "row": {
     "sleep": "休眠 {{cron}}",
@@ -32,7 +36,19 @@
     "deleteLabel": "删除计划任务 {{name}}",
     "confirmLabel": "确认删除计划任务 {{name}}",
     "template": "用作模板",
-    "templateLabel": "将 {{name}} 用作模板"
+    "templateLabel": "将 {{name}} 用作模板",
+    "paused": "已暂停",
+    "edit": "编辑",
+    "editLabel": "编辑计划 {{name}}",
+    "pause": "暂停",
+    "pauseLabel": "暂停计划 {{name}}",
+    "resume": "恢复",
+    "resumeLabel": "恢复计划 {{name}}",
+    "sleepNow": "立即休眠",
+    "sleepNowLabel": "立即休眠 {{name}}",
+    "wakeNow": "立即唤醒",
+    "wakeNowLabel": "立即唤醒 {{name}}",
+    "ranResult": "刚刚已运行：{{result}}"
   },
   "saves": {
     "hours": "每周约节省 {{hours}} 小时",

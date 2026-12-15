@@ -19,7 +19,11 @@
     "timezone": "Fuseau horaire",
     "apps": "Applications",
     "databases": "Bases de données",
-    "create": "Créer la planification"
+    "create": "Créer la planification",
+    "editLabel": "Modifier la planification de veille",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "ownerNote": "L'enregistrement fait de vous le propriétaire de cette planification."
   },
   "row": {
     "sleep": "Veille {{cron}}",
@@ -32,7 +36,19 @@
     "deleteLabel": "Supprimer la planification {{name}}",
     "confirmLabel": "Confirmer la suppression de {{name}}",
     "template": "Utiliser comme modèle",
-    "templateLabel": "Utiliser {{name}} comme modèle"
+    "templateLabel": "Utiliser {{name}} comme modèle",
+    "paused": "En pause",
+    "edit": "Modifier",
+    "editLabel": "Modifier la planification {{name}}",
+    "pause": "Mettre en pause",
+    "pauseLabel": "Mettre en pause la planification {{name}}",
+    "resume": "Reprendre",
+    "resumeLabel": "Reprendre la planification {{name}}",
+    "sleepNow": "Mettre en veille",
+    "sleepNowLabel": "Mettre {{name}} en veille maintenant",
+    "wakeNow": "Réveiller",
+    "wakeNowLabel": "Réveiller {{name}} maintenant",
+    "ranResult": "Exécutée à l'instant : {{result}}"
   },
   "saves": {
     "hours": "Économise environ {{hours}} heures par semaine",

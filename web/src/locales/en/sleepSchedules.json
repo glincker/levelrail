@@ -19,7 +19,11 @@
     "timezone": "Timezone",
     "apps": "Apps",
     "databases": "Databases",
-    "create": "Create schedule"
+    "create": "Create schedule",
+    "editLabel": "Edit sleep schedule",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "ownerNote": "Saving makes you the owner of this schedule."
   },
   "row": {
     "sleep": "Sleep {{cron}}",
@@ -32,7 +36,19 @@
     "deleteLabel": "Delete schedule {{name}}",
     "confirmLabel": "Confirm delete of schedule {{name}}",
     "template": "Use as template",
-    "templateLabel": "Use schedule {{name}} as a template"
+    "templateLabel": "Use schedule {{name}} as a template",
+    "paused": "Paused",
+    "edit": "Edit",
+    "editLabel": "Edit schedule {{name}}",
+    "pause": "Pause",
+    "pauseLabel": "Pause schedule {{name}}",
+    "resume": "Resume",
+    "resumeLabel": "Resume schedule {{name}}",
+    "sleepNow": "Sleep now",
+    "sleepNowLabel": "Sleep {{name}} now",
+    "wakeNow": "Wake now",
+    "wakeNowLabel": "Wake {{name}} now",
+    "ranResult": "Ran just now: {{result}}"
   },
   "saves": {
     "hours": "Saves about {{hours}} hours a week",

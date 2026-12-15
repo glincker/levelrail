@@ -6,7 +6,9 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { isValidTimeZone, nextRuns, parseCron } from '../../lib/cronNext'
 import {
   useSleepScheduleActions,
+  useUpdateSleepSchedule,
   type SleepSchedule,
+  type SleepScheduleChanges,
 } from '../../queries/sleepSchedules'
 import { PresetCards, type PresetCard } from '../schedule/PresetCards'
 import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
@@ -66,31 +68,33 @@ function CronField({
 /** SleepScheduleEditor is the preset-first create form; Advanced exposes raw cron, name and timezone. */
 export default function SleepScheduleEditor({
   template,
+  editing,
+  onDone,
 }: {
   template?: SleepSchedule
+  editing?: SleepSchedule
+  onDone?: () => void
 }) {
   const t = useUntypedNamespaceT('sleepSchedules')
   const { i18n } = useTranslation()
   const { create } = useSleepScheduleActions()
+  const update = useUpdateSleepSchedule()
+  const base = editing ?? template
   const start = SLEEP_PRESETS[0]
   const [sleepCron, setSleepCron] = useState(
-    template?.sleep_cron ?? start?.sleep ?? '',
+    base?.sleep_cron ?? start?.sleep ?? '',
   )
-  const [wakeCron, setWakeCron] = useState(
-    template?.wake_cron ?? start?.wake ?? '',
-  )
+  const [wakeCron, setWakeCron] = useState(base?.wake_cron ?? start?.wake ?? '')
   const [name, setName] = useState<string | null>(
-    template ? `${template.name} copy` : null,
+    editing ? editing.name : template ? `${template.name} copy` : null,
   )
   const [timezone, setTimezone] = useState(
     () =>
-      template?.timezone ??
+      base?.timezone ??
       (Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
   )
-  const [apps, setApps] = useState<string[]>(template?.apps ?? [])
-  const [databases, setDatabases] = useState<string[]>(
-    template?.databases ?? [],
-  )
+  const [apps, setApps] = useState<string[]>(base?.apps ?? [])
+  const [databases, setDatabases] = useState<string[]>(base?.databases ?? [])
   const [advanced, setAdvanced] = useState(false)
   const [showRuns, setShowRuns] = useState(false)
   const [now] = useState(() => Date.now())
@@ -152,8 +156,27 @@ export default function SleepScheduleEditor({
     setWakeCron(p.wake)
   }
 
+  const sameList = (a: string[], b: string[] | undefined) =>
+    a.length === (b?.length ?? 0) && a.every((x, i) => x === b?.[i])
+
   const submit = () => {
     if (incomplete) return
+    if (editing) {
+      // PATCH carries only what changed so untouched fields keep their stored value.
+      const changes: SleepScheduleChanges = {}
+      if (effectiveName.trim() !== editing.name)
+        changes.name = effectiveName.trim()
+      if (timezone.trim() !== editing.timezone)
+        changes.timezone = timezone.trim()
+      if (sleepCron.trim() !== (editing.sleep_cron ?? ''))
+        changes.sleep_cron = sleepCron.trim()
+      if (wakeCron.trim() !== (editing.wake_cron ?? ''))
+        changes.wake_cron = wakeCron.trim()
+      if (!sameList(apps, editing.apps)) changes.apps = apps
+      if (!sameList(databases, editing.databases)) changes.databases = databases
+      update.mutate({ id: editing.id, changes }, { onSuccess: onDone })
+      return
+    }
     create.mutate(
       {
         name: effectiveName.trim(),
@@ -176,7 +199,7 @@ export default function SleepScheduleEditor({
 
   return (
     <RecommendFirstShell
-      label={t('form.label')}
+      label={t(editing ? 'form.editLabel' : 'form.label')}
       advancedOpen={advanced}
       onAdvancedChange={setAdvanced}
       advancedLabel={t(advanced ? 'adv.hide' : 'adv.show')}
@@ -261,10 +284,15 @@ export default function SleepScheduleEditor({
           <Button
             type="submit"
             size="sm"
-            disabled={incomplete || create.isPending}
+            disabled={incomplete || create.isPending || update.isPending}
           >
-            {t('form.create')}
+            {t(editing ? 'form.save' : 'form.create')}
           </Button>
+          {editing ? (
+            <Button type="button" size="sm" variant="ghost" onClick={onDone}>
+              {t('form.cancel')}
+            </Button>
+          ) : null}
           <Button
             type="button"
             size="sm"
@@ -276,9 +304,14 @@ export default function SleepScheduleEditor({
           >
             {t('runs.button', { count: RUNS })}
           </Button>
-          {create.error ? (
+          {editing ? (
+            <span className="text-xs text-muted-foreground">
+              {t('form.ownerNote')}
+            </span>
+          ) : null}
+          {create.error || update.error ? (
             <span role="alert" className="text-sm text-destructive">
-              {create.error.message}
+              {(create.error ?? update.error)?.message}
             </span>
           ) : null}
         </>

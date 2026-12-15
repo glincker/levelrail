@@ -19,7 +19,11 @@
     "timezone": "Fuso horário",
     "apps": "Apps",
     "databases": "Bancos de dados",
-    "create": "Criar agendamento"
+    "create": "Criar agendamento",
+    "editLabel": "Editar agendamento de suspensão",
+    "save": "Salvar alterações",
+    "cancel": "Cancelar",
+    "ownerNote": "Ao salvar, você se torna o proprietário deste agendamento."
   },
   "row": {
     "sleep": "Suspender {{cron}}",
@@ -32,7 +36,19 @@
     "deleteLabel": "Excluir o agendamento {{name}}",
     "confirmLabel": "Confirmar a exclusão de {{name}}",
     "template": "Usar como modelo",
-    "templateLabel": "Usar a agenda {{name}} como modelo"
+    "templateLabel": "Usar a agenda {{name}} como modelo",
+    "paused": "Pausado",
+    "edit": "Editar",
+    "editLabel": "Editar agendamento {{name}}",
+    "pause": "Pausar",
+    "pauseLabel": "Pausar agendamento {{name}}",
+    "resume": "Retomar",
+    "resumeLabel": "Retomar agendamento {{name}}",
+    "sleepNow": "Hibernar agora",
+    "sleepNowLabel": "Hibernar {{name}} agora",
+    "wakeNow": "Acordar agora",
+    "wakeNowLabel": "Acordar {{name}} agora",
+    "ranResult": "Executado agora: {{result}}"
   },
   "saves": {
     "hours": "Economiza cerca de {{hours}} horas por semana",

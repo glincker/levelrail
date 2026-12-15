@@ -99,3 +99,39 @@ func (db *DB) SetSleepScheduleResult(ctx context.Context, id, at, result string)
 	}
 	return nil
 }
+
+// UpdateSleepSchedule rewrites the editable fields and the owner; run history stays.
+func (db *DB) UpdateSleepSchedule(ctx context.Context, s SleepSchedule) error {
+	apps, err := json.Marshal(s.Apps)
+	if err != nil {
+		return fmt.Errorf("store: encode schedule apps: %w", err)
+	}
+	dbs, err := json.Marshal(s.Databases)
+	if err != nil {
+		return fmt.Errorf("store: encode schedule databases: %w", err)
+	}
+	res, err := db.ExecContext(ctx, `UPDATE sleep_schedules SET name = ?, timezone = ?, sleep_cron = ?, wake_cron = ?, apps = ?, databases = ?, enabled = ?, principal_type = ?, principal_id = ?, checked_at = ? WHERE id = ?`,
+		s.Name, s.Timezone, s.SleepCron, s.WakeCron, string(apps), string(dbs), s.Enabled, s.PrincipalType, s.PrincipalID, s.CheckedAt, s.ID)
+	if err != nil && strings.Contains(err.Error(), "UNIQUE") {
+		return ErrSleepScheduleExists
+	}
+	if err != nil {
+		return fmt.Errorf("store: update sleep schedule %q: %w", s.ID, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrSleepScheduleNotFound
+	}
+	return nil
+}
+
+// SetSleepScheduleEnabled pauses or resumes one schedule; a non-empty checkedAt also moves its check time.
+func (db *DB) SetSleepScheduleEnabled(ctx context.Context, id string, enabled bool, checkedAt string) error {
+	res, err := db.ExecContext(ctx, `UPDATE sleep_schedules SET enabled = ?, checked_at = CASE WHEN ? = '' THEN checked_at ELSE ? END WHERE id = ?`, enabled, checkedAt, checkedAt, id)
+	if err != nil {
+		return fmt.Errorf("store: set sleep schedule %q enabled: %w", id, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrSleepScheduleNotFound
+	}
+	return nil
+}

@@ -19,7 +19,11 @@
     "timezone": "Zeitzone",
     "apps": "Apps",
     "databases": "Datenbanken",
-    "create": "Zeitplan erstellen"
+    "create": "Zeitplan erstellen",
+    "editLabel": "Ruhezeitplan bearbeiten",
+    "save": "Änderungen speichern",
+    "cancel": "Abbrechen",
+    "ownerNote": "Mit dem Speichern werden Sie Eigentümer dieses Zeitplans."
   },
   "row": {
     "sleep": "Schlafen {{cron}}",
@@ -32,7 +36,19 @@
     "deleteLabel": "Zeitplan {{name}} löschen",
     "confirmLabel": "Löschen von Zeitplan {{name}} bestätigen",
     "template": "Als Vorlage",
-    "templateLabel": "Zeitplan {{name}} als Vorlage nutzen"
+    "templateLabel": "Zeitplan {{name}} als Vorlage nutzen",
+    "paused": "Pausiert",
+    "edit": "Bearbeiten",
+    "editLabel": "Zeitplan {{name}} bearbeiten",
+    "pause": "Pausieren",
+    "pauseLabel": "Zeitplan {{name}} pausieren",
+    "resume": "Fortsetzen",
+    "resumeLabel": "Zeitplan {{name}} fortsetzen",
+    "sleepNow": "Jetzt schlafen",
+    "sleepNowLabel": "{{name}} jetzt schlafen legen",
+    "wakeNow": "Jetzt aufwecken",
+    "wakeNowLabel": "{{name}} jetzt aufwecken",
+    "ranResult": "Gerade ausgeführt: {{result}}"
   },
   "saves": {
     "hours": "Spart etwa {{hours}} Stunden pro Woche",

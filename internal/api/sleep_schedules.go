@@ -25,6 +25,8 @@ type sleepScheduleStore interface {
 	CreateSleepSchedule(ctx context.Context, s store.SleepSchedule) error
 	ListSleepSchedules(ctx context.Context) ([]store.SleepSchedule, error)
 	DeleteSleepSchedule(ctx context.Context, id string) error
+	UpdateSleepSchedule(ctx context.Context, s store.SleepSchedule) error
+	SetSleepScheduleEnabled(ctx context.Context, id string, enabled bool, checkedAt string) error
 	ClaimSleepSchedule(ctx context.Context, id, prev, next string) (bool, error)
 	SetSleepScheduleResult(ctx context.Context, id, at, result string) error
 }
@@ -194,22 +196,12 @@ func (rt *Router) handleCreateSleepSchedule(w http.ResponseWriter, r *http.Reque
 	now := time.Now().UTC().Format(time.RFC3339)
 	s := store.SleepSchedule{Name: in.Name, Timezone: in.Timezone, SleepCron: in.SleepCron, WakeCron: in.WakeCron,
 		Apps: in.Apps, Databases: in.Databases, Enabled: in.Enabled, PrincipalType: principalType, PrincipalID: principalID, CheckedAt: now, Created: now}
-	for _, action := range []string{sleepActionSleep, sleepActionWake} {
-		if (action == sleepActionSleep && s.SleepCron == "") || (action == sleepActionWake && s.WakeCron == "") {
-			continue
-		}
-		for _, ref := range scheduleRefs(s) {
-			ability, _ := bulkRoute(action, string(ref.kind))
-			may, err := actor.allowed(r.Context(), ability, ref)
-			if err != nil {
-				rt.internalError(w, "api: create sleep schedule: authorize", err)
-				return
-			}
-			if !may {
-				writeError(w, http.StatusForbidden, "you cannot "+action+" "+string(ref.kind)+" "+ref.id+" (needs "+ability+")")
-				return
-			}
-		}
+	if msg, err := rt.authorizeScheduleTargets(r.Context(), actor, s); err != nil {
+		rt.internalError(w, "api: create sleep schedule: authorize", err)
+		return
+	} else if msg != "" {
+		writeError(w, http.StatusForbidden, msg)
+		return
 	}
 	if s.ID, err = randomOpaqueID("slp_"); err != nil {
 		rt.internalError(w, "api: create sleep schedule: id", err)
@@ -223,6 +215,26 @@ func (rt *Router) handleCreateSleepSchedule(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	writeJSON(w, http.StatusCreated, toSleepScheduleResource(s, time.Now()))
+}
+
+// authorizeScheduleTargets checks the actor may perform every configured action on every target; empty means yes.
+func (rt *Router) authorizeScheduleTargets(ctx context.Context, actor sleepActor, s store.SleepSchedule) (string, error) {
+	for _, action := range []string{sleepActionSleep, sleepActionWake} {
+		if (action == sleepActionSleep && s.SleepCron == "") || (action == sleepActionWake && s.WakeCron == "") {
+			continue
+		}
+		for _, ref := range scheduleRefs(s) {
+			ability, _ := bulkRoute(action, string(ref.kind))
+			may, err := actor.allowed(ctx, ability, ref)
+			if err != nil {
+				return "", err
+			}
+			if !may {
+				return "you cannot " + action + " " + string(ref.kind) + " " + ref.id + " (needs " + ability + ")", nil
+			}
+		}
+	}
+	return "", nil
 }
 
 func (rt *Router) handleDeleteSleepSchedule(w http.ResponseWriter, r *http.Request) {
@@ -413,6 +425,11 @@ func (rt *Router) runSleepSchedule(ctx context.Context, s store.SleepSchedule, a
 	rt.runSleepPlan(ctx, &plan, func(ctx context.Context, it sleepBulkItem) error {
 		return rt.runScheduledItem(ctx, actor, s, action, it)
 	})
+	return sleepPlanSummary(action, plan)
+}
+
+// sleepPlanSummary is the one line recorded as a schedule's last result.
+func sleepPlanSummary(action string, plan sleepBulkPlan) string {
 	parts := make([]string, 0, len(plan.Items))
 	for _, it := range plan.Items {
 		part := it.Name + " " + it.Status

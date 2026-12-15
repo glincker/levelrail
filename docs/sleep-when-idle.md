@@ -639,12 +639,20 @@ Sleep things at night and over weekends. This schedule sleeps on weekday evening
 levelrail-cli sleep schedule create --name nights --timezone Europe/Berlin \
   --sleep-cron "0 20 * * 1-5" --wake-cron "0 7 * * 1-5" --apps web --databases main
 levelrail-cli sleep schedule list
+levelrail-cli sleep schedule edit SCHEDULE_ID --wake "30 7 * * 1-5" --apps web,worker
+levelrail-cli sleep schedule pause SCHEDULE_ID
+levelrail-cli sleep schedule resume SCHEDULE_ID
+levelrail-cli sleep schedule run SCHEDULE_ID --action sleep
 levelrail-cli sleep schedule delete SCHEDULE_ID
 ```
+
+Edit changes only the fields you pass. Pause stops a schedule without deleting it, and resume starts it again without replaying runs missed while it was paused. Run now sleeps or wakes the targets immediately, and either action is allowed, so you can wake early.
+
+An edit makes you the owner of the schedule, because from then on it runs with your permissions, and every target must be one you may sleep and wake. Run now uses your own permissions, not the creator's, and is refused if any target is out of your reach. Agent tokens and session links cannot edit, pause, resume or run schedules.
 
 - A schedule runs with the current permissions of the person or token that created it. If any target is no longer allowed, the whole run is refused and the reason is recorded on the schedule.
 - Agent tokens and session links cannot create schedules.
 - Wake never starts anything that was stopped by hand.
 - After downtime, only a time missed within `sleep.schedules.grace_minutes` still runs. `sleep.schedules.enabled` turns all schedules off.
 
-API: `GET` and `POST /api/v1/sleep/schedules`, `DELETE /api/v1/sleep/schedules/{id}`.
+API: `GET` and `POST /api/v1/sleep/schedules`, `PATCH` and `DELETE /api/v1/sleep/schedules/{id}`, `POST /api/v1/sleep/schedules/{id}/pause`, `/resume` and `/run` (body `{"action":"sleep"}` or `{"action":"wake"}`).
