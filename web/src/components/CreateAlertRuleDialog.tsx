@@ -232,8 +232,8 @@ export function CreateAlertRuleDialog({
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
-    // Recommend first: a new rule starts on the first common rule (crash loop).
-    if (next) applyPreset(ALERT_PRESETS[0].id)
+    // Recommend first: a new rule starts on the crash loop preset.
+    if (next) applyPreset('crashloop')
     if (!next) {
       reset(ALERT_RULE_DEFAULT_VALUES)
       setAdvancedOpen(true)
