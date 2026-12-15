@@ -18,5 +18,9 @@
     "lockedReplace": "Replace locked secret {{key}}",
     "lockedTitle": "Locked secrets need an explicit tick to be replaced or deleted.",
     "restartNeeded": "Restart needed for the running app to pick this up."
+  },
+  "quickAdd": {
+    "label": "Quick add",
+    "chip": "Add key {{key}}"
   }
 }

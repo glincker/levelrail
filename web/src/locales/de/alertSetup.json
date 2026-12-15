@@ -116,5 +116,33 @@
     "loading": "Lädt",
     "empty": "In diesem Zeitfenster wurde nichts aufgezeichnet.",
     "probable": "Wahrscheinliche Ursache (frühestes Ereignis):"
+  },
+  "presets": {
+    "label": "Häufige Regeln",
+    "custom": "Eigene",
+    "customCaption": "Art und alle Felder selbst wählen",
+    "advanced": "Erweitert",
+    "items": {
+      "crashloop": {
+        "label": "Absturzschleife",
+        "caption": "3 Neustarts in 5 Minuten"
+      },
+      "high_cpu": {
+        "label": "Hohe CPU",
+        "caption": "Über 80 % für 5 Minuten"
+      },
+      "oom_killed": {
+        "label": "Speicher erschöpft",
+        "caption": "Ein Container wird wegen Speicher beendet"
+      },
+      "deploy_failed": {
+        "label": "Deploy fehlgeschlagen",
+        "caption": "Ein Deploy endet mit Fehler"
+      },
+      "node_disk_space": {
+        "label": "Festplatte fast voll",
+        "caption": "Ein Knoten hat wenig Speicherplatz"
+      }
+    }
   }
 }

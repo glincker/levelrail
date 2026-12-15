@@ -116,5 +116,33 @@
     "loading": "読み込み中",
     "empty": "この期間に記録はありません。",
     "probable": "推定される原因（最初のイベント）："
+  },
+  "presets": {
+    "label": "よく使うルール",
+    "custom": "カスタム",
+    "customCaption": "種類と各項目を自分で選びます",
+    "advanced": "詳細設定",
+    "items": {
+      "crashloop": {
+        "label": "クラッシュループ",
+        "caption": "5分間に3回の再起動"
+      },
+      "high_cpu": {
+        "label": "CPU高負荷",
+        "caption": "5分間80%超"
+      },
+      "oom_killed": {
+        "label": "メモリ不足",
+        "caption": "メモリ不足でコンテナが停止"
+      },
+      "deploy_failed": {
+        "label": "デプロイ失敗",
+        "caption": "デプロイが失敗で終了"
+      },
+      "node_disk_space": {
+        "label": "ディスク残量わずか",
+        "caption": "ノードのディスク空きが少ない"
+      }
+    }
   }
 }

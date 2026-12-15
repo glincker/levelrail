@@ -116,5 +116,33 @@
     "loading": "Carregando",
     "empty": "Nada registrado nesta janela.",
     "probable": "Causa provável (evento mais antigo):"
+  },
+  "presets": {
+    "label": "Regras comuns",
+    "custom": "Personalizada",
+    "customCaption": "Escolha o tipo e cada campo você mesmo",
+    "advanced": "Avançado",
+    "items": {
+      "crashloop": {
+        "label": "Loop de falhas",
+        "caption": "3 reinícios em 5 minutos"
+      },
+      "high_cpu": {
+        "label": "CPU alta",
+        "caption": "Acima de 80% por 5 minutos"
+      },
+      "oom_killed": {
+        "label": "Sem memória",
+        "caption": "Um contêiner é encerrado por memória"
+      },
+      "deploy_failed": {
+        "label": "Deploy com falha",
+        "caption": "Um deploy termina com erro"
+      },
+      "node_disk_space": {
+        "label": "Disco quase cheio",
+        "caption": "Um nó está com pouco disco"
+      }
+    }
   }
 }
