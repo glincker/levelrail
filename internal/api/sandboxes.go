@@ -449,20 +449,24 @@ func (rt *Router) applySandboxOverrides(ctx context.Context, source store.Desire
 	if err != nil {
 		return false, fmt.Errorf("reload sandbox app: %w", err)
 	}
-	secretKeys := map[string]bool{}
-	for _, ref := range svc.SecretEnv {
-		secretKeys[ref.Name] = true
-	}
-	if svc.Env == nil {
-		svc.Env = map[string]string{}
-	}
-	for k, v := range req.Env {
-		if secretKeys[k] {
-			continue
+	overlay := func(fresh store.DesiredService) store.DesiredService {
+		secretKeys := map[string]bool{}
+		for _, ref := range fresh.SecretEnv {
+			secretKeys[ref.Name] = true
 		}
-		svc.Env[k] = v
+		env := make(map[string]string, len(fresh.Env)+len(req.Env))
+		for k, v := range fresh.Env {
+			env[k] = v
+		}
+		for k, v := range req.Env {
+			if !secretKeys[k] {
+				env[k] = v
+			}
+		}
+		fresh.Env = env
+		return fresh
 	}
-	if err := rt.apps.SaveDesiredService(ctx, *svc); err != nil {
+	if _, err := store.SaveRebased(ctx, overlay(*svc), rt.apps.GetDesiredService, rt.apps.SaveDesiredService, overlay); err != nil {
 		return false, fmt.Errorf("apply env overrides: %w", err)
 	}
 	return gitBacked, nil

@@ -218,6 +218,11 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 	}
 	// A soft delete keeps history for a restore; the name stays reserved so no new app inherits it.
 	if !revisionsKept(ctx) {
+		// Volume backups outlive a hard delete as unowned rows: root can still restore them, a newcomer never inherits them.
+		if _, err := tx.ExecContext(ctx, `UPDATE backup_history SET instance_id = '' WHERE resource_kind = 'volume' AND service_name = ?
+			AND instance_id = (SELECT instance_id FROM service_instances WHERE name = ?)`, name, name); err != nil {
+			return fmt.Errorf("store: delete desired service %q: release volume backups: %w", name, err)
+		}
 		if _, err := tx.ExecContext(ctx, `DELETE FROM service_instances WHERE name = ?`, name); err != nil {
 			return fmt.Errorf("store: delete desired service %q: %w", name, err)
 		}

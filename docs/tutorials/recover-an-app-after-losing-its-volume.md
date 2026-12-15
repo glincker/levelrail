@@ -113,7 +113,7 @@ levelrail-cli apps volumes import drill data --in data.tar.gz
 imported 1 entries (548 bytes) into drill/data
 ```
 
-Measured: 2.4 s for the import. Keep the archive, not only the backup history: deleting an app with `--delete-data` also removes its backup history, so a recreated app has no backups to pick from, while the archive file still restores.
+Measured: 2.4 s for the import. Keep the archive as well as the backup history. Deleting an app for good (for example with `--delete-data`) keeps its volume backups, but a recreated app of the same name does not inherit them: only a root token lists them, marked unowned, and can restore them with `restore-as-new`. The archive file restores with any token that can import into the app.
 
 </Step>
 <Step title="Verify the data">
