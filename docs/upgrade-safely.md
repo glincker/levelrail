@@ -56,7 +56,7 @@ The same facts are in `GET /api/v1/updates/self-upgrade/plan` (`disk`, `downtime
 
 ## Gate a script on readiness
 
-`levelrail-cli upgrade check [--json]` reports whether the control plane can be upgraded now: the preflight blockers (stale backup, disk, signature, Docker), whether the plan can be applied, and node agents that are behind the control plane. It changes nothing. Exit code 0 means ready, 2 means blocked, 3 or 4 mean the API could not be read. With `--json` the output is `{"ready": bool, "blockers": [{"code", "message", "fix"}], "warnings": [...]}`.
+`levelrail-cli upgrade check [--json]` reports whether the control plane can be upgraded now: the preflight blockers (stale backup, disk, signature, Docker), whether the plan can be applied, and, as a warning, node agents that are behind the control plane (they catch up after the upgrade). It extends `upgrade --check` with the plan and agent checks and changes nothing. Exit code 0 means ready, 1 means blocked, 3 or 4 mean the API could not be read. With `--json` the output is `{"ready": bool, "blockers": [{"code", "message", "fix"}], "warnings": [...]}`.
 
 ```bash
 levelrail-cli upgrade check --json >/dev/null && levelrail-cli upgrade --apply

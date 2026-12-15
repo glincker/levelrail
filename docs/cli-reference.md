@@ -80,8 +80,8 @@ Exit codes are stable and shared by every command:
 | Code | Meaning |
 | --- | --- |
 | 0 | Success |
-| 1 | Usage error (unknown command, missing argument, bad flag); also a failed check for `control-plane-backups verify`, a critical item for `attention`, and a `doctor` report that is not all clear (any output format, `--json` included) |
-| 2 | Validation error: well-formed flags, but the request they describe is invalid; also "changes pending" for `diff` and for `apply --dry-run --exit-code`, an invalid file for `apps validate-spec`, and a blocked `upgrade check` |
+| 1 | Usage error (unknown command, missing argument, bad flag); also a failed check for `control-plane-backups verify`, a critical item for `attention`, a `doctor` report that is not all clear (any output format, `--json` included), and a blocked `upgrade check` or `upgrade --check` |
+| 2 | Validation error: well-formed flags, but the request they describe is invalid; also "changes pending" for `diff` and for `apply --dry-run --exit-code` and an invalid file for `apps validate-spec` |
 | 3 | Network error: the control plane could not be reached |
 | 4 | API error: the control plane replied with a non-2xx status (use `code` and `http_status` in the JSON error to tell auth, not found and conflict apart) |
 | 5 | Deploy failed: `apps wait` reached a failed deploy |

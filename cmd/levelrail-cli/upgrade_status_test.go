@@ -43,7 +43,7 @@ func TestUpgradeCheckGate(t *testing.T) {
 	var out, errb bytes.Buffer
 	code := run("levelrail-cli-test", []string{"upgrade", "check", "--json", "--api-url", srv.URL}, &out, &errb, envMap())
 	var rep upgradeReadiness
-	if code != exitValidation || json.Unmarshal(out.Bytes(), &rep) != nil || rep.Ready || len(rep.Blockers) != 1 || rep.Blockers[0].Code != "backup_recent" {
+	if code != exitCheckFailed || json.Unmarshal(out.Bytes(), &rep) != nil || rep.Ready || len(rep.Blockers) != 1 || rep.Blockers[0].Code != "backup_recent" {
 		t.Fatalf("blocked: code=%d out=%s", code, out.String())
 	}
 	stale = false
@@ -52,7 +52,7 @@ func TestUpgradeCheckGate(t *testing.T) {
 	if code != exitOK || !strings.Contains(out.String(), `"ready": true`) && !strings.Contains(out.String(), `"ready":true`) {
 		t.Fatalf("clear: code=%d out=%s", code, out.String())
 	}
-	if rep := buildUpgradeReadiness(updatePreflight{}, nil, &apiclient.NodeVersionSkew{Behind: 1, Nodes: []apiclient.NodeVersionSkewNode{{Name: "n1", NeedsUpdate: true}}}); rep.Ready || rep.Blockers[0].Code != "agent_version_skew" {
+	if rep := buildUpgradeReadiness(updatePreflight{}, nil, &apiclient.NodeVersionSkew{Behind: 1, Nodes: []apiclient.NodeVersionSkewNode{{Name: "n1", NeedsUpdate: true}}}); !rep.Ready || len(rep.Warnings) != 1 || rep.Warnings[0].Code != "agent_version_skew" {
 		t.Fatalf("skew: %+v", rep)
 	}
 }

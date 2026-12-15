@@ -113,7 +113,8 @@ func buildUpgradeReadiness(pre updatePreflight, plan *apiclient.SelfUpgradePlan,
 				names = append(names, n.Name)
 			}
 		}
-		r.Blockers = append(r.Blockers, upgradeFinding{
+		// Agents normally lag until the control plane is upgraded, so skew warns instead of blocking.
+		r.Warnings = append(r.Warnings, upgradeFinding{
 			Code:    "agent_version_skew",
 			Message: fmt.Sprintf("%d node agent(s) behind the control plane %s: %s", skew.Behind, skew.ControlPlaneVersion, strings.Join(names, ", ")),
 			Fix:     "levelrail-cli nodes version-skew",
@@ -123,7 +124,7 @@ func buildUpgradeReadiness(pre updatePreflight, plan *apiclient.SelfUpgradePlan,
 	return r
 }
 
-// runUpgradeCheck implements "upgrade check": exit 0 ready, 2 blocked, 3 or 4 on API errors.
+// runUpgradeCheck implements "upgrade check": exit 0 ready, 1 blocked (same as upgrade --check), 3 or 4 on API errors.
 func runUpgradeCheck(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "upgrade check", "print the report as JSON to stdout and nothing else", stderr)
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
@@ -156,7 +157,7 @@ func runUpgradeCheck(prog string, args []string, stdout, stderr io.Writer, looku
 		return exitCodeForError(err)
 	}
 	if !rep.Ready {
-		return exitValidation
+		return exitCheckFailed
 	}
 	return exitOK
 }
