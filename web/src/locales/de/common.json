@@ -36,5 +36,51 @@
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventar"
     }
+  },
+  "deployHistory": {
+    "rollBack": "Zurückrollen",
+    "selectToCompare": "Zum Vergleich auswählen",
+    "compareWith": "{{title}} mit dem Live-Release vergleichen",
+    "compareWithCurrent": "Mit aktuell vergleichen",
+    "expand": "Details zu {{title}} anzeigen",
+    "collapse": "Details zu {{title}} ausblenden",
+    "rollbackLastGood": "Auf letzten guten Stand zurückrollen ({{target}})",
+    "failureTabs": "Fehlerdetails",
+    "noFix": "Für diesen Fehler wurde keine Lösung aufgezeichnet.",
+    "tabs": {
+      "fix": "Lösung",
+      "excerpt": "Auszug",
+      "why": "Warum"
+    },
+    "trigger": {
+      "rollback": "Rollback",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Image",
+      "promote": "Promote",
+      "schedule": "Zeitplan",
+      "other": "Sonstige"
+    },
+    "strip": {
+      "label": "Deploy-Übersicht",
+      "successRate": "Erfolgsquote",
+      "lastGood": "Letzter guter",
+      "live": "live",
+      "none": "k. A.",
+      "filterLabel": "Deploys filtern",
+      "moreFilters": "Weitere Filter",
+      "suggest": "{{from}} mit {{to}} vergleichen",
+      "compare": "Releases vergleichen",
+      "compareTip": "Das fehlerhafte Release finden",
+      "pickOne": "Noch ein Deploy auswählen",
+      "kind": {
+        "all": "Alle",
+        "failed": "Fehlgeschlagen",
+        "succeeded": "Erfolgreich",
+        "rollbacks": "Rollbacks"
+      },
+      "analyze": "Releases analysieren",
+      "analyzeAgain": "Erneut analysieren"
+    }
   }
 }

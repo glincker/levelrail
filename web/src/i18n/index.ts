@@ -193,6 +193,8 @@ export const NAMESPACES = [
   'appExpiry',
   'appStartAfter',
   'appWorkloadIdentity',
+  'proxyAsCode',
+  'appTimeTravel',
   'appDevices',
   'ups',
   'templateFleet',

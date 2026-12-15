@@ -43,7 +43,51 @@
     "rerunOfLabel": "Abrir los registros de {{id}}, el despliegue que este repitió",
     "current": "Actual",
     "rollbackBadge": "Reversión",
-    "outcomeFailed": "Sin servicio"
+    "outcomeFailed": "Sin servicio",
+    "rollBack": "Revertir",
+    "selectToCompare": "Seleccionar para comparar",
+    "compareWith": "Comparar {{title}} con la versión en vivo",
+    "compareWithCurrent": "Comparar con la actual",
+    "expand": "Mostrar detalles de {{title}}",
+    "collapse": "Ocultar detalles de {{title}}",
+    "rollbackLastGood": "Revertir a la última buena ({{target}})",
+    "failureTabs": "Detalles del fallo",
+    "noFix": "No se registró ninguna solución para este fallo.",
+    "tabs": {
+      "fix": "Solución",
+      "excerpt": "Extracto",
+      "why": "Por qué"
+    },
+    "trigger": {
+      "rollback": "Reversión",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Imagen",
+      "promote": "Promoción",
+      "schedule": "Programado",
+      "other": "Otro"
+    },
+    "strip": {
+      "label": "Resumen de despliegues",
+      "successRate": "Tasa de éxito",
+      "lastGood": "Última buena",
+      "live": "en vivo",
+      "none": "n/d",
+      "filterLabel": "Filtrar despliegues",
+      "moreFilters": "Más filtros",
+      "suggest": "Comparar {{from}} con {{to}}",
+      "compare": "Comparar versiones",
+      "compareTip": "Encontrar la versión defectuosa",
+      "pickOne": "Selecciona un despliegue más",
+      "kind": {
+        "all": "Todos",
+        "failed": "Fallidos",
+        "succeeded": "Correctos",
+        "rollbacks": "Reversiones"
+      },
+      "analyze": "Analizar versiones",
+      "analyzeAgain": "Analizar de nuevo"
+    }
   },
   "actions": {
     "copy": "Copiar",

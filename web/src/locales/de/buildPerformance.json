@@ -3,6 +3,7 @@
     "title": "Build-Leistung",
     "loadError": "Build-Statistiken konnten nicht geladen werden.",
     "empty": "Noch keine Builds aufgezeichnet. Statistiken erscheinen nach dem nächsten Build.",
+    "emptyShort": "Noch keine Builds",
     "p50": "Median-Build",
     "p95": "Langsamste 5 % (p95)",
     "cacheHit": "Cache-Treffer",

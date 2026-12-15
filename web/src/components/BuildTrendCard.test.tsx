@@ -8,6 +8,7 @@ vi.mock('./AppBuildCacheRow', () => ({ AppBuildCacheRow: () => null }))
 
 vi.mock('../queries/buildPerformance', () => ({
   useBuildStats: () => state,
+  useBuildSpeed: () => ({ data: undefined, error: null }),
 }))
 
 function renderCard() {
@@ -23,12 +24,12 @@ describe('BuildTrendCard', () => {
     state = { isPending: true, error: null }
   })
 
-  it('shows a card placeholder while stats load', () => {
+  it('shows a placeholder while stats load', () => {
     renderCard()
     expect(screen.getByRole('status')).toBeInTheDocument()
   })
 
-  it('renders the trend card once stats arrive', () => {
+  it('shows one muted hint instead of a card when no builds exist', () => {
     state = {
       isPending: false,
       error: null,
@@ -54,6 +55,6 @@ describe('BuildTrendCard', () => {
     }
     renderCard()
     expect(screen.queryByRole('status')).toBeNull()
-    expect(screen.getByText(/No builds recorded yet/)).toBeInTheDocument()
+    expect(screen.getByText(/No builds yet/)).toBeInTheDocument()
   })
 })

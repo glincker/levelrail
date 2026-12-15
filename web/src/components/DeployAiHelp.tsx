@@ -15,10 +15,12 @@ export function DeployAiHelp({
   appName,
   deployId,
   failure,
+  className = 'mt-2 flex flex-wrap items-center gap-2',
 }: {
   appName: string
   deployId: string
   failure?: DeployFailure
+  className?: string
 }) {
   const { t } = useTranslation('gitBuild')
   const queryClient = useQueryClient()
@@ -45,7 +47,7 @@ export function DeployAiHelp({
   }
 
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2">
+    <div className={className}>
       <Button
         type="button"
         variant="outline"

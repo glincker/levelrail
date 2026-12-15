@@ -69,7 +69,51 @@
     "rerunOfLabel": "このデプロイが再実行した{{id}}のログを開く",
     "current": "現在",
     "rollbackBadge": "ロールバック",
-    "outcomeFailed": "配信されていません"
+    "outcomeFailed": "配信されていません",
+    "rollBack": "ロールバック",
+    "selectToCompare": "比較用に選択",
+    "compareWith": "{{title}} を稼働中のリリースと比較",
+    "compareWithCurrent": "現在と比較",
+    "expand": "{{title}} の詳細を表示",
+    "collapse": "{{title}} の詳細を隠す",
+    "rollbackLastGood": "直近の正常版にロールバック ({{target}})",
+    "failureTabs": "失敗の詳細",
+    "noFix": "この失敗には修正案が記録されていません。",
+    "tabs": {
+      "fix": "修正",
+      "excerpt": "抜粋",
+      "why": "原因"
+    },
+    "trigger": {
+      "rollback": "ロールバック",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "イメージ",
+      "promote": "昇格",
+      "schedule": "スケジュール",
+      "other": "その他"
+    },
+    "strip": {
+      "label": "デプロイの概要",
+      "successRate": "成功率",
+      "lastGood": "直近の正常版",
+      "live": "稼働中",
+      "none": "なし",
+      "filterLabel": "デプロイを絞り込み",
+      "moreFilters": "その他のフィルター",
+      "suggest": "{{from}} と {{to}} を比較",
+      "compare": "リリースを比較",
+      "compareTip": "問題のあるリリースを探す",
+      "pickOne": "もう1つ選択してください",
+      "kind": {
+        "all": "すべて",
+        "failed": "失敗",
+        "succeeded": "成功",
+        "rollbacks": "ロールバック"
+      },
+      "analyze": "リリースを分析",
+      "analyzeAgain": "再分析"
+    }
   },
   "actions": {
     "copy": "コピー",

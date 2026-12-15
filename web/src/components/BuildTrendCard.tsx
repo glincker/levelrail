@@ -1,8 +1,7 @@
-import { EmptyState } from '@/components/ui/empty-state'
-import { useTranslation } from 'react-i18next'
-import { ClockGlassIcon, InboxGlassIcon } from '@thesvg/ui-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { CardSkeleton } from '@/components/ui/card-skeleton'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
+import { ClockGlassIcon } from '@thesvg/ui-react'
+import { InlineDisclosure } from '@/components/ui/inline-disclosure'
+import { Skeleton } from '@/components/ui/skeleton'
 import { BuildSpeedAdvice } from './BuildSpeedAdvice'
 import { AppBuildCacheRow } from './AppBuildCacheRow'
 import { formatBuildSeconds } from '../lib/buildDuration'
@@ -10,7 +9,7 @@ import { useBuildStats, type BuildRun } from '../queries/buildPerformance'
 
 const BAR_W = 6
 const BAR_GAP = 2
-const CHART_H = 40
+const CHART_H = 20
 
 function DurationBars({ runs, label }: { runs: BuildRun[]; label: string }) {
   const ordered = [...runs].reverse()
@@ -21,7 +20,7 @@ function DurationBars({ runs, label }: { runs: BuildRun[]; label: string }) {
       role="img"
       aria-label={label}
       viewBox={`0 0 ${width} ${CHART_H}`}
-      className="h-10 w-full max-w-md"
+      className="h-5 w-20 shrink-0"
       preserveAspectRatio="none"
     >
       {ordered.map((r, i) => {
@@ -46,86 +45,103 @@ function DurationBars({ runs, label }: { runs: BuildRun[]; label: string }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div>
+    <div className="flex items-baseline gap-1">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+      <dd className="text-xs font-semibold tabular-nums">{value}</dd>
     </div>
   )
 }
 
+// A slim inline summary for the deploy history strip: sparkline and numbers
+// when builds exist, one muted line when not. Tips and cache sit in a disclosure.
 export function BuildTrendCard({ appName }: { appName: string }) {
-  const { t } = useTranslation('buildPerformance')
+  const t = useUntypedNamespaceT('buildPerformance')
   const { data, isPending, error } = useBuildStats(appName)
-  if (isPending) return <CardSkeleton titleWidth="w-32" rows={2} />
+  if (isPending) {
+    return (
+      <Skeleton
+        role="status"
+        aria-label={t('trend.title')}
+        className="h-5 w-48"
+      />
+    )
+  }
+  const timed = data ? data.trend.succeeded > data.trend.skewed : false
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ClockGlassIcon aria-hidden="true" className="size-5" />
-          {t('trend.title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {error ? (
-          <p role="alert" className="text-sm text-muted-foreground">
-            {t('trend.loadError')}
-          </p>
-        ) : null}
-        {data && data.trend.builds === 0 ? (
-          <EmptyState
-            compact
-            icon={<InboxGlassIcon className="size-5" />}
-            title={t('trend.empty')}
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {error ? (
+        <p role="alert" className="text-xs text-muted-foreground">
+          {t('trend.loadError')}
+        </p>
+      ) : null}
+      {data && data.trend.builds === 0 ? (
+        <p
+          className="min-w-0 truncate text-xs text-muted-foreground"
+          title={t('trend.empty')}
+        >
+          {t('trend.emptyShort')}
+        </p>
+      ) : null}
+      {data && data.trend.builds > 0 ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <ClockGlassIcon
+            aria-hidden="true"
+            className="size-5 text-muted-foreground"
           />
-        ) : null}
-        {data && data.trend.builds > 0 ? (
-          <>
-            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Stat
-                label={t('trend.p50')}
-                value={
-                  data.trend.succeeded > data.trend.skewed
-                    ? formatBuildSeconds(data.trend.p50_seconds)
-                    : t('trend.none')
-                }
-              />
-              <Stat
-                label={t('trend.p95')}
-                value={
-                  data.trend.succeeded > data.trend.skewed
-                    ? formatBuildSeconds(data.trend.p95_seconds)
-                    : t('trend.none')
-                }
-              />
-              <Stat
-                label={t('trend.cacheHit')}
-                value={
-                  data.trend.cache_known
-                    ? `${Math.round(data.trend.cache_hit_ratio * 100)}%`
-                    : t('trend.none')
-                }
-              />
-              <Stat
-                label={t('trend.failures')}
-                value={String(data.trend.failed + data.trend.timed_out)}
-              />
-            </dl>
-            <DurationBars
-              runs={data.runs}
-              label={t('trend.chartLabel', { count: data.runs.length })}
+          <DurationBars
+            runs={data.runs}
+            label={t('trend.chartLabel', { count: data.runs.length })}
+          />
+          <dl className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            <Stat
+              label={t('trend.p50')}
+              value={
+                timed
+                  ? formatBuildSeconds(data.trend.p50_seconds)
+                  : t('trend.none')
+              }
             />
+            <Stat
+              label={t('trend.p95')}
+              value={
+                timed
+                  ? formatBuildSeconds(data.trend.p95_seconds)
+                  : t('trend.none')
+              }
+            />
+            <Stat
+              label={t('trend.cacheHit')}
+              value={
+                data.trend.cache_known
+                  ? `${Math.round(data.trend.cache_hit_ratio * 100)}%`
+                  : t('trend.none')
+              }
+            />
+            <Stat
+              label={t('trend.failures')}
+              value={String(data.trend.failed + data.trend.timed_out)}
+            />
+          </dl>
+        </div>
+      ) : null}
+      <InlineDisclosure
+        summary={t('speed.title')}
+        className="text-xs [&:has([aria-expanded=true])]:basis-full"
+      >
+        <div className="space-y-3">
+          {data && data.trend.builds > 0 ? (
             <p className="text-xs text-muted-foreground">
               {t('trend.footnote', { count: data.trend.builds })}
               {data.trend.skewed > 0
                 ? ` ${t('trend.skewed', { count: data.trend.skewed })}`
                 : ''}
             </p>
-            <BuildSpeedAdvice appName={appName} />
-          </>
-        ) : null}
-        <AppBuildCacheRow appName={appName} />
-      </CardContent>
-    </Card>
+          ) : null}
+          <BuildSpeedAdvice appName={appName} />
+          <AppBuildCacheRow appName={appName} />
+        </div>
+      </InlineDisclosure>
+    </div>
   )
 }

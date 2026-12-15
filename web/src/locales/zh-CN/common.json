@@ -69,7 +69,51 @@
     "rerunOfLabel": "打开 {{id}} 的日志，即本次重新运行的部署",
     "current": "当前",
     "rollbackBadge": "回滚",
-    "outcomeFailed": "未提供服务"
+    "outcomeFailed": "未提供服务",
+    "rollBack": "回滚",
+    "selectToCompare": "选择以比较",
+    "compareWith": "将 {{title}} 与线上版本比较",
+    "compareWithCurrent": "与当前版本比较",
+    "expand": "显示 {{title}} 的详情",
+    "collapse": "隐藏 {{title}} 的详情",
+    "rollbackLastGood": "回滚到最近的正常版本 ({{target}})",
+    "failureTabs": "失败详情",
+    "noFix": "此失败没有记录修复建议。",
+    "tabs": {
+      "fix": "修复",
+      "excerpt": "摘录",
+      "why": "原因"
+    },
+    "trigger": {
+      "rollback": "回滚",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "镜像",
+      "promote": "提升",
+      "schedule": "定时",
+      "other": "其他"
+    },
+    "strip": {
+      "label": "部署概览",
+      "successRate": "成功率",
+      "lastGood": "最近正常",
+      "live": "线上",
+      "none": "无",
+      "filterLabel": "筛选部署",
+      "moreFilters": "更多筛选",
+      "suggest": "比较 {{from}} 与 {{to}}",
+      "compare": "比较版本",
+      "compareTip": "找出有问题的版本",
+      "pickOne": "再选择一个部署",
+      "kind": {
+        "all": "全部",
+        "failed": "失败",
+        "succeeded": "成功",
+        "rollbacks": "回滚"
+      },
+      "analyze": "分析版本",
+      "analyzeAgain": "重新分析"
+    }
   },
   "actions": {
     "copy": "复制",

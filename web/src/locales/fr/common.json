@@ -36,5 +36,51 @@
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventaire"
     }
+  },
+  "deployHistory": {
+    "rollBack": "Revenir",
+    "selectToCompare": "Sélectionner pour comparer",
+    "compareWith": "Comparer {{title}} à la version en ligne",
+    "compareWithCurrent": "Comparer à l’actuelle",
+    "expand": "Afficher les détails de {{title}}",
+    "collapse": "Masquer les détails de {{title}}",
+    "rollbackLastGood": "Revenir à la dernière bonne ({{target}})",
+    "failureTabs": "Détails de l’échec",
+    "noFix": "Aucune correction n’a été enregistrée pour cet échec.",
+    "tabs": {
+      "fix": "Correction",
+      "excerpt": "Extrait",
+      "why": "Pourquoi"
+    },
+    "trigger": {
+      "rollback": "Retour arrière",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Image",
+      "promote": "Promotion",
+      "schedule": "Planifié",
+      "other": "Autre"
+    },
+    "strip": {
+      "label": "Résumé des déploiements",
+      "successRate": "Taux de réussite",
+      "lastGood": "Dernière bonne",
+      "live": "en ligne",
+      "none": "n/d",
+      "filterLabel": "Filtrer les déploiements",
+      "moreFilters": "Plus de filtres",
+      "suggest": "Comparer {{from}} à {{to}}",
+      "compare": "Comparer les versions",
+      "compareTip": "Trouver la mauvaise version",
+      "pickOne": "Sélectionnez un déploiement de plus",
+      "kind": {
+        "all": "Tous",
+        "failed": "Échoués",
+        "succeeded": "Réussis",
+        "rollbacks": "Retours arrière"
+      },
+      "analyze": "Analyser les versions",
+      "analyzeAgain": "Analyser à nouveau"
+    }
   }
 }

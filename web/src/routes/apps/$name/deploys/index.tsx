@@ -1,4 +1,3 @@
-import { BadReleaseCard } from '../../../../components/apps/BadReleaseCard'
 import { BuildQueueBanner } from '../../../../components/buildQueue/BuildQueueBanner'
 import { useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
@@ -10,10 +9,10 @@ import { useApp } from '../../../../queries/apps'
 import { useAppTimeline } from '../../../../queries/appTimeline'
 import { useConfigRevisions } from '../../../../queries/appConfigRevisions'
 import { AppHistoryTimeline } from '../../../../components/deployTimeline/AppHistoryTimeline'
+import { AppTimeTravel } from '../../../../components/deployTimeline/AppTimeTravel'
 import { DeployAttemptsList } from '../../../../components/DeployAttemptsList'
 import { ScheduledDeploysList } from '../../../../components/deploy/ScheduledDeploysList'
 import { BuildLimitsCard } from '../../../../components/BuildLimitsCard'
-import { BuildTrendCard } from '../../../../components/BuildTrendCard'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
@@ -64,6 +63,11 @@ function DeploysSection() {
         managedByStack={app.managed_by_stack}
         revisions={revisions ?? []}
       />
+      <AppTimeTravel
+        appName={name}
+        attempts={attempts}
+        revisions={revisions ?? []}
+      />
       <DeployAttemptsList
         appName={name}
         attempts={attempts}
@@ -72,9 +76,7 @@ function DeploysSection() {
           setTab('existing-image')
         }}
       />
-      <BadReleaseCard key={name} name={name} />
       <ScheduledDeploysList appName={name} />
-      <BuildTrendCard appName={name} />
       <BuildLimitsCard appName={name} />
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3">

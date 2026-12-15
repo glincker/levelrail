@@ -69,7 +69,51 @@
     "rerunOfLabel": "Открыть логи {{id}}, деплоя, который этот повторяет",
     "current": "Текущий",
     "rollbackBadge": "Откат",
-    "outcomeFailed": "Не обслуживает"
+    "outcomeFailed": "Не обслуживает",
+    "rollBack": "Откатить",
+    "selectToCompare": "Выбрать для сравнения",
+    "compareWith": "Сравнить {{title}} с текущим релизом",
+    "compareWithCurrent": "Сравнить с текущим",
+    "expand": "Показать детали {{title}}",
+    "collapse": "Скрыть детали {{title}}",
+    "rollbackLastGood": "Откатить к последнему рабочему ({{target}})",
+    "failureTabs": "Детали сбоя",
+    "noFix": "Для этого сбоя решение не записано.",
+    "tabs": {
+      "fix": "Решение",
+      "excerpt": "Фрагмент",
+      "why": "Почему"
+    },
+    "trigger": {
+      "rollback": "Откат",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Образ",
+      "promote": "Продвижение",
+      "schedule": "По расписанию",
+      "other": "Другое"
+    },
+    "strip": {
+      "label": "Сводка деплоев",
+      "successRate": "Доля успешных",
+      "lastGood": "Последний рабочий",
+      "live": "активен",
+      "none": "н/д",
+      "filterLabel": "Фильтр деплоев",
+      "moreFilters": "Другие фильтры",
+      "suggest": "Сравнить {{from}} с {{to}}",
+      "compare": "Сравнить релизы",
+      "compareTip": "Найти плохой релиз",
+      "pickOne": "Выберите ещё один деплой",
+      "kind": {
+        "all": "Все",
+        "failed": "Неудачные",
+        "succeeded": "Успешные",
+        "rollbacks": "Откаты"
+      },
+      "analyze": "Анализ релизов",
+      "analyzeAgain": "Повторить анализ"
+    }
   },
   "actions": {
     "copy": "Копировать",

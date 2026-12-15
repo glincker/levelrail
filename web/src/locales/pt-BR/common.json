@@ -69,7 +69,51 @@
     "rerunOfLabel": "Abrir os logs de {{id}}, o deploy que este executou novamente",
     "current": "Atual",
     "rollbackBadge": "Rollback",
-    "outcomeFailed": "Não está atendendo"
+    "outcomeFailed": "Não está atendendo",
+    "rollBack": "Reverter",
+    "selectToCompare": "Selecionar para comparar",
+    "compareWith": "Comparar {{title}} com a versão ativa",
+    "compareWithCurrent": "Comparar com a atual",
+    "expand": "Mostrar detalhes de {{title}}",
+    "collapse": "Ocultar detalhes de {{title}}",
+    "rollbackLastGood": "Reverter para a última boa ({{target}})",
+    "failureTabs": "Detalhes da falha",
+    "noFix": "Nenhuma correção foi registrada para esta falha.",
+    "tabs": {
+      "fix": "Correção",
+      "excerpt": "Trecho",
+      "why": "Por quê"
+    },
+    "trigger": {
+      "rollback": "Reversão",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Imagem",
+      "promote": "Promoção",
+      "schedule": "Agendado",
+      "other": "Outro"
+    },
+    "strip": {
+      "label": "Resumo de deploys",
+      "successRate": "Taxa de sucesso",
+      "lastGood": "Última boa",
+      "live": "ativa",
+      "none": "n/d",
+      "filterLabel": "Filtrar deploys",
+      "moreFilters": "Mais filtros",
+      "suggest": "Comparar {{from}} com {{to}}",
+      "compare": "Comparar versões",
+      "compareTip": "Encontrar a versão com problema",
+      "pickOne": "Selecione mais um deploy",
+      "kind": {
+        "all": "Todos",
+        "failed": "Com falha",
+        "succeeded": "Com sucesso",
+        "rollbacks": "Reversões"
+      },
+      "analyze": "Analisar versões",
+      "analyzeAgain": "Analisar novamente"
+    }
   },
   "actions": {
     "copy": "Copiar",

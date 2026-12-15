@@ -3,6 +3,7 @@
     "title": "Desempenho de build",
     "loadError": "Não foi possível carregar as estatísticas de build.",
     "empty": "Ainda não há builds registrados. As estatísticas aparecem após o próximo build.",
+    "emptyShort": "Nenhum build ainda",
     "p50": "Build mediano",
     "p95": "5% mais lentos (p95)",
     "cacheHit": "Acertos de cache",
