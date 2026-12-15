@@ -2,12 +2,32 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { UserEvent } from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
+import i18next from 'i18next'
+import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PromoteAppDialog } from './PromoteAppDialog'
 import type { AppListEntry } from '../types/appDetail'
 import type { EnvironmentResource } from '../types/environment'
 import type { PromotePreviewResource } from '../types/promote'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import envDialogsEn from '../locales/en/envDialogs.json'
+
+void i18next.use(initReactI18next).init({
+  lng: 'en',
+  fallbackLng: 'en',
+  ns: ['envDialogs'],
+  defaultNS: 'envDialogs',
+  resources: { en: { envDialogs: envDialogsEn } },
+  interpolation: { escapeValue: false },
+})
+
+// The JSON body of the first POST the mocked fetch received.
+function postedBody(fetchMock: ReturnType<typeof vi.fn>): unknown {
+  const calls = fetchMock.mock.calls as [unknown, RequestInit | undefined][]
+  const post = calls.find(([, init]) => init?.method === 'POST')
+  if (!post || typeof post[1]?.body !== 'string') return undefined
+  return JSON.parse(post[1].body) as unknown
+}
 
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
@@ -97,6 +117,14 @@ async function pickOption(
       await new Promise((resolve) => setTimeout(resolve, 20))
     }
   }
+}
+
+async function chooseEnvironment(user: UserEvent, name: string) {
+  await user.click(await screen.findByRole('radio', { name: new RegExp(name) }))
+}
+
+function openAdvanced() {
+  fireEvent.click(screen.getByRole('button', { name: 'Advanced' }))
 }
 
 const stagingEnv: EnvironmentResource = {
@@ -200,6 +228,49 @@ describe('PromoteAppDialog', () => {
     vi.restoreAllMocks()
   })
 
+  it('preselects the next environment and promotes it with one click', async () => {
+    const fetchMock = mockFetchRoutes({
+      'GET /api/v1/projects/proj1/environments': jsonRoute(environments),
+      'GET /api/v1/apps': jsonRoute([
+        fakeApp({
+          name: 'web',
+          project_id: 'proj1',
+          environment_id: 'env-staging',
+        }),
+        fakeApp({
+          name: 'web-prod',
+          project_id: 'proj1',
+          environment_id: 'env-prod',
+        }),
+      ]),
+      'GET /api/v1/apps/web/promote/preview': jsonRoute(
+        fakePreview('web-prod'),
+      ),
+      'POST /api/v1/apps/web/promote': jsonRoute({
+        name: 'web-prod',
+        image: 'ghcr.io/acme/app:v2',
+      }),
+    })
+    renderDialog()
+    fireEvent.click(screen.getByText('Promote to...'))
+
+    expect(await screen.findByRole('radio', { name: /prod/ })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    const submit = screen.getByRole('button', { name: 'Promote' })
+    await waitFor(() => {
+      expect(submit).toBeEnabled()
+    })
+    fireEvent.click(submit)
+
+    await waitFor(() => {
+      expect(postedBody(fetchMock)).toMatchObject({
+        to: 'env-prod',
+      })
+    })
+  })
+
   it('offers only apps tagged with the picked environment in this project, excludes the app being promoted, plus auto-detect', async () => {
     mockFetchRoutes({
       'GET /api/v1/projects/proj1/environments': jsonRoute(environments),
@@ -211,10 +282,11 @@ describe('PromoteAppDialog', () => {
     const user = userEvent.setup()
     renderDialog()
     fireEvent.click(screen.getByText('Promote to...'))
-    await screen.findByLabelText('Environment')
+    await screen.findByRole('radiogroup', { name: 'Environment' })
 
-    await pickOption(user, 'promote-target-environment', 'staging')
+    await chooseEnvironment(user, 'staging')
 
+    openAdvanced()
     fireEvent.click(triggerById('promote-target-app'))
     const options = selectOptionTexts()
     expect(options).toContain('web-staging')
@@ -235,9 +307,9 @@ describe('PromoteAppDialog', () => {
     const user = userEvent.setup()
     renderDialog()
     fireEvent.click(screen.getByText('Promote to...'))
-    await screen.findByLabelText('Environment')
+    await screen.findByRole('radiogroup', { name: 'Environment' })
 
-    await pickOption(user, 'promote-target-environment', 'staging')
+    await chooseEnvironment(user, 'staging')
 
     await waitFor(() => {
       const url = findPreviewCallUrl(fetchMock)
@@ -257,9 +329,10 @@ describe('PromoteAppDialog', () => {
     const user = userEvent.setup()
     renderDialog()
     fireEvent.click(screen.getByText('Promote to...'))
-    await screen.findByLabelText('Environment')
+    await screen.findByRole('radiogroup', { name: 'Environment' })
 
-    await pickOption(user, 'promote-target-environment', 'staging')
+    await chooseEnvironment(user, 'staging')
+    openAdvanced()
     await pickOption(user, 'promote-target-app', 'web-staging')
 
     await waitFor(() => {
@@ -287,9 +360,10 @@ describe('PromoteAppDialog', () => {
     const user = userEvent.setup()
     renderDialog()
     fireEvent.click(screen.getByText('Promote to...'))
-    await screen.findByLabelText('Environment')
+    await screen.findByRole('radiogroup', { name: 'Environment' })
 
-    await pickOption(user, 'promote-target-environment', 'staging')
+    await chooseEnvironment(user, 'staging')
+    openAdvanced()
 
     expect(
       await screen.findByText(/No other apps in this project are tagged/),

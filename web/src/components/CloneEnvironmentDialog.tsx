@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { useNavigate } from '@tanstack/react-router'
 import { CopyGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
@@ -11,7 +12,6 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -22,6 +22,9 @@ import {
   useEnvironmentClonePreview,
 } from '../queries/environmentClone'
 import type { EnvironmentCloneAppInput } from '../types/environmentClone'
+import { useEnvironmentListOptional } from '../queries/environments'
+import { PresetCards } from './schedule/PresetCards'
+import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { ApiError } from '../lib/apiError'
 import {
   EMPTY_DOMAIN_REWRITE,
@@ -37,6 +40,19 @@ import { CloneDomainRewriteFields } from './CloneDomainRewriteFields'
 interface AppOverride {
   newName: string
   domainsText: string
+}
+
+const COPY_CONFIG = 'config'
+const COPY_SECRETS = 'secrets'
+
+// First free "<name>-staging" (or "-copy" when the source already says staging), then a numbered one.
+function suggestEnvironmentName(source: string, taken: string[]): string {
+  const base = `${source}-${source.includes('staging') ? 'copy' : 'staging'}`
+  let candidate = base
+  for (let n = 2; taken.includes(candidate); n++) {
+    candidate = `${base}-${n}`
+  }
+  return candidate
 }
 
 function parseDomains(text: string): string[] {
@@ -67,21 +83,32 @@ export function CloneEnvironmentDialog({
   projectId: string
 }) {
   const [open, setOpen] = useState(false)
-  const [newName, setNewName] = useState('')
-  const [copySecretValues, setCopySecretValues] = useState(false)
+  const tx = useUntypedNamespaceT('envDialogs')
+  const [typedName, setTypedName] = useState<string | null>(null)
+  const [copyMode, setCopyMode] = useState(COPY_CONFIG)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
   const [overrides, setOverrides] = useState<Record<string, AppOverride>>({})
   const [domainRewrite, setDomainRewrite] =
     useState<CloneDomainRewrite>(EMPTY_DOMAIN_REWRITE)
   const navigate = useNavigate()
 
+  const existing = useEnvironmentListOptional(projectId).data ?? []
+  const newName =
+    typedName ??
+    suggestEnvironmentName(
+      environmentName,
+      existing.map((e) => e.name),
+    )
+  const copySecretValues = copyMode === COPY_SECRETS
   const preview = useEnvironmentClonePreview(environmentId, newName)
   const clone = useCloneEnvironment(projectId)
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
-      setNewName('')
-      setCopySecretValues(false)
+      setTypedName(null)
+      setCopyMode(COPY_CONFIG)
+      setAdvancedOpen(false)
       setOverrides({})
       setDomainRewrite(EMPTY_DOMAIN_REWRITE)
       clone.reset()
@@ -122,8 +149,10 @@ export function CloneEnvironmentDialog({
         onSuccess: (result) => {
           setOpen(false)
           toast.add({
-            title: `Environment "${result.environment.name}" created.`,
-            description: `${result.apps.length} app${result.apps.length === 1 ? '' : 's'} cloned and deploying.`,
+            title: tx('clone.toastTitle', { name: result.environment.name }),
+            description: tx('clone.toastDescription', {
+              count: result.apps.length,
+            }),
             type: 'success',
           })
           void navigate({
@@ -146,149 +175,179 @@ export function CloneEnvironmentDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button size="sm" variant="outline" />}>
         <CopyGlassIcon className="size-5" aria-hidden="true" />
-        Clone environment...
+        {tx('clone.trigger')}
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Clone &ldquo;{environmentName}&rdquo;</DialogTitle>
-          <DialogDescription>
-            Creates a new environment plus a real, deployed copy of every app
-            tagged with this one (env vars, resources, health checks, volumes,
-            and more). Domains and secret values are never carried over
-            silently, see below.
-          </DialogDescription>
+          <DialogTitle>
+            {tx('clone.title', { name: environmentName })}
+          </DialogTitle>
+          <DialogDescription>{tx('clone.description')}</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          <Field>
-            <FieldLabel htmlFor="clone-new-environment-name">
-              New environment name
-            </FieldLabel>
-            <Input
-              id="clone-new-environment-name"
-              placeholder="e.g. staging-eu"
-              value={newName}
-              onChange={(e) => {
-                setNewName(e.target.value)
-              }}
-              autoFocus
-            />
-          </Field>
+        <RecommendFirstShell
+          bare
+          label={tx('clone.formLabel')}
+          advancedOpen={advancedOpen}
+          onAdvancedChange={setAdvancedOpen}
+          advancedLabel={tx('clone.advanced')}
+          onSubmit={() => undefined}
+          recommended={
+            <div className="space-y-3">
+              <Field>
+                <FieldLabel htmlFor="clone-new-environment-name">
+                  {tx('clone.nameLabel')}
+                </FieldLabel>
+                <Input
+                  id="clone-new-environment-name"
+                  placeholder={tx('clone.namePlaceholder')}
+                  value={newName}
+                  onChange={(e) => {
+                    setTypedName(e.target.value)
+                  }}
+                  autoFocus
+                />
+              </Field>
 
-          {newName.trim() && preview.isPending ? (
-            <p className="text-sm text-muted-foreground">Loading preview...</p>
-          ) : null}
-
-          {newName.trim() && previewErrorMessage ? (
-            <p className="flex items-start gap-1.5 text-sm text-destructive">
-              <TriangleAlertGlassIcon
-                className="mt-0.5 size-6 shrink-0 text-tone-warning"
-                aria-hidden="true"
+              <PresetCards
+                ariaLabel={tx('clone.cardsLabel')}
+                className="grid-cols-2 sm:grid-cols-2 lg:grid-cols-2"
+                value={copyMode}
+                onChange={setCopyMode}
+                cards={[
+                  {
+                    id: COPY_CONFIG,
+                    label: tx('clone.cardConfig'),
+                    caption: tx('clone.cardConfigCaption'),
+                  },
+                  {
+                    id: COPY_SECRETS,
+                    label: tx('clone.cardSecrets'),
+                    caption: hasSecrets
+                      ? tx('clone.cardSecretsCaption')
+                      : tx('clone.cardSecretsNone'),
+                  },
+                ]}
               />
-              {previewErrorMessage}
-            </p>
-          ) : null}
 
-          {preview.data && apps.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No apps are tagged with this environment; there is nothing to
-              clone.
-            </p>
-          ) : null}
+              {newName.trim() && preview.isPending ? (
+                <p className="text-sm text-muted-foreground">
+                  {tx('clone.loading')}
+                </p>
+              ) : null}
 
-          {preview.data && apps.length > 0 ? (
-            <div className="max-h-64 space-y-3 overflow-y-auto rounded-md border border-border p-3">
-              {apps.map((a) => {
-                const o = overrideFor(a.source_app)
-                return (
-                  <div
-                    key={a.source_app}
-                    className="space-y-2 border-b border-border pb-2 last:border-0 last:pb-0"
-                  >
-                    <div className="flex flex-wrap items-center gap-1.5 text-sm">
-                      <span className="font-medium text-foreground">
-                        {a.source_app}
-                      </span>
-                      <span
-                        className="text-muted-foreground"
-                        aria-hidden="true"
-                      >
-                        &rarr;
-                      </span>
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {o.newName.trim() || a.suggested_new_name}
-                      </span>
-                      {a.current_domains.length > 0 ? (
-                        <Badge variant="outline" className="text-xs">
-                          {a.current_domains.length} domain
-                          {a.current_domains.length === 1 ? '' : 's'} not copied
-                        </Badge>
-                      ) : null}
-                      {a.secret_env_keys.length > 0 ? (
-                        <Badge variant="outline" className="text-xs">
-                          {a.secret_env_keys.length} secret env var
-                          {a.secret_env_keys.length === 1 ? '' : 's'}
-                        </Badge>
-                      ) : null}
-                      {a.scheduled_task_count > 0 ? (
-                        <Badge variant="outline" className="text-xs">
-                          {a.scheduled_task_count} scheduled task
-                          {a.scheduled_task_count === 1 ? '' : 's'}
-                        </Badge>
-                      ) : null}
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Input
-                        aria-label={`New name for ${a.source_app}`}
-                        placeholder={a.suggested_new_name}
-                        value={o.newName}
-                        onChange={(e) => {
-                          setOverride(a.source_app, { newName: e.target.value })
-                        }}
-                      />
-                      <Input
-                        aria-label={`Domains for ${a.source_app}`}
-                        placeholder="new domains, comma-separated"
-                        value={o.domainsText}
-                        onChange={(e) => {
-                          setOverride(a.source_app, {
-                            domainsText: e.target.value,
-                          })
-                        }}
-                      />
-                    </div>
-                  </div>
-                )
-              })}
+              {newName.trim() && previewErrorMessage ? (
+                <p className="flex items-start gap-1.5 text-sm text-destructive">
+                  <TriangleAlertGlassIcon
+                    className="mt-0.5 size-6 shrink-0 text-tone-warning"
+                    aria-hidden="true"
+                  />
+                  {previewErrorMessage}
+                </p>
+              ) : null}
+
+              {preview.data && apps.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {tx('clone.noApps')}
+                </p>
+              ) : null}
+
+              {preview.data && apps.length > 0 ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {tx('clone.summary', { count: apps.length })}
+                </p>
+              ) : null}
             </div>
-          ) : null}
+          }
+          advanced={
+            <div className="space-y-3">
+              {preview.data && apps.length > 0 ? (
+                <div className="max-h-64 space-y-3 overflow-y-auto rounded-md border border-border p-3">
+                  {apps.map((a) => {
+                    const o = overrideFor(a.source_app)
+                    return (
+                      <div
+                        key={a.source_app}
+                        className="space-y-2 border-b border-border pb-2 last:border-0 last:pb-0"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5 text-sm">
+                          <span className="font-medium text-foreground">
+                            {a.source_app}
+                          </span>
+                          <span
+                            className="text-muted-foreground"
+                            aria-hidden="true"
+                          >
+                            &rarr;
+                          </span>
+                          <span className="font-mono text-xs text-muted-foreground">
+                            {o.newName.trim() || a.suggested_new_name}
+                          </span>
+                          {a.current_domains.length > 0 ? (
+                            <Badge variant="outline" className="text-xs">
+                              {tx('clone.domainsNotCopied', {
+                                count: a.current_domains.length,
+                              })}
+                            </Badge>
+                          ) : null}
+                          {a.secret_env_keys.length > 0 ? (
+                            <Badge variant="outline" className="text-xs">
+                              {tx('clone.secretVars', {
+                                count: a.secret_env_keys.length,
+                              })}
+                            </Badge>
+                          ) : null}
+                          {a.scheduled_task_count > 0 ? (
+                            <Badge variant="outline" className="text-xs">
+                              {tx('clone.scheduledTasks', {
+                                count: a.scheduled_task_count,
+                              })}
+                            </Badge>
+                          ) : null}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <Input
+                            aria-label={tx('clone.appNewName', {
+                              app: a.source_app,
+                            })}
+                            placeholder={a.suggested_new_name}
+                            value={o.newName}
+                            onChange={(e) => {
+                              setOverride(a.source_app, {
+                                newName: e.target.value,
+                              })
+                            }}
+                          />
+                          <Input
+                            aria-label={tx('clone.appDomains', {
+                              app: a.source_app,
+                            })}
+                            placeholder={tx('clone.domainsPlaceholder')}
+                            value={o.domainsText}
+                            onChange={(e) => {
+                              setOverride(a.source_app, {
+                                domainsText: e.target.value,
+                              })
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : null}
 
-          {preview.data ? (
-            <label className="flex items-start gap-2 text-sm">
-              <Checkbox
-                checked={copySecretValues}
-                onCheckedChange={(checked) => {
-                  setCopySecretValues(checked === true)
-                }}
-              />
-              <span>
-                Also copy real secret values onto the clone
-                {hasSecrets ? '' : ' (no secrets declared here yet)'}. Leave
-                unchecked to declare every secret with no value set, the same as
-                a brand-new required secret.
-              </span>
-            </label>
-          ) : null}
+              {preview.data ? (
+                <CloneDomainRewriteFields
+                  value={domainRewrite}
+                  onChange={setDomainRewrite}
+                />
+              ) : null}
 
-          {preview.data ? (
-            <CloneDomainRewriteFields
-              value={domainRewrite}
-              onChange={setDomainRewrite}
-            />
-          ) : null}
-
-          {preview.data ? <FieldHint>{preview.data.note}</FieldHint> : null}
-        </div>
+              {preview.data ? <FieldHint>{preview.data.note}</FieldHint> : null}
+            </div>
+          }
+        />
 
         {clone.isError ? (
           <Alert variant="destructive">
@@ -308,7 +367,7 @@ export function CloneEnvironmentDialog({
               handleOpenChange(false)
             }}
           >
-            Cancel
+            {tx('clone.cancel')}
           </Button>
           <Button
             type="button"
@@ -320,7 +379,7 @@ export function CloneEnvironmentDialog({
             }
             onClick={handleClone}
           >
-            {clone.isPending ? 'Cloning...' : 'Clone environment'}
+            {clone.isPending ? tx('clone.cloning') : tx('clone.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>

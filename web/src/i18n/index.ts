@@ -133,6 +133,7 @@ export const NAMESPACES = [
   'imagePrepull',
   'mirrorHealth',
   'forms',
+  'envDialogs',
   'gitBuild',
   'appServices',
   'runtimeOptions',

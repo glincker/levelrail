@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import type { DialogControl } from './dialogControl'
 import { RocketGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
@@ -29,6 +30,8 @@ import {
   usePromotePreview,
 } from '../queries/promote'
 import { ApiError } from '../lib/apiError'
+import { PresetCards } from './schedule/PresetCards'
+import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { PromotePlan } from './PromotePlan'
 import {
@@ -67,7 +70,11 @@ export function PromoteAppDialog({
     setInternalOpen(next)
     control?.onOpenChange?.(next)
   }
-  const [environmentId, setEnvironmentId] = useState('')
+  const tx = useUntypedNamespaceT('envDialogs')
+  const [chosenEnvironmentId, setChosenEnvironmentId] = useState<string | null>(
+    null,
+  )
+  const [advancedOpen, setAdvancedOpen] = useState(false)
   const [target, setTarget] = useState('')
   const [ackProtected, setAckProtected] = useState(false)
   const [options, setOptions] = useState<PromoteOptions>(EMPTY_PROMOTE_OPTIONS)
@@ -76,6 +83,14 @@ export function PromoteAppDialog({
   const environments = environmentList.data ?? []
   // The closed dialog stays mounted on the overview, so wait for it to open.
   const appList = useAppListOptional(open)
+  // The next environment after this app's own, in list order, is the usual promote target.
+  const ownEnvironmentId = (appList.data ?? []).find(
+    (a) => a.name === appName,
+  )?.environment_id
+  const ownIndex = environments.findIndex((e) => e.id === ownEnvironmentId)
+  const recommendedEnvironmentId =
+    ownIndex >= 0 ? environments[ownIndex + 1]?.id : undefined
+  const environmentId = chosenEnvironmentId ?? recommendedEnvironmentId ?? ''
   const preview = usePromotePreview(appName, environmentId, target)
   const promote = usePromoteApp(appName)
   const selectedEnvironment = environments.find((e) => e.id === environmentId)
@@ -94,7 +109,8 @@ export function PromoteAppDialog({
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
-      setEnvironmentId('')
+      setChosenEnvironmentId(null)
+      setAdvancedOpen(false)
       setTarget('')
       setAckProtected(false)
       setOptions(EMPTY_PROMOTE_OPTIONS)
@@ -110,16 +126,20 @@ export function PromoteAppDialog({
           setOpen(false)
           if (isPendingPromoteApproval(result)) {
             toast.add({
-              title: 'Promotion is pending approval.',
-              description:
-                'The target environment is protected: a different, sufficiently privileged user must approve it before it runs.',
+              title: tx('promote.toastPendingTitle'),
+              description: tx('promote.toastPendingDescription'),
               type: 'info',
             })
             return
           }
           toast.add({
-            title: `Promoted "${appName}" onto "${result.name}".`,
-            description: `Now running ${result.image}.`,
+            title: tx('promote.toastDoneTitle', {
+              app: appName,
+              target: result.name,
+            }),
+            description: tx('promote.toastDoneDescription', {
+              image: result.image,
+            }),
             type: 'success',
           })
         },
@@ -130,6 +150,9 @@ export function PromoteAppDialog({
   const previewErrorMessage =
     preview.error instanceof ApiError ? preview.error.message : undefined
   const isNoop = preview.data ? preview.data.changes.length === 0 : false
+  const needsOverride = preview.data
+    ? !promoteOptionsReady(preview.data, options)
+    : false
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -138,147 +161,152 @@ export function PromoteAppDialog({
           render={<Button type="button" variant="outline" size="sm" />}
         >
           <RocketGlassIcon className="size-5" aria-hidden="true" />
-          Promote to...
+          {tx('promote.trigger')}
         </DialogTrigger>
       )}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Promote &ldquo;{appName}&rdquo;</DialogTitle>
-          <DialogDescription>
-            Points a sibling app in another environment at this app&apos;s
-            current image and redeploys it, the same mechanism a deploy trigger
-            uses. Scoped to apps within one project.
-          </DialogDescription>
+          <DialogTitle>{tx('promote.title', { name: appName })}</DialogTitle>
+          <DialogDescription>{tx('promote.description')}</DialogDescription>
         </DialogHeader>
 
         {!projectId ? (
           <p className="text-sm text-muted-foreground">
-            Assign this app to a project first: promotion moves an image between
-            apps in the same project.
+            {tx('promote.noProject')}
           </p>
         ) : environments.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No environments yet for this app&apos;s project. Create one from the
-            project&apos;s own detail page first.
+            {tx('promote.noEnvironments')}
           </p>
         ) : (
-          <div className="space-y-4">
-            <Field>
-              <FieldLabel htmlFor="promote-target-environment">
-                Environment
-              </FieldLabel>
-              <Select
-                value={environmentId}
-                onValueChange={(value) => {
-                  setEnvironmentId(value ?? '')
-                  setTarget('')
-                  setAckProtected(false)
-                }}
-              >
-                <SelectTrigger
-                  id="promote-target-environment"
-                  className="w-full"
-                >
-                  <SelectValue placeholder="Choose an environment..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {environments.map((e) => (
-                    <SelectItem key={e.id} value={e.id}>
-                      {e.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="promote-target-app">
-                Target app (optional)
-              </FieldLabel>
-              <Select
-                value={target || AUTO_DETECT_VALUE}
-                onValueChange={(value) => {
-                  setTarget(value === AUTO_DETECT_VALUE ? '' : (value ?? ''))
-                }}
-              >
-                <SelectTrigger id="promote-target-app" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={AUTO_DETECT_VALUE}>
-                    Auto-detect (only app tagged with this environment)
-                  </SelectItem>
-                  {candidateApps.map((a) => (
-                    <SelectItem key={a.name} value={a.name}>
-                      {a.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {environmentId && candidateApps.length === 0 ? (
-                <FieldHint>
-                  No other apps in this project are tagged with that environment
-                  yet. Auto-detect only works when exactly one is.
-                </FieldHint>
-              ) : null}
-            </Field>
-
-            {environmentId && preview.isPending ? (
-              <p className="text-sm text-muted-foreground">
-                Loading preview...
-              </p>
-            ) : null}
-
-            {environmentId && previewErrorMessage ? (
-              <p className="flex items-start gap-1.5 text-sm text-destructive">
-                <TriangleAlertGlassIcon
-                  className="mt-0.5 size-6 shrink-0 text-tone-warning"
-                  aria-hidden="true"
+          <RecommendFirstShell
+            bare
+            label={tx('promote.formLabel')}
+            advancedOpen={advancedOpen || needsOverride}
+            onAdvancedChange={setAdvancedOpen}
+            advancedLabel={tx('promote.advanced')}
+            onSubmit={() => undefined}
+            recommended={
+              <div className="space-y-3">
+                <PresetCards
+                  ariaLabel={tx('promote.environment')}
+                  className="grid-cols-2 sm:grid-cols-3 lg:grid-cols-3"
+                  value={environmentId}
+                  onChange={(id) => {
+                    setChosenEnvironmentId(id)
+                    setTarget('')
+                    setAckProtected(false)
+                  }}
+                  cards={environments.map((e) => ({
+                    id: e.id,
+                    label: e.name,
+                    caption: e.protected
+                      ? tx('promote.captionProtected')
+                      : e.id === recommendedEnvironmentId
+                        ? tx('promote.captionNext')
+                        : tx('promote.captionOther'),
+                  }))}
                 />
-                {previewErrorMessage}
-              </p>
-            ) : null}
 
-            {preview.data ? (
-              <div className="space-y-2 rounded-md border border-border p-3 text-sm">
-                <p className="text-muted-foreground">
-                  Target:{' '}
-                  <span className="text-foreground">
-                    {preview.data.target_app}
-                  </span>
-                </p>
-                {isNoop ? (
-                  <p className="text-muted-foreground">
-                    No change: target already runs this image.
+                {environmentId && preview.isPending ? (
+                  <p className="text-sm text-muted-foreground">
+                    {tx('promote.loading')}
                   </p>
-                ) : (
-                  <p className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
-                    <span className="text-muted-foreground">
-                      {preview.data.to.image || '(none)'}
-                    </span>
-                    <span aria-hidden="true">&rarr;</span>
-                    <span className="text-foreground">
-                      {preview.data.from.image}
-                    </span>
+                ) : null}
+
+                {environmentId && previewErrorMessage ? (
+                  <p className="flex items-start gap-1.5 text-sm text-destructive">
+                    <TriangleAlertGlassIcon
+                      className="mt-0.5 size-6 shrink-0 text-tone-warning"
+                      aria-hidden="true"
+                    />
+                    {previewErrorMessage}
                   </p>
-                )}
-                <PromotePlan
-                  preview={preview.data}
-                  options={options}
-                  onChange={setOptions}
-                />
+                ) : null}
+
+                {preview.data ? (
+                  <div className="space-y-1 rounded-md border border-border p-2 text-sm">
+                    <p className="text-muted-foreground">
+                      {tx('promote.target')}:{' '}
+                      <span className="text-foreground">
+                        {preview.data.target_app}
+                      </span>
+                    </p>
+                    {isNoop ? (
+                      <p className="text-muted-foreground">
+                        {tx('promote.noop')}
+                      </p>
+                    ) : (
+                      <p className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+                        <span className="text-muted-foreground">
+                          {preview.data.to.image || tx('promote.noImage')}
+                        </span>
+                        <span aria-hidden="true">&rarr;</span>
+                        <span className="text-foreground">
+                          {preview.data.from.image}
+                        </span>
+                      </p>
+                    )}
+                    {needsOverride ? (
+                      <p role="status" className="text-xs text-tone-warning">
+                        {tx('promote.needsOverride')}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {selectedEnvironment?.protected ? (
+                  <ProtectedEnvironmentNotice
+                    id="promote-ack-protected"
+                    environmentName={selectedEnvironment.name}
+                    acknowledged={ackProtected}
+                    onAcknowledgedChange={setAckProtected}
+                  />
+                ) : null}
               </div>
-            ) : null}
-
-            {selectedEnvironment?.protected ? (
-              <ProtectedEnvironmentNotice
-                id="promote-ack-protected"
-                environmentName={selectedEnvironment.name}
-                acknowledged={ackProtected}
-                onAcknowledgedChange={setAckProtected}
-              />
-            ) : null}
-          </div>
+            }
+            advanced={
+              <div className="space-y-3">
+                <Field>
+                  <FieldLabel htmlFor="promote-target-app">
+                    {tx('promote.targetApp')}
+                  </FieldLabel>
+                  <Select
+                    value={target || AUTO_DETECT_VALUE}
+                    onValueChange={(value) => {
+                      setTarget(
+                        value === AUTO_DETECT_VALUE ? '' : (value ?? ''),
+                      )
+                    }}
+                  >
+                    <SelectTrigger id="promote-target-app" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={AUTO_DETECT_VALUE}>
+                        {tx('promote.autoDetect')}
+                      </SelectItem>
+                      {candidateApps.map((a) => (
+                        <SelectItem key={a.name} value={a.name}>
+                          {a.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {environmentId && candidateApps.length === 0 ? (
+                    <FieldHint>{tx('promote.noCandidates')}</FieldHint>
+                  ) : null}
+                </Field>
+                {preview.data ? (
+                  <PromotePlan
+                    preview={preview.data}
+                    options={options}
+                    onChange={setOptions}
+                  />
+                ) : null}
+              </div>
+            }
+          />
         )}
 
         {promote.isError ? (
@@ -296,7 +324,7 @@ export function PromoteAppDialog({
               handleOpenChange(false)
             }}
           >
-            Cancel
+            {tx('promote.cancel')}
           </Button>
           <Button
             type="button"
@@ -310,7 +338,7 @@ export function PromoteAppDialog({
             }
             onClick={handlePromote}
           >
-            {promote.isPending ? 'Promoting...' : 'Promote'}
+            {promote.isPending ? tx('promote.promoting') : tx('promote.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>
