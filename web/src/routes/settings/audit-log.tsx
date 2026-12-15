@@ -15,11 +15,13 @@ import {
   fetchAuditLogCsvAll,
   auditLogQueryOptions,
   fetchAuditLog,
+  type AuditLogEntry,
+} from '../../queries/auditLog'
+import {
   isAuditRange,
   sinceForRange,
   type AuditRange,
-  type AuditLogEntry,
-} from '../../queries/auditLog'
+} from '../../lib/auditRange'
 import { TableSkeleton } from '../../components/ui/table-skeleton'
 import { PurgeAuditLogDialog } from '../../components/PurgeAuditLogDialog'
 import { AuditIntegrityBadge } from '../../components/AuditIntegrityBadge'
