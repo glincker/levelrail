@@ -9,7 +9,7 @@
     "error": "Status nicht verfügbar",
     "summary": {
       "cloudflare": "DNS, Tunnel, R2, Pages, Workers, Zertifikate und Access.",
-      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
+      "aws": "EC2-Instanzen, Sicherheitsgruppen, VPCs und Route-53-Zonen, nur lesend.",
       "hetzner": "Cloud-Server, Firewalls, Volumes und IPs, mit geplanten Power-Aktionen.",
       "digitalocean": "Droplets, Domains und DNS-Einträge, Volumes, Firewalls, Load Balancer und Kubernetes, mit geplanten Änderungen."
     },
@@ -22,6 +22,10 @@
       "dnsRecords": "DNS-Einträge: {{count}}",
       "tunnels": "Tunnel: {{count}}",
       "tunnelsHealthy": "Tunnel: {{healthy}} von {{count}} fehlerfrei",
+      "instances": "Instanzen: {{count}}",
+      "securityGroups": "Sicherheitsgruppen: {{count}}",
+      "vpcs": "VPCs: {{count}}",
+      "hostedZones": "Gehostete Zonen: {{count}}",
       "drift": "Offene Abweichungen: {{count}}"
     },
     "loadError": "Der Hub-Status konnte nicht geladen werden. Es wird nur die Liste angezeigt."

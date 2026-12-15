@@ -484,6 +484,7 @@
       "hubs": "Todos los hubs",
       "hubs-cloudflare": "Cloudflare",
       "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
       "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
@@ -1827,7 +1828,7 @@
     "error": "Estado no disponible",
     "summary": {
       "cloudflare": "DNS, túneles, R2, Pages, Workers, certificados y Access.",
-      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
+      "aws": "Instancias EC2, grupos de seguridad, VPC y zonas de Route 53, solo lectura.",
       "hetzner": "Servidores cloud, firewalls, volúmenes e IPs, con acciones de energía planificadas.",
       "digitalocean": "Droplets, dominios y registros DNS, volúmenes, firewalls, balanceadores y Kubernetes, con cambios planificados."
     },
@@ -1840,6 +1841,10 @@
       "dnsRecords": "Registros DNS: {{count}}",
       "tunnels": "Túneles: {{count}}",
       "tunnelsHealthy": "Túneles: {{healthy}} de {{count}} sanos",
+      "instances": "Instancias: {{count}}",
+      "securityGroups": "Grupos de seguridad: {{count}}",
+      "vpcs": "VPC: {{count}}",
+      "hostedZones": "Zonas alojadas: {{count}}",
       "drift": "Desviaciones abiertas: {{count}}"
     },
     "loadError": "No se pudo cargar el estado de los hubs. Solo se muestra la lista."

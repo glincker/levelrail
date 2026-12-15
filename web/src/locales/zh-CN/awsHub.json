@@ -1,68 +1,68 @@
 {
   "title": "AWS",
-  "description": "Connect an AWS account to see its EC2 instances, security groups, VPCs and Route 53 zones. This hub only reads.",
-  "rootOnly": "Only the owner can use this hub.",
-  "unavailableTitle": "AWS is not set up on this server",
-  "unavailableBody": "The AWS hub is not configured here, so there is nothing to connect.",
-  "error": "AWS could not be loaded",
-  "checked": "Checked {{when}}",
-  "region": "Region {{region}}",
-  "recheck": "Recheck",
-  "rechecking": "Checking",
-  "limited": "This credential cannot read: {{kinds}}.",
-  "kinds": "Resource kinds",
+  "description": "连接 AWS 账户后可查看其 EC2 实例、安全组、VPC 和 Route 53 区域。此中心只读。",
+  "rootOnly": "只有所有者可以使用此中心。",
+  "unavailableTitle": "此服务器未设置 AWS",
+  "unavailableBody": "此处未配置 AWS 中心,没有可连接的内容。",
+  "error": "无法加载 AWS",
+  "checked": "检查于 {{when}}",
+  "region": "区域 {{region}}",
+  "recheck": "重新检查",
+  "rechecking": "检查中",
+  "limited": "此凭证无法读取:{{kinds}}。",
+  "kinds": "资源类型",
   "status": {
-    "active": "Active",
-    "limited": "Limited",
-    "invalid": "Invalid",
-    "notConnected": "Not connected"
+    "active": "有效",
+    "limited": "受限",
+    "invalid": "无效",
+    "notConnected": "未连接"
   },
   "disconnect": {
-    "action": "Disconnect",
-    "title": "Disconnect AWS",
-    "body": "The stored credential is removed. Nothing in your AWS account is touched.",
-    "confirm": "Disconnect"
+    "action": "断开连接",
+    "title": "断开 AWS",
+    "body": "已保存的凭证将被删除。你的 AWS 账户不会有任何改动。",
+    "confirm": "断开连接"
   },
   "connect": {
-    "region": "Region",
+    "region": "区域",
     "regionPlaceholder": "eu-west-1",
-    "roleArn": "Role to assume (optional)",
+    "roleArn": "要代入的角色(可选)",
     "roleArnPlaceholder": "arn:aws:iam::123456789012:role/readonly",
-    "keyId": "Access key id (optional)",
-    "secret": "Secret access key",
-    "submit": "Connect",
-    "connecting": "Connecting",
-    "scopeHint": "The {{scope}} policy is enough. Leave the keys empty to use this server's own credentials.",
-    "createKey": "Create a read-only user"
+    "keyId": "访问密钥 ID(可选)",
+    "secret": "秘密访问密钥",
+    "submit": "连接",
+    "connecting": "连接中",
+    "scopeHint": "{{scope}} 策略即可。留空密钥则使用此服务器自身的凭证。",
+    "createKey": "创建只读用户"
   },
   "kind": {
-    "instances": "Instances",
-    "security_groups": "Security groups",
-    "vpcs": "VPCs",
-    "hosted_zones": "Hosted zones"
+    "instances": "实例",
+    "security_groups": "安全组",
+    "vpcs": "VPC",
+    "hosted_zones": "托管区域"
   },
   "col": {
-    "name": "Name",
+    "name": "名称",
     "id": "ID",
-    "status": "Status",
-    "location": "Region",
-    "details": "Details",
-    "created": "Created"
+    "status": "状态",
+    "location": "区域",
+    "details": "详情",
+    "created": "创建时间"
   },
   "attr": {
-    "instance_type": "Type",
-    "public_ip": "Public IP",
-    "private_ip": "Private IP",
+    "instance_type": "类型",
+    "public_ip": "公网 IP",
+    "private_ip": "私网 IP",
     "vpc_id": "VPC",
-    "rules_in": "In rules",
-    "rules_out": "Out rules",
+    "rules_in": "入站规则",
+    "rules_out": "出站规则",
     "cidr": "CIDR",
-    "default": "Default",
-    "records": "Records",
-    "private": "Private"
+    "default": "默认",
+    "records": "记录",
+    "private": "私有"
   },
   "inventory": {
-    "empty": "Nothing here yet.",
-    "error": "This list could not be loaded"
+    "empty": "这里还没有内容。",
+    "error": "无法加载此列表"
   }
 }

@@ -1,68 +1,68 @@
 {
   "title": "AWS",
-  "description": "Connect an AWS account to see its EC2 instances, security groups, VPCs and Route 53 zones. This hub only reads.",
-  "rootOnly": "Only the owner can use this hub.",
-  "unavailableTitle": "AWS is not set up on this server",
-  "unavailableBody": "The AWS hub is not configured here, so there is nothing to connect.",
-  "error": "AWS could not be loaded",
-  "checked": "Checked {{when}}",
-  "region": "Region {{region}}",
-  "recheck": "Recheck",
-  "rechecking": "Checking",
-  "limited": "This credential cannot read: {{kinds}}.",
-  "kinds": "Resource kinds",
+  "description": "Connectez un compte AWS pour voir ses instances EC2, groupes de sécurité, VPC et zones Route 53. Ce hub est en lecture seule.",
+  "rootOnly": "Seul le propriétaire peut utiliser ce hub.",
+  "unavailableTitle": "AWS n'est pas configuré sur ce serveur",
+  "unavailableBody": "Le hub AWS n'est pas configuré ici, il n'y a donc rien à connecter.",
+  "error": "AWS n'a pas pu être chargé",
+  "checked": "Vérifié {{when}}",
+  "region": "Région {{region}}",
+  "recheck": "Revérifier",
+  "rechecking": "Vérification en cours",
+  "limited": "Ces identifiants ne peuvent pas lire : {{kinds}}.",
+  "kinds": "Types de ressources",
   "status": {
-    "active": "Active",
-    "limited": "Limited",
-    "invalid": "Invalid",
-    "notConnected": "Not connected"
+    "active": "Actif",
+    "limited": "Limité",
+    "invalid": "Invalide",
+    "notConnected": "Non connecté"
   },
   "disconnect": {
-    "action": "Disconnect",
-    "title": "Disconnect AWS",
-    "body": "The stored credential is removed. Nothing in your AWS account is touched.",
-    "confirm": "Disconnect"
+    "action": "Déconnecter",
+    "title": "Déconnecter AWS",
+    "body": "L'identifiant enregistré est supprimé. Rien n'est modifié dans votre compte AWS.",
+    "confirm": "Déconnecter"
   },
   "connect": {
-    "region": "Region",
+    "region": "Région",
     "regionPlaceholder": "eu-west-1",
-    "roleArn": "Role to assume (optional)",
+    "roleArn": "Rôle à assumer (facultatif)",
     "roleArnPlaceholder": "arn:aws:iam::123456789012:role/readonly",
-    "keyId": "Access key id (optional)",
-    "secret": "Secret access key",
-    "submit": "Connect",
-    "connecting": "Connecting",
-    "scopeHint": "The {{scope}} policy is enough. Leave the keys empty to use this server's own credentials.",
-    "createKey": "Create a read-only user"
+    "keyId": "ID de clé d'accès (facultatif)",
+    "secret": "Clé d'accès secrète",
+    "submit": "Connecter",
+    "connecting": "Connexion en cours",
+    "scopeHint": "La politique {{scope}} suffit. Laissez les clés vides pour utiliser les identifiants propres à ce serveur.",
+    "createKey": "Créer un utilisateur en lecture seule"
   },
   "kind": {
     "instances": "Instances",
-    "security_groups": "Security groups",
-    "vpcs": "VPCs",
-    "hosted_zones": "Hosted zones"
+    "security_groups": "Groupes de sécurité",
+    "vpcs": "VPC",
+    "hosted_zones": "Zones hébergées"
   },
   "col": {
-    "name": "Name",
+    "name": "Nom",
     "id": "ID",
-    "status": "Status",
-    "location": "Region",
-    "details": "Details",
-    "created": "Created"
+    "status": "Statut",
+    "location": "Région",
+    "details": "Détails",
+    "created": "Créé"
   },
   "attr": {
     "instance_type": "Type",
-    "public_ip": "Public IP",
-    "private_ip": "Private IP",
+    "public_ip": "IP publique",
+    "private_ip": "IP privée",
     "vpc_id": "VPC",
-    "rules_in": "In rules",
-    "rules_out": "Out rules",
+    "rules_in": "Règles entrantes",
+    "rules_out": "Règles sortantes",
     "cidr": "CIDR",
-    "default": "Default",
-    "records": "Records",
-    "private": "Private"
+    "default": "Par défaut",
+    "records": "Enregistrements",
+    "private": "Privé"
   },
   "inventory": {
-    "empty": "Nothing here yet.",
-    "error": "This list could not be loaded"
+    "empty": "Rien ici pour le moment.",
+    "error": "Cette liste n'a pas pu être chargée"
   }
 }

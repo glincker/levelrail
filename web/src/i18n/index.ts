@@ -266,6 +266,7 @@ export const NAMESPACES = [
   'gitBotIdentity',
   'projectArtifactRetention',
   'projectImageSigning',
+  'supplyProvenance',
   'projectHealth',
   'certBudget',
   'appRows',

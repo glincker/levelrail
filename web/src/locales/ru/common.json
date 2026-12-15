@@ -658,6 +658,7 @@
       "hubs": "Все хабы",
       "hubs-cloudflare": "Cloudflare",
       "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
       "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
@@ -1855,7 +1856,7 @@
     "error": "Статус недоступен",
     "summary": {
       "cloudflare": "DNS, туннели, R2, Pages, Workers, сертификаты и Access.",
-      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
+      "aws": "Экземпляры EC2, группы безопасности, VPC и зоны Route 53, только чтение.",
       "hetzner": "Облачные серверы, брандмауэры, тома и IP с планом перед действием.",
       "digitalocean": "Droplet, домены и записи DNS, тома, брандмауэры, балансировщики и Kubernetes, с планом изменений."
     },
@@ -1868,6 +1869,10 @@
       "dnsRecords": "DNS-записи: {{count}}",
       "tunnels": "Туннели: {{count}}",
       "tunnelsHealthy": "Туннели: исправны {{healthy}} из {{count}}",
+      "instances": "Экземпляры: {{count}}",
+      "securityGroups": "Группы безопасности: {{count}}",
+      "vpcs": "VPC: {{count}}",
+      "hostedZones": "Размещённые зоны: {{count}}",
       "drift": "Открытые расхождения: {{count}}"
     },
     "loadError": "Не удалось загрузить состояние хабов. Показан только список."

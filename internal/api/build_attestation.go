@@ -82,6 +82,27 @@ func (rt *Router) handleGetBuildAttestation(w http.ResponseWriter, r *http.Reque
 
 var errNoAttestation = errors.New("api: build has nothing to attest")
 
+// attestFinishedAttempt signs a succeeded attempt that carries an image digest, sharing issueBuildAttestation
+// with the lazy read path. A failure is logged and never reaches the deploy.
+func (rt *Router) attestFinishedAttempt(ctx context.Context, id string) {
+	if rt.buildAttestations == nil || rt.receiptSigner == nil || rt.deployAttempts == nil {
+		return
+	}
+	a, err := rt.deployAttempts.GetDeployAttempt(ctx, id)
+	if err != nil || a == nil {
+		if err != nil {
+			rt.logger.Warn("api: build attestation: load attempt failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
+		}
+		return
+	}
+	if a.Status != store.DeployAttemptStatusSucceeded || a.ImageDigest == "" {
+		return
+	}
+	if _, err := rt.issueBuildAttestation(ctx, *a); err != nil && !errors.Is(err, errNoAttestation) {
+		rt.logger.Warn("api: build attestation: issue failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
+	}
+}
+
 // attestationAttempt resolves the build id, where "latest" is the newest attempt that produced a digest.
 func (rt *Router) attestationAttempt(w http.ResponseWriter, r *http.Request, name, id string) (store.DeployAttempt, bool) {
 	if id != "latest" {

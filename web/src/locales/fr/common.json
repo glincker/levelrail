@@ -9,7 +9,7 @@
     "error": "Statut indisponible",
     "summary": {
       "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificats et Access.",
-      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
+      "aws": "Instances EC2, groupes de sécurité, VPC et zones Route 53, en lecture seule.",
       "hetzner": "Serveurs cloud, pare-feu, volumes et IP, avec des actions d’alimentation planifiées.",
       "digitalocean": "Droplets, domaines et enregistrements DNS, volumes, pare-feu, répartiteurs de charge et Kubernetes, avec des changements planifiés."
     },
@@ -22,6 +22,10 @@
       "dnsRecords": "Enregistrements DNS : {{count}}",
       "tunnels": "Tunnels : {{count}}",
       "tunnelsHealthy": "Tunnels : {{healthy}} sur {{count}} sains",
+      "instances": "Instances : {{count}}",
+      "securityGroups": "Groupes de sécurité : {{count}}",
+      "vpcs": "VPC : {{count}}",
+      "hostedZones": "Zones hébergées : {{count}}",
       "drift": "Dérives ouvertes : {{count}}"
     },
     "loadError": "Impossible de charger le statut des hubs. Seule la liste est affichée."

@@ -1555,6 +1555,16 @@ If you set an old name in your environment, switch to the new one and write the 
 | --- | --- | --- |
 | `APP_SUPPLYCHAIN_FAIL_CLOSED` | `false` | Set to `true` so a blocking gate mode (`block_on_critical`, `block_on_high`) denies a release when the scan is unavailable (recorded as "scan unavailable") and counts unknown severity findings as critical. Control plane. |
 
+## AWS hub
+
+These tune the read-only AWS hub inventory. A value that is not a positive number falls back to the default (a cache TTL of `0` turns the cache off).
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_AWS_HUB_MAX_PAGES` | `20` | Most paginated SDK calls one inventory read makes per resource kind. Control plane. |
+| `APP_AWS_HUB_PAGE_SIZE` | `200` | Rows asked per SDK call, kept between 5 and 1000. Control plane. |
+| `APP_AWS_HUB_CACHE_TTL_SECS` | `60` | Seconds an inventory list is served from memory. Control plane. |
+
 ## Builds and build cache
 
 The control plane builds images with BuildKit. By default each build starts from whatever cache BuildKit already holds. These variables add a shared cache on top of that. See [Build node routing](/build-node-routing) for dedicated build nodes.

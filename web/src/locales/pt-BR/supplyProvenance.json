@@ -1,0 +1,43 @@
+{
+  "title": "Origem do build",
+  "copyCommand": "Copiar comando de verificação",
+  "copied": "Copiado",
+  "verifyHint": "Execute isto para conferir a assinatura e o digest da imagem:",
+  "sbom": {
+    "label": "Componentes",
+    "value": "{{formatted}}",
+    "none": "Nenhum SBOM registrado"
+  },
+  "attestation": {
+    "label": "Atestação",
+    "state": {
+      "verified": "Assinada e verificada",
+      "unverified": "Assinada, não verificada",
+      "missing": "Ausente"
+    },
+    "running": "Corresponde à imagem em execução"
+  },
+  "policy": {
+    "label": "Política de varredura",
+    "unknown": "Indisponível",
+    "gate": {
+      "off": "Só relatar",
+      "warn": "Avisar",
+      "block_on_critical": "Bloquear em críticas",
+      "block_on_high": "Bloquear em altas ou críticas"
+    },
+    "source": {
+      "app": "este app",
+      "project": "o projeto",
+      "instance": "o padrão da instância"
+    }
+  },
+  "project": {
+    "title": "Política de varredura",
+    "description": "Vale para todo app deste projeto que não define política própria.",
+    "inherit": "Herdar",
+    "off": "Desligada",
+    "warn": "Avisar",
+    "enforce": "Exigir"
+  }
+}

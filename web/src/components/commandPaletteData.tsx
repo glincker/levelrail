@@ -545,6 +545,11 @@ const EXTRA_PAGES: readonly {
     icon: <ServerGlassIcon size="1.4em" />,
   },
   {
+    id: 'hubs-aws',
+    to: '/hubs/aws',
+    icon: <ServerGlassIcon size="1.4em" />,
+  },
+  {
     id: 'hubs-digitalocean',
     to: '/hubs/digitalocean',
     icon: <ServerGlassIcon size="1.4em" />,

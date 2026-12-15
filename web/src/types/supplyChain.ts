@@ -77,6 +77,8 @@ export interface SupplyChainSettings {
   scanner: string
   scanner_image: string
   override_armed: boolean
+  /** Where the effective policy came from; absent on older servers. */
+  policy_source?: 'app' | 'project' | 'instance'
   override_reason?: string
   override_expires_at?: string
 }

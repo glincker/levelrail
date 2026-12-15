@@ -156,6 +156,7 @@ describe('nav registry', () => {
     )
     expect(extra.sort()).toEqual([
       'get-started',
+      'hubs-aws',
       'hubs-digitalocean',
       'hubs-hetzner',
       'integrations-aws-link',

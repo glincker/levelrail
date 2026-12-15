@@ -1,0 +1,43 @@
+{
+  "title": "Procedencia de la compilación",
+  "copyCommand": "Copiar comando de verificación",
+  "copied": "Copiado",
+  "verifyHint": "Ejecuta esto para comprobar la firma y el digest de la imagen:",
+  "sbom": {
+    "label": "Componentes",
+    "value": "{{formatted}}",
+    "none": "Sin SBOM registrada"
+  },
+  "attestation": {
+    "label": "Atestación",
+    "state": {
+      "verified": "Firmada y verificada",
+      "unverified": "Firmada, sin verificar",
+      "missing": "Falta"
+    },
+    "running": "Coincide con la imagen en ejecución"
+  },
+  "policy": {
+    "label": "Política de análisis",
+    "unknown": "No disponible",
+    "gate": {
+      "off": "Solo informar",
+      "warn": "Avisar",
+      "block_on_critical": "Bloquear en críticas",
+      "block_on_high": "Bloquear en altas o críticas"
+    },
+    "source": {
+      "app": "esta app",
+      "project": "su proyecto",
+      "instance": "el valor predeterminado de la instancia"
+    }
+  },
+  "project": {
+    "title": "Política de análisis",
+    "description": "Se aplica a cada app de este proyecto que no define una política propia.",
+    "inherit": "Heredar",
+    "off": "Desactivada",
+    "warn": "Avisar",
+    "enforce": "Exigir"
+  }
+}

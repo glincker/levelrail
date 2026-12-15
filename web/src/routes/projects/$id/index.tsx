@@ -30,6 +30,7 @@ import { DeleteProjectDialog } from '../../../components/DeleteProjectDialog'
 import { CloneProjectDialog } from '../../../components/projects/CloneProjectDialog'
 import { ArtifactRetentionCard } from '../../../components/projects/ArtifactRetentionCard'
 import { ImageSigningCard } from '../../../components/projects/ImageSigningCard'
+import { ScanPolicyCard } from '../../../components/projects/ScanPolicyCard'
 import { RestorePointsCard } from '../../../components/projects/RestorePointsCard'
 import { ExportProjectDialog } from '../../../components/projects/ExportProjectDialog'
 import { PauseResumeProjectButton } from '../../../components/PauseResumeProjectButton'
@@ -229,6 +230,7 @@ function ProjectDetailPage() {
       <RestorePointsCard projectId={project.id} projectName={project.name} />
       <ArtifactRetentionCard projectId={project.id} />
       <ImageSigningCard projectId={project.id} />
+      <ScanPolicyCard projectId={project.id} />
       <RiskyApprovalsSwitch projectId={project.id} />
       <ProjectEnvEditor projectId={project.id} />
       <SharedEnvSecretsCard scope="project" id={project.id} />

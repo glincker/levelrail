@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"testing"
 	"time"
@@ -13,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/attest"
 	"github.com/glincker/levelrail/internal/auditanchor"
 	"github.com/glincker/levelrail/internal/edsig"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestBuildAttestationRoute(t *testing.T) {
@@ -80,5 +82,39 @@ func TestBuildAttestationRoute(t *testing.T) {
 	}
 	if rec := h.get(t, "/api/v1/apps/other/builds/dep_a/attestation"); rec.Code != http.StatusNotFound {
 		t.Fatalf("wrong app status = %d", rec.Code)
+	}
+}
+
+func TestAttestFinishedAttemptIssuesOncePerDigest(t *testing.T) {
+	setTimelineEnv(t)
+	h := newTimelineHarness(t)
+	pub, priv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.rt.receiptSigner = profileTestSigner{pub: pub, priv: priv}
+	h.rt.SetBuildAttestations(h.db)
+	ctx := context.Background()
+
+	started := time.Now().UTC().Add(-10 * time.Minute)
+	h.seedDeploy(t, "dep_sig", started)
+	h.seedDeploy(t, "dep_plain", started.Add(time.Minute))
+	if _, err := h.db.ExecContext(ctx, `UPDATE deploy_attempts SET image_digest = ? WHERE id = ?`, "sha256:0123abcd", "dep_sig"); err != nil {
+		t.Fatal(err)
+	}
+
+	h.rt.attestFinishedAttempt(ctx, "dep_sig")
+	first, err := h.db.GetBuildAttestation(ctx, "dep_sig")
+	if err != nil {
+		t.Fatalf("hook did not store an attestation: %v", err)
+	}
+	h.rt.attestFinishedAttempt(ctx, "dep_sig")
+	again, err := h.db.GetBuildAttestation(ctx, "dep_sig")
+	if err != nil || again.Envelope != first.Envelope {
+		t.Fatalf("second finish changed the stored envelope: %v", err)
+	}
+	h.rt.attestFinishedAttempt(ctx, "dep_plain")
+	if _, err := h.db.GetBuildAttestation(ctx, "dep_plain"); !errors.Is(err, store.ErrBuildAttestationNotFound) {
+		t.Fatalf("attempt without a digest was attested: %v", err)
 	}
 }

@@ -689,6 +689,7 @@ func (rt *Router) recordResolvedDeployAttempt(ctx context.Context, svc store.Des
 		rt.logger.Error("api: record deploy attempt: finish failed", slog.String("error", err.Error()), slog.String("attempt_id", id))
 		return
 	}
+	rt.attestFinishedAttempt(ctx, id)
 	if rt.deployNotifier != nil && source != store.DeployAttemptSourceRestart && source != store.DeployAttemptSourceStart {
 		rt.deployNotifier.Dispatch(ctx, resourceIDForApp(serviceName), alerting.DeployOutcome{
 			AppName: serviceName, Image: image, Succeeded: true,

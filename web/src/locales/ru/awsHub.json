@@ -1,68 +1,68 @@
 {
   "title": "AWS",
-  "description": "Connect an AWS account to see its EC2 instances, security groups, VPCs and Route 53 zones. This hub only reads.",
-  "rootOnly": "Only the owner can use this hub.",
-  "unavailableTitle": "AWS is not set up on this server",
-  "unavailableBody": "The AWS hub is not configured here, so there is nothing to connect.",
-  "error": "AWS could not be loaded",
-  "checked": "Checked {{when}}",
-  "region": "Region {{region}}",
-  "recheck": "Recheck",
-  "rechecking": "Checking",
-  "limited": "This credential cannot read: {{kinds}}.",
-  "kinds": "Resource kinds",
+  "description": "Подключите аккаунт AWS, чтобы видеть его экземпляры EC2, группы безопасности, VPC и зоны Route 53. Этот хаб только читает.",
+  "rootOnly": "Этим хабом может пользоваться только владелец.",
+  "unavailableTitle": "AWS не настроен на этом сервере",
+  "unavailableBody": "Хаб AWS здесь не настроен, поэтому подключать нечего.",
+  "error": "Не удалось загрузить AWS",
+  "checked": "Проверено {{when}}",
+  "region": "Регион {{region}}",
+  "recheck": "Проверить снова",
+  "rechecking": "Проверка",
+  "limited": "Эти учётные данные не могут читать: {{kinds}}.",
+  "kinds": "Типы ресурсов",
   "status": {
-    "active": "Active",
-    "limited": "Limited",
-    "invalid": "Invalid",
-    "notConnected": "Not connected"
+    "active": "Активно",
+    "limited": "Ограничено",
+    "invalid": "Недействительно",
+    "notConnected": "Не подключено"
   },
   "disconnect": {
-    "action": "Disconnect",
-    "title": "Disconnect AWS",
-    "body": "The stored credential is removed. Nothing in your AWS account is touched.",
-    "confirm": "Disconnect"
+    "action": "Отключить",
+    "title": "Отключить AWS",
+    "body": "Сохранённые учётные данные будут удалены. В вашем аккаунте AWS ничего не меняется.",
+    "confirm": "Отключить"
   },
   "connect": {
-    "region": "Region",
+    "region": "Регион",
     "regionPlaceholder": "eu-west-1",
-    "roleArn": "Role to assume (optional)",
+    "roleArn": "Роль для принятия (необязательно)",
     "roleArnPlaceholder": "arn:aws:iam::123456789012:role/readonly",
-    "keyId": "Access key id (optional)",
-    "secret": "Secret access key",
-    "submit": "Connect",
-    "connecting": "Connecting",
-    "scopeHint": "The {{scope}} policy is enough. Leave the keys empty to use this server's own credentials.",
-    "createKey": "Create a read-only user"
+    "keyId": "ID ключа доступа (необязательно)",
+    "secret": "Секретный ключ доступа",
+    "submit": "Подключить",
+    "connecting": "Подключение",
+    "scopeHint": "Достаточно политики {{scope}}. Оставьте ключи пустыми, чтобы использовать собственные учётные данные этого сервера.",
+    "createKey": "Создать пользователя только для чтения"
   },
   "kind": {
-    "instances": "Instances",
-    "security_groups": "Security groups",
-    "vpcs": "VPCs",
-    "hosted_zones": "Hosted zones"
+    "instances": "Экземпляры",
+    "security_groups": "Группы безопасности",
+    "vpcs": "VPC",
+    "hosted_zones": "Размещённые зоны"
   },
   "col": {
-    "name": "Name",
+    "name": "Имя",
     "id": "ID",
-    "status": "Status",
-    "location": "Region",
-    "details": "Details",
-    "created": "Created"
+    "status": "Статус",
+    "location": "Регион",
+    "details": "Подробности",
+    "created": "Создано"
   },
   "attr": {
-    "instance_type": "Type",
-    "public_ip": "Public IP",
-    "private_ip": "Private IP",
+    "instance_type": "Тип",
+    "public_ip": "Публичный IP",
+    "private_ip": "Приватный IP",
     "vpc_id": "VPC",
-    "rules_in": "In rules",
-    "rules_out": "Out rules",
+    "rules_in": "Входящие правила",
+    "rules_out": "Исходящие правила",
     "cidr": "CIDR",
-    "default": "Default",
-    "records": "Records",
-    "private": "Private"
+    "default": "По умолчанию",
+    "records": "Записи",
+    "private": "Приватная"
   },
   "inventory": {
-    "empty": "Nothing here yet.",
-    "error": "This list could not be loaded"
+    "empty": "Пока ничего нет.",
+    "error": "Не удалось загрузить этот список"
   }
 }

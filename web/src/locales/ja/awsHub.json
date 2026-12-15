@@ -1,68 +1,68 @@
 {
   "title": "AWS",
-  "description": "Connect an AWS account to see its EC2 instances, security groups, VPCs and Route 53 zones. This hub only reads.",
-  "rootOnly": "Only the owner can use this hub.",
-  "unavailableTitle": "AWS is not set up on this server",
-  "unavailableBody": "The AWS hub is not configured here, so there is nothing to connect.",
-  "error": "AWS could not be loaded",
-  "checked": "Checked {{when}}",
-  "region": "Region {{region}}",
-  "recheck": "Recheck",
-  "rechecking": "Checking",
-  "limited": "This credential cannot read: {{kinds}}.",
-  "kinds": "Resource kinds",
+  "description": "AWSアカウントを接続すると、EC2インスタンス、セキュリティグループ、VPC、Route 53ゾーンを確認できます。このハブは読み取り専用です。",
+  "rootOnly": "このハブを使えるのはオーナーだけです。",
+  "unavailableTitle": "このサーバーではAWSが設定されていません",
+  "unavailableBody": "AWSハブはここでは設定されていないため、接続するものがありません。",
+  "error": "AWSを読み込めませんでした",
+  "checked": "確認日時: {{when}}",
+  "region": "リージョン {{region}}",
+  "recheck": "再確認",
+  "rechecking": "確認中",
+  "limited": "この認証情報では読み取れません: {{kinds}}。",
+  "kinds": "リソースの種類",
   "status": {
-    "active": "Active",
-    "limited": "Limited",
-    "invalid": "Invalid",
-    "notConnected": "Not connected"
+    "active": "有効",
+    "limited": "制限あり",
+    "invalid": "無効",
+    "notConnected": "未接続"
   },
   "disconnect": {
-    "action": "Disconnect",
-    "title": "Disconnect AWS",
-    "body": "The stored credential is removed. Nothing in your AWS account is touched.",
-    "confirm": "Disconnect"
+    "action": "切断",
+    "title": "AWSを切断",
+    "body": "保存された認証情報が削除されます。AWSアカウント側には何も変更を加えません。",
+    "confirm": "切断"
   },
   "connect": {
-    "region": "Region",
+    "region": "リージョン",
     "regionPlaceholder": "eu-west-1",
-    "roleArn": "Role to assume (optional)",
+    "roleArn": "引き受けるロール(任意)",
     "roleArnPlaceholder": "arn:aws:iam::123456789012:role/readonly",
-    "keyId": "Access key id (optional)",
-    "secret": "Secret access key",
-    "submit": "Connect",
-    "connecting": "Connecting",
-    "scopeHint": "The {{scope}} policy is enough. Leave the keys empty to use this server's own credentials.",
-    "createKey": "Create a read-only user"
+    "keyId": "アクセスキーID(任意)",
+    "secret": "シークレットアクセスキー",
+    "submit": "接続",
+    "connecting": "接続中",
+    "scopeHint": "{{scope}}ポリシーで十分です。このサーバー自身の認証情報を使う場合はキーを空のままにします。",
+    "createKey": "読み取り専用ユーザーを作成"
   },
   "kind": {
-    "instances": "Instances",
-    "security_groups": "Security groups",
-    "vpcs": "VPCs",
-    "hosted_zones": "Hosted zones"
+    "instances": "インスタンス",
+    "security_groups": "セキュリティグループ",
+    "vpcs": "VPC",
+    "hosted_zones": "ホストゾーン"
   },
   "col": {
-    "name": "Name",
+    "name": "名前",
     "id": "ID",
-    "status": "Status",
-    "location": "Region",
-    "details": "Details",
-    "created": "Created"
+    "status": "ステータス",
+    "location": "リージョン",
+    "details": "詳細",
+    "created": "作成日時"
   },
   "attr": {
-    "instance_type": "Type",
-    "public_ip": "Public IP",
-    "private_ip": "Private IP",
+    "instance_type": "タイプ",
+    "public_ip": "パブリックIP",
+    "private_ip": "プライベートIP",
     "vpc_id": "VPC",
-    "rules_in": "In rules",
-    "rules_out": "Out rules",
+    "rules_in": "インバウンドルール",
+    "rules_out": "アウトバウンドルール",
     "cidr": "CIDR",
-    "default": "Default",
-    "records": "Records",
-    "private": "Private"
+    "default": "デフォルト",
+    "records": "レコード",
+    "private": "プライベート"
   },
   "inventory": {
-    "empty": "Nothing here yet.",
-    "error": "This list could not be loaded"
+    "empty": "まだ何もありません。",
+    "error": "この一覧を読み込めませんでした"
   }
 }

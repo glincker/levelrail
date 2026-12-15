@@ -640,6 +640,7 @@
       "hubs": "All hubs",
       "hubs-cloudflare": "Cloudflare",
       "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
       "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
@@ -1840,6 +1841,10 @@
       "dnsRecords": "DNS records: {{count}}",
       "tunnels": "Tunnels: {{count}}",
       "tunnelsHealthy": "Tunnels: {{healthy}} of {{count}} healthy",
+      "instances": "Instances: {{count}}",
+      "securityGroups": "Security groups: {{count}}",
+      "vpcs": "VPCs: {{count}}",
+      "hostedZones": "Hosted zones: {{count}}",
       "drift": "Open drift: {{count}}"
     },
     "loadError": "Hub status could not be loaded. Showing the list only."

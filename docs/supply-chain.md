@@ -93,6 +93,35 @@ levelrail-cli supply-chain gate set closed --yes
 
 `--expires` takes a date (`2026-12-31`), a timestamp or a duration (`30d`, `720h`) and is required. A past date is refused before anything is sent, and an expiry beyond the server cap is refused by the server with its own message. `supply-chain gate set open|closed` writes `supply_chain.gate_on_scan_failure` as a live runtime setting, and `closed` blocks `block_on_critical` and `block_on_high` apps when a scan fails.
 
+## Project policy
+
+A project can hand one scan policy to every app in it. Open the project, then **Scan policy**, or call the API:
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" https://levelrail.example.com/api/v1/projects/<id>/supply-chain-policy
+curl -X PUT -d '{"policy":"warn"}' -H "Authorization: Bearer $TOKEN" https://levelrail.example.com/api/v1/projects/<id>/supply-chain-policy
+```
+
+| Policy | Gate |
+| --- | --- |
+| `inherit` (or empty) | Follow the instance default. |
+| `off` | `off` |
+| `warn` | `warn` |
+| `enforce` | `block_on_high` |
+
+The effective policy of an app is resolved in this order: the app's own setting, then its project, then the instance default. `GET /api/v1/apps/{name}/supply-chain` reports the winner in `policy_source` (`app`, `project` or `instance`), and the app's **Supply chain** card shows it. Changing a project policy needs project admin rights and writes an audit entry.
+
+## Build attestations
+
+Every successful build that records an image digest gets a signed attestation: an in-toto statement with SLSA provenance in a DSSE envelope, signed with the instance key. It is issued when the build finishes and stored once, so every later read returns the same bytes. If signing fails, the deploy still succeeds and the failure is logged. The first read of an older build issues it on demand.
+
+```bash
+levelrail-cli apps attestation web                 # newest build with a digest
+levelrail-cli apps attestation web --build da_abc123 --verify
+```
+
+`--verify` checks the signature against the instance public key and the attested digest against the build and the running image, and exits non-zero when either fails. The same check is `GET /api/v1/apps/{name}/builds/{id}/attestation?verify=1` (`{id}` may be `latest`). The app's **Supply chain** card shows the SBOM component count, the attestation state (signed and verified, signed but not matching, or missing) and a copy button for the verify command.
+
 ## Who ships this package
 
 Search every running app for a package or an advisory: **Security**, **Image scanning**, **Who ships this package** in the dashboard, or:
@@ -137,6 +166,8 @@ SBOM documents live in `DataDir/supplychain/<app>/<deploy>.sbom.json`, never in 
 | `GET /api/v1/apps/{name}/supply-chain` | Scan settings and server state. |
 | `PUT /api/v1/apps/{name}/supply-chain` | Change `scan_enabled` and `scan_gate`. |
 | `POST /api/v1/apps/{name}/supply-chain/override` | Arm the one-shot override with a `reason`. |
+| `GET /api/v1/apps/{name}/builds/{id}/attestation` | Signed build attestation. Add `?verify=1` for the verification result. |
+| `GET`, `PUT /api/v1/projects/{id}/supply-chain-policy` | Read or set the scan policy a project hands to its apps. |
 | `GET /api/v1/apps/{name}/deployments/{id}/sbom` | SBOM summary. Add `?download=true` for the raw document. |
 | `GET /api/v1/apps/{name}/deployments/{id}/vulnerabilities` | Scan result and gate decision. |
 | `POST /api/v1/apps/{name}/deployments/{id}/scan` | Scan now. |
