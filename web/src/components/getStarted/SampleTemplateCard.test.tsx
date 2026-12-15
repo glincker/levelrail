@@ -37,7 +37,7 @@ function json(body: unknown) {
 }
 
 function setup(apps: { name: string; template_id?: string }[]) {
-  const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+  const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
     if (init?.method === 'POST') return Promise.resolve(json({}))
     return Promise.resolve(json(apps))
   })

@@ -33,6 +33,8 @@ var Tree = map[string]*Node{
 	"bundle":           {Subs: map[string]*Node{"create": nil, "verify": nil, "apply": nil, "push": nil}},
 	"login":            nil,
 	"whoami":           nil,
+	"lint-migration":   nil,
+	"repo-preview":     nil,
 	"status-reasons":   nil,
 	"backup":           nil,
 	"restore":          nil,
