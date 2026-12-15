@@ -116,12 +116,14 @@ type rawImage []byte
 
 func parityExtraVerbs() map[string]map[string]extraVerb {
 	all := parityWave2Verbs()
-	for g, verbs := range parityWave3Verbs() {
-		if all[g] == nil {
-			all[g] = map[string]extraVerb{}
-		}
-		for n, v := range verbs {
-			all[g][n] = v
+	for _, wave := range []map[string]map[string]extraVerb{parityWave3Verbs(), parityWave4Verbs()} {
+		for g, verbs := range wave {
+			if all[g] == nil {
+				all[g] = map[string]extraVerb{}
+			}
+			for n, v := range verbs {
+				all[g][n] = v
+			}
 		}
 	}
 	return all
@@ -197,7 +199,13 @@ func parityExtraTarget(args []string) (group, sub string, rest []string, ok bool
 		"local-status", "encryption-key-ack", "suggest", "cli-console-commands", "zone-discover", "edge-series",
 		"dockerhub-search", "dockerhub-tags", "provider-spend", "ingress-check", "runtime-onboarding", "activity-feed",
 		"connection-access", "connection-rotate", "app-session-volumes", "app-session-events", "app-session-cutover",
-		"smoke-status", "attempt-fix":
+		"smoke-status", "attempt-fix",
+		"import-url", "complete", "progress-set", "runtime-onboarding-ack", "route53-test",
+		"github-app-installed", "github-app-preview", "github-app-manual",
+		"local-mode", "local-mode-reset", "cli-console-session", "private-access-apply", "dr-key-create",
+		"banner-image", "banner-image-remove", "banner-image-import",
+		"app-session-cutover-verify", "exit-report", "oidc-test-result", "saml-test-result", "usage",
+		"account-probe", "aws-control-identity", "external-parse", "graph-preview", "filters-preview":
 		_, ok = parityExtraVerbs()[group][sub]
 	}
 	return group, sub, rest, ok
