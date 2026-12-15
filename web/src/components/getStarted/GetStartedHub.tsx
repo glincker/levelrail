@@ -177,9 +177,12 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
         ) : null}
       </section>
 
-      {isRoot ? <SampleTemplateCard /> : null}
-
-      {isRoot ? <SampleProjectCard /> : null}
+      {isRoot ? (
+        <div className="divide-y divide-border rounded-lg border border-border bg-card">
+          <SampleTemplateCard embedded />
+          <SampleProjectCard embedded />
+        </div>
+      ) : null}
 
       {guide.hidden ? (
         <p className="text-sm text-muted-foreground">{t('actions.hidden')}</p>

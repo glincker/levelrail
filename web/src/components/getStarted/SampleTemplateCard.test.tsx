@@ -9,9 +9,15 @@ import { SampleTemplateCard } from './SampleTemplateCard'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ children, to }: { children: ReactNode; to: string }) => (
-    <a href={to}>{children}</a>
-  ),
+  Link: ({
+    children,
+    to,
+    params,
+  }: {
+    children: ReactNode
+    to: string
+    params?: { name: string }
+  }) => <a href={params ? to.replace('$name', params.name) : to}>{children}</a>,
 }))
 
 const i18n = i18next.createInstance()
@@ -30,7 +36,7 @@ function json(body: unknown) {
   })
 }
 
-function setup(apps: { name: string }[]) {
+function setup(apps: { name: string; template_id?: string }[]) {
   const fetchMock = vi.fn((url: string, init?: RequestInit) => {
     if (init?.method === 'POST') return Promise.resolve(json({}))
     return Promise.resolve(json(apps))
@@ -64,10 +70,10 @@ describe('SampleTemplateCard', () => {
   })
 
   it('offers to open the app when it already exists', async () => {
-    setup([{ name: 'bentopdf' }])
-    expect(
-      await screen.findByRole('link', { name: 'Open sample app' }),
-    ).toBeTruthy()
+    // Installs get a generated name; the card finds the app by template id.
+    setup([{ name: 'bentopdf-na1kq-bentopdf', template_id: 'bentopdf' }])
+    const link = await screen.findByRole('link', { name: 'Open sample app' })
+    expect(link.getAttribute('href')).toBe('/apps/bentopdf-na1kq-bentopdf')
     expect(
       screen.queryByRole('button', { name: 'Deploy sample app' }),
     ).toBeNull()
