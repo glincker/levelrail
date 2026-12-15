@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
+	"errors"
 	"log/slog"
 	"os"
 	"time"
@@ -15,18 +17,23 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// buildRecordWiring signs remote build results and gates deploys on them; the gate is always installed, the recorder needs a secrets store.
-func buildRecordWiring(ctx context.Context, logger *slog.Logger, db *store.DB, mgr *secrets.Manager) (build.RouterOption, deploy.Option) {
+// buildRecordWiring signs remote and local build results and gates deploys on them; the gate is always installed, the recorder needs a secrets store.
+func buildRecordWiring(ctx context.Context, logger *slog.Logger, db *store.DB, mgr *secrets.Manager) (build.RouterOption, []deploy.Option) {
 	st := buildrecord.DBStore{DB: db}
 	if mgr == nil {
-		return nil, deploy.WithBuildGate(installGate(db, &buildrecord.Gate{Store: st, Policy: buildPolicy(db)}))
+		return nil, []deploy.Option{deploy.WithBuildGate(installGate(db, &buildrecord.Gate{Store: st, Policy: buildPolicy(db)}))}
 	}
 	signer, err := buildrecord.LoadOrCreateSigner(ctx, mgr)
 	if err != nil {
 		logger.Error("build records: signing key unavailable, personal builders stay blocked", slog.String("error", err.Error()))
-		return nil, deploy.WithBuildGate(installGate(db, &buildrecord.Gate{Store: st, Policy: buildPolicy(db)}))
+		return nil, []deploy.Option{deploy.WithBuildGate(installGate(db, &buildrecord.Gate{Store: st, Policy: buildPolicy(db)}))}
 	}
-	recorder := func(ctx context.Context, in build.RecordInput) (string, error) {
+	recorder := signingRecorder(db, st, signer)
+	return build.WithRouterRecorder(recorder), []deploy.Option{deploy.WithBuildGate(installGate(db, &buildrecord.Gate{Signer: signer, Store: st, Policy: buildPolicy(db)})), deploy.WithLocalBuildRecorder(recorder)}
+}
+
+func signingRecorder(db *store.DB, st buildrecord.DBStore, signer *buildrecord.Signer) build.RecordSigner {
+	return func(ctx context.Context, in build.RecordInput) (string, error) {
 		claims := buildrecord.Claims{
 			App: in.App, Repo: in.Ref, Digest: in.Digest, BuilderNodeID: in.BuilderNode,
 			BuilderTrust: in.BuilderTrust, SourceRef: sourceRefOfTag(in.Tag), IssuedAt: time.Now().UTC(),
@@ -41,7 +48,6 @@ func buildRecordWiring(ctx context.Context, logger *slog.Logger, db *store.DB, m
 		id := signed.Claims.Nonce
 		return id, st.SaveRecord(ctx, id, in.App, signed)
 	}
-	return build.WithRouterRecorder(recorder), deploy.WithBuildGate(installGate(db, &buildrecord.Gate{Signer: signer, Store: st, Policy: buildPolicy(db)}))
 }
 
 // installGate also vets every image written as desired state, so promote, rollback and redeploy cannot skip the checks.
@@ -70,5 +76,35 @@ func buildPolicy(db *store.DB) func(ctx context.Context, app string) (buildrecor
 			pol.Allowed = allowed
 		}
 		return pol, nil
+	}
+}
+
+// buildKey returns the control plane public key build records are checked with, or nil when no key can be loaded.
+func buildKey(ctx context.Context, mgr *secrets.Manager) func() ed25519.PublicKey {
+	if mgr == nil {
+		return func() ed25519.PublicKey { return nil }
+	}
+	signer, err := buildrecord.LoadOrCreateSigner(ctx, mgr)
+	if err != nil {
+		return func() ed25519.PublicKey { return nil }
+	}
+	return signer.PublicKey
+}
+
+// imageBuildRecords looks a built image up by digest first, then by its exact reference.
+func imageBuildRecords(db *store.DB) func(ctx context.Context, image, digest string) (buildrecord.Signed, bool, error) {
+	st := buildrecord.DBStore{DB: db}
+	return func(ctx context.Context, image, digest string) (buildrecord.Signed, bool, error) {
+		var rec buildrecord.Signed
+		var err error
+		if digest != "" {
+			_, rec, err = st.RecordByDigest(ctx, digest)
+		} else {
+			_, rec, err = st.RecordByRepo(ctx, image)
+		}
+		if errors.Is(err, buildrecord.ErrNoRecord) {
+			return buildrecord.Signed{}, false, nil
+		}
+		return rec, err == nil, err
 	}
 }

@@ -263,13 +263,15 @@ type Pipeline struct {
 	buildSecretValues BuildSecretValues // nil: build.secrets is rejected at deploy
 	buildSecrets      BuildSecretSource // nil is valid: builds mount no package registry secrets
 
-	attest      bool // request BuildKit SBOM and provenance on Dockerfile builds
-	buildGate   BuildGate
-	supplyChain SupplyChainHook    // nil skips SBOM storage and the scan gate
-	secretScan  SecretScanHook     // nil skips deploy-time secret scanning
-	envContract EnvContractHook    // nil skips the env contract gate
-	spendGuard  SpendGuardHook     // nil skips the block_deploys spend cap guard
-	imageSig    ImageSignatureHook // nil skips the image signature check
+	attest    bool // request BuildKit SBOM and provenance on Dockerfile builds
+	buildGate BuildGate
+	// localRecorder signs control plane builds.
+	localRecorder build.RecordSigner
+	supplyChain   SupplyChainHook    // nil skips SBOM storage and the scan gate
+	secretScan    SecretScanHook     // nil skips deploy-time secret scanning
+	envContract   EnvContractHook    // nil skips the env contract gate
+	spendGuard    SpendGuardHook     // nil skips the block_deploys spend cap guard
+	imageSig      ImageSignatureHook // nil skips the image signature check
 
 	locks PublishLocks // nil is valid: no publish lock is ever consulted
 
@@ -525,6 +527,7 @@ func (p *Pipeline) finishDeploy(ctx context.Context, req Request, res *build.Res
 	p.keepVettedRefs(ctx, &desired)
 	resolution := p.buildResolution(ctx, res.Tag, res.ExporterResponse)
 	resolution.apply(&desired)
+	p.recordLocalBuild(ctx, req.ServiceName, res.Tag, resolution.Digest, res)
 
 	prevID, prevImage := p.previousNextRelease(ctx, req)
 	held, err := p.saveDesired(ctx, req, desired)

@@ -11,15 +11,18 @@ import (
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // auditActionImageSignature names the audit row written for every deploy time signature check.
 const auditActionImageSignature = "image.signature.checked"
 
-func imageSignatureDeployOptions(db *store.DB, logger *slog.Logger) []deploy.Option {
+func imageSignatureDeployOptions(ctx context.Context, db *store.DB, logger *slog.Logger, mgr *secrets.Manager) []deploy.Option {
 	// ref: 06d91051b43b
-	return []deploy.Option{deploy.WithImageSignature(newImageSignatureGate(db, logger, os.LookupEnv))}
+	g := newImageSignatureGate(db, logger, os.LookupEnv)
+	g.BuildKey = buildKey(ctx, mgr)
+	return []deploy.Option{deploy.WithImageSignature(g)}
 }
 
 func newImageSignatureGate(db *store.DB, logger *slog.Logger, lookup func(string) (string, bool)) imagesig.Gate {
@@ -37,7 +40,8 @@ func newImageSignatureGate(db *store.DB, logger *slog.Logger, lookup func(string
 			p, _, err := db.GetProjectImageSigning(ctx, svc.ProjectID)
 			return p.Mode, p.Keys, err
 		},
-		Record: func(ctx context.Context, e imagesig.Event) { recordImageSignature(ctx, db, logger, e) },
+		Record:       func(ctx context.Context, e imagesig.Event) { recordImageSignature(ctx, db, logger, e) },
+		BuildRecords: imageBuildRecords(db),
 	}
 }
 

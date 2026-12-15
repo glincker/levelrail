@@ -30,6 +30,10 @@ func (p *Pipeline) checkImageSignature(ctx context.Context, req Request, res Ima
 	if digest == "" && res.LocalID == "" && registryDigest.MatchString(res.Digest) {
 		digest = res.Digest
 	}
+	// A local build is identified by its image ID so its signed build record can be matched.
+	if digest == "" && res.LocalID != "" {
+		digest = res.LocalID
+	}
 	var auth *docker.RegistryAuth
 	if credentialID != "" && p.registryAuth != nil {
 		a, err := p.registryAuth.RegistryAuth(ctx, credentialID, res.Image)

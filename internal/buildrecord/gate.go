@@ -127,11 +127,15 @@ func (g *Gate) CheckImage(ctx context.Context, app, image string) error {
 	if err != nil {
 		return fmt.Errorf("build record: look up image record: %w", err)
 	}
+	c := rec.Claims
+	// Control plane builds are always allowed, like a record-less server build in CheckBuild.
+	if c.BuilderNodeID == "" && (c.BuilderTrust == "" || c.BuilderTrust == TierServer) {
+		return nil
+	}
 	pol, err := g.Policy(ctx, app)
 	if err != nil {
 		return fmt.Errorf("build record: load environment policy: %w", err)
 	}
-	c := rec.Claims
 	if !pol.TierAllowed(c.BuilderTrust, c.BuilderNodeID) {
 		return fmt.Errorf("build record: %s builders may not build for this environment", c.BuilderTrust)
 	}
