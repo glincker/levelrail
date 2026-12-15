@@ -71,6 +71,7 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	fs.StringVar(&f.token, "token", "", "source token (prefer "+envImportSourceToken+" or --token-stdin)")
 	fs.BoolVar(&f.tokenStdin, "token-stdin", false, "read the source token from the first line of stdin")
 	fs.BoolVar(&f.plan, "plan", false, "print the inventory, verdicts and preflight, create nothing")
+	fs.BoolVar(&f.plan, "dry-run", false, "alias of --plan")
 	fs.BoolVar(&f.test, "test", false, "connect to the source once and report what it holds, store nothing")
 	fs.BoolVar(&f.apply, "apply", false, "stage the selected apps (stopped, unrouted) in a new session")
 	fs.StringVar(&f.session, "session", "", "an existing import session id (for --verify, --rollback, --receipt)")
@@ -334,7 +335,7 @@ func printAppImportPreflight(w io.Writer, v apiclient.AppImportView) {
 
 func importAppsUsage(prog string) string {
 	return fmt.Sprintf(`The primary command for moving apps from Coolify, Dokploy, CapRover, Dokku,
-a Compose file or a Docker host. Start with --plan, then --apply, then --verify.
+a Compose file or a Docker host. Start with --plan (alias --dry-run), then --apply, then --verify.
 
 Usage:
   %[1]s import apps --from coolify|dokploy|caprover --url URL --token-stdin --plan

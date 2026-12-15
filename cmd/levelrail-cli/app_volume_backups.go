@@ -60,7 +60,7 @@ func appVolumeBackupsUsage(prog string) string {
   %[1]s app-volume-backups schedule clear <app> <volume> [flags]                       remove a recurring backup
   %[1]s app-volume-backups restores <app> <volume> [flags]                         list restore attempt history for a volume
   %[1]s app-volume-backups clone-restores <app> <volume> [flags]                   list restore-as-new attempt history for a volume
-  %[1]s app-volume-backups verify<app> <volume> --backup ID [flags]                   verify a backup is intact (no live restore)
+  %[1]s app-volume-backups verify <app> <volume> --backup ID [flags]                   verify a backup is intact (no live restore)
   %[1]s app-volume-backups verifications <app> <volume> --backup ID [flags]            list past verification attempts for a backup
 
 <volume> is a logical volume name declared in <app>'s app.yaml (see

@@ -370,7 +370,7 @@ func TestAppImportSourceNetworkPolicyAndTokenHandling(t *testing.T) {
 	}
 	for _, c := range cases {
 		rec := h.call(http.MethodPost, appImportBase+"/plan", c.body)
-		if rec.Code != http.StatusBadRequest && rec.Code != http.StatusBadGateway {
+		if rec.Code != http.StatusBadRequest && rec.Code != http.StatusUnprocessableEntity {
 			t.Errorf("%s: status %d", c.name, rec.Code)
 		}
 		if strings.Contains(rec.Body.String(), fakecoolify.Token) {

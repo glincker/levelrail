@@ -309,6 +309,10 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	}
 
 	preview.Status, preview.Domain, preview.StatusReason = store.PreviewStatusActive, usedDomain, strings.Join(notes, "; ")
+	running := rt.previewContainerRunning(ctx, previewName)
+	if !running {
+		preview.StatusReason = previewNotRunningReason(preview.StatusReason)
+	}
 	statusCode := http.StatusOK
 	if domainConflict {
 		preview.StatusReason = fmt.Sprintf("domain %q was already in use, preview deployed without a domain", wantDomain)
@@ -320,11 +324,36 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		return http.StatusInternalServerError, "internal error\n"
 	}
 
-	rt.notifyPreviewSuccess(ctx, appName, gs, ev.HeadSHA, usedDomain)
+	if running {
+		rt.notifyPreviewSuccess(ctx, appName, gs, ev.HeadSHA, usedDomain)
+	}
 	rt.upsertPreviewCommentTimed(ctx, gs, preview, previewCommentReady, preview.StatusReason, time.Since(started))
 
 	rt.logger.Info("api: pull request webhook: preview deployed", slog.String("app_name", appName), slog.Int("pr_number", ev.Number), slog.String("preview_app", previewName))
 	return statusCode, fmt.Sprintf("preview deployed: %s\n", previewName)
+}
+
+// previewContainerRunning is false only when a runtime reports the preview
+// container down. Status stays active (the orphan sweep fails stuck deploying
+// rows), so the gap shows in the reason and the success notice waits.
+func (rt *Router) previewContainerRunning(ctx context.Context, previewName string) bool {
+	if rt.execRuntime == nil || rt.apps == nil {
+		return true
+	}
+	svc, err := rt.apps.GetDesiredService(ctx, previewName)
+	if err != nil || svc == nil {
+		return true
+	}
+	_, running := rt.observedHostPort(ctx, svc)
+	return running
+}
+
+func previewNotRunningReason(existing string) string {
+	const msg = "the preview container is not running yet"
+	if existing == "" {
+		return msg
+	}
+	return msg + "; " + existing
 }
 
 // finishPreviewFailed marks preview Failed with reason, logged but not

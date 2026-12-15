@@ -685,6 +685,14 @@ type DomainResource struct {
 	Issues []DomainIssue `json:"issues,omitempty"`
 	// Fallback is true when the stored certificate is the untrusted local-issuer fallback.
 	Fallback bool `json:"fallback,omitempty"`
+	// ACMEFailure is set when the CA last refused this hostname; TLSDaysLeft is set once a certificate covers it.
+	ACMEFailure *DomainACMEFailure `json:"acme_failure,omitempty"`
+	TLSDaysLeft *int               `json:"tls_days_left,omitempty"`
+}
+
+// DomainACMEFailure is the CA error shown on a domain that has no certificate.
+type DomainACMEFailure struct {
+	Error string `json:"error"`
 }
 
 // DomainIssue is one dropped or downgraded-domain finding from the ingress pass.
