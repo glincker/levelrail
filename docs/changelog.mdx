@@ -4,6 +4,200 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="1.7.6" description="2026-12-16">
+**Features**
+
+* --wait and --timeout for apps rollback, previews create and environments promote
+* --wait and --timeout for backup and restore verbs so CI can gate on the outcome
+* a canvas link with a tab opens that inspector tab on the selected node
+* add a template from the canvas palette and wire one app to another by its internal URL
+* alert rule presets and env var quick-add chips
+* alert test sends follow alert routes and report per target outcomes
+* alert test toast reports how many channels were reached and names the misses
+* app time travel API, CLI and guarded revert
+* app time travel view, diff and guarded revert
+* audit deploy freeze overrides, send every service alias to remote nodes, and pin protected tags in registry prune
+* audit rows for function, model, webhook, heartbeat, vitals and shared env secret rotations
+* audit rows for master key, encryption key, mesh key, pipeline OIDC key and SCIM token rotation
+* aws hub with read-only inventory of instances, security groups, VPCs and Route53 zones
+* AWS Secrets Manager secret references
+* bucket webhooks fire for uploads through presigned URLs
+* build-time attestations, provenance panel, project scan policy select and AWS hub translations
+* canvas and dashboard view switcher with synced preference
+* canvas inspector opens the same overview, deploys, logs, environment and domains tabs as the dashboard
+* channel and storage destination dialogs lead with common choices
+* CLI verbs for 25 more API routes and a lower parity ratchet
+* CLI verbs for 26 more API routes and a lower parity ratchet
+* CLI verbs for canvas drafts and the config import plan
+* CLI verbs for CI hooks, heartbeat, migration lint, new-app preflight, repo preview and project scan policy
+* cloudflare overview redesign with solid cards, status tiles and failure reasons
+* container manager images tab, terminal and read-only file browser
+* copy chosen env keys between environments with a dry run, secrets stay sealed
+* cross-hub inventory in API, CLI and hubs page
+* deploy button builder for templates and git repos with one hosted badge, env names on repo links
+* digitalocean hub cli with inventory, droplet, tag, firewall and dns verbs
+* digitalocean hub page with inventory, droplet, firewall and dns writes
+* digitalocean hub with token check, inventory and hub counters
+* digitalocean hub writes with dry runs, step-up and a local fake
+* docker events feed and volume manager
+* Dockerfile override and source patches for git builds
+* Dokku config importer over SSH
+* dokku import reads domains, ports, storage, scale, builder and linked databases from report output
+* edit DNS records inline on the domain detail page with a dry-run preview
+* environments promote dry-run and idempotency key
+* explicit volume restore report fields and a route to read them
+* Hetzner DNS zones through the Hetzner Cloud DNS API
+* hetzner hub page with planned writes
+* hub token rotation keeps the old token on failure and asks before a narrower token replaces it
+* hub token rotation proof, narrower confirm for every hub and docs
+* IaC and stack plans on pull requests
+* image signing card on the project page with keys, mode and an image check
+* lead a failed deploy with one recommended next action
+* let an API token revoke itself without a session
+* Levelrail v1.7.6 (#2030)
+* liveness restarts count toward crash loop quarantine, compose healthchecks restart hung services, health and restart tunables are runtime settings
+* log notification channel deliveries in the webhook attempt log and report volume restores
+* midnight, forest and daylight themes with undo, and a search zero-result metric
+* migrate from Dokku over SSH and from Heroku app.json without a token in the dashboard, one entry per source
+* more templates and verified image publishers
+* new alert rules start on the Crash loop preset
+* new templates, log sinks, DNS providers, SSH keys and tags
+* node failure timeline in API, CLI and node page
+* one logs search across apps, nodes and hub activity
+* one project model and view context for dashboard and canvas
+* one-click sample app card on the get started page
+* one-click sample app deploy leads the onboarding finish step
+* OTLP trace export with vendor presets
+* parity registry maps every project, app and database action to its dashboard and canvas entry, guarded by a test
+* pending canvas draft chip on the dashboard with open, apply and discard, canvas saves drafts to the server
+* pluggable canary rollout judge with hold-on-error fallback
+* pluggable sleep policy and sleep rate and wake p50 in status, history card and API
+* preview filters for target branches, head branches and any of several labels
+* project service graph with ordered deploy and rollback
+* project services panel with ordered deploy and rollback
+* promotion history per environment and undo of a promotion from the API, CLI and dashboard
+* promotion history with a dry run undo on the environment page
+* proxy integration as code with export, plan, drift and nginx import
+* quickstart checklist card on the dashboard home
+* R2 buckets as backup targets from the Cloudflare hub
+* recommend one next action on a failed deploy
+* recommend-first add node and job schedule flows
+* recommend-first clone environment and promote app dialogs
+* recommend-first database dialog with common engine cards, tighter add domain layout
+* recommend-first presets for data export destination, connect bucket and create bucket dialogs
+* recommend-first presets for freeze and move dialogs
+* recommend-first presets for maintenance, log alert and on-call schedule dialogs
+* recommend-first presets for token and invite dialogs
+* recommend-first provider cards in the backup target dialog
+* recommend-first source cards on the new app page
+* reconciler queue depth, in flight, wait and shed metrics on the Prometheus scrape
+* reconciler queue metrics and retry budget
+* reconciler repairs image drift, records every self-heal on the app timeline, and can be turned off per app
+* redeploy, stop and wake one preview from the API, CLI and dashboard
+* registry credential and DNS record dialogs lead with common choices
+* remove applied apps and databases from the beta project canvas through a guarded review
+* restore --dry-run preview and nodes wait --for online
+* restore the unsaved canvas draft after a reload
+* sandboxes API with TTL, extend and auto expiry
+* send a test notification for an alert rule and tune alert grouping live
+* server side canvas drafts per user per project
+* signed build attestations and project scan policy inheritance
+* single dashboard quickstart card, show quickstart again, inline DNS name and type edit, source filter in zone sheet
+* sleep schedules can be edited, paused, resumed and run now
+* sleep schedules pick a preset first, with an advanced editor behind it
+* source filter on DNS records and Cloudflare apex row actions
+* step-up confirmation and a dry run for master key rotation
+* traces list filters, waterfall detail and span to logs
+* upgrade check gates a server upgrade on readiness with exit 2 when blocked
+* verify images Levelrail builds itself through their signed build records
+* web forms for sandboxes, AWS secret references and R2 backup targets
+* wire template picker and app to app service refs into the canvas
+* workload identity card, group-readable token files and typed i18n fixes
+* workload identity tokens for running apps
+
+
+**Bug Fixes**
+
+* accept only control plane builds through build records in the image signature gate
+* alert dialog preselect names the crash loop preset directly so strict index checks pass
+* alert rule dialog leads with the common rules instead of a paragraph
+* an app deleted with its data keeps its volume backup history
+* bound the shell height so main scrolls and sticky bars engage
+* bucket lifecycle_days expires an object exactly N days old, matching lifecycle rules
+* canvas connect form prefills the first free pair, review dialog stops saying nothing changed after apply, canvas strings use the untyped namespace hook
+* canvas draft bar placement, auto-fit on load, connect form reset and duplicate guard
+* canvas label helpers take the untyped namespace t so the web build type checks
+* canvas removal draft types pass strict indexed access
+* CI/CD walk fixes for PORT, push webhook notice, freeze end, 404 hint, log spacing
+* clearer no-node reason, mesh hint no longer reddens a serving app, purge lists kept volumes
+* clearer undo rows and a fresh promotion list after a refused undo
+* close canvas draft and deploy summary access gaps and clear CI test failures
+* compact project header with overflow menu and permission tip
+* deploy explain, rollback and builds trigger follow real deploy data
+* deploy next step points at the shown fix instead of calling a classified failure unclear
+* dev builds pull the edge agent image and test purge kept volumes
+* digitalocean hub keeps icmp rules editable, gates power cycle and firewall tag removal, checks domains and firewall ids
+* digitalocean hub shows tags after a partial failure and tests the step-up plans
+* digitalocean hub takes the missing secret error from its caller so it stays off the secrets import graph, and lists the new nav keys in the locale baselines
+* digitalocean record updates that repoint a record need step-up, and the client rejects dot path segments
+* digitalocean tag writes report a partial change only after a call landed, name the firewall read scope and compare tags without case
+* doctor exits 1 on a failing report for every output format
+* drop an unneeded type assertion in the Hetzner hub
+* drop an unused import from the config import handler
+* drop stale ingress snapshot on restore rollback and hint at orphaned containers
+* enforce image signatures on every deploy path
+* hub inventory nav entry, AWS hub registry test and de/fr identity baseline
+* hub rechecks hold the token lock, restore failures tell the operator to recheck, unreadable stored rights refuse a narrower token, roll is audited
+* hub token rotation stops on an unreadable token, serializes token writes, reports failed restores and audits every stored rotation
+* image signing card uses an untyped translator so lint resolves, and tests a verified check and key edits
+* importer policy refusal returns 422, previews flag a container that is not running, domains list cert state, CLI flag aliases and dokku PORT
+* keep the store free of brand imports and refresh generated schemas
+* list environments promotions and undo-promotion in the CLI command tree for completion
+* load the DNS zone panel on demand and drop a constant test parameter
+* mark snapdrop deprecated in favour of pairdrop since its image is no longer published
+* move dialog keeps automatic placement as the default
+* OLED preset selects the OLED theme card and header controls stop overlapping at laptop widths
+* orphan count after a restore rollback reads the restored database read-only so it is never migrated past the rolled back release
+* plain HTTP ingress on a socket activated port no longer answers with TLS
+* plain HTTP listeners are built from an allow list and socket activation never starts HTTP/3
+* plan estimate hides all zero price rows and counts unsized apps in plain words
+* provider hubs open from the hub index and the palette so the sidebar stays within its row budget
+* record the real status and every failure branch in key rotation audit rows
+* refresh the template logo map and list new settings keys in the locale baselines
+* refuse Cloudflare zone writes before validation for sessions too, drop bucket webhooks with their bucket, and purge expired shares on a sweep
+* reserve the aws and digitalocean hub secret namespaces so no app name can take them
+* rollback and nodes wait help text lists the new wait, timeout and poll interval flags
+* route and error guards for sandboxes, cloud hubs, docker events and project routes
+* sample app card finds the installed app by template id and shares one card with the sample project
+* self-upgrade refusal before the backup stage says no backup was taken instead of an empty name
+* services actions layout, page banner namespaces and preset schedule names
+* shell completion lists the CI verbs and the sample card test typechecks
+* template healthcheck fixes land in the Go catalog, mattermost probes with its own mmctl
+* token presets use the ability type, dns record dialog uses the untyped t, freeze test guards the first call
+* upgrade check exits 1 like upgrade --check and treats lagging node agents as a warning
+* upload watch evicts the soonest expiring rows, indexes its queue and bounds the console check
+* view switcher lint, locale and pause button follow-ups
+* wire the per-project image signing routes at boot so they stop answering 501
+* working healthchecks for grafana, pgadmin and slow-boot templates
+
+
+**Performance**
+
+* bound clone restore, volume move and preview environment list queries in SQL with a separate count
+* bound the app preview history list in SQL with a separate count
+* dialog preset strings move to the connect setup namespace so the settings and nodes locale chunks stay in budget
+* load the preview policy and lifecycle cards on demand to keep the previews tab chunk under budget
+* load the team switcher on demand and import kit parts directly, 56 kB off the first load
+* move brand icon loaders, audit range and passkey code off the first load
+* page preview, webhook delivery, clone restore, volume move and patch run lists so large installs stay bounded
+* page the release, static deploy, probe and predeploy snapshot list routes so large installs stay bounded
+* page the restore, base backup, PITR and node provision list routes so large installs stay bounded
+* slimmer docs manifest and lazy alert, backup schedule and node failure chunks
+* static deploy hosts read only retention candidates and approvals, secret leaks and log share lists page with a default cap
+* static site deploy history reads one page and only the retention candidates from the store
+* **web:** drop the compile-time i18n type map and gate keys in tests
+</Update>
+
 <Update label="1.7.5" description="2026-12-15">
 **release**
 
