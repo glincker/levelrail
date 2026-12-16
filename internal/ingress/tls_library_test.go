@@ -160,3 +160,59 @@ func TestSelectLibraryCertPrecedence(t *testing.T) {
 		t.Fatalf("impact = %+v", imp)
 	}
 }
+
+func TestTLSLibraryConfigGolden(t *testing.T) {
+	ca := newTestCA(t)
+	now := time.Now()
+	appCert, appKey := ca.leaf(t, []string{"*.example.com"}, now.Add(-time.Hour), now.AddDate(0, 6, 0))
+	libCert, libKey := ca.leaf(t, []string{"*.example.com"}, now.Add(-time.Hour), now.AddDate(1, 0, 0))
+	lib := LibraryCert{ID: "c1", SANs: []string{"*.example.com"}, NotAfter: now.AddDate(1, 0, 0), CertPEM: libCert, KeyPEM: libKey}
+	cfg, err := BuildRoutesConfig(RoutesOptions{
+		ServerName: "ingress", ListenAddr: ":443", TLS: true, ACMEEnabled: true, ACMEEmail: "ops@example.com",
+		Hardening: &Hardening{TLSMinVersion: "1.2"},
+		Routes: []ProxyRoute{
+			{Hosts: []string{"a.example.com"}, BackendDial: "127.0.0.1:9001"},
+			{Hosts: []string{"b.example.com"}, BackendDial: "127.0.0.1:9002"},
+			{Hosts: []string{"other.test"}, BackendDial: "127.0.0.1:9003"},
+		},
+		TLSCertificates:    []TLSCertificateOverride{{Host: "a.example.com", CertPEM: appCert, KeyPEM: appKey}},
+		TLSLibrary:         []LibraryCert{lib},
+		TLSLibrarySkipACME: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pairs := cfg.Apps.TLS.Certificates["load_pem"].([]CertKeyPEMPair)
+	if len(pairs) != 2 || pairs[0].Tags[0] != "a.example.com" || pairs[1].Tags[0] != lib.Tag() {
+		t.Fatalf("load_pem = %+v", pairs)
+	}
+	if !cfg.Apps.TLS.DisableOCSPStapling {
+		t.Fatal("stapling must be off for loaded certificates by default")
+	}
+	server := cfg.Apps.HTTP.Servers["ingress"]
+	pol := server.TLSConnectionPolicies
+	// Both wildcard certificates cover both hosts, so each host is pinned, then the catch-all.
+	if len(pol) != 3 || pol[2].Match != nil || pol[2].ProtocolMin != "tls1.2" {
+		t.Fatalf("policies = %+v", pol)
+	}
+	want := map[string]string{"a.example.com": "a.example.com", "b.example.com": lib.Tag()}
+	for _, p := range pol[:2] {
+		if p.Match == nil || len(p.Match.SNI) != 1 || p.CertSelection == nil || want[p.Match.SNI[0]] != p.CertSelection.AnyTag[0] || p.ProtocolMin != "tls1.2" {
+			t.Fatalf("pinned policy = %+v", p)
+		}
+	}
+	if server.AutomaticHTTPS == nil || strings.Join(server.AutomaticHTTPS.SkipCerts, ",") != "b.example.com" {
+		t.Fatalf("skip_certificates = %+v", server.AutomaticHTTPS)
+	}
+	for _, p := range cfg.Apps.TLS.Automation.Policies {
+		for _, s := range p.Subjects {
+			if s == "b.example.com" {
+				t.Fatalf("covered host still has an automation subject: %+v", p)
+			}
+		}
+	}
+	served := cfg.LibraryServed()
+	if len(served) != 1 || served[0].Host != "b.example.com" || served[0].CertPEM != libCert {
+		t.Fatalf("served = %+v", served)
+	}
+}

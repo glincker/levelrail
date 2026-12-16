@@ -59,6 +59,8 @@ type CertInfo struct {
 	Internal bool
 	// OriginCA marks a CDN origin certificate the user imported; it is never renewed automatically.
 	OriginCA bool
+	// Custom marks an operator-uploaded certificate (per app or from the library); only a replacement renews it.
+	Custom bool
 	// HasOCSPResponder is true when the leaf names an OCSP responder, so a missing staple is meaningful.
 	HasOCSPResponder bool
 	// Serial is the leaf serial in lowercase hex without leading zeros.
@@ -138,7 +140,7 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 			Serial:           cert.SerialNumber.Text(16),
 		}
 		if strings.HasPrefix(key, CustomCertStoragePrefix+"/") {
-			info.Domain, info.Internal = storageKeyDomain(key), false
+			info.Domain, info.Internal, info.Custom = storageKeyDomain(key), false, true
 			uploaded[info.Domain] = info
 			continue
 		}

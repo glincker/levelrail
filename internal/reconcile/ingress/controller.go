@@ -363,6 +363,11 @@ type Controller struct {
 	// ever gets a BYO certificate loaded, unchanged from this
 	// controller's behavior before this feature existed.
 	tlsCertSecrets DomainTLSCertPEMResolver
+	// tlsLibrarySettings reads the live own certificates library switches; nil uses the defaults.
+	tlsLibrarySettings func(context.Context) TLSLibrarySettings
+	// libraryServed is the last built config's library hosts with their public chains,
+	// kept so publishing uploads early in a pass does not prune them.
+	libraryServed []ingress.TLSCertificateOverride
 
 	// publicHost is APP_PUBLIC_HOST (see WithPublicHost): this control
 	// plane's own advertised address, the same value internal/api's
@@ -1412,9 +1417,16 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		Streams:              streamRoutes,
 	}
 	routesOpts.InternalTLSHosts = c.upstreamTLSHosts(ctx, settings.PrimaryDomain)
+	libSettings := c.tlsLibrarySettingsNow(ctx)
+	routesOpts.TLSLibrary = c.tlsLibraryCerts(ctx, libSettings)
+	routesOpts.TLSLibrarySkipACME, routesOpts.TLSLibraryOCSPStapling = libSettings.SkipACME, libSettings.OCSPStapling
 	cfg, err := ingress.BuildRoutesConfig(routesOpts)
 	if err != nil {
 		return notReady("BuildConfigFailed", err), fmt.Errorf("ingress: build config: %w", err)
+	}
+	if served := cfg.LibraryServed(); len(served) > 0 || len(c.libraryServed) > 0 {
+		c.libraryServed = served
+		c.publishCustomCerts(ctx, c.withLibraryServed(tlsCertOverrides))
 	}
 
 	c.publishRequestHostOwners(claimedHosts)
@@ -2172,7 +2184,7 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 		return nil, err
 	}
 	if len(rows) == 0 {
-		c.publishCustomCerts(ctx, nil)
+		c.publishCustomCerts(ctx, c.withLibraryServed(nil))
 		return nil, nil
 	}
 	if c.tlsCertSecrets == nil {
@@ -2180,7 +2192,7 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 			c.issues.note(row.Domain, store.DomainCondCustomCertUnresolved, store.DomainConditionDegraded,
 				"a custom certificate is uploaded but no master key is set, so automatic issuance is used instead")
 		}
-		c.publishCustomCerts(ctx, nil)
+		c.publishCustomCerts(ctx, c.withLibraryServed(nil))
 		return nil, nil
 	}
 
@@ -2204,7 +2216,7 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 		}
 		overrides = append(overrides, ingress.TLSCertificateOverride{Host: row.Domain, CertPEM: certPEM, KeyPEM: keyPEM})
 	}
-	c.publishCustomCerts(ctx, overrides)
+	c.publishCustomCerts(ctx, c.withLibraryServed(overrides))
 	return overrides, nil
 }
 

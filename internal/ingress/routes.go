@@ -495,6 +495,13 @@ type RoutesOptions struct {
 	// host gets Caddy's automatic ACME/internal issuance as before this
 	// field existed.
 	TLSCertificates []TLSCertificateOverride
+	// TLSLibrary is every served own library certificate; hosts are matched by SAN
+	// unless the host has its own TLSCertificates entry.
+	TLSLibrary []LibraryCert
+	// TLSLibrarySkipACME stops automatic issuance for hosts the library serves.
+	TLSLibrarySkipACME bool
+	// TLSLibraryOCSPStapling keeps OCSP stapling on for loaded certificates.
+	TLSLibraryOCSPStapling bool
 	// CertStorage, if non-nil, overrides StorageDir with an arbitrary
 	// Caddy storage module reference (e.g. NewSQLiteStorageRef()),
 	// letting the caller point Caddy's certificate/ACME-account storage
@@ -849,6 +856,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			}
 			cfg.Apps.TLS.Certificates = CertificatesConfig{"load_pem": pairs}
 		}
+		applyTLSLibrary(cfg, server, opts, allHosts)
 	}
 
 	// With inherited sockets port 80 is already held by systemd, so the plain
