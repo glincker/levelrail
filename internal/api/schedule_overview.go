@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
@@ -23,6 +24,7 @@ const (
 	scheduleKindSleep       = "sleep"
 	scheduleKindWake        = "wake"
 	scheduleKindMaintenance = "maintenance"
+	scheduleKindPipeline    = "pipeline"
 
 	scheduleMaxDays = 31
 )
@@ -46,6 +48,8 @@ type scheduleEntry struct {
 	At           string   `json:"at"`
 	EndsAt       string   `json:"ends_at,omitempty"`
 	at           time.Time
+	// id keys calendar events; it is not part of the response.
+	id string
 }
 
 type scheduleOverviewResponse struct {
@@ -145,6 +149,7 @@ func (rt *Router) handleScheduleOverview(w http.ResponseWriter, r *http.Request)
 		rt.addBackupSchedules(r.Context(), b, st, canApp, canDB),
 		rt.addAppSchedules(r.Context(), b, st, canApp),
 		rt.addMaintenanceSchedules(r, b, canApp),
+		rt.addCallerPipelineSchedules(r, b, canApp),
 	); err != nil {
 		rt.internalError(w, "api: schedules", err)
 		return
@@ -255,6 +260,107 @@ func (rt *Router) addAppSchedules(ctx context.Context, b *scheduleBuilder, st sc
 		}
 	}
 	return nil
+}
+
+func (rt *Router) addCallerPipelineSchedules(r *http.Request, b *scheduleBuilder, canApp func(string) bool) error {
+	principalType, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		return fmt.Errorf("pipeline caller: %w", err)
+	}
+	abilities, policies, scope, err := rt.callerScope(r)
+	if err != nil {
+		return fmt.Errorf("pipeline caller scope: %w", err)
+	}
+	return rt.addPipelineSchedules(r.Context(), b, scheduleViewer{principalType, principalID, abilities, policies, scope.teams, canApp})
+}
+
+// scheduleViewer is the resolved principal that pipeline runs are filtered for.
+type scheduleViewer struct {
+	principalType, principalID string
+	abilities                  []string
+	policies                   []store.Policy
+	teams                      *teamScope
+	canApp                     func(string) bool
+}
+
+// seesPipelineOwner mirrors the pipeline routes: instance is root only, scoped
+// owners are hidden from environment limited callers.
+func (rt *Router) seesPipelineOwner(ctx context.Context, v scheduleViewer, scope, projectID string) (bool, error) {
+	if scope == store.PipelineScopeInstance && (!hasAbility(v.abilities, AbilityRoot) || (v.teams != nil && !v.teams.instance)) {
+		return false, nil
+	}
+	vis, err := rt.principalVisibility(ctx, v.principalType, v.principalID)
+	if err != nil || vis.Restricted {
+		return false, err
+	}
+	if scope == store.PipelineScopeInstance {
+		return true, nil
+	}
+	if db := rt.teamDB(); v.teams != nil && db != nil {
+		teamID, err := db.TeamOfProject(ctx, projectID)
+		if errors.Is(err, store.ErrProjectNotFound) {
+			return false, nil
+		}
+		if err != nil || !v.teams.allowsProject(teamID, projectID) {
+			return false, err
+		}
+	}
+	allowed, hidden, err := rt.authorizeResourceInEnvironment(ctx, v.principalType, v.principalID, v.abilities, v.policies, AbilityRead, "project:"+projectID)
+	return allowed && !hidden, err
+}
+
+// addPipelineSchedules lists the runs of enabled pipelines' cron triggers, in
+// server local time like pipeline.Scheduler.
+func (rt *Router) addPipelineSchedules(ctx context.Context, b *scheduleBuilder, v scheduleViewer) error {
+	if rt.pipelineStore == nil {
+		return nil
+	}
+	pipes, err := rt.pipelineStore.ListPipelines(ctx, "")
+	if err != nil {
+		return fmt.Errorf("pipelines: %w", err)
+	}
+	for _, p := range pipes {
+		if !p.Enabled {
+			continue
+		}
+		def, issues := pipeline.Validate([]byte(p.YAML))
+		if len(issues) > 0 || len(def.On.Schedule) == 0 {
+			continue
+		}
+		scope, projectID := store.ParsePipelineOwner(p.AppName)
+		e := scheduleEntry{Kind: scheduleKindPipeline, ResourceType: scope, Label: p.Name, id: p.ID}
+		if scope == store.PipelineScopeApp {
+			if !v.canApp(p.AppName) {
+				continue
+			}
+			e.Targets = []string{p.AppName}
+		} else {
+			ok, err := rt.seesPipelineOwner(ctx, v, scope, projectID)
+			if err != nil {
+				return fmt.Errorf("pipeline access: %w", err)
+			}
+			if !ok {
+				continue
+			}
+			if projectID != "" {
+				e.Targets = []string{rt.projectLabel(ctx, projectID)}
+			}
+		}
+		for _, expr := range def.On.Schedule {
+			b.cron(e, expr, time.Local, time.Time{})
+		}
+	}
+	return nil
+}
+
+// projectLabel is the project's name, or its id when the name cannot be read.
+func (rt *Router) projectLabel(ctx context.Context, id string) string {
+	if rt.projects != nil {
+		if p, err := rt.projects.GetProject(ctx, id); err == nil {
+			return p.Name
+		}
+	}
+	return id
 }
 
 // addMaintenanceSchedules follows GET /api/v1/scheduled-maintenance: team tenants,

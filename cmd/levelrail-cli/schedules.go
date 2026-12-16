@@ -13,7 +13,7 @@ func runSchedules(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "schedules", "print the result as JSON to stdout and nothing else", stderr)
 	days := fs.Int("days", 0, "days ahead to show (default: the server's setting)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s schedules [--days N]    backups, jobs, restarts, deploys, sleep and maintenance coming up\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s schedules [--days N]    backups, jobs, restarts, deploys, pipelines, sleep and maintenance coming up\n", prog)
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {

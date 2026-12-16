@@ -8,6 +8,7 @@ import {
   RocketGlassIcon,
   RotateCwGlassIcon,
   TerminalGlassIcon,
+  WorkflowGlassIcon,
   WrenchGlassIcon,
   type UiIcon,
 } from '@thesvg/ui-react'
@@ -34,6 +35,7 @@ const KIND_ICON: Record<ScheduleKind, UiIcon> = {
   sleep: AlarmClockGlassIcon,
   wake: AlarmClockGlassIcon,
   maintenance: WrenchGlassIcon,
+  pipeline: WorkflowGlassIcon,
 }
 
 function groupByDay(items: ScheduleEntry[]): [string, ScheduleEntry[]][] {

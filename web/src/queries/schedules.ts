@@ -4,7 +4,14 @@ import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
 
 export type ScheduleKind =
-  'backup' | 'task' | 'restart' | 'deploy' | 'sleep' | 'wake' | 'maintenance'
+  | 'backup'
+  | 'task'
+  | 'restart'
+  | 'deploy'
+  | 'sleep'
+  | 'wake'
+  | 'maintenance'
+  | 'pipeline'
 
 export interface ScheduleEntry {
   kind: ScheduleKind
