@@ -23,12 +23,12 @@ Usage:
   levelrail-cli pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow | --watch] [flags]   --watch prints each job and step status change; --input is the older spelling of --param
   levelrail-cli pipelines runs <app> [<run-id>] [--pipeline N] [--limit N] [flags]   list runs, or show one run's jobs and steps
   levelrail-cli pipelines runs --all [--status S] [--app A] [--trigger T] [--pipeline N] [--limit N] [flags]   list runs across every app
-  levelrail-cli pipelines logs <app> <run-id> [--job KEY] [--follow] [flags]
-  levelrail-cli pipelines cancel <app> <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
-  levelrail-cli pipelines retry <app> <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
-  levelrail-cli pipelines approve <app> <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
+  levelrail-cli pipelines logs <app>|--instance|--project ID <run-id> [--job KEY] [--follow] [flags]
+  levelrail-cli pipelines cancel <app>|--instance|--project ID <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
+  levelrail-cli pipelines retry <app>|--instance|--project ID <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
+  levelrail-cli pipelines approve <app>|--instance|--project ID <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
   levelrail-cli pipelines sync <app> [--repo-truth=true|false] [flags]   sync pipeline files from the repository now, or set repository as source of truth
-  levelrail-cli pipelines artifacts <app> <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
+  levelrail-cli pipelines artifacts <app>|--instance|--project ID <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
   levelrail-cli pipelines cache <app> [--clear] [flags]            show the step cache entries of an app, or clear them
   levelrail-cli pipelines cache-volumes [--prune [--apply]] [flags]  list job cache volumes, or evict down to the cap (dry run unless --apply)
   levelrail-cli pipelines triggers <app> [flags]                   why recent git events did or did not start runs
@@ -78,12 +78,12 @@ Usage:
   levelrail-cli pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow | --watch] [flags]   --watch prints each job and step status change; --input is the older spelling of --param
   levelrail-cli pipelines runs <app> [<run-id>] [--pipeline N] [--limit N] [flags]   list runs, or show one run's jobs and steps
   levelrail-cli pipelines runs --all [--status S] [--app A] [--trigger T] [--pipeline N] [--limit N] [flags]   list runs across every app
-  levelrail-cli pipelines logs <app> <run-id> [--job KEY] [--follow] [flags]
-  levelrail-cli pipelines cancel <app> <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
-  levelrail-cli pipelines retry <app> <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
-  levelrail-cli pipelines approve <app> <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
+  levelrail-cli pipelines logs <app>|--instance|--project ID <run-id> [--job KEY] [--follow] [flags]
+  levelrail-cli pipelines cancel <app>|--instance|--project ID <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
+  levelrail-cli pipelines retry <app>|--instance|--project ID <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
+  levelrail-cli pipelines approve <app>|--instance|--project ID <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
   levelrail-cli pipelines sync <app> [--repo-truth=true|false] [flags]   sync pipeline files from the repository now, or set repository as source of truth
-  levelrail-cli pipelines artifacts <app> <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
+  levelrail-cli pipelines artifacts <app>|--instance|--project ID <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
   levelrail-cli pipelines cache <app> [--clear] [flags]            show the step cache entries of an app, or clear them
   levelrail-cli pipelines cache-volumes [--prune [--apply]] [flags]  list job cache volumes, or evict down to the cap (dry run unless --apply)
   levelrail-cli pipelines triggers <app> [flags]                   why recent git events did or did not start runs

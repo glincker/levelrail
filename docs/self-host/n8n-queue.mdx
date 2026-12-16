@@ -1,0 +1,95 @@
+---
+title: "Self-host n8n (queue mode) with Docker"
+sidebarTitle: "n8n (queue mode)"
+description: "Workflow automation with runs handed to a separate worker through Redis, backed by Postgres."
+"og:url": "https://docs.levelrail.com/self-host/n8n-queue"
+---
+
+Workflow automation with runs handed to a separate worker through Redis, backed by Postgres.
+
+This page describes the Levelrail template for n8n (queue mode) (Automation). It deploys the services below as one Docker Compose app on your own server. Project site: https://docs.n8n.io/hosting/scaling/queue-mode/.
+
+Recommended memory: about 2048 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `db` | `postgres:16.16-alpine` | none | `pgdata -&#62; /var/lib/postgresql/data` |
+| `n8n` | `ghcr.io/n8n-io/n8n:2.50.14` | 5678 | `data -&#62; /home/node/.n8n` |
+| `redis` | `redis:7.4.2-alpine` | none | `redis -&#62; /data` |
+| `worker` | `ghcr.io/n8n-io/n8n:2.50.14` | none | `worker -&#62; /home/node/.n8n` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `db` | `POSTGRES_DB` | Preset in the template |
+| `db` | `POSTGRES_PASSWORD` | Generated at deploy |
+| `db` | `POSTGRES_USER` | Preset in the template |
+| `n8n` | `DB_POSTGRESDB_DATABASE` | Preset in the template |
+| `n8n` | `DB_POSTGRESDB_HOST` | Preset in the template |
+| `n8n` | `DB_POSTGRESDB_PASSWORD` | Generated at deploy |
+| `n8n` | `DB_POSTGRESDB_USER` | Preset in the template |
+| `n8n` | `DB_TYPE` | Preset in the template |
+| `n8n` | `EXECUTIONS_MODE` | Preset in the template |
+| `n8n` | `N8N_ENCRYPTION_KEY` | Generated at deploy |
+| `n8n` | `N8N_PROTOCOL` | Preset in the template |
+| `n8n` | `QUEUE_BULL_REDIS_HOST` | Preset in the template |
+| `n8n` | `QUEUE_BULL_REDIS_PASSWORD` | Generated at deploy |
+| `n8n` | `WEBHOOK_URL` | Preset in the template |
+| `redis` | `REDISCLI_AUTH` | Generated at deploy |
+| `redis` | `REDIS_PASSWORD` | Generated at deploy |
+| `worker` | `DB_POSTGRESDB_DATABASE` | Preset in the template |
+| `worker` | `DB_POSTGRESDB_HOST` | Preset in the template |
+| `worker` | `DB_POSTGRESDB_PASSWORD` | Generated at deploy |
+| `worker` | `DB_POSTGRESDB_USER` | Preset in the template |
+| `worker` | `DB_TYPE` | Preset in the template |
+| `worker` | `EXECUTIONS_MODE` | Preset in the template |
+| `worker` | `N8N_ENCRYPTION_KEY` | Generated at deploy |
+| `worker` | `QUEUE_BULL_REDIS_HOST` | Preset in the template |
+| `worker` | `QUEUE_BULL_REDIS_PASSWORD` | Generated at deploy |
+| `worker` | `QUEUE_HEALTH_CHECK_ACTIVE` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`db`, `n8n`, `redis`, `worker`): DB_POSTGRESDB_PASSWORD, N8N_ENCRYPTION_KEY, QUEUE_BULL_REDIS_PASSWORD, POSTGRES_PASSWORD, REDISCLI_AUTH, REDIS_PASSWORD.
+- Stores data in named volumes (`db`, `n8n`, `redis`, `worker`): data, pgdata, redis, worker.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy n8n (queue mode) with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select n8n (queue mode). Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy n8n-queue --name my-n8n-queue
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Automation templates
+
+- [Activepieces](/self-host/activepieces)
+- [autobrr](/self-host/autobrr)
+- [Automatisch](/self-host/automatisch)
+- [Cronicle](/self-host/cronicle)
+- [Dagu](/self-host/dagu)
+
+All templates are listed in the [self-host gallery](/self-host).

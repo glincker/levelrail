@@ -1413,6 +1413,12 @@ Endpoints for:
 | POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/cancel | AbilityDeploy | handleCancelPipelineRun |
 | POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/rerun | AbilityDeploy | handleRerunPipelineRun |
 | POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/approvals/{approval} | AbilityDeploy | handleDecidePipelineApproval |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs/stream | AbilityRead | handleStreamPipelineRunLogs |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/jobs/{key}/retry | AbilityDeploy | handleRetryPipelineJob |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/jobs/{key}/cancel | AbilityDeploy | handleCancelPipelineJob |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/hold | AbilityDeploy | handleDecidePipelineRunHold |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts | AbilityRead | handleListPipelineRunArtifacts |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts/{aid}/download | AbilityRead | handleDownloadPipelineArtifact |
 
 ## Nodes
 
@@ -3343,6 +3349,12 @@ Routes that do not fit an existing group.
 | POST | /api/v1/pipelines/edit | AbilityRead | handleEditPipeline |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
+| GET | /api/v1/instance/pipeline-runs/{rid}/logs/stream | AbilityRoot | handleStreamPipelineRunLogs |
+| POST | /api/v1/instance/pipeline-runs/{rid}/jobs/{key}/retry | AbilityRoot | handleRetryPipelineJob |
+| POST | /api/v1/instance/pipeline-runs/{rid}/jobs/{key}/cancel | AbilityRoot | handleCancelPipelineJob |
+| POST | /api/v1/instance/pipeline-runs/{rid}/hold | AbilityRoot | handleDecidePipelineRunHold |
+| GET | /api/v1/instance/pipeline-runs/{rid}/artifacts | AbilityRoot | handleListPipelineRunArtifacts |
+| GET | /api/v1/instance/pipeline-runs/{rid}/artifacts/{aid}/download | AbilityRoot | handleDownloadPipelineArtifact |
 | GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also

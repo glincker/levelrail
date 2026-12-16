@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3112 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3124 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2094,8 +2094,14 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/instance/pipeline-runs", Ability: "AbilityRoot", Group: "Other", Handler: "handleListScopedPipelineRuns", Description: "Lists the runs of a project's or the instance's pipelines."},
 	{Method: "GET", Path: "/api/v1/instance/pipeline-runs/{rid}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetPipelineRun", Description: "Returns one run with its jobs, steps and approvals."},
 	{Method: "POST", Path: "/api/v1/instance/pipeline-runs/{rid}/approvals/{approval}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDecidePipelineApproval", Description: "Handles POST .../pipeline-runs/{id}/approvals/{approval}."},
+	{Method: "GET", Path: "/api/v1/instance/pipeline-runs/{rid}/artifacts", Ability: "AbilityRoot", Group: "Other", Handler: "handleListPipelineRunArtifacts", Description: "Handles GET .../pipeline-runs/{id}/artifacts."},
+	{Method: "GET", Path: "/api/v1/instance/pipeline-runs/{rid}/artifacts/{aid}/download", Ability: "AbilityRoot", Group: "Other", Handler: "handleDownloadPipelineArtifact", Description: "Handles GET .../artifacts/{aid}/download."},
 	{Method: "POST", Path: "/api/v1/instance/pipeline-runs/{rid}/cancel", Ability: "AbilityRoot", Group: "Other", Handler: "handleCancelPipelineRun", Description: "Handles POST .../pipeline-runs/{id}/cancel."},
+	{Method: "POST", Path: "/api/v1/instance/pipeline-runs/{rid}/hold", Ability: "AbilityRoot", Group: "Other", Handler: "handleDecidePipelineRunHold", Description: "Handles POST .../pipeline-runs/{id}/hold: an approver releases or rejects a run held for approval, such as a pull request from a fork."},
+	{Method: "POST", Path: "/api/v1/instance/pipeline-runs/{rid}/jobs/{key}/cancel", Ability: "AbilityRoot", Group: "Other", Handler: "handleCancelPipelineJob", Description: "Handles POST .../pipeline-runs/{id}/jobs/{key}/cancel."},
+	{Method: "POST", Path: "/api/v1/instance/pipeline-runs/{rid}/jobs/{key}/retry", Ability: "AbilityRoot", Group: "Other", Handler: "handleRetryPipelineJob", Description: "Handles POST .../pipeline-runs/{id}/jobs/{key}/retry."},
 	{Method: "GET", Path: "/api/v1/instance/pipeline-runs/{rid}/logs", Ability: "AbilityRoot", Group: "Other", Handler: "handleListPipelineRunLogs", Description: "Handles GET .../pipeline-runs/{id}/logs."},
+	{Method: "GET", Path: "/api/v1/instance/pipeline-runs/{rid}/logs/stream", Ability: "AbilityRoot", Group: "Other", Handler: "handleStreamPipelineRunLogs", Description: "Handles GET .../pipeline-runs/{id}/logs/stream: SSE that replays stored lines after Last-Event-ID (or ?after) and then follows new ones until the run finishes."},
 	{Method: "POST", Path: "/api/v1/instance/pipeline-runs/{rid}/rerun", Ability: "AbilityRoot", Group: "Other", Handler: "handleRerunPipelineRun", Description: "Handles POST .../pipeline-runs/{id}/rerun."},
 	{Method: "GET", Path: "/api/v1/instance/pipelines", Ability: "AbilityRoot", Group: "Other", Handler: "handleListScopedPipelines", Description: "Lists the pipelines of a project or the instance."},
 	{Method: "POST", Path: "/api/v1/instance/pipelines", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateScopedPipeline", Description: "Saves a new pipeline for a project or the instance."},
@@ -2818,8 +2824,14 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/projects/{id}/scoped-pipeline-runs", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListScopedPipelineRuns", Description: "Lists the runs of a project's or the instance's pipelines."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetPipelineRun", Description: "Returns one run with its jobs, steps and approvals."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/approvals/{approval}", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleDecidePipelineApproval", Description: "Handles POST .../pipeline-runs/{id}/approvals/{approval}."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListPipelineRunArtifacts", Description: "Handles GET .../pipeline-runs/{id}/artifacts."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts/{aid}/download", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleDownloadPipelineArtifact", Description: "Handles GET .../artifacts/{aid}/download."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/cancel", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleCancelPipelineRun", Description: "Handles POST .../pipeline-runs/{id}/cancel."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/hold", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleDecidePipelineRunHold", Description: "Handles POST .../pipeline-runs/{id}/hold: an approver releases or rejects a run held for approval, such as a pull request from a fork."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/jobs/{key}/cancel", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleCancelPipelineJob", Description: "Handles POST .../pipeline-runs/{id}/jobs/{key}/cancel."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/jobs/{key}/retry", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleRetryPipelineJob", Description: "Handles POST .../pipeline-runs/{id}/jobs/{key}/retry."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListPipelineRunLogs", Description: "Handles GET .../pipeline-runs/{id}/logs."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs/stream", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleStreamPipelineRunLogs", Description: "Handles GET .../pipeline-runs/{id}/logs/stream: SSE that replays stored lines after Last-Event-ID (or ?after) and then follows new ones until the run finishes."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/rerun", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleRerunPipelineRun", Description: "Handles POST .../pipeline-runs/{id}/rerun."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/scoped-pipelines", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListScopedPipelines", Description: "Lists the pipelines of a project or the instance."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/scoped-pipelines", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateScopedPipeline", Description: "Saves a new pipeline for a project or the instance."},

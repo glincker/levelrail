@@ -811,23 +811,12 @@ Subcommands: mkdir, put, rm
 
 ```
 Usage:
-  levelrail-cli apps container-files <name> [flags]
+  levelrail-cli apps container-files <name> [--param path=/]                 list a folder
+  levelrail-cli apps container-files put <name> <path> --from <local-file>   upload or replace a file
+  levelrail-cli apps container-files mkdir <name> <path>                     create a folder
+  levelrail-cli apps container-files rm <name> <path> [--recursive]          delete a file or folder
 
-Flags:
-  -api-url string
-    	control plane API base URL (overrides LEVELRAIL_API_URL or APP_API_URL and the credentials file, default http://localhost:8080)
-  -json
-    	print the API result as JSON to stdout and nothing else
-  -output string
-    	output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
-  -param value
-    	query parameter as key=value, repeatable
-  -profile string
-    	named credentials profile to read (overrides APP_PROFILE, default "default")
-  -query string
-    	JMESPath expression to filter the result before printing (e.g. "[?status=='running'].name")
-  -token string
-    	API token (overrides LEVELRAIL_TOKEN or APP_API_TOKEN and the credentials file)
+Every form also takes --api-url, --token, --profile, --json, --output and --query.
 ```
 
 ## levelrail-cli apps contexts
