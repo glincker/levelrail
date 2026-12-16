@@ -28,6 +28,7 @@ import (
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dohub"
 	"github.com/glincker/levelrail/internal/email"
+	"github.com/glincker/levelrail/internal/failsummary"
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/gpu"
 	"github.com/glincker/levelrail/internal/hetznerhub"
@@ -64,6 +65,7 @@ type rootDeps struct {
 	logBroadcaster      *telemetry.LogBroadcaster
 	deployDispatcher    *alerting.DeployDispatcher
 	actionLinks         *alerting.ActionLinks
+	failureSummaries    *failsummary.Service
 	backupRunner        *backup.Runner
 	backupVerifyRunner  *backup.VerifyRunner
 	agentRegistry       *agent.Registry
@@ -456,6 +458,9 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			engine := setupAIAssistantEngine(context.Background(), db, secretsManager, dial, b.Name, logger)
 			opts = append(opts, api.WithAIEngine(engine))
 		}
+	}
+	if d.failureSummaries != nil {
+		opts = append(opts, api.WithDeployAISummaries(d.failureSummaries))
 	}
 	if builder != nil {
 		opts = append(opts, api.WithBuilder(builder))

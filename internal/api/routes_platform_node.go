@@ -59,6 +59,7 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	// Traffic/Proxy dashboard page. Same AbilityRead boundary as
 	// topology above, same reasoning: read-only, no key material.
 	mux.HandleFunc("GET /api/v1/network/proxy", rt.requireAbility(AbilityRead, rt.handleGetNetworkProxy))
+	mux.HandleFunc("GET /api/v1/network/proxy/config", rt.requireAbility(AbilityRead, rt.handleGetNetworkProxyConfig))
 	// Provider connections: seeing status and catalogs is a plain read
 	// (no credential value is ever returned); connecting, testing and
 	// disconnecting is write:sensitive so a team can be granted exactly

@@ -1,0 +1,22 @@
+{
+  "title": "SAI",
+  "description": "Lee el estado de la batería desde un servidor NUT. Con la parada ordenada activada y la batería baja, las apps se detienen antes que sus bases de datos y vuelven a iniciarse cuando regresa la energía.",
+  "phase": {
+    "disabled": "Sin supervisión",
+    "unknown": "No se puede leer el SAI. No se detendrá nada.",
+    "online": "Con alimentación de red",
+    "on_battery": "Con batería",
+    "stopping": "Deteniendo en orden",
+    "stopped": "Detenido por batería baja",
+    "restoring": "Iniciando de nuevo"
+  },
+  "charge": "Carga {{value}}%",
+  "runtime": "Quedan unos {{minutes}} min",
+  "held": "Se mantienen detenidas: {{names}}",
+  "restore": "Iniciarlas ahora",
+  "password": "Contraseña de NUT",
+  "passwordSet": "Hay una contraseña guardada. Escribe una nueva para reemplazarla.",
+  "save": "Guardar contraseña",
+  "saved": "Guardado",
+  "failed": "No se pudo guardar"
+}

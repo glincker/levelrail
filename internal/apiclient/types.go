@@ -116,6 +116,8 @@ type AppResource struct {
 	// ImageDigest is the content Image is pinned to, empty for a legacy tag.
 	ImageDigest string `json:"image_digest,omitempty"`
 	Port        int    `json:"port"`
+	// Icon is the brand icon name shown in app lists. A pointer so an update can send "" to clear it and nil to keep it.
+	Icon *string `json:"icon,omitempty"`
 	// NextCache is the saved Next.js cache mode: none, redis, or empty when the spec decides.
 	NextCache string `json:"next_cache,omitempty"`
 	// NextImageCache is the saved Next.js image cache mode: persistent, none, or empty when the spec decides.
@@ -358,7 +360,7 @@ type AppBindMountResource struct {
 
 // LogDrainResource mirrors internal/api's logDrainResource
 // (apps_log_drain.go): GET/PUT /api/v1/apps/{name}/log-drain's wire
-// shape. Type is "http" or "syslog", validated server-side.
+// shape. Type is "http", "syslog", "splunk" or "elasticsearch", validated server-side.
 type LogDrainResource struct {
 	AppName string `json:"app_name"`
 	Type    string `json:"type"`
@@ -367,6 +369,11 @@ type LogDrainResource struct {
 	// HeaderName is returned; HeaderSet says a value is stored, the value is never returned.
 	HeaderName string `json:"header_name,omitempty"`
 	HeaderSet  bool   `json:"header_set,omitempty"`
+	// Index and TokenSet belong to a splunk drain; the token is never returned.
+	Index    string `json:"index,omitempty"`
+	TokenSet bool   `json:"token_set,omitempty"`
+	// Username is the basic auth user of an elasticsearch drain.
+	Username string `json:"username,omitempty"`
 }
 
 // SetLogDrainRequest mirrors internal/api's setLogDrainRequest.
@@ -377,6 +384,10 @@ type SetLogDrainRequest struct {
 	// HeaderValue is write only; empty keeps the stored value, empty HeaderName clears the header.
 	HeaderName  string `json:"header_name,omitempty"`
 	HeaderValue string `json:"header_value,omitempty"`
+	// Token is the write only Splunk HEC token; empty keeps the stored one.
+	Token    string `json:"token,omitempty"`
+	Index    string `json:"index,omitempty"`
+	Username string `json:"username,omitempty"`
 }
 
 // BuildTriggerRequest mirrors internal/api's triggerBuildRequest
@@ -1947,21 +1958,23 @@ type SetDatabasePublicAccessRequest struct {
 // (internal/api/service_templates.go): one catalog entry from
 // GET /api/v1/service-templates, without the full Compose body.
 type ServiceTemplateListItem struct {
-	ID                     string `json:"id"`
-	Name                   string `json:"name"`
-	Slogan                 string `json:"slogan"`
-	Description            string `json:"description,omitempty"`
-	Category               string `json:"category"`
-	DocumentationURL       string `json:"documentation_url"`
-	RecommendedMemoryBytes int64  `json:"recommended_memory_bytes,omitempty"`
-	RequiresGPU            bool   `json:"requires_gpu,omitempty"`
-	Verified               bool   `json:"verified"`
-	ProvenOn               string `json:"proven_on,omitempty"`
-	ProofStatus            string `json:"proof_status,omitempty"`
-	PassedAt               string `json:"passed_at,omitempty"`
-	ProofAgeDays           int    `json:"proof_age_days,omitempty"`
-	ImageBytes             int64  `json:"image_bytes,omitempty"`
-	FailReason             string `json:"fail_reason,omitempty"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Slogan      string `json:"slogan"`
+	Description string `json:"description,omitempty"`
+	Category    string `json:"category"`
+	// Tags are the manifest's search and filter slugs.
+	Tags                   []string `json:"tags,omitempty"`
+	DocumentationURL       string   `json:"documentation_url"`
+	RecommendedMemoryBytes int64    `json:"recommended_memory_bytes,omitempty"`
+	RequiresGPU            bool     `json:"requires_gpu,omitempty"`
+	Verified               bool     `json:"verified"`
+	ProvenOn               string   `json:"proven_on,omitempty"`
+	ProofStatus            string   `json:"proof_status,omitempty"`
+	PassedAt               string   `json:"passed_at,omitempty"`
+	ProofAgeDays           int      `json:"proof_age_days,omitempty"`
+	ImageBytes             int64    `json:"image_bytes,omitempty"`
+	FailReason             string   `json:"fail_reason,omitempty"`
 	TemplateFacts
 }
 
@@ -2016,6 +2029,8 @@ type TemplateListFilter struct {
 	HideDeprecated bool
 	// NeedsDomain is "true" or "false" to filter on it; empty keeps both.
 	NeedsDomain string
+	// Tag keeps only templates carrying this tag slug.
+	Tag string
 }
 
 // ServiceTemplateDetail mirrors internal/api's serviceTemplateDetail:
@@ -2052,6 +2067,7 @@ type TemplateManagedDatabase struct {
 
 // TemplateManifest carries only the manifest fields the CLI acts on.
 type TemplateManifest struct {
+	Tags           []string `json:"tags,omitempty"`
 	ConsoleCommand []string `json:"console_command,omitempty"`
 	// Capabilities lists the elevated access the template declares, one entry per class and service.
 	Capabilities []TemplateCapability `json:"capabilities,omitempty"`
@@ -4930,6 +4946,36 @@ type DeployURLCopiesResource struct {
 	Modes   []string `json:"modes"`
 }
 
+// AccountSSHKey mirrors internal/store's AccountSSHKey (GET/POST /api/v1/settings/ssh-keys); public half only.
+type AccountSSHKey struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	PublicKey   string `json:"public_key"`
+	KeyType     string `json:"key_type"`
+	Fingerprint string `json:"fingerprint"`
+	CreatedAt   string `json:"created_at"`
+	CreatedBy   string `json:"created_by,omitempty"`
+}
+
+// BrandOverrides mirrors internal/brand's Overrides, the editable brand fields. Empty means inherit the brand file.
+type BrandOverrides struct {
+	Name             string `json:"name"`
+	PrimaryColor     string `json:"primary_color"`
+	PrimaryColorDark string `json:"primary_color_dark"`
+	LogoSVG          string `json:"logo_svg"`
+	SupportURL       string `json:"support_url"`
+	SupportEmail     string `json:"support_email"`
+	DocsURL          string `json:"docs_url"`
+	DiscussionsURL   string `json:"discussions_url"`
+}
+
+// BrandSettingsResource mirrors internal/api's brandSettingsResource (GET/PUT /api/v1/settings/brand).
+type BrandSettingsResource struct {
+	Overrides BrandOverrides `json:"overrides"`
+	Base      BrandOverrides `json:"base"`
+	Effective BrandOverrides `json:"effective"`
+}
+
 // UpdateSettingsResource mirrors internal/api's updateSettingsResource
 // (GET/PUT /api/v1/updates/settings): which release channel to compare
 // against and whether to check for it in the background.
@@ -5496,4 +5542,34 @@ type OplogCaptureResource struct {
 	WindowError      string           `json:"window_error,omitempty"`
 	Shipping         *WALShipResource `json:"shipping,omitempty"`
 	Notice           string           `json:"notice,omitempty"`
+}
+
+// ProxyConfigRoute mirrors internal/api's proxyConfigRoute.
+type ProxyConfigRoute struct {
+	Domain    string `json:"domain"`
+	App       string `json:"app"`
+	NodeID    string `json:"node_id"`
+	NodeName  string `json:"node_name,omitempty"`
+	Upstream  string `json:"upstream"`
+	TLSStatus string `json:"tls_status,omitempty"`
+	TLSSource string `json:"tls_source,omitempty"`
+	Snippet   string `json:"snippet"`
+}
+
+// ProxyConfigPort mirrors internal/api's proxyConfigPort.
+type ProxyConfigPort struct {
+	App           string `json:"app"`
+	NodeID        string `json:"node_id"`
+	NodeName      string `json:"node_name,omitempty"`
+	Kind          string `json:"kind"`
+	ContainerPort int    `json:"container_port"`
+	HostPort      int    `json:"host_port"`
+	Protocol      string `json:"protocol"`
+	Bind          string `json:"bind"`
+}
+
+// ProxyConfigResource is GET /api/v1/network/proxy/config.
+type ProxyConfigResource struct {
+	Routes []ProxyConfigRoute `json:"routes"`
+	Ports  []ProxyConfigPort  `json:"ports"`
 }

@@ -3,6 +3,7 @@ name: Caddy
 description: "A fast web server with automatic HTTPS and a simple config file, on the official image serving its default page. Mount your own Caddyfile or site files to host real sites."
 icon: globe
 category: Infrastructure
+tags: [web-server, reverse-proxy, tls]
 documentation_url: https://caddyserver.com/docs/
 source_repo: https://github.com/caddyserver/caddy
 license: Apache-2.0

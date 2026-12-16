@@ -3,6 +3,7 @@ name: Gogs
 description: A painless self-hosted Git service written in Go, light enough to run on a small VPS.
 icon: git-branch
 category: Developer Tools
+tags: [git, source-control, self-hosted-git]
 documentation_url: https://gogs.io/docs
 source_repo: https://github.com/gogs/gogs
 license: MIT

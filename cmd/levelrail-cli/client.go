@@ -353,6 +353,9 @@ type (
 	dashboardURLResource               = apiclient.DashboardURLResource
 	updateSettingsResource             = apiclient.UpdateSettingsResource
 	deployURLCopiesResource            = apiclient.DeployURLCopiesResource
+	accountSSHKey                      = apiclient.AccountSSHKey
+	brandSettingsResource              = apiclient.BrandSettingsResource
+	brandOverrides                     = apiclient.BrandOverrides
 	aiAssistantSettingsResource        = apiclient.AIAssistantSettingsResource
 	appStorageResource                 = apiclient.AppStorageResource
 	certificateResource                = apiclient.CertificateResource

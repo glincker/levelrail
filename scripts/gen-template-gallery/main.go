@@ -77,6 +77,7 @@ type Entry struct {
 	Description      string               `json:"description,omitempty"`
 	FirstRun         []string             `json:"first_run"`
 	Category         string               `json:"category"`
+	Tags             []string             `json:"tags"`
 	Status           string               `json:"status"`
 	StatusReason     string               `json:"status_reason,omitempty"`
 	ReplacedBy       string               `json:"replaced_by,omitempty"`
@@ -146,6 +147,7 @@ func buildEntryMeta(t catalog.Template, rm *catalog.TemplateMeta) (Entry, error)
 		Slogan:           sanitize(t.Slogan),
 		Description:      sanitize(t.Description),
 		Category:         t.Category,
+		Tags:             append([]string{}, t.Tags()...),
 		Status:           catalog.StatusActive,
 		DocumentationURL: t.DocumentationURL,
 		HostedUse:        "unknown",

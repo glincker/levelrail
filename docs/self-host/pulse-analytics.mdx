@@ -1,0 +1,95 @@
+---
+title: "Self-host Pulse Analytics with Docker"
+sidebarTitle: "Pulse Analytics"
+description: "Cookieless web analytics on your own server. Events go to ClickHouse, page pictures and install checks run in two headless browser runners, and visitor day keys stay in memory only. Pulse needs a public HTTPS address, so set the Public URL before you add a site."
+"og:url": "https://docs.levelrail.com/self-host/pulse-analytics"
+---
+
+Cookieless web analytics on your own server. Events go to ClickHouse, page pictures and install checks run in two headless browser runners, and visitor day keys stay in memory only. Pulse needs a public HTTPS address, so set the Public URL before you add a site.
+
+This page describes the Levelrail template for Pulse Analytics (Analytics). It deploys the services below as one Docker Compose app on your own server. Project site: https://docs.ciphera.net/pulse/self-hosting.
+
+Recommended memory: about 2048 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `clickhouse` | `ghcr.io/ciphera-net/pulse-ce-clickhouse:1.0.0` | none | `clickhouse-data -&#62; /var/lib/clickhouse` |
+| `postgres` | `postgres:16.16-alpine` | none | `postgres-data -&#62; /var/lib/postgresql/data` |
+| `pulse-analytics` | `ghcr.io/ciphera-net/pulse-ce:1.0.0` | 8000 | none |
+| `pulse-runner` | `ghcr.io/ciphera-net/pulse-ce-runner:1.0.0` | none | none |
+| `pulse-runner-picture` | `ghcr.io/ciphera-net/pulse-ce-runner:1.0.0` | none | none |
+| `redis` | `redis:7.4.7-alpine` | none | none |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `clickhouse` | `CLICKHOUSE_PASSWORD` | Generated at deploy |
+| `clickhouse` | `CLICKHOUSE_USER` | Preset in the template |
+| `postgres` | `POSTGRES_DB` | Preset in the template |
+| `postgres` | `POSTGRES_PASSWORD` | Generated at deploy |
+| `postgres` | `POSTGRES_USER` | Preset in the template |
+| `pulse-analytics` | `CLICKHOUSE_ADDR` | Preset in the template |
+| `pulse-analytics` | `CLICKHOUSE_PASSWORD` | Generated at deploy |
+| `pulse-analytics` | `CLICKHOUSE_USERNAME` | Preset in the template |
+| `pulse-analytics` | `DATABASE_URL` | Generated at deploy |
+| `pulse-analytics` | `LIGHTHOUSE_RUNNER_TOKEN` | Generated at deploy |
+| `pulse-analytics` | `LIGHTHOUSE_RUNNER_URL` | Preset in the template |
+| `pulse-analytics` | `PICTURE_RUNNER_TOKEN` | Generated at deploy |
+| `pulse-analytics` | `PICTURE_RUNNER_URL` | Preset in the template |
+| `pulse-analytics` | `PUBLIC_URL` | Preset in the template |
+| `pulse-analytics` | `REDIS_URL` | Generated at deploy |
+| `pulse-analytics` | `SECRET_KEY` | Generated at deploy |
+| `pulse-analytics` | `SETUP_CODE` | Generated at deploy |
+| `pulse-runner` | `LIGHTHOUSE_RUNNER_TOKEN` | Generated at deploy |
+| `pulse-runner` | `RUNNER_EGRESS_PROXY` | Preset in the template |
+| `pulse-runner` | `RUNNER_MODE` | Preset in the template |
+| `pulse-runner-picture` | `PICTURE_RUNNER_TOKEN` | Generated at deploy |
+| `pulse-runner-picture` | `RUNNER_EGRESS_PROXY` | Preset in the template |
+| `pulse-runner-picture` | `RUNNER_MODE` | Preset in the template |
+| `redis` | `REDIS_PASSWORD` | Generated at deploy |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`clickhouse`, `postgres`, `pulse-analytics`, `pulse-runner`, `pulse-runner-picture`, `redis`): CLICKHOUSE_PASSWORD, CLICKHOUSE_PASSWORD, DATABASE_URL, LIGHTHOUSE_RUNNER_TOKEN, PICTURE_RUNNER_TOKEN, REDIS_URL, SECRET_KEY, SETUP_CODE, LIGHTHOUSE_RUNNER_TOKEN, PICTURE_RUNNER_TOKEN, POSTGRES_PASSWORD, REDIS_PASSWORD.
+- Stores data in named volumes (`clickhouse`, `postgres`): clickhouse-data, postgres-data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Pulse Analytics with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Pulse Analytics. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy pulse-analytics --name my-pulse-analytics
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Analytics templates
+
+- [Ackee](/self-host/ackee)
+- [EmbyStat](/self-host/embystat)
+- [GoatCounter](/self-host/goatcounter)
+- [Matomo](/self-host/matomo)
+- [Metabase](/self-host/metabase)
+
+All templates are listed in the [self-host gallery](/self-host).

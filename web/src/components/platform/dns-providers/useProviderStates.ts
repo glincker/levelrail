@@ -14,6 +14,8 @@ export function useProviderStates(
   const gcp = useGoogleCloudDnsSettings()
   const gd = useQuery(dnsTokenProviderQueryOptions('godaddy'))
   const nc = useQuery(dnsTokenProviderQueryOptions('namecheap'))
+  const ov = useQuery(dnsTokenProviderQueryOptions('ovh'))
+  const ik = useQuery(dnsTokenProviderQueryOptions('infomaniak'))
 
   const make = (
     id: ProviderId,
@@ -34,7 +36,9 @@ export function useProviderStates(
       r53.isPending ||
       gcp.isPending ||
       gd.isPending ||
-      nc.isPending,
+      nc.isPending ||
+      ov.isPending ||
+      ik.isPending,
     states: {
       cloudflare: make('cloudflare', cf.data?.enabled, !!cf.data?.has_token),
       route53: make(
@@ -51,6 +55,12 @@ export function useProviderStates(
       ),
       godaddy: make('godaddy', gd.data?.enabled, !!gd.data?.has_key),
       namecheap: make('namecheap', nc.data?.enabled, !!nc.data?.has_key),
+      ovh: make('ovh', ov.data?.enabled, !!ov.data?.has_key),
+      infomaniak: make(
+        'infomaniak',
+        ik.data?.enabled,
+        !!ik.data?.has_key,
+      ),
     },
   }
 }

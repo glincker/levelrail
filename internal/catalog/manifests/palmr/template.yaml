@@ -1,0 +1,32 @@
+id: palmr
+name: Palmr
+description: A self-hosted file sharing app. Upload files, create share links and keep the files on your own disk. Runs as one container with local file storage and no S3 bucket.
+icon: share
+category: Storage
+documentation_url: https://palmr.kyantech.com.br/docs/3.0-beta
+source_repo: https://github.com/kyantech/Palmr
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/kyantech/Palmr/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Open the site and create your account on the sign-up page.
+env:
+  - key: PALMR_ENCRYPTION_KEY
+    label: Encryption key
+    description: Key that protects stored data. Generated once and reused on every redeploy. Changing it makes existing files unreadable.
+    generate: hex
+    length: 64
+    secret: true
+domains:
+  - service: palmr
+    port: 5487
+    description: Public address of Palmr.
+healthcheck:
+  service: palmr
+  port: 5487
+  path: /

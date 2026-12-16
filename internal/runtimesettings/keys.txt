@@ -616,6 +616,9 @@ db.space_report_rows
 delivery_metrics.max_window
 delivery_metrics.min_samples
 delivery_metrics.scan_limit
+deploy.ai_failure_summary
+deploy.ai_failure_summary_max_lines
+deploy.ai_failure_summary_timeout
 deploy.approval_claim_timeout_seconds
 deploy.approval_max_required
 deploy.approve_digest_check_timeout_seconds
@@ -961,6 +964,8 @@ log_rules.eval_interval
 log_rules.max_rows
 log_rules.max_window
 log_rules.samples
+logs.drain_retry_attempts
+logs.drain_retry_backoff
 logs.export_max_lines
 logs.max_live_subscribers
 mesh.apply_retries

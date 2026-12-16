@@ -3,6 +3,7 @@ name: Redmine
 description: A mature project management and issue tracker with Gantt charts, wikis and time tracking, backed by Postgres.
 icon: ticket
 category: Productivity
+tags: [project-management, issue-tracking]
 documentation_url: https://www.redmine.org/projects/redmine/wiki/Guide
 source_repo: https://github.com/redmine/redmine
 license: GPL-2.0-or-later

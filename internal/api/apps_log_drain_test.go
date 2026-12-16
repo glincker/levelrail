@@ -272,3 +272,72 @@ func TestLogDrainHeader_TargetChangeNeedsNewValueAndMissingAppWritesNothing(t *t
 		t.Errorf("a secret was written for an app that does not exist: %+v", setter.sets)
 	}
 }
+
+func TestLogDrainSplunk_TokenStoredNeverEchoedAndTargetChangeNeedsNewToken(t *testing.T) {
+	setter := &fakeSecretSetter{}
+	rt, db := newTestRouterWithSecrets(t, setter)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	put := func(body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/log-drain", body))
+		return rec
+	}
+	rec := put(`{"type":"splunk","target":"https://h.example.com:8088","enabled":true,"index":"main","token":"hec-s3cret"}`)
+	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "hec-s3cret") {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var res logDrainResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || res.Index != "main" || !res.TokenSet {
+		t.Fatalf("response = %s", rec.Body.String())
+	}
+	if len(setter.sets) != 1 || setter.sets[0].service != "logdrain:web" || setter.sets[0].value != "hec-s3cret" {
+		t.Fatalf("token not stored: %+v", setter.sets)
+	}
+	setter.existsValues = map[string]bool{"logdrain:web/header": true}
+	if rec := put(`{"type":"splunk","target":"https://h.example.com:8088","enabled":false}`); rec.Code != http.StatusOK {
+		t.Fatalf("keep = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := put(`{"type":"splunk","target":"https://other.example.com:8088","enabled":true}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("target change without token = %d, want 400", rec.Code)
+	}
+	if rec := put(`{"type":"http","target":"https://c.example.com","enabled":true,"token":"x"}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("token on http drain = %d, want 400", rec.Code)
+	}
+}
+
+func TestLogDrainElasticsearch_CredentialStoredNeverEchoedAndRulesHold(t *testing.T) {
+	setter := &fakeSecretSetter{}
+	rt, db := newTestRouterWithSecrets(t, setter)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	put := func(body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/log-drain", body))
+		return rec
+	}
+	rec := put(`{"type":"elasticsearch","target":"https://es.example.com:9200","enabled":true,"index":"app-logs-{date}","username":"elastic","token":"es-s3cret"}`)
+	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "es-s3cret") {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var res logDrainResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || res.Index != "app-logs-{date}" || res.Username != "elastic" || !res.TokenSet {
+		t.Fatalf("response = %s", rec.Body.String())
+	}
+	if len(setter.sets) != 1 || setter.sets[0].value != "es-s3cret" {
+		t.Fatalf("credential not stored: %+v", setter.sets)
+	}
+	setter.existsValues = map[string]bool{"logdrain:web/header": true}
+	if rec := put(`{"type":"elasticsearch","target":"https://es.example.com:9200","enabled":false,"index":"app-logs-{date}","username":"elastic"}`); rec.Code != http.StatusOK {
+		t.Fatalf("keep = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := put(`{"type":"elasticsearch","target":"https://es.example.com:9200","enabled":true,"username":"other"}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("username change without credential = %d, want 400", rec.Code)
+	}
+	if rec := put(`{"type":"elasticsearch","target":"https://es.example.com:9200","enabled":true,"index":"Bad Name","token":"x"}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("bad index = %d, want 400", rec.Code)
+	}
+	if rec := put(`{"type":"splunk","target":"https://h.example.com:8088","enabled":true,"username":"u","token":"x"}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("username on splunk = %d, want 400", rec.Code)
+	}
+}

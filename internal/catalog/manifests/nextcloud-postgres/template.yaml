@@ -3,6 +3,7 @@ name: Nextcloud with Postgres and Redis
 description: Nextcloud file sync, sharing and collaboration on the official image with a bundled Postgres database and a Redis cache for file locking. The admin account is created on first start with the generated password.
 icon: cloud
 category: Storage
+tags: [files, cloud-storage, collaboration]
 documentation_url: https://docs.nextcloud.com/server/latest/admin_manual/installation/
 source_repo: https://github.com/nextcloud/server
 license: AGPL-3.0-or-later

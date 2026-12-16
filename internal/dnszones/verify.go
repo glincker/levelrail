@@ -66,6 +66,8 @@ var readNeeds = map[string][2]string{
 	ProviderDeSEC:        {"a token that can read domains", "a token that can read records"},
 	ProviderGoDaddy:      {"an API key with domain read access", "an API key with DNS record access"},
 	ProviderNamecheap:    {"API access enabled on the account", "API access enabled on the account"},
+	ProviderInfomaniak:   {"a token with the domain:read scope", "a token with the dns:read and dns:write scopes"},
+	ProviderOVH:          {"GET on /domain/zone", "GET, POST, PUT and DELETE on /domain/zone/*"},
 }
 
 func zoneReadNeed(provider string) string {

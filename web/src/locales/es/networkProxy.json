@@ -39,5 +39,24 @@
   },
   "banner": {
     "description": "Los dominios enrutados por este plano de control aparecerán aquí, con el nodo que sirve cada uno y si se puede acceder a él."
+  },
+  "config": {
+    "title": "Configuración de proxy generada",
+    "description": "Vista de solo lectura de las rutas que sirve el ingress y los puertos que publican las apps. Nunca se muestran valores de entorno ni secretos.",
+    "filter": "Filtrar por app o dominio",
+    "routes": "Rutas de Caddy",
+    "noRoutes": "Sin rutas",
+    "ports": "Puertos publicados",
+    "noPorts": "Sin puertos publicados",
+    "kind": "Tipo",
+    "container": "Puerto del contenedor",
+    "host": "Puerto del host",
+    "protocol": "Protocolo",
+    "bind": "Enlace",
+    "auto": "auto",
+    "kinds": {
+      "routed": "Enrutado",
+      "published": "Publicado"
+    }
   }
 }

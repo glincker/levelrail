@@ -42,7 +42,7 @@ func appsLogDrainUsage(prog string) string {
   %[1]s apps log-drain set <name> [flags]   configure or change a log drain
   %[1]s apps log-drain clear <name> [flags]   remove an app's log drain
 
-Forwards an app's container logs to an external HTTP or syslog sink, in
+Forwards an app's container logs to an external HTTP, syslog, Splunk HEC or Elasticsearch/OpenSearch sink, in
 addition to (never instead of) the built-in node-local log store.
 
 Run "%[1]s apps log-drain <subcommand> -h" for a subcommand's own flags.
@@ -104,12 +104,17 @@ func runAppsLogDrainSet(prog string, args []string, stdout, stderr io.Writer, lo
 			fields["target"] = *descFlags["target"]
 		case "header-name":
 			fields["header_name"] = *descFlags["header-name"]
+		case "index":
+			fields["index"] = *descFlags["index"]
+		case "username":
+			fields["username"] = *descFlags["username"]
 		case "disabled":
 			fields["enabled"] = !disabled
 		}
 	})
 	file := *descFlags["header-value-file"]
-	if len(fields) == 0 && file == "" {
+	tokenFile := *descFlags["token-file"]
+	if len(fields) == 0 && file == "" && tokenFile == "" {
 		_, _ = fmt.Fprintf(stderr, "%s: apps log-drain set requires at least one setting flag\n\n", prog)
 		fs.Usage()
 		return exitUsage
@@ -128,6 +133,14 @@ func runAppsLogDrainSet(prog string, args []string, stdout, stderr io.Writer, lo
 			return reportError(stdout, stderr, jsonOut, newValidationError("read --header-value-file: %v", rerr))
 		}
 		fields["header_value"] = strings.TrimRight(string(raw), "\r\n")
+	}
+
+	if tokenFile != "" {
+		raw, rerr := os.ReadFile(tokenFile) //nolint:gosec // operator-chosen path, the same as the other *-file flags
+		if rerr != nil {
+			return reportError(stdout, stderr, jsonOut, newValidationError("read --token-file: %v", rerr))
+		}
+		fields["token"] = strings.TrimRight(string(raw), "\r\n")
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -172,6 +185,15 @@ func printLogDrainHuman(out io.Writer, d logDrainResource) {
 		status = "disabled"
 	}
 	_, _ = fmt.Fprintf(out, "app:    %s\ntype:   %s\ntarget: %s\nstatus: %s\n", d.AppName, d.Type, d.Target, status)
+	if d.Index != "" {
+		_, _ = fmt.Fprintf(out, "index:  %s\n", d.Index)
+	}
+	if d.Username != "" {
+		_, _ = fmt.Fprintf(out, "user:   %s\n", d.Username)
+	}
+	if d.TokenSet {
+		_, _ = fmt.Fprintln(out, "token:  (stored, not shown)")
+	}
 	if d.HeaderName != "" {
 		_, _ = fmt.Fprintf(out, "header: %s (value stored, not shown)\n", d.HeaderName)
 	}

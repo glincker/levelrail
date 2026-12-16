@@ -327,6 +327,10 @@ func (s *bootState) loadSecretsAndNotifiers() {
 			return failSettings.Duration(ctx, runtimesettings.KeyAlertsActionLinkTTL)
 		})
 	deployDispatcher.WithActionLinks(actionLinks)
+	if summaries := setupFailureSummaries(db, secretsManager, failSettings, b.Name, logger); summaries != nil {
+		deployDispatcher.WithFailureSummarizer(failureSummaryHook(summaries, logger))
+		s.failureSummaries = summaries
+	}
 	s.actionLinks = actionLinks
 	s.secretsManager = secretsManager
 	s.masterKeyFilePath = masterKeyFilePath

@@ -18,6 +18,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/telemetry"
 )
 
 func gzipBody(body []byte) ([]byte, error) {
@@ -61,7 +63,7 @@ func insecureClient(base *http.Client) *http.Client {
 }
 
 func splunkAuthHeaders(token string) map[string]string {
-	return map[string]string{"Authorization": "Splunk " + token}
+	return map[string]string{"Authorization": telemetry.SplunkAuthHeader(token)}
 }
 
 type splunkEvent struct {
@@ -86,14 +88,7 @@ type splunkAuditSender struct {
 }
 
 // SplunkHECURL appends the HEC event path when the endpoint has none.
-func SplunkHECURL(endpoint string) string {
-	trimmed := strings.TrimRight(endpoint, "/")
-	idx := strings.Index(trimmed, "://")
-	if idx >= 0 && !strings.Contains(trimmed[idx+3:], "/") {
-		return trimmed + "/services/collector/event"
-	}
-	return endpoint
-}
+func SplunkHECURL(endpoint string) string { return telemetry.SplunkHECURL(endpoint) }
 
 func (s *splunkAuditSender) payload(recs []AuditRecord) ([]byte, error) {
 	var buf bytes.Buffer

@@ -26,6 +26,10 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - database
+        - nosql
+        - document
     first_run:
         - Read the generated root user and password from the app secrets, then connect from a service in the same project with mongodb://USER:PASSWORD@mongodb:27017/?authSource=admin.
     compose_file: compose.yaml

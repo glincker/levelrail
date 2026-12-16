@@ -39,6 +39,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/deployments/{id}/timeline/stream",
 	"GET /api/v1/deploys/failed",
 	"GET /api/v1/deploys/{id}/why",
+	"GET /api/v1/deploys/{id}/ai-summary",
 	"GET /api/v1/environments/{id}/clone/preview",
 	"GET /api/v1/environments/{id}/env",
 	"GET /api/v1/environments/{id}/env/all",

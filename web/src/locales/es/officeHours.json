@@ -1,0 +1,18 @@
+{
+  "title": "Horario de oficina",
+  "hint": "Inicia y detén esta app según un horario. Un cron de cinco campos o @every 24h.",
+  "loadError": "No se pudo cargar el horario.",
+  "timezoneLabel": "Zona horaria",
+  "scheduleLabel": "Horario para {{action}}",
+  "action": {
+    "start": "Iniciar",
+    "stop": "Detener",
+    "restart": "Reiniciar"
+  },
+  "save": "Guardar",
+  "clear": "Borrar",
+  "next": "Próxima ejecución {{when}}",
+  "notSet": "Sin definir",
+  "saved": "Horario guardado",
+  "cleared": "Horario borrado"
+}

@@ -397,6 +397,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsHealthScore(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "skew":
 		return runAppsSkew(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "update":
+		return runAppsUpdate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "next-cache":
 		return runAppsNextCache(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "next-image-cache":

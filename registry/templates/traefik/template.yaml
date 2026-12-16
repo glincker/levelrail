@@ -26,6 +26,10 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - reverse-proxy
+        - load-balancer
+        - tls
     first_run:
         - Open the dashboard to see routers and services, and restrict who can reach it before exposing it.
     compose_file: compose.yaml

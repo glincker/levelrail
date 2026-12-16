@@ -70,6 +70,7 @@ export function TemplateToolbar({
   category,
   onCategory,
   shown,
+  tags,
 }: {
   search: string
   onSearch: (value: string) => void
@@ -86,6 +87,7 @@ export function TemplateToolbar({
   category: string
   onCategory: (value: string) => void
   shown: number
+  tags: readonly string[]
 }) {
   const { t } = useTranslation('templates')
   return (
@@ -147,7 +149,7 @@ export function TemplateToolbar({
           />
           {t('verified.filter')}
         </button>
-        <TemplateFacetFilters facets={facets} onChange={onFacets} />
+        <TemplateFacetFilters facets={facets} onChange={onFacets} tags={tags} />
         <div
           role="group"
           aria-label={t('marketplace.density.label')}

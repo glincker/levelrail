@@ -221,6 +221,11 @@ export const settingsNavSections: SettingsNavSection[] = [
         to: '/settings/firewall',
         icon: ShieldGlassIcon,
       },
+      {
+        id: 'ssh-keys',
+        to: '/settings/ssh-keys',
+        icon: KeyGlassIcon,
+      },
     ],
   },
   {

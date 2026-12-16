@@ -557,6 +557,10 @@ type Router struct {
 	updateSettings UpdateSettingsStore
 	// deployURLSettings is the deploy URL copies mode; nil when the store lacks it.
 	deployURLSettings DeployURLSettingsStore
+	// brandSettings is the stored brand edits; nil when the store lacks it.
+	brandSettings BrandSettingsStore
+	// accountSSHKeys is the account level SSH public keys; nil when the store lacks it.
+	accountSSHKeys AccountSSHKeyStore
 	// bootstrapScripts is the saved node bootstrap script library; nil when the store lacks it.
 	bootstrapScripts BootstrapScriptStore
 	// upgradeFetchers is the beta/edge channel lookup, defaulted to
@@ -760,6 +764,7 @@ type Router struct {
 	deployNotifyTargets          DeployNotifyTargets                                                                 // nil is valid: deploy-notify-target routes return 501, same shape as alertRules above
 	releaseCommits               func(ctx context.Context, app, fromSHA, toSHA string) ([]repolayout.Commit, string) // nil uses commitsForRange; tests inject commits
 	deployNotifier               DeployNotifier                                                                      // nil is valid: recordPlainDeployAttempt/beginBuildDeployAttempt simply don't dispatch a deploy-outcome notification, same "optional signal, absence is not an error" shape as dockerPinger above
+	deployAISummaries            DeployAISummaries                                                                   // nil is valid: the deploy AI summary routes return 501
 	notificationChannels         NotificationChannels                                                                // nil is valid: notification-channel routes return 501, same shape as deployNotifyTargets above
 	notificationChannelTester    NotificationChannelTester                                                           // nil is valid: the test-send routes return 501, same shape as deployNotifier above
 	notificationDeliveries       NotificationDeliveryStore                                                           // nil is valid: the deliveries route returns 501, and test-send simply doesn't record history, same shape as notificationChannelTester above
@@ -1304,6 +1309,8 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		updatesCache:                newUpdatesCache(),
 		updateSettings:              s,
 		deployURLSettings:           deployURLSettingsOf(s),
+		brandSettings:               brandSettingsOf(s),
+		accountSSHKeys:              accountSSHKeysOf(s),
 		bootstrapScripts:            bootstrapScriptStoreOf(s),
 		upgradeFetchers:             upgrade.DefaultFetchers(b.RepoSlug()),
 		channelUpdatesCache:         upgrade.NewCache(),

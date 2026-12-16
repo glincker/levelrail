@@ -1,0 +1,72 @@
+id: chromium
+name: Chromium
+slogan: The Chromium web browser running in a container and shown in your own browser through a web desktop. Use it for a remote browser session or to test sites in a clean profile. The login is protected by a generated password, and the profile is kept in one volume.
+description: The Chromium web browser running in a container and shown in your own browser through a web desktop. Use it for a remote browser session or to test sites in a clean profile. The login is protected by a generated password, and the profile is kept in one volume.
+category: Applications
+documentation_url: https://docs.linuxserver.io/images/docker-chromium
+recommended_memory_bytes: 1073741824
+requires_gpu: false
+manifest:
+    id: chromium
+    name: Chromium
+    description: The Chromium web browser running in a container and shown in your own browser through a web desktop. Use it for a remote browser session or to test sites in a clean profile. The login is protected by a generated password, and the profile is kept in one volume.
+    icon: globe
+    category: Applications
+    documentation_url: https://docs.linuxserver.io/images/docker-chromium
+    source_repo: https://github.com/linuxserver/docker-chromium
+    license: GPL-3.0
+    license_class: copyleft
+    license_url: https://github.com/linuxserver/docker-chromium/blob/master/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the site, sign in as admin with the generated password, and wait for the browser to load.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 1073741824
+    env:
+        - key: CHROMIUM_PASSWORD
+          label: Login password
+          description: Password for the web desktop login, user admin. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: TZ
+          label: Time zone
+          description: IANA time zone for the browser session.
+          default: Etc/UTC
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: chromium
+          port: 3000
+          description: Public address of the Chromium web desktop.
+    healthcheck:
+        service: chromium
+        port: 3000
+        path: /
+        expect: 401
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

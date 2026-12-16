@@ -78,7 +78,8 @@ func errorMessage(raw []byte) string {
 	var m struct {
 		Message string `json:"message"`
 		Error   struct {
-			Message string `json:"message"`
+			Message     string `json:"message"`
+			Description string `json:"description"`
 		} `json:"error"`
 	}
 	if json.Unmarshal(raw, &m) == nil {
@@ -87,6 +88,9 @@ func errorMessage(raw []byte) string {
 		}
 		if m.Error.Message != "" {
 			return m.Error.Message
+		}
+		if m.Error.Description != "" {
+			return m.Error.Description
 		}
 	}
 	s := strings.TrimSpace(string(raw))
@@ -202,6 +206,8 @@ func classifyHTTPError(he *HTTPError) classified {
 		return classifyPorkbun(he)
 	case ProviderGoDaddy:
 		return classifyGoDaddy(he)
+	case ProviderOVH:
+		return classifyOVH(he)
 	}
 	return classifyStatus(he.Status)
 }

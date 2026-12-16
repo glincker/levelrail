@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -75,6 +76,18 @@ func TestServiceTemplatesFacts_Filters(t *testing.T) {
 	for _, bad := range []string{"?license_class=weird", "?arch=riscv", "?verified=maybe"} {
 		if code, _ := listTemplates(t, bad); code != http.StatusBadRequest {
 			t.Errorf("%s status = %d, want 400", bad, code)
+		}
+	}
+}
+
+func TestServiceTemplatesTagFilter(t *testing.T) {
+	_, hit := listTemplates(t, "?tag=database")
+	if len(hit) == 0 || len(hit) >= len(availableTemplates()) {
+		t.Fatalf("tag=database = %d of %d, want a strict subset", len(hit), len(availableTemplates()))
+	}
+	for _, it := range hit {
+		if !slices.Contains(it.Tags, "database") {
+			t.Errorf("%s leaked through tag filter: %v", it.ID, it.Tags)
 		}
 	}
 }

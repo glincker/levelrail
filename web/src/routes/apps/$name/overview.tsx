@@ -4,6 +4,7 @@ import { ResourceLabelsCard } from '../../../components/ResourceLabelsCard'
 import { useApp } from '../../../queries/apps'
 import { deployAttemptsQueryOptions } from '../../../queries/deployAttempts'
 import { useDeployProgress } from '../../../hooks/useDeployProgress'
+import { AppIconPicker } from '../../../components/apps/AppIconPicker'
 import { AppActionsCard } from '../../../components/actions/AppActionsCard'
 import { BuildQueueBanner } from '../../../components/buildQueue/BuildQueueBanner'
 import { OverviewPage } from '../../../components/overview/OverviewPage'
@@ -102,6 +103,7 @@ function OverviewSection() {
         <AppLinksPanel appName={name} />
         <OfficeHoursPanel appName={name} />
       </div>
+      <AppIconPicker app={app} />
       <ResourceLabelsCard path="apps" name={name} />
       <PanelHost slot="app-detail" appId={name} />
     </div>

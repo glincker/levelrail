@@ -845,6 +845,18 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     settingsArea: 'security',
   },
   {
+    id: 'settings-ssh-keys',
+    path: '/settings/ssh-keys',
+    area: 'settings-security',
+    titleKey: 'settings:nav.items.ssh-keys.title',
+    icon: 'Key',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+    settingsArea: 'security',
+  },
+  {
     id: 'settings-cli-access',
     path: '/settings/cli-access',
     area: 'settings-developer',

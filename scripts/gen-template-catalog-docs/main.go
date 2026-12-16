@@ -107,7 +107,7 @@ func generateBlock(templates []catalog.Template) string {
 			return strings.ToLower(rows[i].Name) < strings.ToLower(rows[j].Name)
 		})
 		fmt.Fprintf(&b, "## %s\n\n", cat)
-		b.WriteString("| Template | Slogan | ID | Notes |\n| --- | --- | --- | --- |\n")
+		b.WriteString("| Template | Slogan | ID | Tags | Notes |\n| --- | --- | --- | --- | --- |\n")
 		for _, t := range rows {
 			name := escapeCell(t.Name)
 			if t.DocumentationURL != "" {
@@ -117,7 +117,7 @@ func generateBlock(templates []catalog.Template) string {
 			if t.RequiresGPU {
 				notes = "Requires GPU"
 			}
-			fmt.Fprintf(&b, "| %s | %s | `%s` | %s |\n", name, escapeCell(t.Slogan), t.ID, notes)
+			fmt.Fprintf(&b, "| %s | %s | `%s` | %s | %s |\n", name, escapeCell(t.Slogan), t.ID, strings.Join(t.Tags(), ", "), notes)
 		}
 		b.WriteString("\n")
 	}

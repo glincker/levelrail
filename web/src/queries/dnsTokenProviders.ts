@@ -7,7 +7,7 @@ import { useApiMutation } from './useApiMutation'
 import type { DnsValidation } from './dnsProviderHelp'
 import type { DnsTokenVerification } from './dnsVerification'
 
-export type DnsTokenProviderName = 'godaddy' | 'namecheap'
+export type DnsTokenProviderName = 'godaddy' | 'namecheap' | 'ovh' | 'infomaniak'
 
 export interface DnsTokenProviderSettings {
   provider: string

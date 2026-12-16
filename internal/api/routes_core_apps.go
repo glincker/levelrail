@@ -287,6 +287,9 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// the apps the caller can read.
 	// Why a deploy failed (deploy_why.go): exit, last probe and new log clusters; AbilityRead on the deploy's app.
 	mux.HandleFunc("GET /api/v1/deploys/{id}/why", rt.requireAbility(AbilityRead, rt.handleGetDeployWhy))
+	// AI cause and next step for a failed deploy (deploy_ai_summary.go): read the stored one, or summarize now; off until the runtime setting is on.
+	mux.HandleFunc("GET /api/v1/deploys/{id}/ai-summary", rt.requireAbility(AbilityRead, rt.handleGetDeployAISummary))
+	mux.HandleFunc("POST /api/v1/deploys/{id}/ai-summary", rt.requireAbility(AbilityDeploy, rt.handleCreateDeployAISummary))
 	mux.HandleFunc("GET /api/v1/deployments/{id}/timeline", rt.requireAbility(AbilityRead, rt.handleGetDeployTimeline))
 	mux.HandleFunc("GET /api/v1/deployments/{id}/timeline/stream", rt.requireAbility(AbilityRead, rt.withStreamReauth(timelineStreamResource, rt.handleDeployTimelineStream)))
 	mux.HandleFunc("GET /api/v1/deployments/{id}/timeline/compare", rt.requireAbility(AbilityRead, rt.handleCompareDeployTimelines))

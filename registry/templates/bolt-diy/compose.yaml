@@ -1,0 +1,14 @@
+services:
+    bolt:
+        image: ghcr.io/stackblitz-labs/bolt.diy:v1.0.3
+        ports: ["5173"]
+        environment:
+            NODE_ENV: production
+            PORT: "5173"
+            RUNNING_IN_DOCKER: "true"
+        healthcheck:
+            test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:5173/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

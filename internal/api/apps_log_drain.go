@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/fielddesc"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/telemetry"
 )
 
 // logDrainResource is GET/PUT /api/v1/apps/{name}/log-drain's response
@@ -25,6 +26,11 @@ type logDrainResource struct {
 	// HeaderName is returned; the value never is, only whether one is stored.
 	HeaderName string `json:"header_name,omitempty"`
 	HeaderSet  bool   `json:"header_set,omitempty"`
+	// Index is the Splunk index; TokenSet says a HEC token is stored, the token is never returned.
+	Index    string `json:"index,omitempty"`
+	TokenSet bool   `json:"token_set,omitempty"`
+	// Username is the basic auth user of an elasticsearch drain; empty means an API key is stored.
+	Username string `json:"username,omitempty"`
 }
 
 // setLogDrainRequest is handleSetAppLogDrain's request body.
@@ -35,10 +41,20 @@ type setLogDrainRequest struct {
 	// HeaderName empty clears the header. HeaderValue is write only: empty keeps the stored value.
 	HeaderName  string `json:"header_name,omitempty"`
 	HeaderValue string `json:"header_value,omitempty"`
+	// Token is the write only Splunk HEC token; empty keeps the stored one.
+	Token string `json:"token,omitempty"`
+	Index string `json:"index,omitempty"`
+	// Username switches an elasticsearch drain to basic auth, with Token as the password.
+	Username string `json:"username,omitempty"`
+}
+
+// usesDrainToken is true for the sinks whose credential is the write only token.
+func usesDrainToken(t store.LogDrainType) bool {
+	return t == store.LogDrainSplunk || t == store.LogDrainElasticsearch
 }
 
 func toLogDrainResource(name string, d store.LogDrain) logDrainResource {
-	return logDrainResource{AppName: name, Type: d.Type, Target: d.Target, Enabled: d.Enabled, HeaderName: d.HeaderName, HeaderSet: d.HeaderName != ""}
+	return logDrainResource{AppName: name, Type: d.Type, Target: d.Target, Enabled: d.Enabled, HeaderName: d.HeaderName, HeaderSet: d.HeaderName != "", Index: d.Index, TokenSet: usesDrainToken(d.Type), Username: d.Username}
 }
 
 func decodeSetLogDrain(body io.Reader) (setLogDrainRequest, map[string]json.RawMessage, error) {
@@ -70,6 +86,12 @@ func mergeLogDrain(req *setLogDrainRequest, sent map[string]json.RawMessage, pre
 	}
 	if !has("enabled") {
 		req.Enabled = prev.Enabled
+	}
+	if !has("index") && usesDrainToken(req.Type) {
+		req.Index = prev.Index
+	}
+	if !has("username") && req.Type == store.LogDrainElasticsearch {
+		req.Username = prev.Username
 	}
 	if !has("header_name") && req.Type == store.LogDrainHTTP {
 		req.HeaderName = prev.HeaderName
@@ -155,7 +177,14 @@ func (rt *Router) handleSetAppLogDrain(w http.ResponseWriter, r *http.Request) {
 	}
 
 	drain := store.LogDrain{Type: req.Type, Target: req.Target, Enabled: req.Enabled}
-	if !rt.applyLogDrainHeader(w, r, name, &drain, req, svc.LogDrain) {
+	if usesDrainToken(req.Type) {
+		if !rt.applyLogDrainToken(w, r, name, &drain, req, svc.LogDrain) {
+			return
+		}
+	} else if req.Token != "" {
+		writeError(w, http.StatusBadRequest, "token is only used by a splunk, elasticsearch or opensearch drain")
+		return
+	} else if !rt.applyLogDrainHeader(w, r, name, &drain, req, svc.LogDrain) {
 		return
 	}
 	if err := rt.apps.UpdateServiceLogDrain(r.Context(), name, &drain); errors.Is(err, store.ErrServiceNotFound) {
@@ -219,6 +248,57 @@ func (rt *Router) applyLogDrainHeader(w http.ResponseWriter, r *http.Request, na
 	}
 	drain.HeaderName = req.HeaderName
 	return true
+}
+
+// applyLogDrainToken stores the Splunk HEC token in the secrets store and reports whether the request may go on.
+// A blank token keeps the stored one only while the destination is unchanged.
+func (rt *Router) applyLogDrainToken(w http.ResponseWriter, r *http.Request, name string, drain *store.LogDrain, req setLogDrainRequest, prev *store.LogDrain) bool {
+	ns := store.LogDrainSecretService(name)
+	if req.Type == store.LogDrainElasticsearch {
+		if msg := checkElasticsearchDrain(req); msg != "" {
+			writeError(w, http.StatusBadRequest, msg)
+			return false
+		}
+		drain.Username = req.Username
+	} else if req.Username != "" {
+		writeError(w, http.StatusBadRequest, "username is only used by an elasticsearch drain")
+		return false
+	}
+	if strings.ContainsAny(req.Token, "\r\n") {
+		writeError(w, http.StatusBadRequest, "token must be a single line")
+		return false
+	}
+	if rt.secrets == nil {
+		writeError(w, http.StatusNotImplemented, "secrets are not configured, set the master key to store a drain token")
+		return false
+	}
+	if req.Token == "" {
+		have, err := rt.secrets.Exists(r.Context(), ns, store.LogDrainSecretKey)
+		if err != nil {
+			rt.internalError(w, "api: check log drain token failed", err, slog.String("name", name))
+			return false
+		}
+		if !have || prev == nil || prev.Type != req.Type || prev.Target != req.Target || prev.Username != drain.Username {
+			writeError(w, http.StatusBadRequest, "token is required for a new drain or when its target or username changes")
+			return false
+		}
+	} else if err := rt.secrets.SetValueGuarded(r.Context(), ns, store.LogDrainSecretKey, req.Token, true); err != nil {
+		rt.internalError(w, "api: store log drain token failed", err, slog.String("name", name))
+		return false
+	}
+	drain.Index = strings.TrimSpace(req.Index)
+	return true
+}
+
+// checkElasticsearchDrain vets the index name and the basic auth user, the two free text fields of that sink.
+func checkElasticsearchDrain(req setLogDrainRequest) string {
+	if idx := strings.TrimSpace(req.Index); idx != "" && !telemetry.ValidElasticIndex(idx) {
+		return "index must be a lowercase index or data stream name, optionally with " + telemetry.ElasticDateToken + " for the day"
+	}
+	if strings.ContainsAny(req.Username, ":\r\n") {
+		return "username must be a single line without a colon"
+	}
+	return ""
 }
 
 // handleClearAppLogDrain handles DELETE /api/v1/apps/{name}/log-drain:

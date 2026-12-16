@@ -41,6 +41,10 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
   const [target, setTarget] = useState(existing?.target ?? '')
   const [headerName, setHeaderName] = useState(existing?.header_name ?? '')
   const [headerValue, setHeaderValue] = useState('')
+  const [token, setToken] = useState('')
+  const [index, setIndex] = useState(existing?.index ?? '')
+  const [username, setUsername] = useState(existing?.username ?? '')
+  const usesToken = type === 'splunk' || type === 'elasticsearch'
   const setLogDrain = useSetLogDrain()
   const clearLogDrain = useClearLogDrain()
   const pending = setLogDrain.isPending || clearLogDrain.isPending
@@ -53,6 +57,9 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
       target: target.trim(),
       header_name: type === 'http' ? headerName.trim() : '',
       header_value: headerValue,
+      token,
+      index: usesToken ? index.trim() : '',
+      username: type === 'elasticsearch' ? username.trim() : '',
     }
     if (!existing) return { ...next, enabled: true }
     if (next.type === existing.type) delete next.type
@@ -61,12 +68,15 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
       delete next.header_name
     }
     if (!next.header_value) delete next.header_value
+    if (!next.token) delete next.token
+    if (next.index === (existing.index ?? '')) delete next.index
+    if (next.username === (existing.username ?? '')) delete next.username
     return next
   }
 
   function handleSave() {
     const enabled = existing?.enabled ?? true
-    if (type === 'http' && !target.trim()) {
+    if (type !== 'syslog' && !target.trim()) {
       toast.add({
         title: 'Target required.',
         description: 'An HTTP drain needs a URL to POST log lines to.',
@@ -82,6 +92,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
       {
         onSuccess: () => {
           setHeaderValue('')
+          setToken('')
           toast.add({
             title: enabled ? 'Log drain saved.' : 'Log drain paused.',
             description: `${app.name}'s logs ${enabled ? 'now forward to' : 'are configured for, but not currently sent to,'} this sink.`,
@@ -105,6 +116,9 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
         setTarget('')
         setHeaderName('')
         setHeaderValue('')
+        setToken('')
+        setIndex('')
+        setUsername('')
         toast.add({
           title: 'Log drain removed.',
           description: `${app.name}'s logs are no longer forwarded externally.`,
@@ -140,7 +154,13 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
               />
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">
-                  {existing.type === 'http' ? 'HTTP webhook' : 'Syslog'}
+                  {existing.type === 'http'
+                    ? 'HTTP webhook'
+                    : existing.type === 'splunk'
+                      ? tp('logDrain.typeSplunk')
+                      : existing.type === 'elasticsearch'
+                        ? tp('logDrain.typeElasticsearch')
+                        : 'Syslog'}
                 </p>
                 <p className="truncate text-sm text-muted-foreground">
                   {existing.target || 'local syslog daemon'}
@@ -193,6 +213,10 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
               <SelectContent>
                 <SelectItem value="http">HTTP webhook</SelectItem>
                 <SelectItem value="syslog">Syslog</SelectItem>
+                <SelectItem value="splunk">{tp('logDrain.typeSplunk')}</SelectItem>
+                <SelectItem value="elasticsearch">
+                  {tp('logDrain.typeElasticsearch')}
+                </SelectItem>
               </SelectContent>
             </Select>
           </Field>
@@ -200,14 +224,22 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
             <FieldLabel htmlFor="log-drain-target">
               {type === 'http'
                 ? fields.label('target_http', 'Endpoint URL')
-                : fields.label('target_syslog', 'Syslog address')}
+                : type === 'splunk'
+                  ? fields.label('target_splunk', 'HEC endpoint URL')
+                  : type === 'elasticsearch'
+                    ? fields.label('target_elasticsearch', 'Cluster URL')
+                    : fields.label('target_syslog', 'Syslog address')}
             </FieldLabel>
             <Input
               id="log-drain-target"
               placeholder={
                 type === 'http'
                   ? 'https://collector.example.com/ingest'
-                  : 'udp://logs.example.com:514 (blank for local)'
+                  : type === 'splunk'
+                    ? 'https://splunk.example.com:8088'
+                    : type === 'elasticsearch'
+                      ? 'https://search.example.com:9200'
+                      : 'udp://logs.example.com:514 (blank for local)'
               }
               value={target}
               onChange={(e) => {
@@ -218,7 +250,11 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
             <FieldDescription>
               {type === 'http'
                 ? 'Each batch of log lines is POSTed here as a JSON array.'
-                : 'network://host:port, e.g. udp://logs.example.com:514. Leave blank to write to this node’s local syslog daemon.'}
+                : type === 'splunk'
+                  ? tp('logDrain.splunkHint')
+                  : type === 'elasticsearch'
+                    ? tp('logDrain.elasticsearchHint')
+                    : 'network://host:port, e.g. udp://logs.example.com:514. Leave blank to write to this node’s local syslog daemon.'}
             </FieldDescription>
           </Field>
           {type === 'http' ? (
@@ -262,6 +298,65 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
                 </Field>
               </CollapsiblePanel>
             </Collapsible>
+          ) : null}
+          {type === 'elasticsearch' ? (
+            <Field>
+              <FieldLabel htmlFor="log-drain-username">
+                {fields.label('username', 'Username')}
+              </FieldLabel>
+              <Input
+                id="log-drain-username"
+                autoComplete="off"
+                value={username}
+                onChange={(e) => {
+                  setUsername(e.target.value)
+                }}
+                disabled={pending}
+              />
+              <FieldDescription>{fields.help('username', '')}</FieldDescription>
+            </Field>
+          ) : null}
+          {usesToken ? (
+            <>
+              <Field>
+                <FieldLabel htmlFor="log-drain-token">
+                  {type === 'elasticsearch'
+                    ? fields.label('credential', 'Password or API key')
+                    : fields.label('token', 'HEC token')}
+                </FieldLabel>
+                <Input
+                  id="log-drain-token"
+                  type="password"
+                  autoComplete="off"
+                  placeholder={existing?.token_set ? '********' : ''}
+                  value={token}
+                  onChange={(e) => {
+                    setToken(e.target.value)
+                  }}
+                  disabled={pending}
+                />
+                <FieldDescription>
+                  {type === 'elasticsearch'
+                    ? fields.help('credential', '')
+                    : fields.help('token', '')}
+                </FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="log-drain-index">
+                  {type === 'elasticsearch'
+                    ? fields.label('index_elasticsearch', 'Index name')
+                    : fields.label('index', 'Index')}
+                </FieldLabel>
+                <Input
+                  id="log-drain-index"
+                  value={index}
+                  onChange={(e) => {
+                    setIndex(e.target.value)
+                  }}
+                  disabled={pending}
+                />
+              </Field>
+            </>
           ) : null}
           <div className="flex items-center gap-2">
             <Button

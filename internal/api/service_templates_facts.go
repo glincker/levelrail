@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/catalog"
@@ -70,6 +71,7 @@ type templateFilter struct {
 	arch              string
 	includeDeprecated bool
 	needsDomain       *bool
+	tag               string
 }
 
 var licenseClasses = map[string]bool{
@@ -87,6 +89,7 @@ func parseTemplateFilter(r *http.Request) (templateFilter, string) {
 	if f.arch != "" && f.arch != "amd64" && f.arch != "arm64" {
 		return f, "arch must be amd64 or arm64"
 	}
+	f.tag = strings.ToLower(strings.TrimSpace(q.Get("tag")))
 	var nd bool
 	for _, p := range []struct {
 		name string
@@ -106,6 +109,14 @@ func parseTemplateFilter(r *http.Request) (templateFilter, string) {
 		f.needsDomain = &nd
 	}
 	return f, ""
+}
+
+// keepTag passes everything when no tag filter is set.
+func (f templateFilter) keepTag(tags []string) bool {
+	if f.tag == "" {
+		return true
+	}
+	return slices.Contains(tags, f.tag)
 }
 
 func (f templateFilter) keep(facts templateFacts) bool {

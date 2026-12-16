@@ -1,0 +1,36 @@
+id: budget-board
+name: Budget Board
+description: A personal budgeting app with accounts, transaction import, categories and bank sync. The API and the web client run as two containers, with PostgreSQL for the data. Sign up on the first visit to create your account.
+icon: wallet
+category: Finance
+documentation_url: https://github.com/teelur/budget-board#readme
+source_repo: https://github.com/teelur/budget-board
+license: AGPL-3.0
+license_class: network-copyleft
+license_url: https://github.com/teelur/budget-board/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Open the dashboard and sign up for the first account.
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for dates and scheduled syncs.
+    default: Etc/UTC
+  - key: POSTGRES_PASSWORD
+    label: PostgreSQL password
+    description: Password for the bundled PostgreSQL database.
+    generate: password
+    length: 32
+    secret: true
+domains:
+  - service: budget-board-client
+    port: 6253
+    description: Public address of Budget Board.
+healthcheck:
+  service: budget-board-client
+  port: 6253
+  path: /

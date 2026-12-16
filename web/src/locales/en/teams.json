@@ -44,6 +44,8 @@
     "leave": "Leave team",
     "left": "You left the team",
     "transfer": "Make owner",
+    "transferTitle": "Transfer ownership",
+    "transferConfirm": "Transfer ownership of this team to {{email}}? You become an admin and cannot undo this yourself.",
     "transferred": "Ownership transferred. You are now an admin.",
     "roleLabel": "Role for {{email}}"
   },

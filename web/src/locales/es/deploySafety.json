@@ -194,5 +194,18 @@
     "reasonLabel": "Motivo para anular la congelación",
     "reasonPlaceholder": "p. ej. corrección urgente de seguridad"
   },
-  "pullFresh": "Exigir una consulta nueva al registro: fallar en lugar de desplegar la imagen en caché si el registro no responde."
+  "pullFresh": "Exigir una consulta nueva al registro: fallar en lugar de desplegar la imagen en caché si el registro no responde.",
+  "aiSummary": {
+    "title": "Resumen de IA",
+    "badge": "Escrito por IA, revísalo antes de actuar",
+    "cause": "Causa:",
+    "next": "Siguiente paso:",
+    "by": "Escrito por {{provider}}/{{model}}",
+    "failed": "No se pudo resumir este despliegue: {{error}}",
+    "none": "Aún no hay resumen. La cola del registro, ya censurada, se envía a tu proveedor de IA.",
+    "generate": "Resumir con IA",
+    "regenerate": "Resumir de nuevo",
+    "generating": "Resumiendo",
+    "requestFailed": "La solicitud del resumen falló. Inténtalo de nuevo."
+  }
 }

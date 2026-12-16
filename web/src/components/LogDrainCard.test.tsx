@@ -111,3 +111,83 @@ describe('LogDrainCard partial update', () => {
     expect(put.body).toEqual({})
   })
 })
+
+describe('LogDrainCard splunk', () => {
+  it('sends only the new token for a stored splunk drain and never shows it', async () => {
+    const fetchMock = renderCard({
+      type: 'splunk',
+      target: 'https://splunk.example.com:8088',
+      enabled: true,
+      index: 'main',
+      token_set: true,
+    })
+    const user = userEvent.setup()
+
+    await user.type(
+      document.getElementById('log-drain-token') as HTMLElement,
+      'hec-s3cret',
+    )
+    await user.click(screen.getByRole('button', { name: 'Update' }))
+
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find(
+        ([, init]) => init?.method === 'PUT',
+      )
+      expect(put).toBeDefined()
+      const body = JSON.parse((put?.[1] as RequestInit).body as string) as {
+        token: string
+        target?: string
+        index?: string
+      }
+      expect(body.token).toBe('hec-s3cret')
+      expect(body.target).toBeUndefined()
+      expect(body.index).toBeUndefined()
+    })
+    await waitFor(() => {
+      expect(document.body.textContent).not.toContain('hec-s3cret')
+    })
+  })
+})
+
+describe('LogDrainCard elasticsearch', () => {
+  it('sends only the changed username and credential for a stored drain', async () => {
+    const fetchMock = renderCard({
+      type: 'elasticsearch',
+      target: 'https://search.example.com:9200',
+      enabled: true,
+      index: 'app-logs-{date}',
+      token_set: true,
+    })
+    const user = userEvent.setup()
+
+    await user.type(
+      document.getElementById('log-drain-username') as HTMLElement,
+      'elastic',
+    )
+    await user.type(
+      document.getElementById('log-drain-token') as HTMLElement,
+      'es-s3cret',
+    )
+    await user.click(screen.getByRole('button', { name: 'Update' }))
+
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find(
+        ([, init]) => init?.method === 'PUT',
+      )
+      expect(put).toBeDefined()
+      const body = JSON.parse((put?.[1] as RequestInit).body as string) as {
+        token: string
+        username: string
+        target?: string
+        index?: string
+      }
+      expect(body.token).toBe('es-s3cret')
+      expect(body.username).toBe('elastic')
+      expect(body.target).toBeUndefined()
+      expect(body.index).toBeUndefined()
+    })
+    await waitFor(() => {
+      expect(document.body.textContent).not.toContain('es-s3cret')
+    })
+  })
+})

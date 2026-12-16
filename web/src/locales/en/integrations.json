@@ -182,6 +182,34 @@
       "enabled": {
         "label": "Forwarding",
         "help": "Turn forwarding on or pause it without losing the settings."
+      },
+      "target_splunk": {
+        "label": "HEC endpoint URL",
+        "help": "Splunk HTTP Event Collector URL. The event path is added when missing."
+      },
+      "token": {
+        "label": "HEC token",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
+      },
+      "index": {
+        "label": "Index",
+        "help": "Optional Splunk index for the events."
+      },
+      "target_elasticsearch": {
+        "label": "Cluster URL",
+        "help": "Elasticsearch or OpenSearch base URL. The bulk path is added when missing."
+      },
+      "username": {
+        "label": "Username",
+        "help": "Basic auth user. Leave empty to send the credential as an API key."
+      },
+      "credential": {
+        "label": "Password or API key",
+        "help": "Stored encrypted and never shown again. Leave blank to keep the stored value."
+      },
+      "index_elasticsearch": {
+        "label": "Index name",
+        "help": "Index or data stream name, matching your index template. Use {date} for the UTC day. Empty uses the default."
       }
     },
     "notificationChannel": {
@@ -322,7 +350,11 @@
     }
   },
   "logDrain": {
-    "advanced": "Advanced"
+    "advanced": "Advanced",
+    "typeSplunk": "Splunk HEC",
+    "splunkHint": "Each batch of log lines is sent as Splunk HEC events.",
+    "typeElasticsearch": "Elasticsearch or OpenSearch",
+    "elasticsearchHint": "Each batch of log lines is sent with the bulk API, retried with backoff on errors."
   },
   "agentListing": {
     "title": "Add to your coding agent",

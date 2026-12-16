@@ -1,0 +1,65 @@
+---
+title: "Self-host OctoPrint with Docker"
+sidebarTitle: "OctoPrint"
+description: "The web interface for a 3D printer. Start, monitor and manage prints from the browser, upload G-code, watch the webcam and add plugins. The template does not pass a USB printer through to the container, so connect the printer later or run it for uploads and plugins only. Stores its settings and uploads in one volume."
+"og:url": "https://docs.levelrail.com/self-host/octoprint"
+---
+
+The web interface for a 3D printer. Start, monitor and manage prints from the browser, upload G-code, watch the webcam and add plugins. The template does not pass a USB printer through to the container, so connect the printer later or run it for uploads and plugins only. Stores its settings and uploads in one volume.
+
+This page describes the Levelrail template for OctoPrint (Applications). It deploys the services below as one Docker Compose app on your own server. Project site: https://docs.octoprint.org.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `octoprint` | `octoprint/octoprint:1.11.8` | 5000 | `octoprint_data -&#62; /octoprint` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `octoprint` | `TZ` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`octoprint`): octoprint_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy OctoPrint with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select OctoPrint. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy octoprint --name my-octoprint
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Applications templates
+
+- [Budibase](/self-host/budibase)
+- [Chromium](/self-host/chromium)
+- [Cleanuparr](/self-host/cleanuparr)
+- [Cockpit CMS](/self-host/cockpit-cms)
+- [Deluge](/self-host/deluge)
+
+All templates are listed in the [self-host gallery](/self-host).

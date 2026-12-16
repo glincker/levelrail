@@ -26,6 +26,9 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - messaging
+        - streaming
     first_run:
         - Point producers and consumers in the same project at kafka:9092. Topics are created on first use.
     compose_file: compose.yaml

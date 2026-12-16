@@ -1,0 +1,15 @@
+services:
+  palmr:
+    image: kyantech/palmr:v3.3.2-beta
+    ports: ["5487", "3333"]
+    environment:
+      ENABLE_S3: "false"
+      ENCRYPTION_KEY: ${PALMR_ENCRYPTION_KEY}
+    volumes:
+      - palmr_data:/app/server
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:5487/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

@@ -26,6 +26,10 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - web-server
+        - reverse-proxy
+        - tls
     first_run:
         - Open the address to see the default Caddy page, then replace /etc/caddy/Caddyfile to serve your own site.
     compose_file: compose.yaml

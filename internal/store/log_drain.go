@@ -11,11 +11,14 @@ import (
 // drain uses.
 type LogDrainType string
 
-// The two sink protocols internal/telemetry's forwarder knows how to
+// The sink protocols internal/telemetry's forwarder knows how to
 // build (internal/telemetry/drain.go).
 const (
 	LogDrainHTTP   LogDrainType = "http"
 	LogDrainSyslog LogDrainType = "syslog"
+	LogDrainSplunk LogDrainType = "splunk"
+	// LogDrainElasticsearch also covers OpenSearch.
+	LogDrainElasticsearch LogDrainType = "elasticsearch"
 )
 
 // LogDrain is one service's external log-forwarding configuration
@@ -31,6 +34,10 @@ type LogDrain struct {
 	// HeaderName is the optional auth header; its value lives in the secrets store
 	// under LogDrainSecretService, never in this row.
 	HeaderName string `json:"header_name,omitempty"`
+	// Index is the optional Splunk index; the HEC token lives in the same secret slot as a header value.
+	Index string `json:"index,omitempty"`
+	// Username selects basic auth on an elasticsearch drain; empty means the secret is an API key.
+	Username string `json:"username,omitempty"`
 }
 
 // LogDrainSecretKey is the secrets store key of a drain's header value.

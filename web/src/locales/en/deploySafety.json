@@ -194,5 +194,18 @@
     "reasonLabel": "Freeze override reason",
     "reasonPlaceholder": "e.g. hotfix for a security issue"
   },
-  "pullFresh": "Require a fresh registry lookup: fail instead of deploying the cached image if the registry is unreachable."
+  "pullFresh": "Require a fresh registry lookup: fail instead of deploying the cached image if the registry is unreachable.",
+  "aiSummary": {
+    "title": "AI summary",
+    "badge": "AI written, check before acting",
+    "cause": "Cause:",
+    "next": "Next step:",
+    "by": "Written by {{provider}}/{{model}}",
+    "failed": "Could not summarize this deploy: {{error}}",
+    "none": "No summary yet. The redacted log tail is sent to your AI provider.",
+    "generate": "Summarize with AI",
+    "regenerate": "Summarize again",
+    "generating": "Summarizing",
+    "requestFailed": "The summary request failed. Try again."
+  }
 }

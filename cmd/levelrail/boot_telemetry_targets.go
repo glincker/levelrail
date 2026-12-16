@@ -10,6 +10,7 @@ import (
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -258,6 +259,7 @@ type drainSecretResolver interface {
 
 // Only enabled drains are returned; DrainForwarder spawns a goroutine only for these.
 func drainTargets(db *store.DB, secretResolver drainSecretResolver) func(context.Context) ([]telemetry.DrainConfig, error) {
+	settings := runtimesettings.New(db, nil)
 	return func(ctx context.Context) ([]telemetry.DrainConfig, error) {
 		services, err := db.ListDesiredServices(ctx)
 		if err != nil {
@@ -275,7 +277,22 @@ func drainTargets(db *store.DB, secretResolver drainSecretResolver) func(context
 				Target:     svc.LogDrain.Target,
 				Enabled:    true,
 			}
-			if name := svc.LogDrain.HeaderName; name != "" && secretResolver != nil {
+			if svc.LogDrain.Type == store.LogDrainSplunk || svc.LogDrain.Type == store.LogDrainElasticsearch {
+				cfg.Index = svc.LogDrain.Index
+				if svc.LogDrain.Type == store.LogDrainElasticsearch {
+					cfg.Username = svc.LogDrain.Username
+					cfg.RetryAttempts = settings.Limit(ctx, runtimesettings.KeyLogDrainRetryAttempts)
+					cfg.RetryBackoff = settings.Duration(ctx, runtimesettings.KeyLogDrainRetryBackoff)
+				}
+				if secretResolver != nil {
+					token, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
+					if err != nil {
+						slog.Warn("log drain token unavailable, drain skipped", slog.String("app", svc.Name))
+						continue
+					}
+					cfg.Token = token
+				}
+			} else if name := svc.LogDrain.HeaderName; name != "" && secretResolver != nil {
 				value, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
 				if err != nil {
 					// Skip the drain rather than send logs without the credential the receiver expects.

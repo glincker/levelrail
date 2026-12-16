@@ -1,0 +1,11 @@
+{
+  "title": "Iniciar después de",
+  "description": "Tras un reinicio, esta app espera a que estos estén listos, hasta {{seconds}} segundos, y luego arranca de todos modos.",
+  "empty": "Aún no hay otras apps ni bases de datos.",
+  "state": {
+    "stopped": "detenida",
+    "missing": "ausente"
+  },
+  "saved": "Orden de inicio guardado",
+  "failed": "No se pudo cambiar el orden de inicio"
+}

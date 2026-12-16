@@ -18,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/email"
+	"github.com/glincker/levelrail/internal/failsummary"
 	"github.com/glincker/levelrail/internal/functions"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/integrity"
@@ -76,6 +77,7 @@ type bootState struct {
 	pushVAPIDPublicKey  string
 	deployDispatcher    *alerting.DeployDispatcher
 	actionLinks         *alerting.ActionLinks
+	failureSummaries    *failsummary.Service
 	backupRunner        *backup.Runner
 	backupVerifyRunner  *backup.VerifyRunner
 	scheduledTaskRunner *scheduledtask.Runner

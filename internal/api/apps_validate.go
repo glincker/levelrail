@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/placement"
@@ -12,6 +13,13 @@ import (
 	"github.com/glincker/levelrail/internal/standalone"
 	"github.com/glincker/levelrail/internal/store"
 )
+
+var appIconName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
+
+// validAppIcon accepts empty (no icon) or a slug; the dashboard maps the slug to its catalog.
+func validAppIcon(icon string) bool {
+	return icon == "" || appIconName.MatchString(icon)
+}
 
 // validKnownStrategies mirrors internal/spec's own
 // StrategyRolling/StrategyRecreate/StrategyBlueGreen exactly, all three
@@ -74,6 +82,9 @@ func validateAppResourceWith(a appResource, storedPortless bool) error {
 		if err := bindaddr.Validate(a.BindAddress); err != nil {
 			return fmt.Errorf("bind_address: %w", err)
 		}
+	}
+	if !validAppIcon(a.Icon) {
+		return errors.New("icon must be a lowercase icon name of letters, digits and dashes")
 	}
 	// Empty defers to the app.yaml next.cache value.
 	if a.NextCache != "" && a.NextCache != spec.NextCacheNone && a.NextCache != spec.NextCacheRedis {

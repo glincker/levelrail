@@ -4,6 +4,7 @@ import {
   useNetworkProxy,
 } from '../../queries/networkProxy'
 import { ProxyReachabilityTable } from '../../components/network/ProxyReachabilityTable'
+import { ProxyConfigCard } from '../../components/network/ProxyConfigCard'
 import { ProxyProviderCard } from '../../components/ProxyProviderCard'
 import { routeErrorMessage } from '../../lib/apiError'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -49,6 +50,7 @@ function ProxyPage() {
       />
       <ProxyProviderCard />
       {empty ? null : <ProxyReachabilityTable domains={data.domains} />}
+      <ProxyConfigCard />
     </div>
   )
 }

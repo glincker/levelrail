@@ -58,6 +58,20 @@ func TestLoadManifests_Valid(t *testing.T) {
 	}
 }
 
+func withTags(line string) string {
+	return strings.Replace(testManifest, "recommended_memory_bytes: 1024\n", "recommended_memory_bytes: 1024\n"+line, 1)
+}
+
+func TestLoadManifests_Tags(t *testing.T) {
+	ms, err := LoadManifests(demoFS(withTags("tags: [database, key-value]\n"), testCompose), "m")
+	if err != nil {
+		t.Fatalf("LoadManifests() error = %v", err)
+	}
+	if got := strings.Join(ms[0].Tags, ","); got != "database,key-value" {
+		t.Fatalf("tags = %q", got)
+	}
+}
+
 func TestLoadManifests_Invalid(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -71,6 +85,9 @@ func TestLoadManifests_Invalid(t *testing.T) {
 		{"id mismatch", strings.Replace(testManifest, "id: demo", "id: other", 1), testCompose, "must match its directory"},
 		{"domain on unknown service", strings.Replace(testManifest, "  - service: web\n    port: 80\nhealthcheck", "  - service: api\n    port: 80\nhealthcheck", 1), testCompose, "\"api\" is not a service"},
 		{"privileged compose", testManifest, testCompose + "    privileged: true\n", "privileged"},
+		{"uppercase tag", withTags("tags: [Database]\n"), testCompose, "lowercase slug"},
+		{"duplicate tag", withTags("tags: [sql, sql]\n"), testCompose, "listed twice"},
+		{"too many tags", withTags("tags: [a, b, c, d, e, f, g]\n"), testCompose, "the limit is"},
 		{"missing name", strings.Replace(testManifest, "name: Demo\n", "", 1), testCompose, "missing name"},
 	}
 	for _, tt := range tests {
@@ -161,5 +178,17 @@ func TestManifestMarketplaceFieldErrors(t *testing.T) {
 				t.Fatalf("error = %v, want %q", err, tc.want)
 			}
 		})
+	}
+}
+
+func TestTemplates_TagBackfill(t *testing.T) {
+	tagged := 0
+	for _, tpl := range Templates() {
+		if len(tpl.Tags()) > 0 {
+			tagged++
+		}
+	}
+	if tagged < 20 {
+		t.Fatalf("%d templates carry tags, want at least 20", tagged)
 	}
 }

@@ -92,12 +92,14 @@ func runTemplatesList(prog string, args []string, stdout, stderr io.Writer, look
 	fs.StringVar(&arch, "arch", "", "only templates whose images support this architecture: amd64 or arm64")
 	var category string
 	fs.StringVar(&category, "category", "", "only templates in this category (case-insensitive, see the CATEGORY column)")
+	var tag string
+	fs.StringVar(&tag, "tag", "", "only templates carrying this tag (a lowercase slug, see \"templates get\")")
 	var needsDomain string
 	fs.StringVar(&needsDomain, "needs-domain", "", "true: only templates that need a domain; false: only templates that work on a bare IP")
 	var hideDeprecated bool
 	fs.BoolVar(&hideDeprecated, "hide-deprecated", false, "leave out deprecated templates (they are listed, marked, by default)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates list [--custom] [--verified] [--license-class C] [--arch A] [--category NAME] [--hide-deprecated] [--needs-domain true|false] [flags]\n\nLists every entry in the curated service catalog, without each entry's\ncompose body (see \"templates get\"). --custom lists your own saved\ntemplates instead.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates list [--custom] [--verified] [--license-class C] [--arch A] [--category NAME] [--tag TAG] [--hide-deprecated] [--needs-domain true|false] [flags]\n\nLists every entry in the curated service catalog, without each entry's\ncompose body (see \"templates get\"). --custom lists your own saved\ntemplates instead.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -116,7 +118,7 @@ func runTemplatesList(prog string, args []string, stdout, stderr io.Writer, look
 		return writeScheduledTaskResult(stdout, stderr, of, result, func() { printCustomTemplatesTable(stdout, result) })
 	}
 
-	result, err := client.ListServiceTemplatesFiltered(context.Background(), apiclient.TemplateListFilter{LicenseClass: licenseClass, Arch: arch, HideDeprecated: hideDeprecated, NeedsDomain: needsDomain})
+	result, err := client.ListServiceTemplatesFiltered(context.Background(), apiclient.TemplateListFilter{LicenseClass: licenseClass, Arch: arch, HideDeprecated: hideDeprecated, NeedsDomain: needsDomain, Tag: tag})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list service templates: %w", err))
 	}
@@ -285,6 +287,9 @@ func printTemplateDetailHuman(out io.Writer, t serviceTemplateDetail) {
 	_, _ = fmt.Fprintf(out, "id:                %s\n", t.ID)
 	_, _ = fmt.Fprintf(out, "name:              %s\n", t.Name)
 	_, _ = fmt.Fprintf(out, "category:          %s\n", t.Category)
+	if t.Manifest != nil && len(t.Manifest.Tags) > 0 {
+		_, _ = fmt.Fprintf(out, "tags:              %s\n", strings.Join(t.Manifest.Tags, ", "))
+	}
 	_, _ = fmt.Fprintf(out, "slogan:            %s\n", t.Slogan)
 	_, _ = fmt.Fprintf(out, "documentation_url: %s\n", t.DocumentationURL)
 	if t.Description != "" && t.Description != t.Slogan {

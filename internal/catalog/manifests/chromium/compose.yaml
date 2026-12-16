@@ -1,0 +1,19 @@
+services:
+  chromium:
+    image: lscr.io/linuxserver/chromium:5f5dd27e-ls102
+    ports: ["3000"]
+    shm_size: 1gb
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ}
+      CUSTOM_USER: admin
+      PASSWORD: ${CHROMIUM_PASSWORD}
+    volumes:
+      - chromium_config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/ | grep -qE '^(200|401)$' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s

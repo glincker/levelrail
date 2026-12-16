@@ -23,7 +23,8 @@ function relevance(template: ServiceTemplateListItem, query: string): number {
   if (name.startsWith(query)) return 0
   if (name.includes(query)) return 1
   if (normalizeText(template.category).includes(query)) return 2
-  if (normalizeText(template.slogan).includes(query)) return 3
+  if (template.tags?.some((tag) => tag.includes(query))) return 3
+  if (normalizeText(template.slogan).includes(query)) return 4
   return -1
 }
 
@@ -32,6 +33,8 @@ export interface TemplateFacets {
   arch?: TemplateArch
   /** ip keeps only templates that work on a bare IP. */
   access?: 'ip'
+  /** Keeps only templates carrying this tag slug. */
+  tag?: string
 }
 
 /** facetsMatch applies the license-class and architecture filters; unknown never matches a set filter. */
@@ -46,6 +49,7 @@ function facetsMatch(
     const state = template.arch?.[facets.arch]
     if (state !== 'tested' && state !== 'published') return false
   }
+  if (facets.tag && !template.tags?.includes(facets.tag)) return false
   if (facets.access === 'ip' && template.needs_domain === true) return false
   return true
 }
@@ -88,7 +92,7 @@ export function sortTemplates(
   if (q === '') return out
   const rank = (t: ServiceTemplateListItem) => {
     const r = relevance(t, q)
-    return r < 0 ? 4 : r
+    return r < 0 ? 5 : r
   }
   return out.sort((a, b) => rank(a) - rank(b))
 }
@@ -102,6 +106,19 @@ export function countCategories(
   return Array.from(counts.entries()).sort(
     (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
   )
+}
+
+/** collectTags lists every tag in the catalog, most used first, then alphabetical. */
+export function collectTags(
+  templates: readonly ServiceTemplateListItem[],
+): string[] {
+  const counts = new Map<string, number>()
+  for (const tpl of templates)
+    for (const tag of tpl.tags ?? [])
+      counts.set(tag, (counts.get(tag) ?? 0) + 1)
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([tag]) => tag)
 }
 
 /** memoryTier maps a recommended-memory advisory to 1..3 meter bars. */

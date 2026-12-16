@@ -1,0 +1,35 @@
+{
+  "title": "Flota",
+  "subtitle": "Audita todas las apps en busca de ajustes de riesgo y consulta el orden en que arrancan.",
+  "tabs": { "audit": "Auditoría de flota", "order": "Orden de inicio" },
+  "audit": {
+    "severity": "Gravedad",
+    "finding": "Hallazgo",
+    "app": "App",
+    "detail": "Detalle",
+    "empty": "Sin hallazgos. Todas las apps tienen límite de memoria, comprobación de salud, etiqueta de imagen fija y ningún conflicto de puertos.",
+    "loadError": "No se pudo cargar la auditoría de flota.",
+    "severities": { "high": "Alta", "medium": "Media", "low": "Baja" },
+    "kinds": {
+      "port_conflict": "Conflicto de puerto del host",
+      "no_memory_limit": "Sin límite de memoria",
+      "no_health_check": "Sin comprobación de salud",
+      "floating_image_tag": "Etiqueta de imagen flotante",
+      "single_replica": "Una sola réplica"
+    },
+    "fix": {
+      "port_conflict": "Cambia uno de los puertos del host",
+      "no_memory_limit": "Define un límite de memoria",
+      "no_health_check": "Añade una sonda de disponibilidad o de vida",
+      "floating_image_tag": "Fija la imagen a una versión o a un digest",
+      "single_replica": "Si se pierde un nodo, se cae"
+    }
+  },
+  "order": {
+    "stage": "Etapa",
+    "starts": "Arrancan juntas",
+    "empty": "Aún no hay apps que ordenar.",
+    "loadError": "No se pudo cargar el orden de inicio.",
+    "kinds": { "database": "Base de datos" }
+  }
+}

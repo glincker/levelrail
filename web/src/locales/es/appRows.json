@@ -114,5 +114,14 @@
   },
   "status": {
     "asleep": "Dormida"
+  },
+  "icon": {
+    "title": "Icono",
+    "hint": "Se muestra junto a esta app en las listas. Elige ninguno para usar el logo de su imagen.",
+    "none": "Ninguno",
+    "saved": "Icono guardado",
+    "errorTitle": "No se pudo guardar el icono",
+    "choose": "Elegir el icono {{name}}",
+    "label": "Icono de la app"
   }
 }
