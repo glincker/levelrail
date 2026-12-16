@@ -194,5 +194,18 @@
     "reasonLabel": "Grund für das Überschreiben des Freeze",
     "reasonPlaceholder": "z. B. Hotfix für ein Sicherheitsproblem"
   },
-  "pullFresh": "Frische Registry-Abfrage verlangen: Schlägt fehl, statt das zwischengespeicherte Image zu deployen, wenn die Registry nicht erreichbar ist."
+  "pullFresh": "Frische Registry-Abfrage verlangen: Schlägt fehl, statt das zwischengespeicherte Image zu deployen, wenn die Registry nicht erreichbar ist.",
+  "aiSummary": {
+    "title": "KI-Zusammenfassung",
+    "badge": "Von KI verfasst, vor dem Handeln prüfen",
+    "cause": "Ursache:",
+    "next": "Nächster Schritt:",
+    "by": "Verfasst von {{provider}}/{{model}}",
+    "failed": "Dieses Deployment konnte nicht zusammengefasst werden: {{error}}",
+    "none": "Noch keine Zusammenfassung. Das bereinigte Ende des Logs wird an Ihren KI-Anbieter gesendet.",
+    "generate": "Mit KI zusammenfassen",
+    "regenerate": "Erneut zusammenfassen",
+    "generating": "Wird zusammengefasst",
+    "requestFailed": "Die Anfrage für die Zusammenfassung ist fehlgeschlagen. Versuchen Sie es erneut."
+  }
 }

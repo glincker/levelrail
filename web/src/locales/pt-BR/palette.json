@@ -198,6 +198,7 @@
       "settings-heartbeat": "Dê um ping em um monitor em intervalos para que o silêncio dispare um alarme.",
       "settings-deploy-policies": "Exija verificações de CI e aprovações antes de um deploy.",
       "settings-deploy-freezes": "Bloqueie deploys em uma janela de release ou nos fins de semana.",
+      "settings-ssh-keys": "Liste, adicione e remova chaves públicas SSH da conta.",
       "settings-cloudflare-tunnel": "Acesse apps por um túnel sem portas abertas.",
       "action-status": "Saúde da plataforma e dos seus apps.",
       "action-create-app": "Crie um novo app a partir de um repositório, uma imagem ou um template.",

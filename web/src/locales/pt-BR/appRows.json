@@ -114,5 +114,14 @@
   },
   "status": {
     "asleep": "Suspenso"
+  },
+  "icon": {
+    "title": "Ícone",
+    "hint": "Exibido ao lado deste app nas listas. Escolha nenhum para usar o logotipo da imagem.",
+    "none": "Nenhum",
+    "saved": "Ícone salvo",
+    "errorTitle": "Não foi possível salvar o ícone",
+    "choose": "Escolher o ícone de {{name}}",
+    "label": "Ícone do app"
   }
 }

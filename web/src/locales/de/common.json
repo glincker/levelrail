@@ -38,6 +38,11 @@
       "hubs-inventory": "Inventar"
     }
   },
+  "deploySettings": {
+    "cards": {
+      "identity": "Gibt dieser App signierte Token, um sich gegenüber AWS, GCP, Azure oder Vault auszuweisen."
+    }
+  },
   "deployHistory": {
     "rollBack": "Zurückrollen",
     "selectToCompare": "Zum Vergleich auswählen",

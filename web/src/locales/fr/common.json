@@ -38,6 +38,11 @@
       "hubs-inventory": "Inventaire"
     }
   },
+  "deploySettings": {
+    "cards": {
+      "identity": "Fournit à cette application des jetons signés pour prouver son identité auprès d’AWS, GCP, Azure ou Vault."
+    }
+  },
   "deployHistory": {
     "rollBack": "Revenir",
     "selectToCompare": "Sélectionner pour comparer",

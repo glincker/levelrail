@@ -38,5 +38,24 @@
   },
   "banner": {
     "description": "通过此控制面路由的域名会显示在这里,包括提供服务的节点以及能否访问。"
+  },
+  "config": {
+    "title": "生成的代理配置",
+    "description": "只读查看 ingress 提供的路由和应用发布的端口。环境变量值和机密永远不会显示。",
+    "filter": "按应用或域名筛选",
+    "routes": "Caddy 路由",
+    "noRoutes": "没有路由",
+    "ports": "已发布端口",
+    "noPorts": "没有已发布的端口",
+    "kind": "类型",
+    "container": "容器端口",
+    "host": "主机端口",
+    "protocol": "协议",
+    "bind": "绑定",
+    "auto": "自动",
+    "kinds": {
+      "routed": "已路由",
+      "published": "已发布"
+    }
   }
 }

@@ -315,6 +315,10 @@
       "azure-devops-app": {
         "title": "Azure DevOps",
         "description": "Zugriff auf Azure-DevOps-Repositories mit einem persönlichen Zugriffstoken."
+      },
+      "ssh-keys": {
+        "title": "SSH-Schlüssel",
+        "description": "Auf diesem Konto gespeicherte öffentliche Schlüssel: auflisten, hinzufügen und entfernen."
       }
     },
     "search": "Einstellungen durchsuchen",
@@ -1450,6 +1454,55 @@
     "stale": "Adresse fehlt",
     "revert": "Zurücksetzen",
     "reverted": "Vorherige Bindung wiederhergestellt"
+  },
+  "brandSettings": {
+    "title": "Marke",
+    "description": "Name, Akzentfarben, Logo und Links, die dieses Dashboard anzeigt. Ein leeres Feld verwendet die Markendatei.",
+    "fields": {
+      "name": "Produktname",
+      "supportUrl": "Support-Link",
+      "supportEmail": "Support-E-Mail",
+      "docsUrl": "Dokumentationslink",
+      "discussionsUrl": "Community-Link",
+      "primaryColor": "Akzentfarbe",
+      "primaryColorDark": "Akzentfarbe im Dunkelmodus",
+      "logoSvg": "Logo (SVG)"
+    },
+    "logoHint": "Ein einfaches <svg>-Element. Skripte werden abgelehnt.",
+    "invalidColor": "Verwenden Sie sechs Hex-Ziffern, zum Beispiel #107292.",
+    "save": "Marke speichern",
+    "saving": "Wird gespeichert...",
+    "reset": "Auf Markendatei zurücksetzen",
+    "saved": "Marke gespeichert."
+  },
+  "sshKeys": {
+    "title": "SSH-Schlüssel",
+    "description": "Auf diesem Konto gespeicherte öffentliche Schlüssel. Nur der öffentliche Teil wird gespeichert.",
+    "empty": "Noch keine SSH-Schlüssel.",
+    "add": "Schlüssel hinzufügen",
+    "adding": "Wird hinzugefügt...",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "addTitle": "SSH-Schlüssel hinzufügen",
+    "addDescription": "Fügen Sie einen öffentlichen Schlüssel im Format authorized_keys ein. Ein privater Schlüssel wird abgelehnt.",
+    "fields": {
+      "name": "Name",
+      "publicKey": "Öffentlicher Schlüssel"
+    },
+    "publicKeyPlaceholder": "ssh-ed25519 AAAA...",
+    "columns": {
+      "name": "Name",
+      "type": "Typ",
+      "fingerprint": "Fingerabdruck"
+    },
+    "remove": "Entfernen",
+    "removeTitle": "Diesen Schlüssel entfernen?",
+    "removeDescription": "{{name}} wird nicht mehr aufgeführt. Auf Servern, die dem Schlüssel bereits vertrauen, wird nichts gelöscht.",
+    "removing": "Wird entfernt...",
+    "added": "SSH-Schlüssel hinzugefügt.",
+    "removed": "SSH-Schlüssel entfernt.",
+    "copy": "Fingerabdruck kopieren",
+    "copied": "Fingerabdruck kopiert."
   },
   "gitConnections": {
     "presets": {

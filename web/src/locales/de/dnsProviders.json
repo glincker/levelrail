@@ -21,7 +21,9 @@
     "route53": "Amazon Route 53",
     "googleclouddns": "Google Cloud DNS",
     "godaddy": "GoDaddy",
-    "namecheap": "Namecheap"
+    "namecheap": "Namecheap",
+    "ovh": "OVHcloud",
+    "infomaniak": "Infomaniak"
   },
   "attention": {
     "noCredential": "Aktiviert, aber keine Zugangsdaten gespeichert.",
@@ -48,7 +50,9 @@
     "route53": "Benötigt ein IAM-Schlüsselpaar, beschränkt auf ListHostedZones, ListResourceRecordSets, ChangeResourceRecordSets und GetChange.",
     "googleclouddns": "Benötigt einen Dienstkontoschlüssel mit der Rolle DNS-Administrator für das Projekt.",
     "godaddy": "Benötigt einen GoDaddy-API-Schlüssel samt Secret mit Zugriff auf die zu verwaltenden Domains.",
-    "namecheap": "Benötigt einen Namecheap-API-Benutzer, einen API-Schlüssel und die freigegebene IP, von der dieser Server aus zugreift."
+    "namecheap": "Benötigt einen Namecheap-API-Benutzer, einen API-Schlüssel und die freigegebene IP, von der dieser Server aus zugreift.",
+    "ovh": "Benötigt einen OVHcloud-Anwendungsschlüssel samt Geheimnis sowie einen Consumer-Key mit Zugriff auf die DNS-Zonen-Routen.",
+    "infomaniak": "Benötigt ein Infomaniak-API-Token mit den Scopes domain:read, dns:read und dns:write."
   },
   "field": {
     "cloudflareToken": "Cloudflare-API-Token",
@@ -63,7 +67,11 @@
     "godaddySecret": "GoDaddy-API-Secret",
     "namecheapUser": "Namecheap-API-Benutzer",
     "namecheapKey": "Namecheap-API-Schlüssel",
-    "namecheapIp": "Freigegebene Client-IP"
+    "namecheapIp": "Freigegebene Client-IP",
+    "ovhKey": "OVHcloud-Anwendungsschlüssel",
+    "ovhSecret": "OVHcloud-Anwendungsgeheimnis",
+    "ovhConsumer": "OVHcloud-Consumer-Key",
+    "infomaniakToken": "Infomaniak-API-Token"
   },
   "test": {
     "button": "Verbindung testen",

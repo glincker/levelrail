@@ -114,5 +114,14 @@
   },
   "status": {
     "asleep": "En veille"
+  },
+  "icon": {
+    "title": "Icône",
+    "hint": "Affichée à côté de cette application dans les listes. Choisissez aucune pour utiliser le logo de son image.",
+    "none": "Aucune",
+    "saved": "Icône enregistrée",
+    "errorTitle": "Impossible d’enregistrer l’icône",
+    "choose": "Choisir l’icône de {{name}}",
+    "label": "Icône de l’application"
   }
 }

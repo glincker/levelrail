@@ -191,5 +191,18 @@
     "reasonLabel": "冻结覆盖原因",
     "reasonPlaceholder": "例如：修复安全问题的热修复"
   },
-  "pullFresh": "要求重新查询镜像仓库：如果仓库不可达，则失败，而不是部署缓存的镜像。"
+  "pullFresh": "要求重新查询镜像仓库：如果仓库不可达，则失败，而不是部署缓存的镜像。",
+  "aiSummary": {
+    "title": "AI 总结",
+    "badge": "由 AI 撰写，操作前请核实",
+    "cause": "原因：",
+    "next": "下一步：",
+    "by": "由 {{provider}}/{{model}} 撰写",
+    "failed": "无法总结此次部署：{{error}}",
+    "none": "尚无总结。脱敏后的日志末尾会发送给您的 AI 提供商。",
+    "generate": "用 AI 总结",
+    "regenerate": "重新总结",
+    "generating": "正在总结",
+    "requestFailed": "总结请求失败，请重试。"
+  }
 }

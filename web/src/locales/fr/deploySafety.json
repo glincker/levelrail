@@ -197,5 +197,18 @@
     "reasonLabel": "Raison de la dérogation au gel",
     "reasonPlaceholder": "p. ex. correctif urgent pour un problème de sécurité"
   },
-  "pullFresh": "Exiger une recherche récente dans le registre : échouer plutôt que de déployer l'image en cache si le registre est injoignable."
+  "pullFresh": "Exiger une recherche récente dans le registre : échouer plutôt que de déployer l'image en cache si le registre est injoignable.",
+  "aiSummary": {
+    "title": "Résumé IA",
+    "badge": "Rédigé par une IA, à vérifier avant d’agir",
+    "cause": "Cause :",
+    "next": "Étape suivante :",
+    "by": "Rédigé par {{provider}}/{{model}}",
+    "failed": "Impossible de résumer ce déploiement : {{error}}",
+    "none": "Pas encore de résumé. La fin du journal, expurgée, est envoyée à votre fournisseur d’IA.",
+    "generate": "Résumer avec l’IA",
+    "regenerate": "Résumer à nouveau",
+    "generating": "Résumé en cours",
+    "requestFailed": "La demande de résumé a échoué. Réessayez."
+  }
 }

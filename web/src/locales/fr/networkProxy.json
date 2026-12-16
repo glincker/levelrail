@@ -40,5 +40,24 @@
   },
   "banner": {
     "description": "Les domaines routés par ce plan de contrôle apparaîtront ici, avec le node qui sert chacun d'eux et son état de joignabilité."
+  },
+  "config": {
+    "title": "Configuration proxy générée",
+    "description": "Vue en lecture seule des routes servies par l’ingress et des ports publiés par les applications. Les valeurs d’environnement et les secrets ne sont jamais affichés.",
+    "filter": "Filtrer par application ou domaine",
+    "routes": "Routes Caddy",
+    "noRoutes": "Aucune route",
+    "ports": "Ports publiés",
+    "noPorts": "Aucun port publié",
+    "kind": "Type",
+    "container": "Port du conteneur",
+    "host": "Port de l’hôte",
+    "protocol": "Protocole",
+    "bind": "Liaison",
+    "auto": "auto",
+    "kinds": {
+      "routed": "Routé",
+      "published": "Publié"
+    }
   }
 }

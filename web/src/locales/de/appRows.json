@@ -114,5 +114,14 @@
   },
   "status": {
     "asleep": "Schläft"
+  },
+  "icon": {
+    "title": "Symbol",
+    "hint": "Wird in Listen neben dieser App angezeigt. Wählen Sie keines, um das Logo aus dem Image zu verwenden.",
+    "none": "Keines",
+    "saved": "Symbol gespeichert",
+    "errorTitle": "Symbol konnte nicht gespeichert werden",
+    "choose": "Symbol für {{name}} wählen",
+    "label": "App-Symbol"
   }
 }

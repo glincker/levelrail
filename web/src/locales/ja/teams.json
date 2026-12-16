@@ -43,6 +43,8 @@
     "leave": "チームを退出",
     "left": "チームを退出しました",
     "transfer": "オーナーにする",
+    "transferTitle": "所有権の移譲",
+    "transferConfirm": "このチームの所有権を {{email}} に移譲しますか？ あなたは管理者になり、自分では元に戻せません。",
     "transferred": "オーナー権限を移譲しました。あなたは管理者になりました。",
     "roleLabel": "{{email}}のロール"
   },
