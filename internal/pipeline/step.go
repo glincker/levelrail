@@ -254,9 +254,13 @@ func (jr *jobRun) stepScript(kind string, step Step) (string, error) {
 		if !safeArtifactName(name) {
 			return "", fmt.Errorf("invalid artifact name %q", name)
 		}
-		dest, err := cleanVolumePath(firstNonEmpty(step.With["path"], "."))
-		if err != nil {
-			return "", err
+		// No path means the workspace root, which the literal check would refuse.
+		dest := "."
+		if p := step.With["path"]; p != "" {
+			var err error
+			if dest, err = cleanVolumePath(p); err != nil {
+				return "", err
+			}
 		}
 		return fmt.Sprintf("test -d /artifacts/%s || { echo 'artifact %s not found' >&2; exit 1; }\nmkdir -p %s && cp -a /artifacts/%s/. %s/", name, name, shellQuote(dest), name, shellQuote(dest)), nil
 	}

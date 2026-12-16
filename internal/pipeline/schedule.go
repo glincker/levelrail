@@ -250,9 +250,7 @@ func (e *Engine) removeJobContainers(ctx context.Context, run store.PipelineRun,
 
 // cleanupRun removes the run's artifact volume from every node it used.
 func (e *Engine) cleanupRun(ctx context.Context, run store.PipelineRun, jobs []store.PipelineJob) {
-	e.mu.Lock()
-	delete(e.runJobs, run.ID)
-	e.mu.Unlock()
+	e.forgetRun(run.ID)
 	seen := map[string]bool{}
 	for _, j := range jobs {
 		if seen[j.NodeID] {
@@ -267,6 +265,12 @@ func (e *Engine) cleanupRun(ctx context.Context, run store.PipelineRun, jobs []s
 			_ = vr.RemoveVolume(ctx, e.artifactsVolume(run.ID))
 		}
 	}
+}
+
+func (e *Engine) forgetRun(runID string) {
+	e.mu.Lock()
+	delete(e.runJobs, runID)
+	e.mu.Unlock()
 }
 
 // skippedReason names the first needed job that did not succeed.

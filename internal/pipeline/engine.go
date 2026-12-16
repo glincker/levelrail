@@ -143,6 +143,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 		if _, err := e.cfg.Store.PrunePipelineRuns(ctx, e.cfg.KeepRuns); err != nil {
 			errs = append(errs, err)
 		}
+		e.sweepRetryVolumes(ctx)
 		if err := e.sweepArtifacts(ctx); err != nil {
 			errs = append(errs, err)
 		}
@@ -383,7 +384,11 @@ func (e *Engine) maybeFinish(ctx context.Context, run store.PipelineRun, def *De
 			return nil
 		}
 	}
-	e.cleanupRun(ctx, run, jobs)
+	if e.keepVolumeForRetry(jobs) {
+		e.forgetRun(run.ID)
+	} else {
+		e.cleanupRun(ctx, run, jobs)
+	}
 	e.enforceCacheCap(ctx)
 	if run.CancelRequested {
 		if run.Reason == reasonTimeout {
