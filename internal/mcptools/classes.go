@@ -95,6 +95,7 @@ var toolTable = map[string]Meta{
 	"investigate_app":                       {clsR, "diagnostics", unt},
 	"failure_context":                       {clsR, "diagnostics", unt},
 	"domain_doctor":                         {clsR, "domains", unt},
+	"domain_https_check":                    {clsR, "domains", unt},
 	"traffic_summary":                       {clsR, "domains", 0},
 	"backups_health":                        {clsR, "backups", 0},
 	"list_backup_drills":                    {clsR, "backups", unt},
