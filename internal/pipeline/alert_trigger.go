@@ -24,10 +24,13 @@ var alertSeverities = []string{"info", "warning", "critical"}
 // FiredAlert is a rule that just started firing. App and ProjectID name the
 // app it fires for, empty when there is none.
 type FiredAlert struct {
-	RuleID    string `json:"rule_id"`
-	Rule      string `json:"alert_rule"`
-	Severity  string `json:"severity"`
-	App       string `json:"app,omitempty"`
+	RuleID   string `json:"rule_id"`
+	Rule     string `json:"alert_rule"`
+	Severity string `json:"severity"`
+	App      string `json:"app,omitempty"`
+	// Value is the metric reading and FiredAt the RFC3339 start of the firing, both optional.
+	Value     string `json:"value,omitempty"`
+	FiredAt   string `json:"fired_at,omitempty"`
 	ProjectID string `json:"-"`
 	// Platform marks a platform, default or node rule. Only these start instance
 	// pipelines, since app writers name their own rules freely.

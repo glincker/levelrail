@@ -130,6 +130,9 @@ export interface PipelineRun {
   pipeline_id: string
   pipeline_name: string
   app: string
+  // Set for project and instance runs, whose app is empty.
+  scope?: 'app' | 'project' | 'instance'
+  project?: string
   number: number
   trigger: PipelineTrigger
   actor?: string

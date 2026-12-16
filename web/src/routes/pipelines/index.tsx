@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
 import { BinaryTreeGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
@@ -37,7 +37,17 @@ const ScopedRunSheet = lazy(
   () => import('../../components/pipelinesPage/ScopedRunSheet'),
 )
 
+// run (and project for a project pipeline) deep-links one scoped run.
+interface PipelinesSearch {
+  run?: string
+  project?: string
+}
+
 export const Route = createFileRoute('/pipelines/')({
+  validateSearch: (search: Record<string, unknown>): PipelinesSearch => ({
+    run: typeof search.run === 'string' ? search.run : undefined,
+    project: typeof search.project === 'string' ? search.project : undefined,
+  }),
   component: PipelinesPage,
 })
 
@@ -51,6 +61,20 @@ function PipelinesPage() {
     runId: string
   } | null>(null)
   const isRoot = useIsRoot()
+  const linked: PipelinesSearch = useSearch({ strict: false })
+  const navigate = useNavigate()
+  const shownRun = linked.run
+    ? {
+        owner: (linked.project
+          ? { kind: 'project', id: linked.project }
+          : { kind: 'instance' }) satisfies PipelineOwner as PipelineOwner,
+        runId: linked.run,
+      }
+    : openRun
+  const showRun = (next: typeof openRun) => {
+    setOpenRun(next)
+    if (linked.run) void navigate({ to: '/pipelines', search: {} })
+  }
   const projects = useQuery(projectListQueryOptions()).data ?? []
   const project = projects.find((p) => p.id === projectId) ?? projects[0]
 
@@ -138,13 +162,13 @@ function PipelinesPage() {
             onRun={(owner, runId) => setOpenRun({ owner, runId })}
           />
         ) : null}
-        {openRun ? (
+        {shownRun ? (
           <ScopedRunSheet
-            key={openRun.runId}
-            owner={openRun.owner}
-            runId={openRun.runId}
-            onClose={() => setOpenRun(null)}
-            onRunChange={(runId) => setOpenRun({ ...openRun, runId })}
+            key={shownRun.runId}
+            owner={shownRun.owner}
+            runId={shownRun.runId}
+            onClose={() => showRun(null)}
+            onRunChange={(runId) => showRun({ ...shownRun, runId })}
           />
         ) : null}
       </Suspense>

@@ -154,7 +154,7 @@ export function ScopedPipelines({
                   </span>
                   {run.alert || run.upstream ? (
                     <span className="text-xs text-muted-foreground">
-                      <PipelineUpstream run={run} />
+                      <PipelineUpstream run={run} linked={false} />
                     </span>
                   ) : null}
                   <span className="ml-auto text-xs text-muted-foreground">

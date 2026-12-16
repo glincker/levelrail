@@ -182,6 +182,7 @@ func runVars(run store.PipelineRun, def *Definition) map[string]string {
 	for k, val := range def.Env {
 		v["env."+k] = val
 	}
+	addAlertVars(v, run)
 	return v
 }
 

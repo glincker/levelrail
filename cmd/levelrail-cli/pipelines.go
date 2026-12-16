@@ -37,6 +37,7 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines list <app> [flags]                       list an app's pipelines
   %[1]s pipelines get <app> <name> [flags]                 show one pipeline and its definition
   %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
+  %[1]s pipelines lint <file> --app A | --project ID | --instance   also warn about unknown on.pipeline names
   %[1]s pipelines edit --file F --op JSON [--op JSON]... [flags]   apply structural edits and print the new YAML, keeping comments; ops: add_job, remove_job, rename_job, add_need, remove_need, set_stage, add_step, remove_step, move_step
   %[1]s pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs, cancel, rerun, approve
   %[1]s pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
@@ -86,7 +87,7 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	case "get":
 		return runPipelinesGet(prog, rest, stdout, stderr, lookupEnv)
 	case "validate", "lint":
-		return runPipelinesValidate(prog, rest, stdout, stderr)
+		return runPipelinesValidate(prog, rest, stdout, stderr, lookupEnv)
 	case "edit":
 		return runPipelinesEdit(prog, rest, stdout, stderr, lookupEnv)
 	case "scoped":
@@ -209,42 +210,67 @@ func runPipelinesList(prog string, args []string, stdout, stderr io.Writer, look
 	})
 }
 
-func runPipelinesValidate(prog string, args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet(prog+" pipelines validate", flag.ContinueOnError)
-	fs.SetOutput(stderr)
-	jsonOut := fs.Bool("json", false, "print the validation result as JSON")
-	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return exitOK
-		}
-		return exitUsage
+func runPipelinesValidate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	c := newPipelineCmd(prog, "pipelines validate", "print the validation result as JSON", stdout, stderr)
+	app := c.fs.String("app", "", "also warn when on.pipeline names no pipeline of this app")
+	project := c.fs.String("project", "", "like --app, against the pipelines of this project id")
+	instance := c.fs.Bool("instance", false, "like --app, against the instance pipelines")
+	token, apiURL, profile, jsonOut, _, code, ok := parseAPIFlags(c.fs, args, c.ptrs, c.prog, c.stderr)
+	if !ok {
+		return code
 	}
-	if fs.NArg() != 1 {
+	if c.fs.NArg() != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: pipelines validate requires exactly one file\n", prog)
 		return exitUsage
 	}
-	data, err := os.ReadFile(fs.Arg(0))
+	file := c.fs.Arg(0)
+	data, err := os.ReadFile(file) //nolint:gosec // the operator names their own local file
 	if err != nil {
-		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("read %s: %w", fs.Arg(0), err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read %s: %w", file, err))
 	}
-	_, issues := pipeline.Lint(data)
+	def, issues := pipeline.Lint(data)
+	// Only a named owner needs the server; a plain lint stays offline.
+	if def != nil && def.On.Pipeline != nil && (*app != "" || *project != "" || *instance) {
+		client := apiClientFromFlags(prog, apiURL, token, profile, lookupEnv)
+		known, err := pipelineNames(context.Background(), client, *app, *project)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list pipelines: %w", err))
+		}
+		issues = append(issues, pipeline.UnknownUpstreams(data, def, known)...)
+	}
 	failed := pipeline.HasErrors(issues)
-	if *jsonOut {
+	if jsonOut {
 		if issues == nil {
 			issues = []pipeline.Issue{}
 		}
 		_ = writeJSONValue(stdout, map[string]any{"valid": !failed, "issues": issues})
 	} else if len(issues) == 0 {
-		_, _ = fmt.Fprintf(stdout, "%s is valid\n", fs.Arg(0))
+		_, _ = fmt.Fprintf(stdout, "%s is valid\n", file)
 	} else {
 		for _, i := range issues {
-			_, _ = fmt.Fprintf(stderr, "%s:%s [%s %s]\n", fs.Arg(0), i, i.Severity, i.Rule)
+			_, _ = fmt.Fprintf(stderr, "%s:%s [%s %s]\n", file, i, i.Severity, i.Rule)
 		}
 	}
 	if failed {
 		return exitValidation
 	}
 	return exitOK
+}
+
+// pipelineNames lists the saved pipeline names of one owner; no app and no project means the instance.
+func pipelineNames(ctx context.Context, client *Client, app, project string) ([]string, error) {
+	var list []apiclient.PipelineResource
+	var err error
+	if app != "" {
+		list, err = client.ListPipelines(ctx, app)
+	} else {
+		list, err = client.ListScopedPipelines(ctx, apiclient.PipelineScope{Project: project})
+	}
+	names := make([]string, 0, len(list))
+	for _, p := range list {
+		names = append(names, p.Name)
+	}
+	return names, err
 }
 
 func runPipelinesSave(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

@@ -215,6 +215,12 @@ func startPipelinesOnAlert(db *store.DB, engine *pipeline.Engine, logger *slog.L
 	return func(ctx context.Context, r alerting.Rule) {
 		fired := pipeline.FiredAlert{RuleID: r.ID, Rule: r.Name, Severity: r.Severity,
 			Platform: r.ResourceID == alerting.DefaultRuleResource || strings.HasPrefix(r.ResourceID, "node:")}
+		if r.LastValue != nil {
+			fired.Value = strconv.FormatFloat(*r.LastValue, 'f', -1, 64)
+		}
+		if r.FiringSince != nil {
+			fired.FiredAt = r.FiringSince.UTC().Format(time.RFC3339)
+		}
 		app := r.App()
 		if host, ok := strings.CutPrefix(app, "domain:"); ok {
 			owner, _, err := db.DomainAppOwnerOf(ctx, host)

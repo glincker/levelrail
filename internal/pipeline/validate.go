@@ -215,6 +215,7 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 	if cyc := findCycle(def, names); cyc != "" {
 		add("jobs", "dependency cycle: "+cyc)
 	}
+	issues = append(issues, alertRefIssues(root)...)
 	return issues
 }
 
