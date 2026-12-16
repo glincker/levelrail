@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import appRowsEn from '../../locales/en/appRows.json'
+import commonEn from '../../locales/en/common.json'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppRow } from '../AppRow'
 import type { AppListEntry } from '../../types/appDetail'
@@ -68,14 +69,24 @@ function stubFetch(rows: ReturnType<typeof batch>) {
   )
 }
 
+// The metric cells read the common namespace, so load it like the app does.
 function renderRows(apps: AppListEntry[]) {
   const qc = createTestQueryClient()
+  const i18n = i18next.createInstance()
+  void i18n.use(initReactI18next).init({
+    lng: 'en',
+    ns: ['common', 'appRows'],
+    defaultNS: 'appRows',
+    resources: { en: { common: commonEn, appRows: appRowsEn } },
+  })
   return render(
-    <QueryClientProvider client={qc}>
-      {apps.map((a) => (
-        <AppRow key={a.name} app={a} />
-      ))}
-    </QueryClientProvider>,
+    <I18nextProvider i18n={i18n}>
+      <QueryClientProvider client={qc}>
+        {apps.map((a) => (
+          <AppRow key={a.name} app={a} />
+        ))}
+      </QueryClientProvider>
+    </I18nextProvider>,
   )
 }
 
