@@ -123,7 +123,7 @@ function ProjectCard({
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{project.name}</p>
           <p className="text-xs text-muted-foreground">
-            {t('organizationList.created', {
+            {t('organizationsList.created', {
               defaultValue: 'Created {{when}}',
               when: formatRelativeTime(project.created_at),
             })}
