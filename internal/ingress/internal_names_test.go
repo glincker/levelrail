@@ -84,3 +84,12 @@ func jsonHasModule(t *testing.T, raw []byte, module string) bool {
 	}
 	return false
 }
+
+func TestInternalZonePrimaryStillValid(t *testing.T) {
+	if !PrimaryDomainAllowed("levelrail.corp") || ACMEIssuable("levelrail.corp") {
+		t.Error("a .corp primary must save and stay on the internal issuer")
+	}
+	if err := ValidateACMEContact("ops@acme.corp"); err != nil {
+		t.Errorf("ValidateACMEContact(.corp) = %v, want nil", err)
+	}
+}

@@ -11,17 +11,21 @@ import (
 	"time"
 
 	"github.com/caddyserver/caddy/v2"
+	"golang.org/x/net/idna"
 )
 
 // fallbackKeyInternal is certmagic's issuer key for Caddy's internal issuer.
 const fallbackKeyInternal = "local"
 
-// acmeUnissuableSuffixes are names a public CA never signs (RFC 2606, 6761,
-// 8375 and common private zones), so ACME for them can only fail.
+// acmeUnissuableSuffixes are TLDs a public CA never signs (RFC 2606, RFC 6761
+// and Let's Encrypt's own policy), so ACME for them can only fail.
 var acmeUnissuableSuffixes = []string{
 	"localhost", "test", "example", "invalid", "local", "internal",
-	"lan", "home.arpa", "corp", "intranet", "private",
 }
+
+// privateZoneSuffixes are never ordered from a public CA, but stay valid as
+// contact domains and primary domains so existing installs keep saving settings.
+var privateZoneSuffixes = []string{"lan", "home.arpa", "corp", "intranet", "private"}
 
 // acmeUnissuableDomains are second-level names RFC 2606 reserves.
 var acmeUnissuableDomains = []string{"example.com", "example.net", "example.org"}
@@ -32,14 +36,25 @@ func ACMEIssuable(host string, extra ...string) bool {
 	return !internalName(host, extra) && !reservedName(baseName(host))
 }
 
+// PrimaryDomainAllowed is the looser check for saving a primary domain: a
+// private zone is accepted and served by the internal issuer.
+func PrimaryDomainAllowed(host string) bool {
+	h := baseName(host)
+	return h != "" && net.ParseIP(h) == nil && strings.Contains(h, ".") && !reservedName(h)
+}
+
 func baseName(host string) string {
-	return strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "*."), "."))
+	h := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "*."), "."))
+	if a, err := idna.Lookup.ToASCII(h); err == nil {
+		return a
+	}
+	return h
 }
 
 // internalName reports whether host only means something on a private network.
 func internalName(host string, extra []string) bool {
 	h := baseName(host)
-	if h == "" || net.ParseIP(h) != nil || !strings.Contains(h, ".") || hasSuffixIn(h, acmeUnissuableSuffixes) {
+	if h == "" || net.ParseIP(h) != nil || !strings.Contains(h, ".") || hasSuffixIn(h, acmeUnissuableSuffixes) || hasSuffixIn(h, privateZoneSuffixes) {
 		return true
 	}
 	for _, s := range extra {

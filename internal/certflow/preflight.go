@@ -74,6 +74,8 @@ type Input struct {
 	LastCAError     string
 	LastCAErrorTime time.Time
 	Now             time.Time
+	// InternalSuffixes is the live ingress.internal_suffixes list.
+	InternalSuffixes []string
 }
 
 // Evaluate turns the inputs into a verdict. It performs no network calls.
@@ -107,7 +109,7 @@ func Evaluate(in Input) Result {
 }
 
 func issuableItem(in Input) Item {
-	if ingress.ACMEIssuable(in.Domain) {
+	if ingress.ACMEIssuable(in.Domain, in.InternalSuffixes...) {
 		return Item{Code: CodeIssuable, State: StatePass, Detail: in.Domain + " is a public name a CA can sign."}
 	}
 	return Item{Code: CodeIssuable, State: StateFail,

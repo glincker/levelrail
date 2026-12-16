@@ -177,7 +177,7 @@ func (rt *Router) requestHostServed(ctx context.Context, f accessFacts) bool {
 }
 
 func (rt *Router) accessFacts(ctx context.Context) (accessFacts, error) {
-	f := accessFacts{claimed: map[string]bool{}}
+	f := accessFacts{claimed: map[string]bool{}, internalSuffixes: rt.internalSuffixes(ctx)}
 	req, _ := ctx.Value(accessRequestKey{}).(accessRequest)
 	f.requestHost, f.viaTunnel, f.httpsOK = req.host, req.viaTunnel, req.httpsOK
 
@@ -200,7 +200,7 @@ func (rt *Router) accessFacts(ctx context.Context) (accessFacts, error) {
 		f.claimed[c.domain] = true
 	}
 	f.tunnelHosts = rt.tunnelHostnames(ctx)
-	if publicName(f.requestHost) {
+	if publicName(f.requestHost, f.internalSuffixes...) {
 		f.requestHostServed = rt.requestHostServed(ctx, f)
 	}
 	for _, h := range append([]string{f.requestHost}, f.tunnelHosts...) {
@@ -240,7 +240,7 @@ func (rt *Router) accessSetupView(ctx context.Context) (accessSetupResource, err
 		switch {
 		case rt.tunnelEnabled(ctx):
 			res.Mode = accessModeTunnel
-		case publicName(f.primary):
+		case publicName(f.primary, f.internalSuffixes...):
 			res.Mode = accessModeDomain
 		default:
 			res.Mode = accessModeIP
@@ -315,7 +315,7 @@ func addressRecords(name string, ips []string) []dnsRecordSuggestion {
 
 func (rt *Router) accessDomainOption(ctx context.Context, f accessFacts, chosen string) accessOption {
 	domain := chosen
-	if domain == "" && publicName(f.primary) {
+	if domain == "" && publicName(f.primary, f.internalSuffixes...) {
 		domain = f.primary
 	}
 	if domain == "" {
@@ -346,13 +346,13 @@ func (rt *Router) accessDomainOption(ctx context.Context, f accessFacts, chosen 
 	} else {
 		checks = append(checks, accessTodo("primary_domain", "Primary domain", "not set to "+domain, "Apply the primary domain."))
 	}
-	checks = append(checks, accessDashboardCheck(f.dashboardURL, domain))
+	checks = append(checks, accessDashboardCheck(f.dashboardURL, domain, f.internalSuffixes...))
 	return newAccessOption(accessModeDomain, true, checks, records)
 }
 
-func accessDashboardCheck(dashboardURL, host string) accessCheck {
+func accessDashboardCheck(dashboardURL, host string, internal ...string) accessCheck {
 	h := urlHost(dashboardURL)
-	if strings.HasPrefix(dashboardURL, "https://") && publicName(h) && (host == "" || h == comparableHost(host)) {
+	if strings.HasPrefix(dashboardURL, "https://") && publicName(h, internal...) && (host == "" || h == comparableHost(host)) {
 		return accessPass("dashboard_url", "Dashboard URL", dashboardURL)
 	}
 	detail := "not set"
@@ -393,10 +393,10 @@ func (rt *Router) accessTunnelOption(ctx context.Context, f accessFacts) accessO
 		})
 	}
 	host := ""
-	if h := urlHost(f.dashboardURL); !slices.Contains(f.tunnelHosts, h) && len(f.tunnelHosts) > 0 && !publicName(h) {
+	if h := urlHost(f.dashboardURL); !slices.Contains(f.tunnelHosts, h) && len(f.tunnelHosts) > 0 && !publicName(h, f.internalSuffixes...) {
 		host = f.tunnelHosts[0]
 	}
-	checks = append(checks, accessDashboardCheck(f.dashboardURL, host))
+	checks = append(checks, accessDashboardCheck(f.dashboardURL, host, f.internalSuffixes...))
 	return newAccessOption(accessModeTunnel, true, checks, nil)
 }
 
@@ -567,7 +567,7 @@ func (rt *Router) handleUpdateAccessSetup(w http.ResponseWriter, r *http.Request
 	}
 	if req.Domain != nil {
 		d := strings.ToLower(strings.TrimSpace(*req.Domain))
-		if d != "" && (validateHostname(d) != nil || !publicName(d)) {
+		if d != "" && (validateHostname(d) != nil || !publicName(d, rt.internalSuffixes(r.Context())...)) {
 			writeError(w, http.StatusBadRequest, "domain must be a public domain name, not an IP, local or wildcard DNS service host")
 			return
 		}
@@ -630,13 +630,13 @@ func (rt *Router) handleApplyAccessSetup(w http.ResponseWriter, r *http.Request)
 
 func (rt *Router) collectSetupGuideAccess(ctx context.Context, in *setupguide.Input) {
 	in.AccessMode = rt.accessSetting(ctx, accessModeKey)
-	realHTTPS := strings.HasPrefix(in.DashboardURL, "https://") && publicName(urlHost(in.DashboardURL))
+	realHTTPS := strings.HasPrefix(in.DashboardURL, "https://") && publicName(urlHost(in.DashboardURL), rt.internalSuffixes(ctx)...)
 	switch in.AccessMode {
 	case accessModeIP:
 		in.AccessReady = true
 	case accessModeDomain:
 		if s, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil {
-			in.AccessReady = publicName(s.PrimaryDomain)
+			in.AccessReady = publicName(s.PrimaryDomain, rt.internalSuffixes(ctx)...)
 		}
 	case accessModeTunnel:
 		in.AccessReady = rt.tunnelEnabled(ctx) && realHTTPS
