@@ -40,4 +40,15 @@ func TestProbeResultsTrimmedAndSelfHealSingleField(t *testing.T) {
 			t.Fatalf("after %q: %+v, %v", override, svc.Health, err)
 		}
 	}
+	if err := db.UpdateServiceHealth(ctx, "web", nil); err != nil {
+		t.Fatal(err)
+	}
+	for _, override := range []string{SelfHealOff, ""} {
+		if err := db.SetServiceSelfHealOverride(ctx, "web", override); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if svc, err := db.GetDesiredService(ctx, "web"); err != nil || svc.Health != nil {
+		t.Fatalf("cleared switch must leave no health: %+v, %v", svc.Health, err)
+	}
 }
