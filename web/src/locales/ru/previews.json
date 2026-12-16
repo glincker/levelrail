@@ -119,7 +119,19 @@
     "servicesHint": "Сервисы многосервисного приложения через запятую, которые превью пропускают. Должен остаться хотя бы один.",
     "save": "Сохранить",
     "saved": "Настройки превью сохранены.",
-    "error": "Не удалось обновить настройки превью."
+    "error": "Не удалось обновить настройки превью.",
+    "targetLabel": "Целевые ветки",
+    "includeLabel": "Включённые ветки-источники",
+    "excludeLabel": "Исключённые ветки-источники",
+    "labelsLabel": "Метки (любая из)",
+    "targetPlaceholder": "main, release/*",
+    "includePlaceholder": "feat/*, fix/*",
+    "excludePlaceholder": "dependabot/*",
+    "labelsPlaceholder": "preview, deploy",
+    "targetHint": "Шаблоны glob через запятую. Пусто: отслеживаемая ветка.",
+    "includeHint": "Шаблоны glob через запятую. Пусто: любые ветки.",
+    "excludeHint": "Шаблоны glob через запятую, для которых превью не создаётся.",
+    "labelsHint": "Через запятую. Pull request нужна любая из меток."
   },
   "migrate": {
     "command": "Команда миграции",

@@ -56,6 +56,10 @@ type PreviewPolicyResource struct {
 	WildcardDomain                 string   `json:"wildcard_domain"`
 	ExcludeServices                []string `json:"exclude_services"`
 	RequireLabel                   string   `json:"require_label"`
+	TargetBranches                 []string `json:"target_branches"`
+	HeadInclude                    []string `json:"head_include"`
+	HeadExclude                    []string `json:"head_exclude"`
+	RequireLabels                  []string `json:"require_labels"`
 }
 
 // SetPreviewPolicyRequest is PUT .../preview-policy's body; nil fields are left unchanged.
@@ -84,6 +88,10 @@ type SetPreviewPolicyRequest struct {
 	WildcardDomain        *string   `json:"wildcard_domain,omitempty"`
 	ExcludeServices       *[]string `json:"exclude_services,omitempty"`
 	RequireLabel          *string   `json:"require_label,omitempty"`
+	TargetBranches        *[]string `json:"target_branches,omitempty"`
+	HeadInclude           *[]string `json:"head_include,omitempty"`
+	HeadExclude           *[]string `json:"head_exclude,omitempty"`
+	RequireLabels         *[]string `json:"require_labels,omitempty"`
 }
 
 type approvePreviewRequest struct {

@@ -132,10 +132,11 @@ func (rt *Router) siblingPreviewURL(ctx context.Context, name string, ev webhook
 	if target == "" {
 		target = webhook.DefaultBranch
 	}
-	if ev.BaseRef != "" && ev.BaseRef != target {
+	settings := rt.previewSettings(ctx, name)
+	if previewBranchFilterMessage(settings, target, ev) != "" {
 		return ""
 	}
-	if previewLabelGateMessage(rt.previewSettings(ctx, name).RequireLabel, ev) != "" {
+	if previewLabelsGateMessage(previewEffectiveLabels(settings), ev) != "" {
 		return ""
 	}
 	if ok, _ := rt.previewWantsPR(ctx, name, *gs, ev); !ok {

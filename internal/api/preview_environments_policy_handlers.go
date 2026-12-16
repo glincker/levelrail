@@ -119,6 +119,11 @@ type previewPolicyResource struct {
 	ExcludeServices []string `json:"exclude_services"`
 	// RequireLabel limits previews to pull requests with this label; empty builds every one.
 	RequireLabel string `json:"require_label"`
+	// TargetBranches, HeadInclude and HeadExclude are path.Match globs; RequireLabels is any-of.
+	TargetBranches []string `json:"target_branches"`
+	HeadInclude    []string `json:"head_include"`
+	HeadExclude    []string `json:"head_exclude"`
+	RequireLabels  []string `json:"require_labels"`
 }
 
 func (rt *Router) previewPolicyFor(ctx context.Context, appName string) (previewPolicyResource, error) {
@@ -149,6 +154,8 @@ func (rt *Router) previewPolicyFor(ctx context.Context, appName string) (preview
 		EffectiveMigrateTimeoutSeconds: int(previewMigrateTimeoutOr(s, rt.previewMigratePlatformTimeout(ctx)) / time.Second), ImageTagTemplate: s.ImageTagTemplate,
 		HostTemplate: s.HostTemplate, WildcardDomain: s.WildcardDomain,
 		ExcludeServices: append([]string{}, splitExcludeServices(s.ExcludeServices)...), RequireLabel: s.RequireLabel,
+		TargetBranches: nonNilStrings(s.TargetBranches), HeadInclude: nonNilStrings(s.HeadInclude),
+		HeadExclude: nonNilStrings(s.HeadExclude), RequireLabels: nonNilStrings(s.RequireLabels),
 	}, nil
 }
 
@@ -191,6 +198,11 @@ type setPreviewPolicyRequest struct {
 	ExcludeServices *[]string `json:"exclude_services,omitempty"`
 	// RequireLabel sets the label a pull request needs before it gets a preview; empty clears it.
 	RequireLabel *string `json:"require_label,omitempty"`
+	// TargetBranches, HeadInclude and HeadExclude replace the branch globs; RequireLabels replaces the any-of label list.
+	TargetBranches *[]string `json:"target_branches,omitempty"`
+	HeadInclude    *[]string `json:"head_include,omitempty"`
+	HeadExclude    *[]string `json:"head_exclude,omitempty"`
+	RequireLabels  *[]string `json:"require_labels,omitempty"`
 }
 
 // handleSetPreviewPolicy handles PUT /api/v1/apps/{name}/preview-policy.
@@ -252,6 +264,10 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if msg := applyPreviewLabelField(&s, req); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
+	if msg := applyPreviewTriggerFields(&s, req); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}

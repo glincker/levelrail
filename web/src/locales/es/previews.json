@@ -119,7 +119,19 @@
     "servicesHint": "Servicios de una aplicación con varios servicios, separados por comas, que las vistas previas omiten. Debe quedar al menos uno.",
     "save": "Guardar",
     "saved": "Configuración de vistas previas guardada.",
-    "error": "No se pudo actualizar la configuración de vistas previas."
+    "error": "No se pudo actualizar la configuración de vistas previas.",
+    "targetLabel": "Ramas de destino",
+    "includeLabel": "Ramas de origen incluidas",
+    "excludeLabel": "Ramas de origen excluidas",
+    "labelsLabel": "Etiquetas (cualquiera)",
+    "targetPlaceholder": "main, release/*",
+    "includePlaceholder": "feat/*, fix/*",
+    "excludePlaceholder": "dependabot/*",
+    "labelsPlaceholder": "preview, deploy",
+    "targetHint": "Patrones glob separados por comas. Vacio usa la rama seguida.",
+    "includeHint": "Patrones glob separados por comas. Vacio permite todas.",
+    "excludeHint": "Patrones glob separados por comas que nunca obtienen vista previa.",
+    "labelsHint": "Separadas por comas. Un pull request necesita una cualquiera."
   },
   "migrate": {
     "command": "Comando de migración",

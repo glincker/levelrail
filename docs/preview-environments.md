@@ -225,6 +225,19 @@ Turn on "Skip previews for draft pull requests" (setting `deploy.preview_skip_dr
 
 Set `require_label` on the app's preview policy (`PUT /api/v1/apps/{name}/preview-policy`, up to 100 characters, no control characters) or run `levelrail-cli apps previews settings web --require-label preview`. A pull request or merge request then gets a preview only when it carries that label. The match ignores case, so `Preview` matches `preview`. An empty value clears the gate, and every pull request builds again.
 
+### Trigger filters
+
+By default previews build for pull requests into the app's tracked branch. The preview policy takes four more fields, all optional and all set with `PUT /api/v1/apps/{name}/preview-policy` or `levelrail-cli apps previews settings`:
+
+| Field | CLI flag | Meaning |
+| --- | --- | --- |
+| `target_branches` | `--target-branches` | Globs for the branch a pull request targets, for example `main`, `release/*`. Empty means the tracked branch. |
+| `head_include` | `--head-include` | Globs the head branch must match. Empty allows every head branch. |
+| `head_exclude` | `--head-exclude` | Globs that never get a preview, for example `dependabot/*`. Wins over `head_include`. |
+| `require_labels` | `--require-labels` | A pull request needs any one of these labels. The single `require_label` still works and counts as one more entry. |
+
+Globs use Go `path.Match` rules, so `*` does not cross a `/`. An invalid pattern is refused with a 400 that names it. The order is: draft check, branch filters, then labels. A filtered pull request is acknowledged with the reason in the webhook response and builds no preview.
+
 - A pull request without the label is ignored, and the webhook reply says that previews build once it is added.
 - Adding the label starts the build. On GitHub, a "labeled" event for any other label is ignored, so unrelated labels do not redeploy the preview. Pushes to a labeled pull request build as usual.
 - With no gate set, a "labeled" event on GitHub is ignored too.

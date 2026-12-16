@@ -62,6 +62,10 @@ const basePolicy: PreviewPolicy = {
   image_tag_template: '',
   exclude_services: [],
   require_label: '',
+  target_branches: [],
+  head_include: [],
+  head_exclude: [],
+  require_labels: [],
 }
 
 describe('PreviewLifecycleCard', () => {

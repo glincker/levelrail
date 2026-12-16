@@ -119,7 +119,19 @@
     "servicesHint": "プレビューでスキップする、複数サービスのアプリのサービス名をカンマ区切りで指定します。少なくとも1つは残す必要があります。",
     "save": "保存",
     "saved": "プレビュー設定を保存しました。",
-    "error": "プレビュー設定を更新できませんでした。"
+    "error": "プレビュー設定を更新できませんでした。",
+    "targetLabel": "ターゲットブランチ",
+    "includeLabel": "対象のヘッドブランチ",
+    "excludeLabel": "除外するヘッドブランチ",
+    "labelsLabel": "ラベル(いずれか)",
+    "targetPlaceholder": "main, release/*",
+    "includePlaceholder": "feat/*, fix/*",
+    "excludePlaceholder": "dependabot/*",
+    "labelsPlaceholder": "preview, deploy",
+    "targetHint": "カンマ区切りのglob。空なら追跡中のブランチ。",
+    "includeHint": "カンマ区切りのglob。空ならすべて許可。",
+    "excludeHint": "プレビューを作らないglob(カンマ区切り)。",
+    "labelsHint": "カンマ区切り。いずれか1つがあれば対象。"
   },
   "migrate": {
     "command": "マイグレーションコマンド",

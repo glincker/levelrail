@@ -133,3 +133,23 @@ func TestRun_AppsPreviewsSettings_MigrateAndImageFlags(t *testing.T) {
 		t.Errorf("stdout = %q", stdout)
 	}
 }
+
+func TestRun_AppsPreviewsSettings_SendsTriggerFilters(t *testing.T) {
+	var gotBody string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		gotBody = string(b)
+		_ = json.NewEncoder(w).Encode(apiclient.PreviewPolicyResource{TargetBranches: []string{"main", "release/*"}, RequireLabels: []string{"preview"}})
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "previews", "settings", "web", "--target-branches", "main, release/*", "--head-exclude", "dependabot/*", "--require-labels", "preview", "--api-url", srv.URL})
+	for _, want := range []string{`"target_branches":["main","release/*"]`, `"head_exclude":["dependabot/*"]`, `"require_labels":["preview"]`} {
+		if !strings.Contains(gotBody, want) {
+			t.Errorf("body = %s, want %s", gotBody, want)
+		}
+	}
+	if !strings.Contains(stdout, "target branches") {
+		t.Errorf("stdout = %q", stdout)
+	}
+}
