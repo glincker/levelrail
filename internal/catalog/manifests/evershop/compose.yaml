@@ -1,0 +1,33 @@
+services:
+  evershop:
+    image: evershop/evershop:2.4.0
+    ports: ["3000"]
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: evershop
+      DB_USER: evershop
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_SSLMODE: disable
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+  db:
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_USER: evershop
+      POSTGRES_DB: evershop
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evershop -d evershop"]
+      interval: 10s
+      timeout: 5s
+      retries: 10

@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 203 unknown, of 682 templates.
+464 listed, 15 amd64 only, 210 unknown, of 689 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -38,6 +38,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `agentgateway` | unknown | not tested |
 | `airsonic-advanced` | listed | not tested |
 | `alertmanager` | listed | pass |
+| `alist` | unknown | not tested |
 | `ampache` | unknown | not tested |
 | `answer` | listed | not tested |
 | `anubis` | unknown | not tested |
@@ -154,6 +155,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `ejabberd` | unknown | not tested |
 | `elasticsearch` | listed | not tested |
 | `elasticsearch-kibana` | listed | not tested |
+| `electric` | unknown | not tested |
 | `element-web` | listed | not tested |
 | `emby` | listed | not tested |
 | `embystat` | listed | not tested |
@@ -164,6 +166,8 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `etcd` | listed | pass |
 | `etherpad` | listed | not tested |
 | `evcc` | unknown | not tested |
+| `evershop` | unknown | not tested |
+| `evolution-api` | unknown | not tested |
 | `excalidraw` | listed | pass |
 | `ezbookkeeping` | unknown | not tested |
 | `factorio` | listed | not tested |
@@ -194,6 +198,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `freescout` | listed | not tested |
 | `freshrss` | listed | not tested |
 | `gancio` | listed | not tested |
+| `garage` | unknown | not tested |
 | `gatus` | listed | not tested |
 | `ghost` | listed | pass |
 | `ghostfolio` | listed | not tested |
@@ -386,6 +391,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `mstream` | unknown | not tested |
 | `multi-scrobbler` | listed | not tested |
 | `mumble` | listed | not tested |
+| `my-links` | unknown | not tested |
 | `mylar3` | listed | not tested |
 | `mysql` | unknown | not tested |
 | `mysql-phpmyadmin` | unknown | not tested |
@@ -438,6 +444,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `once-campfire` | listed | not tested |
 | `onedev` | listed | not tested |
 | `onetimesecret` | listed | not tested |
+| `ontime` | unknown | not tested |
 | `open-notebook` | listed | pass |
 | `open-webui` | listed | pass |
 | `openbao` | listed | not tested |

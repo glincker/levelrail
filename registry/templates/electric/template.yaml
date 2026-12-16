@@ -1,0 +1,72 @@
+id: electric
+name: Electric
+slogan: A sync engine that streams subsets of a Postgres database to web and mobile clients over HTTP, so apps can read local first. Runs with a bundled Postgres that has logical replication turned on.
+description: A sync engine that streams subsets of a Postgres database to web and mobile clients over HTTP, so apps can read local first. Runs with a bundled Postgres that has logical replication turned on.
+category: Databases
+documentation_url: https://electric-sql.com/docs
+recommended_memory_bytes: 536870912
+requires_gpu: false
+manifest:
+    id: electric
+    name: Electric
+    description: A sync engine that streams subsets of a Postgres database to web and mobile clients over HTTP, so apps can read local first. Runs with a bundled Postgres that has logical replication turned on.
+    icon: lightning
+    category: Databases
+    documentation_url: https://electric-sql.com/docs
+    source_repo: https://github.com/neondatabase/electric
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/neondatabase/electric/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Create your tables in the bundled Postgres, then request shapes from the Electric address at /v1/shape with the secret as the secret query parameter.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 536870912
+    env:
+        - key: PG_PASSWORD
+          label: Database password
+          description: Password for the bundled Postgres database.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: ELECTRIC_SECRET
+          label: API secret
+          description: Secret that clients pass to read shapes. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: electric
+          port: 3000
+          description: Public address of the Electric HTTP API.
+    healthcheck:
+        service: electric
+        port: 3000
+        path: /v1/health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

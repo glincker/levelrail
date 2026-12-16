@@ -5,13 +5,14 @@ import (
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/brand"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // BrandSettingsStore holds operator edits to the file brand. *store.DB satisfies it;
 // a store without it serves the file brand and answers the settings routes with 501.
 type BrandSettingsStore interface {
-	GetBrandOverrides(ctx context.Context) (brand.Overrides, error)
-	SetBrandOverrides(ctx context.Context, o brand.Overrides) error
+	GetBrandOverrides(ctx context.Context) (store.BrandOverrides, error)
+	SetBrandOverrides(ctx context.Context, o store.BrandOverrides) error
 }
 
 func brandSettingsOf(s any) BrandSettingsStore {
@@ -37,7 +38,7 @@ func (rt *Router) effectiveBrand(ctx context.Context) *brand.Brand {
 		rt.logger.Warn("api: load brand overrides failed", "error", err.Error())
 		return rt.brand
 	}
-	return rt.brand.With(o)
+	return rt.brand.With(brand.Overrides(o))
 }
 
 func (rt *Router) brandSettingsView(o brand.Overrides) brandSettingsResource {
@@ -63,7 +64,7 @@ func (rt *Router) handleGetBrandSettings(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: get brand settings failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, rt.brandSettingsView(o))
+	writeJSON(w, http.StatusOK, rt.brandSettingsView(brand.Overrides(o)))
 }
 
 // handlePutBrandSettings saves the brand settings. Root only: it changes what every
@@ -82,7 +83,7 @@ func (rt *Router) handlePutBrandSettings(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := rt.brandSettings.SetBrandOverrides(r.Context(), o); err != nil {
+	if err := rt.brandSettings.SetBrandOverrides(r.Context(), store.BrandOverrides(o)); err != nil {
 		rt.internalError(w, "api: set brand settings failed", err)
 		return
 	}

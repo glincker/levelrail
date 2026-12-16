@@ -146,7 +146,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 203 not checked** of 682 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 210 not checked** of 689 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -162,6 +162,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 203 not checked** of 
 | `agentgateway` | not checked | - |
 | `airsonic-advanced` | yes | linux/amd64, linux/arm64 |
 | `alertmanager` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
+| `alist` | not checked | - |
 | `ampache` | not checked | - |
 | `answer` | yes | linux/amd64, linux/arm64 |
 | `anubis` | not checked | - |
@@ -278,6 +279,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 203 not checked** of 
 | `ejabberd` | not checked | - |
 | `elasticsearch` | yes | linux/amd64, linux/arm64 |
 | `elasticsearch-kibana` | yes | linux/amd64, linux/arm64 |
+| `electric` | not checked | - |
 | `element-web` | yes | linux/amd64, linux/arm64 |
 | `emby` | yes | linux/amd64, linux/arm64 |
 | `embystat` | yes | linux/amd64, linux/arm64 |
@@ -288,6 +290,8 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 203 not checked** of 
 | `etcd` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |
 | `etherpad` | yes | linux/amd64, linux/arm64 |
 | `evcc` | not checked | - |
+| `evershop` | not checked | - |
+| `evolution-api` | not checked | - |
 | `excalidraw` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `ezbookkeeping` | not checked | - |
 | `factorio` | yes | linux/amd64, linux/arm64 |
@@ -318,6 +322,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 203 not checked** of 
 | `freescout` | yes | linux/amd64, linux/arm64 |
 | `freshrss` | yes | linux/amd64, linux/arm64 |
 | `gancio` | yes | linux/amd64, linux/arm64 |
+| `garage` | not checked | - |
 | `gatus` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `ghost` | yes | linux/amd64, linux/arm64 |
 | `ghostfolio` | yes | linux/amd64, linux/arm, linux/arm64 |
@@ -510,6 +515,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 203 not checked** of 
 | `mstream` | not checked | - |
 | `multi-scrobbler` | yes | linux/amd64, linux/arm64 |
 | `mumble` | yes | linux/amd64, linux/arm64 |
+| `my-links` | not checked | - |
 | `mylar3` | yes | linux/amd64, linux/arm64 |
 | `mysql` | not checked | - |
 | `mysql-phpmyadmin` | not checked | - |
@@ -562,6 +568,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 203 not checked** of 
 | `once-campfire` | yes | linux/amd64, linux/arm64 |
 | `onedev` | yes | linux/amd64, linux/arm64 |
 | `onetimesecret` | yes | linux/amd64, linux/arm64 |
+| `ontime` | not checked | - |
 | `open-notebook` | yes | linux/amd64, linux/arm64 |
 | `open-webui` | yes | linux/amd64, linux/arm64 |
 | `openbao` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |

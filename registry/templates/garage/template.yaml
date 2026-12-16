@@ -1,0 +1,99 @@
+id: garage
+name: Garage
+slogan: A lightweight S3 compatible object store built for small self-hosted setups. This template runs one node that configures its own layout, with the S3 API, a bucket web endpoint and an admin API.
+description: A lightweight S3 compatible object store built for small self-hosted setups. This template runs one node that configures its own layout, with the S3 API, a bucket web endpoint and an admin API.
+category: Storage
+documentation_url: https://garagehq.deuxfleurs.fr/documentation/quick-start/
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: garage
+    name: Garage
+    description: A lightweight S3 compatible object store built for small self-hosted setups. This template runs one node that configures its own layout, with the S3 API, a bucket web endpoint and an admin API.
+    icon: hard-drives
+    category: Storage
+    documentation_url: https://garagehq.deuxfleurs.fr/documentation/quick-start/
+    source_repo: https://github.com/deuxfleurs-org/garage
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/deuxfleurs-org/garage/blob/main-v2/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open a shell in the garage container and run /garage key create my-key, then /garage bucket create my-bucket and /garage bucket allow --read --write my-bucket --key my-key. Point S3 clients at the S3 address with region garage.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: GARAGE_RPC_SECRET
+          label: RPC secret
+          description: Shared secret for node to node traffic. Generated once and reused on every redeploy.
+          default: ""
+          generate: hex
+          length: 64
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: GARAGE_ADMIN_TOKEN
+          label: Admin API token
+          description: Bearer token for the admin API on port 3903.
+          default: ""
+          generate: password
+          length: 40
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: GARAGE_CONFIG
+          label: garage.toml
+          description: The Garage configuration, mounted read-only.
+          default: |
+            metadata_dir = "/var/lib/garage/meta"
+            data_dir = "/var/lib/garage/data"
+            db_engine = "sqlite"
+            replication_factor = 1
+            rpc_bind_addr = "[::]:3901"
+            rpc_public_addr = "127.0.0.1:3901"
+            rpc_secret = "${GARAGE_RPC_SECRET}"
+
+            [s3_api]
+            s3_region = "garage"
+            api_bind_addr = "[::]:3900"
+
+            [admin]
+            api_bind_addr = "[::]:3903"
+            admin_token = "${GARAGE_ADMIN_TOKEN}"
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: file
+          service: garage
+          path: /etc/garage.toml
+          mode: "0444"
+    domains:
+        - service: garage
+          port: 3900
+          description: Public address of the S3 API.
+    healthcheck:
+        service: garage
+        port: 3903
+        path: /health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

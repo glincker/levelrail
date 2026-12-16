@@ -1,0 +1,67 @@
+---
+title: "Self-host AList with Docker"
+sidebarTitle: "AList"
+description: "A file list program that puts many storage backends, such as local disks, S3 buckets and cloud drives, behind one web page with search and previews. Keeps its settings in one volume."
+"og:url": "https://docs.levelrail.com/self-host/alist"
+---
+
+A file list program that puts many storage backends, such as local disks, S3 buckets and cloud drives, behind one web page with search and previews. Keeps its settings in one volume.
+
+This page describes the Levelrail template for AList (Storage). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/AlistGo/alist.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `alist` | `xhofe/alist:v3.66.0` | 5244 | `alist_data -&#62; /opt/alist/data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `alist` | `PGID` | Preset in the template |
+| `alist` | `PUID` | Preset in the template |
+| `alist` | `UMASK` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`alist`): alist_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy AList with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select AList. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy alist --name my-alist
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Storage templates
+
+- [Chibisafe](/self-host/chibisafe)
+- [Cloudreve](/self-host/cloudreve)
+- [copyparty](/self-host/copyparty)
+- [Dufs](/self-host/dufs)
+- [Duplicati](/self-host/duplicati)
+
+All templates are listed in the [self-host gallery](/self-host).

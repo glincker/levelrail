@@ -4,7 +4,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 "og:url": "https://docs.levelrail.com/self-host"
 ---
 
-682 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
+689 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
 
 ## AI
 
@@ -89,6 +89,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [ESPHome](/self-host/esphome): A dashboard to build, flash and manage firmware for ESP32 and ESP8266 smart home devices.
 - [EspoCRM](/self-host/espocrm): An open-source CRM for managing sales, support, and customer relationships end to end.
 - [evcc](/self-host/evcc): A smart charging controller that charges your electric car from solar surplus and cheap tariffs.
+- [EverShop](/self-host/evershop): A Node.js e-commerce platform with a storefront, an admin panel, a product catalog and checkout, backed by Postgres. Runs the published image with the database in the same stack.
 - [Ghost](/self-host/ghost): A fast, modern publishing platform for blogs and newsletters, with built-in memberships.
 - [GLPI](/self-host/glpi): An IT asset and service management platform with helpdesk ticketing built in.
 - [go2rtc](/self-host/go2rtc): A camera streaming hub that turns RTSP, HomeKit and other sources into WebRTC, HLS and MJPEG.
@@ -161,6 +162,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [Cinny](/self-host/cinny): A simple, elegant Matrix client for the web.
 - [ejabberd](/self-host/ejabberd): Robust, scalable XMPP chat and messaging server from ProcessOne. Runs with the default configuration and stores its database on a volume.
 - [Element Web](/self-host/element-web): The Element Matrix web client, served as static files and pointed at the homeserver you choose, for example the Matrix Synapse template. AGPL-3.0 licensed client. No account lives here, sign in or register on your homeserver.
+- [Evolution API](/self-host/evolution-api): A REST API gateway for messaging channels such as WhatsApp, with instance management, webhooks and a web manager. Stores instances in Postgres and caches sessions in Redis. Licensed under Apache-2.0 plus extra conditions on frontend branding.
 - [Flarum](/self-host/flarum): A modern forum platform with a clean interface and extensions.
 - [FreeScout](/self-host/freescout): A free, self-hosted help desk and shared mailbox, a lighter alternative to Zendesk or Help Scout.
 - [Gancio](/self-host/gancio): A shared agenda for local communities, with events, federation and no tracking.
@@ -269,6 +271,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Dgraph](/self-host/dgraph): A distributed graph database with a GraphQL-native API.
 - [Dolt](/self-host/dolt): A MySQL compatible SQL database with Git style version control: branch, merge, diff and clone tables. Runs the SQL server with data in a named volume. Connect with any MySQL client as root using the generated password.
 - [DragonflyDB](/self-host/dragonfly): A multi-threaded, Redis and Memcached compatible in-memory data store.
+- [Electric](/self-host/electric): A sync engine that streams subsets of a Postgres database to web and mobile clients over HTTP, so apps can read local first. Runs with a bundled Postgres that has logical replication turned on.
 - [GreptimeDB](/self-host/greptimedb): A time series database for metrics, logs and traces with SQL, PromQL and OpenTelemetry ingest. This runs a single standalone node with no login on the HTTP port.
 - [LibreDB Studio](/self-host/libredb-studio): A browser based SQL and NoSQL client for PostgreSQL, MySQL, MongoDB, Redis and more, with a query editor, schema explorer and saved connections. MIT licensed. The admin password and session secret are generated for you and shown in the deployment variables.
 - [Memgraph](/self-host/memgraph): An in-memory graph database that speaks Cypher over the Bolt protocol.
@@ -643,7 +646,9 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [MicroBin](/self-host/microbin): A tiny self-hosted pastebin and file sharing server with expiring links.
 - [Miniflux](/self-host/miniflux): A minimalist, fast RSS/Atom feed reader with no bloat and a keyboard-driven UI.
 - [Monica](/self-host/monica): A personal CRM that remembers the people in your life, with notes, reminders, activities and relationships.
+- [My Links](/self-host/my-links): A self-hosted bookmark manager with collections, shared links and favicon caching, backed by Postgres. Sign-up stays closed until the first administrator is created from a setup link in the log.
 - [Obsidian LiveSync (CouchDB)](/self-host/obsidian-livesync): A self-hosted CouchDB backend for the Obsidian LiveSync plugin, syncing your notes across devices.
+- [Ontime](/self-host/ontime): A browser based scheduler for live events. Build a run of show, then share timers, cue sheets and countdown views with the crew on any screen. Keeps its project data in one volume.
 - [openGym](/self-host/opengym): A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin.
 - [OpenProject](/self-host/openproject): Project management with work packages, Gantt charts and boards.
 - [osTicket](/self-host/osticket): A widely used open-source support ticket system for teams handling customer requests.
@@ -740,6 +745,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 
 ## Storage
 
+- [AList](/self-host/alist): A file list program that puts many storage backends, such as local disks, S3 buckets and cloud drives, behind one web page with search and previews. Keeps its settings in one volume.
 - [Chibisafe](/self-host/chibisafe): A file vault for uploading and sharing files from the cloud.
 - [Cloudreve](/self-host/cloudreve): A self-hosted file management and sharing system with multiple storage backends.
 - [copyparty](/self-host/copyparty): A portable file server with resumable uploads, a media player, and search, in a single small image.
@@ -747,6 +753,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Duplicati](/self-host/duplicati): Scheduled, encrypted backups of your files to local storage, network shares, or cloud storage.
 - [File Browser](/self-host/filebrowser): A simple web UI for browsing, uploading, and sharing files from your own storage.
 - [FileBrowser Quantum](/self-host/filebrowser-quantum): A web file manager with a fast index, search, sharing links and per-user access. Apache-2.0 fork of FileBrowser. Runs in one container; the admin password is generated and shown in the service environment settings.
+- [Garage](/self-host/garage): A lightweight S3 compatible object store built for small self-hosted setups. This template runs one node that configures its own layout, with the S3 API, a bucket web endpoint and an admin API.
 - [Gokapi](/self-host/gokapi): A lightweight self-hosted file sharing server with expiring download links.
 - [Kopia](/self-host/kopia): Fast, incremental, encrypted backups to a repository, driven from a web UI instead of a cron script.
 - [MinIO](/self-host/minio): S3-compatible object storage you run yourself, with a built-in web console.

@@ -1,0 +1,76 @@
+---
+title: "Self-host EverShop with Docker"
+sidebarTitle: "EverShop"
+description: "A Node.js e-commerce platform with a storefront, an admin panel, a product catalog and checkout, backed by Postgres. Runs the published image with the database in the same stack."
+"og:url": "https://docs.levelrail.com/self-host/evershop"
+---
+
+A Node.js e-commerce platform with a storefront, an admin panel, a product catalog and checkout, backed by Postgres. Runs the published image with the database in the same stack.
+
+This page describes the Levelrail template for EverShop (Applications). It deploys the services below as one Docker Compose app on your own server. Project site: https://evershop.io/docs.
+
+Recommended memory: about 1024 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `db` | `postgres:16.16-alpine` | none | `pgdata -&#62; /var/lib/postgresql/data` |
+| `evershop` | `evershop/evershop:2.4.0` | 3000 | none |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `db` | `POSTGRES_DB` | Preset in the template |
+| `db` | `POSTGRES_PASSWORD` | Generated at deploy |
+| `db` | `POSTGRES_USER` | Preset in the template |
+| `evershop` | `DB_HOST` | Preset in the template |
+| `evershop` | `DB_NAME` | Preset in the template |
+| `evershop` | `DB_PASSWORD` | Generated at deploy |
+| `evershop` | `DB_PORT` | Preset in the template |
+| `evershop` | `DB_SSLMODE` | Preset in the template |
+| `evershop` | `DB_USER` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`db`, `evershop`): DB_PASSWORD, POSTGRES_PASSWORD.
+- Stores data in named volumes (`db`): pgdata.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy EverShop with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select EverShop. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy evershop --name my-evershop
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Applications templates
+
+- [Budibase](/self-host/budibase)
+- [Chromium](/self-host/chromium)
+- [Cleanuparr](/self-host/cleanuparr)
+- [Cockpit CMS](/self-host/cockpit-cms)
+- [Deluge](/self-host/deluge)
+
+All templates are listed in the [self-host gallery](/self-host).
