@@ -157,7 +157,13 @@ func TestForkRunRefusesLocalNodeByID(t *testing.T) {
 func TestScopedOwnerStepResolvesNoSecrets(t *testing.T) {
 	for _, owner := range []string{store.InstancePipelineOwner(), store.ProjectPipelineOwner("p1")} {
 		jr := &jobRun{e: &Engine{}, run: store.PipelineRun{AppName: owner}, def: &Definition{}, jd: &Job{}}
-		if _, err := jr.stepScope(context.Background(), Step{Secrets: []string{"TOKEN"}}); !errors.Is(err, errScopedSecrets) {
+		// A project owner never falls back to the app namespace; without project env it resolves nothing.
+		jr.e.cfg.Secrets, jr.mask = fakeSecrets{"TOKEN": "app-value"}, &masker{}
+		sc, err := jr.stepScope(context.Background(), Step{Secrets: []string{"TOKEN"}})
+		if err == nil || sc.Vars["secrets.TOKEN"] != "" {
+			t.Errorf("%s: resolved a secret, err = %v", owner, err)
+		}
+		if owner == store.InstancePipelineOwner() && !errors.Is(err, errScopedSecrets) {
 			t.Errorf("%s: err = %v, want errScopedSecrets", owner, err)
 		}
 		e := &Engine{cfg: Config{OIDCIssuer: func(context.Context, OIDCTokenRequest) (string, error) { return "minted", nil }}}

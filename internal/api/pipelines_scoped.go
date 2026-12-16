@@ -104,13 +104,32 @@ func (rt *Router) decodeScopedPipeline(w http.ResponseWriter, r *http.Request) (
 	}
 	def, issues := pipeline.Validate([]byte(req.YAML))
 	if len(issues) == 0 {
-		issues = pipeline.ScopedIssues(def)
+		scope, _ := store.ParsePipelineOwner(r.PathValue("name"))
+		issues = pipeline.ScopedIssues(def, scope)
 	}
 	if len(issues) > 0 {
 		rt.writePipelineIssues(w, issues)
 		return req, nil, false
 	}
+	if !rt.authorizeProjectEnvRefs(w, r, def) {
+		return req, nil, false
+	}
 	return req, def, true
+}
+
+// authorizeProjectEnvRefs holds a pipeline reading project env to what the
+// project env routes require, which a project only IAM grant does not give.
+func (rt *Router) authorizeProjectEnvRefs(w http.ResponseWriter, r *http.Request, def *pipeline.Definition) bool {
+	secrets, vars := pipeline.ProjectEnvRefs(def)
+	if secrets && !rt.callerHasAbility(r, AbilityWrite) {
+		writeError(w, http.StatusForbidden, "a pipeline that reads project secrets requires the write ability")
+		return false
+	}
+	if vars && !rt.callerHasAbility(r, AbilityRead) {
+		writeError(w, http.StatusForbidden, "a pipeline that reads project vars requires the read ability")
+		return false
+	}
+	return true
 }
 
 // handleCreateScopedPipeline saves a new pipeline for a project or the instance.

@@ -52,8 +52,8 @@ func (e *Engine) Start(ctx context.Context, p store.Pipeline, opt StartOptions) 
 	if len(issues) > 0 {
 		return store.PipelineRun{}, fmt.Errorf("pipeline: %q is invalid: %s", p.Name, issues[0])
 	}
-	if store.IsReservedPipelineOwner(p.AppName) {
-		if scoped := ScopedIssues(def); len(scoped) > 0 {
+	if scope, _ := store.ParsePipelineOwner(p.AppName); scope != store.PipelineScopeApp {
+		if scoped := ScopedIssues(def, scope); len(scoped) > 0 {
 			return store.PipelineRun{}, fmt.Errorf("pipeline: %q is invalid: %s", p.Name, scoped[0])
 		}
 	}

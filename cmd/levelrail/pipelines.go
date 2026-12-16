@@ -87,6 +87,7 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil)}
 	cfg := pipeline.Config{
 		Store:                db,
+		ProjectEnv:           db,
 		Actions:              acts,
 		Ops:                  apiRouter,
 		Source:               acts,

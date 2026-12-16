@@ -403,7 +403,7 @@ func (jr *jobRun) runStepWithRetries(ctx context.Context, k int, p plannedStep, 
 			}
 			return
 		}
-		msg := err.Error()
+		msg := jr.mask.mask(err.Error())
 		if timedOut {
 			msg = "timed out after " + timeout.String()
 		}

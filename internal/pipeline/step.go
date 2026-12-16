@@ -9,6 +9,7 @@ import (
 	"github.com/glincker/levelrail/internal/spec"
 	"maps"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 
 var (
 	secretRefRe = regexp.MustCompile(`secrets\.([A-Za-z_][A-Za-z0-9_]*)`)
+	varRefRe    = regexp.MustCompile(`^vars\.([A-Za-z_][A-Za-z0-9_]*)$`)
 	outputRe    = regexp.MustCompile(`^::set-output name=([A-Za-z0-9_.-]+)::(.*)$`)
 )
 
@@ -37,7 +39,7 @@ func (jr *jobRun) execStep(ctx context.Context, k int, p plannedStep, step Step)
 	return nil, jr.execControlStep(ctx, k, p, step)
 }
 
-var errScopedSecrets = errors.New("project and instance pipelines cannot use secrets")
+var errScopedSecrets = errors.New("instance pipelines cannot use secrets or vars")
 
 // stepScope resolves the scope for a step, fetching every secret it
 // references and registering the values for log masking.
@@ -64,18 +66,19 @@ func (jr *jobRun) stepScope(ctx context.Context, step Step, texts ...string) (Sc
 	if len(names) > 0 && jr.run.Isolation != "" {
 		return sc, errIsolatedSecrets
 	}
-	// Save and Start already refuse this; no secret may resolve under an owner key.
-	if len(names) > 0 && store.IsReservedPipelineOwner(jr.run.AppName) {
+	scope, projectID := store.ParsePipelineOwner(jr.run.AppName)
+	vars := varRefs(all...)
+	// Save and Start already refuse this; nothing may resolve under the instance owner key.
+	if scope == store.PipelineScopeInstance && (len(names) > 0 || len(vars) > 0) {
 		return sc, errScopedSecrets
 	}
+	if scope == store.PipelineScopeProject {
+		if err := jr.addProjectVars(ctx, &sc, projectID, vars); err != nil {
+			return sc, err
+		}
+	}
 	for n := range names {
-		if jr.e.cfg.Secrets == nil {
-			return sc, errors.New("secrets are not configured on this control plane")
-		}
-		if err := spec.AppNamespace(jr.run.AppName); err != nil {
-			return sc, fmt.Errorf("secret %q: %w", n, err)
-		}
-		v, err := jr.e.cfg.Secrets.Resolve(ctx, jr.run.AppName, n)
+		v, err := jr.resolveSecret(ctx, scope, projectID, n)
 		if err != nil {
 			return sc, fmt.Errorf("secret %q: %w", n, err)
 		}
@@ -83,6 +86,54 @@ func (jr *jobRun) stepScope(ctx context.Context, step Step, texts ...string) (Sc
 		jr.mask.add(v)
 	}
 	return sc, nil
+}
+
+var errNotInProjectEnv = errors.New("not set in this project's env")
+
+func (jr *jobRun) addProjectVars(ctx context.Context, sc *Scope, projectID string, names []string) error {
+	if len(names) == 0 {
+		return nil
+	}
+	if jr.e.cfg.ProjectEnv == nil {
+		return errors.New("project env is not configured on this control plane")
+	}
+	vars, err := jr.e.cfg.ProjectEnv.ListProjectEnvVars(ctx, projectID)
+	if err != nil {
+		return fmt.Errorf("read project vars: %w", err)
+	}
+	for _, n := range names {
+		v, ok := vars[n]
+		if !ok {
+			return fmt.Errorf("variable %q: %w", n, errNotInProjectEnv)
+		}
+		sc.Vars["vars."+n] = v
+	}
+	return nil
+}
+
+// resolveSecret reads from the run owner's own namespace only.
+func (jr *jobRun) resolveSecret(ctx context.Context, scope, projectID, name string) (string, error) {
+	if jr.e.cfg.Secrets == nil {
+		return "", errors.New("secrets are not configured on this control plane")
+	}
+	if scope != store.PipelineScopeProject {
+		if err := spec.AppNamespace(jr.run.AppName); err != nil {
+			return "", err
+		}
+		return jr.e.cfg.Secrets.Resolve(ctx, jr.run.AppName, name)
+	}
+	if jr.e.cfg.ProjectEnv == nil {
+		return "", errors.New("project env is not configured on this control plane")
+	}
+	// A deleted secret can leave ciphertext behind, so the key list is authoritative.
+	keys, err := jr.e.cfg.ProjectEnv.ListProjectSecretEnvKeys(ctx, projectID)
+	if err != nil {
+		return "", fmt.Errorf("read project secrets: %w", err)
+	}
+	if !slices.Contains(keys, name) {
+		return "", errNotInProjectEnv
+	}
+	return jr.e.cfg.Secrets.Resolve(ctx, store.ProjectEnvSecretsKey(projectID), name)
 }
 
 func mapText(m map[string]string) []string {
@@ -513,7 +564,7 @@ func (jr *jobRun) execControlStep(ctx context.Context, k int, p plannedStep, ste
 			if jr.run.Isolation != "" {
 				return errIsolatedStep
 			}
-			if err := act.NotifyChannel(ctx, jr.run.AppName, ch, ok, with["message"]); err != nil {
+			if err := act.NotifyChannel(ctx, jr.run.AppName, ch, ok, jr.mask.mask(with["message"])); err != nil {
 				return fmt.Errorf("notify: %w", err)
 			}
 			logf("notification sent")

@@ -62,6 +62,12 @@ type SecretResolver interface {
 	Resolve(ctx context.Context, app, key string) (string, error)
 }
 
+// ProjectEnvReader reads a project's shared env for its project pipelines.
+type ProjectEnvReader interface {
+	ListProjectEnvVars(ctx context.Context, projectID string) (map[string]string, error)
+	ListProjectSecretEnvKeys(ctx context.Context, projectID string) ([]string, error)
+}
+
 // ErrNoRepo is returned by Source when an app has no connected repository.
 var ErrNoRepo = errors.New("pipeline: app has no connected repository")
 
@@ -132,7 +138,9 @@ type Config struct {
 	// Ops backs the backup and run-job steps; nil makes them fail clearly.
 	Ops     OpsActions
 	Secrets SecretResolver
-	Source  Source
+	// ProjectEnv is nil where project pipelines cannot read project env.
+	ProjectEnv ProjectEnvReader
+	Source     Source
 	// RunEnv returns extra environment variables for a run's steps, for
 	// example the preview environment a pull request run belongs to. Optional.
 	RunEnv func(ctx context.Context, run store.PipelineRun) map[string]string
