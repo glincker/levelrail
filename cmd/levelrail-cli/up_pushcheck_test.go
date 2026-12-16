@@ -167,3 +167,27 @@ func TestCheckPushedIgnoresHostileRepoConfig(t *testing.T) {
 		})
 	}
 }
+
+func TestCheckPushedNeverRunsInheritedAskpass(t *testing.T) {
+	t.Setenv(envPushCheckTimeoutSec, "5")
+	dir, inf := pushCase(t, func(*testing.T, string, string) {})
+	marker := filepath.Join(t.TempDir(), "asked")
+	script := filepath.Join(t.TempDir(), "askpass.sh")
+	if err := os.WriteFile(script, []byte("#!/bin/sh\ntouch "+marker+"\necho secret\n"), 0o700); err != nil { //nolint:gosec // test helper must be executable
+		t.Fatal(err)
+	}
+	authSrv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("WWW-Authenticate", `Basic realm="x"`)
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	t.Cleanup(authSrv.Close)
+	gitT(t, dir, "config", "http.sslVerify", "false")
+	t.Setenv("GIT_ASKPASS", script)
+	t.Setenv("SSH_ASKPASS", script)
+	in := inf
+	in.Flags.repo = authSrv.URL + "/shop.git"
+	_ = checkPushed(context.Background(), dir, in, true)
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("an inherited askpass program was run, so a real terminal would wait for a password")
+	}
+}
