@@ -73,7 +73,7 @@ Passwords, passkeys, TOTP, OAuth with 20 providers plus generic OIDC (beta), IAM
 
 ## Does it work with coding agents?
 
-Yes. The MCP server exposes 271 tools, with a small core list by default and more through toolsets. Writes need explicit approval. The `levelrail-cli` command line and HTTP API cover the same operations. See [MCP](/mcp) and [CLI reference](/cli-reference).
+Yes. The MCP server exposes 276 tools, with a small core list by default and more through toolsets. Writes need explicit approval. The `levelrail-cli` command line and HTTP API cover the same operations. See [MCP](/mcp) and [CLI reference](/cli-reference).
 
 ## What does stable, beta and experimental mean?
 
