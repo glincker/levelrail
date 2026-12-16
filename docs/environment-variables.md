@@ -839,6 +839,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_LINKS_MAX` | [`resources.app_links_max`](/runtime-settings#deploys) | `10` |
 | `APP_RESOURCE_DESCRIPTION_MAX_CHARS` | [`resources.description_max_chars`](/runtime-settings#deploys) | `280` |
 | `APP_RESOURCE_NOTES_MAX_BYTES` | [`resources.notes_max_bytes`](/runtime-settings#deploys) | `65536` |
+| `APP_RESTART_BACKOFF_BASE` | [`restart.backoff_base`](/runtime-settings#deploys) | `5s` |
+| `APP_RESTART_BACKOFF_MAX` | [`restart.backoff_max`](/runtime-settings#deploys) | `2m` |
+| `APP_RESTART_QUARANTINE_AFTER` | [`restart.quarantine_after`](/runtime-settings#deploys) | `8` |
+| `APP_RESTART_QUARANTINE_WINDOW` | [`restart.quarantine_window`](/runtime-settings#deploys) | `10m` |
 | `APP_ROLLOUT_BUDGET_EXTRA` | [`rollout.budget_extra`](/runtime-settings#deploys) | `true` |
 | `APP_ROLLOUT_DRAIN_DELAY` | [`rollout.drain_delay`](/runtime-settings#deploys) | empty |
 | `APP_ROLLOUT_MAX_SURGE` | [`rollout.max_surge`](/runtime-settings#deploys) | `1` |

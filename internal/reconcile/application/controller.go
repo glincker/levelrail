@@ -247,6 +247,8 @@ type Controller struct {
 	probeUnreachableLogged atomic.Bool
 	probeLimits            probe.Limits
 	readyBudget            time.Duration
+	readyBudgetPinned      bool                         // WithReadyBudget was given, so the runtime default does not override it
+	healthDefaults         func() HealthDefaults        // nil keeps the built-in probe defaults
 	completionBudget       time.Duration                // 0 reads EnvOneShotTimeout, see effectiveCompletionBudget
 	secretResolver         SecretResolver               // nil is valid: a service with no secret-backed env vars never needs one
 	deployRecorder         DeployRecorder               // nil is valid: deploy frequency just isn't recorded
@@ -396,7 +398,7 @@ func WithHTTPClient(c *http.Client) Option {
 // set, takes precedence over this construction-time value; see
 // effectiveReadyBudget.
 func WithReadyBudget(d time.Duration) Option {
-	return func(ctrl *Controller) { ctrl.readyBudget = d }
+	return func(ctrl *Controller) { ctrl.readyBudget, ctrl.readyBudgetPinned = d, true }
 }
 
 // WithSecretResolver enables container creation to fill in
@@ -2972,14 +2974,15 @@ const maxCrashCheckInterval = time.Second
 // level-triggered: a redeploy that changes readyTimeout takes effect on
 // its own next wait, never a stale value from an earlier pass.
 func (c *Controller) effectiveReadyBudget(desired *store.DesiredService) time.Duration {
-	budget := c.readyBudget
+	defaults := c.health()
+	budget := defaults.ReadyBudget
 	if desired.Health != nil && desired.Health.ReadyTimeout > 0 {
 		budget = desired.Health.ReadyTimeout
 	}
 	// A startup probe standing in as the gate may take its whole failure budget to pass.
 	if readinessProbeFor(desired) == nil {
 		if sp := startupProbeFor(desired); sp != nil {
-			budget = max(budget, startupWindow(*sp))
+			budget = max(budget, startupWindow(*sp, defaults))
 		}
 	}
 	return budget

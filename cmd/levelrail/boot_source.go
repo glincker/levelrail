@@ -482,6 +482,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		}),
 		application.WithLivenessTracker(deps.livenessTracker),
 		application.WithRestartBackoff(deps.restartBackoff),
+		application.WithHealthDefaults(healthDefaultsLive(deps.settingsService)),
 		application.WithRolloutRecorder(rolloutRecorderFor(deps.db, deps.previewNotifier)),
 		application.WithInspectFailThreshold(func(ctx context.Context) int {
 			if s := deps.settingsService(); s != nil {

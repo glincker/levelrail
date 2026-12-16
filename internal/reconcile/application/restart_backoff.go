@@ -50,6 +50,36 @@ type RestartBackoff struct {
 	dockerWindow time.Duration
 	docker       map[string]*dockerTrack
 	idled        func(container string)
+	live         func() BackoffTunables
+}
+
+// BackoffTunables are the restart settings read live, so an operator change
+// applies to the next restart without a reboot.
+type BackoffTunables struct {
+	Base, Max       time.Duration
+	QuarantineAfter int
+	DockerWindow    time.Duration
+}
+
+// SetLive makes the delay, quarantine count and Docker window follow fn on
+// every use. Call before sharing the tracker.
+func (b *RestartBackoff) SetLive(fn func() BackoffTunables) {
+	if b == nil {
+		return
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.live = fn
+	b.refreshLocked()
+}
+
+// refreshLocked copies the live tunables in; the caller holds b.mu.
+func (b *RestartBackoff) refreshLocked() {
+	if b.live == nil {
+		return
+	}
+	t := b.live()
+	b.base, b.max, b.quarantineAfter, b.dockerWindow = t.Base, t.Max, t.QuarantineAfter, t.DockerWindow
 }
 
 // SetIdleObserver is told of every container removed on purpose by sleep or suspend,
@@ -105,6 +135,7 @@ func (b *RestartBackoff) ObserveDockerRestarts(name string, count int, now time.
 		return false
 	}
 	b.mu.Lock()
+	b.refreshLocked()
 	if b.quarantineAfter <= 0 || b.dockerWindow <= 0 {
 		b.mu.Unlock()
 		return false
@@ -177,6 +208,7 @@ func (b *RestartBackoff) Restore(name string, restarts int, at time.Time) {
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	b.refreshLocked()
 	if b.quarantineAfter <= 0 {
 		return
 	}
@@ -263,11 +295,15 @@ func NewRestartBackoff(base, ceiling, resetAfter time.Duration) *RestartBackoff 
 
 // remaining is how long name must still wait before a restart is allowed.
 func (b *RestartBackoff) remaining(name string, now time.Time) (time.Duration, int) {
-	if b == nil || b.base <= 0 {
+	if b == nil {
 		return 0, 0
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	b.refreshLocked()
+	if b.base <= 0 {
+		return 0, 0
+	}
 	e, ok := b.entries[name]
 	if !ok || !now.Before(e.next) {
 		return 0, 0
@@ -278,10 +314,15 @@ func (b *RestartBackoff) remaining(name string, now time.Time) (time.Duration, i
 // recordRestart notes that name was just restarted and schedules the
 // earliest time of the next restart.
 func (b *RestartBackoff) recordRestart(name string, now time.Time) {
-	if b == nil || b.base <= 0 {
+	if b == nil {
 		return
 	}
 	b.mu.Lock()
+	b.refreshLocked()
+	if b.base <= 0 {
+		b.mu.Unlock()
+		return
+	}
 	held, sink := b.record(name, now)
 	b.mu.Unlock()
 	if held > 0 {

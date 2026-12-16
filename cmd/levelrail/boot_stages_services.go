@@ -505,6 +505,7 @@ func (s *bootState) startReconciler() {
 		return ""
 	})
 	restartBackoff := s.crashBackoff(logger)
+	restartBackoff.SetLive(restartBackoffLive(logger, func() *runtimesettings.Service { return s.apiRouter.RuntimeSettings() }))
 	wireRestartQuarantine(ctx, restartBackoff, db, s.alertingDB, logger)
 	s.apiRouter.SetCrashBreaker(restartBackoff)
 	agentTunnels := startAgentTunnels(s.agentServer, dataDirFromEnv(), logger, s.later)

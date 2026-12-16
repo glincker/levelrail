@@ -215,3 +215,47 @@ func TestParseComposeDuration_Malformed_ReturnsErrorNotPanic(t *testing.T) {
 		t.Fatal("parseComposeDuration(\"banana\") error = nil, want an error")
 	}
 }
+
+func TestHealthcheckAlsoDrivesLiveness(t *testing.T) {
+	hc := &Healthcheck{
+		Test:        healthcheckTest{"CMD-SHELL", "curl -f http://localhost:3000/health"},
+		Interval:    "10s",
+		Timeout:     "2s",
+		Retries:     4,
+		StartPeriod: "60s",
+	}
+	got, _, err := resolveHealthcheck("web", hc)
+	if err != nil || got == nil {
+		t.Fatalf("resolveHealthcheck() = %v, %v", got, err)
+	}
+	h := got.toStoreHealth()
+	if h.Liveness == nil || h.Liveness.Path != "/health" || h.Liveness.Interval != 10*time.Second || h.Liveness.Failures != 4 {
+		t.Fatalf("Liveness = %+v, want the readiness command and timing", h.Liveness)
+	}
+	// 60s start_period at 10s spacing is 6 probes, plus the 4 retries.
+	if h.Startup == nil || h.Startup.Failures != 10 || h.Startup.Interval != 10*time.Second {
+		t.Fatalf("Startup = %+v, want a budget covering start_period", h.Startup)
+	}
+	if sh := got.toSpecHealth(); sh.Liveness == nil || sh.Startup == nil {
+		t.Fatalf("spec health = %+v, want liveness and startup", sh)
+	}
+}
+
+func TestHealthcheckWithoutStartPeriodHasNoStartupProbe(t *testing.T) {
+	hc := &Healthcheck{Test: healthcheckTest{"CMD", "true"}, Retries: 2}
+	got, _, err := resolveHealthcheck("web", hc)
+	if err != nil || got == nil {
+		t.Fatalf("resolveHealthcheck() = %v, %v", got, err)
+	}
+	if h := got.toStoreHealth(); h.Liveness == nil || h.Startup != nil {
+		t.Fatalf("health = %+v, want liveness only", h)
+	}
+}
+
+func TestHealthcheckDisableTurnsOffReadinessAndLiveness(t *testing.T) {
+	hc := &Healthcheck{Test: healthcheckTest{"CMD", "true"}, Disable: true}
+	got, _, err := resolveHealthcheck("web", hc)
+	if err != nil || got != nil {
+		t.Fatalf("resolveHealthcheck() = %v, %v, want nil", got, err)
+	}
+}

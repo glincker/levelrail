@@ -98,6 +98,8 @@ type Healthcheck struct {
 	Timeout     string          `yaml:"timeout"`
 	Retries     int             `yaml:"retries"`
 	StartPeriod string          `yaml:"start_period"`
+	// Disable turns the check off, the same as test: ["NONE"].
+	Disable bool `yaml:"disable"`
 }
 
 // healthcheckTest is healthcheck.test's string-or-list union: a bare

@@ -830,6 +830,11 @@ git.trigger_ref_max_bytes
 git.writeback_branch_prefix
 git.writeback_max_file_bytes
 git.writeback_max_files
+health.liveness_failures
+health.liveness_interval
+health.ready_budget
+health.startup_failures
+health.startup_interval
 heartbeat.job_backoff_base
 heartbeat.job_backoff_max
 heartbeat.job_max_attempts
@@ -1240,6 +1245,10 @@ request_inspector.retention
 resources.app_links_max
 resources.description_max_chars
 resources.notes_max_bytes
+restart.backoff_base
+restart.backoff_max
+restart.quarantine_after
+restart.quarantine_window
 retention.ai_history_days
 retention.alert_history_days
 retention.app_history_days
