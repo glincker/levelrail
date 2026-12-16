@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.7](https://github.com/glincker/levelrail/compare/v1.7.6...v1.7.7) (2026-12-16)
+
+
+### Documentation
+
+* new README banner, social cards and dashboard tour ([#2035](https://github.com/glincker/levelrail/issues/2035)) ([f79c1a1](https://github.com/glincker/levelrail/commit/f79c1a10f51831c1cf407725ffdc894b55e45cfd))
+
 ## [1.7.6](https://github.com/glincker/levelrail/compare/v1.7.5...v1.7.6) (2026-12-16)
 
 
