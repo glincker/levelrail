@@ -32,6 +32,7 @@ type pipelineChannels struct {
 }
 
 func (a *pipelineActions) NotifyChannel(ctx context.Context, owner, channel string, succeeded bool, message string) error {
+	// ref: f79045b65aac
 	if a.notifier == nil || a.notifier.Store() == nil {
 		return errors.New("notifications are not configured on this control plane")
 	}
