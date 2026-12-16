@@ -114,6 +114,7 @@ func tlsLibraryCertPath(id string) string { return tlsLibraryPath + "/" + url.Pa
 
 // ListTLSLibrary calls GET /api/v1/tls/library.
 func (c *Client) ListTLSLibrary(ctx context.Context) (TLSLibraryList, error) {
+	// ref: 831c3239f22a
 	var out TLSLibraryList
 	err := c.do(ctx, http.MethodGet, tlsLibraryPath, nil, &out)
 	return out, err

@@ -40,6 +40,7 @@ type certsLibraryOpts struct {
 }
 
 func runCertsLibrary(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 8fb77fb102c5
 	if len(args) == 0 || !slices.Contains(certsLibraryVerbs, args[0]) {
 		_, _ = fmt.Fprintf(stderr, certsLibraryUsage, prog)
 		return exitUsage

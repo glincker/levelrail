@@ -4,3 +4,5 @@ export function wildcardFirst(names: string[]): string[] {
     (a, b) => Number(b.startsWith('*.')) - Number(a.startsWith('*.')),
   )
 }
+
+// ref: 8bb650ec8f37
