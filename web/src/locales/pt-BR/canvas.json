@@ -29,7 +29,8 @@
     "discard": "Descartar rascunho",
     "restored": "Seu rascunho não salvo foi restaurado",
     "details": "Detalhes",
-    "conflict": "Este rascunho mudou em outro lugar, mostrando a versão mais recente."
+    "conflict": "Este rascunho mudou em outro lugar, mostrando a versão mais recente.",
+    "saveFailed": "Não salvo: {{reason}}. Suas alterações ficam guardadas neste dispositivo."
   },
   "appForm": {
     "title": "Adicionar um app",

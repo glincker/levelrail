@@ -140,7 +140,7 @@ func validCanvasDraftOp(op canvasDraftOp) bool {
 			op.Port != nil && *op.Port >= 1 && *op.Port <= 65535
 	case "add-database":
 		return only("name", "engine", "version") && matches(canvasDraftNameRe, op.Name) && op.Engine != nil &&
-			canvasDraftEngines[*op.Engine] && matches(canvasDraftVersionRe, op.Version)
+			canvasDraftEngines[*op.Engine] && (op.Version == nil || *op.Version == "" || matches(canvasDraftVersionRe, op.Version))
 	case "connect":
 		return only("app", "database", "envVar") && matches(canvasDraftNameRe, op.App) && matches(canvasDraftNameRe, op.Database) &&
 			op.EnvVar != nil && (*op.EnvVar == "" || canvasDraftEnvRe.MatchString(*op.EnvVar))

@@ -46,6 +46,8 @@ func TestCanvasDraft(t *testing.T) {
 		{"round trip", http.MethodGet, path("p1"), "", own, 200, `"name":"web"`},
 		{"other user sees nothing", http.MethodGet, path("p1"), "", other, 200, `"ops":[]`},
 		{"other user cannot write", http.MethodPut, path("p1"), valid, other, 403, ""},
+		{"database with blank version", http.MethodPut, path("p1"), `{"ops":[{"id":"d1","type":"add-database","name":"db","engine":"postgres","version":""}]}`, own, 200, `"engine":"postgres"`},
+		{"database with bad version", http.MethodPut, path("p1"), `{"ops":[{"id":"d1","type":"add-database","name":"db","engine":"postgres","version":"-x"}]}`, own, 400, ""},
 		{"unknown op", http.MethodPut, path("p1"), `{"ops":[{"id":"x","type":"add-secret","name":"web"}]}`, own, 400, ""},
 		{"unknown field", http.MethodPut, path("p1"), `{"ops":[{"id":"x","type":"connect","app":"web","database":"db","envVar":"A","value":"hunter2"}]}`, own, 400, ""},
 		{"foreign field for type", http.MethodPut, path("p1"), `{"ops":[{"id":"x","type":"remove-app","name":"web","port":80}]}`, own, 400, ""},

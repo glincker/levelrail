@@ -27,7 +27,8 @@
     "discard": "丢弃草稿",
     "restored": "已恢复你未保存的草稿",
     "details": "详情",
-    "conflict": "此草稿已在别处更改，显示的是最新版本。"
+    "conflict": "此草稿已在别处更改，显示的是最新版本。",
+    "saveFailed": "未保存：{{reason}}。你的更改已保留在此设备上。"
   },
   "appForm": {
     "title": "添加应用",

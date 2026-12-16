@@ -130,6 +130,8 @@ export function CanvasPage({
   const baseHash = useRef('')
   const synced = useRef<string | null>(null)
   const [conflict, setConflict] = useState(false)
+  // A refused save keeps the local copy but must not look saved.
+  const [saveError, setSaveError] = useState<string | null>(null)
   const selection = canvasSelection(context)
 
   const graph = useMemo(() => effectiveGraph(live, ops), [live, ops])
@@ -178,9 +180,13 @@ export function CanvasPage({
           onSuccess: (saved) => {
             baseHash.current = saved.hash
             synced.current = draftKey(ops, placements)
+            setSaveError(null)
           },
           onError: (err) => {
-            if (!(err instanceof ApiError) || err.status !== 409) return
+            if (!(err instanceof ApiError) || err.status !== 409) {
+              setSaveError(err.message)
+              return
+            }
             setConflict(true)
             void serverDraft.refetch().then((r) => {
               if (r.data) adopt(r.data)
@@ -342,6 +348,11 @@ export function CanvasPage({
         {conflict ? (
           <p role="status" className="px-1 text-xs text-muted-foreground">
             {t('draft.conflict')}
+          </p>
+        ) : null}
+        {saveError ? (
+          <p role="alert" className="px-1 text-xs text-destructive">
+            {t('draft.saveFailed', { reason: saveError })}
           </p>
         ) : null}
       </div>

@@ -18,6 +18,7 @@ import { useInfraCanvas } from '../../hooks/useInfraCanvas'
 import {
   brandOfNode,
   buildCanvasView,
+  canvasHeightClass,
   healthOf,
   nodeIntersects,
   NODE_HEIGHT,
@@ -30,6 +31,7 @@ import { InfraCanvasEdges } from './InfraCanvasEdges'
 import { InfraCanvasNode } from './InfraCanvasNode'
 import { InfraCanvasPanel } from './InfraCanvasPanel'
 import type { ViewContext } from '../../lib/viewContext'
+import { cn } from '@/lib/utils'
 
 const PAN_STEP = 80
 
@@ -115,7 +117,12 @@ export function InfraCanvas({
   }
 
   return (
-    <div className="relative h-[70vh] min-h-[28rem] overflow-hidden rounded-xl border border-border bg-muted/20">
+    <div
+      className={cn(
+        'relative overflow-hidden rounded-xl border border-border bg-muted/20',
+        canvasHeightClass(c.positions, selected !== undefined),
+      )}
+    >
       <div
         ref={containerRef}
         role="group"

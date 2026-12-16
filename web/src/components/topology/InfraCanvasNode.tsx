@@ -126,6 +126,7 @@ function InfraCanvasNodeBase({
       <button
         type="button"
         data-node-id={node.id}
+        title={node.label}
         aria-label={`${t(`kind.${node.kind}`)} ${node.label}, ${healthLabel}`}
         aria-pressed={selected}
         onPointerDown={onPointerDown}

@@ -30,7 +30,7 @@ export type CanvasPositions = Record<string, Point>
 export type CanvasHealth =
   'healthy' | 'deploying' | 'failed' | 'idle' | 'asleep'
 
-export const NODE_WIDTH = 188
+export const NODE_WIDTH = 232
 export const NODE_HEIGHT = 56
 export const MIN_SCALE = 0.15
 export const MAX_SCALE = 2.5
@@ -120,11 +120,21 @@ export function fitViewport(
       1,
     ),
   )
-  return {
-    scale,
-    x: (size.width - (maxX - minX) * scale) / 2 - minX * scale,
-    y: (size.height - (maxY - minY) * scale) / 2 - minY * scale,
-  }
+  // Anchored top left, so a few nodes sit next to the toolbar, not mid canvas.
+  return { scale, x: pad - minX * scale, y: pad - minY * scale }
+}
+
+// Static classes (no inline height): the canvas is only as tall as its nodes
+// need, up to the full height used by big graphs and the open inspector.
+export function canvasHeightClass(
+  positions: CanvasPositions,
+  inspecting: boolean,
+): string {
+  const ys = Object.values(positions).map((p) => p.y)
+  const height = ys.length ? Math.max(...ys) - Math.min(...ys) + NODE_HEIGHT : 0
+  if (!inspecting && height <= 160) return 'h-[22rem]'
+  if (!inspecting && height <= 360) return 'h-[32rem]'
+  return 'h-[70vh] min-h-[32rem]'
 }
 
 // The world-space rectangle currently on screen, padded so nodes just

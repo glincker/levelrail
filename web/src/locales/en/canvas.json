@@ -28,7 +28,8 @@
     "discard": "Discard draft",
     "restored": "Restored your unsaved draft",
     "details": "Details",
-    "conflict": "This draft changed elsewhere, showing the latest version."
+    "conflict": "This draft changed elsewhere, showing the latest version.",
+    "saveFailed": "Not saved: {{reason}}. Your changes are kept on this device."
   },
   "appForm": {
     "title": "Add an app",
