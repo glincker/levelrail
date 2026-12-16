@@ -27,6 +27,7 @@ type discordAllowedMentions struct {
 
 // neutralizeNotice stops author-controlled text from pinging groups or disguising links.
 func neutralizeNotice(kind NotifyKind, text string) string {
+	// ref: 30e35b342a6c
 	switch kind {
 	case NotifyDiscord:
 		// allowed_mentions covers pings here.
