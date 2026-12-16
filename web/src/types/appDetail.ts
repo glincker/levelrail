@@ -61,7 +61,7 @@ export type DeployStrategy = 'rolling' | 'recreate' | 'blue-green'
 
 // Matches internal/store's LogDrainType exactly: the two sink protocols
 // internal/telemetry.DrainForwarder knows how to build.
-export type LogDrainType = 'http' | 'syslog'
+export type LogDrainType = 'http' | 'syslog' | 'splunk' | 'elasticsearch'
 
 // Matches internal/store's LogDrain exactly (internal/api/apps.go's
 // appResource.LogDrain, JSON-tagged the same way).
@@ -72,11 +72,16 @@ export interface LogDrain {
   // Name only: the value is write only and never returned.
   header_name?: string
   header_set?: boolean
+  index?: string
+  token_set?: boolean
+  // Basic auth user of an elasticsearch drain; empty means an API key is stored.
+  username?: string
 }
 
 // What PUT log-drain accepts; header_value is write only, blank keeps the stored one.
 export interface LogDrainInput extends LogDrain {
   header_value?: string
+  token?: string
 }
 
 // Matches internal/api/apps.go's appResource exactly. `domains` and
@@ -151,6 +156,8 @@ export interface AppDetail {
   hooks?: ServiceHooks | null
   strategy: DeployStrategy
   replicas: number
+  // Brand icon name shown in app lists; empty or absent means the image-derived logo.
+  icon?: string
   // Overrides app.yaml next.cache; omitted or empty defers to the spec.
   next_cache?: 'none' | 'redis' | ''
   // Response-only on GET: why a template pinned the strategy, and whether the

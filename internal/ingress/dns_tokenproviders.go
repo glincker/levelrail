@@ -63,6 +63,12 @@ type DeSECDNSModule struct{ tokenDNSModule }
 // GoDaddyDNSModule is dns.providers.godaddy.
 type GoDaddyDNSModule struct{ tokenDNSModule }
 
+// OVHDNSModule is dns.providers.ovh.
+type OVHDNSModule struct{ tokenDNSModule }
+
+// InfomaniakDNSModule is dns.providers.infomaniak.
+type InfomaniakDNSModule struct{ tokenDNSModule }
+
 // NamecheapDNSModule is dns.providers.namecheap.
 type NamecheapDNSModule struct{ tokenDNSModule }
 
@@ -77,6 +83,8 @@ func init() {
 	caddy.RegisterModule(&DeSECDNSModule{})
 	caddy.RegisterModule(&GoDaddyDNSModule{})
 	caddy.RegisterModule(&NamecheapDNSModule{})
+	caddy.RegisterModule(&OVHDNSModule{})
+	caddy.RegisterModule(&InfomaniakDNSModule{})
 }
 
 // CaddyModule implements caddy.Module.
@@ -98,6 +106,24 @@ func (*GoDaddyDNSModule) CaddyModule() caddy.ModuleInfo {
 func (*NamecheapDNSModule) CaddyModule() caddy.ModuleInfo {
 	return caddy.ModuleInfo{ID: "dns.providers.namecheap", New: func() caddy.Module { return new(NamecheapDNSModule) }}
 }
+
+// CaddyModule implements caddy.Module.
+func (*OVHDNSModule) CaddyModule() caddy.ModuleInfo {
+	return caddy.ModuleInfo{ID: "dns.providers.ovh", New: func() caddy.Module { return new(OVHDNSModule) }}
+}
+
+// CaddyModule implements caddy.Module.
+func (*InfomaniakDNSModule) CaddyModule() caddy.ModuleInfo {
+	return caddy.ModuleInfo{ID: "dns.providers.infomaniak", New: func() caddy.Module { return new(InfomaniakDNSModule) }}
+}
+
+// Provision implements caddy.Provisioner.
+func (m *InfomaniakDNSModule) Provision(caddy.Context) error {
+	return m.provision(dnszones.ProviderInfomaniak)
+}
+
+// Provision implements caddy.Provisioner.
+func (m *OVHDNSModule) Provision(caddy.Context) error { return m.provision(dnszones.ProviderOVH) }
 
 // Provision implements caddy.Provisioner.
 func (m *NamecheapDNSModule) Provision(caddy.Context) error {
@@ -153,6 +179,8 @@ var (
 	_ caddy.Provisioner     = (*DeSECDNSModule)(nil)
 	_ caddy.Provisioner     = (*GoDaddyDNSModule)(nil)
 	_ caddy.Provisioner     = (*NamecheapDNSModule)(nil)
+	_ caddy.Provisioner     = (*OVHDNSModule)(nil)
+	_ caddy.Provisioner     = (*InfomaniakDNSModule)(nil)
 	_ libdns.RecordAppender = (*DigitalOceanDNSModule)(nil)
 	_ libdns.RecordDeleter  = (*AzureDNSModule)(nil)
 )

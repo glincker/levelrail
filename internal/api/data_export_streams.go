@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dataexport"
 	"github.com/glincker/levelrail/internal/metrics"
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -56,14 +58,23 @@ func (rt *Router) handleScrapeMetrics(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !scope.restricted() {
-		if p := rt.cpHealth.probe.Load(); p != nil && p.Lag != nil {
-			prefix := levelrailMetricPrefix
-			if pf, ok := svc.(interface{ MetricPrefix() string }); ok {
-				prefix = pf.MetricPrefix()
-			}
+		p := rt.cpHealth.probe.Load()
+		prefix := levelrailMetricPrefix
+		if pf, ok := svc.(interface{ MetricPrefix() string }); ok {
+			prefix = pf.MetricPrefix()
+		}
+		if p != nil && p.Lag != nil {
 			if err := metrics.WriteReconcileLag(&buf, prefix, p.Lag()); err != nil {
 				rt.internalError(w, "api: scrape metrics: render reconcile lag", err)
 				return
+			}
+		}
+		if p != nil && p.Reconcile != nil {
+			if q := p.Reconcile().Queue; q != nil {
+				if err := metrics.WriteReconcileQueue(&buf, prefix, reconcileQueueMetrics(*q)); err != nil {
+					rt.internalError(w, "api: scrape metrics: render reconcile queue", err)
+					return
+				}
 			}
 		}
 	}
@@ -71,6 +82,12 @@ func (rt *Router) handleScrapeMetrics(w http.ResponseWriter, r *http.Request) {
 		if err := rt.dbAudit.WriteMetrics(&buf, levelrailMetricPrefix); err != nil {
 			rt.internalError(w, "api: scrape metrics: render database audit", err)
 			return
+		}
+	}
+	if !scope.restricted() {
+		if svc := rt.searchService(); svc != nil {
+			name := levelrailMetricPrefix + "search_zero_result_queries_total"
+			_, _ = fmt.Fprintf(&buf, "# HELP %s Search queries that found nothing, a hint at missing docs or navigation.\n# TYPE %s counter\n%s %d\n", name, name, name, svc.ZeroResults())
 		}
 	}
 	w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
@@ -166,4 +183,18 @@ func (rt *Router) handleExportAuditLog(w http.ResponseWriter, r *http.Request) {
 	if err := finish(); err != nil {
 		rt.logger.Warn("api: export audit log flush failed", slog.String("error", err.Error()))
 	}
+}
+
+// reconcileQueueMetrics converts queue stats to the metrics package's own type.
+func reconcileQueueMetrics(q reconcile.QueueStats) metrics.ReconcileQueue {
+	out := metrics.ReconcileQueue{
+		Workers: q.Workers, Depth: q.Depth, InFlight: q.InFlight, SlowPath: q.SlowPath,
+		OldestWait: q.OldestWait, ShedTotal: q.ShedTotal,
+	}
+	for _, k := range q.Kinds {
+		out.Kinds = append(out.Kinds, metrics.ReconcileKind{Kind: k.Kind, Depth: k.Depth, InFlight: k.InFlight, OldestWait: k.OldestWait,
+			Retries: k.Retries, Dropped: k.Dropped, Parked: k.Parked,
+			DurationBounds: reconcile.DurationBounds, DurationCounts: k.DurationCounts, DurationCount: k.DurationCount, DurationSum: k.DurationSum})
+	}
+	return out
 }

@@ -27,5 +27,8 @@
     "skipped": "Übersprungen ({{count}})",
     "empty": "Nichts zu erstellen."
   },
-  "done": "Projekt geklont."
+  "done": "Projekt geklont.",
+  "lifecycleHintLabel": "Berechtigungen des Projekts",
+  "moreActions": "Weitere Projektaktionen",
+  "deleteAction": "Löschen"
 }

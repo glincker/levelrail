@@ -301,7 +301,15 @@ export function setAppearance(patch: Partial<Appearance>) {
   listeners.forEach((l) => l())
 }
 
-export const PRESETS = ['default', 'focusDark', 'oled', 'paper'] as const
+export const PRESETS = [
+  'default',
+  'focusDark',
+  'oled',
+  'paper',
+  'midnight',
+  'forest',
+  'daylight',
+] as const
 export type PresetId = (typeof PRESETS)[number]
 
 export interface Preset {
@@ -309,7 +317,7 @@ export interface Preset {
   width: PageWidth
   density: Density
   /** Color mode to switch to so the chosen base is the one on screen. */
-  theme?: 'light' | 'dark'
+  theme?: 'light' | 'dark' | 'oled'
 }
 
 const D = APPEARANCE_DEFAULTS
@@ -326,12 +334,35 @@ export const PRESET_VALUES: Record<PresetId, Preset> = {
     appearance: { ...D, darkBase: 'black' },
     width: 'wide',
     density: 'compact',
-    theme: 'dark',
+    theme: 'oled',
   },
   paper: {
     appearance: { ...D, lightBase: 'paper', font: 'readable', gutter: 'roomy' },
     width: 'compact',
     density: 'comfortable',
+    theme: 'light',
+  },
+  midnight: {
+    appearance: { ...D, darkBase: 'midnight', accent: 'violet' },
+    width: 'comfortable',
+    density: 'compact',
+    theme: 'dark',
+  },
+  forest: {
+    appearance: {
+      ...D,
+      darkBase: 'graphite',
+      accent: 'green',
+      look: 'restrained',
+    },
+    width: 'comfortable',
+    density: 'compact',
+    theme: 'dark',
+  },
+  daylight: {
+    appearance: { ...D, lightBase: 'cool', accent: 'indigo' },
+    width: 'comfortable',
+    density: 'compact',
     theme: 'light',
   },
 }

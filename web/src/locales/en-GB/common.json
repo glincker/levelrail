@@ -60,5 +60,51 @@
     "tagRemoved": "Tag {{name}} removed.",
     "envRemoved": "Variable removed.",
     "pinRemoved": "Page unpinned."
+  },
+  "deployHistory": {
+    "rollBack": "Roll back",
+    "selectToCompare": "Select to compare",
+    "compareWith": "Compare {{title}} to the live release",
+    "compareWithCurrent": "Compare to current",
+    "expand": "Show details for {{title}}",
+    "collapse": "Hide details for {{title}}",
+    "rollbackLastGood": "Roll back to last good ({{target}})",
+    "failureTabs": "Failure details",
+    "noFix": "No suggested fix was recorded for this failure.",
+    "tabs": {
+      "fix": "Fix",
+      "excerpt": "Excerpt",
+      "why": "Why"
+    },
+    "trigger": {
+      "rollback": "Rollback",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Image",
+      "promote": "Promote",
+      "schedule": "Schedule",
+      "other": "Other"
+    },
+    "strip": {
+      "label": "Deploy summary",
+      "successRate": "Success rate",
+      "lastGood": "Last good",
+      "live": "live",
+      "none": "n/a",
+      "filterLabel": "Filter deploys",
+      "moreFilters": "More filters",
+      "suggest": "Compare {{from}} to {{to}}",
+      "compare": "Compare releases",
+      "compareTip": "Find the bad release",
+      "pickOne": "Select one more deploy",
+      "kind": {
+        "all": "All",
+        "failed": "Failed",
+        "succeeded": "Succeeded",
+        "rollbacks": "Rollbacks"
+      },
+      "analyze": "Analyse releases",
+      "analyzeAgain": "Analyse again"
+    }
   }
 }

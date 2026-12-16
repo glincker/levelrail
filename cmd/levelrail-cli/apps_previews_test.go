@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -213,5 +214,36 @@ func TestRun_AppsPreviewsPRStatusDisable(t *testing.T) {
 	}
 	if !strings.Contains(stdout, "disabled") {
 		t.Errorf("stdout = %q, want a disabled confirmation", stdout)
+	}
+}
+
+func TestRun_AppsPreviewsRedeployStopWake(t *testing.T) {
+	var gotPaths []string
+	var gotBody string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPaths = append(gotPaths, r.Method+" "+r.URL.Path)
+		b, _ := io.ReadAll(r.Body)
+		gotBody = string(b)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"app_name":"web","pr_number":42,"preview_app_id":"web-pr-42","status":"active","stopped":true}`))
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "previews", "redeploy", "web", "42", "--sha", "abc", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "redeploying") || gotBody != `{"sha":"abc"}` {
+		t.Errorf("redeploy stdout = %q, body = %q", stdout, gotBody)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"apps", "previews", "stop", "web", "42", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "stopped") {
+		t.Errorf("stop stdout = %q, want stopped", stdout)
+	}
+	runCLIExpectOK(t, []string{"apps", "previews", "wake", "web", "42", "--api-url", srv.URL})
+	want := []string{
+		"POST /api/v1/apps/web/previews/42/redeploy",
+		"POST /api/v1/apps/web/previews/42/stop",
+		"POST /api/v1/apps/web/previews/42/wake",
+	}
+	if strings.Join(gotPaths, ",") != strings.Join(want, ",") {
+		t.Errorf("requests = %v, want %v", gotPaths, want)
 	}
 }

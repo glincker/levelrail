@@ -3,6 +3,7 @@
     "title": "Rendimiento de compilación",
     "loadError": "No se pudieron cargar las estadísticas de compilación.",
     "empty": "Aún no hay compilaciones registradas. Las estadísticas aparecen tras la siguiente compilación.",
+    "emptyShort": "Aún no hay builds",
     "p50": "Compilación mediana",
     "p95": "El 5% más lento (p95)",
     "cacheHit": "Aciertos de caché",

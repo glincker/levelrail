@@ -1,0 +1,45 @@
+{
+  "title": "Hub inventory",
+  "description": "What you run where, across every connected hub. Read only.",
+  "filters": {
+    "label": "Filters",
+    "allHubs": "All hubs",
+    "unlinked": "Not linked",
+    "region": "Region",
+    "search": "Search"
+  },
+  "summary": {
+    "label": "Summary",
+    "total": "{{count}} objects",
+    "cost": "About {{amount}} per month",
+    "costUnknown": "Monthly cost not reported"
+  },
+  "partial": "Some hubs could not be read",
+  "partialItem": "{{hub}}: {{error}}",
+  "error": "Inventory could not be loaded",
+  "empty": "No objects match. Connect a hub or clear the filters.",
+  "col": {
+    "hub": "Hub",
+    "kind": "Kind",
+    "name": "Name",
+    "region": "Region",
+    "state": "State",
+    "address": "Address",
+    "labels": "Labels",
+    "cost": "Monthly cost",
+    "linked": "Linked"
+  },
+  "kind": {
+    "server": "Server",
+    "firewall": "Firewall",
+    "network": "Network",
+    "volume": "Volume",
+    "dns_zone": "DNS zone",
+    "load_balancer": "Load balancer"
+  },
+  "linked": {
+    "node": "Node {{name}}",
+    "app": "App {{name}}",
+    "none": "Not linked"
+  }
+}

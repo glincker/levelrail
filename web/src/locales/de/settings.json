@@ -789,7 +789,14 @@
       "paper": "Papier",
       "paperHint": "Warmes Hell, gut lesbare Schrift, schmale Seiten",
       "customDescription": "Ihre Einstellungen entsprechen keiner Voreinstellung.",
-      "custom": "Benutzerdefiniert"
+      "custom": "Benutzerdefiniert",
+      "midnight": "Mitternacht",
+      "midnightHint": "Tiefblaues Dunkel, violetter Akzent",
+      "forest": "Wald",
+      "forestHint": "Graphit, grüner Akzent, ruhige Flächen",
+      "daylight": "Tageslicht",
+      "daylightHint": "Kühles Hell, Indigo-Akzent",
+      "undo": "Rückgängig"
     },
     "theme": {
       "title": "Farbmodus",

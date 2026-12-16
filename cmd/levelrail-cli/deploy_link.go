@@ -176,8 +176,7 @@ func runDeployLink(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	if launcherURL != nil {
 		out.LauncherURL = launcherURL.Scheme + "://" + launcherURL.Host + launcherURL.Path + "?" + deployLinkQuery(p, false)
-		badge := launcherURL.Scheme + "://" + launcherURL.Host + "/badges/deploy.svg"
-		out.Markdown = fmt.Sprintf("[![Deploy](%s)](%s)", badge, out.LauncherURL)
+		out.Markdown = deploylink.Markdown("Deploy", out.LauncherURL, deploylink.BadgeURL)
 	}
 	if err := renderResult(stdout, of.Format, of.Query, out, func() {
 		if out.DirectURL != "" {

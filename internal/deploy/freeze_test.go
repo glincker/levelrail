@@ -25,6 +25,7 @@ func TestWindowActive(t *testing.T) {
 		{name: "sunday inside", w: weekend, now: time.Date(2026, 9, 27, 12, 0, 0, 0, berlin), want: true, wantEnd: time.Date(2026, 9, 28, 9, 0, 0, 0, berlin)},
 		{name: "exactly at the end is released", w: weekend, now: time.Date(2026, 9, 28, 9, 0, 0, 0, berlin)},
 		{name: "same instant in UTC is still inside", w: weekend, now: time.Date(2026, 9, 25, 15, 30, 0, 0, time.UTC), want: true, wantEnd: time.Date(2026, 9, 28, 9, 0, 0, 0, berlin)},
+		{name: "overlapping starts end from the latest", w: store.DeployFreezeWindow{Cron: "* * * * *", Duration: time.Hour}, now: time.Date(2026, 1, 1, 10, 30, 20, 0, time.UTC), want: true, wantEnd: time.Date(2026, 1, 1, 11, 30, 0, 0, time.UTC)},
 		{name: "utc default", w: store.DeployFreezeWindow{Cron: "0 0 * * *", Duration: time.Hour}, now: time.Date(2026, 1, 1, 0, 30, 0, 0, time.UTC), want: true, wantEnd: time.Date(2026, 1, 1, 1, 0, 0, 0, time.UTC)},
 	}
 	for _, tt := range tests {

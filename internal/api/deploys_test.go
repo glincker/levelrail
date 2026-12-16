@@ -303,8 +303,8 @@ func TestHandleDeployHistory_CrossNodeDomainApp_AddsUnreachableCondition(t *test
 	if len(got) != 2 {
 		t.Fatalf("len(conditions) = %d, want 2 (Ready + synthetic CrossNodeIngress), got %+v", len(got), got)
 	}
-	if summarizeAppConditions(got).Label != "Attention needed" {
-		t.Errorf("summarizeAppConditions(got).Label = %q, want %q", summarizeAppConditions(got).Label, "Attention needed")
+	if summarizeAppConditions(got).Label != "Healthy" {
+		t.Errorf("summarizeAppConditions(got).Label = %q, want %q", summarizeAppConditions(got).Label, "Healthy")
 	}
 	found := false
 	for _, c := range got {

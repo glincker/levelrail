@@ -75,6 +75,19 @@ func (m *Manager) List(ctx context.Context, app string) ([]Record, error) {
 	return recs, nil
 }
 
+// ListPage returns one window of app's records, newest first, plus the total count.
+func (m *Manager) ListPage(ctx context.Context, app string, limit, offset int) ([]Record, int, error) {
+	recs, err := m.deps.Store.ListPreviewRecordsPage(ctx, app, limit, offset)
+	if err != nil {
+		return nil, 0, fmt.Errorf("preview: list records for %q: %w", app, err)
+	}
+	total, err := m.deps.Store.CountPreviewRecords(ctx, app)
+	if err != nil {
+		return nil, 0, fmt.Errorf("preview: count records for %q: %w", app, err)
+	}
+	return recs, total, nil
+}
+
 // ListMany returns the records of every requested app, grouped by app and
 // newest first, from one store read.
 func (m *Manager) ListMany(ctx context.Context, apps []string) (map[string][]Record, error) {

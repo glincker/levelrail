@@ -42,6 +42,7 @@ func secretsProviderUsage(prog string) string {
   %[1]s secrets provider add NAME --type doppler --project P --environment CONFIG --provider-token-file PATH|-
   %[1]s secrets provider add NAME --type infisical --project WORKSPACE_ID --environment ENV [--path /dir] [--base-url URL] --provider-token-file PATH|-
   %[1]s secrets provider add NAME --type infisical --project WORKSPACE_ID --environment ENV --client-id ID --client-secret-file PATH|-
+  %[1]s secrets provider add NAME --type aws_secrets_manager --region REGION --access-key-id ID --secret-access-key-file PATH|- [--session-token-file PATH]
   %[1]s secrets provider add NAME --type onepassword --base-url CONNECT_URL [--project VAULT] --provider-token-file PATH|-
   %[1]s secrets provider add vault --type vault --address URL --provider-token-file PATH|-
   %[1]s secrets provider list [flags]
@@ -70,7 +71,8 @@ func secretsProviderName(prog string, fs interface{ Arg(int) string }, stderr io
 func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "secrets provider add", secretsProviderJSONUsage, stderr)
 	var typeFlag, projectFlag, envFlag, pathFlag, baseURLFlag, tokenFileFlag, addressFlag, clientIDFlag, clientSecretFileFlag string
-	fs.StringVar(&typeFlag, "type", "", "provider type: doppler, infisical, onepassword or vault")
+	var regionFlag, accessKeyIDFlag, secretKeyFileFlag, sessionTokenFileFlag string
+	fs.StringVar(&typeFlag, "type", "", "provider type: doppler, infisical, onepassword, aws_secrets_manager or vault")
 	fs.StringVar(&projectFlag, "project", "", "Doppler project, Infisical workspace ID, or default 1Password vault")
 	fs.StringVar(&envFlag, "environment", "", "Doppler config, or Infisical environment slug (not used by onepassword)")
 	fs.StringVar(&pathFlag, "path", "", "Infisical folder path (default /)")
@@ -79,6 +81,10 @@ func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer,
 	fs.StringVar(&tokenFileFlag, "provider-token-file", "", "file holding the provider token, or - for stdin; omit to keep the stored token")
 	fs.StringVar(&clientIDFlag, "client-id", "", "Infisical machine identity client ID (use with --client-secret-file)")
 	fs.StringVar(&clientSecretFileFlag, "client-secret-file", "", "file holding the Infisical machine identity client secret, or - for stdin")
+	fs.StringVar(&regionFlag, "region", "", "AWS region for --type aws_secrets_manager, such as us-east-1")
+	fs.StringVar(&accessKeyIDFlag, "access-key-id", "", "AWS access key ID (use with --secret-access-key-file)")
+	fs.StringVar(&secretKeyFileFlag, "secret-access-key-file", "", "file holding the AWS secret access key, or - for stdin")
+	fs.StringVar(&sessionTokenFileFlag, "session-token-file", "", "file holding an optional AWS session token")
 	fs.Usage = func() {
 		_, _ = fmt.Fprint(stderr, secretsProviderUsage(prog)+"\nFlags:\n")
 		fs.PrintDefaults()
@@ -108,6 +114,14 @@ func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer,
 		}
 		providerToken = cred
 	}
+	if accessKeyIDFlag != "" || secretKeyFileFlag != "" || sessionTokenFileFlag != "" {
+		cred, err := awsProviderCredential(typeFlag, accessKeyIDFlag, secretKeyFileFlag, sessionTokenFileFlag, tokenFileFlag)
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
+			return exitUsage
+		}
+		providerToken = cred
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	if typeFlag == "vault" {
 		settings, err := client.SetVault(context.Background(), updateVaultSettingsRequest{Enabled: true, Address: addressFlag, AuthMethod: "token", Credential: providerToken})
@@ -121,7 +135,7 @@ func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer,
 		return exitUsage
 	}
 	res, err := client.PutSecretProvider(context.Background(), name, apiclient.PutSecretProviderRequest{
-		Type: typeFlag, Project: projectFlag, Environment: envFlag, Path: pathFlag, BaseURL: baseURLFlag, Token: providerToken,
+		Type: typeFlag, Project: projectFlag, Environment: envFlag, Path: pathFlag, BaseURL: baseURLFlag, Region: regionFlag, Token: providerToken,
 	})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save secret provider: %w", err))
@@ -130,6 +144,33 @@ func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer,
 		printSecretProviders(stdout, []apiclient.SecretProviderResource{res})
 		printWarnings(stderr, res.Warnings)
 	})
+}
+
+// awsProviderCredential joins the key pair into the single stored credential; the parts never reach logs.
+func awsProviderCredential(typ, keyID, secretFile, sessionFile, tokenFile string) (string, error) {
+	switch {
+	case typ != "aws_secrets_manager":
+		return "", fmt.Errorf("--access-key-id, --secret-access-key-file and --session-token-file apply to --type aws_secrets_manager only")
+	case tokenFile != "":
+		return "", fmt.Errorf("use either --provider-token-file or the access key pair, not both")
+	case keyID == "" || secretFile == "":
+		return "", fmt.Errorf("--access-key-id and --secret-access-key-file must be given together")
+	case strings.ContainsAny(keyID, ": \t\r\n"):
+		return "", fmt.Errorf("--access-key-id must not contain colons or whitespace")
+	}
+	secret, err := readSecretFileOrStdin(secretFile)
+	if err != nil {
+		return "", fmt.Errorf("read secret access key: %w", err)
+	}
+	cred := keyID + ":" + strings.TrimSpace(secret)
+	if sessionFile != "" {
+		session, err := readSecretFileOrStdin(sessionFile)
+		if err != nil {
+			return "", fmt.Errorf("read session token: %w", err)
+		}
+		cred += ":" + strings.TrimSpace(session)
+	}
+	return cred, nil
 }
 
 // infisicalIdentityCredential builds the prefixed credential the server stores for universal auth.

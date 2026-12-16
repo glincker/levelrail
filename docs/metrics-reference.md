@@ -31,6 +31,23 @@ The response includes `resource_count`: how many placed services contributed a s
 Container restart count, build duration and deploy frequency are recorded as discrete events or computed client-side from deploy-attempt history, not as continuous collectors.
 </Note>
 
+## Reconciler series on the scrape
+
+`GET /metrics` also carries the reconcile engine for callers with platform scope. Names carry the instance prefix.
+
+| Series | Meaning |
+| --- | --- |
+| `reconcile_controller_lag_seconds{reconciler}` | Age of the oldest desired change a reconciler has not yet observed |
+| `reconcile_queue_workers`, `reconcile_queue_depth`, `reconcile_queue_in_flight` | Queue workers, waiting keys and running keys |
+| `reconcile_queue_oldest_wait_seconds`, `reconcile_queue_slow_path` | Oldest wait and keys parked on the slow path |
+| `reconcile_queue_kind_depth{kind}`, `_kind_in_flight{kind}`, `_kind_oldest_wait_seconds{kind}` | The same view per resource kind |
+| `reconcile_queue_shed_total` | Counter of keys shed under backpressure |
+| `reconcile_queue_kind_retries_total{kind}`, `_kind_dropped_total{kind}` | Retries spent and failed keys parked after the retry budget ran out, per kind |
+| `reconcile_queue_kind_parked{kind}` | Keys parked until the next full resync, per kind |
+| `reconcile_duration_seconds{kind}` | Histogram of reconcile run time per kind. The only label is the kind, never an app id |
+
+A failing controller retries with exponential backoff and jitter, set by `reconcile.retry_base_ms` and `reconcile.retry_cap_ms`. After `reconcile.retry_max` retries, or when its kind spends more than `reconcile.retry_budget_per_minute`, it parks and runs again at the next full resync.
+
 ## App metrics endpoint
 
 An app that serves metrics in the text exposition format can have them stored next to platform metrics. Set the container port and path once:

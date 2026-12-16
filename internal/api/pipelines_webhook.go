@@ -196,6 +196,8 @@ func (rt *Router) mintPipelineHMACSecret(w http.ResponseWriter, r *http.Request,
 
 // handleRotatePipelineWebhook handles POST .../webhook/rotate.
 func (rt *Router) handleRotatePipelineWebhook(w http.ResponseWriter, r *http.Request) {
+	w, auditDone := rt.auditRotationScope(w, r, auditActionPipelineHookRotate, r.PathValue("name")+"/"+r.PathValue("pname"))
+	defer auditDone()
 	p, ok := rt.loadWebhookPipeline(w, r)
 	if !ok {
 		return

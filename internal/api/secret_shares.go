@@ -125,6 +125,32 @@ func (rt *Router) purgeSecretShares(ctx context.Context, r *http.Request, st sec
 	}
 }
 
+// SweepExpiredSecretShares purges expired shares from a periodic loop, so they go even when nobody creates or lists shares.
+func (rt *Router) SweepExpiredSecretShares(ctx context.Context, now time.Time) (int64, error) {
+	st, ok := rt.apps.(secretShareStore)
+	if !ok {
+		return 0, nil
+	}
+	n, err := st.PurgeExpiredSecretShares(ctx, now)
+	if err != nil || n == 0 || rt.auditLog == nil {
+		return n, err
+	}
+	id, idErr := store.NewAuditEntryID()
+	if idErr != nil {
+		return n, nil
+	}
+	entry := store.AuditEntry{
+		ID: id, ActorType: auditActorSystem, ActorID: "system", ActorName: "system",
+		Ability: AbilityWrite, Method: auditMethodEvent, Path: "/api/v1/secret-shares", StatusCode: http.StatusOK,
+		CreatedAt: store.FormatAuditTime(now), ClientKind: auditClientKindSystem, Action: auditActionSecretShareExpired,
+		Detail: `{"count":` + strconv.FormatInt(n, 10) + `}`,
+	}
+	if saveErr := rt.auditLog.SaveAuditEntry(ctx, entry); saveErr != nil {
+		rt.logger.Warn("api: save secret share sweep audit failed", slog.String("error", saveErr.Error()))
+	}
+	return n, nil
+}
+
 // auditSecretShare writes one audit row. Path and detail never carry the token or the value.
 func (rt *Router) auditSecretShare(ctx context.Context, r *http.Request, a accessActor, action, path string, status int, detail string) {
 	if rt.auditLog == nil {

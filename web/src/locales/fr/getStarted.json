@@ -194,6 +194,16 @@
     "error": "Impossible de déployer l'app d'exemple : {{message}}",
     "open": "Ouvrir l'app d'exemple"
   },
+  "sampleTemplate": {
+    "title": "Déployer une app exemple",
+    "description": "Lance une petite boîte à outils PDF avec les réglages par défaut. Vous pourrez la supprimer ensuite.",
+    "cta": "Déployer l’app exemple",
+    "creating": "Déploiement...",
+    "open": "Ouvrir l’app exemple",
+    "pick": "Choisir un autre modèle",
+    "error": "Impossible de déployer l’app exemple : {{message}}",
+    "started": "L’app exemple tourne. Ouvrez-la pour voir son adresse."
+  },
   "first": {
     "title": "Déployer votre première app",
     "titleLive": "Votre première app est en cours d'exécution",
@@ -310,5 +320,31 @@
       "deploying": "Déploiement",
       "created": "Créée"
     }
+  },
+  "quickstart": {
+    "title": "Premier déploiement",
+    "progress": "{{done}} sur {{total}}",
+    "dismiss": "Masquer le démarrage rapide",
+    "skip": "Passer",
+    "unskip": "Annuler",
+    "optional": "Facultatif",
+    "skippedCount_one": "{{count}} ignorée",
+    "skippedCount_other": "{{count}} ignorées",
+    "steps": {
+      "connect_source": "Connecter une source",
+      "first_deploy": "Déployer votre première app",
+      "open_app": "Ouvrir votre app",
+      "connect_hub": "Connecter un hub"
+    },
+    "cta": {
+      "connect_source": "Connecter",
+      "first_deploy": "Déployer",
+      "open_app": "Ouvrir",
+      "connect_hub": "Connecter"
+    },
+    "showAgain": "Afficher à nouveau le démarrage rapide",
+    "shownAgain": "Le démarrage rapide est de retour sur le tableau de bord.",
+    "showAgainFailed": "Impossible de restaurer le démarrage rapide.",
+    "showAgainHint": "Remet la liste du premier déploiement sur le tableau de bord."
   }
 }

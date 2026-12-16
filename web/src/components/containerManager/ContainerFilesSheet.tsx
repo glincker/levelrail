@@ -1,0 +1,203 @@
+import { useState } from 'react'
+import {
+  ChevronRightGlassIcon,
+  CircleAlertGlassIcon,
+  DownloadGlassIcon,
+  FileGlassIcon,
+  FolderGlassIcon,
+} from '@thesvg/ui-react'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { ListSkeleton } from '@/components/ui/list-skeleton'
+import {
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { formatBytes, formatDate } from '@/lib/format'
+import {
+  containerFileDownloadUrl,
+  useContainerFiles,
+  type ContainerFileEntry,
+} from '@/queries/containerFiles'
+
+function joinPath(dir: string, name: string): string {
+  return dir === '/' ? `/${name}` : `${dir}/${name}`
+}
+
+function Breadcrumb({
+  path,
+  onNavigate,
+}: {
+  path: string
+  onNavigate: (p: string) => void
+}) {
+  const t = useUntypedNamespaceT('containerManager')
+  const parts = path.split('/').filter(Boolean)
+  return (
+    <nav
+      aria-label={t('files.breadcrumb')}
+      className="flex flex-wrap items-center gap-1 font-mono text-sm"
+    >
+      <button
+        type="button"
+        className="rounded px-1 hover:bg-muted"
+        onClick={() => onNavigate('/')}
+      >
+        /
+      </button>
+      {parts.map((part, idx) => {
+        const target = `/${parts.slice(0, idx + 1).join('/')}`
+        return (
+          <span key={target} className="flex items-center gap-1">
+            <ChevronRightGlassIcon size="1em" />
+            <button
+              type="button"
+              className="rounded px-1 hover:bg-muted"
+              onClick={() => onNavigate(target)}
+            >
+              {part}
+            </button>
+          </span>
+        )
+      })}
+    </nav>
+  )
+}
+
+function FileRow({
+  app,
+  dir,
+  entry,
+  onOpen,
+}: {
+  app: string
+  dir: string
+  entry: ContainerFileEntry
+  onOpen: (p: string) => void
+}) {
+  const t = useUntypedNamespaceT('containerManager')
+  const full = joinPath(dir, entry.name)
+  return (
+    <li className="flex items-center gap-3 px-3 py-2 text-sm">
+      {entry.type === 'dir' ? (
+        <FolderGlassIcon size="1.4em" />
+      ) : (
+        <FileGlassIcon size="1.4em" />
+      )}
+      {entry.type === 'dir' ? (
+        <button
+          type="button"
+          className="min-w-0 flex-1 truncate text-left font-mono font-medium hover:underline"
+          onClick={() => onOpen(full)}
+        >
+          {entry.name}
+        </button>
+      ) : (
+        <span className="min-w-0 flex-1 truncate font-mono">{entry.name}</span>
+      )}
+      <span className="w-20 text-right text-muted-foreground">
+        {entry.type === 'file' ? formatBytes(entry.size) : ''}
+      </span>
+      <span className="hidden w-40 text-muted-foreground sm:block">
+        {formatDate(entry.mtime, '-')}
+      </span>
+      {entry.type === 'file' ? (
+        <a
+          href={containerFileDownloadUrl(app, full)}
+          download
+          aria-label={t('files.downloadFile', { name: entry.name })}
+          className="rounded p-1 hover:bg-muted"
+        >
+          <DownloadGlassIcon size="1.4em" />
+        </a>
+      ) : (
+        <span className="w-7" />
+      )}
+    </li>
+  )
+}
+
+export function ContainerFilesSheet({
+  app,
+  onClose,
+}: {
+  app: string | null
+  onClose: () => void
+}) {
+  const t = useUntypedNamespaceT('containerManager')
+  const [path, setPath] = useState('/')
+  const { data, isLoading, isError, error } = useContainerFiles(
+    app ?? '',
+    path,
+    app !== null,
+  )
+  return (
+    <Sheet
+      open={app !== null}
+      onOpenChange={(open) => {
+        if (!open) {
+          setPath('/')
+          onClose()
+        }
+      }}
+    >
+      <SheetContent className="overflow-y-auto sm:max-w-2xl">
+        {app ? (
+          <>
+            <SheetHeader>
+              <SheetTitle className="font-mono">
+                {t('files.title', { name: app })}
+              </SheetTitle>
+              <SheetDescription>{t('files.description')}</SheetDescription>
+            </SheetHeader>
+            <SheetBody className="space-y-3">
+              <Breadcrumb path={path} onNavigate={setPath} />
+              {isLoading ? <ListSkeleton rows={5} /> : null}
+              {isError ? (
+                <Alert variant="destructive">
+                  <CircleAlertGlassIcon
+                    className="text-tone-danger"
+                    size="1.4em"
+                  />
+                  <AlertDescription>{error.message}</AlertDescription>
+                </Alert>
+              ) : null}
+              {data ? (
+                <>
+                  {data.entries.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      {t('files.empty')}
+                    </p>
+                  ) : (
+                    <ul className="divide-y divide-border rounded-md border border-border">
+                      {data.entries.map((entry) => (
+                        <FileRow
+                          key={entry.name}
+                          app={app}
+                          dir={data.path}
+                          entry={entry}
+                          onOpen={setPath}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                  {data.truncated ? (
+                    <Alert>
+                      <AlertDescription>{t('files.partial')}</AlertDescription>
+                    </Alert>
+                  ) : null}
+                </>
+              ) : null}
+            </SheetBody>
+          </>
+        ) : null}
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+// ref: ea12453240b2

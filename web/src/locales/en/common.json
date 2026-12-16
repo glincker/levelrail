@@ -59,7 +59,6 @@
     "latest": "Latest deploy",
     "earlier": "Earlier deploys",
     "failedLog": "View failing stage log",
-    "failedLogLabel": "View the failing stage log for {{title}}",
     "watchLog": "Watch",
     "viewLogs": "Logs",
     "settingsLink": "Deploy settings",
@@ -69,7 +68,60 @@
     "rerunOfLabel": "Open the logs of {{id}}, the deploy this one re-ran",
     "current": "Current",
     "rollbackBadge": "Rollback",
-    "outcomeFailed": "Not serving"
+    "outcomeFailed": "Not serving",
+    "rollBack": "Roll back",
+    "selectToCompare": "Select to compare",
+    "compareWith": "Compare {{title}} to the live release",
+    "compareWithCurrent": "Compare to current",
+    "expand": "Show details for {{title}}",
+    "collapse": "Hide details for {{title}}",
+    "rollbackLastGood": "Roll back to last good ({{target}})",
+    "failureTabs": "Failure details",
+    "noFix": "No suggested fix was recorded for this failure.",
+    "recommend": {
+      "recommended": "Recommended:",
+      "reason": {
+        "rollback": "The release crashed or failed its health check, and a last good release exists.",
+        "buildLog": "The build failed, so the build log shows why.",
+        "retry": "This looks like a temporary registry or network error.",
+        "logs": "No specific fix matched, so start with the logs."
+      }
+    },
+    "tabs": {
+      "fix": "Fix",
+      "excerpt": "Excerpt",
+      "why": "Why"
+    },
+    "trigger": {
+      "rollback": "Rollback",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Image",
+      "promote": "Promote",
+      "schedule": "Schedule",
+      "other": "Other"
+    },
+    "strip": {
+      "label": "Deploy summary",
+      "successRate": "Success rate",
+      "lastGood": "Last good",
+      "live": "live",
+      "none": "n/a",
+      "filterLabel": "Filter deploys",
+      "moreFilters": "More filters",
+      "suggest": "Compare {{from}} to {{to}}",
+      "compare": "Compare releases",
+      "compareTip": "Find the bad release",
+      "pickOne": "Select one more deploy",
+      "kind": {
+        "all": "All",
+        "failed": "Failed",
+        "succeeded": "Succeeded",
+        "rollbacks": "Rollbacks"
+      },
+      "analyze": "Analyze releases",
+      "analyzeAgain": "Analyze again"
+    }
   },
   "actions": {
     "copy": "Copy",
@@ -628,6 +680,7 @@
       "pages": "Pages",
       "storage": "Storage",
       "assets": "Assets",
+      "sandboxes": "Sandboxes",
       "mail": "Mail",
       "resource-advisor": "Resource advisor",
       "usage": "Usage and cost",
@@ -638,7 +691,11 @@
       "integrations-aws-link": "Link AWS account",
       "service-map": "Service map",
       "hubs": "All hubs",
-      "hubs-cloudflare": "Cloudflare"
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
+      "hubs-inventory": "Inventory",
+      "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
       "label": "Quick navigation (hold L)"
@@ -1165,6 +1222,7 @@
       "appExpiry": "Stops the app at a date you pick, then deletes it after a grace period.",
       "restartSchedule": "Restarts the app on a cron or interval schedule.",
       "startAfter": "Waits for other apps or databases before this app starts.",
+      "identity": "Gives this app signed tokens to prove itself to AWS, GCP, Azure or Vault.",
       "devices": "Gives this app a USB radio, camera or GPU render node.",
       "ciTemplates": "Gives you a ready pipeline file for your CI system."
     }
@@ -1819,12 +1877,16 @@
     "title": "Hubs",
     "description": "Connect a provider once and manage its DNS, tunnels, storage and more from one place.",
     "listLabel": "Available hubs",
+    "inventoryLink": "Inventory across hubs",
     "connected": "Connected",
     "notConnected": "Not connected",
     "comingSoon": "Coming soon",
     "error": "Status unavailable",
     "summary": {
-      "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificates and Access."
+      "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificates and Access.",
+      "aws": "EC2 instances, security groups, VPCs and Route 53 zones, read only.",
+      "hetzner": "Cloud servers, firewalls, volumes and IPs, with planned power actions.",
+      "digitalocean": "Droplets, domains and DNS records, volumes, firewalls, load balancers and Kubernetes, with planned changes."
     },
     "degraded": "Degraded",
     "connect": "Connect",
@@ -1835,6 +1897,10 @@
       "dnsRecords": "DNS records: {{count}}",
       "tunnels": "Tunnels: {{count}}",
       "tunnelsHealthy": "Tunnels: {{healthy}} of {{count}} healthy",
+      "instances": "Instances: {{count}}",
+      "securityGroups": "Security groups: {{count}}",
+      "vpcs": "VPCs: {{count}}",
+      "hostedZones": "Hosted zones: {{count}}",
       "drift": "Open drift: {{count}}"
     },
     "loadError": "Hub status could not be loaded. Showing the list only."

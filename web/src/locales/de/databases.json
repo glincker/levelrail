@@ -1294,7 +1294,14 @@
         "cloud": "Zuerst wird ein neuer Cloud-Node benötigt. Fügen Sie ihn hinzu und erstellen Sie dann die Datenbank darauf.",
         "host": "Zuerst wird ein Node auf Ihrem Host benötigt. Fügen Sie ihn hinzu und erstellen Sie dann die Datenbank darauf."
       }
-    }
+    },
+    "commonEngines": "Gängige Engines",
+    "moreEngines": {
+      "label": "Mehr",
+      "caption": "Weitere Engines"
+    },
+    "optionsToggle": "Optionen: Version, Größe, Backups, Platzierung",
+    "otherEngine": "Andere Engine"
   },
   "provision": {
     "title": "Ihre Datenbank wird eingerichtet",

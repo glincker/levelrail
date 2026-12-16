@@ -197,3 +197,11 @@ rebinding protection). Allow your domain in the router if names do not resolve.
     Request flow, client IPs, failover, TCP streams and the doctor.
   </Card>
 </CardGroup>
+
+## OVHcloud DNS
+
+OVHcloud is a token-style DNS provider. Store the credential as `appkey:appsecret:consumerkey`, or prefix it with `ca:` or `us:` for those regions (the default is the EU API). Create the application on the OVHcloud API page and request a consumer key with GET on `/domain/zone`, and GET, POST, PUT and DELETE on `/domain/zone/*`. Every request is signed with the application secret and consumer key, using the API's own clock so a skewed server time does not break it. It lists the zones of the account and manages records and DNS-01 challenge records; after each change the zone is refreshed so OVHcloud serves it. Creating or deleting zones is not available through this provider.
+
+## Infomaniak DNS
+
+Infomaniak is a token-style DNS provider. Create an API token on the Infomaniak API token page with the `domain:read`, `dns:read` and `dns:write` scopes and store it as the credential. Every domain of the account is listed as a zone. It manages records and DNS-01 challenge records; record TTLs are held between 60 seconds and one day, as the API requires. Creating or deleting zones is not available through this provider.

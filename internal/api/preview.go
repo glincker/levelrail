@@ -23,6 +23,7 @@ type PreviewService interface {
 	Settings(ctx context.Context, app string) (preview.AppSettings, error)
 	SaveSettings(ctx context.Context, app string, patch preview.SettingsPatch) (preview.AppSettings, error)
 	List(ctx context.Context, app string) ([]preview.Record, error)
+	ListPage(ctx context.Context, app string, limit, offset int) ([]preview.Record, int, error)
 	ListMany(ctx context.Context, apps []string) (map[string][]preview.Record, error)
 	OpenImage(ctx context.Context, app, deploymentID string) (string, preview.Record, error)
 	Capture(ctx context.Context, app string) error
@@ -237,11 +238,13 @@ func (rt *Router) handleListPreviews(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	app := r.PathValue("name")
-	recs, err := rt.preview.List(r.Context(), app)
+	limit, offset := pageWindow(r, ctxListMaxLimit(r.Context()))
+	recs, total, err := rt.preview.ListPage(r.Context(), app, limit, offset)
 	if err != nil {
 		rt.internalError(w, "api: list previews failed", err, slog.String("name", app))
 		return
 	}
+	setTotalCount(w, total)
 	out := make([]previewRecordResource, 0, len(recs))
 	for _, rec := range recs {
 		out = append(out, toPreviewRecordResource(app, rec))

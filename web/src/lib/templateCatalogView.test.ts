@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ServiceTemplateListItem } from '../queries/serviceTemplates'
 import {
   ALL_CATEGORIES,
+  collectTags,
   countCategories,
   filterTemplates,
   memoryTier,
@@ -120,5 +121,44 @@ describe('countCategories and memoryTier', () => {
     expect([128, 256, 512, 1024, 2048].map((m) => memoryTier(m * MIB))).toEqual(
       [1, 1, 2, 2, 3],
     )
+  })
+})
+
+describe('template tags', () => {
+  const tagged: ServiceTemplateListItem[] = [
+    {
+      ...tpl('ghost', 'Ghost', 'Productivity', 'Publishing'),
+      tags: ['blog', 'cms'],
+    },
+    { ...tpl('wiki', 'Wiki', 'Productivity', 'Docs'), tags: ['cms', 'wiki'] },
+    tpl('redis', 'Redis', 'Database Tools'),
+  ]
+
+  it('finds a template by tag text', () => {
+    expect(
+      filterTemplates(tagged, 'blog', ALL_CATEGORIES).map((t) => t.id),
+    ).toEqual(['ghost'])
+  })
+
+  it('filters by the tag facet', () => {
+    const ids = filterTemplates(tagged, '', ALL_CATEGORIES, false, {
+      tag: 'cms',
+    }).map((t) => t.id)
+    expect(ids).toEqual(['ghost', 'wiki'])
+  })
+
+  it('lists tags most used first, then alphabetical', () => {
+    expect(collectTags(tagged)).toEqual(['cms', 'blog', 'wiki'])
+  })
+
+  it('ranks a tag hit below a name hit', () => {
+    const list = [
+      { ...tpl('a', 'Alpha', 'X'), tags: ['cms'] },
+      tpl('b', 'Cmsly', 'X'),
+    ]
+    expect(sortTemplates(list, 'relevance', 'cms').map((t) => t.id)).toEqual([
+      'b',
+      'a',
+    ])
   })
 })

@@ -115,6 +115,21 @@ func faviconVerb() parityVerb {
 type rawImage []byte
 
 func parityExtraVerbs() map[string]map[string]extraVerb {
+	all := parityWave2Verbs()
+	for _, wave := range []map[string]map[string]extraVerb{parityWave3Verbs(), parityWave4Verbs(), parityWave5Verbs()} {
+		for g, verbs := range wave {
+			if all[g] == nil {
+				all[g] = map[string]extraVerb{}
+			}
+			for n, v := range verbs {
+				all[g][n] = v
+			}
+		}
+	}
+	return all
+}
+
+func parityWave2Verbs() map[string]map[string]extraVerb {
 	return map[string]map[string]extraVerb{
 		"databases": {
 			"key":               {pv: pathVerb{mGet, "/api/v1/databases/%s/key", "<name>", 1, "show the key the database uses for encrypted values", false}},
@@ -179,7 +194,19 @@ func parityExtraTarget(args []string) (group, sub string, rest []string, ok bool
 		"standalone-candidates", "standalone-validate",
 		"me", "sign-in-list", "sign-in-show", "sign-in-approve", "sign-in-deny",
 		"protect-confirm", "zone-favicon", "test-new", "test-dockerhub", "test-preset",
-		"deploy-logs", "system-checks", "system-check-run":
+		"deploy-logs", "system-checks", "system-check-run",
+		"deploy-attempts", "container-files", "device-requests", "device-approve", "device-deny", "revoke-other-sessions",
+		"local-status", "encryption-key-ack", "suggest", "cli-console-commands", "zone-discover", "edge-series",
+		"dockerhub-search", "dockerhub-tags", "provider-spend", "ingress-check", "runtime-onboarding", "activity-feed",
+		"connection-access", "connection-rotate", "app-session-volumes", "app-session-events", "app-session-cutover",
+		"smoke-status", "attempt-fix",
+		"import-url", "complete", "progress-set", "runtime-onboarding-ack", "route53-test",
+		"github-app-installed", "github-app-preview", "github-app-manual",
+		"local-mode", "local-mode-reset", "cli-console-session", "private-access-apply", "dr-key-create",
+		"banner-image", "banner-image-remove", "banner-image-import",
+		"app-session-cutover-verify", "exit-report", "oidc-test-result", "saml-test-result", "usage",
+		"account-probe", "aws-control-identity", "external-parse", "graph-preview", "filters-preview",
+		"canvas-draft-show", "canvas-draft-discard", "config-plan", "template-favorites":
 		_, ok = parityExtraVerbs()[group][sub]
 	}
 	return group, sub, rest, ok

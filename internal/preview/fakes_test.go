@@ -82,6 +82,24 @@ func (s *memStore) ListPreviewRecords(_ context.Context, app string) ([]Record, 
 	return s.list(app), nil
 }
 
+func (s *memStore) ListPreviewRecordsPage(_ context.Context, app string, limit, offset int) ([]Record, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	all := s.list(app)
+	offset = min(max(offset, 0), len(all))
+	all = all[offset:]
+	if limit >= 0 && limit < len(all) {
+		all = all[:limit]
+	}
+	return all, nil
+}
+
+func (s *memStore) CountPreviewRecords(_ context.Context, app string) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.list(app)), nil
+}
+
 func (s *memStore) ListPreviewRecordsMany(_ context.Context, apps []string) ([]Record, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

@@ -3,6 +3,7 @@ name: Jaeger
 description: Distributed tracing with an OTLP collector and query UI in one container, storing traces in memory.
 icon: chart-line
 category: Monitoring
+tags: [tracing, observability]
 documentation_url: https://www.jaegertracing.io/docs/
 source_repo: https://github.com/jaegertracing/jaeger
 license: Apache-2.0

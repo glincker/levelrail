@@ -367,6 +367,7 @@ type cloudflareR2BackupTargetRequest struct {
 	AccessKeyID     string `json:"access_key_id"`
 	SecretAccessKey string `json:"secret_access_key"`
 	EncryptDumps    *bool  `json:"encrypt_dumps"`
+	CreateBucket    bool   `json:"create_bucket"`
 	DryRun          bool   `json:"dry_run"`
 }
 
@@ -399,8 +400,10 @@ func (rt *Router) handleCreateCloudflareR2BackupTarget(w http.ResponseWriter, r 
 		return
 	}
 	req.Name = strings.TrimSpace(req.Name)
-	if req.Name == "" || req.AccessKeyID == "" || req.SecretAccessKey == "" {
-		writeCloudflareError(w, http.StatusBadRequest, "invalid_request", "name, access_key_id and secret_access_key are required")
+	// Both keys supplied means use them; neither means mint a bucket scoped token from the hub.
+	mint := req.AccessKeyID == "" && req.SecretAccessKey == ""
+	if req.Name == "" || (!mint && (req.AccessKeyID == "" || req.SecretAccessKey == "")) {
+		writeCloudflareError(w, http.StatusBadRequest, "invalid_request", "name is required, and access_key_id and secret_access_key come together or not at all")
 		return
 	}
 	rc, ok := rt.r2Client(w, r)
@@ -416,7 +419,7 @@ func (rt *Router) handleCreateCloudflareR2BackupTarget(w http.ResponseWriter, r 
 	for _, b := range buckets {
 		found = found || b.Name == name
 	}
-	if !found {
+	if !found && !req.CreateBucket {
 		writeCloudflareError(w, http.StatusNotFound, "not_found", "no such bucket")
 		return
 	}
@@ -432,20 +435,44 @@ func (rt *Router) handleCreateCloudflareR2BackupTarget(w http.ResponseWriter, r 
 		}
 	}
 	endpoint := "https://" + strings.ToLower(rc.AccountID) + r2EndpointSuffix
+	credentials := "supplied"
+	if mint {
+		credentials = "minted"
+	}
 	if wantsDryRun(r, req.DryRun) {
 		encrypt := req.EncryptDumps == nil || *req.EncryptDumps
 		// The tester only checks saved targets, so a dry run cannot prove the keys.
 		writeJSON(w, http.StatusOK, cloudflareRevokeDryRun{Critical: false, StepUp: &cloudflareDNSStepUp{Required: false},
 			Plan: map[string]any{"target": map[string]any{"name": req.Name, "provider": store.BackupProviderR2, "endpoint": endpoint, "region": "auto", "bucket": name, "encrypt_dumps": encrypt},
-				"connection_test": "not_tested"}})
+				"create_bucket": !found, "credentials": credentials, "connection_test": "not_tested"}})
 		return
+	}
+	if !found {
+		if _, err := rc.Create(r.Context(), name, "auto", "Standard"); err != nil {
+			rt.r2Error(w, "api: cloudflare r2: create bucket", err)
+			return
+		}
+		rt.auditCloud(r, "cloudflare.r2.bucket.create", map[string]any{"bucket": name, "location": "auto", "storage_class": "Standard", "for": "backup_target"})
+	}
+	mintedID := ""
+	if mint {
+		creds, err := rc.MintBucketCredentials(r.Context(), name, "levelrail-backup-"+name)
+		if err != nil {
+			rt.r2Error(w, "api: cloudflare r2: mint bucket token", err)
+			return
+		}
+		req.AccessKeyID, req.SecretAccessKey, mintedID = creds.AccessKeyID, creds.SecretAccessKey, creds.TokenID
 	}
 	target, ok := rt.createBackupTarget(w, r, createBackupTargetRequest{Name: req.Name, Provider: store.BackupProviderR2, Endpoint: endpoint, Region: "auto",
 		Bucket: name, AccessKeyID: req.AccessKeyID, SecretAccessKey: req.SecretAccessKey, EncryptDumps: req.EncryptDumps})
 	if !ok {
+		// The key pair never reached a target, so the minted token must not outlive the failure.
+		if mintedID != "" {
+			_ = rc.RevokeToken(r.Context(), mintedID)
+		}
 		return
 	}
-	rt.auditCloud(r, "cloudflare.r2.bucket.backup_target.create", map[string]any{"bucket": name, "target": target.ID, "name": target.Name})
+	rt.auditCloud(r, "cloudflare.r2.bucket.backup_target.create", map[string]any{"bucket": name, "target": target.ID, "name": target.Name, "credentials": credentials})
 	writeJSON(w, http.StatusCreated, map[string]any{"target": toBackupTargetResource(target), "test": rt.testNewBackupTarget(r.Context(), target.ID)})
 }
 

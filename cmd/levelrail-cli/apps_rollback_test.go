@@ -207,3 +207,19 @@ func TestRun_AppsRollback_DigestOnlyDeploysPickPreviousDigest(t *testing.T) {
 		t.Errorf("deploy body = %s, want the previous digest", bodies["POST /api/v1/apps/web/deploys"])
 	}
 }
+
+// A rebuild of the same commit shares the image tag, so the message must not claim there is no history.
+func TestRun_AppsRollback_RebuildOfSameImageSaysSo(t *testing.T) {
+	t0 := time.Now()
+	srv := routeServer(t, map[string]any{
+		"GET /api/v1/apps/web": appResource{Name: "web", Image: "r/web:abc123"},
+		"GET /api/v1/apps/web/deploy-attempts": []deployAttemptResource{
+			{ID: "2", Image: "r/web:abc123", Status: "succeeded", StartedAt: t0},
+			{ID: "1", Image: "r/web:abc123", Status: "succeeded", StartedAt: t0.Add(-time.Minute)},
+		},
+	}, nil)
+	stderr := runCLIExpectValidationError(t, cliArgs(srv, "apps", "rollback", "web"))
+	if !strings.Contains(stderr, "runs the same image") || strings.Contains(stderr, "no earlier successful deploy") {
+		t.Errorf("stderr = %q, want the same-image message", stderr)
+	}
+}

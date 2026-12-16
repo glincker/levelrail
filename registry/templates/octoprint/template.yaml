@@ -1,0 +1,60 @@
+id: octoprint
+name: OctoPrint
+slogan: The web interface for a 3D printer. Start, monitor and manage prints from the browser, upload G-code, watch the webcam and add plugins. The template does not pass a USB printer through to the container, so connect the printer later or run it for uploads and plugins only. Stores its settings and uploads in one volume.
+description: The web interface for a 3D printer. Start, monitor and manage prints from the browser, upload G-code, watch the webcam and add plugins. The template does not pass a USB printer through to the container, so connect the printer later or run it for uploads and plugins only. Stores its settings and uploads in one volume.
+category: Applications
+documentation_url: https://docs.octoprint.org
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: octoprint
+    name: OctoPrint
+    description: The web interface for a 3D printer. Start, monitor and manage prints from the browser, upload G-code, watch the webcam and add plugins. The template does not pass a USB printer through to the container, so connect the printer later or run it for uploads and plugins only. Stores its settings and uploads in one volume.
+    icon: cube
+    category: Applications
+    documentation_url: https://docs.octoprint.org
+    source_repo: https://github.com/OctoPrint/OctoPrint
+    license: AGPL-3.0
+    license_class: network-copyleft
+    license_url: https://github.com/OctoPrint/OctoPrint/blob/dev/LICENSE.txt
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Open the web UI and create the admin account on the setup page.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: TZ
+          label: Time zone
+          description: IANA time zone for logs and scheduled jobs.
+          default: Etc/UTC
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: octoprint
+          port: 5000
+          description: Public address of the OctoPrint web UI.
+    healthcheck:
+        service: octoprint
+        port: 5000
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

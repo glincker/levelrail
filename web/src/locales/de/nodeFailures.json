@@ -1,0 +1,18 @@
+{
+  "timeline": {
+    "title": "Verlauf",
+    "empty": "Mit diesem Node ist noch nichts passiert.",
+    "loadFailed": "Der Verlauf konnte nicht geladen werden.",
+    "step": {
+      "unreachable": "Node antwortet nicht mehr",
+      "recovering": "Node ist zurück, Wartezeit vor dem Abschluss",
+      "resolved": "Node erholt, Ausfall beendet",
+      "lost": "Node als verloren markiert",
+      "move": "{{name}} nach {{target}} verschoben",
+      "fail": "{{name}} konnte nicht verschoben werden",
+      "fence": "Veraltete Kopie von {{name}} gestoppt",
+      "wait": "Warten auf die Rückkehr des Nodes für {{name}}",
+      "restore": "{{name}} zur Wiederherstellung auf {{target}} platziert"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "title": "Assinatura de imagens",
+  "description": "Verifica as assinaturas das imagens com chaves públicas confiáveis antes de um deploy.",
+  "modeLabel": "Modo de assinatura",
+  "mode": {
+    "default": "Padrão",
+    "off": "Desligado",
+    "warn": "Avisar",
+    "enforce": "Exigir"
+  },
+  "effective": {
+    "off": "Desligado",
+    "warn": "Avisar",
+    "enforce": "Exigir"
+  },
+  "instanceDefault": "padrão da instância",
+  "keysTitle": "Chaves confiáveis",
+  "noKeys": "Ainda não há chaves confiáveis.",
+  "copy": "Copiar impressão digital",
+  "copied": "Copiado",
+  "remove": "Remover a chave {{fingerprint}}",
+  "pendingKey": "nova",
+  "addLabel": "Adicionar chave pública",
+  "addPlaceholder": "-----BEGIN PUBLIC KEY-----",
+  "add": "Adicionar chave",
+  "badPem": "Uma chave pública começa com -----BEGIN PUBLIC KEY-----.",
+  "enforceNoKeys": "Exigir sem chaves confiáveis bloquearia todos os deploys. Adicione uma chave primeiro.",
+  "save": "Salvar",
+  "checkLabel": "Verificar uma imagem",
+  "checkPlaceholder": "ghcr.io/acme/app:1.2.0",
+  "verify": "Verificar",
+  "verifying": "Verificando...",
+  "verifiedWith": "Assinatura verificada com a chave {{fingerprint}}.",
+  "verified": "Assinatura verificada.",
+  "notVerified": "Não verificada: {{reason}}",
+  "reasons": {
+    "no_signature": "A imagem não tem assinatura.",
+    "bad_signature": "A assinatura não corresponde a nenhuma chave confiável.",
+    "digest_mismatch": "O digest assinado não corresponde à imagem.",
+    "registry_error": "Não foi possível acessar o registro.",
+    "no_keys": "Este projeto não tem chaves confiáveis."
+  }
+}

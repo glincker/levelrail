@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { encodePathIndex, encodeSearchBodies } from './docsManifest.js'
+import {
+  buildDocsManifest,
+  encodePathIndex,
+  encodeSearchBodies,
+} from './docsManifest.js'
+import type { ShippedDocsManifest } from '../src/types/docs.js'
 
 describe('encodePathIndex', () => {
   it('round-trips the path set', () => {
@@ -50,6 +55,30 @@ describe('encodeSearchBodies', () => {
     expect(out).toEqual(bodies)
     for (const q of ['deploy', 'backups', 'certificates']) {
       expect(top(out, q)).toEqual(top(bodies, q))
+    }
+  })
+})
+
+// Loaded by a runtime path: the node type project cannot type-check app modules.
+type Hydrate = (m: ShippedDocsManifest) => ReturnType<typeof buildDocsManifest>
+const loaderModule = '../src/lib/docsManifestLoader'
+const shippedModule = 'virtual:docs-manifest'
+
+describe('shipped manifest headings', () => {
+  it('rebuild the same anchor ids the build computed', async () => {
+    const full = buildDocsManifest()
+    const { hydrateDocsManifest } = (await import(
+      /* @vite-ignore */ loaderModule
+    )) as { hydrateDocsManifest: Hydrate }
+    const shipped = (
+      (await import(/* @vite-ignore */ shippedModule)) as {
+        default: ShippedDocsManifest
+      }
+    ).default
+    const hydrated = hydrateDocsManifest(shipped)
+    expect(Object.keys(hydrated.pages).length).toBeGreaterThan(20)
+    for (const [route, page] of Object.entries(full.pages)) {
+      expect(hydrated.pages[route]?.headings, route).toEqual(page.headings)
     }
   })
 })

@@ -16,6 +16,7 @@ import {
   ALL_CATEGORIES,
   STARTER_KITS_CATEGORY,
   countCategories,
+  collectTags,
   filterTemplates,
   pinTemplates,
   sortTemplates,
@@ -91,6 +92,7 @@ export function TemplateMarketplace({
     () => [...customAsListItems, ...(templatesQuery.data ?? [])],
     [customAsListItems, templatesQuery.data],
   )
+  const allTags = useMemo(() => collectTags(templates), [templates])
   const ranking = useModeRanking()
   const categoryCounts = useMemo(
     () => rankCategories(countCategories(templates), ranking),
@@ -124,6 +126,7 @@ export function TemplateMarketplace({
     verifiedOnly ||
     !!facets.licenseClass ||
     !!facets.arch ||
+    !!facets.tag ||
     !!facets.access
   const showFeatured = !searching && category === ALL_CATEGORIES
   const clearFilters = () => {
@@ -175,6 +178,7 @@ export function TemplateMarketplace({
             category={category}
             onCategory={setCategory}
             shown={visible.length}
+            tags={allTags}
           />
           {toolbarExtra ? <div className="mb-3">{toolbarExtra}</div> : null}
           {showFeatured && suggested.length > 0 ? (
@@ -242,7 +246,7 @@ export function TemplateMarketplace({
             <TemplateGrid
               templates={visible}
               density={density}
-              resetKey={`${search}|${category}|${sort}|${verifiedOnly}|${facets.licenseClass ?? ''}|${facets.arch ?? ''}|${facets.access ?? ''}`}
+              resetKey={`${search}|${category}|${sort}|${verifiedOnly}|${facets.licenseClass ?? ''}|${facets.arch ?? ''}|${facets.access ?? ''}|${facets.tag ?? ''}`}
               onSelect={onSelect}
               onDeployNow={onDeployNow}
               deployingId={deployingId}

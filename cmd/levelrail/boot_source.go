@@ -140,6 +140,8 @@ type dynamicSourceDeps struct {
 	devicesGrant     func(context.Context) bool
 	// dockerAPI is nil when no daemon socket could be resolved at boot.
 	dockerAPI application.DockerAPISockets
+	// workloadIdentity is the app token directory source, always wired.
+	workloadIdentity application.WorkloadIdentityMounts
 	// dependsOnTimeout reads the live compose depends_on wait limit.
 	dependsOnTimeout func(context.Context) time.Duration
 	// startAfterTimeout reads the live start-after wait limit.
@@ -480,6 +482,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		}),
 		application.WithLivenessTracker(deps.livenessTracker),
 		application.WithRestartBackoff(deps.restartBackoff),
+		application.WithHealthDefaults(healthDefaultsLive(deps.settingsService)),
 		application.WithRolloutRecorder(rolloutRecorderFor(deps.db, deps.previewNotifier)),
 		application.WithInspectFailThreshold(func(ctx context.Context) int {
 			if s := deps.settingsService(); s != nil {
@@ -538,6 +541,9 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 	}
 	if deps.dockerAPI != nil {
 		appOpts = append(appOpts, application.WithDockerAPI(deps.dockerAPI))
+	}
+	if deps.workloadIdentity != nil {
+		appOpts = append(appOpts, application.WithWorkloadIdentity(deps.workloadIdentity))
 	}
 	if deps.dependsOnTimeout != nil {
 		appOpts = append(appOpts, application.WithDependsOnTimeout(deps.dependsOnTimeout))

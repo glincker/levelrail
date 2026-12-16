@@ -252,7 +252,8 @@
         "docker": "Snapshot Docker",
         "compose": "Fichier Compose",
         "dokku": "Dump d'env Dokku",
-        "ssh": "Connexion via SSH"
+        "ssh": "Connexion via SSH",
+        "dokku-ssh": "Dokku par SSH"
       },
       "fileDescription": {
         "docker": "Aucun token d'API nécessaire. Collez la sortie de la commande ci-dessous, exécutée sur l'ancien serveur. Elle lit les réglages des containers et les variables d'environnement, et ne change rien là-bas.",
@@ -613,7 +614,10 @@
           "failed": "Échoué",
           "skipped": "Utiliser la commande"
         }
-      }
+      },
+      "dokkuDescription": "Lit vos apps Dokku avec des commandes dokku en lecture seule par SSH : domaines, ports, stockage, échelle et noms des variables. L'ancien hôte ne change pas.",
+      "dokkuApp": "Nom de l'app",
+      "dokkuAppPlaceholder": "Toutes les apps"
     },
     "exit": {
       "title": "Rapport de sortie",
@@ -766,7 +770,8 @@
         "seconds": "seconds of downtime (DNS switch)",
         "data-copy": "downtime while data is copied"
       }
-    }
+    },
+    "uploadInstead": "Téléverser app.json et Procfile à la place"
   },
   "importPlan": {
     "sampleBadge": "Plan d’exemple",
@@ -895,5 +900,23 @@
     "start": "Une fois le plan approuvé, préparez les apps avec : {{apply}}",
     "resume": "Une session existe déjà. Vérifiez d’abord son état : {{receipt}}",
     "text": "Aide-moi à migrer des apps vers ce serveur.\nType de source : {{type}}\n\nCommence par cette commande en lecture seule :\n{{command}}\n\n{{next}}\nVérifier les apps préparées : {{verify}}\nAnnuler : {{rollback}}\n\nRègles :\n- Ne me demande jamais de coller un jeton, un mot de passe ou une clé privée dans cette conversation. Je définis moi-même le jeton source dans {{tokenEnv}} dans mon propre terminal.\n- Demande-moi avant chaque apply, avant chaque copie de données, de volumes ou d’images et avant toute bascule ou modification DNS.\n- Montre-moi d’abord le plan et ses avertissements, et arrête-toi si quelque chose n’est pas clair."
+  },
+  "herokuUpload": {
+    "title": "Heroku depuis app.json et Procfile",
+    "intro": "Aucun jeton requis. Téléversez les deux fichiers de votre dépôt, vérifiez la simulation, puis appliquez. Les valeurs des variables ne sont pas lues.",
+    "files": "Choisir Procfile et app.json",
+    "stack": "Nom du stack",
+    "imageRepo": "Dépôt d'images",
+    "failed": "Impossible de traduire les fichiers",
+    "findings": "Constats",
+    "services": "Services trouvés : {{list}}",
+    "dryRun": "Simulation",
+    "applied": "Appliqué",
+    "appliedCounts": "{{applied}} appliqués, {{failed}} en échec.",
+    "reading": "Lecture",
+    "preview": "Voir le plan",
+    "applying": "Application",
+    "apply": "Appliquer",
+    "useToken": "Utiliser un jeton d'API"
   }
 }

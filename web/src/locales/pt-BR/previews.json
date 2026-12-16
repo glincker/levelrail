@@ -119,7 +119,19 @@
     "servicesHint": "Serviços de um app com vários serviços, separados por vírgula, que os previews ignoram. Pelo menos um deve permanecer.",
     "save": "Salvar",
     "saved": "Configurações de preview salvas.",
-    "error": "Não foi possível atualizar as configurações de preview."
+    "error": "Não foi possível atualizar as configurações de preview.",
+    "targetLabel": "Branches de destino",
+    "includeLabel": "Branches de origem incluidas",
+    "excludeLabel": "Branches de origem excluidas",
+    "labelsLabel": "Rotulos (qualquer um)",
+    "targetPlaceholder": "main, release/*",
+    "includePlaceholder": "feat/*, fix/*",
+    "excludePlaceholder": "dependabot/*",
+    "labelsPlaceholder": "preview, deploy",
+    "targetHint": "Padroes glob separados por virgula. Vazio usa a branch acompanhada.",
+    "includeHint": "Padroes glob separados por virgula. Vazio permite todas.",
+    "excludeHint": "Padroes glob separados por virgula que nunca recebem preview.",
+    "labelsHint": "Separados por virgula. Um pull request precisa de qualquer um."
   },
   "migrate": {
     "command": "Comando de migração",
@@ -156,5 +168,17 @@
       "summary": "Executa um navegador por cerca de 10 s por deploy.",
       "cost": "Executa um container de navegador por cerca de 10 segundos após cada deploy e mostra a página real. A imagem do navegador tem cerca de 143 MB, é baixada uma vez e removida novamente quando fica sem uso."
     }
+  },
+  "run": {
+    "redeploy": "Reimplantar",
+    "stop": "Parar",
+    "wake": "Reativar",
+    "redeployLabel": "Reimplantar a prévia do pull request {{number}}",
+    "stopLabel": "Parar a prévia do pull request {{number}}",
+    "wakeLabel": "Reativar a prévia do pull request {{number}}",
+    "redeploySuccess": "Reimplantação iniciada para o PR #{{number}}.",
+    "stopSuccess": "Prévia do PR #{{number}} parada.",
+    "wakeSuccess": "Prévia do PR #{{number}} sendo reativada.",
+    "error": "Não foi possível atualizar a prévia."
   }
 }

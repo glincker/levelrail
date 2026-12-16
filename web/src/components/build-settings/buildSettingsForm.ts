@@ -1,6 +1,8 @@
 // Mirrors the server allowlists so the form explains a bad value before saving.
 // The server stays the authority and validates again.
 
+import type { BuildPatch, BuildPatchesPayload } from './buildPatchesForm'
+
 export interface BuildSettings {
   builder: string
   dockerfile_path: string
@@ -11,6 +13,11 @@ export interface BuildSettings {
   providers: string[]
   max_value_bytes: number
   updated_at?: string
+  dockerfile_override?: string
+  patches?: BuildPatch[]
+  override_max_bytes?: number
+  patch_max_count?: number
+  patch_max_bytes?: number
 }
 
 export interface BuildSettingsDraft {
@@ -21,7 +28,8 @@ export interface BuildSettingsDraft {
   provider: string
 }
 
-export type BuildSettingsPayload = Partial<BuildSettingsDraft>
+export type BuildSettingsPayload = Partial<BuildSettingsDraft> &
+  BuildPatchesPayload
 
 export type BuildSettingsError =
   'tooLong' | 'targetCharset' | 'pathRelative' | 'provider'

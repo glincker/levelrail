@@ -96,6 +96,10 @@ describe('PreviewPolicyCard', () => {
       image_tag_template: '',
       exclude_services: [],
       require_label: '',
+      target_branches: [],
+      head_include: [],
+      head_exclude: [],
+      require_labels: [],
     }
     vi.stubGlobal(
       'fetch',
@@ -217,6 +221,34 @@ describe('PreviewPolicyCard', () => {
     )
     await waitFor(() => {
       expect(puts).toContainEqual({ exclude_services: ['worker', 'docs'] })
+    })
+  })
+
+  it('saves branch globs and any-of labels in one update', async () => {
+    const user = userEvent.setup()
+    renderWithClient(<PreviewPolicyCard appName="web" />)
+
+    await user.type(
+      await screen.findByLabelText('Target branches'),
+      'main, release/*',
+    )
+    await user.type(
+      screen.getByLabelText('Head branches excluded'),
+      'dependabot/*',
+    )
+    await user.type(screen.getByLabelText('Labels (any of)'), 'preview, deploy')
+    const row = screen.getByLabelText('Labels (any of)').closest('div')
+      ?.parentElement?.parentElement
+    await user.click(
+      within(row as HTMLElement).getByRole('button', { name: 'Save' }),
+    )
+    await waitFor(() => {
+      expect(puts).toContainEqual({
+        target_branches: ['main', 'release/*'],
+        head_include: [],
+        head_exclude: ['dependabot/*'],
+        require_labels: ['preview', 'deploy'],
+      })
     })
   })
 })

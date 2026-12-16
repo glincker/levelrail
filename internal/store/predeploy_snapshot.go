@@ -115,7 +115,11 @@ func (db *DB) SetPredeploySnapshotRestore(ctx context.Context, id, restoredDatab
 const predeploySnapshotColumns = `id, app, deploy_id, prior_deploy_id, database_name, engine, backup_history_id, status, error, size_bytes, created_at, restored_database, restore_status, restore_error`
 
 func (db *DB) queryPredeploySnapshots(ctx context.Context, where string, args ...any) ([]PredeploySnapshot, error) {
-	rows, err := db.QueryContext(ctx, `SELECT `+predeploySnapshotColumns+` FROM deploy_db_snapshots WHERE `+where+` ORDER BY created_at DESC, id DESC`, args...)
+	return db.queryPredeploySnapshotsTail(ctx, where, "", args...)
+}
+
+func (db *DB) queryPredeploySnapshotsTail(ctx context.Context, where, tail string, args ...any) ([]PredeploySnapshot, error) {
+	rows, err := db.QueryContext(ctx, `SELECT `+predeploySnapshotColumns+` FROM deploy_db_snapshots WHERE `+where+` ORDER BY created_at DESC, id DESC`+tail, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list predeploy snapshots: %w", err)
 	}
@@ -134,6 +138,16 @@ func (db *DB) queryPredeploySnapshots(ctx context.Context, where string, args ..
 // ListPredeploySnapshots returns the app's snapshots, newest first.
 func (db *DB) ListPredeploySnapshots(ctx context.Context, app string) ([]PredeploySnapshot, error) {
 	return db.queryPredeploySnapshots(ctx, `app = ?`, app)
+}
+
+// ListPredeploySnapshotsPage is ListPredeploySnapshots bounded to one window, plus the total.
+func (db *DB) ListPredeploySnapshotsPage(ctx context.Context, app string, limit, offset int) ([]PredeploySnapshot, int, error) {
+	var total int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM deploy_db_snapshots WHERE app = ?`, app).Scan(&total); err != nil {
+		return nil, 0, fmt.Errorf("store: count predeploy snapshots %q: %w", app, err)
+	}
+	rows, err := db.queryPredeploySnapshotsTail(ctx, `app = ?`, ` LIMIT ? OFFSET ?`, app, limit, offset)
+	return rows, total, err
 }
 
 // ListPredeploySnapshotsForDeploy returns the snapshots taken before one deploy.

@@ -24,9 +24,10 @@ func (c *Controller) checkReplicaStartup(ctx context.Context, target string, des
 	if gate.Open(target) {
 		return false, livenessOutcome{}
 	}
+	defaults := c.health()
 	interval := cfg.Interval
 	if interval <= 0 {
-		interval = defaultStartupInterval
+		interval = defaults.StartupInterval
 	}
 	if !gate.Due(target, now, interval) {
 		return true, livenessOutcome{}
@@ -45,15 +46,19 @@ func (c *Controller) checkReplicaStartup(ctx context.Context, target string, des
 	probeErr := c.prober().Check(ctx, at, cfg.ProbeConfig())
 	budget := cfg.Failures
 	if budget <= 0 {
-		budget = defaultStartupFailures
+		budget = defaults.StartupFailures
 	}
 	switch gate.Observe(target, probeErr == nil, budget, now) {
 	case startupgate.Started:
 		return false, livenessOutcome{}
 	case startupgate.Failed:
+		if held, out := c.restartHeld(target, now); held {
+			return true, out
+		}
 		if err := c.restartReplica(ctx, state); err != nil {
 			return true, livenessOutcome{severity: livenessRestartFailed, err: fmt.Errorf("startup probe for %q failed %d times and the restart failed: %w", target, budget, err)}
 		}
+		c.restartBackoff.recordRestart(target, now)
 		c.liveness.reset(target, now)
 		return true, livenessOutcome{severity: livenessRestarted, err: fmt.Errorf("startup probe for %q failed %d times (%v), container restarted", target, budget, probeErr)} //nolint:errorlint // probeErr is the probe's own report
 	}
@@ -61,14 +66,14 @@ func (c *Controller) checkReplicaStartup(ctx context.Context, target string, des
 }
 
 // startupWindow is how long the startup probe may keep failing: interval times failures.
-func startupWindow(cfg store.ServiceProbe) time.Duration {
+func startupWindow(cfg store.ServiceProbe, d HealthDefaults) time.Duration {
 	interval := cfg.Interval
 	if interval <= 0 {
-		interval = defaultStartupInterval
+		interval = d.StartupInterval
 	}
 	failures := cfg.Failures
 	if failures <= 0 {
-		failures = defaultStartupFailures
+		failures = d.StartupFailures
 	}
 	return interval * time.Duration(failures)
 }

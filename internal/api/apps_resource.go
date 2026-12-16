@@ -104,6 +104,8 @@ type appResource struct {
 	// AppKind is response-only: web, api, worker, cron, database or static. KindSource says whether spec, probe or heuristic decided it.
 	AppKind    string `json:"app_kind,omitempty"`
 	KindSource string `json:"kind_source,omitempty"`
+	// Icon is a brand icon name for dashboard lists; on update omitted keeps it and "" clears it.
+	Icon string `json:"icon,omitempty"`
 	// NextCache overrides app.yaml next.cache: none, redis, or empty to use the spec value.
 	NextCache string `json:"next_cache,omitempty"`
 	// NextImageCache overrides app.yaml next.image_cache: persistent, none, or empty to use the spec value.
@@ -323,6 +325,7 @@ func toAppResourceRaw(svc store.DesiredService) appResource {
 		Replicas:            svc.Replicas,
 		Workload:            svc.Workload,
 		ReplicaNodes:        svc.ReplicaNodes,
+		Icon:                svc.Icon,
 		NextCache:           svc.NextCache,
 		NextImageCache:      svc.NextImageCache,
 		Labels:              svc.Labels,

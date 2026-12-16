@@ -1,5 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '../../../i18n/untypedNamespaceT'
 import { useApp } from '../../../queries/apps'
 import { useGitSource } from '../../../queries/gitSources'
 import { usePreviewEnvironments } from '../../../queries/previewEnvironments'
@@ -7,10 +8,20 @@ import { showPreviewExtras } from '../../../lib/appTabState'
 import { supportsPrFeatures } from '../../../lib/gitProviderSupport'
 import { PreviewEnvironmentsCard } from '../../../components/PreviewEnvironmentsCard'
 import { PreviewTtlCard } from '../../../components/PreviewTtlCard'
-import { PreviewPolicyCard } from '../../../components/PreviewPolicyCard'
 import { BranchDeploysCard } from '../../../components/BranchDeploysCard'
 import { DeployContextsCard } from '../../../components/DeployContextsCard'
-import { PreviewLifecycleCard } from '../../../components/PreviewLifecycleCard'
+
+// Policy and lifecycle forms sit below the fold, so they load on demand to keep the route chunk small.
+const PreviewPolicyCard = lazy(() =>
+  import('../../../components/PreviewPolicyCard').then((m) => ({
+    default: m.PreviewPolicyCard,
+  })),
+)
+const PreviewLifecycleCard = lazy(() =>
+  import('../../../components/PreviewLifecycleCard').then((m) => ({
+    default: m.PreviewLifecycleCard,
+  })),
+)
 
 export const Route = createFileRoute('/apps/$name/previews')({
   component: PreviewsSection,
@@ -19,7 +30,7 @@ export const Route = createFileRoute('/apps/$name/previews')({
 function PreviewsSection() {
   const { name } = Route.useParams()
   const { data: app } = useApp(name)
-  const { t } = useTranslation('previews')
+  const t = useUntypedNamespaceT('previews')
   const source = useGitSource(name)
   const prPreviews = supportsPrFeatures(source.data?.connection?.provider)
   const previews = usePreviewEnvironments(name)
@@ -41,8 +52,12 @@ function PreviewsSection() {
       {extras ? <PreviewTtlCard /> : null}
       <BranchDeploysCard appName={name} />
       {extras ? <DeployContextsCard appName={name} /> : null}
-      {extras && prPreviews ? <PreviewPolicyCard appName={name} /> : null}
-      {extras && prPreviews ? <PreviewLifecycleCard appName={name} /> : null}
+      {extras && prPreviews ? (
+        <Suspense fallback={null}>
+          <PreviewPolicyCard appName={name} />
+          <PreviewLifecycleCard appName={name} />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

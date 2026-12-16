@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CreateTokenDialog } from './CreateTokenDialog'
 import settingsEn from '../locales/en/settings.json'
+import connectSetupEn from '../locales/en/connectSetup.json'
 import networksEn from '../locales/en/tokenNetworks.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -13,9 +14,15 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['settings', 'tokenNetworks'],
+  ns: ['settings', 'tokenNetworks', 'connectSetup'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn, tokenNetworks: networksEn } },
+  resources: {
+    en: {
+      settings: settingsEn,
+      tokenNetworks: networksEn,
+      connectSetup: connectSetupEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -71,7 +78,9 @@ describe('CreateTokenDialog', () => {
 
     await user.type(screen.getByLabelText('Name'), 'ci-deploy')
     // Read only is preselected and nothing else is offered until opted in.
+    expect(screen.getByRole('radio', { name: /Read only/ })).toBeChecked()
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
+    await user.click(screen.getByRole('button', { name: 'Advanced' }))
     expect(
       screen.getByRole('switch', { name: 'Allow changes' }),
     ).not.toBeChecked()
@@ -119,6 +128,7 @@ describe('CreateTokenDialog', () => {
     renderDialog()
     await user.click(screen.getByRole('button', { name: 'Create token' }))
     await user.type(screen.getByLabelText('Name'), 'approver')
+    await user.click(screen.getByRole('button', { name: 'Advanced' }))
     await user.click(screen.getByRole('switch', { name: 'Allow changes' }))
     await user.click(screen.getAllByRole('checkbox')[0]!)
     await user.click(screen.getAllByRole('checkbox')[2]!)
@@ -148,6 +158,7 @@ describe('CreateTokenDialog', () => {
     renderDialog()
     await user.click(screen.getByRole('button', { name: 'Create token' }))
     await user.type(screen.getByLabelText('Name'), 'approver')
+    await user.click(screen.getByRole('button', { name: 'Advanced' }))
     await user.type(screen.getByLabelText('Agent name (optional)'), 'bot')
     await user.click(screen.getByRole('switch', { name: 'Allow changes' }))
     await user.click(screen.getAllByRole('checkbox')[0]!)
@@ -198,6 +209,42 @@ describe('CreateTokenDialog', () => {
     const body = JSON.parse(bodies[0] ?? '{}') as { abilities: string[] }
     expect(body.abilities).toEqual(['read'])
   })
+  it('submits the preselected Read only preset as is with 90 day expiry', async () => {
+    const bodies: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init?: RequestInit) => {
+        if (init?.method === 'POST') bodies.push(init.body as string)
+        return Promise.resolve({
+          ok: true,
+          status: 201,
+          json: () => Promise.resolve({ id: 't5', name: 'x', token: 'tok' }),
+        } as unknown as Response)
+      }),
+    )
+    const user = userEvent.setup()
+    renderDialog()
+    await user.click(screen.getByRole('button', { name: 'Create token' }))
+    await user.type(screen.getByLabelText('Name'), 'x')
+    expect(screen.getByRole('radio', { name: /Read only/ })).toBeChecked()
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Create token',
+      }),
+    )
+    await waitFor(() => {
+      expect(bodies.length).toBe(1)
+    })
+    const body = JSON.parse(bodies[0] ?? '{}') as {
+      abilities: string[]
+      expires_in_days?: number
+      no_expiry?: boolean
+    }
+    expect(body.abilities).toEqual(['read'])
+    expect(body.expires_in_days).toBe(90)
+    expect(body.no_expiry).toBeUndefined()
+  })
+
   it('sends the allowed networks as a clean list', async () => {
     const bodies: string[] = []
     vi.stubGlobal(
@@ -215,6 +262,7 @@ describe('CreateTokenDialog', () => {
     renderDialog()
     await user.click(screen.getByRole('button', { name: 'Create token' }))
     await user.type(screen.getByLabelText('Name'), 'ci')
+    await user.click(screen.getByRole('button', { name: 'Advanced' }))
     await user.type(
       screen.getByLabelText('Allowed networks'),
       '203.0.113.0/24, 2001:db8::/32 203.0.113.0/24',
@@ -238,6 +286,7 @@ describe('CreateTokenDialog', () => {
     renderDialog()
     await user.click(screen.getByRole('button', { name: 'Create token' }))
     await user.type(screen.getByLabelText('Name'), 'ci')
+    await user.click(screen.getByRole('button', { name: 'Advanced' }))
     await user.type(screen.getByLabelText('Allowed networks'), '10.0.0.1/40')
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', {

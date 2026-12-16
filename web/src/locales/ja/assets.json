@@ -31,7 +31,23 @@
     "submit": "接続",
     "submitting": "接続中",
     "created": "バケットを接続しました",
-    "failed": "バケットを接続できませんでした"
+    "failed": "バケットを接続できませんでした",
+    "customize": "カスタマイズ",
+    "presets": {
+      "label": "バケットのアクセス",
+      "private": {
+        "label": "非公開",
+        "caption": "署名付きリンクで直接配信"
+      },
+      "public": {
+        "label": "公開",
+        "caption": "URL を知っていれば誰でも読める"
+      },
+      "cdn": {
+        "label": "CDN 経由",
+        "caption": "CDN の URL から配信"
+      }
+    }
   },
   "empty": {
     "title": "アセットのバケットはまだありません",

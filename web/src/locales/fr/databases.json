@@ -1302,7 +1302,14 @@
         "cloud": "Il faut d'abord un nouveau nœud cloud. Ajoutez-le, puis créez la base de données dessus.",
         "host": "Il faut d'abord un nœud sur votre hôte. Ajoutez-le, puis créez la base de données dessus."
       }
-    }
+    },
+    "commonEngines": "Moteurs courants",
+    "moreEngines": {
+      "label": "Plus",
+      "caption": "Autres moteurs"
+    },
+    "optionsToggle": "Options : version, taille, sauvegardes, emplacement",
+    "otherEngine": "Autre moteur"
   },
   "provision": {
     "title": "Configuration de votre base de données",

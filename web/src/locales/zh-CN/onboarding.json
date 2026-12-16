@@ -110,5 +110,15 @@
   },
   "usage": {
     "later": "以后可以在设置中更改。"
+  },
+  "sample": {
+    "label": "第一个应用",
+    "title": "部署示例应用",
+    "recommended": "推荐",
+    "caption": "一个小型网页服务器,约一分钟即可运行。可随时删除。",
+    "deploy": "部署",
+    "deploying": "正在部署...",
+    "other": "Git 仓库、镜像或导入",
+    "error": "无法部署示例应用:{{message}}"
   }
 }

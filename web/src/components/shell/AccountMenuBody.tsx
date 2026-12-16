@@ -8,6 +8,7 @@ import {
   MessageCircleGlassIcon,
   MonitorGlassIcon,
   MoonGlassIcon,
+  RocketGlassIcon,
   SettingsGlassIcon,
   SlidersHorizontalGlassIcon,
   SquarePenGlassIcon,
@@ -23,6 +24,7 @@ import { cn } from '@/lib/utils'
 import { TeamRoleBadge } from '../teams/TeamRoleBadge'
 import type { TeamRole } from '../../queries/teams'
 import { useTheme, type Theme } from '../ThemeProvider'
+import { useQuickstartRestore } from '../../queries/meQuickstart'
 import { useAttentionSummary } from './useAttentionSummary'
 import type { ReactNode } from 'react'
 
@@ -129,6 +131,11 @@ export default function AccountMenuBody({
   onSignOut,
 }: AccountMenuBodyProps) {
   const { t } = useTranslation()
+  const { t: tg } = useTranslation('getStarted')
+  const quickstart = useQuickstartRestore({
+    done: tg('quickstart.shownAgain'),
+    failed: tg('quickstart.showAgainFailed'),
+  })
   return (
     <>
       <div className="flex items-center gap-3 border-b border-foreground/10 px-3 py-3">
@@ -186,6 +193,15 @@ export default function AccountMenuBody({
           <SquarePenGlassIcon size="1.4em" />
           {t('shell.accountMenu.changelog')}
         </DropdownMenuLinkItem>
+        {quickstart.canRestore ? (
+          <DropdownMenuItem
+            disabled={quickstart.pending}
+            onClick={quickstart.restore}
+          >
+            <RocketGlassIcon size="1.4em" />
+            {tg('quickstart.showAgain')}
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuLinkItem render={<Link to="/help" />}>
           <CircleQuestionMarkGlassIcon size="1.4em" />
           {t('shell.accountMenu.help')}

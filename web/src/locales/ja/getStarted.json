@@ -194,6 +194,16 @@
     "error": "サンプルアプリをデプロイできませんでした: {{message}}",
     "open": "サンプルアプリを開く"
   },
+  "sampleTemplate": {
+    "title": "サンプルアプリをデプロイ",
+    "description": "既定の設定で小さなPDFツールを起動します。後で削除できます。",
+    "cta": "サンプルアプリをデプロイ",
+    "creating": "デプロイ中...",
+    "open": "サンプルアプリを開く",
+    "pick": "別のテンプレートを選ぶ",
+    "error": "サンプルアプリをデプロイできませんでした: {{message}}",
+    "started": "サンプルアプリが起動しました。開いてアドレスを確認できます。"
+  },
   "first": {
     "title": "最初のアプリをデプロイ",
     "titleLive": "最初のアプリが稼働中です",
@@ -310,5 +320,30 @@
       "deploying": "デプロイ中",
       "created": "作成済み"
     }
+  },
+  "quickstart": {
+    "title": "最初のデプロイ",
+    "progress": "{{total}}件中{{done}}件",
+    "dismiss": "クイックスタートを閉じる",
+    "skip": "スキップ",
+    "unskip": "元に戻す",
+    "optional": "任意",
+    "skippedCount_other": "{{count}}件スキップ済み",
+    "steps": {
+      "connect_source": "ソースを接続",
+      "first_deploy": "最初のアプリをデプロイ",
+      "open_app": "アプリを開く",
+      "connect_hub": "ハブを接続"
+    },
+    "cta": {
+      "connect_source": "接続",
+      "first_deploy": "デプロイ",
+      "open_app": "開く",
+      "connect_hub": "接続"
+    },
+    "showAgain": "クイックスタートを再表示",
+    "shownAgain": "クイックスタートをダッシュボードに戻しました。",
+    "showAgainFailed": "クイックスタートを復元できませんでした。",
+    "showAgainHint": "最初のデプロイのチェックリストをダッシュボードに戻します。"
   }
 }

@@ -193,6 +193,7 @@ function DomainsPage() {
         source={source}
         onChange={setSource}
         pending={pending}
+        stale={cloudflareMetaOf(domains)?.stale === true}
       />
       <AccessSuggestionBanner />
       <AccessPanel

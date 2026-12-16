@@ -2,10 +2,65 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"strings"
+	"time"
 )
+
+// waitPollInterval is how often the --wait flags of rollback, previews create and environments promote re-check.
+var waitPollInterval = 3 * time.Second
+
+func latestAttemptID(ctx context.Context, client deployAttemptFetcher, name string) string {
+	attempts, err := client.ListDeployAttempts(ctx, name)
+	if err != nil || len(attempts) == 0 {
+		return ""
+	}
+	return attempts[0].ID
+}
+
+// waitNewRollout waits for a deploy attempt newer than priorID, then for it to converge.
+func waitNewRollout(ctx context.Context, client deployAttemptFetcher, name, priorID string) (rolloutOutcome, error) {
+	for {
+		attempts, err := client.ListDeployAttempts(ctx, name)
+		if err != nil {
+			return rolloutOutcome{}, fmt.Errorf("list deploy attempts for app %q: %w", name, err)
+		}
+		if len(attempts) > 0 && attempts[0].ID != priorID {
+			return waitForRollout(ctx, client, rolloutWaitConfig{Name: name, AttemptID: attempts[0].ID, PollInterval: waitPollInterval})
+		}
+		select {
+		case <-ctx.Done():
+			return rolloutOutcome{state: "pending"}, ctx.Err()
+		case <-time.After(waitPollInterval):
+		}
+	}
+}
+
+// waitForAppRollout blocks on the first deploy attempt after priorID and maps it to the apps wait exit codes.
+func waitForAppRollout(client deployAttemptFetcher, name, priorID string, timeout time.Duration, what string, stdout, stderr io.Writer, jsonOut bool) int {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	outcome, err := waitNewRollout(ctx, client, name, priorID)
+	if err != nil {
+		if ctx.Err() != nil {
+			_, _ = fmt.Fprintf(stderr, "timed out after %s waiting for the %s of %q to converge\n", timeout, what, name)
+			return exitDeployTimeout
+		}
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if outcome.state == "succeeded" {
+		_, _ = fmt.Fprintf(stderr, "%s of %q: %s\n", what, name, rolloutResultLabel(outcome.result))
+		return exitOK
+	}
+	reason := outcome.reason
+	if outcome.condition != nil {
+		reason = outcome.condition.Reason
+	}
+	_, _ = fmt.Fprintf(stderr, "%s of %q failed to converge (%s)\n", what, name, reason)
+	return exitDeployFailed
+}
 
 // runAppsRollback implements "apps rollback <name> --image <ref>", the
 // deploy request framed as a rollback and limited to known local tags.
@@ -36,14 +91,23 @@ func previousDeployImage(ctx context.Context, client *Client, name string) (stri
 	}
 	currentDigest := imageRefDigest(app.Image)
 	var newest *deployAttemptResource
+	sameImage := 0
 	for i := range attempts {
 		a := &attempts[i]
-		if a.Status != "succeeded" || a.Image == "" || sameDeployedImage(app.Image, currentDigest, a) {
+		if a.Status != "succeeded" || a.Image == "" {
+			continue
+		}
+		if sameDeployedImage(app.Image, currentDigest, a) {
+			sameImage++
 			continue
 		}
 		if newest == nil || a.StartedAt.After(newest.StartedAt) {
 			newest = a
 		}
+	}
+	// Two or more succeeded deploys of the running image means a rebuild of the same commit, not no history.
+	if newest == nil && sameImage > 1 {
+		return "", newValidationError("the previous deploy of app %q runs the same image as the current one, so there is nothing different to go back to; pass --image, see \"apps images %s\"", name, name)
 	}
 	if newest == nil {
 		return "", newValidationError("app %q has no earlier successful deploy to go back to; pass --image, see \"apps images %s\"", name, name)
@@ -127,6 +191,12 @@ func imageRepoOf(ref string) string {
 	return ref
 }
 
+// registerRollbackWaitFlags adds --wait and --timeout, which only rollback takes; appsRollbackUsage documents them.
+func registerRollbackWaitFlags(fs *flag.FlagSet, wait *bool, timeout *string) {
+	fs.BoolVar(wait, "wait", false, "block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out")
+	fs.StringVar(timeout, "timeout", "5m", "with --wait, give up and exit 6 after this long")
+}
+
 func appsRollbackUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps rollback <name> [--image IMAGE] [--to DEPLOY_ID] [flags]
@@ -141,8 +211,8 @@ rolls back to a past deploy pinned by digest.
 
 A tag under the app's own image repo that is not locally present is
 refused, since a container that cannot be created takes the app offline.
-Exit 0 only means the server accepted the request; check "%[1]s apps
-status <name>" to confirm the rollback landed.
+Exit 0 only means the server accepted the request, unless --wait is set;
+check "%[1]s apps status <name>" to confirm the rollback landed.
 
 If the app is tagged with a protected environment, this fails unless
 --confirm (or --yes) is set or you type "yes" at the interactive prompt.
@@ -150,12 +220,16 @@ If the app is tagged with a protected environment, this fails unless
 Flags:
   --image string          older, already-built image reference to roll back to (default: the previous successful deploy)
   --confirm                  confirm rolling back into a protected environment, skipping the interactive prompt
+  --wait                  block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out
+  --timeout duration      with --wait, give up and exit 6 after this long (default 5m)
   --yes, -y                  same as --confirm
   --release string           roll back to this release id of the app, from "releases list" (server needs APP_RELEASE_BINDINGS=on)
   --with-data                restore the pre-deploy database snapshot into new databases, swap the app's links and roll back the code (--deploy ID picks the deploy to undo)
   --to string                alias of --deploy with --with-data
   --confirm NAME             with --with-data: type the app name to confirm
   --dry-run                  with --with-data: show what would be lost and change nothing
+  --wait                     block until the rollback deploy is healthy: exit 0 healthy, %[5]d failed, %[6]d timed out
+  --timeout string           with --wait, give up after this long (Go duration, default 5m)
   --diff                     show what this rollback would change against the last successful deploy, then exit without rolling back
   --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)
   --token string          API token (default: %[2]s env var, then the credentials file)
@@ -165,5 +239,5 @@ Flags:
   --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
-`, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+`, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL, exitDeployFailed, exitDeployTimeout)
 }

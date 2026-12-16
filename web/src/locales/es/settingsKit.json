@@ -71,6 +71,7 @@
     "healthProbe": "Sonda de salud",
     "sleep": "Suspender sin actividad",
     "startAfter": "Iniciar después de",
+    "identity": "Identidad de carga de trabajo",
     "devices": "Dispositivos"
   },
   "chips": {

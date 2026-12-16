@@ -59,3 +59,30 @@ func (c *Client) ResetMeLayout(ctx context.Context) (MeLayout, error) {
 	err := c.do(ctx, http.MethodDelete, meLayoutPath, nil, &out)
 	return out, err
 }
+
+const meViewModePath = "/api/v1/me/preferences/view-mode"
+
+// MeViewMode is the account's saved view mode per surface; an empty value is unset.
+type MeViewMode struct {
+	Project string `json:"project,omitempty"`
+	Infra   string `json:"infra,omitempty"`
+}
+
+// GetMeViewMode calls GET /api/v1/me/preferences/view-mode.
+func (c *Client) GetMeViewMode(ctx context.Context) (MeViewMode, error) {
+	return getJSON[MeViewMode](ctx, c, meViewModePath)
+}
+
+// SetMeViewMode calls PUT /api/v1/me/preferences/view-mode for one surface.
+func (c *Client) SetMeViewMode(ctx context.Context, surface, mode string) (MeViewMode, error) {
+	var out MeViewMode
+	err := c.do(ctx, http.MethodPut, meViewModePath, map[string]string{"surface": surface, "mode": mode}, &out)
+	return out, err
+}
+
+// ResetMeViewMode calls DELETE /api/v1/me/preferences/view-mode.
+func (c *Client) ResetMeViewMode(ctx context.Context) (MeViewMode, error) {
+	var out MeViewMode
+	err := c.do(ctx, http.MethodDelete, meViewModePath, nil, &out)
+	return out, err
+}

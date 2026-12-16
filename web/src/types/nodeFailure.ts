@@ -32,3 +32,18 @@ export interface NodeFailureSummary {
   moved: number
   unreachable_at?: string
 }
+
+export interface NodeFailureTimelineEvent {
+  at: string
+  phase?: 'unreachable' | 'recovering' | 'resolved' | 'lost'
+  action?: 'move' | 'fail' | 'fence' | 'wait' | 'restore'
+  kind?: 'app' | 'database'
+  name?: string
+  target?: string
+  reason?: string
+}
+
+export interface NodeFailureTimeline {
+  node_id: string
+  events: NodeFailureTimelineEvent[]
+}

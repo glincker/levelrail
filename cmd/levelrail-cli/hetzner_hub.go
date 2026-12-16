@@ -48,11 +48,13 @@ Create the token in a Hetzner Cloud project: %[2]s
 }
 
 func hetznerCommands() map[string]apiCmd {
+	var allowNarrower bool
 	var tokenFile, kind string
 	var limit, offset int
 	return map[string]apiCmd{
 		"connect": {label: "hetzner connect", usage: hetznerUsage,
 			setup: func(fs *flag.FlagSet) {
+				fs.BoolVar(&allowNarrower, "allow-narrower", false, "let a token with fewer rights replace the stored one")
 				fs.StringVar(&tokenFile, "token-file", "", "file holding the API token, or - for stdin")
 			},
 			run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
@@ -67,7 +69,7 @@ func hetznerCommands() map[string]apiCmd {
 				if err != nil {
 					return nil, nil, err
 				}
-				out, err := c.ConnectHetznerHub(ctx, token)
+				out, err := c.ConnectHetznerHub(ctx, token, allowNarrower)
 				return out, func(w io.Writer) { printHetznerStatus(w, out) }, err
 			}},
 		"status": {label: "hetzner status", usage: hetznerUsage,

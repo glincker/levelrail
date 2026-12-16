@@ -15,6 +15,7 @@ Metrics, logs and the audit log stay on the control plane and its nodes by defau
 | Metrics | `metrics_remote_write` | Pushed as Prometheus remote write on an interval |
 | Logs | `logs_loki` | Loki push API, batched |
 | Logs | `logs_otlp` | OTLP/HTTP JSON logs, batched |
+| Traces | `traces_otlp` | OTLP/HTTP JSON spans, batched |
 | Logs | `logs_http` | JSON lines (NDJSON) over HTTP POST, batched |
 | Logs | `logs_syslog` | RFC 5424 over TCP or TLS |
 | Logs | `logs_newrelic`, `logs_datadog`, `logs_axiom`, `logs_betterstack` | The vendor's own ingest API, you supply only a key |

@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { LayoutGridGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -10,11 +10,19 @@ import { toast } from '@/components/ui/toast'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { cn } from '@/lib/utils'
 import { Breadcrumbs } from '../Breadcrumbs'
+import { ViewModeSwitch } from '../viewMode/ViewModeSwitch'
+import { ProjectViewActions } from '../viewMode/ProjectViewActions'
 import { InfraCanvas, PALETTE_MIME } from '../topology/InfraCanvas'
 import { useIsMobile } from '@/hooks/use-mobile'
 import type { CanvasPositions, Point } from '../../lib/infraCanvasLayout'
+import type {
+  ProjectTopologyGraph,
+  ProjectTopologyNode,
+} from '../../types/projectTopology'
 import { CanvasChangeBar } from './CanvasChangeBar'
 import { CanvasMobileList } from './CanvasMobileList'
+import { CanvasNodeRemove } from './CanvasNodeRemove'
+import { StepUpDialog } from '../env/StepUpDialog'
 import { CanvasPalette } from './CanvasPalette'
 import { isPaletteItem, type PaletteItem } from './paletteItems'
 import { useCanvasReview } from '../../hooks/useCanvasReview'
@@ -22,16 +30,30 @@ import { useExperimentalFeatures } from '../../hooks/useExperimental'
 import { BETA_FEATURES_PATH, lockedSearch } from '../../lib/experimental'
 import {
   addConnection,
+  addServiceRef,
+  validateNewName,
   appNodeId,
   databaseNodeId,
   effectiveGraph,
   hasPlanOps,
+  queueRemoval,
   removeConnection,
   removeOp,
   suggestName,
   type DraftEngine,
   type DraftOp,
 } from '../../lib/canvasDraft'
+import {
+  clearDraft,
+  loadDraft,
+  pruneDraft,
+  saveDraft,
+  type ServerCanvasDraft,
+  type StoredDraft,
+} from '../../lib/canvasDraftStorage'
+import { ApiError } from '../../lib/apiError'
+import { canvasSelection, type ViewContext } from '../../lib/viewContext'
+import { useCanvasDraft, useSaveCanvasDraft } from '../../queries/canvasDraft'
 import { useLiveProjectTopology } from '../../queries/projectTopology'
 import { useProject } from '../../queries/projects'
 import { CanvasDraftPanel } from './CanvasDraftPanel'
@@ -40,6 +62,24 @@ import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
 
 let opCounter = 0
 const nextId = () => `op-${++opCounter}`
+// App-to-app wires carry the target's internal URL in an env var like WIKI_URL.
+const serviceRefEnvVar = (target: string) =>
+  `${target.toUpperCase().replace(/[^A-Z0-9]/g, '_')}_URL`
+
+// Restored ids must not collide with ids handed out later in this session.
+function restoreDraft(
+  projectId: string,
+  live: ProjectTopologyGraph,
+): StoredDraft | null {
+  const stored = loadDraft(projectId)
+  if (!stored) return null
+  const draft = pruneDraft(stored, live)
+  for (const op of draft.ops) {
+    const n = Number(op.id.replace('op-', ''))
+    if (Number.isInteger(n) && n > opCounter) opCounter = n
+  }
+  return draft.ops.length > 0 ? draft : null
+}
 
 interface Adding {
   seq: number
@@ -48,25 +88,116 @@ interface Adding {
   at?: Point
 }
 
+const SAVE_DEBOUNCE_MS = Number(
+  import.meta.env.VITE_CANVAS_DRAFT_SAVE_MS ?? 800,
+)
+
+function bumpCounter(ops: readonly DraftOp[]) {
+  for (const op of ops) {
+    const n = Number(op.id.replace('op-', ''))
+    if (Number.isInteger(n) && n > opCounter) opCounter = n
+  }
+}
+
 const dbEngine = (item: PaletteItem): DraftEngine =>
   item === 'app' ? 'postgres' : item
 
-export function CanvasPage({ projectId }: { projectId: string }) {
-  const { t } = useTranslation('canvas')
+export function CanvasPage({
+  projectId,
+  context = {},
+}: {
+  projectId: string
+  context?: ViewContext
+}) {
+  const t = useUntypedNamespaceT('canvas')
   const { data: project } = useProject(projectId)
   const { data: live } = useLiveProjectTopology(projectId)
   const iacOn = useExperimentalFeatures().includes('iac')
-  const [ops, setOps] = useState<DraftOp[]>([])
+  const [restored] = useState(() => restoreDraft(projectId, live))
+  const [showRestored, setShowRestored] = useState(restored !== null)
+  const [ops, setOps] = useState<DraftOp[]>(restored?.ops ?? [])
   const [adding, setAdding] = useState<Adding>({
     seq: 0,
     open: false,
     item: 'app',
   })
-  const [placements, setPlacements] = useState<CanvasPositions>({})
+  const [placements, setPlacements] = useState<CanvasPositions>(
+    restored?.placements ?? {},
+  )
   const isMobile = useIsMobile()
+  const serverDraft = useCanvasDraft(projectId)
+  const saveMut = useSaveCanvasDraft()
+  const baseHash = useRef('')
+  const synced = useRef<string | null>(null)
+  const [conflict, setConflict] = useState(false)
+  const selection = canvasSelection(context)
 
   const graph = useMemo(() => effectiveGraph(live, ops), [live, ops])
   const review = useCanvasReview(projectId, project.name, ops)
+
+  const draftKey = (o: readonly DraftOp[], p: CanvasPositions) =>
+    JSON.stringify({ ops: o, placements: p })
+
+  // Takes the server copy as the base; the server wins over the offline cache.
+  function adopt(server: ServerCanvasDraft) {
+    baseHash.current = server.hash
+    const next = pruneDraft(server, live)
+    bumpCounter(next.ops)
+    setOps(next.ops)
+    setPlacements(next.placements)
+    synced.current = draftKey(next.ops, next.placements)
+  }
+
+  const serverReady = serverDraft.isSuccess
+  useEffect(() => {
+    if (!serverReady || synced.current !== null) return
+    const server = serverDraft.data
+    if (server.hash === '') {
+      synced.current = ops.length > 0 ? '' : draftKey(ops, placements)
+      return
+    }
+    // Adopting the server copy is the sync this effect exists for.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    adopt(server)
+    setShowRestored(server.ops.length > 0)
+  }, [serverReady]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    // Local copy first, it is the offline write-behind cache.
+    saveDraft(projectId, { ops, placements })
+    if (synced.current === null) return
+    if (draftKey(ops, placements) === synced.current) return
+    const timer = window.setTimeout(() => {
+      saveMut.mutate(
+        {
+          projectId,
+          draft: { ops, placements },
+          baseHash: baseHash.current || undefined,
+        },
+        {
+          onSuccess: (saved) => {
+            baseHash.current = saved.hash
+            synced.current = draftKey(ops, placements)
+          },
+          onError: (err) => {
+            if (!(err instanceof ApiError) || err.status !== 409) return
+            setConflict(true)
+            void serverDraft.refetch().then((r) => {
+              if (r.data) adopt(r.data)
+            })
+          },
+        },
+      )
+    }, SAVE_DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [projectId, ops, placements]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function discard() {
+    setOps([])
+    setPlacements({})
+    setShowRestored(false)
+    clearDraft(projectId)
+  }
 
   function startAdd(item: PaletteItem, at?: Point) {
     setAdding((cur) => ({ seq: cur.seq + 1, open: true, item, at }))
@@ -81,10 +212,54 @@ export function CanvasPage({ projectId }: { projectId: string }) {
     setOps((cur) => addConnection(cur, live, app, database, envVar, nextId()))
   const disconnect = (app: string, database: string) =>
     setOps((cur) => removeConnection(cur, app, database, nextId()))
+  const queueNodeRemoval = (node: ProjectTopologyNode) =>
+    setOps((cur) => queueRemoval(cur, live, node, nextId))
+  // Undo drops the remove op, and removeOp takes the disconnects it queued along.
+  const undoNodeRemoval = (node: ProjectTopologyNode) =>
+    setOps((cur) => {
+      const op = cur.find(
+        (o) =>
+          (o.type === 'remove-app' || o.type === 'remove-database') &&
+          o.name === node.label &&
+          (o.type === 'remove-app') === (node.kind === 'app'),
+      )
+      return op ? removeOp(cur, op.id) : cur
+    })
+  const nodeActions = (node: ProjectTopologyNode) => (
+    <CanvasNodeRemove
+      node={node}
+      onRemove={queueNodeRemoval}
+      onUndo={undoNodeRemoval}
+      className="max-sm:h-11"
+    />
+  )
   function connectNodes(appId: string, targetId: string) {
     const app = graph.nodes.find((n) => n.id === appId)
     const db = graph.nodes.find((n) => n.id === targetId)
-    if (app?.kind === 'app' && db?.kind === 'database') {
+    if (
+      app?.kind === 'app' &&
+      db?.kind === 'app' &&
+      !app.removed &&
+      !db.removed
+    ) {
+      setOps((cur) =>
+        addServiceRef(
+          cur,
+          live,
+          app.label,
+          db.label,
+          serviceRefEnvVar(db.label),
+          nextId(),
+        ),
+      )
+      return
+    }
+    if (
+      app?.kind === 'app' &&
+      db?.kind === 'database' &&
+      !app.removed &&
+      !db.removed
+    ) {
       connect(app.label, db.label, '')
     }
   }
@@ -97,7 +272,7 @@ export function CanvasPage({ projectId }: { projectId: string }) {
         ? { title: t('toast.applied'), type: 'success' }
         : { title: t('toast.failed'), type: 'error' },
     )
-    if (result.ok) setOps([])
+    if (result.ok) discard()
   }
 
   return (
@@ -107,6 +282,15 @@ export function CanvasPage({ projectId }: { projectId: string }) {
       description={t('description')}
       icon={<LayoutGridGlassIcon size="1.4em" />}
       status={<Badge variant="info">{t('beta')}</Badge>}
+      actions={
+        <>
+          <ViewModeSwitch surface="project" />
+          <ProjectViewActions
+            projectId={projectId}
+            projectName={project.name}
+          />
+        </>
+      }
       width="full"
       aside={
         <CanvasDraftPanel
@@ -133,7 +317,34 @@ export function CanvasPage({ projectId }: { projectId: string }) {
         </Alert>
       )}
 
-      <CanvasPalette draggable={!isMobile} onAdd={startAdd} />
+      <div className="mb-3 space-y-2">
+        <CanvasPalette
+          draggable={!isMobile}
+          onAdd={startAdd}
+          template={{
+            suggest: (base) => suggestName(base, graph, 'app'),
+            validate: (name) => validateNewName(name, graph, 'app'),
+            onAdd: (templateId, name) =>
+              setOps((cur) => [
+                ...cur,
+                { id: nextId(), type: 'add-template', templateId, name },
+              ]),
+          }}
+        />
+        <CanvasChangeBar
+          ops={ops}
+          canReview={iacOn}
+          onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
+          onDiscard={discard}
+          restored={showRestored}
+          onReview={review.review}
+        />
+        {conflict ? (
+          <p role="status" className="px-1 text-xs text-muted-foreground">
+            {t('draft.conflict')}
+          </p>
+        ) : null}
+      </div>
 
       {graph.nodes.length === 0 ? (
         <div
@@ -154,7 +365,11 @@ export function CanvasPage({ projectId }: { projectId: string }) {
           />
         </div>
       ) : isMobile ? (
-        <CanvasMobileList graph={graph} onDisconnect={disconnect} />
+        <CanvasMobileList
+          graph={graph}
+          onDisconnect={disconnect}
+          nodeActions={nodeActions}
+        />
       ) : (
         <InfraCanvas
           projectId={projectId}
@@ -164,16 +379,11 @@ export function CanvasPage({ projectId }: { projectId: string }) {
             if (isPaletteItem(item)) startAdd(item, at)
           }}
           onConnectNodes={connectNodes}
+          nodeActions={nodeActions}
+          initialSelectedId={selection?.nodeId}
+          viewContext={context}
         />
       )}
-
-      <CanvasChangeBar
-        ops={ops}
-        canReview={iacOn}
-        onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
-        onDiscard={() => setOps([])}
-        onReview={review.review}
-      />
 
       <AddAppDialog
         key={`app-${adding.item === 'app' ? adding.seq : 0}`}
@@ -211,6 +421,8 @@ export function CanvasPage({ projectId }: { projectId: string }) {
         planning={review.planning}
         planError={review.planError}
         applyError={review.applyError}
+        guardError={review.guardError}
+        removals={review.removals}
         applying={review.applying}
         outcome={review.outcome}
         resolved={review.resolved}
@@ -218,6 +430,11 @@ export function CanvasPage({ projectId }: { projectId: string }) {
         onClose={review.close}
         onRetry={review.review}
         onApply={() => void onApply()}
+      />
+      <StepUpDialog
+        scope={review.stepUp.scope}
+        onVerified={() => void review.stepUp.onVerified()}
+        onCancel={review.stepUp.cancel}
       />
     </PageTemplate>
   )

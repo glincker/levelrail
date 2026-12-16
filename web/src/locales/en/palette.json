@@ -122,6 +122,8 @@
       "action-create-app": "Start here: create your first app from a repo or an image.",
       "action-import": "Bring existing apps over from another platform.",
       "action-templates": "Pick a ready-made service and deploy it in a few clicks.",
+      "page-action-view-canvas": "Shows this page as a canvas. Your choice is remembered.",
+      "page-action-view-dashboard": "Shows this page as a dashboard. Your choice is remembered.",
       "nav-deployments": "See what shipped recently and what is running now.",
       "action-apps": "Check status, logs and quick actions for your apps.",
       "nav-backups": "Make sure your data can be restored."
@@ -164,6 +166,7 @@
       "nav-storage": "Disk use on your nodes: images, containers, volumes and build cache, with cleanup.",
       "nav-resources": "Every resource across your instance in one list.",
       "nav-fleet": "Audit apps for risky settings and see the start order.",
+      "nav-sandboxes": "Short-lived copies of an app or environment on a git ref.",
       "nav-oncall": "Who is on call now, rotations and overrides.",
       "nav-resource-advisor": "Right-sizing suggestions for CPU and memory.",
       "nav-network": "Topology of nodes, apps and the links between them.",
@@ -195,6 +198,7 @@
       "settings-heartbeat": "Ping a monitor on a schedule so silence raises an alarm.",
       "settings-deploy-policies": "Require CI checks and approvals before a deploy.",
       "settings-deploy-freezes": "Block deploys during a release window or every weekend.",
+      "settings-ssh-keys": "List, add and remove account SSH public keys.",
       "settings-cloudflare-tunnel": "Reach apps through a tunnel with no open ports.",
       "action-status": "Health of the platform and your apps.",
       "action-create-app": "Create a new app from a repo, an image or a template.",
@@ -210,6 +214,9 @@
       "settings-agents": "AI agent identities, tokens and connection.",
       "nav-service-map": "Calls between your apps, seen in stored traces.",
       "nav-hubs": "Cloud provider hubs and whether each one is connected.",
+      "nav-hubs-hetzner": "Cloud servers, firewalls, volumes and IPs of the connected Hetzner project.",
+      "nav-hubs-aws": "EC2 instances, security groups, VPCs and Route 53 zones of the connected AWS account, read only.",
+      "nav-hubs-digitalocean": "Droplets, domains, volumes, firewalls and more of the connected DigitalOcean account.",
       "nav-hubs-cloudflare": "See which Cloudflare features the connected token can use.",
       "nav-hubs-cloudflare-overview": "Opens this tab of the Cloudflare hub.",
       "nav-hubs-cloudflare-token": "Opens this tab of the Cloudflare hub.",
@@ -341,6 +348,7 @@
     "search": "Focus the search field on this page",
     "close": "Close a dialog, or leave the search field",
     "show": "Show this sheet",
+    "viewMode": "Switch between dashboard and canvas view",
     "moveRows": "Move through list rows",
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
@@ -350,6 +358,10 @@
       "lists": "Lists",
       "deployments": "Deployments page"
     }
+  },
+  "viewMode": {
+    "canvas": "See in canvas mode",
+    "dashboard": "See in dashboard mode"
   },
   "pageActions": {
     "restart": "Restart {{name}}",

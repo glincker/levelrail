@@ -84,7 +84,7 @@ while IFS=$'\t' read -r id name file; do
     status=fail
     note="$(grep -iE 'unhealthy|exited|error|timed out' "$log" | tail -n 1 | cut -c1-140)"
   else
-    bad="$(docker compose -p "$proj" -f "$file" ps -a --format '{{.Service}} {{.State}}' | awk '$2 == "exited" || $2 == "dead" {print $1}' | tr '\n' ' ')"
+    bad="$(docker compose -p "$proj" -f "$file" ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}' | awk '($2 == "exited" && $3 != 0) || $2 == "dead" {print $1}' | tr '\n' ' ')"
     if [ -n "$bad" ]; then
       status=fail
       note="exited: $bad"

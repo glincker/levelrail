@@ -10,6 +10,7 @@ Subcommands: defaults, digest, history, inbox, maintenance, silence, silences
 Usage:
   levelrail-cli alerts silences list|create|delete [flags]     mute matching alerts for a while
   levelrail-cli alerts silence <app> <rule-id> [--for 1h]      silence one rule (quick action)
+  levelrail-cli alerts test <app> <rule-id>                    send one test message through the rule's channel now
   levelrail-cli alerts maintenance list|create|update|delete   recurring silences (cron + duration + timezone)
   levelrail-cli alerts history [flags]                         firings and what happened to each notification
   levelrail-cli alerts explain <deploy-id>                     why a deploy failed, from its timeline (rule-based)

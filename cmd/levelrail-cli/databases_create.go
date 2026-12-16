@@ -202,7 +202,7 @@ func runDatabasesCreate(prog string, args []string, stdout, stderr io.Writer, lo
 
 func databasesCreateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s databases create --name NAME --engine ENGINE --version VERSION [flags]
+  %[1]s databases create --name NAME --engine ENGINE [--version VERSION] [flags]
   %[1]s databases create --interactive
 
 Creates a managed database's desired state. Creating a postgres database
@@ -214,7 +214,7 @@ directly.
 Flags:
   --name string           database name (required)
   --engine string        database engine: %[5]s (required)
-  --version string      engine version, e.g. "16" (required). postgres also takes
+  --version string      engine version, e.g. "16" (optional: omitted picks the newest stable). postgres also takes
                                     "<major>-pgvector", "<major>-timescaledb" or "<major>-postgis", e.g. "17-pgvector";
                                     meilisearch and qdrant take "v"-prefixed tags, e.g. "v1.55"; typesense e.g. "30.2";
                                     documentdb e.g. "pg17-1.2.0"

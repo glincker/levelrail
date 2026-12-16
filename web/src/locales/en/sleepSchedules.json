@@ -2,21 +2,28 @@
   "title": "Sleep schedules",
   "rules": "A schedule runs with the current permissions of the person or token that created it. It never wakes anything that was stopped by hand. Apps need sleep when idle turned on.",
   "loading": "Loading schedules...",
-  "empty": "No schedules yet.",
+  "empty": "No schedules yet. Pick a preset below.",
   "preset": {
     "nights": "Nights",
-    "weekends": "Weekends"
+    "weekends": "Weekends off",
+    "business": "Business hours only",
+    "lunch": "Lunch break",
+    "custom": "Custom"
   },
   "form": {
     "label": "New sleep schedule",
-    "preset": "Preset",
+    "preset": "Presets",
     "name": "Name",
     "sleepCron": "Sleep (cron)",
     "wakeCron": "Wake (cron)",
     "timezone": "Timezone",
     "apps": "Apps",
     "databases": "Databases",
-    "create": "Create schedule"
+    "create": "Create schedule",
+    "editLabel": "Edit sleep schedule",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "ownerNote": "Saving makes you the owner of this schedule."
   },
   "row": {
     "sleep": "Sleep {{cron}}",
@@ -27,6 +34,59 @@
     "delete": "Delete",
     "confirm": "Confirm delete",
     "deleteLabel": "Delete schedule {{name}}",
-    "confirmLabel": "Confirm delete of schedule {{name}}"
+    "confirmLabel": "Confirm delete of schedule {{name}}",
+    "template": "Use as template",
+    "templateLabel": "Use schedule {{name}} as a template",
+    "paused": "Paused",
+    "edit": "Edit",
+    "editLabel": "Edit schedule {{name}}",
+    "pause": "Pause",
+    "pauseLabel": "Pause schedule {{name}}",
+    "resume": "Resume",
+    "resumeLabel": "Resume schedule {{name}}",
+    "sleepNow": "Sleep now",
+    "sleepNowLabel": "Sleep {{name}} now",
+    "wakeNow": "Wake now",
+    "wakeNowLabel": "Wake {{name}} now",
+    "ranResult": "Ran just now: {{result}}"
+  },
+  "saves": {
+    "hours": "Saves about {{hours}} hours a week",
+    "custom": "Set your own times"
+  },
+  "preview": {
+    "grid": "Weekly preview, shaded hours are asleep"
+  },
+  "tz": {
+    "search": "Search timezones",
+    "none": "No timezone found"
+  },
+  "targets": {
+    "legend": "Targets",
+    "search": "Search apps and databases",
+    "empty": "Nothing matches.",
+    "all": "All idle apps",
+    "by_project": "By project",
+    "by_tag": "By tag",
+    "choose": "Choose...",
+    "off": "{{count}} apps have sleep when idle off.",
+    "enable": "Turn on sleep for these"
+  },
+  "runs": {
+    "button": "Preview next {{count}} runs",
+    "label": "Next runs",
+    "sleep": "Sleep",
+    "wake": "Wake",
+    "none": "No upcoming runs."
+  },
+  "adv": {
+    "show": "Advanced",
+    "hide": "Hide advanced",
+    "help": "minute hour day month weekday",
+    "invalid": "Not a valid 5 field cron",
+    "skip": "Not used",
+    "daily": "Every day at {{time}}",
+    "days": "Every {{days}} at {{time}}",
+    "custom": "Custom schedule"
   }
 }

@@ -1,0 +1,65 @@
+{
+  "title": "Sandboxes",
+  "description": "Copias efímeras de una app o entorno en una ref de git. Caducan solas y eliminan lo que crearon.",
+  "noUrls": "Ninguna",
+  "expired": "Caducado",
+  "left": {
+    "days": "quedan {{days}} d {{hours}} h",
+    "hours": "quedan {{hours}} h {{minutes}} min",
+    "minutes": "quedan {{minutes}} min"
+  },
+  "col": {
+    "name": "Nombre",
+    "source": "Origen",
+    "ref": "Ref",
+    "status": "Estado",
+    "expires": "Caduca",
+    "urls": "URLs"
+  },
+  "status": {
+    "building": "Compilando",
+    "ready": "Lista",
+    "failed": "Fallida",
+    "expired": "Caducada"
+  },
+  "empty": {
+    "title": "Sin sandboxes",
+    "description": "Crea una para probar una rama o un commit sin abrir un pull request."
+  },
+  "extend": {
+    "action": "Ampliar",
+    "title": "Ampliar \"{{name}}\"",
+    "description": "Las horas se suman a la caducidad actual, hasta el máximo del servidor.",
+    "hours": "Horas a añadir",
+    "confirm": "Ampliar",
+    "pending": "Ampliando..."
+  },
+  "delete": {
+    "action": "Eliminar",
+    "title": "¿Eliminar \"{{name}}\"?",
+    "consequence": "Sus apps, entorno y URLs se eliminan ahora.",
+    "confirm": "Eliminar sandbox",
+    "pending": "Eliminando..."
+  },
+  "create": {
+    "trigger": "Nueva sandbox",
+    "title": "Nueva sandbox",
+    "description": "Clona una app o entorno en una ref de git. Caduca sola.",
+    "formLabel": "Nueva sandbox",
+    "source": "Origen",
+    "sourcePlaceholder": "Elige un origen",
+    "sourceApp": "App {{name}}",
+    "sourceEnvironment": "Entorno {{name}}",
+    "ref": "Ref de Git",
+    "name": "Nombre (opcional)",
+    "namePlaceholder": "Generado",
+    "ttlHours": "Duración en horas",
+    "ttlPlaceholder": "Valor del servidor",
+    "hint": "La ref es una rama, etiqueta o commit. Los valores secretos nunca se copian.",
+    "errSource": "Elige un origen.",
+    "errRef": "Introduce una ref de git.",
+    "errTtl": "La duración debe ser un número positivo de horas.",
+    "creating": "Creando...",
+    "submit": "Crear sandbox"
+  }
+}

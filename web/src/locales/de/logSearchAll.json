@@ -21,5 +21,11 @@
     "6h": "Letzte 6 Stunden",
     "24h": "Letzte 24 Stunden",
     "7d": "Letzte 7 Tage"
+  },
+  "sourceLabel": "Quelle",
+  "source": {
+    "app": "Apps",
+    "node": "Knoten (Root)",
+    "hub": "Hub-Aktivität (Root)"
   }
 }

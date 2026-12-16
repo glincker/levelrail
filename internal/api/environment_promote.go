@@ -244,7 +244,7 @@ func (rt *Router) bulkPromoteGate(r *http.Request, req environmentPromoteRequest
 	if frozen {
 		return "deploy freeze: " + reason, nil
 	}
-	if status, msg := rt.enforceImageSignature(r.Context(), promoteImageRef(src)); status != 0 {
+	if status, msg := rt.enforceImageSignatureFor(r.Context(), dst.Name, promoteImageRef(src)); status != 0 {
 		return msg, nil
 	}
 	return "", nil
@@ -275,6 +275,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 		batchID = id
 	}
 	out := environmentPromoteResult{ProjectID: plan.project.ID, BatchID: batchID, Apps: []environmentPromoteApp{}}
+	var recorded []store.PromotionApp
 	for _, row := range bulkPromoteRows(plan) {
 		if row.Status != bulkPromoteChanged {
 			out.Apps = append(out.Apps, row)
@@ -303,16 +304,18 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			}
 			row.Status = bulkPromotePending
 			out.Pending++
-		} else if err := rt.applyBulkPromote(r, req, src, dst); err != nil {
+		} else if updated, err := rt.applyBulkPromote(r, req, src, dst); err != nil {
 			rt.logger.Warn("api: bulk promote: apply failed", slog.String("source", src.Name), slog.String("target", dst.Name), slog.String("error", err.Error()))
 			row.Status, row.Reason = bulkPromoteFailed, "promotion failed; see the app's deploys"
 		} else {
 			row.Status = bulkPromotePromoted
 			out.Promoted++
+			recorded = append(recorded, promotionApp(src, dst, updated, bulkPromotePromoted))
 		}
 		out.Apps = append(out.Apps, row)
 	}
 	if out.Promoted > 0 {
+		rt.recordPromotion(r.Context(), r, plan.project.ID, plan.from.ID, plan.to.ID, "", recorded)
 		rt.nudgeReconciler()
 	}
 	writeJSON(w, http.StatusAccepted, out)
@@ -329,11 +332,11 @@ func pairByNames(pairs [][2]store.DesiredService, source string) (store.DesiredS
 
 // applyBulkPromote is the unprotected single-app promote path: same digest
 // check, same desired-image write, same deploy attempt and audit rows.
-func (rt *Router) applyBulkPromote(r *http.Request, req environmentPromoteRequest, src, dst store.DesiredService) error {
+func (rt *Router) applyBulkPromote(r *http.Request, req environmentPromoteRequest, src, dst store.DesiredService) (store.DesiredService, error) {
 	ctx := r.Context()
 	image := promoteImageRef(src)
 	if err := rt.verifyPromotionDigest(ctx, image); err != nil {
-		return err
+		return store.DesiredService{}, err
 	}
 	target := dst
 	if req.IncludeEnv {
@@ -341,11 +344,11 @@ func (rt *Router) applyBulkPromote(r *http.Request, req environmentPromoteReques
 	}
 	updated, err := rt.setDesiredImage(ctx, target, image)
 	if err != nil {
-		return err
+		return store.DesiredService{}, err
 	}
 	rt.recordInstantDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote)
 	rt.recordPromoteAudit(ctx, r, src.Name, dst.Name)
-	return nil
+	return updated, nil
 }
 
 type approvalBatchResult struct {

@@ -33,7 +33,6 @@
     "latest": "Último despliegue",
     "earlier": "Despliegues anteriores",
     "failedLog": "Ver registro de la etapa fallida",
-    "failedLogLabel": "Ver el registro de la etapa fallida de {{title}}",
     "watchLog": "Ver en vivo",
     "viewLogs": "Registros",
     "settingsLink": "Ajustes de despliegue",
@@ -43,7 +42,60 @@
     "rerunOfLabel": "Abrir los registros de {{id}}, el despliegue que este repitió",
     "current": "Actual",
     "rollbackBadge": "Reversión",
-    "outcomeFailed": "Sin servicio"
+    "outcomeFailed": "Sin servicio",
+    "rollBack": "Revertir",
+    "selectToCompare": "Seleccionar para comparar",
+    "compareWith": "Comparar {{title}} con la versión en vivo",
+    "compareWithCurrent": "Comparar con la actual",
+    "expand": "Mostrar detalles de {{title}}",
+    "collapse": "Ocultar detalles de {{title}}",
+    "rollbackLastGood": "Revertir a la última buena ({{target}})",
+    "failureTabs": "Detalles del fallo",
+    "noFix": "No se registró ninguna solución para este fallo.",
+    "recommend": {
+      "recommended": "Recomendado:",
+      "reason": {
+        "rollback": "La versión falló o no pasó el health check, y existe una última versión buena.",
+        "buildLog": "La compilación falló, el registro de compilación muestra el motivo.",
+        "retry": "Parece un error temporal del registro o de la red.",
+        "logs": "Ninguna solución específica coincidió, empieza por los registros."
+      }
+    },
+    "tabs": {
+      "fix": "Solución",
+      "excerpt": "Extracto",
+      "why": "Por qué"
+    },
+    "trigger": {
+      "rollback": "Reversión",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Imagen",
+      "promote": "Promoción",
+      "schedule": "Programado",
+      "other": "Otro"
+    },
+    "strip": {
+      "label": "Resumen de despliegues",
+      "successRate": "Tasa de éxito",
+      "lastGood": "Última buena",
+      "live": "en vivo",
+      "none": "n/d",
+      "filterLabel": "Filtrar despliegues",
+      "moreFilters": "Más filtros",
+      "suggest": "Comparar {{from}} con {{to}}",
+      "compare": "Comparar versiones",
+      "compareTip": "Encontrar la versión defectuosa",
+      "pickOne": "Selecciona un despliegue más",
+      "kind": {
+        "all": "Todos",
+        "failed": "Fallidos",
+        "succeeded": "Correctos",
+        "rollbacks": "Reversiones"
+      },
+      "analyze": "Analizar versiones",
+      "analyzeAgain": "Analizar de nuevo"
+    }
   },
   "actions": {
     "copy": "Copiar",
@@ -426,6 +478,7 @@
       "hubs": "Hubs"
     },
     "nav": {
+      "sandboxes": "Sandboxes",
       "update-center": "Centro de actualizaciones",
       "build-server": "Servidor de compilación",
       "launch": "Lanzador",
@@ -482,7 +535,11 @@
       "integrations-aws-link": "Vincular cuenta AWS",
       "service-map": "Mapa de servicios",
       "hubs": "Todos los hubs",
-      "hubs-cloudflare": "Cloudflare"
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
+      "hubs-inventory": "Inventario",
+      "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
       "label": "Navegación rápida (mantén L)"
@@ -836,6 +893,7 @@
       "restartSchedule": "Reinicia la app según un horario cron o por intervalo.",
       "ciTemplates": "Te da un archivo de pipeline listo para tu sistema CI.",
       "startAfter": "Espera a otras apps o bases de datos antes de iniciar esta app.",
+      "identity": "Da a esta app tokens firmados para identificarse ante AWS, GCP, Azure o Vault.",
       "devices": "Da a la app una radio USB, una cámara o un nodo de render de GPU."
     }
   },
@@ -1819,12 +1877,16 @@
     "title": "Hubs",
     "description": "Conecta un proveedor una vez y gestiona su DNS, túneles, almacenamiento y más desde un solo lugar.",
     "listLabel": "Hubs disponibles",
+    "inventoryLink": "Inventario de todos los hubs",
     "connected": "Conectado",
     "notConnected": "No conectado",
     "comingSoon": "Próximamente",
     "error": "Estado no disponible",
     "summary": {
-      "cloudflare": "DNS, túneles, R2, Pages, Workers, certificados y Access."
+      "cloudflare": "DNS, túneles, R2, Pages, Workers, certificados y Access.",
+      "aws": "Instancias EC2, grupos de seguridad, VPC y zonas de Route 53, solo lectura.",
+      "hetzner": "Servidores cloud, firewalls, volúmenes e IPs, con acciones de energía planificadas.",
+      "digitalocean": "Droplets, dominios y registros DNS, volúmenes, firewalls, balanceadores y Kubernetes, con cambios planificados."
     },
     "degraded": "Degradado",
     "connect": "Conectar",
@@ -1835,6 +1897,10 @@
       "dnsRecords": "Registros DNS: {{count}}",
       "tunnels": "Túneles: {{count}}",
       "tunnelsHealthy": "Túneles: {{healthy}} de {{count}} sanos",
+      "instances": "Instancias: {{count}}",
+      "securityGroups": "Grupos de seguridad: {{count}}",
+      "vpcs": "VPC: {{count}}",
+      "hostedZones": "Zonas alojadas: {{count}}",
       "drift": "Desviaciones abiertas: {{count}}"
     },
     "loadError": "No se pudo cargar el estado de los hubs. Solo se muestra la lista."

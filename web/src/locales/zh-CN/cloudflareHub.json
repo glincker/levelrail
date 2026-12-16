@@ -319,7 +319,12 @@
     "stepFailed": "未完成",
     "failNoStep": "推出在任何步骤报告问题之前就已停止。",
     "failHelp": "请重新开始再试一次。",
-    "planEmpty": "计划中没有需要审阅的步骤。"
+    "planEmpty": "计划中没有需要审阅的步骤。",
+    "verdict": {
+      "good": "保护良好",
+      "fair": "部分受保护",
+      "poor": "需要处理"
+    }
   },
   "degraded": "性能下降",
   "dnsEd": {
@@ -1134,7 +1139,8 @@
         "degraded": "降级",
         "down": "不可用",
         "not_connected": "未连接"
-      }
+      },
+      "degradedWhy": "无法读取：{{sections}}"
     },
     "drift": {
       "title": "漂移",
@@ -1166,7 +1172,12 @@
       "action": "打开活动",
       "none": "尚无变更记录。"
     },
-    "sectionError": "无法加载此部分。"
+    "sectionError": "无法加载此部分。",
+    "reason": {
+      "timeout": "响应时间过长。",
+      "unavailable": "数据源不可用。",
+      "missing": "此部分没有返回数据。"
+    }
   },
   "appCard": {
     "title": "Cloudflare",

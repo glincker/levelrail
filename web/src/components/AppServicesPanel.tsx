@@ -98,6 +98,8 @@ export function AppServicesPanel({ appName }: { appName: string }) {
               id: 'actions',
               header: tSvc('actions'),
               priority: 1 as const,
+              // Fixed table layout: the stepper, Apply and restart need their full width.
+              width: 'w-60',
               cell: (svc: AppDetail) => (
                 <ServiceActions svc={svc} appName={appName} />
               ),

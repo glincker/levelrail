@@ -7,6 +7,8 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 	"time"
 )
 
@@ -95,6 +97,17 @@ func (db *DB) GetReleaseByAttempt(ctx context.Context, attemptID string) (*Relea
 // ListReleasesByApp returns an app's releases, newest first.
 func (db *DB) ListReleasesByApp(ctx context.Context, app string) ([]Release, error) {
 	return db.queryReleases(ctx, `WHERE source_app = ? ORDER BY created_at DESC, id DESC`, app)
+}
+
+// ListReleasesPage is ListReleasesByApp bounded to one window, plus the app's total,
+// so a long deploy history never loads whole into one response.
+func (db *DB) ListReleasesPage(ctx context.Context, app string, limit, offset int) ([]Release, int, error) {
+	var total int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM releases WHERE source_app = ?`, app).Scan(&total); err != nil {
+		return nil, 0, fmt.Errorf("store: count releases %q: %w", app, err)
+	}
+	rels, err := db.queryReleases(ctx, `WHERE source_app = ? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, app, limit, offset)
+	return rels, total, err
 }
 
 func (db *DB) queryReleases(ctx context.Context, where string, args ...any) ([]Release, error) {
@@ -248,6 +261,63 @@ func (db *DB) ListBindingHistory(ctx context.Context, app string) ([]BindingHist
 		}
 		h.ChangedAt, _ = time.Parse(time.RFC3339Nano, at)
 		out = append(out, h)
+	}
+	return out, rows.Err()
+}
+
+// ListBindingHistoryPage returns the newest window of app's history (limit, offset from
+// the newest), oldest first inside the window like ListBindingHistory.
+func (db *DB) ListBindingHistoryPage(ctx context.Context, app string, limit, offset int) ([]BindingHistoryEntry, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT app, release_id, changed_at, changed_by, reason, approval_id
+		FROM environment_binding_history WHERE app = ? ORDER BY id DESC LIMIT ? OFFSET ?`, app, limit, offset)
+	if err != nil {
+		return nil, fmt.Errorf("store: list binding history page %q: %w", app, err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []BindingHistoryEntry
+	for rows.Next() {
+		var h BindingHistoryEntry
+		var at string
+		if err := rows.Scan(&h.App, &h.ReleaseID, &at, &h.ChangedBy, &h.Reason, &h.ApprovalID); err != nil {
+			return nil, fmt.Errorf("store: scan binding history: %w", err)
+		}
+		h.ChangedAt, _ = time.Parse(time.RFC3339Nano, at)
+		out = append(out, h)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	slices.Reverse(out)
+	return out, nil
+}
+
+// ListBindingReasons maps each of releaseIDs to the reason of its first binding, so a
+// paged release list keeps its reasons whatever window of history it falls in.
+func (db *DB) ListBindingReasons(ctx context.Context, app string, releaseIDs []string) (map[string]string, error) {
+	out := make(map[string]string, len(releaseIDs))
+	if len(releaseIDs) == 0 {
+		return out, nil
+	}
+	args := make([]any, 0, len(releaseIDs)+1)
+	args = append(args, app)
+	for _, id := range releaseIDs {
+		args = append(args, id)
+	}
+	rows, err := db.QueryContext(ctx, `SELECT release_id, reason FROM environment_binding_history
+		WHERE app = ? AND release_id IN (?`+strings.Repeat(",?", len(releaseIDs)-1)+`) ORDER BY id ASC`, args...)
+	if err != nil {
+		return nil, fmt.Errorf("store: list binding reasons %q: %w", app, err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var id, reason string
+		if err := rows.Scan(&id, &reason); err != nil {
+			return nil, fmt.Errorf("store: scan binding reason: %w", err)
+		}
+		if _, seen := out[id]; !seen {
+			out[id] = reason
+		}
 	}
 	return out, rows.Err()
 }

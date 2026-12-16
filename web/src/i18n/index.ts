@@ -33,10 +33,13 @@ export const NAMESPACES = [
   'golive',
   'nodes',
   'nodePatch',
+  'nodeFailures',
   'access',
   'logPipeline',
   'logBudgets',
   'alertSetup',
+  'registryCredentials',
+  'connectSetup',
   'restoreSetup',
   'twoFactorNudge',
   'logRuleEdit',
@@ -54,6 +57,7 @@ export const NAMESPACES = [
   'announcements',
   'upgradeSafety',
   'infraCanvas',
+  'canvasInspector',
   'canvas',
   'mailServer',
   'dnsSetup',
@@ -130,6 +134,7 @@ export const NAMESPACES = [
   'imagePrepull',
   'mirrorHealth',
   'forms',
+  'envDialogs',
   'gitBuild',
   'appServices',
   'runtimeOptions',
@@ -192,6 +197,11 @@ export const NAMESPACES = [
   'secretScan',
   'appExpiry',
   'appStartAfter',
+  'appWorkloadIdentity',
+  'proxyAsCode',
+  'appTimeTravel',
+  'containerManager',
+  'projectServices',
   'appDevices',
   'ups',
   'templateFleet',
@@ -222,6 +232,10 @@ export const NAMESPACES = [
   'tags',
   'deployPolicies',
   'cloudflareHub',
+  'hetznerHub',
+  'hubInventory',
+  'awsHub',
+  'digitaloceanHub',
   'deployFreezes',
   'webhookAttempts',
   'vacationFreeze',
@@ -262,6 +276,8 @@ export const NAMESPACES = [
   'projectRestorePoints',
   'gitBotIdentity',
   'projectArtifactRetention',
+  'projectImageSigning',
+  'supplyProvenance',
   'projectHealth',
   'certBudget',
   'appRows',
@@ -291,6 +307,9 @@ export const NAMESPACES = [
   'appEmail',
   'domainAttach',
   'domainDetail',
+  'buildPatches',
+  'sandboxes',
+  'cloudStorageForms',
 ] as const
 
 void i18n
@@ -320,6 +339,10 @@ i18n.on('initialized', () => setActiveLocale(i18n.language))
 i18n.on('languageChanged', setActiveLocale)
 setActiveLocale(i18n.language)
 if (typeof document !== 'undefined') syncDocumentLanguage(i18n)
-setTranslator((key, defaultValue) => i18n.t(key, { defaultValue }))
+// The namespace union is too deep for the typed t(), so call it untyped.
+const untypedT = (
+  i18n.t as unknown as (k: string, o: { defaultValue: string }) => string
+).bind(i18n)
+setTranslator((key, defaultValue) => untypedT(key, { defaultValue }))
 
 export default i18n

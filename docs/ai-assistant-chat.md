@@ -118,6 +118,15 @@ levelrail-cli ai sessions delete aisess_abc123
 
 `POST /api/v1/ai/sessions`, `GET /api/v1/ai/sessions`, `GET`/`DELETE /api/v1/ai/sessions/{id}`, `POST /api/v1/ai/sessions/{id}/messages` (Server-Sent Events: `text_delta`, `tool_call_proposed`, `tool_result`, `error`, `done`), and `POST /api/v1/ai/sessions/{id}/confirmations/{confirmation_id}` (same SSE framing, for resolving a pending call). All of it requires `AbilityRoot`: a confirmed message can execute any mutating tool the platform exposes once approved, the same blast radius a root-scoped token would need to reach those actions directly, so do not hand this surface to a lower-privileged token.
 
+## AI summary of a failed deploy
+
+When a deploy fails, Levelrail can ask the configured provider for a short cause and next step. It is off by default: turn on the runtime setting `deploy.ai_failure_summary` (Settings, Runtime, or `levelrail-cli settings set deploy.ai_failure_summary true`).
+
+- What is sent: the deploy error and the tail of its build or runtime log, at most `deploy.ai_failure_summary_max_lines` lines. Every line first goes through the same redaction as log export (registered secret values, tokens, URL passwords and secret assignments are masked) and is wrapped as untrusted data. No tools are offered to the model.
+- When: only after a deploy has already failed, as an annotation. It never runs in the reconciler and never changes what the platform does.
+- Where it shows: the deploy page (an **AI summary** card with a **Summarize again** button), the failure notification (an `AI summary:` line, and `ai_summary` in the generic JSON payload), the CLI (`levelrail-cli deploys ai-summary <deploy-id> [--generate]`) and the API (`GET` and `POST /api/v1/deploys/{id}/ai-summary`).
+- Cost: calls count toward the same usage metering and monthly token budget as chat. The notification waits at most `deploy.ai_failure_summary_timeout` for the answer and is sent without it after that.
+
 ## Scope and limits
 
 - Single admin user, no per-user session isolation beyond the root-only gate: anyone who can authenticate as root can see and act on any session.

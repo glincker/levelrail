@@ -1,0 +1,142 @@
+{
+  "channels": {
+    "label": "Type de canal",
+    "more": "Autres types de canal",
+    "caption": {
+      "generic": "Toute URL",
+      "email": "Une adresse",
+      "slack": "Webhook entrant",
+      "discord": "Webhook",
+      "telegram": "Message de bot",
+      "ntfy": "URL du sujet",
+      "pagerduty": "Clé de routage"
+    }
+  },
+  "storage": {
+    "label": "Fournisseur de stockage",
+    "advanced": "Avancé",
+    "more": "Autres fournisseurs",
+    "caption": {
+      "aws": "Région, bucket",
+      "r2": "ID de compte",
+      "b2": "Endpoint régional",
+      "minio": "Auto-hébergé",
+      "custom": "Tout endpoint",
+      "wasabi": "Endpoint régional",
+      "gcs": "Clés HMAC",
+      "oracle": "Endpoint du namespace"
+    }
+  },
+  "tokenPresets": {
+    "label": "Usage du jeton",
+    "advanced": "Avancé",
+    "items": {
+      "read": {
+        "label": "Lecture seule",
+        "caption": "Voir les apps, déploiements et journaux"
+      },
+      "deploy": {
+        "label": "Déployer depuis la CI",
+        "caption": "Lecture plus déploiements et rollbacks"
+      },
+      "full": {
+        "label": "Accès complet",
+        "caption": "Lire, écrire et déployer, sans root"
+      },
+      "custom": {
+        "label": "Personnalisé",
+        "caption": "Choisir chaque portée soi-même"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "Rôle",
+    "advanced": "Avancé",
+    "roles": {
+      "viewer": {
+        "label": "Lecteur",
+        "caption": "Peut voir les apps, journaux et métriques"
+      },
+      "operator": {
+        "label": "Opérateur",
+        "caption": "Peut déployer et gérer les apps"
+      },
+      "admin": {
+        "label": "Admin",
+        "caption": "Tout, y compris utilisateurs et jetons"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "En ligne et accepte des charges",
+    "others": "Autres nodes",
+    "workloads": "{{count}} charges",
+    "noReady": "Aucun autre node n'est en ligne et planifiable pour le moment. Mettez un node en ligne ou réactivez-en un, puis réessayez.",
+    "advanced": "Plus d'options",
+    "cardsLabel": "Node cible",
+    "automaticCard": "Automatique (recommandé)",
+    "automaticCaption": "Le planificateur choisit le meilleur node prêt."
+  },
+  "deployNext": {
+    "title": "Prochaine étape recommandée",
+    "logs": {
+      "why": "Le build a échoué. Le journal du build montre l'étape en cause.",
+      "action": "Ouvrir les journaux de build"
+    },
+    "rollback": {
+      "why": "La version a échoué après un déploiement sain. Revenir à {{image}}.",
+      "action": "Revenir à {{image}}"
+    },
+    "registry": {
+      "why": "L'image n'a pas pu être récupérée. Vérifiez l'identifiant du registre.",
+      "action": "Vérifier l'identifiant du registre"
+    },
+    "retry": {
+      "why": "La cause n'est pas encore claire. Relancez le déploiement puis lisez les journaux.",
+      "action": "Relancer le déploiement"
+    },
+    "fix": {
+      "why": "Appliquez la correction probable ci-dessus, puis relancez le déploiement.",
+      "action": "Relancer le déploiement"
+    }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "Maintenance planifiée",
+    "formLabel": "Planifier une maintenance",
+    "when": "Quand",
+    "presets": {
+      "tonight": "Cette nuit",
+      "weekend": "Ce week-end",
+      "custom": "Personnalisé"
+    },
+    "presetTonight": "{{start}} à {{end}}, les apps restent en ligne",
+    "presetWeekend": "{{start}} à {{end}}, déploiements suspendus",
+    "presetCustomHint": "Choisissez votre début et votre fin",
+    "advanced": "Personnaliser"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "Alerte de logs",
+    "alertPreset": "Déclencheur de l’alerte",
+    "presets": {
+      "burst": "Rafale",
+      "sustained": "Soutenue",
+      "first": "Première occurrence"
+    },
+    "presetCaptionCount": "{{n}} occurrences ou plus en {{window}}",
+    "presetCaptionRate": "{{n}} lignes par minute ou plus sur {{window}}",
+    "advanced": "Personnaliser"
+  },
+  "oncallDialog": {
+    "defaultName": "Astreinte",
+    "formLabel": "Planning d’astreinte",
+    "rotationPreset": "Rythme de relève",
+    "presets": {
+      "weeklyMon": "Chaque semaine, lundi",
+      "daily": "Chaque jour",
+      "weeklyFri": "Chaque semaine, vendredi"
+    },
+    "presetWeekly": "Relève chaque {{day}} à {{time}}",
+    "presetDaily": "Relève chaque jour à {{time}}",
+    "advanced": "Personnaliser"
+  }
+}

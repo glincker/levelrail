@@ -194,6 +194,16 @@
     "error": "Die Beispiel-App konnte nicht deployt werden: {{message}}",
     "open": "Beispiel-App öffnen"
   },
+  "sampleTemplate": {
+    "title": "Beispiel-App deployen",
+    "description": "Startet ein kleines PDF-Toolkit mit Standardeinstellungen. Du kannst es später entfernen.",
+    "cta": "Beispiel-App deployen",
+    "creating": "Wird deployt...",
+    "open": "Beispiel-App öffnen",
+    "pick": "Andere Vorlage wählen",
+    "error": "Die Beispiel-App konnte nicht deployt werden: {{message}}",
+    "started": "Die Beispiel-App läuft. Öffne sie, um ihre Adresse zu sehen."
+  },
   "first": {
     "title": "Ihre erste App deployen",
     "titleLive": "Ihre erste App läuft",
@@ -310,5 +320,31 @@
       "deploying": "Wird bereitgestellt",
       "created": "Erstellt"
     }
+  },
+  "quickstart": {
+    "title": "Erstes Deployment",
+    "progress": "{{done}} von {{total}}",
+    "dismiss": "Schnellstart ausblenden",
+    "skip": "Überspringen",
+    "unskip": "Wiederherstellen",
+    "optional": "Optional",
+    "skippedCount_one": "{{count}} übersprungen",
+    "skippedCount_other": "{{count}} übersprungen",
+    "steps": {
+      "connect_source": "Quelle verbinden",
+      "first_deploy": "Erste App bereitstellen",
+      "open_app": "App öffnen",
+      "connect_hub": "Hub verbinden"
+    },
+    "cta": {
+      "connect_source": "Verbinden",
+      "first_deploy": "Bereitstellen",
+      "open_app": "Öffnen",
+      "connect_hub": "Verbinden"
+    },
+    "showAgain": "Schnellstart wieder anzeigen",
+    "shownAgain": "Der Schnellstart ist wieder im Dashboard.",
+    "showAgainFailed": "Schnellstart konnte nicht wiederhergestellt werden.",
+    "showAgainHint": "Die Checkliste für das erste Deployment wieder im Dashboard anzeigen."
   }
 }

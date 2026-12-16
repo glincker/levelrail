@@ -129,7 +129,7 @@ func TestMasterKeyRotation_Live_SecretStillResolvesAfterRotation(t *testing.T) {
 		t.Fatalf("GenerateMasterKey() for new key error = %v", err)
 	}
 
-	status, body := postJSON(t, client, ts.URL+"/api/v1/system/master-key/rotate", `{"newMasterKey":"`+newKey.String()+`"}`)
+	status, body := postJSON(t, client, ts.URL+"/api/v1/system/master-key/rotate", `{"newMasterKey":"`+newKey.String()+`","step_up":{"method":"password","password":"`+e2eRotationAdminPassword+`"}}`)
 	if status != http.StatusOK {
 		t.Fatalf("rotate: status = %d, want %d, body = %s", status, http.StatusOK, body)
 	}

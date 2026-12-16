@@ -319,7 +319,12 @@
     "stepFailed": "完了しませんでした",
     "failNoStep": "どのステップも問題を報告する前にロールアウトが停止しました。",
     "failHelp": "最初からやり直してください。",
-    "planEmpty": "確認するステップがプランにありません。"
+    "planEmpty": "確認するステップがプランにありません。",
+    "verdict": {
+      "good": "十分に保護されています",
+      "fair": "一部保護されています",
+      "poor": "対応が必要です"
+    }
   },
   "degraded": "一部障害",
   "dnsEd": {
@@ -1134,7 +1139,8 @@
         "degraded": "低下",
         "down": "停止中",
         "not_connected": "未接続"
-      }
+      },
+      "degradedWhy": "読み取れません: {{sections}}"
     },
     "drift": {
       "title": "ドリフト",
@@ -1166,7 +1172,12 @@
       "action": "アクティビティを開く",
       "none": "記録された変更はまだありません。"
     },
-    "sectionError": "このセクションを読み込めませんでした。"
+    "sectionError": "このセクションを読み込めませんでした。",
+    "reason": {
+      "timeout": "応答に時間がかかりすぎました。",
+      "unavailable": "データ元に接続できませんでした。",
+      "missing": "このセクションのデータが返りませんでした。"
+    }
   },
   "appCard": {
     "title": "Cloudflare",

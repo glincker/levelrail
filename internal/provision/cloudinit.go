@@ -61,7 +61,7 @@ func (p CloudInitParams) agentImage() string {
 	}
 	// Same rule as version.ImageTag, repeated to keep this package's dependencies small.
 	tag := strings.TrimPrefix(p.AgentVersion, "v")
-	if tag == "" || tag == "dev" {
+	if tag == "" || tag == "dev" || strings.Contains(tag, "-dev.") {
 		tag = "edge"
 	}
 	return registrymirror.Apply(agentImageOwner+p.AgentName+":"+tag, p.RegistryMirrorPrefix)

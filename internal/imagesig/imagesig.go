@@ -30,6 +30,7 @@ const (
 	ReasonDigestMismatch = "digest_mismatch"
 	ReasonRegistryError  = "registry_error"
 	ReasonNoKeys         = "no_keys"
+	ReasonPolicyUnread   = "policy_unreadable"
 )
 
 const (

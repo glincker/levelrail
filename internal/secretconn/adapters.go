@@ -162,6 +162,13 @@ func (p *providerAdapter) providerRef(ref secretsource.Ref) (secretprovider.Ref,
 	switch p.typ {
 	case secretprovider.TypeInfisical:
 		out.Path = "/" + ref.Path
+	case secretprovider.TypeAWSSM:
+		// The path is the secret id; without one the key is the id and the whole string is read.
+		if ref.Path == "" {
+			out.Name = ref.Key
+		} else {
+			out.Name, out.JSONKey = ref.Path, ref.Key
+		}
 	case secretprovider.TypeOnePassword:
 		parts := strings.Split(ref.Path, "/")
 		switch len(parts) {

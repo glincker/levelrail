@@ -47,7 +47,10 @@
     "ofTotal": "sur {{total}}",
     "error": "Erreur",
     "attributes": "Attributs",
-    "none": "Aucun attribut."
+    "none": "Aucun attribut.",
+    "viewLogs": "Ouvrir les journaux de ce span",
+    "spanId": "ID du span",
+    "spanTitle": "Span {{name}}"
   },
   "switch": {
     "title": "Traces en un seul interrupteur",
@@ -104,5 +107,9 @@
       "header_changed": "OTEL_EXPORTER_OTLP_HEADERS a été modifiée ou supprimée après son ajout.",
       "stale_key": "La clé d'ingestion a été renouvelée ou supprimée. Mettez à jour les variables."
     }
+  },
+  "palette": {
+    "keywords": "traces,traces,tracage",
+    "item": "Traces : {{app}}"
   }
 }

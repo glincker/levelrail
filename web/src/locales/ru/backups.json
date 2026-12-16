@@ -900,5 +900,66 @@
     "lastError": "Последнее копирование не удалось: {{error}}",
     "lossWindow_few": "При восстановлении можно потерять записи не более чем за {{count}} мин.",
     "lossWindow_many": "При восстановлении можно потерять записи не более чем за {{count}} мин."
+  },
+  "scheduleForm": {
+    "formLabel": "Расписание бэкапов",
+    "advanced": "Дополнительно",
+    "scheduleLabel": "Частота бэкапов",
+    "retentionLabel": "Сколько бэкапов хранить",
+    "presets": {
+      "nightly": {
+        "label": "Каждую ночь",
+        "caption": "Ежедневно в 03:00"
+      },
+      "sixHours": {
+        "label": "Каждые 6 часов",
+        "caption": "Четыре запуска в день"
+      },
+      "weekly": {
+        "label": "Еженедельно",
+        "caption": "Воскресенье в 03:00"
+      },
+      "custom": {
+        "label": "Свое"
+      }
+    },
+    "retention": {
+      "last7": {
+        "label": "Последние 7",
+        "caption": "Хранить 7 новейших"
+      },
+      "last30": {
+        "label": "Последние 30",
+        "caption": "Хранить 30 новейших"
+      },
+      "days30": {
+        "label": "30 дней",
+        "caption": "Удалять старее"
+      },
+      "all": {
+        "label": "Хранить все",
+        "caption": "Без очистки"
+      },
+      "customCaption": "Задано в разделе Дополнительно"
+    }
+  },
+  "providerPresets": {
+    "label": "Частые хранилища",
+    "aws": {
+      "label": "AWS S3",
+      "caption": "Бакет и ключи"
+    },
+    "r2": {
+      "label": "Cloudflare R2",
+      "caption": "Токен S3 API"
+    },
+    "local": {
+      "label": "Локальная папка",
+      "caption": "На этом сервере"
+    },
+    "more": {
+      "label": "Другие провайдеры",
+      "caption": "SFTP, NAS, другой S3"
+    }
   }
 }

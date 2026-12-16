@@ -18,7 +18,8 @@ export function GetStartedNavItem() {
   const pct = Math.min(100, Math.max(0, percent))
   return (
     <Link
-      to="/get-started"
+      to="/"
+      hash="quickstart"
       aria-label={`${t('nav.label')}. ${label}`}
       title={label}
       className="group/gs mx-2 mt-1 mb-1 flex flex-col gap-1.5 rounded-md px-2 py-2 text-sidebar-foreground/80 transition-colors duration-150 ease-out hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none motion-reduce:transition-none group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"

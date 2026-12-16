@@ -14,6 +14,7 @@ import (
 	"os"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	_ "modernc.org/sqlite" // registers the "sqlite" database/sql driver
@@ -32,6 +33,8 @@ type DB struct {
 	clock          func() time.Time
 	// budgetMu serializes budget passes: each plans from current usage, so overlapping ones would cut past the floors.
 	budgetMu sync.Mutex
+	// spanFeed, when set, receives every span batch after it is stored.
+	spanFeed atomic.Pointer[SpanBroadcaster]
 }
 
 // Open opens (creating if needed) the SQLite database at path, applies

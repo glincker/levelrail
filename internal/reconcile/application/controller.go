@@ -235,6 +235,7 @@ type Controller struct {
 	databaseRefEventAt atomic.Int64
 	// legacyVaultEventAt coalesces the stored legacy vault path refusal event.
 	legacyVaultEventAt atomic.Int64
+	heal               selfHealState
 	runtime            docker.Runtime
 	shares             ShareMounter  // nil is valid: no network shares are mounted
 	snap               *PassSnapshot // nil is valid: every listing goes to the runtime, see WithPassSnapshot
@@ -246,6 +247,8 @@ type Controller struct {
 	probeUnreachableLogged atomic.Bool
 	probeLimits            probe.Limits
 	readyBudget            time.Duration
+	readyBudgetPinned      bool                         // WithReadyBudget was given, so the runtime default does not override it
+	healthDefaults         func() HealthDefaults        // nil keeps the built-in probe defaults
 	completionBudget       time.Duration                // 0 reads EnvOneShotTimeout, see effectiveCompletionBudget
 	secretResolver         SecretResolver               // nil is valid: a service with no secret-backed env vars never needs one
 	deployRecorder         DeployRecorder               // nil is valid: deploy frequency just isn't recorded
@@ -333,9 +336,10 @@ type Controller struct {
 	deviceFS             dockerguard.DeviceFS
 	// deviceSkips holds why granted devices were left out of this pass.
 	deviceSkips      []string
-	dockerAPI        DockerAPISockets      // nil fails closed: no docker_api grant is applied, see WithDockerAPI
-	policySwept      sync.Map              // container IDs already brought to the desired restart policy
-	applied          AppliedConfigRecorder // nil is valid: pending changes just aren't tracked
+	workloadIdentity WorkloadIdentityMounts // nil adds no identity mount, see WithWorkloadIdentity
+	dockerAPI        DockerAPISockets       // nil fails closed: no docker_api grant is applied, see WithDockerAPI
+	policySwept      sync.Map               // container IDs already brought to the desired restart policy
+	applied          AppliedConfigRecorder  // nil is valid: pending changes just aren't tracked
 	lastHeldUntil    time.Time
 	now              func() time.Time // nil uses time.Now; tests step a fake clock
 	unconfirmedMu    sync.Mutex
@@ -394,7 +398,7 @@ func WithHTTPClient(c *http.Client) Option {
 // set, takes precedence over this construction-time value; see
 // effectiveReadyBudget.
 func WithReadyBudget(d time.Duration) Option {
-	return func(ctrl *Controller) { ctrl.readyBudget = d }
+	return func(ctrl *Controller) { ctrl.readyBudget, ctrl.readyBudgetPinned = d, true }
 }
 
 // WithSecretResolver enables container creation to fill in
@@ -1256,35 +1260,57 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		state = nil
 	}
 
+	// Only a container missing before any drift repair counts as self-healed here.
+	wasMissing := state == nil
+
 	if pinnedPortUnbound(state, desired) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it to bind its pinned host port"); err != nil {
+			return out, err
+		}
 		if err := c.removeContainer(ctx, state.ID); err != nil {
 			return replicaOutcome{reason: reasonPinnedPortUnbound}, fmt.Errorf("remove %q running without its pinned host port %d: %w", target, *desired.HostPort, err)
 		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to bind its pinned host port")
 		state = nil
 	}
 
 	if c.meshBindStale(ctx, state, desired) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it on the mesh address"); err != nil {
+			return out, err
+		}
 		if err := c.removeContainer(ctx, state.ID); err != nil {
 			return replicaOutcome{reason: "MeshBindRecreateFailed"}, fmt.Errorf("remove %q to republish its port on the mesh address: %w", target, err)
 		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to republish its port on the mesh address")
 		state = nil
 	}
 
 	if shmDrifted(state, desired) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it with the changed shm_size"); err != nil {
+			return out, err
+		}
 		if err := c.removeContainer(ctx, state.ID); err != nil {
 			return replicaOutcome{reason: reasonShmDriftRecreate}, fmt.Errorf("remove %q to apply its changed shm_size: %w", target, err)
 		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to apply its changed shm_size")
 		state = nil
 	}
 
 	if readOnlyRootfsDrifted(state, desired) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it with the changed read_only_rootfs"); err != nil {
+			return out, err
+		}
 		if err := c.removeContainer(ctx, state.ID); err != nil {
 			return replicaOutcome{reason: reasonReadOnlyRootfsDriftRecreate}, fmt.Errorf("remove %q to apply its changed security.read_only_rootfs: %w", target, err)
 		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to apply its changed read_only_rootfs")
 		state = nil
 	}
 
 	if runtimeOptionsDrifted(state, desired) && c.imageLocal(ctx, desired.Image) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it with the changed runtime options"); err != nil {
+			return out, err
+		}
 		// Graceful stop first so a database flushes; a stop error still falls through to the forced remove.
 		if state.Running {
 			_ = c.stopContainer(ctx, state.ID)
@@ -1292,15 +1318,26 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		if err := c.removeContainer(ctx, state.ID); err != nil {
 			return replicaOutcome{reason: reasonRuntimeOptionsDriftRecreate}, fmt.Errorf("remove %q to apply its changed runtime options: %w", target, err)
 		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to apply its changed runtime options")
 		state = nil
 	}
 
 	meshIP, _ := c.meshBindIP(ctx, desired)
 	streamPorts, _ := c.streamHostPorts(ctx, desired.Name) // a list error just skips this drift check
 	if publishedPortDrifted(state, desired, meshIP) || publishedPortsDrifted(state, effectiveDesired(desired, streamPorts), streamPorts) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it to republish its changed port"); err != nil {
+			return out, err
+		}
 		if err := c.removeContainer(ctx, state.ID); err != nil {
 			return replicaOutcome{reason: reasonPortDriftRecreate}, fmt.Errorf("remove %q to republish its changed port or bind address: %w", target, err)
 		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to republish its changed port or bind address")
+		state = nil
+	}
+
+	if repaired, out, err := c.repairImageDrift(ctx, target, state, desired); err != nil {
+		return out, err
+	} else if repaired {
 		state = nil
 	}
 
@@ -1329,6 +1366,16 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	created := false
 	switch {
 	case state == nil:
+		if wanted := c.wantedImageID(ctx, desired); wasMissing && c.wasServing(ctx, wanted, desired) {
+			if out, err := c.holdRepair(ctx, target, desired, healContainerMissing, "recreate the missing container"); err != nil {
+				return out, err
+			}
+			defer func() {
+				if created {
+					c.recordSelfHeal(ctx, healContainerMissing, "recreated "+target+", the container was gone")
+				}
+			}()
+		}
 		var relErr error
 		if released, relErr = c.releasePinnedPort(ctx, target, desired); relErr != nil {
 			reason := "PinnedPortReleaseFailed"
@@ -1365,6 +1412,12 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		justDeployed = true
 		created = true
 	case !state.Running:
+		stoppedBefore := c.wasServing(ctx, state.ImageID, desired)
+		if stoppedBefore {
+			if out, err := c.holdRepair(ctx, target, desired, healContainerStopped, "restart the stopped container"); err != nil {
+				return out, err
+			}
+		}
 		c.noteExitAfterWake(ctx, state, desired)
 		if held, restarts := c.restartBackoff.Quarantined(target); held {
 			return replicaOutcome{reason: reasonQuarantined}, errors.New(deploysafety.QuarantineMessage(target, restarts))
@@ -1373,6 +1426,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			return replicaOutcome{reason: reasonCrashLoopBackOff}, errors.New(deploysafety.CrashLoopMessage(target, restarts, wait))
 		}
 		c.restartBackoff.recordRestart(target, time.Now())
+		if stoppedBefore {
+			c.recordSelfHeal(ctx, healContainerStopped, "restarted "+target+", the container had stopped")
+		}
 		c.forgetOnRestart(ctx, desired)
 		if err := c.runInitContainers(ctx, desired); err != nil {
 			return replicaOutcome{reason: reasonInitFailed}, fmt.Errorf("restart %q: %w", target, err)
@@ -1422,6 +1478,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			return replicaOutcome{reason: reasonQuarantined}, errors.New(deploysafety.QuarantineMessage(target, restarts))
 		}
 		c.restartBackoff.observeRunning(target, time.Now())
+		c.clearRepairDisabled(target)
 		defers := c.defersReadiness(desired)
 		if defers {
 			if p, started, ok := c.trackedCandidate(ctx, target, state); ok {
@@ -1758,6 +1815,9 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	spec.RestartPolicy = c.restartPolicyFor(ctx, desired)
 	c.applyMeshBind(ctx, desired, &spec)
 	if err := c.applyDockerAPI(desired, &spec); err != nil {
+		return err
+	}
+	if err := c.applyWorkloadIdentity(ctx, desired, &spec); err != nil {
 		return err
 	}
 	if err := c.applyHostGrants(ctx, desired, &spec); err != nil {
@@ -2914,14 +2974,15 @@ const maxCrashCheckInterval = time.Second
 // level-triggered: a redeploy that changes readyTimeout takes effect on
 // its own next wait, never a stale value from an earlier pass.
 func (c *Controller) effectiveReadyBudget(desired *store.DesiredService) time.Duration {
-	budget := c.readyBudget
+	defaults := c.health()
+	budget := defaults.ReadyBudget
 	if desired.Health != nil && desired.Health.ReadyTimeout > 0 {
 		budget = desired.Health.ReadyTimeout
 	}
 	// A startup probe standing in as the gate may take its whole failure budget to pass.
 	if readinessProbeFor(desired) == nil {
 		if sp := startupProbeFor(desired); sp != nil {
-			budget = max(budget, startupWindow(*sp))
+			budget = max(budget, startupWindow(*sp, defaults))
 		}
 	}
 	return budget

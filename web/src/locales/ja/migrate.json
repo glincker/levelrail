@@ -342,6 +342,7 @@
       "docker": "Docker スナップショット",
       "ssh": "SSH 経由のサーバー",
       "databases": "データベースのみ"
-    }
+    },
+    "docs": "{{name}} のガイドを読む"
   }
 }

@@ -110,5 +110,15 @@
   },
   "usage": {
     "later": "Puedes cambiarlo más tarde en Ajustes."
+  },
+  "sample": {
+    "label": "Primera app",
+    "title": "Desplegar una app de ejemplo",
+    "recommended": "Recomendado",
+    "caption": "Un servidor web pequeño, en marcha en un minuto. Puedes quitarlo cuando quieras.",
+    "deploy": "Desplegar",
+    "deploying": "Desplegando...",
+    "other": "Repo Git, imagen o importar",
+    "error": "No se pudo desplegar la app de ejemplo: {{message}}"
   }
 }

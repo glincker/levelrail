@@ -122,6 +122,8 @@
       "action-create-app": "从这里开始：通过仓库或镜像创建你的第一个应用。",
       "action-import": "把现有应用从其他平台迁过来。",
       "action-templates": "选择一个现成的服务，几下点击即可部署。",
+      "page-action-view-canvas": "以画布显示此页面。你的选择会被记住。",
+      "page-action-view-dashboard": "以仪表板显示此页面。你的选择会被记住。",
       "nav-deployments": "查看最近发布了什么，以及现在运行着什么。",
       "action-apps": "查看你的应用的状态、日志和快捷操作。",
       "nav-backups": "确保你的数据可以被恢复。"
@@ -164,6 +166,7 @@
       "nav-storage": "你的节点上的磁盘用量：镜像、容器、卷和构建缓存，并可清理。",
       "nav-resources": "整个实例中的所有资源汇总在一个列表中。",
       "nav-fleet": "检查应用的风险设置，并查看启动顺序。",
+      "nav-sandboxes": "基于 git ref 的应用或环境的短期副本。",
       "nav-oncall": "当前值班人员、轮换和替班。",
       "nav-resource-advisor": "针对 CPU 和内存的规格调整建议。",
       "nav-network": "节点、应用以及它们之间连接的拓扑。",
@@ -210,6 +213,9 @@
       "settings-agents": "AI 代理的身份、令牌与连接。",
       "nav-service-map": "根据已存储的链路追踪显示应用之间的调用。",
       "nav-hubs": "云服务商中心及其连接状态。",
+      "nav-hubs-hetzner": "已连接 Hetzner 项目的云服务器、防火墙、卷和 IP。",
+      "nav-hubs-aws": "已连接 AWS 账户的 EC2 实例、安全组、VPC 和 Route 53 区域,只读。",
+      "nav-hubs-digitalocean": "已连接 DigitalOcean 账户的 Droplet、域名、卷、防火墙等。",
       "nav-hubs-cloudflare": "查看已连接令牌可使用的 Cloudflare 功能。",
       "nav-hubs-cloudflare-overview": "打开 Cloudflare 中心的此标签页。",
       "nav-hubs-cloudflare-token": "打开 Cloudflare 中心的此标签页。",
@@ -340,6 +346,7 @@
     "search": "Focus the search field on this page",
     "close": "Close a dialog, or leave the search field",
     "show": "Show this sheet",
+    "viewMode": "在仪表板视图和画布视图之间切换",
     "moveRows": "Move through list rows",
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
@@ -349,6 +356,10 @@
       "lists": "Lists",
       "deployments": "Deployments page"
     }
+  },
+  "viewMode": {
+    "canvas": "以画布模式查看",
+    "dashboard": "以仪表板模式查看"
   },
   "pageActions": {
     "restart": "Restart {{name}}",

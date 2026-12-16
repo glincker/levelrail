@@ -46,6 +46,13 @@
     "silenced": "Silenced",
     "silencedTip": "Notifications are silenced",
     "viewLogs": "View logs",
+    "sendTest": "Send test",
+    "sendTestAria": "Send a test notification for {{name}}",
+    "testDelivered": "Test sent for \"{{name}}\".",
+    "testNoChannel": "\"{{name}}\" has no notification channel.",
+    "testFailed": "Test failed: {{reason}}",
+    "testTargets": "Reached {{delivered}} of {{total}} channels.",
+    "testMissed": "Not reached: {{names}}",
     "colKind": "Kind",
     "colCondition": "Condition",
     "colLastEvaluated": "Last evaluated",
@@ -116,5 +123,34 @@
     "loading": "Loading",
     "empty": "Nothing recorded in this window.",
     "probable": "Probable cause (earliest event):"
+  },
+  "presets": {
+    "label": "Common rules",
+    "custom": "Custom",
+    "customCaption": "Pick the kind and every field yourself",
+    "advanced": "Advanced",
+    "items": {
+      "crashloop": {
+        "label": "Crash loop",
+        "caption": "3 restarts in 5 minutes"
+      },
+      "high_cpu": {
+        "label": "High CPU",
+        "caption": "Above 80% for 5 minutes"
+      },
+      "oom_killed": {
+        "label": "Out of memory",
+        "caption": "A container is killed for memory"
+      },
+      "deploy_failed": {
+        "label": "Failed deploy",
+        "caption": "A deploy ends in failure"
+      },
+      "node_disk_space": {
+        "label": "Disk almost full",
+        "caption": "A node runs low on disk"
+      }
+    },
+    "description": "Start from a common rule, or pick Custom to choose any of the nine kinds. Every rule notifies the same way once it fires."
   }
 }

@@ -1,5 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import { PresetCards } from '../schedule/PresetCards'
+import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
+import {
+  exportPresetsFor,
+  matchExportPreset,
+} from '../../lib/dataExportPresets'
 import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -42,6 +49,7 @@ import { useStorageDestinationsOptional } from '../../queries/storage'
 const OTLP_KINDS = new Set<DataExportKind>([
   'logs_otlp',
   'audit_otlp',
+  'traces_otlp',
   'metrics_otlp',
 ])
 const suggestName = (k: DataExportKind) => k.replace('_', '-')
@@ -56,6 +64,8 @@ export function CreateDataExportDestinationDialog({
   initialKind?: DataExportKind
 }>) {
   const { t } = useTranslation('dataExport')
+  const tp = useUntypedNamespaceT('dataExport')
+  const [customizeOpen, setCustomizeOpen] = useState(false)
   const storage = useStorageDestinationsOptional()
   const [picked, setPicked] = useState(initialKind !== undefined)
   const setOpen = onOpenChange
@@ -127,6 +137,16 @@ export function CreateDataExportDestinationDialog({
     </Field>
   )
 
+  const presets = exportPresetsFor(kind)
+  const activePreset = matchExportPreset(kind, { level, interval, backfill })
+  function choosePreset(id: string) {
+    const p = presets.find((x) => x.id === id)
+    if (!p) return
+    if (p.level !== undefined) setLevel(p.level)
+    if (p.interval !== undefined) setInterval(p.interval)
+    if (p.backfill !== undefined) setBackfill(p.backfill)
+  }
+
   function pick(k: DataExportKind) {
     setKind(k)
     if (name === '' || name === suggestName(kind)) setName(suggestName(k))
@@ -141,6 +161,7 @@ export function CreateDataExportDestinationDialog({
         if (!next) {
           reset()
           setPicked(false)
+          setCustomizeOpen(false)
         }
       }}
     >
@@ -162,245 +183,272 @@ export function CreateDataExportDestinationDialog({
               </DialogTitle>
               <DialogDescription>{t('form.description')}</DialogDescription>
             </DialogHeader>
-            <Field>
-              <FieldLabel htmlFor="export-name">{t('form.name')}</FieldLabel>
-              <Input
-                id="export-name"
-                value={name}
-                placeholder={t('form.namePlaceholder')}
-                onChange={(e) => {
-                  setName(e.target.value)
-                }}
-              />
-            </Field>
+            <RecommendFirstShell
+              bare
+              label={t('form.title')}
+              advancedOpen={customizeOpen}
+              onAdvancedChange={setCustomizeOpen}
+              advancedLabel={tp('form.customize')}
+              onSubmit={() => undefined}
+              recommended={
+                <div className="space-y-3">
+                  <Field>
+                    <FieldLabel htmlFor="export-name">
+                      {t('form.name')}
+                    </FieldLabel>
+                    <Input
+                      id="export-name"
+                      value={name}
+                      placeholder={t('form.namePlaceholder')}
+                      onChange={(e) => {
+                        setName(e.target.value)
+                      }}
+                    />
+                  </Field>
 
-            {kind === 'audit_s3' ? (
-              <>
-                <Field>
-                  <FieldLabel htmlFor="export-target">
-                    {t('form.storageTarget')}
-                  </FieldLabel>
-                  <Select
-                    value={target}
-                    onValueChange={(v) => {
-                      if (typeof v === 'string') setTarget(v)
-                    }}
-                  >
-                    <SelectTrigger id="export-target" className="w-full">
-                      <SelectValue
-                        placeholder={t('form.storageTargetPlaceholder')}
+                  {kind === 'audit_s3' ? (
+                    <>
+                      <Field>
+                        <FieldLabel htmlFor="export-target">
+                          {t('form.storageTarget')}
+                        </FieldLabel>
+                        <Select
+                          value={target}
+                          onValueChange={(v) => {
+                            if (typeof v === 'string') setTarget(v)
+                          }}
+                        >
+                          <SelectTrigger id="export-target" className="w-full">
+                            <SelectValue
+                              placeholder={t('form.storageTargetPlaceholder')}
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {targets.map((d) => (
+                              <SelectItem key={d.id} value={d.id}>
+                                {d.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {targets.length === 0 ? (
+                          <FieldDescription>
+                            {t('form.storageTargetNone')}
+                          </FieldDescription>
+                        ) : null}
+                      </Field>
+                      <Field>
+                        <FieldLabel htmlFor="export-prefix">
+                          {t('form.prefix')}
+                        </FieldLabel>
+                        <Input
+                          id="export-prefix"
+                          value={prefix}
+                          placeholder="audit-log"
+                          onChange={(e) => {
+                            setPrefix(e.target.value)
+                          }}
+                        />
+                      </Field>
+                    </>
+                  ) : (
+                    <Field>
+                      <FieldLabel htmlFor="export-endpoint">
+                        {t('form.endpoint')}
+                      </FieldLabel>
+                      <Input
+                        id="export-endpoint"
+                        value={endpoint}
+                        placeholder={endpointPlaceholder}
+                        onChange={(e) => {
+                          setEndpoint(e.target.value)
+                        }}
                       />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {targets.map((d) => (
-                        <SelectItem key={d.id} value={d.id}>
-                          {d.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {targets.length === 0 ? (
-                    <FieldDescription>
-                      {t('form.storageTargetNone')}
-                    </FieldDescription>
+                    </Field>
+                  )}
+
+                  {kind === 'logs_loki' ? (
+                    <Field>
+                      <FieldLabel htmlFor="export-tenant">
+                        {t('form.tenant')}
+                      </FieldLabel>
+                      <Input
+                        id="export-tenant"
+                        autoComplete="off"
+                        value={tenant}
+                        onChange={(e) => {
+                          setTenant(e.target.value)
+                        }}
+                      />
+                    </Field>
                   ) : null}
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="export-prefix">
-                    {t('form.prefix')}
-                  </FieldLabel>
-                  <Input
-                    id="export-prefix"
-                    value={prefix}
-                    placeholder="audit-log"
-                    onChange={(e) => {
-                      setPrefix(e.target.value)
-                    }}
-                  />
-                </Field>
-              </>
-            ) : (
-              <Field>
-                <FieldLabel htmlFor="export-endpoint">
-                  {t('form.endpoint')}
-                </FieldLabel>
-                <Input
-                  id="export-endpoint"
-                  value={endpoint}
-                  placeholder={endpointPlaceholder}
-                  onChange={(e) => {
-                    setEndpoint(e.target.value)
-                  }}
-                />
-              </Field>
-            )}
 
-            {kind === 'logs_loki' ? (
-              <Field>
-                <FieldLabel htmlFor="export-tenant">
-                  {t('form.tenant')}
-                </FieldLabel>
-                <Input
-                  id="export-tenant"
-                  autoComplete="off"
-                  value={tenant}
-                  onChange={(e) => {
-                    setTenant(e.target.value)
-                  }}
-                />
-              </Field>
-            ) : null}
-
-            {isVendorKind(kind) ? (
-              <VendorFields
-                kind={kind}
-                values={{ apiKey, region, site, dataset }}
-                onChange={(next) => {
-                  if (next.apiKey !== undefined) setApiKey(next.apiKey)
-                  if (next.region !== undefined) setRegion(next.region)
-                  if (next.site !== undefined) setSite(next.site)
-                  if (next.dataset !== undefined) setDataset(next.dataset)
-                }}
-              />
-            ) : null}
-
-            {isAuditStreamKind(kind) ? (
-              <AuditSinkFields
-                kind={kind}
-                values={sink}
-                onChange={(next) => {
-                  setSink((cur) => ({ ...cur, ...next }))
-                }}
-              />
-            ) : null}
-
-            {kind === 'metrics_remote_write' ? (
-              <>
-                <Field>
-                  <FieldLabel htmlFor="export-rw-user">
-                    {t('form.username')}
-                  </FieldLabel>
-                  <Input
-                    id="export-rw-user"
-                    autoComplete="off"
-                    value={username}
-                    onChange={(e) => {
-                      setUsername(e.target.value)
-                    }}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="export-rw-key">
-                    {t('form.remoteWriteKey')}
-                  </FieldLabel>
-                  <Input
-                    id="export-rw-key"
-                    type="password"
-                    autoComplete="off"
-                    value={apiKey}
-                    onChange={(e) => {
-                      setApiKey(e.target.value)
-                    }}
-                  />
-                  <FieldDescription>
-                    {t('form.remoteWriteKeyHint')}
-                  </FieldDescription>
-                </Field>
-              </>
-            ) : null}
-
-            {OTLP_KINDS.has(kind) ? headersField : null}
-
-            <details className="group rounded-md border px-3 py-2">
-              <summary className="cursor-pointer text-sm font-medium">
-                {t('form.advanced')}
-              </summary>
-              <div className="mt-3 space-y-3">
-                {hasAppFilter(kind) ? (
-                  <Field>
-                    <FieldLabel htmlFor="export-apps">
-                      {t('form.apps')}
-                    </FieldLabel>
-                    <Input
-                      id="export-apps"
-                      value={apps}
-                      placeholder="web, api"
-                      onChange={(e) => {
-                        setApps(e.target.value)
+                  {isVendorKind(kind) ? (
+                    <VendorFields
+                      kind={kind}
+                      values={{ apiKey, region, site, dataset }}
+                      onChange={(next) => {
+                        if (next.apiKey !== undefined) setApiKey(next.apiKey)
+                        if (next.region !== undefined) setRegion(next.region)
+                        if (next.site !== undefined) setSite(next.site)
+                        if (next.dataset !== undefined) setDataset(next.dataset)
                       }}
                     />
-                  </Field>
-                ) : null}
-                {isLogKind(kind) ? (
-                  <Field>
-                    <FieldLabel htmlFor="export-level">
-                      {t('form.minLevel')}
-                    </FieldLabel>
-                    <Select
-                      value={level}
-                      onValueChange={(v) => {
-                        if (typeof v === 'string') setLevel(v)
-                      }}
-                    >
-                      <SelectTrigger id="export-level" className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {LEVELS.map((l) => (
-                          <SelectItem key={l} value={l}>
-                            {t(LEVEL_KEYS[l])}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                ) : null}
-                {!OTLP_KINDS.has(kind) && hasHeaders ? headersField : null}
-                {kind === 'audit_webhook' ? (
-                  <Field>
-                    <FieldLabel htmlFor="export-hmac">
-                      {t('form.hmacKey')}
-                    </FieldLabel>
-                    <Input
-                      id="export-hmac"
-                      type="password"
-                      autoComplete="off"
-                      value={hmacKey}
-                      onChange={(e) => {
-                        setHmacKey(e.target.value)
+                  ) : null}
+
+                  {isAuditStreamKind(kind) ? (
+                    <AuditSinkFields
+                      kind={kind}
+                      values={sink}
+                      onChange={(next) => {
+                        setSink((cur) => ({ ...cur, ...next }))
                       }}
                     />
-                    <FieldDescription>{t('form.hmacHint')}</FieldDescription>
-                  </Field>
-                ) : null}
-                {isMetricsKind(kind) ? (
-                  <Field>
-                    <FieldLabel htmlFor="export-interval">
-                      {t('form.interval')}
-                    </FieldLabel>
-                    <Input
-                      id="export-interval"
-                      type="number"
-                      min={10}
-                      max={3600}
-                      value={interval}
-                      placeholder="60"
-                      onChange={(e) => {
-                        setInterval(e.target.value)
-                      }}
+                  ) : null}
+
+                  {kind === 'metrics_remote_write' ? (
+                    <>
+                      <Field>
+                        <FieldLabel htmlFor="export-rw-user">
+                          {t('form.username')}
+                        </FieldLabel>
+                        <Input
+                          id="export-rw-user"
+                          autoComplete="off"
+                          value={username}
+                          onChange={(e) => {
+                            setUsername(e.target.value)
+                          }}
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel htmlFor="export-rw-key">
+                          {t('form.remoteWriteKey')}
+                        </FieldLabel>
+                        <Input
+                          id="export-rw-key"
+                          type="password"
+                          autoComplete="off"
+                          value={apiKey}
+                          onChange={(e) => {
+                            setApiKey(e.target.value)
+                          }}
+                        />
+                        <FieldDescription>
+                          {t('form.remoteWriteKeyHint')}
+                        </FieldDescription>
+                      </Field>
+                    </>
+                  ) : null}
+
+                  {OTLP_KINDS.has(kind) ? headersField : null}
+
+                  {presets.length > 0 ? (
+                    <PresetCards
+                      ariaLabel={tp('presets.label')}
+                      value={activePreset ?? ''}
+                      onChange={choosePreset}
+                      className="grid-cols-1 sm:grid-cols-3 lg:grid-cols-3"
+                      cards={presets.map((p) => ({
+                        id: p.id,
+                        label: tp(`presets.${p.id}.label`),
+                        caption: tp(`presets.${p.id}.caption`),
+                      }))}
                     />
-                  </Field>
-                ) : null}
-                {kind === 'audit_s3' ||
-                kind === 'audit_webhook' ||
-                isAuditStreamKind(kind) ? (
-                  <label className="flex items-center gap-2 text-sm text-foreground">
-                    <Switch checked={backfill} onCheckedChange={setBackfill} />
-                    {t('form.backfill')}
-                  </label>
-                ) : null}
-              </div>
-            </details>
+                  ) : null}
+                </div>
+              }
+              advanced={
+                <div className="space-y-3">
+                  {hasAppFilter(kind) ? (
+                    <Field>
+                      <FieldLabel htmlFor="export-apps">
+                        {t('form.apps')}
+                      </FieldLabel>
+                      <Input
+                        id="export-apps"
+                        value={apps}
+                        placeholder="web, api"
+                        onChange={(e) => {
+                          setApps(e.target.value)
+                        }}
+                      />
+                    </Field>
+                  ) : null}
+                  {isLogKind(kind) ? (
+                    <Field>
+                      <FieldLabel htmlFor="export-level">
+                        {t('form.minLevel')}
+                      </FieldLabel>
+                      <Select
+                        value={level}
+                        onValueChange={(v) => {
+                          if (typeof v === 'string') setLevel(v)
+                        }}
+                      >
+                        <SelectTrigger id="export-level" className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {LEVELS.map((l) => (
+                            <SelectItem key={l} value={l}>
+                              {t(LEVEL_KEYS[l])}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  ) : null}
+                  {!OTLP_KINDS.has(kind) && hasHeaders ? headersField : null}
+                  {kind === 'audit_webhook' ? (
+                    <Field>
+                      <FieldLabel htmlFor="export-hmac">
+                        {t('form.hmacKey')}
+                      </FieldLabel>
+                      <Input
+                        id="export-hmac"
+                        type="password"
+                        autoComplete="off"
+                        value={hmacKey}
+                        onChange={(e) => {
+                          setHmacKey(e.target.value)
+                        }}
+                      />
+                      <FieldDescription>{t('form.hmacHint')}</FieldDescription>
+                    </Field>
+                  ) : null}
+                  {isMetricsKind(kind) ? (
+                    <Field>
+                      <FieldLabel htmlFor="export-interval">
+                        {t('form.interval')}
+                      </FieldLabel>
+                      <Input
+                        id="export-interval"
+                        type="number"
+                        min={10}
+                        max={3600}
+                        value={interval}
+                        placeholder="60"
+                        onChange={(e) => {
+                          setInterval(e.target.value)
+                        }}
+                      />
+                    </Field>
+                  ) : null}
+                  {kind === 'audit_s3' ||
+                  kind === 'audit_webhook' ||
+                  isAuditStreamKind(kind) ? (
+                    <label className="flex items-center gap-2 text-sm text-foreground">
+                      <Switch
+                        checked={backfill}
+                        onCheckedChange={setBackfill}
+                      />
+                      {t('form.backfill')}
+                    </label>
+                  ) : null}
+                </div>
+              }
+            />
 
             {create.isError ? (
               <Alert variant="destructive">

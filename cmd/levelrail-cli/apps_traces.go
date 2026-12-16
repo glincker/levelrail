@@ -15,8 +15,8 @@ import (
 
 func appsTracesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps traces list <app> [--errors] [--min-ms N] [--from T] [--to T] [--limit N] [flags]
-  %[1]s apps traces get <app> <trace-id> [flags]   print one trace as a tree of spans
+  %[1]s apps traces list <app> [--errors] [--min-ms N] [--since D] [--from T] [--to T] [--limit N] [flags]
+  %[1]s apps traces get <app> <trace-id> [--attrs] [flags]   print one trace as a tree of spans (alias: show)
   %[1]s apps tracing preview <app> [--runtime R] [--endpoint URL]   what the switch would set; once on, whether spans arrived
   %[1]s apps tracing on <app> [--runtime R] [--endpoint URL] [--confirm]   set the OTEL variables (key as a secret) and redeploy
   %[1]s apps tracing off <app> [--confirm]          remove only what the switch added and redeploy
@@ -40,7 +40,7 @@ func runAppsTraces(prog string, args []string, stdout, stderr io.Writer, lookupE
 	switch args[0] {
 	case "list":
 		return runTracesList(prog, args[1:], stdout, stderr, lookupEnv)
-	case "get":
+	case "get", "show":
 		return runTracesGet(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: unknown apps traces subcommand %q\n\n%s", prog, args[0], appsTracesUsage(prog))
@@ -117,11 +117,13 @@ func runAppsTracing(prog string, args []string, stdout, stderr io.Writer, lookup
 
 func runTracesList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var o apiclient.TraceListOptions
+	var since time.Duration
 	label := "apps traces list"
-	usage := fmt.Sprintf("Usage:\n  %s %s <app> [flags]\n\nFlags:\n  --errors       only traces with an error span\n  --min-ms int   only traces at least this long\n  --from string  RFC3339 start (default one hour ago)\n  --to string    RFC3339 end\n  --limit int    at most this many (default 50)\n%s", prog, label, commonFlagsHelp)
+	usage := fmt.Sprintf("Usage:\n  %s %s <app> [flags]\n\nFlags:\n  --errors       only traces with an error span\n  --min-ms int   only traces at least this long\n  --since string  look back this far, such as 30m or 6h (instead of --from)\n  --from string  RFC3339 start (default one hour ago)\n  --to string    RFC3339 end\n  --limit int    at most this many (default 50)\n%s", prog, label, commonFlagsHelp)
 	c, code, ok := parseCLICall(prog, label, usage, args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.BoolVar(&o.ErrorsOnly, "errors", false, "only traces with an error")
 		fs.IntVar(&o.MinMillis, "min-ms", 0, "minimum duration in milliseconds")
+		fs.DurationVar(&since, "since", 0, "look back this far")
 		fs.StringVar(&o.From, "from", "", "RFC3339 start")
 		fs.StringVar(&o.To, "to", "", "RFC3339 end")
 		fs.IntVar(&o.Limit, "limit", 0, "maximum traces")
@@ -132,6 +134,13 @@ func runTracesList(prog string, args []string, stdout, stderr io.Writer, lookupE
 	app, ok := requireOneArg(c.fs, stderr, prog, label, "app name")
 	if !ok {
 		return exitUsage
+	}
+	if since < 0 || (since > 0 && o.From != "") {
+		_, _ = fmt.Fprintf(stderr, "%s: --since must be positive and cannot be combined with --from\n", prog)
+		return exitUsage
+	}
+	if since > 0 {
+		o.From = time.Now().Add(-since).UTC().Format(time.RFC3339)
 	}
 	traces, err := c.client.ListTraces(context.Background(), app, o)
 	if err != nil {
@@ -153,9 +162,12 @@ func runTracesList(prog string, args []string, stdout, stderr io.Writer, lookupE
 }
 
 func runTracesGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	var attrs bool
 	label := "apps traces get"
-	usage := fmt.Sprintf("Usage:\n  %s %s <app> <trace-id> [flags]\n%s", prog, label, commonFlagsHelp)
-	c, code, ok := parseCLICall(prog, label, usage, args, stdout, stderr, lookupEnv, nil)
+	usage := fmt.Sprintf("Usage:\n  %s %s <app> <trace-id> [--attrs] [flags]\n\nFlags:\n  --attrs  print each span's attributes under it\n%s", prog, label, commonFlagsHelp)
+	c, code, ok := parseCLICall(prog, label, usage, args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		fs.BoolVar(&attrs, "attrs", false, "print span attributes")
+	})
 	if !ok {
 		return code
 	}
@@ -168,11 +180,11 @@ func runTracesGet(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err != nil {
 		return c.fail(fmt.Errorf("get trace %q for %q: %w", id, app, err))
 	}
-	return c.render(spans, func() { printSpanTree(stdout, spans) })
+	return c.render(spans, func() { printSpanTree(stdout, spans, attrs) })
 }
 
 // printSpanTree prints spans as an indented tree, children under parents.
-func printSpanTree(out io.Writer, spans []apiclient.TraceSpan) {
+func printSpanTree(out io.Writer, spans []apiclient.TraceSpan, attrs bool) {
 	children := map[string][]apiclient.TraceSpan{}
 	known := map[string]bool{}
 	for _, s := range spans {
@@ -201,6 +213,9 @@ func printSpanTree(out io.Writer, spans []apiclient.TraceSpan) {
 		}
 		_, _ = fmt.Fprintf(out, "%s%s  +%s  %s%s\n", strings.Repeat("  ", depth), s.Name,
 			time.Duration(s.StartNs-origin).Round(time.Microsecond), time.Duration(s.DurationNs).Round(time.Microsecond), mark)
+		if attrs && len(s.Attributes) > 0 {
+			_, _ = fmt.Fprintf(out, "%s    %s\n", strings.Repeat("  ", depth), s.Attributes)
+		}
 		for _, c := range children[s.SpanID] {
 			walk(c, depth+1)
 		}

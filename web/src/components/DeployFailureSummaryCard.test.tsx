@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import commonEn from '../locales/en/common.json'
+import connectSetupEn from '../locales/en/connectSetup.json'
 import deployDetailEn from '../locales/en/deployDetail.json'
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { DeployStage } from '../lib/deployStages'
@@ -45,9 +46,15 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'deployDetail'],
+  ns: ['common', 'deployDetail', 'connectSetup'],
   defaultNS: 'common',
-  resources: { en: { common: commonEn, deployDetail: deployDetailEn } },
+  resources: {
+    en: {
+      common: commonEn,
+      deployDetail: deployDetailEn,
+      connectSetup: connectSetupEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 

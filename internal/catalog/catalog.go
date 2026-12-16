@@ -36,6 +36,14 @@ type Template struct {
 	Manifest *Manifest
 }
 
+// Tags returns the manifest tags, or nil for entries without a manifest.
+func (t Template) Tags() []string {
+	if t.Manifest == nil {
+		return nil
+	}
+	return t.Manifest.Tags
+}
+
 // Templates is the full catalog, served by GET /api/v1/service-templates
 // and GET /api/v1/service-templates/{id}. contribTemplates (contrib.go)
 // are contributor-submitted YAML entries, merged in last so they're

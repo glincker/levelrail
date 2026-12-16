@@ -11,17 +11,16 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // Errors returned when the configured address fails the connection guard.
 var (
 	ErrBlockedAddress  = errors.New("vault address is link-local, metadata or private; for a Vault on a private or loopback address turn on the vault.allow_private_address setting")
-	ErrRedirectBlocked = errors.New("vault redirected to another host or scheme")
+	ErrRedirectBlocked = netguard.ErrRedirectBlocked
 	ErrInsecureAddress = errors.New("vault address must use https; plain http is only allowed to a loopback address, or to a private (RFC1918 or ULA) address with private addresses allowed")
 )
-
-// maxRedirects bounds same-host redirects; Vault itself only redirects standbys.
-const maxRedirects = 3
 
 // blockedIP always rejects link-local (cloud metadata), unspecified and multicast,
 // and rejects loopback and private ranges unless the admin allowed them.
@@ -140,15 +139,9 @@ func LogPlainHTTP(component, address string) {
 	}
 }
 
-// SameOriginRedirect refuses a redirect that leaves base's host or scheme, so custom
-// token headers and a replayed body never reach another server.
+// SameOriginRedirect forwards to netguard, which holds the shared implementation.
 func SameOriginRedirect(base *url.URL) func(*http.Request, []*http.Request) error {
-	return func(req *http.Request, via []*http.Request) error {
-		if req.URL.Host != base.Host || req.URL.Scheme != base.Scheme || len(via) > maxRedirects {
-			return ErrRedirectBlocked
-		}
-		return nil
-	}
+	return netguard.SameOriginRedirect(base)
 }
 
 // guardedClient checks the resolved IP at dial time, so DNS rebinding cannot

@@ -1,7 +1,10 @@
 // Queries and mutations for the node failure policy (internal/api/node_failure.go).
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { NodeFailureStatus } from '../types/nodeFailure'
+import type {
+  NodeFailureStatus,
+  NodeFailureTimeline,
+} from '../types/nodeFailure'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { nodeKeys } from './nodes'
 import { pollMs } from '@/lib/pollTier'
@@ -33,6 +36,25 @@ export function useNodeFailure(id: string) {
   return useQuery({
     queryKey: failureKey(id),
     queryFn: () => call(id, '/failure', 'GET'),
+    refetchInterval: pollMs('active'),
+  })
+}
+
+export function useNodeFailureTimeline(id: string, limit: number) {
+  return useQuery({
+    queryKey: [...failureKey(id), 'timeline', limit] as const,
+    queryFn: async (): Promise<NodeFailureTimeline> => {
+      const res = await fetch(
+        `/api/v1/nodes/${encodeURIComponent(id)}/failure/timeline?limit=${String(limit)}`,
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `timeline request failed: ${res.status}`),
+        )
+      }
+      return (await res.json()) as NodeFailureTimeline
+    },
     refetchInterval: pollMs('active'),
   })
 }

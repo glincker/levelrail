@@ -56,6 +56,10 @@ type PreviewPolicyResource struct {
 	WildcardDomain                 string   `json:"wildcard_domain"`
 	ExcludeServices                []string `json:"exclude_services"`
 	RequireLabel                   string   `json:"require_label"`
+	TargetBranches                 []string `json:"target_branches"`
+	HeadInclude                    []string `json:"head_include"`
+	HeadExclude                    []string `json:"head_exclude"`
+	RequireLabels                  []string `json:"require_labels"`
 }
 
 // SetPreviewPolicyRequest is PUT .../preview-policy's body; nil fields are left unchanged.
@@ -84,6 +88,10 @@ type SetPreviewPolicyRequest struct {
 	WildcardDomain        *string   `json:"wildcard_domain,omitempty"`
 	ExcludeServices       *[]string `json:"exclude_services,omitempty"`
 	RequireLabel          *string   `json:"require_label,omitempty"`
+	TargetBranches        *[]string `json:"target_branches,omitempty"`
+	HeadInclude           *[]string `json:"head_include,omitempty"`
+	HeadExclude           *[]string `json:"head_exclude,omitempty"`
+	RequireLabels         *[]string `json:"require_labels,omitempty"`
 }
 
 type approvePreviewRequest struct {
@@ -138,5 +146,35 @@ func (c *Client) ExtendPreviewEnvironment(ctx context.Context, appName string, p
 	var out PreviewEnvironmentResource
 	path := fmt.Sprintf("/api/v1/apps/%s/previews/%d/extend", PathEscape(appName), prNumber)
 	err := c.do(ctx, http.MethodPost, path, extendPreviewRequest{Hours: hours}, &out)
+	return out, err
+}
+
+// RedeployPreviewEnvironment calls POST /api/v1/apps/{name}/previews/{number}/redeploy.
+// A non-empty sha must match the preview's recorded head commit.
+func (c *Client) RedeployPreviewEnvironment(ctx context.Context, appName string, prNumber int, sha string) (PreviewEnvironmentResource, error) {
+	var out PreviewEnvironmentResource
+	path := fmt.Sprintf("/api/v1/apps/%s/previews/%d/redeploy", PathEscape(appName), prNumber)
+	var body any
+	if sha != "" {
+		body = map[string]string{"sha": sha}
+	}
+	err := c.do(ctx, http.MethodPost, path, body, &out)
+	return out, err
+}
+
+// StopPreviewEnvironment calls POST /api/v1/apps/{name}/previews/{number}/stop.
+func (c *Client) StopPreviewEnvironment(ctx context.Context, appName string, prNumber int) (PreviewEnvironmentResource, error) {
+	return c.previewSuspendAction(ctx, appName, prNumber, "stop")
+}
+
+// WakePreviewEnvironment calls POST /api/v1/apps/{name}/previews/{number}/wake.
+func (c *Client) WakePreviewEnvironment(ctx context.Context, appName string, prNumber int) (PreviewEnvironmentResource, error) {
+	return c.previewSuspendAction(ctx, appName, prNumber, "wake")
+}
+
+func (c *Client) previewSuspendAction(ctx context.Context, appName string, prNumber int, action string) (PreviewEnvironmentResource, error) {
+	var out PreviewEnvironmentResource
+	path := fmt.Sprintf("/api/v1/apps/%s/previews/%d/%s", PathEscape(appName), prNumber, action)
+	err := c.do(ctx, http.MethodPost, path, nil, &out)
 	return out, err
 }

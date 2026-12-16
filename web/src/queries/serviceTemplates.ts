@@ -31,6 +31,8 @@ export interface ServiceTemplateListItem extends TemplateFacts {
   name: string
   slogan: string
   category: string
+  // Lowercase search and filter slugs from the template manifest.
+  tags?: string[]
   documentation_url: string
   // Static pre-deploy advisory, not checked against any node's real
   // available memory (internal/catalog.Template's own doc comment on

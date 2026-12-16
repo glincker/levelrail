@@ -153,6 +153,10 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 			writeError(w, st, msg)
 			return
 		}
+		if st, msg := rt.enforceImageSignatureFor(r.Context(), name, desired.Image); st != 0 {
+			writeError(w, st, msg)
+			return
+		}
 	}
 	portsRelease, portsOK := rt.admitPublishedPorts(w, r, appID, []store.DesiredService{*existing}, []store.DesiredService{desired})
 	if !portsOK {
@@ -197,6 +201,13 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		out.Egress = fresh.Egress
 		return out
 	}
+	// Checked before the save so an unsupported store cannot leave a half-applied update.
+	iconStore, iconOK := rt.apps.(appIconStore)
+	iconChanged := sent["icon"] && req.Icon != existing.Icon
+	if iconChanged && !iconOK {
+		writeError(w, http.StatusNotImplemented, "app icons are not available")
+		return
+	}
 	desired, err = rt.saveOwned(r.Context(), desired, rebase)
 	if err != nil {
 		var domainTaken *store.ErrDomainTaken
@@ -208,6 +219,12 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	contractDone()
+	if iconChanged {
+		if err := iconStore.SetAppIcon(r.Context(), name, req.Icon); err != nil {
+			rt.internalError(w, "api: update app icon failed", err, slog.String("name", name))
+			return
+		}
+	}
 	// An image change here is functionally the same redeploy action as
 	// handleTriggerDeploy, which already records one: an ordinary PUT
 	// that happens to change Image must not be a blind spot in deploy

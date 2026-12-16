@@ -71,7 +71,8 @@ describe('appearance', () => {
 
   it('applies a preset across appearance, width and density', () => {
     const preset = applyPreset('oled')
-    expect(preset.theme).toBe('dark')
+    // The OLED preset picks the OLED theme card, so both controls agree.
+    expect(preset.theme).toBe('oled')
     expect(getAppearance().darkBase).toBe('black')
     expect(getPageWidth()).toBe('wide')
     expect(getDensity()).toBe('compact')

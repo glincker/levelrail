@@ -126,12 +126,23 @@ func (db *DB) GetAppVolumeMove(ctx context.Context, id string) (AppVolumeMove, e
 // ListAppVolumeMoves returns every move attempt for serviceName, newest
 // first, mirroring ListVolumeCloneRestores' own shape.
 func (db *DB) ListAppVolumeMoves(ctx context.Context, serviceName string) ([]AppVolumeMove, error) {
+	return db.ListAppVolumeMovesPage(ctx, serviceName, -1, 0)
+}
+
+// CountAppVolumeMoves returns how many move attempts serviceName has, for X-Total-Count.
+func (db *DB) CountAppVolumeMoves(ctx context.Context, serviceName string) (int, error) {
+	return db.countRows(ctx, `SELECT COUNT(*) FROM app_volume_moves WHERE service_name = ?`, serviceName)
+}
+
+// ListAppVolumeMovesPage is ListAppVolumeMoves bounded in SQL; a negative limit reads every row.
+func (db *DB) ListAppVolumeMovesPage(ctx context.Context, serviceName string, limit, offset int) ([]AppVolumeMove, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT id, service_name, from_node_id, to_node_id, status, error, steps, started_at, finished_at
 		FROM app_volume_moves
 		WHERE service_name = ?
-		ORDER BY started_at DESC
-	`, serviceName)
+		ORDER BY started_at DESC, id DESC
+		LIMIT ? OFFSET ?
+	`, serviceName, limit, max(offset, 0))
 	if err != nil {
 		return nil, fmt.Errorf("store: list app volume moves for %q: %w", serviceName, err)
 	}

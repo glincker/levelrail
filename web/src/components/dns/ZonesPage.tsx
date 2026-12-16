@@ -113,6 +113,7 @@ export function ZonesPage() {
         source={source}
         onChange={setSource}
         pending={pending}
+        stale={data.meta?.cloudflare?.stale === true}
       />
       {empty ? null : (
         <VirtualRows

@@ -27,5 +27,8 @@
     "skipped": "Ignorados ({{count}})",
     "empty": "Nada a criar."
   },
-  "done": "Projeto clonado."
+  "done": "Projeto clonado.",
+  "lifecycleHintLabel": "Permissões do projeto",
+  "moreActions": "Mais ações do projeto",
+  "deleteAction": "Excluir"
 }

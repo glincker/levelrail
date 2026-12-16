@@ -86,7 +86,7 @@ func NewInstallLedger(stackID, stackName string, owned []LedgerEntry) *Ledger {
 
 // installOnly lists the kinds an install stack may own, and which a project
 // stack should hand over to one.
-func installOnly(k Kind) bool { return k == KindNode || k == KindSetting }
+func installOnly(k Kind) bool { return k == KindNode || k == KindSetting || k == KindProxyIntegration }
 
 // scopeGate refuses a document an install stack may not own. It reports
 // whether it did.

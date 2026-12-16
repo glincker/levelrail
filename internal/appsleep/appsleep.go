@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	api "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -62,6 +63,11 @@ type ActiveOps interface {
 // PortSyncer makes the port wake listeners match desired state.
 type PortSyncer interface{ Sync(ctx context.Context) }
 
+// StatsReader reads an app's sleep history aggregates.
+type StatsReader interface {
+	GetSleepStats(ctx context.Context, name string, now time.Time) (store.SleepStats, error)
+}
+
 // Scheduler puts idle opted-in apps to sleep.
 type Scheduler struct {
 	Sleep   SleepStore
@@ -86,6 +92,10 @@ type Scheduler struct {
 	UsageWindow func(context.Context) time.Duration
 	// ObservedFrom starts the observation window; zero means the first tick.
 	ObservedFrom time.Time
+	// Judge is the pluggable sleep policy asked after every hard hold passed; nil sleeps on idle alone.
+	Judge func(context.Context, api.SleepFacts) api.SleepVerdict
+	// Stats feeds the judge wake history; nil leaves those facts zero.
+	Stats StatsReader
 
 	mu       sync.Mutex
 	lastTick time.Time
@@ -291,6 +301,9 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			}
 			continue
 		}
+		if !s.policyAllows(ctx, a, d, now) {
+			continue
+		}
 		if err := s.sleep(ctx, svc, a.IdleMinutes, now); err != nil {
 			errs = append(errs, fmt.Errorf("app %q: %w", a.ServiceName, err))
 		}
@@ -299,6 +312,37 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		s.PortSync.Sync(ctx)
 	}
 	return errors.Join(errs...)
+}
+
+// policyAllows asks the sleep policy once the idle rule and every hold agree.
+// A stay verdict shows its reason as the hold.
+func (s *Scheduler) policyAllows(ctx context.Context, a store.AppSleep, d Decision, now time.Time) bool {
+	if s.Judge == nil {
+		return true
+	}
+	window := time.Duration(a.IdleMinutes) * time.Minute
+	f := api.SleepFacts{App: a.ServiceName, IdleSecs: int64(d.IdleFor / time.Second), WindowSecs: int64(window / time.Second),
+		Hour: now.UTC().Hour(), Weekday: int(now.UTC().Weekday())}
+	if s.Metrics != nil {
+		if rows, err := s.Metrics.QueryMany(ctx, []string{resourceID(a.ServiceName)}, []string{telemetry.MetricHTTPRequests}, now.Add(-window), now); err == nil {
+			for _, r := range rows {
+				f.RequestsLastWindow += uint64(max(r.Value, 0))
+			}
+		}
+	}
+	if s.Stats != nil {
+		if st, err := s.Stats.GetSleepStats(ctx, a.ServiceName, now); err == nil {
+			f.WakeCount7d = st.WakeCount7d
+			if st.P95WakeLatencyMs != nil {
+				f.WakeP95Ms = *st.P95WakeLatencyMs
+			}
+		}
+	}
+	v := s.Judge(ctx, f)
+	if !v.Sleep {
+		s.holdBy(a.ServiceName, "sleep policy: "+v.Reason)
+	}
+	return v.Sleep
 }
 
 // retained reports whether name is a deploy-URL copy, the same predicate the

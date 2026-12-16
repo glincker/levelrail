@@ -1,0 +1,142 @@
+{
+  "channels": {
+    "label": "Tipo de canal",
+    "more": "Mais tipos de canal",
+    "caption": {
+      "generic": "Qualquer URL",
+      "email": "Um endereço",
+      "slack": "Webhook de entrada",
+      "discord": "Webhook",
+      "telegram": "Mensagem de bot",
+      "ntfy": "URL do tópico",
+      "pagerduty": "Chave de roteamento"
+    }
+  },
+  "storage": {
+    "label": "Provedor de armazenamento",
+    "advanced": "Avançado",
+    "more": "Mais provedores",
+    "caption": {
+      "aws": "Região, bucket",
+      "r2": "ID da conta",
+      "b2": "Endpoint regional",
+      "minio": "Auto-hospedado",
+      "custom": "Qualquer endpoint",
+      "wasabi": "Endpoint regional",
+      "gcs": "Chaves HMAC",
+      "oracle": "Endpoint do namespace"
+    }
+  },
+  "tokenPresets": {
+    "label": "Uso do token",
+    "advanced": "Avançado",
+    "items": {
+      "read": {
+        "label": "Somente leitura",
+        "caption": "Ver apps, deploys e logs"
+      },
+      "deploy": {
+        "label": "Deploy a partir do CI",
+        "caption": "Leitura mais deploys e rollbacks"
+      },
+      "full": {
+        "label": "Acesso total",
+        "caption": "Ler, escrever e fazer deploy, sem root"
+      },
+      "custom": {
+        "label": "Personalizado",
+        "caption": "Escolha cada escopo você mesmo"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "Papel",
+    "advanced": "Avançado",
+    "roles": {
+      "viewer": {
+        "label": "Leitor",
+        "caption": "Pode ver apps, logs e métricas"
+      },
+      "operator": {
+        "label": "Operador",
+        "caption": "Pode fazer deploy e gerenciar apps"
+      },
+      "admin": {
+        "label": "Admin",
+        "caption": "Tudo, incluindo usuários e tokens"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "Online e aceitando cargas",
+    "others": "Outros nodes",
+    "workloads": "{{count}} cargas",
+    "noReady": "Nenhum outro node está online e agendável agora. Coloque um node online ou reative um e tente de novo.",
+    "advanced": "Mais opções",
+    "cardsLabel": "Node de destino",
+    "automaticCard": "Automático (recomendado)",
+    "automaticCaption": "O agendador escolhe o melhor node pronto."
+  },
+  "deployNext": {
+    "title": "Próximo passo recomendado",
+    "logs": {
+      "why": "O build falhou. O log do build mostra a etapa com erro.",
+      "action": "Abrir logs do build"
+    },
+    "rollback": {
+      "why": "A versão falhou após um deploy saudável. Voltar para {{image}}.",
+      "action": "Voltar para {{image}}"
+    },
+    "registry": {
+      "why": "Não foi possível baixar a imagem. Verifique a credencial do registro.",
+      "action": "Verificar credencial do registro"
+    },
+    "retry": {
+      "why": "A causa ainda não está clara. Tente o deploy de novo e leia os logs.",
+      "action": "Tentar deploy de novo"
+    },
+    "fix": {
+      "why": "Aplique a correção provável acima e tente o deploy de novo.",
+      "action": "Tentar deploy de novo"
+    }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "Manutenção agendada",
+    "formLabel": "Agendar manutenção",
+    "when": "Quando",
+    "presets": {
+      "tonight": "Esta noite",
+      "weekend": "Neste fim de semana",
+      "custom": "Personalizado"
+    },
+    "presetTonight": "{{start}} às {{end}}, os apps continuam no ar",
+    "presetWeekend": "{{start}} às {{end}}, deploys em espera",
+    "presetCustomHint": "Escolha seu próprio início e fim",
+    "advanced": "Personalizar"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "Alerta de logs",
+    "alertPreset": "Gatilho do alerta",
+    "presets": {
+      "burst": "Rajada",
+      "sustained": "Contínuo",
+      "first": "Primeira ocorrência"
+    },
+    "presetCaptionCount": "{{n}} ou mais ocorrências em {{window}}",
+    "presetCaptionRate": "{{n}} ou mais linhas por minuto durante {{window}}",
+    "advanced": "Personalizar"
+  },
+  "oncallDialog": {
+    "defaultName": "Plantão",
+    "formLabel": "Escala de plantão",
+    "rotationPreset": "Ritmo de revezamento",
+    "presets": {
+      "weeklyMon": "Semanal, segunda",
+      "daily": "Diário",
+      "weeklyFri": "Semanal, sexta"
+    },
+    "presetWeekly": "Troca toda {{day}} às {{time}}",
+    "presetDaily": "Troca todo dia às {{time}}",
+    "advanced": "Personalizar"
+  }
+}

@@ -153,18 +153,33 @@ func (db *DB) MarkStorageBucketSwept(ctx context.Context, id string, at time.Tim
 
 // DeleteStorageBucket removes a bucket row and its bindings.
 func (db *DB) DeleteStorageBucket(ctx context.Context, id string) error {
-	if _, err := db.ExecContext(ctx, `DELETE FROM storage_bucket_bindings WHERE bucket_id = ?`, id); err != nil {
+	// One transaction so a failed bucket delete cannot leave its child rows gone.
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete storage bucket %q: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.ExecContext(ctx, `DELETE FROM storage_bucket_bindings WHERE bucket_id = ?`, id); err != nil {
 		return fmt.Errorf("store: delete storage bucket bindings %q: %w", id, err)
 	}
-	if _, err := db.ExecContext(ctx, `DELETE FROM bucket_lifecycle_rules WHERE bucket_id = ?`, id); err != nil {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM bucket_lifecycle_rules WHERE bucket_id = ?`, id); err != nil {
 		return fmt.Errorf("store: delete storage bucket lifecycle rules %q: %w", id, err)
 	}
-	res, err := db.ExecContext(ctx, `DELETE FROM storage_buckets WHERE id = ?`, id)
+	if err := deleteBucketWebhooksFor(ctx, tx, id); err != nil {
+		return err
+	}
+	if err := deleteBucketUploadWatchFor(ctx, tx, id); err != nil {
+		return err
+	}
+	res, err := tx.ExecContext(ctx, `DELETE FROM storage_buckets WHERE id = ?`, id)
 	if err != nil {
 		return fmt.Errorf("store: delete storage bucket %q: %w", id, err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrStorageBucketNotFound
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: delete storage bucket %q: %w", id, err)
 	}
 	return nil
 }

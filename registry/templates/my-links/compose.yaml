@@ -1,0 +1,40 @@
+services:
+    my-links:
+        image: sonny93/my-links:5.6.1
+        ports: ["3333"]
+        environment:
+            TZ: Etc/UTC
+            NODE_ENV: production
+            HOST: 0.0.0.0
+            PORT: "3333"
+            APP_KEY: ${SERVICE_PASSWORD_32_APP_KEY}
+            APP_URL: ${SERVICE_URL_MY_LINKS:-http://localhost:3333}
+            DB_HOST: postgres
+            DB_PORT: "5432"
+            DB_USER: mylinks
+            DB_DATABASE: mylinks
+            DB_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+        volumes:
+            - favicons:/app/storage/favicons
+        depends_on:
+            postgres:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3333/ || exit 1"]
+            interval: 30s
+            timeout: 10s
+            retries: 5
+            start_period: 40s
+    postgres:
+        image: postgres:18.4-alpine
+        environment:
+            POSTGRES_USER: mylinks
+            POSTGRES_DB: mylinks
+            POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+        volumes:
+            - pgdata:/var/lib/postgresql
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U mylinks -d mylinks"]
+            interval: 10s
+            timeout: 5s
+            retries: 10

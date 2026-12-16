@@ -5,6 +5,7 @@ import type { ReactElement } from 'react'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import observabilityEn from '../locales/en/observability.json'
+import connectSetupEn from '../locales/en/connectSetup.json'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LogSignaturesPanel } from './LogSignaturesPanel'
 import { SavedLogQueriesMenu } from './SavedLogQueriesMenu'
@@ -64,9 +65,11 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['observability'],
+  ns: ['observability', 'connectSetup'],
   defaultNS: 'observability',
-  resources: { en: { observability: observabilityEn } },
+  resources: {
+    en: { observability: observabilityEn, connectSetup: connectSetupEn },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -230,6 +233,30 @@ describe('CreateLogAlertDialog', () => {
         count: 10,
         window_seconds: 300,
       },
+    })
+  })
+
+  it('preselects the burst preset and posts the sustained one when chosen', async () => {
+    const fetchMock = stubFetch(() => ({ id: 'r1', name: 'x' }))
+    render(
+      wrapper(
+        <CreateLogAlertDialog
+          appName="web"
+          open
+          onOpenChange={() => undefined}
+          defaults={{ name: 'web log alert', query: 'timeout' }}
+        />,
+      ),
+    )
+    expect(screen.getByRole('radio', { name: /Burst/ })).toBeChecked()
+    await userEvent.click(screen.getByRole('radio', { name: /Sustained/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Customize' }))
+    expect(screen.getByLabelText('Threshold')).toHaveValue(5)
+    await userEvent.click(screen.getByRole('button', { name: 'Create alert' }))
+    const post = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST')
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
+      kind: 'log_level_rate',
+      log_rule: { per_minute: 5, window_seconds: 900, cooldown_seconds: 3600 },
     })
   })
 })

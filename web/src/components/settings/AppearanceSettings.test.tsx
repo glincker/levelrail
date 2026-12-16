@@ -57,6 +57,25 @@ describe('AppearanceSettings presets', () => {
     expect(getDensity()).toBe('compact')
     expect(screen.queryByText('Custom')).toBeNull()
   })
+
+  it('tries two curated palettes and Undo restores the mix before the first', () => {
+    setup()
+    fireEvent.click(screen.getByRole('button', { name: /^Midnight/ }))
+    expect(getAppearance()).toMatchObject({
+      darkBase: 'midnight',
+      accent: 'violet',
+    })
+    fireEvent.click(screen.getByRole('button', { name: /^Daylight/ }))
+    expect(getAppearance()).toMatchObject({ lightBase: 'cool' })
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(getAppearance()).toMatchObject({ darkBase: 'soft', accent: 'teal' })
+    expect(
+      screen
+        .getByRole('button', { name: /^Default/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true')
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+  })
 })
 
 describe('AppearanceSettings personalization', () => {

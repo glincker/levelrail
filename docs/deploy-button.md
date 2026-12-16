@@ -82,7 +82,15 @@ https://levelrail.com/deploy?name=notes&port=3000&source=https%3A%2F%2Fgithub.co
 
 ## Build the snippet in the dashboard
 
-On your own server, open **Apps, New app** and use the "Add a Deploy to Levelrail button to your README" section below the wizard. It builds the link from an image, name, port, health path and env variable names, applies the same validation as above, and copies the Markdown.
+On your own server, open **Apps, New app** and use the "Add a Deploy to Levelrail button to your README" section below the wizard. A segmented control picks what the button deploys:
+
+| Mode | Fields | Link |
+| --- | --- | --- |
+| Template (recommended) | A template from the catalog | `/deploy?template=<id>` |
+| Git repo | Repository URL, branch, name, port, env names | `/deploy?repo=...&branch=...&env=...` |
+| Container image | Image, name, port, health path, env names | `levelrail.com/deploy?image=...` |
+
+Each mode shows a live badge preview and the Markdown and HTML snippets with copy buttons. All of them use the one badge above and the same validation as the CLI.
 
 ## Git repositories and templates
 
@@ -99,8 +107,9 @@ https://<their-server>/deploy?repo=https%3A%2F%2Fgithub.com%2Fyou%2Fapp.git&bran
 | `name` | App name | Same rules as above |
 | `template` | Catalog template id, instead of `repo` | Must exist in the catalog on that server |
 | `port` | Port the app listens on | Integer 1 to 65535 |
+| `env` | Names of variables the app needs, comma separated | Names only, same rules as above. They open as empty required inputs on the review step; `NAME=value` is rejected and listed in a warning |
 
-Anything else, including `env` values or secrets, is ignored and listed in a warning.
+Anything else, including secrets, is ignored and listed in a warning. The link also works when opened directly on a server, so a repository link for a server you run needs no launcher page.
 
 Generate the link and snippets with the CLI, which uses the current profile's instance:
 
@@ -108,7 +117,7 @@ Generate the link and snippets with the CLI, which uses the current profile's in
 levelrail-cli deploy-link --repo https://github.com/you/app --branch main --open
 ```
 
-It prints the link, Markdown and HTML snippets that use the static badge `docs/assets/deploy-to-levelrail.svg` from this repository's default branch. In the dashboard, the same output is behind **Get a Deploy button link** on the new-app page and in the **More actions** menu of any app deployed from git. The CLI and the dashboard share their validation rules.
+It prints the link and the Markdown and HTML snippets with the same badge as every other mode. `--template <id>` does the same for a catalog template. In the dashboard, the same output is behind **Get a Deploy button link** on the new-app page and in the **More actions** menu of any app deployed from git. The CLI and the dashboard share their validation rules.
 
 ## No server yet
 

@@ -228,3 +228,17 @@ No fields.
 | `spec.timeout` | string | no | Maximum run time before the job is stopped. |
 | `spec.timezone` | string | no | IANA time zone the schedule is read in. Defaults to UTC. |
 | `spec.warnAfter` | string | no | Run time after which a warning is raised. |
+
+## ProxyIntegration
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `spec.cert_dir` | string | no | nginx: certificate directory inside the container. |
+| `spec.cert_resolver` | string | no |  |
+| `spec.container` | string | no | nginx: the container that is validated and reloaded. |
+| `spec.dynamic_dir` | string | no | Absolute host directory the proxy reads route files from. |
+| `spec.entrypoint_http` | string | no |  |
+| `spec.entrypoint_https` | string | no |  |
+| `spec.provider` | `off`, `traefik`, `nginx`, `caddy`, `haproxy` | yes |  |
+| `spec.upstream_host` | string | no |  |
+| `spec.webroot` | string | no | nginx: optional ACME webroot inside the container. |

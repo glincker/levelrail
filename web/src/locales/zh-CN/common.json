@@ -59,7 +59,6 @@
     "latest": "最新部署",
     "earlier": "更早的部署",
     "failedLog": "查看失败阶段日志",
-    "failedLogLabel": "查看 {{title}} 的失败阶段日志",
     "watchLog": "观看",
     "viewLogs": "日志",
     "settingsLink": "部署设置",
@@ -69,7 +68,60 @@
     "rerunOfLabel": "打开 {{id}} 的日志，即本次重新运行的部署",
     "current": "当前",
     "rollbackBadge": "回滚",
-    "outcomeFailed": "未提供服务"
+    "outcomeFailed": "未提供服务",
+    "rollBack": "回滚",
+    "selectToCompare": "选择以比较",
+    "compareWith": "将 {{title}} 与线上版本比较",
+    "compareWithCurrent": "与当前版本比较",
+    "expand": "显示 {{title}} 的详情",
+    "collapse": "隐藏 {{title}} 的详情",
+    "rollbackLastGood": "回滚到最近的正常版本 ({{target}})",
+    "failureTabs": "失败详情",
+    "noFix": "此失败没有记录修复建议。",
+    "recommend": {
+      "recommended": "推荐：",
+      "reason": {
+        "rollback": "该版本崩溃或健康检查失败，并且存在最近的正常版本。",
+        "buildLog": "构建失败，构建日志会说明原因。",
+        "retry": "这看起来是临时的镜像仓库或网络错误。",
+        "logs": "没有匹配的修复建议，请先查看日志。"
+      }
+    },
+    "tabs": {
+      "fix": "修复",
+      "excerpt": "摘录",
+      "why": "原因"
+    },
+    "trigger": {
+      "rollback": "回滚",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "镜像",
+      "promote": "提升",
+      "schedule": "定时",
+      "other": "其他"
+    },
+    "strip": {
+      "label": "部署概览",
+      "successRate": "成功率",
+      "lastGood": "最近正常",
+      "live": "线上",
+      "none": "无",
+      "filterLabel": "筛选部署",
+      "moreFilters": "更多筛选",
+      "suggest": "比较 {{from}} 与 {{to}}",
+      "compare": "比较版本",
+      "compareTip": "找出有问题的版本",
+      "pickOne": "再选择一个部署",
+      "kind": {
+        "all": "全部",
+        "failed": "失败",
+        "succeeded": "成功",
+        "rollbacks": "回滚"
+      },
+      "analyze": "分析版本",
+      "analyzeAgain": "重新分析"
+    }
   },
   "actions": {
     "copy": "复制",
@@ -573,6 +625,7 @@
       "hubs": "服务中心"
     },
     "nav": {
+      "sandboxes": "沙盒",
       "update-center": "更新中心",
       "build-server": "构建服务器",
       "launch": "启动台",
@@ -629,7 +682,11 @@
       "integrations-aws-link": "关联 AWS 账号",
       "service-map": "服务地图",
       "hubs": "全部服务中心",
-      "hubs-cloudflare": "Cloudflare"
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
+      "hubs-inventory": "资源清单",
+      "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
       "label": "快速导航（按住 L）"
@@ -1155,6 +1212,7 @@
       "restartSchedule": "按 cron 或固定间隔重启应用。",
       "ciTemplates": "提供适用于你的 CI 系统的流水线文件。",
       "startAfter": "先等待其他应用或数据库启动，然后再启动此应用。",
+      "identity": "为此应用提供签名令牌，用于向 AWS、GCP、Azure 或 Vault 证明身份。",
       "devices": "为应用提供 USB 无线电、摄像头或 GPU 渲染节点。"
     }
   },
@@ -1806,12 +1864,16 @@
     "title": "服务中心",
     "description": "只需连接一次服务商，即可在一处管理其 DNS、隧道、存储等。",
     "listLabel": "可用的服务中心",
+    "inventoryLink": "所有服务中心的资源清单",
     "connected": "已连接",
     "notConnected": "未连接",
     "comingSoon": "即将推出",
     "error": "状态不可用",
     "summary": {
-      "cloudflare": "DNS、隧道、R2、Pages、Workers、证书和 Access。"
+      "cloudflare": "DNS、隧道、R2、Pages、Workers、证书和 Access。",
+      "aws": "EC2 实例、安全组、VPC 和 Route 53 区域,只读。",
+      "hetzner": "云服务器、防火墙、卷和 IP，电源操作先预览计划。",
+      "digitalocean": "Droplet、域名与 DNS 记录、卷、防火墙、负载均衡器和 Kubernetes，变更先出计划。"
     },
     "degraded": "性能下降",
     "connect": "连接",
@@ -1822,6 +1884,10 @@
       "dnsRecords": "DNS 记录:{{count}}",
       "tunnels": "隧道:{{count}}",
       "tunnelsHealthy": "隧道:{{count}} 个中 {{healthy}} 个正常",
+      "instances": "实例:{{count}}",
+      "securityGroups": "安全组:{{count}}",
+      "vpcs": "VPC:{{count}}",
+      "hostedZones": "托管区域:{{count}}",
       "drift": "未解决的漂移:{{count}}"
     },
     "loadError": "无法加载服务中心状态,仅显示列表。"

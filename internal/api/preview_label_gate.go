@@ -11,10 +11,18 @@ import (
 
 const maxPreviewLabelLen = 100
 
-// previewLabelGateMessage returns why a pull request event is skipped by the
-// label gate, or "" to go ahead. Providers whose payload has no labels are never gated.
+// previewLabelGateMessage is the single-label form of previewLabelsGateMessage.
 func previewLabelGateMessage(label string, ev webhook.PullRequestEvent) string {
 	if label == "" {
+		return previewLabelsGateMessage(nil, ev)
+	}
+	return previewLabelsGateMessage([]string{label}, ev)
+}
+
+// previewLabelsGateMessage returns why a pull request event is skipped by the
+// label gate (any of labels), or "" to go ahead. Providers whose payload has no labels are never gated.
+func previewLabelsGateMessage(labels []string, ev webhook.PullRequestEvent) string {
+	if len(labels) == 0 {
 		if ev.LabelAdded != "" {
 			return fmt.Sprintf("ignored: pull request #%d was labeled and no label gate is set\n", ev.Number)
 		}
@@ -23,14 +31,25 @@ func previewLabelGateMessage(label string, ev webhook.PullRequestEvent) string {
 	if !ev.LabelsKnown {
 		return ""
 	}
-	// A "labeled" delivery only counts when it added the gate label, so other labels do not redeploy.
-	if ev.LabelAdded != "" && !strings.EqualFold(ev.LabelAdded, label) {
-		return fmt.Sprintf("ignored: label %q is not the preview label %q\n", ev.LabelAdded, label)
+	// A "labeled" delivery only counts when it added a gate label, so other labels do not redeploy.
+	if ev.LabelAdded != "" && !containsFold(labels, ev.LabelAdded) {
+		return fmt.Sprintf("ignored: label %q is not a preview label (%s)\n", ev.LabelAdded, strings.Join(labels, ", "))
 	}
-	if !ev.HasLabel(label) {
-		return fmt.Sprintf("ignored: pull request #%d has no %q label, previews build once it is added\n", ev.Number, label)
+	for _, l := range labels {
+		if ev.HasLabel(l) {
+			return ""
+		}
 	}
-	return ""
+	return fmt.Sprintf("ignored: pull request #%d has none of the preview labels (%s), previews build once one is added\n", ev.Number, strings.Join(labels, ", "))
+}
+
+// previewEffectiveLabels folds the legacy single label into the any-of list.
+func previewEffectiveLabels(s store.PreviewAppSettings) []string {
+	out := append([]string{}, s.RequireLabels...)
+	if s.RequireLabel != "" && !containsFold(out, s.RequireLabel) {
+		out = append(out, s.RequireLabel)
+	}
+	return out
 }
 
 // applyPreviewLabelField validates the label gate of a policy update.

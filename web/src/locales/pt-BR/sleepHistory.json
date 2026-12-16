@@ -17,6 +17,8 @@
     "asleep7d": "Hibernando, 7 dias",
     "asleep30d": "Hibernando, 30 dias",
     "wakes7d": "Despertares, 7 dias",
+    "sleepsPerDay": "Suspensões por dia",
+    "wakeP50P95": "Tempo de despertar p50 / p95",
     "lastSlept": "Última hibernação",
     "lastWoke": "Último despertar",
     "none": "Nenhum ainda"

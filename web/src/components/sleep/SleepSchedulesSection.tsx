@@ -1,23 +1,39 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useCanDeploy } from '../../hooks/useCanDeploy'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import {
+  usePauseSleepSchedule,
+  useResumeSleepSchedule,
+  useRunSleepSchedule,
   useSleepScheduleActions,
   useSleepSchedules,
+  type SleepRunAction,
   type SleepSchedule,
 } from '../../queries/sleepSchedules'
-import { SleepScheduleForm } from './SleepScheduleForm'
+const SleepScheduleEditor = lazy(() => import('./SleepScheduleEditor'))
 
 function ScheduleRow({
   schedule,
   canDelete,
+  onTemplate,
+  onEdit,
 }: {
   schedule: SleepSchedule
   canDelete: boolean
+  onTemplate: (s: SleepSchedule) => void
+  onEdit: (s: SleepSchedule) => void
 }) {
-  const { t, i18n } = useTranslation('sleepSchedules')
+  const { i18n } = useTranslation('sleepSchedules')
+  const t = useUntypedNamespaceT('sleepSchedules')
   const { remove } = useSleepScheduleActions()
+  const pause = usePauseSleepSchedule()
+  const resume = useResumeSleepSchedule()
+  const run = useRunSleepSchedule()
+  const toggle = schedule.enabled ? pause : resume
+  const ran = run.data?.schedule.last_result
+  const error = remove.error ?? toggle.error ?? run.error
   const [confirming, setConfirming] = useState(false)
   const when = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, {
@@ -35,19 +51,91 @@ function ScheduleRow({
     schedule.next_wake
       ? t('row.nextWake', { time: when(schedule.next_wake) })
       : null,
-    schedule.last_result
+    // The run-now status line already says it; repeating it here read as two runs.
+    schedule.last_result && schedule.last_result !== ran
       ? t('row.lastResult', { result: schedule.last_result })
       : null,
   ].filter(Boolean)
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-      <span className="text-sm font-medium">{schedule.name}</span>
       <span
-        className="min-w-0 flex-1 truncate text-sm"
+        className={
+          schedule.enabled
+            ? 'text-sm font-medium'
+            : 'text-sm font-medium text-muted-foreground'
+        }
+      >
+        {schedule.name}
+      </span>
+      {schedule.enabled ? null : (
+        <span className="rounded border border-border px-1.5 text-xs text-muted-foreground">
+          {t('row.paused')}
+        </span>
+      )}
+      <span
+        className="min-w-0 flex-1 truncate text-sm text-muted-foreground"
         title={targets.join(', ')}
       >
         {targets.join(', ')}
       </span>
+      {canDelete ? (
+        <>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            aria-label={t('row.editLabel', { name: schedule.name })}
+            onClick={() => {
+              onEdit(schedule)
+            }}
+          >
+            {t('row.edit')}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={toggle.isPending}
+            aria-label={t(
+              schedule.enabled ? 'row.pauseLabel' : 'row.resumeLabel',
+              { name: schedule.name },
+            )}
+            onClick={() => {
+              toggle.mutate(schedule.id)
+            }}
+          >
+            {t(schedule.enabled ? 'row.pause' : 'row.resume')}
+          </Button>
+          {(['sleep', 'wake'] as SleepRunAction[]).map((action) => (
+            <Button
+              key={action}
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={run.isPending}
+              aria-label={t(`row.${action}NowLabel`, { name: schedule.name })}
+              onClick={() => {
+                run.mutate({ id: schedule.id, action })
+              }}
+            >
+              {t(`row.${action}Now`)}
+            </Button>
+          ))}
+        </>
+      ) : null}
+      {canDelete ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          aria-label={t('row.templateLabel', { name: schedule.name })}
+          onClick={() => {
+            onTemplate(schedule)
+          }}
+        >
+          {t('row.template')}
+        </Button>
+      ) : null}
       {canDelete ? (
         <Button
           type="button"
@@ -71,9 +159,14 @@ function ScheduleRow({
       <span className="w-full text-xs text-muted-foreground">
         {details.join(' · ')}
       </span>
-      {remove.error ? (
+      {ran ? (
+        <span role="status" className="w-full text-xs text-muted-foreground">
+          {t('row.ranResult', { result: ran })}
+        </span>
+      ) : null}
+      {error ? (
         <span role="alert" className="w-full text-sm text-destructive">
-          {remove.error.message}
+          {error.message}
         </span>
       ) : null}
     </li>
@@ -82,9 +175,11 @@ function ScheduleRow({
 
 /** SleepSchedulesSection lists, creates and deletes sleep schedules; it loads only once opened. */
 export default function SleepSchedulesSection() {
-  const { t } = useTranslation('sleepSchedules')
+  const t = useUntypedNamespaceT('sleepSchedules')
   const [open, setOpen] = useState(false)
   const canDeploy = useCanDeploy()
+  const [template, setTemplate] = useState<SleepSchedule | undefined>()
+  const [editing, setEditing] = useState<SleepSchedule | undefined>()
   const { data, error, isPending } = useSleepSchedules(open)
   return (
     <details
@@ -112,11 +207,37 @@ export default function SleepSchedulesSection() {
           ) : (
             <ul className="divide-y divide-border">
               {data.map((s) => (
-                <ScheduleRow key={s.id} schedule={s} canDelete={canDeploy} />
+                <ScheduleRow
+                  key={s.id}
+                  schedule={s}
+                  canDelete={canDeploy}
+                  onTemplate={(x) => {
+                    setEditing(undefined)
+                    setTemplate(x)
+                  }}
+                  onEdit={setEditing}
+                />
               ))}
             </ul>
           )}
-          {canDeploy && !error ? <SleepScheduleForm /> : null}
+          {canDeploy && !error ? (
+            <Suspense
+              fallback={
+                <p role="status" className="text-sm text-muted-foreground">
+                  {t('loading')}
+                </p>
+              }
+            >
+              <SleepScheduleEditor
+                key={editing ? `edit-${editing.id}` : (template?.id ?? 'new')}
+                template={template}
+                editing={editing}
+                onDone={() => {
+                  setEditing(undefined)
+                }}
+              />
+            </Suspense>
+          ) : null}
         </div>
       ) : null}
     </details>

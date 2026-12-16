@@ -139,7 +139,16 @@
     "memoryHint": "Solo para contenedor nuevo. Vacío usa el límite propio de la aplicación.",
     "cpu": "Límite de CPU (milinúcleos)",
     "warnAfter": "Advertir después de (segundos)",
-    "warnAfterHint": "Dispara la alerta de ejecución demasiado larga cuando una ejecución supera este valor. 0 la desactiva."
+    "warnAfterHint": "Dispara la alerta de ejecución demasiado larga cuando una ejecución supera este valor. 0 la desactiva.",
+    "presetsLabel": "Horarios habituales",
+    "presets": {
+      "every15": "Cada 15 minutos",
+      "hourly": "Cada hora",
+      "nightly": "Cada noche a las 03:00",
+      "weekly": "Semanal",
+      "custom": "Personalizado",
+      "customCaption": "Tu propio cron"
+    }
   },
   "delete": {
     "trigger": "Eliminar",

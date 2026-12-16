@@ -1,4 +1,9 @@
 {
+  "viewSwitch": {
+    "label": "Ansicht",
+    "dashboard": "Dashboard",
+    "canvas": "Canvas"
+  },
   "title": "{{name}}: Canvas",
   "description": "Fügen Sie Apps und Datenbanken hinzu und verbinden Sie sie miteinander. Jede Änderung ist ein Entwurf, den Sie als Plan prüfen, bevor etwas gespeichert wird.",
   "beta": "Beta",
@@ -21,7 +26,9 @@
     "remove": "Aus Entwurf entfernen: {{label}}",
     "review": "Änderungen prüfen",
     "discard": "Entwurf verwerfen",
-    "details": "Details"
+    "restored": "Dein nicht gespeicherter Entwurf wurde wiederhergestellt",
+    "details": "Details",
+    "conflict": "Dieser Entwurf wurde anderswo geändert, die neueste Version wird angezeigt."
   },
   "appForm": {
     "title": "App hinzufügen",
@@ -49,7 +56,8 @@
     "envVarHint": "Leer lassen, dann wählt der Server eine aus.",
     "submit": "Verbindung hinzufügen",
     "choose": "Auswählen",
-    "needBoth": "Zum Verbinden benötigen Sie mindestens eine App und eine Datenbank auf dem Canvas."
+    "needBoth": "Zum Verbinden benötigen Sie mindestens eine App und eine Datenbank auf dem Canvas.",
+    "exists": "Diese beiden sind bereits verbunden."
   },
   "connections": {
     "title": "Verbindungen",
@@ -72,11 +80,16 @@
     "addApp": "App {{name}} hinzufügen ({{image}})",
     "addDatabase": "{{engine}}-Datenbank {{name}} hinzufügen",
     "connect": "{{app}} mit {{database}} verbinden",
-    "disconnect": "{{app}} von {{database}} trennen"
+    "disconnect": "{{app}} von {{database}} trennen",
+    "removeApp": "App {{name}} entfernen",
+    "removeDatabase": "Datenbank {{name}} entfernen",
+    "addTemplate": "{{name}} aus Vorlage {{template}} hinzufügen",
+    "addServiceRef": "{{app}} mit {{target}} verbinden"
   },
   "review": {
     "title": "Änderungen prüfen",
     "description": "Das würde das Anwenden bewirken. Bisher wurde nichts geändert.",
+    "descriptionApplied": "Das Ergebnis des Anwendens dieses Entwurfs.",
     "planning": "Plan wird erstellt...",
     "planError": {
       "title": "Der Plan konnte nicht erstellt werden",
@@ -92,7 +105,9 @@
       "connectAuto": "{{app}} mit {{database}} verbinden",
       "disconnect": "{{app}} von {{database}} trennen ({{envVar}})",
       "unsupported": "{{app}} erreicht {{database}} über seine app.yaml, nicht über eine Verbindung, daher kann Canvas sie nicht entfernen. Bearbeiten Sie stattdessen die app.yaml.",
-      "loading": "Aktuelle Verbindungen werden abgefragt..."
+      "loading": "Aktuelle Verbindungen werden abgefragt...",
+      "template": "Vorlage {{templateId}} als {{name}} installieren",
+      "serviceRef": "{{envVar}} auf {{app}} auf die interne URL von {{target}} setzen"
     },
     "nothing": "Nichts anzuwenden.",
     "apply": "Anwenden",
@@ -108,6 +123,19 @@
       "applied": "Angewendet",
       "failed": "Fehlgeschlagen: {{error}}",
       "skipped": "Übersprungen"
+    },
+    "removals": {
+      "title": "Entfernungen",
+      "note": "Diese werden nach den übrigen Änderungen einzeln gelöscht, Apps vor Datenbanken. Datenvolumes bleiben erhalten.",
+      "app": "App {{name}} entfernen",
+      "database": "Datenbank {{name}} entfernen",
+      "impact": "{{volumes}} Volume(s), {{domains}} Domain(s)",
+      "type": "{{name}} zur Bestätigung eingeben",
+      "dataKept": "Daten bleiben erhalten: Ein entferntes Element lässt sich unter Kürzlich gelöscht wiederherstellen."
+    },
+    "guard": {
+      "title": "Anwenden gestoppt",
+      "body": "Plan oder Entfernungsliste haben sich seit der Prüfung geändert: {{items}}. Schließen Sie den Dialog und prüfen Sie erneut."
     }
   },
   "toast": {
@@ -128,6 +156,38 @@
       "postgres": "Postgres-Datenbank hinzufügen",
       "redis": "Redis-Datenbank hinzufügen",
       "mysql": "MySQL-Datenbank hinzufügen"
-    }
+    },
+    "fromTemplate": "Aus Vorlage"
+  },
+  "removed": {
+    "status": "Wird entfernt",
+    "remove": "Entfernen",
+    "undo": "Entfernen rückgängig",
+    "removeLabel": "Entfernen von {{name}} vormerken",
+    "undoLabel": "Entfernen von {{name}} rückgängig machen"
+  },
+  "mobileNote": "Canvas ist auf dem Telefon nicht verfügbar, das Dashboard wird angezeigt.",
+  "focus": {
+    "selected": "{{kind}} {{name}} ausgewählt",
+    "openTab": "{{tab}} öffnen",
+    "open": "Öffnen"
+  },
+  "pending": {
+    "label": "Ausstehender Canvas-Entwurf",
+    "open": "Öffnen",
+    "apply": "Anwenden",
+    "discardTitle": "Diesen Entwurf verwerfen?",
+    "discardBody": "Die ausstehenden Änderungen werden entfernt. Es wurde nichts angewendet.",
+    "discardFailed": "Der Entwurf konnte nicht verworfen werden. Versuche es erneut."
+  },
+  "templatePicker": {
+    "title": "Aus einer Vorlage hinzufügen",
+    "description": "Wähle eine Katalogvorlage. Sie wird als App zum Entwurf hinzugefügt und beim Anwenden installiert.",
+    "search": "Vorlagen suchen",
+    "loadError": "Der Vorlagenkatalog konnte nicht geladen werden.",
+    "list": "Vorlagen",
+    "empty": "Keine Vorlage passt.",
+    "name": "Name",
+    "submit": "Zum Entwurf hinzufügen"
   }
 }

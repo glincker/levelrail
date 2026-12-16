@@ -324,3 +324,25 @@ func TestRun_Doctor_FailOnAndOnly(t *testing.T) {
 		t.Errorf("only docker exit = %d, want 0", code)
 	}
 }
+
+func TestRun_Doctor_JSONExitMatchesStatus(t *testing.T) {
+	serve := func(rep systemDoctorResource) *httptest.Server {
+		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(rep)
+		}))
+	}
+	bad := serve(systemDoctorResource{OK: false, Checks: []doctorCheckResource{{Code: "docker", Name: "Docker daemon", Status: "fail", Message: "down"}}})
+	defer bad.Close()
+	good := serve(systemDoctorResource{OK: true, Checks: []doctorCheckResource{{Code: "docker", Name: "Docker daemon", Status: "ok", Message: "reachable"}}})
+	defer good.Close()
+
+	var stdout, stderr bytes.Buffer
+	if code := run("levelrail-cli-test", []string{"doctor", "--api-url", bad.URL, "--json"}, &stdout, &stderr, envMap()); code != exitUsage || !strings.Contains(stdout.String(), `"ok": false`) {
+		t.Errorf("failing json: exit=%d out=%s", code, stdout.String())
+	}
+	stdout.Reset()
+	if code := run("levelrail-cli-test", []string{"doctor", "--api-url", good.URL, "--json"}, &stdout, &stderr, envMap()); code != exitOK {
+		t.Errorf("clear json: exit=%d", code)
+	}
+}

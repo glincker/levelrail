@@ -22,7 +22,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { Kbd } from '@/components/kit'
+import { Kbd } from '@/components/kit/Kbd'
 import {
   BETA_FEATURES_PATH,
   isFeatureLocked,

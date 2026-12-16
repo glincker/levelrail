@@ -18,5 +18,5 @@ type ProbeAttempt struct {
 
 // ListProbeAttempts calls GET /api/v1/apps/{name}/deploys/{deployID}/probes.
 func (c *Client) ListProbeAttempts(ctx context.Context, name, deployID string) ([]ProbeAttempt, error) {
-	return getJSON[[]ProbeAttempt](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/deploys/"+PathEscape(deployID)+"/probes")
+	return getAllPages[ProbeAttempt](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/deploys/"+PathEscape(deployID)+"/probes")
 }

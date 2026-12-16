@@ -109,6 +109,7 @@ export interface DnsRecordFilter {
   provider: string
   type: string
   search: string
+  source?: SourceFilter
 }
 
 /** Paged records from the list route; follows next_cursor. */
@@ -124,6 +125,7 @@ export function useDnsZoneRecords(
       const q = new URLSearchParams({ provider: f.provider })
       if (f.type) q.set('type', f.type)
       if (f.search) q.set('search', f.search)
+      if (f.source && f.source !== 'all') q.set('source', f.source)
       if (pageParam) q.set('cursor', pageParam)
       return request<DnsRecordsResponse>(
         `${zoneBase(zone)}/records?${q.toString()}`,
@@ -135,10 +137,16 @@ export function useDnsZoneRecords(
   })
 }
 
-export const dnsRecordsQueryOptions = (zone: string) =>
+export const dnsRecordsQueryOptions = (
+  zone: string,
+  source: SourceFilter = 'all',
+) =>
   queryOptions({
-    queryKey: dnsKeys.records(zone),
-    queryFn: () => fetchAllZoneRecords(zone),
+    queryKey:
+      source === 'all'
+        ? dnsKeys.records(zone)
+        : [...dnsKeys.records(zone), 'source', source],
+    queryFn: () => fetchAllZoneRecords(zone, source),
     staleTime: 15_000,
   })
 
@@ -146,12 +154,16 @@ export const dnsRecordsQueryOptions = (zone: string) =>
 // cursor ends the loop so a misbehaving server cannot spin it.
 export async function fetchAllZoneRecords(
   zone: string,
+  source: SourceFilter = 'all',
 ): Promise<DnsRecordsResponse> {
-  let out = await request<DnsRecordsResponse>(`${zoneBase(zone)}/records`)
+  let out = await request<DnsRecordsResponse>(
+    `${zoneBase(zone)}/records${sourceParam(source)}`,
+  )
   const seen = new Set<string>()
   while (out.next_cursor && !seen.has(out.next_cursor)) {
     seen.add(out.next_cursor)
     const q = new URLSearchParams({ cursor: out.next_cursor })
+    if (source !== 'all') q.set('source', source)
     const next = await request<DnsRecordsResponse>(
       `${zoneBase(zone)}/records?${q.toString()}`,
     )

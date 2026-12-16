@@ -26,6 +26,9 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - tracing
+        - observability
     first_run:
         - Send OTLP traces to port 4317 (gRPC) or 4318 (HTTP) and add this address as a Tempo data source in Grafana.
     compose_file: compose.yaml

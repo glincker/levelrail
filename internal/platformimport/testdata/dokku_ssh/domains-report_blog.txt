@@ -1,0 +1,3 @@
+=====> blog domains information
+       Domains app vhosts:            blog.example.com blog.dokku.me
+       Domains global vhosts:         dokku.me

@@ -117,6 +117,25 @@ func TestListCloneRestores_NewestFirst_ScopedToSourceDatabase(t *testing.T) {
 	}
 }
 
+func TestListCloneRestoresPage_LimitsInSQLAndCounts(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	backup := seedCloneRestoreBackup(t, db)
+	for i, id := range []string{"clr_1", "clr_2", "clr_3"} {
+		h := CloneRestore{ID: id, SourceDatabaseName: "mydb", NewDatabaseName: "mydb-" + id, BackupHistoryID: backup.ID, StartedAt: "2026-08-14T01:0" + string(rune('0'+i)) + ":00Z"}
+		if err := db.StartCloneRestore(ctx, h); err != nil {
+			t.Fatalf("StartCloneRestore(%s) error = %v", id, err)
+		}
+	}
+	got, err := db.ListCloneRestoresPage(ctx, "mydb", 1, 1)
+	if err != nil || len(got) != 1 || got[0].ID != "clr_2" {
+		t.Fatalf("ListCloneRestoresPage(limit 1, offset 1) = %+v, %v, want [clr_2]", got, err)
+	}
+	if n, err := db.CountCloneRestores(ctx, "mydb"); err != nil || n != 3 {
+		t.Fatalf("CountCloneRestores() = %d, %v, want 3", n, err)
+	}
+}
+
 func mustListOneCloneRestore(t *testing.T, db *DB, sourceDatabaseName string) CloneRestore {
 	t.Helper()
 	got, err := db.ListCloneRestores(context.Background(), sourceDatabaseName)

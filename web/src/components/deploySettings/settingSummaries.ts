@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppDevices } from '../../queries/appDevices'
 import { useAppExpiry } from '../../queries/appExpiry'
 import { useAppRestartSchedule } from '../../queries/appRestartSchedule'
+import { useAppWorkloadIdentity } from '../../queries/appWorkloadIdentity'
 import { useAppStartAfter } from '../../queries/appStartAfter'
 import { appRolloutQueryOptions } from '../../queries/appRollout'
 import { appScheduleQueryOptions } from '../../queries/appSchedule'
@@ -76,6 +77,7 @@ export function useSettingSummaries(
   const restart = useAppRestartSchedule(appName)
   const startAfter = useAppStartAfter(appName)
   const devices = useAppDevices(appName)
+  const identity = useAppWorkloadIdentity(appName)
   const scheduled = useQuery(appScheduleQueryOptions(appName))
   const superseded = useQuery({
     ...cancelSupersededQueryOptions(appName),
@@ -284,6 +286,13 @@ export function useSettingSummaries(
     devices: read(devices, (d) =>
       d.devices.length > 0
         ? summary('info', d.devices.map((e) => e.path).join(', '), true)
+        : off(),
+    ),
+    identity: read(identity, (i) =>
+      i.enabled
+        ? summary('success', i.audiences.join(', '), true, {
+            audience: i.audiences.join(','),
+          })
         : off(),
     ),
     startAfter: read(startAfter, ({ start_after }) =>

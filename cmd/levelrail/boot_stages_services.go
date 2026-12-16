@@ -249,7 +249,7 @@ func (s *bootState) wireRouter() {
 		logger: logger, b: b, db: db, telemetryDB: telemetryDB, alertingDB: alertingDB,
 		secretsManager: secretsManager, masterKeyFilePath: masterKeyFilePath, webhookHandler: webhookHandler,
 		client: client, builder: builder, buildClient: s.buildClient, deployRecorder: deployRecorder, logBroadcaster: logBroadcaster,
-		deployDispatcher: deployDispatcher, actionLinks: s.actionLinks, backupRunner: backupRunner, backupVerifyRunner: backupVerifyRunner,
+		deployDispatcher: deployDispatcher, actionLinks: s.actionLinks, failureSummaries: s.failureSummaries, backupRunner: backupRunner, backupVerifyRunner: backupVerifyRunner,
 		agentRegistry: agentRegistry, agentCAFingerprint: agentCA.Fingerprint(), agentCANotAfter: agentCA.NotAfter(), emailSender: emailSender,
 		scheduledTaskRunner: scheduledTaskRunner, functionQueue: s.functionQueue, engine: engine, ingressDriver: ingressDriver,
 		pushVAPIDPublicKey: pushVAPIDPublicKey,
@@ -277,6 +277,9 @@ func (s *bootState) wireRouter() {
 	go db.RunWALMaintenance(ctx)
 	configureNodeCerts(apiRouter, agentServer, agentServer, agentServer)
 	apiRouter.SetMigrationAgent(s.migrationAgent)
+	// Per-project image signing policies live in the store; without this the routes answer 501.
+	apiRouter.SetImageSigning(db)
+	apiRouter.SetBuildAttestations(db)
 	setupEdgeFirewall(ctx, logger, b, apiRouter, secretsManager)
 	setupIaCPlanHashKey(secretsManager)
 	setupCloudEngine(ctx, db, secretsManager, apiRouter.RuntimeSettings, agentDataDir)
@@ -287,6 +290,9 @@ func (s *bootState) wireRouter() {
 	setupLogArchive(ctx, logger, db, telemetryDB, secretsManager, apiRouter)
 	setupDataExport(ctx, logger, b, db, telemetryDB, secretsManager, logBroadcaster, apiRouter)
 	setupEventWebhooks(ctx, logger, b, db, secretsManager, apiRouter)
+	if alertingDB != nil {
+		alertingDB.SetAttemptSink(apiRouter.WebhookAttemptSink())
+	}
 	startScheduledMaintenance(ctx, logger, db, alertingDB, deployDispatcher, apiRouter)
 	startNodeMaintenance(ctx, logger, db, alertingDB, apiRouter)
 	startKeyLifecycle(ctx, logger, db, secretsManager, alertingDB, deployDispatcher, apiRouter)
@@ -499,6 +505,7 @@ func (s *bootState) startReconciler() {
 		return ""
 	})
 	restartBackoff := s.crashBackoff(logger)
+	restartBackoff.SetLive(restartBackoffLive(logger, func() *runtimesettings.Service { return s.apiRouter.RuntimeSettings() }))
 	wireRestartQuarantine(ctx, restartBackoff, db, s.alertingDB, logger)
 	s.apiRouter.SetCrashBreaker(restartBackoff)
 	agentTunnels := startAgentTunnels(s.agentServer, dataDirFromEnv(), logger, s.later)
@@ -510,10 +517,12 @@ func (s *bootState) startReconciler() {
 		dockerAPI = gs
 		s.later(gs.Close)
 	}
+	workloadIdentity := newWorkloadIdentity(ctx, db, dataDirFromEnv(), func() *runtimesettings.Service { return s.apiRouter.RuntimeSettings() }, logger)
 	// The ingress adds or drops its tunnel handler, so a switch must not wait for the resync.
 	tunnelpeer.SetOnToggle(func() { engine.NudgeController("ingress") })
 	sourceDeps := dynamicSourceDeps{
 		dockerAPI:                    dockerAPI,
+		workloadIdentity:             workloadIdentity,
 		spreadPlan:                   routerSpreadPlanner(s.apiRouter),
 		agentTunnels:                 agentTunnels,
 		deployGate:                   gate,

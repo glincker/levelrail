@@ -157,6 +157,10 @@ func (rt *Router) StartParkedRetentionSweeper(ctx context.Context) {
 		if err == nil && n > 0 {
 			rt.logger.Info("api: deleted expired parked domains", slog.Int("deleted", n))
 		}
+		// Expired one-time shares ride the same tick instead of a second goroutine.
+		if _, serr := rt.SweepExpiredSecretShares(ctx, time.Now()); serr != nil {
+			rt.logger.Warn("api: purge expired secret shares failed", slog.String("error", serr.Error()))
+		}
 		return err
 	})
 }

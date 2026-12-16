@@ -76,6 +76,8 @@ levelrail-cli domains doctor my-app my-app.example.com
 
 The Domains page lists every domain routed to your apps. Its table shows the DNS state, the certificate and its expiry, and a filter by status with All, Needs attention, Not resolving and No certificate. Use it to see which domains still need a record or a certificate across all apps.
 
+When a Cloudflare account is connected, a Source filter (All, Levelrail, Cloudflare) also lists zones that live in Cloudflare. Those rows carry a Cloudflare badge. The first load can answer before Cloudflare data is cached; the page shows "Loading Cloudflare data" and refreshes once. If the data is older than the cache window it shows "Showing saved Cloudflare data". A Cloudflare-only row has a menu with Attach to app, which opens the guided setup with the hostname filled in, and Open in Cloudflare hub. The same Source filter appears on the DNS records and certificates pages.
+
 ## Tuning
 
 | Variable (dashboard build) | Default | Effect |

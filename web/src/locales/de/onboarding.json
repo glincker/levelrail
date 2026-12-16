@@ -110,5 +110,15 @@
   },
   "usage": {
     "later": "Du kannst dies später in den Einstellungen ändern."
+  },
+  "sample": {
+    "label": "Erste App",
+    "title": "Beispiel-App bereitstellen",
+    "recommended": "Empfohlen",
+    "caption": "Ein kleiner Webserver, in etwa einer Minute online. Jederzeit entfernbar.",
+    "deploy": "Bereitstellen",
+    "deploying": "Wird bereitgestellt...",
+    "other": "Git-Repo, Image oder Import",
+    "error": "Die Beispiel-App konnte nicht bereitgestellt werden: {{message}}"
   }
 }

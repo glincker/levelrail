@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/compose"
@@ -72,7 +73,10 @@ type DokkuEnvSource struct {
 
 // Discover returns one app with the dumped variables. Dokku's own
 // generated variables (DOKKU_*, GIT_REV) are dropped.
-func (s DokkuEnvSource) Discover(_ context.Context) (*Discovery, error) {
+func (s DokkuEnvSource) Discover(ctx context.Context) (*Discovery, error) {
+	if IsDokkuReportDump(s.Data) {
+		return DokkuReportSource(s).Discover(ctx)
+	}
 	if strings.TrimSpace(s.AppName) == "" {
 		return nil, fmt.Errorf("dokku app name is required")
 	}
@@ -80,6 +84,11 @@ func (s DokkuEnvSource) Discover(_ context.Context) (*Discovery, error) {
 	for _, e := range parseEnvBlob(s.Data) {
 		if strings.HasPrefix(e.Key, "DOKKU_") || e.Key == "GIT_REV" {
 			continue
+		}
+		if e.Key == "PORT" && app.Port == 0 {
+			if p, err := strconv.Atoi(strings.Trim(e.Value, `'"`)); err == nil && p > 0 && p < 65536 {
+				app.Port = p
+			}
 		}
 		app.Env = append(app.Env, e)
 	}

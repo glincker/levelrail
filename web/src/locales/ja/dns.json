@@ -208,7 +208,17 @@
     "saving": "保存中...",
     "savedToast": "{{name}}を保存しました",
     "failedToast": "レコードを保存できませんでした",
-    "warning": "警告付きで保存しました"
+    "warning": "警告付きで保存しました",
+    "advanced": "詳細設定",
+    "moreTypes": "その他",
+    "moreTypesCaption": "AAAA、NS、SRV など",
+    "otherType": "その他のレコードタイプ",
+    "typeCaption": {
+      "A": "IPv4 アドレス",
+      "CNAME": "別の名前へのエイリアス",
+      "TXT": "テキスト (例: 検証用)",
+      "MX": "メールサーバー"
+    }
   },
   "validation": {
     "name": "この名前は、有効なDNS名ではありません。ワイルドカードは、いちばん左のラベルにする必要があります。",

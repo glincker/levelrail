@@ -1,0 +1,11 @@
+{
+  "label": "Inspektor-Tabs",
+  "summary": "Überblick",
+  "tab": {
+    "overview": "Übersicht",
+    "deploys": "Deployments",
+    "logs": "Logs",
+    "environment": "Umgebung",
+    "domains": "Domains"
+  }
+}

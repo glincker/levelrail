@@ -4,11 +4,15 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/secretmask"
+	"github.com/glincker/levelrail/internal/whlog"
 )
 
 // NotificationDelivery is one recorded send attempt through a NotificationChannel, real or test.
@@ -19,6 +23,9 @@ type NotificationDelivery struct {
 	Success   bool
 	Error     string
 	CreatedAt string
+	// StatusCode and Took are set only by a real send; Took of zero means nothing was sent.
+	StatusCode int
+	Took       time.Duration
 }
 
 const notificationDeliveryIDPrefix = "ndl_"
@@ -43,6 +50,7 @@ func (db *DB) RecordNotificationDelivery(ctx context.Context, d NotificationDeli
 	if err != nil {
 		return fmt.Errorf("alerting: record notification delivery %q: %w", d.ID, err)
 	}
+	db.logChannelAttempt(ctx, d)
 	if p := db.onDelivery.Load(); p != nil {
 		(*p)(ctx, d.ChannelID)
 	}
@@ -116,6 +124,11 @@ type DeliveryRecorder interface {
 // recordDelivery never returns an error: a history write must not affect whether the send succeeded.
 // An empty channelID is a no-op, for targets and rules with no attached channel.
 func recordDelivery(ctx context.Context, recorder DeliveryRecorder, logger *slog.Logger, channelID, trigger string, sendErr error) {
+	recordTimedDelivery(ctx, recorder, logger, channelID, trigger, sendErr, 0)
+}
+
+// recordTimedDelivery also carries the send duration so the attempt log can mirror it; zero means no send happened.
+func recordTimedDelivery(ctx context.Context, recorder DeliveryRecorder, logger *slog.Logger, channelID, trigger string, sendErr error, took time.Duration) {
 	if channelID == "" {
 		return
 	}
@@ -128,9 +141,50 @@ func recordDelivery(ctx context.Context, recorder DeliveryRecorder, logger *slog
 	if sendErr != nil {
 		errMsg = sendErr.Error()
 	}
-	d := NotificationDelivery{ID: id, ChannelID: channelID, Trigger: trigger, Success: sendErr == nil, Error: errMsg}
+	d := NotificationDelivery{ID: id, ChannelID: channelID, Trigger: trigger, Success: sendErr == nil, Error: errMsg, Took: took}
+	var httpErr *notifyHTTPError
+	if errors.As(sendErr, &httpErr) {
+		d.StatusCode = httpErr.statusCode
+	} else if sendErr == nil {
+		d.StatusCode = http.StatusOK
+	}
 	if err := recorder.RecordNotificationDelivery(ctx, d); err != nil {
 		logger.Error("alerting: record notification delivery failed",
 			slog.String("channel_id", channelID), slog.String("trigger", trigger), slog.String("error", err.Error()))
+	}
+}
+
+// logChannelAttempt mirrors a sent HTTP delivery into the shared attempt log. Only the channel id,
+// status, duration and an error class are kept, never the target URL, headers or message body.
+func (db *DB) logChannelAttempt(ctx context.Context, d NotificationDelivery) {
+	sink := db.attempts.Load()
+	if sink == nil || d.Took <= 0 {
+		return
+	}
+	if c, err := db.GetNotificationChannel(ctx, d.ChannelID); err != nil || c == nil || !isHTTPChannelKind(c.Kind) {
+		return
+	}
+	sum, size := whlog.Digest(nil)
+	// Best effort: the attempt log must never change whether the send counts as delivered.
+	_ = sink.Record(ctx, whlog.Attempt{Kind: whlog.KindChannel, TargetID: d.ChannelID, DeliveryID: d.ID, Event: d.Trigger,
+		Attempt: 1, StatusCode: d.StatusCode, DurationMS: d.Took.Milliseconds(), Error: channelErrorClass(d),
+		PayloadSHA256: sum, PayloadBytes: size})
+}
+
+func isHTTPChannelKind(k NotifyKind) bool { return k != NotifyEmail }
+
+// channelErrorClass reduces a delivery error to a short label so no URL or receiver text is stored.
+func channelErrorClass(d NotificationDelivery) string {
+	switch {
+	case d.Success:
+		return ""
+	case d.StatusCode >= http.StatusInternalServerError:
+		return "http_5xx"
+	case d.StatusCode >= http.StatusBadRequest:
+		return "http_4xx"
+	case strings.Contains(d.Error, "deadline exceeded") || strings.Contains(d.Error, "timeout"):
+		return "timeout"
+	default:
+		return "transport"
 	}
 }

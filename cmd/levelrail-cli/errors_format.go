@@ -192,6 +192,10 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 		}
 		return "the token is valid but lacks the ability this call needs", []string{prog + " whoami"}, true
 	case http.StatusNotFound:
+		// A message that names a missing resource is a mistyped id, not a version skew.
+		if strings.Contains(strings.ToLower(apiErr.Message), "not found") {
+			return "", nil, false
+		}
 		return skewExplanation(prog, rawLookupEnv)
 	}
 	return "", nil, false

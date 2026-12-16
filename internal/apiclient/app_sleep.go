@@ -228,6 +228,9 @@ type SleepStats struct {
 	AsleepSeconds7d      int64        `json:"asleep_seconds_7d"`
 	AsleepSeconds30d     int64        `json:"asleep_seconds_30d"`
 	WakeCount7d          int          `json:"wake_count_7d"`
+	SleepCount7d         int          `json:"sleep_count_7d"`
+	SleepsPerDay         float64      `json:"sleeps_per_day"`
+	P50WakeLatencyMs     *int64       `json:"p50_wake_latency_ms,omitempty"`
 	AvgWakeLatencyMs     *int64       `json:"avg_wake_latency_ms,omitempty"`
 	P95WakeLatencyMs     *int64       `json:"p95_wake_latency_ms,omitempty"`
 	LastSleptAt          *time.Time   `json:"last_slept_at,omitempty"`

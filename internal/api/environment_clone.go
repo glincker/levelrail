@@ -549,6 +549,10 @@ func (rt *Router) cloneOneApp(ctx context.Context, source store.DesiredService, 
 		return store.DesiredService{}, fmt.Errorf("%w: a volume of %q is also held by app %q", errCloneVolumeHeld, newName, other)
 	}
 
+	desired.ProjectID = source.ProjectID
+	if st, msg := rt.enforceServiceImageSignature(ctx, desired); st != 0 {
+		return store.DesiredService{}, errors.New(msg)
+	}
 	if st, msg := rt.checkServiceImageRepo(ctx, desired); st != 0 {
 		return store.DesiredService{}, errors.New(msg)
 	}

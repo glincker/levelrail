@@ -1,5 +1,12 @@
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  CheckGlassIcon,
+  CertificateGlassIcon,
+  LockGlassIcon,
+  RouteGlassIcon,
+  ShieldAlertGlassIcon,
+} from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -16,6 +23,7 @@ import {
 import { ApiError } from '../../../lib/apiError'
 import { isNoAccess, protectMessage } from './protectErrors'
 import { ScoreRing } from './ScoreRing'
+import type { Glyph } from '../overview/overviewTone'
 
 const ProtectSheet = lazy(() => import('./ProtectSheet'))
 
@@ -26,11 +34,16 @@ const SEVERITY_BADGE = {
   info: 'muted',
 } as const
 
-function Chip({ on, children }: Readonly<{ on?: boolean; children: string }>) {
+function Chip({
+  on,
+  icon: Icon,
+  children,
+}: Readonly<{ on?: boolean; icon: Glyph; children: string }>) {
   return (
     <li
-      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${on ? 'bg-tone-success-soft text-tone-success' : 'bg-muted text-muted-foreground'}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${on ? 'border-tone-success-border bg-tone-success-soft text-tone-success' : 'border-border bg-muted text-muted-foreground'}`}
     >
+      <Icon aria-hidden="true" className="size-3.5" />
       {children}
     </li>
   )
@@ -41,18 +54,25 @@ function Facts({ status }: Readonly<{ status: ProtectStatus }>) {
   const e = status.exposure
   return (
     <ul aria-label={t('protect.exposure')} className="flex flex-wrap gap-1.5">
-      <Chip on={e.public_ports.length === 0}>
+      <Chip
+        on={e.public_ports.length === 0}
+        icon={
+          e.public_ports.length === 0 ? CheckGlassIcon : ShieldAlertGlassIcon
+        }
+      >
         {e.public_ports.length === 0
           ? t('protect.portsNone')
           : t('protect.ports', { ports: e.public_ports.join(', ') })}
       </Chip>
-      <Chip on={e.behind_tunnel}>
+      <Chip on={e.behind_tunnel} icon={RouteGlassIcon}>
         {e.behind_tunnel ? t('protect.tunnelOn') : t('protect.tunnelOff')}
       </Chip>
-      <Chip on={e.behind_access}>
+      <Chip on={e.behind_access} icon={LockGlassIcon}>
         {e.behind_access ? t('protect.accessOn') : t('protect.accessOff')}
       </Chip>
-      <Chip on={e.tls === 'valid'}>{t(`protect.tls.${e.tls}`)}</Chip>
+      <Chip on={e.tls === 'valid'} icon={CertificateGlassIcon}>
+        {t(`protect.tls.${e.tls}`)}
+      </Chip>
     </ul>
   )
 }
@@ -142,7 +162,7 @@ export function PostureCard({
       <section
         aria-label={t('protect.title')}
         aria-busy="true"
-        className="flex items-center gap-4 rounded-xl bg-muted/40 p-3"
+        className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 shadow-card"
       >
         <Skeleton className="size-14 rounded-full" />
         <div className="grid flex-1 gap-2">
@@ -194,11 +214,22 @@ export function PostureCard({
   return (
     <section
       aria-label={t('protect.title')}
-      className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl bg-muted/40 p-3"
+      className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-card"
     >
       <ScoreRing score={s.score} />
       <div className="grid min-w-56 flex-1 gap-2">
-        <h3 className="text-sm font-semibold">{t('protect.title')}</h3>
+        <h3 className="text-sm font-semibold text-foreground">
+          {t('protect.title')}
+        </h3>
+        <p className="text-base font-semibold text-foreground">
+          {t(
+            s.score >= 80
+              ? 'protect.verdict.good'
+              : s.score >= 50
+                ? 'protect.verdict.fair'
+                : 'protect.verdict.poor',
+          )}
+        </p>
         <Facts status={s} />
         <Findings items={s.findings} />
         {error ? (

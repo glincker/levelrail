@@ -17,6 +17,8 @@
     "asleep7d": "Ruhezustand, 7 Tage",
     "asleep30d": "Ruhezustand, 30 Tage",
     "wakes7d": "Aufwachen, 7 Tage",
+    "sleepsPerDay": "Ruhezustände pro Tag",
+    "wakeP50P95": "Aufwachzeit p50 / p95",
     "lastSlept": "Zuletzt eingeschlafen",
     "lastWoke": "Zuletzt aufgewacht",
     "none": "Noch keine"

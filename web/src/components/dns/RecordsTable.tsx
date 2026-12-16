@@ -7,6 +7,7 @@ import {
   TrashGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
+import { LazyCloudflareBadge } from '../cloudflareSource/lazy'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
@@ -70,6 +71,7 @@ function RecordRow({
             })}
           </Badge>
         ) : null}
+        <LazyCloudflareBadge row={record} />
         {record.managed ? (
           <Badge variant="muted">{t('records.managed')}</Badge>
         ) : null}

@@ -17,6 +17,8 @@
     "asleep7d": "休眠,7 天",
     "asleep30d": "休眠,30 天",
     "wakes7d": "唤醒,7 天",
+    "sleepsPerDay": "每日休眠次数",
+    "wakeP50P95": "唤醒耗时 p50 / p95",
     "lastSlept": "上次休眠",
     "lastWoke": "上次唤醒",
     "none": "暂无"

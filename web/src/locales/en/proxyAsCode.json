@@ -1,0 +1,7 @@
+{
+  "export": "Export as code",
+  "copied": "Copied the ProxyIntegration document",
+  "copyFailed": "Could not copy",
+  "drift": "Drifted files: {{count}}",
+  "inSync": "Files match the generated config"
+}

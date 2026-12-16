@@ -190,6 +190,8 @@ type DeployOutcome struct {
 	CustomText string
 	// ActionLines holds signed confirm links for chat messages, set per send by Dispatch.
 	ActionLines string
+	// AISummary is the optional AI cause and next step for a failed deploy, set by Dispatch.
+	AISummary string
 }
 
 // deployLogExcerptLines is how many trailing lines a text channel shows.
@@ -228,6 +230,9 @@ func summaryDeployText(ev DeployOutcome) string {
 	}
 	if d := deployDiagnosisLine(ev); d != "" {
 		msg += "\n" + d
+	}
+	if ev.AISummary != "" {
+		msg += "\n" + ev.AISummary
 	}
 	if len(ev.LogLines) > 0 {
 		msg += "\nLast log lines:\n" + deployLogExcerpt(ev.LogLines)
@@ -270,6 +275,7 @@ type deployGenericPayload struct {
 	CustomText string `json:"-"`
 	// ActionLines is chat-only text, never sent in the JSON shape.
 	ActionLines string `json:"-"`
+	AISummary   string `json:"ai_summary,omitempty"`
 }
 
 // sendDeployOutcome sends ev to one target, dispatching on t.NotifyKind.
@@ -441,6 +447,16 @@ type DeployDispatcher struct {
 	outcomes   *DeployOutcomeTracker
 	filter     DeployEventFilter
 	links      *ActionLinks
+	summarize  FailureSummarizer
+}
+
+// FailureSummarizer returns a one-line AI summary of a failed deploy, or "" when there is none.
+type FailureSummarizer func(ctx context.Context, ev DeployOutcome) string
+
+// WithFailureSummarizer annotates failed deploy notifications that carry an attempt id.
+func (d *DeployDispatcher) WithFailureSummarizer(f FailureSummarizer) *DeployDispatcher {
+	d.summarize = f
+	return d
 }
 
 // WithActionLinks adds a signed Roll back link to failed deploy messages while links are on.
@@ -522,6 +538,9 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 		d.outcomes.Record(ev, time.Now())
 	}
 	d.attachLogs(ctx, resourceID, &ev)
+	if !ev.Succeeded && ev.AttemptID != "" && d.summarize != nil {
+		ev.AISummary = d.summarize(ctx, ev)
+	}
 	ev.ReleaseNotes = ClampReleaseNotes(ev.ReleaseNotes, ReleaseNotesMaxBytes())
 	if d.filter != nil && !d.filter.AllowDeployOutcome(ctx, resourceID, ev.Succeeded) {
 		return
@@ -542,6 +561,7 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 		if !t.Enabled {
 			continue
 		}
+		started := time.Now()
 		target, sendErr := d.db.RevealChannelTarget(ctx, t.ChannelID, t.NotifyURL)
 		if sendErr == nil {
 			t.NotifyURL = target
@@ -565,6 +585,6 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 				slog.String("app_name", ev.AppName), slog.Bool("succeeded", ev.Succeeded),
 				slog.String("error", sendErr.Error()))
 		}
-		recordDelivery(ctx, d.db, d.logger, t.ChannelID, trigger, sendErr)
+		recordTimedDelivery(ctx, d.db, d.logger, t.ChannelID, trigger, sendErr, time.Since(started))
 	}
 }

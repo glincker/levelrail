@@ -218,7 +218,17 @@
     "saving": "Salvando...",
     "savedToast": "{{name}} salvo",
     "failedToast": "Não foi possível salvar o registro",
-    "warning": "Salvo com um aviso"
+    "warning": "Salvo com um aviso",
+    "advanced": "Avançado",
+    "moreTypes": "Mais",
+    "moreTypesCaption": "AAAA, NS, SRV e outros",
+    "otherType": "Outro tipo de registro",
+    "typeCaption": {
+      "A": "Endereço IPv4",
+      "CNAME": "Alias para outro nome",
+      "TXT": "Texto, p. ex. verificação",
+      "MX": "Servidores de e-mail"
+    }
   },
   "validation": {
     "name": "O nome não é um nome DNS válido. Um curinga deve ser o rótulo mais à esquerda.",

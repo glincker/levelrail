@@ -119,7 +119,19 @@
     "servicesHint": "Comma separated services of a multi-service app that previews skip. At least one must remain.",
     "save": "Save",
     "saved": "Preview settings saved.",
-    "error": "Could not update preview settings."
+    "error": "Could not update preview settings.",
+    "targetLabel": "Target branches",
+    "includeLabel": "Head branches included",
+    "excludeLabel": "Head branches excluded",
+    "labelsLabel": "Labels (any of)",
+    "targetPlaceholder": "main, release/*",
+    "includePlaceholder": "feat/*, fix/*",
+    "excludePlaceholder": "dependabot/*",
+    "labelsPlaceholder": "preview, deploy",
+    "targetHint": "Comma separated globs. Empty uses the tracked branch.",
+    "includeHint": "Comma separated globs. Empty allows every head branch.",
+    "excludeHint": "Comma separated globs that never get a preview.",
+    "labelsHint": "Comma separated. A pull request needs any one of them."
   },
   "migrate": {
     "command": "Migrate command",
@@ -156,5 +168,17 @@
       "summary": "Runs a browser for about 10 s per deploy.",
       "cost": "Runs a browser container for about 10 seconds after each deploy and shows the real page. The browser image is about 143 MB, downloaded once and removed again when it sits unused."
     }
+  },
+  "run": {
+    "redeploy": "Redeploy",
+    "stop": "Stop",
+    "wake": "Wake",
+    "redeployLabel": "Redeploy preview for pull request {{number}}",
+    "stopLabel": "Stop preview for pull request {{number}}",
+    "wakeLabel": "Wake preview for pull request {{number}}",
+    "redeploySuccess": "Redeploy started for PR #{{number}}.",
+    "stopSuccess": "Preview for PR #{{number}} stopped.",
+    "wakeSuccess": "Preview for PR #{{number}} is waking.",
+    "error": "Could not update the preview."
   }
 }

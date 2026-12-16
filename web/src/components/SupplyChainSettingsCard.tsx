@@ -24,6 +24,7 @@ import { SupplyChainRuntimeSettings } from './SupplyChainRuntimeSettings'
 import { SupplyChainExceptionsPanel } from './SupplyChainExceptionsPanel'
 import type { ScanGate, SupplyChainSettings } from '../types/supplyChain'
 import { AppBaseImageCard } from './AppBaseImageCard'
+import { SupplyChainProvenancePanel } from './SupplyChainProvenancePanel'
 
 interface GateOption {
   gate: ScanGate
@@ -160,6 +161,7 @@ export function SupplyChainSettingsCard({ appName }: { appName: string }) {
           )}
         </CardContent>
       </Card>
+      <SupplyChainProvenancePanel appName={appName} />
       <AppBaseImageCard appName={appName} />
     </div>
   )

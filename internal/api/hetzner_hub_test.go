@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -11,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/hetznerhub"
+	"github.com/glincker/levelrail/internal/hubs"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -165,5 +167,55 @@ func TestHetznerWritesDryRunStepUpConfirmAndAudit(t *testing.T) {
 	rt.Handler().ServeHTTP(rr, req)
 	if rr.Code != http.StatusForbidden || writes.Load() != 1 {
 		t.Fatalf("non-root %d", rr.Code)
+	}
+}
+
+func TestHetznerHubNarrowerRotationAnswers409AndKeepsToken(t *testing.T) {
+	const wide, narrow = "hz-wide-token", "hz-narrow-token" //nolint:gosec // fake tokens for httptest
+	fake := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth := r.Header.Get("Authorization")
+		key := strings.TrimPrefix(r.URL.Path, "/")
+		if auth != "Bearer "+wide && auth != "Bearer "+narrow {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		if auth == "Bearer "+narrow && key == "volumes" {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		body, _ := json.Marshal(map[string]any{key: []any{}, "meta": map[string]any{"pagination": map[string]any{"page": 1, "next_page": nil}}})
+		_, _ = w.Write(body)
+	}))
+	defer fake.Close()
+
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	mem := hetznerMemSecrets{}
+	rt.hetznerHub = hetznerhub.New(mem).WithBase(fake.URL)
+	slot := hetznerhub.SecretService + "/" + hetznerhub.SecretKey
+
+	if rec := doPolicy(t, rt, cookie, http.MethodPut, "/api/v1/hetzner", `{"token":"`+wide+`"}`); rec.Code != http.StatusOK {
+		t.Fatalf("connect %d: %s", rec.Code, rec.Body)
+	}
+	rec := doPolicy(t, rt, cookie, http.MethodPut, "/api/v1/hetzner", `{"token":"`+narrow+`"}`)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "volumes") || strings.Contains(rec.Body.String(), narrow) || mem[slot] != wide {
+		t.Fatalf("narrower %d: %s stored %q", rec.Code, rec.Body, mem[slot])
+	}
+	if rec = doPolicy(t, rt, cookie, http.MethodPut, "/api/v1/hetzner", `{"token":"`+narrow+`","allow_narrower":true}`); rec.Code != http.StatusOK || mem[slot] != narrow {
+		t.Fatalf("allowed %d: %s", rec.Code, rec.Body)
+	}
+}
+
+func TestHubErrorRestoreFailedTellsOperatorToRecheck(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	err := errors.Join(errors.New("save check"), hubs.ErrRestoreFailed)
+	for name, mapErr := range map[string]func(http.ResponseWriter, string, error){
+		"hetzner": rt.hetznerHubError, "digitalocean": rt.digitalOceanHubError, "cloudflare": rt.cloudflareHubError,
+	} {
+		rec := httptest.NewRecorder()
+		mapErr(rec, "api: connect hub", err)
+		if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "recheck") {
+			t.Fatalf("%s: %d %s", name, rec.Code, rec.Body)
+		}
 	}
 }

@@ -106,6 +106,34 @@ describe('parseRepoLink', () => {
   })
 })
 
+describe('env names on repo links', () => {
+  it('keeps names and drops anything with a value', () => {
+    const ok = parseRepoLink({
+      repo: 'https://github.com/you/app',
+      env: 'API_KEY, DB_URL',
+    })
+    expect(ok.env).toEqual(['API_KEY', 'DB_URL'])
+    expect(ok.ignored).toEqual([])
+    const bad = parseRepoLink({
+      repo: 'https://github.com/you/app',
+      env: 'API_KEY,TOKEN=abc',
+    })
+    expect(bad.env).toEqual(['API_KEY'])
+    expect(bad.ignored).toEqual(['env'])
+  })
+
+  it('builds env into the link and refuses values', () => {
+    const origin = 'https://lr.example.com'
+    const input = { repo: 'https://github.com/you/app' }
+    expect(
+      buildRepoLinkUrl(origin, { ...input, env: 'A_B\nC_D' }).url,
+    ).toContain('env=A_B%2CC_D')
+    expect(buildRepoLinkUrl(origin, { ...input, env: 'A=1' }).invalid).toEqual([
+      'env',
+    ])
+  })
+})
+
 describe('building links', () => {
   it('matches the Go link format', () => {
     const r = buildRepoLinkUrl('https://lr.example.com/', {

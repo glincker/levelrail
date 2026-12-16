@@ -61,5 +61,19 @@
     "duration": "Die Dauer muss mindestens 1 Minute betragen.",
     "environment": "Gib den Umgebungsnamen ein.",
     "apps": "Nenne mindestens eine App."
-  }
+  },
+  "defaultName": "Deploy-Sperre",
+  "formLabel": "Deploy-Sperre",
+  "window": "Sperrzeitraum",
+  "presets": {
+    "tomorrow": "Bis morgen 09:00",
+    "weekend": "Dieses Wochenende (Fr 18:00 bis Mo 09:00)",
+    "next24": "Nächste 24 Stunden",
+    "custom": "Eigener Zeitraum"
+  },
+  "presetEnds": "Bis {{end}}",
+  "presetCustomHint": "Start und Ende selbst wählen",
+  "resolved": "Blockiert Deploys von {{start}} bis {{end}} ({{zone}}).",
+  "reasonPlaceholder": "Zum Beispiel: Release-Woche, Deploys laufen nach dem Launch weiter",
+  "advanced": "Weitere Optionen"
 }

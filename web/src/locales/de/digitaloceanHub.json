@@ -1,0 +1,183 @@
+{
+  "title": "DigitalOcean",
+  "description": "Verbinde ein DigitalOcean-Konto, um Droplets, Domains, Volumes, Firewalls und mehr zu sehen und mit vorab gezeigtem Plan zu ändern.",
+  "rootOnly": "Nur der Eigentümer kann diesen Hub nutzen.",
+  "unavailableTitle": "DigitalOcean ist auf diesem Server nicht eingerichtet",
+  "unavailableBody": "Der DigitalOcean-Hub ist hier nicht konfiguriert, daher gibt es nichts zu verbinden.",
+  "error": "DigitalOcean konnte nicht geladen werden",
+  "checked": "Geprüft {{when}}",
+  "recheck": "Erneut prüfen",
+  "rechecking": "Prüfe",
+  "limited": "Dieser Token kann nicht lesen: {{kinds}}.",
+  "kinds": "Ressourcenarten",
+  "spaces": "Spaces braucht Spaces-Schlüssel und ist mit einem API-Token nicht lesbar.",
+  "status": {
+    "active": "Aktiv",
+    "limited": "Eingeschränkt",
+    "invalid": "Ungültig",
+    "notConnected": "Nicht verbunden"
+  },
+  "disconnect": {
+    "action": "Trennen",
+    "title": "DigitalOcean trennen",
+    "body": "Der gespeicherte Token wird entfernt. Deine Droplets und Domains bei DigitalOcean bleiben unberührt.",
+    "confirm": "Trennen"
+  },
+  "connect": {
+    "tokenLabel": "API-Token",
+    "tokenPlaceholder": "Persönliches Zugriffstoken einfügen",
+    "submit": "Verbinden",
+    "connecting": "Verbinde",
+    "scopeHint": "Ein Token mit {{scope}}-Zugriff reicht zum Ansehen. Änderungen brauchen einen Token mit Schreibzugriff.",
+    "createToken": "Token erstellen",
+    "narrowerConfirm": "Trotzdem ersetzen"
+  },
+  "kind": {
+    "droplets": "Droplets",
+    "domains": "Domains",
+    "volumes": "Volumes",
+    "firewalls": "Firewalls",
+    "load_balancers": "Load Balancer",
+    "kubernetes_clusters": "Kubernetes"
+  },
+  "overview": {
+    "show": "Anzeigen",
+    "shown": "Angezeigt"
+  },
+  "col": {
+    "name": "Name",
+    "status": "Status",
+    "region": "Region",
+    "details": "Details",
+    "tags": "Tags",
+    "created": "Erstellt"
+  },
+  "attr": {
+    "size": "Größe",
+    "ips": "IPs",
+    "public_ipv4": "Öffentliche IPv4",
+    "vcpus": "vCPUs",
+    "memory_mb": "Speicher (MB)",
+    "disk_gb": "Festplatte (GB)",
+    "image": "Image",
+    "volumes": "Volumes",
+    "ttl": "TTL",
+    "size_gb": "Größe (GB)",
+    "droplet_id": "Droplet",
+    "filesystem": "Dateisystem",
+    "rules_in": "Eingehende Regeln",
+    "rules_out": "Ausgehende Regeln",
+    "droplets": "Droplets",
+    "algorithm": "Algorithmus",
+    "version": "Version",
+    "node_pools": "Node-Pools",
+    "nodes": "Nodes"
+  },
+  "inventory": {
+    "empty": "Noch nichts vorhanden.",
+    "error": "Diese Liste konnte nicht geladen werden"
+  },
+  "droplet": {
+    "description": "Jede Änderung zeigt zuerst ihren Plan. Es passiert nichts, bis du sie anwendest.",
+    "actions": "Droplet-Aktionen"
+  },
+  "verb": {
+    "power_on": "Einschalten",
+    "reboot": "Neustarten",
+    "power_cycle": "Aus- und einschalten",
+    "shutdown": "Herunterfahren",
+    "power_off": "Ausschalten"
+  },
+  "expect": {
+    "power_on": "aktiv",
+    "reboot": "startet neu",
+    "power_cycle": "startet neu",
+    "shutdown": "aus",
+    "power_off": "aus"
+  },
+  "snapshot": {
+    "name": "Snapshot-Name",
+    "preview": "Snapshot ansehen",
+    "apply": "Snapshot erstellen",
+    "label": "Snapshot"
+  },
+  "tags": {
+    "label": "Tags (kommagetrennt)",
+    "placeholder": "web, prod",
+    "preview": "Tags ansehen",
+    "apply": "Tags anwenden"
+  },
+  "plan": {
+    "title": "Plan",
+    "checking": "Änderung wird mit DigitalOcean geprüft",
+    "critical": "Kritisch",
+    "stepUp": "Diese Änderung braucht vor der Ausführung eine erneute Bestätigung.",
+    "stepUpReason": "Diese Änderung braucht eine erneute Bestätigung: {{reason}}.",
+    "typeName": "Gib {{name}} zur Bestätigung ein",
+    "cancel": "Abbrechen",
+    "applying": "Wende an",
+    "done": "Fertig",
+    "started": "Gestartet. DigitalOcean meldet den Fortschritt unten.",
+    "saved": "Gespeichert.",
+    "action": "Aktion",
+    "record": "Eintrag",
+    "deleted": "gelöscht",
+    "removed": "entfernt",
+    "added": "hinzugefügt",
+    "noChange": "Es würde sich nichts ändern.",
+    "rulesDiff": "Regeländerungen"
+  },
+  "progress": {
+    "label": "Fortschritt der Aktion",
+    "running": "Läuft",
+    "success": "Fertig",
+    "error": "Fehlgeschlagen"
+  },
+  "firewall": {
+    "description": "Entferne Regeln oder füge eine hinzu, um die Änderung anzusehen. Der Plan erscheint, bevor etwas angewendet wird.",
+    "inbound": "Eingehende Regeln",
+    "outbound": "Ausgehende Regeln",
+    "remove": "Entfernen",
+    "keep": "Behalten",
+    "discard": "Verwerfen",
+    "addRule": "Regel hinzufügen",
+    "direction": "Richtung",
+    "protocol": "Protokoll",
+    "ports": "Ports",
+    "peers": "Adressen",
+    "add": "Regel hinzufügen",
+    "pending": "Änderungen: {{count}}",
+    "preview": "Änderung ansehen",
+    "apply": "Regeln anwenden"
+  },
+  "rules": {
+    "in": "ein",
+    "out": "aus",
+    "anyone": "alle"
+  },
+  "domain": {
+    "description": "DNS-Einträge dieser Domain. Jede Änderung zeigt zuerst ihren Plan.",
+    "empty": "Diese Domain hat keine Einträge.",
+    "records": "DNS-Einträge",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "addRecord": "Eintrag hinzufügen",
+    "editRecord": "Eintrag bearbeiten",
+    "preview": "Eintrag ansehen",
+    "cancelEdit": "Bearbeiten abbrechen",
+    "applyCreate": "Eintrag erstellen",
+    "applyUpdate": "Eintrag aktualisieren",
+    "applyDelete": "Eintrag löschen"
+  },
+  "record": {
+    "type": "Typ",
+    "name": "Name",
+    "data": "Wert",
+    "ttl": "TTL",
+    "priority": "Priorität",
+    "port": "Port",
+    "weight": "Gewicht",
+    "flags": "Flags",
+    "tag": "Tag"
+  }
+}

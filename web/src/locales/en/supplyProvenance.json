@@ -1,0 +1,43 @@
+{
+  "title": "Build provenance",
+  "copyCommand": "Copy verify command",
+  "copied": "Copied",
+  "verifyHint": "Run this to check the signature and the image digest:",
+  "sbom": {
+    "label": "Components",
+    "value": "{{formatted}}",
+    "none": "No SBOM recorded"
+  },
+  "attestation": {
+    "label": "Attestation",
+    "state": {
+      "verified": "Signed and verified",
+      "unverified": "Signed, not verified",
+      "missing": "Missing"
+    },
+    "running": "Matches the running image"
+  },
+  "policy": {
+    "label": "Scan policy",
+    "unknown": "Not available",
+    "gate": {
+      "off": "Report only",
+      "warn": "Warn",
+      "block_on_critical": "Block on critical",
+      "block_on_high": "Block on high or critical"
+    },
+    "source": {
+      "app": "this app",
+      "project": "its project",
+      "instance": "the instance default"
+    }
+  },
+  "project": {
+    "title": "Scan policy",
+    "description": "Applies to every app in this project that sets no policy of its own.",
+    "inherit": "Inherit",
+    "off": "Off",
+    "warn": "Warn",
+    "enforce": "Enforce"
+  }
+}

@@ -18,7 +18,7 @@ Usage:
   levelrail-cli app-volume-backups schedule clear <app> <volume> [flags]                       remove a recurring backup
   levelrail-cli app-volume-backups restores <app> <volume> [flags]                         list restore attempt history for a volume
   levelrail-cli app-volume-backups clone-restores <app> <volume> [flags]                   list restore-as-new attempt history for a volume
-  levelrail-cli app-volume-backups verify<app> <volume> --backup ID [flags]                   verify a backup is intact (no live restore)
+  levelrail-cli app-volume-backups verify <app> <volume> --backup ID [flags]                   verify a backup is intact (no live restore)
   levelrail-cli app-volume-backups verifications <app> <volume> --backup ID [flags]            list past verification attempts for a backup
 
 <volume> is a logical volume name declared in <app>'s app.yaml (see

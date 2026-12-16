@@ -59,7 +59,6 @@
     "latest": "最新のデプロイ",
     "earlier": "以前のデプロイ",
     "failedLog": "失敗したステージのログを表示",
-    "failedLogLabel": "{{title}}の失敗したステージのログを表示",
     "watchLog": "監視",
     "viewLogs": "ログ",
     "settingsLink": "デプロイ設定",
@@ -69,7 +68,60 @@
     "rerunOfLabel": "このデプロイが再実行した{{id}}のログを開く",
     "current": "現在",
     "rollbackBadge": "ロールバック",
-    "outcomeFailed": "配信されていません"
+    "outcomeFailed": "配信されていません",
+    "rollBack": "ロールバック",
+    "selectToCompare": "比較用に選択",
+    "compareWith": "{{title}} を稼働中のリリースと比較",
+    "compareWithCurrent": "現在と比較",
+    "expand": "{{title}} の詳細を表示",
+    "collapse": "{{title}} の詳細を隠す",
+    "rollbackLastGood": "直近の正常版にロールバック ({{target}})",
+    "failureTabs": "失敗の詳細",
+    "noFix": "この失敗には修正案が記録されていません。",
+    "recommend": {
+      "recommended": "おすすめ:",
+      "reason": {
+        "rollback": "リリースがクラッシュまたはヘルスチェックに失敗し、直近の正常版があります。",
+        "buildLog": "ビルドが失敗したため、ビルドログに原因が出ています。",
+        "retry": "レジストリまたはネットワークの一時的なエラーのようです。",
+        "logs": "該当する修正案がないため、まずログを確認してください。"
+      }
+    },
+    "tabs": {
+      "fix": "修正",
+      "excerpt": "抜粋",
+      "why": "原因"
+    },
+    "trigger": {
+      "rollback": "ロールバック",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "イメージ",
+      "promote": "昇格",
+      "schedule": "スケジュール",
+      "other": "その他"
+    },
+    "strip": {
+      "label": "デプロイの概要",
+      "successRate": "成功率",
+      "lastGood": "直近の正常版",
+      "live": "稼働中",
+      "none": "なし",
+      "filterLabel": "デプロイを絞り込み",
+      "moreFilters": "その他のフィルター",
+      "suggest": "{{from}} と {{to}} を比較",
+      "compare": "リリースを比較",
+      "compareTip": "問題のあるリリースを探す",
+      "pickOne": "もう1つ選択してください",
+      "kind": {
+        "all": "すべて",
+        "failed": "失敗",
+        "succeeded": "成功",
+        "rollbacks": "ロールバック"
+      },
+      "analyze": "リリースを分析",
+      "analyzeAgain": "再分析"
+    }
   },
   "actions": {
     "copy": "コピー",
@@ -570,6 +622,7 @@
       "hubs": "ハブ"
     },
     "nav": {
+      "sandboxes": "サンドボックス",
       "update-center": "アップデートセンター",
       "build-server": "ビルドサーバー",
       "launch": "ランチャー",
@@ -626,7 +679,11 @@
       "integrations-aws-link": "AWSアカウントを連携",
       "service-map": "サービスマップ",
       "hubs": "すべてのハブ",
-      "hubs-cloudflare": "Cloudflare"
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
+      "hubs-inventory": "インベントリ",
+      "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
       "label": "クイックナビゲーション (Lキーを長押し)"
@@ -1152,6 +1209,7 @@
       "restartSchedule": "cron または間隔のスケジュールでアプリを再起動します。",
       "ciTemplates": "お使いの CI 向けのパイプラインファイルを用意します。",
       "startAfter": "このアプリは、他のアプリやデータベースの起動を待ってから起動します。",
+      "identity": "AWS、GCP、Azure、Vault に身元を証明する署名付きトークンをこのアプリに渡します。",
       "devices": "アプリにUSB無線、カメラ、GPUレンダーノードを渡します。"
     }
   },
@@ -1803,12 +1861,16 @@
     "title": "ハブ",
     "description": "プロバイダーを一度接続すれば、DNS、トンネル、ストレージなどを一か所で管理できます。",
     "listLabel": "利用可能なハブ",
+    "inventoryLink": "全ハブのインベントリ",
     "connected": "接続済み",
     "notConnected": "未接続",
     "comingSoon": "近日対応",
     "error": "状態を取得できません",
     "summary": {
-      "cloudflare": "DNS、トンネル、R2、Pages、Workers、証明書、Access。"
+      "cloudflare": "DNS、トンネル、R2、Pages、Workers、証明書、Access。",
+      "aws": "EC2インスタンス、セキュリティグループ、VPC、Route 53ゾーン(読み取り専用)。",
+      "hetzner": "クラウドサーバー、ファイアウォール、ボリューム、IP。電源操作は事前プラン付き。",
+      "digitalocean": "Droplet、ドメインとDNSレコード、ボリューム、ファイアウォール、ロードバランサー、Kubernetes。変更は事前プラン付き。"
     },
     "degraded": "一部障害",
     "connect": "接続",
@@ -1819,6 +1881,10 @@
       "dnsRecords": "DNSレコード: {{count}}",
       "tunnels": "トンネル: {{count}}",
       "tunnelsHealthy": "トンネル: {{count}}件中{{healthy}}件が正常",
+      "instances": "インスタンス: {{count}}",
+      "securityGroups": "セキュリティグループ: {{count}}",
+      "vpcs": "VPC: {{count}}",
+      "hostedZones": "ホストゾーン: {{count}}",
       "drift": "未解決のドリフト: {{count}}"
     },
     "loadError": "ハブの状態を読み込めませんでした。一覧のみ表示しています。"

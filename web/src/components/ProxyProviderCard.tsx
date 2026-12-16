@@ -29,6 +29,7 @@ import {
   type ProxySettings,
   type ProxySetupResult,
 } from '../queries/proxyIntegration'
+import { ProxyAsCode } from './proxy/ProxyAsCode'
 import { ProxyDetectedFacts } from './proxy/ProxyDetectedFacts'
 import {
   ProxyProviderResult,
@@ -298,6 +299,7 @@ export function ProxyProviderCard() {
           />
         ) : null}
         <ProxyProviderResult result={result} failure={failure} />
+        <ProxyAsCode data={data} />
         <div className="flex flex-wrap items-center gap-2">
           {embedded ? (
             <Button

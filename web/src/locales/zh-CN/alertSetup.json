@@ -46,6 +46,13 @@
     "silenced": "已静默",
     "silencedTip": "通知已被静默",
     "viewLogs": "查看日志",
+    "sendTest": "发送测试",
+    "sendTestAria": "为 {{name}} 发送测试通知",
+    "testDelivered": "已为 \"{{name}}\" 发送测试。",
+    "testNoChannel": "\"{{name}}\" 没有通知渠道。",
+    "testFailed": "测试失败：{{reason}}",
+    "testTargets": "已送达 {{total}} 个渠道中的 {{delivered}} 个。",
+    "testMissed": "未送达：{{names}}",
     "colKind": "类型",
     "colCondition": "条件",
     "colLastEvaluated": "上次评估",
@@ -116,5 +123,34 @@
     "loading": "加载中",
     "empty": "此时间范围内没有记录。",
     "probable": "可能的原因（最早的事件）："
+  },
+  "presets": {
+    "label": "常用规则",
+    "custom": "自定义",
+    "customCaption": "自行选择类型和每个字段",
+    "advanced": "高级",
+    "items": {
+      "crashloop": {
+        "label": "崩溃循环",
+        "caption": "5 分钟内重启 3 次"
+      },
+      "high_cpu": {
+        "label": "CPU 过高",
+        "caption": "超过 80% 持续 5 分钟"
+      },
+      "oom_killed": {
+        "label": "内存不足",
+        "caption": "容器因内存被终止"
+      },
+      "deploy_failed": {
+        "label": "部署失败",
+        "caption": "部署以失败结束"
+      },
+      "node_disk_space": {
+        "label": "磁盘将满",
+        "caption": "节点磁盘空间不足"
+      }
+    },
+    "description": "从常用规则开始，或选择自定义来使用九种类型中的任意一种。每条规则触发后都以相同方式通知。"
   }
 }

@@ -110,5 +110,15 @@
   },
   "usage": {
     "later": "You can change this later in Settings."
+  },
+  "sample": {
+    "label": "First app",
+    "title": "Deploy a sample app",
+    "recommended": "Recommended",
+    "caption": "A small web server, running in about a minute. Remove it any time.",
+    "deploy": "Deploy",
+    "deploying": "Deploying...",
+    "other": "Git repo, image or import",
+    "error": "Could not deploy the sample app: {{message}}"
   }
 }

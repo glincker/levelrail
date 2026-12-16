@@ -378,6 +378,9 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 
 func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAppsRequest, svc store.DesiredService) (status, message string) {
 	fail := func(what string, err error) (string, string) {
+		if msg, ok := signatureRefusal(err); ok {
+			return bulkStatusError, what + " refused: " + msg
+		}
 		rt.logger.Error("api: bulk apps: "+what+" failed", slog.String("error", err.Error()), slog.String("name", svc.Name), slog.String("action", req.Action))
 		return bulkStatusError, what + " failed"
 	}

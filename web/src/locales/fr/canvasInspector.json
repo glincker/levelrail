@@ -1,0 +1,11 @@
+{
+  "label": "Onglets de l'inspecteur",
+  "summary": "Résumé",
+  "tab": {
+    "overview": "Vue d'ensemble",
+    "deploys": "Déploiements",
+    "logs": "Journaux",
+    "environment": "Environnement",
+    "domains": "Domaines"
+  }
+}

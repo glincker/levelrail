@@ -55,6 +55,8 @@ const BRAND_KEYS: Record<string, string> = {
   hetzner: 'hetzner',
   namecheap: 'namecheap',
   godaddy: 'godaddy',
+  ovh: 'ovhcloud',
+  infomaniak: 'infomaniak',
 }
 
 /** Brand mark key for a detected host; BrandTile falls back to an initial when the mark is missing. */
@@ -71,6 +73,8 @@ const LABELS: Record<string, string> = {
   hetzner: 'Hetzner DNS',
   namecheap: 'Namecheap',
   godaddy: 'GoDaddy',
+  ovh: 'OVHcloud',
+  infomaniak: 'Infomaniak',
 }
 
 export const providerLabel = (provider: string) => LABELS[provider] ?? provider

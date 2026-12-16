@@ -27,10 +27,13 @@ const (
 // a higher-level package's vocabulary" for cross-package enums like this.
 type DrainSinkType string
 
-// The two sink protocols buildDrainSink knows how to construct.
+// The sink protocols buildDrainSink knows how to construct.
 const (
 	DrainSinkHTTP   DrainSinkType = "http"
 	DrainSinkSyslog DrainSinkType = "syslog"
+	DrainSinkSplunk DrainSinkType = "splunk"
+	// DrainSinkElasticsearch also serves OpenSearch, which takes the same bulk API.
+	DrainSinkElasticsearch DrainSinkType = "elasticsearch"
 )
 
 // DrainConfig is one resource's external log-forwarding configuration,
@@ -45,6 +48,14 @@ type DrainConfig struct {
 	// HeaderName and HeaderValue add one request header on http delivery. HeaderValue is a secret.
 	HeaderName  string
 	HeaderValue string
+	// Token and Index configure a splunk sink. Token is a secret.
+	Token string
+	Index string
+	// Username switches an elasticsearch sink to basic auth with Token as the password; empty means Token is an API key.
+	Username string
+	// RetryAttempts and RetryBackoff come from runtime settings and bound bulk retries.
+	RetryAttempts int
+	RetryBackoff  time.Duration
 }
 
 // DrainSink is the narrow surface a log drain forwarder needs from a
@@ -212,6 +223,23 @@ func buildDrainSink(cfg DrainConfig, httpClient *http.Client, programTag string)
 		sink := NewHTTPSink(cfg.Target, httpClient)
 		sink.HeaderName, sink.HeaderValue = cfg.HeaderName, cfg.HeaderValue
 		return sink, nil
+	case DrainSinkSplunk:
+		if cfg.Target == "" || cfg.Token == "" {
+			return nil, errors.New("telemetry: splunk log drain requires a target URL and a token")
+		}
+		return NewSplunkSink(cfg.Target, cfg.Token, cfg.Index, httpClient), nil
+	case DrainSinkElasticsearch:
+		if cfg.Target == "" || cfg.Token == "" {
+			return nil, errors.New("telemetry: elasticsearch log drain requires a target URL and a credential")
+		}
+		index := cfg.Index
+		if index == "" {
+			index = DefaultElasticIndex(programTag)
+		}
+		if !ValidElasticIndex(index) {
+			return nil, errors.New("telemetry: elasticsearch log drain index name is not valid")
+		}
+		return NewElasticsearchSink(cfg.Target, index, cfg.Username, cfg.Token, cfg.RetryAttempts, cfg.RetryBackoff, httpClient), nil
 	case DrainSinkSyslog:
 		return newSyslogSink(cfg.Target, programTag)
 	default:

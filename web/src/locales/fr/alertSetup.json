@@ -46,6 +46,13 @@
     "silenced": "En sourdine",
     "silencedTip": "Les notifications sont en sourdine",
     "viewLogs": "Voir les logs",
+    "sendTest": "Envoyer un test",
+    "sendTestAria": "Envoyer une notification de test pour {{name}}",
+    "testDelivered": "Test envoyé pour \"{{name}}\".",
+    "testNoChannel": "\"{{name}}\" n'a pas de canal de notification.",
+    "testFailed": "Échec du test : {{reason}}",
+    "testTargets": "{{delivered}} canaux atteints sur {{total}}.",
+    "testMissed": "Non atteints : {{names}}",
     "colKind": "Type",
     "colCondition": "Condition",
     "colLastEvaluated": "Dernière évaluation",
@@ -116,5 +123,34 @@
     "loading": "Chargement",
     "empty": "Rien d'enregistré sur cette période.",
     "probable": "Cause probable (premier événement) :"
+  },
+  "presets": {
+    "label": "Règles courantes",
+    "custom": "Personnalisée",
+    "customCaption": "Choisissez le type et chaque champ vous-même",
+    "advanced": "Avancé",
+    "items": {
+      "crashloop": {
+        "label": "Boucle de plantage",
+        "caption": "3 redémarrages en 5 minutes"
+      },
+      "high_cpu": {
+        "label": "CPU élevé",
+        "caption": "Plus de 80 % pendant 5 minutes"
+      },
+      "oom_killed": {
+        "label": "Mémoire épuisée",
+        "caption": "Un conteneur est arrêté faute de mémoire"
+      },
+      "deploy_failed": {
+        "label": "Déploiement échoué",
+        "caption": "Un déploiement se termine en échec"
+      },
+      "node_disk_space": {
+        "label": "Disque presque plein",
+        "caption": "Un nœud manque d'espace disque"
+      }
+    },
+    "description": "Partez d'une règle courante, ou choisissez Personnalisée pour l'un des neuf types. Chaque règle notifie de la même façon quand elle se déclenche."
   }
 }

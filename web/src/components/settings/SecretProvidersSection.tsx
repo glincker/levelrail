@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useIsRoot } from '../../hooks/useIsRoot'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { BrandIcon } from '../BrandIcon'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -31,10 +33,14 @@ const NAME_RE = /^[a-z][a-z0-9_]{0,39}$/
 // Stored credential format the server parses for Infisical machine identities.
 const IDENTITY_PREFIX = 'infisical-identity:'
 
+// Same shape the server validates for AWS regions, so a typo fails before the round trip.
+const REGION_RE = /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/
+
 const TYPE_OPTIONS: { value: SecretProviderType; label: string }[] = [
   { value: 'doppler', label: 'Doppler' },
   { value: 'infisical', label: 'Infisical' },
   { value: 'onepassword', label: '1Password' },
+  { value: 'aws_secrets_manager', label: 'AWS Secrets Manager' },
 ]
 
 function ProviderForm({
@@ -47,6 +53,7 @@ function ProviderForm({
   canEdit: boolean
 }) {
   const { t } = useTranslation('settings')
+  const tc = useUntypedNamespaceT('cloudStorageForms')
   const put = usePutSecretProvider()
   const [name, setName] = useState(initial?.name ?? '')
   const [type, setType] = useState<SecretProviderType>(
@@ -59,7 +66,13 @@ function ProviderForm({
   const [token, setToken] = useState('')
   const [clientId, setClientId] = useState(initial?.client_id ?? '')
   const [clientSecret, setClientSecret] = useState('')
+  // Never prefilled: the server never returns the key pair.
+  const [region, setRegion] = useState(initial?.region ?? '')
+  const [awsKeyId, setAwsKeyId] = useState('')
+  const [awsSecret, setAwsSecret] = useState('')
+  const [awsSession, setAwsSession] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const isAws = type === 'aws_secrets_manager'
   const isDoppler = type === 'doppler'
   const isOnePassword = type === 'onepassword'
   const isInfisical = type === 'infisical'
@@ -69,6 +82,10 @@ function ProviderForm({
     e.preventDefault()
     if (!NAME_RE.test(name)) {
       setError(t('secretProviders.errName'))
+      return
+    }
+    if (isAws) {
+      submitAws()
       return
     }
     if (isOnePassword) {
@@ -134,6 +151,50 @@ function ProviderForm({
     )
   }
 
+  function submitAws() {
+    const keyId = awsKeyId.trim()
+    const secret = awsSecret.trim()
+    const session = awsSession.trim()
+    const entered = keyId !== '' || secret !== '' || session !== ''
+    if (!REGION_RE.test(region.trim())) {
+      setError(tc('aws.errRegion'))
+      return
+    }
+    if (entered && (!keyId || !secret || /[:\s]/.test(keyId + secret))) {
+      setError(tc('aws.errKeys'))
+      return
+    }
+    if (!entered && !initial?.has_token) {
+      setError(tc('aws.errKeys'))
+      return
+    }
+    // An empty credential keeps the stored key pair.
+    const credential = entered
+      ? `${keyId}:${secret}${session ? `:${session}` : ''}`
+      : undefined
+    setError(null)
+    put.mutate(
+      {
+        name,
+        body: {
+          type,
+          project: '',
+          region: region.trim(),
+          base_url: baseUrl.trim() || undefined,
+          token: credential,
+        },
+      },
+      {
+        onSuccess: () => {
+          setAwsKeyId('')
+          setAwsSecret('')
+          setAwsSession('')
+          onDone()
+        },
+      },
+    )
+  }
+
   const message = error ?? (put.isError ? put.error.message : null)
 
   return (
@@ -179,25 +240,42 @@ function ProviderForm({
             </SelectContent>
           </Select>
         </Field>
-        <Field>
-          <FieldLabel htmlFor="sp-project">
-            {isDoppler
-              ? t('secretProviders.projectDoppler')
-              : isOnePassword
-                ? t('secretProviders.projectOnePassword')
-                : t('secretProviders.projectInfisical')}
-          </FieldLabel>
-          <Input
-            id="sp-project"
-            value={project}
-            disabled={locked}
-            autoComplete="off"
-            onChange={(e) => {
-              setProject(e.target.value)
-            }}
-          />
-        </Field>
-        {!isOnePassword ? (
+        {isAws ? (
+          <Field>
+            <FieldLabel htmlFor="sp-region">{tc('aws.region')}</FieldLabel>
+            <Input
+              id="sp-region"
+              value={region}
+              disabled={locked}
+              autoComplete="off"
+              placeholder="us-east-1"
+              onChange={(e) => {
+                setRegion(e.target.value)
+              }}
+            />
+          </Field>
+        ) : null}
+        {!isAws ? (
+          <Field>
+            <FieldLabel htmlFor="sp-project">
+              {isDoppler
+                ? t('secretProviders.projectDoppler')
+                : isOnePassword
+                  ? t('secretProviders.projectOnePassword')
+                  : t('secretProviders.projectInfisical')}
+            </FieldLabel>
+            <Input
+              id="sp-project"
+              value={project}
+              disabled={locked}
+              autoComplete="off"
+              onChange={(e) => {
+                setProject(e.target.value)
+              }}
+            />
+          </Field>
+        ) : null}
+        {!isOnePassword && !isAws ? (
           <Field>
             <FieldLabel htmlFor="sp-env">
               {isDoppler
@@ -215,7 +293,7 @@ function ProviderForm({
             />
           </Field>
         ) : null}
-        {!isOnePassword ? (
+        {!isOnePassword && !isAws ? (
           <Field>
             <FieldLabel htmlFor="sp-path">
               {t('secretProviders.path')}
@@ -237,7 +315,9 @@ function ProviderForm({
             <FieldLabel htmlFor="sp-base">
               {isOnePassword
                 ? t('secretProviders.baseUrlConnect')
-                : t('secretProviders.baseUrl')}
+                : isAws
+                  ? tc('aws.baseUrl')
+                  : t('secretProviders.baseUrl')}
             </FieldLabel>
             <Input
               id="sp-base"
@@ -247,7 +327,9 @@ function ProviderForm({
               placeholder={
                 isOnePassword
                   ? 'https://connect.internal:8080'
-                  : 'https://infisical.internal'
+                  : isAws
+                    ? 'https://vpce.internal'
+                    : 'https://infisical.internal'
               }
               onChange={(e) => {
                 setBaseUrl(e.target.value)
@@ -286,23 +368,75 @@ function ProviderForm({
             </Field>
           </>
         ) : null}
-        <Field className="sm:col-span-2">
-          <FieldLabel htmlFor="sp-token">
-            {isInfisical
-              ? t('secretProviders.tokenOrIdentity')
-              : t('secretProviders.token')}
-          </FieldLabel>
-          <SecretInput
-            id="sp-token"
-            value={token}
-            hasExistingValue={initial?.has_token}
-            disabled={locked}
-            onChange={(e) => {
-              setToken(e.target.value)
-            }}
-          />
-        </Field>
+        {isAws ? (
+          <>
+            <Field>
+              <FieldLabel htmlFor="sp-aws-key-id">
+                {tc('aws.accessKeyId')}
+              </FieldLabel>
+              <SecretInput
+                id="sp-aws-key-id"
+                value={awsKeyId}
+                hasExistingValue={initial?.has_token}
+                disabled={locked}
+                onChange={(e) => {
+                  setAwsKeyId(e.target.value)
+                }}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="sp-aws-secret">
+                {tc('aws.secretAccessKey')}
+              </FieldLabel>
+              <SecretInput
+                id="sp-aws-secret"
+                value={awsSecret}
+                hasExistingValue={initial?.has_token}
+                disabled={locked}
+                onChange={(e) => {
+                  setAwsSecret(e.target.value)
+                }}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="sp-aws-session">
+                {tc('aws.sessionToken')}
+              </FieldLabel>
+              <SecretInput
+                id="sp-aws-session"
+                value={awsSession}
+                disabled={locked}
+                onChange={(e) => {
+                  setAwsSession(e.target.value)
+                }}
+              />
+            </Field>
+          </>
+        ) : (
+          <Field className="sm:col-span-2">
+            <FieldLabel htmlFor="sp-token">
+              {isInfisical
+                ? t('secretProviders.tokenOrIdentity')
+                : t('secretProviders.token')}
+            </FieldLabel>
+            <SecretInput
+              id="sp-token"
+              value={token}
+              hasExistingValue={initial?.has_token}
+              disabled={locked}
+              onChange={(e) => {
+                setToken(e.target.value)
+              }}
+            />
+          </Field>
+        )}
       </div>
+      {isAws ? (
+        <p className="text-muted-foreground text-xs">
+          {tc('aws.keepHint')}{' '}
+          <code>awssm://{name || 'NAME'}/SECRET-ID#key</code>
+        </p>
+      ) : null}
       {message ? (
         <p id="sp-error" role="alert" className="text-destructive text-sm">
           {message}
@@ -347,12 +481,15 @@ function ProviderRow({
   const { t } = useTranslation('settings')
   const test = useTestSecretProvider()
   const del = useDeleteSecretProvider()
-  const scheme = provider.type === 'onepassword' ? 'op' : provider.type
+  const isAws = provider.type === 'aws_secrets_manager'
+  const scheme =
+    provider.type === 'onepassword' ? 'op' : isAws ? 'awssm' : provider.type
 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
+          {isAws ? <BrandIcon name="aws" className="size-4" /> : null}
           <span className="font-medium">{provider.name}</span>
           <Badge variant="muted">{provider.type}</Badge>
           {provider.self_hosted ? (
@@ -363,17 +500,21 @@ function ProviderRow({
           ) : null}
         </div>
         <p className="text-muted-foreground truncate text-xs">
-          {provider.type === 'onepassword'
-            ? [connectOrigin(provider.base_url), provider.project]
-                .filter(Boolean)
-                .join(' / ')
-            : `${provider.project} / ${provider.environment}`}
+          {isAws
+            ? provider.region
+            : provider.type === 'onepassword'
+              ? [connectOrigin(provider.base_url), provider.project]
+                  .filter(Boolean)
+                  .join(' / ')
+              : `${provider.project} / ${provider.environment}`}
           {provider.path ? ` ${provider.path}` : ''}
           {' · '}
           <code>
             {provider.type === 'onepassword'
               ? `${scheme}://${provider.name}/ITEM/FIELD`
-              : `${scheme}://${provider.name}/SECRET`}
+              : isAws
+                ? `${scheme}://${provider.name}/SECRET-ID#key`
+                : `${scheme}://${provider.name}/SECRET`}
           </code>
         </p>
         {test.data ? (
@@ -455,7 +596,8 @@ export default function SecretProvidersSection() {
             <p className="text-muted-foreground text-sm">
               {t('secretProviders.hint')} <code>doppler://NAME/SECRET</code>{' '}
               <code>infisical://NAME/[dir/]SECRET</code>{' '}
-              <code>op://NAME/[VAULT/]ITEM/FIELD</code>
+              <code>op://NAME/[VAULT/]ITEM/FIELD</code>{' '}
+              <code>awssm://NAME/SECRET-ID#key</code>
             </p>
           </div>
           {editing === null ? (

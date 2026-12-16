@@ -116,6 +116,9 @@ function DeployButton({
   )
 }
 
+// Cards show the first few tags only; the full list is searchable and filterable.
+const CARD_TAG_LIMIT = 3
+
 function Chips({ template }: { template: ServiceTemplateListItem }) {
   const { t } = useTranslation('templates')
   const services = STARTER_STACKS[template.id]?.services ?? 0
@@ -155,6 +158,11 @@ function Chips({ template }: { template: ServiceTemplateListItem }) {
           {t('marketplace.card.gpu')}
         </Badge>
       )}
+      {template.tags?.slice(0, CARD_TAG_LIMIT).map((tag) => (
+        <Badge key={tag} variant="outline" className="text-xs">
+          {tag}
+        </Badge>
+      ))}
       <TemplateCompatBadges template={template} />
       <TemplateFactBadges facts={template} />
     </div>

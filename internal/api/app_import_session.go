@@ -248,9 +248,26 @@ func (rt *Router) discoverForImport(ctx context.Context, src platformimport.Sour
 			msg = strings.ReplaceAll(msg, token, "[redacted]")
 		}
 		rt.logger.Warn("api: app import: reading the source failed", slog.String("error", msg))
-		return nil, fmt.Errorf("reading the source platform: %s", msg)
+		return nil, &importSourceError{msg: "reading the source platform: " + msg, cause: err}
 	}
 	return disc, nil
+}
+
+// importSourceError keeps the scrubbed message for callers and the cause for status mapping.
+type importSourceError struct {
+	msg   string
+	cause error
+}
+
+func (e *importSourceError) Error() string { return e.msg }
+func (e *importSourceError) Unwrap() error { return e.cause }
+
+// importSourceStatus answers a policy refusal of the source address as the caller's 422, not a bad gateway.
+func importSourceStatus(err error) int {
+	if errors.Is(err, platformimport.ErrBlockedAddress) {
+		return http.StatusUnprocessableEntity
+	}
+	return http.StatusBadGateway
 }
 
 // handleAppImportPlan handles POST /api/v1/migration/apps/plan: a stateless
@@ -263,7 +280,7 @@ func (rt *Router) handleAppImportPlan(w http.ResponseWriter, r *http.Request) {
 	defer req.wipeSecrets()
 	disc, err := rt.discoverForImport(r.Context(), src, req.Token)
 	if err != nil {
-		writeError(w, http.StatusBadGateway, err.Error())
+		writeError(w, importSourceStatus(err), err.Error())
 		return
 	}
 	sess := store.AppImportSession{ID: "plan", Platform: req.Platform, SourceURL: sourceBase(req.URL), Step: appImportStepInventory, Collision: collisionOrDefault(req.Collision)}
@@ -320,7 +337,7 @@ func (rt *Router) handleCreateAppImportSession(w http.ResponseWriter, r *http.Re
 	}()
 	disc, err := rt.discoverForImport(r.Context(), src, req.Token)
 	if err != nil {
-		writeError(w, http.StatusBadGateway, err.Error())
+		writeError(w, importSourceStatus(err), err.Error())
 		return
 	}
 	id, err := newAppImportID()
@@ -422,7 +439,7 @@ func (rt *Router) handleConnectAppImportSession(w http.ResponseWriter, r *http.R
 	}
 	disc, err := rt.discoverForImport(r.Context(), src, req.Token)
 	if err != nil {
-		writeError(w, http.StatusBadGateway, err.Error())
+		writeError(w, importSourceStatus(err), err.Error())
 		return
 	}
 	rt.appImportLive.set(sess.ID, req.platformImportRequest, disc)

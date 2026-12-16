@@ -89,7 +89,15 @@
     "copied": "Kopiert",
     "editRow": "{{name}} bearbeiten",
     "deleteRow": "{{name}} löschen",
-    "actions": "Aktionen"
+    "actions": "Aktionen",
+    "inline": {
+      "review": "Änderung prüfen",
+      "apply": "Anwenden",
+      "fullEditor": "Vollständigen Editor öffnen",
+      "noGrant": "Dir fehlt die DNS-Schreibberechtigung für diese Zone.",
+      "notEditable": "Dieser Eintrag ist hier nicht bearbeitbar.",
+      "form": "{{name}} direkt bearbeiten"
+    }
   },
   "cert": {
     "title": "Zertifikat",

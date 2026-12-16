@@ -16,6 +16,7 @@ import (
 const (
 	envImportSSHPassword = "APP_IMPORT_SSH_PASSWORD" //nolint:gosec // env var name, not a credential
 	platformDockerSSH    = "docker-ssh"
+	platformDokkuSSH     = "dokku-ssh"
 	volumeStateCopied    = "copied"
 	volumeStateSkipped   = "skipped"
 )
@@ -24,6 +25,11 @@ type importSSHFlags struct {
 	fingerprint, socket       string
 	insecureHostKey, testOnly bool
 	copyVolumes               bool
+}
+
+// isSSHImportSource reports the sources that read an old host over an SSH login.
+func isSSHImportSource(from string) bool {
+	return from == platformDockerSSH || from == platformDokkuSSH
 }
 
 func splitSSHTarget(target string, port int) (user, host string, outPort int, err error) {
@@ -49,7 +55,7 @@ func splitSSHTarget(target string, port int) (user, host string, outPort int, er
 func buildImportSSH(prog string, f importAppsFlags, stdin io.Reader, stderr io.Writer, lookupEnv func(string) (string, bool)) (apiclient.AppImportSSH, bool) {
 	var out apiclient.AppImportSSH
 	if f.images.ssh == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: --ssh user@host is required with --from %s\n", prog, platformDockerSSH)
+		_, _ = fmt.Fprintf(stderr, "%s: --ssh user@host is required with --from %s or %s\n", prog, platformDockerSSH, platformDokkuSSH)
 		return out, false
 	}
 	user, host, port, err := splitSSHTarget(f.images.ssh, f.images.port)

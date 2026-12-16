@@ -3,6 +3,7 @@
     "title": "Performances de build",
     "loadError": "Impossible de charger les statistiques de build.",
     "empty": "Aucun build enregistré pour l'instant. Les statistiques apparaissent après le prochain build.",
+    "emptyShort": "Aucun build pour l'instant",
     "p50": "Build médian",
     "p95": "5 % les plus lents (p95)",
     "cacheHit": "Succès du cache",

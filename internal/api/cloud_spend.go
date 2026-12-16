@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/cloudspend"
+	// Registers the Oracle spend reader, kept in its own package to cut cloudspend fan-in.
+	_ "github.com/glincker/levelrail/internal/cloudspend/oraclespend"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )

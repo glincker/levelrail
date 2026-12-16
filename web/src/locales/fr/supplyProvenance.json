@@ -1,0 +1,43 @@
+{
+  "title": "Provenance du build",
+  "copyCommand": "Copier la commande de vérification",
+  "copied": "Copié",
+  "verifyHint": "Lancez ceci pour vérifier la signature et le digest de l'image :",
+  "sbom": {
+    "label": "Composants",
+    "value": "{{formatted}}",
+    "none": "Aucun SBOM enregistré"
+  },
+  "attestation": {
+    "label": "Attestation",
+    "state": {
+      "verified": "Signée et vérifiée",
+      "unverified": "Signée, non vérifiée",
+      "missing": "Absente"
+    },
+    "running": "Correspond à l'image en cours d'exécution"
+  },
+  "policy": {
+    "label": "Politique d'analyse",
+    "unknown": "Indisponible",
+    "gate": {
+      "off": "Signaler seulement",
+      "warn": "Avertir",
+      "block_on_critical": "Bloquer si critique",
+      "block_on_high": "Bloquer si élevée ou critique"
+    },
+    "source": {
+      "app": "cette app",
+      "project": "son projet",
+      "instance": "la valeur par défaut de l'instance"
+    }
+  },
+  "project": {
+    "title": "Politique d'analyse",
+    "description": "S'applique à chaque app de ce projet qui n'a pas de politique propre.",
+    "inherit": "Hériter",
+    "off": "Désactivée",
+    "warn": "Avertir",
+    "enforce": "Imposer"
+  }
+}

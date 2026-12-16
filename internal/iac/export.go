@@ -30,6 +30,8 @@ type ExportOptions struct {
 	Node     string
 	// Settings exports only the saved, non-sensitive runtime settings.
 	Settings bool
+	// Proxy exports only the managed proxy integration.
+	Proxy bool
 	// IncludeEnvValues writes literal env values; when false every value
 	// becomes a ${{ env.NAME }} placeholder.
 	IncludeEnvValues bool
@@ -128,6 +130,12 @@ func Export(ctx context.Context, d Doer, opts ExportOptions) (ExportResult, erro
 	}
 	if opts.Settings {
 		if err := e.settings(ctx, l); err != nil {
+			return ExportResult{}, err
+		}
+		return e.render()
+	}
+	if opts.Proxy {
+		if err := e.proxy(ctx, l); err != nil {
 			return ExportResult{}, err
 		}
 		return e.render()

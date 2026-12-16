@@ -21,6 +21,8 @@ func runAlerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return dispatchSub(prog, "alerts silences", alertsSilencesUsage, silenceCommands(), args[1:], stdout, stderr, lookupEnv)
 		case "silence":
 			return runAPICmd(prog, quickSilenceCommand(), args[1:], stdout, stderr, lookupEnv)
+		case "test":
+			return runAPICmd(prog, testAlertCommand(), args[1:], stdout, stderr, lookupEnv)
 		case "maintenance":
 			return dispatchSub(prog, "alerts maintenance", alertsMaintenanceUsage, maintenanceCommands(), args[1:], stdout, stderr, lookupEnv)
 		case "history":
@@ -44,6 +46,7 @@ func alertsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s alerts silences list|create|delete [flags]     mute matching alerts for a while
   %[1]s alerts silence <app> <rule-id> [--for 1h]      silence one rule (quick action)
+  %[1]s alerts test <app> <rule-id>                    send one test message through the rule's channel now
   %[1]s alerts maintenance list|create|update|delete   recurring silences (cron + duration + timezone)
   %[1]s alerts history [flags]                         firings and what happened to each notification
   %[1]s alerts explain <deploy-id>                     why a deploy failed, from its timeline (rule-based)

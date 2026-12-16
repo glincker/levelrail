@@ -34,7 +34,7 @@ func runAPIRaw(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if c.fs.NArg() != 1 {
 		return c.invalid("api requires exactly one path, such as /api/v1/apps")
 	}
-	method, target, body, err := buildRawRequest(af, c.fs.Arg(0), os.Stdin)
+	method, target, body, err := buildRawRequest(af, withAPIPrefix(c.fs.Arg(0)), os.Stdin)
 	if err != nil {
 		return c.fail(err)
 	}
@@ -132,4 +132,18 @@ Flags:
                      DELETE or with --input, otherwise a JSON body field
   --input FILE       send FILE as the request body, - reads stdin
 %[2]s`, prog, commonFlagsHelp)
+}
+
+// withAPIPrefix adds /api/v1 to a bare route such as /apps: without it the
+// server answers the dashboard page with 200, which reads as a silent success.
+func withAPIPrefix(target string) string {
+	if !strings.HasPrefix(target, "/") || strings.HasPrefix(target, "//") {
+		return target
+	}
+	for _, keep := range []string{"/api/", "/healthz", "/metrics", "/auth/", "/.well-known/"} {
+		if strings.HasPrefix(target, keep) || target == strings.TrimSuffix(keep, "/") {
+			return target
+		}
+	}
+	return "/api/v1" + target
 }

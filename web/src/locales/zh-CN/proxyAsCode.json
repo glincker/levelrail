@@ -1,0 +1,7 @@
+{
+  "export": "导出为代码",
+  "copied": "已复制 ProxyIntegration 文档",
+  "copyFailed": "无法复制",
+  "drift": "存在差异的文件：{{count}}",
+  "inSync": "文件与生成的配置一致"
+}

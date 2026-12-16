@@ -34,8 +34,9 @@ func withCause(s appStatusSummary) appStatusSummary {
 func firstFailing(conditions []reconcile.Condition) (reconcile.Condition, bool) {
 	var first reconcile.Condition
 	found := false
+	ready := readyTrue(conditions)
 	for _, c := range conditions {
-		if c.Status != reconcile.ConditionFalse || isReadinessPending(c) {
+		if c.Status != reconcile.ConditionFalse || isReadinessPending(c) || (ready && isIngressHint(c)) {
 			continue
 		}
 		if c.Type == reconcile.ConditionTypeReady {
@@ -65,8 +66,9 @@ func summarizeAppConditions(conditions []reconcile.Condition) appStatusSummary {
 		return appStatusSummary{Label: "Starting", Variant: "muted", Reason: readinessPendingReason}
 	}
 	allTrue := true
+	ready := readyTrue(conditions)
 	for _, c := range conditions {
-		if c.Status != reconcile.ConditionTrue && !isOptionalFeatureUnconfigured(c) {
+		if c.Status != reconcile.ConditionTrue && !isOptionalFeatureUnconfigured(c) && (!ready || !isIngressHint(c)) {
 			allTrue = false
 		}
 	}
@@ -104,6 +106,20 @@ const notDeployedHint = "Staged: deploy it or connect a git repo"
 func awaitingFirstBuild(conditions []reconcile.Condition) bool {
 	for _, c := range conditions {
 		if c.Status == reconcile.ConditionUnknown && c.Reason == reasonAwaitingFirstBuild {
+			return true
+		}
+	}
+	return false
+}
+
+// A missing mesh path to a remote node is a hint while the app itself is ready and serving; the condition stays visible.
+func isIngressHint(c reconcile.Condition) bool {
+	return c.Type == "CrossNodeIngress" && c.Reason == "NoMeshIngressPath"
+}
+
+func readyTrue(conditions []reconcile.Condition) bool {
+	for _, c := range conditions {
+		if c.Type == reconcile.ConditionTypeReady && c.Status == reconcile.ConditionTrue {
 			return true
 		}
 	}

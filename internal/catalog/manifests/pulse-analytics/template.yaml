@@ -1,0 +1,72 @@
+id: pulse-analytics
+name: Pulse Analytics
+description: Cookieless web analytics on your own server. Events go to ClickHouse, page pictures and install checks run in two headless browser runners, and visitor day keys stay in memory only. Pulse needs a public HTTPS address, so set the Public URL before you add a site.
+icon: chart-line
+category: Analytics
+documentation_url: https://docs.ciphera.net/pulse/self-hosting
+source_repo: https://github.com/ciphera-net/pulse-ce
+license: AGPL-3.0
+license_class: network-copyleft
+license_url: https://github.com/ciphera-net/pulse-ce/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 2147483648
+first_run:
+  - Open the public address, enter the setup code from the generated values and create the admin account.
+env:
+  - key: PUBLIC_URL
+    label: Public URL
+    description: Full public HTTPS address of Pulse, for example https://analytics.example.com. Links and session cookies depend on it.
+    default: http://localhost:8000
+  - key: SECRET_KEY
+    label: Secret key
+    description: Signs sessions. Changing it signs every user out.
+    generate: hex
+    length: 64
+    secret: true
+  - key: SETUP_CODE
+    label: Setup code
+    description: One-time code the first-run page asks for before it creates the admin account.
+    generate: password
+    length: 32
+    secret: true
+  - key: POSTGRES_PASSWORD
+    label: PostgreSQL password
+    description: Password for the bundled PostgreSQL database.
+    generate: password
+    length: 32
+    secret: true
+  - key: CLICKHOUSE_PASSWORD
+    label: ClickHouse password
+    description: Password for the bundled ClickHouse event store.
+    generate: password
+    length: 32
+    secret: true
+  - key: REDIS_PASSWORD
+    label: Redis password
+    description: Password for the bundled in-memory Redis cache.
+    generate: password
+    length: 32
+    secret: true
+  - key: LIGHTHOUSE_RUNNER_TOKEN
+    label: Lighthouse runner token
+    description: Shared token between Pulse and the page-speed browser runner.
+    generate: password
+    length: 64
+    secret: true
+  - key: PICTURE_RUNNER_TOKEN
+    label: Picture runner token
+    description: Shared token between Pulse and the page-picture browser runner.
+    generate: password
+    length: 64
+    secret: true
+domains:
+  - service: pulse-analytics
+    port: 8000
+    description: Public address of Pulse. Use HTTPS in production.
+healthcheck:
+  service: pulse-analytics
+  port: 8000
+  path: /health

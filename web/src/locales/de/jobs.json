@@ -139,7 +139,16 @@
     "memoryHint": "Nur für neue Container. Leer verwendet das eigene Limit der App.",
     "cpu": "CPU-Limit (Millicores)",
     "warnAfter": "Warnen nach (Sekunden)",
-    "warnAfterHint": "Löst den Alarm zu langer Laufzeit aus, sobald eine Ausführung diesen Wert überschreitet. 0 deaktiviert ihn."
+    "warnAfterHint": "Löst den Alarm zu langer Laufzeit aus, sobald eine Ausführung diesen Wert überschreitet. 0 deaktiviert ihn.",
+    "presetsLabel": "Häufige Zeitpläne",
+    "presets": {
+      "every15": "Alle 15 Minuten",
+      "hourly": "Stündlich",
+      "nightly": "Nachts um 03:00",
+      "weekly": "Wöchentlich",
+      "custom": "Benutzerdefiniert",
+      "customCaption": "Eigener Cron-Ausdruck"
+    }
   },
   "delete": {
     "trigger": "Löschen",

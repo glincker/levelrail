@@ -21,8 +21,9 @@ func init() {
 
 // ImageTag is the published image tag for a build version: the release without
 // its v, or "edge" for an unreleased build, which has no tag of its own.
+// Per-commit dev builds (X.Y.Z-dev.<sha>) are never published, so they pull edge too.
 func ImageTag(v string) string {
-	if v == "" || v == "dev" {
+	if v == "" || v == "dev" || strings.Contains(v, "-dev.") {
 		return "edge"
 	}
 	return strings.TrimPrefix(v, "v")

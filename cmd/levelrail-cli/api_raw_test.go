@@ -17,7 +17,7 @@ func TestAPIRawCommand(t *testing.T) {
 	defer other.Close()
 	var got []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/away" {
+		if r.URL.Path == "/api/v1/away" {
 			http.Redirect(w, r, other.URL, http.StatusFound)
 			return
 		}
@@ -43,7 +43,7 @@ func TestAPIRawCommand(t *testing.T) {
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("requests = %q", got)
 	}
-	for _, target := range []string{other.URL + "/x", "//example.com/x", "/away"} {
+	for _, target := range []string{other.URL + "/x", "//example.com/x", "/api/v1/away"} {
 		if code, _ := call(target); code == exitOK {
 			t.Errorf("%s was allowed", target)
 		}

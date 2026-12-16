@@ -124,8 +124,13 @@ describe('HubIndexPage summary counters', () => {
 })
 
 describe('hub registry', () => {
-  it('lists Cloudflare with a unique id and route under /hubs', () => {
-    expect(HUBS.map((h) => h.id)).toEqual(['cloudflare'])
+  it('lists each provider with a unique id and route under /hubs', () => {
+    expect(HUBS.map((h) => h.id)).toEqual([
+      'cloudflare',
+      'hetzner',
+      'digitalocean',
+      'aws',
+    ])
     for (const hub of HUBS) expect(hub.to).toBe(`/hubs/${hub.id}`)
   })
 

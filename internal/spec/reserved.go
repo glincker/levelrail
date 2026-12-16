@@ -28,8 +28,8 @@ var reservedNames = map[string]bool{
 	"cloudflare-tunnel": true, "cloudflare-dns": true, "google-cloud-dns": true, "route53-dns": true,
 	"builtin-registry": true, "traffic-export": true, "ups-settings": true,
 	"dns-digitalocean": true, "dns-hetzner": true, "dns-azure": true, "dns-porkbun": true, "dns-desec": true,
-	"dns-godaddy": true, "dns-namecheap": true, "dns-cloudflare": true, "dns-route53": true, "dns-googleclouddns": true,
-	"cloudflare-hub": true, "hetzner-hub": true,
+	"dns-godaddy": true, "dns-namecheap": true, "dns-ovh": true, "dns-infomaniak": true, "dns-cloudflare": true, "dns-route53": true, "dns-googleclouddns": true,
+	"cloudflare-hub": true, "hetzner-hub": true, "digitalocean-hub": true, "aws-hub": true,
 }
 
 // reservedPrefixes are namespace families keyed by an id appended to the prefix.

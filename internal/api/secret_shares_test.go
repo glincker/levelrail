@@ -75,3 +75,25 @@ func TestSecretShareTokenHashIsStable(t *testing.T) {
 		t.Fatal("token hash must be a stable sha256 hex digest")
 	}
 }
+
+func TestSweepExpiredSecretSharesPurgesWithoutListOrCreate(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	rt := &Router{apps: db, secrets: fakeShareSecrets{}, logger: slog.New(slog.DiscardHandler)}
+	now := time.Now()
+	for id, ttl := range map[string]time.Duration{"old": -time.Minute, "live": time.Hour} {
+		if err := db.CreateSecretShare(ctx, store.SecretShare{ID: id, TokenHash: hashShareToken(id), Ciphertext: []byte("x"), OwnerType: "session", OwnerID: "u", Source: "text", CreatedAt: now.Add(-time.Hour), ExpiresAt: now.Add(ttl)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n, err := rt.SweepExpiredSecretShares(ctx, now); err != nil || n != 1 {
+		t.Fatalf("sweep = %d, %v; want 1 purged", n, err)
+	}
+	if n, _ := rt.SweepExpiredSecretShares(ctx, now); n != 0 {
+		t.Fatalf("second sweep purged %d, want 0 (live share kept)", n)
+	}
+}

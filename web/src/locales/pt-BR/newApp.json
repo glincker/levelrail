@@ -91,7 +91,16 @@
       "static": {
         "title": "Site estatico",
         "hint": "Solte uma pasta ou zip, sem contêiner"
-      }
+      },
+      "import": {
+        "title": "Importar",
+        "hint": "Compose, docker run ou outra plataforma"
+      },
+      "more": {
+        "title": "Mais opções",
+        "hint": "Importar, exemplo, site estático"
+      },
+      "recommended": "Recomendado"
     },
     "sample": {
       "body": "Faz o deploy de um pequeno app público de exemplo para você ver um deploy em execução em segundos."
@@ -658,7 +667,23 @@
     "envError": "Use nomes em maiúsculas como DATABASE_URL, sem valores, no máximo 50.",
     "snippet": "Trecho Markdown",
     "copy": "Copiar Markdown",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "alt": "Implantar no Levelrail",
+    "mode": "Tipo de botão",
+    "modeTemplate": "Modelo",
+    "modeRepo": "Repositório Git",
+    "modeImage": "Imagem de contêiner",
+    "template": "Modelo",
+    "templateHint": "Abre a página de implantação deste servidor com o modelo pronto para revisão.",
+    "repo": "URL do repositório",
+    "branch": "Branch (opcional)",
+    "preview": "Prévia do botão Deploy to Levelrail",
+    "htmlSnippet": "Trecho HTML",
+    "copyHtml": "Copiar HTML",
+    "errors": {
+      "repo": "Informe uma URL Git https ou ssh sem credenciais.",
+      "branch": "Use um nome simples de branch ou tag."
+    }
   },
   "deployPage": {
     "title": "Fazer deploy a partir de um link",
@@ -677,7 +702,8 @@
     "reviewRepo": "Analisar e revisar",
     "reviewTemplate": "Abrir template",
     "empty": "Este link não incluía um repositório ou template válido. Comece um novo app por conta própria.",
-    "startNew": "Começar um novo app"
+    "startNew": "Começar um novo app",
+    "env": "Variáveis a preencher"
   },
   "deployLinkDialog": {
     "action": "Obter um link de botão Deploy",

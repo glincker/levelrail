@@ -119,7 +119,19 @@
     "servicesHint": "多服务应用中预览需要跳过的服务,用逗号分隔。至少需保留一个。",
     "save": "保存",
     "saved": "预览设置已保存。",
-    "error": "无法更新预览设置。"
+    "error": "无法更新预览设置。",
+    "targetLabel": "目标分支",
+    "includeLabel": "包含的源分支",
+    "excludeLabel": "排除的源分支",
+    "labelsLabel": "标签(任一)",
+    "targetPlaceholder": "main, release/*",
+    "includePlaceholder": "feat/*, fix/*",
+    "excludePlaceholder": "dependabot/*",
+    "labelsPlaceholder": "preview, deploy",
+    "targetHint": "以逗号分隔的glob。留空使用跟踪的分支。",
+    "includeHint": "以逗号分隔的glob。留空允许全部。",
+    "excludeHint": "永不创建预览的glob,以逗号分隔。",
+    "labelsHint": "以逗号分隔。拉取请求有任一标签即可。"
   },
   "migrate": {
     "command": "迁移命令",
@@ -156,5 +168,17 @@
       "summary": "每次部署运行约 10 秒的浏览器。",
       "cost": "每次部署后运行约 10 秒的浏览器容器,并显示真实页面。浏览器镜像约 143 MB,只下载一次,闲置时会被再次移除。"
     }
+  },
+  "run": {
+    "redeploy": "重新部署",
+    "stop": "停止",
+    "wake": "唤醒",
+    "redeployLabel": "重新部署拉取请求 {{number}} 的预览",
+    "stopLabel": "停止拉取请求 {{number}} 的预览",
+    "wakeLabel": "唤醒拉取请求 {{number}} 的预览",
+    "redeploySuccess": "已开始重新部署 PR #{{number}}。",
+    "stopSuccess": "PR #{{number}} 的预览已停止。",
+    "wakeSuccess": "PR #{{number}} 的预览正在唤醒。",
+    "error": "无法更新预览。"
   }
 }

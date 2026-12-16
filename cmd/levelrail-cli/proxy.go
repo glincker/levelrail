@@ -13,6 +13,12 @@ func runProxy(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		switch args[0] {
 		case "import":
 			return runProxyImport(prog, args[1:], stdout, stderr, lookupEnv)
+		case "import-nginx":
+			return runProxyImport(prog, append([]string{"nginx"}, args[1:]...), stdout, stderr, lookupEnv)
+		case "config":
+			return runProxyConfig(prog, args[1:], stdout, stderr, lookupEnv)
+		case "export":
+			return runProxyExport(prog, args[1:], stdout, stderr, lookupEnv)
 		case "install":
 			return runProxyInstall(prog, args[1:], stdout, stderr, lookupEnv)
 		case "setup", "status", "apply", "verify", "disable", "routes":
@@ -71,10 +77,13 @@ func proxyUsage(prog string) string {
   %[1]s proxy install [--provider traefik] [--confirm]
   %[1]s proxy status
   %[1]s proxy routes
+  %[1]s proxy config [--app NAME] [--node ID]   read-only Caddy routes and published ports
   %[1]s proxy apply
   %[1]s proxy verify [--domain D [--retry-cert]]
   %[1]s proxy disable
-  %[1]s proxy import nginx <file or dir> [--out dir] [--app NAME=APP] [--strict]
+  %[1]s proxy import nginx <file or dir> [--out dir] [--app NAME=APP] [--strict] [--container C --cert-dir DIR --dynamic-dir DIR]
+  %[1]s proxy import-nginx <file or dir> (same as proxy import nginx)
+  %[1]s proxy export (print the managed proxy as a ProxyIntegration document for apply)
 
 routes lists the domain to upstream routes this server manages for the detected proxy
 (nginx, Traefik) with the file, state and certificate of each. apply rewrites them and, for

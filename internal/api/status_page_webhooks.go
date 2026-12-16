@@ -146,6 +146,8 @@ func (rt *Router) handleCreateStatusWebhook(w http.ResponseWriter, r *http.Reque
 }
 
 func (rt *Router) handleRotateStatusWebhook(w http.ResponseWriter, r *http.Request) {
+	w, auditDone := rt.auditRotationScope(w, r, auditActionStatusHookRotate, r.PathValue("id"))
+	defer auditDone()
 	if !rt.statusWebhooksReady(w) {
 		return
 	}
@@ -224,7 +226,7 @@ func (rt *Router) handleListStatusWebhookDeliveries(w http.ResponseWriter, r *ht
 		return
 	}
 	out := make([]statusWebhookDeliveryResource, 0, len(list))
-	for _, d := range list {
+	for _, d := range pageQueryDefault(w, r, list, ctxListMaxLimit(r.Context())) {
 		out = append(out, statusWebhookDeliveryResource{ID: d.ID, EventID: d.EventID, EventType: d.EventType, State: d.State, Attempts: d.Attempts,
 			StatusCode: d.LastStatus, LastError: d.LastError, CreatedAt: d.CreatedAt.UTC(), DeliveredAt: d.DeliveredAt})
 	}

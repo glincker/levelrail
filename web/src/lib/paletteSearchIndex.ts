@@ -3,12 +3,18 @@
 
 /** Extra match words per item key, ranked below the label. */
 export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
+  'page-action-view-canvas':
+    'canvas view mode graph topology diagram visual switch layout',
+  'page-action-view-dashboard':
+    'dashboard view mode list cards switch layout default',
   'nav-databases':
     'db database postgres postgresql mysql mariadb redis mongo sql data',
   'action-create-database': 'db database postgres mysql redis new provision',
   'nav-backups': 'backup restore snapshot db database dump recovery',
   'nav-pages': 'pages static site website html host publish drop folder zip',
   'nav-launch': 'launcher launch open apps home phone tiles',
+  'nav-sandboxes':
+    'sandbox sandboxes preview branch temporary try ref commit ephemeral expire',
   'nav-assets': 'assets cdn images bucket r2 s3 upload files media static',
   'settings-backup-targets': 'backup s3 bucket storage restore destination',
   'settings-storage': 's3 bucket object storage volume disk',
@@ -36,6 +42,12 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-heartbeat': 'heartbeat dead man ping uptime monitor notify',
   'settings-deploy-policies': 'ci gate deploy policy checks required status',
   'nav-hubs': 'hubs cloud provider connect account integrations',
+  'nav-hubs-hetzner':
+    'hetzner cloud servers firewalls volumes floating primary ips labels power reboot connect hub',
+  'nav-hubs-aws':
+    'aws amazon ec2 instances security groups vpcs route 53 hosted zones read only connect hub',
+  'nav-hubs-digitalocean':
+    'digitalocean droplets domains dns records volumes firewalls load balancers kubernetes snapshot tags power reboot connect hub',
   'nav-hubs-cloudflare':
     'cloudflare api token scopes permissions dns tunnels r2 pages workers access certificates connect hub',
   'settings-deploy-freezes':

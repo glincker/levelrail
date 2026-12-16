@@ -31,7 +31,23 @@
     "submit": "连接",
     "submitting": "连接中",
     "created": "存储桶已连接",
-    "failed": "无法连接存储桶"
+    "failed": "无法连接存储桶",
+    "customize": "自定义",
+    "presets": {
+      "label": "Bucket 访问",
+      "private": {
+        "label": "私有",
+        "caption": "签名链接,直接提供"
+      },
+      "public": {
+        "label": "公开",
+        "caption": "任何持有 URL 的人都可读取"
+      },
+      "cdn": {
+        "label": "经由 CDN",
+        "caption": "通过你的 CDN URL 提供"
+      }
+    }
   },
   "empty": {
     "title": "还没有资源存储桶",

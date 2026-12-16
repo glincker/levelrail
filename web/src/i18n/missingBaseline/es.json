@@ -1,5 +1,6 @@
 {
   "missing": [
+    "cloudflareHub:narrowerConfirm",
     "dbMonitoring:growth.chart",
     "dbMonitoring:growth.days",
     "dbMonitoring:growth.empty",

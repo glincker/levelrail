@@ -17,6 +17,8 @@
     "asleep7d": "Suspendida, 7 días",
     "asleep30d": "Suspendida, 30 días",
     "wakes7d": "Despertares, 7 días",
+    "sleepsPerDay": "Suspensiones por día",
+    "wakeP50P95": "Tiempo de despertar p50 / p95",
     "lastSlept": "Última suspensión",
     "lastWoke": "Último despertar",
     "none": "Ninguno aún"

@@ -193,3 +193,18 @@ func TestController_Reconcile_QuarantinedContainerStaysStopped(t *testing.T) {
 		t.Fatalf("startCalls after resume = %d, want 1", rt.startCalls)
 	}
 }
+
+func TestRestartBackoff_LiveTunablesApplyWithoutRebuild(t *testing.T) {
+	b := NewRestartBackoff(time.Hour, time.Hour, time.Hour)
+	now := time.Now()
+	cur := BackoffTunables{Base: time.Hour, Max: time.Hour}
+	b.SetLive(func() BackoffTunables { return cur })
+	b.recordRestart("web-1", now)
+	if wait, _ := b.remaining("web-1", now); wait <= 0 {
+		t.Fatal("remaining() = 0, want the 1h delay")
+	}
+	cur = BackoffTunables{}
+	if wait, _ := b.remaining("web-1", now); wait != 0 {
+		t.Fatalf("remaining() = %v, want 0 once base is set to 0 live", wait)
+	}
+}

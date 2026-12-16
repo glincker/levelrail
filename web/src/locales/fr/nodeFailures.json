@@ -1,0 +1,18 @@
+{
+  "timeline": {
+    "title": "Chronologie",
+    "empty": "Rien ne s'est encore passé sur ce nœud.",
+    "loadFailed": "Impossible de charger la chronologie.",
+    "step": {
+      "unreachable": "Le nœud ne répond plus",
+      "recovering": "Le nœud est de retour, délai avant clôture",
+      "resolved": "Nœud rétabli, panne clôturée",
+      "lost": "Nœud déclaré perdu",
+      "move": "{{name}} déplacé vers {{target}}",
+      "fail": "{{name}} n'a pas pu être déplacé",
+      "fence": "Copie obsolète de {{name}} arrêtée",
+      "wait": "Attente du retour du nœud pour {{name}}",
+      "restore": "{{name}} placé sur {{target}} pour restauration"
+    }
+  }
+}

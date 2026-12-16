@@ -59,7 +59,6 @@
     "latest": "Último deploy",
     "earlier": "Deploys anteriores",
     "failedLog": "Ver o log da etapa que falhou",
-    "failedLogLabel": "Ver o log da etapa que falhou de {{title}}",
     "watchLog": "Acompanhar",
     "viewLogs": "Logs",
     "settingsLink": "Configurações de deploy",
@@ -69,7 +68,60 @@
     "rerunOfLabel": "Abrir os logs de {{id}}, o deploy que este executou novamente",
     "current": "Atual",
     "rollbackBadge": "Rollback",
-    "outcomeFailed": "Não está atendendo"
+    "outcomeFailed": "Não está atendendo",
+    "rollBack": "Reverter",
+    "selectToCompare": "Selecionar para comparar",
+    "compareWith": "Comparar {{title}} com a versão ativa",
+    "compareWithCurrent": "Comparar com a atual",
+    "expand": "Mostrar detalhes de {{title}}",
+    "collapse": "Ocultar detalhes de {{title}}",
+    "rollbackLastGood": "Reverter para a última boa ({{target}})",
+    "failureTabs": "Detalhes da falha",
+    "noFix": "Nenhuma correção foi registrada para esta falha.",
+    "recommend": {
+      "recommended": "Recomendado:",
+      "reason": {
+        "rollback": "A versão travou ou falhou no health check, e existe uma última versão boa.",
+        "buildLog": "O build falhou, o log do build mostra o motivo.",
+        "retry": "Parece um erro temporário do registro ou da rede.",
+        "logs": "Nenhuma correção específica correspondeu, comece pelos logs."
+      }
+    },
+    "tabs": {
+      "fix": "Correção",
+      "excerpt": "Trecho",
+      "why": "Por quê"
+    },
+    "trigger": {
+      "rollback": "Reversão",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Imagem",
+      "promote": "Promoção",
+      "schedule": "Agendado",
+      "other": "Outro"
+    },
+    "strip": {
+      "label": "Resumo de deploys",
+      "successRate": "Taxa de sucesso",
+      "lastGood": "Última boa",
+      "live": "ativa",
+      "none": "n/d",
+      "filterLabel": "Filtrar deploys",
+      "moreFilters": "Mais filtros",
+      "suggest": "Comparar {{from}} com {{to}}",
+      "compare": "Comparar versões",
+      "compareTip": "Encontrar a versão com problema",
+      "pickOne": "Selecione mais um deploy",
+      "kind": {
+        "all": "Todos",
+        "failed": "Com falha",
+        "succeeded": "Com sucesso",
+        "rollbacks": "Reversões"
+      },
+      "analyze": "Analisar versões",
+      "analyzeAgain": "Analisar novamente"
+    }
   },
   "actions": {
     "copy": "Copiar",
@@ -588,6 +640,7 @@
       "hubs": "Hubs"
     },
     "nav": {
+      "sandboxes": "Sandboxes",
       "update-center": "Central de atualizações",
       "build-server": "Servidor de build",
       "launch": "Lançador",
@@ -644,7 +697,11 @@
       "integrations-aws-link": "Vincular conta AWS",
       "service-map": "Mapa de serviços",
       "hubs": "Todos os hubs",
-      "hubs-cloudflare": "Cloudflare"
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
+      "hubs-inventory": "Inventário",
+      "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
       "label": "Navegação rápida (segure L)"
@@ -1174,6 +1231,7 @@
       "restartSchedule": "Reinicia o app em um agendamento cron ou por intervalo.",
       "ciTemplates": "Entrega um arquivo de pipeline pronto para o seu CI.",
       "startAfter": "Aguarda outros apps ou bancos de dados antes de iniciar este app.",
+      "identity": "Dá a este app tokens assinados para se identificar na AWS, GCP, Azure ou Vault.",
       "devices": "Dá ao app um rádio USB, uma câmera ou um nó de renderização de GPU."
     }
   },
@@ -1829,12 +1887,16 @@
     "title": "Hubs",
     "description": "Conecte um provedor uma vez e gerencie DNS, túneis, armazenamento e mais em um só lugar.",
     "listLabel": "Hubs disponíveis",
+    "inventoryLink": "Inventário de todos os hubs",
     "connected": "Conectado",
     "notConnected": "Não conectado",
     "comingSoon": "Em breve",
     "error": "Status indisponível",
     "summary": {
-      "cloudflare": "DNS, túneis, R2, Pages, Workers, certificados e Access."
+      "cloudflare": "DNS, túneis, R2, Pages, Workers, certificados e Access.",
+      "aws": "Instâncias EC2, grupos de segurança, VPCs e zonas do Route 53, somente leitura.",
+      "hetzner": "Servidores cloud, firewalls, volumes e IPs, com ações de energia planejadas.",
+      "digitalocean": "Droplets, domínios e registros DNS, volumes, firewalls, balanceadores e Kubernetes, com mudanças planejadas."
     },
     "degraded": "Degradado",
     "connect": "Conectar",
@@ -1845,6 +1907,10 @@
       "dnsRecords": "Registros DNS: {{count}}",
       "tunnels": "Túneis: {{count}}",
       "tunnelsHealthy": "Túneis: {{healthy}} de {{count}} saudáveis",
+      "instances": "Instâncias: {{count}}",
+      "securityGroups": "Grupos de segurança: {{count}}",
+      "vpcs": "VPCs: {{count}}",
+      "hostedZones": "Zonas hospedadas: {{count}}",
       "drift": "Desvios abertos: {{count}}"
     },
     "loadError": "Não foi possível carregar o status dos hubs. Mostrando apenas a lista."

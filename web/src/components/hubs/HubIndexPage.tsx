@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
+import { buttonVariants } from '@/components/ui/button'
 import { BrandTile } from '@/components/BrandLogoBadge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -61,6 +62,15 @@ function Counters({ summary }: { summary: HubSummary }) {
   if (tunnels && healthy)
     items.push(t('hubs.counters.tunnelsHealthy', { count: tunnels, healthy }))
   else if (tunnels) items.push(t('hubs.counters.tunnels', { count: tunnels }))
+  const instances = n(summary.instances)
+  if (instances) items.push(t('hubs.counters.instances', { count: instances }))
+  const groups = n(summary.security_groups)
+  if (groups) items.push(t('hubs.counters.securityGroups', { count: groups }))
+  const vpcs = n(summary.vpcs)
+  if (vpcs) items.push(t('hubs.counters.vpcs', { count: vpcs }))
+  const hostedZones = n(summary.hosted_zones)
+  if (hostedZones)
+    items.push(t('hubs.counters.hostedZones', { count: hostedZones }))
   const drift = n(summary.drift_open)
   if (drift) items.push(t('hubs.counters.drift', { count: drift }))
   if (items.length === 0) return null
@@ -138,6 +148,14 @@ export function HubIndexPage() {
       title={t('hubs.title')}
       description={t('hubs.description')}
       width="wide"
+      actions={
+        <Link
+          to="/hubs/inventory"
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        >
+          {t('hubs.inventoryLink')}
+        </Link>
+      }
     >
       {hubs.isError ? (
         <p role="status" className="mb-3 text-xs text-muted-foreground">

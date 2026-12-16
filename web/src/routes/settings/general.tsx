@@ -30,6 +30,7 @@ import { certificatesQueryOptions } from '../../queries/certificates'
 import { GeneralPageShell } from '../../components/settings/GeneralPageShell'
 import { DockerCleanupFallbackCard } from '../../components/DockerCleanupFallbackCard'
 import { DeployUrlCopiesCard } from '../../components/DeployUrlCopiesCard'
+import { BrandSettingsCard } from '@/components/settings/BrandSettingsCard'
 import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
@@ -261,6 +262,7 @@ function GeneralSettingsPage() {
           <DockerCleanupFallbackCard />
         )}
 
+        <BrandSettingsCard />
         <DeployUrlCopiesCard />
 
         <Suspense fallback={null}>

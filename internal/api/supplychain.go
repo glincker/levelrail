@@ -76,9 +76,11 @@ type vulnResource struct {
 }
 
 type supplyChainSettingsResource struct {
-	App             string     `json:"app"`
-	ScanEnabled     bool       `json:"scan_enabled"`
-	ScanGate        string     `json:"scan_gate"`
+	App         string `json:"app"`
+	ScanEnabled bool   `json:"scan_enabled"`
+	ScanGate    string `json:"scan_gate"`
+	// PolicySource is app, project or instance: where the effective policy came from.
+	PolicySource    string     `json:"policy_source"`
 	ServerEnabled   bool       `json:"server_enabled"`
 	BuildAttest     bool       `json:"build_attest"`
 	Scanner         string     `json:"scanner"`
@@ -134,7 +136,7 @@ func toVulnResource(rec supplychain.Record) vulnResource {
 
 func (rt *Router) toSupplyChainSettings(app string, cfg supplychain.Config, st supplychain.Settings) supplyChainSettingsResource {
 	out := supplyChainSettingsResource{
-		App: app, ScanEnabled: st.Enabled, ScanGate: string(st.Gate), ServerEnabled: cfg.Enabled, BuildAttest: cfg.BuildAttest,
+		App: app, ScanEnabled: st.Enabled, ScanGate: string(st.Gate), PolicySource: st.Source, ServerEnabled: cfg.Enabled, BuildAttest: cfg.BuildAttest,
 		Scanner: cfg.Scanner, ScannerImage: cfg.Image,
 	}
 	if out.ScanGate == "" {

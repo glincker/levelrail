@@ -155,6 +155,16 @@ func WithCloudflareHub(s CloudflareHubService) Option {
 	return func(rt *Router) { rt.cloudflareHub = s }
 }
 
+// WithDigitalOceanHub enables /api/v1/digitalocean.
+func WithDigitalOceanHub(s DigitalOceanHubService) Option {
+	return func(rt *Router) { rt.digitalOceanHub = s }
+}
+
+// WithAWSHub enables /api/v1/aws.
+func WithAWSHub(s AWSHubService) Option {
+	return func(rt *Router) { rt.awsHub = s }
+}
+
 // WithHetznerHub enables /api/v1/hetzner.
 func WithHetznerHub(s HetznerHubService) Option {
 	return func(rt *Router) { rt.hetznerHub = s }

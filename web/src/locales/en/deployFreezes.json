@@ -61,5 +61,19 @@
     "duration": "Duration must be at least 1 minute.",
     "environment": "Enter the environment name.",
     "apps": "List at least one app."
-  }
+  },
+  "defaultName": "Deploy freeze",
+  "formLabel": "Deploy freeze",
+  "window": "Freeze window",
+  "presets": {
+    "tomorrow": "Until tomorrow 09:00",
+    "weekend": "This weekend (Fri 18:00 to Mon 09:00)",
+    "next24": "Next 24 hours",
+    "custom": "Custom"
+  },
+  "presetEnds": "Until {{end}}",
+  "presetCustomHint": "Pick your own start and end",
+  "resolved": "Blocks deploys from {{start}} until {{end}} ({{zone}}).",
+  "reasonPlaceholder": "For example: release week, deploys resume after the launch",
+  "advanced": "More options"
 }

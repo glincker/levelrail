@@ -101,7 +101,7 @@ func openFileImportSource(w http.ResponseWriter, platform platformimport.Platfor
 	case platformimport.Compose:
 		return platformimport.ComposeSource{Data: []byte(req.Snapshot)}, true
 	case platformimport.Dokku:
-		if strings.TrimSpace(req.AppName) == "" {
+		if strings.TrimSpace(req.AppName) == "" && !platformimport.IsDokkuReportDump(req.Snapshot) {
 			writeError(w, http.StatusBadRequest, "dokku_app_name is required for the dokku platform")
 			return nil, false
 		}
@@ -129,6 +129,9 @@ func (rt *Router) openImportSource(w http.ResponseWriter, req platformImportRequ
 	}
 	if platform == platformimport.DockerSSH {
 		return rt.openDockerSSHSource(w, req)
+	}
+	if platform == platformimport.DokkuSSH {
+		return rt.openDokkuSSHSource(w, req)
 	}
 	if platform == platformimport.Docker || platform == platformimport.Compose || platform == platformimport.Dokku {
 		return openFileImportSource(w, platform, req)
@@ -427,7 +430,8 @@ func (rt *Router) importPolicyCandidates(ctx context.Context, apps []platformimp
 	out := make([]store.DesiredService, 0, len(apps))
 	for _, p := range apps {
 		d := planToAppResource(p).toDesiredService()
-		d.ProjectID, d.EnvironmentID = rt.importScope(ctx, p.Project, p.Environment)
+		// Best effort here: the import itself refuses when the project lookup fails.
+		d.ProjectID, d.EnvironmentID, _ = rt.importScope(ctx, p.Project, p.Environment)
 		for _, v := range p.Volumes {
 			if v.HostPath != "" {
 				d.BindMounts = append(d.BindMounts, store.ServiceBindMount{HostPath: v.HostPath, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly})
@@ -489,6 +493,11 @@ func (a *importApplier) CreateApp(ctx context.Context, p platformimport.AppPlan)
 
 	desired := res.toDesiredService()
 	desired.SecretEnv = store.SecretEnvRefsFromNames(secretKeys)
+	var scopeErr error
+	desired.ProjectID, _, scopeErr = rt.importScope(ctx, p.Project, p.Environment)
+	if scopeErr != nil {
+		return nil, fmt.Errorf("look up project: %w", scopeErr)
+	}
 	for _, v := range p.Volumes {
 		if v.HostPath != "" {
 			desired.BindMounts = append(desired.BindMounts, store.ServiceBindMount{HostPath: v.HostPath, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly})
@@ -497,6 +506,9 @@ func (a *importApplier) CreateApp(ctx context.Context, p platformimport.AppPlan)
 		desired.Volumes = append(desired.Volumes, store.ServiceVolume{Name: "app-" + p.Name + "-" + v.Name, ContainerPath: v.ContainerPath})
 	}
 	var warnings []string
+	if st, msg := rt.enforceServiceImageSignature(ctx, desired); st != 0 {
+		return warnings, errors.New(msg)
+	}
 	if st, msg := rt.checkServiceImageRepo(ctx, desired); st != 0 {
 		return warnings, errors.New(msg)
 	}
@@ -580,31 +592,31 @@ func (a *importApplier) CreateDatabase(ctx context.Context, p platformimport.Dat
 
 // importScope looks up the project and environment an import will place an app
 // in, without creating them: a missing one has no rules of its own yet.
-func (rt *Router) importScope(ctx context.Context, project, environment string) (string, string) {
+func (rt *Router) importScope(ctx context.Context, project, environment string) (string, string, error) {
 	if project == "" || rt.projects == nil {
-		return "", ""
+		return "", "", nil
 	}
 	list, err := rt.projects.ListProjects(ctx)
 	if err != nil {
-		return "", ""
+		return "", "", err
 	}
 	for _, p := range list {
 		if !strings.EqualFold(p.Name, project) {
 			continue
 		}
 		if environment == "" || rt.environments == nil {
-			return p.ID, ""
+			return p.ID, "", nil
 		}
 		envs, err := rt.environments.ListEnvironmentsByProject(ctx, p.ID)
 		if err != nil {
-			return p.ID, ""
+			return p.ID, "", err
 		}
 		for _, e := range envs {
 			if strings.EqualFold(e.Name, environment) {
-				return p.ID, e.ID
+				return p.ID, e.ID, nil
 			}
 		}
-		return p.ID, ""
+		return p.ID, "", nil
 	}
-	return "", ""
+	return "", "", nil
 }

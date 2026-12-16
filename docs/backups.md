@@ -118,6 +118,10 @@ levelrail-cli app-volume-backups schedule set my-app uploads \
 </Step>
 </Steps>
 
+### Cloudflare R2 from a connected hub
+
+With the Cloudflare hub connected, `levelrail-cli cloudflare r2 use-for-backups BUCKET --name NAME [--create-bucket]` creates the target for you: it mints an R2 token scoped to that bucket, keeps the keys in the secret store and tests the connection. See [Cloudflare R2 as a backup target](/hubs/cloudflare-r2).
+
 ## Database and app volume backups
 
 A backup target does not know what it is backing up: databases and app volumes reference the same `target_id`.

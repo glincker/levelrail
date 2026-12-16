@@ -24,6 +24,8 @@ import { useTriggerDeploy } from '../queries/deploys'
 import { useDeployDetail } from '../queries/deployDetail'
 import { useGitSource } from '../queries/gitSources'
 import { useRebuildApp } from '../queries/rebuildApp'
+import { recommendNextAction } from '../lib/deployNextAction'
+import { DeployNextAction } from './deployDetail/DeployNextAction'
 import { RetrySplitButton } from './RetrySplitButton'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -77,6 +79,12 @@ export function DeployFailureSummaryCard({
     return null
   }
   const lastGood = findLastGoodAttempt(attempts, attempt)
+  const next = recommendNextAction({
+    stageKey: summary.stageKey,
+    causeId: summary.cause?.id,
+    hasLastGood: Boolean(lastGood),
+    hasFix: Boolean(summary.cause) || Boolean(summary.fixes?.length),
+  })
   const long = summary.message.length > MESSAGE_PREVIEW_CHARS
   const shown =
     long && !expanded
@@ -118,6 +126,21 @@ export function DeployFailureSummaryCard({
       },
     )
   }
+
+  const retrySplit = (
+    <RetrySplitButton
+      pending={retry.isPending || rebuild.isPending}
+      canRebuild={gitSource !== undefined}
+      noCacheSupported={gitSource?.build_type === 'dockerfile'}
+      onRetry={retry.redeploy}
+      onRebuild={() => {
+        runRebuild(false)
+      }}
+      onRebuildNoCache={() => {
+        runRebuild(true)
+      }}
+    />
+  )
 
   return (
     <section aria-labelledby={headingId}>
@@ -204,29 +227,28 @@ export function DeployFailureSummaryCard({
           fixes={summary.fixes}
           deployId={attempt.id}
         />
+        <DeployNextAction
+          kind={next}
+          pending={retry.isPending || rollback.isPending}
+          rollbackImage={lastGood?.image}
+          onLogs={onViewLogs}
+          onRollback={rollBack}
+          retryControl={retrySplit}
+        />
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onViewLogs}
-          >
-            <TerminalGlassIcon size="1.4em" aria-hidden="true" />
-            View full logs
-          </Button>
-          <RetrySplitButton
-            pending={retry.isPending || rebuild.isPending}
-            canRebuild={gitSource !== undefined}
-            noCacheSupported={gitSource?.build_type === 'dockerfile'}
-            onRetry={retry.redeploy}
-            onRebuild={() => {
-              runRebuild(false)
-            }}
-            onRebuildNoCache={() => {
-              runRebuild(true)
-            }}
-          />
-          {lastGood ? (
+          {next === 'logs' ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onViewLogs}
+            >
+              <TerminalGlassIcon size="1.4em" aria-hidden="true" />
+              View full logs
+            </Button>
+          )}
+          {next === 'retry' || next === 'fix' ? null : retrySplit}
+          {lastGood && next !== 'rollback' ? (
             <Button
               type="button"
               variant="outline"

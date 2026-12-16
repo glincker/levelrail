@@ -1,0 +1,142 @@
+{
+  "channels": {
+    "label": "チャンネルの種類",
+    "more": "その他のチャンネル",
+    "caption": {
+      "generic": "任意のURL",
+      "email": "アドレス",
+      "slack": "受信Webhook",
+      "discord": "Webhook",
+      "telegram": "ボットメッセージ",
+      "ntfy": "トピックURL",
+      "pagerduty": "ルーティングキー"
+    }
+  },
+  "storage": {
+    "label": "ストレージプロバイダー",
+    "advanced": "詳細設定",
+    "more": "その他のプロバイダー",
+    "caption": {
+      "aws": "リージョン、バケット",
+      "r2": "アカウントID",
+      "b2": "リージョンエンドポイント",
+      "minio": "セルフホスト",
+      "custom": "任意のエンドポイント",
+      "wasabi": "リージョンエンドポイント",
+      "gcs": "HMACキー",
+      "oracle": "ネームスペースエンドポイント"
+    }
+  },
+  "tokenPresets": {
+    "label": "トークンの用途",
+    "advanced": "詳細設定",
+    "items": {
+      "read": {
+        "label": "読み取り専用",
+        "caption": "アプリ、デプロイ、ログを表示"
+      },
+      "deploy": {
+        "label": "CI からデプロイ",
+        "caption": "読み取りに加えデプロイとロールバック"
+      },
+      "full": {
+        "label": "フルアクセス",
+        "caption": "読み取り、書き込み、デプロイ(root なし)"
+      },
+      "custom": {
+        "label": "カスタム",
+        "caption": "スコープをすべて自分で選択"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "ロール",
+    "advanced": "詳細設定",
+    "roles": {
+      "viewer": {
+        "label": "閲覧者",
+        "caption": "アプリ、ログ、メトリクスを表示できます"
+      },
+      "operator": {
+        "label": "オペレーター",
+        "caption": "アプリのデプロイと管理ができます"
+      },
+      "admin": {
+        "label": "管理者",
+        "caption": "ユーザーとトークンを含むすべて"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "オンラインでワークロードを受け入れ可能",
+    "others": "ほかのノード",
+    "workloads": "{{count}} 件のワークロード",
+    "noReady": "現在、オンラインでスケジュール可能なほかのノードがありません。ノードをオンラインにするか、コードンを解除してから再試行してください。",
+    "advanced": "その他のオプション",
+    "cardsLabel": "移動先ノード",
+    "automaticCard": "自動(おすすめ)",
+    "automaticCaption": "スケジューラが最適な準備完了ノードを選びます。"
+  },
+  "deployNext": {
+    "title": "次のおすすめ操作",
+    "logs": {
+      "why": "ビルドに失敗しました。ビルドログで失敗したステップを確認できます。",
+      "action": "ビルドログを開く"
+    },
+    "rollback": {
+      "why": "正常なデプロイの後でリリースが失敗しました。{{image}} にロールバックします。",
+      "action": "{{image}} にロールバック"
+    },
+    "registry": {
+      "why": "イメージを取得できませんでした。レジストリの認証情報を確認してください。",
+      "action": "レジストリ認証情報を確認"
+    },
+    "retry": {
+      "why": "原因はまだ不明です。デプロイを再試行してからログを確認してください。",
+      "action": "デプロイを再試行"
+    },
+    "fix": {
+      "why": "上の推定される修正を適用してから、デプロイを再試行してください。",
+      "action": "デプロイを再試行"
+    }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "予定メンテナンス",
+    "formLabel": "メンテナンスを予約",
+    "when": "いつ",
+    "presets": {
+      "tonight": "今夜",
+      "weekend": "今週末",
+      "custom": "カスタム"
+    },
+    "presetTonight": "{{start}} から {{end}}、アプリは稼働し続けます",
+    "presetWeekend": "{{start}} から {{end}}、デプロイを保留します",
+    "presetCustomHint": "開始と終了を自分で選択",
+    "advanced": "カスタマイズ"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "ログアラート",
+    "alertPreset": "アラートの条件",
+    "presets": {
+      "burst": "急増",
+      "sustained": "継続",
+      "first": "最初の一致"
+    },
+    "presetCaptionCount": "{{window}} に {{n}} 件以上の一致",
+    "presetCaptionRate": "{{window}} にわたり毎分 {{n}} 行以上",
+    "advanced": "カスタマイズ"
+  },
+  "oncallDialog": {
+    "defaultName": "オンコール",
+    "formLabel": "オンコールスケジュール",
+    "rotationPreset": "交代のリズム",
+    "presets": {
+      "weeklyMon": "毎週、月曜日",
+      "daily": "毎日",
+      "weeklyFri": "毎週、金曜日"
+    },
+    "presetWeekly": "毎週{{day}}の {{time}} に交代",
+    "presetDaily": "毎日 {{time}} に交代",
+    "advanced": "カスタマイズ"
+  }
+}

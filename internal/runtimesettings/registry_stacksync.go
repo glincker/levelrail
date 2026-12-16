@@ -2,17 +2,20 @@ package runtimesettings
 
 // Registered keys for the plan only git sync of stacks.
 const (
-	KeyStackSyncTickSecs        = "stacks.sync_tick_seconds"
-	KeyStackSyncMinIntervalSecs = "stacks.sync_min_interval_seconds"
-	KeyStackSyncMaxRepoMB       = "stacks.sync_max_repo_mb"
-	KeyStackSyncFetchTimeout    = "stacks.sync_fetch_timeout_seconds"
-	KeyStackSyncMaxFiles        = "stacks.sync_max_files"
-	KeyStackSyncMaxFileKB       = "stacks.sync_max_file_kb"
-	KeyStackSyncRefreshMinSecs  = "stacks.sync_refresh_min_seconds"
-	KeyStackSyncMinFreeMB       = "stacks.sync_min_free_mb"
-	KeyStackSyncWebhookMaxKB    = "stacks.sync_webhook_max_body_kb"
-	KeyStackSyncSparseWatchMS   = "stacks.sync_sparse_watch_ms"
-	KeyStackSyncReportStatus    = "stacks.sync_report_status"
+	KeyStackSyncTickSecs          = "stacks.sync_tick_seconds"
+	KeyStackSyncMinIntervalSecs   = "stacks.sync_min_interval_seconds"
+	KeyStackSyncMaxRepoMB         = "stacks.sync_max_repo_mb"
+	KeyStackSyncFetchTimeout      = "stacks.sync_fetch_timeout_seconds"
+	KeyStackSyncMaxFiles          = "stacks.sync_max_files"
+	KeyStackSyncMaxFileKB         = "stacks.sync_max_file_kb"
+	KeyStackSyncRefreshMinSecs    = "stacks.sync_refresh_min_seconds"
+	KeyStackSyncMinFreeMB         = "stacks.sync_min_free_mb"
+	KeyStackSyncWebhookMaxKB      = "stacks.sync_webhook_max_body_kb"
+	KeyStackSyncSparseWatchMS     = "stacks.sync_sparse_watch_ms"
+	KeyStackSyncReportStatus      = "stacks.sync_report_status"
+	KeyStackSyncPRPlan            = "stacks.sync_pr_plan"
+	KeyStackSyncPRPlanMaxRows     = "stacks.sync_pr_plan_max_rows"
+	KeyStackSyncPRPlanTimeoutSecs = "stacks.sync_pr_plan_timeout_seconds"
 )
 
 func init() {
@@ -48,4 +51,14 @@ func init() {
 		Title:       "Stack sync: commit status",
 		Description: "Posts one commit status per synced commit to the git host of the stack's repository: failure on an error, pending while changes wait to be applied, success when the plan is empty or applied. Applies to the next sync.",
 	})
+	Register(Definition{
+		Key: KeyStackSyncPRPlan, Category: CategoryDeploys, Kind: KindBool, Default: "true",
+		Env: "APP_STACK_SYNC_PR_PLAN", Apply: ApplyLive,
+		Title:       "Stack sync: plans on pull requests",
+		Description: "Plans a synced stack on every pull request into its branch and reports a levelrail/plan check run plus one comment that is edited on each push and marked closed when the pull request closes. It only plans and never applies. Pull requests from forks are skipped. Needs pull request events on the stack sync webhook. Applies to the next delivery.",
+	})
+	syncInt(KeyStackSyncPRPlanMaxRows, "25", "APP_STACK_SYNC_PR_PLAN_MAX_ROWS", 1, 500, "Stack sync pull request plan rows",
+		"Most resources listed in a pull request plan comment, from 1 to 500. The counts always cover every resource. The next delivery uses a changed value.")
+	syncInt(KeyStackSyncPRPlanTimeoutSecs, "120", "APP_STACK_SYNC_PR_PLAN_TIMEOUT_SECONDS", 5, 1800, "Stack sync pull request plan timeout",
+		"Seconds one pull request plan may spend fetching and planning, from 5 to 1800. The next delivery uses a changed value.")
 }

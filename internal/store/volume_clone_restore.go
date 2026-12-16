@@ -65,12 +65,23 @@ func (db *DB) FinishVolumeCloneRestore(ctx context.Context, id, status, errMsg, 
 // sourceServiceName/sourceVolumeName, newest first, mirroring
 // ListCloneRestores exactly.
 func (db *DB) ListVolumeCloneRestores(ctx context.Context, sourceServiceName, sourceVolumeName string) ([]VolumeCloneRestore, error) {
+	return db.ListVolumeCloneRestoresPage(ctx, sourceServiceName, sourceVolumeName, -1, 0)
+}
+
+// CountVolumeCloneRestores returns how many clone-restore attempts the volume has, for X-Total-Count.
+func (db *DB) CountVolumeCloneRestores(ctx context.Context, sourceServiceName, sourceVolumeName string) (int, error) {
+	return db.countRows(ctx, `SELECT COUNT(*) FROM volume_clone_restores WHERE source_service_name = ? AND source_volume_name = ?`, sourceServiceName, sourceVolumeName)
+}
+
+// ListVolumeCloneRestoresPage is ListVolumeCloneRestores bounded in SQL; a negative limit reads every row.
+func (db *DB) ListVolumeCloneRestoresPage(ctx context.Context, sourceServiceName, sourceVolumeName string, limit, offset int) ([]VolumeCloneRestore, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT id, source_service_name, source_volume_name, new_volume_name, backup_history_id, status, error, started_at, finished_at
 		FROM volume_clone_restores
 		WHERE source_service_name = ? AND source_volume_name = ?
-		ORDER BY started_at DESC
-	`, sourceServiceName, sourceVolumeName)
+		ORDER BY started_at DESC, id DESC
+		LIMIT ? OFFSET ?
+	`, sourceServiceName, sourceVolumeName, limit, max(offset, 0))
 	if err != nil {
 		return nil, fmt.Errorf("store: list volume clone restores for %q/%q: %w", sourceServiceName, sourceVolumeName, err)
 	}

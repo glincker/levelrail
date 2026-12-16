@@ -1,0 +1,43 @@
+{
+  "title": "Build-Herkunft",
+  "copyCommand": "Prüfbefehl kopieren",
+  "copied": "Kopiert",
+  "verifyHint": "Mit diesem Befehl prüfst du Signatur und Image-Digest:",
+  "sbom": {
+    "label": "Komponenten",
+    "value": "{{formatted}}",
+    "none": "Keine SBOM aufgezeichnet"
+  },
+  "attestation": {
+    "label": "Attestierung",
+    "state": {
+      "verified": "Signiert und geprüft",
+      "unverified": "Signiert, nicht geprüft",
+      "missing": "Fehlt"
+    },
+    "running": "Entspricht dem laufenden Image"
+  },
+  "policy": {
+    "label": "Scan-Richtlinie",
+    "unknown": "Nicht verfügbar",
+    "gate": {
+      "off": "Nur melden",
+      "warn": "Warnen",
+      "block_on_critical": "Bei kritisch blockieren",
+      "block_on_high": "Bei hoch oder kritisch blockieren"
+    },
+    "source": {
+      "app": "diese App",
+      "project": "das Projekt",
+      "instance": "die Instanz-Vorgabe"
+    }
+  },
+  "project": {
+    "title": "Scan-Richtlinie",
+    "description": "Gilt für jede App dieses Projekts, die keine eigene Richtlinie hat.",
+    "inherit": "Erben",
+    "off": "Aus",
+    "warn": "Warnen",
+    "enforce": "Erzwingen"
+  }
+}

@@ -5,10 +5,11 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import en from '../../locales/en/canvas.json'
 import infra from '../../locales/en/infraCanvas.json'
-import { suggestName, type DraftOp } from '../../lib/canvasDraft'
+import { addServiceRef, suggestName, type DraftOp } from '../../lib/canvasDraft'
 import { InfraCanvasConnectHandle } from '../topology/InfraCanvasConnectHandle'
 import { PALETTE_MIME } from '../topology/InfraCanvas'
 import { CanvasChangeBar } from './CanvasChangeBar'
+import { ConnectForm } from './CanvasForms'
 import { CanvasMobileList } from './CanvasMobileList'
 import { CanvasPalette } from './CanvasPalette'
 
@@ -137,5 +138,97 @@ describe('CanvasMobileList', () => {
       }),
     )
     expect(onDisconnect).toHaveBeenCalledWith('web', 'main')
+  })
+})
+
+describe('ConnectForm', () => {
+  const pick = async (label: string, value: string) =>
+    userEvent.selectOptions(screen.getByLabelText(label), value)
+
+  it('resets after adding', async () => {
+    const onConnect = vi.fn()
+    render(
+      wrap(
+        <ConnectForm
+          apps={['web']}
+          databases={['main']}
+          onConnect={onConnect}
+        />,
+      ),
+    )
+    await pick('App', 'web')
+    await pick('Database', 'main')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Add connection' }),
+    )
+    expect(onConnect).toHaveBeenCalledWith('web', 'main', '')
+    expect(screen.getByLabelText<HTMLSelectElement>('App').value).toBe('web')
+  })
+
+  it('prefills the first app and the first unconnected database', () => {
+    render(
+      wrap(
+        <ConnectForm
+          apps={['web']}
+          databases={['main', 'cache']}
+          existing={['web>main']}
+          onConnect={vi.fn()}
+        />,
+      ),
+    )
+    expect(screen.getByLabelText<HTMLSelectElement>('App').value).toBe('web')
+    expect(screen.getByLabelText<HTMLSelectElement>('Database').value).toBe(
+      'cache',
+    )
+    expect(
+      screen
+        .getByRole('button', { name: 'Add connection' })
+        .hasAttribute('disabled'),
+    ).toBe(false)
+  })
+
+  it('blocks a connection that already exists', async () => {
+    const onConnect = vi.fn()
+    render(
+      wrap(
+        <ConnectForm
+          apps={['web']}
+          databases={['main']}
+          existing={['web>main']}
+          onConnect={onConnect}
+        />,
+      ),
+    )
+    await pick('App', 'web')
+    await pick('Database', 'main')
+    expect(screen.getByText('These two are already connected.')).toBeTruthy()
+    expect(
+      screen
+        .getByRole('button', { name: 'Add connection' })
+        .hasAttribute('disabled'),
+    ).toBe(true)
+  })
+})
+
+describe('app to app drag', () => {
+  it('queues one wire op for an app dropped on an app', () => {
+    const live = {
+      nodes: [
+        { id: 'app:web', kind: 'app' as const, label: 'web' },
+        { id: 'app:wiki-js', kind: 'app' as const, label: 'wiki-js' },
+      ],
+      edges: [],
+    }
+    const envVar = 'WIKI_JS_URL'
+    const ops = addServiceRef([], live, 'web', 'wiki-js', envVar, 'op-1')
+    expect(ops).toEqual([
+      {
+        id: 'op-1',
+        type: 'add-service-ref',
+        app: 'web',
+        target: 'wiki-js',
+        envVar,
+      },
+    ])
   })
 })

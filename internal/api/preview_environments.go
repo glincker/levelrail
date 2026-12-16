@@ -14,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploycontext"
+	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -28,6 +29,8 @@ type PreviewEnvironmentStore interface {
 	UpdatePreviewEnvironment(ctx context.Context, p store.PreviewEnvironment) error
 	GetPreviewEnvironmentByAppAndPR(ctx context.Context, appName string, prNumber int) (*store.PreviewEnvironment, error)
 	ListPreviewEnvironmentsByApp(ctx context.Context, appName string) ([]store.PreviewEnvironment, error)
+	ListPreviewEnvironmentsByAppPage(ctx context.Context, appName string, limit, offset int) ([]store.PreviewEnvironment, error)
+	CountPreviewEnvironmentsByApp(ctx context.Context, appName string) (int, error)
 	DeletePreviewEnvironment(ctx context.Context, id string) error
 	ListStalePreviewEnvironments(ctx context.Context, cutoff time.Time) ([]store.PreviewEnvironment, error)
 	ListPreviewEnvironments(ctx context.Context) ([]store.PreviewEnvironment, error)
@@ -98,8 +101,10 @@ func (rt *Router) handlePullRequestWebhookEvent(ctx context.Context, appName str
 	if targetBranch == "" {
 		targetBranch = webhook.DefaultBranch
 	}
-	if ev.BaseRef != "" && ev.BaseRef != targetBranch {
-		return http.StatusOK, fmt.Sprintf("ignored: pull request #%d targets %q, previews trigger on %q only\n", ev.Number, ev.BaseRef, targetBranch)
+	settings := rt.previewSettings(ctx, appName)
+
+	if msg := previewBranchFilterMessage(settings, targetBranch, ev); msg != "" {
+		return http.StatusOK, msg
 	}
 
 	if ev.Action == webhook.PullRequestClosed {
@@ -114,7 +119,7 @@ func (rt *Router) handlePullRequestWebhookEvent(ctx context.Context, appName str
 		return http.StatusOK, fmt.Sprintf("ignored: pull request #%d is a draft, previews build once it is ready for review\n", ev.Number)
 	}
 
-	if msg := previewLabelGateMessage(rt.previewSettings(ctx, appName).RequireLabel, ev); msg != "" {
+	if msg := previewLabelsGateMessage(previewEffectiveLabels(settings), ev); msg != "" {
 		return http.StatusOK, msg
 	}
 
@@ -309,6 +314,10 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	}
 
 	preview.Status, preview.Domain, preview.StatusReason = store.PreviewStatusActive, usedDomain, strings.Join(notes, "; ")
+	running := rt.previewContainerRunning(ctx, previewName)
+	if !running {
+		preview.StatusReason = previewNotRunningReason(preview.StatusReason)
+	}
 	statusCode := http.StatusOK
 	if domainConflict {
 		preview.StatusReason = fmt.Sprintf("domain %q was already in use, preview deployed without a domain", wantDomain)
@@ -320,11 +329,36 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		return http.StatusInternalServerError, "internal error\n"
 	}
 
-	rt.notifyPreviewSuccess(ctx, appName, gs, ev.HeadSHA, usedDomain)
+	if running {
+		rt.notifyPreviewSuccess(ctx, appName, gs, ev.HeadSHA, usedDomain)
+	}
 	rt.upsertPreviewCommentTimed(ctx, gs, preview, previewCommentReady, preview.StatusReason, time.Since(started))
 
 	rt.logger.Info("api: pull request webhook: preview deployed", slog.String("app_name", appName), slog.Int("pr_number", ev.Number), slog.String("preview_app", previewName))
 	return statusCode, fmt.Sprintf("preview deployed: %s\n", previewName)
+}
+
+// previewContainerRunning is false only when a runtime reports the preview
+// container down. Status stays active (the orphan sweep fails stuck deploying
+// rows), so the gap shows in the reason and the success notice waits.
+func (rt *Router) previewContainerRunning(ctx context.Context, previewName string) bool {
+	if rt.execRuntime == nil || rt.apps == nil {
+		return true
+	}
+	svc, err := rt.apps.GetDesiredService(ctx, previewName)
+	if err != nil || svc == nil {
+		return true
+	}
+	_, running := rt.observedHostPort(ctx, svc)
+	return running
+}
+
+func previewNotRunningReason(existing string) string {
+	const msg = "the preview container is not running yet"
+	if existing == "" {
+		return msg
+	}
+	return msg + "; " + existing
 }
 
 // finishPreviewFailed marks preview Failed with reason, logged but not
@@ -472,6 +506,7 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 	svcSpec.Domains = domainSlice(wantDomain)
 	svcSpec.Env = injectPreviewEnv(svcSpec.Env, vars, rt.previewURLFor(ctx, wantDomain))
 	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true}
+	ctx = imagesig.WithProjectID(ctx, prod.ProjectID)
 
 	_, deployErr := rt.builder.Deploy(ctx, req, build.SlogProgress(rt.logger))
 	usedDomain = wantDomain
@@ -549,6 +584,10 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	}
 	defer release()
 
+	ctx, err = rt.previewSignatureScope(ctx, appName, appName+"-"+primaryKey)
+	if err != nil {
+		return "", false, fmt.Errorf("load signing policy for %q: %w", appName, err)
+	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
 		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName,
 	}, nil)

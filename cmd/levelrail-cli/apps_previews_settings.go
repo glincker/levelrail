@@ -89,6 +89,10 @@ func runAppsPreviewsSettings(prog string, args []string, stdout, stderr io.Write
 	wildcard := fs.String("wildcard-domain", "", "domain the host template renders under, one of the app's own domains")
 	exclude := fs.String("exclude-services", "", "comma separated services of a multi-service app that previews leave out (empty clears it)")
 	requireLabel := fs.String("require-label", "", "only build a preview for pull requests carrying this label, GitHub and GitLab only (empty clears it)")
+	targetBranches := fs.String("target-branches", "", "comma separated target branch globs that trigger previews, for example main,release/* (empty means the tracked branch)")
+	headInclude := fs.String("head-include", "", "comma separated head branch globs a pull request must match, for example feat/*,fix/* (empty allows all)")
+	headExclude := fs.String("head-exclude", "", "comma separated head branch globs that never get a preview, for example dependabot/* (empty clears it)")
+	requireLabels := fs.String("require-labels", "", "comma separated labels, a pull request needs any one of them (empty clears it)")
 	imageTag := fs.String("image-tag-template", "", "deploy a prebuilt image per pull request, for example ghcr.io/org/app:pr-{number} (empty clears it)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsPreviewsSettingsUsage(prog)) }
 
@@ -147,13 +151,20 @@ func runAppsPreviewsSettings(prog string, args []string, stdout, stderr io.Write
 		case "require-label":
 			req.RequireLabel = requireLabel
 		case "exclude-services":
-			keys := []string{}
-			for _, k := range strings.Split(*exclude, ",") {
-				if k = strings.TrimSpace(k); k != "" {
-					keys = append(keys, k)
-				}
-			}
+			keys := splitPreviewList(*exclude)
 			req.ExcludeServices = &keys
+		case "target-branches":
+			v := splitPreviewList(*targetBranches)
+			req.TargetBranches = &v
+		case "head-include":
+			v := splitPreviewList(*headInclude)
+			req.HeadInclude = &v
+		case "head-exclude":
+			v := splitPreviewList(*headExclude)
+			req.HeadExclude = &v
+		case "require-labels":
+			v := splitPreviewList(*requireLabels)
+			req.RequireLabels = &v
 		}
 	})
 
@@ -209,6 +220,17 @@ func printPreviewSettings(out io.Writer, appName string, p apiclient.PreviewPoli
 	if p.RequireLabel != "" {
 		_, _ = fmt.Fprintf(tw, "preview label\t%s\n", p.RequireLabel)
 	}
+	for _, row := range []struct {
+		name string
+		vals []string
+	}{
+		{"target branches", p.TargetBranches}, {"head branches included", p.HeadInclude},
+		{"head branches excluded", p.HeadExclude}, {"preview labels (any of)", p.RequireLabels},
+	} {
+		if len(row.vals) > 0 {
+			_, _ = fmt.Fprintf(tw, "%s\t%s\n", row.name, strings.Join(row.vals, ", "))
+		}
+	}
 	if p.ImageTagTemplate != "" {
 		_, _ = fmt.Fprintf(tw, "prebuilt image\t%s\n", p.ImageTagTemplate)
 	}
@@ -245,6 +267,10 @@ Flags:
   --wildcard-domain str      domain for {domain}; must be one of the app's own domains
   --exclude-services str     services of a multi-service app that previews leave out, comma separated
   --require-label str        only build previews for pull requests with this label (GitHub, GitLab)
+  --target-branches str      target branch globs that trigger previews, comma separated (empty means the tracked branch)
+  --head-include str         head branch globs a pull request must match, comma separated
+  --head-exclude str         head branch globs that never get a preview, comma separated
+  --require-labels str       labels where any one qualifies a pull request, comma separated (GitHub, GitLab)
   --image-tag-template str  prebuilt image per pull request, placeholders {number} {sha} {short_sha} {branch}
   --token string             API token (default: %[2]s env var, then the credentials file)
   --api-url string          control plane base URL (default: %[3]s env var, then %[4]s)
@@ -254,4 +280,15 @@ Flags:
   --query string              JMESPath expression to filter the result before printing
   -h, --help                  show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+// splitPreviewList trims a comma list and drops blanks; an empty string gives an empty list that clears the field.
+func splitPreviewList(raw string) []string {
+	out := []string{}
+	for _, k := range strings.Split(raw, ",") {
+		if k = strings.TrimSpace(k); k != "" {
+			out = append(out, k)
+		}
+	}
+	return out
 }

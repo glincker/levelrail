@@ -1,0 +1,18 @@
+{
+  "title": "ワークロードID",
+  "description": "保存済みのキーなしで AWS、GCP、Azure、Vault に身元を証明できるよう、このアプリに短命の署名付きトークンを発行します。",
+  "enable": "IDトークンを発行する",
+  "notConfigured": "到達可能な発行者URLがありません。先にダッシュボードURLまたは APP_OIDC_ISSUER_URL を設定してください。",
+  "needAudience": "有効にする前にオーディエンスを追加してください。",
+  "audience": "オーディエンス",
+  "audiences": "オーディエンス一覧",
+  "audiencePlaceholder": "オーディエンス（例: sts.amazonaws.com）",
+  "add": "追加",
+  "remove": "オーディエンス {{audience}} を削除",
+  "issuer": "発行者",
+  "subject": "サブジェクト",
+  "mount": "トークンのパス",
+  "trust": "プロバイダー別の信頼設定",
+  "saved": "ID設定を保存しました",
+  "failed": "ID設定の変更に失敗しました"
+}

@@ -21,9 +21,60 @@ import { domainKeys, type Domain } from '../queries/domains'
 import type { AppDetail } from '../types/appDetail'
 import type { NodeResource } from '../types/nodeDetail'
 import { usePaletteAppActions } from './usePaletteAppActions'
+import { useExperimentalFeatures } from './useExperimental'
+import { putViewMode } from '../queries/viewMode'
+import {
+  surfaceOfPath,
+  VIEW_PARAM,
+  writeDeviceViewMode,
+  type ViewMode,
+} from '../lib/viewMode'
 
 // Actions for the page being viewed, built from the registry in lib/palettePageActions.ts.
 export function usePalettePageActions(): PaletteItem[] {
+  const viewItems = useViewModeItems()
+  const pageItems = usePageResourceActions()
+  return React.useMemo(
+    () => [...viewItems, ...pageItems],
+    [viewItems, pageItems],
+  )
+}
+
+// "See in canvas mode" and "See in dashboard mode" on project and topology pages.
+function useViewModeItems(): PaletteItem[] {
+  const { t } = useTranslation('palette')
+  const navigate = useNavigate()
+  const canvasOn = useExperimentalFeatures().includes('canvas')
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const surface = surfaceOfPath(pathname)
+  return React.useMemo<PaletteItem[]>(() => {
+    if (!surface || !canvasOn) return []
+    const to = (mode: ViewMode) => () => {
+      writeDeviceViewMode(surface, mode)
+      void navigate({
+        to: '.',
+        search: ((prev: Record<string, unknown>) => ({
+          ...prev,
+          [VIEW_PARAM]: mode,
+        })) as never,
+        replace: true,
+      })
+      void putViewMode(surface, mode).catch(() => undefined)
+    }
+    return (['canvas', 'dashboard'] as const).map((mode) => ({
+      key: `page-action-view-${mode}`,
+      label: t(`viewMode.${mode}`),
+      subtitle: `lrail auth ui view-mode set ${surface} ${mode}`,
+      group: 'Page actions',
+      icon: <ZapGlassIcon size="1.4em" />,
+      hint: ['V'],
+      noHistory: true,
+      run: to(mode),
+    }))
+  }, [surface, canvasOn, navigate, t])
+}
+
+function usePageResourceActions(): PaletteItem[] {
   const { t } = useTranslation('palette')
   const navigate = useNavigate()
   const queryClient = useQueryClient()

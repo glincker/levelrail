@@ -119,7 +119,19 @@
     "servicesHint": "プレビューでスキップする、複数サービスのアプリのサービス名をカンマ区切りで指定します。少なくとも1つは残す必要があります。",
     "save": "保存",
     "saved": "プレビュー設定を保存しました。",
-    "error": "プレビュー設定を更新できませんでした。"
+    "error": "プレビュー設定を更新できませんでした。",
+    "targetLabel": "ターゲットブランチ",
+    "includeLabel": "対象のヘッドブランチ",
+    "excludeLabel": "除外するヘッドブランチ",
+    "labelsLabel": "ラベル(いずれか)",
+    "targetPlaceholder": "main, release/*",
+    "includePlaceholder": "feat/*, fix/*",
+    "excludePlaceholder": "dependabot/*",
+    "labelsPlaceholder": "preview, deploy",
+    "targetHint": "カンマ区切りのglob。空なら追跡中のブランチ。",
+    "includeHint": "カンマ区切りのglob。空ならすべて許可。",
+    "excludeHint": "プレビューを作らないglob(カンマ区切り)。",
+    "labelsHint": "カンマ区切り。いずれか1つがあれば対象。"
   },
   "migrate": {
     "command": "マイグレーションコマンド",
@@ -156,5 +168,17 @@
       "summary": "デプロイごとに約10秒間ブラウザーを実行します。",
       "cost": "デプロイ後に約10秒間ブラウザーコンテナを実行し、実際のページを表示します。ブラウザーイメージは約143 MBで、一度だけダウンロードされ、使われなくなると再び削除されます。"
     }
+  },
+  "run": {
+    "redeploy": "再デプロイ",
+    "stop": "停止",
+    "wake": "再開",
+    "redeployLabel": "プルリクエスト {{number}} のプレビューを再デプロイ",
+    "stopLabel": "プルリクエスト {{number}} のプレビューを停止",
+    "wakeLabel": "プルリクエスト {{number}} のプレビューを再開",
+    "redeploySuccess": "PR #{{number}} の再デプロイを開始しました。",
+    "stopSuccess": "PR #{{number}} のプレビューを停止しました。",
+    "wakeSuccess": "PR #{{number}} のプレビューを再開しています。",
+    "error": "プレビューを更新できませんでした。"
   }
 }

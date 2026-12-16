@@ -20,9 +20,16 @@ function durationSuffix(attempt: DeployAttempt): string {
   return ` · ${formatDeployDuration(attempt.started_at, attempt.finished_at)}`
 }
 
-export function DeployAttemptMeta({ attempt }: { attempt: DeployAttempt }) {
+export function DeployAttemptMeta({
+  attempt,
+  hideTime = false,
+}: {
+  attempt: DeployAttempt
+  /** The compact row already shows when and how long. */
+  hideTime?: boolean
+}) {
   return (
-    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground empty:hidden">
       {attempt.branch ? (
         <span className="inline-flex items-center gap-1">
           <GitBranchGlassIcon className="size-5" aria-hidden="true" />
@@ -39,10 +46,12 @@ export function DeployAttemptMeta({ attempt }: { attempt: DeployAttempt }) {
         <span>{DEPLOY_ATTEMPT_SOURCE_LABEL[attempt.source]}</span>
       ) : null}
       {attempt.author ? <span>{attempt.author}</span> : null}
-      <span title={formatDateTime(new Date(attempt.started_at))}>
-        <RelativeTime at={attempt.started_at} live />
-        {durationSuffix(attempt)}
-      </span>
+      {hideTime ? null : (
+        <span title={formatDateTime(new Date(attempt.started_at))}>
+          <RelativeTime at={attempt.started_at} live />
+          {durationSuffix(attempt)}
+        </span>
+      )}
       {attempt.rollout_state === 'mismatch' ? (
         <RolloutChip attempt={attempt} />
       ) : null}

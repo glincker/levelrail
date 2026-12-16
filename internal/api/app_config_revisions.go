@@ -181,6 +181,13 @@ func (rt *Router) handleRevertApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "to must be a revision number from the app's change history")
 		return
 	}
+	rt.revertToRevision(w, r, name, req.To, req.DryRun)
+}
+
+// revertToRevision plans (and unless dryRun applies) a return to revision to.
+// Shared by the revision-number and the time-based revert routes.
+func (rt *Router) revertToRevision(w http.ResponseWriter, r *http.Request, name string, to int, dryRun bool) {
+	s := rt.configRevisions()
 	live, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -192,7 +199,7 @@ func (rt *Router) handleRevertApp(w http.ResponseWriter, r *http.Request) {
 	}
 	// Record any edit the hook has not seen yet so the revert has a true "before".
 	rt.recordConfigRevision(r.Context(), name, rt.eventActor(r), 0)
-	rev, found, err := s.GetAppConfigRevision(r.Context(), name, req.To)
+	rev, found, err := s.GetAppConfigRevision(r.Context(), name, to)
 	if err != nil {
 		rt.internalError(w, "api: revert app: load revision failed", err, slog.String("name", name))
 		return
@@ -212,11 +219,11 @@ func (rt *Router) handleRevertApp(w http.ResponseWriter, r *http.Request) {
 	}
 	plan := configrev.Apply(*live, target)
 	diff := configrev.Diff(configrev.Capture(*live), configrev.Capture(plan.Service))
-	resp := revertResponse{App: name, RevertedTo: req.To, DryRun: req.DryRun, Changes: diff, Skipped: plan.Skipped}
+	resp := revertResponse{App: name, RevertedTo: to, DryRun: dryRun, Changes: diff, Skipped: plan.Skipped}
 	if diff == nil {
 		resp.Changes = []configrev.FieldChange{}
 	}
-	if req.DryRun || len(diff) == 0 {
+	if dryRun || len(diff) == 0 {
 		writeJSON(w, http.StatusOK, resp)
 		return
 	}
@@ -241,7 +248,7 @@ func (rt *Router) handleRevertApp(w http.ResponseWriter, r *http.Request) {
 	for _, ev := range updateEvents(name, *live, desired) {
 		rt.recordAppEvent(r, ev)
 	}
-	resp.Revision = rt.recordConfigRevision(r.Context(), name, rt.eventActor(r), req.To)
+	resp.Revision = rt.recordConfigRevision(r.Context(), name, rt.eventActor(r), to)
 	resp.PendingApply = desired.EnvDirty
 	rt.nudgeReconciler()
 	rt.changes.Publish(changeApps, name)

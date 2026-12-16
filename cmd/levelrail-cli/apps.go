@@ -67,6 +67,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsStartOrder(prog, args[1:], stdout, stderr, lookupEnv)
 	case "start-after":
 		return runAppsStartAfter(prog, args[1:], stdout, stderr, lookupEnv)
+	case "identity":
+		return runAppsIdentity(prog, args[1:], stdout, stderr, lookupEnv)
 	case "devices":
 		return runAppsDevices(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restart-history":
@@ -153,6 +155,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsDeploySafety(prog, args[1:], stdout, stderr, lookupEnv)
 	case "inspect":
 		return runAppsInspect(prog, args[1:], stdout, stderr, lookupEnv)
+	case "attestation":
+		return runAppsAttestation(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploys":
 		return runAppsDeploys(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "promote":
@@ -165,6 +169,12 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsChanges(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "revert":
 		return runAppsRevert(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "at":
+		return runAppsAt(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "diff":
+		return runAppsDiff(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "revert-to":
+		return runAppsRevertTo(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "timeline":
 		return runAppsTimeline(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "apply":
@@ -274,6 +284,9 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	case "organizations":
 		return runAppsOrganizations(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "projects":
+		if hasParityExtra("", args) {
+			return runParityExtra(prog, "", args, stdout, stderr, lookupEnv)
+		}
 		return runAppsProjects(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "environments":
 		return runAppsEnvironments(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // args is non-empty here: the len(args)==0 guard above already returned, same as every other case in this switch
@@ -387,6 +400,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsHealthScore(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "skew":
 		return runAppsSkew(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "update":
+		return runAppsUpdate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "next-cache":
 		return runAppsNextCache(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "next-image-cache":
@@ -424,6 +439,7 @@ func appsUsage(prog string) string {
   %[1]s apps audit                                 host ports in use plus apps missing limits, probes or a pinned tag
   %[1]s apps start-order                           boot order of every app and database as ordered stages
   %[1]s apps start-after <name> [--set REFS|--clear]   start this app only after other apps or databases
+  %[1]s apps identity <name> [show|enable --audience AUD|disable]   give a running app signed identity tokens for cloud trust
   %[1]s apps devices <name> [--grant|--revoke PATH]   give an app a USB, video or GPU device (admin)
   %[1]s apps restart-history <name>     when the container restarted, exit code, out of memory
   %[1]s apps restart-schedule <name> [--schedule EXPR|--clear]   restart an app on a cron or interval schedule
@@ -490,6 +506,7 @@ func appsUsage(prog string) string {
   %[1]s apps recently-deleted list|restore [kind name] [flags]   restore a deleted app or database within the undo window
   %[1]s apps auto-rollback-slo-burn set|status <name> [mode] [flags]   how an app reacts when an SLO burn-rate alert fires: off, auto, dry_run, pause_for_human
   %[1]s apps inspect <app> <view> [flags]                         read-only diagnostics: effective-config, pending-changes, failure-context, rollback-targets, image-status
+  %[1]s apps attestation <name> [--build ID] [--verify] [--json]   signed build attestation, verified against the instance key and image digest
   %[1]s apps deploys list <name> [flags]                          real, row-per-attempt deploy history, newest first
   %[1]s apps deploys compare <name> --from ID [--to ID] [flags]   diff two deploy attempts, or one against the current live state
   %[1]s apps promote <name> --to ENVIRONMENT_ID [--target NAME] [--preview] [flags]   promote name's image onto a sibling app in another environment
@@ -497,6 +514,9 @@ func appsUsage(prog string) string {
   %[1]s apps summary [flags]                       fleet status counts: running, failing, deploying, stopped
   %[1]s apps changes <name> [--window 1h] [flags]  recent deploy, config and env changes with the likely cause flagged, plus config revisions
   %[1]s apps revert <name> [--to N] [--yes] [flags]  put env, scale, resources, domains and health back to a revision (data and volumes untouched)
+  %[1]s apps at <name> --time T [flags]  the app as it was at a time (revision, deploy, env key names, domains, scale)
+  %[1]s apps diff <name> --from T1 [--to T2] [flags]  what changed between two times
+  %[1]s apps revert-to <name> --time T [--apply] [flags]  plan, or apply, a return to the config at a time
   %[1]s apps timeline <name> [--limit N] [flags]   what happened to an app: deploys, restarts, env, secret and config changes
   %[1]s apps apply <name> [flags]       restart an app so saved env, secret and config changes take effect
   %[1]s apps domains list|add|remove <name> [domain...] [flags]   show or change an app's domains

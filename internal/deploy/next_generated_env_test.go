@@ -63,3 +63,19 @@ func TestEnsureNextCacheLink(t *testing.T) {
 		t.Fatalf("link not dropped")
 	}
 }
+
+func TestInjectDefaultPortUserPortWins(t *testing.T) {
+	d := store.DesiredService{Port: 8080}
+	pairs := injectDefaultPort(&d)
+	markGeneratedEnv(&d, Request{}, pairs...)
+	if d.Env["PORT"] != "8080" {
+		t.Fatalf("PORT = %q, want the declared port", d.Env["PORT"])
+	}
+	if _, ok := StripGeneratedEnv(d.Env)["PORT"]; ok {
+		t.Fatal("injected PORT must be regenerated on rebuild")
+	}
+	own := store.DesiredService{Port: 8080, Env: map[string]string{"PORT": "9000"}}
+	if p := injectDefaultPort(&own); len(p) != 0 || own.Env["PORT"] != "9000" {
+		t.Fatalf("user PORT replaced: %v %v", p, own.Env)
+	}
+}

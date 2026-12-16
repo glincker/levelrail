@@ -88,6 +88,10 @@ func ruleHealthcheck(in Input, lines []line) *Cause {
 	if ruleWrongPort(in, lines) != nil {
 		return nil
 	}
+	// A process that already exited is a crash, not a slow or misrouted health check.
+	if _, crashed := crashLine(lines); crashed {
+		return nil
+	}
 	c := &Cause{
 		Code:       CauseHealthcheckFail,
 		Title:      "Readiness check never passed",
@@ -116,6 +120,36 @@ func ruleHealthcheck(in Input, lines []line) *Cause {
 	c.Explanation = "The new container started but did not pass its readiness check in time."
 	c.Fixes = []Fix{{Label: "Check the health path and startup time", Kind: FixManual, Hint: "Confirm health.readiness.path answers 200 quickly, and raise the readiness timeout if the app needs longer to start."}}
 	return c
+}
+
+var crashNeedles = []string{"cannot find module", "modulenotfounderror", "uncaught exception", "traceback (most recent call last)", "panic:", "segmentation fault", "process exited", "exited with code", "node:internal"}
+
+func crashLine(lines []line) (line, bool) { return firstContains(lines, crashNeedles...) }
+
+// ruleProcessCrashed reports a process that died at start, quoting the crash line.
+func ruleProcessCrashed(in Input, lines []line) *Cause {
+	l, ok := crashLine(lines)
+	if !ok {
+		return nil
+	}
+	_, failing := healthFailing(lines)
+	exited := in.Facts.HasExit && in.Facts.ExitCode != 0
+	looping := in.Crashloop != nil && in.Crashloop.Firing
+	if !failing && !exited && !looping {
+		return nil
+	}
+	ev := []Signal{evidence(l)}
+	if in.Facts.HasExit && in.Facts.ExitCode != 0 {
+		ev = append(ev, Signal{Source: "container_state", Excerpt: "exit code " + strconv.Itoa(in.Facts.ExitCode)})
+	}
+	return &Cause{
+		Code:        CauseCrashloopGeneric,
+		Title:       "App crashed on start",
+		Explanation: "The process exited right after starting, so there was nothing left to answer the health check.",
+		Confidence:  ConfidenceHigh,
+		Evidence:    ev,
+		Fixes:       []Fix{{Label: "Fix the startup error shown in the evidence", Kind: FixManual, Hint: "Read the crash line and the lines around it in the logs: a missing module, bad config or wrong entrypoint is the usual cause."}},
+	}
 }
 
 func firstMatchLine(lines []line, re *regexp.Regexp) (line, bool) {

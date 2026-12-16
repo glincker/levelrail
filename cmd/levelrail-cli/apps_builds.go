@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 )
 
 // Builds are async like webhook deploys: the response is a deploy attempt id, and progress shows in deploys history.
@@ -47,7 +48,7 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 	fs.StringVar(&repo, "repo", "", "git repository URL to build from (required)")
 	fs.StringVar(&ref, "ref", "", "git ref (branch, tag, or commit) to build from (required)")
 	fs.StringVar(&imageRepo, "image-repo", "", "image name without a tag, e.g. registry.example.com/org/app")
-	fs.StringVar(&buildType, "build-type", "", "dockerfile (default), railpack, static, or image")
+	fs.StringVar(&buildType, "build-type", "", "dockerfile, railpack, static, or image (default: the app's saved build type)")
 	fs.StringVar(&dockerfile, "dockerfile", "", "Dockerfile path relative to the repo root (--build-type dockerfile), or the built output directory (--build-type static)")
 	fs.StringVar(&baseDirectory, "base-directory", "", "subdirectory of the repo to build from, for a monorepo")
 	fs.StringVar(&image, "image", "", "prebuilt registry reference to deploy as-is (--build-type image only, no repo/ref build)")
@@ -95,6 +96,20 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 
+	// Without an explicit build type the server defaults to dockerfile, so use the app's saved settings.
+	if buildType == "" {
+		// Saved settings describe the saved repo only, and an image app has no repo build.
+		if gs, gerr := client.GetGitSource(ctx, name); gerr == nil && gs.BuildType != "" && gs.BuildType != "image" && sameRepo(gs.RepoURL, repo) {
+			req.Build.Type = gs.BuildType
+			if dockerfile == "" {
+				req.Build.Path = gs.BuildPath
+			}
+			if baseDirectory == "" {
+				req.Build.BaseDirectory = gs.BaseDirectory
+			}
+		}
+	}
+
 	if det, detErr := client.DetectFramework(ctx, repo, ref); detErr == nil && det.Detected {
 		req.DetectedFramework = det.FrameworkName
 	}
@@ -107,4 +122,14 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "build triggered for app %q, deploy attempt %q (check \"apps deploys list %s\" or \"apps deploys logs %s %s\")\n", name, result.ID, name, name, result.ID)
 	})
+}
+
+// sameRepo compares repository URLs, ignoring case, a trailing slash and a .git suffix.
+func sameRepo(a, b string) bool {
+	norm := func(u string) string {
+		u = strings.ToLower(strings.TrimSpace(u))
+		u = strings.TrimSuffix(u, "/")
+		return strings.TrimSuffix(u, ".git")
+	}
+	return a != "" && norm(a) == norm(b)
 }

@@ -1,0 +1,348 @@
+package api
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/glincker/levelrail/internal/projectdeploy"
+	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/startorder"
+	"github.com/glincker/levelrail/internal/store"
+)
+
+type projectServiceNode struct {
+	Ref      string           `json:"ref"`
+	Kind     string           `json:"kind"`
+	Name     string           `json:"name"`
+	Health   appStatusSummary `json:"health"`
+	Replicas int              `json:"replicas,omitempty"`
+	DNSNames []string         `json:"dns_names"`
+}
+
+type projectServiceEdge struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+	Kind string `json:"kind"`
+}
+
+type projectServicesResource struct {
+	Nodes []projectServiceNode `json:"nodes"`
+	Edges []projectServiceEdge `json:"edges"`
+}
+
+type projectServiceSet struct {
+	nodes []projectServiceNode
+	edges []projectServiceEdge
+	refs  []startorder.Ref
+	graph startorder.Graph
+}
+
+// loadProjectServices builds the project's service graph from stored desired state:
+// start-after edges plus env values that point at another service in the same project.
+func (rt *Router) loadProjectServices(w http.ResponseWriter, r *http.Request) (*projectServiceSet, bool) {
+	// ref: d4e918af68d9
+	id := r.PathValue("id")
+	if _, err := rt.projects.GetProject(r.Context(), id); errors.Is(err, store.ErrProjectNotFound) {
+		writeError(w, http.StatusNotFound, "project not found")
+		return nil, false
+	} else if err != nil {
+		rt.internalError(w, "api: project services: load project failed", err, slog.String("id", id))
+		return nil, false
+	}
+	apps, err := rt.apps.ListDesiredServicesByProject(r.Context(), id)
+	if err != nil {
+		rt.internalError(w, "api: project services: list apps failed", err, slog.String("id", id))
+		return nil, false
+	}
+	dbs, err := rt.databases.ListDesiredDatabasesByProject(r.Context(), id)
+	if err != nil {
+		rt.internalError(w, "api: project services: list databases failed", err, slog.String("id", id))
+		return nil, false
+	}
+	canApp, err := rt.appVisibilityFilter(r)
+	if err != nil {
+		rt.internalError(w, "api: project services: visibility", err)
+		return nil, false
+	}
+	canDB, err := rt.databaseVisibilityFilter(r)
+	if err != nil {
+		rt.internalError(w, "api: project services: visibility", err)
+		return nil, false
+	}
+	set := &projectServiceSet{graph: startorder.Graph{}}
+	var controllers []string
+	var shown []store.DesiredService
+	for _, s := range apps {
+		if canApp(s.Name) {
+			shown = append(shown, s)
+			controllers = append(controllers, applicationControllerName(s.Name))
+		}
+	}
+	var shownDB []store.DesiredDatabase
+	for _, d := range dbs {
+		if canDB(d.Name) {
+			shownDB = append(shownDB, d)
+			controllers = append(controllers, databaseControllerName(d.Name))
+		}
+	}
+	conds, err := rt.deploys.GetConditionsForControllers(r.Context(), controllers)
+	if err != nil {
+		rt.internalError(w, "api: project services: load conditions failed", err, slog.String("id", id))
+		return nil, false
+	}
+	for _, s := range shown {
+		ref := startorder.App(s.Name)
+		set.refs = append(set.refs, ref)
+		set.nodes = append(set.nodes, projectServiceNode{
+			Ref: ref.String(), Kind: string(ref.Kind), Name: s.Name, Replicas: s.Replicas,
+			Health:   summarizeAppConditions(conds[applicationControllerName(s.Name)]),
+			DNSNames: append([]string{s.Name}, s.InternalDNSNames...),
+		})
+	}
+	for _, d := range shownDB {
+		ref := startorder.Database(d.Name)
+		set.refs = append(set.refs, ref)
+		set.nodes = append(set.nodes, projectServiceNode{
+			Ref: ref.String(), Kind: string(ref.Kind), Name: d.Name,
+			Health: summarizeAppConditions(conds[databaseControllerName(d.Name)]), DNSNames: []string{d.Name},
+		})
+	}
+	rt.addStartAfterEdges(r.Context(), set)
+	addEnvEdges(set, shown)
+	sort.Slice(set.edges, func(i, j int) bool {
+		a, b := set.edges[i], set.edges[j]
+		return a.From+"|"+a.To+"|"+a.Kind < b.From+"|"+b.To+"|"+b.Kind
+	})
+	return set, true
+}
+
+func (rt *Router) addStartAfterEdges(ctx context.Context, set *projectServiceSet) {
+	st, ok := rt.apps.(interface {
+		ListStartAfter(ctx context.Context) (map[string][]startorder.Ref, error)
+	})
+	if !ok {
+		return
+	}
+	declared, err := st.ListStartAfter(ctx)
+	if err != nil {
+		return
+	}
+	in := map[startorder.Ref]bool{}
+	for _, ref := range set.refs {
+		in[ref] = true
+	}
+	for app, deps := range declared {
+		self := startorder.App(app)
+		if !in[self] {
+			continue
+		}
+		for _, dep := range deps {
+			if in[dep] {
+				set.graph[self] = append(set.graph[self], dep)
+				set.edges = append(set.edges, projectServiceEdge{From: self.String(), To: dep.String(), Kind: "start_after"})
+			}
+		}
+	}
+}
+
+// addEnvEdges links an app to another service when a *_URL, *_HOST or *_ADDR value names it.
+func addEnvEdges(set *projectServiceSet, apps []store.DesiredService) {
+	names := map[string]startorder.Ref{}
+	for _, n := range set.nodes {
+		for _, dns := range n.DNSNames {
+			names[dns] = startorder.Ref{Kind: startorder.Kind(n.Kind), Name: n.Name}
+		}
+	}
+	for _, s := range apps {
+		seen := map[string]bool{}
+		for k, v := range s.Env {
+			up := strings.ToUpper(k)
+			if !strings.HasSuffix(up, "_URL") && !strings.HasSuffix(up, "_HOST") && !strings.HasSuffix(up, "_ADDR") {
+				continue
+			}
+			if target, ok := names[envHost(v)]; ok && target.Name != s.Name && !seen[target.String()] {
+				seen[target.String()] = true
+				set.edges = append(set.edges, projectServiceEdge{From: startorder.App(s.Name).String(), To: target.String(), Kind: "env"})
+			}
+		}
+	}
+}
+
+func envHost(v string) string {
+	if _, rest, ok := strings.Cut(v, "://"); ok {
+		v = rest
+	}
+	if _, rest, ok := strings.Cut(v, "@"); ok {
+		v = rest
+	}
+	if i := strings.IndexAny(v, ":/?"); i >= 0 {
+		v = v[:i]
+	}
+	return v
+}
+
+// handleGetProjectServices handles GET /api/v1/projects/{id}/services: the project's apps and databases with health, replicas, internal DNS names and start-after or env edges.
+func (rt *Router) handleGetProjectServices(w http.ResponseWriter, r *http.Request) {
+	set, ok := rt.loadProjectServices(w, r)
+	if !ok {
+		return
+	}
+	out := projectServicesResource{Nodes: set.nodes, Edges: set.edges}
+	if out.Nodes == nil {
+		out.Nodes = []projectServiceNode{}
+	}
+	if out.Edges == nil {
+		out.Edges = []projectServiceEdge{}
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+type projectDeployRequest struct {
+	Apply bool `json:"apply"`
+}
+
+type projectDeployResponse struct {
+	Plan   []projectdeploy.Step  `json:"plan"`
+	Result *projectdeploy.Result `json:"result,omitempty"`
+	DryRun bool                  `json:"dry_run"`
+}
+
+// handleProjectDeploy plans, or with apply runs, an ordered deploy of every app in the project (POST /api/v1/projects/{id}/deploy or rollback).
+func (rt *Router) handleProjectDeploy(w http.ResponseWriter, r *http.Request) {
+	rt.runProjectAction(w, r, projectdeploy.ActionDeploy)
+}
+
+// handleProjectRollback plans, or with apply runs, a reverse ordered rollback of every app in the project (POST /api/v1/projects/{id}/deploy or rollback).
+func (rt *Router) handleProjectRollback(w http.ResponseWriter, r *http.Request) {
+	rt.runProjectAction(w, r, projectdeploy.ActionRollback)
+}
+
+// runProjectAction returns the ordered plan unless the body sets apply, then runs it.
+func (rt *Router) runProjectAction(w http.ResponseWriter, r *http.Request, action projectdeploy.Action) {
+	var req projectDeployRequest
+	if r.ContentLength != 0 && !decodeReq(w, r, &req) {
+		return
+	}
+	set, ok := rt.loadProjectServices(w, r)
+	if !ok {
+		return
+	}
+	steps, err := projectdeploy.Order(set.refs, set.graph, action)
+	if err != nil {
+		writeError(w, http.StatusConflict, "project services cannot be ordered: "+err.Error())
+		return
+	}
+	if !req.Apply {
+		writeJSON(w, http.StatusOK, projectDeployResponse{Plan: steps, DryRun: true})
+		return
+	}
+	canDeploy, _, err := rt.callerAppAccess(r, AbilityDeploy)
+	if err != nil {
+		rt.internalError(w, "api: project deploy: resolve caller", err)
+		return
+	}
+	for _, s := range steps {
+		if s.Action != "wait" && !canDeploy(s.Name) {
+			writeError(w, http.StatusForbidden, "no deploy access to "+s.Name)
+			return
+		}
+	}
+	timeout := time.Duration(rt.projectDeploySetting(r.Context(), runtimesettings.KeyProjectDeployHealthTimeout, 120)) * time.Second
+	poll := time.Duration(rt.projectDeploySetting(r.Context(), runtimesettings.KeyProjectDeployHealthPoll, 2)) * time.Second
+	ex := &projectExecutor{rt: rt, r: r, projectID: r.PathValue("id"), poll: poll}
+	res := projectdeploy.Run(r.Context(), steps, action, ex, timeout)
+	actorType, actorID, _, _ := rt.currentActor(r)
+	rt.auditSystemEvent(r.Context(), actorType+":"+actorID, "project."+string(action), fmt.Sprintf("%s ok=%t failed=%q rolled_back=%d", r.PathValue("id"), res.OK, res.Failed, len(res.RolledBack)))
+	writeJSON(w, http.StatusOK, projectDeployResponse{Plan: steps, Result: &res})
+}
+
+func (rt *Router) projectDeploySetting(ctx context.Context, key string, def int) int {
+	if rt.runtimeSettings != nil {
+		return rt.runtimeSettings.Int(ctx, key)
+	}
+	return def
+}
+
+// projectExecutor reuses the per app deploy and rollback handlers, so every per app gate still runs.
+type projectExecutor struct {
+	rt        *Router
+	r         *http.Request
+	projectID string
+	poll      time.Duration
+}
+
+func (e *projectExecutor) sub(ctx context.Context, method, path string, set map[string]string, body string, h http.HandlerFunc) (*httptest.ResponseRecorder, error) {
+	req, err := http.NewRequestWithContext(ctx, method, path, strings.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+	req.Header = e.r.Header.Clone()
+	req.Header.Set("Content-Type", "application/json")
+	req.RemoteAddr = e.r.RemoteAddr
+	for k, v := range set {
+		req.SetPathValue(k, v)
+	}
+	rec := httptest.NewRecorder()
+	h(rec, req)
+	if rec.Code >= 300 {
+		return rec, fmt.Errorf("status %d: %s", rec.Code, strings.TrimSpace(rec.Body.String()))
+	}
+	return rec, nil
+}
+
+func (e *projectExecutor) Deploy(ctx context.Context, name string) error {
+	_, err := e.sub(ctx, http.MethodPost, "/api/v1/apps/"+name+"/deploys", map[string]string{"name": name}, "{}", e.rt.handleTriggerDeploy)
+	return err
+}
+
+func (e *projectExecutor) Rollback(ctx context.Context, name string) error {
+	rec, err := e.sub(ctx, http.MethodGet, "/api/v1/apps/"+name+"/rollback-targets", map[string]string{"name": name}, "", e.rt.handleListRollbackTargets)
+	if err != nil {
+		return err
+	}
+	var targets []rollbackTargetResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &targets); err != nil {
+		return fmt.Errorf("read rollback targets: %w", err)
+	}
+	for _, t := range targets {
+		if t.Live || t.Held || t.DeployID == "" {
+			continue
+		}
+		_, err := e.sub(ctx, http.MethodPost, "/api/v1/apps/"+name+"/deploys/"+t.DeployID+"/rollback", map[string]string{"name": name, "deployId": t.DeployID}, "{}", e.rt.handleRollbackToDeploy)
+		return err
+	}
+	return errors.New("no earlier release to roll back to")
+}
+
+func (e *projectExecutor) WaitHealthy(ctx context.Context, ref startorder.Ref, timeout time.Duration) error {
+	controller := applicationControllerName(ref.Name)
+	if ref.Kind == startorder.KindDatabase {
+		controller = databaseControllerName(ref.Name)
+	}
+	deadline := time.Now().Add(timeout)
+	for {
+		conds, err := e.rt.deploys.GetConditionsForControllers(ctx, []string{controller})
+		if err != nil {
+			return err
+		}
+		if summarizeAppConditions(conds[controller]).Variant == "success" {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("%s not healthy after %s", ref.Name, timeout)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(e.poll):
+		}
+	}
+}

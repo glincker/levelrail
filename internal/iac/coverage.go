@@ -74,6 +74,7 @@ var coverageMatrix = []CoverageRow{
 	{Kind: KindAlertRule, Feature: "threshold rules (beta)", Status: CoverageInFiles},
 	{Kind: KindCronJob, Feature: "scheduled commands of an app: schedule, timezone, retries, catch-up, limits (beta)", Status: CoverageInFiles},
 	{Kind: KindCronJob, Feature: "http jobs: a request to a path on the app, headers by secret reference (beta)", Status: CoverageInFiles},
+	{Kind: KindProxyIntegration, Feature: "managed reverse proxy: provider, directory, entrypoints, nginx container and certificate directory, with drift of the generated files (beta)", Status: CoverageInFiles},
 }
 
 // CoverageMatrix returns a copy of the matrix, ordered by kind then row.

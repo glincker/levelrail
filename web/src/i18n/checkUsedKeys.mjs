@@ -1,6 +1,6 @@
 // Usage: node src/i18n/checkUsedKeys.mjs (from web/)
 // Best effort static scan: lists literal t('ns:key') and t('key') keys used in src that are missing from locales/en.
-// Dynamic keys (template strings, variables) are skipped. Exits 1 when any missing key is found.
+// Template keys are checked by their static prefix; fully dynamic keys are skipped. Exits 1 when any missing key is found.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -43,35 +43,74 @@ function walk(dir, files) {
   return files
 }
 
+// Text from `from` up to the paren that closes the call (naive: ignores parens inside strings).
+function callArgs(text, from) {
+  let depth = 1
+  let i = from
+  for (; i < text.length && depth > 0; i++) {
+    if (text[i] === '(') depth++
+    else if (text[i] === ')') depth--
+  }
+  return text.slice(from, i)
+}
+
 const missing = []
 for (const file of walk(SRC, [])) {
   const text = readFileSync(file, 'utf8')
   // Each `const { t: alias } = useTranslation('ns')` binds an alias to namespaces (a file may bind one alias twice).
   const aliases = new Map()
+  const skipped = new Set()
   for (const m of text.matchAll(
-    /\{\s*t(?:\s*:\s*(\w+))?[^}]*\}\s*=\s*useTranslation\(\s*(?:'([\w-]+)')?([^)]*)\)/g,
+    /\{\s*t(?:\s*:\s*(\w+))?[^}]*\}\s*=\s*useTranslation\(\s*(\[[^\]]*\]|'[\w-]+')?([^)]*)\)/g,
   )) {
-    // A keyPrefix rewrites every key, so those bindings cannot be checked statically.
-    if (/keyPrefix/.test(m[3])) continue
-    m[2] ??= 'common'
-    aliases.set(m[1] ?? 't', [...(aliases.get(m[1] ?? 't') ?? []), m[2]])
+    const alias = m[1] ?? 't'
+    // A keyPrefix rewrites every key, so an alias bound with one cannot be checked statically.
+    if (/keyPrefix/.test(m[3])) {
+      skipped.add(alias)
+      continue
+    }
+    const nss = m[2] ? [...m[2].matchAll(/'([\w-]+)'/g)].map((x) => x[1]) : ['common']
+    aliases.set(alias, [...(aliases.get(alias) ?? []), ...nss])
   }
-  for (const m of text.matchAll(/(?<![\w.])(\w+)\(\s*'([^'$\\]+)'/g)) {
+  // `const t = useUntypedNamespaceT('ns')` and a `t: TFunction<'ns'>` parameter also bind an alias.
+  for (const m of text.matchAll(
+    /(?:const\s+(\w+)\s*=\s*useUntypedNamespaceT|\b(\w+)\s*:\s*TFunction)\s*[(<]\s*'([\w-]+)'/g,
+  )) {
+    const alias = m[1] ?? m[2]
+    aliases.set(alias, [...(aliases.get(alias) ?? []), m[3]])
+  }
+  for (const alias of skipped) aliases.delete(alias)
+  // Literal keys must exist; a template key such as `status.${x}` needs at least one key under its static prefix.
+  const calls = /(?<![\w.])(\w+)\(\s*(?:'([^'$\\]+)'|`([^`$\\]*)\$\{)/g
+  for (const m of text.matchAll(calls)) {
+    if (skipped.has(m[1])) continue
     const bound = aliases.get(m[1])
-    const raw = m[2]
-    if (!/^[\w.-]+(:[\w.-]+)?$/.test(raw)) continue
+    const isPrefix = m[2] === undefined
+    const raw = m[2] ?? m[3]
+    if (!/^[\w.-]+(:[\w.-]*)?$/.test(raw)) continue
     const colon = raw.indexOf(':')
     // Without a binding only an explicit ns:key is checkable, and only for the plain `t` name.
     if (!bound && (colon < 0 || m[1] !== 't')) continue
     const key = colon > 0 ? raw.slice(colon + 1) : raw
-    const namespaces = colon > 0 ? [raw.slice(0, colon)] : bound
+    // An explicit `{ ns: 'x' }` option in the same call overrides the binding.
+    const nsOpt = callArgs(text, m.index + m[0].length).match(
+      /\bns:\s*'([\w-]+)'/,
+    )
+    const namespaces =
+      colon > 0 ? [raw.slice(0, colon)] : nsOpt ? [nsOpt[1]] : bound
     const known = namespaces.map(keysOf).filter(Boolean)
     if (known.length === 0) {
       if (colon > 0) missing.push(`${relative(SRC, file)}: ${raw}`)
       continue
     }
-    if (!known.some((keys) => PLURALS.some((s) => keys.has(key + s))))
-      missing.push(`${relative(SRC, file)}: ${namespaces[0]}:${key}`)
+    const found = isPrefix
+      ? key === '' ||
+        known.some((keys) => [...keys].some((k) => k.startsWith(key)))
+      : known.some((keys) => PLURALS.some((s) => keys.has(key + s)))
+    if (!found)
+      missing.push(
+        `${relative(SRC, file)}: ${namespaces[0]}:${key}${isPrefix ? '${...}' : ''}`,
+      )
   }
 }
 

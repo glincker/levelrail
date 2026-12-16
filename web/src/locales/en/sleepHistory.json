@@ -17,6 +17,8 @@
     "asleep7d": "Asleep, 7 days",
     "asleep30d": "Asleep, 30 days",
     "wakes7d": "Wakes, 7 days",
+    "sleepsPerDay": "Sleeps per day",
+    "wakeP50P95": "Wake time p50 / p95",
     "lastSlept": "Last slept",
     "lastWoke": "Last woke",
     "none": "None yet"

@@ -63,9 +63,9 @@ func (c *Client) GetHetznerHub(ctx context.Context) (HetznerHub, error) {
 }
 
 // ConnectHetznerHub calls PUT /api/v1/hetzner.
-func (c *Client) ConnectHetznerHub(ctx context.Context, token string) (HetznerHub, error) {
+func (c *Client) ConnectHetznerHub(ctx context.Context, token string, allowNarrower bool) (HetznerHub, error) {
 	var out HetznerHub
-	err := c.do(ctx, http.MethodPut, "/api/v1/hetzner", map[string]string{"token": token}, &out)
+	err := c.do(ctx, http.MethodPut, "/api/v1/hetzner", map[string]any{"token": token, "allow_narrower": allowNarrower}, &out)
 	return out, err
 }
 

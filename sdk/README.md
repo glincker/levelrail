@@ -10,6 +10,8 @@ Small clients for the Levelrail control plane API. Each SDK covers the same core
 
 The SDKs are not published yet. Install them from this repository.
 
+Runnable examples: [Go](go/levelrail/example_test.go) (`go test -run Example`), [Python](python/examples) and [TypeScript](typescript/examples). Each reads the token from `LEVELRAIL_TOKEN`.
+
 ## Install
 
 Go (the package lives in the root module):

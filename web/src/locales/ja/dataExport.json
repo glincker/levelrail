@@ -24,6 +24,7 @@
     "audit_splunk": "Splunkに監査ログを送信(HEC)",
     "audit_syslog": "syslogに監査ログを送信(RFC 5424)",
     "audit_otlp": "OTLP/HTTPで監査ログを送信",
+    "traces_otlp": "OTLP/HTTP でトレースを送信",
     "metrics_otlp": "OTLP/HTTPでメトリクスを送信",
     "metrics_remote_write": "Prometheusリモートライトでメトリクスを送信",
     "logs_newrelic": "New Relicにログを送信",
@@ -132,12 +133,48 @@
     "auditStreamHint": "配信は少なくとも1回行われ、止まった地点から再開されます。各イベントには監査ハッシュチェーンのフィールドが含まれ、受信側でログを検証できます。",
     "advanced": "詳細設定",
     "back": "戻る",
-    "tenant": "テナントID(任意)"
+    "tenant": "テナントID(任意)",
+    "customize": "カスタマイズ"
   },
   "gallery": {
     "hint": "データの送信先を選択します。",
     "logs": "ログ",
     "audit": "監査ログ",
     "metrics": "メトリクス"
+  },
+  "presets": {
+    "label": "エクスポートのプリセット",
+    "allLogs": {
+      "label": "すべて",
+      "caption": "全レベルのログ行すべて"
+    },
+    "warnings": {
+      "label": "警告とエラー",
+      "caption": "debug と info のノイズを除外"
+    },
+    "errors": {
+      "label": "エラーのみ",
+      "caption": "エラー行だけ"
+    },
+    "standard": {
+      "label": "標準",
+      "caption": "60秒ごと"
+    },
+    "fine": {
+      "label": "細かく",
+      "caption": "15秒ごと"
+    },
+    "light": {
+      "label": "軽め",
+      "caption": "5分ごと"
+    },
+    "live": {
+      "label": "新しいイベント",
+      "caption": "これ以降のイベントを転送"
+    },
+    "history": {
+      "label": "履歴付き",
+      "caption": "過去のイベントも送信"
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
@@ -13,6 +13,13 @@ function parseServices(raw: string): string[] {
     .filter((s) => s !== '')
 }
 
+const TRIGGER_FIELDS = [
+  { key: 'target_branches', id: 'target', i18n: 'target' },
+  { key: 'head_include', id: 'include', i18n: 'include' },
+  { key: 'head_exclude', id: 'exclude', i18n: 'exclude' },
+  { key: 'require_labels', id: 'labels', i18n: 'labels' },
+] as const
+
 // Which pull requests get a preview (label gate) and which services of a multi-service app it leaves out.
 export function PreviewScopeFields({
   appName,
@@ -21,10 +28,20 @@ export function PreviewScopeFields({
   appName: string
   policy: PreviewPolicy
 }) {
-  const { t } = useTranslation('previews')
+  const t = useUntypedNamespaceT('previews')
   const setPolicy = useSetPreviewPolicy(appName)
   const [label, setLabel] = useState(policy.require_label)
   const [services, setServices] = useState(policy.exclude_services.join(', '))
+  const [triggers, setTriggers] = useState<Record<string, string>>(() => ({
+    target_branches: policy.target_branches.join(', '),
+    head_include: policy.head_include.join(', '),
+    head_exclude: policy.head_exclude.join(', '),
+    require_labels: policy.require_labels.join(', '),
+  }))
+  const triggersDirty = TRIGGER_FIELDS.some(
+    ({ key }) =>
+      parseServices(triggers[key] ?? '').join(',') !== policy[key].join(','),
+  )
   const servicesDirty =
     parseServices(services).join(',') !== policy.exclude_services.join(',')
 
@@ -102,6 +119,44 @@ export function PreviewScopeFields({
         <p className="text-xs text-muted-foreground">
           {t('scope.servicesHint')}
         </p>
+      </div>
+
+      <div className="space-y-2">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {TRIGGER_FIELDS.map(({ key, id, i18n }) => (
+            <div key={key} className="space-y-1">
+              <label htmlFor={`preview-${id}`} className="text-sm font-medium">
+                {t(`scope.${i18n}Label`)}
+              </label>
+              <Input
+                id={`preview-${id}`}
+                className="min-w-0 font-mono"
+                value={triggers[key] ?? ''}
+                placeholder={t(`scope.${i18n}Placeholder`)}
+                onChange={(e) => {
+                  setTriggers({ ...triggers, [key]: e.target.value })
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                {t(`scope.${i18n}Hint`)}
+              </p>
+            </div>
+          ))}
+        </div>
+        <Button
+          size="sm"
+          disabled={!triggersDirty || setPolicy.isPending}
+          onClick={() => {
+            save({
+              target_branches: parseServices(triggers.target_branches ?? ''),
+              head_include: parseServices(triggers.head_include ?? ''),
+              head_exclude: parseServices(triggers.head_exclude ?? ''),
+              require_labels: parseServices(triggers.require_labels ?? ''),
+            })
+          }}
+        >
+          {t('scope.save')}
+        </Button>
       </div>
     </div>
   )

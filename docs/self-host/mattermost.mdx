@@ -25,6 +25,7 @@ Recommended memory: about 1024 MiB.
 | `db` | `POSTGRES_DB` | Preset in the template |
 | `db` | `POSTGRES_PASSWORD` | Generated at deploy |
 | `db` | `POSTGRES_USER` | Preset in the template |
+| `mattermost` | `MM_SERVICESETTINGS_ENABLELOCALMODE` | Preset in the template |
 | `mattermost` | `MM_SERVICESETTINGS_SITEURL` | Preset in the template |
 | `mattermost` | `MM_SQLSETTINGS_DATASOURCE` | Generated at deploy |
 | `mattermost` | `MM_SQLSETTINGS_DRIVERNAME` | Preset in the template |
@@ -39,7 +40,6 @@ What this template needs:
 
 - Publishes ports directly on the host (`mattermost`): 8065:8065.
 - Passwords and keys are generated at deploy time (`db`, `mattermost`): MM_SQLSETTINGS_DATASOURCE, POSTGRES_PASSWORD.
-- No health check, so a deploy is judged by the process starting (`db`).
 - Stores data in named volumes (`db`, `mattermost`): mattermost_data, mattermost_db_data.
 
 What Levelrail adds around it:

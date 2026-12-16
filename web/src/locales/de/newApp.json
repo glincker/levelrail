@@ -91,7 +91,16 @@
       "static": {
         "title": "Statische Website",
         "hint": "Ordner oder Zip ablegen, ohne Container"
-      }
+      },
+      "import": {
+        "title": "Import",
+        "hint": "Compose, docker run oder andere Plattform"
+      },
+      "more": {
+        "title": "Mehr Wege",
+        "hint": "Import, Beispiel, statische Seite"
+      },
+      "recommended": "Empfohlen"
     },
     "sample": {
       "body": "Deployt eine kleine öffentliche Beispiel-App, damit Sie in Sekunden ein laufendes Deployment sehen."
@@ -650,7 +659,23 @@
     "envError": "Verwenden Sie Namen in Großbuchstaben wie DATABASE_URL, ohne Werte, höchstens 50.",
     "snippet": "Markdown-Snippet",
     "copy": "Markdown kopieren",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "alt": "Auf Levelrail bereitstellen",
+    "mode": "Schaltflächentyp",
+    "modeTemplate": "Vorlage",
+    "modeRepo": "Git-Repo",
+    "modeImage": "Container-Image",
+    "template": "Vorlage",
+    "templateHint": "Öffnet die Deploy-Seite dieses Servers mit der Vorlage, bereit zur Prüfung.",
+    "repo": "Repository-URL",
+    "branch": "Branch (optional)",
+    "preview": "Vorschau der Deploy-to-Levelrail-Schaltfläche",
+    "htmlSnippet": "HTML-Snippet",
+    "copyHtml": "HTML kopieren",
+    "errors": {
+      "repo": "Gib eine https- oder ssh-Git-URL ohne Zugangsdaten ein.",
+      "branch": "Verwende einen einfachen Branch- oder Tag-Namen."
+    }
   },
   "deployPage": {
     "title": "Aus einem Link deployen",
@@ -669,7 +694,8 @@
     "reviewRepo": "Analysieren und prüfen",
     "reviewTemplate": "Vorlage öffnen",
     "empty": "Dieser Link enthielt kein gültiges Repository und keine gültige Vorlage. Starten Sie selbst eine neue App.",
-    "startNew": "Eine neue App starten"
+    "startNew": "Eine neue App starten",
+    "env": "Auszufüllende Variablen"
   },
   "deployLinkDialog": {
     "action": "Einen Link für den Deploy-Button erhalten",

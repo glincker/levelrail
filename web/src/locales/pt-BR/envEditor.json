@@ -264,5 +264,9 @@
     "release": "Solte para revisar as variáveis deste arquivo.",
     "tooLarge": "Esse arquivo é grande demais para importar.",
     "noVariables": "Nenhuma variável encontrada nesse arquivo."
+  },
+  "quickAdd": {
+    "label": "Adição rápida",
+    "chip": "Adicionar a chave {{key}}"
   }
 }

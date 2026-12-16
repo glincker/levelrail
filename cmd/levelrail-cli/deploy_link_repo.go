@@ -10,12 +10,6 @@ import (
 	"github.com/glincker/levelrail/internal/deploylink"
 )
 
-// The static badge lives in this repository and is served from its default branch.
-const (
-	deployBadgePath = "/main/docs/assets/deploy-to-levelrail.svg"
-	deployBadgeURL  = "https://raw.githubusercontent.com/glincker/levelrail" + deployBadgePath
-)
-
 const deployLinkOpenTimeout = 5 * time.Second
 
 type deployRepoLinkResult struct {
@@ -32,12 +26,9 @@ func runDeployLinkRepo(prog string, p deploylink.Params, instance string, open b
 		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
 		return exitValidation
 	}
-	alt, badge := "Deploy", deployBadgeURL
+	alt, badge := "Deploy", deploylink.BadgeURL
 	if b, berr := brand.LoadEmbedded(); berr == nil {
 		alt = "Deploy to " + b.Name
-		if slug := b.RepoSlug(); slug != "" {
-			badge = "https://raw.githubusercontent.com/" + slug + deployBadgePath
-		}
 	}
 	out := deployRepoLinkResult{
 		URL:      link,

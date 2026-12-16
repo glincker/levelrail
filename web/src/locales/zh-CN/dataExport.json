@@ -24,6 +24,7 @@
     "audit_splunk": "审计日志发送到 Splunk（HEC）",
     "audit_syslog": "审计日志发送到 syslog（RFC 5424）",
     "audit_otlp": "通过 OTLP/HTTP 发送审计日志",
+    "traces_otlp": "通过 OTLP/HTTP 发送链路追踪",
     "metrics_otlp": "通过 OTLP/HTTP 发送指标",
     "metrics_remote_write": "通过 Prometheus remote write 发送指标",
     "logs_newrelic": "发送日志到 New Relic",
@@ -132,12 +133,48 @@
     "auditStreamHint": "投递至少一次，并从中断处继续。每个事件都带有审计哈希链字段，便于接收方验证日志。",
     "advanced": "高级",
     "back": "返回",
-    "tenant": "租户 ID（可选）"
+    "tenant": "租户 ID（可选）",
+    "customize": "自定义"
   },
   "gallery": {
     "hint": "选择数据发送的目标。",
     "logs": "日志",
     "audit": "审计日志",
     "metrics": "指标"
+  },
+  "presets": {
+    "label": "导出预设",
+    "allLogs": {
+      "label": "全部",
+      "caption": "所有级别的每一行日志"
+    },
+    "warnings": {
+      "label": "警告和错误",
+      "caption": "跳过 debug 和 info 噪声"
+    },
+    "errors": {
+      "label": "仅错误",
+      "caption": "只导出错误行"
+    },
+    "standard": {
+      "label": "标准",
+      "caption": "每 60 秒"
+    },
+    "fine": {
+      "label": "精细",
+      "caption": "每 15 秒"
+    },
+    "light": {
+      "label": "轻量",
+      "caption": "每 5 分钟"
+    },
+    "live": {
+      "label": "新事件",
+      "caption": "从现在起转发事件"
+    },
+    "history": {
+      "label": "含历史",
+      "caption": "同时发送过去的事件"
+    }
   }
 }

@@ -351,6 +351,7 @@ type Router struct {
 	imageInventory          ImageInventoryResolver                                        // nil: /api/v1/images routes return 501
 	imageVerifyKey          *ecdsa.PublicKey
 	imageVerifyMode         string
+	imageSigGate            *imagesig.Gate // nil: only the boot policy applies
 	imageVerifyIssue        string
 	imageVerifyRequested    string
 	imageVerifier           *imagelife.Verifier
@@ -556,6 +557,10 @@ type Router struct {
 	updateSettings UpdateSettingsStore
 	// deployURLSettings is the deploy URL copies mode; nil when the store lacks it.
 	deployURLSettings DeployURLSettingsStore
+	// brandSettings is the stored brand edits; nil when the store lacks it.
+	brandSettings BrandSettingsStore
+	// accountSSHKeys is the account level SSH public keys; nil when the store lacks it.
+	accountSSHKeys AccountSSHKeyStore
 	// bootstrapScripts is the saved node bootstrap script library; nil when the store lacks it.
 	bootstrapScripts BootstrapScriptStore
 	// upgradeFetchers is the beta/edge channel lookup, defaulted to
@@ -759,6 +764,7 @@ type Router struct {
 	deployNotifyTargets          DeployNotifyTargets                                                                 // nil is valid: deploy-notify-target routes return 501, same shape as alertRules above
 	releaseCommits               func(ctx context.Context, app, fromSHA, toSHA string) ([]repolayout.Commit, string) // nil uses commitsForRange; tests inject commits
 	deployNotifier               DeployNotifier                                                                      // nil is valid: recordPlainDeployAttempt/beginBuildDeployAttempt simply don't dispatch a deploy-outcome notification, same "optional signal, absence is not an error" shape as dockerPinger above
+	deployAISummaries            DeployAISummaries                                                                   // nil is valid: the deploy AI summary routes return 501
 	notificationChannels         NotificationChannels                                                                // nil is valid: notification-channel routes return 501, same shape as deployNotifyTargets above
 	notificationChannelTester    NotificationChannelTester                                                           // nil is valid: the test-send routes return 501, same shape as deployNotifier above
 	notificationDeliveries       NotificationDeliveryStore                                                           // nil is valid: the deliveries route returns 501, and test-send simply doesn't record history, same shape as notificationChannelTester above
@@ -871,6 +877,8 @@ type Router struct {
 	cloudflareInventory          cloudflarehub.InventoryStore                               // nil is valid: the inventory routes return 501
 	cloudflareHub                CloudflareHubService                                       // nil is valid: /api/v1/cloudflare returns 501 and the DNS fallback is off
 	hetznerHub                   HetznerHubService                                          // nil is valid: /api/v1/hetzner returns 501
+	awsHub                       AWSHubService                                              // nil is valid: /api/v1/aws returns 501
+	digitalOceanHub              DigitalOceanHubService                                     // nil is valid: /api/v1/digitalocean returns 501
 	cloudflareDNSTokenResolver   CloudflareDNSTokenResolver                                 // nil is valid: dns-records routes return 501, same shape as cloudflareDNSSecrets above but resolves the plaintext token instead of just checking presence
 	route53DNSCredentialResolver Route53DNSCredentialResolver                               // nil is valid: dns-records routes return 501, same shape as cloudflareDNSTokenResolver above
 	dnsVerifyProvider            func(name string) dnszones.Provider                        // nil outside tests: a client is built from the submitted credential
@@ -917,6 +925,7 @@ type Router struct {
 	scheduledTaskRunner          ScheduledTaskRunner                                        // nil is valid: POST .../scheduled-tasks/{id}/run returns 501, same shape as backupRunner above
 	preview                      PreviewService                                             // nil is valid: preview routes return 501 (SetPreview)
 	baseImages                   BaseImageService                                           // nil is valid: base image routes return 501 (SetBaseImages)
+	buildAttestations            BuildAttestationStore                                      // nil is valid: the attestation route returns 501
 	supplyChain                  SupplyChainService                                         // nil is valid: supply chain routes return 501 (SetSupplyChain)
 	secretScan                   SecretScanService                                          // nil is valid: secret scan routes return 501 (SetSecretScan)
 	pipelineStore                PipelineStore                                              // nil is valid: pipeline routes return 501 (WithPipelines)
@@ -1300,6 +1309,8 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		updatesCache:                newUpdatesCache(),
 		updateSettings:              s,
 		deployURLSettings:           deployURLSettingsOf(s),
+		brandSettings:               brandSettingsOf(s),
+		accountSSHKeys:              accountSSHKeysOf(s),
 		bootstrapScripts:            bootstrapScriptStoreOf(s),
 		upgradeFetchers:             upgrade.DefaultFetchers(b.RepoSlug()),
 		channelUpdatesCache:         upgrade.NewCache(),

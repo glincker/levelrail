@@ -235,6 +235,9 @@ func (rt *Router) deployPreviewFromImage(ctx context.Context, appName string, gs
 
 	notes := rt.finishPreviewExposure(ctx, appName, previewName, usedDomain, policy)
 	preview.Status, preview.Domain, preview.StatusReason = store.PreviewStatusActive, usedDomain, strings.Join(notes, "; ")
+	if !rt.previewContainerRunning(ctx, previewName) {
+		preview.StatusReason = previewNotRunningReason(preview.StatusReason)
+	}
 	if domainConflict {
 		preview.StatusReason = fmt.Sprintf("domain %q was already in use, preview deployed without a domain", wantDomain)
 	}

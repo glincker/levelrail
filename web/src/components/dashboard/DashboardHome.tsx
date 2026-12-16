@@ -20,7 +20,6 @@ import { SkeletonLine, SkeletonTile } from '@/components/kit'
 import { cn } from '@/lib/utils'
 import { DashboardHero } from './DashboardHero'
 import { FleetTiles } from './FleetTiles'
-import { FirstRunChecklist } from './FirstRunChecklist'
 import { ModeCard } from '../mode/ModeCard'
 import { NextSteps } from './NextSteps'
 import { RecentActivity } from './RecentActivity'
@@ -36,6 +35,7 @@ import { DashboardViews } from './DashboardViews'
 import { ScopeIndicator } from './ScopeIndicator'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 
+const QuickstartCard = lazy(() => import('./QuickstartCard'))
 const SleepSummaryCard = lazy(() => import('./SleepSummaryCard'))
 const RecoveryCard = lazy(() => import('./RecoveryCard'))
 
@@ -144,6 +144,7 @@ function StartView({
   const refocus = useRefocus()
   const [moreOpen, setMoreOpen] = useState(false)
   useEnvironmentScope()
+  const isRoot = useIsRoot()
   const [editing, setEditing] = useState(false)
 
   const widgets: Record<WidgetId, ReactNode> = {
@@ -245,6 +246,11 @@ function StartView({
           </span>
         }
       />
+      {isRoot ? (
+        <Suspense fallback={null}>
+          <QuickstartCard />
+        </Suspense>
+      ) : null}
       <Suspense fallback={null}>
         <RecoveryCard />
       </Suspense>
@@ -334,7 +340,11 @@ export function DashboardHome({
         <div className="min-w-0 space-y-4 empty:hidden">
           {hasApps ? null : <RecommendationsLine showSetup={isRoot} />}
           <ModeCard />
-          {isRoot ? <FirstRunChecklist /> : null}
+          {isRoot ? (
+            <Suspense fallback={null}>
+              <QuickstartCard />
+            </Suspense>
+          ) : null}
           <Suspense fallback={null}>
             <DashboardNotices />
           </Suspense>

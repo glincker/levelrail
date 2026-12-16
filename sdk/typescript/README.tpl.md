@@ -121,6 +121,10 @@ for await (const app of lr.paginate("handleListApps", undefined, { pageSize: 50 
 const everything = await lr.listAll("handleListApps");
 ```
 
+## Runnable examples
+
+Scripts in [`examples/`](examples) read `LEVELRAIL_URL` and `LEVELRAIL_TOKEN` from the environment: `list_apps.ts`, `all_apps.ts` (pagination), `handle_errors.ts` (typed error codes) and `stream_changes.ts` (SSE). Run one from this folder with `node --experimental-strip-types examples/list_apps.ts` (Node 22.6 or newer).
+
 ## Regenerating
 
 ```sh

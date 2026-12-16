@@ -1,0 +1,68 @@
+---
+title: "Self-host Palmr with Docker"
+sidebarTitle: "Palmr"
+description: "A self-hosted file sharing app. Upload files, create share links and keep the files on your own disk. Runs as one container with local file storage and no S3 bucket."
+"og:url": "https://docs.levelrail.com/self-host/palmr"
+---
+
+A self-hosted file sharing app. Upload files, create share links and keep the files on your own disk. Runs as one container with local file storage and no S3 bucket.
+
+This page describes the Levelrail template for Palmr (Storage). It deploys the services below as one Docker Compose app on your own server. Project site: https://palmr.kyantech.com.br/docs/3.0-beta.
+
+Recommended memory: about 512 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `palmr` | `kyantech/palmr:v3.3.2-beta` | 5487, 3333 | `palmr_data -&#62; /app/server` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `palmr` | `ENABLE_S3` | Preset in the template |
+| `palmr` | `ENCRYPTION_KEY` | Generated at deploy |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`palmr`): ENCRYPTION_KEY.
+- Stores data in named volumes (`palmr`): palmr_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Palmr with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Palmr. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy palmr --name my-palmr
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Storage templates
+
+- [AList](/self-host/alist)
+- [Chibisafe](/self-host/chibisafe)
+- [Cloudreve](/self-host/cloudreve)
+- [copyparty](/self-host/copyparty)
+- [Dufs](/self-host/dufs)
+
+All templates are listed in the [self-host gallery](/self-host).

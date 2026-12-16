@@ -14,9 +14,11 @@ import (
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/archive"
+	"github.com/glincker/levelrail/internal/awshub"
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/cloudconn"
 	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
@@ -24,7 +26,9 @@ import (
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/dohub"
 	"github.com/glincker/levelrail/internal/email"
+	"github.com/glincker/levelrail/internal/failsummary"
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/gpu"
 	"github.com/glincker/levelrail/internal/hetznerhub"
@@ -61,6 +65,7 @@ type rootDeps struct {
 	logBroadcaster      *telemetry.LogBroadcaster
 	deployDispatcher    *alerting.DeployDispatcher
 	actionLinks         *alerting.ActionLinks
+	failureSummaries    *failsummary.Service
 	backupRunner        *backup.Runner
 	backupVerifyRunner  *backup.VerifyRunner
 	agentRegistry       *agent.Registry
@@ -200,6 +205,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			return resolveNodeTransport(client, agentRegistry, nodeID)
 		}),
 		imageVerifyOption(logger),
+		imageSignatureAPIOption(signatureCtx(d.ctx), db, logger, secretsManager),
 		// Applied unconditionally: scheduledTaskRunner is always non-nil.
 		api.WithScheduledTaskRunner(scheduledTaskRunner),
 		api.WithJobLimits(jobsPerAppCap(scheduledTaskRunner)),
@@ -273,8 +279,10 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// Tunnel connector token above) goes through the same
 		// secretsManager, same nil-interface hazard.
 		opts = append(opts, api.WithCloudflareDNSSecrets(secretsManager))
-		opts = append(opts, api.WithCloudflareHub(cloudflarehub.New(db, secretsManager, nil)))
+		opts = append(opts, api.WithCloudflareHub(cloudflarehub.New(db, secretsManager, nil).WithSecretNotFound(secrets.ErrValueNotFound)))
 		opts = append(opts, api.WithHetznerHub(hetznerhub.New(secretsManager)))
+		opts = append(opts, api.WithAWSHub(awshub.New(secretsManager, cloudconn.NewAWSProvider(cloudconn.AWSOptions{}))))
+		opts = append(opts, api.WithDigitalOceanHub(dohub.New(secretsManager, secrets.ErrValueNotFound)))
 		// Route53 DNS-01's access key pair (a second, independent ACME
 		// DNS-01 provider from Cloudflare DNS-01 above) goes through the
 		// same secretsManager, same nil-interface hazard.
@@ -320,14 +328,18 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// Skipped without a master key: backup targets store and read credentials through secretsManager.
 		probeSettings := runtimesettings.New(db, nil)
 		restoreRunner := &backup.RestoreRunner{
-			Store:          db,
-			Secrets:        secretsManager,
-			Downloader:     routedStorage(agentRegistry),
-			Restorer:       &backup.ContainerRestorer{Runtime: client, Fences: d.db},
-			VolumeRestorer: &backup.ContainerVolumeRestorer{Runtime: client},
-			Nodes:          appVolumeNodes(db, client, agentRegistry),
-			Identities:     backupIdentities(backupRunner),
-			Prober:         &backup.ContainerProber{Runtime: client},
+			Store:            db,
+			Secrets:          secretsManager,
+			Downloader:       routedStorage(agentRegistry),
+			Restorer:         &backup.ContainerRestorer{Runtime: client, Fences: d.db},
+			VolumeRestorer:   &backup.ContainerVolumeRestorer{Runtime: client},
+			Nodes:            appVolumeNodes(db, client, agentRegistry),
+			Identities:       backupIdentities(backupRunner),
+			Prober:           &backup.ContainerProber{Runtime: client},
+			VolumeMountpoint: client.VolumeMountpointIfExists,
+			VolumeReportMaxFiles: func(ctx context.Context) int {
+				return probeSettings.Int(ctx, runtimesettings.KeyBackupVolumeReportMaxFiles)
+			},
 			ProbeTimeout: func(ctx context.Context) time.Duration {
 				return time.Duration(probeSettings.Int(ctx, runtimesettings.KeyBackupRestoreProbeTimeoutSeconds)) * time.Second
 			},
@@ -446,6 +458,9 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			engine := setupAIAssistantEngine(context.Background(), db, secretsManager, dial, b.Name, logger)
 			opts = append(opts, api.WithAIEngine(engine))
 		}
+	}
+	if d.failureSummaries != nil {
+		opts = append(opts, api.WithDeployAISummaries(d.failureSummaries))
 	}
 	if builder != nil {
 		opts = append(opts, api.WithBuilder(builder))

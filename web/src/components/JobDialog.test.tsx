@@ -79,8 +79,7 @@ describe('JobDialog', () => {
     await user.click(screen.getByRole('button', { name: /create job/i }))
     await user.type(screen.getByLabelText('Name'), 'nightly')
     await user.type(screen.getByLabelText('Command'), 'echo hi')
-    await user.click(screen.getByRole('combobox', { name: /frequency/i }))
-    await user.click(await screen.findByRole('option', { name: 'Weekly' }))
+    await user.click(screen.getByRole('radio', { name: /^weekly/i }))
     await user.clear(screen.getByLabelText('Time zone'))
     await user.type(screen.getByLabelText('Time zone'), 'Europe/Berlin')
 
@@ -107,14 +106,14 @@ describe('JobDialog', () => {
   })
 
   it('falls back to Custom when editing a job whose cron is not daily or weekly', async () => {
-    renderDialog({ ...BASE_TASK, schedule: '*/15 * * * *' })
+    renderDialog({ ...BASE_TASK, schedule: '5 4 * * 1-5' })
 
     await userEvent.setup().click(screen.getByRole('button', { name: /edit/i }))
 
     expect(
       screen.getByRole('combobox', { name: /frequency/i }),
     ).toHaveTextContent('Custom cron expression')
-    expect(screen.getByLabelText('Cron expression')).toHaveValue('*/15 * * * *')
+    expect(screen.getByLabelText('Cron expression')).toHaveValue('5 4 * * 1-5')
   })
 
   it('disables editing for a job declared in app.yaml', () => {

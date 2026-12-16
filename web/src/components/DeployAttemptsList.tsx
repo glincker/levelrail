@@ -1,12 +1,6 @@
-import { Link } from '@tanstack/react-router'
-import { SectionTitle } from '@/components/ui/typography'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  GitCompareGlassIcon,
-  RocketGlassIcon,
-  SearchGlassIcon,
-} from '@thesvg/ui-react'
+import { RocketGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { ReconcileCondition } from '../types/deploy'
 import { useApp } from '../queries/apps'
@@ -22,6 +16,13 @@ import {
 import { DeployAttemptFilterBar } from './DeployAttemptFilters'
 import { DeployAttemptRow } from './DeployAttemptRow'
 import { DeployBisectPanel } from './DeployBisectPanel'
+import { DeployHistoryStrip } from './deployHistory/DeployHistoryStrip'
+import { useRollbackAttempt } from '../hooks/useRollbackAttempt'
+import {
+  matchesDeployKind,
+  summarizeDeploys,
+  type DeployKindFilter,
+} from '../lib/deployHistorySummary'
 import { useRollbackTargets } from '../queries/deployGate'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -97,12 +98,19 @@ export function DeployAttemptsList({
   }
   const [ackProtected, setAckProtected] = useState(false)
   const [filters, setFilters] = useState(EMPTY_DEPLOY_FILTERS)
+  const [kind, setKind] = useState<DeployKindFilter>('all')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const { t } = useTranslation('common')
   const { data: app } = useApp(appName)
   const { data: rollbackTargets } = useRollbackTargets(appName)
   const primaryDomain = app?.domains?.[0]
   const visitUrl = primaryDomain ? `https://${primaryDomain}` : undefined
   const protectedEnv = useProtectedEnvironment(app)
+  const { rollback, blocked: rollbackBlocked } = useRollbackAttempt(
+    appName,
+    protectedEnv,
+    ackProtected,
+  )
 
   if (attempts.length === 0) {
     return (
@@ -112,6 +120,7 @@ export function DeployAttemptsList({
         </CardHeader>
         <CardContent>
           <EmptyState
+            compact
             icon={<RocketGlassIcon className="size-6" />}
             title="No deploys yet"
             description="Deploy an existing image tag, or build one from a git source."
@@ -133,11 +142,10 @@ export function DeployAttemptsList({
   }
 
   const latestAttemptId = attempts[0]?.id
-  // The latest attempt is pinned above the filters so it is never hidden by
-  // them; the filtered list below shows the rest.
-  const latestAttempt = attempts[0]
-  const matching = filterDeployAttempts(attempts, filters)
-  const visibleAttempts = matching.filter((a) => a.id !== latestAttemptId)
+  const summary = summarizeDeploys(attempts)
+  const matching = filterDeployAttempts(attempts, filters).filter((a) =>
+    matchesDeployKind(a, kind),
+  )
 
   const toggleSelected = (id: string) => {
     setSelected((prev) => {
@@ -162,13 +170,14 @@ export function DeployAttemptsList({
     return { from: a.id, to: b.id }
   })()
 
-  const rowFor = (a: DeployAttempt, pinned: boolean) => (
+  const rowFor = (a: DeployAttempt) => (
     <DeployAttemptRow
       key={a.id}
       appName={appName}
       visitUrl={visitUrl}
       attempt={a}
-      pinned={pinned}
+      lastGood={summary.lastGood}
+      comparing={selected.length > 0}
       rollbackTarget={rollbackTargets?.find((r) => r.deploy_id === a.id)}
       isLatestAttempt={a.id === latestAttemptId}
       conditions={conditions}
@@ -183,27 +192,6 @@ export function DeployAttemptsList({
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
         <CardTitle>Deploy history</CardTitle>
-        {compareSelectedSearch ? (
-          <Button
-            size="sm"
-            variant="outline"
-            nativeButton={false}
-            render={
-              <Link
-                to="/apps/$name/deploys/compare"
-                params={{ name: appName }}
-                search={compareSelectedSearch}
-              />
-            }
-          >
-            <GitCompareGlassIcon className="size-5" data-icon="inline-start" />
-            Compare selected
-          </Button>
-        ) : selected.length === 1 ? (
-          <p className="text-xs text-muted-foreground">
-            Select one more deploy to compare
-          </p>
-        ) : null}
         {onDeploy ? (
           <Button size="sm" onClick={onDeploy} className="ml-auto">
             <RocketGlassIcon className="size-5" data-icon="inline-start" />
@@ -211,38 +199,34 @@ export function DeployAttemptsList({
           </Button>
         ) : null}
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-3">
+        <DeployHistoryStrip
+          appName={appName}
+          summary={summary}
+          kind={kind}
+          onKind={setKind}
+          filtersOpen={filtersOpen}
+          onToggleFilters={() => setFiltersOpen((v) => !v)}
+          compareSearch={compareSelectedSearch}
+          selectedCount={selected.length}
+          onPreselect={(ids) => setSelected(ids)}
+          onRollbackLastGood={rollback}
+          rollbackBlocked={rollbackBlocked}
+        />
         <DeployBisectPanel
           appName={appName}
           attempts={attempts}
-          renderRelease={(a) => rowFor(a, false)}
+          renderRelease={(a) => rowFor(a)}
         />
         {protectedEnv?.protected ? (
-          <div className="mb-4">
-            <ProtectedEnvironmentNotice
-              id="deploy-attempts-ack-protected"
-              environmentName={protectedEnv.name}
-              acknowledged={ackProtected}
-              onAcknowledgedChange={setAckProtected}
-            />
-          </div>
+          <ProtectedEnvironmentNotice
+            id="deploy-attempts-ack-protected"
+            environmentName={protectedEnv.name}
+            acknowledged={ackProtected}
+            onAcknowledgedChange={setAckProtected}
+          />
         ) : null}
-        {latestAttempt ? (
-          <section aria-label={t('deployHistory.latest')} className="mb-4">
-            <SectionTitle as="h3" className="mb-1.5">
-              {t('deployHistory.latest')}
-            </SectionTitle>
-            <ul className="overflow-hidden rounded-lg border border-border bg-muted/20">
-              {rowFor(latestAttempt, true)}
-            </ul>
-          </section>
-        ) : null}
-        {attempts.length > 1 ? (
-          <SectionTitle as="h3" className="mb-1.5">
-            {t('deployHistory.earlier')}
-          </SectionTitle>
-        ) : null}
-        {attempts.length > 1 ? (
+        {filtersOpen ? (
           <DeployAttemptFilterBar
             attempts={attempts}
             filters={filters}
@@ -259,20 +243,22 @@ export function DeployAttemptsList({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => setFilters(EMPTY_DEPLOY_FILTERS)}
+                onClick={() => {
+                  setFilters(EMPTY_DEPLOY_FILTERS)
+                  setKind('all')
+                }}
               >
                 {t('deployHistory.filters.clear')}
               </Button>
             }
           />
-        ) : null}
-        {visibleAttempts.length > 0 ? (
-          <ul className="-mx-4 -mb-4 divide-y divide-border border-t border-border">
-            {visibleAttempts.map((a) => rowFor(a, false))}
+        ) : (
+          <ul className="-mx-4 -mb-4 border-t border-border">
+            {matching.map((a) => rowFor(a))}
           </ul>
-        ) : null}
+        )}
         {older.cursor ? (
-          <div className="mt-4 flex justify-center">
+          <div className="flex justify-center pt-4">
             <Button
               size="sm"
               variant="outline"

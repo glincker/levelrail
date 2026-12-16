@@ -31,7 +31,23 @@
     "submit": "Conectar",
     "submitting": "Conectando",
     "created": "Bucket conectado",
-    "failed": "No se pudo conectar el bucket"
+    "failed": "No se pudo conectar el bucket",
+    "customize": "Personalizar",
+    "presets": {
+      "label": "Acceso al bucket",
+      "private": {
+        "label": "Privado",
+        "caption": "Enlaces firmados, servido directo"
+      },
+      "public": {
+        "label": "Público",
+        "caption": "Cualquiera con la URL puede leer"
+      },
+      "cdn": {
+        "label": "Tras una CDN",
+        "caption": "Servido por la URL de tu CDN"
+      }
+    }
   },
   "empty": {
     "title": "Aún no hay buckets de recursos",

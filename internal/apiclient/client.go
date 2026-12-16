@@ -300,7 +300,7 @@ func decodeResponse(resp *http.Response, out any) error {
 		if coded.RequestID == "" {
 			coded.RequestID = resp.Header.Get("X-Request-Id")
 		}
-		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues}
+		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags}
 	}
 	if raw, ok := out.(*rawBody); ok {
 		raw.data = data
@@ -2767,6 +2767,9 @@ func (c *Client) ListServiceTemplatesFiltered(ctx context.Context, f TemplateLis
 	if f.NeedsDomain != "" {
 		q.Set("needs_domain", f.NeedsDomain)
 	}
+	if f.Tag != "" {
+		q.Set("tag", f.Tag)
+	}
 	path := "/api/v1/service-templates"
 	if len(q) > 0 {
 		path += "?" + q.Encode()
@@ -4299,6 +4302,45 @@ func (c *Client) CleanupOrphanedVolumes(ctx context.Context, names []string) (Cl
 	return out, err
 }
 
+// ListSystemVolumes calls GET /api/v1/system/volumes: every named volume with owner and mount state.
+func (c *Client) ListSystemVolumes(ctx context.Context) ([]SystemVolumeResource, error) {
+	var out []SystemVolumeResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/system/volumes", nil, &out)
+	return out, err
+}
+
+// GetSystemVolume calls GET /api/v1/system/volumes/{name}.
+func (c *Client) GetSystemVolume(ctx context.Context, name string) (SystemVolumeResource, error) {
+	var out SystemVolumeResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/system/volumes/"+PathEscape(name), nil, &out)
+	return out, err
+}
+
+// DeleteSystemVolume calls DELETE /api/v1/system/volumes/{name}; force sends force=true plus confirm=name.
+func (c *Client) DeleteSystemVolume(ctx context.Context, name string, force bool) error {
+	path := "/api/v1/system/volumes/" + PathEscape(name)
+	if force {
+		path += "?force=true&confirm=" + url.QueryEscape(name)
+	}
+	return c.do(ctx, http.MethodDelete, path, nil, nil)
+}
+
+// StreamDockerEvents calls GET /api/v1/system/docker/events and hands each event to onEvent until ctx ends.
+func (c *Client) StreamDockerEvents(ctx context.Context, node, app string, onEvent func(DockerEventResource) error) error {
+	q := url.Values{}
+	if node != "" {
+		q.Set("node", node)
+	}
+	if app != "" {
+		q.Set("app", app)
+	}
+	path := "/api/v1/system/docker/events"
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	return streamSSE(ctx, c, http.MethodGet, path, nil, onEvent)
+}
+
 // GetUpdates calls GET /api/v1/updates: the running control plane
 // version against GitHub's latest published release.
 func (c *Client) GetUpdates(ctx context.Context) (UpdatesResource, error) {
@@ -4323,9 +4365,16 @@ func (c *Client) GetChangelog(ctx context.Context, limit int) (ChangelogResource
 // RotateMasterKey calls POST /api/v1/system/master-key/rotate: re-wraps
 // every stored DEK from the control plane's currently active master key
 // to newMasterKey, live, in one atomic step.
-func (c *Client) RotateMasterKey(ctx context.Context, newMasterKey string) (RotateMasterKeyResult, error) {
+func (c *Client) RotateMasterKey(ctx context.Context, newMasterKey string, proof *StepUpProof) (RotateMasterKeyResult, error) {
 	var out RotateMasterKeyResult
-	err := c.do(ctx, http.MethodPost, "/api/v1/system/master-key/rotate", RotateMasterKeyRequest{NewMasterKey: newMasterKey}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/master-key/rotate", RotateMasterKeyRequest{NewMasterKey: newMasterKey, StepUp: proof}, &out)
+	return out, err
+}
+
+// RotateMasterKeyDryRun checks readiness for a rotation and changes nothing.
+func (c *Client) RotateMasterKeyDryRun(ctx context.Context, newMasterKey string) (MasterKeyDryRunResult, error) {
+	var out MasterKeyDryRunResult
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/master-key/rotate", RotateMasterKeyRequest{NewMasterKey: newMasterKey, DryRun: true}, &out)
 	return out, err
 }
 
@@ -4510,7 +4559,11 @@ func (c *Client) StreamDeployLog(ctx context.Context, name, deployID string, onE
 // meant to run indefinitely until the caller's own context is canceled
 // (e.g. Ctrl+C).
 func (c *Client) streamLogEvents(ctx context.Context, path string, onEntry func(LogStreamEntry) error) error {
-	return streamSSE(ctx, c, http.MethodGet, path, nil, onEntry)
+	// Builders emit lines with their own newline; callers add one more.
+	return streamSSE(ctx, c, http.MethodGet, path, nil, func(e LogStreamEntry) error {
+		e.Line = strings.TrimRight(e.Line, "\r\n")
+		return onEntry(e)
+	})
 }
 
 // streamSSE decodes each "data: " line as a T and calls onEvent in arrival order.
@@ -5029,6 +5082,39 @@ func (c *Client) GetDeployURLCopies(ctx context.Context) (DeployURLCopiesResourc
 func (c *Client) SetDeployURLCopies(ctx context.Context, mode string) (DeployURLCopiesResource, error) {
 	var out DeployURLCopiesResource
 	err := c.do(ctx, http.MethodPut, "/api/v1/settings/deploy-url-copies", map[string]string{"mode": mode}, &out)
+	return out, err
+}
+
+// ListSSHKeys calls GET /api/v1/settings/ssh-keys.
+func (c *Client) ListSSHKeys(ctx context.Context) ([]AccountSSHKey, error) {
+	var out []AccountSSHKey
+	err := c.do(ctx, http.MethodGet, "/api/v1/settings/ssh-keys", nil, &out)
+	return out, err
+}
+
+// AddSSHKey calls POST /api/v1/settings/ssh-keys.
+func (c *Client) AddSSHKey(ctx context.Context, name, publicKey string) (AccountSSHKey, error) {
+	var out AccountSSHKey
+	err := c.do(ctx, http.MethodPost, "/api/v1/settings/ssh-keys", map[string]string{"name": name, "public_key": publicKey}, &out)
+	return out, err
+}
+
+// DeleteSSHKey calls DELETE /api/v1/settings/ssh-keys/{id}.
+func (c *Client) DeleteSSHKey(ctx context.Context, id string) error {
+	return c.del(ctx, "/api/v1/settings/ssh-keys/"+PathEscape(id))
+}
+
+// GetBrandSettings calls GET /api/v1/settings/brand.
+func (c *Client) GetBrandSettings(ctx context.Context) (BrandSettingsResource, error) {
+	var out BrandSettingsResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/settings/brand", nil, &out)
+	return out, err
+}
+
+// SetBrandSettings calls PUT /api/v1/settings/brand; an empty field clears that edit.
+func (c *Client) SetBrandSettings(ctx context.Context, o BrandOverrides) (BrandSettingsResource, error) {
+	var out BrandSettingsResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/settings/brand", o, &out)
 	return out, err
 }
 
@@ -5683,6 +5769,24 @@ func (c *Client) ExpiringSecrets(ctx context.Context, days int) (ExpiringSecrets
 		path += "?days=" + strconv.Itoa(days)
 	}
 	var out ExpiringSecretsResponse
+	err := c.do(ctx, http.MethodGet, path, nil, &out)
+	return out, err
+}
+
+// GetProxyConfig calls GET /api/v1/network/proxy/config, optionally narrowed to one app or node.
+func (c *Client) GetProxyConfig(ctx context.Context, app, node string) (ProxyConfigResource, error) {
+	q := url.Values{}
+	if app != "" {
+		q.Set("app", app)
+	}
+	if node != "" {
+		q.Set("node", node)
+	}
+	path := "/api/v1/network/proxy/config"
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	var out ProxyConfigResource
 	err := c.do(ctx, http.MethodGet, path, nil, &out)
 	return out, err
 }

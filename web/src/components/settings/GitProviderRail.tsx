@@ -54,7 +54,7 @@ function GitProviderRailBody({
   const providerName = th(`sources.provider.${provider}`)
   const access = t(`gitProviders.rail.access.${provider}`, {
     returnObjects: true,
-  })
+  }) as unknown as string[]
 
   return (
     <PageRail>

@@ -23,7 +23,7 @@ const (
 // HetznerHubService is what the Hetzner hub routes need.
 type HetznerHubService interface {
 	Status(ctx context.Context) (hetznerhub.Status, error)
-	Connect(ctx context.Context, token string) (hetznerhub.Status, error)
+	ConnectWith(ctx context.Context, token string, allowNarrower bool) (hetznerhub.Status, error)
 	Recheck(ctx context.Context) (hetznerhub.Status, error)
 	Disconnect(ctx context.Context) error
 	Inventory(ctx context.Context, kind string) ([]hetznerhub.Item, error)
@@ -37,7 +37,8 @@ type HetznerHubService interface {
 }
 
 type hetznerConnectRequest struct {
-	Token string `json:"token"`
+	Token         string `json:"token"`
+	AllowNarrower bool   `json:"allow_narrower"`
 }
 
 type hetznerInventoryPage struct {
@@ -59,6 +60,10 @@ func (rt *Router) hetznerHubOr501(w http.ResponseWriter) (HetznerHubService, boo
 
 func (rt *Router) hetznerHubError(w http.ResponseWriter, msg string, err error) {
 	switch {
+	case errors.Is(err, hubs.ErrRestoreFailed):
+		rt.internalError(w, msg, err)
+	case errors.Is(err, hubs.ErrTokenNarrower):
+		writeTokenNarrower(w, err)
 	case errors.Is(err, hetznerhub.ErrEmptyToken), errors.Is(err, hetznerhub.ErrMalformedToken), errors.Is(err, hetznerhub.ErrInvalidToken):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, hetznerhub.ErrNotConnected):
@@ -96,7 +101,11 @@ func (rt *Router) handlePutHetznerHub(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	st, err := hub.Connect(r.Context(), req.Token)
+	st, err := hub.ConnectWith(r.Context(), req.Token, req.AllowNarrower)
+	// A rotation that stored the token is audited even when the reply below is an error.
+	if st.Rotated {
+		rt.auditHubRotate(r, "hetzner", req.AllowNarrower, err)
+	}
 	if err != nil {
 		rt.hetznerHubError(w, "api: connect hetzner hub", err)
 		return

@@ -48,6 +48,7 @@ const KIND_KEYS = {
   audit_splunk: 'kinds.audit_splunk',
   audit_syslog: 'kinds.audit_syslog',
   audit_otlp: 'kinds.audit_otlp',
+  traces_otlp: 'kinds.traces_otlp',
   metrics_otlp: 'kinds.metrics_otlp',
   metrics_remote_write: 'kinds.metrics_remote_write',
 } as const satisfies Record<DataExportKind, string>

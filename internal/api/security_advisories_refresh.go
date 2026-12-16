@@ -67,7 +67,7 @@ func (rt *Router) handleAdvisoryRefresh(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusGone, "image "+pinned+" is no longer in its registry")
 		return
 	}
-	if status, msg := rt.enforceImageSignature(r.Context(), pinned); status != 0 {
+	if status, msg := rt.enforceImageSignatureFor(r.Context(), name, pinned); status != 0 {
 		writeError(w, status, msg)
 		return
 	}

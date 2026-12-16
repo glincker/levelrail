@@ -143,7 +143,12 @@ func (c *Controller) reschedule(ctx context.Context, nodeID string, st *store.No
 	if a.Status != store.NodeFailureActionMoving || target == "" {
 		target, err = c.exec.PickTarget(ctx, res, nodeID, true)
 		if err != nil {
-			a.Status, a.Reason = store.NodeFailureActionFailed, "no healthy node can take it: "+err.Error()
+			reason := "no healthy node can take it: " + err.Error()
+			// Retried every tick, so only a changed reason is a new timeline step.
+			if a.Reason != reason {
+				c.exec.Audit(ctx, auditReschedule, fmt.Sprintf("%s %s from %s to - failed: no healthy node can take it", a.Kind, a.Name, nodeID))
+			}
+			a.Status, a.Reason = store.NodeFailureActionFailed, reason
 			return
 		}
 	}

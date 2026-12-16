@@ -194,6 +194,16 @@
     "error": "Não foi possível fazer deploy do app de exemplo: {{message}}",
     "open": "Abrir app de exemplo"
   },
+  "sampleTemplate": {
+    "title": "Implante um app de exemplo",
+    "description": "Inicia um pequeno kit de ferramentas PDF com as configurações padrão. Você pode removê-lo depois.",
+    "cta": "Implantar app de exemplo",
+    "creating": "Implantando...",
+    "open": "Abrir app de exemplo",
+    "pick": "Escolher outro modelo",
+    "error": "Não foi possível implantar o app de exemplo: {{message}}",
+    "started": "O app de exemplo está rodando. Abra-o para ver o endereço."
+  },
   "first": {
     "title": "Faça deploy do seu primeiro app",
     "titleLive": "Seu primeiro app está em execução",
@@ -310,5 +320,31 @@
       "deploying": "Implantando",
       "created": "Criado"
     }
+  },
+  "quickstart": {
+    "title": "Primeiro deploy",
+    "progress": "{{done}} de {{total}}",
+    "dismiss": "Ocultar início rápido",
+    "skip": "Pular",
+    "unskip": "Desfazer",
+    "optional": "Opcional",
+    "skippedCount_one": "{{count}} pulada",
+    "skippedCount_other": "{{count}} puladas",
+    "steps": {
+      "connect_source": "Conectar uma origem",
+      "first_deploy": "Fazer o deploy do primeiro app",
+      "open_app": "Abrir seu app",
+      "connect_hub": "Conectar um hub"
+    },
+    "cta": {
+      "connect_source": "Conectar",
+      "first_deploy": "Fazer deploy",
+      "open_app": "Abrir",
+      "connect_hub": "Conectar"
+    },
+    "showAgain": "Mostrar início rápido novamente",
+    "shownAgain": "O início rápido voltou ao painel.",
+    "showAgainFailed": "Não foi possível restaurar o início rápido.",
+    "showAgainHint": "Traz de volta a lista do primeiro deploy no painel."
   }
 }

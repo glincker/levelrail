@@ -159,6 +159,7 @@ func (rt *Router) beginBuildDeployAttempt(ctx context.Context, req deploy.Reques
 			rt.logger.Error("api: trigger build: finish deploy attempt failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
 			return
 		}
+		rt.attestFinishedAttempt(finishCtx, id)
 		go rt.AfterBuildFinish(req.ServiceName)
 		// A failure that is being retried is not announced; the last attempt's outcome is.
 		retrying := deployErr != nil && rt.scheduleAutoRetry(finishCtx, id, errMsg)

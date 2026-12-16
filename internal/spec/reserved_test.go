@@ -116,7 +116,7 @@ func TestReservedNamesCoverSecretNamespaces(t *testing.T) {
 }
 
 func TestIsReservedName(t *testing.T) {
-	for _, n := range []string{"vault", "email-settings", "mail-system-email", "ai-assistant", "cloudflare-dns", "dns-hetzner", "builtin-registry", "route53-dns", "ai-assistant-provider-x", "heartbeat", "traffic-export", "dns-server", "monitor-web"} {
+	for _, n := range []string{"vault", "email-settings", "mail-system-email", "ai-assistant", "cloudflare-dns", "dns-hetzner", "builtin-registry", "route53-dns", "ai-assistant-provider-x", "heartbeat", "traffic-export", "dns-server", "monitor-web", "aws-hub", "digitalocean-hub"} {
 		if !IsReservedName(n) {
 			t.Errorf("%q should be reserved", n)
 		}

@@ -134,7 +134,7 @@ var signatures = []signature{
 	},
 	{
 		reason:      "build_dependency_failure",
-		patterns:    []string{"npm err!", "eresolve", "could not resolve host", "unable to locate package", "no matching distribution found", "err_pnpm", "process \"/bin/sh"},
+		patterns:    []string{"npm err!", "eresolve", "could not resolve host", "unable to locate package", "no matching distribution found", "err_pnpm", "npm ci", "npm install", "pip install", "pip3 install", "yarn install", "pnpm install", "go mod download", "bundle install", "composer install"},
 		confidence:  ConfidenceMedium,
 		explanation: "The build ran but a dependency installation step inside it failed.",
 		suggestion:  "Check the build log for the failing install command (npm/pip/yarn/etc.) and confirm the dependency and lockfile are correct and reachable from the build environment.",
@@ -204,8 +204,12 @@ func Diagnose(in Input) Result {
 func diagnoseLegacy(in Input) Result {
 	sources := in.textSources()
 
+	_, crashed := crashLine(in.lines())
 	var matched []match
 	for _, sig := range signatures {
+		if crashed && sig.reason == "health_check_timeout" {
+			continue
+		}
 		ts, excerpt, ok := matchPattern(sources, sig.patterns)
 		if !ok {
 			continue

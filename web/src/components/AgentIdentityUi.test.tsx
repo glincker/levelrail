@@ -12,6 +12,7 @@ import { collectAgentNames } from '../lib/agentNames'
 import { buildAuditLogParams, type AuditLogEntry } from '../queries/auditLog'
 import auditLogEn from '../locales/en/auditLog.json'
 import settingsEn from '../locales/en/settings.json'
+import connectSetupEn from '../locales/en/connectSetup.json'
 import type { TokenResource } from '../types/token'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -19,9 +20,15 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['settings', 'auditLog'],
+  ns: ['settings', 'auditLog', 'connectSetup'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn, auditLog: auditLogEn } },
+  resources: {
+    en: {
+      settings: settingsEn,
+      auditLog: auditLogEn,
+      connectSetup: connectSetupEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -178,6 +185,7 @@ describe('CreateTokenDialog agent name', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }))
     await userEvent.type(screen.getByLabelText('Name'), 'agent-tok')
+    await userEvent.click(screen.getByRole('button', { name: 'Advanced' }))
     await userEvent.type(screen.getByLabelText(/Agent name/), 'Claude Code')
     await userEvent.click(
       screen.getAllByRole('button', { name: 'Create token' }).at(-1)!,

@@ -1,4 +1,9 @@
 {
+  "viewSwitch": {
+    "label": "View",
+    "dashboard": "Dashboard",
+    "canvas": "Canvas"
+  },
   "title": "{{name}}: Canvas",
   "description": "Add apps and databases and wire them together. Every change is a draft you review as a plan before anything is saved.",
   "beta": "Beta",
@@ -21,7 +26,9 @@
     "remove": "Remove from draft: {{label}}",
     "review": "Review changes",
     "discard": "Discard draft",
-    "details": "Details"
+    "restored": "Restored your unsaved draft",
+    "details": "Details",
+    "conflict": "This draft changed elsewhere, showing the latest version."
   },
   "appForm": {
     "title": "Add an app",
@@ -49,7 +56,8 @@
     "envVarHint": "Leave blank and the server picks one.",
     "submit": "Add connection",
     "choose": "Choose",
-    "needBoth": "You need at least one app and one database on the canvas to connect them."
+    "needBoth": "You need at least one app and one database on the canvas to connect them.",
+    "exists": "These two are already connected."
   },
   "connections": {
     "title": "Connections",
@@ -72,11 +80,16 @@
     "addApp": "Add app {{name}} ({{image}})",
     "addDatabase": "Add {{engine}} database {{name}}",
     "connect": "Connect {{app}} to {{database}}",
-    "disconnect": "Disconnect {{app}} from {{database}}"
+    "disconnect": "Disconnect {{app}} from {{database}}",
+    "removeApp": "Remove app {{name}}",
+    "removeDatabase": "Remove database {{name}}",
+    "addTemplate": "Add {{name}} from template {{template}}",
+    "addServiceRef": "Wire {{app}} to {{target}}"
   },
   "review": {
     "title": "Review changes",
     "description": "This is what applying would do. Nothing has been changed yet.",
+    "descriptionApplied": "The result of applying this draft.",
     "planning": "Building the plan...",
     "planError": {
       "title": "The plan could not be built",
@@ -92,7 +105,9 @@
       "connectAuto": "Connect {{app}} to {{database}}",
       "disconnect": "Disconnect {{app}} from {{database}} ({{envVar}})",
       "unsupported": "{{app}} reaches {{database}} through its app.yaml, not a connection, so Canvas cannot remove it. Edit app.yaml instead.",
-      "loading": "Looking up current connections..."
+      "loading": "Looking up current connections...",
+      "template": "Install template {{templateId}} as {{name}}",
+      "serviceRef": "Set {{envVar}} on {{app}} to the internal URL of {{target}}"
     },
     "nothing": "Nothing to apply.",
     "apply": "Apply",
@@ -108,6 +123,19 @@
       "applied": "Applied",
       "failed": "Failed: {{error}}",
       "skipped": "Skipped"
+    },
+    "removals": {
+      "title": "Removals",
+      "note": "These are deleted one by one after the other changes, apps before databases. Data volumes are kept, not erased.",
+      "app": "Remove app {{name}}",
+      "database": "Remove database {{name}}",
+      "impact": "Has {{volumes}} volume(s), {{domains}} domain(s)",
+      "type": "Type {{name}} to confirm",
+      "dataKept": "Data is kept: a removed item can be restored from Recently deleted."
+    },
+    "guard": {
+      "title": "Apply stopped",
+      "body": "The plan or removal list changed since you reviewed it: {{items}}. Close this dialog and review again."
     }
   },
   "toast": {
@@ -128,6 +156,38 @@
       "postgres": "Add Postgres database",
       "redis": "Add Redis database",
       "mysql": "Add MySQL database"
-    }
+    },
+    "fromTemplate": "From template"
+  },
+  "removed": {
+    "status": "Removing",
+    "remove": "Remove",
+    "undo": "Undo remove",
+    "removeLabel": "Queue removal of {{name}}",
+    "undoLabel": "Undo removal of {{name}}"
+  },
+  "mobileNote": "Canvas is not available on phones, showing the dashboard.",
+  "focus": {
+    "selected": "Selected {{kind}} {{name}}",
+    "openTab": "Open {{tab}}",
+    "open": "Open"
+  },
+  "pending": {
+    "label": "Pending canvas draft",
+    "open": "Open",
+    "apply": "Apply",
+    "discardTitle": "Discard this draft?",
+    "discardBody": "The pending changes are removed for everyone using your account. Nothing has been applied.",
+    "discardFailed": "Could not discard the draft. Try again."
+  },
+  "templatePicker": {
+    "title": "Add from a template",
+    "description": "Pick a catalog template. It is added to the draft as an app and installs when you apply.",
+    "search": "Search templates",
+    "loadError": "Could not load the template catalog.",
+    "list": "Templates",
+    "empty": "No template matches.",
+    "name": "Name",
+    "submit": "Add to draft"
   }
 }

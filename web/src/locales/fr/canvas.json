@@ -1,4 +1,9 @@
 {
+  "viewSwitch": {
+    "label": "Vue",
+    "dashboard": "Tableau de bord",
+    "canvas": "Canvas"
+  },
   "title": "{{name}} : Canevas",
   "description": "Ajoutez des apps et des bases de données et reliez-les entre elles. Chaque changement est un brouillon que vous examinez sous forme de plan avant que quoi que ce soit ne soit enregistré.",
   "beta": "Bêta",
@@ -22,7 +27,9 @@
     "remove": "Retirer du brouillon : {{label}}",
     "review": "Examiner les changements",
     "discard": "Abandonner le brouillon",
-    "details": "Détails"
+    "restored": "Votre brouillon non enregistré a été restauré",
+    "details": "Détails",
+    "conflict": "Ce brouillon a été modifié ailleurs, la dernière version est affichée."
   },
   "appForm": {
     "title": "Ajouter une app",
@@ -50,7 +57,8 @@
     "envVarHint": "Laissez vide et le serveur en choisira une.",
     "submit": "Ajouter la connexion",
     "choose": "Choisir",
-    "needBoth": "Il faut au moins une app et une base de données sur le canevas pour les relier."
+    "needBoth": "Il faut au moins une app et une base de données sur le canevas pour les relier.",
+    "exists": "Ces deux éléments sont déjà reliés."
   },
   "connections": {
     "title": "Connexions",
@@ -73,11 +81,16 @@
     "addApp": "Ajouter l'app {{name}} ({{image}})",
     "addDatabase": "Ajouter la base de données {{engine}} {{name}}",
     "connect": "Relier {{app}} à {{database}}",
-    "disconnect": "Déconnecter {{app}} de {{database}}"
+    "disconnect": "Déconnecter {{app}} de {{database}}",
+    "removeApp": "Supprimer l'app {{name}}",
+    "removeDatabase": "Supprimer la base de données {{name}}",
+    "addTemplate": "Ajouter {{name}} depuis le modèle {{template}}",
+    "addServiceRef": "Relier {{app}} à {{target}}"
   },
   "review": {
     "title": "Examiner les changements",
     "description": "Voici ce que l'application ferait. Rien n'a encore été modifié.",
+    "descriptionApplied": "Le résultat de l'application de ce brouillon.",
     "planning": "Construction du plan...",
     "planError": {
       "title": "Le plan n'a pas pu être construit",
@@ -93,7 +106,9 @@
       "connectAuto": "Relier {{app}} à {{database}}",
       "disconnect": "Déconnecter {{app}} de {{database}} ({{envVar}})",
       "unsupported": "{{app}} joint {{database}} via son app.yaml, et non via une connexion, le canevas ne peut donc pas la supprimer. Modifiez app.yaml à la place.",
-      "loading": "Recherche des connexions actuelles..."
+      "loading": "Recherche des connexions actuelles...",
+      "template": "Installer le modèle {{templateId}} sous le nom {{name}}",
+      "serviceRef": "Définir {{envVar}} sur {{app}} avec l'URL interne de {{target}}"
     },
     "nothing": "Rien à appliquer.",
     "apply": "Appliquer",
@@ -109,6 +124,19 @@
       "applied": "Appliqué",
       "failed": "Échec : {{error}}",
       "skipped": "Ignoré"
+    },
+    "removals": {
+      "title": "Suppressions",
+      "note": "Elles sont exécutées une par une après les autres changements, les apps avant les bases de données. Les volumes de données sont conservés.",
+      "app": "Supprimer l'app {{name}}",
+      "database": "Supprimer la base de données {{name}}",
+      "impact": "{{volumes}} volume(s), {{domains}} domaine(s)",
+      "type": "Saisissez {{name}} pour confirmer",
+      "dataKept": "Les données sont conservées : un élément supprimé peut être restauré depuis Supprimés récemment."
+    },
+    "guard": {
+      "title": "Application arrêtée",
+      "body": "Le plan ou la liste de suppressions a changé depuis la revue : {{items}}. Fermez cette fenêtre et relancez la revue."
     }
   },
   "toast": {
@@ -129,6 +157,38 @@
       "postgres": "Ajouter une base de données Postgres",
       "redis": "Ajouter une base de données Redis",
       "mysql": "Ajouter une base de données MySQL"
-    }
+    },
+    "fromTemplate": "Depuis un modèle"
+  },
+  "removed": {
+    "status": "Suppression prévue",
+    "remove": "Supprimer",
+    "undo": "Annuler la suppression",
+    "removeLabel": "Mettre en file la suppression de {{name}}",
+    "undoLabel": "Annuler la suppression de {{name}}"
+  },
+  "mobileNote": "Canvas n'est pas disponible sur téléphone, le tableau de bord est affiché.",
+  "focus": {
+    "selected": "{{kind}} {{name}} sélectionné",
+    "openTab": "Ouvrir {{tab}}",
+    "open": "Ouvrir"
+  },
+  "pending": {
+    "label": "Brouillon de canevas en attente",
+    "open": "Ouvrir",
+    "apply": "Appliquer",
+    "discardTitle": "Abandonner ce brouillon ?",
+    "discardBody": "Les modifications en attente sont supprimées. Rien n'a été appliqué.",
+    "discardFailed": "Impossible d'abandonner le brouillon. Réessayez."
+  },
+  "templatePicker": {
+    "title": "Ajouter depuis un modèle",
+    "description": "Choisissez un modèle du catalogue. Il est ajouté au brouillon comme app et s'installe à l'application.",
+    "search": "Rechercher des modèles",
+    "loadError": "Impossible de charger le catalogue de modèles.",
+    "list": "Modèles",
+    "empty": "Aucun modèle ne correspond.",
+    "name": "Nom",
+    "submit": "Ajouter au brouillon"
   }
 }

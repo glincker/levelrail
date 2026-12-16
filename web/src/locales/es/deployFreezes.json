@@ -61,5 +61,19 @@
     "duration": "La duración debe ser de al menos 1 minuto.",
     "environment": "Escribe el nombre del entorno.",
     "apps": "Indica al menos una app."
-  }
+  },
+  "defaultName": "Bloqueo de despliegues",
+  "formLabel": "Bloqueo de despliegues",
+  "window": "Ventana del bloqueo",
+  "presets": {
+    "tomorrow": "Hasta mañana a las 09:00",
+    "weekend": "Este fin de semana (vie 18:00 a lun 09:00)",
+    "next24": "Próximas 24 horas",
+    "custom": "Personalizado"
+  },
+  "presetEnds": "Hasta {{end}}",
+  "presetCustomHint": "Elige tu propio inicio y fin",
+  "resolved": "Bloquea los despliegues desde {{start}} hasta {{end}} ({{zone}}).",
+  "reasonPlaceholder": "Por ejemplo: semana de lanzamiento, los despliegues se reanudan tras el estreno",
+  "advanced": "Más opciones"
 }

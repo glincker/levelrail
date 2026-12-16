@@ -20,6 +20,16 @@ export interface DocPageMeta {
   section?: string
 }
 
+/** The page as the virtual module ships it: headings without ids, as [text, level]. */
+export interface ShippedDocPageMeta extends Omit<DocPageMeta, 'headings'> {
+  headings: readonly (readonly [string, 2 | 3])[]
+}
+
+export interface ShippedDocsManifest {
+  categories: DocCategory[]
+  pages: Record<string, ShippedDocPageMeta>
+}
+
 export interface DocCategory {
   name: string
   /** In README.md's own index order. */

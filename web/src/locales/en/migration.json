@@ -252,7 +252,8 @@
         "docker": "Docker snapshot",
         "compose": "Compose file",
         "dokku": "Dokku env dump",
-        "ssh": "Connect over SSH"
+        "ssh": "Connect over SSH",
+        "dokku-ssh": "Dokku over SSH"
       },
       "fileDescription": {
         "docker": "No API token needed. Paste the output of the command below, run on the old server. It reads container settings and environment variables, and changes nothing there.",
@@ -613,7 +614,10 @@
           "failed": "Failed",
           "skipped": "Use the command"
         }
-      }
+      },
+      "dokkuDescription": "Reads your Dokku apps with read-only dokku commands over SSH: domains, ports, storage, scale and env key names. Nothing changes on the old host.",
+      "dokkuApp": "App name",
+      "dokkuAppPlaceholder": "All apps"
     },
     "exit": {
       "title": "Exit report",
@@ -764,7 +768,8 @@
         "seconds": "seconds of downtime (DNS switch)",
         "data-copy": "downtime while data is copied"
       }
-    }
+    },
+    "uploadInstead": "Upload app.json and Procfile instead"
   },
   "importPlan": {
     "sampleBadge": "Sample plan",
@@ -893,5 +898,23 @@
     "start": "After I approve the plan, stage the apps with: {{apply}}",
     "resume": "A session already exists. Check where it stands first: {{receipt}}",
     "text": "Help me migrate apps to this server.\nSource type: {{type}}\n\nStart with this read-only command:\n{{command}}\n\n{{next}}\nVerify staged apps with: {{verify}}\nUndo with: {{rollback}}\n\nRules:\n- Never ask me to paste a token, password or private key into this chat. I set the source token myself in {{tokenEnv}} in my own shell.\n- Ask me before every apply, before every data, volume or image copy, and before any cutover or DNS change.\n- Show me the plan and its warnings first, and stop if anything is unclear."
+  },
+  "herokuUpload": {
+    "title": "Heroku from app.json and Procfile",
+    "intro": "No token needed. Upload the two files from your repo, review the dry run, then apply. Env values are not read.",
+    "files": "Choose Procfile and app.json",
+    "stack": "Stack name",
+    "imageRepo": "Image repository",
+    "failed": "Could not translate the files",
+    "findings": "Findings",
+    "services": "Services found: {{list}}",
+    "dryRun": "Dry run",
+    "applied": "Applied",
+    "appliedCounts": "{{applied}} applied, {{failed}} failed.",
+    "reading": "Reading",
+    "preview": "Preview plan",
+    "applying": "Applying",
+    "apply": "Apply",
+    "useToken": "Use an API token instead"
   }
 }

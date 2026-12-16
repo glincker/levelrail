@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/catalog"
@@ -73,7 +74,7 @@ func (rt *Router) installServiceTemplate(w http.ResponseWriter, r *http.Request)
 // installTemplate is the one install path for built-in and source templates, so
 // the compose guard, platform preflight and capability grants cannot differ.
 func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl catalog.Template) {
-	noManifest := "this template has no install manifest, so it cannot be configured at install time; use 'templates deploy " + tpl.ID + "' (POST /api/v1/service-templates/" + tpl.ID + "/deploy) instead"
+	noManifest := "template " + strconv.Quote(tpl.ID) + " has no install manifest (it declares no env, domain or database settings), so it cannot be configured at install time; use 'templates deploy " + tpl.ID + "' (POST /api/v1/service-templates/" + tpl.ID + "/deploy) instead"
 	binding, bound := catalog.DatabaseBindingFor(tpl.ID)
 	if tpl.Manifest == nil && !bound {
 		writeError(w, http.StatusConflict, noManifest)

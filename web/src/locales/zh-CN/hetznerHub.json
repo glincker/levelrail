@@ -1,0 +1,134 @@
+{
+  "title": "Hetzner",
+  "description": "连接 Hetzner Cloud 项目，查看服务器、防火墙、卷和 IP，并在先看到计划后再更改。",
+  "rootOnly": "只有所有者可以使用此中心。",
+  "unavailableTitle": "此服务器未配置 Hetzner",
+  "unavailableBody": "此处未配置 Hetzner 中心，没有可连接的内容。",
+  "error": "无法加载 Hetzner",
+  "checked": "{{when}}检查",
+  "recheck": "重新检查",
+  "rechecking": "检查中",
+  "limited": "此令牌无法读取：{{kinds}}。",
+  "kinds": "资源类型",
+  "status": {
+    "active": "有效",
+    "limited": "受限",
+    "invalid": "无效",
+    "notConnected": "未连接"
+  },
+  "disconnect": {
+    "action": "断开连接",
+    "title": "断开 Hetzner",
+    "body": "将删除已保存的令牌。你在 Hetzner 上的服务器和防火墙不受影响。",
+    "confirm": "断开连接"
+  },
+  "connect": {
+    "tokenLabel": "API 令牌",
+    "tokenPlaceholder": "粘贴项目 API 令牌",
+    "submit": "连接",
+    "connecting": "连接中",
+    "scopeHint": "浏览只需 {{scope}} 权限。更改需要读写权限。",
+    "createToken": "创建令牌",
+    "narrowerConfirm": "仍然替换"
+  },
+  "kind": {
+    "servers": "服务器",
+    "firewalls": "防火墙",
+    "volumes": "卷",
+    "floating_ips": "浮动 IP",
+    "primary_ips": "主 IP"
+  },
+  "col": {
+    "name": "名称",
+    "status": "状态",
+    "location": "位置",
+    "details": "详情",
+    "labels": "标签",
+    "created": "创建"
+  },
+  "attr": {
+    "server_type": "类型",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "image": "镜像",
+    "private_ip": "私有 IP",
+    "volumes": "卷",
+    "firewalls": "防火墙",
+    "rules_in": "入站规则",
+    "rules_out": "出站规则",
+    "applied_to": "应用于",
+    "size_gb": "大小 (GB)",
+    "server_id": "服务器",
+    "ip": "IP",
+    "type": "类型",
+    "assignee_type": "分配给"
+  },
+  "inventory": {
+    "empty": "这里还没有内容。",
+    "error": "无法加载此列表"
+  },
+  "server": {
+    "description": "每次更改都会先显示计划。在你应用之前不会发生任何事。",
+    "actions": "服务器操作"
+  },
+  "verb": {
+    "poweron": "开机",
+    "reboot": "重启",
+    "shutdown": "关机",
+    "delete": "删除"
+  },
+  "expect": {
+    "poweron": "运行中",
+    "reboot": "重启中",
+    "shutdown": "已关闭"
+  },
+  "labels": {
+    "title": "标签（每行一个 key=value）",
+    "placeholder": "env=prod",
+    "invalid": "每一行都需要等号前的键。",
+    "preview": "预览标签",
+    "apply": "应用标签"
+  },
+  "plan": {
+    "title": "计划",
+    "checking": "正在向 Hetzner 检查此更改",
+    "critical": "关键",
+    "stepUp": "此更改在执行前需要重新确认。",
+    "stepUpReason": "此更改需要重新确认：{{reason}}。",
+    "typeName": "输入 {{name}} 以确认",
+    "cancel": "取消",
+    "applying": "应用中",
+    "done": "完成",
+    "started": "已开始。Hetzner 的进度显示在下方。",
+    "saved": "已保存。",
+    "action": "操作",
+    "server": "服务器",
+    "deleted": "已删除",
+    "gone": "不存在",
+    "removed": "已移除",
+    "added": "已添加",
+    "noChange": "不会有任何变化。",
+    "rulesDiff": "规则更改"
+  },
+  "progress": {
+    "label": "操作进度",
+    "running": "进行中",
+    "success": "完成",
+    "error": "失败"
+  },
+  "firewall": {
+    "description": "移除规则即可预览更改。应用前会先显示计划。",
+    "empty": "此防火墙没有规则。",
+    "rules": "防火墙规则",
+    "remove": "移除",
+    "keep": "保留",
+    "pending": "待移除的规则：{{count}}",
+    "preview": "预览更改",
+    "apply": "应用规则"
+  },
+  "rules": {
+    "in": "入站",
+    "out": "出站",
+    "anyone": "任何人"
+  }
+}

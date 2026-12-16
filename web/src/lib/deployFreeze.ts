@@ -33,6 +33,34 @@ export function fromLocalInput(v: string): string {
   return Number.isNaN(d.getTime()) ? '' : d.toISOString()
 }
 
+export type FreezePreset = 'tomorrow' | 'weekend' | 'next24' | 'custom'
+
+// Local-time windows; the weekend one starts now when Friday 18:00 has passed.
+export function presetWindow(
+  preset: Exclude<FreezePreset, 'custom'>,
+  now: Date,
+): { start: Date; end: Date } {
+  const start = new Date(now)
+  start.setSeconds(0, 0)
+  if (preset === 'next24') {
+    return { start, end: new Date(start.getTime() + 24 * 3600 * 1000) }
+  }
+  if (preset === 'tomorrow') {
+    const end = new Date(start)
+    end.setDate(end.getDate() + 1)
+    end.setHours(9, 0, 0, 0)
+    return { start, end }
+  }
+  const end = new Date(start)
+  end.setDate(end.getDate() + ((1 - end.getDay() + 7) % 7))
+  end.setHours(9, 0, 0, 0)
+  if (end <= start) end.setDate(end.getDate() + 7)
+  const friday = new Date(end)
+  friday.setDate(friday.getDate() - 3)
+  friday.setHours(18, 0, 0, 0)
+  return { start: friday > start ? friday : start, end }
+}
+
 export function parseApps(raw: string): string[] {
   return raw
     .split(/[\s,]+/)

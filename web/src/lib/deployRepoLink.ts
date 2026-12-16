@@ -2,7 +2,12 @@
  * Parsing and building for git "Deploy to Levelrail" links: /deploy?repo=...
  * Mirrors internal/deploylink; both run internal/deploylink/testdata/cases.json.
  */
-import { isValidAppName, isValidPort } from './deployLink'
+import {
+  DEPLOY_BUTTON_BADGE,
+  isValidAppName,
+  isValidPort,
+  parseEnvNames,
+} from './deployLink'
 
 const MAX_REPO_LEN = 2048
 const MAX_BRANCH_LEN = 200
@@ -22,6 +27,7 @@ export const DEPLOY_REPO_PARAMS = [
   'name',
   'template',
   'port',
+  'env',
 ] as const
 
 function validRepoPath(p: string): boolean {
@@ -87,6 +93,8 @@ export interface RepoLinkPrefill {
   name?: string
   template?: string
   port?: number
+  /** Env var names to ask for, never values. */
+  env: string[]
   /** Param names that were present but rejected, for the warning banner. */
   ignored: string[]
 }
@@ -100,7 +108,7 @@ export function parseRepoLink(
   search: Record<string, string>,
   knownTemplates?: ReadonlySet<string>,
 ): RepoLinkPrefill {
-  const out: RepoLinkPrefill = { hasParams: false, ignored: [] }
+  const out: RepoLinkPrefill = { hasParams: false, env: [], ignored: [] }
   const reject = (p: string) => out.ignored.push(p)
   const get = (k: string) => {
     const v = search[k]?.trim()
@@ -140,6 +148,12 @@ export function parseRepoLink(
     if (isValidPort(port)) out.port = Number(port)
     else reject('port')
   }
+  const env = get('env')
+  if (env !== undefined) {
+    const parsed = parseEnvNames(env)
+    out.env = parsed.keys
+    if (parsed.bad) reject('env')
+  }
 
   const known = new Set<string>(DEPLOY_REPO_PARAMS)
   for (const k of Object.keys(search)
@@ -157,6 +171,8 @@ export interface RepoLinkInput {
   name?: string
   template?: string
   port?: string
+  /** Comma separated env var names. */
+  env?: string
 }
 
 export interface RepoLinkResult {
@@ -185,10 +201,17 @@ export function buildRepoLinkUrl(
     if (ok(v)) q.set(key, v)
     else invalid.push(key)
   }
-  field('repo', isValidRepoUrl, true)
+  field('repo', isValidRepoUrl, (input.template ?? '').trim() === '')
+  field('template', isValidTemplateId)
   field('branch', isValidBranch)
   field('name', isValidAppName)
   field('port', isValidPort)
+  const envRaw = (input.env ?? '').replace(/\n/g, ',')
+  if (envRaw.trim() !== '') {
+    const parsed = parseEnvNames(envRaw)
+    if (parsed.bad) invalid.push('env')
+    else q.set('env', parsed.keys.join(','))
+  }
   if (invalid.length > 0) return { url: null, invalid }
   return {
     url: `${origin.replace(/\/+$/, '')}/deploy?${q.toString()}`,
@@ -196,9 +219,8 @@ export function buildRepoLinkUrl(
   }
 }
 
-/** Static badge in the public repository, served from its default branch. */
-export const DEPLOY_BADGE_URL =
-  'https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/deploy-to-levelrail.svg'
+/** The one hosted badge, shared with the image links. */
+export const DEPLOY_BADGE_URL = DEPLOY_BUTTON_BADGE
 
 export function repoLinkMarkdown(alt: string, link: string): string {
   return `[![${alt}](${DEPLOY_BADGE_URL})](${link})`

@@ -102,6 +102,7 @@ function DeployLinkPage() {
             },
             name: prefill.name,
             port: prefill.port,
+            env: prefill.env,
           }}
         />
       ) : null}

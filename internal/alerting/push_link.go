@@ -133,6 +133,9 @@ func deployPushBody(ev DeployOutcome) string {
 	body := "Open to see the deploy."
 	if !ev.Succeeded {
 		body = "Open to see why it failed."
+		if ev.AISummary != "" {
+			body = ev.AISummary
+		}
 	}
 	// A value with spaces is a free text message, not an image reference.
 	if ev.Image != "" && !strings.ContainsFunc(ev.Image, unicode.IsSpace) {

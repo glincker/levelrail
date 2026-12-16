@@ -15,7 +15,7 @@ Canvas is off by default. Turn it on in Settings, Beta features (the `canvas` sw
 
 ## Open it
 
-With the beta on, a project's page shows a **Canvas** button next to **Topology**. It opens `/projects/<id>/canvas`. With the beta off the button is not drawn, the route redirects to Beta features, and no extra data is requested on any other page.
+With the beta on, a project's page shows a **Canvas** button next to **Topology**. It opens `/projects/<id>/canvas`, which now shows the project page in its canvas view. See [Canvas and dashboard views](/canvas-and-dashboard-views) for the switch. With the beta off the button is not drawn, the route redirects to Beta features, and no extra data is requested on any other page.
 
 ## What you can do
 

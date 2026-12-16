@@ -3,6 +3,7 @@ package apiclient
 import (
 	"context"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -72,5 +73,33 @@ func (c *Client) ResolveNodeFailure(ctx context.Context, id, kind, name, action,
 	var out NodeFailureStatus
 	body := map[string]any{"kind": kind, "name": name, "action": action, "target_node_id": target}
 	err := c.do(ctx, http.MethodPost, nodePath(id)+"/failure/resolve", body, &out)
+	return out, err
+}
+
+// NodeFailureEvent is one step of a node failure, newest first in the timeline.
+type NodeFailureEvent struct {
+	At     string `json:"at"`
+	Phase  string `json:"phase,omitempty"`
+	Action string `json:"action,omitempty"`
+	Kind   string `json:"kind,omitempty"`
+	Name   string `json:"name,omitempty"`
+	Target string `json:"target,omitempty"`
+	Reason string `json:"reason,omitempty"`
+}
+
+// NodeFailureTimeline is the response of GET /api/v1/nodes/{id}/failure/timeline.
+type NodeFailureTimeline struct {
+	NodeID string             `json:"node_id"`
+	Events []NodeFailureEvent `json:"events"`
+}
+
+// GetNodeFailureTimeline calls GET /api/v1/nodes/{id}/failure/timeline; limit 0 uses the server default.
+func (c *Client) GetNodeFailureTimeline(ctx context.Context, id string, limit int) (NodeFailureTimeline, error) {
+	var out NodeFailureTimeline
+	path := nodePath(id) + "/failure/timeline"
+	if limit > 0 {
+		path += "?limit=" + strconv.Itoa(limit)
+	}
+	err := c.do(ctx, http.MethodGet, path, nil, &out)
 	return out, err
 }

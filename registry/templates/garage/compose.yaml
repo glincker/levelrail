@@ -1,0 +1,38 @@
+services:
+    garage:
+        image: dxflrs/garage:v2.6.0
+        command: ["/garage", "server", "--single-node"]
+        ports: ["3900", "3903"]
+        environment:
+            GARAGE_RPC_SECRET: ${SERVICE_HEX_64_GARAGE_RPC_SECRET}
+            GARAGE_ADMIN_TOKEN: ${SERVICE_PASSWORD_40_GARAGE_ADMIN_TOKEN}
+        volumes:
+            - garage_data:/var/lib/garage
+        healthcheck:
+            test: ["CMD", "/garage", "status"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 20s
+        configs:
+            - source: lr_file_garage_config
+              target: /etc/garage.toml
+              mode: "0444"
+configs:
+    lr_file_garage_config:
+        content: |
+            metadata_dir = "/var/lib/garage/meta"
+            data_dir = "/var/lib/garage/data"
+            db_engine = "sqlite"
+            replication_factor = 1
+            rpc_bind_addr = "[::]:3901"
+            rpc_public_addr = "127.0.0.1:3901"
+            rpc_secret = "${SERVICE_HEX_64_GARAGE_RPC_SECRET}"
+
+            [s3_api]
+            s3_region = "garage"
+            api_bind_addr = "[::]:3900"
+
+            [admin]
+            api_bind_addr = "[::]:3903"
+            admin_token = "${SERVICE_PASSWORD_40_GARAGE_ADMIN_TOKEN}"

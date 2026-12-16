@@ -611,3 +611,50 @@ func TestLivenessTracker(t *testing.T) {
 		}
 	})
 }
+
+func TestController_Liveness_FlappingProbeReachesQuarantine(t *testing.T) {
+	backend := newLivenessBackend(t)
+	backend.setStatus(http.StatusServiceUnavailable)
+	rt := newFakeRuntime(backend.port(t))
+	desired := livenessService(1, 500*time.Millisecond)
+	target := ContainerName("web", desired.Image, "")
+	rt.seed(target, true)
+	backoff := NewRestartBackoff(time.Millisecond, time.Millisecond, time.Hour)
+	backoff.SetBreaker(3, 0)
+	c := New("web", &fakeStore{svc: desired}, rt, WithRestartBackoff(backoff))
+
+	for i := 0; i < 12; i++ {
+		_, _ = c.Reconcile(context.Background())
+		settle()
+	}
+	if held, restarts := backoff.Quarantined(target); !held || restarts != 3 {
+		t.Fatalf("Quarantined() = %v, %d, want held after 3 liveness restarts", held, restarts)
+	}
+	stops := rt.stopCalls
+	for i := 0; i < 4; i++ {
+		_, _ = c.Reconcile(context.Background())
+		settle()
+	}
+	if rt.stopCalls != stops {
+		t.Errorf("stopCalls grew from %d to %d, want a held container left alone", stops, rt.stopCalls)
+	}
+}
+
+func TestController_HealthDefaults_ApplyWhenProbeSetsNone(t *testing.T) {
+	backend := newLivenessBackend(t)
+	backend.setStatus(http.StatusServiceUnavailable)
+	rt := newFakeRuntime(backend.port(t))
+	desired := livenessService(0, 500*time.Millisecond)
+	target := ContainerName("web", desired.Image, "")
+	rt.seed(target, true)
+	live := HealthDefaults{LivenessFailures: 1}
+	c := New("web", &fakeStore{svc: desired}, rt, WithHealthDefaults(func() HealthDefaults { return live }))
+
+	_, _ = c.Reconcile(context.Background())
+	settle()
+	_, _ = c.Reconcile(context.Background())
+	// The seeded container is already steady, so both passes probe and restart.
+	if rt.stopCalls != 2 {
+		t.Fatalf("stopCalls = %d, want 2: the runtime default of 1 failure applies live", rt.stopCalls)
+	}
+}

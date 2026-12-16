@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import {
   BellRingGlassIcon,
   CircleCheckGlassIcon,
@@ -16,16 +16,16 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Field, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
-import { cn } from '@/lib/utils'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
+import { PresetCards, type PresetCard } from './schedule/PresetCards'
+import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { BrandTile } from './BrandLogoBadge'
 import { BrowserPushField } from './BrowserPushField'
 import { DescriptorFields } from './DescriptorFields'
@@ -37,6 +37,7 @@ import {
   CHANNEL_KIND_BRAND_ICON,
   CHANNEL_KIND_LABEL,
 } from './notificationChannelKind'
+import type { NotificationChannelKind } from '../types/notificationChannel'
 import {
   useCreateNotificationChannel,
   useTestNotificationChannel,
@@ -51,18 +52,56 @@ import {
   type CreateChannelForm,
 } from '../lib/notificationChannelForm'
 
+// The simplest kind (any URL) leads, then the common chat and paging targets.
+const DEFAULT_KIND: NotificationChannelKind = 'generic'
+const PRIMARY_KINDS: NotificationChannelKind[] = [
+  'generic',
+  'email',
+  'slack',
+  'discord',
+  'telegram',
+  'ntfy',
+  'pagerduty',
+]
+const MORE_KINDS = NOTIFICATION_CHANNEL_KIND_ORDER.filter(
+  (k) => !PRIMARY_KINDS.includes(k),
+)
+const DIALOG_DEFAULTS: CreateChannelForm = {
+  ...CHANNEL_DEFAULT_VALUES,
+  kind: DEFAULT_KIND,
+  name: CHANNEL_KIND_LABEL[DEFAULT_KIND],
+}
+
+function ChannelKindIcon({ kind }: { kind: NotificationChannelKind }) {
+  const brandIcon = CHANNEL_KIND_BRAND_ICON[kind]
+  if (brandIcon) {
+    return (
+      <BrandTile name={brandIcon} label={CHANNEL_KIND_LABEL[kind]} size="xs" />
+    )
+  }
+  if (kind === 'email')
+    return <MailGlassIcon className="size-5" aria-hidden="true" />
+  if (kind === 'pushover')
+    return <BellRingGlassIcon className="size-5" aria-hidden="true" />
+  if (kind === 'webpush')
+    return <SmartphoneGlassIcon className="size-5" aria-hidden="true" />
+  return <WebhookGlassIcon className="size-5" aria-hidden="true" />
+}
+
 // The global "connect once" flow: picker with real brand marks, inline
 // setup guidance, and a "Send test message" action before save.
 export function CreateNotificationChannelDialog() {
   const [open, setOpen] = useState(false)
   const [verified, setVerified] = useState(false)
   const [webpushReady, setWebpushReady] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const tx = useUntypedNamespaceT('connectSetup')
   const createChannel = useCreateNotificationChannel()
   const testChannel = useTestNotificationChannel()
-  const { control, handleSubmit, formState, reset, watch, setValue } =
+  const { handleSubmit, formState, reset, watch, setValue, getValues } =
     useForm<CreateChannelForm>({
       resolver: zodResolver(createChannelSchema),
-      defaultValues: CHANNEL_DEFAULT_VALUES,
+      defaultValues: DIALOG_DEFAULTS,
     })
   const kind = watch('kind')
   const { data: descriptorSet } = useQuery({
@@ -102,13 +141,33 @@ export function CreateNotificationChannelDialog() {
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
-      reset(CHANNEL_DEFAULT_VALUES)
+      reset(DIALOG_DEFAULTS)
+      setMoreOpen(false)
       setVerified(false)
       setWebpushReady(false)
       createChannel.reset()
       testChannel.reset()
     }
   }
+
+  function handleKindChange(next: NotificationChannelKind) {
+    const prev = getValues('kind')
+    const currentName = getValues('name')
+    setValue('kind', next, { shouldValidate: formState.isSubmitted })
+    // Only replace the suggested name while the operator has not typed their own.
+    if (currentName === '' || currentName === CHANNEL_KIND_LABEL[prev]) {
+      setValue('name', CHANNEL_KIND_LABEL[next])
+    }
+    setVerified(false)
+  }
+
+  const kindCards = (ids: readonly NotificationChannelKind[]): PresetCard[] =>
+    ids.map((id) => ({
+      id,
+      label: CHANNEL_KIND_LABEL[id],
+      caption: tx(`channels.caption.${id}`, { defaultValue: '' }),
+      icon: <ChannelKindIcon kind={id} />,
+    }))
 
   function handleTest() {
     setVerified(false)
@@ -167,138 +226,109 @@ export function CreateNotificationChannelDialog() {
           onSubmit={(e) => {
             void onSubmit(e)
           }}
-          className="space-y-4"
         >
-          {descriptors.length === 0 ? (
-            <Alert variant="destructive">
-              <AlertDescription>
-                The form fields could not be loaded. Reload the page and try
-                again.
-              </AlertDescription>
-            </Alert>
-          ) : (
-            <DescriptorFields
-              fields={descriptors}
-              values={descriptorValues}
-              idPrefix="channel"
-              errors={descriptorErrors}
-              onChange={(key, value) => {
-                setValue(snakeToCamel(key) as keyof CreateChannelForm, value, {
-                  shouldValidate: formState.isSubmitted,
-                })
-                setVerified(false)
-              }}
-              renderField={(f) =>
-                f.id === 'kind' ? (
-                  <Field key={f.id}>
-                    <FieldLabel>Channel type</FieldLabel>
-                    <Controller
-                      control={control}
-                      name="kind"
-                      render={({ field }) => (
-                        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                          {NOTIFICATION_CHANNEL_KIND_ORDER.map((option) => {
-                            const brandIcon = CHANNEL_KIND_BRAND_ICON[option]
-                            const selected = field.value === option
-                            return (
-                              <button
-                                key={option}
-                                type="button"
-                                aria-pressed={selected}
-                                onClick={() => {
-                                  field.onChange(option)
-                                  setVerified(false)
-                                }}
-                                className={cn(
-                                  'flex flex-col items-center gap-1.5 rounded-lg border p-2.5 text-xs font-medium transition-colors',
-                                  selected
-                                    ? 'border-primary bg-primary/5 text-foreground'
-                                    : 'border-border text-muted-foreground hover:bg-muted',
-                                )}
-                              >
-                                {brandIcon ? (
-                                  <BrandTile
-                                    name={brandIcon}
-                                    label={CHANNEL_KIND_LABEL[option]}
-                                    size="sm"
-                                  />
-                                ) : option === 'email' ? (
-                                  <MailGlassIcon
-                                    className="size-6"
-                                    aria-hidden="true"
-                                  />
-                                ) : option === 'pushover' ? (
-                                  <BellRingGlassIcon
-                                    className="size-6"
-                                    aria-hidden="true"
-                                  />
-                                ) : option === 'webpush' ? (
-                                  <SmartphoneGlassIcon
-                                    className="size-6"
-                                    aria-hidden="true"
-                                  />
-                                ) : (
-                                  <WebhookGlassIcon
-                                    className="size-6"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <span className="truncate">
-                                  {CHANNEL_KIND_LABEL[option]}
-                                </span>
-                              </button>
-                            )
-                          })}
-                        </div>
-                      )}
+          <RecommendFirstShell
+            bare
+            label={tx('channels.label')}
+            advancedOpen={moreOpen}
+            onAdvancedChange={setMoreOpen}
+            advancedLabel={tx('channels.more')}
+            onSubmit={() => undefined}
+            recommended={
+              <>
+                {descriptors.length === 0 ? (
+                  <Alert variant="destructive">
+                    <AlertDescription>
+                      The form fields could not be loaded. Reload the page and
+                      try again.
+                    </AlertDescription>
+                  </Alert>
+                ) : (
+                  <DescriptorFields
+                    fields={descriptors}
+                    values={descriptorValues}
+                    idPrefix="channel"
+                    errors={descriptorErrors}
+                    onChange={(key, value) => {
+                      setValue(
+                        snakeToCamel(key) as keyof CreateChannelForm,
+                        value,
+                        { shouldValidate: formState.isSubmitted },
+                      )
+                      setVerified(false)
+                    }}
+                    renderField={(f) =>
+                      f.id === 'kind' ? (
+                        <PresetCards
+                          key={f.id}
+                          ariaLabel={tx('channels.label')}
+                          className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
+                          value={kind}
+                          onChange={(id) => {
+                            handleKindChange(id as NotificationChannelKind)
+                          }}
+                          cards={kindCards(PRIMARY_KINDS)}
+                        />
+                      ) : undefined
+                    }
+                  />
+                )}
+                {kind === 'webpush' ? (
+                  <BrowserPushField onReadyChange={setWebpushReady} />
+                ) : null}
+                {createChannel.isError ? (
+                  <Alert variant="destructive">
+                    <TriangleAlertGlassIcon
+                      className="text-tone-warning"
+                      size="1.7em"
                     />
-                  </Field>
-                ) : undefined
-              }
-            />
-          )}
-          {kind === 'webpush' ? (
-            <BrowserPushField onReadyChange={setWebpushReady} />
-          ) : null}
-
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={testChannel.isPending || !hasDestination}
-              onClick={handleTest}
-            >
-              <SendGlassIcon className="size-5" aria-hidden="true" />
-              {testChannel.isPending ? 'Sending...' : 'Send test message'}
-            </Button>
-            {verified ? (
-              <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                <CircleCheckGlassIcon
-                  className="size-5 text-tone-success"
-                  aria-hidden="true"
-                />
-                Test sent
-              </span>
-            ) : null}
-          </div>
-
-          {createChannel.isError ? (
-            <Alert variant="destructive">
-              <TriangleAlertGlassIcon
-                className="text-tone-warning"
-                size="1.7em"
+                    <AlertDescription>
+                      {createChannel.error.message}
+                    </AlertDescription>
+                  </Alert>
+                ) : null}
+              </>
+            }
+            advanced={
+              <PresetCards
+                ariaLabel={tx('channels.more')}
+                className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
+                value={kind}
+                onChange={(id) => {
+                  handleKindChange(id as NotificationChannelKind)
+                }}
+                cards={kindCards(MORE_KINDS)}
               />
-              <AlertDescription>{createChannel.error.message}</AlertDescription>
-            </Alert>
-          ) : null}
-
-          <DialogFooter>
-            <Button type="submit" disabled={createChannel.isPending}>
-              <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
-              {createChannel.isPending ? 'Connecting...' : 'Connect channel'}
-            </Button>
-          </DialogFooter>
+            }
+            footer={
+              <>
+                <Button type="submit" disabled={createChannel.isPending}>
+                  <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
+                  {createChannel.isPending
+                    ? 'Connecting...'
+                    : 'Connect channel'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={testChannel.isPending || !hasDestination}
+                  onClick={handleTest}
+                >
+                  <SendGlassIcon className="size-5" aria-hidden="true" />
+                  {testChannel.isPending ? 'Sending...' : 'Send test message'}
+                </Button>
+                {verified ? (
+                  <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    <CircleCheckGlassIcon
+                      className="size-5 text-tone-success"
+                      aria-hidden="true"
+                    />
+                    Test sent
+                  </span>
+                ) : null}
+              </>
+            }
+          />
         </form>
       </DialogContent>
     </Dialog>

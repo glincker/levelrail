@@ -26,6 +26,9 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - web-server
+        - reverse-proxy
     first_run:
         - Open the address to see the welcome page, then replace the files in /usr/share/nginx/html with your site.
     compose_file: compose.yaml

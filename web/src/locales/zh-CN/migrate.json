@@ -342,6 +342,7 @@
       "docker": "Docker 快照",
       "ssh": "通过 SSH 连接服务器",
       "databases": "仅数据库"
-    }
+    },
+    "docs": "阅读 {{name}} 指南"
   }
 }

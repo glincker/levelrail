@@ -58,7 +58,7 @@ export function ServiceActions({
 
   return (
     <div className="relative z-10 flex flex-col gap-1">
-      <div className="flex items-center gap-1" title={readOnlyTitle}>
+      <div className="flex flex-wrap items-center gap-1" title={readOnlyTitle}>
         <Button
           type="button"
           variant="outline"

@@ -3,12 +3,16 @@
     "title": "Hubs",
     "description": "Connectez un fournisseur une fois et gérez son DNS, ses tunnels, son stockage et plus depuis un seul endroit.",
     "listLabel": "Hubs disponibles",
+    "inventoryLink": "Inventaire de tous les hubs",
     "connected": "Connecté",
     "notConnected": "Non connecté",
     "comingSoon": "Bientôt disponible",
     "error": "Statut indisponible",
     "summary": {
-      "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificats et Access."
+      "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificats et Access.",
+      "aws": "Instances EC2, groupes de sécurité, VPC et zones Route 53, en lecture seule.",
+      "hetzner": "Serveurs cloud, pare-feu, volumes et IP, avec des actions d’alimentation planifiées.",
+      "digitalocean": "Droplets, domaines et enregistrements DNS, volumes, pare-feu, répartiteurs de charge et Kubernetes, avec des changements planifiés."
     },
     "degraded": "Dégradé",
     "connect": "Connecter",
@@ -19,8 +23,74 @@
       "dnsRecords": "Enregistrements DNS : {{count}}",
       "tunnels": "Tunnels : {{count}}",
       "tunnelsHealthy": "Tunnels : {{healthy}} sur {{count}} sains",
+      "instances": "Instances : {{count}}",
+      "securityGroups": "Groupes de sécurité : {{count}}",
+      "vpcs": "VPC : {{count}}",
+      "hostedZones": "Zones hébergées : {{count}}",
       "drift": "Dérives ouvertes : {{count}}"
     },
     "loadError": "Impossible de charger le statut des hubs. Seule la liste est affichée."
+  },
+  "shell": {
+    "nav": {
+      "sandboxes": "Sandboxes",
+      "hubs-aws": "AWS",
+      "hubs-inventory": "Inventaire"
+    }
+  },
+  "deployHistory": {
+    "rollBack": "Revenir",
+    "selectToCompare": "Sélectionner pour comparer",
+    "compareWith": "Comparer {{title}} à la version en ligne",
+    "compareWithCurrent": "Comparer à l’actuelle",
+    "expand": "Afficher les détails de {{title}}",
+    "collapse": "Masquer les détails de {{title}}",
+    "rollbackLastGood": "Revenir à la dernière bonne ({{target}})",
+    "failureTabs": "Détails de l’échec",
+    "noFix": "Aucune correction n’a été enregistrée pour cet échec.",
+    "recommend": {
+      "recommended": "Recommandé :",
+      "reason": {
+        "rollback": "La version a planté ou échoué au health check, et une dernière bonne version existe.",
+        "buildLog": "Le build a échoué, son journal en donne la raison.",
+        "retry": "Cela ressemble à une erreur temporaire du registre ou du réseau.",
+        "logs": "Aucune correction précise ne correspond, commencez par les journaux."
+      }
+    },
+    "tabs": {
+      "fix": "Correction",
+      "excerpt": "Extrait",
+      "why": "Pourquoi"
+    },
+    "trigger": {
+      "rollback": "Retour arrière",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Image",
+      "promote": "Promotion",
+      "schedule": "Planifié",
+      "other": "Autre"
+    },
+    "strip": {
+      "label": "Résumé des déploiements",
+      "successRate": "Taux de réussite",
+      "lastGood": "Dernière bonne",
+      "live": "en ligne",
+      "none": "n/d",
+      "filterLabel": "Filtrer les déploiements",
+      "moreFilters": "Plus de filtres",
+      "suggest": "Comparer {{from}} à {{to}}",
+      "compare": "Comparer les versions",
+      "compareTip": "Trouver la mauvaise version",
+      "pickOne": "Sélectionnez un déploiement de plus",
+      "kind": {
+        "all": "Tous",
+        "failed": "Échoués",
+        "succeeded": "Réussis",
+        "rollbacks": "Retours arrière"
+      },
+      "analyze": "Analyser les versions",
+      "analyzeAgain": "Analyser à nouveau"
+    }
   }
 }

@@ -277,8 +277,8 @@ func (rt *Router) refuseStackOwned(w http.ResponseWriter, r *http.Request, ss St
 
 func (rt *Router) handleIaCExport(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	opts := iac.ExportOptions{Project: q.Get("project"), App: q.Get("app"), Database: q.Get("database"), Node: q.Get("node"), Settings: q.Get("settings") == "true", IncludeEnvValues: q.Get("include_env_values") != "false" && rt.callerHasAbility(r, AbilityReadSensitive)}
-	if opts.Settings {
+	opts := iac.ExportOptions{Project: q.Get("project"), App: q.Get("app"), Database: q.Get("database"), Node: q.Get("node"), Settings: q.Get("settings") == "true", Proxy: q.Get("proxy") == "true", IncludeEnvValues: q.Get("include_env_values") != "false" && rt.callerHasAbility(r, AbilityReadSensitive)}
+	if opts.Settings || opts.Proxy {
 		abilities, aerr := rt.callerAbilities(r)
 		if aerr != nil || !hasAbilityExactRoot(abilities) {
 			writeIaCError(w, http.StatusForbidden, iac.CodePermissionDenied, "exporting settings needs a root caller", nil)

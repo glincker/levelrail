@@ -133,6 +133,8 @@ func (rt *Router) handleRevokeModelKey(w http.ResponseWriter, r *http.Request) {
 // The body is optional: {"grace_seconds": n} sets how long the old key keeps
 // working, 0 for none.
 func (rt *Router) handleRotateModelKey(w http.ResponseWriter, r *http.Request) {
+	w, auditDone := rt.auditRotationScope(w, r, auditActionModelKeyRotate, r.PathValue("name")+"/"+r.PathValue("id"))
+	defer auditDone()
 	if !rt.modelsConfigured(w) {
 		return
 	}

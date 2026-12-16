@@ -17,6 +17,8 @@
     "asleep7d": "En veille, 7 jours",
     "asleep30d": "En veille, 30 jours",
     "wakes7d": "Réveils, 7 jours",
+    "sleepsPerDay": "Mises en veille par jour",
+    "wakeP50P95": "Temps de réveil p50 / p95",
     "lastSlept": "Dernière mise en veille",
     "lastWoke": "Dernier réveil",
     "none": "Aucun pour l'instant"

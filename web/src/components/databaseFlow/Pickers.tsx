@@ -1,11 +1,26 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  PresetCards as PresetCardGroup,
+  type PresetCard,
+} from '../schedule/PresetCards'
 import { cn } from '@/lib/utils'
 import { BrandTile } from '../BrandLogoBadge'
 import type { DatabaseEngineInfo } from '../../queries/databaseEngines'
-import { PRESETS, type PresetId } from './logic'
+import { PRESETS, commonEngineIds, type PresetId } from './logic'
 
 const CARD =
   'rounded-lg border border-input text-left transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
+
+const MORE_ID = '__more__'
 
 export function EngineCards({
   engines,
@@ -17,41 +32,64 @@ export function EngineCards({
   onChange: (id: string) => void
 }>) {
   const { t } = useTranslation('databases')
+  const tx = useUntypedNamespaceT('databases')
+  const [showMore, setShowMore] = useState(false)
+  const common = commonEngineIds(engines.map((e) => e.id))
+  const commonEngines = common.flatMap((id) =>
+    engines.filter((e) => e.id === id),
+  )
+  const rest = engines.filter((e) => !common.includes(e.id))
+  const moreSelected = showMore || !common.includes(value)
+  const cards: PresetCard[] = commonEngines.map((e) => ({
+    id: e.id,
+    label: e.label,
+    caption: t(`flow.engines.${e.id}`, { defaultValue: '' }),
+    icon: <BrandTile name={e.id} label={e.label} size="sm" />,
+  }))
+  if (rest.length > 0) {
+    cards.push({
+      id: MORE_ID,
+      label: tx('flow.moreEngines.label'),
+      caption: tx('flow.moreEngines.caption'),
+    })
+  }
   return (
-    <div
-      role="radiogroup"
-      aria-label={t('flow.engine')}
-      className="grid min-w-0 grid-cols-1 gap-2 min-[480px]:grid-cols-2"
-    >
-      {engines.map((e) => {
-        const selected = e.id === value
-        return (
-          <button
-            key={e.id}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => {
-              onChange(e.id)
-            }}
-            className={cn(
-              CARD,
-              'flex min-w-0 items-center gap-3 p-2.5',
-              selected && 'border-primary bg-muted',
-            )}
-          >
-            <BrandTile name={e.id} label={e.label} size="sm" />
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-medium">
+    <div className="min-w-0 space-y-2">
+      <PresetCardGroup
+        ariaLabel={t('flow.engine')}
+        className="grid-cols-2 sm:grid-cols-3 lg:grid-cols-3"
+        value={moreSelected && rest.length > 0 ? MORE_ID : value}
+        cards={cards}
+        onChange={(id) => {
+          if (id === MORE_ID) {
+            setShowMore(true)
+            return
+          }
+          setShowMore(false)
+          onChange(id)
+        }}
+      />
+      {moreSelected && rest.length > 0 ? (
+        <Select
+          value={rest.some((e) => e.id === value) ? value : null}
+          onValueChange={(v) => {
+            if (v) onChange(v)
+          }}
+        >
+          <SelectTrigger aria-label={tx('flow.otherEngine')} className="w-full">
+            <SelectValue placeholder={tx('flow.otherEngine')}>
+              {(v: string) => engines.find((e) => e.id === v)?.label ?? v}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {rest.map((e) => (
+              <SelectItem key={e.id} value={e.id}>
                 {e.label}
-              </span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {t(`flow.engines.${e.id}`, { defaultValue: '' })}
-              </span>
-            </span>
-          </button>
-        )
-      })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : null}
     </div>
   )
 }

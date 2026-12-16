@@ -40,8 +40,14 @@ func TestImageSigningModeValidation(t *testing.T) {
 	}
 	_ = fs.SetProjectImageSigning(context.Background(), store.ProjectImageSigning{ProjectID: "p1", Mode: "warn"})
 	view, _ = rt.imageSigningView(context.Background(), "p1")
-	if view.Mode != "warn" || view.EffectiveMode != "warn" {
+	if view.Mode != "warn" || view.EffectiveMode != "warn" || view.Warning != "" {
 		t.Fatalf("view = %+v", view)
+	}
+	// An instance enforce with no key is a floor and says only Levelrail builds pass.
+	rt.imageVerifyRequested = ImageVerifyEnforce
+	view, _ = rt.imageSigningView(context.Background(), "p1")
+	if view.EffectiveMode != "enforce" || view.Warning != imageSigningWarnNoKeys {
+		t.Fatalf("floor view = %+v", view)
 	}
 }
 

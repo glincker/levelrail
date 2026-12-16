@@ -252,6 +252,8 @@ func (p *planner) planResource(r *Resource) {
 		p.planAlert(r)
 	case KindCronJob:
 		p.planCron(r)
+	case KindProxyIntegration:
+		p.planProxyIntegration(r)
 	case KindCloudAccount, KindCloudNetwork, KindCloudInstance, KindCloudBucket:
 		p.planCloud(r)
 	}

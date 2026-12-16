@@ -47,9 +47,10 @@ type CloudflareR2PublicRequest struct {
 // CloudflareR2BackupTargetRequest is the body of POST /api/v1/cloudflare/r2/buckets/{name}/backup-target. The keys are write only.
 type CloudflareR2BackupTargetRequest struct {
 	Name            string `json:"name"`
-	AccessKeyID     string `json:"access_key_id"`
-	SecretAccessKey string `json:"secret_access_key"`
+	AccessKeyID     string `json:"access_key_id,omitempty"`
+	SecretAccessKey string `json:"secret_access_key,omitempty"`
 	EncryptDumps    *bool  `json:"encrypt_dumps,omitempty"`
+	CreateBucket    bool   `json:"create_bucket,omitempty"`
 	DryRun          bool   `json:"dry_run,omitempty"`
 }
 

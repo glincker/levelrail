@@ -227,13 +227,19 @@ func devtools1Templates() []Template {
       MM_SQLSETTINGS_DRIVERNAME: postgres
       MM_SQLSETTINGS_DATASOURCE: postgres://mattermost:$SERVICE_PASSWORD_DB@db:5432/mattermost?sslmode=disable
       MM_SERVICESETTINGS_SITEURL: ${SERVICE_URL_MATTERMOST:-http://localhost:8065}
+      # The image has no shell, curl or wget; its own probe uses mmctl over the local socket.
+      MM_SERVICESETTINGS_ENABLELOCALMODE: "true"
     volumes:
       - mattermost_data:/mattermost/data
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:8065/api/v4/system/ping || exit 1"]
+      test: ["CMD", "/mattermost/bin/mmctl", "system", "status", "--local"]
       interval: 30s
-      timeout: 5s
+      timeout: 10s
       retries: 3
+      start_period: 90s
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     image: postgres:16-alpine
     environment:
@@ -242,6 +248,11 @@ func devtools1Templates() []Template {
       POSTGRES_DB: mattermost
     volumes:
       - mattermost_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mattermost -d mattermost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 `,
 		},
 		{

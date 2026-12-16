@@ -150,6 +150,7 @@ export function useDataExportDestinationForm(
     audit_splunk: t('form.endpointSplunk'),
     audit_syslog: t('form.endpointAuditSyslog'),
     audit_otlp: t('form.endpointOtlp'),
+    traces_otlp: t('form.endpointOtlp'),
     metrics_otlp: t('form.endpointOtlp'),
     metrics_remote_write: t('form.endpointRemoteWrite'),
   }[kind]

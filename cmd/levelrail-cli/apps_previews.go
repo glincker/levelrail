@@ -47,6 +47,8 @@ func runAppsPreviews(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsPreviewsLimits(prog, args[1:], stdout, stderr, lookupEnv)
 	case "approve":
 		return runAppsPreviewsApprove(prog, args[1:], stdout, stderr, lookupEnv)
+	case "redeploy", "stop", "wake":
+		return runAppsPreviewsAction(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps previews subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, appsPreviewsUsage(prog))
@@ -61,6 +63,9 @@ func appsPreviewsUsage(prog string) string {
   %[1]s apps previews limits [app-name] [flags]              show or change preview caps, fork policy and TTL
   %[1]s apps previews approve <app-name> <pr-number> --yes   deploy a held fork pull request once
   %[1]s apps previews teardown <app-name> <pr-number> [flags]   tear down one PR's preview right now (alias: delete)
+  %[1]s apps previews redeploy <app-name> <pr-number> [--sha S] [--wait] [flags]   rebuild one preview at its recorded commit
+  %[1]s apps previews stop <app-name> <pr-number> [flags]    stop one preview without removing it
+  %[1]s apps previews wake <app-name> <pr-number> [flags]    start a stopped preview again
   %[1]s apps previews open <app-name> <pr-number> [--print]   open one PR's preview URL in the browser
   %[1]s apps previews extend <app-name> <pr-number> --hours N [flags]   keep one preview past its TTL
   %[1]s apps previews settings <app-name> [flags]            show or change lifecycle, resource, database and exposure policy

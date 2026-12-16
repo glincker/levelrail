@@ -1,0 +1,18 @@
+{
+  "title": "工作负载身份",
+  "description": "为此应用签发短期签名令牌，无需存储密钥即可向 AWS、GCP、Azure 或 Vault 证明身份。",
+  "enable": "签发身份令牌",
+  "notConfigured": "没有可访问的签发者 URL。请先设置仪表板 URL 或 APP_OIDC_ISSUER_URL。",
+  "needAudience": "启用前请先添加受众。",
+  "audience": "受众",
+  "audiences": "受众列表",
+  "audiencePlaceholder": "受众，例如 sts.amazonaws.com",
+  "add": "添加",
+  "remove": "移除受众 {{audience}}",
+  "issuer": "签发者",
+  "subject": "主体",
+  "mount": "令牌路径",
+  "trust": "各提供商的信任设置",
+  "saved": "身份设置已保存",
+  "failed": "身份更改失败"
+}

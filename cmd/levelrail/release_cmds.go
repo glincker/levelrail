@@ -222,6 +222,9 @@ func runRollback(ctx context.Context, args []string, dataDir string, stdin io.Re
 		_ = json.NewEncoder(stdout).Encode(res)
 	} else if res.Outcome != "" {
 		_, _ = fmt.Fprintf(stdout, "%s: %s -> %s (pre-rollback backup %s)\n", res.Outcome, res.From, res.To, res.BackupName)
+		if res.Outcome == rollback.OutcomeApplied && res.Restored != "" {
+			printOrphanHint(stdout, countOrphanedContainers(ctx, live))
+		}
 	}
 	return err
 }
@@ -355,7 +358,14 @@ func hostDeps(f rollbackFlags, exe, name, relDir, dataDir, live, healthBase stri
 			if !cpbackup.ValidName(backup) {
 				return "", cpbackup.ErrInvalidName
 			}
-			return rollback.SwapInBackup(live, filepath.Join(dataDir, cpbackup.DirName, backup), time.Now())
+			kept, err := rollback.SwapInBackup(live, filepath.Join(dataDir, cpbackup.DirName, backup), time.Now())
+			if err != nil {
+				return "", err
+			}
+			if err := dropIngressSnapshot(dataDir); err != nil {
+				logger.Warn("rollback: stale ingress snapshot not removed", slog.String("error", err.Error()))
+			}
+			return kept, nil
 		},
 		UndoRestoreDB: func(_ context.Context, kept string) error { return rollback.UndoSwap(live, kept) },
 		Audit: func(ctx context.Context, detail string) error {

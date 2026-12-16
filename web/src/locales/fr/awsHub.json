@@ -1,0 +1,68 @@
+{
+  "title": "AWS",
+  "description": "Connectez un compte AWS pour voir ses instances EC2, groupes de sécurité, VPC et zones Route 53. Ce hub est en lecture seule.",
+  "rootOnly": "Seul le propriétaire peut utiliser ce hub.",
+  "unavailableTitle": "AWS n'est pas configuré sur ce serveur",
+  "unavailableBody": "Le hub AWS n'est pas configuré ici, il n'y a donc rien à connecter.",
+  "error": "AWS n'a pas pu être chargé",
+  "checked": "Vérifié {{when}}",
+  "region": "Région {{region}}",
+  "recheck": "Revérifier",
+  "rechecking": "Vérification en cours",
+  "limited": "Ces identifiants ne peuvent pas lire : {{kinds}}.",
+  "kinds": "Types de ressources",
+  "status": {
+    "active": "Actif",
+    "limited": "Limité",
+    "invalid": "Invalide",
+    "notConnected": "Non connecté"
+  },
+  "disconnect": {
+    "action": "Déconnecter",
+    "title": "Déconnecter AWS",
+    "body": "L'identifiant enregistré est supprimé. Rien n'est modifié dans votre compte AWS.",
+    "confirm": "Déconnecter"
+  },
+  "connect": {
+    "region": "Région",
+    "regionPlaceholder": "eu-west-1",
+    "roleArn": "Rôle à assumer (facultatif)",
+    "roleArnPlaceholder": "arn:aws:iam::123456789012:role/readonly",
+    "keyId": "ID de clé d'accès (facultatif)",
+    "secret": "Clé d'accès secrète",
+    "submit": "Connecter",
+    "connecting": "Connexion en cours",
+    "scopeHint": "La politique {{scope}} suffit. Laissez les clés vides pour utiliser les identifiants propres à ce serveur.",
+    "createKey": "Créer un utilisateur en lecture seule"
+  },
+  "kind": {
+    "instances": "Instances",
+    "security_groups": "Groupes de sécurité",
+    "vpcs": "VPC",
+    "hosted_zones": "Zones hébergées"
+  },
+  "col": {
+    "name": "Nom",
+    "id": "ID",
+    "status": "Statut",
+    "location": "Région",
+    "details": "Détails",
+    "created": "Créé"
+  },
+  "attr": {
+    "instance_type": "Type",
+    "public_ip": "IP publique",
+    "private_ip": "IP privée",
+    "vpc_id": "VPC",
+    "rules_in": "Règles entrantes",
+    "rules_out": "Règles sortantes",
+    "cidr": "CIDR",
+    "default": "Par défaut",
+    "records": "Enregistrements",
+    "private": "Privé"
+  },
+  "inventory": {
+    "empty": "Rien ici pour le moment.",
+    "error": "Cette liste n'a pas pu être chargée"
+  }
+}

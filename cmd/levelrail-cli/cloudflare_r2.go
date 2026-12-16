@@ -23,18 +23,19 @@ func cloudflareR2Usage(prog string) string {
   %[1]s cloudflare r2 create NAME [--location auto|wnam|enam|weur|eeur|apac|oc] [--storage-class Standard|InfrequentAccess] [--dry-run]
   %[1]s cloudflare r2 delete NAME [--force] [--dry-run] [--otp CODE]
   %[1]s cloudflare r2 public NAME [--r2-dev on|off] [--domain HOST --zone ZONE_ID [--off]] [--dry-run] [--otp CODE]
-  %[1]s cloudflare r2 use-for-backups NAME --name TARGET --key-id-file FILE --secret-file FILE|- [--no-encrypt] [--dry-run]
+  %[1]s cloudflare r2 use-for-backups NAME --name TARGET [--create-bucket] [--key-id-file FILE --secret-file FILE|-] [--no-encrypt] [--dry-run]
 
 Delete is critical and needs --otp (a dry run needs none). It answers bucket_not_empty while objects remain (Levelrail never deletes objects)
 and bucket_in_use while a backup target points at the bucket; --force overrides only the second.
 Making a bucket public is critical and needs --otp; a custom domain also needs dns.write on its zone (32 character zone id).
-use-for-backups creates a normal backup target on the bucket and tests the connection. The keys are read from files and never printed.
+use-for-backups creates a normal backup target on the bucket and tests the connection. Without key files it mints an R2 token scoped to that bucket and stores
+the keys in the secret store; --create-bucket makes the bucket first when it is missing. Keys are never printed.
 `, prog)
 }
 
 type cloudflareR2Flags struct {
 	location, class, otp, r2dev, domain, zone, targetName, keyFile, secretFile string
-	force, dry, off, noEncrypt                                                 bool
+	force, dry, off, noEncrypt, createBucket                                   bool
 }
 
 func cloudflareR2Commands() map[string]apiCmd {
@@ -101,21 +102,28 @@ func cloudflareR2Commands() map[string]apiCmd {
 				fs.StringVar(&f.keyFile, "key-id-file", "", "file holding the R2 access key id")
 				fs.StringVar(&f.secretFile, "secret-file", "", "file holding the R2 secret access key, or - for stdin")
 				fs.BoolVar(&f.noEncrypt, "no-encrypt", false, "leave dumps unencrypted")
+				fs.BoolVar(&f.createBucket, "create-bucket", false, "create the bucket when it does not exist")
 				fs.BoolVar(&f.dry, "dry-run", false, "print the plan and change nothing")
 			},
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
-				if f.targetName == "" || f.keyFile == "" || f.secretFile == "" {
-					return nil, nil, errors.New("--name, --key-id-file and --secret-file are required")
+				if f.targetName == "" {
+					return nil, nil, errors.New("--name is required")
 				}
-				id, err := readSecretFileOrStdin(f.keyFile)
-				if err != nil {
-					return nil, nil, err
+				if (f.keyFile == "") != (f.secretFile == "") {
+					return nil, nil, errors.New("give --key-id-file and --secret-file together, or neither to mint a bucket token")
 				}
-				secret, err := readSecretFileOrStdin(f.secretFile)
-				if err != nil {
-					return nil, nil, err
+				req := apiclient.CloudflareR2BackupTargetRequest{Name: f.targetName, CreateBucket: f.createBucket, DryRun: f.dry}
+				if f.keyFile != "" {
+					id, err := readSecretFileOrStdin(f.keyFile)
+					if err != nil {
+						return nil, nil, err
+					}
+					secret, err := readSecretFileOrStdin(f.secretFile)
+					if err != nil {
+						return nil, nil, err
+					}
+					req.AccessKeyID, req.SecretAccessKey = strings.TrimSpace(id), strings.TrimSpace(secret)
 				}
-				req := apiclient.CloudflareR2BackupTargetRequest{Name: f.targetName, AccessKeyID: strings.TrimSpace(id), SecretAccessKey: strings.TrimSpace(secret), DryRun: f.dry}
 				if f.noEncrypt {
 					off := false
 					req.EncryptDumps = &off

@@ -11,6 +11,8 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"github.com/glincker/levelrail/internal/whlog"
+
 	_ "modernc.org/sqlite" // registers the "sqlite" database/sql driver
 )
 
@@ -22,6 +24,8 @@ type DB struct {
 	onHistory atomic.Pointer[func()]
 	// onDelivery runs after a channel delivery record is written, so a failing streak can be checked.
 	onDelivery atomic.Pointer[func(ctx context.Context, channelID string)]
+	// attempts mirrors HTTP channel deliveries into the shared webhook attempt log.
+	attempts atomic.Pointer[whlog.Sink]
 
 	secretsMu      sync.RWMutex
 	channelSecrets ChannelSecrets
@@ -74,6 +78,9 @@ func (db *DB) SetHistoryNotifier(fn func()) {
 	}
 	db.onHistory.Store(&fn)
 }
+
+// SetAttemptSink routes HTTP channel deliveries into the webhook attempt log; nil turns it off.
+func (db *DB) SetAttemptSink(s *whlog.Sink) { db.attempts.Store(s) }
 
 // SetDeliveryNotifier installs fn, called after every recorded channel delivery; nil removes it.
 func (db *DB) SetDeliveryNotifier(fn func(ctx context.Context, channelID string)) {

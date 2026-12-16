@@ -1,0 +1,65 @@
+{
+  "title": "Sandboxes",
+  "description": "Copies éphémères d'une app ou d'un environnement sur une réf git. Elles expirent seules et suppriment ce qu'elles ont créé.",
+  "noUrls": "Aucune",
+  "expired": "Expiré",
+  "left": {
+    "days": "{{days}} j {{hours}} h restants",
+    "hours": "{{hours}} h {{minutes}} min restantes",
+    "minutes": "{{minutes}} min restantes"
+  },
+  "col": {
+    "name": "Nom",
+    "source": "Source",
+    "ref": "Réf",
+    "status": "Statut",
+    "expires": "Expire",
+    "urls": "URL"
+  },
+  "status": {
+    "building": "En construction",
+    "ready": "Prêt",
+    "failed": "Échec",
+    "expired": "Expiré"
+  },
+  "empty": {
+    "title": "Aucune sandbox",
+    "description": "Créez-en une pour tester une branche ou un commit sans ouvrir de pull request."
+  },
+  "extend": {
+    "action": "Prolonger",
+    "title": "Prolonger \"{{name}}\"",
+    "description": "Les heures s'ajoutent à l'expiration actuelle, jusqu'au maximum du serveur.",
+    "hours": "Heures à ajouter",
+    "confirm": "Prolonger",
+    "pending": "Prolongation..."
+  },
+  "delete": {
+    "action": "Supprimer",
+    "title": "Supprimer \"{{name}}\" ?",
+    "consequence": "Ses apps, son environnement et ses URL sont supprimés maintenant.",
+    "confirm": "Supprimer la sandbox",
+    "pending": "Suppression..."
+  },
+  "create": {
+    "trigger": "Nouvelle sandbox",
+    "title": "Nouvelle sandbox",
+    "description": "Clonez une app ou un environnement sur une réf git. Elle expire seule.",
+    "formLabel": "Nouvelle sandbox",
+    "source": "Source",
+    "sourcePlaceholder": "Choisir une source",
+    "sourceApp": "App {{name}}",
+    "sourceEnvironment": "Environnement {{name}}",
+    "ref": "Réf Git",
+    "name": "Nom (facultatif)",
+    "namePlaceholder": "Généré",
+    "ttlHours": "Durée de vie en heures",
+    "ttlPlaceholder": "Valeur du serveur",
+    "hint": "La réf est une branche, un tag ou un commit. Les valeurs secrètes ne sont jamais copiées.",
+    "errSource": "Choisissez une source.",
+    "errRef": "Saisissez une réf git.",
+    "errTtl": "La durée doit être un nombre d'heures positif.",
+    "creating": "Création...",
+    "submit": "Créer la sandbox"
+  }
+}

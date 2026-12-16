@@ -51,7 +51,7 @@ func Catalog() []CatalogEntry {
 		"teams", "Microsoft Teams", "resend", "Resend", "ntfy", "ntfy", "gotify", "Gotify", "mattermost", "Mattermost", "lark", "Lark",
 		"rocketchat", "Rocket.Chat", "opsgenie", "Opsgenie", "webex", "Webex", "googlechat", "Google Chat", "webpush", "Web push", "generic", "Generic webhook")...)
 	out = append(out, entries(KindSecret, "", []string{ConnectSettingsPage},
-		"vault", "Vault", "doppler", "Doppler", "infisical", "Infisical", "onepassword", "1Password")...)
+		"vault", "Vault", "doppler", "Doppler", "infisical", "Infisical", "onepassword", "1Password", "aws_secrets_manager", "AWS Secrets Manager")...)
 	out = append(out, entries(KindDNS, "", []string{ConnectSettingsPage},
 		"cloudflare", "Cloudflare DNS", "route53", "Route 53", "google", "Google Cloud DNS")...)
 	out = append(out, entries(KindCloud, "/api/v1/settings/cloud-connections", []string{ConnectToken},

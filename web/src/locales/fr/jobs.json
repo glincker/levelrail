@@ -139,7 +139,16 @@
     "memoryHint": "Conteneur neuf uniquement. Vide utilise la limite propre de l'app.",
     "cpu": "Limite de CPU (millicœurs)",
     "warnAfter": "Avertir après (secondes)",
-    "warnAfterHint": "Déclenche l'alerte d'exécution trop longue dès qu'une exécution dépasse cette durée. 0 la désactive."
+    "warnAfterHint": "Déclenche l'alerte d'exécution trop longue dès qu'une exécution dépasse cette durée. 0 la désactive.",
+    "presetsLabel": "Planifications courantes",
+    "presets": {
+      "every15": "Toutes les 15 minutes",
+      "hourly": "Toutes les heures",
+      "nightly": "Chaque nuit à 03:00",
+      "weekly": "Chaque semaine",
+      "custom": "Personnalisé",
+      "customCaption": "Votre propre cron"
+    }
   },
   "delete": {
     "trigger": "Supprimer",

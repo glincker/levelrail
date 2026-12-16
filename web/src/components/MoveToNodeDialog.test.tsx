@@ -5,6 +5,7 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import nodesEn from '../locales/en/nodes.json'
+import connectSetupEn from '../locales/en/connectSetup.json'
 import { MoveToNodeDialog } from './MoveToNodeDialog'
 import type { NodeResource } from '../types/nodeDetail'
 import type { NodeMove } from '../types/nodeMoves'
@@ -13,9 +14,9 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes'],
+  ns: ['nodes', 'connectSetup'],
   defaultNS: 'nodes',
-  resources: { en: { nodes: nodesEn } },
+  resources: { en: { nodes: nodesEn, connectSetup: connectSetupEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -94,6 +95,11 @@ function renderDialog(props: { volumeNames?: string[] } = {}) {
 
 async function openDialog() {
   fireEvent.click(screen.getByText('Move'))
+  await screen.findByRole('radiogroup', { name: 'Target node' })
+}
+
+async function openAdvanced() {
+  fireEvent.click(screen.getByRole('button', { name: 'More options' }))
   await screen.findByText('Move to')
 }
 
@@ -121,15 +127,16 @@ describe('MoveToNodeDialog', () => {
     })
     renderDialog()
     await openDialog()
-    expect(
-      screen.getAllByText('Automatic (least loaded eligible node)').length,
-    ).toBeGreaterThan(0)
+    await openAdvanced()
     fireEvent.click(document.querySelector('#move-target-node') as Element)
     await waitFor(() => {
       expect(selectItems().some((text) => text?.includes('worker-1'))).toBe(
         true,
       )
     })
+    expect(
+      selectItems().some((text) => text?.includes('Automatic (least loaded')),
+    ).toBe(true)
     expect(selectItems().some((text) => text?.includes('primary'))).toBe(false)
   })
 
@@ -151,6 +158,59 @@ describe('MoveToNodeDialog', () => {
     expect(
       await screen.findByText(/no other nodes to move this to/i),
     ).toBeVisible()
+  })
+
+  it('submits automatic placement by default', async () => {
+    const fetchMock = mockFetchRoutes({
+      'GET /api/v1/nodes': () =>
+        jsonResponse([localNode, { ...workerNode, resource_count: 1 }]),
+      'POST /api/v1/apps/web/move': () => jsonResponse(baseMove({}), 202),
+      'GET /api/v1/node-moves/mv_1': () => jsonResponse(baseMove({})),
+    })
+    renderDialog()
+    await openDialog()
+    expect(
+      screen.getByRole('radio', { name: /Automatic \(recommended\)/ }),
+    ).toBeChecked()
+    fireEvent.click(submitButton())
+    await screen.findByText('Moving')
+    const post = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+    )
+    expect(JSON.parse((post?.[1] as RequestInit).body as string)).toEqual({
+      node_id: '',
+    })
+  })
+
+  it('sends the node id of a clicked node card', async () => {
+    const fetchMock = mockFetchRoutes({
+      'GET /api/v1/nodes': () =>
+        jsonResponse([localNode, { ...workerNode, resource_count: 1 }]),
+      'POST /api/v1/apps/web/move': () => jsonResponse(baseMove({}), 202),
+      'GET /api/v1/node-moves/mv_1': () => jsonResponse(baseMove({})),
+    })
+    renderDialog()
+    await openDialog()
+    fireEvent.click(await screen.findByRole('radio', { name: /worker-1/ }))
+    fireEvent.click(submitButton())
+    await screen.findByText('Moving')
+    const post = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+    )
+    expect(JSON.parse((post?.[1] as RequestInit).body as string)).toEqual({
+      node_id: 'node-1',
+    })
+  })
+
+  it('explains when no other node is ready but keeps automatic', async () => {
+    mockFetchRoutes({
+      'GET /api/v1/nodes': () =>
+        jsonResponse([localNode, { ...workerNode, schedulable: false }]),
+    })
+    renderDialog()
+    fireEvent.click(screen.getByText('Move'))
+    expect(await screen.findByText(/No other node is online/)).toBeVisible()
+    expect(submitButton().closest('button')).toBeEnabled()
   })
 
   it('starts an automatic move and shows completion', async () => {
@@ -195,6 +255,7 @@ describe('MoveToNodeDialog', () => {
     })
     renderDialog()
     await openDialog()
+    await openAdvanced()
     fireEvent.click(document.querySelector('#move-target-node') as Element)
     await waitFor(() => {
       expect(selectItems().some((text) => text?.includes('worker-1'))).toBe(

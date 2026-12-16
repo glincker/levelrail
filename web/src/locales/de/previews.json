@@ -119,7 +119,19 @@
     "servicesHint": "Durch Kommas getrennte Dienste eines Multi-Service-Apps, die Vorschauen überspringen. Mindestens einer muss bleiben.",
     "save": "Speichern",
     "saved": "Vorschau-Einstellungen gespeichert.",
-    "error": "Die Vorschau-Einstellungen konnten nicht aktualisiert werden."
+    "error": "Die Vorschau-Einstellungen konnten nicht aktualisiert werden.",
+    "targetLabel": "Zielbranches",
+    "includeLabel": "Eingeschlossene Head-Branches",
+    "excludeLabel": "Ausgeschlossene Head-Branches",
+    "labelsLabel": "Labels (eines davon)",
+    "targetPlaceholder": "main, release/*",
+    "includePlaceholder": "feat/*, fix/*",
+    "excludePlaceholder": "dependabot/*",
+    "labelsPlaceholder": "preview, deploy",
+    "targetHint": "Glob-Muster, kommagetrennt. Leer nutzt den verfolgten Branch.",
+    "includeHint": "Glob-Muster, kommagetrennt. Leer erlaubt jeden Head-Branch.",
+    "excludeHint": "Glob-Muster, kommagetrennt, die nie eine Vorschau bekommen.",
+    "labelsHint": "Kommagetrennt. Ein Pull Request braucht eines davon."
   },
   "migrate": {
     "command": "Migrationsbefehl",
@@ -156,5 +168,17 @@
       "summary": "Führt pro Deploy etwa 10 s lang einen Browser aus.",
       "cost": "Führt nach jedem Deploy etwa 10 Sekunden lang einen Browser-Container aus und zeigt die echte Seite. Das Browser-Image ist etwa 143 MB groß, wird einmal heruntergeladen und wieder entfernt, wenn es ungenutzt bleibt."
     }
+  },
+  "run": {
+    "redeploy": "Neu deployen",
+    "stop": "Stoppen",
+    "wake": "Aufwecken",
+    "redeployLabel": "Vorschau für Pull Request {{number}} neu deployen",
+    "stopLabel": "Vorschau für Pull Request {{number}} stoppen",
+    "wakeLabel": "Vorschau für Pull Request {{number}} aufwecken",
+    "redeploySuccess": "Neues Deployment für PR #{{number}} gestartet.",
+    "stopSuccess": "Vorschau für PR #{{number}} gestoppt.",
+    "wakeSuccess": "Vorschau für PR #{{number}} wird aufgeweckt.",
+    "error": "Die Vorschau konnte nicht aktualisiert werden."
   }
 }

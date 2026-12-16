@@ -68,6 +68,7 @@ export const INTEGRATION_GLYPHS: Record<
     doppler: b('doppler'),
     infisical: b('infisical'),
     onepassword: b('onepassword'),
+    aws_secrets_manager: b('aws'),
   },
   dns: {
     cloudflare: b('cloudflare'),

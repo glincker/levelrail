@@ -224,3 +224,45 @@ func newRestartBackoff(logger *slog.Logger) *application.RestartBackoff {
 	b.SetDockerWindow(envDurationOr(logger, restartDockerWindowEnv, defaultRestartDockerWindow))
 	return b
 }
+
+// restartBackoffLive reads the restart settings on every use; with no
+// settings service yet it keeps the env-seeded values the tracker was built with.
+func restartBackoffLive(logger *slog.Logger, get func() *runtimesettings.Service) func() application.BackoffTunables {
+	return func() application.BackoffTunables {
+		svc := get()
+		if svc == nil {
+			return application.BackoffTunables{
+				Base:            envDurationOr(logger, restartBackoffBaseEnv, defaultRestartBackoffBase),
+				Max:             envDurationOr(logger, restartBackoffMaxEnv, defaultRestartBackoffMax),
+				QuarantineAfter: envIntOr(restartQuarantineEnv, defaultRestartQuarantine),
+				DockerWindow:    envDurationOr(logger, restartDockerWindowEnv, defaultRestartDockerWindow),
+			}
+		}
+		ctx := context.Background()
+		return application.BackoffTunables{
+			Base:            svc.Duration(ctx, runtimesettings.KeyRestartBackoffBase),
+			Max:             svc.Duration(ctx, runtimesettings.KeyRestartBackoffMax),
+			QuarantineAfter: svc.Int(ctx, runtimesettings.KeyRestartQuarantineAfter),
+			DockerWindow:    svc.Duration(ctx, runtimesettings.KeyRestartQuarantineWin),
+		}
+	}
+}
+
+// healthDefaultsLive reads the probe default settings on every use; nil
+// settings leave the controller's built-in defaults.
+func healthDefaultsLive(get func() *runtimesettings.Service) func() application.HealthDefaults {
+	return func() application.HealthDefaults {
+		svc := get()
+		if svc == nil {
+			return application.HealthDefaults{}
+		}
+		ctx := context.Background()
+		return application.HealthDefaults{
+			ReadyBudget:      svc.Duration(ctx, runtimesettings.KeyHealthReadyBudget),
+			LivenessInterval: svc.Duration(ctx, runtimesettings.KeyHealthLivenessInterval),
+			LivenessFailures: svc.Int(ctx, runtimesettings.KeyHealthLivenessFailures),
+			StartupInterval:  svc.Duration(ctx, runtimesettings.KeyHealthStartupInterval),
+			StartupFailures:  svc.Int(ctx, runtimesettings.KeyHealthStartupFailures),
+		}
+	}
+}

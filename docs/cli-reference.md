@@ -80,8 +80,8 @@ Exit codes are stable and shared by every command:
 | Code | Meaning |
 | --- | --- |
 | 0 | Success |
-| 1 | Usage error (unknown command, missing argument, bad flag); also a failed check for `control-plane-backups verify`, a critical item for `attention`, and a `doctor` report that is not all clear (table output) |
-| 2 | Validation error: well-formed flags, but the request they describe is invalid; also "changes pending" for `diff` and for `apply --dry-run --exit-code`, and an invalid file for `apps validate-spec` |
+| 1 | Usage error (unknown command, missing argument, bad flag); also a failed check for `control-plane-backups verify`, a critical item for `attention`, a `doctor` report that is not all clear (any output format, `--json` included), and a blocked `upgrade check` or `upgrade --check` |
+| 2 | Validation error: well-formed flags, but the request they describe is invalid; also "changes pending" for `diff` and for `apply --dry-run --exit-code` and an invalid file for `apps validate-spec` |
 | 3 | Network error: the control plane could not be reached |
 | 4 | API error: the control plane replied with a non-2xx status (use `code` and `http_status` in the JSON error to tell auth, not found and conflict apart) |
 | 5 | Deploy failed: `apps wait` reached a failed deploy |
@@ -284,7 +284,7 @@ levelrail-cli apps deploy <name> --image IMAGE [flags]
 levelrail-cli apps deploy-compose <name> --file compose.yaml [flags]
 levelrail-cli apps deploy-spec <name> --file app.yaml --repo-url <url> --ref <ref> [flags]
 levelrail-cli apps builds trigger <name> --repo URL --ref REF [flags]
-levelrail-cli apps rollback <name> [--image IMAGE | --release RELEASE_ID] [flags]
+levelrail-cli apps rollback <name> [--image IMAGE | --release RELEASE_ID] [--wait] [--timeout 5m] [flags]
 levelrail-cli apps promote <name> --to ENVIRONMENT_ID|next [--target NAME] [--release RELEASE_ID] [--preview] [flags]
 levelrail-cli apps wait <name> [--attempt-id ID] [--timeout 5m] [--poll-interval 3s] [flags]
 levelrail-cli apps restart <name> [--service S] [flags]
@@ -312,6 +312,14 @@ levelrail-cli apps moves get <name> <id> [flags]
 - `apps deploy-spec` fans an app.yaml's `services:` map out into independent builds under one app; `apps group` shows a service's siblings under the same multi-service app.
 - `apps builds trigger` builds an image from a git source and deploys it to an existing app.
 - `apps promote` promotes the app's image onto a sibling app in another environment. `--release` promotes a specific release id from `releases list` instead of the one the app is bound to. When the `deploys.promote_min_healthy` runtime setting is set, an early promotion is refused with the time left; `--override-soak` promotes anyway and is audited. `--preview` also prints the image's scan findings by severity; the `promote.vuln_gate` runtime setting can refuse a promote into a protected environment above a severity, and `--force` overrides it. With `promote.vuln_gate_action` set to `hold` the promote goes to the approvers with the findings instead.
+- `apps rollback --wait` blocks until the rollback deploy is healthy (`--timeout`, default 5m): exit 0 healthy, 5 failed, 6 timed out.
+- `apps previews redeploy` rebuilds one preview at its recorded head commit (or the image it runs); `--sha` must match that commit, `--wait` behaves like `create --wait`. `stop` stops its containers without removing it and `wake` starts it again; the expiry clock keeps running. All three need deploy access.
+- `apps previews create --wait` waits until the preview is healthy, then prints its URL (`--json` includes `url`): exit 0 healthy, 5 failed or held for approval, 6 timed out.
+- `environments promote --dry-run` (alias of `--preview`) shows what each target app would change and sends no promotion; `--idempotency-key KEY` makes a retried CI run apply once (default derived from project, environments and CI run id). `--dry-run` with `--wait` is a usage error.
+- `environments promote --wait` waits for every promoted app to be healthy (`--timeout`, default 5m): exit 0, 5 failed, 6 timed out.
+- `environments env copy <to-env> --from ENV --key K [--key K] [--overwrite] [--dry-run]` copies chosen shared env keys between two environments of a project. Existing target keys are skipped unless `--overwrite`; secret keys stay secret and no value is printed.
+- `environments promotions <env> [--limit N] [--cursor C]` lists what was promoted into an environment, newest first.
+- `environments undo-promotion <env> <promotion-id>` restores each app's previous image from that record. `--dry-run` prints the per-app plan, `--confirm` is required for a protected environment (which then raises approvals), `--idempotency-key KEY` applies a retried run once, `--wait` (with `--timeout`) waits for the restored apps. An undone or superseded promotion exits non-zero with the reason.
 - `apps rollback --release ID` redeploys that release by its digest pinned ref and retargets the binding. Both `--release` flags need `APP_RELEASE_BINDINGS=on` on the server and answer 404 for a release that does not belong to the app.
 - `apps apply` restarts an app so saved env, secret and config changes reach the running container; it does nothing when nothing is pending.
 - `apps scale` changes the replica count and/or the deploy strategy. Changing `--io-read`, `--io-write` or `--net-mbit` recreates the running container so the limits apply (a single replica restarts briefly); the command prints a note when that happens. With `service=count` pairs it sets replicas per service of a multi-service app; every key is checked before anything changes, then services are updated one at a time. If an update fails, the services already changed are set back to their previous counts (best effort, each rollback is reported), so it is not atomic. `apps restart --service S` recreates one service.
@@ -602,7 +610,10 @@ levelrail-cli apps previews disable <app-name> [flags]
 levelrail-cli apps previews approve <app-name> <pr-number> --yes
 levelrail-cli apps previews teardown <app-name> <pr-number> [flags]
 levelrail-cli apps previews extend <app-name> <pr-number> [--hours 24] [flags]
-levelrail-cli apps previews settings <app-name> [flags]
+levelrail-cli apps previews redeploy <app-name> <pr-number> [--sha S] [--wait] [--timeout 5m] [flags]
+levelrail-cli apps previews stop <app-name> <pr-number> [flags]
+levelrail-cli apps previews wake <app-name> <pr-number> [flags]
+levelrail-cli apps previews settings <app-name> [--target-branches G,G] [--head-include G,G] [--head-exclude G,G] [--require-labels L,L] [flags]
 levelrail-cli previews list|delete|extend|settings|approve ...
 levelrail-cli apps previews pr-status enable <app-name> [flags]
 levelrail-cli apps previews pr-status disable <app-name> [flags]
@@ -612,7 +623,7 @@ levelrail-cli apps previews sweep [flags]
 - `git remote add <app>` and `git remote rotate <app>` issue the git push deploy remote (beta, `git-push`); `--apply` (with optional `--dir PATH`) sets the remote in a local repository instead of printing the token line; by default the token stays out of `.git/config` and is read from `LEVELRAIL_GIT_TOKEN` at push time (`--credential-helper` is an accepted no-op alias); `--store-token-in-config` writes it into `.git/config` instead, stored unencrypted in the repo config.
 - `apps git-source` connects a repo for auto deploy on push; `settings` sets push path filters, forge status reporting and deploy trigger patterns (`--tag-pattern v*` in release mode, `--branch-pattern main,release/*` in push mode, see Deploy trigger patterns in the app spec reference) and whether builds fetch git submodules and LFS objects (`--submodules`, `--lfs`, https only, capped by the `git.submodules_*` runtime settings); `rotate-secret` mints a fresh webhook secret, shown once.
 - `apps webhook-deliveries` lists recent inbound webhook requests, verified or not. `replay` re-runs a stored delivery's payload and can trigger a real build and deploy.
-- `apps previews` manages preview environments per pull request, see [Preview environments per pull request](/previews). `previews` is the same command at the top level. `extend` keeps one preview past its TTL; `settings` shows or changes the lifecycle, resource, database and exposure policy. `limits` shows or changes preview caps, fork policy and TTL; `approve` deploys a held fork pull request once; `teardown` removes one PR's preview now; `sweep` tears down every stale preview across all apps now; `pr-status` toggles the PR comment and commit status per preview deploy.
+- `apps previews` manages preview environments per pull request, see [Preview environments per pull request](/previews). `previews` is the same command at the top level. `extend` keeps one preview past its TTL; `settings` shows or changes the lifecycle, resource, database and exposure policy, plus trigger filters (target and head branch globs, any-of labels). `limits` shows or changes preview caps, fork policy and TTL; `approve` deploys a held fork pull request once; `teardown` removes one PR's preview now; `sweep` tears down every stale preview across all apps now; `pr-status` toggles the PR comment and commit status per preview deploy.
 
 ### Supply chain
 
@@ -627,6 +638,20 @@ levelrail-cli apps scan override <app> --reason TEXT [flags]
 ```
 
 `apps sbom` shows a deploy's software bill of materials (newest deploy with one by default), or prints or saves the raw SPDX or CycloneDX document. Scanning is off by default and needs `APP_BUILD_ATTEST=true` on the server so builds produce an SBOM; a server can refuse every scan with `APP_SCAN_ENABLED=false`. `gate block_on_critical` keeps the previous release serving; `override` lets the next blocked release through once, with a recorded reason. See [Supply chain](/supply-chain).
+
+### CI helpers
+
+```
+levelrail-cli hook deploy|pipeline|image-update|pages <id> [token]
+levelrail-cli hook status <status-link-token>
+levelrail-cli heartbeat <token> [--signal start|fail]
+levelrail-cli lint-migration <file|-> [--dialect postgres|mysql|sqlite]
+levelrail-cli preflight --image IMAGE [--name N] [--port N] [--domain A,B]
+levelrail-cli repo-preview <repo-url> [--ref BRANCH]
+levelrail-cli supply-chain policy get|set <project-id> [off|warn|enforce|inherit]
+```
+
+`hook` and `heartbeat` call the token-in-the-path routes without an API login; pass the secret as the last argument or in `APP_HOOK_TOKEN`, and an HTTP error exits non-zero (timeout from `APP_HOOK_TIMEOUT`, default 30s). `lint-migration` exits 1 when it finds a risky statement and `preflight` exits 1 on a failed check, so a CI step can gate on either. `preflight` checks an app that does not exist yet; use `apps preflight <name>` for an existing one.
 
 ### Alerts, connections and templates
 
@@ -917,6 +942,7 @@ levelrail-cli auth login-link revoke <id> [flags]
 levelrail-cli auth code [flags]
 levelrail-cli auth approve <id> --match N [flags]
 levelrail-cli auth deny <id> [flags]
+levelrail-cli auth ui view-mode get|set <project|infra> <dashboard|canvas>|reset [flags]
 levelrail-cli auth devices [revoke <id>] [flags]
 levelrail-cli auth devices trusted list [flags]
 levelrail-cli auth devices trusted revoke <id> [--yes] [flags]
@@ -965,12 +991,12 @@ List configured credentials profiles with API URL, whether each holds a token, i
 levelrail-cli tokens create --name NAME (--abilities LIST | --preset observer|deployer|operator) [--agent NAME] [--agent-description TEXT] [flags]
 levelrail-cli tokens list [flags]
 levelrail-cli tokens ls [--status S] [--name N] [--q Q] [--ability A] [--kind K] [--sort S] [--order O] [--limit N] [--groups] [--json]
-levelrail-cli tokens revoke <id>... [flags]
+levelrail-cli tokens revoke <id>... | --self [flags]
 levelrail-cli tokens revoke --expired | --name N | --kind K | --filter 'k=v,...' [--dry-run] [--yes]
 levelrail-cli tokens prune [--older-than 30d] [--dry-run] [--yes]
 levelrail-cli tokens cleanup [--older-than-days N] [--yes] [flags]
 
-`ls` is `list` with filters: `--status` takes active, expiring, expired or revoked, `--kind` takes emergency, agent, system or user, and `--sort` takes name, created, last_used or expires. It prints status, name, abilities, created, last used and expires, plus counts by status. `--groups` prints one row per name with counts. Revoking several ids, or by `--expired`, `--name`, `--kind` or `--filter` (keys q, status, ability, name, kind, expires_before), always previews first, prints the count and up to 10 names, and asks to confirm unless `--yes` is given. `--dry-run` stops after the preview. A bulk revoke skips revoked tokens and the token making the call, is refused above the `tokens.bulk_max` setting, and needs a signed-in session: pass `--username` and `--password`, because an API token (including a saved one) is refused with a message saying so. `prune` previews and then deletes revoked and expired tokens older than the window (default 90d), and needs a root API token.
+`ls` is `list` with filters: `--status` takes active, expiring, expired or revoked, `--kind` takes emergency, agent, system or user, and `--sort` takes name, created, last_used or expires. It prints status, name, abilities, created, last used and expires, plus counts by status. `--groups` prints one row per name with counts. Revoking several ids, or by `--expired`, `--name`, `--kind` or `--filter` (keys q, status, ability, name, kind, expires_before), always previews first, prints the count and up to 10 names, and asks to confirm unless `--yes` is given. `--dry-run` stops after the preview. A bulk revoke skips revoked tokens and the token making the call, is refused above the `tokens.bulk_max` setting, and needs a signed-in session: pass `--username` and `--password`, because an API token (including a saved one) is refused with a message saying so. `tokens revoke --self` (or an API token revoking its own id) ends the calling token with no session or step-up, so an operator holding only a token can cut access in an incident; a token can never revoke another token. `prune` previews and then deletes revoked and expired tokens older than the window (default 90d), and needs a root API token.
 ```
 `tokens create` requires a username and password (prompted if omitted, never prompted in CI mode), because that route is session only server side. `revoke` first tries the API token from `--token`, `LEVELRAIL_TOKEN`, `APP_API_TOKEN` or the saved profile, and asks for `--username` and `--password` only when the server refuses a token. `create` mints a new API token; `--agent` labels it as issued to an AI agent so audit entries record the agent name. `list` never shows a secret. `cleanup` permanently removes revoked tokens that were revoked more than `--older-than-days` days ago (default 90 when the flag is omitted; `0` removes every revoked token and needs `--yes`) and prints how many it removed; unlike the other subcommands it takes a root API token (`--token` or the stored one) instead of a password, and it never touches an active token. The dashboard setting **Delete revoked API tokens after** (Settings, API tokens) does the same on a schedule.
 
@@ -1148,7 +1174,7 @@ levelrail-cli pitr restores <database> [flags]
 levelrail-cli pitr restore <database> --base-backup ID --target-time RFC3339 [--confirm NAME | --restore-as NEW] [flags]
 ```
 
-`enable` turns on continuous WAL (Postgres) or binary log (MySQL, MariaDB) archiving going forward, and `--base-backup-cron EXPR [--base-backup-target ID]` gives base backups their own schedule independent of the dump schedule (an empty value clears it); `status` shows whether PITR is enabled and the current recoverable window; `restores` lists point in time restore attempts (base backup, target time, status, error). `restore --restore-as NEW` creates a new database and leaves the source untouched. Without it, `restore` overwrites a Postgres database in place and is destructive. MySQL and MariaDB require `--restore-as`.
+`enable` turns on continuous WAL (Postgres) or binary log (MySQL, MariaDB) archiving going forward, and `--base-backup-cron EXPR [--base-backup-target ID]` gives base backups their own schedule independent of the dump schedule (an empty value clears it); `status` shows whether PITR is enabled and the current recoverable window; `restores` lists point in time restore attempts (base backup, target time, status, error). `restore --restore-as NEW` creates a new database and leaves the source untouched. Without it, `restore` overwrites a Postgres database in place and is destructive. MySQL and MariaDB require `--restore-as`. `--wait` (with `--timeout`, default 5m) on `pitr restore`, `backups trigger`, `backups restore` and `app-volume-backups trigger` blocks until the attempt finishes and exits 0 succeeded, 5 failed, 6 timed out; `--json` then prints the final attempt. Without `--wait` they return once the attempt is recorded.
 
 ## Build
 
@@ -1669,6 +1695,7 @@ See [Multi-node](/multi-node).
 ```
 levelrail-cli nodes list [flags]
 levelrail-cli nodes get <id> [flags]
+levelrail-cli nodes wait <id> --for online [--timeout 5m] [--json]
 levelrail-cli nodes delete <id> [--yes] [flags]
 levelrail-cli nodes join-token [flags]
 levelrail-cli nodes reenroll-token <id> [flags]
@@ -1683,6 +1710,7 @@ levelrail-cli nodes drain <id> [--target NODE-ID] [--wait] [flags]
 levelrail-cli nodes drains <id> [flags]
 levelrail-cli nodes resources <id> [flags]
 levelrail-cli nodes failure-policy get|set <id> [--mode off|notify|auto] [--grace SECONDS] [flags]
+levelrail-cli nodes failure-timeline <id> [--limit N] [flags]
 levelrail-cli nodes lost <id> [--dry-run] [--yes] [flags]
 levelrail-cli nodes failure-resolve <id> app|database NAME --wait|--restore [--target NODE-ID] [flags]
 levelrail-cli nodes move app|database NAME [--to NODE-ID] [--wait] [flags]
@@ -2039,9 +2067,12 @@ levelrail-cli proxy status [flags]
 levelrail-cli proxy apply [flags]
 levelrail-cli proxy verify [--domain D] [flags]
 levelrail-cli proxy disable [flags]
+levelrail-cli proxy config [--app NAME] [--node ID] [flags]
 ```
 
 Without a subcommand: shows which container publishes ports 80 and 443 and the configuration to paste into that proxy, for the dashboard (`--domain`) or an app's domain (`--app`, upstream is the ingress HTTP port). `setup` detects a Traefik (Coolify's included) and, with `--confirm`, turns on `tls_terminated_upstream`, saves the detected entrypoints, certificate resolver, directory and upstream host, writes one route file per domain and verifies each over HTTPS; without `--confirm` it is a dry run. It exits with an API error and the precise gap (`detection_incomplete`, `upstream_unreachable` with the drop-in fix, `not_writable`) when it cannot proceed. `status` prints detection, per-domain state (`missing`, `written`, `stale`, `error`), certificate issuer and expiry, and the checklist. `apply` rewrites the files now, `verify` probes again, `disable` removes the files it wrote. Writes need a root scoped token. Details: [Run behind an existing proxy](/behind-an-existing-proxy#one-step-setup-traefik-including-coolify).
+
+`config` prints the generated Caddy routes and the published ports, read only and built from stored app settings, so env values and secrets never appear. `--app` and `--node` narrow it.
 
 `--provider` picks the proxy (`auto`, the default, uses the one detected). nginx is managed: `setup --confirm` writes one `.conf` per domain, validates it with `nginx -t` and rolls back on failure. Caddy and HAProxy only render a snippet to apply by hand.
 
@@ -2194,7 +2225,7 @@ levelrail-cli secrets binding-status [flags]
 levelrail-cli secrets rebind [flags]
 ```
 
-`generate-master-key` writes a new master key to a file (mode 0600, never overwrites), locally, without contacting the control plane. `rotate-master-key` re-wraps every stored data encryption key under a new master key in one atomic step, live, then binds any legacy values. `binding-status` counts stored secret values not yet bound to their slot, and `rebind` binds them (safe to rerun). `provider add` with `--client-id` and `--client-secret-file` stores an Infisical machine identity (the secret is read from a file or stdin, never echoed). Read [Master key rotation](/master-key-rotation) before running these in production.
+`generate-master-key` writes a new master key to a file (mode 0600, never overwrites), locally, without contacting the control plane. `rotate-master-key` re-wraps every stored data encryption key under a new master key in one atomic step, live, then binds any legacy values. `binding-status` counts stored secret values not yet bound to their slot, and `rebind` binds them (safe to rerun). `provider add` with `--client-id` and `--client-secret-file` stores an Infisical machine identity (the secret is read from a file or stdin, never echoed). `provider add --type aws_secrets_manager --region REGION --access-key-id ID --secret-access-key-file PATH|-` stores an AWS Secrets Manager key pair the same way. Read [Master key rotation](/master-key-rotation) before running these in production.
 
 ## Migrate
 
@@ -2307,6 +2338,8 @@ levelrail-cli settings runtime reset KEY [--confirm-weakening] [flags]
 levelrail-cli settings runtime apply [flags]
 levelrail-cli settings updates get [flags]
 levelrail-cli settings updates set --channel CHANNEL [--auto-update] [flags]
+levelrail-cli settings ssh-keys list|add|rm [--name NAME] [--key PUBLIC_KEY | --key-file PATH] [flags]
+levelrail-cli settings brand get|set [--name N] [--color HEX] [--color-dark HEX] [--logo-file PATH] [--support-url URL] [--support-email ADDR] [--docs-url URL] [--discussions-url URL] [--reset] [flags]
 levelrail-cli settings deploy-url-copies get|set <off|private|public|default> [flags]
 levelrail-cli settings deploy-freeze show [flags]
 levelrail-cli settings deploy-freeze set --cron EXPR --duration D [flags]
@@ -2321,7 +2354,8 @@ levelrail-cli settings ai-assistant get|set|clear [flags]
 - `edge get|set|fix` shows and changes request limits and the trusted proxy list; `fix` detects the proxy in front of this server and trusts it. `levelrail-cli ingress-limits show|set|clear APP` is the per-app request body cap. See [Domains and ingress](/domains-and-ingress#edge-limits-client-ips-and-failover).
 - `dashboard-url set` sets the public dashboard URL; once it is `https://`, sign in over plain HTTP is refused (`--url ""` clears it).
 - `dashboard-url fix` switches the URL to `https://` on the primary domain once it answers over https with a valid certificate. The same Fix button sits in Settings, General (Settings health) and Security. CLI and MCP gating of beta features follows the Settings switches (`APP_EXPERIMENTAL` stays an override).
-- `deploy-url-copies` sets whether retained deploy copies are off, private (suspended, no public host or certificate, the default) or public; a stored value wins over `APP_DEPLOY_URL_COPIES` and applies without a restart. `updates` configures the release channel and auto update checking. `deploy-freeze` manages fleet wide freeze windows; per app windows are under `apps freeze`.
+- `ssh-keys` lists, adds and removes account SSH public keys (Settings, SSH keys); only the public half is stored, a private key is refused, and adds and removals are audited without the key text.
+- `brand` edits the dashboard name, accent colors, logo and links on top of the brand file; an empty value inherits the file again and `--reset` clears every edit. `deploy-url-copies` sets whether retained deploy copies are off, private (suspended, no public host or certificate, the default) or public; a stored value wins over `APP_DEPLOY_URL_COPIES` and applies without a restart. `updates` configures the release channel and auto update checking. `deploy-freeze` manages fleet wide freeze windows; per app windows are under `apps freeze`.
 - `ai-assistant` is experimental (`APP_EXPERIMENTAL=ai-chat`): `get` shows the active model, the fallback chain and the limits (keys are never returned), `providers list|set|test|remove|models` manages provider keys, `use <provider> <model>` picks the active model, `fallback set` sets the fallback chain, and `usage` shows token use.
 
 ## Git integrations

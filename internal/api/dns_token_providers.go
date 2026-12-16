@@ -106,6 +106,7 @@ func (rt *Router) handleUpdateDNSTokenProvider(w http.ResponseWriter, r *http.Re
 	ctx := r.Context()
 	key := store.DNSTokenSecretsKey(name)
 	if req.Credential != "" {
+		req.Credential = dnszones.StoreCredential(name, req.Credential)
 		if _, err := rt.newDNSTokenProvider(name, req.Credential); err != nil {
 			writeError(w, http.StatusBadRequest, err.Error())
 			return
@@ -174,7 +175,7 @@ func (rt *Router) handleTestDNSTokenProvider(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
-	raw := req.Credential
+	raw := dnszones.StoreCredential(name, req.Credential)
 	if raw == "" {
 		stored, err := rt.dnsTokenSecrets.Resolve(r.Context(), store.DNSTokenSecretsKey(name), store.DNSTokenEnvKey)
 		if err != nil || stored == "" {

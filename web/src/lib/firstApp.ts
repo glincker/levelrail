@@ -6,6 +6,9 @@ export const APP_POLL_INTERVAL_MS = 3_000
 export const APP_POLL_BUDGET_MS = 10 * 60_000
 export const APP_SLOW_AFTER_MS = 2 * 60_000
 
+/** SAMPLE_TEMPLATE_ID is the small stateless catalog template the onboarding one-click deploy installs. */
+export const SAMPLE_TEMPLATE_ID = 'nginx'
+
 /** SAMPLE_APP is the one-click first deploy: small, public, and serves 200 on /. */
 export const SAMPLE_APP = {
   name: 'sample-app',

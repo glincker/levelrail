@@ -1,11 +1,12 @@
 import { useId, useState } from 'react'
-import type { TFunction } from 'i18next'
-import { useTranslation } from 'react-i18next'
+import { type UntypedT, useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { TONE } from '@/components/kit/tone'
+import { cn } from '@/lib/utils'
 import type { DraftOp } from '../../lib/canvasDraft'
 
-function opLabel(t: TFunction<'canvas'>, op: DraftOp): string {
+function opLabel(t: UntypedT, op: DraftOp): string {
   switch (op.type) {
     case 'add-app':
       return t('ops.addApp', { name: op.name, image: op.image })
@@ -15,6 +16,14 @@ function opLabel(t: TFunction<'canvas'>, op: DraftOp): string {
       return t('ops.connect', { app: op.app, database: op.database })
     case 'disconnect':
       return t('ops.disconnect', { app: op.app, database: op.database })
+    case 'add-template':
+      return t('ops.addTemplate', { name: op.name, template: op.templateId })
+    case 'add-service-ref':
+      return t('ops.addServiceRef', { app: op.app, target: op.target })
+    case 'remove-app':
+      return t('ops.removeApp', { name: op.name })
+    case 'remove-database':
+      return t('ops.removeDatabase', { name: op.name })
   }
 }
 
@@ -24,14 +33,16 @@ export function CanvasChangeBar({
   onRemoveOp,
   onDiscard,
   onReview,
+  restored = false,
 }: {
   ops: readonly DraftOp[]
   canReview: boolean
   onRemoveOp: (id: string) => void
   onDiscard: () => void
   onReview: () => void
+  restored?: boolean
 }) {
-  const { t } = useTranslation('canvas')
+  const t = useUntypedNamespaceT('canvas')
   const listId = useId()
   const [expanded, setExpanded] = useState(false)
   if (ops.length === 0) return null
@@ -39,7 +50,7 @@ export function CanvasChangeBar({
   return (
     <section
       aria-label={t('draft.title')}
-      className="sticky bottom-3 z-20 rounded-xl border border-border bg-card p-2 text-sm shadow-lg"
+      className="rounded-xl border border-border bg-card p-2 text-sm"
     >
       {expanded ? (
         <ul
@@ -48,9 +59,18 @@ export function CanvasChangeBar({
         >
           {ops.map((op) => {
             const label = opLabel(t, op)
+            const removing =
+              op.type === 'remove-app' || op.type === 'remove-database'
             return (
               <li key={op.id} className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 break-words">{label}</span>
+                <span
+                  className={cn(
+                    'min-w-0 flex-1 break-words',
+                    removing && TONE.warning.text,
+                  )}
+                >
+                  {label}
+                </span>
                 <Button
                   type="button"
                   size="icon-sm"
@@ -69,6 +89,11 @@ export function CanvasChangeBar({
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto px-1 font-medium" aria-live="polite">
           {t('draft.count', { count: ops.length })}
+          {restored ? (
+            <span className="ml-2 text-xs font-normal text-muted-foreground">
+              {t('draft.restored')}
+            </span>
+          ) : null}
         </p>
         <Button
           type="button"

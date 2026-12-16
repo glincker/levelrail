@@ -71,7 +71,9 @@ type appImportState struct {
 	newTunnelSaver tunnelSaverFactory
 	// newInspectReader replaces the docker-ssh container reader in tests.
 	newInspectReader func(cfg dockerssh.Config) platformimport.InspectReader
-	volCopies        map[string]*volumeCopyRun
+	// newDokkuRunner replaces the dokku-ssh command runner in tests.
+	newDokkuRunner func(cfg dockerssh.Config) platformimport.DokkuRunner
+	volCopies      map[string]*volumeCopyRun
 }
 
 func newAppImportState() *appImportState {

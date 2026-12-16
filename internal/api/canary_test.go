@@ -7,7 +7,9 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -235,5 +237,32 @@ func TestCanaryPromoteStep(t *testing.T) {
 	}
 	if stable, _ := db.GetDesiredService(ctx, "web"); !strings.HasPrefix(stable.Image, "nginx:2") {
 		t.Errorf("stable image = %q, want canary image", stable.Image)
+	}
+}
+
+// The canary clone is gated with the project of its source app, so an enforce project
+// refuses it even while the instance mode is off.
+func TestCanaryStartHonorsProjectSignaturePolicy(t *testing.T) {
+	rt, db, _ := newSafetyRouter(t, stubResolver{digest: newDigest})
+	rt.imageSigGate = &imagesig.Gate{
+		Registry: downRegistry,
+		Policy: func(ctx context.Context, _ string) (string, []string, error) {
+			if imagesig.ProjectIDFrom(ctx) == "p-enforce" {
+				return imagesig.ModeEnforce, nil, nil
+			}
+			return "", nil, nil
+		},
+	}
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "nginx:1@" + oldDigest, Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveProject(context.Background(), store.Project{ID: "p-enforce", Name: "Locked", CreatedAt: time.Now().Format(time.RFC3339)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceProject(context.Background(), "web", "p-enforce"); err != nil {
+		t.Fatal(err)
+	}
+	if rec := canaryCall(t, rt.handleStartCanary, http.MethodPost, `{"image":"nginx:2","weight":25}`); rec.Code != http.StatusConflict {
+		t.Fatalf("canary into an enforce project = %d %s, want 409", rec.Code, rec.Body)
 	}
 }

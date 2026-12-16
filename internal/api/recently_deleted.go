@@ -10,6 +10,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -310,6 +311,7 @@ func (rt *Router) handlePurgeRecentlyDeleted(w http.ResponseWriter, r *http.Requ
 		}
 	}
 	rt.dropDeletedAppSourceMaps(r.Context(), name, e.DeletedAt)
+	kept := keptVolumeNames(e.Snapshot, name)
 	failed := rt.removeExpiredAppDNS(r.Context(), []store.RecentlyDeleted{e})
 	if len(failed) > 0 {
 		rt.logger.Warn("api: purge: dns removal failed", slog.String("name", name), slog.Any("domains", failed))
@@ -320,7 +322,28 @@ func (rt *Router) handlePurgeRecentlyDeleted(w http.ResponseWriter, r *http.Requ
 	if len(failed) > 0 {
 		resp["dns_failed"] = failed
 	}
+	if len(kept) > 0 {
+		resp["kept_volumes"] = kept
+		resp["message"] = "named data volumes were left in place; remove each with: docker volume rm <name>"
+	}
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// keptVolumeNames lists the named data volumes of a purged app. Purge never deletes volumes, and the
+// per-app image cache volume is removed on delete, so it is not listed.
+func keptVolumeNames(snapshot, app string) []string {
+	var svc store.DesiredService
+	if json.Unmarshal([]byte(snapshot), &svc) != nil {
+		return nil
+	}
+	var out []string
+	for _, v := range svc.Volumes {
+		if v.Name == "" || v.Name == deploy.NextImageCacheVolume(app) {
+			continue
+		}
+		out = append(out, v.Name)
+	}
+	return out
 }
 
 func (rt *Router) auditAppPurge(r *http.Request, app string) {
@@ -365,6 +388,9 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 		return err
 	}
 	delete(svc.Labels, undoRemoveDNSLabel)
+	if st, msg := rt.enforceServiceImageSignature(ctx, svc); st != 0 {
+		return errRestoreConflict(msg)
+	}
 	node, project := svc.NodeID, svc.ProjectID
 	svc.AppID = ""
 	if err := rt.restoreParkedSecrets(ctx, e.Name); err != nil {

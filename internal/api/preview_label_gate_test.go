@@ -1,6 +1,7 @@
 package api
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -48,5 +49,49 @@ func TestApplyPreviewLabelField(t *testing.T) {
 	empty := ""
 	if msg := applyPreviewLabelField(&s, setPreviewPolicyRequest{RequireLabel: &empty}); msg != "" || s.RequireLabel != "" {
 		t.Fatalf("empty must clear, msg=%q", msg)
+	}
+}
+
+func TestPreviewBranchFiltersAndLabels(t *testing.T) {
+	ev := webhook.PullRequestEvent{Number: 3, BaseRef: "release/1.2", HeadRef: "feat/login", LabelsKnown: true, Labels: []string{"Deploy"}}
+	s := store.PreviewAppSettings{}
+	if m := previewBranchFilterMessage(s, "main", ev); m == "" {
+		t.Fatal("no target filter must keep the tracked branch only")
+	}
+	s.TargetBranches = []string{"main", "release/*"}
+	if m := previewBranchFilterMessage(s, "main", ev); m != "" {
+		t.Fatalf("target glob must match, got %q", m)
+	}
+	s.HeadInclude = []string{"fix/*"}
+	if m := previewBranchFilterMessage(s, "main", ev); m == "" {
+		t.Fatal("head include miss must be filtered")
+	}
+	s.HeadInclude = []string{"feat/*"}
+	s.HeadExclude = []string{"feat/lo*"}
+	if m := previewBranchFilterMessage(s, "main", ev); m == "" {
+		t.Fatal("head exclude must win over include")
+	}
+	if m := previewLabelsGateMessage([]string{"preview", "deploy"}, ev); m != "" {
+		t.Fatalf("any of the labels must pass, got %q", m)
+	}
+	if m := previewLabelsGateMessage([]string{"preview", "qa"}, ev); m == "" {
+		t.Fatal("none of the labels must be gated")
+	}
+	legacy := store.PreviewAppSettings{RequireLabel: "preview", RequireLabels: []string{"deploy"}}
+	if got := previewEffectiveLabels(legacy); len(got) != 2 {
+		t.Fatalf("legacy label must fold in, got %v", got)
+	}
+}
+
+func TestApplyPreviewTriggerFieldsRejectsBadGlob(t *testing.T) {
+	var s store.PreviewAppSettings
+	bad := []string{"feat/[", "ok"}
+	msg := applyPreviewTriggerFields(&s, setPreviewPolicyRequest{HeadInclude: &bad})
+	if msg == "" || !strings.Contains(msg, "feat/[") {
+		t.Fatalf("bad pattern must be named, got %q", msg)
+	}
+	good := []string{" main ", "", "release/*"}
+	if msg := applyPreviewTriggerFields(&s, setPreviewPolicyRequest{TargetBranches: &good}); msg != "" || len(s.TargetBranches) != 2 {
+		t.Fatalf("msg=%q val=%v", msg, s.TargetBranches)
 	}
 }

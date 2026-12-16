@@ -4,6 +4,7 @@ import { toastUndo } from '@/components/ui/toast'
 import { useFieldArray, useWatch, type Control } from 'react-hook-form'
 import { z } from 'zod'
 import { BracesGlassIcon, PlusGlassIcon, XGlassIcon } from '@thesvg/ui-react'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { useAppForm } from '../hooks/useAppForm'
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { useIsDemo } from '../hooks/useDemo'
@@ -57,6 +58,9 @@ const envSchema = z
   })
 
 type EnvFormValues = z.infer<typeof envSchema>
+
+// Common keys offered as one-click rows; only the key is filled, never a value.
+const QUICK_ADD_KEYS = ['NODE_ENV', 'PORT', 'DATABASE_URL']
 
 function toFieldValues(
   env?: Record<string, string>,
@@ -158,6 +162,7 @@ export function EnvVarsForm({
     [values],
   )
   const { t: tc } = useTranslation('common')
+  const tEnv = useUntypedNamespaceT('envEditor')
   const form = useAppForm<EnvFormValues>(envSchema, {
     values: syncedValues,
     resetOptions: { keepDirtyValues: true },
@@ -182,6 +187,9 @@ export function EnvVarsForm({
       ],
     ]),
   )
+
+  const presentKeys = new Set(watchedVars.map((v) => v.key.trim()))
+  const quickKeys = QUICK_ADD_KEYS.filter((k) => !presentKeys.has(k))
 
   const isDemo = useIsDemo()
   const [sampleDiff, setSampleDiff] = useState<DemoEnvDiff | null>(null)
@@ -355,6 +363,32 @@ export function EnvVarsForm({
             </div>
           ) : null}
           <EnvPendingDiff saved={values ?? {}} vars={watchedVars} />
+          {quickKeys.length > 0 ? (
+            <div
+              role="group"
+              aria-label={tEnv('quickAdd.label')}
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              <span className="text-xs text-muted-foreground">
+                {tEnv('quickAdd.label')}
+              </span>
+              {quickKeys.map((key) => (
+                <Button
+                  key={key}
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  className="font-mono"
+                  aria-label={tEnv('quickAdd.chip', { key })}
+                  onClick={() => {
+                    append({ key, value: '' })
+                  }}
+                >
+                  {key}
+                </Button>
+              ))}
+            </div>
+          ) : null}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Button
               type="button"

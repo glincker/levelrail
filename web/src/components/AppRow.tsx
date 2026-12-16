@@ -55,7 +55,7 @@ export function AppRow({
         />
       </span>
 
-      <AppLogo image={app.image} />
+      <AppLogo image={app.image} icon={app.icon} />
 
       <span className="flex min-w-0 flex-col justify-center gap-1">
         <Link

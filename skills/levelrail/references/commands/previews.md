@@ -13,6 +13,9 @@ Usage:
   levelrail-cli apps previews limits [app-name] [flags]              show or change preview caps, fork policy and TTL
   levelrail-cli apps previews approve <app-name> <pr-number> --yes   deploy a held fork pull request once
   levelrail-cli apps previews teardown <app-name> <pr-number> [flags]   tear down one PR's preview right now (alias: delete)
+  levelrail-cli apps previews redeploy <app-name> <pr-number> [--sha S] [--wait] [flags]   rebuild one preview at its recorded commit
+  levelrail-cli apps previews stop <app-name> <pr-number> [flags]    stop one preview without removing it
+  levelrail-cli apps previews wake <app-name> <pr-number> [flags]    start a stopped preview again
   levelrail-cli apps previews open <app-name> <pr-number> [--print]   open one PR's preview URL in the browser
   levelrail-cli apps previews extend <app-name> <pr-number> --hours N [flags]   keep one preview past its TTL
   levelrail-cli apps previews settings <app-name> [flags]            show or change lifecycle, resource, database and exposure policy

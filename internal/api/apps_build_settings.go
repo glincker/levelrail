@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -37,6 +38,18 @@ type appBuildSettingsResource struct {
 	Providers      []string `json:"providers"`
 	MaxValueBytes  int      `json:"max_value_bytes"`
 	UpdatedAt      string   `json:"updated_at,omitempty"`
+	// DockerfileOverride replaces the repo Dockerfile at build time; its hash is on the build log.
+	DockerfileOverride string       `json:"dockerfile_override"`
+	Patches            []buildPatch `json:"patches"`
+	OverrideMaxBytes   int          `json:"override_max_bytes"`
+	PatchMaxCount      int          `json:"patch_max_count"`
+	PatchMaxBytes      int          `json:"patch_max_bytes"`
+}
+
+// buildPatch is one named unified diff on the wire.
+type buildPatch struct {
+	Name string `json:"name"`
+	Diff string `json:"diff"`
 }
 
 // setAppBuildSettingsRequest uses pointers so an omitted field keeps its value.
@@ -46,6 +59,9 @@ type setAppBuildSettingsRequest struct {
 	Target         *string `json:"target,omitempty"`
 	NoCache        *bool   `json:"no_cache,omitempty"`
 	Provider       *string `json:"provider,omitempty"`
+	// DockerfileOverride "" clears it; Patches replaces the whole ordered list.
+	DockerfileOverride *string       `json:"dockerfile_override,omitempty"`
+	Patches            *[]buildPatch `json:"patches,omitempty"`
 }
 
 func buildSettingValueMax() int {
@@ -54,7 +70,12 @@ func buildSettingValueMax() int {
 }
 
 func (rt *Router) loadAppBuildSettings(ctx context.Context, name string) (appBuildSettingsResource, error) {
-	out := appBuildSettingsResource{Providers: build.RailpackProviders(), MaxValueBytes: buildSettingValueMax()}
+	out := appBuildSettingsResource{
+		Providers: build.RailpackProviders(), MaxValueBytes: buildSettingValueMax(), Patches: []buildPatch{},
+		OverrideMaxBytes: runtimesettings.ClampLimit(runtimesettings.KeyBuildOverrideMaxBytes, 0),
+		PatchMaxCount:    runtimesettings.ClampLimit(runtimesettings.KeyBuildPatchMaxCount, 0),
+		PatchMaxBytes:    runtimesettings.ClampLimit(runtimesettings.KeyBuildPatchMaxBytes, 0),
+	}
 	if rt.gitSources != nil {
 		gs, err := rt.gitSources.GetGitSource(ctx, name)
 		if err != nil && !errors.Is(err, store.ErrGitSourceNotFound) {
@@ -70,6 +91,10 @@ func (rt *Router) loadAppBuildSettings(ctx context.Context, name string) (appBui
 			return out, err
 		}
 		out.Target, out.NoCache, out.Provider, out.UpdatedAt = s.Target, s.NoCache, s.Provider, s.UpdatedAt
+		out.DockerfileOverride = s.DockerfileOverride
+		for _, p := range s.Patches {
+			out.Patches = append(out.Patches, buildPatch{Name: p.Name, Diff: p.Diff})
+		}
 	}
 	return out, nil
 }
@@ -118,9 +143,9 @@ func (rt *Router) handleSetAppBuildSettings(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	// Builder and Dockerfile path are git source fields, gated like PUT git-source/build.
-	sourceFields := req.Builder != nil || req.DockerfilePath != nil
+	sourceFields := req.Builder != nil || req.DockerfilePath != nil || req.DockerfileOverride != nil || req.Patches != nil
 	if sourceFields && !rt.callerHasAbility(r, AbilityWriteSensitive) {
-		writeError(w, http.StatusForbidden, "changing the builder or Dockerfile path needs the write:sensitive ability")
+		writeError(w, http.StatusForbidden, "changing the builder, Dockerfile path, Dockerfile override or patches needs the write:sensitive ability")
 		return
 	}
 	maxLen := buildSettingValueMax()
@@ -136,6 +161,10 @@ func (rt *Router) handleSetAppBuildSettings(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	next, sourceChanged, settingsChanged := mergeBuildSettings(cur, req)
+	if err := validateBuildPatches(next); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	if err := build.ValidateSettings(build.Settings{Target: next.Target, NoCache: next.NoCache, Provider: next.Provider}, maxLen); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -151,7 +180,10 @@ func (rt *Router) handleSetAppBuildSettings(w http.ResponseWriter, r *http.Reque
 		rt.auditAppBuildSettings(r, name, sourceChanged)
 	}
 	if len(settingsChanged) > 0 {
-		row := store.AppBuildSettings{AppName: name, Target: next.Target, NoCache: next.NoCache, Provider: next.Provider}
+		row := store.AppBuildSettings{AppName: name, Target: next.Target, NoCache: next.NoCache, Provider: next.Provider, DockerfileOverride: next.DockerfileOverride}
+		for _, p := range next.Patches {
+			row.Patches = append(row.Patches, store.BuildPatch{Name: p.Name, Diff: p.Diff})
+		}
 		if err := rt.buildSettings.SaveAppBuildSettings(ctx, row); errors.Is(err, store.ErrServiceNotFound) {
 			writeError(w, http.StatusNotFound, "app not found")
 			return
@@ -183,6 +215,16 @@ func mergeBuildSettings(cur appBuildSettingsResource, req setAppBuildSettingsReq
 	pick("dockerfile_path", req.DockerfilePath, &next.DockerfilePath, &source)
 	pick("target", req.Target, &next.Target, &settings)
 	pick("provider", req.Provider, &next.Provider, &settings)
+	if req.DockerfileOverride != nil && *req.DockerfileOverride != next.DockerfileOverride {
+		next.DockerfileOverride = *req.DockerfileOverride
+		settings = append(settings, "dockerfile_override")
+	}
+	if req.Patches != nil {
+		if build.TextSHA256(patchListKey(*req.Patches)) != build.TextSHA256(patchListKey(next.Patches)) {
+			settings = append(settings, "patches")
+		}
+		next.Patches = *req.Patches
+	}
 	if req.NoCache != nil && *req.NoCache != next.NoCache {
 		next.NoCache = *req.NoCache
 		settings = append(settings, "no_cache")
@@ -281,6 +323,10 @@ func (rt *Router) snapshotBuildSettings(ctx context.Context, name string) *deplo
 	}
 	if s, found, err := rt.buildSettings.GetAppBuildSettings(ctx, name); err == nil && found {
 		snap.Target, snap.NoCache, snap.Provider = s.Target, s.NoCache, s.Provider
+		snap.DockerfileOverride = s.DockerfileOverride
+		for _, p := range s.Patches {
+			snap.Patches = append(snap.Patches, deploy.HeldPatch{Name: p.Name, Diff: p.Diff})
+		}
 	}
 	return snap
 }
@@ -292,7 +338,11 @@ func (rt *Router) applyAppBuildSettings(ctx context.Context, name string, req *d
 		req.NoCache, req.PullBase = true, true
 	}
 	if held, ok := ctx.Value(heldBuildSettingsKey{}).(deploy.HeldBuildSettings); ok {
-		applyStoredBuildSettings(store.AppBuildSettings{Target: held.Target, NoCache: held.NoCache, Provider: held.Provider}, req)
+		hs := store.AppBuildSettings{Target: held.Target, NoCache: held.NoCache, Provider: held.Provider, DockerfileOverride: held.DockerfileOverride}
+		for _, p := range held.Patches {
+			hs.Patches = append(hs.Patches, store.BuildPatch{Name: p.Name, Diff: p.Diff})
+		}
+		applyStoredBuildSettings(hs, req)
 		return
 	}
 	if rt.buildSettings == nil {
@@ -316,4 +366,41 @@ func applyStoredBuildSettings(s store.AppBuildSettings, req *deploy.Request) {
 	if req.RailpackProvider == "" {
 		req.RailpackProvider = s.Provider
 	}
+	req.DockerfileOverride = s.DockerfileOverride
+	for _, p := range s.Patches {
+		req.SourcePatches = append(req.SourcePatches, build.SourcePatch{Name: p.Name, Diff: p.Diff})
+	}
+}
+
+func patchListKey(ps []buildPatch) string {
+	var b strings.Builder
+	for _, p := range ps {
+		b.WriteString(p.Name + "\x00" + p.Diff + "\x00")
+	}
+	return b.String()
+}
+
+// validateBuildPatches enforces the runtime caps and unique, plain patch names.
+func validateBuildPatches(s appBuildSettingsResource) error {
+	if len(s.DockerfileOverride) > s.OverrideMaxBytes {
+		return fmt.Errorf("the Dockerfile override is %d bytes, the limit is %d (%s)", len(s.DockerfileOverride), s.OverrideMaxBytes, runtimesettings.KeyBuildOverrideMaxBytes)
+	}
+	if len(s.Patches) > s.PatchMaxCount {
+		return fmt.Errorf("%d patches, the limit is %d (%s)", len(s.Patches), s.PatchMaxCount, runtimesettings.KeyBuildPatchMaxCount)
+	}
+	seen := map[string]bool{}
+	for _, p := range s.Patches {
+		switch {
+		case p.Name == "" || len(p.Name) > 100 || strings.ContainsAny(p.Name, "\x00\r\n"):
+			return fmt.Errorf("patch name %q must be 1 to 100 characters on one line", p.Name)
+		case seen[p.Name]:
+			return fmt.Errorf("patch name %q is used twice", p.Name)
+		case strings.TrimSpace(p.Diff) == "":
+			return fmt.Errorf("patch %q is empty", p.Name)
+		case len(p.Diff) > s.PatchMaxBytes:
+			return fmt.Errorf("patch %q is %d bytes, the limit is %d (%s)", p.Name, len(p.Diff), s.PatchMaxBytes, runtimesettings.KeyBuildPatchMaxBytes)
+		}
+		seen[p.Name] = true
+	}
+	return nil
 }

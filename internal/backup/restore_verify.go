@@ -17,6 +17,9 @@ import (
 // defaultRestoreProbeTimeout applies when no runtime setting source is wired.
 const defaultRestoreProbeTimeout = 30 * time.Second
 
+// defaultVolumeReportMaxFiles applies when no runtime setting source is wired; the setting default matches.
+const defaultVolumeReportMaxFiles = 200000
+
 // errChecksumMismatch marks a backup object that failed its recorded checksum.
 var errChecksumMismatch = errors.New("backup checksum mismatch")
 

@@ -192,4 +192,38 @@ describe('AddDomainsDialog', () => {
       )
     expect(adds).toEqual(['ok.com', 'bad.com', 'bad.com'])
   })
+
+  it('adds the prefilled generated subdomain with one click', async () => {
+    const fetchMock = vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+        if (init?.method === 'PATCH') {
+          const body = JSON.parse(init.body as string) as { add: string[] }
+          return Promise.resolve(
+            res({ app: 'web', domains: body.add, changed: true }),
+          )
+        }
+        return Promise.resolve(res({ apps_base_domain: 'apps.example.com' }))
+      },
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const user = userEvent.setup()
+    renderDialog()
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: /domain/i })).toHaveValue(
+        'web.apps.example.com',
+      )
+    })
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.filter(([, init]) => init?.method === 'PATCH'),
+      ).toHaveLength(1)
+    })
+    const patch = fetchMock.mock.calls.find(
+      ([, init]) => init?.method === 'PATCH',
+    )
+    expect(JSON.parse(patch?.[1]?.body as string)).toEqual({
+      add: ['web.apps.example.com'],
+    })
+  })
 })

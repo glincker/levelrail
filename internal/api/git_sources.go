@@ -857,6 +857,8 @@ func lockGitSourceRotate(name string) func() {
 // as handleSetGitSource's create path; the old secret keeps verifying
 // until security.webhook_secret_grace ends (never when that is 0).
 func (rt *Router) handleRotateGitSourceWebhookSecret(w http.ResponseWriter, r *http.Request) {
+	w, auditDone := rt.auditRotationScope(w, r, auditActionGitWebhookRotate, r.PathValue("name"))
+	defer auditDone()
 	if rt.gitSourceSecrets == nil {
 		writeError(w, http.StatusNotImplemented, "git sources are not configured on this control plane (no master key set)")
 		return

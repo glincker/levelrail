@@ -24,6 +24,7 @@
     "audit_splunk": "Journal d'audit vers Splunk (HEC)",
     "audit_syslog": "Journal d'audit vers syslog (RFC 5424)",
     "audit_otlp": "Journal d'audit via OTLP/HTTP",
+    "traces_otlp": "Traces via OTLP/HTTP",
     "metrics_otlp": "Métriques via OTLP/HTTP",
     "metrics_remote_write": "Métriques via Prometheus remote write",
     "logs_newrelic": "Logs vers New Relic",
@@ -132,12 +133,48 @@
     "auditStreamHint": "La livraison est au moins une fois et reprend là où elle s'est arrêtée. Chaque événement porte les champs de la chaîne de hachage d'audit pour que le destinataire puisse vérifier le journal.",
     "advanced": "Avancé",
     "back": "Retour",
-    "tenant": "ID de tenant (facultatif)"
+    "tenant": "ID de tenant (facultatif)",
+    "customize": "Personnaliser"
   },
   "gallery": {
     "hint": "Choisissez où envoyer les données.",
     "logs": "Logs",
     "audit": "Journal d’audit",
     "metrics": "Métriques"
+  },
+  "presets": {
+    "label": "Préréglage d'export",
+    "allLogs": {
+      "label": "Tout",
+      "caption": "Chaque ligne de log, tous les niveaux"
+    },
+    "warnings": {
+      "label": "Avertissements et erreurs",
+      "caption": "Sans le bruit debug et info"
+    },
+    "errors": {
+      "label": "Erreurs seules",
+      "caption": "Uniquement les lignes d'erreur"
+    },
+    "standard": {
+      "label": "Standard",
+      "caption": "Toutes les 60 secondes"
+    },
+    "fine": {
+      "label": "Fin",
+      "caption": "Toutes les 15 secondes"
+    },
+    "light": {
+      "label": "Léger",
+      "caption": "Toutes les 5 minutes"
+    },
+    "live": {
+      "label": "Nouveaux événements",
+      "caption": "Transmettre les événements dès maintenant"
+    },
+    "history": {
+      "label": "Avec historique",
+      "caption": "Envoyer aussi les événements passés"
+    }
   }
 }

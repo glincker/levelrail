@@ -11,6 +11,7 @@ import {
   RouteGlassIcon,
   ZapGlassIcon,
 } from '@thesvg/ui-react'
+import { BrandTile } from '@/components/BrandLogoBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -28,6 +29,7 @@ import { useInventorySummary } from '../../../queries/cloudflareInventory'
 import { ConnectSteps } from '../ConnectSteps'
 import { OverviewCards } from '../overview/OverviewCards'
 import { PostureCard } from '../protect/PostureCard'
+import { CARD_SURFACE, StatusPill, type Tone } from '../overview/overviewTone'
 import type { CloudflareTabProps } from '../tabRegistry'
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement>>
@@ -136,6 +138,83 @@ function Capability({
   )
 }
 
+const TILE_LOGO: Partial<Record<CapabilityName, string>> = {
+  dns: 'cloudflare',
+  tunnels: 'cloudflare',
+  r2: 'cloudflarestorage',
+  pages: 'cloudflare-pages',
+}
+const TILE_NAMES: CapabilityName[] = ['dns', 'tunnels', 'r2', 'pages']
+const STATE_TONE: Record<string, Tone> = {
+  ready: 'success',
+  missing: 'warning',
+  unchecked: 'neutral',
+}
+
+// Four equal product tiles: logo, plain state, one primary Open action pinned to the bottom.
+function CapabilityTile({
+  name,
+  feature,
+  tokenUrl,
+  detail,
+  onOpenTab,
+}: Readonly<{
+  detail?: string
+  onOpenTab?: () => void
+  name: CapabilityName
+  feature: CloudflareFeature
+  tokenUrl: string | undefined
+}>) {
+  const { t } = useTranslation('cloudflareHub')
+  const state = featureState(feature)
+  const needsScope = state !== 'ready' && feature.missing_scope !== ''
+  const to = CAPABILITY_LINKS[name] ?? CAPABILITY_SECONDARY[name]?.to
+  return (
+    <li className={CARD_SURFACE}>
+      <div className="flex items-center gap-2.5">
+        <BrandTile
+          name={TILE_LOGO[name] ?? 'cloudflare'}
+          label={t(`features.${name}`)}
+          size="md"
+        />
+        <h3 className="text-sm font-semibold text-foreground">
+          {t(`features.${name}`)}
+        </h3>
+      </div>
+      <StatusPill tone={STATE_TONE[state] ?? 'neutral'}>
+        {t(`state.${state}`)}
+      </StatusPill>
+      <p className="text-xs break-words text-muted-foreground">
+        {needsScope
+          ? t('needsScope', { scope: feature.missing_scope })
+          : detail
+            ? detail
+            : t(`unlocks.${name}`)}
+      </p>
+      <div className="mt-auto flex border-t border-border pt-2">
+        {state === 'ready' && onOpenTab ? (
+          <Button type="button" size="sm" onClick={onOpenTab}>
+            {t('open')}
+          </Button>
+        ) : state === 'ready' && to ? (
+          <Link to={to} className={buttonVariants({ size: 'sm' })}>
+            {t('open')}
+          </Link>
+        ) : needsScope ? (
+          <a
+            href={feature.edit_url || createTokenUrl(tokenUrl)}
+            target="_blank"
+            rel="noreferrer noopener"
+            className={buttonVariants({ size: 'sm', variant: 'outline' })}
+          >
+            {t('addScopeBtn')}
+          </a>
+        ) : null}
+      </div>
+    </li>
+  )
+}
+
 export default function OverviewTab({
   hub,
   canWrite,
@@ -182,9 +261,28 @@ export default function OverviewTab({
       {onSelectTab ? <OverviewCards onSelectTab={onSelectTab} /> : null}
       <ul
         aria-label={t('matrixTitle')}
-        className="grid gap-x-2 rounded-xl bg-muted/40 p-1.5 lg:grid-cols-2"
+        className="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
-        {CAPABILITY_ORDER.map((name) => {
+        {TILE_NAMES.map((name) => {
+          const feature = findFeature(check, name)
+          return feature ? (
+            <CapabilityTile
+              key={name}
+              name={name}
+              feature={feature}
+              tokenUrl={hub.help.token_url}
+              detail={detailFor(name)}
+              onOpenTab={
+                name === 'tunnels' && onSelectTab
+                  ? () => onSelectTab('tunnels')
+                  : undefined
+              }
+            />
+          ) : null
+        })}
+      </ul>
+      <ul className="grid gap-x-2 rounded-xl border border-border bg-card p-1.5 shadow-card lg:grid-cols-2">
+        {CAPABILITY_ORDER.filter((n) => !TILE_NAMES.includes(n)).map((name) => {
           const feature = findFeature(check, name)
           return feature ? (
             <Capability

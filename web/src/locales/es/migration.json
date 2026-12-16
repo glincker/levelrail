@@ -252,7 +252,8 @@
         "docker": "Instantánea de Docker",
         "compose": "Archivo Compose",
         "dokku": "Volcado de env de Dokku",
-        "ssh": "Conectar por SSH"
+        "ssh": "Conectar por SSH",
+        "dokku-ssh": "Dokku por SSH"
       },
       "fileDescription": {
         "docker": "No hace falta ningún token de API. Pega la salida del comando de abajo, ejecutado en el servidor antiguo. Lee los ajustes de los contenedores y las variables de entorno, y no cambia nada allí.",
@@ -613,7 +614,10 @@
           "failed": "Fallido",
           "skipped": "Usa el comando"
         }
-      }
+      },
+      "dokkuDescription": "Lee tus apps de Dokku con comandos dokku de solo lectura por SSH: dominios, puertos, almacenamiento, escala y nombres de variables. El host antiguo no cambia.",
+      "dokkuApp": "Nombre de la app",
+      "dokkuAppPlaceholder": "Todas las apps"
     },
     "exit": {
       "title": "Informe de salida",
@@ -764,7 +768,8 @@
         "seconds": "seconds of downtime (DNS switch)",
         "data-copy": "downtime while data is copied"
       }
-    }
+    },
+    "uploadInstead": "Subir app.json y Procfile en su lugar"
   },
   "importPlan": {
     "sampleBadge": "Plan de ejemplo",
@@ -893,5 +898,23 @@
     "start": "Cuando apruebe el plan, prepara las apps con: {{apply}}",
     "resume": "Ya existe una sesión. Comprueba primero su estado: {{receipt}}",
     "text": "Ayúdame a migrar apps a este servidor.\nTipo de origen: {{type}}\n\nEmpieza con este comando de solo lectura:\n{{command}}\n\n{{next}}\nVerifica las apps preparadas con: {{verify}}\nDeshaz con: {{rollback}}\n\nReglas:\n- Nunca me pidas pegar un token, una contraseña o una clave privada en este chat. Yo defino el token del origen en {{tokenEnv}} en mi propia terminal.\n- Pregúntame antes de cada apply, antes de cada copia de datos, volúmenes o imágenes y antes de cualquier cambio de tráfico o de DNS.\n- Muéstrame primero el plan y sus avisos, y detente si algo no está claro."
+  },
+  "herokuUpload": {
+    "title": "Heroku desde app.json y Procfile",
+    "intro": "No hace falta token. Sube los dos archivos de tu repo, revisa la simulación y aplica. No se leen los valores de las variables.",
+    "files": "Elegir Procfile y app.json",
+    "stack": "Nombre del stack",
+    "imageRepo": "Repositorio de imágenes",
+    "failed": "No se pudieron traducir los archivos",
+    "findings": "Hallazgos",
+    "services": "Servicios encontrados: {{list}}",
+    "dryRun": "Simulación",
+    "applied": "Aplicado",
+    "appliedCounts": "{{applied}} aplicados, {{failed}} fallidos.",
+    "reading": "Leyendo",
+    "preview": "Ver plan",
+    "applying": "Aplicando",
+    "apply": "Aplicar",
+    "useToken": "Usar un token de API"
   }
 }

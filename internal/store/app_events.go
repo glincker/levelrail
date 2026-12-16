@@ -58,6 +58,8 @@ const (
 	AppEventImageSignature = "image_signature"
 	// AppEventImageLost marks a built image removed from the server that was not rebuilt automatically.
 	AppEventImageLost = "image_lost"
+	// AppEventSelfHeal marks a repair the reconciler made on its own; Detail starts with the reason code.
+	AppEventSelfHeal = "self_heal"
 )
 
 const (

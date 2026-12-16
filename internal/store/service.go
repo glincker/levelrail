@@ -120,6 +120,8 @@ type ServiceHealth struct {
 	// DependsOnCompleted is the subset of DependsOn declared with compose
 	// condition: service_completed_successfully: the dependency must exit 0 first.
 	DependsOnCompleted []string `json:"depends_on_completed,omitempty"`
+	// SelfHealOff stops the reconciler from recreating or restarting this app on its own (spec health.selfHeal: false).
+	SelfHealOff bool `json:"self_heal_off,omitempty"`
 }
 
 // ServiceHooks holds a service's pre/post-deploy hook commands

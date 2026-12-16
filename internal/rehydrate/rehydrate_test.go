@@ -21,9 +21,18 @@ func (f fakeInventory) Backups(context.Context) ([]Backup, error)     { return f
 type fakeRestorer struct {
 	calls   atomic.Int32
 	failFor string
+	// gate, when set, holds every restore until it is closed.
+	gate chan struct{}
+}
+
+func (f *fakeRestorer) wait() {
+	if f.gate != nil {
+		<-f.gate
+	}
 }
 
 func (f *fakeRestorer) RestoreDatabase(_ context.Context, d Database, _ string) (string, error) {
+	f.wait()
 	f.calls.Add(1)
 	if d.Name == f.failFor {
 		return "rsh_x", errors.New("boom")
@@ -32,6 +41,7 @@ func (f *fakeRestorer) RestoreDatabase(_ context.Context, d Database, _ string) 
 }
 
 func (f *fakeRestorer) RestoreVolume(_ context.Context, v Volume, _ string) (string, error) {
+	f.wait()
 	f.calls.Add(1)
 	return "rsh_" + v.Name, nil
 }
@@ -114,15 +124,16 @@ func TestServiceRun_PartialReportWithPerResourceStatus(t *testing.T) {
 	inv := testInventory()
 	inv.dbs = []Database{{Name: "main", Engine: "postgres"}, {Name: "bad", Engine: "postgres"}}
 	inv.backups = append(inv.backups, Backup{ID: "b9", Kind: KindDatabase, Database: "bad", Succeeded: true, FinishedAt: testNow.Add(-time.Hour)})
-	fr := &fakeRestorer{failFor: "bad"}
+	fr := &fakeRestorer{failFor: "bad", gate: make(chan struct{})}
 	svc := &Service{Inventory: inv, Restorer: fr, Config: Config{MaxBackupAge: 7 * 24 * time.Hour, Concurrency: 2}, Now: func() time.Time { return testNow }}
 
 	if _, err := svc.Start(context.Background(), PlanOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := svc.Start(context.Background(), PlanOptions{}); err != nil && !errors.Is(err, ErrBusy) {
-		t.Fatalf("second start err = %v", err)
+	if _, err := svc.Start(context.Background(), PlanOptions{}); !errors.Is(err, ErrBusy) {
+		t.Fatalf("second start err = %v, want ErrBusy", err)
 	}
+	close(fr.gate)
 	var rep Report
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {

@@ -1,0 +1,142 @@
+{
+  "channels": {
+    "label": "Kanaltyp",
+    "more": "Weitere Kanaltypen",
+    "caption": {
+      "generic": "Beliebige URL",
+      "email": "Eine Adresse",
+      "slack": "Eingehender Webhook",
+      "discord": "Webhook",
+      "telegram": "Bot-Nachricht",
+      "ntfy": "Themen-URL",
+      "pagerduty": "Routing-Schlüssel"
+    }
+  },
+  "storage": {
+    "label": "Speicheranbieter",
+    "advanced": "Erweitert",
+    "more": "Weitere Anbieter",
+    "caption": {
+      "aws": "Region, Bucket",
+      "r2": "Konto-ID",
+      "b2": "Regions-Endpunkt",
+      "minio": "Selbst gehostet",
+      "custom": "Beliebiger Endpunkt",
+      "wasabi": "Regions-Endpunkt",
+      "gcs": "HMAC-Schlüssel",
+      "oracle": "Namespace-Endpunkt"
+    }
+  },
+  "tokenPresets": {
+    "label": "Verwendung des Tokens",
+    "advanced": "Erweitert",
+    "items": {
+      "read": {
+        "label": "Nur lesen",
+        "caption": "Apps, Deployments und Logs ansehen"
+      },
+      "deploy": {
+        "label": "Deploy aus CI",
+        "caption": "Lesen plus Deployments und Rollbacks"
+      },
+      "full": {
+        "label": "Voller Zugriff",
+        "caption": "Lesen, schreiben und deployen, ohne Root"
+      },
+      "custom": {
+        "label": "Benutzerdefiniert",
+        "caption": "Jeden Bereich selbst wählen"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "Rolle",
+    "advanced": "Erweitert",
+    "roles": {
+      "viewer": {
+        "label": "Betrachter",
+        "caption": "Kann Apps, Logs und Metriken ansehen"
+      },
+      "operator": {
+        "label": "Operator",
+        "caption": "Kann Apps deployen und verwalten"
+      },
+      "admin": {
+        "label": "Admin",
+        "caption": "Alles, auch Benutzer und Tokens"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "Online und nimmt Workloads an",
+    "others": "Andere Nodes",
+    "workloads": "{{count}} Workloads",
+    "noReady": "Aktuell ist kein anderer Node online und planbar. Bringen Sie einen Node online oder heben Sie die Sperre auf und versuchen Sie es erneut.",
+    "advanced": "Weitere Optionen",
+    "cardsLabel": "Ziel-Node",
+    "automaticCard": "Automatisch (empfohlen)",
+    "automaticCaption": "Der Scheduler wählt den besten bereiten Node."
+  },
+  "deployNext": {
+    "title": "Empfohlener nächster Schritt",
+    "logs": {
+      "why": "Der Build ist fehlgeschlagen. Das Build-Log zeigt den fehlerhaften Schritt.",
+      "action": "Build-Logs öffnen"
+    },
+    "rollback": {
+      "why": "Die Version ist nach einem gesunden Deploy fehlgeschlagen. Zurück auf {{image}}.",
+      "action": "Zurück auf {{image}}"
+    },
+    "registry": {
+      "why": "Das Image konnte nicht geladen werden. Registry-Zugangsdaten prüfen.",
+      "action": "Registry-Zugangsdaten prüfen"
+    },
+    "retry": {
+      "why": "Die Ursache ist noch unklar. Deploy wiederholen und dann die Logs lesen.",
+      "action": "Deploy wiederholen"
+    },
+    "fix": {
+      "why": "Den wahrscheinlichen Fix oben anwenden und dann den Deploy wiederholen.",
+      "action": "Deploy wiederholen"
+    }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "Geplante Wartung",
+    "formLabel": "Wartung planen",
+    "when": "Wann",
+    "presets": {
+      "tonight": "Heute Nacht",
+      "weekend": "Dieses Wochenende",
+      "custom": "Eigener Zeitraum"
+    },
+    "presetTonight": "{{start}} bis {{end}}, Apps bleiben online",
+    "presetWeekend": "{{start}} bis {{end}}, Deploys pausiert",
+    "presetCustomHint": "Start und Ende selbst wählen",
+    "advanced": "Anpassen"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "Log-Alarm",
+    "alertPreset": "Alarmauslöser",
+    "presets": {
+      "burst": "Spitze",
+      "sustained": "Anhaltend",
+      "first": "Erster Treffer"
+    },
+    "presetCaptionCount": "{{n}} oder mehr Treffer in {{window}}",
+    "presetCaptionRate": "{{n}} oder mehr Zeilen pro Minute über {{window}}",
+    "advanced": "Anpassen"
+  },
+  "oncallDialog": {
+    "defaultName": "Bereitschaft",
+    "formLabel": "Bereitschaftsplan",
+    "rotationPreset": "Übergaberhythmus",
+    "presets": {
+      "weeklyMon": "Wöchentlich, Montag",
+      "daily": "Täglich",
+      "weeklyFri": "Wöchentlich, Freitag"
+    },
+    "presetWeekly": "Übergabe jeden {{day}} um {{time}}",
+    "presetDaily": "Übergabe täglich um {{time}}",
+    "advanced": "Anpassen"
+  }
+}

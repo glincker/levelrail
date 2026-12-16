@@ -1,0 +1,45 @@
+{
+  "title": "ハブのインベントリ",
+  "description": "接続済みの全ハブで何がどこで動いているかを表示します。読み取り専用。",
+  "filters": {
+    "label": "フィルター",
+    "allHubs": "すべてのハブ",
+    "unlinked": "未リンク",
+    "region": "リージョン",
+    "search": "検索"
+  },
+  "summary": {
+    "label": "概要",
+    "total": "{{count}} 件",
+    "cost": "月額およそ {{amount}}",
+    "costUnknown": "月額費用は報告されていません"
+  },
+  "partial": "一部のハブを読み取れませんでした",
+  "partialItem": "{{hub}}: {{error}}",
+  "error": "インベントリを読み込めませんでした",
+  "empty": "一致するオブジェクトがありません。ハブを接続するかフィルターを解除してください。",
+  "col": {
+    "hub": "ハブ",
+    "kind": "種類",
+    "name": "名前",
+    "region": "リージョン",
+    "state": "状態",
+    "address": "アドレス",
+    "labels": "ラベル",
+    "cost": "月額費用",
+    "linked": "リンク"
+  },
+  "kind": {
+    "server": "サーバー",
+    "firewall": "ファイアウォール",
+    "network": "ネットワーク",
+    "volume": "ボリューム",
+    "dns_zone": "DNS ゾーン",
+    "load_balancer": "ロードバランサー"
+  },
+  "linked": {
+    "node": "ノード {{name}}",
+    "app": "アプリ {{name}}",
+    "none": "未リンク"
+  }
+}

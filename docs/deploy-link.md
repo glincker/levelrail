@@ -43,16 +43,16 @@ The launcher is a static page with a small script. It asks for the visitor's ser
 
 ## Badge
 
-The badge is a flat SVG that reads on light and dark backgrounds:
+Every mode of the CLI, and the dashboard builder, uses the same hosted badge, a flat SVG that reads on light and dark backgrounds. jsDelivr serves it from this repository, so README views never reach the site:
 
 ```
-https://levelrail.com/badges/deploy-with-levelrail.svg
+https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/deploy-button-split.svg
 ```
 
 Markdown for a README, using a real public image (`traefik/whoami`, port 80, health path `/health`):
 
 ```markdown
-[![Deploy](https://levelrail.com/badges/deploy-with-levelrail.svg)](https://levelrail.com/deploy.html?image=traefik%2Fwhoami%3Alatest&name=whoami&port=80&health=%2Fhealth&source=https%3A%2F%2Fgithub.com%2Ftraefik%2Fwhoami)
+[![Deploy](https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/deploy-button-split.svg)](https://levelrail.com/deploy.html?image=traefik%2Fwhoami%3Alatest&name=whoami&port=80&health=%2Fhealth&source=https%3A%2F%2Fgithub.com%2Ftraefik%2Fwhoami)
 ```
 
 Percent-encode `:` `/` and `,` inside parameter values as shown. For a project that needs secrets, add `env=API_KEY,DATABASE_URL`.

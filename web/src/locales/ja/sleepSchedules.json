@@ -2,10 +2,13 @@
   "title": "スリープスケジュール",
   "rules": "スケジュールは作成したユーザーまたはトークンの現在の権限で実行されます。手動で停止したものは起動しません。アプリはアイドル時スリープを有効にする必要があります。",
   "loading": "スケジュールを読み込み中...",
-  "empty": "スケジュールはまだありません。",
+  "empty": "スケジュールはまだありません。下のプリセットを選んでください。",
   "preset": {
     "nights": "夜間",
-    "weekends": "週末"
+    "weekends": "週末オフ",
+    "business": "営業時間のみ",
+    "lunch": "昼休み",
+    "custom": "カスタム"
   },
   "form": {
     "label": "新しいスリープスケジュール",
@@ -16,7 +19,11 @@
     "timezone": "タイムゾーン",
     "apps": "アプリ",
     "databases": "データベース",
-    "create": "スケジュールを作成"
+    "create": "スケジュールを作成",
+    "editLabel": "スリープスケジュールを編集",
+    "save": "変更を保存",
+    "cancel": "キャンセル",
+    "ownerNote": "保存すると、あなたがこのスケジュールの所有者になります。"
   },
   "row": {
     "sleep": "スリープ {{cron}}",
@@ -27,6 +34,59 @@
     "delete": "削除",
     "confirm": "削除を確定",
     "deleteLabel": "スケジュール {{name}} を削除",
-    "confirmLabel": "スケジュール {{name}} の削除を確定"
+    "confirmLabel": "スケジュール {{name}} の削除を確定",
+    "template": "テンプレートにする",
+    "templateLabel": "{{name}} をテンプレートにする",
+    "paused": "一時停止中",
+    "edit": "編集",
+    "editLabel": "スケジュール {{name}} を編集",
+    "pause": "一時停止",
+    "pauseLabel": "スケジュール {{name}} を一時停止",
+    "resume": "再開",
+    "resumeLabel": "スケジュール {{name}} を再開",
+    "sleepNow": "今すぐスリープ",
+    "sleepNowLabel": "{{name}} を今すぐスリープ",
+    "wakeNow": "今すぐ起動",
+    "wakeNowLabel": "{{name}} を今すぐ起動",
+    "ranResult": "今実行しました: {{result}}"
+  },
+  "saves": {
+    "hours": "週あたり約{{hours}}時間を節約",
+    "custom": "時間を自由に設定"
+  },
+  "preview": {
+    "grid": "週間プレビュー、色付きの時間はスリープ"
+  },
+  "tz": {
+    "search": "タイムゾーンを検索",
+    "none": "タイムゾーンが見つかりません"
+  },
+  "targets": {
+    "legend": "対象",
+    "search": "アプリとデータベースを検索",
+    "empty": "一致なし。",
+    "all": "すべてのアイドルアプリ",
+    "by_project": "プロジェクト別",
+    "by_tag": "タグ別",
+    "choose": "選択...",
+    "off": "{{count}}個のアプリはアイドル時スリープがオフです。",
+    "enable": "これらのスリープをオンにする"
+  },
+  "runs": {
+    "button": "次の{{count}}回の実行をプレビュー",
+    "label": "次回の実行",
+    "sleep": "スリープ",
+    "wake": "起動",
+    "none": "予定された実行はありません。"
+  },
+  "adv": {
+    "show": "詳細設定",
+    "hide": "詳細設定を隠す",
+    "help": "分 時 日 月 曜日",
+    "invalid": "5フィールドのcronとして無効です",
+    "skip": "未使用",
+    "daily": "毎日 {{time}}",
+    "days": "毎週 {{days}} {{time}}",
+    "custom": "カスタムスケジュール"
   }
 }

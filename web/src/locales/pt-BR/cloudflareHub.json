@@ -319,7 +319,12 @@
     "stepFailed": "não terminou",
     "failNoStep": "A implantação parou antes de qualquer etapa relatar um problema.",
     "failHelp": "Comece de novo para tentar outra vez.",
-    "planEmpty": "O plano não tem etapas para revisar."
+    "planEmpty": "O plano não tem etapas para revisar.",
+    "verdict": {
+      "good": "Bem protegido",
+      "fair": "Parcialmente protegido",
+      "poor": "Precisa de atenção"
+    }
   },
   "degraded": "Degradado",
   "dnsEd": {
@@ -1134,7 +1139,8 @@
         "degraded": "Degradado",
         "down": "Fora do ar",
         "not_connected": "Não conectado"
-      }
+      },
+      "degradedWhy": "Não foi possível ler: {{sections}}"
     },
     "drift": {
       "title": "Desvios",
@@ -1166,7 +1172,12 @@
       "action": "Abrir atividade",
       "none": "Nenhuma alteração registrada ainda."
     },
-    "sectionError": "Não foi possível carregar esta seção."
+    "sectionError": "Não foi possível carregar esta seção.",
+    "reason": {
+      "timeout": "A resposta demorou demais.",
+      "unavailable": "A fonte não estava disponível.",
+      "missing": "Nenhum dado voltou para esta seção."
+    }
   },
   "appCard": {
     "title": "Cloudflare",

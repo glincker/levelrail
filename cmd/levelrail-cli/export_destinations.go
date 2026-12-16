@@ -55,7 +55,7 @@ func exportDestinationsUsage(prog string) string {
   %[1]s export audit [--from T] [--to T] [--format ndjson|csv] [flags]   download the audit log
 
 Kinds: logs_http, logs_loki, logs_otlp, logs_syslog, logs_newrelic, logs_datadog, logs_axiom,
-logs_betterstack, audit_webhook, audit_s3, audit_splunk, audit_syslog, audit_otlp, metrics_otlp,
+logs_betterstack, audit_webhook, audit_s3, audit_splunk, audit_syslog, audit_otlp, traces_otlp, metrics_otlp,
 metrics_remote_write.
 Run "%[1]s export destinations create -h" for the create flags.
 `, prog)
@@ -107,7 +107,7 @@ Flags:
   --name string          destination name (required)
   --kind string          logs_http, logs_loki, logs_otlp, logs_syslog, logs_newrelic, logs_datadog, logs_axiom,
                          logs_betterstack, audit_webhook, audit_s3, audit_splunk, audit_syslog, audit_otlp,
-                         metrics_otlp or metrics_remote_write (required)
+                         traces_otlp, metrics_otlp or metrics_remote_write (required)
   --endpoint string      http(s) URL, or tcp://, tls:// or udp:// host:port for syslog; optional for vendor kinds
   --api-key-env NAME     environment variable holding a vendor key, the Splunk HEC token, or the remote write password or token
   --index NAME           audit_splunk: HEC index

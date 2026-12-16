@@ -85,3 +85,47 @@ func (c *Client) CreateSleepSchedule(ctx context.Context, s SleepSchedule) (Slee
 func (c *Client) DeleteSleepSchedule(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodDelete, "/api/v1/sleep/schedules/"+PathEscape(id), nil, nil)
 }
+
+// SleepSchedulePatch lists only the fields to change; nil fields stay as stored.
+type SleepSchedulePatch struct {
+	Name      *string   `json:"name,omitempty"`
+	Timezone  *string   `json:"timezone,omitempty"`
+	SleepCron *string   `json:"sleep_cron,omitempty"`
+	WakeCron  *string   `json:"wake_cron,omitempty"`
+	Apps      *[]string `json:"apps,omitempty"`
+	Databases *[]string `json:"databases,omitempty"`
+}
+
+// SleepScheduleRun is the schedule after a run now, with the plan that ran.
+type SleepScheduleRun struct {
+	Schedule SleepSchedule `json:"schedule"`
+	Plan     SleepBulkPlan `json:"plan"`
+}
+
+// UpdateSleepSchedule calls PATCH /api/v1/sleep/schedules/{id}.
+func (c *Client) UpdateSleepSchedule(ctx context.Context, id string, patch SleepSchedulePatch) (SleepSchedule, error) {
+	var out SleepSchedule
+	err := c.do(ctx, http.MethodPatch, "/api/v1/sleep/schedules/"+PathEscape(id), patch, &out)
+	return out, err
+}
+
+// PauseSleepSchedule calls POST /api/v1/sleep/schedules/{id}/pause.
+func (c *Client) PauseSleepSchedule(ctx context.Context, id string) (SleepSchedule, error) {
+	var out SleepSchedule
+	err := c.do(ctx, http.MethodPost, "/api/v1/sleep/schedules/"+PathEscape(id)+"/pause", nil, &out)
+	return out, err
+}
+
+// ResumeSleepSchedule calls POST /api/v1/sleep/schedules/{id}/resume.
+func (c *Client) ResumeSleepSchedule(ctx context.Context, id string) (SleepSchedule, error) {
+	var out SleepSchedule
+	err := c.do(ctx, http.MethodPost, "/api/v1/sleep/schedules/"+PathEscape(id)+"/resume", nil, &out)
+	return out, err
+}
+
+// RunSleepSchedule calls POST /api/v1/sleep/schedules/{id}/run with the caller's own rights.
+func (c *Client) RunSleepSchedule(ctx context.Context, id, action string) (SleepScheduleRun, error) {
+	var out SleepScheduleRun
+	err := c.do(ctx, http.MethodPost, "/api/v1/sleep/schedules/"+PathEscape(id)+"/run", map[string]string{"action": action}, &out)
+	return out, err
+}

@@ -63,6 +63,8 @@ func runBackups(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runBackupsRestores(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore-report":
 		return runBackupsRestoreReport(prog, args[1:], stdout, stderr, lookupEnv)
+	case "volume-restore-report":
+		return runBackupsVolumeRestoreReport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore-verify":
 		return runBackupsRestoreVerify(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clone-restores":
@@ -108,6 +110,7 @@ func backupsUsage(prog string) string {
   %[1]s backups restore-app <app> --node NODE [--dry-run] [flags]            restore the newest backup of an app's volumes and databases as new resources on a node
   %[1]s backups restores <database> [flags]                                list restore attempt history for a database
   %[1]s backups restore-report <database> <restore-id> [flags]            show a restore's verification: checksum, table probe, duration, verdict
+  %[1]s backups volume-restore-report <app> <volume> <restore-id> [flags]  show a volume restore's report: files, bytes, verdict
   %[1]s backups restore-verify <database> <restore-id> [flags]            re-run the verification of a finished restore
   %[1]s backups clone-restores <database> [flags]                          list restore-as-new attempt history for a database
   %[1]s backups schedule set<database> --target ID --cron EXPR [flags] configure a recurring backup

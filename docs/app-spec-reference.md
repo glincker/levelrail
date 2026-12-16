@@ -184,6 +184,7 @@ Exactly one of `name` or `hostPath` must be set:
 | `readiness` | `Probe` | no | none | Checked before cutting traffic to a new container. See [Health checks](#health-checks). |
 | `liveness` | `Probe` | no | none | Checked on a running container to detect a crashloop. |
 | `startup` | `Probe` | no | none | Holds `liveness` off until it passes once, so a slow starter is not restarted while it boots. It is checked every `interval` (default 5s) and a container that fails it `failures` times in a row (default 30) is restarted. With no `readiness` probe, a deploy also waits on this probe before cutover. |
+| `selfHeal` | `bool` | no | `true` | Set `false` to stop Levelrail recreating or restarting the app on its own: a missing or stopped container, a container running a different image than the deploy, config drift and failed liveness probes are then left alone. The app shows `DriftRepairDisabled` and one timeline event notes the first skipped repair. |
 | `readyTimeout` | string | no | `60s` | Duration string matching `^[0-9]+(ms\|s\|m\|h)$`. How long a fresh deploy waits for `readiness` to pass before the deploy is marked `ReadinessFailed`. Raise this for a service with a genuinely slow cold start (JVM warm-up, a large migration, a slow external connection) instead of it being falsely flagged as failed; the platform still self-heals on the next resync once the container is actually healthy, but this avoids the false signal in the meantime. |
 
 ### `Probe`
@@ -206,7 +207,7 @@ A probe is an HTTP(S) request (set `path`), a command run inside the container (
 
 ### Health checks
 
-Readiness gates cutover: the new container must pass it before the old one is retired. A `startup` probe holds liveness off until a slow start finishes. Liveness runs on every reconcile pass against a running container and restarts it after `failures` consecutive failures. An HTTP probe needs a `port`; an exec probe does not, so a worker with nothing listening can still have one.
+Readiness gates cutover: the new container must pass it before the old one is retired. A `startup` probe holds liveness off until a slow start finishes. Liveness runs on every reconcile pass against a running container and restarts it after `failures` consecutive failures. Every automatic repair (restart, recreate, image drift fix) is recorded as a `self_heal` event on the app timeline with its reason: `container_missing`, `container_stopped`, `image_drift`, `config_drift` or `liveness_failed`. An HTTP probe needs a `port`; an exec probe does not, so a worker with nothing listening can still have one.
 
 ```yaml
 health:

@@ -1,0 +1,24 @@
+{
+  "title": "HTTPS de confianza en tu red local",
+  "description": "Las apps y el panel bajo un mismo nombre obtienen un certificado de confianza pública y se resuelven a la dirección privada de este servidor. No hace falta abrir puertos a internet.",
+  "domainLabel": "Dominio LAN",
+  "domainPlaceholder": "home.example.com",
+  "addressLabel": "Dirección privada",
+  "preview": "Vista previa del registro",
+  "plan": "{{type}} {{name}} apunta a {{value}}",
+  "confirm": "Crearlo y activar",
+  "replace": "Reemplazar el registro existente",
+  "loading": "Cargando dominio LAN",
+  "readOnly": "Solo una cuenta con la capacidad root puede cambiar el dominio LAN.",
+  "rebindingNote": "Si los nombres no se resuelven en casa, tu router puede bloquear respuestas DNS públicas con direcciones privadas (protección contra DNS rebinding). Permite este dominio en los ajustes del router.",
+  "on": {
+    "record": "*.{{domain}} apunta a {{address}}",
+    "disable": "Desactivar"
+  },
+  "certificate": {
+    "ok": "Certificado correcto",
+    "failing": "Certificado con fallos",
+    "unknown": "Certificado pendiente",
+    "not_applicable": "Sin certificado"
+  }
+}

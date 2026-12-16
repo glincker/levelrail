@@ -7,18 +7,20 @@ import { useDeployWhy } from '../queries/deployWhy'
 // Panel budget: verdict, exit, health, then the top clusters up to this many lines in all.
 const MAX_LINES = 8
 
-/** DeployWhyPanel answers "why did this deploy fail" from the stored verdict, loaded on open. */
-export function DeployWhyPanel({
+/** DeployWhyBody lists the stored verdict lines; it loads only while enabled. */
+export function DeployWhyBody({
   appName,
   deployId,
+  enabled,
+  showRawLink = true,
 }: {
   appName: string
   deployId: string
+  enabled: boolean
+  showRawLink?: boolean
 }) {
   const { t } = useTranslation('gitBuild')
-  const [open, setOpen] = useState(false)
-  const bodyId = useId()
-  const { data, isPending, isError } = useDeployWhy(deployId, open)
+  const { data, isPending, isError } = useDeployWhy(deployId, enabled)
 
   const lines: string[] = []
   if (data) {
@@ -52,6 +54,48 @@ export function DeployWhyPanel({
   const shown = lines.slice(0, MAX_LINES)
 
   return (
+    <>
+      {enabled && isPending ? (
+        <p className="text-muted-foreground">{t('why.loading')}</p>
+      ) : null}
+      {enabled && isError ? (
+        <p className="text-muted-foreground">{t('why.failed')}</p>
+      ) : null}
+      {data ? (
+        <ul className="space-y-0.5 break-words">
+          {shown.map((l, i) => (
+            <li key={i} className="line-clamp-2">
+              {l}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {data && showRawLink ? (
+        <Link
+          to="/apps/$name/deploys/$deployId/logs"
+          params={{ name: appName, deployId }}
+          className="mt-1 inline-block font-medium underline underline-offset-2"
+        >
+          {t('why.rawLogs')}
+        </Link>
+      ) : null}
+    </>
+  )
+}
+
+/** DeployWhyPanel answers "why did this deploy fail" from the stored verdict, loaded on open. */
+export function DeployWhyPanel({
+  appName,
+  deployId,
+}: {
+  appName: string
+  deployId: string
+}) {
+  const { t } = useTranslation('gitBuild')
+  const [open, setOpen] = useState(false)
+  const bodyId = useId()
+
+  return (
     <div className="mt-1.5">
       <button
         type="button"
@@ -67,31 +111,10 @@ export function DeployWhyPanel({
         {t('why.title')}
       </button>
       <div id={bodyId} hidden={!open} className="mt-1 text-xs">
-        {open && isPending ? (
-          <p className="text-muted-foreground">{t('why.loading')}</p>
-        ) : null}
-        {open && isError ? (
-          <p className="text-muted-foreground">{t('why.failed')}</p>
-        ) : null}
-        {data ? (
-          <ul className="space-y-0.5 break-words">
-            {shown.map((l, i) => (
-              <li key={i} className="line-clamp-2">
-                {l}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {data ? (
-          <Link
-            to="/apps/$name/deploys/$deployId/logs"
-            params={{ name: appName, deployId }}
-            className="mt-1 inline-block font-medium underline underline-offset-2"
-          >
-            {t('why.rawLogs')}
-          </Link>
-        ) : null}
+        <DeployWhyBody appName={appName} deployId={deployId} enabled={open} />
       </div>
     </div>
   )
 }
+
+// ref: f9ed4b5de45c

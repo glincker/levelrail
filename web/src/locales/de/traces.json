@@ -47,7 +47,10 @@
     "ofTotal": "von {{total}}",
     "error": "Fehler",
     "attributes": "Attribute",
-    "none": "Keine Attribute."
+    "none": "Keine Attribute.",
+    "viewLogs": "Logs zu diesem Span öffnen",
+    "spanId": "Span-ID",
+    "spanTitle": "Span {{name}}"
   },
   "switch": {
     "title": "Tracing mit einem Schalter",
@@ -104,5 +107,9 @@
       "header_changed": "OTEL_EXPORTER_OTLP_HEADERS wurde nach dem Setzen geändert oder entfernt.",
       "stale_key": "Der Ingest-Schlüssel wurde rotiert oder entfernt. Aktualisiere die Variablen."
     }
+  },
+  "palette": {
+    "keywords": "traces,traces,ablaufverfolgung",
+    "item": "Traces: {{app}}"
   }
 }

@@ -142,9 +142,58 @@
       "only_in_b": "{{b}} のみ",
       "changed": "変更あり",
       "masked": "シークレット"
-    }
+    },
+    "copyDialog": {
+      "title": "{{from}} から {{to}} へキーをコピー",
+      "description": "まず変更内容を確認します。値はサーバー上でコピーされ、表示されません。",
+      "loading": "変更内容を確認中...",
+      "action": {
+        "add": "追加",
+        "overwrite": "上書き",
+        "skip": "スキップ"
+      },
+      "secretKept": "シークレットのまま保持",
+      "overwrite": "既存のキーを上書きする",
+      "cancel": "キャンセル",
+      "close": "閉じる",
+      "apply": "{{count}} 件のキーをコピー",
+      "done": "{{count}} 件のキーを {{name}} にコピーしました。"
+    },
+    "selectRow": "{{key}} を選択",
+    "copySelected": "選択した {{count}} 件を {{name}} にコピー"
   },
   "promoteSbom": {
     "link": "このイメージの SBOM をダウンロード"
+  },
+  "promotions": {
+    "title": "プロモーション履歴",
+    "empty": "この環境にはまだプロモートされたものがありません。",
+    "more": "さらに読み込む",
+    "from": "{{env}} から",
+    "apps_other": "{{count}} 個のアプリ",
+    "undone": "{{by}} が取り消し済み",
+    "result": {
+      "promoted": "プロモート済み",
+      "restored": "復元済み",
+      "pending_approval": "承認待ち",
+      "failed": "失敗",
+      "blocked": "ブロック"
+    },
+    "undo": {
+      "button": "元に戻す",
+      "title": "このプロモーションを元に戻す",
+      "description": "各アプリは以前のイメージに戻ります。以下のプランはドライランです。",
+      "loading": "プランを作成中",
+      "approval": "承認がリクエストされます",
+      "confirm": "プロモーションを元に戻す",
+      "request": "承認をリクエスト",
+      "cancel": "キャンセル",
+      "close": "閉じる",
+      "restored_other": "{{count}} 個のアプリを復元しました。",
+      "requested_other": "{{count}} 件の承認をリクエストしました。",
+      "summary": "各アプリは以前に実行していたイメージに戻ります。"
+    },
+    "undo_of": "{{time}}のプロモーションを取り消し",
+    "undo_of_earlier": "以前のプロモーションを取り消し"
   }
 }

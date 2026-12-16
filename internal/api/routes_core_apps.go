@@ -134,6 +134,9 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/timeline", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppTimeline))
 	mux.HandleFunc("GET /api/v1/apps/{name}/changes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppChanges))
 	mux.HandleFunc("POST /api/v1/apps/{name}/revert", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.idempotent(rt.handleRevertApp)))
+	mux.HandleFunc("GET /api/v1/apps/{name}/at", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppAt))
+	mux.HandleFunc("GET /api/v1/apps/{name}/diff", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppDiff))
+	mux.HandleFunc("POST /api/v1/apps/{name}/at/revert", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.idempotent(rt.handleAppAtRevert)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/slo-preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleSLOPreview))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pending-changes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePendingChanges))
 	mux.HandleFunc("POST /api/v1/apps/{name}/apply-pending", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleApplyPending))
@@ -205,6 +208,14 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/sleep/schedules", rt.requireAbility(AbilityRead, rt.handleListSleepSchedules))
 	mux.HandleFunc("POST /api/v1/sleep/schedules", rt.requireAbility(AbilityDeploy, rt.handleCreateSleepSchedule))
 	mux.HandleFunc("DELETE /api/v1/sleep/schedules/{id}", rt.requireAbility(AbilityDeploy, rt.handleDeleteSleepSchedule))
+	// Edit a sleep schedule; the editor becomes its owner and every target must be one they may sleep and wake.
+	mux.HandleFunc("PATCH /api/v1/sleep/schedules/{id}", rt.requireAbility(AbilityDeploy, rt.handleUpdateSleepSchedule))
+	// Pause a sleep schedule without deleting it.
+	mux.HandleFunc("POST /api/v1/sleep/schedules/{id}/pause", rt.requireAbility(AbilityDeploy, rt.handlePauseSleepSchedule))
+	// Resume a paused sleep schedule; runs missed while paused are not replayed.
+	mux.HandleFunc("POST /api/v1/sleep/schedules/{id}/resume", rt.requireAbility(AbilityDeploy, rt.handleResumeSleepSchedule))
+	// Run a sleep schedule now, sleep or wake, with the caller's own permissions.
+	mux.HandleFunc("POST /api/v1/sleep/schedules/{id}/run", rt.requireAbility(AbilityDeploy, rt.handleRunSleepSchedule))
 	mux.HandleFunc("GET /api/v1/sleep/overview", rt.requireAbility(AbilityRead, rt.handleSleepOverview))
 	mux.HandleFunc("GET /api/v1/apps/sleep/overview", rt.requireAbility(AbilityRead, rt.handleAppsSleepOverview))
 	mux.HandleFunc("GET /api/v1/apps/{name}/restarts", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppRestarts))
@@ -276,6 +287,9 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// the apps the caller can read.
 	// Why a deploy failed (deploy_why.go): exit, last probe and new log clusters; AbilityRead on the deploy's app.
 	mux.HandleFunc("GET /api/v1/deploys/{id}/why", rt.requireAbility(AbilityRead, rt.handleGetDeployWhy))
+	// AI cause and next step for a failed deploy (deploy_ai_summary.go): read the stored one, or summarize now; off until the runtime setting is on.
+	mux.HandleFunc("GET /api/v1/deploys/{id}/ai-summary", rt.requireAbility(AbilityRead, rt.handleGetDeployAISummary))
+	mux.HandleFunc("POST /api/v1/deploys/{id}/ai-summary", rt.requireAbility(AbilityDeploy, rt.handleCreateDeployAISummary))
 	mux.HandleFunc("GET /api/v1/deployments/{id}/timeline", rt.requireAbility(AbilityRead, rt.handleGetDeployTimeline))
 	mux.HandleFunc("GET /api/v1/deployments/{id}/timeline/stream", rt.requireAbility(AbilityRead, rt.withStreamReauth(timelineStreamResource, rt.handleDeployTimelineStream)))
 	mux.HandleFunc("GET /api/v1/deployments/{id}/timeline/compare", rt.requireAbility(AbilityRead, rt.handleCompareDeployTimelines))
@@ -423,6 +437,7 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/imports/analyze", rt.requireAbility(AbilityWrite, rt.handleAnalyzeImport))
 	mux.HandleFunc("POST /api/v1/git-sources/analyze", rt.requireAbility(AbilityWrite, rt.handleAnalyzeImport))
 	mux.HandleFunc("POST /api/v1/apps/repo-plan", rt.requireAbility(AbilityWrite, rt.handleRepoPlan))
+	mux.HandleFunc("POST /api/v1/imports/config/plan", rt.requireAbility(AbilityWrite, rt.handleImportConfigPlan))
 	mux.HandleFunc("POST /api/v1/imports/repo/plan", rt.requireAbility(AbilityWrite, rt.handleImportRepoPlan))
 	mux.HandleFunc("POST /api/v1/imports/repo/apply", rt.requireAbility(AbilityWrite, rt.handleImportRepoApply))
 	mux.HandleFunc("POST /api/v1/git-sources/preview", rt.requireAbility(AbilityWrite, rt.handlePreviewRepo))

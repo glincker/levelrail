@@ -1,4 +1,9 @@
 {
+  "viewSwitch": {
+    "label": "Vista",
+    "dashboard": "Panel",
+    "canvas": "Canvas"
+  },
   "title": "{{name}}: Lienzo",
   "description": "Añade apps y bases de datos y conéctalas entre sí. Cada cambio es un borrador que revisas como un plan antes de guardar nada.",
   "beta": "Beta",
@@ -21,7 +26,9 @@
     "remove": "Quitar del borrador: {{label}}",
     "review": "Revisar los cambios",
     "discard": "Descartar el borrador",
-    "details": "Detalles"
+    "restored": "Se restauró tu borrador sin guardar",
+    "details": "Detalles",
+    "conflict": "Este borrador cambió en otro lugar, se muestra la versión más reciente."
   },
   "appForm": {
     "title": "Añadir una app",
@@ -49,7 +56,8 @@
     "envVarHint": "Déjalo en blanco y el servidor elige una.",
     "submit": "Añadir conexión",
     "choose": "Elegir",
-    "needBoth": "Necesitas al menos una app y una base de datos en el lienzo para conectarlas."
+    "needBoth": "Necesitas al menos una app y una base de datos en el lienzo para conectarlas.",
+    "exists": "Estos dos ya están conectados."
   },
   "connections": {
     "title": "Conexiones",
@@ -72,11 +80,16 @@
     "addApp": "Añadir la app {{name}} ({{image}})",
     "addDatabase": "Añadir la base de datos {{engine}} {{name}}",
     "connect": "Conectar {{app}} a {{database}}",
-    "disconnect": "Desconectar {{app}} de {{database}}"
+    "disconnect": "Desconectar {{app}} de {{database}}",
+    "removeApp": "Eliminar la app {{name}}",
+    "removeDatabase": "Eliminar la base de datos {{name}}",
+    "addTemplate": "Añadir {{name}} desde la plantilla {{template}}",
+    "addServiceRef": "Conectar {{app}} con {{target}}"
   },
   "review": {
     "title": "Revisar los cambios",
     "description": "Esto es lo que haría la aplicación. Aún no se ha cambiado nada.",
+    "descriptionApplied": "El resultado de aplicar este borrador.",
     "planning": "Creando el plan...",
     "planError": {
       "title": "No se pudo crear el plan",
@@ -92,7 +105,9 @@
       "connectAuto": "Conectar {{app}} a {{database}}",
       "disconnect": "Desconectar {{app}} de {{database}} ({{envVar}})",
       "unsupported": "{{app}} llega a {{database}} mediante su app.yaml, no mediante una conexión, así que el lienzo no puede quitarla. Edita app.yaml en su lugar.",
-      "loading": "Buscando las conexiones actuales..."
+      "loading": "Buscando las conexiones actuales...",
+      "template": "Instalar la plantilla {{templateId}} como {{name}}",
+      "serviceRef": "Definir {{envVar}} en {{app}} con la URL interna de {{target}}"
     },
     "nothing": "No hay nada que aplicar.",
     "apply": "Aplicar",
@@ -108,6 +123,19 @@
       "applied": "Aplicado",
       "failed": "Fallido: {{error}}",
       "skipped": "Omitido"
+    },
+    "removals": {
+      "title": "Eliminaciones",
+      "note": "Se borran una a una después de los demás cambios, primero las apps y luego las bases de datos. Los volúmenes de datos se conservan.",
+      "app": "Eliminar la app {{name}}",
+      "database": "Eliminar la base de datos {{name}}",
+      "impact": "{{volumes}} volumen(es), {{domains}} dominio(s)",
+      "type": "Escriba {{name}} para confirmar",
+      "dataKept": "Los datos se conservan: un elemento eliminado se puede restaurar desde Eliminados recientemente."
+    },
+    "guard": {
+      "title": "Aplicación detenida",
+      "body": "El plan o la lista de eliminaciones cambió desde la revisión: {{items}}. Cierre este diálogo y revise de nuevo."
     }
   },
   "toast": {
@@ -128,6 +156,38 @@
       "postgres": "Añadir base de datos Postgres",
       "redis": "Añadir base de datos Redis",
       "mysql": "Añadir base de datos MySQL"
-    }
+    },
+    "fromTemplate": "Desde plantilla"
+  },
+  "removed": {
+    "status": "Se eliminará",
+    "remove": "Eliminar",
+    "undo": "Deshacer eliminación",
+    "removeLabel": "Poner en cola la eliminación de {{name}}",
+    "undoLabel": "Deshacer la eliminación de {{name}}"
+  },
+  "mobileNote": "Canvas no está disponible en el móvil, se muestra el panel.",
+  "focus": {
+    "selected": "{{kind}} {{name}} seleccionado",
+    "openTab": "Abrir {{tab}}",
+    "open": "Abrir"
+  },
+  "pending": {
+    "label": "Borrador de lienzo pendiente",
+    "open": "Abrir",
+    "apply": "Aplicar",
+    "discardTitle": "¿Descartar este borrador?",
+    "discardBody": "Los cambios pendientes se eliminan. No se ha aplicado nada.",
+    "discardFailed": "No se pudo descartar el borrador. Inténtalo de nuevo."
+  },
+  "templatePicker": {
+    "title": "Añadir desde una plantilla",
+    "description": "Elige una plantilla del catálogo. Se añade al borrador como app y se instala al aplicar.",
+    "search": "Buscar plantillas",
+    "loadError": "No se pudo cargar el catálogo de plantillas.",
+    "list": "Plantillas",
+    "empty": "Ninguna plantilla coincide.",
+    "name": "Nombre",
+    "submit": "Añadir al borrador"
   }
 }

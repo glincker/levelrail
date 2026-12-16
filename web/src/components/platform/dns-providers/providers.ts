@@ -2,7 +2,13 @@ import type { DnsDelegated } from '@/types/dns'
 import type { DnsDetection } from '@/queries/domainDns'
 
 export type ProviderId =
-  'cloudflare' | 'route53' | 'googleclouddns' | 'godaddy' | 'namecheap'
+  | 'cloudflare'
+  | 'route53'
+  | 'googleclouddns'
+  | 'godaddy'
+  | 'namecheap'
+  | 'ovh'
+  | 'infomaniak'
 
 export const PROVIDER_IDS: ProviderId[] = [
   'cloudflare',
@@ -10,6 +16,8 @@ export const PROVIDER_IDS: ProviderId[] = [
   'googleclouddns',
   'godaddy',
   'namecheap',
+  'ovh',
+  'infomaniak',
 ]
 
 // The hash anchor each provider answers to, e.g. #route53.
@@ -19,6 +27,8 @@ export const PROVIDER_HASH: Record<ProviderId, string> = {
   googleclouddns: 'google-cloud-dns',
   godaddy: 'godaddy',
   namecheap: 'namecheap',
+  ovh: 'ovh',
+  infomaniak: 'infomaniak',
 }
 
 // Detection reports "googlecloud"; the settings and zones APIs say "googleclouddns".
@@ -29,6 +39,8 @@ const DETECTED_TO_ID: Record<string, ProviderId> = {
   googleclouddns: 'googleclouddns',
   godaddy: 'godaddy',
   namecheap: 'namecheap',
+  ovh: 'ovh',
+  infomaniak: 'infomaniak',
 }
 
 export function providerFromDetection(
@@ -43,11 +55,17 @@ export function providerFromHash(hash: string): ProviderId | null {
 }
 
 // Providers connected with one stored credential through the generic settings route.
-export const TOKEN_PROVIDER_IDS = ['godaddy', 'namecheap'] as const
+export const TOKEN_PROVIDER_IDS = [
+  'godaddy',
+  'namecheap',
+  'ovh',
+  'infomaniak',
+] as const
 export type TokenProviderId = (typeof TOKEN_PROVIDER_IDS)[number]
 export const isTokenProviderId = (
   id: ProviderId | null,
-): id is TokenProviderId => id === 'godaddy' || id === 'namecheap'
+): id is TokenProviderId =>
+  id === 'godaddy' || id === 'namecheap' || id === 'ovh' || id === 'infomaniak'
 
 export type TileStatus = 'connected' | 'notConnected' | 'attention'
 

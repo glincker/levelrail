@@ -1,0 +1,89 @@
+{
+  "tabs": {
+    "containers": "Conteneurs",
+    "volumes": "Volumes",
+    "events": "Événements",
+    "images": "Images"
+  },
+  "images": {
+    "title": "Images",
+    "tags": "Tags",
+    "size": "Taille",
+    "inUse": "Utilisée",
+    "created": "Créée",
+    "inUseYes": "Utilisée",
+    "inUseNo": "Inutilisée",
+    "untagged": "Image sans tag",
+    "remove": "Supprimer",
+    "removing": "Suppression...",
+    "removeTitle": "Supprimer l'image {{name}} ?",
+    "removeBody": "L'image est supprimée de ce nœud. Elle pourra être récupérée ou reconstruite plus tard.",
+    "removed": "Image {{name}} supprimée.",
+    "actionsFor": "Actions pour {{name}}",
+    "emptyTitle": "Aucune image",
+    "emptyDescription": "Aucune image sur ce nœud pour le moment."
+  },
+  "events": {
+    "title": "Événements Docker",
+    "rootOnly": "Seul un administrateur peut suivre les événements du démon.",
+    "filterApp": "App",
+    "anyApp": "Toute app",
+    "filterNode": "Nœud",
+    "thisNode": "Ce nœud",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "empty": "En attente d'événements.",
+    "exitCode": "sortie {{code}}",
+    "dropped": "{{count}} événements ignorés",
+    "state": {
+      "connecting": "Connexion",
+      "open": "En direct",
+      "error": "Déconnecté",
+      "forbidden": "Seul un administrateur peut suivre les événements du démon."
+    }
+  },
+  "volumes": {
+    "title": "Volumes",
+    "name": "Nom",
+    "size": "Taille",
+    "mounted": "Monté",
+    "usedBy": "Utilisé par",
+    "owner": "Propriétaire",
+    "created": "Créé",
+    "yes": "Oui",
+    "no": "Non",
+    "mountedYes": "Monté",
+    "mountedNo": "Non monté",
+    "sizeUnknown": "Taille non communiquée",
+    "noOwner": "Aucun propriétaire",
+    "inspect": "Inspecter",
+    "delete": "Supprimer",
+    "deleting": "Suppression...",
+    "deleteTitle": "Supprimer le volume {{name}} ?",
+    "deleteOwned": "Ce volume appartient à {{owner}}. Ses données sont perdues définitivement. Saisissez le nom pour confirmer.",
+    "deleteFree": "Aucun conteneur ne monte ce volume, il peut être supprimé. Ses données sont perdues définitivement.",
+    "deleted": "Volume {{name}} supprimé.",
+    "actionsFor": "Actions pour {{name}}",
+    "emptyTitle": "Aucun volume",
+    "emptyDescription": "Aucun volume nommé sur ce nœud pour l'instant.",
+    "inspectHint": "Détails de ce volume nommé.",
+    "protected": "Ce volume est protégé et ne peut pas être supprimé.",
+    "mountedRefusal": "Un conteneur utilise ce volume. Arrêtez-le et supprimez-le d'abord."
+  },
+  "actions": {
+    "terminal": "Ouvrir le terminal de {{name}}",
+    "files": "Parcourir les fichiers de {{name}}"
+  },
+  "terminal": {
+    "title": "Terminal : {{name}}",
+    "description": "Shell interactif dans le conteneur en cours d'exécution. Administrateurs uniquement."
+  },
+  "files": {
+    "title": "Fichiers : {{name}}",
+    "description": "Vue en lecture seule du système de fichiers du conteneur en cours d'exécution.",
+    "breadcrumb": "Dossier actuel",
+    "empty": "Ce dossier est vide.",
+    "partial": "La liste est partielle. Le dossier est trop volumineux pour être analysé en entier.",
+    "downloadFile": "Télécharger {{name}}"
+  }
+}

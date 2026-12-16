@@ -108,6 +108,8 @@ type Reconciler struct {
 	limitsSrc func() Limits
 	now       func() time.Time
 	logger    *slog.Logger
+	// judge decides each tick; the built-in stage machine until a decider is wired in.
+	judge func(context.Context, Input) Decision
 
 	mu      sync.Mutex
 	windows map[string]*window
@@ -121,7 +123,16 @@ func NewReconciler(s Store, stats Stats, dials *Dials, actions Actions, limits L
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return &Reconciler{store: s, stats: stats, dials: dials, actions: actions, limits: limits, now: now, logger: logger, windows: make(map[string]*window)}
+	return &Reconciler{store: s, stats: stats, dials: dials, actions: actions, limits: limits, now: now, logger: logger, judge: func(_ context.Context, in Input) Decision { return Decide(in) }, windows: make(map[string]*window)}
+}
+
+// SetJudge routes every verdict through j, so a pluggable decider can replace the built-in stage machine.
+func (r *Reconciler) SetJudge(j func(context.Context, Input) Decision) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if j != nil {
+		r.judge = j
+	}
 }
 
 // SetLimitsSource makes the global limits live: src is read before each tick.
@@ -209,7 +220,7 @@ func (r *Reconciler) reconcileOne(ctx context.Context, rel store.CanaryRelease, 
 			in.AlertFiring = (*sig).AlertFiring(ctx, in.Limits.AlertRuleID)
 		}
 	}
-	d := Decide(in)
+	d := r.judgeNow(ctx, in)
 	switch d.Action {
 	case Advance:
 		next := rel.StageIndex + 1
@@ -235,6 +246,13 @@ func (r *Reconciler) reconcileOne(ctx context.Context, rel store.CanaryRelease, 
 		r.drop(app)
 	}
 	return nil
+}
+
+func (r *Reconciler) judgeNow(ctx context.Context, in Input) Decision {
+	r.mu.Lock()
+	j := r.judge
+	r.mu.Unlock()
+	return j(ctx, in)
 }
 
 func (r *Reconciler) drop(app string) {
@@ -296,7 +314,7 @@ func (r *Reconciler) Progress(rel store.CanaryRelease) (Progress, bool) {
 		return Progress{}, false
 	}
 	in := r.input(rel, w, r.stats.UpstreamTotals())
-	d := Decide(in)
+	d := r.judgeNow(context.Background(), in)
 	return Progress{
 		Stage: rel.StageIndex + 1, StageCount: len(rel.Stages),
 		ElapsedSecs: int(in.Elapsed / time.Second), IntervalSecs: int(max(in.Policy.PauseFor(rel.StageIndex), 0) / time.Second),

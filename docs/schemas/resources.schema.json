@@ -2233,6 +2233,53 @@
       },
       "type": "object"
     },
+    "proxyIntegrationSpec": {
+      "additionalProperties": false,
+      "description": "The reverse proxy this control plane manages, named default in metadata.name. Apply saves the settings, validates the generated files with the proxy, then reloads; a refused change leaves the old files. Fields left out keep their live value. Caddy and haproxy only get a snippet, so they keep the integration off.",
+      "properties": {
+        "cert_dir": {
+          "description": "nginx: certificate directory inside the container.",
+          "type": "string"
+        },
+        "cert_resolver": {
+          "type": "string"
+        },
+        "container": {
+          "description": "nginx: the container that is validated and reloaded.",
+          "type": "string"
+        },
+        "dynamic_dir": {
+          "description": "Absolute host directory the proxy reads route files from.",
+          "type": "string"
+        },
+        "entrypoint_http": {
+          "type": "string"
+        },
+        "entrypoint_https": {
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "off",
+            "traefik",
+            "nginx",
+            "caddy",
+            "haproxy"
+          ]
+        },
+        "upstream_host": {
+          "type": "string"
+        },
+        "webroot": {
+          "description": "nginx: optional ACME webroot inside the container.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "type": "object"
+    },
     "resources": {
       "additionalProperties": false,
       "properties": {
@@ -3534,6 +3581,28 @@
           "spec"
         ]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ProxyIntegration"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/proxyIntegrationSpec"
+          }
+        },
+        "required": [
+          "spec"
+        ]
+      }
     }
   ],
   "description": "One document of a multi-document resource file read by apply. The $defs of the app.yaml schema are merged in unchanged, so a service under App.spec.service follows exactly the app.yaml service rules.",
@@ -3556,7 +3625,8 @@
         "LoadBalancer",
         "Pipeline",
         "AlertRule",
-        "CronJob"
+        "CronJob",
+        "ProxyIntegration"
       ]
     },
     "metadata": {
@@ -3592,6 +3662,7 @@
     "Node": "stable",
     "Pipeline": "beta",
     "Project": "stable",
+    "ProxyIntegration": "beta",
     "Setting": "stable",
     "Tag": "stable"
   }

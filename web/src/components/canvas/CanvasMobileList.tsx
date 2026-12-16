@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,8 @@ import type {
 import { InfraCanvasActions } from '../topology/InfraCanvasActions'
 import { NodeGlyph } from '../topology/InfraCanvasGlyph'
 import { InfraCanvasNodeLinks } from '../topology/InfraCanvasNodeLinks'
+import { TONE } from '@/components/kit/tone'
+import { cn } from '@/lib/utils'
 
 const KINDS: readonly ProjectTopologyNodeKind[] = [
   'app',
@@ -27,9 +29,11 @@ const KINDS: readonly ProjectTopologyNodeKind[] = [
 export function CanvasMobileList({
   graph,
   onDisconnect,
+  nodeActions,
 }: {
   graph: ProjectTopologyGraph
-  onDisconnect: (app: string, database: string) => void
+  onDisconnect?: (app: string, database: string) => void
+  nodeActions?: (node: ProjectTopologyNode) => ReactNode
 }) {
   const { t } = useTranslation('infraCanvas')
   const databases = useDatabases()
@@ -43,10 +47,11 @@ export function CanvasMobileList({
       {KINDS.map((kind) => {
         const nodes = graph.nodes.filter((n) => n.kind === kind)
         if (nodes.length === 0) return null
+        const kindLabel = t(`kind.${kind}`)
         return (
-          <section key={kind} aria-label={t(`kind.${kind}`)}>
+          <section key={kind} aria-label={kindLabel}>
             <h2 className="mb-1 text-xs font-medium uppercase text-muted-foreground">
-              {t(`kind.${kind}`)}
+              {kindLabel}
             </h2>
             <ul className="divide-y divide-border rounded-lg border border-border bg-card">
               {nodes.map((n) => (
@@ -57,6 +62,7 @@ export function CanvasMobileList({
                   graph={graph}
                   brand={brandOfNode(n, engineByName)}
                   onDisconnect={onDisconnect}
+                  nodeActions={nodeActions}
                 />
               ))}
             </ul>
@@ -73,12 +79,14 @@ function Row({
   graph,
   brand,
   onDisconnect,
+  nodeActions,
 }: {
   node: ProjectTopologyNode
   nodes: ReadonlyMap<string, ProjectTopologyNode>
   graph: ProjectTopologyGraph
   brand: ReturnType<typeof brandOfNode>
-  onDisconnect: (app: string, database: string) => void
+  onDisconnect?: (app: string, database: string) => void
+  nodeActions?: (node: ProjectTopologyNode) => ReactNode
 }) {
   const { t } = useTranslation(['infraCanvas', 'canvas'])
   const bodyId = useId()
@@ -86,11 +94,13 @@ function Row({
   const health = healthOf(node)
   const hasStatus =
     node.kind === 'app' || node.kind === 'database' || node.draft
-  const status = node.draft
-    ? t('status.draft')
-    : hasStatus
-      ? t(`status.${health}`)
-      : null
+  const status = node.removed
+    ? t('canvas:removed.status')
+    : node.draft
+      ? t('status.draft')
+      : hasStatus
+        ? t(`status.${health}`)
+        : null
   const related = neighbours(graph.edges, node.id)
   const ownerApp =
     node.kind === 'domain'
@@ -104,21 +114,37 @@ function Row({
         aria-expanded={open}
         aria-controls={open ? bodyId : undefined}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-12 w-full items-center gap-2 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          'flex min-h-12 w-full items-center gap-2 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          node.removed && TONE.warning.soft,
+        )}
       >
         <NodeGlyph kind={node.kind} brand={brand} />
-        <span className="min-w-0 flex-1 truncate font-medium">
+        <span
+          className={cn(
+            'min-w-0 flex-1 truncate font-medium',
+            node.removed && 'line-through',
+          )}
+        >
           {node.label}
         </span>
         {status ? (
-          <span className={`shrink-0 text-xs ${HEALTH_TEXT[health]}`}>
+          <span
+            className={cn(
+              'shrink-0 text-xs',
+              node.removed ? TONE.warning.text : HEALTH_TEXT[health],
+            )}
+          >
             {status}
           </span>
         ) : null}
         {hasStatus ? (
           <span
             aria-hidden="true"
-            className={`size-2.5 shrink-0 rounded-full ${HEALTH_DOT[health]}`}
+            className={cn(
+              'size-2.5 shrink-0 rounded-full',
+              node.removed ? TONE.warning.solid : HEALTH_DOT[health],
+            )}
           />
         ) : null}
       </button>
@@ -127,6 +153,7 @@ function Row({
           {node.kind === 'app' && !node.draft ? (
             <InfraCanvasActions appName={node.label} />
           ) : null}
+          {nodeActions?.(node)}
           <InfraCanvasNodeLinks node={node} ownerApp={ownerApp} />
           {related.length === 0 ? (
             <p className="text-sm text-muted-foreground">
@@ -138,7 +165,9 @@ function Row({
                 const other = nodes.get(r.id)
                 if (!other) return null
                 const removable =
-                  r.kind === 'database_binding' && node.kind === 'app'
+                  r.kind === 'database_binding' &&
+                  node.kind === 'app' &&
+                  onDisconnect !== undefined
                 return (
                   <li
                     key={`${r.id}:${r.kind}:${r.outgoing}`}
@@ -160,7 +189,7 @@ function Row({
                           app: node.label,
                           database: other.label,
                         })}
-                        onClick={() => onDisconnect(node.label, other.label)}
+                        onClick={() => onDisconnect?.(node.label, other.label)}
                       >
                         <XGlassIcon size="1.4em" aria-hidden="true" />
                       </Button>

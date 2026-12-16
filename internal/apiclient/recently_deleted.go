@@ -50,6 +50,8 @@ func (c *Client) RestoreRecentlyDeletedResult(ctx context.Context, kind, name st
 // PurgeResult is the purge response; DNSFailed lists domains whose DNS records could not be removed.
 type PurgeResult struct {
 	DNSFailed []string `json:"dns_failed,omitempty"`
+	// KeptVolumes are named data volumes purge left in place; they are never deleted automatically.
+	KeptVolumes []string `json:"kept_volumes,omitempty"`
 }
 
 // PurgeRecentlyDeleted calls DELETE /api/v1/recently-deleted/app/{name}; confirm must be the exact name.

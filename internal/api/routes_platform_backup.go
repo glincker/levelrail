@@ -187,6 +187,7 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// lesser risk tier just because the target is a filesystem.
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/restore", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleTriggerVolumeRestore))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/restores", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListVolumeRestoreHistory))
+	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetVolumeRestoreVerification))
 	// Restore as a new volume (app_volume_clone_restore.go): the
 	// non-destructive counterpart just above, the same AbilityWriteSensitive
 	// tier the database clone-restore route below uses, see

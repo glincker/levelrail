@@ -208,17 +208,19 @@ func (c *Client) SearchAppLogs(ctx context.Context, name string, s LogSearch) (L
 
 // AllLogSearch filters one search across every readable app.
 type AllLogSearch struct {
-	Text  string
-	Level string
-	Apps  []string
-	From  time.Time
-	To    time.Time
-	Limit int
+	Text    string
+	Level   string
+	Apps    []string
+	Sources []string
+	From    time.Time
+	To      time.Time
+	Limit   int
 }
 
 // AllLogEntry is one matching line with the app it came from.
 type AllLogEntry struct {
-	App string `json:"app"`
+	App    string `json:"app"`
+	Source string `json:"source"`
 	LogSearchEntry
 }
 
@@ -244,6 +246,9 @@ func (c *Client) SearchAllLogs(ctx context.Context, s AllLogSearch) (AllLogSearc
 	}
 	for _, a := range s.Apps {
 		q.Add("app", a)
+	}
+	for _, src := range s.Sources {
+		q.Add("source", src)
 	}
 	if s.Limit > 0 {
 		q.Set("limit", strconv.Itoa(s.Limit))

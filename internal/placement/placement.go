@@ -359,7 +359,7 @@ func summarize(rej []Rejection) string {
 		parts = append(parts, r.NodeID+": "+r.Reason)
 	}
 	if len(parts) == 0 {
-		return "no other node is registered"
+		return "no other node is registered: a remote placement needs a second worker node and a traffic path to it (mesh or agent tunnel)"
 	}
 	return strings.Join(parts, "; ")
 }

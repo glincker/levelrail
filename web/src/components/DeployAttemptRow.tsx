@@ -1,8 +1,9 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BanGlassIcon,
+  ChevronRightGlassIcon,
   DatabaseGlassIcon,
   EllipsisGlassIcon,
   ExternalLinkGlassIcon,
@@ -11,36 +12,40 @@ import {
   RefreshCwGlassIcon,
   RotateCcwGlassIcon,
   ScrollGlassIcon,
+  SquareCheckGlassIcon,
 } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { ReconcileCondition } from '../types/deploy'
 import type { RollbackTarget } from '../types/deployGate'
 import type { EnvironmentResource } from '../types/environment'
-import { isPendingApproval, useTriggerDeploy } from '../queries/deploys'
-import { useRollbackToDeploy } from '../queries/deployControl'
 import { usePublishLockActions } from '../queries/publishLock'
+import { useRollbackAttempt } from '../hooks/useRollbackAttempt'
 import { computeDeployStages } from '../lib/deployStages'
 import {
   DEPLOY_ATTEMPT_STATUS_ICON,
   DEPLOY_ATTEMPT_STATUS_LABEL,
   DEPLOY_ATTEMPT_STATUS_TONE,
 } from '../lib/deployAttemptPresentation'
+import { deployTriggerKind } from '../lib/deployHistorySummary'
+import { deployCopyOf } from '../lib/deployCopy'
+import { formatDeployDuration } from '../lib/deployDuration'
 import { CancelDeployDialog } from './CancelDeployDialog'
 import { RollbackTargetBadge } from './RollbackTargetBadge'
 import { RollbackWithDataDialog } from './RollbackWithDataDialog'
 import { DeployAttemptFailure } from './DeployAttemptFailure'
 import { DeployAttemptMeta } from './DeployAttemptMeta'
-import { ActionMenu } from './kit'
 import { DeployAttemptNote } from './DeployAttemptNote'
-import { DeployPinnedStatus } from './DeployPinnedStatus'
+import { StatusReasonTip } from './StatusReasonTip'
+import { ActionMenu, RelativeTime } from './kit'
 import { formatRelativeTime } from '../lib/relativeTime'
 import { cn } from '@/lib/utils'
 import { commitSubject } from '../lib/deploymentPresentation'
+import { releaseLabel } from '../lib/releaseLabel'
 import { unpinnedImage } from '../lib/imageDigest'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { toast, toastAction } from '@/components/ui/toast'
+import { toast } from '@/components/ui/toast'
 import { CopyAsCommand } from './CopyAsCommand'
 
 const TONE_TEXT: Record<string, string> = {
@@ -51,9 +56,23 @@ const TONE_TEXT: Record<string, string> = {
   neutral: 'text-muted-foreground',
 }
 
+// A poll-started deploy carries this code; the trigger chip already says so.
+const POLLED_REASON = 'DetectedByPoll'
+
 function shortTag(image: string): string {
   const tag = unpinnedImage(image).split(':').pop() ?? image
   return /^[0-9a-f]{40}$/.test(tag) ? tag.slice(0, 7) : tag
+}
+
+// A promote or rollback copies a finished build, so it has no duration of its own.
+function rowDuration(attempt: DeployAttempt): string {
+  if (deployCopyOf(attempt) || !attempt.finished_at) return ''
+  const ms =
+    new Date(attempt.finished_at).getTime() -
+    new Date(attempt.started_at).getTime()
+  return ms < 1000
+    ? ''
+    : formatDeployDuration(attempt.started_at, attempt.finished_at)
 }
 
 export function DeployAttemptRow({
@@ -66,13 +85,17 @@ export function DeployAttemptRow({
   protectedEnv,
   ackProtected,
   visitUrl,
-  pinned = false,
   rollbackTarget,
+  lastGood,
+  comparing = false,
 }: {
   appName: string
   visitUrl?: string
-  pinned?: boolean
   rollbackTarget?: RollbackTarget
+  /** Newest successful deploy, offered as the rollback target of a failed row. */
+  lastGood?: DeployAttempt
+  /** True while any row is selected, so every checkbox stays visible. */
+  comparing?: boolean
   attempt: DeployAttempt
   isLatestAttempt: boolean
   conditions: ReconcileCondition[]
@@ -83,11 +106,16 @@ export function DeployAttemptRow({
 }) {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
-  const triggerDeploy = useTriggerDeploy(appName)
-  const rollbackTo = useRollbackToDeploy(appName)
+  const { rollback, blocked: rollbackBlocked } = useRollbackAttempt(
+    appName,
+    protectedEnv,
+    ackProtected,
+  )
   const { publish, rollbackAndLock } = usePublishLockActions(appName)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
   const [dataDialogOpen, setDataDialogOpen] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const detailId = useId()
   const isCancelable =
     attempt.status === 'queued' ||
     attempt.status === 'running' ||
@@ -96,8 +124,7 @@ export function DeployAttemptRow({
   // Stage vocabulary (Build/Roll out) reuses computeDeployStages, the
   // same derivation the live deploy view uses: only meaningful for the
   // latest attempt, since reconcile conditions carry no per-attempt
-  // history (see that function's own doc comment). Failed shows which
-  // stage failed; running shows which stage is currently in flight.
+  // history (see that function's own doc comment).
   const stageLabel = isLatestAttempt
     ? computeDeployStages(attempt, conditions, true).find((s) =>
         attempt.status === 'failed'
@@ -106,56 +133,11 @@ export function DeployAttemptRow({
       )?.label
     : undefined
 
-  const rollbackBlocked =
-    triggerDeploy.isPending ||
-    rollbackTo.isPending ||
-    (protectedEnv?.protected && !ackProtected)
-
-  const notifyRollback = (result: Parameters<typeof isPendingApproval>[0]) => {
-    const pending = isPendingApproval(result)
-    toast.add({
-      title: pending
-        ? t('deployHistory.promotedPending')
-        : t('deployHistory.promoted'),
-      description: `Redeploying ${unpinnedImage(attempt.image)}.`,
-      type: 'success',
-      actionProps: pending
-        ? undefined
-        : toastAction(t('actions.viewOverview'), () => {
-            void navigate({
-              to: '/apps/$name/overview',
-              params: { name: appName },
-            })
-          }),
-    })
-  }
-
-  const handleRollback = () => {
-    if (attempt.image_digest) {
-      rollbackTo.mutate(
-        { deployId: attempt.id, confirm: ackProtected },
-        {
-          onSuccess: notifyRollback,
-          onError: (error) =>
-            toast.add({
-              title: t('deployHistory.promoteFailed'),
-              description: error.message,
-              type: 'error',
-            }),
-        },
-      )
-      return
-    }
-    triggerDeploy.mutate(
-      { image: attempt.image, confirm: ackProtected },
-      { onSuccess: notifyRollback },
-    )
-  }
-
   // The server marks exactly one deploy live; rollout_state stays 'serving' on
   // superseded rows, so it cannot decide this.
   const live = attempt.live === true
   const held = attempt.publish_state === 'held'
+  const canRollBack = attempt.status === 'succeeded' && !live && !held
   const lockToastError = (error: Error) =>
     toast.add({
       title: t('publishLock.error', { ns: 'deploySafety' }),
@@ -171,21 +153,45 @@ export function DeployAttemptRow({
         }),
       onError: lockToastError,
     })
+
+  const title =
+    (attempt.commit_message && commitSubject(attempt.commit_message)) ||
+    shortTag(attempt.image)
+  const ref = releaseLabel(attempt)
+  const detail = {
+    to: '/apps/$name/deploys/$deployId/logs' as const,
+    params: { name: appName, deployId: attempt.id },
+  }
+  const compareLink = {
+    to: '/apps/$name/deploys/compare' as const,
+    params: { name: appName },
+    search: { from: attempt.id },
+  }
   const menuItems = [
+    {
+      id: 'logs',
+      label: t('deployHistory.viewLogs'),
+      icon: <ScrollGlassIcon className="size-5" />,
+      onSelect: () => {
+        void navigate(detail)
+      },
+    },
+    {
+      id: 'select',
+      label: t('deployHistory.selectToCompare'),
+      icon: <SquareCheckGlassIcon className="size-5" />,
+      onSelect: onToggleSelected,
+    },
     {
       id: 'compare',
       label: 'Compare to current',
       description: 'See what changed against the live release',
       icon: <GitCompareGlassIcon className="size-5" />,
       onSelect: () => {
-        void navigate({
-          to: '/apps/$name/deploys/compare',
-          params: { name: appName },
-          search: { from: attempt.id },
-        })
+        void navigate(compareLink)
       },
     },
-    ...(attempt.status === 'succeeded' && !live && !held
+    ...(canRollBack
       ? [
           {
             id: 'rollback',
@@ -195,12 +201,8 @@ export function DeployAttemptRow({
               : 'No digest recorded: redeploys by image tag',
             icon: <RotateCcwGlassIcon className="size-5" />,
             disabled: rollbackBlocked,
-            onSelect: handleRollback,
+            onSelect: () => rollback(attempt),
           },
-        ]
-      : []),
-    ...(attempt.status === 'succeeded' && !live && !held
-      ? [
           {
             id: 'rollback-lock',
             label: t('publishLock.rollbackLock', { ns: 'deploySafety' }),
@@ -246,63 +248,91 @@ export function DeployAttemptRow({
       : []),
   ]
 
-  const title =
-    (attempt.commit_message && commitSubject(attempt.commit_message)) ||
-    shortTag(attempt.image)
   const StatusIcon = DEPLOY_ATTEMPT_STATUS_ICON[attempt.status]
   const tone = DEPLOY_ATTEMPT_STATUS_TONE[attempt.status]
-  const detail = {
-    to: '/apps/$name/deploys/$deployId/logs' as const,
-    params: { name: appName, deployId: attempt.id },
-  }
+  const trigger = deployTriggerKind(attempt)
+  const duration = rowDuration(attempt)
+  const failed = attempt.status === 'failed'
+  const cause = failed ? (attempt.failure?.cause ?? attempt.error) : undefined
+  const reason =
+    failed && attempt.reason && attempt.reason !== POLLED_REASON
+      ? attempt.reason
+      : undefined
+  const visit = live ? visitUrl : attempt.deploy_url
+
   return (
     <li
+      id={`deploy-${attempt.id}`}
       className={cn(
-        'group relative flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40',
+        'group border-b border-border last:border-b-0',
         isSelected && 'bg-muted/50',
       )}
     >
-      <div className="mt-0.5 flex shrink-0 items-center gap-2">
+      <div className="relative flex min-h-11 items-center gap-2 px-3 py-1.5 transition-colors hover:bg-muted/40">
+        <div
+          className={cn(
+            'relative z-10 flex size-5 shrink-0 items-center justify-center transition-opacity motion-reduce:transition-none focus-within:opacity-100 max-sm:hidden',
+            !comparing &&
+              !isSelected &&
+              'opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
+          )}
+        >
+          <Checkbox
+            checked={isSelected}
+            onCheckedChange={onToggleSelected}
+            aria-label={`Select ${title} to compare`}
+          />
+        </div>
         <span
-          className={cn('flex items-center justify-center', TONE_TEXT[tone])}
+          className={cn(
+            'flex shrink-0 items-center justify-center',
+            TONE_TEXT[tone],
+          )}
         >
           <StatusIcon
             className={cn(
-              'size-6',
+              'size-5',
               attempt.status === 'running' &&
                 'animate-spin motion-reduce:animate-none',
             )}
             aria-label={DEPLOY_ATTEMPT_STATUS_LABEL[attempt.status]}
           />
         </span>
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={onToggleSelected}
-          aria-label={`Select ${title} to compare`}
-        />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Link
-            {...detail}
-            className="max-w-full truncate text-sm font-medium text-foreground after:absolute after:inset-0 hover:underline"
-            title={attempt.commit_message || attempt.image}
+        <Link
+          {...detail}
+          className={cn(
+            'min-w-0 truncate text-sm font-medium text-foreground after:absolute after:inset-0 hover:underline',
+            cause ? 'max-md:flex-1 md:max-w-[40%] md:shrink-0' : 'flex-1',
+          )}
+          title={attempt.commit_message || attempt.image}
+        >
+          {title}
+        </Link>
+        {cause ? (
+          <span
+            className="hidden min-w-0 flex-1 truncate text-xs font-medium text-tone-danger md:block"
+            title={cause}
           >
-            {title}
-          </Link>
+            {cause}
+          </span>
+        ) : null}
+        {reason ? (
+          <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground md:inline-flex">
+            <span className="relative z-10 rounded border border-tone-danger-border px-1.5 py-px font-mono">
+              {reason}
+            </span>
+            <StatusReasonTip code={reason} />
+          </span>
+        ) : null}
+        <div className="flex shrink-0 items-center gap-1.5">
           {live ? (
             <Badge variant="success" className="shrink-0">
               {t('deployHistory.current')}
             </Badge>
-          ) : null}
-          {live ? null : <RollbackTargetBadge target={rollbackTarget} />}
-          {attempt.trigger === 'rollback' ? (
-            <Badge variant="muted" className="shrink-0">
-              {t('deployHistory.rollbackBadge')}
-            </Badge>
-          ) : null}
-          {attempt.outcome === 'failed' && attempt.status !== 'failed' ? (
+          ) : (
+            <RollbackTargetBadge target={rollbackTarget} />
+          )}
+          {attempt.outcome === 'failed' && !failed ? (
             <Badge
               variant="destructive"
               className="shrink-0"
@@ -311,180 +341,222 @@ export function DeployAttemptRow({
               {t('deployHistory.outcomeFailed')}
             </Badge>
           ) : null}
-          {stageLabel ? (
+          {attempt.status === 'running' && stageLabel ? (
             <Badge variant="muted" className="shrink-0">
               {stageLabel}
             </Badge>
           ) : null}
-          {attempt.rerun_of ? (
-            <Link
-              to="/apps/$name/deploys/$deployId/logs"
-              params={{ name: appName, deployId: attempt.rerun_of }}
-              className="relative z-10 inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
-              aria-label={t('deployHistory.rerunOfLabel', {
-                id: attempt.rerun_of,
-              })}
-            >
-              <RefreshCwGlassIcon className="size-4.5" aria-hidden="true" />
-              {t('deployHistory.rerunOf', {
-                id: attempt.rerun_of.slice(0, 12),
-              })}
-            </Link>
-          ) : null}
-          {attempt.retry ? (
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-              {t('retry.line', {
-                ns: 'deploys',
-                attempt: attempt.retry.attempt,
-                max: attempt.retry.max,
-              })}
-              {' ('}
-              {t('retry.reason', {
-                ns: 'deploys',
-                reason: attempt.retry.code.replace(/_/g, ' '),
-              })}
-              {')'}
-              {attempt.retry.next_at ? (
-                <>
-                  {', '}
-                  {t('retry.in', {
-                    ns: 'deploys',
-                    when: formatRelativeTime(attempt.retry.next_at),
-                  })}
-                  {isCancelable ? (
-                    <button
-                      type="button"
-                      className="relative z-10 underline hover:text-foreground"
-                      onClick={() => setCancelDialogOpen(true)}
-                    >
-                      {t('retry.cancel', { ns: 'deploys' })}
-                    </button>
-                  ) : null}
-                </>
-              ) : null}
+          {ref !== title ? (
+            <span className="hidden font-mono text-xs text-muted-foreground md:inline">
+              {ref}
             </span>
           ) : null}
+          <Badge variant="muted" className="hidden shrink-0 sm:inline-flex">
+            {t(`deployHistory.trigger.${trigger}`)}
+          </Badge>
+          <span className="hidden w-14 text-right text-xs text-muted-foreground tabular-nums md:inline">
+            {duration}
+          </span>
+          <span className="w-16 text-right text-xs whitespace-nowrap text-muted-foreground max-sm:hidden">
+            <RelativeTime at={attempt.started_at} live />
+          </span>
         </div>
-
-        {pinned ? (
-          <DeployPinnedStatus
-            appName={appName}
-            attempt={attempt}
-            stageLabel={stageLabel}
-          />
-        ) : null}
-
-        <DeployAttemptMeta attempt={attempt} />
-
-        <DeployAttemptNote attempt={attempt} />
-
-        <DeployAttemptFailure appName={appName} attempt={attempt} />
-      </div>
-
-      <div className="relative z-10 flex shrink-0 items-center gap-1.5">
-        {live && visitUrl ? (
+        <div className="relative z-10 flex shrink-0 items-center gap-0.5">
+          {held ? (
+            <Button
+              size="xs"
+              disabled={publish.isPending}
+              onClick={handlePublish}
+            >
+              {t('publishLock.publish', { ns: 'deploySafety' })}
+            </Button>
+          ) : null}
           <Button
-            variant="outline"
-            size="sm"
-            className="max-sm:h-10"
+            variant="ghost"
+            size="xs"
             nativeButton={false}
-            render={
-              <a
-                href={visitUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t('deployHistory.visitLabel', { url: visitUrl })}
-              />
-            }
+            className="max-md:hidden"
+            render={<Link {...detail} />}
           >
-            <ExternalLinkGlassIcon
-              className="size-5"
-              data-icon="inline-start"
-            />
-            {t('deployHistory.visit')}
-          </Button>
-        ) : null}
-        {!live && attempt.deploy_url ? (
-          <Button
-            variant="outline"
-            size="sm"
-            className="max-sm:h-10"
-            nativeButton={false}
-            render={
-              <a
-                href={attempt.deploy_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t('deployHistory.visitLabel', {
-                  url: attempt.deploy_url,
-                })}
-              />
-            }
-          >
-            <ExternalLinkGlassIcon
-              className="size-5"
-              data-icon="inline-start"
-            />
-            {t('deployHistory.visit')}
-          </Button>
-        ) : null}
-        {held ? (
-          <Button
-            size="sm"
-            className="max-sm:h-10"
-            disabled={publish.isPending}
-            onClick={handlePublish}
-          >
-            {t('publishLock.publish', { ns: 'deploySafety' })}
-          </Button>
-        ) : null}
-        {attempt.status === 'succeeded' && !live && !held ? (
-          <Button
-            variant="outline"
-            size="sm"
-            className="max-sm:hidden"
-            disabled={rollbackBlocked}
-            onClick={handleRollback}
-          >
-            <RotateCcwGlassIcon className="size-5" data-icon="inline-start" />
-            {t('deployHistory.promote')}
-          </Button>
-        ) : null}
-        <Button
-          variant="outline"
-          size="sm"
-          nativeButton={false}
-          className="max-sm:hidden"
-          render={<Link {...detail} />}
-        >
-          <ScrollGlassIcon className="size-5" data-icon="inline-start" />
-          {attempt.status === 'running'
-            ? t('deployHistory.watchLog')
-            : attempt.status === 'failed'
-              ? t('deployHistory.failedLog')
+            <ScrollGlassIcon className="size-5" data-icon="inline-start" />
+            {attempt.status === 'running'
+              ? t('deployHistory.watchLog')
               : t('deployHistory.viewLogs')}
-        </Button>
-        {attempt.status === 'succeeded' && !isLatestAttempt ? (
-          <CopyAsCommand
-            subject={attempt.id}
-            actions={[
-              { kind: 'deploy.rollback', app: appName, deployId: attempt.id },
-            ]}
-          />
-        ) : null}
-        <ActionMenu
-          trigger={
+          </Button>
+          {canRollBack ? (
             <Button
               variant="ghost"
-              size="sm"
-              className="max-sm:size-10"
-              aria-label={`More actions for ${title}`}
+              size="xs"
+              className="max-md:hidden"
+              disabled={rollbackBlocked}
+              onClick={() => rollback(attempt)}
             >
-              <EllipsisGlassIcon className="size-5" />
+              <RotateCcwGlassIcon className="size-5" data-icon="inline-start" />
+              {t('deployHistory.rollBack')}
             </Button>
-          }
-          items={menuItems}
-        />
+          ) : null}
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            nativeButton={false}
+            className="max-md:hidden"
+            aria-label={t('deployHistory.compareWith', { title })}
+            title={t('deployHistory.compareWithCurrent')}
+            render={<Link {...compareLink} />}
+          >
+            <GitCompareGlassIcon className="size-5" />
+          </Button>
+          {visit ? (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              nativeButton={false}
+              className="max-md:hidden"
+              aria-label={t('deployHistory.visitLabel', { url: visit })}
+              render={
+                <a href={visit} target="_blank" rel="noopener noreferrer" />
+              }
+            >
+              <ExternalLinkGlassIcon className="size-5" />
+            </Button>
+          ) : null}
+          {attempt.status === 'succeeded' && !isLatestAttempt ? (
+            <CopyAsCommand
+              subject={attempt.id}
+              actions={[
+                { kind: 'deploy.rollback', app: appName, deployId: attempt.id },
+              ]}
+            />
+          ) : null}
+          <ActionMenu
+            trigger={
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={`More actions for ${title}`}
+              >
+                <EllipsisGlassIcon className="size-5" />
+              </Button>
+            }
+            items={menuItems}
+          />
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-expanded={expanded}
+            aria-controls={detailId}
+            aria-label={t(
+              expanded ? 'deployHistory.collapse' : 'deployHistory.expand',
+              { title },
+            )}
+            onClick={() => setExpanded((v) => !v)}
+          >
+            <ChevronRightGlassIcon
+              aria-hidden="true"
+              className={cn(
+                'size-5 transition-transform motion-reduce:transition-none',
+                expanded && 'rotate-90',
+              )}
+            />
+          </Button>
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          'flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 px-3 pb-1.5 text-xs empty:hidden sm:pl-[3.25rem]',
+          failed && !attempt.rerun_of && !attempt.retry && 'md:hidden',
+        )}
+      >
+        {cause ? (
+          <span
+            className="min-w-0 truncate font-medium text-tone-danger md:hidden"
+            title={cause}
+          >
+            {cause}
+          </span>
+        ) : null}
+        {reason ? (
+          <span className="inline-flex items-center gap-1 text-muted-foreground md:hidden">
+            <span className="rounded border border-tone-danger-border px-1.5 py-px font-mono">
+              {reason}
+            </span>
+            <StatusReasonTip code={reason} />
+          </span>
+        ) : null}
+        {failed ? null : <DeployAttemptNote attempt={attempt} />}
+        {attempt.rerun_of ? (
+          <Link
+            to="/apps/$name/deploys/$deployId/logs"
+            params={{ name: appName, deployId: attempt.rerun_of }}
+            className="relative z-10 inline-flex shrink-0 items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
+            aria-label={t('deployHistory.rerunOfLabel', {
+              id: attempt.rerun_of,
+            })}
+          >
+            <RefreshCwGlassIcon className="size-4.5" aria-hidden="true" />
+            {t('deployHistory.rerunOf', {
+              id: attempt.rerun_of.slice(0, 12),
+            })}
+          </Link>
+        ) : null}
+        {attempt.retry ? (
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
+            {t('retry.line', {
+              ns: 'deploys',
+              attempt: attempt.retry.attempt,
+              max: attempt.retry.max,
+            })}
+            {' ('}
+            {t('retry.reason', {
+              ns: 'deploys',
+              reason: attempt.retry.code.replace(/_/g, ' '),
+            })}
+            {')'}
+            {attempt.retry.next_at ? (
+              <>
+                {', '}
+                {t('retry.in', {
+                  ns: 'deploys',
+                  when: formatRelativeTime(attempt.retry.next_at),
+                })}
+                {isCancelable ? (
+                  <button
+                    type="button"
+                    className="relative z-10 underline hover:text-foreground"
+                    onClick={() => setCancelDialogOpen(true)}
+                  >
+                    {t('retry.cancel', { ns: 'deploys' })}
+                  </button>
+                ) : null}
+              </>
+            ) : null}
+          </span>
+        ) : null}
+      </div>
+
+      <div
+        id={detailId}
+        hidden={!expanded}
+        className="border-t border-border/60 bg-muted/20 px-3 py-2 sm:pl-[3.25rem]"
+      >
+        {expanded ? (
+          <div className="space-y-2">
+            <DeployAttemptMeta attempt={attempt} hideTime />
+            {failed ? (
+              <DeployAttemptFailure
+                appName={appName}
+                attempt={attempt}
+                stageLabel={stageLabel}
+                lastGood={lastGood}
+                onRollbackLastGood={
+                  lastGood ? () => rollback(lastGood) : undefined
+                }
+                rollbackBlocked={rollbackBlocked}
+              />
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       {isCancelable ? (

@@ -122,6 +122,8 @@
       "action-create-app": "ここから始めましょう。リポジトリまたはイメージから、最初のアプリを作成します。",
       "action-import": "別のプラットフォームから、既存のアプリを移行します。",
       "action-templates": "既製のサービスを選んで、数クリックでデプロイします。",
+      "page-action-view-canvas": "このページをキャンバスで表示します。選択は保存されます。",
+      "page-action-view-dashboard": "このページをダッシュボードで表示します。選択は保存されます。",
       "nav-deployments": "最近リリースされたものと、現在稼働しているものを確認します。",
       "action-apps": "アプリのステータス、ログ、クイック操作を確認します。",
       "nav-backups": "データを復元できる状態になっているか確認します。"
@@ -164,6 +166,7 @@
       "nav-storage": "ノードのディスク使用量です。イメージ、コンテナ、ボリューム、ビルドキャッシュを確認し、クリーンアップできます。",
       "nav-resources": "インスタンス全体のリソースを、1つの一覧にまとめています。",
       "nav-fleet": "アプリの危険な設定を監査し、起動順を確認します。",
+      "nav-sandboxes": "git ref 上のアプリまたは環境の短命なコピー。",
       "nav-oncall": "現在のオンコール担当、ローテーション、代理。",
       "nav-resource-advisor": "CPUとメモリの適正サイズの提案です。",
       "nav-network": "ノード、アプリ、それらをつなぐリンクのトポロジーです。",
@@ -210,6 +213,9 @@
       "settings-agents": "AI エージェントの ID、トークン、接続。",
       "nav-service-map": "保存されたトレースから見た、アプリ間の呼び出しです。",
       "nav-hubs": "クラウドプロバイダーのハブと接続状態。",
+      "nav-hubs-hetzner": "接続した Hetzner プロジェクトのクラウドサーバー、ファイアウォール、ボリューム、IP。",
+      "nav-hubs-aws": "接続済みAWSアカウントのEC2インスタンス、セキュリティグループ、VPC、Route 53ゾーン(読み取り専用)。",
+      "nav-hubs-digitalocean": "接続済みDigitalOceanアカウントのDroplet、ドメイン、ボリューム、ファイアウォールなど。",
       "nav-hubs-cloudflare": "接続したトークンで使える Cloudflare 機能を確認します。",
       "nav-hubs-cloudflare-overview": "Cloudflare ハブのこのタブを開きます。",
       "nav-hubs-cloudflare-token": "Cloudflare ハブのこのタブを開きます。",
@@ -340,6 +346,7 @@
     "search": "Focus the search field on this page",
     "close": "Close a dialog, or leave the search field",
     "show": "Show this sheet",
+    "viewMode": "ダッシュボード表示とキャンバス表示を切り替える",
     "moveRows": "Move through list rows",
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
@@ -349,6 +356,10 @@
       "lists": "Lists",
       "deployments": "Deployments page"
     }
+  },
+  "viewMode": {
+    "canvas": "キャンバスモードで見る",
+    "dashboard": "ダッシュボードモードで見る"
   },
   "pageActions": {
     "restart": "Restart {{name}}",

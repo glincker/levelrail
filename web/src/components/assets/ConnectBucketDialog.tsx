@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -23,6 +22,10 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import { PresetCards } from '../schedule/PresetCards'
+import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
+import { ASSET_PRESETS, matchAssetPreset } from '../../lib/assetBucketPresets'
 import { useStorageDestinationsOptional } from '../../queries/storage'
 import { useCreateAssetBucket } from '../../queries/assets'
 import type { AssetServingMode } from '../../types/assets'
@@ -32,7 +35,8 @@ const NAME_RE = /^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$/
 export function ConnectBucketDialog({
   onCreated,
 }: Readonly<{ onCreated?: (id: string) => void }>) {
-  const { t } = useTranslation('assets')
+  const t = useUntypedNamespaceT('assets')
+  const [customizeOpen, setCustomizeOpen] = useState(false)
   const [open, setOpen] = useState(false)
   const destinations = (useStorageDestinationsOptional().data ?? []).filter(
     (d) => d.kind === 's3',
@@ -57,12 +61,21 @@ export function ConnectBucketDialog({
     setPublicBaseUrl('')
     setCdnBaseUrl('')
     setConfirmName('')
+    setCustomizeOpen(false)
     create.reset()
   }
 
   function onOpenChange(next: boolean) {
     setOpen(next)
     if (!next) reset()
+  }
+
+  const activePreset = matchAssetPreset(isPublic, mode)
+  function choosePreset(id: string) {
+    const p = ASSET_PRESETS.find((x) => x.id === id)
+    if (!p) return
+    setIsPublic(p.isPublic)
+    setMode(p.mode)
   }
 
   const nameValid = NAME_RE.test(name)
@@ -113,138 +126,178 @@ export function ConnectBucketDialog({
           </p>
         ) : (
           <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="asset-destination">
-                {t('connect.destination')}
-              </Label>
-              <Select
-                value={effectiveTarget}
-                onValueChange={(v) => {
-                  if (v) setTargetId(v)
-                }}
-              >
-                <SelectTrigger id="asset-destination" className="w-full">
-                  <SelectValue
-                    placeholder={t('connect.destinationPlaceholder')}
+            <RecommendFirstShell
+              bare
+              label={t('connect.title')}
+              advancedOpen={customizeOpen}
+              onAdvancedChange={setCustomizeOpen}
+              advancedLabel={t('connect.customize')}
+              onSubmit={() => undefined}
+              recommended={
+                <div className="space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="asset-destination">
+                        {t('connect.destination')}
+                      </Label>
+                      <Select
+                        value={effectiveTarget}
+                        onValueChange={(v) => {
+                          if (v) setTargetId(v)
+                        }}
+                      >
+                        <SelectTrigger
+                          id="asset-destination"
+                          className="w-full"
+                        >
+                          <SelectValue
+                            placeholder={t('connect.destinationPlaceholder')}
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {destinations.map((d) => (
+                            <SelectItem key={d.id} value={d.id}>
+                              {d.name} ({d.bucket})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="asset-name">{t('connect.name')}</Label>
+                      <Input
+                        id="asset-name"
+                        value={name}
+                        aria-invalid={name !== '' && !nameValid}
+                        aria-describedby="asset-name-hint"
+                        onChange={(e) => {
+                          setName(e.target.value)
+                        }}
+                      />
+                      <p
+                        id="asset-name-hint"
+                        className="text-xs text-muted-foreground"
+                      >
+                        {t('connect.nameHint')}
+                      </p>
+                    </div>
+                  </div>
+                  <PresetCards
+                    ariaLabel={t('connect.presets.label')}
+                    value={activePreset ?? ''}
+                    onChange={choosePreset}
+                    className="grid-cols-1 sm:grid-cols-3 lg:grid-cols-3"
+                    cards={ASSET_PRESETS.map((p) => ({
+                      id: p.id,
+                      label: t(`connect.presets.${p.id}.label`),
+                      caption: t(`connect.presets.${p.id}.caption`),
+                    }))}
                   />
-                </SelectTrigger>
-                <SelectContent>
-                  {destinations.map((d) => (
-                    <SelectItem key={d.id} value={d.id}>
-                      {d.name} ({d.bucket})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="asset-name">{t('connect.name')}</Label>
-                <Input
-                  id="asset-name"
-                  value={name}
-                  aria-invalid={name !== '' && !nameValid}
-                  onChange={(e) => {
-                    setName(e.target.value)
-                  }}
-                />
-                <p className="text-xs text-muted-foreground">
-                  {t('connect.nameHint')}
-                </p>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="asset-prefix">{t('connect.prefix')}</Label>
-                <Input
-                  id="asset-prefix"
-                  value={prefix}
-                  placeholder="uploads/"
-                  onChange={(e) => {
-                    setPrefix(e.target.value)
-                  }}
-                />
-                <p className="text-xs text-muted-foreground">
-                  {t('connect.prefixHint')}
-                </p>
-              </div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="asset-serving">{t('connect.serving')}</Label>
-                <Select
-                  value={mode}
-                  onValueChange={(v) => {
-                    if (v === 'direct' || v === 'cdn') setMode(v)
-                  }}
-                >
-                  <SelectTrigger id="asset-serving" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="direct">
-                      {t('connect.direct')}
-                    </SelectItem>
-                    <SelectItem value="cdn">{t('connect.cdn')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex items-end justify-between gap-3 pb-1">
-                <Label htmlFor="asset-public">{t('connect.public')}</Label>
-                <Switch
-                  id="asset-public"
-                  checked={isPublic}
-                  onCheckedChange={setIsPublic}
-                />
-              </div>
-            </div>
-            {mode === 'cdn' ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="asset-cdn">{t('connect.cdnBaseUrl')}</Label>
-                <Input
-                  id="asset-cdn"
-                  value={cdnBaseUrl}
-                  placeholder="https://cdn.example.com"
-                  onChange={(e) => {
-                    setCdnBaseUrl(e.target.value)
-                  }}
-                />
-                <p className="text-xs text-muted-foreground">
-                  {t('connect.cdnBaseUrlHint')}
-                </p>
-              </div>
-            ) : null}
-            {isPublic ? (
-              <>
-                <div className="space-y-1.5">
-                  <Label htmlFor="asset-public-url">
-                    {t('connect.publicBaseUrl')}
-                  </Label>
-                  <Input
-                    id="asset-public-url"
-                    value={publicBaseUrl}
-                    placeholder="https://assets.example.com"
-                    onChange={(e) => {
-                      setPublicBaseUrl(e.target.value)
-                    }}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    {t('connect.publicBaseUrlHint')}
-                  </p>
+                  {mode === 'cdn' ? (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="asset-cdn">
+                        {t('connect.cdnBaseUrl')}
+                      </Label>
+                      <Input
+                        id="asset-cdn"
+                        value={cdnBaseUrl}
+                        placeholder="https://cdn.example.com"
+                        onChange={(e) => {
+                          setCdnBaseUrl(e.target.value)
+                        }}
+                      />
+                    </div>
+                  ) : null}
+                  {isPublic ? (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="asset-confirm">
+                        {t('connect.confirmName')}
+                      </Label>
+                      <Input
+                        id="asset-confirm"
+                        value={confirmName}
+                        autoComplete="off"
+                        onChange={(e) => {
+                          setConfirmName(e.target.value)
+                        }}
+                      />
+                    </div>
+                  ) : null}
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="asset-confirm">
-                    {t('connect.confirmName')}
-                  </Label>
-                  <Input
-                    id="asset-confirm"
-                    value={confirmName}
-                    autoComplete="off"
-                    onChange={(e) => {
-                      setConfirmName(e.target.value)
-                    }}
-                  />
+              }
+              advanced={
+                <div className="space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="asset-prefix">
+                        {t('connect.prefix')}
+                      </Label>
+                      <Input
+                        id="asset-prefix"
+                        value={prefix}
+                        placeholder="uploads/"
+                        aria-describedby="asset-prefix-hint"
+                        onChange={(e) => {
+                          setPrefix(e.target.value)
+                        }}
+                      />
+                      <p
+                        id="asset-prefix-hint"
+                        className="text-xs text-muted-foreground"
+                      >
+                        {t('connect.prefixHint')}
+                      </p>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="asset-serving">
+                        {t('connect.serving')}
+                      </Label>
+                      <Select
+                        value={mode}
+                        onValueChange={(v) => {
+                          if (v === 'direct' || v === 'cdn') setMode(v)
+                        }}
+                      >
+                        <SelectTrigger id="asset-serving" className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="direct">
+                            {t('connect.direct')}
+                          </SelectItem>
+                          <SelectItem value="cdn">
+                            {t('connect.cdn')}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <Label htmlFor="asset-public">{t('connect.public')}</Label>
+                    <Switch
+                      id="asset-public"
+                      checked={isPublic}
+                      onCheckedChange={setIsPublic}
+                    />
+                  </div>
+                  {isPublic ? (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="asset-public-url">
+                        {t('connect.publicBaseUrl')}
+                      </Label>
+                      <Input
+                        id="asset-public-url"
+                        value={publicBaseUrl}
+                        placeholder="https://assets.example.com"
+                        onChange={(e) => {
+                          setPublicBaseUrl(e.target.value)
+                        }}
+                      />
+                    </div>
+                  ) : null}
                 </div>
-              </>
-            ) : null}
+              }
+            />
             {create.isError ? (
               <p role="alert" className="text-sm text-destructive">
                 {t('connect.failed')}: {create.error.message}

@@ -1,0 +1,32 @@
+{
+  "aws": {
+    "region": "Región",
+    "accessKeyId": "ID de clave de acceso",
+    "secretAccessKey": "Clave de acceso secreta",
+    "sessionToken": "Token de sesión (opcional)",
+    "baseUrl": "URL del endpoint privado (opcional)",
+    "errRegion": "Introduce una región como us-east-1.",
+    "errKeys": "Introduce el ID de clave de acceso y la clave secreta. Ninguno puede contener dos puntos ni espacios.",
+    "keepHint": "Las claves son solo de escritura. Deja las tres vacías para conservar las guardadas. Formato de referencia:"
+  },
+  "r2": {
+    "trigger": "Usar un bucket de Cloudflare R2",
+    "title": "Usar un bucket de Cloudflare R2",
+    "description": "Convierte un bucket de tu cuenta de Cloudflare conectada en destino de copias de seguridad.",
+    "formLabel": "Destino de copias R2",
+    "bucket": "Bucket",
+    "newBucket": "Nombre del nuevo bucket",
+    "pickBucket": "Elige un bucket",
+    "targetName": "Nombre del destino",
+    "createBucket": "Crear el bucket",
+    "ownKeys": "Usar mis propias claves",
+    "accessKeyId": "ID de clave de acceso",
+    "secretAccessKey": "Clave de acceso secreta",
+    "mintHint": "Sin claves propias, Levelrail crea un token limitado a este bucket.",
+    "errBucket": "El nombre de un bucket tiene de 3 a 63 caracteres: minúsculas, dígitos y guiones.",
+    "errKeys": "Introduce el ID de clave de acceso y la clave secreta.",
+    "created": "Destino de copias \"{{name}}\" creado.",
+    "saving": "Creando...",
+    "submit": "Crear destino"
+  }
+}

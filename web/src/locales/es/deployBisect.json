@@ -1,0 +1,18 @@
+{
+  "open": "Encontrar la versión que lo rompió",
+  "close": "Cerrar",
+  "intro": "Elige una versión que funcionaba y otra que falla. Haz rollback a cada sugerencia, revisa tu app e indica lo que viste.",
+  "good": "Última que funcionaba",
+  "bad": "Primera vista con fallo",
+  "pick": "Elige un despliegue",
+  "next_one": "Prueba esta versión a continuación. Queda {{count}} versión por revisar.",
+  "next_other": "Prueba esta versión a continuación. Quedan {{count}} versiones por revisar.",
+  "works": "Funciona",
+  "broken": "Está roto",
+  "skip": "No se puede probar",
+  "restart": "Empezar de nuevo",
+  "culprit": "Esta versión lo rompió",
+  "compare": "Ver qué cambió",
+  "suspects": "Solo quedan versiones que no pudiste probar. Una de estas lo rompió:",
+  "failed": "No se pudo calcular la siguiente versión"
+}

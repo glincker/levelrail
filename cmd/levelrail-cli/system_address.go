@@ -45,6 +45,8 @@ func runSystem(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runSystemSlowStatements(prog, args[1:], stdout, stderr, lookupEnv)
 	case "processes":
 		return runSystemProcesses(prog, args[1:], stdout, stderr, lookupEnv)
+	case "events":
+		return runSystemEvents(prog, args[1:], stdout, stderr, lookupEnv)
 	case "disk":
 		return runSystemDiskHistory(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -66,6 +68,7 @@ func systemUsage(prog string) string {
   %[1]s system mode-suggestion                    where this instance appears to run, from local facts
   %[1]s system restart [--wait] [--yes]          restart the control plane process
   %[1]s system restart status                    show the restart state and boot id
+  %[1]s system events [--app NAME] [--node ID]    tail docker container events
   %[1]s system health [--fix ID]                 show control plane saturation, optionally apply a fix
   %[1]s system integrity [--check [--full]]      database integrity state and restorable snapshots
   %[1]s system integrity --restore NAME|latest   stage a verified snapshot for the next start

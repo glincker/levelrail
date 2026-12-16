@@ -123,6 +123,9 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/previews", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPreviewEnvironments))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCreatePreviewFromImage))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/teardown", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleTeardownPreviewEnvironment))
+	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/redeploy", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleRedeployPreviewEnvironment)))
+	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/stop", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleStopPreviewEnvironment))
+	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/wake", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleWakePreviewEnvironment))
 
 	// Branch deploys: a stable per-branch deployment (branch_deploys.go), separate from per pull request previews.
 	mux.HandleFunc("GET /api/v1/apps/{name}/branch-deploys", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListBranchDeploys))

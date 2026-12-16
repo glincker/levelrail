@@ -6,12 +6,13 @@ import (
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
+	"github.com/glincker/levelrail/internal/hubs"
 )
 
 // CloudflareHubService is what the hub routes and the DNS fallback need.
 type CloudflareHubService interface {
 	Status(ctx context.Context) (cloudflarehub.Status, error)
-	Connect(ctx context.Context, token string) (cloudflarehub.Status, error)
+	ConnectWith(ctx context.Context, token string, allowNarrower bool) (cloudflarehub.Status, error)
 	Recheck(ctx context.Context) (cloudflarehub.Status, error)
 	Roll(ctx context.Context) (cloudflarehub.Status, error)
 	Disconnect(ctx context.Context) error
@@ -19,7 +20,8 @@ type CloudflareHubService interface {
 }
 
 type cloudflareHubConnectRequest struct {
-	Token string `json:"token"`
+	Token         string `json:"token"`
+	AllowNarrower bool   `json:"allow_narrower"`
 }
 
 func (rt *Router) cloudflareHubOr501(w http.ResponseWriter) (CloudflareHubService, bool) {
@@ -33,6 +35,10 @@ func (rt *Router) cloudflareHubOr501(w http.ResponseWriter) (CloudflareHubServic
 
 func (rt *Router) cloudflareHubError(w http.ResponseWriter, msg string, err error) {
 	switch {
+	case errors.Is(err, hubs.ErrRestoreFailed):
+		rt.internalError(w, msg, err)
+	case errors.Is(err, hubs.ErrTokenNarrower):
+		writeTokenNarrower(w, err)
 	case errors.Is(err, cloudflarehub.ErrGlobalKey), errors.Is(err, cloudflarehub.ErrEmptyToken), errors.Is(err, cloudflarehub.ErrInvalidToken):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, cloudflarehub.ErrCannotRoll):
@@ -68,7 +74,11 @@ func (rt *Router) handlePutCloudflareHub(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	st, err := hub.Connect(r.Context(), req.Token)
+	st, err := hub.ConnectWith(r.Context(), req.Token, req.AllowNarrower)
+	// A rotation that stored the token is audited even when the reply below is an error.
+	if st.Rotated {
+		rt.auditHubRotate(r, "cloudflare", req.AllowNarrower, err)
+	}
 	if err != nil {
 		rt.cloudflareHubError(w, "api: connect cloudflare hub", err)
 		return
@@ -95,6 +105,9 @@ func (rt *Router) handleRollCloudflareHub(w http.ResponseWriter, r *http.Request
 		return
 	}
 	st, err := hub.Roll(r.Context())
+	if st.Rotated {
+		rt.auditHubRotate(r, "cloudflare", false, err)
+	}
 	if err != nil {
 		rt.cloudflareHubError(w, "api: roll cloudflare hub", err)
 		return

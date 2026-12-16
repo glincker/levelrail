@@ -89,7 +89,15 @@
     "copied": "コピーしました",
     "editRow": "{{name}} を編集",
     "deleteRow": "{{name}} を削除",
-    "actions": "操作"
+    "actions": "操作",
+    "inline": {
+      "review": "変更を確認",
+      "apply": "適用",
+      "fullEditor": "フルエディタを開く",
+      "noGrant": "このゾーンの DNS 書き込み権限がありません。",
+      "notEditable": "このレコードはここでは編集できません。",
+      "form": "{{name}} をその場で編集"
+    }
   },
   "cert": {
     "title": "証明書",

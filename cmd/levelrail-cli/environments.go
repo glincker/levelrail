@@ -35,6 +35,12 @@ func runEnvironments(prog string, args []string, stdout, stderr io.Writer, looku
 		return runEnvironmentsBuilders(prog, args[1:], stdout, stderr, lookupEnv)
 	case "promote":
 		return runEnvironmentsPromote(prog, args[1:], stdout, stderr, lookupEnv)
+	case "promotions":
+		return runEnvironmentsPromotions(prog, args[1:], stdout, stderr, lookupEnv)
+	case "undo-promotion":
+		return runEnvironmentsUndoPromotion(prog, args[1:], stdout, stderr, lookupEnv)
+	case "env":
+		return runEnvironmentsEnv(prog, args[1:], stdout, stderr, lookupEnv)
 	case "set-default":
 		return runEnvironmentsSetDefault(prog, "environments", args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -53,6 +59,9 @@ func environmentsUsage(prog string) string {
   %[1]s environments builders get|set <id> [tier|node ...]        which builders may build an environment
   %[1]s environments defaults show|set|clear <id> [flags]     default resources for apps created in an environment
   %[1]s environments promote <project-id> --from ENV --to ENV [--preview] [flags]   promote every app of one environment
+  %[1]s environments promotions <env> [--limit N] [--cursor C] [flags]   what was promoted into an environment
+  %[1]s environments undo-promotion <env> <promotion-id> [--dry-run] [--wait] [flags]   restore the previous images
+  %[1]s environments env copy <to-env> --from ENV --key K [--key K] [--overwrite] [--dry-run] [flags]   copy chosen env keys, secrets stay sealed
   %[1]s environments set-default <project-id> <env-id|name> [flags]   make an environment its project's default
 
 KIND is one of dev, test, uat, production, custom. The built-in

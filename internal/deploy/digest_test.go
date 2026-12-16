@@ -141,12 +141,17 @@ func TestDeployImageRegistryDownWithRequireFreshFails(t *testing.T) {
 func TestBuildDeployRecordsLocalImageID(t *testing.T) {
 	st := &fakeServiceStore{}
 	b := &fakeBuilder{result: &build.Result{Tag: "web:abc", Duration: time.Second}}
-	p := New(b, st, WithImageInspector(fakeInspector{id: "sha256:built"}))
+	var recorded build.RecordInput
+	rec := func(_ context.Context, in build.RecordInput) (string, error) { recorded = in; return "r1", nil }
+	p := New(b, st, WithImageInspector(fakeInspector{id: "sha256:built"}), WithLocalBuildRecorder(rec))
 	if _, err := p.Deploy(context.Background(), Request{
 		ServiceName: "web", CommitSHA: "abc", ImageRepo: "web", SourceDir: t.TempDir(),
 		Service: spec.Service{Port: 80, Build: spec.Build{Type: spec.BuildDockerfile}},
 	}, nil); err != nil {
 		t.Fatal(err)
+	}
+	if recorded.App != "web" || recorded.Digest != "sha256:built" || recorded.BuilderTrust != build.TrustServer {
+		t.Fatalf("recorded %+v", recorded)
 	}
 	if st.saved.Image != "web:abc" || st.saved.LocalImageID() != "sha256:built" {
 		t.Fatalf("saved %+v", st.saved)

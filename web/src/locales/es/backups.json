@@ -877,5 +877,66 @@
     "size": "Tamaño",
     "lastError": "La última copia falló: {{error}}",
     "lossWindow_many": "Una restauración puede perder hasta {{count}} minutos de escrituras."
+  },
+  "scheduleForm": {
+    "formLabel": "Programación de copias",
+    "advanced": "Avanzado",
+    "scheduleLabel": "Frecuencia de copias",
+    "retentionLabel": "Cuántas copias conservar",
+    "presets": {
+      "nightly": {
+        "label": "Cada noche",
+        "caption": "Todos los días a las 03:00"
+      },
+      "sixHours": {
+        "label": "Cada 6 horas",
+        "caption": "Cuatro ejecuciones al día"
+      },
+      "weekly": {
+        "label": "Semanal",
+        "caption": "Domingo a las 03:00"
+      },
+      "custom": {
+        "label": "Personalizado"
+      }
+    },
+    "retention": {
+      "last7": {
+        "label": "Últimas 7",
+        "caption": "Conservar las 7 más recientes"
+      },
+      "last30": {
+        "label": "Últimas 30",
+        "caption": "Conservar las 30 más recientes"
+      },
+      "days30": {
+        "label": "30 días",
+        "caption": "Borrar las más antiguas"
+      },
+      "all": {
+        "label": "Conservar todas",
+        "caption": "Sin limpieza"
+      },
+      "customCaption": "Definido en Avanzado"
+    }
+  },
+  "providerPresets": {
+    "label": "Destinos comunes",
+    "aws": {
+      "label": "AWS S3",
+      "caption": "Bucket y claves"
+    },
+    "r2": {
+      "label": "Cloudflare R2",
+      "caption": "Token de API S3"
+    },
+    "local": {
+      "label": "Directorio local",
+      "caption": "En este servidor"
+    },
+    "more": {
+      "label": "Más proveedores",
+      "caption": "SFTP, NAS, otro S3"
+    }
   }
 }

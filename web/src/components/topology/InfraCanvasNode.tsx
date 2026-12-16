@@ -53,7 +53,7 @@ function InfraCanvasNodeBase({
   onMove,
   onMoveEnd,
 }: Props) {
-  const { t } = useTranslation('infraCanvas')
+  const { t } = useTranslation(['infraCanvas', 'canvas'])
   const drag = useRef<{
     px: number
     py: number
@@ -63,7 +63,11 @@ function InfraCanvasNodeBase({
   } | null>(null)
   const hasStatus =
     node.kind === 'app' || node.kind === 'database' || node.draft
-  const healthLabel = node.draft ? t('status.draft') : t(`status.${health}`)
+  const healthLabel = node.removed
+    ? t('canvas:removed.status')
+    : node.draft
+      ? t('status.draft')
+      : t(`status.${health}`)
 
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return
@@ -140,19 +144,32 @@ function InfraCanvasNodeBase({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           selected ? 'border-ring' : 'border-border hover:border-ring',
           node.draft && 'border-dashed',
+          node.removed && [
+            'border-dashed',
+            TONE.warning.border,
+            TONE.warning.soft,
+          ],
           health === 'failed' &&
             !node.draft &&
+            !node.removed &&
             'border-destructive ring-1 ring-destructive/40',
           KIND_CLASS[node.kind],
         )}
       >
         <NodeGlyph kind={node.kind} brand={brand} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium text-foreground">
+          <span
+            className={cn(
+              'block truncate font-medium text-foreground',
+              node.removed && 'line-through',
+            )}
+          >
             {node.label}
           </span>
           <span className="block truncate text-xs text-muted-foreground">
-            {hasStatus ? (
+            {node.removed ? (
+              <span className={TONE.warning.text}>{healthLabel}</span>
+            ) : hasStatus ? (
               <span className={HEALTH_TEXT[health]}>{healthLabel}</span>
             ) : (
               t(`kind.${node.kind}`)
@@ -167,6 +184,12 @@ function InfraCanvasNodeBase({
           >
             <MoonGlassIcon className="size-4" aria-hidden="true" />
           </span>
+        ) : node.removed ? (
+          <span
+            className={cn('size-2.5 shrink-0 rounded-full', TONE.warning.solid)}
+            role="img"
+            aria-label={healthLabel}
+          />
         ) : node.kind === 'app' || node.kind === 'database' ? (
           <span
             className={cn('size-2.5 shrink-0 rounded-full', HEALTH_DOT[health])}

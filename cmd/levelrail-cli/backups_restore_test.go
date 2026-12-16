@@ -7,6 +7,9 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestResolveRestoreConfirmation(t *testing.T) {
@@ -118,5 +121,49 @@ func TestRun_BackupsRestore_NoName(t *testing.T) {
 	got := run("levelrail-cli-test", []string{"backups", "restore"}, &stdout, &stderr, envMap())
 	if got != exitUsage {
 		t.Fatalf("exit = %d, want %d", got, exitUsage)
+	}
+}
+
+func TestWaitForOperationExitCodes(t *testing.T) {
+	for _, tt := range []struct {
+		name   string
+		status string
+		want   int
+	}{
+		{"succeeded", "succeeded", exitOK},
+		{"failed", "failed", exitDeployFailed},
+		{"timeout", "running", exitDeployTimeout},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				_, _ = w.Write([]byte(`[{"id":"r1","status":"` + tt.status + `"}]`))
+			}))
+			defer srv.Close()
+			client := apiClientFromFlags("t", srv.URL, "tok", "", envMap())
+			_, code, err := waitedBackup(client, "main", apiclient.BackupHistoryResource{ID: "r1", Status: "running"}, 60*time.Millisecond)
+			if err != nil || code != tt.want {
+				t.Fatalf("code = %d err = %v, want %d", code, err, tt.want)
+			}
+		})
+	}
+}
+
+func TestRun_BackupsRestoreWaitJSON(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			_, _ = w.Write([]byte(`{"id":"r1","status":"running"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`[{"id":"r1","status":"failed","error":"boom"}]`))
+	}))
+	defer srv.Close()
+	var stdout, stderr bytes.Buffer
+	got := run("levelrail-cli-test", []string{"backups", "restore", "main", "--backup", "bkp_1", "--confirm", "main", "--wait", "--json", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got != exitDeployFailed {
+		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitDeployFailed, stderr.String())
+	}
+	var out map[string]any
+	if err := json.Unmarshal(stdout.Bytes(), &out); err != nil || out["status"] != "failed" {
+		t.Fatalf("stdout = %q err = %v", stdout.String(), err)
 	}
 }

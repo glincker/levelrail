@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
 import {
   Select,
   SelectContent,
@@ -8,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { setTeamScope, useTeamScope } from '../../lib/teamScope'
 import { projectListQueryOptions } from '../../queries/projects'
 import { teamListQueryOptions } from '../../queries/teams'
@@ -23,7 +23,7 @@ const ALL = '__all__'
 // Shell team and project switcher. The choice is sent as cookies the server
 // uses to narrow every list, so changing it refetches everything.
 export function TeamSwitcher() {
-  const { t } = useTranslation('teams')
+  const t = useUntypedNamespaceT('teams')
   const qc = useQueryClient()
   const scope = useTeamScope()
   const { data: teams } = useQuery(teamListQueryOptions())
@@ -60,7 +60,7 @@ export function TeamSwitcher() {
         >
           <SelectTrigger
             size="sm"
-            className="w-40 min-w-16 shrink"
+            className="w-36 shrink-0"
             aria-label={t('switcher.project')}
           >
             <SelectValue />

@@ -3,6 +3,7 @@ name: Redis
 description: "The Redis in-memory data store on the BSD licensed 7.2 line, with append-only persistence and a generated password. It is not published on the host, so reach it from other services in this project at redis:6379."
 icon: database
 category: Database Tools
+tags: [database, cache, key-value]
 documentation_url: https://redis.io/docs/
 source_repo: https://github.com/redis/redis
 license: BSD-3-Clause

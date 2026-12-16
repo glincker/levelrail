@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { requireExperimental } from '../../../lib/experimental'
 import { routeErrorMessage } from '../../../lib/apiError'
@@ -10,8 +10,17 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 // Beta: the guard runs before the loader so a switched-off Canvas fires no project requests.
 export const Route = createFileRoute('/projects/$id/canvas')({
-  beforeLoad: ({ context: { queryClient }, location }) =>
-    requireExperimental(queryClient, 'canvas', location.href),
+  beforeLoad: async ({ context: { queryClient }, location, params }) => {
+    await requireExperimental(queryClient, 'canvas', location.href)
+    // The canvas is now one view of the project page; old links keep working.
+    // eslint-disable-next-line @typescript-eslint/only-throw-error
+    throw redirect({
+      to: '/projects/$id',
+      params: { id: params.id },
+      search: { view: 'canvas' },
+      replace: true,
+    })
+  },
   loader: ({ context: { queryClient }, params: { id } }) =>
     Promise.all([
       queryClient.ensureQueryData(projectDetailQueryOptions(id)),

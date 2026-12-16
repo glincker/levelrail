@@ -319,7 +319,12 @@
     "stepFailed": "nicht abgeschlossen",
     "failNoStep": "Die Einführung wurde gestoppt, bevor ein Schritt ein Problem melden konnte.",
     "failHelp": "Starte neu, um es noch einmal zu versuchen.",
-    "planEmpty": "Der Plan enthält keine Schritte zur Prüfung."
+    "planEmpty": "Der Plan enthält keine Schritte zur Prüfung.",
+    "verdict": {
+      "good": "Gut geschützt",
+      "fair": "Teilweise geschützt",
+      "poor": "Braucht Aufmerksamkeit"
+    }
   },
   "degraded": "Eingeschränkt",
   "dnsEd": {
@@ -1134,7 +1139,8 @@
         "degraded": "Eingeschränkt",
         "down": "Nicht erreichbar",
         "not_connected": "Nicht verbunden"
-      }
+      },
+      "degradedWhy": "Nicht lesbar: {{sections}}"
     },
     "drift": {
       "title": "Abweichungen",
@@ -1166,7 +1172,12 @@
       "action": "Aktivität öffnen",
       "none": "Noch keine Änderungen erfasst."
     },
-    "sectionError": "Dieser Bereich konnte nicht geladen werden."
+    "sectionError": "Dieser Bereich konnte nicht geladen werden.",
+    "reason": {
+      "timeout": "Die Antwort hat zu lange gedauert.",
+      "unavailable": "Die Quelle war nicht erreichbar.",
+      "missing": "Für diesen Bereich kamen keine Daten zurück."
+    }
   },
   "appCard": {
     "title": "Cloudflare",

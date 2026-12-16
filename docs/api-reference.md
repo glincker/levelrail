@@ -155,6 +155,10 @@ System endpoints for:
 | POST | /api/v1/system/disk-autopilot/run | AbilityRoot | handleRunDiskAutopilot |
 | GET | /api/v1/system/endpoints | AbilityRead | handleSystemEndpoints |
 | GET | /api/v1/system/mirrors | AbilityRead | handleSystemMirrors |
+| GET | /api/v1/system/volumes | AbilityRead | handleListSystemVolumes |
+| GET | /api/v1/system/volumes/{name} | AbilityRead | handleInspectSystemVolume |
+| DELETE | /api/v1/system/volumes/{name} | AbilityRoot | handleDeleteSystemVolume |
+| GET | /api/v1/system/docker/events | AbilityRoot | handleDockerEvents |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -208,7 +212,7 @@ Endpoints for:
 | POST | /api/v1/auth/reset-password | Public | handleResetPassword |
 | POST | /api/v1/auth/tokens | Session | handleCreateToken |
 | GET | /api/v1/auth/tokens | Session | handleListTokens |
-| DELETE | /api/v1/auth/tokens/{id} | Session | handleRevokeToken |
+| DELETE | /api/v1/auth/tokens/{id} | Public | handleRevokeToken |
 | GET | /api/v1/settings/ai-assistant | AbilityRead | handleGetAIAssistantSettings |
 | PUT | /api/v1/settings/ai-assistant | AbilityRoot | handleUpdateAIAssistantSettings |
 | GET | /api/v1/settings/deploy-freeze | AbilityRead | handleGetGlobalDeployFreeze |
@@ -348,6 +352,11 @@ Endpoints for:
 | GET | /api/v1/settings/ddns | AbilityRoot | handleGetDDNS |
 | PUT | /api/v1/settings/ddns | AbilityRoot | handlePutDDNS |
 | GET | /api/v1/settings/ddns/status | AbilityRoot | handleDDNSStatus |
+| GET | /api/v1/settings/brand | AbilityRead | handleGetBrandSettings |
+| PUT | /api/v1/settings/brand | AbilityRoot | handlePutBrandSettings |
+| GET | /api/v1/settings/ssh-keys | AbilityRead | handleListSSHKeys |
+| POST | /api/v1/settings/ssh-keys | AbilityRoot | handleAddSSHKey |
+| DELETE | /api/v1/settings/ssh-keys/{id} | AbilityRoot | handleDeleteSSHKey |
 | GET | /api/v1/settings/deploy-url-copies | AbilityRead | handleGetDeployURLCopies |
 | PUT | /api/v1/settings/deploy-url-copies | AbilityRoot | handlePutDeployURLCopies |
 | GET | /api/v1/settings/supply-chain | AbilityRead | handleGetSupplyChainDefault |
@@ -970,6 +979,16 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/aliases | AbilityRead | handleGetAppAliases |
 | PUT | /api/v1/apps/{name}/aliases | AbilityWrite | handleSetAppAliases |
 | POST | /api/v1/apps/{name}/cdn/purge | AbilityWrite | handlePurgeAppCDN |
+| GET | /api/v1/apps/{name}/builds/{id}/attestation | AbilityRead | handleGetBuildAttestation |
+| GET | /api/v1/apps/{name}/identity | AbilityRead | handleGetAppWorkloadIdentity |
+| PUT | /api/v1/apps/{name}/identity | AbilityWrite | handleSetAppWorkloadIdentity |
+| GET | /api/v1/apps/{name}/at | AbilityRead | handleAppAt |
+| GET | /api/v1/apps/{name}/diff | AbilityRead | handleAppDiff |
+| POST | /api/v1/apps/{name}/at/revert | AbilityWrite | handleAppAtRevert |
+| GET | /api/v1/apps/{name}/container-files | AbilityRoot | handleContainerFilesList |
+| GET | /api/v1/apps/{name}/container-files/download | AbilityRoot | handleContainerFilesDownload |
+| GET | /api/v1/deploys/{id}/ai-summary | AbilityRead | handleGetDeployAISummary |
+| POST | /api/v1/deploys/{id}/ai-summary | AbilityDeploy | handleCreateDeployAISummary |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1033,6 +1052,9 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/previews | AbilityDeploy | handleCreatePreviewFromImage |
 | GET | /api/v1/apps/{name}/git-source/decisions | AbilityRead | handleListGitPushDecisions |
 | PUT | /api/v1/apps/{name}/secrets/{key}/expiry | AbilityWrite | handleSetSecretExpiry |
+| POST | /api/v1/apps/{name}/previews/{number}/redeploy | AbilityDeploy | handleRedeployPreviewEnvironment |
+| POST | /api/v1/apps/{name}/previews/{number}/stop | AbilityDeploy | handleStopPreviewEnvironment |
+| POST | /api/v1/apps/{name}/previews/{number}/wake | AbilityDeploy | handleWakePreviewEnvironment |
 
 ## Telemetry
 
@@ -1086,6 +1108,7 @@ Endpoints for:
 | GET | /api/v1/notification-channels/{id}/quiet-hours | AbilityRead | handleGetChannelQuietHours |
 | PUT | /api/v1/notification-channels/{id}/quiet-hours | AbilityWrite | handlePutChannelQuietHours |
 | DELETE | /api/v1/notification-channels/{id}/quiet-hours | AbilityWrite | handleDeleteChannelQuietHours |
+| POST | /api/v1/apps/{name}/alerts/{id}/test | AbilityWrite | handleTestAlertRule |
 
 ## Databases CRUD / Engines / Resources
 
@@ -1359,6 +1382,17 @@ Endpoints for:
 | GET | /api/v1/projects/{id}/image-signing | AbilityRead | handleGetImageSigning |
 | PUT | /api/v1/projects/{id}/image-signing | AbilityWrite | handleSetImageSigning |
 | POST | /api/v1/projects/{id}/image-signing/verify | AbilityWrite | handleVerifyImageSigning |
+| GET | /api/v1/projects/{id}/supply-chain-policy | AbilityRead | handleGetProjectScanPolicy |
+| PUT | /api/v1/projects/{id}/supply-chain-policy | AbilityWrite | handlePutProjectScanPolicy |
+| GET | /api/v1/projects/{id}/services | AbilityRead | handleGetProjectServices |
+| POST | /api/v1/projects/{id}/deploy | AbilityWrite | handleProjectDeploy |
+| POST | /api/v1/projects/{id}/rollback | AbilityWrite | handleProjectRollback |
+| GET | /api/v1/environments/{id}/promotions | AbilityRead | handleListEnvironmentPromotions |
+| POST | /api/v1/environments/{id}/promotions/{promotionId}/undo | AbilityDeploy | handleUndoEnvironmentPromotion |
+| POST | /api/v1/environments/{id}/env/copy | AbilityWrite | handleCopyEnvironmentEnv |
+| GET | /api/v1/projects/{id}/canvas-draft | AbilityRead | handleGetCanvasDraft |
+| PUT | /api/v1/projects/{id}/canvas-draft | AbilityWrite | handlePutCanvasDraft |
+| DELETE | /api/v1/projects/{id}/canvas-draft | AbilityWrite | handleDeleteCanvasDraft |
 
 ## Nodes
 
@@ -1449,6 +1483,7 @@ Endpoints for:
 | GET | /api/v1/nodes/{id}/maintenance | AbilityRead | handleListNodeMaintenance |
 | POST | /api/v1/nodes/{id}/maintenance | AbilityRoot | handleCreateNodeMaintenance |
 | DELETE | /api/v1/nodes/{id}/maintenance/{window} | AbilityRoot | handleDeleteNodeMaintenance |
+| GET | /api/v1/nodes/{id}/failure/timeline | AbilityRoot | handleNodeFailureTimeline |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -1860,6 +1895,7 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview | AbilityRead | handleRetentionPreview |
 | POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
 | GET | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files | AbilityReadSensitive | handleListVolumeBackupFiles |
+| GET | /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification | AbilityRead | handleGetVolumeRestoreVerification |
 
 ## App Storage / Database Attach
 
@@ -2086,6 +2122,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/templates/custom | AbilityRead | handleListCustomTemplates |
 | DELETE | /api/v1/templates/custom/{id} | AbilityWrite | handleDeleteCustomTemplate |
 | GET | /api/v1/network/proxy | AbilityRead | handleGetNetworkProxy |
+| GET | /api/v1/network/proxy/config | AbilityRead | handleGetNetworkProxyConfig |
 | GET | /api/v1/firewall/host | AbilityRead | handleHostFirewallStatus |
 | POST | /api/v1/firewall/host/enable | AbilityRoot | handleEnableHostFirewall |
 | POST | /api/v1/firewall/host/disable | AbilityRoot | handleDisableHostFirewall |
@@ -3239,6 +3276,38 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/hetzner/firewalls/{id}/rules | AbilityRoot | handleHetznerFirewallRules |
 | DELETE | /api/v1/hetzner/servers/{id} | AbilityRoot | handleHetznerServerDelete |
 | GET | /api/v1/hetzner/actions/{id} | AbilityRoot | handleGetHetznerAction |
+| GET | /api/v1/digitalocean | AbilityRoot | handleGetDigitalOceanHub |
+| PUT | /api/v1/digitalocean | AbilityRoot | handlePutDigitalOceanHub |
+| POST | /api/v1/digitalocean/recheck | AbilityRoot | handleRecheckDigitalOceanHub |
+| DELETE | /api/v1/digitalocean | AbilityRoot | handleDeleteDigitalOceanHub |
+| GET | /api/v1/digitalocean/inventory | AbilityRoot | handleDigitalOceanInventory |
+| POST | /api/v1/digitalocean/droplets/{id}/actions/{action} | AbilityRoot | handleDigitalOceanDropletAction |
+| POST | /api/v1/digitalocean/droplets/{id}/snapshot | AbilityRoot | handleDigitalOceanDropletSnapshot |
+| PUT | /api/v1/digitalocean/droplets/{id}/tags | AbilityRoot | handleDigitalOceanDropletTags |
+| PUT | /api/v1/digitalocean/firewalls/{id}/rules | AbilityRoot | handleDigitalOceanFirewallRules |
+| POST | /api/v1/digitalocean/domains/{domain}/records | AbilityRoot | handleDigitalOceanRecordCreate |
+| PUT | /api/v1/digitalocean/domains/{domain}/records/{id} | AbilityRoot | handleDigitalOceanRecordUpdate |
+| DELETE | /api/v1/digitalocean/domains/{domain}/records/{id} | AbilityRoot | handleDigitalOceanRecordDelete |
+| GET | /api/v1/digitalocean/actions/{id} | AbilityRoot | handleGetDigitalOceanAction |
+| GET | /api/v1/aws | AbilityRoot | handleGetAWSHub |
+| PUT | /api/v1/aws | AbilityRoot | handlePutAWSHub |
+| POST | /api/v1/aws/recheck | AbilityRoot | handleRecheckAWSHub |
+| DELETE | /api/v1/aws | AbilityRoot | handleDeleteAWSHub |
+| GET | /api/v1/aws/inventory | AbilityRoot | handleAWSInventory |
+| GET | /api/v1/hubs/inventory | AbilityRoot | handleHubsInventory |
+| GET | /api/v1/me/preferences/view-mode | Public | handleGetMeViewMode |
+| PUT | /api/v1/me/preferences/view-mode | Public | handlePutMeViewMode |
+| DELETE | /api/v1/me/preferences/view-mode | Public | handleDeleteMeViewMode |
+| POST | /api/v1/sandboxes | AbilityDeploy | handleCreateSandbox |
+| GET | /api/v1/sandboxes | AbilityRead | handleListSandboxes |
+| GET | /api/v1/sandboxes/{id} | AbilityRead | handleGetSandbox |
+| POST | /api/v1/sandboxes/{id}/extend | AbilityDeploy | handleExtendSandbox |
+| DELETE | /api/v1/sandboxes/{id} | AbilityDeploy | handleDeleteSandbox |
+| PATCH | /api/v1/sleep/schedules/{id} | AbilityDeploy | handleUpdateSleepSchedule |
+| POST | /api/v1/sleep/schedules/{id}/pause | AbilityDeploy | handlePauseSleepSchedule |
+| POST | /api/v1/sleep/schedules/{id}/resume | AbilityDeploy | handleResumeSleepSchedule |
+| POST | /api/v1/sleep/schedules/{id}/run | AbilityDeploy | handleRunSleepSchedule |
+| POST | /api/v1/imports/config/plan | AbilityWrite | handleImportConfigPlan |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

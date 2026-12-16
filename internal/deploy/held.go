@@ -81,6 +81,15 @@ type HeldBuildSettings struct {
 	Target   string `json:"target,omitempty"`
 	NoCache  bool   `json:"no_cache,omitempty"`
 	Provider string `json:"provider,omitempty"`
+	// DockerfileOverride and Patches bind the approved source changes to the hold.
+	DockerfileOverride string      `json:"dockerfile_override,omitempty"`
+	Patches            []HeldPatch `json:"patches,omitempty"`
+}
+
+// HeldPatch is a source patch as a hold stores it.
+type HeldPatch struct {
+	Name string `json:"name"`
+	Diff string `json:"diff"`
 }
 
 // HeldStore is the store surface holding and releasing needs.

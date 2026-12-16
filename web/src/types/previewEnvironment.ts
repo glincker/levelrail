@@ -22,6 +22,7 @@ export interface PreviewEnvironment {
   stale: boolean
   expires_at?: string
   extended?: boolean
+  stopped?: boolean
   is_fork: boolean
   head_repo?: string
   // Absent on older servers; the card then falls back to the app policy.
@@ -103,6 +104,10 @@ export interface PreviewPolicy {
   image_tag_template: string
   exclude_services: string[]
   require_label: string
+  target_branches: string[]
+  head_include: string[]
+  head_exclude: string[]
+  require_labels: string[]
 }
 
 export type PreviewDatabaseStrategy = 'none' | 'shared' | 'fresh' | 'seed'
@@ -128,4 +133,8 @@ export interface PreviewPolicyUpdate {
   image_tag_template?: string
   exclude_services?: string[]
   require_label?: string
+  target_branches?: string[]
+  head_include?: string[]
+  head_exclude?: string[]
+  require_labels?: string[]
 }

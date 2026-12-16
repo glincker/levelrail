@@ -1,0 +1,43 @@
+{
+  "title": "构建来源",
+  "copyCommand": "复制验证命令",
+  "copied": "已复制",
+  "verifyHint": "运行此命令以检查签名和镜像摘要:",
+  "sbom": {
+    "label": "组件",
+    "value": "{{formatted}}",
+    "none": "未记录 SBOM"
+  },
+  "attestation": {
+    "label": "证明",
+    "state": {
+      "verified": "已签名并已验证",
+      "unverified": "已签名,未验证",
+      "missing": "缺失"
+    },
+    "running": "与运行中的镜像一致"
+  },
+  "policy": {
+    "label": "扫描策略",
+    "unknown": "不可用",
+    "gate": {
+      "off": "仅报告",
+      "warn": "警告",
+      "block_on_critical": "遇严重漏洞时阻止",
+      "block_on_high": "遇高危或严重漏洞时阻止"
+    },
+    "source": {
+      "app": "此应用",
+      "project": "其所属项目",
+      "instance": "实例默认值"
+    }
+  },
+  "project": {
+    "title": "扫描策略",
+    "description": "适用于此项目中未设置自身策略的每个应用。",
+    "inherit": "继承",
+    "off": "关闭",
+    "warn": "警告",
+    "enforce": "强制"
+  }
+}

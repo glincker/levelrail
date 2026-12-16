@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 // TokenRequest is what a pipeline job's `oidc: {audience: ...}` config
@@ -26,20 +27,32 @@ type TokenRequest struct {
 	Ref     string
 	// PipelineID identifies the pipeline definition this run came from.
 	PipelineID string
+	// App, Project, Environment and Node are workload identity claims for
+	// a running app; empty ones are left out of the token.
+	App         string
+	Project     string
+	Environment string
+	Node        string
+	// TTL overrides Config.TTL for this token, capped by Config.MaxTTL.
+	TTL time.Duration
 }
 
 // claims is the JWT payload IssueToken signs: standard OIDC fields plus
 // the handful of custom claims a trust policy can match on.
 type claims struct {
-	Issuer     string `json:"iss"`
-	Subject    string `json:"sub"`
-	Audience   string `json:"aud"`
-	IssuedAt   int64  `json:"iat"`
-	NotBefore  int64  `json:"nbf"`
-	ExpiresAt  int64  `json:"exp"`
-	Repo       string `json:"repo,omitempty"`
-	Ref        string `json:"ref,omitempty"`
-	PipelineID string `json:"pipeline_id,omitempty"`
+	Issuer      string `json:"iss"`
+	Subject     string `json:"sub"`
+	Audience    string `json:"aud"`
+	IssuedAt    int64  `json:"iat"`
+	NotBefore   int64  `json:"nbf"`
+	ExpiresAt   int64  `json:"exp"`
+	Repo        string `json:"repo,omitempty"`
+	Ref         string `json:"ref,omitempty"`
+	PipelineID  string `json:"pipeline_id,omitempty"`
+	App         string `json:"app,omitempty"`
+	Project     string `json:"project,omitempty"`
+	Environment string `json:"environment,omitempty"`
+	Node        string `json:"node,omitempty"`
 }
 
 type jwtHeader struct {

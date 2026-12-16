@@ -20,14 +20,16 @@ import (
 // deliberately without Compose, so the picker grid's initial load stays
 // small; the full body is fetched per-template on selection.
 type serviceTemplateListItem struct {
-	ID                     string `json:"id"`
-	Name                   string `json:"name"`
-	Slogan                 string `json:"slogan"`
-	Description            string `json:"description,omitempty"`
-	Category               string `json:"category"`
-	DocumentationURL       string `json:"documentation_url"`
-	RecommendedMemoryBytes int64  `json:"recommended_memory_bytes,omitempty"`
-	RequiresGPU            bool   `json:"requires_gpu,omitempty"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Slogan      string `json:"slogan"`
+	Description string `json:"description,omitempty"`
+	Category    string `json:"category"`
+	// Tags are the manifest's search and filter slugs; absent for entries without any.
+	Tags                   []string `json:"tags,omitempty"`
+	DocumentationURL       string   `json:"documentation_url"`
+	RecommendedMemoryBytes int64    `json:"recommended_memory_bytes,omitempty"`
+	RequiresGPU            bool     `json:"requires_gpu,omitempty"`
 	// RequiresConfiguration reports whether this template's Compose body
 	// has an env value compose.ResolveMagicVars can't resolve on its own
 	// (no bash-style default, not an auto-generatable SERVICE_ kind): a
@@ -120,7 +122,7 @@ func (rt *Router) handleListServiceTemplates(w http.ResponseWriter, r *http.Requ
 	now, window := time.Now(), rt.proofWindow(r.Context())
 	for _, tpl := range tpls {
 		facts := factsFor(tpl.ID)
-		if !filter.keep(facts) {
+		if !filter.keep(facts) || !filter.keepTag(tpl.Tags()) {
 			continue
 		}
 		needsDB, hasVol := templateResourceHints(tpl.Compose)
@@ -141,6 +143,7 @@ func (rt *Router) handleListServiceTemplates(w http.ResponseWriter, r *http.Requ
 			Slogan:                 tpl.Slogan,
 			Description:            tpl.Description,
 			Category:               tpl.Category,
+			Tags:                   tpl.Tags(),
 			DocumentationURL:       tpl.DocumentationURL,
 			RecommendedMemoryBytes: tpl.RecommendedMemoryBytes,
 			RequiresGPU:            tpl.RequiresGPU,

@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/hubs"
 	"github.com/glincker/levelrail/internal/secrets"
 )
 
@@ -77,12 +79,15 @@ type Status struct {
 	Check     *Check    `json:"check,omitempty"`
 	CheckedAt time.Time `json:"checked_at,omitzero"`
 	Help      Help      `json:"help"`
+	// Rotated is set when a stored token was replaced; it stays out of the JSON.
+	Rotated bool `json:"-"`
 }
 
 func helpData() Help { return Help{TokenURL: TokensURL, Scope: "read"} }
 
 // Service connects, rechecks and disconnects the Hetzner token and serves inventory reads.
 type Service struct {
+	mu      sync.Mutex // serializes token writes so a failed rotation never restores over a newer one
 	secrets Secrets
 	base    string
 	sleep   func(context.Context, time.Duration)
@@ -134,8 +139,15 @@ func (s *Service) Inspect(ctx context.Context, token string) (Check, error) {
 	return chk, nil
 }
 
-// Connect validates the token, stores it in the secrets manager and records the check.
+// Connect validates the token and stores it, refusing a narrower replacement.
 func (s *Service) Connect(ctx context.Context, raw string) (Status, error) {
+	return s.ConnectWith(ctx, raw, false)
+}
+
+// ConnectWith is Connect with the choice to let a narrower token replace the stored one.
+func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower bool) (Status, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	token, err := NormalizeToken(raw)
 	if err != nil {
 		return Status{}, err
@@ -147,18 +159,32 @@ func (s *Service) Connect(ctx context.Context, raw string) (Status, error) {
 	if !chk.Valid {
 		return Status{Help: helpData(), Check: &chk}, ErrInvalidToken
 	}
-	if err := s.secrets.SetValue(ctx, SecretService, SecretKey, token); err != nil {
-		return Status{}, fmt.Errorf("hetznerhub: save token: %w", err)
+	cur, curErr := s.Status(ctx)
+	if curErr != nil && !allowNarrower {
+		// Without the stored rights the narrower check cannot run.
+		return Status{}, curErr
 	}
-	if err := s.record(ctx, chk); err != nil {
-		_ = s.secrets.DeleteAll(ctx, SecretService)
-		return Status{}, err
+	if curErr == nil && cur.Connected && cur.Check != nil {
+		if err := hubs.Guard(cur.Check.Readable, chk.Readable, allowNarrower); err != nil {
+			return Status{}, err
+		}
 	}
-	return s.Status(ctx)
+	rotated, err := hubs.Apply(ctx, hubs.Rotation{Secrets: s.secrets, Service: SecretService, Key: SecretKey, Token: token,
+		Missing: func(e error) bool { return errors.Is(e, secrets.ErrValueNotFound) },
+		Save:    func(ctx context.Context) error { return s.record(ctx, chk) }})
+	if err != nil {
+		return Status{Rotated: rotated}, err
+	}
+	st, err := s.Status(ctx)
+	st.Rotated = rotated
+	return st, err
 }
 
-// Recheck re-runs the inspection with the stored token.
+// Recheck re-runs the inspection with the stored token, under the write lock so it
+// never records an old token's check over a newer token.
 func (s *Service) Recheck(ctx context.Context) (Status, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	token, err := s.token(ctx)
 	if err != nil {
 		return Status{}, err
@@ -212,6 +238,8 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 
 // Disconnect deletes the token and the check. It is a no-op when nothing is connected.
 func (s *Service) Disconnect(ctx context.Context) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := s.secrets.DeleteAll(ctx, SecretService); err != nil {
 		return fmt.Errorf("hetznerhub: delete token: %w", err)
 	}

@@ -861,5 +861,66 @@
     "noCopy": "Noch keine Kopie",
     "size": "Größe",
     "lastError": "Letzte Kopie fehlgeschlagen: {{error}}"
+  },
+  "scheduleForm": {
+    "formLabel": "Backup-Zeitplan",
+    "advanced": "Erweitert",
+    "scheduleLabel": "Backup-Häufigkeit",
+    "retentionLabel": "Wie viele Backups behalten",
+    "presets": {
+      "nightly": {
+        "label": "Nächtlich",
+        "caption": "Täglich um 03:00"
+      },
+      "sixHours": {
+        "label": "Alle 6 Stunden",
+        "caption": "Vier Läufe pro Tag"
+      },
+      "weekly": {
+        "label": "Wöchentlich",
+        "caption": "Sonntags um 03:00"
+      },
+      "custom": {
+        "label": "Benutzerdefiniert"
+      }
+    },
+    "retention": {
+      "last7": {
+        "label": "Letzte 7",
+        "caption": "7 neueste behalten"
+      },
+      "last30": {
+        "label": "Letzte 30",
+        "caption": "30 neueste behalten"
+      },
+      "days30": {
+        "label": "30 Tage",
+        "caption": "Ältere löschen"
+      },
+      "all": {
+        "label": "Alle behalten",
+        "caption": "Keine Bereinigung"
+      },
+      "customCaption": "In Erweitert festgelegt"
+    }
+  },
+  "providerPresets": {
+    "label": "Häufige Ziele",
+    "aws": {
+      "label": "AWS S3",
+      "caption": "Bucket und Schlüssel"
+    },
+    "r2": {
+      "label": "Cloudflare R2",
+      "caption": "S3-API-Token"
+    },
+    "local": {
+      "label": "Lokales Verzeichnis",
+      "caption": "Auf diesem Server"
+    },
+    "more": {
+      "label": "Weitere Anbieter",
+      "caption": "SFTP, NAS, anderes S3"
+    }
   }
 }

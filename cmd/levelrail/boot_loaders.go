@@ -290,16 +290,14 @@ func loadBuilder(ctx context.Context, logger *slog.Logger, db *store.DB, telemet
 	deployOpts = append(deployOpts, secretScanDeployOptions(db, logger)...)
 	deployOpts = append(deployOpts, envContractDeployOptions(db, logger)...)
 	deployOpts = append(deployOpts, spendGuardDeployOptions(db, logger)...)
-	deployOpts = append(deployOpts, imageSignatureDeployOptions(db, logger)...)
+	deployOpts = append(deployOpts, imageSignatureDeployOptions(ctx, db, logger, secretsManager)...)
 	if secretsManager != nil {
 		deployOpts = append(deployOpts, deploy.WithSecretChecker(secretsManager), deploy.WithBuildSecretValues(secretsManager), deploy.WithBuildCache(newBuildCache(logger, db, secretsManager)),
 			deploy.WithBuildSecretSource(&pkgregistry.Resolver{Store: db, Secrets: secretsManager}))
 	}
 
 	recordOpt, gateOpt := buildRecordWiring(ctx, logger, db, secretsManager)
-	if gateOpt != nil {
-		deployOpts = append(deployOpts, gateOpt)
-	}
+	deployOpts = append(deployOpts, gateOpt...)
 	memGuard := build.MemGuardFromEnv(os.LookupEnv)
 	limitsSource := api.BuildLimitsSourceWithParallel(db, derivedBuildLimits(), buildMemoryCap(memGuard), buildCPUCap(buildCPUPercentSeed()), buildMaxParallel)
 	var limiter *build.Limiter

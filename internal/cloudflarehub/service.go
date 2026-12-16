@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/hubs"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -68,13 +70,24 @@ type Status struct {
 	Check     *Check    `json:"check,omitempty"`
 	CheckedAt time.Time `json:"checked_at,omitzero"`
 	Help      Help      `json:"help"`
+	// Rotated is set when a stored token was replaced; it stays out of the JSON.
+	Rotated bool `json:"-"`
 }
 
 // Service connects, rechecks and disconnects the Cloudflare token.
 type Service struct {
+	mu        sync.Mutex // serializes token writes (connect, roll, disconnect)
 	store     Store
 	secrets   Secrets
 	inspector *Inspector
+	notFound  error
+}
+
+// WithSecretNotFound sets the store's missing value error, so a rotation can tell an
+// absent token from an unreadable one without importing the secrets package.
+func (s *Service) WithSecretNotFound(err error) *Service {
+	s.notFound = err
+	return s
 }
 
 // New returns a Service. A nil inspector uses the live API.
@@ -85,8 +98,33 @@ func New(s Store, sec Secrets, in *Inspector) *Service {
 	return &Service{store: s, secrets: sec, inspector: in}
 }
 
-// Connect validates the token, stores it in the secrets manager and records the check.
+// Connect validates the token and stores it, refusing a narrower replacement.
 func (s *Service) Connect(ctx context.Context, raw string) (Status, error) {
+	return s.ConnectWith(ctx, raw, false)
+}
+
+// rights lists what a check lets the token do: enabled features plus write scopes when readable.
+func rights(c Check) []string {
+	out := []string{}
+	for _, f := range c.Features {
+		if f.Enabled {
+			out = append(out, f.Feature)
+		}
+	}
+	if c.PermissionsReadable {
+		for _, g := range c.PermissionGroups {
+			if strings.HasSuffix(g, " Write") {
+				out = append(out, "write: "+g)
+			}
+		}
+	}
+	return out
+}
+
+// ConnectWith is Connect with the choice to let a narrower token replace the stored one.
+func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower bool) (Status, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	token, err := NormalizeToken(raw)
 	if err != nil {
 		return Status{}, err
@@ -98,18 +136,62 @@ func (s *Service) Connect(ctx context.Context, raw string) (Status, error) {
 	if !chk.Valid {
 		return Status{Help: HelpData(), Check: &chk}, ErrInvalidToken
 	}
-	if err := s.secrets.SetValue(ctx, SecretService, SecretKey, token); err != nil {
-		return Status{}, fmt.Errorf("cloudflarehub: save token: %w", err)
+	prevHub, hubErr := s.store.GetCloudflareHub(ctx)
+	hubMissing := errors.Is(hubErr, store.ErrCloudflareHubNotFound)
+	switch {
+	case hubErr != nil && !hubMissing && !allowNarrower:
+		// The stored rights cannot be read, so the narrower check cannot run either.
+		return Status{}, fmt.Errorf("cloudflarehub: read stored hub: %w", hubErr)
+	case hubErr == nil:
+		var old Check
+		if err := json.Unmarshal([]byte(prevHub.LastCheck), &old); err != nil {
+			if prevHub.LastCheck != "" && !allowNarrower {
+				return Status{}, fmt.Errorf("cloudflarehub: stored check is unreadable, recheck first or allow a narrower token: %w", err)
+			}
+		} else if err := hubs.Guard(rights(old), rights(chk), allowNarrower); err != nil {
+			return Status{}, err
+		}
 	}
-	if err := s.record(ctx, chk); err != nil {
-		_ = s.secrets.DeleteAll(ctx, SecretService)
-		return Status{}, err
+	rotated, err := hubs.Apply(ctx, hubs.Rotation{Secrets: s.secrets, Service: SecretService, Key: SecretKey, Token: token,
+		// Without the sentinel, only a hub with no row counts as having no token, so a read
+		// failure on a connected hub stops the rotation instead of wiping the token.
+		Missing: func(e error) bool {
+			if s.notFound != nil {
+				return errors.Is(e, s.notFound)
+			}
+			return hubMissing
+		},
+		Save: func(ctx context.Context) error { return s.record(ctx, chk) },
+		Undo: func(ctx context.Context) error {
+			if hubErr != nil {
+				return nil
+			}
+			var exp *time.Time
+			if !prevHub.ExpiresAt.IsZero() {
+				exp = &prevHub.ExpiresAt
+			}
+			if err := s.store.SaveCloudflareHub(ctx, *prevHub); err != nil {
+				return err
+			}
+			return s.store.SetSecretExpiry(ctx, SecretService, SecretKey, exp)
+		}})
+	if err != nil {
+		return Status{Rotated: rotated}, err
 	}
-	return s.Status(ctx)
+	st, err := s.Status(ctx)
+	st.Rotated = rotated
+	return st, err
 }
 
-// Recheck re-runs the inspection with the stored token.
+// Recheck re-runs the inspection with the stored token. It holds the write lock so a
+// slow check of an old token never records over a newer token's check.
 func (s *Service) Recheck(ctx context.Context) (Status, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.recheckLocked(ctx)
+}
+
+func (s *Service) recheckLocked(ctx context.Context) (Status, error) {
 	if _, err := s.store.GetCloudflareHub(ctx); err != nil {
 		return Status{}, mapNotFound(err)
 	}
@@ -175,6 +257,8 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 
 // Disconnect deletes the secret and the record. It is a no-op when nothing is connected.
 func (s *Service) Disconnect(ctx context.Context) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if err := s.secrets.DeleteAll(ctx, SecretService); err != nil {
 		return fmt.Errorf("cloudflarehub: delete token: %w", err)
 	}

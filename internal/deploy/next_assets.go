@@ -371,8 +371,30 @@ func applyNextCache(desired *store.DesiredService, req Request, prev *store.Desi
 // so a later deploy can tell them from values the user set.
 const generatedEnvMarker = "LEVELRAIL_GENERATED_ENV"
 
-func markGeneratedEnv(desired *store.DesiredService, req Request) {
-	var pairs []string
+// injectDefaultPort gives a built app the port it declared as PORT, so a framework's own
+// default cannot miss the readiness probe. Any PORT the user set wins. Returns the pair it added.
+func injectDefaultPort(desired *store.DesiredService) []string {
+	if desired.Port <= 0 {
+		return nil
+	}
+	if _, ok := desired.Env["PORT"]; ok {
+		return nil
+	}
+	_, inDB := desired.DatabaseEnv["PORT"]
+	_, inVault := desired.VaultEnv["PORT"]
+	if inDB || inVault || slices.ContainsFunc(desired.SecretEnv, func(r store.SecretEnvRef) bool { return r.Name == "PORT" }) {
+		return nil
+	}
+	if desired.Env == nil {
+		desired.Env = map[string]string{}
+	}
+	v := strconv.Itoa(desired.Port)
+	desired.Env["PORT"] = v
+	return []string{"PORT=" + v}
+}
+
+func markGeneratedEnv(desired *store.DesiredService, req Request, extra ...string) {
+	pairs := append([]string(nil), extra...)
 	if req.nextDeploymentID != "" {
 		pairs = append(pairs, nextDeploymentIDEnvVar+"="+req.nextDeploymentID)
 	}

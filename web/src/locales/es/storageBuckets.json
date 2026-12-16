@@ -54,7 +54,23 @@
     "cancel": "Cancelar",
     "created": "Bucket creado.",
     "createdBody": "{{app}} recibe sus variables de entorno S3 en el próximo inicio del contenedor.",
-    "failed": "No se pudo crear el bucket."
+    "failed": "No se pudo crear el bucket.",
+    "customize": "Personalizar",
+    "presets": {
+      "label": "Tipo de bucket",
+      "private": {
+        "label": "Privado",
+        "caption": "Sin cuota, archivos conservados"
+      },
+      "public": {
+        "label": "Público",
+        "caption": "Archivos legibles por URL"
+      },
+      "temporary": {
+        "label": "Temporal",
+        "caption": "Los archivos caducan a los 30 días"
+      }
+    }
   },
   "browser": {
     "title": "Archivos en {{name}}",

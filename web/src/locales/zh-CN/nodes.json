@@ -30,6 +30,8 @@
     "addrHint": "新机器可以访问此控制平面的主机和端口，默认端口为 9443。已预填 agent 证书所覆盖的公布地址（APP_AGENT_ADVERTISE_HOST）。使用不同的名称会导致 TLS 检查失败。",
     "meshLabel": "加入 mesh",
     "meshHint": "将节点连接到 WireGuard mesh，使应用和数据库可以跨机器相互访问。需要在控制平面上启用 mesh 网络。",
+    "recommended": "推荐",
+    "advanced": "高级",
     "generate": "生成加入令牌",
     "generating": "生成中...",
     "createdTitle": "加入令牌已创建",

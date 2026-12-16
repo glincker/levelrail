@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useQueries, useQueryClient } from '@tanstack/react-query'
 import {
   useApplyIac,
@@ -13,20 +13,58 @@ import {
   deleteAppConnection,
   type AppConnection,
 } from '../queries/appConnections'
+import { canvasDraftKeys } from '../queries/canvasDraft'
 import { projectTopologyKeys } from '../queries/projectTopology'
+import { appDetailQueryOptions, appKeys, deleteApp } from '../queries/apps'
+import { databaseKeys, deleteDatabase } from '../queries/databases'
+import { serviceTemplatesQueryOptions } from '../queries/serviceTemplates'
+import { installCanvasTemplate, setAppEnvVar } from '../lib/canvasWire'
+import { isStepUpRequired } from '../queries/envProtection'
+import { useStepUpGate } from './useStepUpGate'
 import {
   disconnectApps,
   draftFiles,
+  draftPorts,
   hasPlanOps,
+  removalSteps,
   resolveConnectionSteps,
+  serviceRefTargets,
+  serviceRefUrl,
   type DraftOp,
+  type RemovalStep,
 } from '../lib/canvasDraft'
-import { runConnectionSteps, type StepResult } from '../lib/canvasApply'
+import {
+  runConnectionSteps,
+  runRemovalSteps,
+  unqueuedDeletes,
+  unqueuedRemovals,
+  type RemovalResult,
+  type StepResult,
+} from '../lib/canvasApply'
 
 export interface CanvasOutcome {
   iac: IacApplyResult | null
   steps: StepResult[]
+  removals: RemovalResult[]
   ok: boolean
+}
+
+// What a queued removal takes with it, read from live data before apply.
+export interface RemovalPreview {
+  step: RemovalStep
+  hasData: boolean
+  volumes: number
+  domains: number
+  loading: boolean
+}
+
+export class PlanGuardError extends Error {
+  readonly items: string[]
+  constructor(items: string[]) {
+    super('plan_guard')
+    this.name = 'PlanGuardError'
+    this.items = items
+  }
 }
 
 // Owns the review and apply round trips. Nothing here runs until the caller
@@ -44,6 +82,58 @@ export function useCanvasReview(
   const [outcome, setOutcome] = useState<CanvasOutcome | null>(null)
   const [applying, setApplying] = useState(false)
 
+  const removals = useMemo(() => removalSteps(ops), [ops])
+  const reviewed = useRef<RemovalStep[]>([])
+  const [guardError, setGuardError] = useState<PlanGuardError | null>(null)
+  const waiting = useRef<((e: unknown) => void) | null>(null)
+  const gate = useStepUpGate(
+    useCallback((e: unknown) => waiting.current?.(e), []),
+  )
+  const removedApps = useMemo(
+    () => removals.filter((r) => r.kind === 'app').map((r) => r.name),
+    [removals],
+  )
+  const details = useQueries({
+    queries: removedApps.map((name) => ({
+      ...appDetailQueryOptions(name),
+      enabled: open,
+    })),
+  })
+  const previews: RemovalPreview[] = removals.map((step) => {
+    const i = removedApps.indexOf(step.name)
+    const q = step.kind === 'app' ? details[i] : undefined
+    const volumes = q?.data?.volumes?.length ?? 0
+    return {
+      step,
+      volumes,
+      domains: q?.data?.domains?.length ?? 0,
+      hasData: step.kind === 'database' || volumes > 0,
+      loading: q?.isLoading ?? false,
+    }
+  })
+
+  // Runs a delete and, if the API asks for step-up, waits for the dialog.
+  function gated(name: string, run: () => Promise<unknown>): Promise<void> {
+    return new Promise((resolve, reject) => {
+      waiting.current = reject
+      const attempt = async () => {
+        try {
+          await run()
+          resolve()
+        } catch (e) {
+          if (isStepUpRequired(e)) throw e
+          reject(e instanceof Error ? e : new Error(String(e)))
+        }
+      }
+      void gate.guard({ action: 'manage', app: name }, attempt, name)
+    })
+  }
+
+  function cancelStepUp() {
+    gate.cancel()
+    waiting.current?.(new Error('step_up_cancelled'))
+  }
+
   const apps = useMemo(() => disconnectApps(ops), [ops])
   const lookups = useQueries({
     queries: apps.map((app) => ({
@@ -51,14 +141,31 @@ export function useCanvasReview(
       enabled: open,
     })),
   })
-  const lookupsLoading = lookups.some((q) => q.isLoading)
+  // Live targets of an app to app wire: their port comes from the app itself.
+  const liveTargets = useMemo(() => {
+    const drafted = draftPorts(ops)
+    return serviceRefTargets(ops).filter((n) => !(n in drafted))
+  }, [ops])
+  const targetDetails = useQueries({
+    queries: liveTargets.map((name) => ({
+      ...appDetailQueryOptions(name),
+      enabled: open,
+    })),
+  })
+  const lookupsLoading =
+    lookups.some((q) => q.isLoading) || targetDetails.some((q) => q.isLoading)
   const resolved = useMemo(() => {
     const live: Record<string, readonly AppConnection[]> = {}
     apps.forEach((app, i) => {
       live[app] = lookups[i]?.data ?? []
     })
-    return resolveConnectionSteps(ops, live)
-  }, [apps, lookups, ops])
+    const ports = { ...draftPorts(ops) }
+    liveTargets.forEach((name, i) => {
+      const port = targetDetails[i]?.data?.port
+      if (port) ports[name] = port
+    })
+    return resolveConnectionSteps(ops, live, ports)
+  }, [apps, lookups, ops, liveTargets, targetDetails])
 
   const files = useMemo(() => draftFiles(ops, projectName), [ops, projectName])
 
@@ -66,6 +173,8 @@ export function useCanvasReview(
     setOpen(true)
     setOutcome(null)
     setPlan(null)
+    setGuardError(null)
+    reviewed.current = removals
     planIac.reset()
     if (hasPlanOps(ops)) {
       planIac.mutate({ files }, { onSuccess: setPlan })
@@ -75,12 +184,28 @@ export function useCanvasReview(
   function close() {
     setOpen(false)
     setOutcome(null)
+    setGuardError(null)
     planIac.reset()
   }
 
   async function apply(): Promise<CanvasOutcome> {
     setApplying(true)
     try {
+      // Refuse before anything runs when the plan or the removal list is not what was reviewed.
+      const extra = [
+        ...(plan ? unqueuedDeletes(plan, removals) : []),
+        ...unqueuedRemovals(removals, reviewed.current).map(
+          (r) => `${r.kind}/${r.name}`,
+        ),
+        ...unqueuedRemovals(reviewed.current, removals).map(
+          (r) => `${r.kind}/${r.name}`,
+        ),
+      ]
+      if (extra.length > 0) {
+        const err = new PlanGuardError(extra)
+        setGuardError(err)
+        throw err
+      }
       let iac: IacApplyResult | null = null
       if (hasPlanOps(ops)) {
         iac = await applyIac.mutateAsync({
@@ -98,12 +223,36 @@ export function useCanvasReview(
               })
             },
             disconnect: (app, envVar) => deleteAppConnection(app, envVar),
+            template: async (name, templateId) => {
+              const list = await queryClient.fetchQuery(
+                serviceTemplatesQueryOptions(),
+              )
+              const installable = list.find(
+                (x) => x.id === templateId,
+              )?.installable
+              await installCanvasTemplate(templateId, name, !!installable)
+            },
+            serviceRef: (app, envVar, target, port) =>
+              setAppEnvVar(app, envVar, serviceRefUrl(target, port)),
           })
         : resolved.steps.map((step) => ({ step, status: 'skipped' as const }))
+      const stepsClean = steps.every((s) => s.status === 'applied')
+      const removed =
+        iacClean && stepsClean
+          ? await runRemovalSteps(removals, {
+              removeApp: (name) => gated(name, () => deleteApp(name)),
+              removeDatabase: (name) =>
+                gated(name, () => deleteDatabase({ name })),
+            })
+          : removals.map((step) => ({ step, status: 'skipped' as const }))
       const result: CanvasOutcome = {
         iac,
         steps,
-        ok: iacClean && steps.every((s) => s.status === 'applied'),
+        removals: removed,
+        ok:
+          iacClean &&
+          stepsClean &&
+          removed.every((r) => r.status === 'applied'),
       }
       setOutcome(result)
       return result
@@ -112,7 +261,15 @@ export function useCanvasReview(
       void queryClient.invalidateQueries({
         queryKey: projectTopologyKeys.detail(projectId),
       })
+      void queryClient.invalidateQueries({
+        queryKey: canvasDraftKeys.project(projectId),
+      })
       void queryClient.invalidateQueries({ queryKey: appConnectionKeys.all })
+      void queryClient.invalidateQueries({ queryKey: appKeys.all })
+      if (removals.length > 0) {
+        void queryClient.invalidateQueries({ queryKey: appKeys.all })
+        void queryClient.invalidateQueries({ queryKey: databaseKeys.all })
+      }
     }
   }
 
@@ -122,6 +279,13 @@ export function useCanvasReview(
     planError: planIac.error,
     planning: planIac.isPending,
     applyError: applyIac.error,
+    guardError,
+    removals: previews,
+    stepUp: {
+      scope: gate.pending?.scope ?? null,
+      onVerified: gate.onVerified,
+      cancel: cancelStepUp,
+    },
     applying,
     outcome,
     resolved,

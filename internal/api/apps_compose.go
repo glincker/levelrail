@@ -290,6 +290,15 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			return composeDeployResponse{}, false
 		}
 	}
+	for _, svc := range services {
+		// A new service is gated with the project it is saved into, never the request scope header.
+		if svc.ProjectID == "" && !composeHadService(previousServices, svc.Name) {
+			svc.ProjectID = opts.projectID
+		}
+		if rt.refuseUnsignedService(r.Context(), w, svc) {
+			return composeDeployResponse{}, false
+		}
+	}
 	if !rt.storeComposeSecretFiles(w, r, services) {
 		return composeDeployResponse{}, false
 	}

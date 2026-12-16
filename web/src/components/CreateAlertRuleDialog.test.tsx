@@ -87,7 +87,7 @@ function renderDialog() {
 // `container` root, so every subsequent lookup below is scoped to the
 // popup element this returns (or to `screen`/`document`), never to
 // `container`.
-async function openDialog() {
+async function openPopup() {
   fireEvent.click(screen.getByRole('button', { name: 'Create rule' }))
   await screen.findByText('Create alert rule')
   const popup = document.querySelector('[data-slot="dialog-content"]')
@@ -95,10 +95,62 @@ async function openDialog() {
   return popup as HTMLElement
 }
 
+// The dialog opens on the Crash loop preset; most cases below exercise the
+// full form, so they switch to Custom, which restores the threshold defaults.
+async function openDialog() {
+  const popup = await openPopup()
+  fireEvent.click(within(popup).getByRole('radio', { name: /Custom/ }))
+  return popup
+}
+
 describe('CreateAlertRuleDialog', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
+  })
+
+  it('opens on the Crash loop preset and submits it as is', async () => {
+    const fetchMock = mockFetchRoutes({
+      'GET /api/v1/notification-channels': jsonRoute([]),
+      'GET /api/v1/apps/demo-app/jobs': jsonRoute([]),
+      'POST /api/v1/apps/demo-app/alerts': jsonRoute({ id: 'r0' }, 201),
+    })
+    renderDialog()
+    const popup = await openPopup()
+
+    expect(
+      within(popup).getByRole('radio', { name: /Crash loop/ }),
+    ).toHaveAttribute('aria-checked', 'true')
+    expect(within(popup).getByLabelText('Name')).toHaveValue('crashloop')
+    fireEvent.click(within(popup).getByRole('button', { name: 'Create rule' }))
+
+    await waitFor(() => {
+      const post = fetchMock.mock.calls.find(
+        ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+      )
+      expect(post).toBeDefined()
+      const body: unknown = JSON.parse((post![1] as RequestInit).body as string)
+      expect(body).toMatchObject({
+        name: 'crashloop',
+        kind: 'crashloop',
+        restart_count_threshold: 3,
+      })
+    })
+  })
+
+  it('Custom restores the threshold defaults and clears the preset name', async () => {
+    mockFetchRoutes({
+      'GET /api/v1/notification-channels': jsonRoute([]),
+      'GET /api/v1/apps/demo-app/jobs': jsonRoute([]),
+    })
+    renderDialog()
+    const popup = await openDialog()
+
+    expect(
+      within(popup).getByRole('radio', { name: /Custom/ }),
+    ).toHaveAttribute('aria-checked', 'true')
+    expect(within(popup).getByLabelText('Name')).toHaveValue('')
+    expect(popup.querySelector('#rule-metric')).toBeInTheDocument()
   })
 
   it('renders the metric field as a closed enum select, not free text', async () => {

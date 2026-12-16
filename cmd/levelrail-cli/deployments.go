@@ -35,6 +35,8 @@ func runDeployments(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runDeploymentsTimeline(prog, rest, stdout, stderr, lookupEnv)
 	case "why":
 		return runDeploymentsWhy(prog, rest, stdout, stderr, lookupEnv)
+	case "ai-summary":
+		return runDeploymentsAISummary(prog, rest, stdout, stderr, lookupEnv)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: unknown deployments subcommand %q\n\n%s", prog, args[0], deploymentsUsage(prog))
 	return exitUsage
@@ -207,6 +209,7 @@ func deploymentsUsage(prog string) string {
   %[1]s deployments watch [flags]               stream deployment changes until interrupted
   %[1]s deployments timeline <deploy-id> [--follow]   one deploy's ordered story, live or replayed
   %[1]s deploys why <deploy-id>                 why a deploy failed: exit, health, new log patterns
+  %[1]s deploys ai-summary <deploy-id> [--generate]   AI cause and next step for a failed deploy
 
 List filters:
   --status a,b      building, ready, failed, canceled, rolled_back, superseded, held

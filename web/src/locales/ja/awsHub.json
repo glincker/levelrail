@@ -1,0 +1,68 @@
+{
+  "title": "AWS",
+  "description": "AWSアカウントを接続すると、EC2インスタンス、セキュリティグループ、VPC、Route 53ゾーンを確認できます。このハブは読み取り専用です。",
+  "rootOnly": "このハブを使えるのはオーナーだけです。",
+  "unavailableTitle": "このサーバーではAWSが設定されていません",
+  "unavailableBody": "AWSハブはここでは設定されていないため、接続するものがありません。",
+  "error": "AWSを読み込めませんでした",
+  "checked": "確認日時: {{when}}",
+  "region": "リージョン {{region}}",
+  "recheck": "再確認",
+  "rechecking": "確認中",
+  "limited": "この認証情報では読み取れません: {{kinds}}。",
+  "kinds": "リソースの種類",
+  "status": {
+    "active": "有効",
+    "limited": "制限あり",
+    "invalid": "無効",
+    "notConnected": "未接続"
+  },
+  "disconnect": {
+    "action": "切断",
+    "title": "AWSを切断",
+    "body": "保存された認証情報が削除されます。AWSアカウント側には何も変更を加えません。",
+    "confirm": "切断"
+  },
+  "connect": {
+    "region": "リージョン",
+    "regionPlaceholder": "eu-west-1",
+    "roleArn": "引き受けるロール(任意)",
+    "roleArnPlaceholder": "arn:aws:iam::123456789012:role/readonly",
+    "keyId": "アクセスキーID(任意)",
+    "secret": "シークレットアクセスキー",
+    "submit": "接続",
+    "connecting": "接続中",
+    "scopeHint": "{{scope}}ポリシーで十分です。このサーバー自身の認証情報を使う場合はキーを空のままにします。",
+    "createKey": "読み取り専用ユーザーを作成"
+  },
+  "kind": {
+    "instances": "インスタンス",
+    "security_groups": "セキュリティグループ",
+    "vpcs": "VPC",
+    "hosted_zones": "ホストゾーン"
+  },
+  "col": {
+    "name": "名前",
+    "id": "ID",
+    "status": "ステータス",
+    "location": "リージョン",
+    "details": "詳細",
+    "created": "作成日時"
+  },
+  "attr": {
+    "instance_type": "タイプ",
+    "public_ip": "パブリックIP",
+    "private_ip": "プライベートIP",
+    "vpc_id": "VPC",
+    "rules_in": "インバウンドルール",
+    "rules_out": "アウトバウンドルール",
+    "cidr": "CIDR",
+    "default": "デフォルト",
+    "records": "レコード",
+    "private": "プライベート"
+  },
+  "inventory": {
+    "empty": "まだ何もありません。",
+    "error": "この一覧を読み込めませんでした"
+  }
+}

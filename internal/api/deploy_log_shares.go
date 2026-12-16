@@ -198,7 +198,7 @@ func (rt *Router) handleListDeployLogShares(w http.ResponseWriter, r *http.Reque
 			rt.internalError(w, "api: list deploy log shares failed", err)
 			return
 		}
-		for _, s := range list {
+		for _, s := range pageQueryDefault(w, r, list, ctxListMaxLimit(r.Context())) {
 			out.Shares = append(out.Shares, deployLogShareResource{ID: s.ID, DeployID: s.DeployID, CreatedBy: s.CreatedBy,
 				CreatedAt: s.CreatedAt, ExpiresAt: s.ExpiresAt, ViewCount: s.ViewCount, LastViewedAt: s.LastViewedAt})
 		}

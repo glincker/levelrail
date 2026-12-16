@@ -351,6 +351,8 @@ func (rt *Router) handleSetVitals(w http.ResponseWriter, r *http.Request) {
 }
 
 func (rt *Router) handleRotateVitalsKey(w http.ResponseWriter, r *http.Request) {
+	w, auditDone := rt.auditRotationScope(w, r, auditActionVitalsKeyRotate, r.PathValue("name"))
+	defer auditDone()
 	db, name, ok := rt.vitalsApp(w, r)
 	if !ok {
 		return

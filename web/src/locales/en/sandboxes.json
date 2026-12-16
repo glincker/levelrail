@@ -1,0 +1,65 @@
+{
+  "title": "Sandboxes",
+  "description": "Short-lived copies of an app or environment on a git ref. They expire on their own and remove what they created.",
+  "noUrls": "None",
+  "expired": "Expired",
+  "left": {
+    "days": "{{days}}d {{hours}}h left",
+    "hours": "{{hours}}h {{minutes}}m left",
+    "minutes": "{{minutes}}m left"
+  },
+  "col": {
+    "name": "Name",
+    "source": "Source",
+    "ref": "Ref",
+    "status": "Status",
+    "expires": "Expires",
+    "urls": "URLs"
+  },
+  "status": {
+    "building": "Building",
+    "ready": "Ready",
+    "failed": "Failed",
+    "expired": "Expired"
+  },
+  "empty": {
+    "title": "No sandboxes",
+    "description": "Create one to try a branch or commit without opening a pull request."
+  },
+  "extend": {
+    "action": "Extend",
+    "title": "Extend \"{{name}}\"",
+    "description": "The hours are added to the current expiry, up to the server maximum.",
+    "hours": "Hours to add",
+    "confirm": "Extend",
+    "pending": "Extending..."
+  },
+  "delete": {
+    "action": "Delete",
+    "title": "Delete \"{{name}}\"?",
+    "consequence": "Its apps, environment and URLs are removed now.",
+    "confirm": "Delete sandbox",
+    "pending": "Deleting..."
+  },
+  "create": {
+    "trigger": "New sandbox",
+    "title": "New sandbox",
+    "description": "Clone an app or environment onto a git ref. It expires on its own.",
+    "formLabel": "New sandbox",
+    "source": "Source",
+    "sourcePlaceholder": "Choose a source",
+    "sourceApp": "App {{name}}",
+    "sourceEnvironment": "Environment {{name}}",
+    "ref": "Git ref",
+    "name": "Name (optional)",
+    "namePlaceholder": "Generated",
+    "ttlHours": "Lifetime in hours",
+    "ttlPlaceholder": "Server default",
+    "hint": "The ref is a branch, tag or commit. Secret values are never copied.",
+    "errSource": "Choose a source.",
+    "errRef": "Enter a git ref.",
+    "errTtl": "Lifetime must be a positive number of hours.",
+    "creating": "Creating...",
+    "submit": "Create sandbox"
+  }
+}

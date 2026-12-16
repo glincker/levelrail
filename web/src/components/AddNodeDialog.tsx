@@ -25,6 +25,7 @@ import { useMeshSettings } from '../queries/meshSettings'
 import { useBrand } from '../hooks/useBrand'
 import type { NodeJoinTokenResponse } from '../types/nodeDetail'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { CommandBlock } from './nodes/CommandBlock'
 import { LazyNodeOnboardingPanel } from './nodes/LazyNodeOnboarding'
 import {
@@ -93,6 +94,7 @@ export function ManualEnrollFields({
   const [addrTouched, setAddrTouched] = useState(false)
   const [runtime, setRuntime] = useState<JoinRuntime>('docker')
   const [provider, setProvider] = useState<string>(AUTO_PROVIDER)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
   const [region, setRegion] = useState('')
   const [zone, setZone] = useState('')
   // Until the server reports the advertise address (the only name the agent
@@ -256,109 +258,39 @@ export function ManualEnrollFields({
         <DialogDescription>{t('join.description')}</DialogDescription>
       </DialogHeader>
 
-      <Field>
-        <FieldLabel htmlFor="node-control-plane-addr">
-          {t('join.addrLabel')}
-        </FieldLabel>
-        <Input
-          id="node-control-plane-addr"
-          value={effectiveAddr}
-          onChange={(e) => {
-            setAddrTouched(true)
-            setControlPlaneAddr(e.target.value)
-          }}
-          className="font-mono text-xs"
-        />
-        <FieldDescription>{t('join.addrHint')}</FieldDescription>
-      </Field>
-
-      <Field>
-        <FieldLabel htmlFor="node-join-name">{t('join.nameLabel')}</FieldLabel>
-        <Input
-          id="node-join-name"
-          value={nodeName}
-          placeholder={t('join.namePlaceholder')}
-          aria-invalid={nameInvalid}
-          onChange={(e) => setNodeName(e.target.value)}
-          className="font-mono text-xs"
-        />
-        <FieldDescription>
-          {nameInvalid ? t('join.nameInvalid') : t('join.nameHint')}
-        </FieldDescription>
-      </Field>
-
-      <Field>
-        <FieldLabel htmlFor="node-join-provider">
-          {t('join.providerLabel')}
-        </FieldLabel>
-        <Select
-          value={provider}
-          onValueChange={(v) => setProvider(v ?? AUTO_PROVIDER)}
-        >
-          <SelectTrigger id="node-join-provider" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={AUTO_PROVIDER}>
-              {t('join.providerAuto')}
-            </SelectItem>
-            {PROVIDERS.map((p) => (
-              <SelectItem key={p} value={p}>
-                {t(`join.providers.${p}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <FieldDescription>{t('join.providerHint')}</FieldDescription>
-      </Field>
-
-      {provider !== AUTO_PROVIDER ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field>
-            <FieldLabel htmlFor="node-join-region">
-              {t('join.regionLabel')}
-            </FieldLabel>
-            <Input
-              id="node-join-region"
-              value={region}
-              aria-invalid={regionInvalid}
-              onChange={(e) => setRegion(e.target.value)}
-              className="font-mono text-xs"
-            />
-            {regionInvalid ? (
-              <FieldDescription>{t('join.domainInvalid')}</FieldDescription>
-            ) : null}
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="node-join-zone">
-              {t('join.zoneLabel')}
-            </FieldLabel>
-            <Input
-              id="node-join-zone"
-              value={zone}
-              aria-invalid={zoneInvalid}
-              onChange={(e) => setZone(e.target.value)}
-              className="font-mono text-xs"
-            />
-            {zoneInvalid ? (
-              <FieldDescription>{t('join.domainInvalid')}</FieldDescription>
-            ) : null}
-          </Field>
-        </div>
-      ) : null}
-
-      <div className="space-y-1">
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox
-            checked={effectiveMesh}
-            onCheckedChange={(checked) => {
-              setMeshTouched(true)
-              setMesh(checked === true)
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field>
+          <FieldLabel htmlFor="node-control-plane-addr">
+            {t('join.addrLabel')}
+          </FieldLabel>
+          <Input
+            id="node-control-plane-addr"
+            value={effectiveAddr}
+            onChange={(e) => {
+              setAddrTouched(true)
+              setControlPlaneAddr(e.target.value)
             }}
+            className="font-mono text-xs"
           />
-          {t('join.meshLabel')}
-        </label>
-        <p className="text-xs text-muted-foreground">{t('join.meshHint')}</p>
+          <FieldDescription>{t('join.addrHint')}</FieldDescription>
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor="node-join-name">
+            {t('join.nameLabel')}
+          </FieldLabel>
+          <Input
+            id="node-join-name"
+            value={nodeName}
+            placeholder={t('join.namePlaceholder')}
+            aria-invalid={nameInvalid}
+            onChange={(e) => setNodeName(e.target.value)}
+            className="font-mono text-xs"
+          />
+          <FieldDescription>
+            {nameInvalid ? t('join.nameInvalid') : t('join.nameHint')}
+          </FieldDescription>
+        </Field>
       </div>
 
       {createJoinToken.isError ? (
@@ -368,22 +300,114 @@ export function ManualEnrollFields({
         </Alert>
       ) : null}
 
-      <DialogFooter>
-        <Button
-          type="button"
-          disabled={
-            createJoinToken.isPending ||
-            nameInvalid ||
-            regionInvalid ||
-            zoneInvalid
-          }
-          onClick={generate}
-        >
-          {createJoinToken.isPending
-            ? t('join.generating')
-            : t('join.generate')}
-        </Button>
-      </DialogFooter>
+      <RecommendFirstShell
+        bare
+        label={t('join.title')}
+        recommended={null}
+        advancedOpen={advancedOpen}
+        onAdvancedChange={setAdvancedOpen}
+        advancedLabel={t('join.advanced')}
+        onSubmit={generate}
+        advanced={
+          <div className="space-y-3">
+            <Field>
+              <FieldLabel htmlFor="node-join-provider">
+                {t('join.providerLabel')}
+              </FieldLabel>
+              <Select
+                value={provider}
+                onValueChange={(v) => setProvider(v ?? AUTO_PROVIDER)}
+              >
+                <SelectTrigger id="node-join-provider" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={AUTO_PROVIDER}>
+                    {t('join.providerAuto')}
+                  </SelectItem>
+                  {PROVIDERS.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {t(`join.providers.${p}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldDescription>{t('join.providerHint')}</FieldDescription>
+            </Field>
+
+            {provider !== AUTO_PROVIDER ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="node-join-region">
+                    {t('join.regionLabel')}
+                  </FieldLabel>
+                  <Input
+                    id="node-join-region"
+                    value={region}
+                    aria-invalid={regionInvalid}
+                    onChange={(e) => setRegion(e.target.value)}
+                    className="font-mono text-xs"
+                  />
+                  {regionInvalid ? (
+                    <FieldDescription>
+                      {t('join.domainInvalid')}
+                    </FieldDescription>
+                  ) : null}
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="node-join-zone">
+                    {t('join.zoneLabel')}
+                  </FieldLabel>
+                  <Input
+                    id="node-join-zone"
+                    value={zone}
+                    aria-invalid={zoneInvalid}
+                    onChange={(e) => setZone(e.target.value)}
+                    className="font-mono text-xs"
+                  />
+                  {zoneInvalid ? (
+                    <FieldDescription>
+                      {t('join.domainInvalid')}
+                    </FieldDescription>
+                  ) : null}
+                </Field>
+              </div>
+            ) : null}
+
+            <div className="space-y-1">
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={effectiveMesh}
+                  onCheckedChange={(checked) => {
+                    setMeshTouched(true)
+                    setMesh(checked === true)
+                  }}
+                />
+                {t('join.meshLabel')}
+              </label>
+              <p className="text-xs text-muted-foreground">
+                {t('join.meshHint')}
+              </p>
+            </div>
+          </div>
+        }
+        footer={
+          <Button
+            type="button"
+            disabled={
+              createJoinToken.isPending ||
+              nameInvalid ||
+              regionInvalid ||
+              zoneInvalid
+            }
+            onClick={generate}
+          >
+            {createJoinToken.isPending
+              ? t('join.generating')
+              : t('join.generate')}
+          </Button>
+        }
+      />
     </>
   )
 }

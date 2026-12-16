@@ -91,7 +91,16 @@
       "static": {
         "title": "Static site",
         "hint": "Drop a folder or zip, no container"
-      }
+      },
+      "import": {
+        "title": "Import",
+        "hint": "Compose, docker run or another platform"
+      },
+      "more": {
+        "title": "More ways",
+        "hint": "Import, sample, static site"
+      },
+      "recommended": "Recommended"
     },
     "sample": {
       "body": "Deploys a small public sample app so you can see a running deploy in seconds."
@@ -650,7 +659,23 @@
     "envError": "Use upper case names such as DATABASE_URL, with no values, at most 50.",
     "snippet": "Markdown snippet",
     "copy": "Copy Markdown",
-    "copied": "Copied"
+    "copied": "Copied",
+    "alt": "Deploy to Levelrail",
+    "mode": "Button type",
+    "modeTemplate": "Template",
+    "modeRepo": "Git repo",
+    "modeImage": "Container image",
+    "template": "Template",
+    "templateHint": "Opens this server's deploy page on the template, ready to review.",
+    "repo": "Repository URL",
+    "branch": "Branch (optional)",
+    "preview": "Deploy to Levelrail button preview",
+    "htmlSnippet": "HTML snippet",
+    "copyHtml": "Copy HTML",
+    "errors": {
+      "repo": "Enter an https or ssh Git URL without credentials.",
+      "branch": "Use a plain branch or tag name."
+    }
   },
   "deployPage": {
     "title": "Deploy from a link",
@@ -669,7 +694,8 @@
     "reviewRepo": "Analyze and review",
     "reviewTemplate": "Open template",
     "empty": "This link did not include a valid repository or template. Start a new app yourself.",
-    "startNew": "Start a new app"
+    "startNew": "Start a new app",
+    "env": "Variables to fill in"
   },
   "deployLinkDialog": {
     "action": "Get a Deploy button link",

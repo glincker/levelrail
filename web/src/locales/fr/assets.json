@@ -31,7 +31,23 @@
     "submit": "Connecter",
     "submitting": "Connexion",
     "created": "Bucket connecté",
-    "failed": "Impossible de connecter le bucket"
+    "failed": "Impossible de connecter le bucket",
+    "customize": "Personnaliser",
+    "presets": {
+      "label": "Accès au bucket",
+      "private": {
+        "label": "Privé",
+        "caption": "Liens signés, servi directement"
+      },
+      "public": {
+        "label": "Public",
+        "caption": "Toute personne avec l'URL peut lire"
+      },
+      "cdn": {
+        "label": "Derrière un CDN",
+        "caption": "Servi via l'URL de votre CDN"
+      }
+    }
   },
   "empty": {
     "title": "Aucun bucket d'assets pour l'instant",

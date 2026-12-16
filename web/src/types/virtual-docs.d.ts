@@ -2,9 +2,9 @@
 // registers (see that file for why they're virtual rather than a committed
 // generated file).
 declare module 'virtual:docs-manifest' {
-  import type { DocsManifest } from './docs'
+  import type { ShippedDocsManifest } from './docs'
 
-  const docsManifest: DocsManifest
+  const docsManifest: ShippedDocsManifest
   export default docsManifest
 }
 

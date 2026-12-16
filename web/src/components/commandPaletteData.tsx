@@ -538,6 +538,22 @@ const EXTRA_PAGES: readonly {
     to: registryPath('migrate'),
     icon: <UploadGlassIcon size="1.4em" />,
   },
+  // Provider hubs live on the hub index, not the sidebar, but stay one jump away here.
+  {
+    id: 'hubs-hetzner',
+    to: '/hubs/hetzner',
+    icon: <ServerGlassIcon size="1.4em" />,
+  },
+  {
+    id: 'hubs-aws',
+    to: '/hubs/aws',
+    icon: <ServerGlassIcon size="1.4em" />,
+  },
+  {
+    id: 'hubs-digitalocean',
+    to: '/hubs/digitalocean',
+    icon: <ServerGlassIcon size="1.4em" />,
+  },
 ]
 
 // Sidebar destinations the hand-kept list lacks, derived from the nav model so

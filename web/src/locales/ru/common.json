@@ -59,7 +59,6 @@
     "latest": "Последний деплой",
     "earlier": "Прошлые деплои",
     "failedLog": "Показать лог упавшего этапа",
-    "failedLogLabel": "Показать лог упавшего этапа для {{title}}",
     "watchLog": "Следить",
     "viewLogs": "Логи",
     "settingsLink": "Настройки деплоя",
@@ -69,7 +68,60 @@
     "rerunOfLabel": "Открыть логи {{id}}, деплоя, который этот повторяет",
     "current": "Текущий",
     "rollbackBadge": "Откат",
-    "outcomeFailed": "Не обслуживает"
+    "outcomeFailed": "Не обслуживает",
+    "rollBack": "Откатить",
+    "selectToCompare": "Выбрать для сравнения",
+    "compareWith": "Сравнить {{title}} с текущим релизом",
+    "compareWithCurrent": "Сравнить с текущим",
+    "expand": "Показать детали {{title}}",
+    "collapse": "Скрыть детали {{title}}",
+    "rollbackLastGood": "Откатить к последнему рабочему ({{target}})",
+    "failureTabs": "Детали сбоя",
+    "noFix": "Для этого сбоя решение не записано.",
+    "recommend": {
+      "recommended": "Рекомендуем:",
+      "reason": {
+        "rollback": "Релиз упал или не прошёл проверку здоровья, а последний рабочий релиз есть.",
+        "buildLog": "Сборка не удалась, причина видна в логе сборки.",
+        "retry": "Похоже на временную ошибку реестра или сети.",
+        "logs": "Подходящего решения нет, начните с логов."
+      }
+    },
+    "tabs": {
+      "fix": "Решение",
+      "excerpt": "Фрагмент",
+      "why": "Почему"
+    },
+    "trigger": {
+      "rollback": "Откат",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Образ",
+      "promote": "Продвижение",
+      "schedule": "По расписанию",
+      "other": "Другое"
+    },
+    "strip": {
+      "label": "Сводка деплоев",
+      "successRate": "Доля успешных",
+      "lastGood": "Последний рабочий",
+      "live": "активен",
+      "none": "н/д",
+      "filterLabel": "Фильтр деплоев",
+      "moreFilters": "Другие фильтры",
+      "suggest": "Сравнить {{from}} с {{to}}",
+      "compare": "Сравнить релизы",
+      "compareTip": "Найти плохой релиз",
+      "pickOne": "Выберите ещё один деплой",
+      "kind": {
+        "all": "Все",
+        "failed": "Неудачные",
+        "succeeded": "Успешные",
+        "rollbacks": "Откаты"
+      },
+      "analyze": "Анализ релизов",
+      "analyzeAgain": "Повторить анализ"
+    }
   },
   "actions": {
     "copy": "Копировать",
@@ -600,6 +652,7 @@
       "hubs": "Хабы"
     },
     "nav": {
+      "sandboxes": "Песочницы",
       "update-center": "Центр обновлений",
       "build-server": "Сервер сборки",
       "launch": "Запуск",
@@ -656,7 +709,11 @@
       "integrations-aws-link": "Привязать аккаунт AWS",
       "service-map": "Карта сервисов",
       "hubs": "Все хабы",
-      "hubs-cloudflare": "Cloudflare"
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
+      "hubs-inventory": "Инвентарь",
+      "hubs-digitalocean": "DigitalOcean"
     },
     "quickNav": {
       "label": "Быстрая навигация (удерживайте L)"
@@ -1188,6 +1245,7 @@
       "restartSchedule": "Перезапускает приложение по cron или через интервал.",
       "ciTemplates": "Выдаёт готовый файл пайплайна для вашей системы CI.",
       "startAfter": "Ждёт запуска других приложений или баз данных перед стартом этого приложения.",
+      "identity": "Выдаёт приложению подписанные токены для подтверждения в AWS, GCP, Azure или Vault.",
       "devices": "Даёт приложению USB-радиомодуль, камеру или узел рендеринга GPU."
     }
   },
@@ -1847,12 +1905,16 @@
     "title": "Хабы",
     "description": "Подключите провайдера один раз и управляйте его DNS, туннелями, хранилищем и другим в одном месте.",
     "listLabel": "Доступные хабы",
+    "inventoryLink": "Инвентарь всех хабов",
     "connected": "Подключён",
     "notConnected": "Не подключён",
     "comingSoon": "Скоро",
     "error": "Статус недоступен",
     "summary": {
-      "cloudflare": "DNS, туннели, R2, Pages, Workers, сертификаты и Access."
+      "cloudflare": "DNS, туннели, R2, Pages, Workers, сертификаты и Access.",
+      "aws": "Экземпляры EC2, группы безопасности, VPC и зоны Route 53, только чтение.",
+      "hetzner": "Облачные серверы, брандмауэры, тома и IP с планом перед действием.",
+      "digitalocean": "Droplet, домены и записи DNS, тома, брандмауэры, балансировщики и Kubernetes, с планом изменений."
     },
     "degraded": "Работает с ошибками",
     "connect": "Подключить",
@@ -1863,6 +1925,10 @@
       "dnsRecords": "DNS-записи: {{count}}",
       "tunnels": "Туннели: {{count}}",
       "tunnelsHealthy": "Туннели: исправны {{healthy}} из {{count}}",
+      "instances": "Экземпляры: {{count}}",
+      "securityGroups": "Группы безопасности: {{count}}",
+      "vpcs": "VPC: {{count}}",
+      "hostedZones": "Размещённые зоны: {{count}}",
       "drift": "Открытые расхождения: {{count}}"
     },
     "loadError": "Не удалось загрузить состояние хабов. Показан только список."

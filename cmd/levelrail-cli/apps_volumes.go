@@ -111,6 +111,8 @@ func runAppsVolumesAttach(prog string, args []string, stdout, stderr io.Writer, 
 	var volName, path string
 	fs.StringVar(&volName, "name", "", "logical name for the new volume (required)")
 	fs.StringVar(&path, "path", "", "absolute mount path inside the container (required)")
+	var apply bool
+	fs.BoolVar(&apply, "apply", false, "restart the app now so the new mount reaches the running container")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps volumes attach <name> --name NAME --path PATH [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
@@ -146,9 +148,16 @@ func runAppsVolumesAttach(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("attach volume %q to app %q: %w", volName, name, err))
 	}
+	if apply {
+		if code := afterConfigWriteReason(context.Background(), client, prog, name, true, "attach volume "+volName, stderr, stderr); code != exitOK {
+			return code
+		}
+	}
 	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
 		printAppVolumesHuman(stdout, result.Volumes)
-		_, _ = fmt.Fprintf(stdout, "the new mount applies at the next container create: run %s apps apply %s\n", prog, name)
+		if !apply {
+			_, _ = fmt.Fprintf(stdout, "the new mount applies at the next container create: run %s apps apply %s\n", prog, name)
+		}
 	})
 }
 

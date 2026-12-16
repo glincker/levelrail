@@ -52,6 +52,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerMigrationLintRoutes(mux)
 	rt.registerNextBuildReportRoutes(mux)
 	rt.registerImageRoutes(mux)
+	rt.registerContainerFileRoutes(mux)
 	rt.registerIaCRoutes(mux)
 	rt.registerStackRoutes(mux)
 	rt.registerStackSyncRoutes(mux)

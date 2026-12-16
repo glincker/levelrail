@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -42,6 +43,7 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to restore from (required unless --latest)")
 	fs.BoolVar(&latest, "latest", false, "restore from the newest succeeded backup instead of naming one")
 	fs.StringVar(&confirm, "confirm", "", "must exactly equal the database name to skip the interactive confirmation prompt")
+	waitP, timeoutP := opWaitFlags(fs, "restore")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, backupsRestoreUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -62,6 +64,15 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 	if backupID == "" && !latest {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--backup is required (or --latest)"))
+	}
+
+	var waitTimeout time.Duration
+	if *waitP {
+		d, err := parseOpTimeout(*timeoutP)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		waitTimeout = d
 	}
 
 	if err := resolveRestoreConfirmation(name, confirm, stdin, stderr); err != nil {
@@ -85,6 +96,33 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 	started, err := client.TriggerRestore(context.Background(), name, backupID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore database %q: %w", name, err))
+	}
+
+	if *waitP {
+		final, code, werr := waitForOperation(context.Background(), waitTimeout, opWaitPollInterval, started,
+			func(r apiclient.RestoreHistoryResource) string { return r.Status },
+			func(ctx context.Context) (apiclient.RestoreHistoryResource, bool, error) {
+				list, err := client.ListRestores(ctx, name)
+				if err != nil {
+					return started, false, err
+				}
+				for _, r := range list {
+					if r.ID == started.ID {
+						return r, true, nil
+					}
+				}
+				return started, false, nil
+			})
+		if werr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for restore %q: %w", started.ID, werr))
+		}
+		if err := renderResult(stdout, of.Format, of.Query, final, func() {
+			_, _ = fmt.Fprintf(stdout, "restore %q of database %q from backup %q: %s\n", final.ID, name, backupID, waitedStatus(final.Status, code))
+		}); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitCodeForError(err)
+		}
+		return code
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, started, func() {
@@ -127,6 +165,8 @@ Flags:
   --backup string          id of a previously succeeded backup to restore from (required unless --latest)
   --latest                   restore from the newest succeeded backup instead of naming one
   --confirm string        must exactly equal <database> to skip the interactive prompt
+  --wait                   block until the restore finishes; exit 0 succeeded, 5 failed, 6 timed out
+  --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

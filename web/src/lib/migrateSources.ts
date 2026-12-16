@@ -36,6 +36,20 @@ export const SOURCE_MARKS: Record<MigrateSource, BrandIconName> = {
   databases: 'postgres',
 }
 
+// Docs page per source, as /migrate-from-<slug>. Databases have no page of their own.
+export const SOURCE_DOCS: Partial<Record<MigrateSource, string>> = {
+  coolify: 'coolify',
+  dokploy: 'dokploy',
+  caprover: 'caprover',
+  dokku: 'dokku',
+  compose: 'docker-compose',
+  docker: 'docker-compose',
+  ssh: 'dokku',
+  heroku: 'heroku',
+  vercel: 'vercel',
+  portainer: 'portainer',
+}
+
 export function isMigrateSource(v: unknown): v is MigrateSource {
   return MIGRATE_SOURCES.some((s) => s === v)
 }

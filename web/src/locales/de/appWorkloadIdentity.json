@@ -1,0 +1,18 @@
+{
+  "title": "Workload-Identität",
+  "description": "Gibt dieser App kurzlebige signierte Tokens, damit sie sich ohne gespeicherte Schlüssel bei AWS, GCP, Azure oder Vault ausweisen kann.",
+  "enable": "Identitäts-Tokens ausstellen",
+  "notConfigured": "Keine erreichbare Issuer-URL. Lege zuerst die Dashboard-URL oder APP_OIDC_ISSUER_URL fest.",
+  "needAudience": "Füge eine Audience hinzu, bevor du dies aktivierst.",
+  "audience": "Audience",
+  "audiences": "Audiences",
+  "audiencePlaceholder": "Audience, zum Beispiel sts.amazonaws.com",
+  "add": "Hinzufügen",
+  "remove": "Audience {{audience}} entfernen",
+  "issuer": "Issuer",
+  "subject": "Subject",
+  "mount": "Token-Pfad",
+  "trust": "Vertrauenseinrichtung je Anbieter",
+  "saved": "Identitätseinstellungen gespeichert",
+  "failed": "Identitätsänderung fehlgeschlagen"
+}

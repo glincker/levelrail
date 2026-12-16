@@ -2,15 +2,16 @@ package api
 
 import (
 	"context"
-	"crypto/ecdsa"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/glincker/levelrail/internal/imagelife"
+	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/release"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -214,8 +215,12 @@ func TestPromoteSignatureCheckUsesReleaseDigestRefWhenOn(t *testing.T) {
 				seedSourceRelease(t, db)
 			}
 			rtp := &recordRoundTripper{}
-			rt.imageVerifyMode, rt.imageVerifyKey = ImageVerifyEnforce, &ecdsa.PublicKey{}
-			rt.imageVerifier = &imagelife.Verifier{HTTP: &http.Client{Transport: rtp}}
+			_, keyPEM := sigTestKey(t)
+			rt.imageVerifyMode = ImageVerifyEnforce
+			rt.imageSigGate = &imagesig.Gate{EnvKeys: []string{keyPEM}, Registry: func(image string, _ *docker.RegistryAuth, _ time.Duration) (imagesig.Registry, error) {
+				rtp.urls = append(rtp.urls, image)
+				return nil, errors.New("registry down")
+			}}
 
 			rec := httptest.NewRecorder()
 			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web-staging/promote", `{"to":"env_prod","confirm":true}`))

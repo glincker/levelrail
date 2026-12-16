@@ -88,6 +88,8 @@ func retryAfterSeconds(d time.Duration) string {
 }
 
 func (rt *Router) handleRotateHeartbeat(w http.ResponseWriter, r *http.Request) {
+	w, auditDone := rt.auditRotationScope(w, r, auditActionHeartbeatRotate, r.PathValue("id"))
+	defer auditDone()
 	if rt.monitorsReady(w) == nil {
 		return
 	}

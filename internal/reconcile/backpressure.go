@@ -135,6 +135,7 @@ func (e *Engine) retainPressure(live map[string]struct{}) {
 			delete(p.slow, name)
 		}
 	}
+	e.retry.forget(live)
 }
 
 func (e *Engine) pressureCounts() (slow int, shed int64) {
@@ -150,6 +151,14 @@ type KindStats struct {
 	Depth      int           `json:"depth"`
 	InFlight   int           `json:"in_flight"`
 	OldestWait time.Duration `json:"oldest_wait_ns"`
+	// Retries, Dropped and Parked show the retry budget at work; the duration
+	// fields are a histogram over DurationBounds with one extra +Inf slot.
+	Retries        int64   `json:"retries,omitempty"`
+	Dropped        int64   `json:"dropped,omitempty"`
+	Parked         int     `json:"parked,omitempty"`
+	DurationCounts []int64 `json:"duration_counts,omitempty"`
+	DurationCount  int64   `json:"duration_count,omitempty"`
+	DurationSum    float64 `json:"duration_sum_seconds,omitempty"`
 }
 
 // mergeKinds folds src into dst by kind.

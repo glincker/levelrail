@@ -175,6 +175,8 @@ type Settings struct {
 	Gate    GateMode
 	// Explicit is true when the app has its own stored policy; false means it inherits the instance default.
 	Explicit bool
+	// Source says where the effective policy came from: app, project or instance.
+	Source string
 	// OverrideReason and OverrideArmedAt describe a one-shot gate override.
 	OverrideReason  string
 	OverrideArmedAt time.Time

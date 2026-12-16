@@ -3,9 +3,9 @@ import { expiryState, meterSegments, METER_SEGMENTS } from '@/lib/cloudflareHub'
 import type { CloudflareCheck } from '../../queries/cloudflareHub'
 
 const TONE = {
-  ok: 'bg-success',
-  soon: 'bg-amber-500',
-  expired: 'bg-destructive',
+  ok: 'bg-tone-success-solid',
+  soon: 'bg-tone-warning-solid',
+  expired: 'bg-tone-danger-solid',
   none: 'bg-muted-foreground/40',
 } as const
 
@@ -45,7 +45,7 @@ export function TokenGauge({
       </div>
       <p className="text-xs leading-tight">
         <span className="block text-muted-foreground">{t('lifetime')}</span>
-        <span className="font-medium">{label}</span>
+        <span className="font-semibold text-foreground">{label}</span>
       </p>
     </div>
   )

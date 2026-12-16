@@ -69,6 +69,7 @@
     "healthProbe": "ヘルスプローブ",
     "sleep": "アイドル時にスリープ",
     "startAfter": "起動順序",
+    "identity": "ワークロードID",
     "devices": "デバイス"
   },
   "chips": {

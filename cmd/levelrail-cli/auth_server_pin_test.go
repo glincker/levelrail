@@ -94,3 +94,9 @@ func TestCheckCleartextHTTP_SuggestsHTTPSHost(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestStatusGuidance_NamedNotFoundSkipsSkewHint(t *testing.T) {
+	if _, _, ok := statusGuidance("lrail", &apiError{StatusCode: 404, Message: "build not found"}, ""); ok {
+		t.Fatal("a named missing build must not get the version skew explanation")
+	}
+}

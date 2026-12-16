@@ -116,6 +116,7 @@ export interface TemplateManifest {
   description: string
   icon?: string
   category: string
+  tags?: string[]
   documentation_url: string
   env?: TemplateEnvPrompt[]
   domains?: TemplateDomainPrompt[]

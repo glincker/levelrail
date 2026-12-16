@@ -263,5 +263,9 @@
     "hint": "Applies to previews created from now on. Remove a name to copy it again.",
     "current": "Kept out now:",
     "none": "Every variable is copied to new previews."
+  },
+  "quickAdd": {
+    "label": "Quick add",
+    "chip": "Add key {{key}}"
   }
 }

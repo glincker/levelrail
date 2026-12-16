@@ -121,11 +121,14 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, fmt.Sprintf("a volume of the clone is also held by app %q: pick another name", other))
 		return
 	}
+	clone.ProjectID = source.ProjectID
+	if rt.refuseUnsignedService(r.Context(), w, clone) {
+		return
+	}
 	if st, msg := rt.checkServiceImageRepo(r.Context(), clone); st != 0 {
 		writeError(w, st, msg)
 		return
 	}
-	clone.ProjectID = source.ProjectID
 	gated := clone
 	gated.EnvironmentID = req.EnvironmentID
 	if !rt.policyGateNewApps(w, r, []store.DesiredService{gated}) {

@@ -20,6 +20,10 @@ export interface HubSummary {
   tunnels?: number
   tunnels_healthy?: number
   drift_open?: number
+  instances?: number
+  security_groups?: number
+  vpcs?: number
+  hosted_zones?: number
 }
 
 export interface HubsResponse {

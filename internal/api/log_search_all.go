@@ -17,6 +17,8 @@ func init() {
 
 type allLogEntryResource struct {
 	App string `json:"app"`
+	// Source is app, node or hub.
+	Source string `json:"source"`
 	logEntryResource
 }
 
@@ -31,7 +33,8 @@ type allLogsResponse struct {
 // handleSearchAllLogs searches the log lines of every app the caller can read
 // over one time range and returns the newest matches across apps, each tagged
 // with its app. It covers whatever the telemetry sources hold (stored history
-// and live), and an app the caller cannot read is never touched.
+// and live), and an app the caller cannot read is never touched. ?source=
+// adds node or hub activity, which only root may ask for.
 func (rt *Router) handleSearchAllLogs(w http.ResponseWriter, r *http.Request) {
 	// ref: 6334864db77c
 	if rt.telemetry == nil {
@@ -75,6 +78,11 @@ func (rt *Router) handleSearchAllLogs(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	sources, err := rt.parseLogSources(r)
+	if err != nil {
+		writeError(w, http.StatusForbidden, err.Error())
+		return
+	}
 	canRead, _, err := rt.callerAppVisibility(r)
 	if err != nil {
 		rt.internalError(w, "api: search all logs: scope", err)
@@ -100,10 +108,23 @@ func (rt *Router) handleSearchAllLogs(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type hit struct {
-		app string
-		e   telemetry.LogEntry
+		app, source string
+		e           telemetry.LogEntry
 	}
 	var hits []hit
+	if !sources[logSourceApp] {
+		names = nil
+	}
+	if sources[logSourceNode] {
+		for _, h := range rt.searchNodeLogs(r, from, to, query, minLevel) {
+			hits = append(hits, hit{h.label, logSourceNode, h.e})
+		}
+	}
+	if sources[logSourceHub] {
+		for _, e := range rt.searchHubActivity(r, from, to, query, minLevel, limit) {
+			hits = append(hits, hit{"hub", logSourceHub, e})
+		}
+	}
 	for _, name := range names {
 		entries, err := rt.telemetry.QueryLogs(r.Context(), resourceIDForApp(name), from, to, query)
 		if err != nil && len(entries) == 0 {
@@ -113,7 +134,7 @@ func (rt *Router) handleSearchAllLogs(w http.ResponseWriter, r *http.Request) {
 		}
 		resp.AppsSearched++
 		for _, e := range filterLogsByLevel(entries, minLevel) {
-			hits = append(hits, hit{name, e})
+			hits = append(hits, hit{name, logSourceApp, e})
 		}
 	}
 	sort.SliceStable(hits, func(i, j int) bool { return hits[i].e.Timestamp.After(hits[j].e.Timestamp) })
@@ -123,7 +144,7 @@ func (rt *Router) handleSearchAllLogs(w http.ResponseWriter, r *http.Request) {
 		resp.Truncated = true
 	}
 	for _, h := range hits {
-		resp.Entries = append(resp.Entries, allLogEntryResource{App: h.app, logEntryResource: toLogEntryResource(h.e)})
+		resp.Entries = append(resp.Entries, allLogEntryResource{App: h.app, Source: h.source, logEntryResource: toLogEntryResource(h.e)})
 	}
 	writeJSON(w, http.StatusOK, resp)
 }

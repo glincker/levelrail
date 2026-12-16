@@ -617,6 +617,9 @@ message ContainerSpec {
   // registry_bearer is a short-lived pull token for the built-in registry in token mode. An agent
   // that predates it ignores the field, and its pulls keep using the htpasswd login.
   string registry_bearer = 32;
+  // network_aliases are the extra DNS names beside network_alias. An agent that predates it
+  // ignores the field and keeps only the primary alias.
+  repeated string network_aliases = 33;
 }
 
 message Ulimit {

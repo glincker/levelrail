@@ -42,6 +42,8 @@ type previewEnvironmentResource struct {
 	ExpiresAt string `json:"expires_at,omitempty"`
 	// Extended reports an operator-granted extension past the TTL.
 	Extended bool `json:"extended"`
+	// Stopped is true while every service of the preview is suspended; the row keeps its status.
+	Stopped bool `json:"stopped"`
 	// IsFork marks a pull request from another repository; HeadRepo names it.
 	IsFork   bool   `json:"is_fork"`
 	HeadRepo string `json:"head_repo,omitempty"`
@@ -107,6 +109,7 @@ func (rt *Router) toPreviewEnvironmentResource(ctx context.Context, p store.Prev
 		PRNumber: p.PRNumber, PreviewAppID: p.PreviewAppID, Branch: p.Branch, HeadSHA: p.HeadSHA,
 		Domain: p.Domain, Status: p.Status, StatusReason: p.StatusReason,
 		CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt, Stale: stale,
+		Stopped:            rt.previewStopped(ctx, p),
 		EphemeralDatabases: rt.listPreviewEphemeralDatabaseResources(ctx, p.ID),
 		DatabaseIsolations: rt.listPreviewDatabaseIsolationResources(ctx, p.ID),
 	}
@@ -182,12 +185,17 @@ func (rt *Router) listPreviewEphemeralDatabaseResources(ctx context.Context, pre
 func (rt *Router) handleListPreviewEnvironments(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 
-	previews, err := rt.previewEnvironments.ListPreviewEnvironmentsByApp(r.Context(), name)
+	limit, offset := pageWindow(r, ctxListMaxLimit(r.Context()))
+	previews, err := rt.previewEnvironments.ListPreviewEnvironmentsByAppPage(r.Context(), name, limit, offset)
+	total, cerr := rt.previewEnvironments.CountPreviewEnvironmentsByApp(r.Context(), name)
+	if err == nil {
+		err = cerr
+	}
 	if err != nil {
 		rt.internalError(w, "api: list preview environments failed", err, slog.String("name", name))
 		return
 	}
-
+	setTotalCount(w, total)
 	ttl := rt.previewTTLFor(rt.previewSettings(r.Context(), name))
 	domains := make([]string, 0, len(previews))
 	for _, p := range previews {

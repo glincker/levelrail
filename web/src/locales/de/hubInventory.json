@@ -1,0 +1,45 @@
+{
+  "title": "Hub-Inventar",
+  "description": "Was läuft wo, über alle verbundenen Hubs. Nur lesend.",
+  "filters": {
+    "label": "Filter",
+    "allHubs": "Alle Hubs",
+    "unlinked": "Nicht verknüpft",
+    "region": "Region",
+    "search": "Suchen"
+  },
+  "summary": {
+    "label": "Übersicht",
+    "total": "{{count}} Objekte",
+    "cost": "Etwa {{amount}} pro Monat",
+    "costUnknown": "Monatliche Kosten nicht gemeldet"
+  },
+  "partial": "Einige Hubs konnten nicht gelesen werden",
+  "partialItem": "{{hub}}: {{error}}",
+  "error": "Inventar konnte nicht geladen werden",
+  "empty": "Keine Objekte gefunden. Verbinde einen Hub oder setze die Filter zurück.",
+  "col": {
+    "hub": "Hub",
+    "kind": "Art",
+    "name": "Name",
+    "region": "Region",
+    "state": "Status",
+    "address": "Adresse",
+    "labels": "Labels",
+    "cost": "Monatskosten",
+    "linked": "Verknüpft"
+  },
+  "kind": {
+    "server": "Server",
+    "firewall": "Firewall",
+    "network": "Netzwerk",
+    "volume": "Volume",
+    "dns_zone": "DNS-Zone",
+    "load_balancer": "Load Balancer"
+  },
+  "linked": {
+    "node": "Knoten {{name}}",
+    "app": "App {{name}}",
+    "none": "Nicht verknüpft"
+  }
+}

@@ -27,5 +27,8 @@
     "skipped": "スキップ({{count}})",
     "empty": "作成するものはありません。"
   },
-  "done": "プロジェクトを複製しました。"
+  "done": "プロジェクトを複製しました。",
+  "lifecycleHintLabel": "プロジェクトの権限",
+  "moreActions": "その他のプロジェクト操作",
+  "deleteAction": "削除"
 }

@@ -131,6 +131,10 @@ func (rt *Router) serveStackSyncWebhook(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 
+	if provider == "github" && r.Header.Get(webhook.HeaderGitHubEvent) == "pull_request" {
+		rt.handleStackSyncPullRequest(r.Context(), w, rec, body, r.Header)
+		return
+	}
 	if ignored := stackSyncIgnoredEvent(provider, r.Header); ignored != "" {
 		writeJSON(w, http.StatusAccepted, map[string]string{"ignored": ignored})
 		return

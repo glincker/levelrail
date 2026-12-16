@@ -2,10 +2,13 @@
   "title": "休眠计划任务",
   "rules": "计划任务以创建者（用户或令牌）当前的权限运行。它绝不会唤醒手动停止的资源。应用需要开启空闲休眠。",
   "loading": "正在加载计划任务...",
-  "empty": "暂无计划任务。",
+  "empty": "还没有计划。请在下方选择预设。",
   "preset": {
     "nights": "夜间",
-    "weekends": "周末"
+    "weekends": "周末关闭",
+    "business": "仅工作时间",
+    "lunch": "午休",
+    "custom": "自定义"
   },
   "form": {
     "label": "新建休眠计划任务",
@@ -16,7 +19,11 @@
     "timezone": "时区",
     "apps": "应用",
     "databases": "数据库",
-    "create": "创建计划任务"
+    "create": "创建计划任务",
+    "editLabel": "编辑休眠计划",
+    "save": "保存更改",
+    "cancel": "取消",
+    "ownerNote": "保存后您将成为此计划的所有者。"
   },
   "row": {
     "sleep": "休眠 {{cron}}",
@@ -27,6 +34,59 @@
     "delete": "删除",
     "confirm": "确认删除",
     "deleteLabel": "删除计划任务 {{name}}",
-    "confirmLabel": "确认删除计划任务 {{name}}"
+    "confirmLabel": "确认删除计划任务 {{name}}",
+    "template": "用作模板",
+    "templateLabel": "将 {{name}} 用作模板",
+    "paused": "已暂停",
+    "edit": "编辑",
+    "editLabel": "编辑计划 {{name}}",
+    "pause": "暂停",
+    "pauseLabel": "暂停计划 {{name}}",
+    "resume": "恢复",
+    "resumeLabel": "恢复计划 {{name}}",
+    "sleepNow": "立即休眠",
+    "sleepNowLabel": "立即休眠 {{name}}",
+    "wakeNow": "立即唤醒",
+    "wakeNowLabel": "立即唤醒 {{name}}",
+    "ranResult": "刚刚已运行：{{result}}"
+  },
+  "saves": {
+    "hours": "每周约节省 {{hours}} 小时",
+    "custom": "自行设置时间"
+  },
+  "preview": {
+    "grid": "每周预览，着色的小时处于休眠"
+  },
+  "tz": {
+    "search": "搜索时区",
+    "none": "未找到时区"
+  },
+  "targets": {
+    "legend": "目标",
+    "search": "搜索应用和数据库",
+    "empty": "没有匹配项。",
+    "all": "所有空闲应用",
+    "by_project": "按项目",
+    "by_tag": "按标签",
+    "choose": "选择...",
+    "off": "{{count}} 个应用未开启空闲休眠。",
+    "enable": "为这些开启休眠"
+  },
+  "runs": {
+    "button": "预览接下来 {{count}} 次运行",
+    "label": "接下来的运行",
+    "sleep": "休眠",
+    "wake": "唤醒",
+    "none": "没有即将进行的运行。"
+  },
+  "adv": {
+    "show": "高级",
+    "hide": "隐藏高级",
+    "help": "分 时 日 月 星期",
+    "invalid": "不是有效的 5 字段 cron",
+    "skip": "未使用",
+    "daily": "每天 {{time}}",
+    "days": "每{{days}} {{time}}",
+    "custom": "自定义计划"
   }
 }

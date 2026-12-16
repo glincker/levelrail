@@ -86,5 +86,5 @@ func (rt *Router) handleListProbeAttempts(w http.ResponseWriter, r *http.Request
 	for _, a := range attempts {
 		out = append(out, toProbeAttemptResource(a))
 	}
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }

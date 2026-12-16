@@ -1,27 +1,37 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const TONE = (score: number) =>
+// Stop colours come from the tone tokens so light and OLED dark both read.
+const STOPS = (score: number) =>
   score >= 80
-    ? 'text-tone-success'
+    ? ['var(--color-tone-success-solid)', 'var(--color-tone-success)']
     : score >= 50
-      ? 'text-tone-warning'
-      : 'text-tone-danger'
+      ? ['var(--color-tone-warning-solid)', 'var(--color-tone-warning)']
+      : ['var(--color-tone-danger-solid)', 'var(--color-tone-danger)']
 
 // Matte ring: a muted track and one solid arc, no glow; pathLength makes the dash a percent.
 export function ScoreRing({ score }: Readonly<{ score: number }>) {
   const { t } = useTranslation('cloudflareHub')
   const value = Math.max(0, Math.min(100, Math.round(score)))
+  const gid = useId()
+  const [from, to] = STOPS(value)
   return (
     <div
       role="img"
       aria-label={t('protect.score', { score: value })}
-      className="relative size-16 shrink-0"
+      className="relative size-24 shrink-0"
     >
       <svg
         viewBox="0 0 40 40"
         className="size-full -rotate-90"
         aria-hidden="true"
       >
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={from} />
+            <stop offset="100%" stopColor={to} />
+          </linearGradient>
+        </defs>
         <circle
           cx="20"
           cy="20"
@@ -36,13 +46,14 @@ export function ScoreRing({ score }: Readonly<{ score: number }>) {
           r="16"
           fill="none"
           strokeWidth="5"
-          strokeLinecap="butt"
+          strokeLinecap="round"
           pathLength={100}
           strokeDasharray={`${value} 100`}
-          className={`stroke-current transition-[stroke-dasharray] duration-300 motion-reduce:transition-none ${TONE(value)}`}
+          stroke={`url(#${gid})`}
+          className="transition-[stroke-dasharray] duration-300 motion-reduce:transition-none"
         />
       </svg>
-      <span className="absolute inset-0 grid place-items-center text-lg font-semibold tabular-nums">
+      <span className="absolute inset-0 grid place-items-center text-2xl font-semibold text-foreground tabular-nums">
         {value}
       </span>
     </div>

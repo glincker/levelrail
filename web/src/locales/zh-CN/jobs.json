@@ -139,7 +139,16 @@
     "memoryHint": "仅限全新容器。留空则使用应用自身的限制。",
     "cpu": "CPU 限制（毫核）",
     "warnAfter": "超过多少秒后警告",
-    "warnAfterHint": "一次运行超过此时长后，触发运行时间过长的告警。0 表示停用。"
+    "warnAfterHint": "一次运行超过此时长后，触发运行时间过长的告警。0 表示停用。",
+    "presetsLabel": "常用计划",
+    "presets": {
+      "every15": "每 15 分钟",
+      "hourly": "每小时",
+      "nightly": "每晚 03:00",
+      "weekly": "每周",
+      "custom": "自定义",
+      "customCaption": "自定义 cron"
+    }
   },
   "delete": {
     "trigger": "删除",

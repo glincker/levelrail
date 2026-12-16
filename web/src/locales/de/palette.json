@@ -122,6 +122,8 @@
       "action-create-app": "Hier starten: Erstellen Sie Ihre erste App aus einem Repository oder einem Image.",
       "action-import": "Holen Sie bestehende Apps von einer anderen Plattform herüber.",
       "action-templates": "Wählen Sie einen fertigen Dienst und deployen Sie ihn mit wenigen Klicks.",
+      "page-action-view-canvas": "Zeigt diese Seite als Canvas. Deine Wahl wird gespeichert.",
+      "page-action-view-dashboard": "Zeigt diese Seite als Dashboard. Deine Wahl wird gespeichert.",
       "nav-deployments": "Sehen Sie, was zuletzt ausgeliefert wurde und was gerade läuft.",
       "action-apps": "Prüfen Sie Status, Logs und Schnellaktionen Ihrer Apps.",
       "nav-backups": "Stellen Sie sicher, dass sich Ihre Daten wiederherstellen lassen."
@@ -164,6 +166,7 @@
       "nav-storage": "Speicherbelegung Ihrer Nodes: Images, Container, Volumes und Build-Cache, mit Bereinigung.",
       "nav-resources": "Jede Ressource Ihrer Instanz in einer Liste.",
       "nav-fleet": "Apps auf riskante Einstellungen prüfen und die Startreihenfolge sehen.",
+      "nav-sandboxes": "Kurzlebige Kopien einer App oder Umgebung auf einem Git-Ref.",
       "nav-oncall": "Wer gerade Bereitschaft hat, Rotationen und Vertretungen.",
       "nav-resource-advisor": "Vorschläge zur richtigen Dimensionierung von CPU und Arbeitsspeicher.",
       "nav-network": "Topologie von Nodes, Apps und den Verbindungen dazwischen.",
@@ -210,6 +213,9 @@
       "settings-agents": "Identitäten, Tokens und Verbindung für KI-Agenten.",
       "nav-service-map": "Aufrufe zwischen deinen Apps, aus gespeicherten Traces.",
       "nav-hubs": "Cloud-Anbieter-Hubs und ob sie verbunden sind.",
+      "nav-hubs-hetzner": "Cloud-Server, Firewalls, Volumes und IPs des verbundenen Hetzner-Projekts.",
+      "nav-hubs-aws": "EC2-Instanzen, Sicherheitsgruppen, VPCs und Route-53-Zonen des verbundenen AWS-Kontos, nur lesend.",
+      "nav-hubs-digitalocean": "Droplets, Domains, Volumes, Firewalls und mehr des verbundenen DigitalOcean-Kontos.",
       "nav-hubs-cloudflare": "Zeigt, welche Cloudflare-Funktionen das Token nutzen kann.",
       "nav-hubs-cloudflare-overview": "Öffnet diesen Tab des Cloudflare-Hubs.",
       "nav-hubs-cloudflare-token": "Öffnet diesen Tab des Cloudflare-Hubs.",
@@ -341,6 +347,7 @@
     "search": "Focus the search field on this page",
     "close": "Close a dialog, or leave the search field",
     "show": "Show this sheet",
+    "viewMode": "Zwischen Dashboard- und Canvas-Ansicht wechseln",
     "moveRows": "Move through list rows",
     "selectRow": "Select the focused row",
     "openRow": "Open the focused row",
@@ -350,6 +357,10 @@
       "lists": "Lists",
       "deployments": "Deployments page"
     }
+  },
+  "viewMode": {
+    "canvas": "Im Canvas-Modus ansehen",
+    "dashboard": "Im Dashboard-Modus ansehen"
   },
   "pageActions": {
     "restart": "Restart {{name}}",

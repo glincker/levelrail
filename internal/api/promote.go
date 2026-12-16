@@ -181,7 +181,7 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 	if rel != nil {
 		sigRef = rel.ImageRef
 	}
-	if status, msg := rt.enforceImageSignature(r.Context(), sigRef); status != 0 {
+	if status, msg := rt.enforceImageSignatureFor(r.Context(), res.target.Name, sigRef); status != 0 {
 		writeError(w, status, msg)
 		return
 	}
@@ -257,6 +257,7 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 
 	rt.recordInstantDeployAttempt(r.Context(), updated, image, store.DeployAttemptSourcePromote)
 	rt.recordPromoteAudit(r.Context(), r, res.source.Name, res.target.Name)
+	rt.recordPromotion(r.Context(), r, res.env.ProjectID, res.source.EnvironmentID, res.env.ID, "", []store.PromotionApp{promotionApp(res.source, res.target, updated, promotionResultPromoted)})
 	if soakUnmet {
 		rt.auditPromoteSoakOverride(r, res.source.Name, res.target.Name, *soak)
 	}

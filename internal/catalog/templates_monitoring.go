@@ -18,10 +18,11 @@ func monitoringTemplates() []Template {
     volumes:
       - grafana_data:/var/lib/grafana
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3000/api/health || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:3000/api/health"]
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 60s
 `,
 		},
 		{

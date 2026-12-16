@@ -18,6 +18,7 @@ func runDatabasesDelete(prog string, args []string, stdout, stderr io.Writer, lo
 	force := fs.Bool("force", false, "delete even while apps still connect to this database")
 	deleteData := fs.Bool("delete-data", false, "also destroy the data volumes (needs --confirm NAME)")
 	confirm := fs.String("confirm", "", "the database name again, required with --delete-data")
+	fs.Bool("yes", false, "accepted for consistency with other delete commands; delete never prompts")
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -68,6 +69,7 @@ to it unless --force is given.
 
 Flags:
   --force                   delete even while apps still connect to this database
+  --yes                     accepted for consistency; delete never prompts
   --delete-data             also destroy the data volumes (needs --confirm NAME); without it they are kept as orphaned data
   --confirm string          the database name again, required with --delete-data
   --token string          API token (default: %[2]s env var, then the credentials file)

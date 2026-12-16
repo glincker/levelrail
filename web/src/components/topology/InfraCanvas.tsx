@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useMemo, useRef, useState } from 'react'
-import type { PointerEvent } from 'react'
-import { useTranslation } from 'react-i18next'
+import type { PointerEvent, ReactNode } from 'react'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import {
   MinimizeGlassIcon,
   RotateCcwGlassIcon,
@@ -9,7 +9,10 @@ import {
   PlusGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import type { ProjectTopologyGraph } from '../../types/projectTopology'
+import type {
+  ProjectTopologyGraph,
+  ProjectTopologyNode,
+} from '../../types/projectTopology'
 import { useDatabases } from '@/queries/databases'
 import { useInfraCanvas } from '../../hooks/useInfraCanvas'
 import {
@@ -26,6 +29,7 @@ import { InfraCanvasConnectHandle } from './InfraCanvasConnectHandle'
 import { InfraCanvasEdges } from './InfraCanvasEdges'
 import { InfraCanvasNode } from './InfraCanvasNode'
 import { InfraCanvasPanel } from './InfraCanvasPanel'
+import type { ViewContext } from '../../lib/viewContext'
 
 const PAN_STEP = 80
 
@@ -39,6 +43,9 @@ export function InfraCanvas({
   placements,
   onDropItem,
   onConnectNodes,
+  nodeActions,
+  initialSelectedId,
+  viewContext,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
@@ -46,8 +53,13 @@ export function InfraCanvas({
   placements?: CanvasPositions
   onDropItem?: (item: string, at: Point) => void
   onConnectNodes?: (appId: string, targetId: string) => void
+  nodeActions?: (node: ProjectTopologyNode) => ReactNode
+  // Opens with this node selected, for links from the dashboard.
+  initialSelectedId?: string
+  // Lets ?tab= open the matching inspector tab.
+  viewContext?: ViewContext
 }) {
-  const { t } = useTranslation('infraCanvas')
+  const t = useUntypedNamespaceT('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
   const [showInfra, setShowInfra] = useState(false)
   const canvasView = useMemo(
@@ -57,7 +69,9 @@ export function InfraCanvas({
   const graph = canvasView.graph
   const c = useInfraCanvas(projectId, graph, containerRef, placements)
   const [link, setLink] = useState<{ from: Point; to: Point } | null>(null)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(
+    initialSelectedId ?? null,
+  )
   const pan = useRef<{ x: number; y: number } | null>(null)
   const databases = useDatabases()
   const engineByName = useMemo(
@@ -281,11 +295,15 @@ export function InfraCanvas({
       {selected ? (
         <InfraCanvasPanel
           node={selected}
+          viewContext={
+            selected.id === initialSelectedId ? viewContext : undefined
+          }
           health={healthOf(selected)}
           nodes={nodesById}
           edges={fullGraph.edges}
           onClose={() => setSelectedId(null)}
           onSelect={setSelectedId}
+          actions={nodeActions?.(selected)}
         />
       ) : null}
     </div>

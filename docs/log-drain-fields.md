@@ -10,9 +10,16 @@ The dashboard form, the CLI flags and the API all read one field registry, serve
 
 | Field | Type | Required | Shown when | CLI flag | Description |
 | --- | --- | --- | --- | --- | --- |
-| `type` (type) | select | yes | always | `--type` | sink type, http or syslog |
+| `type` (type) | select | yes | always | `--type` | sink type, http, syslog, splunk or elasticsearch (also serves OpenSearch) |
 | `target` (target_http) | string | yes | `type` is http | `--target` | HTTP URL that receives the log stream |
 | `target` (target_syslog) | string | no | `type` is syslog | none | syslog network://host:port, empty for local syslog |
+| `target` (target_splunk) | string | yes | `type` is splunk | none | Splunk HEC endpoint URL, the event path is added when missing |
+| `target` (target_elasticsearch) | string | yes | `type` is elasticsearch | none | Elasticsearch or OpenSearch base URL, the bulk path is added when missing |
+| `username` (username) | string | no | `type` is elasticsearch | `--username` | basic auth user; leave empty to send the credential as an API key |
+| `token` (credential) | secret, write only | no | `type` is elasticsearch | none | the password (with a username) or the API key, set with --token-file, stored encrypted and never shown again; blank keeps the stored value |
+| `index` (index_elasticsearch) | string | no | `type` is elasticsearch | none | index or data stream name, set with --index (the index template name), a date token in curly braces becomes the UTC day; empty uses a brand default |
+| `token` (token) | secret, write only | no | `type` is splunk | `--token-file` | file holding the HEC token, or the Elasticsearch password or API key; stored encrypted and never shown again; blank keeps the stored value |
+| `index` (index) | string | no | `type` is splunk | `--index` | optional Splunk index for the events |
 | `header_name` (header_name) | string | no | `type` is http | `--header-name` | optional HTTP header name sent with every batch, e.g. Authorization |
 | `header_value` (header_value) | secret, write only | no | `type` is http | `--header-value-file` | file holding the header value, stored encrypted and never shown again; blank keeps the stored value |
 | `enabled` (enabled) | bool | no | always | none | forwarding on or paused (CLI: --disabled pauses it) |

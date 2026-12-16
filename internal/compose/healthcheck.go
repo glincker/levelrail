@@ -22,7 +22,15 @@ var healthcheckURLPattern = regexp.MustCompile(`https?://[^\s"']+`)
 type composeHealth struct {
 	store.ServiceProbe
 	ReadyTimeout time.Duration
+	// StartPeriod is compose's grace window. fromHealthcheck marks a probe
+	// that came from a healthcheck: block, which also drives liveness.
+	StartPeriod     time.Duration
+	fromHealthcheck bool
 }
+
+// composeDefaultInterval is Docker's documented healthcheck interval, used
+// to size the startup budget when the file leaves interval unset.
+const composeDefaultInterval = 30 * time.Second
 
 // tcpOnlyPattern matches the bash-only "< /dev/tcp/host/port" connect
 // check: it proves nothing an HTTP or exec probe could not, and fails
@@ -36,7 +44,7 @@ var tcpOnlyPattern = regexp.MustCompile(`/dev/tcp/`)
 // container, except a bare /dev/tcp connect check, which is left unset
 // with a warning. err is only for a structurally broken block.
 func resolveHealthcheck(serviceKey string, hc *Healthcheck) (*composeHealth, string, error) {
-	if hc == nil || len(hc.Test) == 0 {
+	if hc == nil || len(hc.Test) == 0 || hc.Disable {
 		return nil, "", nil
 	}
 
@@ -71,7 +79,7 @@ func resolveHealthcheck(serviceKey string, hc *Healthcheck) (*composeHealth, str
 	}
 	probe.Interval, probe.Timeout, probe.Failures = interval, timeout, hc.Retries
 
-	out := &composeHealth{ServiceProbe: probe}
+	out := &composeHealth{ServiceProbe: probe, StartPeriod: startPeriod, fromHealthcheck: true}
 	if startPeriod > 0 {
 		// Docker's own budget: failures inside start_period don't count,
 		// then retries consecutive failures at interval mark it unhealthy.
@@ -180,13 +188,46 @@ func parseComposeDuration(s string) (time.Duration, error) {
 	return d, nil
 }
 
-// toStoreHealth converts h into the shape ToDesiredServices stores.
+// toStoreHealth converts h into the shape ToDesiredServices stores. A
+// healthcheck also drives liveness, so a service that hangs after cutover is
+// restarted; healthcheck.disable or test NONE turns both off.
 func (h *composeHealth) toStoreHealth() *store.ServiceHealth {
 	if h == nil {
 		return nil
 	}
 	p := h.ServiceProbe
-	return &store.ServiceHealth{Readiness: &p, ReadyTimeout: h.ReadyTimeout}
+	out := &store.ServiceHealth{Readiness: &p, ReadyTimeout: h.ReadyTimeout}
+	if !h.fromHealthcheck {
+		return out
+	}
+	live := p
+	out.Liveness = &live
+	if n := h.startupFailures(); n > 0 {
+		startup := p
+		startup.Failures, startup.Interval = n, h.startupInterval()
+		out.Startup = &startup
+	}
+	return out
+}
+
+// startupInterval is the probe spacing the startup budget is counted in.
+func (h *composeHealth) startupInterval() time.Duration {
+	if h.Interval > 0 {
+		return h.Interval
+	}
+	return composeDefaultInterval
+}
+
+// startupFailures sizes a startup probe to cover start_period plus the
+// retries, so liveness stays off while the service boots. Zero means no
+// start_period was declared and no startup probe is needed.
+func (h *composeHealth) startupFailures() int {
+	if h.StartPeriod <= 0 {
+		return 0
+	}
+	interval := h.startupInterval()
+	windows := int((h.StartPeriod + interval - 1) / interval)
+	return windows + max(h.Failures, 1)
 }
 
 // toSpecHealth converts h into app.yaml's string-duration shape for
@@ -196,8 +237,8 @@ func (h *composeHealth) toSpecHealth() *spec.Health {
 	if h == nil || h.TCP {
 		return nil
 	}
-	return &spec.Health{
-		Readiness: &spec.Probe{
+	probe := func(failures int) *spec.Probe {
+		return &spec.Probe{
 			Path:            h.Path,
 			Scheme:          h.Scheme,
 			TLSSkipVerify:   h.TLSSkipVerify,
@@ -206,10 +247,21 @@ func (h *composeHealth) toSpecHealth() *spec.Health {
 			Exec:            spec.ExecCommand(h.Exec),
 			Interval:        durationToSpecString(h.Interval),
 			Timeout:         durationToSpecString(h.Timeout),
-			Failures:        h.Failures,
-		},
+			Failures:        failures,
+		}
+	}
+	out := &spec.Health{
+		Readiness:    probe(h.Failures),
 		ReadyTimeout: durationToSpecString(h.ReadyTimeout),
 	}
+	if h.fromHealthcheck {
+		out.Liveness = probe(h.Failures)
+		if n := h.startupFailures(); n > 0 {
+			out.Startup = probe(n)
+			out.Startup.Interval = durationToSpecString(h.startupInterval())
+		}
+	}
+	return out
 }
 
 func durationToSpecString(d time.Duration) string {

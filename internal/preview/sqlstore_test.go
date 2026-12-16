@@ -54,6 +54,11 @@ func TestSQLStore_RecordsUpsertListDelete(t *testing.T) {
 	if list[0].Reason != ReasonAuthWall || list[1].Bytes != 100 || !list[1].CapturedAt.Equal(base) {
 		t.Errorf("fields did not round trip: %+v", list)
 	}
+	page, err := s.ListPreviewRecordsPage(ctx, "web", 1, 1)
+	total, cerr := s.CountPreviewRecords(ctx, "web")
+	if err != nil || cerr != nil || len(page) != 1 || page[0].DeploymentID != "dep_1" || total != 2 {
+		t.Fatalf("page = %+v total %d err %v %v, want dep_1 and 2", page, total, err, cerr)
+	}
 	if err := s.TouchPreviewViewed(ctx, "dep_1", base.Add(2*time.Hour)); err != nil {
 		t.Fatal(err)
 	}

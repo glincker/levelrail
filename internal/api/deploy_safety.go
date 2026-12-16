@@ -97,8 +97,36 @@ func (rt *Router) freezeGate(w http.ResponseWriter, r *http.Request, name string
 	}
 	note = "FreezeOverride: " + reason
 	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventFreezeOverride, Title: "Deploy freeze overridden", Detail: reason})
+	rt.auditFreezeOverride(r, name, status, reason)
 	rt.logger.Warn("api: deploy freeze overridden", slog.String("name", name), slog.String("reason", reason), slog.String("window_id", status.WindowID), slog.String("remote_addr", clientIP(r)))
 	return note, true
+}
+
+// AuditActionDeployFreezeOverride is the dedicated audit row for a deploy let through a freeze.
+const AuditActionDeployFreezeOverride = "deploy_freeze.override"
+
+// auditFreezeOverride records who pushed a deploy through which freeze, so it is findable by action.
+func (rt *Router) auditFreezeOverride(r *http.Request, app string, status deploy.FreezeStatus, reason string) {
+	if rt.auditLog == nil {
+		return
+	}
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		rt.logger.Warn("api: freeze override audit id failed", slog.String("error", err.Error()))
+		return
+	}
+	a := rt.accessActor(r)
+	detail, _ := json.Marshal(map[string]string{"app": app, "freeze_id": status.WindowID, "window": status.WindowName, "reason": reason})
+	entry := store.AuditEntry{
+		ID: id, ActorType: a.kind, ActorID: a.id, ActorName: a.name,
+		Ability: AbilityDeploy, Method: r.Method, Path: r.URL.Path, StatusCode: http.StatusAccepted,
+		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
+		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),
+		Action:     AuditActionDeployFreezeOverride, Detail: string(detail),
+	}
+	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
+		rt.logger.Warn("api: freeze override audit save failed", slog.String("error", err.Error()), slog.String("app", app))
+	}
 }
 
 // freezeStatus reports whether name is inside a deploy freeze window right
@@ -133,6 +161,7 @@ func (rt *Router) imageTrigger(ctx context.Context, existing store.DesiredServic
 		Store: deployTriggerImageStore{rt}, Nudger: rt.reconcileNudger, Resolver: rt.imageResolver,
 		Logger: rt.logger, Source: store.DeployAttemptSourceImage, RequireFresh: pull, Reason: reason,
 	}
+	t.Signature = routerImageSignatureHook{rt}
 	if rt.deploySafety != nil {
 		t.Ordered, t.Sequencer = rt.deploySafety, rt.deploySafety
 	}

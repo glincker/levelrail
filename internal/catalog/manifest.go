@@ -19,6 +19,13 @@ var generateKinds = map[string]string{
 	"base64":   "BASE64",
 }
 
+const (
+	// MaxManifestTags caps tags per template so cards and filters stay readable.
+	MaxManifestTags = 6
+	// MaxManifestTagLength caps one tag slug in characters.
+	MaxManifestTagLength = 24
+)
+
 // Manifest is one template directory: template.yaml plus the compose file it names.
 type Manifest struct {
 	ID               string `yaml:"id" json:"id"`
@@ -29,16 +36,18 @@ type Manifest struct {
 	DocumentationURL string `yaml:"documentation_url" json:"documentation_url"`
 	// Marketplace listing fields. All optional for entries that predate the
 	// marketplace; ValidateSubmission requires them for new manifests.
-	SourceRepo             string               `yaml:"source_repo" json:"source_repo,omitempty"`
-	License                string               `yaml:"license" json:"license,omitempty"`
-	LicenseClass           string               `yaml:"license_class" json:"license_class,omitempty"`
-	LicenseURL             string               `yaml:"license_url" json:"license_url,omitempty"`
-	HostedUse              string               `yaml:"hosted_use" json:"hosted_use,omitempty"`
-	Listing                *ManifestListing     `yaml:"listing" json:"listing,omitempty"`
-	Status                 string               `yaml:"status" json:"status,omitempty"`
-	StatusReason           string               `yaml:"status_reason" json:"status_reason,omitempty"`
-	ReplacedBy             string               `yaml:"replaced_by" json:"replaced_by,omitempty"`
-	Aliases                []string             `yaml:"aliases" json:"aliases,omitempty"`
+	SourceRepo   string           `yaml:"source_repo" json:"source_repo,omitempty"`
+	License      string           `yaml:"license" json:"license,omitempty"`
+	LicenseClass string           `yaml:"license_class" json:"license_class,omitempty"`
+	LicenseURL   string           `yaml:"license_url" json:"license_url,omitempty"`
+	HostedUse    string           `yaml:"hosted_use" json:"hosted_use,omitempty"`
+	Listing      *ManifestListing `yaml:"listing" json:"listing,omitempty"`
+	Status       string           `yaml:"status" json:"status,omitempty"`
+	StatusReason string           `yaml:"status_reason" json:"status_reason,omitempty"`
+	ReplacedBy   string           `yaml:"replaced_by" json:"replaced_by,omitempty"`
+	Aliases      []string         `yaml:"aliases" json:"aliases,omitempty"`
+	// Tags are lowercase search and filter slugs, at most MaxManifestTags of them.
+	Tags                   []string             `yaml:"tags,omitempty" json:"tags,omitempty"`
 	FirstRun               []string             `yaml:"first_run" json:"first_run,omitempty"`
 	ComposeFile            string               `yaml:"compose_file" json:"-"`
 	RecommendedMemoryBytes int64                `yaml:"recommended_memory_bytes" json:"recommended_memory_bytes,omitempty"`
@@ -124,6 +133,7 @@ var (
 	placeholderPattern = regexp.MustCompile(`\$\{([A-Z][A-Z0-9_]*)\}`)
 	envKeyPattern      = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
 	idPattern          = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
+	tagPattern         = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 	hostnamePattern    = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$`)
 )
 

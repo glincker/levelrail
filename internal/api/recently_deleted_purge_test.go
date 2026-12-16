@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -137,5 +138,14 @@ func TestPurgeDeletedAppData_DropsEntryInStore(t *testing.T) {
 	}
 	if _, err := db.GetRecentlyDeleted(ctx, store.RecentlyDeletedApp, "web"); err == nil {
 		t.Fatal("undo entry survived the purge transaction")
+	}
+}
+
+func TestKeptVolumeNames_ListsNamedVolumeNotImageCache(t *testing.T) {
+	t.Parallel()
+	snap := `{"name":"web","volumes":[{"name":"web-data"},{"name":"` + deploy.NextImageCacheVolume("web") + `"}]}`
+	got := keptVolumeNames(snap, "web")
+	if len(got) != 1 || got[0] != "web-data" {
+		t.Fatalf("kept volumes = %v, want [web-data]", got)
 	}
 }

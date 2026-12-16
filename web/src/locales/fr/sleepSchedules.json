@@ -2,21 +2,28 @@
   "title": "Planifications de veille",
   "rules": "Une planification s’exécute avec les droits actuels de la personne ou du jeton qui l’a créée. Elle ne réveille jamais ce qui a été arrêté à la main. La mise en veille sur inactivité doit être activée pour les applications.",
   "loading": "Chargement des planifications...",
-  "empty": "Aucune planification.",
+  "empty": "Aucun horaire. Choisissez un modèle ci-dessous.",
   "preset": {
     "nights": "Nuits",
-    "weekends": "Week-ends"
+    "weekends": "Week-ends off",
+    "business": "Heures de bureau seulement",
+    "lunch": "Pause déjeuner",
+    "custom": "Personnalisé"
   },
   "form": {
     "label": "Nouvelle planification de veille",
-    "preset": "Modèle",
+    "preset": "Modèles",
     "name": "Nom",
     "sleepCron": "Veille (cron)",
     "wakeCron": "Réveil (cron)",
     "timezone": "Fuseau horaire",
     "apps": "Applications",
     "databases": "Bases de données",
-    "create": "Créer la planification"
+    "create": "Créer la planification",
+    "editLabel": "Modifier la planification de veille",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "ownerNote": "L'enregistrement fait de vous le propriétaire de cette planification."
   },
   "row": {
     "sleep": "Veille {{cron}}",
@@ -27,6 +34,59 @@
     "delete": "Supprimer",
     "confirm": "Confirmer la suppression",
     "deleteLabel": "Supprimer la planification {{name}}",
-    "confirmLabel": "Confirmer la suppression de {{name}}"
+    "confirmLabel": "Confirmer la suppression de {{name}}",
+    "template": "Utiliser comme modèle",
+    "templateLabel": "Utiliser {{name}} comme modèle",
+    "paused": "En pause",
+    "edit": "Modifier",
+    "editLabel": "Modifier la planification {{name}}",
+    "pause": "Mettre en pause",
+    "pauseLabel": "Mettre en pause la planification {{name}}",
+    "resume": "Reprendre",
+    "resumeLabel": "Reprendre la planification {{name}}",
+    "sleepNow": "Mettre en veille",
+    "sleepNowLabel": "Mettre {{name}} en veille maintenant",
+    "wakeNow": "Réveiller",
+    "wakeNowLabel": "Réveiller {{name}} maintenant",
+    "ranResult": "Exécutée à l'instant : {{result}}"
+  },
+  "saves": {
+    "hours": "Économise environ {{hours}} heures par semaine",
+    "custom": "Définissez vos horaires"
+  },
+  "preview": {
+    "grid": "Aperçu hebdomadaire, les heures grisées dorment"
+  },
+  "tz": {
+    "search": "Rechercher un fuseau",
+    "none": "Aucun fuseau trouvé"
+  },
+  "targets": {
+    "legend": "Cibles",
+    "search": "Rechercher apps et bases",
+    "empty": "Aucun résultat.",
+    "all": "Toutes les apps inactives",
+    "by_project": "Par projet",
+    "by_tag": "Par étiquette",
+    "choose": "Choisir...",
+    "off": "{{count}} apps ont la veille à l'inactivité désactivée.",
+    "enable": "Activer la veille pour celles-ci"
+  },
+  "runs": {
+    "button": "Aperçu des {{count}} prochaines exécutions",
+    "label": "Prochaines exécutions",
+    "sleep": "Veille",
+    "wake": "Réveil",
+    "none": "Aucune exécution à venir."
+  },
+  "adv": {
+    "show": "Avancé",
+    "hide": "Masquer l'avancé",
+    "help": "minute heure jour mois jour de semaine",
+    "invalid": "Cron à 5 champs invalide",
+    "skip": "Non utilisé",
+    "daily": "Tous les jours à {{time}}",
+    "days": "Chaque {{days}} à {{time}}",
+    "custom": "Horaire personnalisé"
   }
 }

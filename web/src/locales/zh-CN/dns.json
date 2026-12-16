@@ -208,7 +208,17 @@
     "saving": "保存中...",
     "savedToast": "已保存 {{name}}",
     "failedToast": "无法保存记录",
-    "warning": "已保存，但有警告"
+    "warning": "已保存，但有警告",
+    "advanced": "高级",
+    "moreTypes": "更多",
+    "moreTypesCaption": "AAAA、NS、SRV 等",
+    "otherType": "其他记录类型",
+    "typeCaption": {
+      "A": "IPv4 地址",
+      "CNAME": "指向另一名称的别名",
+      "TXT": "文本,例如验证",
+      "MX": "邮件服务器"
+    }
   },
   "validation": {
     "name": "该名称不是有效的 DNS 名称。通配符必须是最左边的标签。",

@@ -40,10 +40,11 @@ const (
 	KindPipeline          Kind = "Pipeline"
 	KindAlertRule         Kind = "AlertRule"
 	KindCronJob           Kind = "CronJob"
+	KindProxyIntegration  Kind = "ProxyIntegration"
 )
 
 // Kinds lists every kind in the order changes are applied.
-var Kinds = []Kind{KindProject, KindEnvironment, KindTag, KindCloudAccount, KindCloudNetwork, KindCloudInstance, KindCloudBucket, KindNode, KindConnectionProfile, KindSetting, KindDatabase, KindApp, KindDomain, KindLoadBalancer, KindPipeline, KindAlertRule, KindCronJob}
+var Kinds = []Kind{KindProject, KindEnvironment, KindTag, KindCloudAccount, KindCloudNetwork, KindCloudInstance, KindCloudBucket, KindNode, KindConnectionProfile, KindSetting, KindDatabase, KindApp, KindDomain, KindLoadBalancer, KindPipeline, KindAlertRule, KindCronJob, KindProxyIntegration}
 
 func kindRank(k Kind) int {
 	for i, c := range Kinds {

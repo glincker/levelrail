@@ -3,6 +3,7 @@ name: MySQL
 description: The MySQL Community database server on the official image, with a persistent volume, generated root and user passwords, and an application database. It is not published on the host, so reach it from other services in this project at mysql:3306.
 icon: database
 category: Database Tools
+tags: [database, sql, relational]
 documentation_url: https://dev.mysql.com/doc/refman/8.4/en/
 source_repo: https://github.com/mysql/mysql-server
 license: GPL-2.0-only

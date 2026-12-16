@@ -38,6 +38,7 @@ import { DeployQuickLinks } from '../../../../../components/DeployQuickLinks'
 import { SecretScanSection } from '../../../../../components/SecretScanSection'
 import { useProbeAttempts } from '../../../../../queries/probeAttempts'
 import { DeployExplainPanel } from '../../../../../components/deployDetail/DeployExplainPanel'
+import { DeployAISummaryPanel } from '../../../../../components/deployDetail/DeployAISummaryPanel'
 import { DeployLiveStatus } from '../../../../../components/deployDetail/DeployLiveStatus'
 import { StreamDropBanner } from '../../../../../components/deployDetail/StreamDropBanner'
 import { DeployPhases } from '../../../../../components/deployDetail/DeployPhases'
@@ -321,6 +322,7 @@ function DeployLogsPage() {
         >
           <RunDiagnosis>
             <DeployExplainPanel deployId={deployId} failed />
+            <DeployAISummaryPanel deployId={deployId} failed />
             <Suspense fallback={<Skeleton className="h-24 w-full" />}>
               <DeployFailureSummaryCard
                 appName={name}

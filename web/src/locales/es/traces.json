@@ -47,7 +47,10 @@
     "ofTotal": "de {{total}}",
     "error": "Error",
     "attributes": "Atributos",
-    "none": "Sin atributos."
+    "none": "Sin atributos.",
+    "viewLogs": "Abrir los registros de este span",
+    "spanId": "ID del span",
+    "spanTitle": "Span {{name}}"
   },
   "switch": {
     "title": "Trazas con un interruptor",
@@ -104,5 +107,9 @@
       "header_changed": "OTEL_EXPORTER_OTLP_HEADERS se cambió o eliminó después de definirla el interruptor.",
       "stale_key": "La clave de ingesta se rotó o eliminó. Actualiza las variables."
     }
+  },
+  "palette": {
+    "keywords": "traces,trazas",
+    "item": "Trazas: {{app}}"
   }
 }

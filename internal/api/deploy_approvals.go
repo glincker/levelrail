@@ -232,7 +232,7 @@ func (rt *Router) handleListDeployApprovals(w http.ResponseWriter, r *http.Reque
 		}
 		out = append(out, rt.withApproverCounts(r.Context(), a))
 	}
-	writeJSON(w, http.StatusOK, deployApprovalListResponse{Approvals: out})
+	writeJSON(w, http.StatusOK, deployApprovalListResponse{Approvals: pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context()))})
 }
 
 // handleGetDeployApproval handles GET /api/v1/deploy-approvals/{id}.
@@ -527,6 +527,9 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		if derr := rt.verifyPromotionDigest(ctx, image); derr != nil {
 			return deployApprovalDecisionResponse{}, derr
 		}
+		if st, msg := rt.enforceImageSignatureFor(ctx, a.ServiceName, image); st != 0 {
+			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{st, msg}
+		}
 		undo, rerr := rt.retargetBinding(ctx, *svc, a.ReleaseID, bindingReasonPromote, a.ApprovedByName, a.ID)
 		if rerr != nil {
 			return deployApprovalDecisionResponse{}, rerr
@@ -547,6 +550,7 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		if err == nil {
 			contractDone()
 			rt.recordInstantDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote)
+			rt.recordApprovedPromotion(ctx, a, *svc, updated)
 			rt.nudgeReconciler()
 		} else {
 			undo()
@@ -584,6 +588,9 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		} else {
 			contractDone()
 		}
+	}
+	if msg, ok := signatureRefusal(err); ok {
+		return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, msg}
 	}
 	if err != nil && a.Pull && a.Action != store.DeployApprovalActionPromote {
 		rt.logger.Error("api: approve deploy approval: fresh pull failed", slog.String("error", err.Error()), slog.String("id", a.ID))

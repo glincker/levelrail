@@ -1,0 +1,18 @@
+{
+  "timeline": {
+    "title": "Linha do tempo",
+    "empty": "Nada aconteceu com este nó ainda.",
+    "loadFailed": "Não foi possível carregar a linha do tempo.",
+    "step": {
+      "unreachable": "O nó parou de responder",
+      "recovering": "O nó voltou, aguardando antes de encerrar",
+      "resolved": "Nó recuperado, falha encerrada",
+      "lost": "Nó marcado como perdido",
+      "move": "{{name}} movido para {{target}}",
+      "fail": "Não foi possível mover {{name}}",
+      "fence": "Cópia obsoleta de {{name}} parada",
+      "wait": "Aguardando a volta do nó para {{name}}",
+      "restore": "{{name}} colocado em {{target}} para restauração"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "title": "ビルドの来歴",
+  "copyCommand": "検証コマンドをコピー",
+  "copied": "コピーしました",
+  "verifyHint": "署名とイメージダイジェストを確認するには次を実行します:",
+  "sbom": {
+    "label": "コンポーネント",
+    "value": "{{formatted}}",
+    "none": "SBOMは記録されていません"
+  },
+  "attestation": {
+    "label": "証明書",
+    "state": {
+      "verified": "署名済み・検証済み",
+      "unverified": "署名済み・未検証",
+      "missing": "なし"
+    },
+    "running": "実行中のイメージと一致"
+  },
+  "policy": {
+    "label": "スキャンポリシー",
+    "unknown": "利用できません",
+    "gate": {
+      "off": "報告のみ",
+      "warn": "警告",
+      "block_on_critical": "重大でブロック",
+      "block_on_high": "高または重大でブロック"
+    },
+    "source": {
+      "app": "このアプリ",
+      "project": "プロジェクト",
+      "instance": "インスタンスの既定値"
+    }
+  },
+  "project": {
+    "title": "スキャンポリシー",
+    "description": "独自のポリシーを持たない、このプロジェクト内のすべてのアプリに適用されます。",
+    "inherit": "継承",
+    "off": "オフ",
+    "warn": "警告",
+    "enforce": "強制"
+  }
+}

@@ -242,6 +242,68 @@ type PostureScorer interface {
 	ScorePosture(ctx context.Context, f PostureFacts) (int, error)
 }
 
+// Canary verdict actions. Anything else is treated as hold by the caller.
+const (
+	CanaryHold     = "hold"
+	CanaryAdvance  = "advance"
+	CanaryPromote  = "promote"
+	CanaryRollback = "rollback"
+)
+
+// CanarySample is one release's traffic over the current window; Latency holds the histogram bucket counts.
+type CanarySample struct {
+	Requests, Errors uint64
+	Latency          []uint64
+}
+
+// CanaryFacts is one staged-canary observation. PauseSecs holds the hold time per stage, -1 meaning an operator advances it.
+type CanaryFacts struct {
+	Stage             int
+	StageWeights      []int
+	PauseSecs         []int64
+	ElapsedSecs       int64
+	Canary, Baseline  CanarySample
+	HealthFailures    uint64
+	AlertFiring       bool
+	AlertRuleID       string
+	MaxErrorRate      float64
+	MaxP95Ratio       float64
+	MinRequests       uint64
+	P95FloorMS        float64
+	MaxHealthFailures uint64
+}
+
+// CanaryVerdict is the judge's call for one tick with the reason shown to the operator.
+type CanaryVerdict struct{ Action, Reason string }
+
+// RolloutJudge decides whether a staged canary holds, advances, promotes or rolls back.
+type RolloutJudge interface {
+	JudgeCanary(ctx context.Context, f CanaryFacts) (CanaryVerdict, error)
+}
+
+// SleepFacts is one idle app the scheduler would stop. Every hard hold (deploy, open connections, cooldown) is already applied.
+type SleepFacts struct {
+	App                string
+	IdleSecs           int64
+	WindowSecs         int64
+	RequestsLastWindow uint64
+	WakeCount7d        int
+	WakeP95Ms          int64
+	// Hour and Weekday are in UTC so a schedule window can be judged without a clock.
+	Hour, Weekday int
+}
+
+// SleepVerdict is Sleep or Stay with a reason shown in the app's history.
+type SleepVerdict struct {
+	Sleep  bool
+	Reason string
+}
+
+// SleepPolicy decides whether an idle app is stopped now; an error keeps it awake.
+type SleepPolicy interface {
+	DecideSleep(ctx context.Context, f SleepFacts) (SleepVerdict, error)
+}
+
 // Deciders bundles every pluggable decision point; Source says who supplied it.
 // Deciders is part of the decider contract.
 type Deciders struct {
@@ -253,17 +315,21 @@ type Deciders struct {
 	Trust     EnrollTrust
 	// Posture is optional; an unset member falls back to the built-in scorer.
 	Posture PostureScorer
-	Source  string
+	// Rollout is optional; an unset member falls back to the built-in canary judge.
+	Rollout RolloutJudge
+	// Sleep is optional; an unset member falls back to the built-in idle timeout rule.
+	Sleep  SleepPolicy
+	Source string
 }
 
 // ref: 38379d7cbbbf
 
 // Decision contract protocol. Minor 1 added evacuation priority, needs and target capacity and
-// the drain order and reasons; minor 2 added the placement spread weights; minor 3 added candidate reachability. An older engine omits
+// the drain order and reasons; minor 2 added the placement spread weights; minor 3 added candidate reachability; minor 4 added the optional canary rollout judge; minor 5 added the optional sleep policy. An older engine omits
 // or ignores them and callers treat them as absent.
 const (
 	ProtocolMajor = 1
-	ProtocolMinor = 3
+	ProtocolMinor = 5
 )
 
 // ref: 0b0c68ee4839

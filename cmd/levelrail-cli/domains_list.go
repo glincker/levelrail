@@ -41,7 +41,7 @@ func printDomainsTable(out io.Writer, domains []domainResource) {
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "DOMAIN\tSERVICE\tSOURCE\tURL")
+	_, _ = fmt.Fprintln(tw, "DOMAIN\tSERVICE\tSOURCE\tCERT\tURL")
 	for _, d := range domains {
 		source, service := "configured", d.ServiceName
 		if d.Automatic {
@@ -60,7 +60,7 @@ func printDomainsTable(out io.Writer, domains []domainResource) {
 		if len(d.Issues) > 0 {
 			link = "(" + d.Issues[0].Severity + ": " + d.Issues[0].Message + ")"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", d.Domain, service, source, link)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", d.Domain, service, source, domainListCert(d), link)
 	}
 	_ = tw.Flush()
 }
@@ -80,4 +80,22 @@ Flags:
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+// domainListCert reports the certificate state the API exposes: failed
+// when the CA refused, issued once a certificate covers the host, else pending.
+func domainListCert(d domainResource) string {
+	switch {
+	case d.ACMEFailure != nil:
+		return "failed"
+	case d.TLSDaysLeft != nil:
+		if *d.TLSDaysLeft < 0 {
+			return "expired"
+		}
+		return "issued"
+	case d.Kind == "standalone" && d.TLSOwner == "":
+		return "-"
+	default:
+		return "pending"
+	}
 }

@@ -52,6 +52,8 @@ type ImageTrigger struct {
 	Reason string
 	// RerunOf links the recorded attempt to the one it retries.
 	RerunOf string
+	// Signature overrides the process default gate that checks the resolved image before it is saved.
+	Signature ImageSignatureHook
 	// Locks, when set, holds the deploy instead of making it live while the
 	// app's publish lock is on. Set it on automatic triggers only.
 	Locks PublishLocks
@@ -72,6 +74,12 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 	resolution, err := ResolveImageTraced(ctx, tr, t.Resolver, image, t.Auth, t.RequireFresh, existing.Image)
 	if err != nil {
 		return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, err)
+	}
+
+	if hook := t.signatureHook(); hook != nil {
+		if err := checkResolvedImage(ctx, hook, existing.Name, "", resolution, t.Auth, t.Source == store.DeployAttemptSourceAutoRollback); err != nil {
+			return store.DesiredService{}, err
+		}
 	}
 
 	// Only image fields and the env latch are ours; every other column comes from the row as stored.

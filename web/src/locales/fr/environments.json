@@ -143,9 +143,61 @@
       "only_in_b": "Seulement dans {{b}}",
       "changed": "Modifié",
       "masked": "Secret"
-    }
+    },
+    "copyDialog": {
+      "title": "Copier les cles de {{from}} vers {{to}}",
+      "description": "Verifiez d'abord ce qui change. Les valeurs sont copiees sur le serveur et jamais affichees.",
+      "loading": "Verification des changements...",
+      "action": {
+        "add": "Ajouter",
+        "overwrite": "Ecraser",
+        "skip": "Ignorer"
+      },
+      "secretKept": "Secret, reste scelle",
+      "overwrite": "Ecraser les cles existantes",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "apply": "Copier {{count}} cles",
+      "done": "{{count}} cles copiees vers {{name}}."
+    },
+    "selectRow": "Selectionner {{key}}",
+    "copySelected": "Copier {{count}} selectionnees vers {{name}}"
   },
   "promoteSbom": {
     "link": "Télécharger le SBOM de cette image"
+  },
+  "promotions": {
+    "title": "Historique des promotions",
+    "empty": "Rien n'a encore été promu vers cet environnement.",
+    "more": "Charger plus",
+    "from": "depuis {{env}}",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "undone": "Annulée par {{by}}",
+    "result": {
+      "promoted": "Promue",
+      "restored": "Restaurée",
+      "pending_approval": "En attente d'approbation",
+      "failed": "Échec",
+      "blocked": "Bloquée"
+    },
+    "undo": {
+      "button": "Annuler",
+      "title": "Annuler cette promotion",
+      "description": "Chaque app revient à l'image qu'elle exécutait avant. Le plan ci-dessous est une simulation.",
+      "loading": "Préparation du plan",
+      "approval": "Une approbation sera demandée",
+      "confirm": "Annuler la promotion",
+      "request": "Demander l'approbation",
+      "cancel": "Fermer",
+      "close": "Fermer",
+      "restored_one": "{{count}} app restaurée.",
+      "restored_other": "{{count}} apps restaurées.",
+      "requested_one": "{{count}} approbation demandée.",
+      "requested_other": "{{count}} approbations demandées.",
+      "summary": "Chaque app revient à l'image qu'elle exécutait avant."
+    },
+    "undo_of": "Annulation de la promotion {{time}}",
+    "undo_of_earlier": "Annulation d'une promotion antérieure"
   }
 }

@@ -24,6 +24,7 @@ const (
 	TypeDoppler     = secretprovider.TypeDoppler
 	TypeInfisical   = secretprovider.TypeInfisical
 	TypeOnePassword = secretprovider.TypeOnePassword
+	TypeAWSSM       = secretprovider.TypeAWSSM
 )
 
 // LegacyVaultName is the implicit connection backed by the single Vault settings row.
@@ -51,6 +52,7 @@ type Config struct {
 	Environment string `json:"environment,omitempty"`
 	Path        string `json:"path,omitempty"`
 	BaseURL     string `json:"base_url,omitempty"`
+	Region      string `json:"region,omitempty"`
 }
 
 // EnvIndex looks environments up by id or name.
@@ -198,7 +200,7 @@ func (s *Service) legacy(ctx context.Context) ([]Connection, error) {
 	for _, c := range cfgs {
 		out = append(out, Connection{
 			Name: c.Name, Type: c.Type, Legacy: true, HasCredential: s.providers().HasToken(ctx, c.Name),
-			Config: Config{Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL}, UpdatedAt: c.UpdatedAt,
+			Config: Config{Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL, Region: c.Region}, UpdatedAt: c.UpdatedAt,
 		})
 	}
 	return out, nil
@@ -238,9 +240,9 @@ func validateConfig(typ string, c Config) (Config, error) {
 			c.Mount = "secret"
 		}
 		return Config{Address: c.Address, Namespace: c.Namespace, Mount: c.Mount, AuthMethod: c.AuthMethod, RoleID: c.RoleID}, nil
-	case TypeDoppler, TypeInfisical, TypeOnePassword:
+	case TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM:
 		// The provider rules need a legal provider name, which a connection name may not be.
-		pc := secretprovider.Config{Name: "conn", Type: typ, Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL}
+		pc := secretprovider.Config{Name: "conn", Type: typ, Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL, Region: c.Region}
 		if err := pc.Validate(); err != nil {
 			return c, invalid("%s", err.Error())
 		}
@@ -249,12 +251,17 @@ func validateConfig(typ string, c Config) (Config, error) {
 				return c, invalid("base_url %s is refused: it is a %s", u.Hostname(), rule)
 			}
 		}
-		return Config{Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL}, nil
+		return Config{Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL, Region: c.Region}, nil
 	}
-	return c, invalid("type must be vault, doppler, infisical or onepassword")
+	return c, invalid("type must be vault, doppler, infisical, onepassword or aws_secrets_manager")
 }
 
 func validateCredential(typ, cred string) error {
+	if typ == TypeAWSSM && cred != "" {
+		if _, err := secretprovider.ParseAWSCredentials(cred); err != nil {
+			return invalid("%s", err.Error())
+		}
+	}
 	if strings.HasPrefix(cred, secretprovider.IdentityPrefix) {
 		if typ != TypeInfisical {
 			return invalid("machine identity credentials are only supported for Infisical")
@@ -562,7 +569,7 @@ func (s *Service) providerLoader(c Connection) providerLoad {
 			return secretprovider.Config{}, "", "", err
 		}
 		cfg := secretprovider.Config{Name: c.Name, Type: c.Type, Project: live.Config.Project, Environment: live.Config.Environment,
-			Path: live.Config.Path, BaseURL: live.Config.BaseURL, UpdatedAt: row.UpdatedAt}
+			Path: live.Config.Path, BaseURL: live.Config.BaseURL, Region: live.Config.Region, UpdatedAt: row.UpdatedAt}
 		return cfg, cred, "", nil
 	}
 }

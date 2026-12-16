@@ -7,6 +7,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Link } from '@tanstack/react-router'
 import {
   BoxGlassIcon,
+  ChevronDownGlassIcon,
+  DownloadGlassIcon,
   FileDropzoneGlassIcon,
   GitBranchGlassIcon,
   LayersGlassIcon,
@@ -36,15 +38,26 @@ const RepoImportFlow = lazy(() =>
   })),
 )
 
-type SourceChoice = 'git' | 'template' | 'image' | 'sample' | 'static'
+type SourceChoice =
+  'git' | 'template' | 'image' | 'import' | 'sample' | 'static'
 
-const CHOICES: { key: SourceChoice; icon: UiIcon }[] = [
+const PRIMARY: { key: SourceChoice; icon: UiIcon }[] = [
   { key: 'git', icon: GitBranchGlassIcon },
   { key: 'template', icon: LayersGlassIcon },
   { key: 'image', icon: BoxGlassIcon },
+]
+
+// Less common starts stay one click away under More.
+const MORE: { key: SourceChoice; icon: UiIcon }[] = [
+  { key: 'import', icon: DownloadGlassIcon },
   { key: 'sample', icon: RocketGlassIcon },
   { key: 'static', icon: FileDropzoneGlassIcon },
 ]
+
+/** Recommend Git when a provider is connected, otherwise a template. */
+function defaultSourceChoice(hasProvider: boolean): SourceChoice {
+  return hasProvider ? 'git' : 'template'
+}
 
 const TILE_CLASS =
   'flex h-full w-full flex-col items-start gap-2 rounded-container border border-border bg-card p-3 text-left shadow-card transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none'
@@ -86,7 +99,11 @@ export function SourceStep({
   // Without a provider the page leads with what works anyway; connecting is a side note.
   const noProvider = providersReady && !hasProvider
   const refresh = useRefreshGitRepos('')
-  const [choice, setChoice] = useState<SourceChoice>('git')
+  const [picked, setPicked] = useState<SourceChoice | null>(null)
+  const [showMore, setShowMore] = useState(false)
+  // The recommendation waits for the provider lookup so the form never flips.
+  const choice: SourceChoice | null =
+    picked ?? (providersReady ? defaultSourceChoice(hasProvider) : null)
   const [otherPlan, setOtherPlan] = useState<{
     plan: ImportPlan
     request: ImportPlanRequest
@@ -172,56 +189,66 @@ export function SourceStep({
 
       <ul
         aria-label={t('source.choose.label')}
-        className="grid grid-cols-2 gap-3 md:grid-cols-5"
+        className="grid grid-cols-2 gap-3 md:grid-cols-4"
       >
-        {CHOICES.map(({ key, icon: ChoiceIcon }) => {
-          const body = (
-            <>
-              <ChoiceIcon
-                className={cn(
-                  'size-7',
-                  choice === key ? 'text-foreground' : 'text-muted-foreground',
-                )}
-                aria-hidden="true"
-              />
-              <span className="block text-sm font-semibold text-foreground">
-                {t(`source.choose.${key}.title`)}
-              </span>
-              <span className="block text-xs text-muted-foreground">
-                {t(`source.choose.${key}.hint`)}
-              </span>
-            </>
-          )
-          // Static sites live in Pages, so this tile navigates instead of switching the panel.
-          if (key === 'static') {
-            return (
-              <li key={key}>
-                <Link to="/pages" search={{ new: 1 }} className={TILE_CLASS}>
-                  {body}
-                </Link>
-              </li>
-            )
-          }
-          return (
-            <li key={key}>
-              <button
-                type="button"
-                aria-pressed={choice === key}
-                onClick={() => {
-                  setChoice(key)
-                }}
-                className={cn(
-                  TILE_CLASS,
-                  choice === key &&
-                    'border-primary bg-muted/60 ring-1 ring-primary',
-                )}
-              >
-                {body}
-              </button>
-            </li>
-          )
-        })}
+        {PRIMARY.map(({ key, icon }) => (
+          <li key={key}>
+            <ChoiceTile
+              choiceKey={key}
+              icon={icon}
+              selected={choice === key}
+              recommended={choice === key && picked === null}
+              onPick={setPicked}
+            />
+          </li>
+        ))}
+        <li>
+          <button
+            type="button"
+            aria-expanded={showMore}
+            aria-controls="new-app-more-sources"
+            onClick={() => {
+              setShowMore(!showMore)
+            }}
+            className={cn(TILE_CLASS, 'justify-center')}
+          >
+            <ChevronDownGlassIcon
+              className={cn(
+                'size-6 text-muted-foreground transition-transform motion-reduce:transition-none',
+                showMore && 'rotate-180',
+              )}
+              aria-hidden="true"
+            />
+            <span className="block text-sm font-semibold text-foreground">
+              {t('source.choose.more.title')}
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              {t('source.choose.more.hint')}
+            </span>
+          </button>
+        </li>
       </ul>
+      {showMore || (choice && MORE.some((m) => m.key === choice)) ? (
+        <ul
+          id="new-app-more-sources"
+          aria-label={t('source.choose.more.title')}
+          className="grid grid-cols-2 gap-3 md:grid-cols-4"
+        >
+          {MORE.map(({ key, icon }) => (
+            <li key={key}>
+              <ChoiceTile
+                choiceKey={key}
+                icon={icon}
+                selected={choice === key}
+                recommended={false}
+                onPick={setPicked}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {choice === null ? <Skeleton className="h-40 w-full" /> : null}
 
       {choice === 'git' ? (
         <div className="space-y-6">
@@ -296,6 +323,10 @@ export function SourceStep({
         <MoreWays onPlan={onPlan} embedded defaultOpen="image" />
       ) : null}
 
+      {choice === 'import' ? (
+        <MoreWays onPlan={onPlan} embedded defaultOpen="compose" />
+      ) : null}
+
       {choice === 'sample' ? (
         <section
           aria-label={t('source.choose.sample.title')}
@@ -308,5 +339,66 @@ export function SourceStep({
         </section>
       ) : null}
     </div>
+  )
+}
+
+// Static sites live in Pages, so that tile navigates instead of switching the panel.
+function ChoiceTile({
+  choiceKey,
+  icon: ChoiceIcon,
+  selected,
+  recommended,
+  onPick,
+}: {
+  choiceKey: SourceChoice
+  icon: UiIcon
+  selected: boolean
+  recommended: boolean
+  onPick: (key: SourceChoice) => void
+}) {
+  const { t } = useTranslation('newApp')
+  const body = (
+    <>
+      <ChoiceIcon
+        className={cn(
+          'size-7',
+          selected ? 'text-foreground' : 'text-muted-foreground',
+        )}
+        aria-hidden="true"
+      />
+      <span className="block text-sm font-semibold text-foreground">
+        {t(`source.choose.${choiceKey}.title`)}
+      </span>
+      <span className="block text-xs text-muted-foreground">
+        {t(`source.choose.${choiceKey}.hint`)}
+      </span>
+      {recommended ? (
+        <span className="text-xs font-medium text-primary">
+          {t('source.choose.recommended')}
+        </span>
+      ) : null}
+    </>
+  )
+  if (choiceKey === 'static') {
+    return (
+      <Link to="/pages" search={{ new: 1 }} className={TILE_CLASS}>
+        {body}
+      </Link>
+    )
+  }
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={() => {
+        onPick(choiceKey)
+      }}
+      className={cn(
+        TILE_CLASS,
+        selected && 'border-primary bg-muted/60 ring-1 ring-primary',
+      )}
+    >
+      {body}
+    </button>
   )
 }

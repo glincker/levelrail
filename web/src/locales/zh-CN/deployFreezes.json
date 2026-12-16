@@ -61,5 +61,19 @@
     "duration": "时长至少 1 分钟。",
     "environment": "请输入环境名称。",
     "apps": "请至少列出一个应用。"
-  }
+  },
+  "defaultName": "部署冻结",
+  "formLabel": "部署冻结",
+  "window": "冻结时段",
+  "presets": {
+    "tomorrow": "到明天 09:00",
+    "weekend": "本周末(周五 18:00 至周一 09:00)",
+    "next24": "未来 24 小时",
+    "custom": "自定义"
+  },
+  "presetEnds": "到 {{end}}",
+  "presetCustomHint": "自行选择开始和结束时间",
+  "resolved": "从 {{start}} 到 {{end}} 阻止部署({{zone}})。",
+  "reasonPlaceholder": "例如:发布周,上线后恢复部署",
+  "advanced": "更多选项"
 }

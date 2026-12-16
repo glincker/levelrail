@@ -42,7 +42,7 @@ export function StickySaveBar({
         <div
           role="region"
           aria-label={t('stickySaveBar.label')}
-          className="sticky bottom-3 z-20 flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 shadow-md"
+          className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 md:bottom-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 shadow-md"
         >
           <span className="text-sm text-muted-foreground" aria-live="polite">
             {t('stickySaveBar.changed', { count: dirtyCount })}

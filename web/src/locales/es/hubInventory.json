@@ -1,0 +1,45 @@
+{
+  "title": "Inventario de hubs",
+  "description": "Qué ejecutas y dónde, en todos los hubs conectados. Solo lectura.",
+  "filters": {
+    "label": "Filtros",
+    "allHubs": "Todos los hubs",
+    "unlinked": "Sin vincular",
+    "region": "Región",
+    "search": "Buscar"
+  },
+  "summary": {
+    "label": "Resumen",
+    "total": "{{count}} objetos",
+    "cost": "Unos {{amount}} al mes",
+    "costUnknown": "Coste mensual no informado"
+  },
+  "partial": "No se pudieron leer algunos hubs",
+  "partialItem": "{{hub}}: {{error}}",
+  "error": "No se pudo cargar el inventario",
+  "empty": "Ningún objeto coincide. Conecta un hub o quita los filtros.",
+  "col": {
+    "hub": "Hub",
+    "kind": "Tipo",
+    "name": "Nombre",
+    "region": "Región",
+    "state": "Estado",
+    "address": "Dirección",
+    "labels": "Etiquetas",
+    "cost": "Coste mensual",
+    "linked": "Vinculado"
+  },
+  "kind": {
+    "server": "Servidor",
+    "firewall": "Cortafuegos",
+    "network": "Red",
+    "volume": "Volumen",
+    "dns_zone": "Zona DNS",
+    "load_balancer": "Balanceador de carga"
+  },
+  "linked": {
+    "node": "Nodo {{name}}",
+    "app": "App {{name}}",
+    "none": "Sin vincular"
+  }
+}

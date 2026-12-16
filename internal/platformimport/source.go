@@ -34,9 +34,9 @@ func NewSource(platform Platform, baseURL, token string, o ClientOptions) (Sourc
 // ParsePlatform validates a platform name: a live source or a pasted file.
 func ParsePlatform(s string) (Platform, error) {
 	switch Platform(s) {
-	case Coolify, Dokploy, CapRover, Heroku, Vercel, Render, Portainer, Docker, DockerSSH, Compose, Dokku:
+	case Coolify, Dokploy, CapRover, Heroku, Vercel, Render, Portainer, Docker, DockerSSH, DokkuSSH, Compose, Dokku:
 		return Platform(s), nil
 	default:
-		return "", fmt.Errorf("platform must be coolify, dokploy, caprover, heroku, vercel, render, portainer, docker, docker-ssh, compose or dokku")
+		return "", fmt.Errorf("platform must be coolify, dokploy, caprover, heroku, vercel, render, portainer, docker, docker-ssh, dokku-ssh, compose or dokku")
 	}
 }

@@ -4,7 +4,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 "og:url": "https://docs.levelrail.com/self-host"
 ---
 
-674 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
+689 open-source apps you can run on your own server with a Levelrail template. Each page lists the services, ports, volumes and environment variables the template sets up, and how to deploy it. For how templates work, see the [service template catalog](/templates-and-registry).
 
 ## AI
 
@@ -13,6 +13,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [Argilla](/self-host/argilla): A collaboration tool for labelling and curating datasets for language model work.
 - [Bifrost](/self-host/bifrost): Fast open source LLM gateway that routes requests to many providers behind one OpenAI compatible API, with a web UI for keys and routing rules.
 - [Big-AGI](/self-host/big-agi): A multi-model chat workspace with personas, side by side answers and voice, using your own API keys. MIT licensed. Keys stay in your browser unless you set them on the server.
+- [bolt.diy](/self-host/bolt-diy): A browser app that builds and runs full-stack web projects from a prompt, using the language model provider you choose. The app needs a provider API key before it can generate code; add one from its settings page after the first visit.
 - [ComfyUI](/self-host/comfyui): A node-graph editor for building and running Stable Diffusion and other image generation pipelines.
 - [Crawl4AI](/self-host/crawl4ai): An open source web crawler API that turns pages into clean Markdown and structured data for LLM pipelines, with a built-in playground and MCP endpoint. API calls need the generated token as a Bearer header.
 - [Docling Serve](/self-host/docling-serve): An API server that converts PDFs, Office files and images into Markdown, JSON or text for RAG pipelines, using the Docling library on CPU. MIT licensed. The image is about 5 GB, the interactive UI is at /ui and the API docs at /docs. There is no login, so keep it private or behind an auth proxy.
@@ -72,12 +73,14 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [Metabase](/self-host/metabase): Ask questions of your data and share dashboards, no SQL required.
 - [Metabase with Postgres](/self-host/metabase-postgres): Metabase business intelligence with its own application data kept in a bundled Postgres database instead of the built in file, so dashboards and questions survive upgrades and scale past a single user. Create the admin on first open.
 - [Plausible Analytics](/self-host/plausible): Lightweight, privacy-friendly, cookie-free web analytics with no consent banner required.
+- [Pulse Analytics](/self-host/pulse-analytics): Cookieless web analytics on your own server. Events go to ClickHouse, page pictures and install checks run in two headless browser runners, and visitor day keys stay in memory only. Pulse needs a public HTTPS address, so set the Public URL before you add a site.
 - [Tianji](/self-host/tianji): An all-in-one insight hub that combines website analytics, uptime monitoring and server status in one dashboard.
 - [Umami](/self-host/umami): Simple, privacy-focused website analytics without tracking cookies or ad-tech.
 
 ## Applications
 
 - [Budibase](/self-host/budibase): An open-source low-code platform for building internal tools, forms, and admin panels.
+- [Chromium](/self-host/chromium): The Chromium web browser running in a container and shown in your own browser through a web desktop. Use it for a remote browser session or to test sites in a clean profile. The login is protected by a generated password, and the profile is kept in one volume.
 - [Cleanuparr](/self-host/cleanuparr): A companion for Sonarr, Radarr and your download client that removes stalled, failed and malicious downloads and cleans up leftovers. GPL-3.0 licensed. Open the web UI and add your arr apps and download client under Settings.
 - [Cockpit CMS](/self-host/cockpit-cms): A headless content platform for managing structured content behind a clean API, without a big CMS footprint.
 - [Deluge](/self-host/deluge): A lightweight BitTorrent client with a web interface and plugins. GPL-3.0 licensed. The web UI starts with the default password deluge, so change it on first sign in (Preferences, Interface). Only the web UI is published, so incoming peer connections are limited.
@@ -86,10 +89,12 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [ESPHome](/self-host/esphome): A dashboard to build, flash and manage firmware for ESP32 and ESP8266 smart home devices.
 - [EspoCRM](/self-host/espocrm): An open-source CRM for managing sales, support, and customer relationships end to end.
 - [evcc](/self-host/evcc): A smart charging controller that charges your electric car from solar surplus and cheap tariffs.
+- [EverShop](/self-host/evershop): A Node.js e-commerce platform with a storefront, an admin panel, a product catalog and checkout, backed by Postgres. Runs the published image with the database in the same stack.
 - [Ghost](/self-host/ghost): A fast, modern publishing platform for blogs and newsletters, with built-in memberships.
 - [GLPI](/self-host/glpi): An IT asset and service management platform with helpdesk ticketing built in.
 - [go2rtc](/self-host/go2rtc): A camera streaming hub that turns RTSP, HomeKit and other sources into WebRTC, HLS and MJPEG.
 - [Grav](/self-host/grav): A flat-file CMS that stores pages as Markdown files, so there is no database to run. Edit content in the admin panel or directly on the volume.
+- [Homebridge](/self-host/homebridge): A lightweight bridge that exposes smart home devices without native Apple Home support to the Home app, through plugins you manage in a web UI. Apache-2.0 licensed. Discovery over the local network (mDNS) needs host networking, which this template does not use, so the Home app may not find the bridge on its own.
 - [HortusFox](/self-host/hortusfox): A collaborative plant management app for home gardens and plant collections.
 - [Huginn](/self-host/huginn): A tool that builds agents which watch the web and act for you, such as tracking a page, filtering a feed or sending an email when something changes. This image bundles its own MySQL, so it is one container.
 - [Joomla](/self-host/joomla): A long-established CMS with a large extension ecosystem for business sites, portals, and communities.
@@ -105,6 +110,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [Multi-Scrobbler](/self-host/multi-scrobbler): Scrobbles your listening history from sources like Spotify, Jellyfin, Plex and Navidrome to destinations like Last.fm, ListenBrainz and Maloja. MIT licensed. Add sources and clients through the web UI or the config files under the data volume.
 - [Mylar3](/self-host/mylar3): An automated comic book downloader that watches your series, finds new issues through your indexers and download client, and renames them into a library. GPL-3.0 licensed. Open the web UI, then add your indexers and download client under Configuration.
 - [Nextcloud](/self-host/nextcloud): Self-hosted file sync, sharing, and collaboration, a full private alternative to consumer cloud drives.
+- [OctoPrint](/self-host/octoprint): The web interface for a 3D printer. Start, monitor and manage prints from the browser, upload G-code, watch the webcam and add plugins. The template does not pass a USB printer through to the container, so connect the printer later or run it for uploads and plugins only. Stores its settings and uploads in one volume.
 - [Odoo](/self-host/odoo): An all-in-one business suite covering CRM, sales, inventory, accounting, and a website builder.
 - [Ombi](/self-host/ombi): A request portal where media server users ask for movies and shows and your download apps fill them. GPL-2.0 licensed. On first open, the wizard creates the admin account and connects your media server and Sonarr or Radarr.
 - [openHAB](/self-host/openhab): A vendor neutral home automation hub that connects thousands of smart devices and services.
@@ -156,6 +162,7 @@ description: Browse self-hostable open-source apps you can deploy with Levelrail
 - [Cinny](/self-host/cinny): A simple, elegant Matrix client for the web.
 - [ejabberd](/self-host/ejabberd): Robust, scalable XMPP chat and messaging server from ProcessOne. Runs with the default configuration and stores its database on a volume.
 - [Element Web](/self-host/element-web): The Element Matrix web client, served as static files and pointed at the homeserver you choose, for example the Matrix Synapse template. AGPL-3.0 licensed client. No account lives here, sign in or register on your homeserver.
+- [Evolution API](/self-host/evolution-api): A REST API gateway for messaging channels such as WhatsApp, with instance management, webhooks and a web manager. Stores instances in Postgres and caches sessions in Redis. Licensed under Apache-2.0 plus extra conditions on frontend branding.
 - [Flarum](/self-host/flarum): A modern forum platform with a clean interface and extensions.
 - [FreeScout](/self-host/freescout): A free, self-hosted help desk and shared mailbox, a lighter alternative to Zendesk or Help Scout.
 - [Gancio](/self-host/gancio): A shared agenda for local communities, with events, federation and no tracking.
@@ -264,6 +271,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Dgraph](/self-host/dgraph): A distributed graph database with a GraphQL-native API.
 - [Dolt](/self-host/dolt): A MySQL compatible SQL database with Git style version control: branch, merge, diff and clone tables. Runs the SQL server with data in a named volume. Connect with any MySQL client as root using the generated password.
 - [DragonflyDB](/self-host/dragonfly): A multi-threaded, Redis and Memcached compatible in-memory data store.
+- [Electric](/self-host/electric): A sync engine that streams subsets of a Postgres database to web and mobile clients over HTTP, so apps can read local first. Runs with a bundled Postgres that has logical replication turned on.
 - [GreptimeDB](/self-host/greptimedb): A time series database for metrics, logs and traces with SQL, PromQL and OpenTelemetry ingest. This runs a single standalone node with no login on the HTTP port.
 - [LibreDB Studio](/self-host/libredb-studio): A browser based SQL and NoSQL client for PostgreSQL, MySQL, MongoDB, Redis and more, with a query editor, schema explorer and saved connections. MIT licensed. The admin password and session secret are generated for you and shown in the deployment variables.
 - [Memgraph](/self-host/memgraph): An in-memory graph database that speaks Cypher over the Bolt protocol.
@@ -370,6 +378,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Actual Budget](/self-host/actual-budget): A local-first, envelope-style budgeting app with optional multi-device sync.
 - [Actual Budget](/self-host/actualbudget): A local-first personal finance and budgeting app with multi-device sync you fully own.
 - [Budge](/self-host/budge): A self-hosted envelope budgeting app for personal finance.
+- [Budget Board](/self-host/budget-board): A personal budgeting app with accounts, transaction import, categories and bank sync. The API and the web client run as two containers, with PostgreSQL for the data. Sign up on the first visit to create your account.
 - [Dolibarr](/self-host/dolibarr): An open-source ERP and CRM for small businesses: invoicing, contacts, stock, and accounting in one app.
 - [ezBookkeeping](/self-host/ezbookkeeping): A personal finance app for tracking income, expenses and accounts.
 - [Firefly III](/self-host/firefly-iii): A self-hosted personal finance manager for tracking budgets, bills, and spending.
@@ -560,6 +569,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Tautulli](/self-host/tautulli): Monitors your Plex server and shows who watched what, with history, stats, and notifications.
 - [Telegraf](/self-host/telegraf): Plugin driven agent that collects metrics and exposes them for Prometheus. The install form carries telegraf.conf as an editable file, so it starts with CPU, memory and disk inputs already wired.
 - [UnPoller](/self-host/unpoller): Polls a UniFi controller and exposes network, client and device statistics as Prometheus metrics. The install form carries up.conf as an editable file and asks for a read-only controller login.
+- [Uptime Kuma](/self-host/uptime-kuma): A self-hosted uptime monitor that checks websites and services on a schedule and sends alerts when they go down. Stores its data in one SQLite volume. The first visit asks you to create the admin account.
 - [Vector](/self-host/vector): High performance observability data pipeline for logs and metrics. The install form carries vector.yaml as an editable file, so it starts with an HTTP source and a console sink.
 - [VictoriaLogs](/self-host/victorialogs): A log database with a built in web UI and low memory use, with a data volume. Send logs to port 9428 from this project. The API has no login, so restrict access before exposing it.
 - [VictoriaMetrics](/self-host/victoriametrics): A fast, resource-frugal time-series database that speaks the Prometheus query and remote-write APIs. Has no authentication, so point Prometheus-style senders at victoriametrics:8428 from other services in this project, or attach a domain only behind Basic Auth. Not published on the host.
@@ -636,7 +646,9 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [MicroBin](/self-host/microbin): A tiny self-hosted pastebin and file sharing server with expiring links.
 - [Miniflux](/self-host/miniflux): A minimalist, fast RSS/Atom feed reader with no bloat and a keyboard-driven UI.
 - [Monica](/self-host/monica): A personal CRM that remembers the people in your life, with notes, reminders, activities and relationships.
+- [My Links](/self-host/my-links): A self-hosted bookmark manager with collections, shared links and favicon caching, backed by Postgres. Sign-up stays closed until the first administrator is created from a setup link in the log.
 - [Obsidian LiveSync (CouchDB)](/self-host/obsidian-livesync): A self-hosted CouchDB backend for the Obsidian LiveSync plugin, syncing your notes across devices.
+- [Ontime](/self-host/ontime): A browser based scheduler for live events. Build a run of show, then share timers, cue sheets and countdown views with the crew on any screen. Keeps its project data in one volume.
 - [openGym](/self-host/opengym): A self-hosted gym and body weight tracker with routines, workout logging, progress charts and passkey sign-in. Runs a web service and an API that keeps its data in a named volume. Signup is open until you restrict it, and the first profile created becomes the admin.
 - [OpenProject](/self-host/openproject): Project management with work packages, Gantt charts and boards.
 - [osTicket](/self-host/osticket): A widely used open-source support ticket system for teams handling customer requests.
@@ -733,6 +745,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 
 ## Storage
 
+- [AList](/self-host/alist): A file list program that puts many storage backends, such as local disks, S3 buckets and cloud drives, behind one web page with search and previews. Keeps its settings in one volume.
 - [Chibisafe](/self-host/chibisafe): A file vault for uploading and sharing files from the cloud.
 - [Cloudreve](/self-host/cloudreve): A self-hosted file management and sharing system with multiple storage backends.
 - [copyparty](/self-host/copyparty): A portable file server with resumable uploads, a media player, and search, in a single small image.
@@ -740,6 +753,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [Duplicati](/self-host/duplicati): Scheduled, encrypted backups of your files to local storage, network shares, or cloud storage.
 - [File Browser](/self-host/filebrowser): A simple web UI for browsing, uploading, and sharing files from your own storage.
 - [FileBrowser Quantum](/self-host/filebrowser-quantum): A web file manager with a fast index, search, sharing links and per-user access. Apache-2.0 fork of FileBrowser. Runs in one container; the admin password is generated and shown in the service environment settings.
+- [Garage](/self-host/garage): A lightweight S3 compatible object store built for small self-hosted setups. This template runs one node that configures its own layout, with the S3 API, a bucket web endpoint and an admin API.
 - [Gokapi](/self-host/gokapi): A lightweight self-hosted file sharing server with expiring download links.
 - [Kopia](/self-host/kopia): Fast, incremental, encrypted backups to a repository, driven from a web UI instead of a cron script.
 - [MinIO](/self-host/minio): S3-compatible object storage you run yourself, with a built-in web console.
@@ -747,6 +761,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 - [OpenList](/self-host/openlist): A file list program that mounts many storage providers (local disks, S3, WebDAV, cloud drives) behind one web UI with sharing and WebDAV. Keeps its config and database in a named volume. The generated admin password is printed in the container log on first start.
 - [ownCloud](/self-host/owncloud): The classic self-hosted file sync and share platform, with MariaDB and Redis for metadata and locking.
 - [ownCloud Infinite Scale](/self-host/ocis): File sync and share platform in one binary with spaces, search and a modern web UI. Initializes its own config and a generated admin password on first start.
+- [Palmr](/self-host/palmr): A self-hosted file sharing app. Upload files, create share links and keep the files on your own disk. Runs as one container with local file storage and no S3 bucket.
 - [PicoShare](/self-host/picoshare): Minimalist file sharing service for sending large files by link with an optional expiry. A generated shared secret protects the upload page.
 - [Pingvin Share](/self-host/pingvin-share): A self-hosted, ad-free alternative to WeTransfer for sending files with expiring links.
 - [ProjectSend](/self-host/projectsend): A client file sharing portal where you upload files for named clients and groups.

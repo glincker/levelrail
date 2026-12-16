@@ -4176,7 +4176,14 @@
       "paper": "Papel",
       "paperHint": "Claro quente, fonte legível, páginas estreitas",
       "customDescription": "Suas configurações não correspondem a uma predefinição.",
-      "custom": "Personalizado"
+      "custom": "Personalizado",
+      "midnight": "Meia-noite",
+      "midnightHint": "Escuro azul profundo, destaque violeta",
+      "forest": "Floresta",
+      "forestHint": "Grafite, destaque verde, superfícies sóbrias",
+      "daylight": "Luz do dia",
+      "daylightHint": "Claro frio, destaque índigo",
+      "undo": "Desfazer"
     },
     "theme": {
       "title": "Modo de cor",

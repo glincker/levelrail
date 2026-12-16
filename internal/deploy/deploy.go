@@ -180,6 +180,10 @@ type Request struct {
 	NoCache bool
 	// Target is the Dockerfile stage to build; empty builds the last stage.
 	Target string
+	// DockerfileOverride replaces the checkout's Dockerfile for this build.
+	DockerfileOverride string
+	// SourcePatches are applied in order to the checkout before the build.
+	SourcePatches []build.SourcePatch
 	// RailpackProvider, when set, fails a Railpack build that detects another provider.
 	RailpackProvider string
 	// RefreshDesired, when set, runs on the service just before it is saved so
@@ -263,13 +267,15 @@ type Pipeline struct {
 	buildSecretValues BuildSecretValues // nil: build.secrets is rejected at deploy
 	buildSecrets      BuildSecretSource // nil is valid: builds mount no package registry secrets
 
-	attest      bool // request BuildKit SBOM and provenance on Dockerfile builds
-	buildGate   BuildGate
-	supplyChain SupplyChainHook    // nil skips SBOM storage and the scan gate
-	secretScan  SecretScanHook     // nil skips deploy-time secret scanning
-	envContract EnvContractHook    // nil skips the env contract gate
-	spendGuard  SpendGuardHook     // nil skips the block_deploys spend cap guard
-	imageSig    ImageSignatureHook // nil skips the image signature check
+	attest    bool // request BuildKit SBOM and provenance on Dockerfile builds
+	buildGate BuildGate
+	// localRecorder signs control plane builds.
+	localRecorder build.RecordSigner
+	supplyChain   SupplyChainHook    // nil skips SBOM storage and the scan gate
+	secretScan    SecretScanHook     // nil skips deploy-time secret scanning
+	envContract   EnvContractHook    // nil skips the env contract gate
+	spendGuard    SpendGuardHook     // nil skips the block_deploys spend cap guard
+	imageSig      ImageSignatureHook // nil skips the image signature check
 
 	locks PublishLocks // nil is valid: no publish lock is ever consulted
 
@@ -375,6 +381,10 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		}
 	}
 
+	srcReceipt, err := p.prepareSource(req, buildRoot, dockerfilePath, progress)
+	if err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
 	if err := p.checkNextCache(ctx, buildRoot, req); err != nil {
 		return "", err
 	}
@@ -404,7 +414,7 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		cacheDone()
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
-	settings := buildSettingsHash("dockerfile", dfPath, req.Target, sortedPairs(buildArgs))
+	settings := buildSettingsHash("dockerfile", dfPath, req.Target, sortedPairs(buildArgs), srcReceipt.Hash())
 	if res, ok := p.reusableBuild(ctx, tag, settings, req.NoCache, len(req.Service.Build.Secrets) > 0); ok {
 		cacheDone()
 		if progress != nil {
@@ -521,10 +531,11 @@ func (p *Pipeline) finishDeploy(ctx context.Context, req Request, res *build.Res
 	}
 	applyNextCache(&desired, req, prevDesired)
 	p.applyNextCacheCA(ctx, req, &desired)
-	markGeneratedEnv(&desired, req)
+	markGeneratedEnv(&desired, req, injectDefaultPort(&desired)...)
 	p.keepVettedRefs(ctx, &desired)
 	resolution := p.buildResolution(ctx, res.Tag, res.ExporterResponse)
 	resolution.apply(&desired)
+	p.recordLocalBuild(ctx, req.ServiceName, res.Tag, resolution.Digest, res)
 
 	prevID, prevImage := p.previousNextRelease(ctx, req)
 	held, err := p.saveDesired(ctx, req, desired)

@@ -213,7 +213,17 @@
     "saving": "Guardando...",
     "savedToast": "{{name}} guardado",
     "failedToast": "No se pudo guardar el registro",
-    "warning": "Guardado con una advertencia"
+    "warning": "Guardado con una advertencia",
+    "advanced": "Avanzado",
+    "moreTypes": "Más",
+    "moreTypesCaption": "AAAA, NS, SRV y otros",
+    "otherType": "Otro tipo de registro",
+    "typeCaption": {
+      "A": "Dirección IPv4",
+      "CNAME": "Alias de otro nombre",
+      "TXT": "Texto, p. ej. verificación",
+      "MX": "Servidores de correo"
+    }
   },
   "validation": {
     "name": "El nombre no es un nombre DNS válido. Un comodín debe ser la etiqueta situada más a la izquierda.",

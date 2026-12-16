@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { fetchAllPages } from '../lib/fetchAllPages'
 import { appKeys } from './apps'
 
 export interface PagesDeploy {
@@ -22,17 +23,12 @@ export function pagesDeploysQueryOptions(name: string) {
   return queryOptions({
     queryKey: pagesDeployKeys.list(name),
     queryFn: async (): Promise<PagesDeploy[]> => {
-      const res = await fetch(
+      const pages = await fetchAllPages<{ deploys?: PagesDeploy[] }>(
         `/api/v1/static-sites/${encodeURIComponent(name)}/deploys`,
+        (b) => b.deploys?.length ?? 0,
+        'list deploys',
       )
-      if (!res.ok) {
-        throw new ApiError(
-          res.status,
-          await readErrorMessage(res, `list deploys failed: ${res.status}`),
-        )
-      }
-      const body = (await res.json()) as { deploys?: PagesDeploy[] }
-      return body.deploys ?? []
+      return pages.flatMap((b) => b.deploys ?? [])
     },
   })
 }

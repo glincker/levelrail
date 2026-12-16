@@ -1,0 +1,68 @@
+{
+  "title": "AWS",
+  "description": "Conecta una cuenta de AWS para ver sus instancias EC2, grupos de seguridad, VPC y zonas de Route 53. Este hub solo lee.",
+  "rootOnly": "Solo el propietario puede usar este hub.",
+  "unavailableTitle": "AWS no está configurado en este servidor",
+  "unavailableBody": "El hub de AWS no está configurado aquí, así que no hay nada que conectar.",
+  "error": "No se pudo cargar AWS",
+  "checked": "Comprobado {{when}}",
+  "region": "Región {{region}}",
+  "recheck": "Volver a comprobar",
+  "rechecking": "Comprobando",
+  "limited": "Esta credencial no puede leer: {{kinds}}.",
+  "kinds": "Tipos de recurso",
+  "status": {
+    "active": "Activa",
+    "limited": "Limitada",
+    "invalid": "No válida",
+    "notConnected": "No conectada"
+  },
+  "disconnect": {
+    "action": "Desconectar",
+    "title": "Desconectar AWS",
+    "body": "Se elimina la credencial guardada. No se toca nada de tu cuenta de AWS.",
+    "confirm": "Desconectar"
+  },
+  "connect": {
+    "region": "Región",
+    "regionPlaceholder": "eu-west-1",
+    "roleArn": "Rol que asumir (opcional)",
+    "roleArnPlaceholder": "arn:aws:iam::123456789012:role/readonly",
+    "keyId": "ID de clave de acceso (opcional)",
+    "secret": "Clave de acceso secreta",
+    "submit": "Conectar",
+    "connecting": "Conectando",
+    "scopeHint": "La política {{scope}} es suficiente. Deja las claves vacías para usar las credenciales propias de este servidor.",
+    "createKey": "Crear un usuario de solo lectura"
+  },
+  "kind": {
+    "instances": "Instancias",
+    "security_groups": "Grupos de seguridad",
+    "vpcs": "VPC",
+    "hosted_zones": "Zonas alojadas"
+  },
+  "col": {
+    "name": "Nombre",
+    "id": "ID",
+    "status": "Estado",
+    "location": "Región",
+    "details": "Detalles",
+    "created": "Creado"
+  },
+  "attr": {
+    "instance_type": "Tipo",
+    "public_ip": "IP pública",
+    "private_ip": "IP privada",
+    "vpc_id": "VPC",
+    "rules_in": "Reglas de entrada",
+    "rules_out": "Reglas de salida",
+    "cidr": "CIDR",
+    "default": "Predeterminado",
+    "records": "Registros",
+    "private": "Privada"
+  },
+  "inventory": {
+    "empty": "Aún no hay nada aquí.",
+    "error": "No se pudo cargar esta lista"
+  }
+}

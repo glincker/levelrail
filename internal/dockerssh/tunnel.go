@@ -77,7 +77,7 @@ func (c *Config) socket() string {
 	return DefaultSocketPath
 }
 
-func (c *Config) validate() error {
+func (c *Config) validateLogin() error {
 	switch {
 	case c.Host == "" || c.User == "":
 		return newErr(KindOther, "an ssh host and user are required", nil)
@@ -85,7 +85,18 @@ func (c *Config) validate() error {
 		return newErr(KindOther, "the ssh port must be from 1 to 65535", nil)
 	case len(c.PrivateKey) == 0 && len(c.Password) == 0:
 		return newErr(KindAuth, "supply a private key or a password for the ssh login", nil)
-	case !strings.HasPrefix(c.socket(), "/") || strings.ContainsAny(c.socket(), "\x00"):
+	}
+	return nil
+}
+
+func (c *Config) validate() error {
+	if c.Port == 0 {
+		c.Port = 22
+	}
+	if err := c.validateLogin(); err != nil {
+		return err
+	}
+	if !strings.HasPrefix(c.socket(), "/") || strings.ContainsAny(c.socket(), "\x00") {
 		return newErr(KindSocketPath, "the docker socket path must be absolute", nil)
 	}
 	return nil
@@ -264,25 +275,27 @@ type Session struct {
 	once     sync.Once
 }
 
-// Open logs in, opens the Docker socket channel and pings the daemon.
-func Open(ctx context.Context, cfg Config) (*Session, error) {
+// Dial logs in with the same host key pinning, address policy and credential
+// handling as Open and returns the raw client plus session warnings. The
+// caller owns the client and must close it.
+func Dial(ctx context.Context, cfg Config) (*ssh.Client, []string, error) {
 	if cfg.Port == 0 {
 		cfg.Port = 22
 	}
-	if err := cfg.validate(); err != nil {
-		return nil, err
+	if err := cfg.validateLogin(); err != nil {
+		return nil, nil, err
 	}
 	methods, err := cfg.authMethods()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	cb, algos, warns, err := cfg.hostKeyCallback(ctx)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	conn, err := cfg.dialer().DialContext(ctx, "tcp", cfg.addr())
 	if err != nil {
-		return nil, classifyDial(cfg, err)
+		return nil, nil, classifyDial(cfg, err)
 	}
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	sc := &ssh.ClientConfig{User: cfg.User, Auth: methods, HostKeyCallback: cb, HostKeyAlgorithms: algos, Timeout: cfg.timeout()}
@@ -290,9 +303,21 @@ func Open(ctx context.Context, cfg Config) (*Session, error) {
 	stop()
 	if err != nil {
 		_ = conn.Close()
-		return nil, classifyHandshake(cfg, err)
+		return nil, nil, classifyHandshake(cfg, err)
 	}
-	s := &Session{client: ssh.NewClient(c, chans, reqs), socket: cfg.socket(), warnings: warns}
+	return ssh.NewClient(c, chans, reqs), warns, nil
+}
+
+// Open logs in, opens the Docker socket channel and pings the daemon.
+func Open(ctx context.Context, cfg Config) (*Session, error) {
+	if err := cfg.validate(); err != nil {
+		return nil, err
+	}
+	client, warns, err := Dial(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+	s := &Session{client: client, socket: cfg.socket(), warnings: warns}
 	s.ro = NewReadOnlyTransport(&http.Transport{
 		DialContext:           s.dialSocket,
 		Proxy:                 nil,

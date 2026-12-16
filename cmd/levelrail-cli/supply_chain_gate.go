@@ -16,6 +16,7 @@ func supplyChainUsage(prog string) string {
   %[1]s supply-chain gate show
   %[1]s supply-chain gate set open|closed [--yes]
   %[1]s supply-chain search <package|advisory-id> [--version V]
+  %[1]s supply-chain policy get|set <project-id> [off|warn|enforce|inherit]
 
 search finds the running apps that ship a package or advisory. gate controls what the scan gate does when a scan cannot finish (scanner error, timeout
 or unreadable report). open lets the release through. closed blocks it for apps
@@ -41,6 +42,8 @@ func runSupplyChain(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitOK
 	case "search":
 		return runSupplyChainSearch(prog, args[1:], stdout, stderr, lookupEnv)
+	case "policy":
+		return runSupplyChainPolicy(prog, args[1:], stdout, stderr, lookupEnv)
 	case "gate":
 		if len(args) < 2 {
 			_, _ = fmt.Fprint(stderr, supplyChainUsage(prog))

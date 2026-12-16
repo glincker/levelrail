@@ -239,9 +239,13 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 
 	canaryName := store.CanaryServiceName(name)
 	clone := cloneDesiredService(*source, canaryName, nil)
+	clone.ProjectID = source.ProjectID
 	clone.Image = req.Image
 	if !docker.ImageIdentityMatches(source.Image, req.Image) {
 		clone.GrantedCaps = nil
+	}
+	if rt.refuseUnsignedService(r.Context(), w, clone) {
+		return
 	}
 	if st, msg := rt.checkServiceImageRepo(r.Context(), clone); st != 0 {
 		writeError(w, st, msg)

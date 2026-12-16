@@ -1,0 +1,142 @@
+{
+  "channels": {
+    "label": "Channel type",
+    "more": "More channel types",
+    "caption": {
+      "generic": "Any URL",
+      "email": "An address",
+      "slack": "Incoming webhook",
+      "discord": "Webhook",
+      "telegram": "Bot message",
+      "ntfy": "Topic URL",
+      "pagerduty": "Routing key"
+    }
+  },
+  "storage": {
+    "label": "Storage provider",
+    "advanced": "Advanced",
+    "more": "More providers",
+    "caption": {
+      "aws": "Region, bucket",
+      "r2": "Account ID",
+      "b2": "Region endpoint",
+      "minio": "Self-hosted",
+      "custom": "Any endpoint",
+      "wasabi": "Region endpoint",
+      "gcs": "HMAC keys",
+      "oracle": "Namespace endpoint"
+    }
+  },
+  "tokenPresets": {
+    "label": "Token use",
+    "advanced": "Advanced",
+    "items": {
+      "read": {
+        "label": "Read only",
+        "caption": "View apps, deploys and logs"
+      },
+      "deploy": {
+        "label": "Deploy from CI",
+        "caption": "Read plus deploys and rollbacks"
+      },
+      "full": {
+        "label": "Full access",
+        "caption": "Read, write and deploy, no root"
+      },
+      "custom": {
+        "label": "Custom",
+        "caption": "Pick every scope yourself"
+      }
+    }
+  },
+  "invite": {
+    "roleLabel": "Role",
+    "advanced": "Advanced",
+    "roles": {
+      "viewer": {
+        "label": "Viewer",
+        "caption": "Can view apps, logs and metrics"
+      },
+      "operator": {
+        "label": "Operator",
+        "caption": "Can deploy and manage apps"
+      },
+      "admin": {
+        "label": "Admin",
+        "caption": "Everything, including users and tokens"
+      }
+    }
+  },
+  "moveNode": {
+    "reasonReady": "Online and accepting workloads",
+    "others": "Other nodes",
+    "workloads": "{{count}} workloads",
+    "noReady": "No other node is online and schedulable right now. Bring a node online or uncordon one, then try again.",
+    "advanced": "More options",
+    "cardsLabel": "Target node",
+    "automaticCard": "Automatic (recommended)",
+    "automaticCaption": "The scheduler picks the best ready node."
+  },
+  "deployNext": {
+    "title": "Recommended next step",
+    "logs": {
+      "why": "The build failed, so the build log shows the failing step.",
+      "action": "Open build logs"
+    },
+    "rollback": {
+      "why": "The release failed after a healthy deploy. Roll back to {{image}}.",
+      "action": "Roll back to {{image}}"
+    },
+    "registry": {
+      "why": "The image could not be pulled. Check the registry credential.",
+      "action": "Check registry credential"
+    },
+    "retry": {
+      "why": "The cause is not clear yet. Retry the deploy, then read the logs.",
+      "action": "Retry deploy"
+    },
+    "fix": {
+      "why": "Apply the likely fix above, then retry the deploy.",
+      "action": "Retry deploy"
+    }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "Scheduled maintenance",
+    "formLabel": "Schedule maintenance",
+    "when": "When",
+    "presets": {
+      "tonight": "Tonight",
+      "weekend": "This weekend",
+      "custom": "Custom"
+    },
+    "presetTonight": "{{start}} to {{end}}, apps stay up",
+    "presetWeekend": "{{start}} to {{end}}, deploys held",
+    "presetCustomHint": "Pick your own start and end",
+    "advanced": "Customize"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "Log alert",
+    "alertPreset": "Alert trigger",
+    "presets": {
+      "burst": "Burst",
+      "sustained": "Sustained",
+      "first": "First match"
+    },
+    "presetCaptionCount": "{{n}} or more matches in {{window}}",
+    "presetCaptionRate": "{{n}} or more lines per minute over {{window}}",
+    "advanced": "Customize"
+  },
+  "oncallDialog": {
+    "defaultName": "On-call",
+    "formLabel": "On-call schedule",
+    "rotationPreset": "Hand-off rhythm",
+    "presets": {
+      "weeklyMon": "Weekly, Monday",
+      "daily": "Daily",
+      "weeklyFri": "Weekly, Friday"
+    },
+    "presetWeekly": "Hand-off every {{day}} at {{time}}",
+    "presetDaily": "Hand-off every day at {{time}}",
+    "advanced": "Customize"
+  }
+}

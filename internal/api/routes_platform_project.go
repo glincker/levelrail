@@ -65,6 +65,14 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/service-map", rt.requireAbility(AbilityRead, rt.handleGetServiceMap))
 	mux.HandleFunc("GET /api/v1/projects/{id}/topology", rt.requireAbility(AbilityRead, rt.handleGetProjectTopology))
 	mux.HandleFunc("GET /api/v1/projects/{id}/apps", rt.requireAbility(AbilityRead, rt.handleListProjectApps))
+	// Per-user unapplied canvas changes (canvas_draft.go), stored with the caller's own preferences.
+	mux.HandleFunc("GET /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityRead, rt.handleGetCanvasDraft))
+	mux.HandleFunc("PUT /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.handlePutCanvasDraft))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.handleDeleteCanvasDraft))
+	// Service graph and ordered deploy or rollback of the whole project (project_services.go): the plan is the default, apply runs it.
+	mux.HandleFunc("GET /api/v1/projects/{id}/services", rt.requireAbility(AbilityRead, rt.handleGetProjectServices))
+	mux.HandleFunc("POST /api/v1/projects/{id}/deploy", rt.requireAbility(AbilityWrite, rt.handleProjectDeploy))
+	mux.HandleFunc("POST /api/v1/projects/{id}/rollback", rt.requireAbility(AbilityWrite, rt.handleProjectRollback))
 	mux.HandleFunc("GET /api/v1/projects/{id}/databases", rt.requireAbility(AbilityRead, rt.handleListProjectDatabases))
 
 	// Organizations (organizations.go): groups projects, same ordinary
@@ -125,6 +133,9 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// Bulk promote (environment_promote.go): whole environment diff, then one request and one approval batch.
 	mux.HandleFunc("GET /api/v1/projects/{id}/environments/promote-preview", rt.requireAbility(AbilityRead, rt.handleEnvironmentPromotePreview))
 	mux.HandleFunc("POST /api/v1/projects/{id}/environments/promote", rt.requireAbility(AbilityDeploy, rt.idempotent(rt.handleEnvironmentPromote)))
+	// Promotion history and undo (environment_promotions.go).
+	mux.HandleFunc("GET /api/v1/environments/{id}/promotions", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleListEnvironmentPromotions)))
+	mux.HandleFunc("POST /api/v1/environments/{id}/promotions/{promotionId}/undo", rt.requireAbility(AbilityDeploy, rt.requireEnvironmentGrant(AbilityDeploy, rt.idempotent(rt.handleUndoEnvironmentPromotion))))
 	mux.HandleFunc("POST /api/v1/deploy-approvals/batches/{batch}/approve", rt.requireAbility(AbilityDeploy, rt.handleApproveDeployApprovalBatch))
 	// Environment quota: the lowest ceiling of team, project and environment wins.
 	mux.HandleFunc("GET /api/v1/environments/{id}/quota", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleGetQuota(quota.ScopeEnvironment))))
@@ -136,6 +147,12 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/environments/{id}/defaults", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleDeleteEnvironmentDefaults)))
 	mux.HandleFunc("GET /api/v1/environments/{id}/clone/preview", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleEnvironmentClonePreview)))
 	mux.HandleFunc("POST /api/v1/environments/{id}/clone", rt.requireAbility(AbilityDeploy, rt.requireEnvironmentGrant(AbilityDeploy, rt.handleEnvironmentClone)))
+	// Sandboxes (sandboxes.go): short-lived clones with a git ref, owner-scoped, reaped on expiry.
+	mux.HandleFunc("POST /api/v1/sandboxes", rt.requireAbility(AbilityDeploy, rt.handleCreateSandbox))
+	mux.HandleFunc("GET /api/v1/sandboxes", rt.requireAbility(AbilityRead, rt.handleListSandboxes))
+	mux.HandleFunc("GET /api/v1/sandboxes/{id}", rt.requireAbility(AbilityRead, rt.handleGetSandbox))
+	mux.HandleFunc("POST /api/v1/sandboxes/{id}/extend", rt.requireAbility(AbilityDeploy, rt.handleExtendSandbox))
+	mux.HandleFunc("DELETE /api/v1/sandboxes/{id}", rt.requireAbility(AbilityDeploy, rt.handleDeleteSandbox))
 
 	// Deploy approvals (deploy_approvals.go): the real two-person gate
 	// behind a protected environment's confirm: true, replacing a
@@ -170,6 +187,10 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/environments/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleSetEnvironmentEnvSecret)))
 	mux.HandleFunc("POST /api/v1/environments/{id}/env/secrets/{key}/rotate", rt.requireAuth(rt.requireEnvironmentGrant(AbilityRead, rt.requireAbility(AbilityWriteSensitive, rt.handleRotateEnvironmentEnvSecret))))
 	mux.HandleFunc("DELETE /api/v1/environments/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleDeleteEnvironmentEnvSecret)))
+
+	// Copy chosen shared env keys from another environment of the same project,
+	// with a dry run; secret values move server side and are never returned.
+	mux.HandleFunc("POST /api/v1/environments/{id}/env/copy", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleCopyEnvironmentEnv)))
 
 	// Shared env vars every app filed under this project inherits
 	// (project_env.go): same AbilityRead/AbilityWrite boundary as the

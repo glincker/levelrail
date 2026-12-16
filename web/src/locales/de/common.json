@@ -3,12 +3,16 @@
     "title": "Hubs",
     "description": "Verbinde einen Anbieter einmal und verwalte DNS, Tunnel, Speicher und mehr an einem Ort.",
     "listLabel": "Verfügbare Hubs",
+    "inventoryLink": "Inventar aller Hubs",
     "connected": "Verbunden",
     "notConnected": "Nicht verbunden",
     "comingSoon": "Demnächst",
     "error": "Status nicht verfügbar",
     "summary": {
-      "cloudflare": "DNS, Tunnel, R2, Pages, Workers, Zertifikate und Access."
+      "cloudflare": "DNS, Tunnel, R2, Pages, Workers, Zertifikate und Access.",
+      "aws": "EC2-Instanzen, Sicherheitsgruppen, VPCs und Route-53-Zonen, nur lesend.",
+      "hetzner": "Cloud-Server, Firewalls, Volumes und IPs, mit geplanten Power-Aktionen.",
+      "digitalocean": "Droplets, Domains und DNS-Einträge, Volumes, Firewalls, Load Balancer und Kubernetes, mit geplanten Änderungen."
     },
     "degraded": "Eingeschränkt",
     "connect": "Verbinden",
@@ -19,8 +23,74 @@
       "dnsRecords": "DNS-Einträge: {{count}}",
       "tunnels": "Tunnel: {{count}}",
       "tunnelsHealthy": "Tunnel: {{healthy}} von {{count}} fehlerfrei",
+      "instances": "Instanzen: {{count}}",
+      "securityGroups": "Sicherheitsgruppen: {{count}}",
+      "vpcs": "VPCs: {{count}}",
+      "hostedZones": "Gehostete Zonen: {{count}}",
       "drift": "Offene Abweichungen: {{count}}"
     },
     "loadError": "Der Hub-Status konnte nicht geladen werden. Es wird nur die Liste angezeigt."
+  },
+  "shell": {
+    "nav": {
+      "sandboxes": "Sandboxes",
+      "hubs-aws": "AWS",
+      "hubs-inventory": "Inventar"
+    }
+  },
+  "deployHistory": {
+    "rollBack": "Zurückrollen",
+    "selectToCompare": "Zum Vergleich auswählen",
+    "compareWith": "{{title}} mit dem Live-Release vergleichen",
+    "compareWithCurrent": "Mit aktuell vergleichen",
+    "expand": "Details zu {{title}} anzeigen",
+    "collapse": "Details zu {{title}} ausblenden",
+    "rollbackLastGood": "Auf letzten guten Stand zurückrollen ({{target}})",
+    "failureTabs": "Fehlerdetails",
+    "noFix": "Für diesen Fehler wurde keine Lösung aufgezeichnet.",
+    "recommend": {
+      "recommended": "Empfohlen:",
+      "reason": {
+        "rollback": "Die Version ist abgestürzt oder hat den Health-Check nicht bestanden, und es gibt eine letzte gute Version.",
+        "buildLog": "Der Build ist fehlgeschlagen, das Build-Log zeigt den Grund.",
+        "retry": "Das sieht nach einem vorübergehenden Registry- oder Netzwerkfehler aus.",
+        "logs": "Keine passende Lösung gefunden, beginne mit den Logs."
+      }
+    },
+    "tabs": {
+      "fix": "Lösung",
+      "excerpt": "Auszug",
+      "why": "Warum"
+    },
+    "trigger": {
+      "rollback": "Rollback",
+      "webhook": "Webhook",
+      "git": "Git",
+      "image": "Image",
+      "promote": "Promote",
+      "schedule": "Zeitplan",
+      "other": "Sonstige"
+    },
+    "strip": {
+      "label": "Deploy-Übersicht",
+      "successRate": "Erfolgsquote",
+      "lastGood": "Letzter guter",
+      "live": "live",
+      "none": "k. A.",
+      "filterLabel": "Deploys filtern",
+      "moreFilters": "Weitere Filter",
+      "suggest": "{{from}} mit {{to}} vergleichen",
+      "compare": "Releases vergleichen",
+      "compareTip": "Das fehlerhafte Release finden",
+      "pickOne": "Noch ein Deploy auswählen",
+      "kind": {
+        "all": "Alle",
+        "failed": "Fehlgeschlagen",
+        "succeeded": "Erfolgreich",
+        "rollbacks": "Rollbacks"
+      },
+      "analyze": "Releases analysieren",
+      "analyzeAgain": "Erneut analysieren"
+    }
   }
 }

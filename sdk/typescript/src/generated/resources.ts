@@ -13,6 +13,8 @@ export function createResources(op: Bind) {
       setEnvironmentBuilders: op("handleSetEnvironmentBuilders"),
     },
     environments: {
+      /** Copy chosen shared env keys from another environment of the same project, with a dry run; secret values mov... Requires `write`. POST /api/v1/environments/{id}/env/copy */
+      copyEnvironmentEnv: op("handleCopyEnvironmentEnv"),
       /** Create Global Environment Requires `write`. POST /api/v1/environments */
       createGlobalEnvironment: op("handleCreateGlobalEnvironment"),
       /** Delete Environment Requires `write`. DELETE /api/v1/environments/{id} */
@@ -41,6 +43,8 @@ export function createResources(op: Bind) {
       listEnvironmentEnvAll: op("handleListEnvironmentEnvAll"),
       /** List Environment Env Secret Keys Requires `read`. GET /api/v1/environments/{id}/env/secrets */
       listEnvironmentEnvSecretKeys: op("handleListEnvironmentEnvSecretKeys"),
+      /** Promotion history and undo (environment_promotions.go). Requires `read`. GET /api/v1/environments/{id}/promotions */
+      listEnvironmentPromotions: op("handleListEnvironmentPromotions"),
       /** Rotate Environment Env Secret Requires `session`. POST /api/v1/environments/{id}/env/secrets/{key}/rotate */
       rotateEnvironmentEnvSecret: op("handleRotateEnvironmentEnvSecret"),
       /** Set Environment Defaults Requires `write`. PUT /api/v1/environments/{id}/defaults */
@@ -51,6 +55,8 @@ export function createResources(op: Bind) {
       setEnvironmentEnvSecret: op("handleSetEnvironmentEnvSecret"),
       /** Set Quota Requires `write`. PUT /api/v1/environments/{id}/quota */
       setQuota: op("handleSetQuota"),
+      /** Restores each app's previous image from one recorded promotion, with dry_run returning the per-app plan. Requires `deploy`. POST /api/v1/environments/{id}/promotions/{promotionId}/undo */
+      undoEnvironmentPromotion: op("handleUndoEnvironmentPromotion"),
       /** Update Environment Requires `write`. PATCH /api/v1/environments/{id} */
       updateEnvironment: op("handleUpdateEnvironment"),
     },
@@ -71,6 +77,8 @@ export function createResources(op: Bind) {
       compareDeployTimelines: op("handleCompareDeployTimelines"),
       /** Deploy comparison (deploy_compare.go): a before/after diff between two attempts, or one attempt against the... Requires `read`. GET /api/v1/apps/{name}/deploys/compare */
       compareDeploys: op("handleCompareDeploys"),
+      /** Summarizes a failed deploy now with the configured AI provider, replacing any earlier summary. Requires `deploy`. POST /api/v1/deploys/{id}/ai-summary */
+      createDeployAISummary: op("handleCreateDeployAISummary"),
       /** Creates a named deploy freeze, one-off or weekly, for everything, an environment or a list of apps. Requires `root`. POST /api/v1/deploy-freezes */
       createDeployFreeze: op("handleCreateDeployFreeze"),
       /** Creates a read-only, expiring link to one deploy log of an app. Requires `write:sensitive`. POST /api/v1/apps/{name}/deploys/{deployId}/share */
@@ -103,6 +111,8 @@ export function createResources(op: Bind) {
       explainDeploy: op("handleExplainDeploy"),
       /** Get Deploy Requires `read`. GET /api/v1/apps/{name}/deploys/{deployId} */
       getDeploy: op("handleGetDeploy"),
+      /** AI cause and next step for a failed deploy (deploy_ai_summary.go): read the stored one, or summarize now; o... Requires `read`. GET /api/v1/deploys/{id}/ai-summary */
+      getDeployAISummary: op("handleGetDeployAISummary"),
       /** Get Deploy Approval Requires `read`. GET /api/v1/deploy-approvals/{id} */
       getDeployApproval: op("handleGetDeployApproval"),
       /** Returns one named deploy freeze. Requires `read`. GET /api/v1/deploy-freezes/{id} */
@@ -189,12 +199,18 @@ export function createResources(op: Bind) {
       appAccess: op("handleAppAccess"),
       /** App Access Search Requires `read`. GET /api/v1/apps/{name}/access/search */
       appAccessSearch: op("handleAppAccessSearch"),
+      /** Returns the app's recorded state at the time in t. Requires `read`. GET /api/v1/apps/{name}/at */
+      appAt: op("handleAppAt"),
+      /** Plans, or applies, a return to the config in force at t. Requires `write`. POST /api/v1/apps/{name}/at/revert */
+      appAtRevert: op("handleAppAtRevert"),
       /** App Changes Requires `read`. GET /api/v1/apps/{name}/changes */
       appChanges: op("handleAppChanges"),
       /** Read-only "what this would cost elsewhere" estimate (cost_estimate.go): compares the app's declared or obse... Requires `read`. GET /api/v1/apps/{name}/cost-estimate */
       appCostEstimate: op("handleAppCostEstimate"),
       /** App Delivery Metrics Requires `read`. GET /api/v1/apps/{name}/delivery-metrics */
       appDeliveryMetrics: op("handleAppDeliveryMetrics"),
+      /** Returns the typed difference between the app at from and at to. Requires `read`. GET /api/v1/apps/{name}/diff */
+      appDiff: op("handleAppDiff"),
       /** Promotion (promote.go): move a known-good image from this app to a sibling app tagged with another environm... Requires `read`. GET /api/v1/apps/{name}/drift */
       appDrift: op("handleAppDrift"),
       /** App Egress Log Requires `read`. GET /api/v1/apps/{name}/egress-log */
@@ -351,6 +367,10 @@ export function createResources(op: Bind) {
       closeRepair: op("handleCloseRepair"),
       /** Same tier as DELETE /apps/{name}; ?volumes=true also needs write-sensitive, checked in the handler. Requires `write`. DELETE /api/v1/apps/{name}/compose */
       composeDown: op("handleComposeDown"),
+      /** Streams one regular file, refusing directories, links and anything over the runtime size cap. Requires `root`. GET /api/v1/apps/{name}/container-files/download */
+      containerFilesDownload: op("handleContainerFilesDownload"),
+      /** Lists one directory by reading the top level of its archive. Requires `root`. GET /api/v1/apps/{name}/container-files */
+      containerFilesList: op("handleContainerFilesList"),
       /** Convert Env To Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/env/{key}/convert-to-secret */
       convertEnvToSecret: op("handleConvertEnvToSecret"),
       /** Alerting: threshold and crashloop rules scoped to one app, fanned through a *alerting.DB when configured (s... Requires `write`. POST /api/v1/apps/{name}/alerts */
@@ -647,6 +667,8 @@ export function createResources(op: Bind) {
       getAppWarm: op("handleGetAppWarm"),
       /** Get App Watch Requires `read`. GET /api/v1/apps/{name}/watch */
       getAppWatch: op("handleGetAppWatch"),
+      /** Returns the app's identity setting, its issuer and subject, and trust setups per provider. Requires `read`. GET /api/v1/apps/{name}/identity */
+      getAppWorkloadIdentity: op("handleGetAppWorkloadIdentity"),
       /** Get Auto Rollback Requires `read`. GET /api/v1/apps/{name}/auto-rollback */
       getAutoRollback: op("handleGetAutoRollback"),
       /** Get Auto Rollback SLO Burn Requires `read`. GET /api/v1/apps/{name}/auto-rollback-slo-burn */
@@ -657,6 +679,8 @@ export function createResources(op: Bind) {
       getBadgeSettings: op("handleGetBadgeSettings"),
       /** Base images of the running build and whether their tags moved. Requires `read`. GET /api/v1/apps/{name}/base-image */
       getBaseImage: op("handleGetBaseImage"),
+      /** Returns the signed build attestation of an app build. Requires `read`. GET /api/v1/apps/{name}/builds/{id}/attestation */
+      getBuildAttestation: op("handleGetBuildAttestation"),
       /** Get CI Templates Requires `read`. GET /api/v1/apps/{name}/ci/templates */
       getCITemplates: op("handleGetCITemplates"),
       /** Get CI Workflow Requires `read`. GET /api/v1/apps/{name}/ci/workflow */
@@ -823,6 +847,8 @@ export function createResources(op: Bind) {
       getVolumeBackupPolicy: op("handleGetVolumeBackupPolicy"),
       /** Handles GET .../backup-schedule. Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/backup-schedule */
       getVolumeBackupSchedule: op("handleGetVolumeBackupSchedule"),
+      /** Returns the report of one volume restore run: verdict, file count and bytes, or not inspected. Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification */
+      getVolumeRestoreVerification: op("handleGetVolumeRestoreVerification"),
       /** App overview bundle: fixed reads for one app, each replayed as the caller with its own gates. Requires `read`. GET /api/v1/apps/{name}/bundle */
       getapiv1appsnamebundle: op("Getapiv1appsnamebundle"),
       /** GET /api/v1/apps/{name}/notes Requires `read`. GET /api/v1/apps/{name}/notes */
@@ -1147,6 +1173,8 @@ export function createResources(op: Bind) {
       reclaimAppBuildCache: op("handleReclaimAppBuildCache"),
       /** Redeploy Compose Requires `deploy`. POST /api/v1/apps/{name}/compose/redeploy */
       redeployCompose: op("handleRedeployCompose"),
+      /** Rebuilds one preview at its recorded head commit (or recorded image) through the normal deploy path. Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/redeploy */
+      redeployPreviewEnvironment: op("handleRedeployPreviewEnvironment"),
       /** Register Git Source Webhook Requires `write:sensitive`. POST /api/v1/apps/{name}/git-source/webhook/register */
       registerGitSourceWebhook: op("handleRegisterGitSourceWebhook"),
       /** Force re-issuance of domain's automatic certificate (domain_tls_cert.go's handleRenewDomainCertificate): de... Requires `root`. POST /api/v1/apps/{name}/domains/{domain}/cert/renew */
@@ -1325,6 +1353,8 @@ export function createResources(op: Bind) {
       setAppVolumes: op("handleSetAppVolumes"),
       /** Set App Warm Requires `root`. PUT /api/v1/apps/{name}/warm */
       setAppWarm: op("handleSetAppWarm"),
+      /** Changes only the fields sent; enabling needs a reachable issuer and an audience. Requires `write`. PUT /api/v1/apps/{name}/identity */
+      setAppWorkloadIdentity: op("handleSetAppWorkloadIdentity"),
       /** Set Auto Rollback Requires `deploy`. PUT /api/v1/apps/{name}/auto-rollback */
       setAutoRollback: op("handleSetAutoRollback"),
       /** Set Auto Rollback SLO Burn Requires `deploy`. PUT /api/v1/apps/{name}/auto-rollback-slo-burn */
@@ -1479,6 +1509,8 @@ export function createResources(op: Bind) {
       stopAppPostapiv1appsnamestop: op("StopAppPostapiv1appsnamestop"),
       /** Stop App Watch Requires `deploy`. POST /api/v1/apps/{name}/watch/stop */
       stopAppWatch: op("handleStopAppWatch"),
+      /** Suspends every service of one preview and keeps its row and TTL. Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/stop */
+      stopPreviewEnvironment: op("handleStopPreviewEnvironment"),
       /** Stop the capture and discard everything it holds. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/request-capture */
       stopRequestCapture: op("handleStopRequestCapture"),
       /** Stop Split Requires `deploy`. DELETE /api/v1/apps/{name}/split */
@@ -1491,6 +1523,8 @@ export function createResources(op: Bind) {
       supplyChainOverride: op("handleSupplyChainOverride"),
       /** Teardown Preview Environment Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/teardown */
       teardownPreviewEnvironment: op("handleTeardownPreviewEnvironment"),
+      /** Sends one immediate test message through the rule's own channel, never grouped, delayed or counted toward r... Requires `write`. POST /api/v1/apps/{name}/alerts/{id}/test */
+      testAlertRule: op("handleTestAlertRule"),
       /** Test App DNS Provider Requires `write:sensitive`. POST /api/v1/apps/{name}/dns-provider/test */
       testAppDNSProvider: op("handleTestAppDNSProvider"),
       /** Sends one message over the same SMTP connection the app receives. Requires `root`. POST /api/v1/apps/{name}/email/test */
@@ -1551,6 +1585,8 @@ export function createResources(op: Bind) {
       volumeSizeHistory: op("handleVolumeSizeHistory"),
       /** Starts a sleeping app now. Requires `deploy`. POST /api/v1/apps/{name}/sleep/wake */
       wakeApp: op("handleWakeApp"),
+      /** Starts the services of a stopped preview again. Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/wake */
+      wakePreviewEnvironment: op("handleWakePreviewEnvironment"),
     },
     staticSites: {
       /** Add Static Site Domain Requires `write`. POST /api/v1/static-sites/{name}/domains */
@@ -1715,6 +1751,8 @@ export function createResources(op: Bind) {
       nodeDoctor: op("handleNodeDoctor"),
       /** Node Domains Requires `root`. GET /api/v1/nodes/domains */
       nodeDomains: op("handleNodeDomains"),
+      /** Lists what happened to a failing node over time, newest step first. Requires `root`. GET /api/v1/nodes/{id}/failure/timeline */
+      nodeFailureTimeline: op("handleNodeFailureTimeline"),
       /** Node Patch Apply Requires `root`. POST /api/v1/nodes/{id}/patch/apply */
       nodePatchApply: op("handleNodePatchApply"),
       /** Node Patch Preview Requires `root`. POST /api/v1/nodes/{id}/patch/preview */
@@ -1777,13 +1815,13 @@ export function createResources(op: Bind) {
       bulkRevokeTokens: op("handleBulkRevokeTokens"),
       /** Removing revoked tokens is irreversible bookkeeping on the token set, so AbilityRoot. Requires `root`. POST /api/v1/auth/tokens/cleanup */
       cleanupTokens: op("handleCleanupTokens"),
-      /** API tokens: create/revoke are session-only, deliberately never bearer-token authenticated (list also takes... Requires `session`. POST /api/v1/auth/tokens */
+      /** API tokens: create is session-only (list also takes a root token). Requires `session`. POST /api/v1/auth/tokens */
       createToken: op("handleCreateToken"),
       /** List Tokens Requires `session`. GET /api/v1/auth/tokens */
       listTokens: op("handleListTokens"),
       /** Prune Tokens Requires `root`. POST /api/v1/tokens/prune */
       pruneTokens: op("handlePruneTokens"),
-      /** Revoke Token Requires `session`. DELETE /api/v1/auth/tokens/{id} */
+      /** Revoke Token DELETE /api/v1/auth/tokens/{id} */
       revokeToken: op("handleRevokeToken"),
       /** Rotate Token POST /api/v1/auth/tokens/{id}/rotate */
       rotateToken: op("handleRotateToken"),

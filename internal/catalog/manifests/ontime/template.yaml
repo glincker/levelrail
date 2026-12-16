@@ -1,0 +1,30 @@
+id: ontime
+name: Ontime
+description: A browser based scheduler for live events. Build a run of show, then share timers, cue sheets and countdown views with the crew on any screen. Keeps its project data in one volume.
+icon: timer
+category: Productivity
+documentation_url: https://docs.getontime.no
+source_repo: https://github.com/cpvalente/ontime
+license: GPL-3.0-or-later
+license_class: copyleft
+license_url: https://github.com/cpvalente/ontime/blob/master/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_run:
+  - Open the editor, create your first rundown and share the views from the menu with the rest of the crew.
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for schedules and logs.
+    default: Etc/UTC
+domains:
+  - service: ontime
+    port: 4001
+    description: Public address of the Ontime editor and views.
+healthcheck:
+  service: ontime
+  port: 4001
+  path: /

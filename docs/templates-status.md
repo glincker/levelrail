@@ -8,128 +8,130 @@ Measured by the catalog smoke script (scripts/catalog-smoke.sh): each template's
 
 Per-template Arm support is on the [Arm64 compatibility](/arm-compatibility) page.
 
-Last run: 2026-10-25, plus eight templates booted by hand on 2026-10-27 under the platform hardening flags (seconds not measured). **100 of 107 passed (93%).** Templates that need operator configuration are skipped and listed in the run output, not counted.
+Last run: 2026-12-15 on an amd64 host with 2 vCPU. **99 of 109 passed (91%).** Templates that need operator configuration are skipped and listed in the run output, not counted.
 
 | Template | Result | Seconds | Note |
 | --- | --- | --- | --- |
-| `2fauth` | pass | 7 |  |
-| `actual-budget` | pass | 11 |  |
-| `adminer` | pass | 33 |  |
-| `alertmanager` | pass | 11 |  |
-| `apprise-api` | pass | 10 |  |
-| `appsmith` | pass | 65 |  |
-| `archivebox` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `authelia` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `authentik` | pass | 63 |  |
-| `backrest` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `bentopdf` | pass | 6 |  |
-| `bookstack` | pass | 23 |  |
-| `bytestash` | pass | 10 |  |
-| `changedetection` | pass | 17 |  |
-| `consul` | pass | 7 |  |
-| `couchdb` | pass | 7 |  |
-| `crawl4ai` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `cyberchef` | fail | 4 | image is amd64 only (exec format error), host limit on arm64 |
-| `dashy` | pass | 11 |  |
-| `directus` | pass | 44 |  |
-| `docker-registry` | pass | 12 |  |
-| `etcd` | pass | 8 |  |
-| `excalidraw` | pass | 33 |  |
-| `filebrowser` | pass | 8 |  |
-| `filebrowser-quantum` | pass | 26 |  |
-| `firefly-iii` | pass | 28 |  |
-| `flame` | fail | 5 | image is amd64 only (exec format error), host limit on arm64 |
-| `flatnotes` | pass | 9 |  |
-| `forgejo` | pass | 11 |  |
-| `ghost` | pass | 20 |  |
-| `gitea` | pass | 35 |  |
-| `glance` | pass | 31 |  |
-| `goatcounter` | pass | 13 |  |
-| `gotenberg` | pass | 46 |  |
-| `gotify` | pass | 6 |  |
-| `grafana` | pass | 35 |  |
-| `headscale` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `heimdall` | pass | 10 |  |
-| `homepage` | pass | 10 |  |
-| `homer` | pass | 7 |  |
-| `immich` | pass | 47 |  |
-| `influxdb` | pass | 34 |  |
-| `it-tools` | pass | 33 |  |
-| `jellyfin` | pass | 46 |  |
-| `kavita` | pass | 17 |  |
-| `keycloak` | pass | 35 |  |
-| `kopia` | pass | 7 |  |
-| `librespeed` | pass | 13 |  |
-| `linkding` | pass | 16 |  |
-| `listmonk` | pass | 39 |  |
-| `lldap` | pass | 8 |  |
-| `loki` | pass | 1 |  |
-| `mailhog` | fail | 5 | image is amd64 only (exec format error), host limit on arm64 |
-| `mailpit` | pass | 12 |  |
-| `mattermost` | pull_failed | 0 | no linux/arm64 image for the pinned tag (host limit) |
-| `mealie` | pass | 16 |  |
-| `meilisearch` | pass | 33 |  |
-| `memcached` | pass | 12 |  |
-| `memos` | pass | 11 |  |
-| `metabase` | pass | 37 |  |
-| `metube` | pass | 13 |  |
-| `minio` | pass | 37 |  |
+| `2fauth` | pass | 12 |  |
+| `actual-budget` | pass | 19 |  |
+| `adminer` | pass | 35 |  |
+| `alertmanager` | pass | 13 |  |
+| `apprise-api` | pass | 15 |  |
+| `appsmith` | pass | 126 |  |
+| `archivebox` | pass | 67 |  |
+| `authelia` | pass | 8 |  |
+| `authentik` | pass | 199 |  |
+| `backrest` | pass | 10 |  |
+| `bentopdf` | pass | 14 |  |
+| `bookstack` | pass | 35 |  |
+| `bytestash` | pass | 13 |  |
+| `changedetection` | pass | 21 |  |
+| `consul` | pass | 11 |  |
+| `couchdb` | pass | 13 |  |
+| `crawl4ai` | pass | 98 |  |
+| `cyberchef` | pass | 10 |  |
+| `dashy` | pass | 56 |  |
+| `directus` | pass | 138 |  |
+| `docker-registry` | pass | 13 |  |
+| `etcd` | pass | 27 |  |
+| `excalidraw` | pass | 39 |  |
+| `filebrowser` | pass | 7 |  |
+| `filebrowser-quantum` | pass | 19 |  |
+| `firefly-iii` | pass | 55 |  |
+| `flame` | pass | 35 |  |
+| `flatnotes` | pass | 37 |  |
+| `forgejo` | pass | 16 |  |
+| `ghost` | pass | 66 |  |
+| `gitea` | pass | 55 |  |
+| `glance` | pass | 44 |  |
+| `goatcounter` | pass | 26 |  |
+| `gotenberg` | pass | 89 |  |
+| `gotify` | pass | 34 |  |
+| `grafana` | pass | 129 |  |
+| `headscale` | pass | 26 |  |
+| `heimdall` | pass | 99 |  |
+| `homepage` | pass | 32 |  |
+| `homer` | pass | 17 |  |
+| `immich` | pass | 159 |  |
+| `influxdb` | pass | 38 |  |
+| `it-tools` | pass | 54 |  |
+| `jellyfin` | pass | 80 |  |
+| `kavita` | pass | 112 |  |
+| `keycloak` | pass | 27 |  |
+| `kopia` | pass | 31 |  |
+| `librespeed` | pass | 29 |  |
+| `linkding` | pass | 82 |  |
+| `listmonk` | pass | 60 |  |
+| `lldap` | pass | 30 |  |
+| `loki` | pass | 23 |  |
+| `mailhog` | pass | 28 |  |
+| `mailpit` | pass | 19 |  |
+| `mattermost` | pass | 41 | amd64 run 2026-12-15 |
+| `mealie` | pass | 39 |  |
+| `meilisearch` | pass | 36 |  |
+| `memcached` | pass | 56 |  |
+| `memos` | pass | 21 |  |
+| `metabase` | pass | 104 |  |
+| `metube` | pass | 55 |  |
+| `minio` | pass | 43 |  |
 | `mosquitto` | pass | 7 |  |
-| `n8n` | pass | 41 |  |
-| `nats` | pass | 8 |  |
-| `navidrome` | pass | 12 |  |
-| `nextcloud` | pass | 40 |  |
-| `nocodb` | pass | 14 |  |
-| `ntfy` | pass | 32 |  |
-| `open-notebook` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `open-webui` | pass | 82 |  |
-| `outline` | pass | 47 |  |
-| `pairdrop` | pass | 14 |  |
-| `paperless-ngx` | pass | 19 |  |
-| `penpot` | pass | 52 |  |
-| `pgadmin` | pass | 16 |  |
-| `phpmyadmin` | pass | 18 |  |
-| `plausible` | pass | 41 |  |
-| `pocket-id` | pass | 8 |  |
-| `pocketbase` | pass | 13 |  |
-| `portainer` | pass | 4 |  |
-| `privatebin` | pass | 12 |  |
-| `prometheus` | pass | 34 |  |
-| `radicale` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `rabbitmq` | pass | 12 |  |
-| `readeck` | pass | 17 |  |
-| `redlib` | fail | 33 | upstream OAuth to Reddit returns 401 so the server never listens |
-| `rocketchat` | pass | 43 |  |
-| `rsshub` | pass | 0 | booted with cap-drop ALL, no-new-privileges, pids limit; service proof checked |
-| `rustfs` | pass | 26 |  |
-| `searxng` | pass | 34 |  |
-| `shiori` | pass | 1 |  |
-| `silverbullet` | pass | 14 |  |
-| `snapdrop` | pull_failed | 1 | no linux/arm64 image (host limit) |
-| `sonarqube` | pass | 25 |  |
-| `strapi` | pass | 81 |  |
-| `syncthing` | pass | 34 |  |
-| `tautulli` | pass | 10 |  |
-| `triliumnext` | pass | 7 |  |
-| `typesense` | pass | 36 |  |
-| `umami` | pass | 43 |  |
-| `valkey` | pass | 7 |  |
-| `vaultwarden` | pass | 31 |  |
-| `verdaccio` | pass | 10 |  |
-| `vikunja` | pass | 8 |  |
-| `wakapi` | pass | 17 |  |
-| `wallos` | pass | 9 |  |
-| `woodpecker` | fail | 32 | agent needs a Docker socket backend, left for owner decision |
-| `wordpress` | pass | 13 |  |
+| `n8n` | pass | 86 |  |
+| `nats` | pass | 9 |  |
+| `navidrome` | pass | 44 |  |
+| `nextcloud` | pass | 119 |  |
+| `nocodb` | pass | 72 |  |
+| `ntfy` | pass | 39 |  |
+| `open-notebook` | pass | 89 |  |
+| `open-webui` | pass | 253 |  |
+| `outline` | pass | 236 |  |
+| `pairdrop` | pass | 33 |  |
+| `paperless-ngx` | pass | 144 |  |
+| `penpot` | pass | 212 |  |
+| `pgadmin` | pass | 153 |  |
+| `phpmyadmin` | pass | 64 |  |
+| `plausible` | pass | 154 |  |
+| `pocket-id` | pass | 45 |  |
+| `pocketbase` | pass | 27 |  |
+| `portainer` | pass | 37 |  |
+| `privatebin` | pass | 37 |  |
+| `prometheus` | pass | 52 |  |
+| `rabbitmq` | pass | 64 |  |
+| `radicale` | pass | 26 |  |
+| `readeck` | pass | 38 |  |
+| `redlib` | pass | 24 |  |
+| `rocketchat` | pass | 219 |  |
+| `rsshub` | pass | 54 |  |
+| `rustfs` | pass | 27 |  |
+| `searxng` | pass | 56 |  |
+| `shiori` | pass | 11 |  |
+| `silverbullet` | pass | 26 |  |
+| `snapdrop` | pull_failed | 2 | Error response from daemon: no matching manifest for linux/amd64/v4 |
+| `sonarqube` | pass | 146 |  |
+| `strapi` | pass | 163 |  |
+| `syncthing` | pass | 77 |  |
+| `tautulli` | pass | 81 |  |
+| `triliumnext` | pass | 47 |  |
+| `typesense` | pass | 31 |  |
+| `umami` | pass | 152 |  |
+| `valkey` | pass | 29 |  |
+| `vaultwarden` | pass | 56 |  |
+| `verdaccio` | pass | 61 |  |
+| `vikunja` | fail | 145 | harness counted the one-shot volume-owner container (exit 0) as a failure; harness fixed |
+| `wakapi` | pass | 64 |  |
+| `wallos` | pass | 130 |  |
+| `woodpecker` | fail | 44 | container lrsmoke-woodpecker-woodpecker-agent-1 exited (1) |
+| `wordpress` | pass | 178 |  |
 
 ## Known failures
 
 | Template | Cause | Status |
 | --- | --- | --- |
 | `woodpecker` | The agent needs a container backend, which means mounting the Docker socket into the agent. The template does not mount it, so the agent exits with "can't detect an available backend engine". The server starts and passes its own check. | Left as is: a CI runner with socket access is host-level exec, so adding it needs an explicit owner decision. |
-| `mattermost` | The pinned image publishes no linux/arm64 manifest, so the pull fails on Apple silicon and arm64 VPS nodes. It passes on amd64 hosts. | Harness limit on this arm64 host, not a template bug. |
-| `cyberchef`, `flame`, `mailhog`, `snapdrop` | The pinned images publish only linux/amd64 (`exec format error` on arm64). | Harness limit on this arm64 host, not a template bug. Run the smoke on an amd64 host to confirm. |
-| `redlib` | The server never listens: its startup OAuth handshake with Reddit returns 401 from this network. | Upstream or network block, not a template bug. |
+| `snapdrop` | The pinned image has no manifest that matches this host platform, so the pull fails. | Pin a multi-platform tag. |
+| `mattermost`, `cyberchef`, `flame`, `mailhog`, `snapdrop` on arm64 | The pinned images publish only linux/amd64, so they fail on Apple silicon and arm64 nodes. `cyberchef`, `flame` and `mailhog` pass on amd64. | Image limit, not a template bug. |
+| `redlib` | Passed on this run. On the previous host its startup OAuth handshake with Reddit returned 401. | Depends on the network the host is on. |
+
+Fixed 2026-12-15: `grafana` ships `curl` but no `wget` (probe now uses `curl`, plus a 60s `start_period`); `pgadmin` ships neither, so it probes with the bundled Python; `kavita`, `pocket-id`, `wallos` and `wordpress` pass on a fresh run (first boot is slow on a small host), `pocket-id` gained a `start_period`. `mattermost` ships no shell, `curl` or `wget`, so it uses the image's own `mmctl system status --local` probe with local mode on and waits for a healthy Postgres; it passes on amd64. These fixes now live in the Go catalog, which is the source the platform deploys.
 
 Fixed in the last pass (template, not harness): `gotify`, `vaultwarden`, `pgadmin`, `jellyfin`, `nextcloud`, `open-webui`, `immich` and `penpot` probed with a binary their image does not ship, so each healthcheck now tries `curl` and falls back to `wget` (the platform still turns it into an HTTP probe); `actual-budget` and `authentik` use the image's own health tool; `changedetection` probes with Python; `memos` tries `wget` first; `umami`, `directus` and `outline` start their database first (healthcheck plus `depends_on`); `directus` gained the missing `DB_PORT`; `outline` sets `PGSSLMODE=disable` for its bundled Postgres; `penpot` frontend points at the real `backend` and `exporter` service names. The harness now resolves `SERVICE_FQDN_*` to a full URL like the platform does (it broke `ghost`).
 
@@ -144,7 +146,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 674 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 210 not checked** of 689 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -160,6 +162,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `agentgateway` | not checked | - |
 | `airsonic-advanced` | yes | linux/amd64, linux/arm64 |
 | `alertmanager` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
+| `alist` | not checked | - |
 | `ampache` | not checked | - |
 | `answer` | yes | linux/amd64, linux/arm64 |
 | `anubis` | not checked | - |
@@ -189,9 +192,11 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `big-agi` | not checked | - |
 | `blackbox-exporter` | not checked | - |
 | `blocky` | not checked | - |
+| `bolt-diy` | not checked | - |
 | `bookstack` | yes | linux/amd64, linux/arm64 |
 | `browserless` | yes | linux/amd64, linux/arm64 |
 | `budge` | yes | linux/amd64, linux/arm64 |
+| `budget-board` | not checked | - |
 | `budibase` | yes | linux/arm64 |
 | `bugsink` | yes | linux/amd64, linux/arm64 |
 | `bytebase` | yes | linux/amd64, linux/arm64 |
@@ -214,6 +219,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `chibisafe` | yes | linux/amd64, linux/arm64 |
 | `chisel` | not checked | - |
 | `chroma` | yes | linux/amd64, linux/arm64 |
+| `chromium` | not checked | - |
 | `chronograf` | not checked | - |
 | `cinny` | yes | linux/amd64, linux/arm64 |
 | `cleanuparr` | yes | linux/amd64, linux/arm64 |
@@ -273,6 +279,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `ejabberd` | not checked | - |
 | `elasticsearch` | yes | linux/amd64, linux/arm64 |
 | `elasticsearch-kibana` | yes | linux/amd64, linux/arm64 |
+| `electric` | not checked | - |
 | `element-web` | yes | linux/amd64, linux/arm64 |
 | `emby` | yes | linux/amd64, linux/arm64 |
 | `embystat` | yes | linux/amd64, linux/arm64 |
@@ -283,6 +290,8 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `etcd` | yes | linux/amd64, linux/arm64, linux/ppc64le, linux/s390x |
 | `etherpad` | yes | linux/amd64, linux/arm64 |
 | `evcc` | not checked | - |
+| `evershop` | not checked | - |
+| `evolution-api` | not checked | - |
 | `excalidraw` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `ezbookkeeping` | not checked | - |
 | `factorio` | yes | linux/amd64, linux/arm64 |
@@ -313,6 +322,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `freescout` | yes | linux/amd64, linux/arm64 |
 | `freshrss` | yes | linux/amd64, linux/arm64 |
 | `gancio` | yes | linux/amd64, linux/arm64 |
+| `garage` | not checked | - |
 | `gatus` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `ghost` | yes | linux/amd64, linux/arm64 |
 | `ghostfolio` | yes | linux/amd64, linux/arm, linux/arm64 |
@@ -359,6 +369,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `homarr` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `home-assistant` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `homebox` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `homebridge` | not checked | - |
 | `homepage` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `homer` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `hoppscotch` | yes | linux/amd64, linux/arm64 |
@@ -504,6 +515,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `mstream` | not checked | - |
 | `multi-scrobbler` | yes | linux/amd64, linux/arm64 |
 | `mumble` | yes | linux/amd64, linux/arm64 |
+| `my-links` | not checked | - |
 | `mylar3` | yes | linux/amd64, linux/arm64 |
 | `mysql` | not checked | - |
 | `mysql-phpmyadmin` | not checked | - |
@@ -542,6 +554,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `oauth2-proxy` | not checked | - |
 | `obsidian-livesync` | yes | linux/amd64, linux/arm64 |
 | `ocis` | not checked | - |
+| `octoprint` | not checked | - |
 | `odoo` | yes | linux/amd64, linux/arm64, linux/ppc64le |
 | `ollama` | yes | linux/amd64, linux/arm64 |
 | `ollama-deepseek` | yes | linux/amd64, linux/arm64 |
@@ -555,6 +568,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `once-campfire` | yes | linux/amd64, linux/arm64 |
 | `onedev` | yes | linux/amd64, linux/arm64 |
 | `onetimesecret` | yes | linux/amd64, linux/arm64 |
+| `ontime` | not checked | - |
 | `open-notebook` | yes | linux/amd64, linux/arm64 |
 | `open-webui` | yes | linux/amd64, linux/arm64 |
 | `openbao` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
@@ -581,6 +595,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `owncast` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `owncloud` | yes | linux/amd64, linux/arm64 |
 | `pairdrop` | yes | linux/amd64, linux/arm64 |
+| `palmr` | not checked | - |
 | `palworld` | yes | linux/amd64, linux/arm64 |
 | `paperless-ai` | not checked | - |
 | `paperless-ngx` | yes | linux/amd64, linux/arm64 |
@@ -631,6 +646,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `promptfoo` | not checked | - |
 | `prowlarr` | yes | linux/amd64, linux/arm64 |
 | `proxyscotch` | yes | linux/amd64, linux/arm64 |
+| `pulse-analytics` | not checked | - |
 | `pushgateway` | not checked | - |
 | `pyroscope` | not checked | - |
 | `qbittorrent` | yes | linux/amd64, linux/arm64 |
@@ -773,6 +789,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `unpoller` | not checked | - |
 | `unstructured` | yes | linux/amd64, linux/arm64 |
 | `upsnap` | not checked | - |
+| `uptime-kuma` | not checked | - |
 | `valkey` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
 | `vault` | yes | linux/386, linux/amd64, linux/arm64 |
 | `vaultwarden` | yes | linux/amd64, linux/arm, linux/arm64 |

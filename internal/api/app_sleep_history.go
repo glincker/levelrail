@@ -172,17 +172,21 @@ type sleepEventResource struct {
 }
 
 type sleepStatsResource struct {
-	CurrentlyAsleepSince *time.Time           `json:"currently_asleep_since,omitempty"`
-	AsleepSeconds7d      int64                `json:"asleep_seconds_7d"`
-	AsleepSeconds30d     int64                `json:"asleep_seconds_30d"`
-	WakeCount7d          int                  `json:"wake_count_7d"`
-	AvgWakeLatencyMs     *int64               `json:"avg_wake_latency_ms,omitempty"`
-	P95WakeLatencyMs     *int64               `json:"p95_wake_latency_ms,omitempty"`
-	LastSleptAt          *time.Time           `json:"last_slept_at,omitempty"`
-	LastWokeAt           *time.Time           `json:"last_woke_at,omitempty"`
-	LastWakeReason       string               `json:"last_wake_reason,omitempty"`
-	Savings7d            sleepSavingsResource `json:"savings_7d"`
-	Savings30d           sleepSavingsResource `json:"savings_30d"`
+	CurrentlyAsleepSince *time.Time `json:"currently_asleep_since,omitempty"`
+	AsleepSeconds7d      int64      `json:"asleep_seconds_7d"`
+	AsleepSeconds30d     int64      `json:"asleep_seconds_30d"`
+	WakeCount7d          int        `json:"wake_count_7d"`
+	// SleepCount7d and SleepsPerDay count slept events over the last 7 days.
+	SleepCount7d     int                  `json:"sleep_count_7d"`
+	SleepsPerDay     float64              `json:"sleeps_per_day"`
+	P50WakeLatencyMs *int64               `json:"p50_wake_latency_ms,omitempty"`
+	AvgWakeLatencyMs *int64               `json:"avg_wake_latency_ms,omitempty"`
+	P95WakeLatencyMs *int64               `json:"p95_wake_latency_ms,omitempty"`
+	LastSleptAt      *time.Time           `json:"last_slept_at,omitempty"`
+	LastWokeAt       *time.Time           `json:"last_woke_at,omitempty"`
+	LastWakeReason   string               `json:"last_wake_reason,omitempty"`
+	Savings7d        sleepSavingsResource `json:"savings_7d"`
+	Savings30d       sleepSavingsResource `json:"savings_30d"`
 	// MemoryGiBHoursSaved30d is deprecated: it mirrors savings_30d.memory_gib_hours for older clients.
 	MemoryGiBHoursSaved30d *float64 `json:"memory_gib_hours_saved_30d,omitempty"`
 }
@@ -200,7 +204,7 @@ type sleepHistoryResource struct {
 func toSleepStatsResource(st store.SleepStats) sleepStatsResource {
 	out := sleepStatsResource{
 		CurrentlyAsleepSince: st.CurrentlyAsleepSince, AsleepSeconds7d: st.AsleepSeconds7d, AsleepSeconds30d: st.AsleepSeconds30d,
-		WakeCount7d: st.WakeCount7d, AvgWakeLatencyMs: st.AvgWakeLatencyMs, P95WakeLatencyMs: st.P95WakeLatencyMs,
+		WakeCount7d: st.WakeCount7d, SleepCount7d: st.SleepCount7d, SleepsPerDay: float64(st.SleepCount7d) / 7, P50WakeLatencyMs: st.P50WakeLatencyMs, AvgWakeLatencyMs: st.AvgWakeLatencyMs, P95WakeLatencyMs: st.P95WakeLatencyMs,
 		LastSleptAt: st.LastSleptAt, LastWokeAt: st.LastWokeAt, LastWakeReason: st.LastWakeReason,
 		Savings7d: toSleepSavingsResource(st.Savings7d), Savings30d: toSleepSavingsResource(st.Savings30d),
 	}

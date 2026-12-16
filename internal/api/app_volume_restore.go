@@ -116,5 +116,5 @@ func (rt *Router) handleListVolumeRestoreHistory(w http.ResponseWriter, r *http.
 	for _, h := range history {
 		out = append(out, toRestoreHistoryResource(h))
 	}
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, pageQueryDefault(w, r, out, ctxListMaxLimit(r.Context())))
 }

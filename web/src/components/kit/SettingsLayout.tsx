@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MAIN_CONTENT_ID } from '@/components/shell/SkipLink'
 import { prefersReducedMotion } from '@/lib/reducedMotion'
 import { cn } from '@/lib/utils'
 
@@ -18,8 +19,6 @@ export interface SectionNavItem {
   /** Decorative glyph shown before the label. */
   icon?: ReactNode
 }
-
-const MAIN_CLIP_CLASS = 'overflow-y-clip!'
 
 // Scrolls we start ourselves ignore the observer until they settle.
 const PIN_FALLBACK_MS = 900
@@ -33,16 +32,20 @@ function scrollToSection(id: string) {
   })
 }
 
+function mainScroller(): HTMLElement | null {
+  return document.getElementById(MAIN_CONTENT_ID)
+}
+
 function edgeSection(order: string[]): string | undefined {
-  const root = document.documentElement
-  if (root.scrollHeight <= window.innerHeight) return undefined
-  if (window.scrollY <= 0) return order[0]
-  if (window.innerHeight + window.scrollY >= root.scrollHeight - 2)
+  const root = mainScroller()
+  if (!root || root.scrollHeight <= root.clientHeight) return undefined
+  if (root.scrollTop <= 0) return order[0]
+  if (root.clientHeight + root.scrollTop >= root.scrollHeight - 2)
     return order[order.length - 1]
   return undefined
 }
 
-/** Tracks which section id is being read; the page scrolls in the window. */
+/** Tracks which section id is being read; the shell main is the scroller. */
 function useActiveSection(ids: string[]): [string, (id: string) => void] {
   const [active, setActive] = useState(ids[0] ?? '')
   const pinned = useRef(false)
@@ -75,10 +78,11 @@ function useActiveSection(ids: string[]): [string, (id: string) => void] {
       const edge = edgeSection(order)
       if (edge) setActive(edge)
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
+    const scroller = mainScroller()
+    scroller?.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       observer.disconnect()
-      window.removeEventListener('scroll', onScroll)
+      scroller?.removeEventListener('scroll', onScroll)
     }
   }, [key])
   const choose = useCallback((id: string) => {
@@ -195,13 +199,6 @@ export function SettingsLayout({
   children,
 }: SettingsLayoutProps) {
   const [active, setActive] = useActiveSection(sections.map((s) => s.id))
-  const root = useRef<HTMLDivElement>(null)
-  // The shell main is overflow-y-auto, which traps sticky; clip it only while this layout is mounted.
-  useEffect(() => {
-    const main = root.current?.closest('main')
-    main?.classList.add(MAIN_CLIP_CLASS)
-    return () => main?.classList.remove(MAIN_CLIP_CLASS)
-  }, [])
   const navigate = useCallback(
     (id: string) => {
       setActive(id)
@@ -211,7 +208,6 @@ export function SettingsLayout({
   )
   return (
     <div
-      ref={root}
       className={cn(
         'flex flex-col gap-4 xl:grid xl:grid-cols-[11rem_minmax(0,1fr)] xl:items-start xl:gap-8',
         className,
@@ -222,7 +218,7 @@ export function SettingsLayout({
         active={active}
         onNavigate={navigate}
         label={navLabel}
-        className="xl:sticky xl:top-20"
+        className="xl:sticky xl:top-0"
       />
       <div className="min-w-0 space-y-8">{children}</div>
     </div>

@@ -1,4 +1,4 @@
-// GET/POST /api/v1/sleep/schedules and DELETE /{id} (internal/api/sleep_schedules.go).
+// Sleep schedule list, create, delete, patch, pause, resume and run (internal/api/sleep_schedules.go).
 
 import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
@@ -46,8 +46,70 @@ export function useSleepSchedules(enabled: boolean) {
   })
 }
 
+export type SleepScheduleChanges = Partial<
+  Pick<
+    SleepSchedule,
+    'name' | 'timezone' | 'sleep_cron' | 'wake_cron' | 'apps' | 'databases'
+  >
+>
+
+export type SleepRunAction = 'sleep' | 'wake'
+
+export interface SleepScheduleRun {
+  schedule: SleepSchedule
+  plan: { action: string; applied: boolean }
+}
+
+const idUrl = (id: string) => `${BASE}/${encodeURIComponent(id)}`
+const invalidate = [sleepScheduleKey]
+
+export function useUpdateSleepSchedule() {
+  return useApiMutation({
+    fn: ({ id, changes }: { id: string; changes: SleepScheduleChanges }) =>
+      apiRequest<SleepSchedule>(idUrl(id), {
+        method: 'PATCH',
+        body: changes,
+        fallbackMessage: 'update sleep schedule failed',
+      }),
+    invalidate,
+  })
+}
+
+export function usePauseSleepSchedule() {
+  return useApiMutation({
+    fn: (id: string) =>
+      apiRequest<SleepSchedule>(`${idUrl(id)}/pause`, {
+        method: 'POST',
+        fallbackMessage: 'pause sleep schedule failed',
+      }),
+    invalidate,
+  })
+}
+
+export function useResumeSleepSchedule() {
+  return useApiMutation({
+    fn: (id: string) =>
+      apiRequest<SleepSchedule>(`${idUrl(id)}/resume`, {
+        method: 'POST',
+        fallbackMessage: 'resume sleep schedule failed',
+      }),
+    invalidate,
+  })
+}
+
+export function useRunSleepSchedule() {
+  return useApiMutation({
+    fn: ({ id, action }: { id: string; action: SleepRunAction }) =>
+      apiRequest<SleepScheduleRun>(`${idUrl(id)}/run`, {
+        method: 'POST',
+        body: { action },
+        fallbackMessage: 'run sleep schedule failed',
+      }),
+    invalidate,
+  })
+}
+
 export function useSleepScheduleActions() {
-  const invalidate = [sleepScheduleKey]
   const create = useApiMutation({
     fn: (body: NewSleepSchedule) =>
       apiRequest<SleepSchedule>(BASE, {
@@ -59,7 +121,7 @@ export function useSleepScheduleActions() {
   })
   const remove = useApiMutation({
     fn: (id: string) =>
-      apiRequest<null>(`${BASE}/${encodeURIComponent(id)}`, {
+      apiRequest<null>(idUrl(id), {
         method: 'DELETE',
         fallbackMessage: 'delete sleep schedule failed',
       }),

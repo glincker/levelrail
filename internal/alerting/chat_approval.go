@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -155,6 +156,7 @@ var ErrInteractiveApprovalUnsupported = fmt.Errorf("alerting: send approval requ
 // SendApprovalRequest posts a deploy-approval request with Approve/Deny buttons to c.
 // Delivery history is recorded under trigger deploy-approval-requested.
 func (d *DeployDispatcher) SendApprovalRequest(ctx context.Context, c NotificationChannel, info ApprovalRequestInfo) error {
+	started := time.Now()
 	var revealed NotificationChannel
 	var sendErr error
 	// Browser push has no stored target to reveal.
@@ -172,7 +174,7 @@ func (d *DeployDispatcher) SendApprovalRequest(ctx context.Context, c Notificati
 	default:
 		sendErr = ErrInteractiveApprovalUnsupported
 	}
-	recordDelivery(ctx, d.db, d.logger, c.ID, "deploy-approval-requested", sendErr)
+	recordTimedDelivery(ctx, d.db, d.logger, c.ID, "deploy-approval-requested", sendErr, time.Since(started))
 	if sendErr != nil {
 		d.logger.Error("alerting: send deploy approval request failed",
 			slog.String("channel_id", c.ID), slog.String("approval_id", info.ApprovalID), slog.String("error", sendErr.Error()))

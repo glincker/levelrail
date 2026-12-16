@@ -1,0 +1,16 @@
+services:
+  alist:
+    image: xhofe/alist:v3.66.0
+    ports: ["5244"]
+    environment:
+      PUID: "0"
+      PGID: "0"
+      UMASK: ${UMASK}
+    volumes:
+      - alist_data:/opt/alist/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5244/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

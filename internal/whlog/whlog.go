@@ -13,6 +13,8 @@ import (
 const (
 	KindEvent  = "event"
 	KindBucket = "bucket"
+	// KindChannel is a notification channel delivery, keyed by channel id.
+	KindChannel = "notification_channel"
 )
 
 // MaxErrorLen bounds the stored error text.

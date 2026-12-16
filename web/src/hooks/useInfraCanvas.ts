@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ProjectTopologyGraph } from '../types/projectTopology'
 import {
   type CanvasPositions,
@@ -50,7 +50,9 @@ export function useInfraCanvas(
   const [saved, setSaved] = useState<CanvasPositions>(() =>
     readSaved(projectId),
   )
-  const fitted = useRef(false)
+  // Auto-fit follows the graph until the user pans, zooms or drags a node.
+  const [touched, setTouched] = useState(false)
+  const [fitInputs, setFitInputs] = useState<unknown[]>([])
 
   const positions = useMemo(
     () => mergePositions(graph, { ...placements, ...saved }),
@@ -68,17 +70,19 @@ export function useInfraCanvas(
     return () => ro.disconnect()
   }, [containerRef])
 
-  useEffect(() => {
-    if (fitted.current || size.width === 0) return
-    fitted.current = true
-    setView(fitViewport(positions, size))
-  }, [positions, size])
+  if (fitInputs[0] !== positions || fitInputs[1] !== size) {
+    setFitInputs([positions, size])
+    if (!touched && size.width > 0 && Object.keys(positions).length > 0) {
+      setView(fitViewport(positions, size))
+    }
+  }
 
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
+      setTouched(true)
       const rect = el.getBoundingClientRect()
       if (e.ctrlKey || e.metaKey) {
         const anchor = { x: e.clientX - rect.left, y: e.clientY - rect.top }
@@ -95,11 +99,13 @@ export function useInfraCanvas(
   }, [containerRef])
 
   const panBy = useCallback((dx: number, dy: number) => {
+    setTouched(true)
     setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }))
   }, [])
 
   const zoomBy = useCallback(
     (factor: number) => {
+      setTouched(true)
       setView((v) => ({
         ...v,
         ...zoomAt(v, clampScale(v.scale * factor), {
@@ -124,6 +130,7 @@ export function useInfraCanvas(
   )
 
   const moveNode = useCallback((id: string, to: Point) => {
+    setTouched(true)
     setSaved((prev) => ({ ...prev, [id]: to }))
   }, [])
 

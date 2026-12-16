@@ -24,14 +24,18 @@ func callerTeamScope(ctx context.Context) (scope *teamScope, ok bool) {
 // teams may call. Each one filters by team itself; everything else answers
 // 403 for them, so a new route is closed to tenants until reviewed.
 var tenantRoutes = map[string]bool{
-	"GET /api/v1/apps":                    true,
-	"POST /api/v1/apps":                   true,
-	"GET /api/v1/apps/resource-usage":     true,
-	"POST /api/v1/sleep/bulk":             true,
-	"POST /api/v1/sleep/bulk/plan":        true,
-	"GET /api/v1/sleep/schedules":         true,
-	"POST /api/v1/sleep/schedules":        true,
-	"DELETE /api/v1/sleep/schedules/{id}": true,
+	"GET /api/v1/apps":                         true,
+	"POST /api/v1/apps":                        true,
+	"GET /api/v1/apps/resource-usage":          true,
+	"POST /api/v1/sleep/bulk":                  true,
+	"POST /api/v1/sleep/bulk/plan":             true,
+	"GET /api/v1/sleep/schedules":              true,
+	"POST /api/v1/sleep/schedules":             true,
+	"DELETE /api/v1/sleep/schedules/{id}":      true,
+	"PATCH /api/v1/sleep/schedules/{id}":       true,
+	"POST /api/v1/sleep/schedules/{id}/pause":  true,
+	"POST /api/v1/sleep/schedules/{id}/resume": true,
+	"POST /api/v1/sleep/schedules/{id}/run":    true,
 	// Every entry is filtered by the caller's own app, database and schedule access.
 	"GET /api/v1/schedules":           true,
 	"GET /api/v1/databases":           true,

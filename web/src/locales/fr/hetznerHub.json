@@ -1,0 +1,134 @@
+{
+  "title": "Hetzner",
+  "description": "Connectez un projet Hetzner Cloud pour voir ses serveurs, pare-feu, volumes et IP, et les modifier avec un plan affiché d’abord.",
+  "rootOnly": "Seul le propriétaire peut utiliser ce hub.",
+  "unavailableTitle": "Hetzner n’est pas configuré sur ce serveur",
+  "unavailableBody": "Le hub Hetzner n’est pas configuré ici, il n’y a rien à connecter.",
+  "error": "Impossible de charger Hetzner",
+  "checked": "Vérifié {{when}}",
+  "recheck": "Revérifier",
+  "rechecking": "Vérification",
+  "limited": "Ce jeton ne peut pas lire : {{kinds}}.",
+  "kinds": "Types de ressources",
+  "status": {
+    "active": "Actif",
+    "limited": "Limité",
+    "invalid": "Invalide",
+    "notConnected": "Non connecté"
+  },
+  "disconnect": {
+    "action": "Déconnecter",
+    "title": "Déconnecter Hetzner",
+    "body": "Le jeton enregistré est supprimé. Vos serveurs et pare-feu chez Hetzner ne sont pas touchés.",
+    "confirm": "Déconnecter"
+  },
+  "connect": {
+    "tokenLabel": "Jeton d’API",
+    "tokenPlaceholder": "Collez un jeton d’API du projet",
+    "submit": "Connecter",
+    "connecting": "Connexion",
+    "scopeHint": "La permission {{scope}} suffit pour parcourir. Les modifications demandent lecture et écriture.",
+    "createToken": "Créer un jeton",
+    "narrowerConfirm": "Remplacer quand même"
+  },
+  "kind": {
+    "servers": "Serveurs",
+    "firewalls": "Pare-feu",
+    "volumes": "Volumes",
+    "floating_ips": "IP flottantes",
+    "primary_ips": "IP primaires"
+  },
+  "col": {
+    "name": "Nom",
+    "status": "État",
+    "location": "Emplacement",
+    "details": "Détails",
+    "labels": "Étiquettes",
+    "created": "Créé"
+  },
+  "attr": {
+    "server_type": "Type",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "image": "Image",
+    "private_ip": "IP privée",
+    "volumes": "Volumes",
+    "firewalls": "Pare-feu",
+    "rules_in": "Règles entrantes",
+    "rules_out": "Règles sortantes",
+    "applied_to": "Appliqué à",
+    "size_gb": "Taille (Go)",
+    "server_id": "Serveur",
+    "ip": "IP",
+    "type": "Type",
+    "assignee_type": "Attribué à"
+  },
+  "inventory": {
+    "empty": "Rien ici pour le moment.",
+    "error": "Cette liste n’a pas pu être chargée"
+  },
+  "server": {
+    "description": "Chaque modification montre d’abord son plan. Rien ne se passe avant que vous l’appliquiez.",
+    "actions": "Actions du serveur"
+  },
+  "verb": {
+    "poweron": "Allumer",
+    "reboot": "Redémarrer",
+    "shutdown": "Éteindre",
+    "delete": "Supprimer"
+  },
+  "expect": {
+    "poweron": "en marche",
+    "reboot": "redémarrage",
+    "shutdown": "éteint"
+  },
+  "labels": {
+    "title": "Étiquettes (une clé=valeur par ligne)",
+    "placeholder": "env=prod",
+    "invalid": "Chaque ligne a besoin d’une clé avant le signe égal.",
+    "preview": "Voir les étiquettes",
+    "apply": "Appliquer les étiquettes"
+  },
+  "plan": {
+    "title": "Plan",
+    "checking": "Vérification du changement auprès de Hetzner",
+    "critical": "Critique",
+    "stepUp": "Ce changement demande une nouvelle confirmation avant de s’exécuter.",
+    "stepUpReason": "Ce changement demande une nouvelle confirmation : {{reason}}.",
+    "typeName": "Saisissez {{name}} pour confirmer",
+    "cancel": "Annuler",
+    "applying": "Application",
+    "done": "Terminé",
+    "started": "Démarré. Hetzner indique la progression ci-dessous.",
+    "saved": "Enregistré.",
+    "action": "Action",
+    "server": "Serveur",
+    "deleted": "supprimé",
+    "gone": "disparu",
+    "removed": "retiré",
+    "added": "ajouté",
+    "noChange": "Rien ne changerait.",
+    "rulesDiff": "Changements de règles"
+  },
+  "progress": {
+    "label": "Progression de l’action",
+    "running": "En cours",
+    "success": "Terminé",
+    "error": "Échec"
+  },
+  "firewall": {
+    "description": "Retirez des règles pour voir le changement. Le plan s’affiche avant toute application.",
+    "empty": "Ce pare-feu n’a aucune règle.",
+    "rules": "Règles du pare-feu",
+    "remove": "Retirer",
+    "keep": "Garder",
+    "pending": "Règles à retirer : {{count}}",
+    "preview": "Voir le changement",
+    "apply": "Appliquer les règles"
+  },
+  "rules": {
+    "in": "entrant",
+    "out": "sortant",
+    "anyone": "tout le monde"
+  }
+}

@@ -25,6 +25,7 @@ Readers must ignore fields they do not know. A breaking change bumps `schema_ver
 | `id`, `aliases` | Stable slug. Renames keep the old id in `aliases`. A tombstoned id is never reused. |
 | `name`, `slogan`, `description`, `first_run` | Display text. `first_run` is a list of steps for the first launch. |
 | `category` | One catalog category. |
+| `tags` | Lowercase search slugs from the manifest (at most 6, 24 characters each). Empty when the entry has none. |
 | `status`, `status_reason`, `replaced_by` | `active`, `deprecated` or `yanked`, with a public reason when not active. |
 | `source_repo`, `documentation_url` | Upstream links. |
 | `license` | `{spdx, class, url}`. Omitted when the entry does not state one. `class` is `permissive`, `copyleft`, `network-copyleft`, `source-available` or `proprietary`. |

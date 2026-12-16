@@ -61,5 +61,19 @@
     "duration": "A duração deve ser de pelo menos 1 minuto.",
     "environment": "Informe o nome do ambiente.",
     "apps": "Liste pelo menos um app."
-  }
+  },
+  "defaultName": "Congelamento de deploys",
+  "formLabel": "Congelamento de deploys",
+  "window": "Janela do congelamento",
+  "presets": {
+    "tomorrow": "Até amanhã às 09:00",
+    "weekend": "Neste fim de semana (sex 18:00 a seg 09:00)",
+    "next24": "Próximas 24 horas",
+    "custom": "Personalizado"
+  },
+  "presetEnds": "Até {{end}}",
+  "presetCustomHint": "Escolha seu próprio início e fim",
+  "resolved": "Bloqueia deploys de {{start}} até {{end}} ({{zone}}).",
+  "reasonPlaceholder": "Por exemplo: semana de release, os deploys voltam após o lançamento",
+  "advanced": "Mais opções"
 }

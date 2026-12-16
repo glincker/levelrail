@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -26,8 +26,13 @@ const BADGE = {
 } as const
 
 /** One-click app plus linked database in its own project, removable in one action. */
-export function SampleProjectCard() {
-  const { t } = useTranslation('getStarted')
+export function SampleProjectCard({
+  embedded = false,
+}: {
+  // Embedded under the sample app row: no own border and a secondary create button.
+  embedded?: boolean
+}) {
+  const t = useUntypedNamespaceT('getStarted')
   const client = useQueryClient()
   const [confirm, setConfirm] = useState(false)
   const { data } = useQuery({
@@ -80,7 +85,11 @@ export function SampleProjectCard() {
   return (
     <section
       aria-labelledby="sample-project"
-      className="space-y-2 rounded-lg border border-border bg-card px-4 py-3"
+      className={
+        embedded
+          ? 'space-y-2 px-4 py-3'
+          : 'space-y-2 rounded-lg border border-border bg-card px-4 py-3'
+      }
     >
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
@@ -94,6 +103,7 @@ export function SampleProjectCard() {
         {complete || data.taken.length > 0 ? null : (
           <Button
             size="sm"
+            variant={embedded ? 'outline' : 'default'}
             disabled={create.isPending || remove.isPending}
             onClick={() => {
               create.mutate()

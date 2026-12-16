@@ -107,3 +107,26 @@ func TestSplitImageRef(t *testing.T) {
 		}
 	}
 }
+
+type protectingRegistry struct {
+	fakeRegistry
+	protect map[string]bool
+}
+
+func (p *protectingRegistry) ProtectedTag(_ context.Context, _, tag string) bool {
+	return p.protect[tag]
+}
+
+func TestRegistryTagsPruneKeepsProtectedTagDropsOlderUnprotected(t *testing.T) {
+	f := &protectingRegistry{
+		fakeRegistry: fakeRegistry{tags: map[string][]registrycatalog.TagInfo{"app": {tag("v1", 40), tag("v2", 30), tag("v3", 20)}}},
+		protect:      map[string]bool{"v1": true},
+	}
+	tg := &registryTagsTarget{src: f}
+	if res := tg.Run(context.Background(), 1, RunOptions{}); res.Err != nil || res.Rows != 1 {
+		t.Fatalf("run = %+v", res)
+	}
+	if len(f.deleted) != 1 || f.deleted[0] != "app@sha256:v2" {
+		t.Fatalf("deleted = %v, want only the unprotected older tag v2", f.deleted)
+	}
+}

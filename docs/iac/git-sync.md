@@ -87,6 +87,18 @@ After each sync of a commit, Levelrail posts one commit status named `levelrail/
 
 A status is posted again only when the commit or the state changes, so a poll that finds nothing new posts nothing. A failed post is logged and never changes the sync. Turn it off with the runtime setting `stacks.sync_report_status` (default on).
 
+## Plans on pull requests
+
+When the stack sync webhook also receives GitHub `pull_request` events, Levelrail plans the stack at the pull request head and reports it back. A pull request into the synced branch that touches the synced path gets one `levelrail/plan` check run and one comment that is edited on every push and marked closed when the pull request closes. Both list create, update and delete counts and resource names only, never values. A pull request never applies anything, and pull requests from forks and drafts are skipped.
+
+| Runtime setting | Default | Meaning |
+| --- | --- | --- |
+| `stacks.sync_pr_plan` | `true` | Turns pull request plans on or off. |
+| `stacks.sync_pr_plan_max_rows` | `25` | Resources listed in the comment, the counts always cover all. |
+| `stacks.sync_pr_plan_timeout_seconds` | `120` | Time one plan may take. |
+
+Add the `Pull requests` event to the webhook you already created for the stack. The delivery is verified with the same secret as a push.
+
 ## Safety checks on every sync
 
 - A document that holds a plaintext secret is refused with `sync_secret_in_repo`. Reference secrets instead of writing them into git.

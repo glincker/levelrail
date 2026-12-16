@@ -4082,7 +4082,14 @@
       "paper": "纸张",
       "paperHint": "暖色浅底，易读字体，窄页面",
       "customDescription": "你的设置与任何预设都不一致。",
-      "custom": "自定义"
+      "custom": "自定义",
+      "midnight": "午夜",
+      "midnightHint": "深蓝暗色，紫罗兰强调色",
+      "forest": "森林",
+      "forestHint": "石墨色，绿色强调色，沉稳界面",
+      "daylight": "日光",
+      "daylightHint": "冷调浅色，靛蓝强调色",
+      "undo": "撤销"
     },
     "theme": {
       "title": "颜色模式",

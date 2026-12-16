@@ -262,5 +262,9 @@
     "release": "松开即可检查此文件中的变量。",
     "tooLarge": "该文件过大，无法导入。",
     "noVariables": "该文件中未找到变量。"
+  },
+  "quickAdd": {
+    "label": "快速添加",
+    "chip": "添加键 {{key}}"
   }
 }

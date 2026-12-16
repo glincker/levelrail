@@ -1,0 +1,5 @@
+export LOG_LEVEL='info'
+export DOKKU_APP_TYPE='herokuish'
+export GIT_REV='abc123'
+export SECRET_KEY='fixture-not-real'
+export DATABASE_URL='postgres://u:p@h/db'

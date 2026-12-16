@@ -3,6 +3,7 @@
     "title": "Build performance",
     "loadError": "Could not load build stats.",
     "empty": "No builds recorded yet. Stats appear after the next build.",
+    "emptyShort": "No builds yet",
     "p50": "Median build",
     "p95": "Slowest 5% (p95)",
     "cacheHit": "Cache hits",

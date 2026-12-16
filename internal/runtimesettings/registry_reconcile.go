@@ -67,3 +67,34 @@ func init() {
 		Description: "Failures in a row after which a controller moves to a slow path: its retries wait the full delay cap and it runs after healthy ones until it succeeds once. From 0 to 1000; 0 turns the slow path off.",
 	}, 0, 1000)
 }
+
+// Keys for the per-kind retry policy of failed reconciles; each applies on the next retry.
+const (
+	KeyReconcileRetryMax             = "reconcile.retry_max"
+	KeyReconcileRetryBaseMS          = "reconcile.retry_base_ms"
+	KeyReconcileRetryCapMS           = "reconcile.retry_cap_ms"
+	KeyReconcileRetryBudgetPerMinute = "reconcile.retry_budget_per_minute"
+)
+
+func init() {
+	registerLimit(Definition{
+		Key: KeyReconcileRetryMax, Category: CategoryObservability, Default: "8", Apply: ApplyLive,
+		Title:       "Reconcile retry limit",
+		Description: "Retries of a failing controller before it parks until the next full resync instead of retrying again. From 0 to 1000; 0 turns the retry policy off.",
+	}, 0, 1000)
+	registerLimit(Definition{
+		Key: KeyReconcileRetryBaseMS, Category: CategoryObservability, Default: "500", Apply: ApplyLive,
+		Title:       "Reconcile retry base delay",
+		Description: "Milliseconds before the first retry of a failed reconcile, doubled for each further failure up to the retry cap and spread randomly over its upper half. From 10 to 600000.",
+	}, 10, 600000)
+	registerLimit(Definition{
+		Key: KeyReconcileRetryCapMS, Category: CategoryObservability, Default: "60000", Apply: ApplyLive,
+		Title:       "Reconcile retry delay cap",
+		Description: "Longest wait in milliseconds between retries of a failed reconcile. From 100 to 3600000.",
+	}, 100, 3600000)
+	registerLimit(Definition{
+		Key: KeyReconcileRetryBudgetPerMinute, Category: CategoryObservability, Default: "120", Apply: ApplyLive,
+		Title:       "Reconcile retries per minute per kind",
+		Description: "Most retries one kind of controller may spend in a minute; a failing controller over the budget parks until the next full resync. From 0 to 100000; 0 means no rate budget.",
+	}, 0, 100000)
+}

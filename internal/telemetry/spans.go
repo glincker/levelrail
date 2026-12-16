@@ -68,14 +68,19 @@ func (db *DB) WriteSpans(ctx context.Context, spans []Span) error {
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("telemetry: commit span write: %w", err)
 	}
+	db.spanFeed.Load().Publish(spans)
 	return nil
 }
+
+// SetSpanFeed attaches the broadcaster that exporters subscribe to.
+func (db *DB) SetSpanFeed(b *SpanBroadcaster) { db.spanFeed.Store(b) }
 
 // ListTraces returns the newest matching traces first. A trace is matched by
 // any of its spans being in the window, and its duration spans all of its
 // stored spans.
 func (db *DB) ListTraces(ctx context.Context, f TraceFilter) ([]TraceSummary, error) {
-	if f.Limit <= 0 || f.Limit > 200 {
+	// The API clamps to the runtime setting first; this only guards direct callers.
+	if f.Limit <= 0 {
 		f.Limit = 50
 	}
 	from, to := int64(0), time.Now().Add(time.Hour).UnixNano()

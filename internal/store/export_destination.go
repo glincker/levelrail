@@ -28,6 +28,7 @@ const (
 	ExportKindAuditOTLP    ExportKind = "audit_otlp"
 	ExportKindMetricsOTLP  ExportKind = "metrics_otlp"
 	ExportKindLogsOTLP     ExportKind = "logs_otlp"
+	ExportKindTracesOTLP   ExportKind = "traces_otlp"
 
 	// ExportKindMetricsRemoteWrite pushes Prometheus remote write 1.0.
 	ExportKindMetricsRemoteWrite ExportKind = "metrics_remote_write"

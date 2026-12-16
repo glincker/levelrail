@@ -8,12 +8,12 @@
   "x-stability": {
     "Project": "stable", "Environment": "stable", "Tag": "stable", "Node": "stable", "Setting": "stable",
     "Database": "stable", "App": "stable", "Domain": "stable",
-    "LoadBalancer": "beta", "Pipeline": "beta", "AlertRule": "beta", "CronJob": "beta",
+    "LoadBalancer": "beta", "Pipeline": "beta", "AlertRule": "beta", "CronJob": "beta", "ProxyIntegration": "beta",
     "CloudAccount": "beta", "CloudNetwork": "beta", "CloudInstance": "beta", "CloudBucket": "beta", "ConnectionProfile": "beta"
   },
   "properties": {
     "version": { "const": 1 },
-    "kind": { "enum": ["Project", "Environment", "Tag", "CloudAccount", "CloudNetwork", "CloudInstance", "CloudBucket", "Node", "ConnectionProfile", "Setting", "Database", "App", "Domain", "LoadBalancer", "Pipeline", "AlertRule", "CronJob"] },
+    "kind": { "enum": ["Project", "Environment", "Tag", "CloudAccount", "CloudNetwork", "CloudInstance", "CloudBucket", "Node", "ConnectionProfile", "Setting", "Database", "App", "Domain", "LoadBalancer", "Pipeline", "AlertRule", "CronJob", "ProxyIntegration"] },
     "metadata": { "$ref": "#/$defs/metadata" },
     "spec": { "type": "object" }
   },
@@ -35,7 +35,8 @@
     { "if": { "properties": { "kind": { "const": "LoadBalancer" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/loadbalancer" } } } },
     { "if": { "properties": { "kind": { "const": "Pipeline" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/pipelineSpec" } } } },
     { "if": { "properties": { "kind": { "const": "AlertRule" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/alertRuleSpec" } } } },
-    { "if": { "properties": { "kind": { "const": "CronJob" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/cronJobSpec" } } } }
+    { "if": { "properties": { "kind": { "const": "CronJob" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/cronJobSpec" } } } },
+    { "if": { "properties": { "kind": { "const": "ProxyIntegration" } }, "required": ["kind"] }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/proxyIntegrationSpec" } } } }
   ],
   "$defs": {
     "metadata": {
@@ -271,6 +272,23 @@
         "reset": { "description": "Remove the saved value so the environment seed or the default applies again.", "const": true }
       },
       "oneOf": [{ "required": ["value"] }, { "required": ["reset"] }]
+    },
+    "proxyIntegrationSpec": {
+      "description": "The reverse proxy this control plane manages, named default in metadata.name. Apply saves the settings, validates the generated files with the proxy, then reloads; a refused change leaves the old files. Fields left out keep their live value. Caddy and haproxy only get a snippet, so they keep the integration off.",
+      "type": "object",
+      "required": ["provider"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "enum": ["off", "traefik", "nginx", "caddy", "haproxy"] },
+        "dynamic_dir": { "description": "Absolute host directory the proxy reads route files from.", "type": "string" },
+        "entrypoint_http": { "type": "string" },
+        "entrypoint_https": { "type": "string" },
+        "cert_resolver": { "type": "string" },
+        "upstream_host": { "type": "string" },
+        "container": { "description": "nginx: the container that is validated and reloaded.", "type": "string" },
+        "cert_dir": { "description": "nginx: certificate directory inside the container.", "type": "string" },
+        "webroot": { "description": "nginx: optional ACME webroot inside the container.", "type": "string" }
+      }
     },
     "domainSpec": {
       "type": "object",

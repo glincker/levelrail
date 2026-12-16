@@ -54,7 +54,23 @@
     "cancel": "キャンセル",
     "created": "バケットを作成しました。",
     "createdBody": "{{app}} は、次回のコンテナ起動時にS3の環境変数を受け取ります。",
-    "failed": "バケットを作成できませんでした。"
+    "failed": "バケットを作成できませんでした。",
+    "customize": "カスタマイズ",
+    "presets": {
+      "label": "バケットの種類",
+      "private": {
+        "label": "非公開",
+        "caption": "クォータなし、ファイルは保持"
+      },
+      "public": {
+        "label": "公開",
+        "caption": "URL でファイルを読める"
+      },
+      "temporary": {
+        "label": "一時",
+        "caption": "ファイルは30日で期限切れ"
+      }
+    }
   },
   "browser": {
     "title": "{{name}} のファイル",

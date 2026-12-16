@@ -252,7 +252,8 @@
         "docker": "Snapshot do Docker",
         "compose": "Arquivo Compose",
         "dokku": "Dump de variáveis do Dokku",
-        "ssh": "Conectar por SSH"
+        "ssh": "Conectar por SSH",
+        "dokku-ssh": "Dokku por SSH"
       },
       "fileDescription": {
         "docker": "Nenhum token de API é necessário. Cole a saída do comando abaixo, executado no servidor antigo. Ele lê as configurações dos containers e as variáveis de ambiente, e não altera nada lá.",
@@ -613,7 +614,10 @@
           "failed": "Falhou",
           "skipped": "Use o comando"
         }
-      }
+      },
+      "dokkuDescription": "Lê seus apps Dokku com comandos dokku somente leitura por SSH: domínios, portas, armazenamento, escala e nomes das variáveis. O host antigo não muda.",
+      "dokkuApp": "Nome do app",
+      "dokkuAppPlaceholder": "Todos os apps"
     },
     "exit": {
       "title": "Relatório de saída",
@@ -766,7 +770,8 @@
         "seconds": "seconds of downtime (DNS switch)",
         "data-copy": "downtime while data is copied"
       }
-    }
+    },
+    "uploadInstead": "Enviar app.json e Procfile em vez disso"
   },
   "importPlan": {
     "sampleBadge": "Plano de exemplo",
@@ -895,5 +900,23 @@
     "start": "Depois que eu aprovar o plano, prepare os apps com: {{apply}}",
     "resume": "Já existe uma sessão. Primeiro confira a situação dela: {{receipt}}",
     "text": "Me ajude a migrar apps para este servidor.\nTipo de origem: {{type}}\n\nComece com este comando somente leitura:\n{{command}}\n\n{{next}}\nVerifique os apps preparados com: {{verify}}\nDesfaça com: {{rollback}}\n\nRegras:\n- Nunca me peça para colar um token, senha ou chave privada neste chat. Eu mesmo defino o token da origem em {{tokenEnv}} no meu terminal.\n- Pergunte antes de cada apply, antes de cada cópia de dados, volumes ou imagens e antes de qualquer virada ou mudança de DNS.\n- Mostre primeiro o plano e os avisos, e pare se algo não estiver claro."
+  },
+  "herokuUpload": {
+    "title": "Heroku a partir de app.json e Procfile",
+    "intro": "Não precisa de token. Envie os dois arquivos do seu repositório, confira a simulação e aplique. Os valores das variáveis não são lidos.",
+    "files": "Escolher Procfile e app.json",
+    "stack": "Nome do stack",
+    "imageRepo": "Repositório de imagens",
+    "failed": "Não foi possível traduzir os arquivos",
+    "findings": "Achados",
+    "services": "Serviços encontrados: {{list}}",
+    "dryRun": "Simulação",
+    "applied": "Aplicado",
+    "appliedCounts": "{{applied}} aplicados, {{failed}} com falha.",
+    "reading": "Lendo",
+    "preview": "Ver plano",
+    "applying": "Aplicando",
+    "apply": "Aplicar",
+    "useToken": "Usar um token de API"
   }
 }

@@ -170,3 +170,70 @@ func TestTraceQueryRoutes(t *testing.T) {
 		t.Fatalf("unknown trace = %d, want 404", rec.Code)
 	}
 }
+
+func TestTraceRoutesHideDeniedApps(t *testing.T) {
+	rt, db, tel := newTraceRouter(t)
+	ctx := context.Background()
+	for _, app := range []string{"alpha-app", "beta-app"} {
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: app, Image: "img:1", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	start := time.Now().Add(-time.Minute).UnixNano()
+	if err := tel.WriteSpans(ctx, []telemetry.Span{
+		{TraceID: "ta", SpanID: "s1", ResourceID: "service:alpha-app", Name: "a", StartNs: start, EndNs: start + 1_000_000},
+		{TraceID: "tb", SpanID: "s1", ResourceID: "service:beta-app", Name: "b", StartNs: start, EndNs: start + 1_000_000},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	tok := seedMatrixToken(t, db, "trace-tok", []string{AbilityRead})
+	attachTestPolicy(t, db, "deny-beta-traces", "Deny", "*", "app:beta-app", store.PrincipalTypeToken, "trace-tok")
+	get := func(path string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		bearer(tok)(req)
+		rt.Handler().ServeHTTP(w, req)
+		return w
+	}
+	if w := get("/api/v1/apps/alpha-app/traces"); w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"ta"`) {
+		t.Fatalf("own app = %d %s", w.Code, w.Body.String())
+	}
+	if w := get("/api/v1/apps/alpha-app/traces/tb"); w.Code != http.StatusNotFound {
+		t.Fatalf("other app's trace through own app = %d, want 404", w.Code)
+	}
+	for _, p := range []string{"/api/v1/apps/beta-app/traces", "/api/v1/apps/beta-app/traces/tb"} {
+		if w := get(p); w.Code != http.StatusForbidden || strings.Contains(w.Body.String(), `"tb"`) {
+			t.Fatalf("%s = %d %s, want 403 without rows", p, w.Code, w.Body.String())
+		}
+	}
+}
+
+func TestTraceListLimitFollowsRuntimeSettings(t *testing.T) {
+	t.Setenv("APP_TRACES_LIST_MAX", "2")
+	t.Setenv("APP_TRACES_LIST_DEFAULT", "1")
+	rt, db, tel := newTraceRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	start := time.Now().Add(-time.Minute).UnixNano()
+	for i, id := range []string{"t1", "t2", "t3"} {
+		off := int64(i) * 1_000_000
+		if err := tel.WriteSpans(context.Background(), []telemetry.Span{
+			{TraceID: id, SpanID: "s", ResourceID: "service:web", Name: id, StartNs: start + off, EndNs: start + off + 1_000_000},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	count := func(q string) int {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/traces"+q, ""))
+		var list []telemetry.TraceSummary
+		_ = json.NewDecoder(rec.Body).Decode(&list)
+		return len(list)
+	}
+	if n := count(""); n != 1 {
+		t.Fatalf("default page = %d, want 1", n)
+	}
+	if n := count("?limit=100"); n != 2 {
+		t.Fatalf("clamped page = %d, want 2", n)
+	}
+}

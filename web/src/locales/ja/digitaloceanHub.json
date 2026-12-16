@@ -1,0 +1,183 @@
+{
+  "title": "DigitalOcean",
+  "description": "DigitalOceanアカウントを接続すると、Droplet、ドメイン、ボリューム、ファイアウォールなどを確認でき、プランを先に確認してから変更できます。",
+  "rootOnly": "このハブを使えるのはオーナーのみです。",
+  "unavailableTitle": "このサーバーではDigitalOceanが未設定です",
+  "unavailableBody": "DigitalOceanハブがここで設定されていないため、接続するものがありません。",
+  "error": "DigitalOceanを読み込めませんでした",
+  "checked": "確認: {{when}}",
+  "recheck": "再確認",
+  "rechecking": "確認中",
+  "limited": "このトークンでは読み取れません: {{kinds}}。",
+  "kinds": "リソースの種類",
+  "spaces": "SpacesにはSpacesキーが必要で、APIトークンでは読み取れません。",
+  "status": {
+    "active": "有効",
+    "limited": "制限あり",
+    "invalid": "無効",
+    "notConnected": "未接続"
+  },
+  "disconnect": {
+    "action": "切断",
+    "title": "DigitalOceanを切断",
+    "body": "保存済みのトークンを削除します。DigitalOcean上のDropletやドメインには影響しません。",
+    "confirm": "切断"
+  },
+  "connect": {
+    "tokenLabel": "APIトークン",
+    "tokenPlaceholder": "パーソナルアクセストークンを貼り付け",
+    "submit": "接続",
+    "connecting": "接続中",
+    "scopeHint": "閲覧には{{scope}}権限のトークンで十分です。変更には書き込み権限のトークンが必要です。",
+    "createToken": "トークンを作成",
+    "narrowerConfirm": "それでも置き換える"
+  },
+  "kind": {
+    "droplets": "Droplet",
+    "domains": "ドメイン",
+    "volumes": "ボリューム",
+    "firewalls": "ファイアウォール",
+    "load_balancers": "ロードバランサー",
+    "kubernetes_clusters": "Kubernetes"
+  },
+  "overview": {
+    "show": "表示",
+    "shown": "表示中"
+  },
+  "col": {
+    "name": "名前",
+    "status": "状態",
+    "region": "リージョン",
+    "details": "詳細",
+    "tags": "タグ",
+    "created": "作成日時"
+  },
+  "attr": {
+    "size": "サイズ",
+    "ips": "IP",
+    "public_ipv4": "パブリックIPv4",
+    "vcpus": "vCPU",
+    "memory_mb": "メモリ (MB)",
+    "disk_gb": "ディスク (GB)",
+    "image": "イメージ",
+    "volumes": "ボリューム",
+    "ttl": "TTL",
+    "size_gb": "サイズ (GB)",
+    "droplet_id": "Droplet",
+    "filesystem": "ファイルシステム",
+    "rules_in": "受信ルール",
+    "rules_out": "送信ルール",
+    "droplets": "Droplet",
+    "algorithm": "アルゴリズム",
+    "version": "バージョン",
+    "node_pools": "ノードプール",
+    "nodes": "ノード"
+  },
+  "inventory": {
+    "empty": "まだ何もありません。",
+    "error": "この一覧を読み込めませんでした"
+  },
+  "droplet": {
+    "description": "変更はすべて先にプランを表示します。適用するまで何も起きません。",
+    "actions": "Dropletの操作"
+  },
+  "verb": {
+    "power_on": "電源オン",
+    "reboot": "再起動",
+    "power_cycle": "電源の入れ直し",
+    "shutdown": "シャットダウン",
+    "power_off": "電源オフ"
+  },
+  "expect": {
+    "power_on": "稼働中",
+    "reboot": "再起動中",
+    "power_cycle": "再起動中",
+    "shutdown": "停止",
+    "power_off": "停止"
+  },
+  "snapshot": {
+    "name": "スナップショット名",
+    "preview": "スナップショットを確認",
+    "apply": "スナップショットを作成",
+    "label": "スナップショット"
+  },
+  "tags": {
+    "label": "タグ (カンマ区切り)",
+    "placeholder": "web, prod",
+    "preview": "タグを確認",
+    "apply": "タグを適用"
+  },
+  "plan": {
+    "title": "プラン",
+    "checking": "DigitalOceanで変更を確認中",
+    "critical": "重要",
+    "stepUp": "この変更は実行前に再確認が必要です。",
+    "stepUpReason": "この変更は再確認が必要です: {{reason}}。",
+    "typeName": "確認のため {{name}} と入力してください",
+    "cancel": "キャンセル",
+    "applying": "適用中",
+    "done": "完了",
+    "started": "開始しました。進行状況はDigitalOceanから下に表示されます。",
+    "saved": "保存しました。",
+    "action": "操作",
+    "record": "レコード",
+    "deleted": "削除",
+    "removed": "削除",
+    "added": "追加",
+    "noChange": "変更はありません。",
+    "rulesDiff": "ルールの変更"
+  },
+  "progress": {
+    "label": "操作の進行状況",
+    "running": "実行中",
+    "success": "完了",
+    "error": "失敗"
+  },
+  "firewall": {
+    "description": "ルールを削除または追加すると変更を確認できます。適用前に必ずプランを表示します。",
+    "inbound": "受信ルール",
+    "outbound": "送信ルール",
+    "remove": "削除",
+    "keep": "残す",
+    "discard": "取り消し",
+    "addRule": "ルールを追加",
+    "direction": "方向",
+    "protocol": "プロトコル",
+    "ports": "ポート",
+    "peers": "アドレス",
+    "add": "ルールを追加",
+    "pending": "変更: {{count}}",
+    "preview": "変更を確認",
+    "apply": "ルールを適用"
+  },
+  "rules": {
+    "in": "受信",
+    "out": "送信",
+    "anyone": "すべて"
+  },
+  "domain": {
+    "description": "このドメインのDNSレコードです。変更はすべて先にプランを表示します。",
+    "empty": "このドメインにはレコードがありません。",
+    "records": "DNSレコード",
+    "edit": "編集",
+    "delete": "削除",
+    "addRecord": "レコードを追加",
+    "editRecord": "レコードを編集",
+    "preview": "レコードを確認",
+    "cancelEdit": "編集を取り消す",
+    "applyCreate": "レコードを作成",
+    "applyUpdate": "レコードを更新",
+    "applyDelete": "レコードを削除"
+  },
+  "record": {
+    "type": "種類",
+    "name": "名前",
+    "data": "値",
+    "ttl": "TTL",
+    "priority": "優先度",
+    "port": "ポート",
+    "weight": "重み",
+    "flags": "フラグ",
+    "tag": "タグ"
+  }
+}

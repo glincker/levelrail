@@ -284,9 +284,11 @@ func (rt *Router) handleRotateNodeMeshKey(w http.ResponseWriter, r *http.Request
 		// cannot rotate a key at all (a degraded/partial configuration),
 		// not the normal "remote node" case network.MultiSink now handles
 		// for real.
+		rt.auditKeyRotation(r, auditActionMeshKeyRotate, id, http.StatusNotImplemented)
 		writeError(w, http.StatusNotImplemented, "key rotation is not available on this control plane's current mesh configuration")
 		return
 	case err != nil:
+		rt.auditKeyRotation(r, auditActionMeshKeyRotate, id, http.StatusInternalServerError)
 		// Most commonly a remote node with no live agent session right
 		// now (never enrolled, or its agent process is down): this
 		// package deliberately does not import internal/agent to
@@ -312,6 +314,7 @@ func (rt *Router) handleRotateNodeMeshKey(w http.ResponseWriter, r *http.Request
 		rt.reconcileNudger.Nudge()
 	}
 
+	rt.auditKeyRotation(r, auditActionMeshKeyRotate, id, http.StatusOK)
 	writeJSON(w, http.StatusOK, rotateKeyResponse{
 		NodeID:       result.NodeID,
 		OldPublicKey: result.OldPublicKey.String(),

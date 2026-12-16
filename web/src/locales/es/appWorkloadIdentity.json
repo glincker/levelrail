@@ -1,0 +1,18 @@
+{
+  "title": "Identidad de carga de trabajo",
+  "description": "Da a esta app tokens firmados de corta duración para identificarse ante AWS, GCP, Azure o Vault sin claves guardadas.",
+  "enable": "Emitir tokens de identidad",
+  "notConfigured": "No hay una URL de emisor accesible. Define primero la URL del panel o APP_OIDC_ISSUER_URL.",
+  "needAudience": "Añade una audiencia antes de activarlo.",
+  "audience": "Audiencia",
+  "audiences": "Audiencias",
+  "audiencePlaceholder": "Audiencia, por ejemplo sts.amazonaws.com",
+  "add": "Añadir",
+  "remove": "Quitar la audiencia {{audience}}",
+  "issuer": "Emisor",
+  "subject": "Sujeto",
+  "mount": "Ruta del token",
+  "trust": "Configuración de confianza por proveedor",
+  "saved": "Ajustes de identidad guardados",
+  "failed": "No se pudo cambiar la identidad"
+}

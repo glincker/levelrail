@@ -19,6 +19,7 @@ type SleepStats struct {
 	AsleepSeconds7d      int64
 	AsleepSeconds30d     int64
 	WakeCount7d          int
+	SleepCount7d         int
 	AvgWakeLatencyMs     *int64
 	P50WakeLatencyMs     *int64
 	P95WakeLatencyMs     *int64
@@ -78,6 +79,9 @@ func ComputeSleepStats(events []SleepEvent, prior *SleepEvent, currentSince *tim
 			}
 			t := e.At
 			st.LastSleptAt = &t
+			if e.At.After(now.Add(-sleepWindow7d)) {
+				st.SleepCount7d++
+			}
 		case SleepEventWoke:
 			if open != nil {
 				intervals = append(intervals, sleepInterval{*open, e.At, mem, cpu})

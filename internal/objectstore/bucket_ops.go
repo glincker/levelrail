@@ -75,7 +75,8 @@ type SweepResult struct {
 	Bytes   int64 `json:"bytes"`
 }
 
-// SweepExpired deletes every object under prefix last modified before cutoff.
+// SweepExpired deletes every object under prefix last modified at or before cutoff,
+// the same boundary as lifecycle rules, so an object exactly N days old expires.
 func (c *Client) SweepExpired(ctx context.Context, prefix string, cutoff time.Time) (SweepResult, error) {
 	var res SweepResult
 	token := ""
@@ -85,7 +86,7 @@ func (c *Client) SweepExpired(ctx context.Context, prefix string, cutoff time.Ti
 			return res, err
 		}
 		for _, o := range page.Objects {
-			if !o.LastModified.Before(cutoff) {
+			if o.LastModified.After(cutoff) {
 				continue
 			}
 			if err := c.Delete(ctx, o.Key); err != nil {

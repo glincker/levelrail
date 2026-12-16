@@ -146,6 +146,10 @@ sent everything to the stable release, and promote left only the new image
 serving. A weight change reaches ingress within seconds. A new canary takes up
 to about 30 seconds to start its container.
 
+## Pluggable judging
+
+Each tick the canary reconciler asks the active rollout judge for a verdict: hold, advance, promote or rollback, with a reason that shows in `apps canary status` and the rollout view. The judge sees the canary and stable samples, the stage schedule, your thresholds and the health and alert signals. The built-in judge applies the rules described above. A pluggable decider can replace it; if the decider errors or returns an unknown verdict, the stage is held and nothing is promoted.
+
 ## Troubleshooting
 
 ### Cannot start a canary on this app

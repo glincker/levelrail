@@ -46,6 +46,13 @@
     "silenced": "Silenciada",
     "silencedTip": "Las notificaciones están silenciadas",
     "viewLogs": "Ver logs",
+    "sendTest": "Enviar prueba",
+    "sendTestAria": "Enviar una notificación de prueba para {{name}}",
+    "testDelivered": "Prueba enviada para \"{{name}}\".",
+    "testNoChannel": "\"{{name}}\" no tiene canal de notificación.",
+    "testFailed": "La prueba falló: {{reason}}",
+    "testTargets": "Llegó a {{delivered}} de {{total}} canales.",
+    "testMissed": "Sin entregar: {{names}}",
     "colKind": "Tipo",
     "colCondition": "Condición",
     "colLastEvaluated": "Última evaluación",
@@ -116,5 +123,34 @@
     "loading": "Cargando",
     "empty": "No hay nada registrado en esta ventana.",
     "probable": "Causa probable (evento más temprano):"
+  },
+  "presets": {
+    "label": "Reglas comunes",
+    "custom": "Personalizada",
+    "customCaption": "Elige el tipo y cada campo tú mismo",
+    "advanced": "Avanzado",
+    "items": {
+      "crashloop": {
+        "label": "Bucle de fallos",
+        "caption": "3 reinicios en 5 minutos"
+      },
+      "high_cpu": {
+        "label": "CPU alta",
+        "caption": "Más del 80 % durante 5 minutos"
+      },
+      "oom_killed": {
+        "label": "Sin memoria",
+        "caption": "Un contenedor se cierra por memoria"
+      },
+      "deploy_failed": {
+        "label": "Despliegue fallido",
+        "caption": "Un despliegue termina con error"
+      },
+      "node_disk_space": {
+        "label": "Disco casi lleno",
+        "caption": "Un nodo tiene poco disco"
+      }
+    },
+    "description": "Empieza con una regla común o elige Personalizada para escoger cualquiera de los nueve tipos. Todas las reglas avisan igual cuando se disparan."
   }
 }

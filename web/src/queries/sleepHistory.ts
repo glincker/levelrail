@@ -29,6 +29,9 @@ export interface SleepStats {
   asleep_seconds_7d: number
   asleep_seconds_30d: number
   wake_count_7d: number
+  sleep_count_7d?: number
+  sleeps_per_day?: number
+  p50_wake_latency_ms?: number
   avg_wake_latency_ms?: number
   p95_wake_latency_ms?: number
   last_slept_at?: string

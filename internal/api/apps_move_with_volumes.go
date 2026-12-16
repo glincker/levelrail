@@ -27,6 +27,8 @@ type AppVolumeMoveStore interface {
 	FinishAppVolumeMove(ctx context.Context, id, status, errMsg, finishedAt string) error
 	GetAppVolumeMove(ctx context.Context, id string) (store.AppVolumeMove, error)
 	ListAppVolumeMoves(ctx context.Context, serviceName string) ([]store.AppVolumeMove, error)
+	ListAppVolumeMovesPage(ctx context.Context, serviceName string, limit, offset int) ([]store.AppVolumeMove, error)
+	CountAppVolumeMoves(ctx context.Context, serviceName string) (int, error)
 }
 
 // appVolumeMoveStepResource mirrors store.AppVolumeMoveStep.
@@ -324,11 +326,17 @@ func (rt *Router) handleListAppVolumeMoves(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	moves, err := rt.appVolumeMoves.ListAppVolumeMoves(r.Context(), name)
+	limit, offset := pageWindow(r, ctxListMaxLimit(r.Context()))
+	moves, err := rt.appVolumeMoves.ListAppVolumeMovesPage(r.Context(), name, limit, offset)
+	total, cerr := rt.appVolumeMoves.CountAppVolumeMoves(r.Context(), name)
+	if err == nil {
+		err = cerr
+	}
 	if err != nil {
 		rt.internalError(w, "api: list app volume moves failed", err, slog.String("name", name))
 		return
 	}
+	setTotalCount(w, total)
 	out := make([]appVolumeMoveResource, 0, len(moves))
 	for _, m := range moves {
 		out = append(out, toAppVolumeMoveResource(m))

@@ -9,6 +9,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -95,6 +96,7 @@ func (rt *Router) deployPreviewStatic(ctx context.Context, appName, previewName 
 	svcSpec.Port, svcSpec.Env = 0, nil
 	svcSpec.Domains = domainSlice(wantDomain)
 	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, PreviewParent: appName}
+	ctx = imagesig.WithProjectID(ctx, prod.ProjectID)
 
 	if err := rt.inheritSitePassword(ctx, appName, previewName); err != nil {
 		return "", false, err

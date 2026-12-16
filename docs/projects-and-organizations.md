@@ -247,6 +247,12 @@ Toggle `protected` on the environment detail page, which calls `PATCH /api/v1/en
 
 `apps promote <app> --to next` moves the app's image to the environment after the one the app is tagged with. The image is applied by the digest its last successful deploy recorded, so nothing is rebuilt, and the approval for a protected target pins that digest. It fails with a message when the app has no environment, the environment is last in the order, or no app is tagged with the next one. Nothing is created for you.
 
+## Promotion history and undo
+
+Every promotion into an environment is recorded with who ran it, the source environment, each app's image and digest before and after, and the approval that released it. `GET /api/v1/environments/{id}/promotions?limit=&cursor=` lists them newest first, `levelrail-cli environments promotions <env>` prints the same, and the environment page shows them with an Undo action.
+
+`POST /api/v1/environments/{id}/promotions/{promotionId}/undo` re-promotes each app's previous image from that record. Send `dry_run: true` first (`--dry-run` on `levelrail-cli environments undo-promotion <env> <id>`) to see the per-app plan. Undo runs the same gates as a promote: a protected environment needs `confirm: true` and raises approvals instead of deploying, deploy freezes and image signature rules apply, and an `Idempotency-Key` applies a retried request once. A promotion that was already undone, or whose apps have since moved to another image, answers 409 with the reason.
+
 ## Promote and clone dialogs
 
 "Promote to..." on an app page loads `GET /api/v1/apps/{name}/promote/preview` and shows the plan before you confirm: the image change, replicas, resources and health differences, and the env key names that would be added, removed or differ (values are never shown). Tick "Also apply the env key changes" to send `include_env`. If the source is unhealthy or its last deploy failed, the blockers are listed and "Promote anyway" sends `force`. Promotion honors deploy freeze windows: while the target is frozen the dialog requires an override reason (`override_freeze` and `override_reason`, also `--override-freeze` and `--override-reason` on the CLI), and into a protected environment it still becomes a pending approval.

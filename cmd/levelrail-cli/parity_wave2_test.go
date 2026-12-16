@@ -30,6 +30,10 @@ func TestRun_ParityWave2Verbs(t *testing.T) {
 		{"agent sign-in approve", []string{"agents", "sign-in-approve", "ABCD-1234", "--yes"}, http.MethodPost, "/api/v1/agents/sign-in/requests/ABCD-1234/approve", "", ""},
 		{"protect confirm", []string{"cloudflare", "protect-confirm", "--set", "rollout_id=r9", "--yes"}, http.MethodPost, "/api/v1/cloudflare/protect/confirm", "", `"rollout_id":"r9"`},
 		{"doctor run", []string{"doctor", "system-check-run", "disk"}, http.MethodPost, "/api/v1/system/doctor/checks/disk/run", "", ""},
+		{"deploy attempts", []string{"apps", "deploy-attempts", "--param", "limit=5"}, http.MethodGet, "/api/v1/apps-deploy-attempts", "limit=5", ""},
+		{"dockerhub tags", []string{"registry", "dockerhub-tags", "library", "nginx"}, http.MethodGet, "/api/v1/dockerhub/repositories/library/nginx/tags", "", ""},
+		{"device approve", []string{"auth", "device-approve", "AB-12", "--yes"}, http.MethodPost, "/api/v1/auth/device/AB-12/approve", "", ""},
+		{"upgrade smoke", []string{"upgrade", "smoke-status"}, http.MethodGet, "/api/v1/updates/self-upgrade/smoke", "", ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

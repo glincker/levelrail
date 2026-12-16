@@ -27,6 +27,8 @@ export function RepoLinkSummary({
   if (prefill.name) rows.push([t('deployPage.name'), prefill.name, true])
   if (prefill.port !== undefined)
     rows.push([t('deployPage.port'), String(prefill.port), true])
+  if (prefill.env.length > 0)
+    rows.push([t('deployPage.env'), prefill.env.join(', '), true])
   return (
     <dl className="grid gap-x-4 gap-y-2 rounded-lg border p-4 text-sm sm:grid-cols-[10rem_minmax(0,1fr)]">
       {rows.map(([label, value, mono]) => (

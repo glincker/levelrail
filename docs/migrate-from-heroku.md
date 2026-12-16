@@ -43,8 +43,8 @@ Do not stop or change anything on the old platform.
 </Tab>
 <Tab title="Dashboard">
 
-1. Open **Migrate** (in Settings or the command palette) and choose your source. In **Connect the source platform** pick Heroku, enter the API key and press **Discover**.
-2. Tick the apps and databases and import them.
+1. Open **Migrate** (in Settings or the command palette) and choose **Heroku** (`/migrate?from=heroku`).
+2. With no API key, **Upload app.json and Procfile** is shown first. Choose the two files from your repo, press **Preview plan**, read the findings and the dry run, then press **Apply**. With an API key, press **Use an API token instead**, enter the key and press **Discover**, tick the apps and databases and import them.
 3. Connect each app's repository on its page and deploy.
 4. Copy the database with the CLI (step 4).
 5. Check the app, then change DNS.

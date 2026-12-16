@@ -1,4 +1,9 @@
 {
+  "viewSwitch": {
+    "label": "视图",
+    "dashboard": "仪表板",
+    "canvas": "画布"
+  },
   "title": "{{name}}：画布",
   "description": "添加应用和数据库，并把它们连接起来。每项更改都是草稿，在保存之前，你会以计划的形式审阅。",
   "beta": "Beta",
@@ -20,7 +25,9 @@
     "remove": "从草稿中移除：{{label}}",
     "review": "审阅更改",
     "discard": "丢弃草稿",
-    "details": "详情"
+    "restored": "已恢复你未保存的草稿",
+    "details": "详情",
+    "conflict": "此草稿已在别处更改，显示的是最新版本。"
   },
   "appForm": {
     "title": "添加应用",
@@ -48,7 +55,8 @@
     "envVarHint": "留空则由服务器选择。",
     "submit": "添加连接",
     "choose": "选择",
-    "needBoth": "画布上至少需要一个应用和一个数据库才能连接它们。"
+    "needBoth": "画布上至少需要一个应用和一个数据库才能连接它们。",
+    "exists": "这两项已经连接。"
   },
   "connections": {
     "title": "连接",
@@ -71,11 +79,16 @@
     "addApp": "添加应用 {{name}}（{{image}}）",
     "addDatabase": "添加 {{engine}} 数据库 {{name}}",
     "connect": "将 {{app}} 连接到 {{database}}",
-    "disconnect": "断开 {{app}} 与 {{database}} 的连接"
+    "disconnect": "断开 {{app}} 与 {{database}} 的连接",
+    "removeApp": "移除应用 {{name}}",
+    "removeDatabase": "移除数据库 {{name}}",
+    "addTemplate": "从模板 {{template}} 添加 {{name}}",
+    "addServiceRef": "将 {{app}} 连接到 {{target}}"
   },
   "review": {
     "title": "审阅更改",
     "description": "这是应用后会执行的操作。目前还没有任何更改。",
+    "descriptionApplied": "应用此草稿的结果。",
     "planning": "正在生成计划...",
     "planError": {
       "title": "无法生成计划",
@@ -91,7 +104,9 @@
       "connectAuto": "将 {{app}} 连接到 {{database}}",
       "disconnect": "断开 {{app}} 与 {{database}} 的连接（{{envVar}}）",
       "unsupported": "{{app}} 是通过其 app.yaml 而不是通过连接来访问 {{database}} 的，因此画布无法移除它。请改为编辑 app.yaml。",
-      "loading": "正在查找当前连接..."
+      "loading": "正在查找当前连接...",
+      "template": "将模板 {{templateId}} 安装为 {{name}}",
+      "serviceRef": "将 {{app}} 的 {{envVar}} 设为 {{target}} 的内部 URL"
     },
     "nothing": "没有可应用的内容。",
     "apply": "应用",
@@ -107,6 +122,19 @@
       "applied": "已应用",
       "failed": "失败：{{error}}",
       "skipped": "已跳过"
+    },
+    "removals": {
+      "title": "移除项",
+      "note": "其他更改应用后逐项删除，先应用后数据库。数据卷会保留，不会被清除。",
+      "app": "移除应用 {{name}}",
+      "database": "移除数据库 {{name}}",
+      "impact": "{{volumes}} 个卷，{{domains}} 个域名",
+      "type": "输入 {{name}} 以确认",
+      "dataKept": "数据会保留：已移除的项目可在“最近删除”中恢复。"
+    },
+    "guard": {
+      "title": "已停止应用",
+      "body": "自审阅后计划或移除列表已更改：{{items}}。请关闭此对话框并重新审阅。"
     }
   },
   "toast": {
@@ -127,6 +155,38 @@
       "postgres": "添加 Postgres 数据库",
       "redis": "添加 Redis 数据库",
       "mysql": "添加 MySQL 数据库"
-    }
+    },
+    "fromTemplate": "从模板添加"
+  },
+  "removed": {
+    "status": "将移除",
+    "remove": "移除",
+    "undo": "撤销移除",
+    "removeLabel": "将 {{name}} 加入移除队列",
+    "undoLabel": "撤销移除 {{name}}"
+  },
+  "mobileNote": "手机上无法使用 Canvas，已显示仪表板。",
+  "focus": {
+    "selected": "已选择 {{kind}} {{name}}",
+    "openTab": "打开 {{tab}}",
+    "open": "打开"
+  },
+  "pending": {
+    "label": "待处理的画布草稿",
+    "open": "打开",
+    "apply": "应用",
+    "discardTitle": "放弃此草稿?",
+    "discardBody": "待处理的更改将被移除。尚未应用任何内容。",
+    "discardFailed": "无法放弃草稿,请重试。"
+  },
+  "templatePicker": {
+    "title": "从模板添加",
+    "description": "从目录中选择模板。它会作为应用加入草稿，并在应用时安装。",
+    "search": "搜索模板",
+    "loadError": "无法加载模板目录。",
+    "list": "模板",
+    "empty": "没有匹配的模板。",
+    "name": "名称",
+    "submit": "添加到草稿"
   }
 }

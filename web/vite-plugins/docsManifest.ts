@@ -15,6 +15,7 @@ import type {
   DocCategory,
   DocPageMeta,
   DocsManifest,
+  ShippedDocPageMeta,
 } from '../src/types/docs.js'
 
 const docsDir = path.resolve(
@@ -405,9 +406,14 @@ export function docsManifestPlugin(): Plugin {
       if (id === RESOLVED_MANIFEST_ID) {
         // Bodies live in virtual:docs-search-bodies so this eager chunk stays small.
         const { categories, pages } = buildDocsManifest()
-        const slim: Record<string, DocPageMeta> = {}
+        // Headings ship as [text, level]; the loader rebuilds ids with the shared uniqueSlug.
+        const slim: Record<string, ShippedDocPageMeta> = {}
         for (const [route, page] of Object.entries(pages)) {
-          slim[route] = { ...page, body: undefined }
+          slim[route] = {
+            ...page,
+            body: undefined,
+            headings: page.headings.map((h) => [h.text, h.level]),
+          }
         }
         return `export default ${JSON.stringify({ categories, pages: slim })}`
       }

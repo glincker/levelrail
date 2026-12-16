@@ -342,6 +342,7 @@
       "docker": "Instantánea de Docker",
       "ssh": "Servidor por SSH",
       "databases": "Solo bases de datos"
-    }
+    },
+    "docs": "Leer la guía de {{name}}"
   }
 }

@@ -24,6 +24,7 @@ import { toast } from '@/components/ui/toast'
 import { InfoTip, RelativeTime } from './kit'
 import { ApprovePreviewDialog } from './ApprovePreviewDialog'
 import { ExtendPreviewButton } from './ExtendPreviewButton'
+import { PreviewRunControls } from './PreviewRunControls'
 import { PreviewLogsLink } from './PreviewLogsLink'
 import { PrCommentCommandsSetting } from './PrCommentCommandsSetting'
 import { PreviewPrEnvEditor } from './PreviewPrEnvEditor'
@@ -489,6 +490,14 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                       <ExtendPreviewButton
                         appName={app.name}
                         prNumber={preview.pr_number}
+                      />
+                    ) : null}
+                    {preview.status === 'active' ||
+                    preview.status === 'failed' ? (
+                      <PreviewRunControls
+                        appName={app.name}
+                        prNumber={preview.pr_number}
+                        stopped={preview.stopped === true}
                       />
                     ) : null}
                     <Button

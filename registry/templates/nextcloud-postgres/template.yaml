@@ -26,6 +26,10 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - files
+        - cloud-storage
+        - collaboration
     first_run:
         - Sign in as admin with the generated admin password from the app secrets. First start takes a minute while the database is prepared.
     compose_file: compose.yaml

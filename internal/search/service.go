@@ -52,6 +52,8 @@ type Service struct {
 	// indexGen changes whenever search_docs is written, which drops cached candidates.
 	indexGen atomic.Uint64
 	cache    candCache
+	// zeroResults counts first-page queries that found nothing: the signal for docs and navigation gaps.
+	zeroResults atomic.Uint64
 }
 
 // New builds a Service over db and providers.
@@ -61,6 +63,9 @@ func New(db DB, logger *slog.Logger, providers ...Provider) *Service {
 	}
 	return &Service{db: db, providers: providers, logger: logger, maxAge: DefaultMaxAge, now: time.Now}
 }
+
+// ZeroResults reports how many non-empty queries returned no hits since start.
+func (s *Service) ZeroResults() uint64 { return s.zeroResults.Load() }
 
 // Providers lists the registered providers.
 func (s *Service) Providers() []Provider { return s.providers }
@@ -160,6 +165,9 @@ func (s *Service) Search(ctx context.Context, c Caller, req Request) (Response, 
 	if err != nil {
 		return Response{}, err
 	}
+	if len(hits) == 0 && offset == 0 && strings.TrimSpace(req.Q) != "" {
+		s.noteZeroResult(ctx, req)
+	}
 	if hits == nil {
 		return Response{Hits: []Hit{}}, nil
 	}
@@ -177,6 +185,13 @@ func (s *Service) Search(ctx context.Context, c Caller, req Request) (Response, 
 		resp.NextCursor = strconv.Itoa(end)
 	}
 	return resp, nil
+}
+
+// noteZeroResult keeps the query text at debug level only: people paste odd things into search boxes.
+func (s *Service) noteZeroResult(ctx context.Context, req Request) {
+	s.zeroResults.Add(1)
+	s.logger.InfoContext(ctx, "search: no results", slog.String("kind", string(req.Kind)), slog.Int("terms", len(strings.Fields(req.Q))))
+	s.logger.DebugContext(ctx, "search: no results query", slog.String("q", req.Q))
 }
 
 // RankedNames returns the names of every authorized doc of kind matching q in

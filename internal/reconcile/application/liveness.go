@@ -2,10 +2,13 @@ package application
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strconv"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/startupgate"
@@ -33,6 +36,7 @@ const (
 	livenessOK livenessSeverity = iota
 	livenessProbeUnavailable
 	livenessDegraded
+	livenessRepairDisabled
 	livenessRestarted
 	livenessRestartFailed
 )
@@ -220,6 +224,7 @@ func (c *Controller) checkLiveness(ctx context.Context, targets []string, desire
 
 	now := time.Now()
 	worst := livenessOutcome{}
+	defaults := c.health()
 	for _, target := range targets {
 		if startup != nil {
 			held, out := c.checkReplicaStartup(ctx, target, desired, *startup, now)
@@ -235,13 +240,13 @@ func (c *Controller) checkLiveness(ctx context.Context, targets []string, desire
 		}
 		interval := cfg.Interval
 		if interval <= 0 {
-			interval = defaultLivenessInterval
+			interval = defaults.LivenessInterval
 		}
 		threshold := cfg.Failures
 		if threshold <= 0 {
-			threshold = defaultLivenessFailures
+			threshold = defaults.LivenessFailures
 		}
-		out := c.checkReplicaLiveness(ctx, target, desired.NodeID, desired.Port, *cfg, interval, threshold, now)
+		out := c.checkReplicaLiveness(ctx, target, desired, *cfg, interval, threshold, now)
 		if out.severity > worst.severity {
 			worst = out
 		}
@@ -249,7 +254,7 @@ func (c *Controller) checkLiveness(ctx context.Context, targets []string, desire
 	return worst
 }
 
-func (c *Controller) checkReplicaLiveness(ctx context.Context, target, nodeID string, port int, cfg store.ServiceProbe, interval time.Duration, threshold int, now time.Time) livenessOutcome {
+func (c *Controller) checkReplicaLiveness(ctx context.Context, target string, desired *store.DesiredService, cfg store.ServiceProbe, interval time.Duration, threshold int, now time.Time) livenessOutcome {
 	if !c.liveness.due(target, now, interval) {
 		return livenessOutcome{}
 	}
@@ -266,7 +271,7 @@ func (c *Controller) checkReplicaLiveness(ctx context.Context, target, nodeID st
 		return livenessOutcome{}
 	}
 
-	at, err := c.probeTarget(ctx, state, cfg, port, nodeID)
+	at, err := c.probeTarget(ctx, state, cfg, desired.Port, desired.NodeID)
 	if err != nil {
 		return livenessOutcome{severity: livenessProbeUnavailable, err: fmt.Errorf("liveness probe: %w", err)}
 	}
@@ -276,12 +281,12 @@ func (c *Controller) checkReplicaLiveness(ctx context.Context, target, nodeID st
 		c.liveness.recordSuccess(target, now)
 		return livenessOutcome{}
 	}
-	return c.handleLivenessFailure(ctx, target, state, threshold, now, probeErr)
+	return c.handleLivenessFailure(ctx, target, desired, state, threshold, now, probeErr)
 }
 
 // handleLivenessFailure counts one failure and, once threshold
 // consecutive failures are in, restarts the container.
-func (c *Controller) handleLivenessFailure(ctx context.Context, target string, state *docker.ContainerState, threshold int, now time.Time, probeErr error) livenessOutcome {
+func (c *Controller) handleLivenessFailure(ctx context.Context, target string, desired *store.DesiredService, state *docker.ContainerState, threshold int, now time.Time, probeErr error) livenessOutcome {
 	failures := c.liveness.recordFailure(target, now)
 	if failures >= threshold {
 		c.liveness.flag(target, c.serviceName, true, failures, now)
@@ -290,11 +295,33 @@ func (c *Controller) handleLivenessFailure(ctx context.Context, target string, s
 		return livenessOutcome{severity: livenessDegraded, err: fmt.Errorf("liveness probe for %q failed (%d/%d): %w", target, failures, threshold, probeErr)}
 	}
 
+	if selfHealOff(desired) {
+		c.noteRepairDisabled(ctx, target, healLivenessFailed, "restart the unresponsive container")
+		return livenessOutcome{severity: livenessRepairDisabled, err: fmt.Errorf("liveness probe for %q failed %d times; self-heal is off so the container was not restarted", target, failures)}
+	}
+	if held, out := c.restartHeld(target, now); held {
+		return out
+	}
 	if err := c.restartReplica(ctx, state); err != nil {
 		return livenessOutcome{severity: livenessRestartFailed, err: fmt.Errorf("liveness probe for %q failed %d times and the restart failed: %w", target, failures, err)}
 	}
+	// A flapping probe must reach the same quarantine a crash loop does.
+	c.restartBackoff.recordRestart(target, now)
 	c.liveness.reset(target, now)
+	c.recordSelfHeal(ctx, healLivenessFailed, "restarted "+target+" after "+strconv.Itoa(failures)+" failed liveness probes")
 	return livenessOutcome{severity: livenessRestarted, err: fmt.Errorf("liveness probe for %q failed %d times (%v), container restarted", target, failures, probeErr)} //nolint:errorlint // probeErr can be nil when the probe reports no error
+}
+
+// restartHeld reports whether the crash-loop breaker or its backoff delay
+// forbids a probe-driven restart right now, with the outcome to report.
+func (c *Controller) restartHeld(target string, now time.Time) (bool, livenessOutcome) {
+	if held, restarts := c.restartBackoff.Quarantined(target); held {
+		return true, livenessOutcome{severity: livenessRepairDisabled, err: errors.New(deploysafety.QuarantineMessage(target, restarts))}
+	}
+	if wait, restarts := c.restartBackoff.remaining(target, now); wait > 0 {
+		return true, livenessOutcome{severity: livenessDegraded, err: errors.New(deploysafety.CrashLoopMessage(target, restarts, wait))}
+	}
+	return false, livenessOutcome{}
 }
 
 // restartReplica stops and starts the container in place, so its name
@@ -327,6 +354,8 @@ func (c *Controller) steadyStateResult(ctx context.Context, targets []string, de
 		// whole point of having a threshold: one blip must not flip the
 		// app to "attention needed" in the dashboard.
 		return readyWithDetail("LivenessDegraded", out.err), nil
+	case livenessRepairDisabled:
+		return readyWithDetail(reasonDriftRepairDisabled, out.err), nil
 	case livenessProbeUnavailable:
 		// No evidence the app is unhealthy, only that this pass could
 		// not find out, so the error surfaces without downgrading

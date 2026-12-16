@@ -1,0 +1,7 @@
+{
+  "export": "Exportar como código",
+  "copied": "Documento ProxyIntegration copiado",
+  "copyFailed": "Não foi possível copiar",
+  "drift": "Arquivos divergentes: {{count}}",
+  "inSync": "Os arquivos correspondem à configuração gerada"
+}

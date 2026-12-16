@@ -3,6 +3,7 @@ name: Nginx
 description: The Nginx web server on the official Alpine image, serving a persistent web root. It starts with the default welcome page; put your site files in the web root volume through the app's Files.
 icon: monitor
 category: Infrastructure
+tags: [web-server, reverse-proxy]
 documentation_url: https://nginx.org/en/docs/
 source_repo: https://github.com/nginx/nginx
 license: BSD-2-Clause

@@ -143,9 +143,61 @@
       "only_in_b": "Solo en {{b}}",
       "changed": "Cambiado",
       "masked": "Secreto"
-    }
+    },
+    "copyDialog": {
+      "title": "Copiar claves de {{from}} a {{to}}",
+      "description": "Revisa primero que cambia. Los valores se copian en el servidor y nunca se muestran.",
+      "loading": "Comprobando que cambiaria...",
+      "action": {
+        "add": "Anadir",
+        "overwrite": "Sobrescribir",
+        "skip": "Omitir"
+      },
+      "secretKept": "Secreto, sigue sellado",
+      "overwrite": "Sobrescribir claves que ya existen",
+      "cancel": "Cancelar",
+      "close": "Cerrar",
+      "apply": "Copiar {{count}} claves",
+      "done": "Se copiaron {{count}} claves a {{name}}."
+    },
+    "selectRow": "Seleccionar {{key}}",
+    "copySelected": "Copiar {{count}} seleccionadas a {{name}}"
   },
   "promoteSbom": {
     "link": "Descargar el SBOM de esta imagen"
+  },
+  "promotions": {
+    "title": "Historial de promociones",
+    "empty": "Aún no se ha promovido nada a este entorno.",
+    "more": "Cargar más",
+    "from": "desde {{env}}",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "undone": "Deshecha por {{by}}",
+    "result": {
+      "promoted": "Promovida",
+      "restored": "Restaurada",
+      "pending_approval": "Pendiente de aprobación",
+      "failed": "Fallida",
+      "blocked": "Bloqueada"
+    },
+    "undo": {
+      "button": "Deshacer",
+      "title": "Deshacer esta promoción",
+      "description": "Cada app vuelve a la imagen que ejecutaba antes. El plan de abajo es una simulación.",
+      "loading": "Preparando el plan",
+      "approval": "Se solicitará una aprobación",
+      "confirm": "Deshacer promoción",
+      "request": "Solicitar aprobación",
+      "cancel": "Cancelar",
+      "close": "Cerrar",
+      "restored_one": "{{count}} app restaurada.",
+      "restored_other": "{{count}} apps restauradas.",
+      "requested_one": "{{count}} aprobación solicitada.",
+      "requested_other": "{{count}} aprobaciones solicitadas.",
+      "summary": "Cada app vuelve a la imagen que ejecutaba antes."
+    },
+    "undo_of": "Deshace la promoción {{time}}",
+    "undo_of_earlier": "Deshace una promoción anterior"
   }
 }

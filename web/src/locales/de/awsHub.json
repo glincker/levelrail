@@ -1,0 +1,68 @@
+{
+  "title": "AWS",
+  "description": "Verbinde ein AWS-Konto, um seine EC2-Instanzen, Sicherheitsgruppen, VPCs und Route-53-Zonen zu sehen. Dieser Hub liest nur.",
+  "rootOnly": "Nur der Eigentümer kann diesen Hub nutzen.",
+  "unavailableTitle": "AWS ist auf diesem Server nicht eingerichtet",
+  "unavailableBody": "Der AWS-Hub ist hier nicht konfiguriert, daher gibt es nichts zu verbinden.",
+  "error": "AWS konnte nicht geladen werden",
+  "checked": "Geprüft {{when}}",
+  "region": "Region {{region}}",
+  "recheck": "Erneut prüfen",
+  "rechecking": "Prüfung läuft",
+  "limited": "Diese Zugangsdaten können nicht lesen: {{kinds}}.",
+  "kinds": "Ressourcentypen",
+  "status": {
+    "active": "Aktiv",
+    "limited": "Eingeschränkt",
+    "invalid": "Ungültig",
+    "notConnected": "Nicht verbunden"
+  },
+  "disconnect": {
+    "action": "Trennen",
+    "title": "AWS trennen",
+    "body": "Die gespeicherten Zugangsdaten werden entfernt. In deinem AWS-Konto wird nichts verändert.",
+    "confirm": "Trennen"
+  },
+  "connect": {
+    "region": "Region",
+    "regionPlaceholder": "eu-west-1",
+    "roleArn": "Zu übernehmende Rolle (optional)",
+    "roleArnPlaceholder": "arn:aws:iam::123456789012:role/readonly",
+    "keyId": "Zugriffsschlüssel-ID (optional)",
+    "secret": "Geheimer Zugriffsschlüssel",
+    "submit": "Verbinden",
+    "connecting": "Verbindung wird hergestellt",
+    "scopeHint": "Die Richtlinie {{scope}} reicht aus. Lass die Schlüssel leer, um die eigenen Zugangsdaten dieses Servers zu verwenden.",
+    "createKey": "Schreibgeschützten Benutzer anlegen"
+  },
+  "kind": {
+    "instances": "Instanzen",
+    "security_groups": "Sicherheitsgruppen",
+    "vpcs": "VPCs",
+    "hosted_zones": "Gehostete Zonen"
+  },
+  "col": {
+    "name": "Name",
+    "id": "ID",
+    "status": "Status",
+    "location": "Region",
+    "details": "Details",
+    "created": "Erstellt"
+  },
+  "attr": {
+    "instance_type": "Typ",
+    "public_ip": "Öffentliche IP",
+    "private_ip": "Private IP",
+    "vpc_id": "VPC",
+    "rules_in": "Eingehende Regeln",
+    "rules_out": "Ausgehende Regeln",
+    "cidr": "CIDR",
+    "default": "Standard",
+    "records": "Einträge",
+    "private": "Privat"
+  },
+  "inventory": {
+    "empty": "Noch nichts vorhanden.",
+    "error": "Diese Liste konnte nicht geladen werden"
+  }
+}
