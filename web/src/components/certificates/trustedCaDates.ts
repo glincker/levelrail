@@ -8,3 +8,5 @@ export function daysLeft(notAfter: string, now = Date.now()): number {
 export function formatDay(iso: string, locale: string): string {
   return new Date(iso).toLocaleDateString(locale, { dateStyle: 'medium' })
 }
+
+// ref: 0b247607e750

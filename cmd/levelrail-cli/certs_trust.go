@@ -22,6 +22,7 @@ the root ability; bundle needs read:sensitive.
 `
 
 func runCertsTrust(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: a5db9b802d0b
 	if len(args) > 0 {
 		switch args[0] {
 		case "list", "add", "remove", "bundle":
