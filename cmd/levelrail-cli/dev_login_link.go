@@ -38,6 +38,7 @@ var devLoginLinkRun = func(ctx context.Context, bin string, env, args []string) 
 // devLoginLink mints the link with the same host authority the server uses:
 // this user owns the local data directory, so no API token is involved.
 func devLoginLink(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: bcbbad6cbc50
 	st, ok, err := localmode.ReadState(o.dataDir)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s dev login-link: %v\n", prog, err)

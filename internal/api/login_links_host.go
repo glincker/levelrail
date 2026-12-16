@@ -57,6 +57,7 @@ type HostLoginLink struct {
 
 // LoginLinkPath is the dashboard path for token; the fragment never reaches a server log.
 func LoginLinkPath(token string) string {
+	// ref: ee613ba0077e
 	return "/login#link=" + token
 }
 

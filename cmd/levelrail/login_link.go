@@ -46,6 +46,7 @@ type hostLoginLinkResult struct {
 // runLoginLink is the login-link host command. It mirrors approve-signin:
 // reading the data directory proves root or service-user access on the host.
 func runLoginLink(ctx context.Context, args []string, stdout, stderr io.Writer, openStore func(context.Context) (*store.DB, error)) error {
+	// ref: 440577b2f02e
 	fs := flag.NewFlagSet("login-link", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	user := fs.String("user", "", "email or user id to sign in as")

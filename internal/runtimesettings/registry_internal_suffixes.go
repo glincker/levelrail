@@ -11,6 +11,7 @@ const KeyIngressInternalSuffixes = "ingress.internal_suffixes"
 var internalSuffixPattern = regexp.MustCompile(`^(\*\.|\.)?[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*\.?$`)
 
 func internalSuffixCheck(item string) error {
+	// ref: eeb15fa8c6a9
 	if len(item) > 253 || !internalSuffixPattern.MatchString(item) {
 		return fmt.Errorf("%q is not a DNS suffix such as corp.example.net", item)
 	}
