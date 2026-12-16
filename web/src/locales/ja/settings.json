@@ -1435,5 +1435,12 @@
     "presets": {
       "codeberg": "Codeberg"
     }
+  },
+  "secretProviders": {
+    "vaultName": "キー コンテナー名",
+    "tenantId": "テナント ID",
+    "errVaultName": "3 から 24 文字の英数字またはハイフンでキー コンテナー名を入力してください。",
+    "errAzureCreds": "テナント ID、クライアント ID、クライアント シークレットを入力してください (ID にコロンや空白は使えません)。",
+    "azureHint": "認証情報は書き込み専用です。保存済みの値を維持するには 3 つとも空欄にしてください。参照の形式:"
   }
 }

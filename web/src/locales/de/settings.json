@@ -1438,5 +1438,12 @@
     "presets": {
       "codeberg": "Codeberg"
     }
+  },
+  "secretProviders": {
+    "vaultName": "Name des Key Vault",
+    "tenantId": "Mandanten-ID",
+    "errVaultName": "Geben Sie einen Key-Vault-Namen mit 3 bis 24 Buchstaben, Ziffern oder Bindestrichen ein.",
+    "errAzureCreds": "Geben Sie Mandanten-ID, Client-ID und Client-Geheimnis ein (IDs dürfen keine Doppelpunkte oder Leerzeichen enthalten).",
+    "azureHint": "Zugangsdaten sind nur schreibbar. Lassen Sie alle drei leer, um die gespeicherten zu behalten. Referenzformat:"
   }
 }

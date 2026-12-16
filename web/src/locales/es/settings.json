@@ -4406,7 +4406,12 @@
     "loading": "Cargando proveedores...",
     "empty": "Aún no hay proveedores de secretos.",
     "removeTitle": "¿Quitar {{name}}?",
-    "removeConsequence": "Las apps que usan este proveedor no arrancarán hasta que se vuelva a añadir."
+    "removeConsequence": "Las apps que usan este proveedor no arrancarán hasta que se vuelva a añadir.",
+    "vaultName": "Nombre del almacén de claves",
+    "tenantId": "ID de inquilino",
+    "errVaultName": "Introduce un nombre de almacén de claves de 3 a 24 letras, dígitos o guiones.",
+    "errAzureCreds": "Introduce el ID de inquilino, el ID de cliente y el secreto de cliente (los ID no pueden contener dos puntos ni espacios).",
+    "azureHint": "Las credenciales son de solo escritura. Deja los tres campos vacíos para conservar las guardadas. Formato de referencia:"
   },
   "secretBackend": {
     "warningsTitle": "Advertencias de conexión"

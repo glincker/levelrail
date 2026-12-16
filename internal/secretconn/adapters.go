@@ -169,6 +169,10 @@ func (p *providerAdapter) providerRef(ref secretsource.Ref) (secretprovider.Ref,
 		} else {
 			out.Name, out.JSONKey = ref.Path, ref.Key
 		}
+	case secretprovider.TypeAWSSSM:
+		if ref.Path != "" {
+			out.Name = "/" + strings.Trim(ref.Path, "/") + "/" + ref.Key
+		}
 	case secretprovider.TypeOnePassword:
 		parts := strings.Split(ref.Path, "/")
 		switch len(parts) {

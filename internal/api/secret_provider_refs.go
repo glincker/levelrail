@@ -9,11 +9,11 @@ import (
 	"github.com/glincker/levelrail/internal/secretprovider"
 )
 
-const providerRefNeedsRoot = "a secret provider reference (doppler://, infisical://, op:// or awssm://) can only be set by root, the tier that manages secret providers"
+const providerRefNeedsRoot = "a secret provider reference (doppler://, infisical://, op://, awssm://, awsps:// or azkv://) can only be set by root, the tier that manages secret providers"
 
 // resolvesThroughProvider mirrors the reconciler's resolver. Without a provider store an op:// value counts, failing closed.
 func (rt *Router) resolvesThroughProvider(ctx context.Context, v string) bool {
-	if !strings.HasPrefix(v, secretprovider.SchemeDoppler) && !strings.HasPrefix(v, secretprovider.SchemeInfisical) && !strings.HasPrefix(v, secretprovider.SchemeOnePass) && !strings.HasPrefix(v, secretprovider.SchemeAWSSM) {
+	if !strings.HasPrefix(v, secretprovider.SchemeDoppler) && !strings.HasPrefix(v, secretprovider.SchemeInfisical) && !strings.HasPrefix(v, secretprovider.SchemeOnePass) && !strings.HasPrefix(v, secretprovider.SchemeAWSSM) && !strings.HasPrefix(v, secretprovider.SchemeAWSSSM) && !strings.HasPrefix(v, secretprovider.SchemeAzureKV) {
 		return false
 	}
 	st, ok := rt.secretProviderStore()

@@ -117,7 +117,7 @@ func (e awsError) name() string {
 	return n
 }
 
-// callAWS signs and sends one Secrets Manager JSON call through the guarded client.
+// callAWS signs and sends one AWS JSON 1.1 call through the guarded client.
 func (r *Resolver) callAWS(ctx context.Context, cfg Config, token, target string, payload any, t Tunables, out any) error {
 	creds, err := ParseAWSCredentials(token)
 	if err != nil {
@@ -149,9 +149,13 @@ func (r *Resolver) callAWS(ctx context.Context, cfg Config, token, target string
 	req.Header.Set("Content-Type", "application/x-amz-json-1.1")
 	req.Header.Set("X-Amz-Target", target)
 	sum := sha256.Sum256(body)
+	signingName := awsSigningName
+	if cfg.Type == TypeAWSSSM {
+		signingName = ssmSigningName
+	}
 	signer := v4.NewSigner()
 	if err := signer.SignHTTP(ctx, aws.Credentials{AccessKeyID: creds.AccessKeyID, SecretAccessKey: creds.SecretAccessKey, SessionToken: creds.SessionToken},
-		req, hex.EncodeToString(sum[:]), awsSigningName, cfg.Region, r.now()); err != nil {
+		req, hex.EncodeToString(sum[:]), signingName, cfg.Region, r.now()); err != nil {
 		return fmt.Errorf("%s: sign request", cfg.Type)
 	}
 	resp, err := httpClient(base, selfHosted, t.Timeout).Do(req)
@@ -188,9 +192,9 @@ func awsStatusError(typ string, status int, raw []byte) error {
 	var e awsError
 	_ = json.Unmarshal(raw, &e)
 	switch name := e.name(); {
-	case name == "ResourceNotFoundException":
-		return fmt.Errorf("%s: %w (ResourceNotFoundException)", typ, ErrNotFound)
-	case name == "DecryptionFailure" || name == "KMSAccessDeniedException":
+	case name == "ResourceNotFoundException" || name == "ParameterNotFound" || name == "ParameterVersionNotFound":
+		return fmt.Errorf("%s: %w (%s)", typ, ErrNotFound, name)
+	case name == "DecryptionFailure" || name == "KMSAccessDeniedException" || name == "InvalidKeyId":
 		return fmt.Errorf("%s: %w (%s)", typ, ErrDecryptionFailed, name)
 	case name == "AccessDeniedException" || name == "UnrecognizedClientException" || name == "InvalidSignatureException" ||
 		name == "ExpiredTokenException" || name == "InvalidClientTokenId" || status == http.StatusUnauthorized || status == http.StatusForbidden:

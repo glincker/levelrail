@@ -1449,5 +1449,12 @@
     "presets": {
       "codeberg": "Codeberg"
     }
+  },
+  "secretProviders": {
+    "vaultName": "Nom du coffre de clés",
+    "tenantId": "ID du locataire",
+    "errVaultName": "Saisissez un nom de coffre de clés de 3 à 24 lettres, chiffres ou tirets.",
+    "errAzureCreds": "Saisissez l’ID du locataire, l’ID client et le secret client (les ID ne peuvent contenir ni deux-points ni espaces).",
+    "azureHint": "Les identifiants sont en écriture seule. Laissez les trois champs vides pour conserver ceux enregistrés. Forme de la référence :"
   }
 }

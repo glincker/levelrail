@@ -43,6 +43,8 @@ func secretsProviderUsage(prog string) string {
   %[1]s secrets provider add NAME --type infisical --project WORKSPACE_ID --environment ENV [--path /dir] [--base-url URL] --provider-token-file PATH|-
   %[1]s secrets provider add NAME --type infisical --project WORKSPACE_ID --environment ENV --client-id ID --client-secret-file PATH|-
   %[1]s secrets provider add NAME --type aws_secrets_manager --region REGION --access-key-id ID --secret-access-key-file PATH|- [--session-token-file PATH]
+  %[1]s secrets provider add NAME --type aws_parameter_store --region REGION --access-key-id ID --secret-access-key-file PATH|- [--session-token-file PATH]
+  %[1]s secrets provider add NAME --type azure_key_vault --project VAULT_NAME --tenant-id ID --client-id ID --client-secret-file PATH|-
   %[1]s secrets provider add NAME --type onepassword --base-url CONNECT_URL [--project VAULT] --provider-token-file PATH|-
   %[1]s secrets provider add vault --type vault --address URL --provider-token-file PATH|-
   %[1]s secrets provider list [flags]
@@ -51,8 +53,8 @@ func secretsProviderUsage(prog string) string {
 
 Connects read-only external secret providers. An app secret whose value is
 doppler://NAME/SECRET, infisical://NAME/[dir/]SECRET or
-op://NAME/[VAULT/]ITEM/FIELD is read live from the provider when its container
-is created. For onepassword, --environment is not used and --project is the
+op://NAME/[VAULT/]ITEM/FIELD, awssm://NAME/SECRET-ID, awsps://NAME/PARAMETER or
+azkv://NAME/SECRET is read live from the provider when its container is created. For onepassword, --environment is not used and --project is the
 default vault. For infisical, --client-id with --client-secret-file stores a machine
 identity instead of an access token. Credentials are stored encrypted and never
 shown. For Vault, NAME is ignored and the existing vault settings are used.
@@ -71,17 +73,18 @@ func secretsProviderName(prog string, fs interface{ Arg(int) string }, stderr io
 func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "secrets provider add", secretsProviderJSONUsage, stderr)
 	var typeFlag, projectFlag, envFlag, pathFlag, baseURLFlag, tokenFileFlag, addressFlag, clientIDFlag, clientSecretFileFlag string
-	var regionFlag, accessKeyIDFlag, secretKeyFileFlag, sessionTokenFileFlag string
-	fs.StringVar(&typeFlag, "type", "", "provider type: doppler, infisical, onepassword, aws_secrets_manager or vault")
-	fs.StringVar(&projectFlag, "project", "", "Doppler project, Infisical workspace ID, or default 1Password vault")
+	var regionFlag, accessKeyIDFlag, secretKeyFileFlag, sessionTokenFileFlag, tenantIDFlag string
+	fs.StringVar(&tenantIDFlag, "tenant-id", "", "Azure tenant ID for --type azure_key_vault (use with --client-id and --client-secret-file)")
+	fs.StringVar(&typeFlag, "type", "", "provider type: doppler, infisical, onepassword, aws_secrets_manager, aws_parameter_store, azure_key_vault or vault")
+	fs.StringVar(&projectFlag, "project", "", "Doppler project, Infisical workspace ID, default 1Password vault, or Azure key vault name")
 	fs.StringVar(&envFlag, "environment", "", "Doppler config, or Infisical environment slug (not used by onepassword)")
 	fs.StringVar(&pathFlag, "path", "", "Infisical folder path (default /)")
 	fs.StringVar(&baseURLFlag, "base-url", "", "self-hosted Infisical URL, or the 1Password Connect URL (required); private addresses are allowed only here")
 	fs.StringVar(&addressFlag, "address", "", "Vault address (--type vault)")
 	fs.StringVar(&tokenFileFlag, "provider-token-file", "", "file holding the provider token, or - for stdin; omit to keep the stored token")
-	fs.StringVar(&clientIDFlag, "client-id", "", "Infisical machine identity client ID (use with --client-secret-file)")
-	fs.StringVar(&clientSecretFileFlag, "client-secret-file", "", "file holding the Infisical machine identity client secret, or - for stdin")
-	fs.StringVar(&regionFlag, "region", "", "AWS region for --type aws_secrets_manager, such as us-east-1")
+	fs.StringVar(&clientIDFlag, "client-id", "", "Infisical machine identity or Azure client ID (use with --client-secret-file)")
+	fs.StringVar(&clientSecretFileFlag, "client-secret-file", "", "file holding the Infisical or Azure client secret, or - for stdin")
+	fs.StringVar(&regionFlag, "region", "", "AWS region for the aws provider types, such as us-east-1")
 	fs.StringVar(&accessKeyIDFlag, "access-key-id", "", "AWS access key ID (use with --secret-access-key-file)")
 	fs.StringVar(&secretKeyFileFlag, "secret-access-key-file", "", "file holding the AWS secret access key, or - for stdin")
 	fs.StringVar(&sessionTokenFileFlag, "session-token-file", "", "file holding an optional AWS session token")
@@ -106,8 +109,14 @@ func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer,
 		}
 		providerToken = strings.TrimSpace(v)
 	}
-	if clientIDFlag != "" || clientSecretFileFlag != "" {
-		cred, err := infisicalIdentityCredential(typeFlag, clientIDFlag, clientSecretFileFlag, tokenFileFlag)
+	if clientIDFlag != "" || clientSecretFileFlag != "" || tenantIDFlag != "" {
+		var cred string
+		var err error
+		if typeFlag == "azure_key_vault" || tenantIDFlag != "" {
+			cred, err = azureProviderCredential(typeFlag, tenantIDFlag, clientIDFlag, clientSecretFileFlag, tokenFileFlag)
+		} else {
+			cred, err = infisicalIdentityCredential(typeFlag, clientIDFlag, clientSecretFileFlag, tokenFileFlag)
+		}
 		if err != nil {
 			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
 			return exitUsage
@@ -149,8 +158,8 @@ func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer,
 // awsProviderCredential joins the key pair into the single stored credential; the parts never reach logs.
 func awsProviderCredential(typ, keyID, secretFile, sessionFile, tokenFile string) (string, error) {
 	switch {
-	case typ != "aws_secrets_manager":
-		return "", fmt.Errorf("--access-key-id, --secret-access-key-file and --session-token-file apply to --type aws_secrets_manager only")
+	case typ != "aws_secrets_manager" && typ != "aws_parameter_store":
+		return "", fmt.Errorf("--access-key-id, --secret-access-key-file and --session-token-file apply to the aws provider types only")
 	case tokenFile != "":
 		return "", fmt.Errorf("use either --provider-token-file or the access key pair, not both")
 	case keyID == "" || secretFile == "":
@@ -171,6 +180,29 @@ func awsProviderCredential(typ, keyID, secretFile, sessionFile, tokenFile string
 		cred += ":" + strings.TrimSpace(session)
 	}
 	return cred, nil
+}
+
+// azureProviderCredential joins tenant, client ID and secret into the single stored credential.
+func azureProviderCredential(typ, tenantID, clientID, secretFile, tokenFile string) (string, error) {
+	switch {
+	case typ != "azure_key_vault":
+		return "", fmt.Errorf("--tenant-id applies to --type azure_key_vault only")
+	case tokenFile != "":
+		return "", fmt.Errorf("use either --provider-token-file or the client credentials, not both")
+	case tenantID == "" || clientID == "" || secretFile == "":
+		return "", fmt.Errorf("--tenant-id, --client-id and --client-secret-file must be given together")
+	case strings.ContainsAny(tenantID+clientID, ": \t\r\n"):
+		return "", fmt.Errorf("--tenant-id and --client-id must not contain colons or whitespace")
+	}
+	v, err := readSecretFileOrStdin(secretFile)
+	if err != nil {
+		return "", fmt.Errorf("read client secret: %w", err)
+	}
+	secret := strings.TrimSpace(v)
+	if secret == "" {
+		return "", fmt.Errorf("client secret is empty")
+	}
+	return tenantID + ":" + clientID + ":" + secret, nil
 }
 
 // infisicalIdentityCredential builds the prefixed credential the server stores for universal auth.

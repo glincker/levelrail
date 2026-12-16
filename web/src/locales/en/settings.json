@@ -4406,7 +4406,12 @@
     "loading": "Loading providers...",
     "empty": "No secret providers yet.",
     "removeTitle": "Remove {{name}}?",
-    "removeConsequence": "Apps referencing this provider will fail to start until it is re-added."
+    "removeConsequence": "Apps referencing this provider will fail to start until it is re-added.",
+    "vaultName": "Key vault name",
+    "tenantId": "Tenant ID",
+    "errVaultName": "Enter a key vault name of 3 to 24 letters, digits or dashes.",
+    "errAzureCreds": "Enter the tenant ID, client ID and client secret (IDs cannot contain colons or spaces).",
+    "azureHint": "Credentials are write-only. Leave all three empty to keep the stored ones. Reference form:"
   },
   "secretBackend": {
     "warningsTitle": "Connection warnings"

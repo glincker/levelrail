@@ -25,6 +25,8 @@ const (
 	TypeInfisical   = secretprovider.TypeInfisical
 	TypeOnePassword = secretprovider.TypeOnePassword
 	TypeAWSSM       = secretprovider.TypeAWSSM
+	TypeAWSSSM      = secretprovider.TypeAWSSSM
+	TypeAzureKV     = secretprovider.TypeAzureKV
 )
 
 // LegacyVaultName is the implicit connection backed by the single Vault settings row.
@@ -240,7 +242,7 @@ func validateConfig(typ string, c Config) (Config, error) {
 			c.Mount = "secret"
 		}
 		return Config{Address: c.Address, Namespace: c.Namespace, Mount: c.Mount, AuthMethod: c.AuthMethod, RoleID: c.RoleID}, nil
-	case TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM:
+	case TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM, TypeAWSSSM, TypeAzureKV:
 		// The provider rules need a legal provider name, which a connection name may not be.
 		pc := secretprovider.Config{Name: "conn", Type: typ, Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL, Region: c.Region}
 		if err := pc.Validate(); err != nil {
@@ -253,12 +255,12 @@ func validateConfig(typ string, c Config) (Config, error) {
 		}
 		return Config{Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL, Region: c.Region}, nil
 	}
-	return c, invalid("type must be vault, doppler, infisical, onepassword or aws_secrets_manager")
+	return c, invalid("type must be vault, doppler, infisical, onepassword, aws_secrets_manager, aws_parameter_store or azure_key_vault")
 }
 
 func validateCredential(typ, cred string) error {
-	if typ == TypeAWSSM && cred != "" {
-		if _, err := secretprovider.ParseAWSCredentials(cred); err != nil {
+	if cred != "" {
+		if err := secretprovider.ValidateCredential(typ, cred); err != nil {
 			return invalid("%s", err.Error())
 		}
 	}

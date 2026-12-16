@@ -4452,7 +4452,12 @@
     "loading": "Carregando provedores...",
     "empty": "Nenhum provedor de segredos ainda.",
     "removeTitle": "Remover {{name}}?",
-    "removeConsequence": "Apps que referenciam este provedor falharão ao iniciar até que ele seja adicionado novamente."
+    "removeConsequence": "Apps que referenciam este provedor falharão ao iniciar até que ele seja adicionado novamente.",
+    "vaultName": "Nome do cofre de chaves",
+    "tenantId": "ID do locatário",
+    "errVaultName": "Informe um nome de cofre de chaves com 3 a 24 letras, dígitos ou hifens.",
+    "errAzureCreds": "Informe o ID do locatário, o ID do cliente e o segredo do cliente (os IDs não podem conter dois-pontos nem espaços).",
+    "azureHint": "As credenciais são somente de escrita. Deixe os três campos vazios para manter as salvas. Formato da referência:"
   },
   "secretBackend": {
     "warningsTitle": "Avisos de conexão"
