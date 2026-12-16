@@ -60,6 +60,13 @@ func TestTLSTrustAnchorsLifecycle(t *testing.T) {
 	}
 	var added addTLSTrustResponse
 	_ = json.Unmarshal(rec.Body.Bytes(), &added)
+	if len(added.Warnings) != 1 {
+		t.Fatalf("a CA without name constraints must carry a warning, got %v", added.Warnings)
+	}
+	bad, _ := json.Marshal(addTLSTrustRequest{Name: "bad\nname", PEM: ca, DryRun: true})
+	if rec := do(cookie, http.MethodPost, "/api/v1/tls/trust", string(bad)); rec.Code != http.StatusBadRequest {
+		t.Fatalf("control character name = %d, want 400", rec.Code)
+	}
 	if netguard.DefaultTrust.Count() != 1 {
 		t.Fatal("the pool must be swapped right after the add")
 	}
@@ -78,7 +85,11 @@ func TestTLSTrustAnchorsLifecycle(t *testing.T) {
 			t.Fatalf("%s %s as non root = %d, want 403", c.method, c.path, rec.Code)
 		}
 	}
-	rec = do(readerCookie, http.MethodGet, "/api/v1/tls/trust/bundle.pem", "")
+	if rec := do(readerCookie, http.MethodGet, "/api/v1/tls/trust/bundle.pem", ""); rec.Code != http.StatusForbidden {
+		t.Fatalf("bundle with plain read = %d, want 403", rec.Code)
+	}
+	sensitive := storeUserWithAbilitiesForTest(t, db, "sensitive@example.com", []string{AbilityRead, AbilityReadSensitive})
+	rec = do(sessionCookieForTest(t, rt, sensitive.ID), http.MethodGet, "/api/v1/tls/trust/bundle.pem", "")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), strings.TrimSpace(ca)) {
 		t.Fatalf("bundle = %d, must serve the anchor", rec.Code)
 	}
@@ -96,6 +107,12 @@ func TestTLSTrustAnchorsLifecycle(t *testing.T) {
 	seen := map[string]bool{}
 	for _, e := range entries {
 		seen[e.Method+" "+e.Path] = true
+		if e.Action == "tls.trust.added" && strings.Contains(e.Detail, added.Anchor.Fingerprint) {
+			seen["fingerprint"] = true
+		}
+	}
+	if !seen["fingerprint"] {
+		t.Fatal("the add must record the fingerprint in the audit detail")
 	}
 	if !seen["POST /api/v1/tls/trust"] || !seen["DELETE /api/v1/tls/trust/"+added.Anchor.ID] {
 		t.Fatalf("add and delete must be audited, got %v", seen)

@@ -33,6 +33,7 @@ var gitGuardSettings atomic.Pointer[runtimesettings.Service]
 func installGitNetguard(fallback *runtimesettings.Service) {
 	gitGuardSettings.Store(fallback)
 	// The trust store adds the operator's own root CAs, swapped live when one is added or removed.
+	// go-git uses this transport as is: no http fetch sets a per remote CA bundle, skip verify or proxy, which would need an *http.Transport.
 	c := githttp.NewClient(netguard.DefaultTrust.Wrap(netguard.NewClientAllowing(gitAllowPrivateEnv, netguard.AllowPrivateEnv)))
 	gitclient.InstallProtocol("http", c)
 	gitclient.InstallProtocol("https", c)

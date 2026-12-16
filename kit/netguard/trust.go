@@ -137,8 +137,12 @@ func SystemBundlePEM() []byte {
 	if f := os.Getenv("SSL_CERT_FILE"); f != "" {
 		paths = append([]string{f}, paths...)
 	}
+	return readFirst(paths)
+}
+
+func readFirst(paths []string) []byte {
 	for _, p := range paths {
-		if b, err := os.ReadFile(p); err == nil && len(b) > 0 { //nolint:gosec // fixed system CA paths
+		if b, err := os.ReadFile(p); err == nil && len(bytes.TrimSpace(b)) > 0 { //nolint:gosec // fixed system CA paths
 			return b
 		}
 	}
@@ -146,50 +150,62 @@ func SystemBundlePEM() []byte {
 }
 
 // WriteBundle writes system roots plus anchors to path atomically and records it for BuildEnv.
+// Without a readable system bundle nothing is written, since a file of anchors only would hide the system roots.
 func (t *TrustStore) WriteBundle(path string) error {
+	t.bundle.Store(nil)
+	sys := SystemBundlePEM()
+	if f := os.Getenv("SSL_CERT_FILE"); f != "" && filepath.Clean(f) == filepath.Clean(path) {
+		sys = readFirst(systemBundlePaths)
+	}
+	if len(sys) == 0 {
+		return nil
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil { //nolint:gosec // public CA certificates only
 		return fmt.Errorf("netguard: create trust dir: %w", err)
 	}
 	var buf bytes.Buffer
-	if sys := SystemBundlePEM(); len(sys) > 0 && filepath.Clean(os.Getenv("SSL_CERT_FILE")) != filepath.Clean(path) {
-		buf.Write(bytes.TrimSpace(sys))
-		buf.WriteByte('\n')
-	}
+	buf.Write(bytes.TrimSpace(sys))
+	buf.WriteByte('\n')
 	buf.Write(t.PEM())
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".ca-bundle-*.tmp")
-	if err != nil {
-		return fmt.Errorf("netguard: write trust bundle: %w", err)
-	}
-	defer func() { _ = os.Remove(tmp.Name()) }()
-	if _, err := tmp.Write(buf.Bytes()); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("netguard: write trust bundle: %w", err)
-	}
-	if err := tmp.Chmod(0o644); err != nil { //nolint:gosec // public CA certificates, read by build tools
-		_ = tmp.Close()
-		return fmt.Errorf("netguard: write trust bundle: %w", err)
-	}
-	if err := tmp.Sync(); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("netguard: write trust bundle: %w", err)
-	}
-	if err := tmp.Close(); err != nil {
-		return fmt.Errorf("netguard: write trust bundle: %w", err)
-	}
-	if err := os.Rename(tmp.Name(), path); err != nil {
+	if err := writeFileAtomic(path, buf.Bytes()); err != nil {
 		return fmt.Errorf("netguard: write trust bundle: %w", err)
 	}
 	t.bundle.Store(&path)
 	return nil
 }
 
+func writeFileAtomic(path string, b []byte) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".ca-bundle-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.Remove(tmp.Name()) }()
+	_, err = tmp.Write(b)
+	if err == nil {
+		err = tmp.Chmod(0o644) //nolint:gosec // public CA certificates, read by build tools
+	}
+	if err == nil {
+		err = tmp.Sync()
+	}
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
+}
+
 // SetBuildGate decides live whether BuildEnv points build tools at the bundle file.
 func (t *TrustStore) SetBuildGate(enabled func() bool) { t.inject.Store(&enabled) }
 
-// BuildEnv returns SSL_CERT_FILE and GIT_SSL_CAINFO for child build processes, or nil when off or unset.
+// BuildEnv returns SSL_CERT_FILE and GIT_SSL_CAINFO for child build processes, or nil when off, unset or missing.
 func (t *TrustStore) BuildEnv() []string {
 	p, g := t.bundle.Load(), t.inject.Load()
 	if p == nil || *p == "" || g == nil || *g == nil || t.Count() == 0 || !(*g)() {
+		return nil
+	}
+	if fi, err := os.Stat(*p); err != nil || fi.Size() == 0 {
 		return nil
 	}
 	return []string{"SSL_CERT_FILE=" + *p, "GIT_SSL_CAINFO=" + *p}
@@ -238,6 +254,10 @@ func (t *trustTransport) CloseIdleConnections() {
 		b.rt.CloseIdleConnections()
 	}
 }
+
+// Current is the inner transport for the pool in effect now; callers that clone per request,
+// such as probes that add tls_skip_verify or an SNI override, start from it.
+func (t *trustTransport) Current() *http.Transport { return t.current() }
 
 func (t *trustTransport) current() *http.Transport {
 	st := t.store.state.Load()

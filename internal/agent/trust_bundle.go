@@ -40,9 +40,11 @@ func (s *Server) trustLoop(ctx context.Context, nodeID string, m *mux, every tim
 		every = defaultSilencePushEvery
 	}
 	var last []byte
+	sent := false
 	push := func() {
 		cur := bytes.TrimSpace(s.trustBundle(ctx))
-		if bytes.Equal(cur, last) {
+		// The first frame always goes out, so a reconnecting agent drops roots that were removed while it was away.
+		if sent && bytes.Equal(cur, last) {
 			return
 		}
 		frame := &agentpb.ControlMessage{Payload: &agentpb.ControlMessage_TrustBundle{TrustBundle: &agentpb.TrustBundle{Pem: cur}}}
@@ -50,7 +52,7 @@ func (s *Server) trustLoop(ctx context.Context, nodeID string, m *mux, every tim
 			s.logger.Warn("agent: session: trust bundle push failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
 			return
 		}
-		last = bytes.Clone(cur)
+		last, sent = bytes.Clone(cur), true
 	}
 	push()
 	t := time.NewTicker(every)

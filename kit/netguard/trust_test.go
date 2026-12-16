@@ -124,4 +124,15 @@ func TestTrustRootsBundleFileAndBuildEnv(t *testing.T) {
 	if s.BuildEnv() != nil {
 		t.Fatal("the live setting must turn injection off")
 	}
+	on = true
+	_ = os.Remove(path)
+	if s.BuildEnv() != nil {
+		t.Fatal("a missing bundle file must not be injected")
+	}
+	if err := s.WriteBundle(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.WriteBundle(filepath.Join(path, "under-a-file", "x.pem")); err == nil || s.BuildEnv() != nil {
+		t.Fatal("a failed write must clear the recorded bundle")
+	}
 }

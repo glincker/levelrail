@@ -2,15 +2,21 @@ package api
 
 import (
 	"context"
+	"crypto/ecdsa"
 	"crypto/rand"
+	"crypto/rsa"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
+	"unicode"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -19,6 +25,9 @@ import (
 
 // maxTLSTrustBody caps one upload; a root CA certificate is a few KB.
 const maxTLSTrustBody = 256 << 10
+
+// trustApplyMu keeps list, pool swap and bundle write in one order when two changes race.
+var trustApplyMu sync.Mutex
 
 // trustAnchorStore is reached by type assertion so the Store interface does not grow.
 type trustAnchorStore interface {
@@ -51,8 +60,9 @@ type addTLSTrustRequest struct {
 }
 
 type addTLSTrustResponse struct {
-	Anchor tlsTrustAnchor `json:"anchor"`
-	DryRun bool           `json:"dry_run"`
+	Anchor   tlsTrustAnchor `json:"anchor"`
+	DryRun   bool           `json:"dry_run"`
+	Warnings []string       `json:"warnings"`
 }
 
 func (rt *Router) trustAnchors() trustAnchorStore {
@@ -83,6 +93,8 @@ func (rt *Router) LoadTrustAnchors(ctx context.Context) error {
 
 // applyTrustAnchors swaps the process pool and rewrites the bundle file from the store.
 func (rt *Router) applyTrustAnchors(ctx context.Context) error {
+	trustApplyMu.Lock()
+	defer trustApplyMu.Unlock()
 	st := rt.trustAnchors()
 	if st == nil {
 		return nil
@@ -158,17 +170,21 @@ func (rt *Router) handleAddTLSTrust(w http.ResponseWriter, r *http.Request) {
 	}
 	c := certs[0]
 	now := time.Now().UTC()
-	if now.After(c.NotAfter) {
-		writeError(w, http.StatusBadRequest, "the CA certificate expired on "+c.NotAfter.UTC().Format(time.RFC3339))
+	if msg := trustAnchorProblem(c, now); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
 	sum := sha256.Sum256(c.Raw)
 	if req.Name == "" {
 		req.Name = c.Subject.CommonName
 	}
-	if req.Name == "" || len(req.Name) > 200 {
-		writeError(w, http.StatusBadRequest, "name is required and at most 200 characters")
+	if req.Name == "" || len(req.Name) > 200 || strings.IndexFunc(req.Name, unicode.IsControl) >= 0 {
+		writeError(w, http.StatusBadRequest, "name is required, at most 200 characters, with no control characters")
 		return
+	}
+	warnings := []string{}
+	if len(c.PermittedDNSDomains) == 0 {
+		warnings = append(warnings, "this CA has no name constraints, so it can sign any name")
 	}
 	idBytes := make([]byte, 8)
 	if _, err := rand.Read(idBytes); err != nil {
@@ -179,7 +195,7 @@ func (rt *Router) handleAddTLSTrust(w http.ResponseWriter, r *http.Request) {
 		PEM: string(netguard.EncodeCerts(certs)), Fingerprint: hex.EncodeToString(sum[:]),
 		Subject: c.Subject.String(), NotAfter: c.NotAfter.UTC(), CreatedAt: now, CreatedBy: rt.accessActor(r).name}
 	if req.DryRun {
-		writeJSON(w, http.StatusOK, addTLSTrustResponse{Anchor: toTLSTrustAnchor(a), DryRun: true})
+		writeJSON(w, http.StatusOK, addTLSTrustResponse{Anchor: toTLSTrustAnchor(a), DryRun: true, Warnings: warnings})
 		return
 	}
 	if err := st.SaveTrustAnchor(r.Context(), a); err != nil {
@@ -190,10 +206,11 @@ func (rt *Router) handleAddTLSTrust(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: save trust anchor failed", err)
 		return
 	}
+	rt.auditTrust(r, "tls.trust.added", a)
 	if err := rt.applyTrustAnchors(r.Context()); err != nil {
 		rt.logger.Error("api: apply trust anchors failed", slog.String("error", err.Error()))
 	}
-	writeJSON(w, http.StatusCreated, addTLSTrustResponse{Anchor: toTLSTrustAnchor(a)})
+	writeJSON(w, http.StatusCreated, addTLSTrustResponse{Anchor: toTLSTrustAnchor(a), Warnings: warnings})
 }
 
 // handleDeleteTLSTrust stops trusting one root CA certificate.
@@ -203,7 +220,8 @@ func (rt *Router) handleDeleteTLSTrust(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "trust anchors are not available on this store")
 		return
 	}
-	found, err := st.DeleteTrustAnchor(r.Context(), r.PathValue("id"))
+	id := r.PathValue("id")
+	found, err := st.DeleteTrustAnchor(r.Context(), id)
 	if err != nil {
 		rt.internalError(w, "api: delete trust anchor failed", err)
 		return
@@ -212,8 +230,15 @@ func (rt *Router) handleDeleteTLSTrust(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "trust anchor not found")
 		return
 	}
+	rt.auditTrust(r, "tls.trust.removed", store.TrustAnchor{ID: id})
 	if err := rt.applyTrustAnchors(r.Context()); err != nil {
-		rt.logger.Error("api: apply trust anchors failed", slog.String("error", err.Error()))
+		// Fail closed: a removed CA must never stay trusted, so drop every anchor until the next good apply.
+		_, _ = netguard.DefaultTrust.Set(nil)
+		if p := rt.trustBundlePath(); p != "" {
+			_ = netguard.DefaultTrust.WriteBundle(p)
+		}
+		rt.internalError(w, "api: reapply trust anchors after delete failed, all own root CAs dropped", err)
+		return
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -236,4 +261,45 @@ func (rt *Router) doctorCheckDockerRegistryTrust(context.Context) doctorCheckRes
 	return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK,
 		Message:  "builds, git and health checks trust your own root CAs, but the Docker daemon does not read them: for a private registry copy the CA to /etc/docker/certs.d/<registry host:port>/ca.crt on every node",
 		Evidence: "GET /api/v1/tls/trust/bundle.pem"}
+}
+
+// trustAnchorProblem refuses a CA that is not yet valid, expired or has a weak key.
+func trustAnchorProblem(c *x509.Certificate, now time.Time) string {
+	switch {
+	case now.Before(c.NotBefore):
+		return "the CA certificate is not valid before " + c.NotBefore.UTC().Format(time.RFC3339)
+	case now.After(c.NotAfter):
+		return "the CA certificate expired on " + c.NotAfter.UTC().Format(time.RFC3339)
+	}
+	switch k := c.PublicKey.(type) {
+	case *rsa.PublicKey:
+		if k.N.BitLen() < 2048 {
+			return "the CA key is weaker than RSA 2048"
+		}
+	case *ecdsa.PublicKey:
+		if k.Curve.Params().BitSize < 256 {
+			return "the CA key is weaker than EC 256"
+		}
+	}
+	return ""
+}
+
+// auditTrust records the fingerprint next to the middleware entry, which only holds the path.
+func (rt *Router) auditTrust(r *http.Request, action string, a store.TrustAnchor) {
+	if rt.auditLog == nil {
+		return
+	}
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		return
+	}
+	raw, _ := json.Marshal(map[string]string{"id": a.ID, "name": a.Name, "fingerprint": a.Fingerprint})
+	actor := rt.accessActor(r)
+	entry := store.AuditEntry{ID: id, ActorType: actor.kind, ActorID: actor.id, ActorName: actor.name, Ability: AbilityRoot,
+		Method: r.Method, Path: r.URL.Path, StatusCode: http.StatusOK, RemoteAddr: clientIP(r),
+		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),
+		Action: action, Detail: string(raw)}
+	if err := rt.auditLog.SaveAuditEntry(r.Context(), entry); err != nil {
+		rt.logger.Warn("api: save trust audit entry failed", slog.String("action", action))
+	}
 }

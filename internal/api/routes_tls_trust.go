@@ -12,5 +12,5 @@ func (rt *Router) registerTLSTrustRoutes(mux *http.ServeMux) {
 	// Remove one root CA certificate from the trusted set.
 	mux.HandleFunc("DELETE /api/v1/tls/trust/{id}", rt.requireAbility(AbilityRoot, rt.handleDeleteTLSTrust))
 	// Download the trusted root CA certificates as one PEM bundle, for nodes and build images.
-	mux.HandleFunc("GET /api/v1/tls/trust/bundle.pem", rt.requireAbility(AbilityRead, rt.handleTLSTrustBundle))
+	mux.HandleFunc("GET /api/v1/tls/trust/bundle.pem", rt.requireAbility(AbilityReadSensitive, rt.handleTLSTrustBundle))
 }
