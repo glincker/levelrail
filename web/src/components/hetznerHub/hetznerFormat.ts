@@ -3,10 +3,8 @@ import type { HetznerRule } from '@/queries/hetznerHub'
 
 export type T = (key: string, options?: Record<string, unknown>) => string
 
-// The namespace is left out of the typed resources: one more entry pushes the
-// shared t() past the compiler depth limit, so this hub reads by plain string keys.
 export function useHetznerT(): T {
-  return useTranslation('hetznerHub' as never).t as unknown as T
+  return useTranslation('hetznerHub').t
 }
 
 // Stable identity so a rule that did not change never shows as removed.
