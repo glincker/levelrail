@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Render the README banner and the home social cards.
 
-Real black (or white) with fine film grain, the headline, and a large dashboard
-screenshot running off the right and bottom edges. Screenshots come from
+A grainy brand backdrop (black base in dark), the headline, and the dashboard
+tilted in a frame running off the right and bottom edges. Screenshots come from
 scripts/screenshots/carousel.py, so run that first.
 
   python3 scripts/og/render-hero.py
@@ -10,23 +10,52 @@ scripts/screenshots/carousel.py, so run that first.
 Needs playwright and Pillow, as carousel.py does.
 """
 import base64
-import random
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import quote
 
-from PIL import Image, ImageDraw
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "docs/assets"
-FONT = ROOT / "web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
-SS = 2
-# Keep in step with catalog.Count() (rounded down) and the README.
-FACTS = ["One Go binary", "Apache 2.0", "660+ one-click apps"]
+FONTS = ROOT / "web/node_modules/@fontsource-variable"
+# Keep in step with catalog.Count() (rounded down) and the importers in internal/platformimport.
+CHIPS = [["660+ one-click apps", "One Go binary", "Apache 2.0"], ["Imports Coolify, Dokploy, CapRover"]]
+URL = "docs.levelrail.com"
+
+# White noise thresholded to speckle: it textures the backdrop and breaks up the glows.
+GRAIN = "url(\"data:image/svg+xml;utf8," + quote(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="n" x="0" y="0" width="100%" height="100%">'
+    '<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/>'
+    '<feComponentTransfer><feFuncR type="linear" slope="3" intercept="-1.15"/><feFuncG type="linear" slope="3" intercept="-1.15"/>'
+    '<feFuncB type="linear" slope="3" intercept="-1.15"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>'
+) + "\")"
+
+LIME = "#eef35f"
+
+
+def ellipse(rx, ry, at, color):
+    return f"radial-gradient(ellipse {rx}% {ry}% at {at},{color},transparent 72%)"
+
 
 THEMES = {
-    "dark": dict(bg=(0, 0, 0), grain=1, ink="#fafafa", soft="#8c8c8c", sub="#b0b0b0", line="#262626", edge=(62, 62, 62)),
-    "light": dict(bg=(252, 252, 252), grain=-1, ink="#0a0a0a", soft="#6b6b6b", sub="#3d3d3d", line="#e2e2e2", edge=(206, 206, 206)),
+    "dark": dict(
+        bg="#030405", ink="#f4f6f8", sub="#aab5bd", url="#5cc4e8", ring="rgba(92,196,232,.75)", drop=".8",
+        grad=f"linear-gradient(90deg,#5cc4e8 0%,#9fe0c8 48%,{LIME} 100%)",
+        glows=[ellipse(52, 92, "92% 4%", "rgba(34,170,214,.95)"), ellipse(34, 62, "56% 0%", "rgba(16,120,150,.75)"),
+               ellipse(20, 38, "100% 0%", "rgba(238,243,95,.60)"), ellipse(48, 46, "84% 104%", "rgba(20,150,170,.70)"),
+               ellipse(24, 40, "0% 0%", "rgba(15,110,130,.45)")],
+        grain=.11, blend="screen", halo="rgba(47,179,220,.45)",
+        chip=f"background:{LIME};color:#12150a", ghost="background:rgba(92,196,232,.14);color:#c6ecf7;box-shadow:inset 0 0 0 1px rgba(92,196,232,.55)"),
+    "light": dict(
+        bg="#f5f7fa", ink="#0e1013", sub="#3f474f", url="#0d6a86", ring="rgba(13,106,134,.55)", drop=".34",
+        grad="linear-gradient(90deg,#0d6a86 0%,#3f7d6a 55%,#7f8600 100%)",
+        glows=[ellipse(52, 82, "100% 0%", "rgba(47,179,220,.92)"), ellipse(42, 72, "60% 0%", "rgba(150,130,255,.72)"),
+               ellipse(34, 62, "0% 0%", "rgba(70,205,170,.80)"), ellipse(32, 56, "100% 76%", "rgba(238,243,95,.95)"),
+               ellipse(46, 40, "0% 104%", "rgba(47,179,220,.34)")],
+        grain=.17, blend="multiply", halo="rgba(47,179,220,.30)",
+        chip=f"background:{LIME};color:#12150a;box-shadow:inset 0 0 0 1px #c9ce2a", ghost="background:rgba(13,106,134,.11);color:#0a5268;box-shadow:inset 0 0 0 1px rgba(13,106,134,.42)"),
 }
 
 # (path without theme suffix, extension, width, height)
@@ -41,66 +70,77 @@ def uri(mime, path):
     return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
 
 
-def text_html(theme, w, h):
+def backdrop_html(t, w, h):
+    mask = f"-webkit-mask-image:{GRAIN};-webkit-mask-size:300px 300px"
+    return f"""<!doctype html><meta charset="utf-8"><style>
+html,body{{margin:0;width:{w}px;height:{h}px;overflow:hidden;background:{t["bg"]}}}
+div{{position:absolute;inset:0}}
+.soft{{background:{",".join(t["glows"])};opacity:.34}}
+.glow{{background:{",".join(t["glows"])};{mask}}}
+.grain{{background-image:{GRAIN};background-size:300px 300px;opacity:{t["grain"]};mix-blend-mode:{t["blend"]}}}
+</style><div class="soft"></div><div class="glow"></div><div class="grain"></div>"""
+
+
+def front_html(theme, w, h):
     t = THEMES[theme]
     lockup = ASSETS / f"brand/levelrail-lockup{'-dark' if theme == 'dark' else ''}.svg"
-    facts = "".join(f"<li>{f}</li>" for f in FACTS)
+    inter = uri("font/woff2", FONTS / "inter/files/inter-latin-wght-normal.woff2")
+    mono = uri("font/woff2", FONTS / "geist-mono/files/geist-mono-latin-wght-normal.woff2")
+    chips = "".join(
+        "<ul>" + "".join(f'<li style="{t["chip"] if row or i == 0 else t["ghost"]}">{c}</li>' for i, c in enumerate(chips)) + "</ul>"
+        for row, chips in enumerate(CHIPS))
+    top = (h - 630) // 2
     return f"""<!doctype html><meta charset="utf-8"><style>
-@font-face{{font-family:I;src:url({uri("font/woff2", FONT)});font-weight:100 900}}
+@font-face{{font-family:I;src:url({inter});font-weight:100 900}}
+@font-face{{font-family:M;src:url({mono});font-weight:100 900}}
 html,body{{margin:0;width:{w}px;height:{h}px;overflow:hidden;background:transparent;font-family:I,sans-serif;-webkit-font-smoothing:antialiased}}
-main{{position:absolute;left:60px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center}}
-img{{width:250px;align-self:flex-start;margin-bottom:52px}}
-h1{{margin:0;font-size:58px;line-height:1.1;font-weight:650;letter-spacing:-.035em;color:{t["ink"]}}}
-h1 span{{display:block;color:{t["soft"]}}}
-p{{margin:26px 0 0;width:450px;font-size:23px;line-height:1.45;color:{t["sub"]}}}
-ul{{display:flex;margin:40px 0 0;padding:20px 0 0;border-top:1px solid {t["line"]};list-style:none;width:480px;justify-content:space-between;font-size:17px;font-weight:550;color:{t["ink"]}}}
-</style><main><img src="{uri("image/svg+xml", lockup)}">
-<h1>Your own Vercel.<span>On your server.</span></h1>
-<p>The lightweight, self-hosted alternative to Vercel, Heroku and Coolify.</p>
-<ul>{facts}</ul></main>"""
+.logo{{position:absolute;left:58px;top:{40 + top}px;height:74px}}
+main{{position:absolute;left:62px;top:{152 + top}px;width:560px}}
+h1{{margin:0;font-size:61px;line-height:1.07;font-weight:600;letter-spacing:-.036em;color:{t["ink"]}}}
+h1 em{{display:block;width:max-content;padding-right:.05em;font-style:normal;background:{t["grad"]};-webkit-background-clip:text;color:transparent}}
+p{{margin:22px 0 0;width:480px;font-size:22px;line-height:1.42;font-weight:450;color:{t["sub"]}}}
+ul{{display:flex;gap:9px;margin:26px 0 0;padding:0;list-style:none}}
+ul+ul{{margin-top:10px}}
+li{{padding:8px 14px;border-radius:50px;font-family:M,monospace;font-size:14.5px;font-weight:600;white-space:nowrap}}
+.url{{position:absolute;left:62px;bottom:32px;font-family:M,monospace;font-size:20px;font-weight:500;color:{t["url"]}}}
+.frame{{position:absolute;left:590px;top:{106 + top}px;width:960px;height:600px;border-radius:16px;overflow:hidden;transform-origin:0 0;
+transform:perspective(1900px) rotateY(-13deg) rotateX(4deg) rotateZ(-1.6deg);
+box-shadow:0 0 0 1.5px {t["ring"]},0 0 70px {t["halo"]},-30px 46px 80px rgba(0,0,0,{t["drop"]})}}
+.frame img{{display:block;width:960px}}
+.frame b{{position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 1.5px 0 rgba(160,232,255,.55),inset 1.5px 0 0 rgba(160,232,255,.28);
+background:linear-gradient(118deg,rgba(255,255,255,.075),transparent 34%)}}
+</style><div class="frame"><img src="{uri("image/png", ASSETS / "readme/hero-shot-dark.png")}"><b></b></div>
+<img class="logo" src="{uri("image/svg+xml", lockup)}">
+<main><h1>Your own Vercel.<em>On your server.</em></h1>
+<p>The lightweight, self-hosted alternative to Vercel, Heroku and Coolify.</p>{chips}</main>
+<div class="url">{URL}</div>"""
 
 
-def grain(t, w, h):
-    """Background at final size, so the grain stays one pixel fine."""
-    rng = random.Random(7)
-    levels = [max(0, round(rng.gauss(2, 7))) for _ in range(w * h)]
-    base, sign = t["bg"][0], t["grain"]
-    return Image.frombytes("L", (w, h), bytes(min(255, max(0, base + sign * v)) for v in levels)).convert("RGB")
-
-
-def card(page, theme, w, h):
-    t = THEMES[theme]
-    canvas = grain(t, w, h)
-
-    # 1080px wide on a ~600px visible column: the screen reads at README width and bleeds off two edges.
-    x, y, sw = w - 596, 92 + (h - 630) // 2, 1080
-    shot = Image.open(ASSETS / f"readme/hero-shot-{theme}.png").convert("RGB")
-    shot = shot.resize((sw, round(sw * shot.height / shot.width)), Image.LANCZOS)
-    big = Image.new("L", (shot.width * 4, shot.height * 4), 0)
-    ImageDraw.Draw(big).rounded_rectangle((0, 0, big.width - 1, big.height - 1), 56, fill=255)
-    canvas.paste(shot, (x, y), big.resize(shot.size, Image.LANCZOS))
-    ImageDraw.Draw(canvas).rounded_rectangle((x - 1, y - 1, x + shot.width, y + shot.height), 15, outline=t["edge"], width=1)
-
+def shoot(page, html, w, h, **options):
     page.set_viewport_size({"width": w, "height": h})
-    page.set_content(text_html(theme, w, h))
+    page.set_content(html)
     page.evaluate("Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())])")
-    text = Image.open(BytesIO(page.screenshot(omit_background=True))).convert("RGBA").resize((w, h), Image.LANCZOS)
-    canvas.paste(text, (0, 0), text)
-    return canvas
+    return Image.open(BytesIO(page.screenshot(**options)))
 
 
 def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(device_scale_factor=SS)
+        # the backdrop renders at 1x so the grain stays one pixel fine, the content at 2x for clean edges
+        back = browser.new_page(device_scale_factor=1)
+        front = browser.new_page(device_scale_factor=2)
         for name, ext, w, h in CARDS:
-            for theme in THEMES:
+            for theme, t in THEMES.items():
+                image = shoot(back, backdrop_html(t, w, h), w, h).convert("RGBA")
+                content = shoot(front, front_html(theme, w, h), w, h, omit_background=True).convert("RGBA")
+                image.alpha_composite(content.resize((w, h), Image.LANCZOS))
+                image = image.convert("RGB")
                 out = ASSETS / f"{name}{'-light' if theme == 'light' else ''}.{ext}"
-                image = card(page, theme, w, h)
                 if ext == "png":
-                    image.quantize(256, dither=Image.Dither.NONE).save(out, optimize=True)
+                    # full color on purpose: a 256 color palette loses the small status colors to the grain
+                    image.save(out, optimize=True)
                 else:
-                    image.save(out, quality=88, subsampling=0, optimize=True)
+                    image.save(out, quality=86, subsampling=0, optimize=True)
                 print(f"wrote {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
         browser.close()
 

@@ -3,7 +3,7 @@
 
 Captures the frames in shots-carousel.yml with capture-demo.sh, then animates
 them as one large screen that slides, with a caption and progress bar below.
-Also writes the hero-shot-{dark,light}.png frames the social card renderer uses.
+Also writes the hero-shot-dark.png frame the social card renderer uses.
 
   python3 scripts/screenshots/carousel.py
   DEMO_URL=http://127.0.0.1:8181 python3 scripts/screenshots/carousel.py
@@ -47,8 +47,8 @@ COPY = [
 ]
 
 THEMES = {
-    "dark": dict(suffix="", bg="#000000", ink="#f5f5f5", sub="#a1a1a1", off="#2e2e2e", on="#f5f5f5", edge="#2b2b2b"),
-    "light": dict(suffix="-light", bg="#ffffff", ink="#0a0a0a", sub="#555555", off="#dedede", on="#0a0a0a", edge="#d9d9d9"),
+    "dark": dict(suffix="", bg="#000000", ink="#f5f5f5", sub="#a1a1a1", off="#2e2e2e", on="#3fc1e8", edge="#2b2b2b"),
+    "light": dict(suffix="-light", bg="#ffffff", ink="#0a0a0a", sub="#555555", off="#dedede", on="#0d6a86", edge="#d9d9d9"),
 }
 
 
@@ -119,10 +119,10 @@ def compose(frames):
             out = OUT / f"carousel-{theme}.webp"
             images[0].save(out, save_all=True, append_images=images[1:], duration=durations, loop=0, quality=82, method=6)
             print(f"wrote {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
-            hero = Image.open(frames / f"carousel-1{t['suffix']}.png").convert("RGB").resize((1800, 1125), Image.LANCZOS)
-            hero.quantize(256, dither=Image.Dither.NONE).save(OUT / f"hero-shot-{theme}.png", optimize=True)
             sheet.append(images[::STEPS])
         browser.close()
+    hero = Image.open(frames / "hero.png").convert("RGB").resize((1920, 1200), Image.LANCZOS)
+    hero.save(OUT / "hero-shot-dark.png", optimize=True)
     return sheet
 
 
