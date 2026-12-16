@@ -10,6 +10,7 @@ import (
 
 // runAppsAutoPromote is "apps auto-promote <app> [on|off|status]".
 func runAppsAutoPromote(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 5414b323da30
 	mode := ""
 	rest := make([]string, 0, len(args))
 	for _, a := range args {

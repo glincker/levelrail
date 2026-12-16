@@ -12,6 +12,7 @@ type RolloutObserver func(ctx context.Context, attemptID string)
 
 // SetRolloutObserver installs obs; nil removes it.
 func (db *DB) SetRolloutObserver(obs RolloutObserver) {
+	// ref: e9ee89eccabf
 	if obs == nil {
 		db.rolloutObs.Store(nil)
 		return

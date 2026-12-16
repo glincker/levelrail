@@ -43,6 +43,7 @@ type AutoPromoteVerdict struct {
 // JudgeAutoPromote is the basic built-in rule: a healthy, soaked, new release
 // moves on; a protected target always goes to a human.
 func JudgeAutoPromote(f AutoPromoteFacts) AutoPromoteVerdict {
+	// ref: 1be86d3e0a6b
 	wait := func(reason string) AutoPromoteVerdict {
 		return AutoPromoteVerdict{Action: AutoPromoteWait, Reason: reason}
 	}

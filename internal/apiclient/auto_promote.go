@@ -39,6 +39,7 @@ type AutoPromoteResource struct {
 
 // GetAutoPromote calls GET /api/v1/apps/{name}/auto-promote.
 func (c *Client) GetAutoPromote(ctx context.Context, name string) (AutoPromoteResource, error) {
+	// ref: 9565bee06f31
 	return getJSON[AutoPromoteResource](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/auto-promote")
 }
 

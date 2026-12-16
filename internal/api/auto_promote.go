@@ -52,6 +52,7 @@ type autoPromoteEval struct {
 var errAutoPromoteNoTarget = errors.New("the next environment or its target app changed; turn auto-promote off and on again")
 
 func (rt *Router) autoPromoteDuration(ctx context.Context, key string) time.Duration {
+	// ref: 79055a2263f7
 	d, err := time.ParseDuration(strings.TrimSpace(rt.runtimeSettings.String(ctx, key)))
 	if err != nil || d < 0 {
 		return 0

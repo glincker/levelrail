@@ -36,6 +36,7 @@ var containerProtectedDirs = map[string]bool{
 type containerUploadGate struct{ n atomic.Int32 }
 
 func (g *containerUploadGate) acquire(limit int64) (func(), bool) {
+	// ref: 93c86e297d06
 	if int64(g.n.Add(1)) > limit {
 		g.n.Add(-1)
 		return nil, false

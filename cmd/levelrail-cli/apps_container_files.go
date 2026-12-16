@@ -12,6 +12,7 @@ import (
 func isContainerFilesWriteVerb(s string) bool { return s == "put" || s == "mkdir" || s == "rm" }
 
 func containerFilesUsage(prog string) string {
+	// ref: 88062e95a4e9
 	return fmt.Sprintf(`Usage:
   %[1]s apps container-files <name> [--param path=/]                 list a folder
   %[1]s apps container-files put <name> <path> --from <local-file>   upload or replace a file

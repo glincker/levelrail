@@ -4,6 +4,7 @@ package runtimesettings
 const KeyAlertsDeployOutcomeTimeoutSeconds = "alerts.deploy_outcome_timeout_seconds"
 
 func init() {
+	// ref: 3966fff9b5c3
 	Register(Definition{
 		Key: KeyAlertsDeployOutcomeTimeoutSeconds, Category: CategoryObservability, Kind: KindInt, Default: "60",
 		Apply: ApplyLive, CheckValue: intRangeCheck(5, 600),

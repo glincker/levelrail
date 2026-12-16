@@ -13,6 +13,7 @@ import (
 const auditActionRuleAutoDisabled = "alert.rule.auto_disabled"
 
 func auditRuleAutoDisabled(db *store.DB, logger *slog.Logger) func(context.Context, alerting.Rule, string, string) {
+	// ref: 66b98c50a4b5
 	return func(ctx context.Context, r alerting.Rule, app, reason string) {
 		id, err := store.NewAuditEntryID()
 		if err != nil {

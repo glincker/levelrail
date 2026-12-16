@@ -9,6 +9,7 @@ const (
 )
 
 func init() {
+	// ref: 926b6e4ebd56
 	Register(Definition{
 		Key: KeyAutoPromoteMaxAttempts, Category: CategoryDeploys, Kind: KindInt, Default: "3",
 		Apply: ApplyLive, CheckValue: intRangeCheck(1, 20),

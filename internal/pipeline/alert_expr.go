@@ -21,6 +21,7 @@ var alertRefRe = regexp.MustCompile(`\btrigger\.alert\b(\.[A-Za-z0-9_.-]*)?`)
 
 // addAlertVars fills ${{ trigger.alert.* }}. Runs no alert started leave them unset, so they resolve empty.
 func addAlertVars(v map[string]string, run store.PipelineRun) {
+	// ref: aeaeccab292e
 	a, ok := AlertOf(run)
 	if !ok {
 		return

@@ -44,6 +44,7 @@ const (
 )
 
 func (rt *Router) autoPromoteStore(w http.ResponseWriter) (autoPromoteStore, bool) {
+	// ref: 7fcb4ae1f2ca
 	st, ok := rt.apps.(autoPromoteStore)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "auto-promote is not available")

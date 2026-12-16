@@ -15,6 +15,7 @@ type EnvLink struct {
 
 // ManagedEngine reports the engines a compose import creates on its own.
 func ManagedEngine(engine string) bool {
+	// ref: 884f60765117
 	switch engine {
 	case "postgres", "mysql", "mariadb", "redis", "valkey", "mongodb":
 		return true

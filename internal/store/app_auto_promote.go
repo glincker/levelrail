@@ -28,6 +28,7 @@ const appAutoPromoteColumns = `app_name, enabled, target_app, enabled_by_type, e
 	last_result, last_detail, last_target, last_release, last_approval_id, last_at`
 
 func scanAppAutoPromote(row interface{ Scan(...any) error }) (AppAutoPromote, error) {
+	// ref: 138011ce9d99
 	var a AppAutoPromote
 	err := row.Scan(&a.AppName, &a.Enabled, &a.TargetApp, &a.EnabledByType, &a.EnabledByID, &a.EnabledByName,
 		&a.LastResult, &a.LastDetail, &a.LastTarget, &a.LastRelease, &a.LastApprovalID, &a.LastAt)

@@ -19,6 +19,7 @@ const autoPromoteAuditScan = 500
 // autoPromotePeople lists everyone behind the source's current release: the
 // enabler, whoever deployed or built it, and those carried from lower steps.
 func (rt *Router) autoPromotePeople(ctx context.Context, st autoPromoteStore, s store.AppAutoPromote, ev autoPromoteEval) ([]string, error) {
+	// ref: 96c9ecb4421d
 	people := map[string]bool{}
 	enabler, err := rt.approvalHuman(ctx, s.EnabledByType, s.EnabledByID)
 	if err != nil {

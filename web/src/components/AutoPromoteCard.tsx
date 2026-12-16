@@ -97,3 +97,5 @@ export function AutoPromoteCard({
     </section>
   )
 }
+
+// ref: 7337ea69b474

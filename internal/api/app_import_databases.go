@@ -27,6 +27,7 @@ type managedDatabases struct {
 // planManagedDatabases decides which compose database services become managed
 // databases. Other platforms hold data, which the database migration hub moves.
 func (rt *Router) planManagedDatabases(ctx context.Context, sess store.AppImportSession, live *appImportLive, inv appimport.Inventory) (managedDatabases, error) {
+	// ref: 801416a45a13
 	out := managedDatabases{hosts: map[string]string{}}
 	if live.disc.Platform != platformimport.Compose || rt.databases == nil {
 		return out, nil

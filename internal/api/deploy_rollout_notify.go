@@ -16,6 +16,7 @@ type rolloutObservable interface {
 
 // watchRollouts sends deploy outcome notifications from the rollout result.
 func (rt *Router) watchRollouts() {
+	// ref: bfc07477b7ed
 	s, ok := rt.deployAttempts.(rolloutObservable)
 	if !ok || rt.deployNotifier == nil {
 		return
