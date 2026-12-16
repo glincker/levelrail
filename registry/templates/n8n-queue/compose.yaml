@@ -1,0 +1,80 @@
+services:
+    n8n:
+        image: ghcr.io/n8n-io/n8n:2.50.14
+        ports: ["5678"]
+        environment:
+            N8N_ENCRYPTION_KEY: ${SERVICE_PASSWORD_64_ENCRYPTION_KEY}
+            N8N_PROTOCOL: https
+            WEBHOOK_URL: ${SERVICE_URL_N8N:-http://localhost:5678}
+            EXECUTIONS_MODE: queue
+            QUEUE_BULL_REDIS_HOST: redis
+            QUEUE_BULL_REDIS_PASSWORD: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}
+            DB_TYPE: postgresdb
+            DB_POSTGRESDB_HOST: db
+            DB_POSTGRESDB_DATABASE: n8n
+            DB_POSTGRESDB_USER: n8n
+            DB_POSTGRESDB_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+        volumes:
+            - data:/home/node/.n8n
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5678/healthz"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 60s
+    worker:
+        image: ghcr.io/n8n-io/n8n:2.50.14
+        command: ["worker"]
+        environment:
+            N8N_ENCRYPTION_KEY: ${SERVICE_PASSWORD_64_ENCRYPTION_KEY}
+            EXECUTIONS_MODE: queue
+            QUEUE_BULL_REDIS_HOST: redis
+            QUEUE_BULL_REDIS_PASSWORD: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}
+            QUEUE_HEALTH_CHECK_ACTIVE: "true"
+            DB_TYPE: postgresdb
+            DB_POSTGRESDB_HOST: db
+            DB_POSTGRESDB_DATABASE: n8n
+            DB_POSTGRESDB_USER: n8n
+            DB_POSTGRESDB_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+        volumes:
+            - worker:/home/node/.n8n
+        depends_on:
+            n8n:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5678/healthz"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 60s
+    redis:
+        image: redis:7.4.2-alpine
+        command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$REDIS_PASSWORD\""]
+        environment:
+            REDIS_PASSWORD: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}
+            REDISCLI_AUTH: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}
+        volumes:
+            - redis:/data
+        healthcheck:
+            test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+    db:
+        image: postgres:16.16-alpine
+        environment:
+            POSTGRES_USER: n8n
+            POSTGRES_DB: n8n
+            POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U n8n -d n8n"]
+            interval: 10s
+            timeout: 5s
+            retries: 10

@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 210 unknown, of 689 templates.
+464 listed, 15 amd64 only, 214 unknown, of 693 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `adguard-home` | listed | not tested |
 | `adminer` | listed | pass |
 | `affine` | listed | not tested |
+| `agent-zero` | unknown | not tested |
 | `agentgateway` | unknown | not tested |
 | `airsonic-advanced` | listed | not tested |
 | `alertmanager` | listed | pass |
@@ -234,6 +235,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `hammond` | listed | not tested |
 | `haproxy` | unknown | not tested |
 | `hasura` | listed | not tested |
+| `hatchet` | unknown | not tested |
 | `headscale` | listed | pass |
 | `healthchecks` | listed | not tested |
 | `hedgedoc` | listed | not tested |
@@ -399,6 +401,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `n8n-ai-starter` | listed | not tested |
 | `n8n-mcp` | unknown | not tested |
 | `n8n-postgres` | listed | not tested |
+| `n8n-queue` | unknown | not tested |
 | `nats` | listed | pass |
 | `navidrome` | listed | pass |
 | `neo4j` | listed | not tested |
@@ -656,6 +659,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `tuwunel` | listed | not tested |
 | `tvheadend` | listed | not tested |
 | `twenty` | listed | not tested |
+| `typebot` | unknown | not tested |
 | `typesense` | listed | pass |
 | `ubooquity` | unknown | not tested |
 | `umami` | listed | pass |

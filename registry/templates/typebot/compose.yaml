@@ -1,0 +1,59 @@
+services:
+    builder:
+        image: baptistearno/typebot-builder:3.19.1
+        ports: ["3000"]
+        environment:
+            DATABASE_URL: postgresql://typebot:${SERVICE_PASSWORD_32_DB_PASSWORD}@db:5432/typebot
+            ENCRYPTION_SECRET: ${SERVICE_PASSWORD_32_ENCRYPTION_SECRET}
+            NEXTAUTH_URL: ${SERVICE_URL_TYPEBOT:-http://localhost:3000}
+            NEXT_PUBLIC_VIEWER_URL: ${SERVICE_PROMPT_VIEWER_URL}
+            ADMIN_EMAIL: ${SERVICE_PROMPT_ADMIN_EMAIL}
+            SMTP_HOST: ${SERVICE_PROMPT_SMTP_HOST}
+            SMTP_PORT: "587"
+            SMTP_USERNAME: ${SERVICE_PROMPT_SMTP_USERNAME}
+            SMTP_PASSWORD: ${SERVICE_PROMPT_SMTP_PASSWORD}
+            NEXT_PUBLIC_SMTP_FROM: ${SERVICE_PROMPT_SMTP_FROM}
+        depends_on:
+            db:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "node -e \"require('net').connect(3000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))\""]
+            interval: 20s
+            timeout: 10s
+            retries: 15
+            start_period: 90s
+    viewer:
+        image: baptistearno/typebot-viewer:3.19.1
+        ports: ["3000"]
+        environment:
+            DATABASE_URL: postgresql://typebot:${SERVICE_PASSWORD_32_DB_PASSWORD}@db:5432/typebot
+            ENCRYPTION_SECRET: ${SERVICE_PASSWORD_32_ENCRYPTION_SECRET}
+            NEXTAUTH_URL: ${SERVICE_PROMPT_BUILDER_URL}
+            NEXT_PUBLIC_VIEWER_URL: ${SERVICE_PROMPT_VIEWER_URL}
+            SMTP_HOST: ${SERVICE_PROMPT_SMTP_HOST}
+            SMTP_PORT: "587"
+            SMTP_USERNAME: ${SERVICE_PROMPT_SMTP_USERNAME}
+            SMTP_PASSWORD: ${SERVICE_PROMPT_SMTP_PASSWORD}
+            NEXT_PUBLIC_SMTP_FROM: ${SERVICE_PROMPT_SMTP_FROM}
+        depends_on:
+            db:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))\""]
+            interval: 20s
+            timeout: 10s
+            retries: 15
+            start_period: 90s
+    db:
+        image: postgres:16.16-alpine
+        environment:
+            POSTGRES_USER: typebot
+            POSTGRES_DB: typebot
+            POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U typebot -d typebot"]
+            interval: 10s
+            timeout: 5s
+            retries: 10

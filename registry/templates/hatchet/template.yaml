@@ -1,0 +1,85 @@
+id: hatchet
+name: Hatchet
+slogan: A queue for background tasks and durable workflows with a dashboard, in one server backed by Postgres.
+description: A queue for background tasks and durable workflows with a dashboard, in one server backed by Postgres.
+category: Developer Tools
+documentation_url: https://docs.hatchet.run/self-hosting/hatchet-lite
+recommended_memory_bytes: 1073741824
+requires_gpu: false
+manifest:
+    id: hatchet
+    name: Hatchet
+    description: A queue for background tasks and durable workflows with a dashboard, in one server backed by Postgres.
+    icon: workflow
+    category: Developer Tools
+    documentation_url: https://docs.hatchet.run/self-hosting/hatchet-lite
+    source_repo: https://github.com/hatchet-dev/hatchet
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/hatchet-dev/hatchet/blob/main/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in with the admin email and the generated password, then create an API token for your workers.
+        - Workers on the same network connect to the hatchet service on port 7077 without TLS.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 1073741824
+    env:
+        - key: ADMIN_EMAIL
+          label: Admin email
+          description: Email address of the first account.
+          default: admin@example.com
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: ADMIN_PASSWORD
+          label: Admin password
+          description: Password of the first account.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: DB_PASSWORD
+          label: Database password
+          description: Password for the bundled Postgres database.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: hatchet
+          port: 8888
+          description: Public address of the Hatchet dashboard and API.
+    healthcheck:
+        service: hatchet
+        port: 8888
+        path: /api/ready
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 120
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

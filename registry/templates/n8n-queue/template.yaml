@@ -1,0 +1,84 @@
+id: n8n-queue
+name: n8n (queue mode)
+slogan: Workflow automation with runs handed to a separate worker through Redis, backed by Postgres.
+description: Workflow automation with runs handed to a separate worker through Redis, backed by Postgres.
+category: Automation
+documentation_url: https://docs.n8n.io/hosting/scaling/queue-mode/
+recommended_memory_bytes: 2147483648
+requires_gpu: false
+manifest:
+    id: n8n-queue
+    name: n8n (queue mode)
+    description: Workflow automation with runs handed to a separate worker through Redis, backed by Postgres.
+    icon: workflow
+    category: Automation
+    documentation_url: https://docs.n8n.io/hosting/scaling/queue-mode/
+    source_repo: https://github.com/n8n-io/n8n
+    license: LicenseRef-n8n-SUL
+    license_class: source-available
+    license_url: https://github.com/n8n-io/n8n/blob/master/LICENSE.md
+    hosted_use: restricted
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Create the owner account on the first visit.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 2147483648
+    env:
+        - key: ENCRYPTION_KEY
+          label: Encryption key
+          description: Encrypts stored credentials. Keep it, the data cannot be read without it.
+          default: ""
+          generate: password
+          length: 64
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: REDIS_PASSWORD
+          label: Redis password
+          description: Password for the bundled Redis queue.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: DB_PASSWORD
+          label: Database password
+          description: Password for the bundled Postgres database.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: n8n
+          port: 5678
+          description: Public address of n8n and its webhooks.
+    healthcheck:
+        service: n8n
+        port: 5678
+        path: /healthz
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 120
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

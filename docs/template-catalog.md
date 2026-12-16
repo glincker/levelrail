@@ -25,18 +25,18 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (689 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (693 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
-| [AI](#ai) | 54 |
+| [AI](#ai) | 55 |
 | [Analytics](#analytics) | 11 |
-| [Applications](#applications) | 51 |
-| [Automation](#automation) | 13 |
+| [Applications](#applications) | 52 |
+| [Automation](#automation) | 14 |
 | [Communication](#communication) | 34 |
 | [Dashboard](#dashboard) | 9 |
 | [Database Tools](#database-tools) | 51 |
-| [Developer Tools](#developer-tools) | 92 |
+| [Developer Tools](#developer-tools) | 93 |
 | [Finance](#finance) | 15 |
 | [Games](#games) | 5 |
 | [Infrastructure](#infrastructure) | 37 |
@@ -58,6 +58,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (689 en
 
 | Template | Slogan | ID | Tags | Notes |
 | --- | --- | --- | --- | --- |
+| [Agent Zero](https://github.com/agent0ai/agent-zero/tree/main/docs) | A general purpose AI agent with a web interface that writes and runs code inside its own container. Bring your own model provider key. | `agent-zero` |  |  |
 | [Agentgateway](https://agentgateway.dev/docs/) | Proxy built for agent traffic that routes MCP, A2A and LLM requests. The install form carries config.yaml as an editable file, so it starts with a listener that answers on port 3000. | `agentgateway` |  |  |
 | [AnythingLLM](https://docs.anythingllm.com) | A private chat workspace over your documents, with built-in RAG and support for local or hosted models. | `anythingllm` |  |  |
 | [Argilla](https://docs.argilla.io/) | A collaboration tool for labelling and curating datasets for language model work. | `argilla` |  |  |
@@ -177,6 +178,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (689 en
 | [Spoolman](https://github.com/Donkie/Spoolman) | A filament spool inventory manager for 3D printers with usage tracking and printer firmware integrations. MIT licensed. On first open, add your filaments and vendors; there is no login, so keep it behind a private network or an auth proxy. | `spoolman` |  |  |
 | [TasmoAdmin](https://github.com/TasmoAdmin/TasmoAdmin) | A web panel to manage and update many Tasmota smart home devices from one place. | `tasmoadmin` |  |  |
 | [ThingsBoard](https://thingsboard.io/docs/) | An IoT platform to collect, store and visualise device data, in one container with its own PostgreSQL. | `thingsboard` |  |  |
+| [Typebot](https://docs.typebot.io/self-hosting/get-started) | A visual chatbot builder with a separate viewer that serves your published bots, backed by Postgres. | `typebot` |  |  |
 | [Vvveb CMS](https://docs.vvveb.com) | A CMS for building websites, blogs, and ecommerce stores. | `vvveb` |  |  |
 | [Webtop](https://docs.linuxserver.io/images/docker-webtop/) | A full Linux desktop in your browser, running as a container with a login. | `webtop` |  |  |
 | [Wishlist](https://github.com/cmintey/wishlist) | A self-hosted wishlist app for families and friends. Users add items with links and prices, and others can reserve gifts without the owner seeing. Runs in one container with SQLite and stores image uploads in a volume. The first account becomes the admin. | `wishlist` |  |  |
@@ -197,6 +199,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (689 en
 | [Kestra](https://kestra.io/docs) | An event driven workflow orchestrator where flows are defined in YAML. | `kestra` |  |  |
 | [n8n](https://docs.n8n.io) | Build automations and connect your tools with a visual, node-based workflow editor. | `n8n` |  |  |
 | [n8n (Postgres)](https://docs.n8n.io/hosting/installation/server-setups/postgresql/) | n8n backed by Postgres instead of its default SQLite file, for production workflow volumes. | `n8n-postgres` |  |  |
+| [n8n (queue mode)](https://docs.n8n.io/hosting/scaling/queue-mode/) | Workflow automation with runs handed to a separate worker through Redis, backed by Postgres. | `n8n-queue` |  |  |
 | [Node-RED](https://nodered.org/docs/getting-started/docker) | A flow-based visual editor for wiring together hardware, APIs, and online services. | `node-red` |  |  |
 | [Prefect](https://docs.prefect.io) | Python-native workflow orchestration with scheduling, retries, and a dashboard for every flow run. | `prefect` |  |  |
 | [Smart home bundle](https://www.home-assistant.io/docs/) | Home Assistant, Mosquitto and Node-RED sharing one media folder. | `smart-home-bundle` |  |  |
@@ -353,14 +356,15 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Gogs](https://gogs.io/docs) | A painless self-hosted Git service written in Go, light enough to run on a small VPS. | `gogs` | git, source-control, self-hosted-git |  |
 | [Gotenberg](https://gotenberg.dev/docs/getting-started/introduction) | A stateless API for converting HTML, Markdown, Office, and PDF documents in the background. | `gotenberg` |  |  |
 | [Hasura](https://hasura.io/docs/2.0/deployment/docker/) | An instant GraphQL and REST API on top of Postgres with permissions, subscriptions and an admin console. | `hasura` |  |  |
+| [Hatchet](https://docs.hatchet.run/self-hosting/hatchet-lite) | A queue for background tasks and durable workflows with a dashboard, in one server backed by Postgres. | `hatchet` |  |  |
 | [Hoppscotch](https://docs.hoppscotch.io) | An open-source API development platform, a self-hosted alternative to Postman, backed by Postgres. | `hoppscotch` |  |  |
 | [ImgCompress](https://imgcompress.karimzouine.com) | An offline image compression, format conversion, and background-removal API for self-hosted pipelines. | `imgcompress` |  |  |
 | [Inbucket](https://www.inbucket.org/) | Disposable mail server that catches mail for any address and shows it in a web inbox, for testing apps without sending real email. | `inbucket` |  |  |
 | [Inngest](https://www.inngest.com/docs/self-hosting) | A durable workflow engine for background jobs, queues, cron and event-driven functions, backed by Postgres and Redis. | `inngest` |  |  |
 | [IT Tools](https://it-tools.tech) | A collection of handy online tools for developers: converters, generators, formatters, and more. | `it-tools` |  |  |
 | [Jenkins](https://www.jenkins.io/doc) | The long-running automation server for building, testing, and deploying with thousands of plugins. | `jenkins` |  |  |
-| [Jupyter Notebook](https://jupyter.org/documentation) | A web-based notebook environment for interactive Python, data analysis, and visualization. | `jupyter-notebook-python` |  |  |
 | [Jupyter Notebook](https://jupyter.org/) | A Jupyter Notebook server for interactive Python data work, protected by a generated access token. | `jupyter-notebook` |  |  |
+| [Jupyter Notebook](https://jupyter.org/documentation) | A web-based notebook environment for interactive Python, data analysis, and visualization. | `jupyter-notebook-python` |  |  |
 | [JupyterHub](https://jupyterhub.readthedocs.io/) | Multi user server that manages and proxies notebook servers. The install form carries jupyterhub_config.py as an editable file with a generated shared password, so it starts with a working login. | `jupyterhub` |  |  |
 | [Kellnr](https://kellnr.io/documentation) | Self-hosted registry for private Rust crates with a web UI and docs hosting. Runs a single container with data on a volume. | `kellnr` |  |  |
 | [Kroki](https://docs.kroki.io/) | An API that turns diagram text such as Mermaid, PlantUML and Graphviz into images. It has no database and no login, so restrict who can reach it. | `kroki` |  |  |

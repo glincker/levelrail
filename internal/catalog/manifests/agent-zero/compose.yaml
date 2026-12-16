@@ -1,0 +1,15 @@
+services:
+  agent-zero:
+    image: agent0ai/agent-zero:v2.16@sha256:0490714bf25bf481ea50d59ead21acec04344cee410a86b4e159908cb92ed8a2
+    ports: ["80"]
+    environment:
+      AUTH_LOGIN: ${AUTH_LOGIN}
+      AUTH_PASSWORD: ${AUTH_PASSWORD}
+    volumes:
+      - usr:/a0/usr
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:80/api/health"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 120s

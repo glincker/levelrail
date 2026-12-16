@@ -1,0 +1,76 @@
+id: typebot
+name: Typebot
+description: A visual chatbot builder with a separate viewer that serves your published bots, backed by Postgres.
+icon: chat
+category: Applications
+documentation_url: https://docs.typebot.io/self-hosting/get-started
+source_repo: https://github.com/baptisteArno/typebot.io
+license: LicenseRef-FSL-1.1-Apache-2.0
+license_class: source-available
+license_url: https://github.com/baptisteArno/typebot.io/blob/main/LICENSE
+hosted_use: restricted
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 2147483648
+first_boot_seconds: 180
+first_run:
+  - Give the builder and the viewer their own domains, and set the two address inputs to match them.
+  - Sign in on the builder with your email address. The sign in link is sent through your SMTP server.
+env:
+  - key: BUILDER_URL
+    label: Builder address
+    description: Public https address of the builder, the same as its domain.
+    required: true
+  - key: VIEWER_URL
+    label: Viewer address
+    description: Public https address of the viewer, the same as its domain.
+    required: true
+  - key: ADMIN_EMAIL
+    label: Admin email
+    description: Email address of the first admin account.
+    required: true
+  - key: SMTP_HOST
+    label: SMTP host
+    description: Mail server that sends the sign in links.
+    required: true
+  - key: SMTP_PORT
+    label: SMTP port
+    description: Port of the mail server.
+    default: "587"
+  - key: SMTP_USERNAME
+    label: SMTP username
+    description: Account on the mail server.
+    required: true
+  - key: SMTP_PASSWORD
+    label: SMTP password
+    description: Password of the mail server account.
+    required: true
+    secret: true
+  - key: SMTP_FROM
+    label: Sender address
+    description: From address of the sign in emails.
+    required: true
+  - key: DB_PASSWORD
+    label: Database password
+    description: Password for the bundled Postgres database.
+    generate: password
+    length: 32
+    secret: true
+  - key: ENCRYPTION_SECRET
+    label: Encryption secret
+    description: Encrypts stored credentials. Keep it, the data cannot be read without it.
+    generate: password
+    length: 32
+    secret: true
+domains:
+  - service: builder
+    port: 3000
+    description: Public address of the Typebot builder.
+  - service: viewer
+    port: 3000
+    description: Public address that serves published bots.
+healthcheck:
+  service: viewer
+  port: 3000
+  path: /api/healthz

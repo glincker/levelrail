@@ -1,0 +1,45 @@
+id: n8n-queue
+name: n8n (queue mode)
+description: Workflow automation with runs handed to a separate worker through Redis, backed by Postgres.
+icon: workflow
+category: Automation
+documentation_url: https://docs.n8n.io/hosting/scaling/queue-mode/
+source_repo: https://github.com/n8n-io/n8n
+license: LicenseRef-n8n-SUL
+license_class: source-available
+license_url: https://github.com/n8n-io/n8n/blob/master/LICENSE.md
+hosted_use: restricted
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 2147483648
+first_boot_seconds: 120
+first_run:
+  - Create the owner account on the first visit.
+env:
+  - key: ENCRYPTION_KEY
+    label: Encryption key
+    description: Encrypts stored credentials. Keep it, the data cannot be read without it.
+    generate: password
+    length: 64
+    secret: true
+  - key: REDIS_PASSWORD
+    label: Redis password
+    description: Password for the bundled Redis queue.
+    generate: password
+    length: 32
+    secret: true
+  - key: DB_PASSWORD
+    label: Database password
+    description: Password for the bundled Postgres database.
+    generate: password
+    length: 32
+    secret: true
+domains:
+  - service: n8n
+    port: 5678
+    description: Public address of n8n and its webhooks.
+healthcheck:
+  service: n8n
+  port: 5678
+  path: /healthz

@@ -146,7 +146,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 210 not checked** of 689 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 214 not checked** of 693 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -159,6 +159,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 210 not checked** of 
 | `adguard-home` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
 | `adminer` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x |
 | `affine` | yes | linux/amd64, linux/arm64 |
+| `agent-zero` | not checked | - |
 | `agentgateway` | not checked | - |
 | `airsonic-advanced` | yes | linux/amd64, linux/arm64 |
 | `alertmanager` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
@@ -358,6 +359,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 210 not checked** of 
 | `hammond` | yes | linux/amd64, linux/arm64 |
 | `haproxy` | not checked | - |
 | `hasura` | yes | linux/amd64, linux/arm64 |
+| `hatchet` | not checked | - |
 | `headscale` | yes | linux/amd64, linux/arm64 |
 | `healthchecks` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `hedgedoc` | yes | linux/amd64, linux/arm64 |
@@ -523,6 +525,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 210 not checked** of 
 | `n8n-ai-starter` | yes | linux/amd64, linux/arm64 |
 | `n8n-mcp` | not checked | - |
 | `n8n-postgres` | yes | linux/amd64, linux/arm64 |
+| `n8n-queue` | not checked | - |
 | `nats` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `navidrome` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `neo4j` | yes | linux/amd64, linux/arm64 |
@@ -780,6 +783,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 210 not checked** of 
 | `tuwunel` | yes | linux/amd64, linux/arm64 |
 | `tvheadend` | yes | linux/amd64, linux/arm64 |
 | `twenty` | yes | linux/amd64, linux/arm64 |
+| `typebot` | not checked | - |
 | `typesense` | yes | linux/amd64, linux/arm64 |
 | `ubooquity` | not checked | - |
 | `umami` | yes | linux/amd64, linux/arm64 |
