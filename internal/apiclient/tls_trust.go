@@ -45,9 +45,7 @@ type AddTLSTrustResult struct {
 // ListTLSTrust calls GET /api/v1/tls/trust.
 func (c *Client) ListTLSTrust(ctx context.Context) (TLSTrustList, error) {
 	// ref: 3b203a571b10
-	var out TLSTrustList
-	err := c.do(ctx, http.MethodGet, tlsTrustPath, nil, &out)
-	return out, err
+	return getJSON[TLSTrustList](ctx, c, tlsTrustPath)
 }
 
 // AddTLSTrust calls POST /api/v1/tls/trust.

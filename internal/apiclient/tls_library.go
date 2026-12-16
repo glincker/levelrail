@@ -115,23 +115,17 @@ func tlsLibraryCertPath(id string) string { return tlsLibraryPath + "/" + url.Pa
 // ListTLSLibrary calls GET /api/v1/tls/library.
 func (c *Client) ListTLSLibrary(ctx context.Context) (TLSLibraryList, error) {
 	// ref: 831c3239f22a
-	var out TLSLibraryList
-	err := c.do(ctx, http.MethodGet, tlsLibraryPath, nil, &out)
-	return out, err
+	return getJSON[TLSLibraryList](ctx, c, tlsLibraryPath)
 }
 
 // GetTLSLibraryCert calls GET /api/v1/tls/library/{id}.
 func (c *Client) GetTLSLibraryCert(ctx context.Context, id string) (TLSLibraryCert, error) {
-	var out TLSLibraryCert
-	err := c.do(ctx, http.MethodGet, tlsLibraryCertPath(id), nil, &out)
-	return out, err
+	return getJSON[TLSLibraryCert](ctx, c, tlsLibraryCertPath(id))
 }
 
 // TLSLibraryCoverage calls GET /api/v1/tls/library/coverage.
 func (c *Client) TLSLibraryCoverage(ctx context.Context) (TLSLibraryCoverage, error) {
-	var out TLSLibraryCoverage
-	err := c.do(ctx, http.MethodGet, tlsLibraryPath+"/coverage", nil, &out)
-	return out, err
+	return getJSON[TLSLibraryCoverage](ctx, c, tlsLibraryPath+"/coverage")
 }
 
 // ValidateTLSLibraryCert calls POST /api/v1/tls/library/validate. Nothing is stored.
@@ -157,9 +151,7 @@ func (c *Client) ReplaceTLSLibraryCert(ctx context.Context, id string, req TLSLi
 
 // ListTLSLibraryVersions calls GET /api/v1/tls/library/{id}/versions.
 func (c *Client) ListTLSLibraryVersions(ctx context.Context, id string) (TLSLibraryVersions, error) {
-	var out TLSLibraryVersions
-	err := c.do(ctx, http.MethodGet, tlsLibraryCertPath(id)+"/versions", nil, &out)
-	return out, err
+	return getJSON[TLSLibraryVersions](ctx, c, tlsLibraryCertPath(id)+"/versions")
 }
 
 // RollbackTLSLibraryCert calls POST /api/v1/tls/library/{id}/rollback.
