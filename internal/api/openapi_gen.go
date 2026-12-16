@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3064 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3066 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2697,6 +2697,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/environments/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentEnvSecret", Description: ""},
 	{Method: "POST", Path: "/api/v1/environments/{id}/env/secrets/{key}/rotate", Ability: "Session", Group: "Projects / Organizations / Environments", Handler: "handleRotateEnvironmentEnvSecret", Description: ""},
 	{Method: "GET", Path: "/api/v1/environments/{id}/env/usage", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentEnvUsage", Description: ""},
+	{Method: "GET", Path: "/api/v1/environments/{id}/promotions", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListEnvironmentPromotions", Description: "Promotion history and undo (environment_promotions.go)."},
+	{Method: "POST", Path: "/api/v1/environments/{id}/promotions/{promotionId}/undo", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleUndoEnvironmentPromotion", Description: "Restores each app's previous image from one recorded promotion, with dry_run returning the per-app plan."},
 	{Method: "DELETE", Path: "/api/v1/environments/{id}/quota", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteQuota", Description: ""},
 	{Method: "GET", Path: "/api/v1/environments/{id}/quota", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetQuota", Description: "Environment quota: the lowest ceiling of team, project and environment wins."},
 	{Method: "PUT", Path: "/api/v1/environments/{id}/quota", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetQuota", Description: ""},

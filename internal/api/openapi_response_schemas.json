@@ -2333,6 +2333,9 @@
         "restart": {
           "type": "string"
         },
+        "self_heal_off": {
+          "type": "boolean"
+        },
         "startup": {
           "$ref": "#/components/schemas/ServiceProbe"
         }

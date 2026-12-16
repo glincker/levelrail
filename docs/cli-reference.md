@@ -317,6 +317,8 @@ levelrail-cli apps moves get <name> <id> [flags]
 - `apps previews create --wait` waits until the preview is healthy, then prints its URL (`--json` includes `url`): exit 0 healthy, 5 failed or held for approval, 6 timed out.
 - `environments promote --dry-run` (alias of `--preview`) shows what each target app would change and sends no promotion; `--idempotency-key KEY` makes a retried CI run apply once (default derived from project, environments and CI run id). `--dry-run` with `--wait` is a usage error.
 - `environments promote --wait` waits for every promoted app to be healthy (`--timeout`, default 5m): exit 0, 5 failed, 6 timed out.
+- `environments promotions <env> [--limit N] [--cursor C]` lists what was promoted into an environment, newest first.
+- `environments undo-promotion <env> <promotion-id>` restores each app's previous image from that record. `--dry-run` prints the per-app plan, `--confirm` is required for a protected environment (which then raises approvals), `--idempotency-key KEY` applies a retried run once, `--wait` (with `--timeout`) waits for the restored apps. An undone or superseded promotion exits non-zero with the reason.
 - `apps rollback --release ID` redeploys that release by its digest pinned ref and retargets the binding. Both `--release` flags need `APP_RELEASE_BINDINGS=on` on the server and answer 404 for a release that does not belong to the app.
 - `apps apply` restarts an app so saved env, secret and config changes reach the running container; it does nothing when nothing is pending.
 - `apps scale` changes the replica count and/or the deploy strategy. Changing `--io-read`, `--io-write` or `--net-mbit` recreates the running container so the limits apply (a single replica restarts briefly); the command prints a note when that happens. With `service=count` pairs it sets replicas per service of a multi-service app; every key is checked before anything changes, then services are updated one at a time. If an update fails, the services already changed are set back to their previous counts (best effort, each rollback is reported), so it is not atomic. `apps restart --service S` recreates one service.
@@ -610,7 +612,7 @@ levelrail-cli apps previews extend <app-name> <pr-number> [--hours 24] [flags]
 levelrail-cli apps previews redeploy <app-name> <pr-number> [--sha S] [--wait] [--timeout 5m] [flags]
 levelrail-cli apps previews stop <app-name> <pr-number> [flags]
 levelrail-cli apps previews wake <app-name> <pr-number> [flags]
-levelrail-cli apps previews settings <app-name> [flags]
+levelrail-cli apps previews settings <app-name> [--target-branches G,G] [--head-include G,G] [--head-exclude G,G] [--require-labels L,L] [flags]
 levelrail-cli previews list|delete|extend|settings|approve ...
 levelrail-cli apps previews pr-status enable <app-name> [flags]
 levelrail-cli apps previews pr-status disable <app-name> [flags]
@@ -620,7 +622,7 @@ levelrail-cli apps previews sweep [flags]
 - `git remote add <app>` and `git remote rotate <app>` issue the git push deploy remote (beta, `git-push`); `--apply` (with optional `--dir PATH`) sets the remote in a local repository instead of printing the token line; by default the token stays out of `.git/config` and is read from `LEVELRAIL_GIT_TOKEN` at push time (`--credential-helper` is an accepted no-op alias); `--store-token-in-config` writes it into `.git/config` instead, stored unencrypted in the repo config.
 - `apps git-source` connects a repo for auto deploy on push; `settings` sets push path filters, forge status reporting and deploy trigger patterns (`--tag-pattern v*` in release mode, `--branch-pattern main,release/*` in push mode, see Deploy trigger patterns in the app spec reference) and whether builds fetch git submodules and LFS objects (`--submodules`, `--lfs`, https only, capped by the `git.submodules_*` runtime settings); `rotate-secret` mints a fresh webhook secret, shown once.
 - `apps webhook-deliveries` lists recent inbound webhook requests, verified or not. `replay` re-runs a stored delivery's payload and can trigger a real build and deploy.
-- `apps previews` manages preview environments per pull request, see [Preview environments per pull request](/previews). `previews` is the same command at the top level. `extend` keeps one preview past its TTL; `settings` shows or changes the lifecycle, resource, database and exposure policy. `limits` shows or changes preview caps, fork policy and TTL; `approve` deploys a held fork pull request once; `teardown` removes one PR's preview now; `sweep` tears down every stale preview across all apps now; `pr-status` toggles the PR comment and commit status per preview deploy.
+- `apps previews` manages preview environments per pull request, see [Preview environments per pull request](/previews). `previews` is the same command at the top level. `extend` keeps one preview past its TTL; `settings` shows or changes the lifecycle, resource, database and exposure policy, plus trigger filters (target and head branch globs, any-of labels). `limits` shows or changes preview caps, fork policy and TTL; `approve` deploys a held fork pull request once; `teardown` removes one PR's preview now; `sweep` tears down every stale preview across all apps now; `pr-status` toggles the PR comment and commit status per preview deploy.
 
 ### Supply chain
 

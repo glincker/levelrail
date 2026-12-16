@@ -41,6 +41,8 @@ export function createResources(op: Bind) {
       listEnvironmentEnvAll: op("handleListEnvironmentEnvAll"),
       /** List Environment Env Secret Keys Requires `read`. GET /api/v1/environments/{id}/env/secrets */
       listEnvironmentEnvSecretKeys: op("handleListEnvironmentEnvSecretKeys"),
+      /** Promotion history and undo (environment_promotions.go). Requires `read`. GET /api/v1/environments/{id}/promotions */
+      listEnvironmentPromotions: op("handleListEnvironmentPromotions"),
       /** Rotate Environment Env Secret Requires `session`. POST /api/v1/environments/{id}/env/secrets/{key}/rotate */
       rotateEnvironmentEnvSecret: op("handleRotateEnvironmentEnvSecret"),
       /** Set Environment Defaults Requires `write`. PUT /api/v1/environments/{id}/defaults */
@@ -51,6 +53,8 @@ export function createResources(op: Bind) {
       setEnvironmentEnvSecret: op("handleSetEnvironmentEnvSecret"),
       /** Set Quota Requires `write`. PUT /api/v1/environments/{id}/quota */
       setQuota: op("handleSetQuota"),
+      /** Restores each app's previous image from one recorded promotion, with dry_run returning the per-app plan. Requires `deploy`. POST /api/v1/environments/{id}/promotions/{promotionId}/undo */
+      undoEnvironmentPromotion: op("handleUndoEnvironmentPromotion"),
       /** Update Environment Requires `write`. PATCH /api/v1/environments/{id} */
       updateEnvironment: op("handleUpdateEnvironment"),
     },

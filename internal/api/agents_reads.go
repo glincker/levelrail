@@ -199,6 +199,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/project-templates",
 	"GET /api/v1/environments/{id}/defaults",
 	"GET /api/v1/environments/{id}/quota",
+	"GET /api/v1/environments/{id}/promotions",
 	"GET /api/v1/projects/{id}/environments/promote-preview",
 	"GET /api/v1/apps/{name}/drift",
 	"GET /api/v1/projects",

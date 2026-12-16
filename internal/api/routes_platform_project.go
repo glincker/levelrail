@@ -129,6 +129,9 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// Bulk promote (environment_promote.go): whole environment diff, then one request and one approval batch.
 	mux.HandleFunc("GET /api/v1/projects/{id}/environments/promote-preview", rt.requireAbility(AbilityRead, rt.handleEnvironmentPromotePreview))
 	mux.HandleFunc("POST /api/v1/projects/{id}/environments/promote", rt.requireAbility(AbilityDeploy, rt.idempotent(rt.handleEnvironmentPromote)))
+	// Promotion history and undo (environment_promotions.go).
+	mux.HandleFunc("GET /api/v1/environments/{id}/promotions", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleListEnvironmentPromotions)))
+	mux.HandleFunc("POST /api/v1/environments/{id}/promotions/{promotionId}/undo", rt.requireAbility(AbilityDeploy, rt.requireEnvironmentGrant(AbilityDeploy, rt.idempotent(rt.handleUndoEnvironmentPromotion))))
 	mux.HandleFunc("POST /api/v1/deploy-approvals/batches/{batch}/approve", rt.requireAbility(AbilityDeploy, rt.handleApproveDeployApprovalBatch))
 	// Environment quota: the lowest ceiling of team, project and environment wins.
 	mux.HandleFunc("GET /api/v1/environments/{id}/quota", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleGetQuota(quota.ScopeEnvironment))))

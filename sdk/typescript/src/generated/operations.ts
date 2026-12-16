@@ -1601,6 +1601,8 @@ export const operations = {
   handleDeleteEnvironmentEnvSecret: ["DELETE","/api/v1/environments/{id}/env/secrets/{key}",0,0],
   handleRotateEnvironmentEnvSecret: ["POST","/api/v1/environments/{id}/env/secrets/{key}/rotate",1,0],
   handleEnvironmentEnvUsage: ["GET","/api/v1/environments/{id}/env/usage",0,0],
+  handleListEnvironmentPromotions: ["GET","/api/v1/environments/{id}/promotions",0,0],
+  handleUndoEnvironmentPromotion: ["POST","/api/v1/environments/{id}/promotions/{promotionId}/undo",1,0],
   handleGetQuota: ["GET","/api/v1/environments/{id}/quota",0,0],
   handleSetQuota: ["PUT","/api/v1/environments/{id}/quota",1,0],
   handleDeleteQuota: ["DELETE","/api/v1/environments/{id}/quota",0,0],

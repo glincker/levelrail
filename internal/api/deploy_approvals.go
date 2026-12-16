@@ -550,6 +550,7 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		if err == nil {
 			contractDone()
 			rt.recordInstantDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote)
+			rt.recordApprovedPromotion(ctx, a, *svc, updated)
 			rt.nudgeReconciler()
 		} else {
 			undo()

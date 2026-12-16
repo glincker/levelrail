@@ -15,6 +15,8 @@ Usage:
   levelrail-cli environments builders get|set <id> [tier|node ...]        which builders may build an environment
   levelrail-cli environments defaults show|set|clear <id> [flags]     default resources for apps created in an environment
   levelrail-cli environments promote <project-id> --from ENV --to ENV [--preview] [flags]   promote every app of one environment
+  levelrail-cli environments promotions <env> [--limit N] [--cursor C] [flags]   what was promoted into an environment
+  levelrail-cli environments undo-promotion <env> <promotion-id> [--dry-run] [--wait] [flags]   restore the previous images
   levelrail-cli environments set-default <project-id> <env-id|name> [flags]   make an environment its project's default
 
 KIND is one of dev, test, uat, production, custom. The built-in

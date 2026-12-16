@@ -1380,6 +1380,8 @@ Endpoints for:
 | GET | /api/v1/projects/{id}/services | AbilityRead | handleGetProjectServices |
 | POST | /api/v1/projects/{id}/deploy | AbilityWrite | handleProjectDeploy |
 | POST | /api/v1/projects/{id}/rollback | AbilityWrite | handleProjectRollback |
+| GET | /api/v1/environments/{id}/promotions | AbilityRead | handleListEnvironmentPromotions |
+| POST | /api/v1/environments/{id}/promotions/{promotionId}/undo | AbilityDeploy | handleUndoEnvironmentPromotion |
 
 ## Nodes
 
