@@ -31,6 +31,9 @@ const (
 	OpOff     = "off"
 )
 
+// ReasonNothingBlocked answers an unblock on a node that never blocked anything.
+const ReasonNothingBlocked = "nothing blocked"
+
 // Request is one operation and the policy to run it with.
 type Request struct {
 	Op            string   `json:"op"`
@@ -160,6 +163,7 @@ func Handle(ctx context.Context, d Deps, req Request) (Response, error) {
 		return res, nil
 	case OpUnblock, OpFlush:
 		if !exists {
+			res.Reason = ReasonNothingBlocked
 			return res, nil
 		}
 		if err := ensureTable(ctx, d); err != nil {

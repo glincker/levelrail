@@ -22,6 +22,9 @@ import (
 // sshGuardMemory is how long a dashboard address stays protected.
 const sshGuardMemory = 24 * time.Hour
 
+// sshGuardPeerTTL is how long resolved node addresses are reused.
+const sshGuardPeerTTL = 30 * time.Second
+
 // sshGuardResolveTimeout bounds the lookup of one node hostname.
 const sshGuardResolveTimeout = 2 * time.Second
 
@@ -55,6 +58,10 @@ type sshGuardState struct {
 	settings sync.Mutex
 	mu       sync.Mutex
 	nodes    map[string]*sync.Mutex
+	// peersMu is held during lookups, apart from mu and the node locks.
+	peersMu sync.Mutex
+	peers   []string
+	peersAt time.Time
 	// sessions holds, per node, the addresses root admins changed the guard from.
 	sessions map[string]map[string]time.Time
 	// local replaces the control plane host's executor in tests.
@@ -134,6 +141,26 @@ func (rt *Router) rememberSSHGuardSession(r *http.Request, id string) {
 	s.sessions[id][a.String()] = time.Now()
 }
 
+// sshGuardPeers returns the node addresses. Callers warm it before taking a node lock.
+func (rt *Router) sshGuardPeers(ctx context.Context) ([]string, error) {
+	s := &rt.sshGuard
+	s.peersMu.Lock()
+	defer s.peersMu.Unlock()
+	if !s.peersAt.IsZero() && time.Since(s.peersAt) < sshGuardPeerTTL {
+		return s.peers, nil
+	}
+	nodes, err := rt.nodes.ListNodes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var hosts []string
+	for _, n := range nodes {
+		hosts = append(hosts, n.Address, n.MeshAddress)
+	}
+	s.peers, s.peersAt = rt.sshGuardNodeHosts(ctx, hosts), time.Now()
+	return s.peers, nil
+}
+
 // sshGuardNodeHosts returns every node address, resolving hostnames.
 func (rt *Router) sshGuardNodeHosts(ctx context.Context, hosts []string) []string {
 	var out []string
@@ -189,7 +216,7 @@ func (rt *Router) sshGuardRequest(ctx context.Context, id, op string) sshguard.R
 			}
 		}
 	}
-	nodes, err := rt.nodes.ListNodes(ctx)
+	peers, err := rt.sshGuardPeers(ctx)
 	if err != nil {
 		rt.logger.Warn("api: ssh guard: list nodes failed", slog.String("error", err.Error()))
 		// Without the peer list a tick could block a peer, so only read.
@@ -197,11 +224,7 @@ func (rt *Router) sshGuardRequest(ctx context.Context, id, op string) sshguard.R
 			req.Op = sshguard.OpStatus
 		}
 	}
-	var hosts []string
-	for _, n := range nodes {
-		hosts = append(hosts, n.Address, n.MeshAddress)
-	}
-	req.Allow = append(req.Allow, rt.sshGuardNodeHosts(ctx, hosts)...)
+	req.Allow = append(req.Allow, peers...)
 	s := &rt.sshGuard
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -331,6 +354,7 @@ func (rt *Router) handleSetSSHGuard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.rememberSSHGuardSession(r, id)
+	_, _ = rt.sshGuardPeers(r.Context()) // warm outside the lock; errors surface inside
 	lock := rt.sshGuard.nodeLock(id)
 	lock.Lock()
 	defer lock.Unlock()
@@ -387,6 +411,7 @@ func (rt *Router) handleSSHGuardUnblock(w http.ResponseWriter, r *http.Request) 
 		detail["ip"] = ip
 	}
 	rt.rememberSSHGuardSession(r, id)
+	_, _ = rt.sshGuardPeers(r.Context()) // warm outside the lock; errors surface inside
 	lock := rt.sshGuard.nodeLock(id)
 	lock.Lock()
 	defer lock.Unlock()
@@ -403,8 +428,16 @@ func (rt *Router) handleSSHGuardUnblock(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusConflict, "SSH guard is not available on this node: "+res.Reason)
 		return
 	}
+	nothing := res.Reason == sshguard.ReasonNothingBlocked
+	if nothing {
+		detail["result"] = res.Reason
+	}
 	rt.auditSSHGuard(r, action, detail)
-	writeJSON(w, http.StatusOK, rt.sshGuardStatus(r.Context(), id))
+	out := rt.sshGuardStatus(r.Context(), id)
+	if nothing {
+		out.Reason = res.Reason
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (rt *Router) changeSSHGuardAllow(w http.ResponseWriter, r *http.Request, add bool) {
@@ -478,6 +511,8 @@ func (rt *Router) RunSSHGuard(ctx context.Context) {
 			return
 		case <-time.After(wait):
 		}
+		// Resolve once for the whole tick, before any node lock.
+		_, _ = rt.sshGuardPeers(ctx)
 		var wg sync.WaitGroup
 		for _, id := range rt.runtimeSettings.List(ctx, runtimesettings.KeySSHGuardNodes) {
 			wg.Add(1)

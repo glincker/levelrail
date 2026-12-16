@@ -77,6 +77,8 @@ func Parse(log string, now time.Time) Events {
 	}
 	failed := map[key]bool{}
 	soft := map[key]time.Time{}
+	// ambiguous holds failed lines with no trustworthy address, per sshd process.
+	ambiguous := map[string][]time.Time{}
 	for _, line := range strings.Split(log, "\n") {
 		line = strings.TrimRight(line, "\r ")
 		m := sshdPrefix.FindStringSubmatchIndex(line)
@@ -98,7 +100,16 @@ func Parse(log string, now time.Time) Events {
 		} else if a, ok := fromInvalid(msg); ok {
 			soft[key{pid, a}] = at
 		} else if a, ok := fromPreauth(msg); ok {
-			soft[key{pid, a}] = at
+			// The close line ends with the real address, so it owns those failures.
+			if times := ambiguous[pid]; len(times) > 0 {
+				ev.Failures[a] = append(ev.Failures[a], times...)
+				failed[key{pid, a}] = true
+				delete(ambiguous, pid)
+			} else {
+				soft[key{pid, a}] = at
+			}
+		} else if failedHead.MatchString(msg) {
+			ambiguous[pid] = append(ambiguous[pid], at)
 		}
 	}
 	// A connection with no failed line still counts once.

@@ -53,6 +53,14 @@ func TestParseAcceptedCannotAllowlistAnotherAddress(t *testing.T) {
 	}
 }
 
+func TestParseCraftedNameCountsViaCloseLine(t *testing.T) {
+	bad := "1799999999.1 h sshd[7]: Failed password for invalid user x from 8.8.8.8 port 1 from 198.51.100.3 port 4 ssh2\n"
+	ev := Parse(strings.Repeat(bad, 3)+"1799999999.2 h sshd[7]: Connection closed by invalid user x from 8.8.8.8 port 1 198.51.100.3 port 4 [preauth]", time.Unix(1_800_000_000, 0))
+	if len(ev.Failures) != 1 || len(ev.Failures[netip.MustParseAddr("198.51.100.3")]) != 3 {
+		t.Fatalf("failures = %v", ev.Failures)
+	}
+}
+
 func TestApplyPlanSSHGuard(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
 	var log strings.Builder
