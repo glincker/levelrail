@@ -3,6 +3,7 @@ name: MongoDB
 description: The MongoDB document database on the official image, with a persistent volume and a generated root user and password. It is not published on the host, so reach it from other services in this project at mongodb:27017.
 icon: database
 category: Database Tools
+tags: [database, nosql, document]
 documentation_url: https://www.mongodb.com/docs/manual/
 source_repo: https://github.com/mongodb/mongo
 license: LicenseRef-SSPL-1.0

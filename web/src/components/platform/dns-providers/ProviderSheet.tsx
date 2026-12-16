@@ -62,6 +62,10 @@ type TokenFieldLabel =
   | 'field.namecheapUser'
   | 'field.namecheapKey'
   | 'field.namecheapIp'
+  | 'field.ovhKey'
+  | 'field.ovhSecret'
+  | 'field.ovhConsumer'
+  | 'field.infomaniakToken'
 
 const TOKEN_FIELDS: Record<
   TokenProviderId,
@@ -76,6 +80,12 @@ const TOKEN_FIELDS: Record<
     { key: 'apiKey', label: 'field.namecheapKey', secret: true },
     { key: 'clientIp', label: 'field.namecheapIp', secret: false },
   ],
+  ovh: [
+    { key: 'appKey', label: 'field.ovhKey', secret: false },
+    { key: 'appSecret', label: 'field.ovhSecret', secret: true },
+    { key: 'consumerKey', label: 'field.ovhConsumer', secret: true },
+  ],
+  infomaniak: [{ key: 'token', label: 'field.infomaniakToken', secret: true }],
 }
 
 interface Step {
@@ -103,10 +113,16 @@ function ProviderForm({
   const gcpSettings = useGoogleCloudDnsSettings()
   const gdSettings = useQuery(dnsTokenProviderQueryOptions('godaddy'))
   const ncSettings = useQuery(dnsTokenProviderQueryOptions('namecheap'))
+  const ovSettings = useQuery(dnsTokenProviderQueryOptions('ovh'))
+  const ikSettings = useQuery(dnsTokenProviderQueryOptions('infomaniak'))
   const gd = useUpdateDnsTokenProvider('godaddy')
   const nc = useUpdateDnsTokenProvider('namecheap')
+  const ov = useUpdateDnsTokenProvider('ovh')
+  const ik = useUpdateDnsTokenProvider('infomaniak')
   const gdCheck = useTestDnsTokenProvider('godaddy')
   const ncCheck = useTestDnsTokenProvider('namecheap')
+  const ovCheck = useTestDnsTokenProvider('ovh')
+  const ikCheck = useTestDnsTokenProvider('infomaniak')
   const cf = useUpdateCloudflareDnsSettings()
   const r53 = useUpdateRoute53DnsSettings()
   const gcp = useUpdateGoogleCloudDns()
@@ -128,7 +144,11 @@ function ProviderForm({
           ? !!gdSettings.data?.has_key
           : id === 'namecheap'
             ? !!ncSettings.data?.has_key
-            : !!gcpSettings.data?.has_key
+            : id === 'ovh'
+              ? !!ovSettings.data?.has_key
+              : id === 'infomaniak'
+                ? !!ikSettings.data?.has_key
+                : !!gcpSettings.data?.has_key
 
   const afterSave = (res?: {
     verification?: { validation?: DnsValidation }
@@ -145,7 +165,12 @@ function ProviderForm({
   }
   const checkUnsaved = (pid: TokenProviderId, credential: string) => {
     setBusy(true)
-    ;(pid === 'godaddy' ? gdCheck : ncCheck).mutate(
+    ;({
+      godaddy: gdCheck,
+      namecheap: ncCheck,
+      ovh: ovCheck,
+      infomaniak: ikCheck,
+    })[pid].mutate(
       { credential },
       {
         onSuccess: (r) => onSaved(r.validation ?? null),
@@ -180,7 +205,12 @@ function ProviderForm({
       )
     } else if (isTokenProviderId(id)) {
       const credential = tokenCredential(id)
-      ;(id === 'godaddy' ? gd : nc).mutate(
+      ;({
+        godaddy: gd,
+        namecheap: nc,
+        ovh: ov,
+        infomaniak: ik,
+      })[id].mutate(
         { enabled: true, credential: credential || undefined },
         done,
       )
@@ -379,6 +409,8 @@ function TestPanel({
   const r53Test = useTestRoute53Dns()
   const gdTest = useTestDnsTokenProvider('godaddy')
   const ncTest = useTestDnsTokenProvider('namecheap')
+  const ovTest = useTestDnsTokenProvider('ovh')
+  const ikTest = useTestDnsTokenProvider('infomaniak')
   const { copy, copied } = useCopyToClipboard()
   const [policy, setPolicy] = useState('')
   const [steps, setSteps] = useState<Step[] | null>(null)
@@ -403,9 +435,12 @@ function TestPanel({
         onResult(r.ok ? null : (r.error ?? t('test.failed')))
       } else if (isTokenProviderId(id)) {
         const zone = zones.find((z) => z.provider === id)?.name
-        const r = await (id === 'godaddy' ? gdTest : ncTest).mutateAsync(
-          zone ? { zone } : undefined,
-        )
+        const r = await {
+          godaddy: gdTest,
+          namecheap: ncTest,
+          ovh: ovTest,
+          infomaniak: ikTest,
+        }[id].mutateAsync(zone ? { zone } : undefined)
         setValidation(r.validation ?? null)
         setSteps([
           { key: 'credential', ok: r.ok, detail: r.ok ? undefined : r.error },
@@ -543,6 +578,8 @@ export function ProviderSheet({
   const disconnectGcp = useDisconnectGoogleCloudDns()
   const disconnectGd = useDisconnectDnsTokenProvider('godaddy')
   const disconnectNc = useDisconnectDnsTokenProvider('namecheap')
+  const disconnectOv = useDisconnectDnsTokenProvider('ovh')
+  const disconnectIk = useDisconnectDnsTokenProvider('infomaniak')
   const label = id ? t(`providers.${id}`) : ''
   const mine = zones.filter(
     (z) =>
@@ -560,7 +597,11 @@ export function ProviderSheet({
           ? disconnectGd
           : id === 'namecheap'
             ? disconnectNc
-            : disconnectGcp
+            : id === 'ovh'
+              ? disconnectOv
+              : id === 'infomaniak'
+                ? disconnectIk
+                : disconnectGcp
 
   return (
     <>

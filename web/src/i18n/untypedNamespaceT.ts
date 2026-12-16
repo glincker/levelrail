@@ -5,8 +5,7 @@ export type UntypedT = (
   options?: Record<string, unknown>,
 ) => string
 
-// Namespaces outside the typed resources map: one more entry there pushes every
-// t() past the compiler depth limit, so the hook is re-typed to skip that generic.
+// Keys are plain strings now; this hook stays as a cheap string-typed t() for existing callers.
 const useUntypedTranslation = useTranslation as unknown as (ns: string) => {
   t: UntypedT
 }

@@ -3,6 +3,7 @@ name: PostgreSQL
 description: The PostgreSQL relational database server on the official Alpine image, with a persistent volume and a generated password. It is not published on the host, so reach it from other services in this project at postgres:5432.
 icon: database
 category: Database Tools
+tags: [database, sql, relational]
 documentation_url: https://www.postgresql.org/docs/17/
 source_repo: https://github.com/postgres/postgres
 license: PostgreSQL

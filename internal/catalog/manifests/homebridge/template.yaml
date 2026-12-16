@@ -1,0 +1,30 @@
+id: homebridge
+name: Homebridge
+description: A lightweight bridge that exposes smart home devices without native Apple Home support to the Home app, through plugins you manage in a web UI. Apache-2.0 licensed. Discovery over the local network (mDNS) needs host networking, which this template does not use, so the Home app may not find the bridge on its own.
+icon: house
+category: Applications
+documentation_url: https://github.com/homebridge/homebridge/wiki
+source_repo: https://github.com/homebridge/homebridge
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/homebridge/homebridge/blob/latest/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Open the web UI and change the default admin password before adding plugins.
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for logs and scheduled plugin tasks.
+    default: Etc/UTC
+domains:
+  - service: homebridge
+    port: 8581
+    description: Public address of the Homebridge web UI.
+healthcheck:
+  service: homebridge
+  port: 8581
+  path: /

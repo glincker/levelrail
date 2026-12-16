@@ -1,0 +1,105 @@
+services:
+    pulse-analytics:
+        image: ghcr.io/ciphera-net/pulse-ce:1.0.0
+        restart: unless-stopped
+        ports: ["8000"]
+        environment:
+            PUBLIC_URL: http://localhost:8000
+            SECRET_KEY: ${SERVICE_HEX_64_SECRET_KEY}
+            SETUP_CODE: ${SERVICE_PASSWORD_32_SETUP_CODE}
+            DATABASE_URL: postgres://pulse:${SERVICE_PASSWORD_32_POSTGRES_PASSWORD}@postgres:5432/pulse?sslmode=disable
+            REDIS_URL: redis://:${SERVICE_PASSWORD_32_REDIS_PASSWORD}@redis:6379/0
+            CLICKHOUSE_ADDR: clickhouse:9000
+            CLICKHOUSE_USERNAME: pulse
+            CLICKHOUSE_PASSWORD: ${SERVICE_PASSWORD_32_CLICKHOUSE_PASSWORD}
+            LIGHTHOUSE_RUNNER_URL: http://pulse-runner:8086
+            LIGHTHOUSE_RUNNER_TOKEN: ${SERVICE_PASSWORD_64_LIGHTHOUSE_RUNNER_TOKEN}
+            PICTURE_RUNNER_URL: http://pulse-runner-picture:8086
+            PICTURE_RUNNER_TOKEN: ${SERVICE_PASSWORD_64_PICTURE_RUNNER_TOKEN}
+        depends_on:
+            postgres:
+                condition: service_healthy
+            clickhouse:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8000/health || exit 1"]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 120s
+    postgres:
+        image: postgres:16.16-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: pulse
+            POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_POSTGRES_PASSWORD}
+            POSTGRES_DB: pulse
+        volumes:
+            - postgres-data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U pulse -d pulse"]
+            interval: 5s
+            timeout: 5s
+            retries: 30
+    clickhouse:
+        image: ghcr.io/ciphera-net/pulse-ce-clickhouse:1.0.0
+        restart: unless-stopped
+        environment:
+            CLICKHOUSE_USER: pulse
+            CLICKHOUSE_PASSWORD: ${SERVICE_PASSWORD_32_CLICKHOUSE_PASSWORD}
+        volumes:
+            - clickhouse-data:/var/lib/clickhouse
+        ulimits:
+            nofile:
+                soft: 262144
+                hard: 262144
+        healthcheck:
+            test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping | grep -q Ok"]
+            interval: 5s
+            timeout: 5s
+            retries: 30
+    # In-memory only: no snapshot and no append-only file, so nothing is written to disk.
+    redis:
+        image: redis:7.4.7-alpine
+        restart: unless-stopped
+        environment:
+            REDIS_PASSWORD: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}
+        command: ["sh", "-c", "exec redis-server --save '' --appendonly no --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass \"$REDIS_PASSWORD\""]
+        healthcheck:
+            test: ["CMD-SHELL", "redis-cli -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+            interval: 5s
+            timeout: 5s
+            retries: 30
+    # Headless Chrome for page-speed checks. Every request goes through the runner's own proxy, which refuses private addresses.
+    pulse-runner:
+        image: ghcr.io/ciphera-net/pulse-ce-runner:1.0.0
+        restart: unless-stopped
+        environment:
+            RUNNER_MODE: lighthouse
+            LIGHTHOUSE_RUNNER_TOKEN: ${SERVICE_PASSWORD_64_LIGHTHOUSE_RUNNER_TOKEN}
+            RUNNER_EGRESS_PROXY: "on"
+        healthcheck:
+            test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8086/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 30s
+    # Headless Chrome for page pictures and the install check.
+    pulse-runner-picture:
+        image: ghcr.io/ciphera-net/pulse-ce-runner:1.0.0
+        restart: unless-stopped
+        environment:
+            RUNNER_MODE: picture
+            PICTURE_RUNNER_TOKEN: ${SERVICE_PASSWORD_64_PICTURE_RUNNER_TOKEN}
+            RUNNER_EGRESS_PROXY: "on"
+        healthcheck:
+            test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8086/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 30s
+volumes:
+    postgres-data:
+    clickhouse-data:

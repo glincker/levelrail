@@ -2767,6 +2767,9 @@ func (c *Client) ListServiceTemplatesFiltered(ctx context.Context, f TemplateLis
 	if f.NeedsDomain != "" {
 		q.Set("needs_domain", f.NeedsDomain)
 	}
+	if f.Tag != "" {
+		q.Set("tag", f.Tag)
+	}
 	path := "/api/v1/service-templates"
 	if len(q) > 0 {
 		path += "?" + q.Encode()
@@ -5082,6 +5085,39 @@ func (c *Client) SetDeployURLCopies(ctx context.Context, mode string) (DeployURL
 	return out, err
 }
 
+// ListSSHKeys calls GET /api/v1/settings/ssh-keys.
+func (c *Client) ListSSHKeys(ctx context.Context) ([]AccountSSHKey, error) {
+	var out []AccountSSHKey
+	err := c.do(ctx, http.MethodGet, "/api/v1/settings/ssh-keys", nil, &out)
+	return out, err
+}
+
+// AddSSHKey calls POST /api/v1/settings/ssh-keys.
+func (c *Client) AddSSHKey(ctx context.Context, name, publicKey string) (AccountSSHKey, error) {
+	var out AccountSSHKey
+	err := c.do(ctx, http.MethodPost, "/api/v1/settings/ssh-keys", map[string]string{"name": name, "public_key": publicKey}, &out)
+	return out, err
+}
+
+// DeleteSSHKey calls DELETE /api/v1/settings/ssh-keys/{id}.
+func (c *Client) DeleteSSHKey(ctx context.Context, id string) error {
+	return c.del(ctx, "/api/v1/settings/ssh-keys/"+PathEscape(id))
+}
+
+// GetBrandSettings calls GET /api/v1/settings/brand.
+func (c *Client) GetBrandSettings(ctx context.Context) (BrandSettingsResource, error) {
+	var out BrandSettingsResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/settings/brand", nil, &out)
+	return out, err
+}
+
+// SetBrandSettings calls PUT /api/v1/settings/brand; an empty field clears that edit.
+func (c *Client) SetBrandSettings(ctx context.Context, o BrandOverrides) (BrandSettingsResource, error) {
+	var out BrandSettingsResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/settings/brand", o, &out)
+	return out, err
+}
+
 // GetUpdateSettings calls GET /api/v1/updates/settings.
 func (c *Client) GetUpdateSettings(ctx context.Context) (UpdateSettingsResource, error) {
 	var out UpdateSettingsResource
@@ -5733,6 +5769,24 @@ func (c *Client) ExpiringSecrets(ctx context.Context, days int) (ExpiringSecrets
 		path += "?days=" + strconv.Itoa(days)
 	}
 	var out ExpiringSecretsResponse
+	err := c.do(ctx, http.MethodGet, path, nil, &out)
+	return out, err
+}
+
+// GetProxyConfig calls GET /api/v1/network/proxy/config, optionally narrowed to one app or node.
+func (c *Client) GetProxyConfig(ctx context.Context, app, node string) (ProxyConfigResource, error) {
+	q := url.Values{}
+	if app != "" {
+		q.Set("app", app)
+	}
+	if node != "" {
+		q.Set("node", node)
+	}
+	path := "/api/v1/network/proxy/config"
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	var out ProxyConfigResource
 	err := c.do(ctx, http.MethodGet, path, nil, &out)
 	return out, err
 }

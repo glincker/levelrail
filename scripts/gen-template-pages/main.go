@@ -55,6 +55,9 @@ func page(t catalog.Template, proven string) string {
 	fmt.Fprintf(&b, "---\ntitle: %q\ndescription: %q\n\"og:url\": \"https://docs.levelrail.com/templates/%s\"\n---\n\n", title, desc, t.ID)
 	fmt.Fprintf(&b, "%s\n\n", strings.TrimSpace(t.Slogan))
 	fmt.Fprintf(&b, "| | |\n| --- | --- |\n| Template id | `%s` |\n| Category | %s |\n| Last proven | %s, by the catalog smoke run, see [Template status](/templates-status) |\n", t.ID, t.Category, proven)
+	if tags := t.Tags(); len(tags) > 0 {
+		fmt.Fprintf(&b, "| Tags | %s |\n", strings.Join(tags, ", "))
+	}
 	if len(t.Platforms) > 0 {
 		fmt.Fprintf(&b, "| Platforms | %s |\n", strings.Join(t.Platforms, ", "))
 	}

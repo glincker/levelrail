@@ -40,7 +40,7 @@ func decodeAppUpdate(w http.ResponseWriter, r *http.Request, req *appResource) (
 // appUpdateFields lists the keys mergeOmittedAppFields can fill from storage.
 var appUpdateFields = []string{
 	"image", "port", "host_port", "published_ports", "bind_address", "domains", "env",
-	"resources", "health", "hooks", "strategy", "replicas", "next_cache", "next_image_cache", "labels", "command", "tolerations", "affinity", "dns_names",
+	"resources", "health", "hooks", "strategy", "replicas", "icon", "next_cache", "next_image_cache", "labels", "command", "tolerations", "affinity", "dns_names",
 	"registry_credential",
 }
 
@@ -64,6 +64,7 @@ func mergeOmittedAppFields(req *appResource, existing store.DesiredService, sent
 	keep("hooks", func() { req.Hooks = existing.Hooks })
 	keep("strategy", func() { req.Strategy = existing.Strategy })
 	keep("replicas", func() { req.Replicas = existing.Replicas })
+	keep("icon", func() { req.Icon = existing.Icon })
 	keep("next_cache", func() { req.NextCache = existing.NextCache })
 	keep("next_image_cache", func() { req.NextImageCache = existing.NextImageCache })
 	keep("labels", func() { req.Labels = existing.Labels })

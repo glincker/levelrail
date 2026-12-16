@@ -18,6 +18,7 @@ import { TemplateUpgradeBadge } from '../../apps/TemplateUpgradeBadge'
 import { AppLinksPanel } from '../../apps/links/AppLinksPanel'
 import { OfficeHoursPanel } from '../../apps/officehours/OfficeHoursPanel'
 import { PanelHost } from '../../plugins/PanelHost'
+import { AppIconPicker } from '../AppIconPicker'
 
 // These sections render nothing in many setups, so they load as their own
 // chunks and run their queries only once the chunk arrives.
@@ -85,6 +86,7 @@ export function OverviewTab({ name }: { name: string }) {
         <AppLinksPanel appName={name} />
         <OfficeHoursPanel appName={name} />
       </div>
+      <AppIconPicker app={app} />
       <ResourceLabelsCard path="apps" name={name} />
       <PanelHost slot="app-detail" appId={name} />
     </div>

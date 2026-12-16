@@ -27,6 +27,10 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - git
+        - source-control
+        - self-hosted-git
     first_run: []
     compose_file: compose.yaml
     recommended_memory_bytes: 268435456

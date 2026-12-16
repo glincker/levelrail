@@ -38,6 +38,10 @@ func runSettings(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSettingsSupplyChain(prog, args[1:], stdout, stderr, lookupEnv)
 	case "updates":
 		return runSettingsUpdates(prog, args[1:], stdout, stderr, lookupEnv)
+	case "ssh-keys":
+		return runSettingsSSHKeys(prog, args[1:], stdout, stderr, lookupEnv)
+	case "brand":
+		return runSettingsBrand(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploy-url-copies":
 		return runSettingsDeployURLCopies(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploy-freeze":
@@ -84,6 +88,8 @@ func settingsUsage(prog string) string {
   %[1]s settings beta-features list|set <feature> on|off   gated features, switch one (saved at once)
   %[1]s settings telemetry storage [--preview|--reclaim]  telemetry usage against its total disk budget
   %[1]s settings profile get|set minimal|standard|suite   the server profile: which optional subsystems start
+  %[1]s settings ssh-keys list|add|rm   account SSH public keys
+  %[1]s settings brand get|set [--name N] [--color HEX] ...   dashboard name, colors, logo and links
   %[1]s settings deploy-url-copies get|set <off|private|public|default>   retained deploy copies: kept, private or public
   %[1]s settings deploy-freeze show [flags]             show the fleet-wide deploy freeze windows
   %[1]s settings deploy-freeze set --cron EXPR --duration D [flags]   replace them with one window

@@ -39,5 +39,24 @@
   },
   "banner": {
     "description": "Domains routed through this control plane will appear here, with the node that serves each one and whether it can be reached."
+  },
+  "config": {
+    "title": "Generated proxy config",
+    "description": "Read-only view of the routes the ingress serves and the ports apps publish. Env values and secrets are never shown.",
+    "filter": "Filter by app or domain",
+    "routes": "Caddy routes",
+    "noRoutes": "No routes",
+    "ports": "Published ports",
+    "noPorts": "No published ports",
+    "kind": "Kind",
+    "container": "Container port",
+    "host": "Host port",
+    "protocol": "Protocol",
+    "bind": "Bind",
+    "auto": "auto",
+    "kinds": {
+      "routed": "Routed",
+      "published": "Published"
+    }
   }
 }

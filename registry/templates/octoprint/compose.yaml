@@ -1,0 +1,14 @@
+services:
+    octoprint:
+        image: octoprint/octoprint:1.11.8
+        ports: ["5000"]
+        environment:
+            TZ: Etc/UTC
+        volumes:
+            - octoprint_data:/octoprint
+        healthcheck:
+            test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=5)\" || exit 1"]
+            interval: 30s
+            timeout: 8s
+            retries: 10
+            start_period: 60s

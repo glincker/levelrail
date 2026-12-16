@@ -146,7 +146,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 674 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 203 not checked** of 682 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -191,9 +191,11 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `big-agi` | not checked | - |
 | `blackbox-exporter` | not checked | - |
 | `blocky` | not checked | - |
+| `bolt-diy` | not checked | - |
 | `bookstack` | yes | linux/amd64, linux/arm64 |
 | `browserless` | yes | linux/amd64, linux/arm64 |
 | `budge` | yes | linux/amd64, linux/arm64 |
+| `budget-board` | not checked | - |
 | `budibase` | yes | linux/arm64 |
 | `bugsink` | yes | linux/amd64, linux/arm64 |
 | `bytebase` | yes | linux/amd64, linux/arm64 |
@@ -216,6 +218,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `chibisafe` | yes | linux/amd64, linux/arm64 |
 | `chisel` | not checked | - |
 | `chroma` | yes | linux/amd64, linux/arm64 |
+| `chromium` | not checked | - |
 | `chronograf` | not checked | - |
 | `cinny` | yes | linux/amd64, linux/arm64 |
 | `cleanuparr` | yes | linux/amd64, linux/arm64 |
@@ -361,6 +364,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `homarr` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `home-assistant` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `homebox` | yes | linux/amd64, linux/arm, linux/arm64 |
+| `homebridge` | not checked | - |
 | `homepage` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `homer` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `hoppscotch` | yes | linux/amd64, linux/arm64 |
@@ -544,6 +548,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `oauth2-proxy` | not checked | - |
 | `obsidian-livesync` | yes | linux/amd64, linux/arm64 |
 | `ocis` | not checked | - |
+| `octoprint` | not checked | - |
 | `odoo` | yes | linux/amd64, linux/arm64, linux/ppc64le |
 | `ollama` | yes | linux/amd64, linux/arm64 |
 | `ollama-deepseek` | yes | linux/amd64, linux/arm64 |
@@ -583,6 +588,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `owncast` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `owncloud` | yes | linux/amd64, linux/arm64 |
 | `pairdrop` | yes | linux/amd64, linux/arm64 |
+| `palmr` | not checked | - |
 | `palworld` | yes | linux/amd64, linux/arm64 |
 | `paperless-ai` | not checked | - |
 | `paperless-ngx` | yes | linux/amd64, linux/arm64 |
@@ -633,6 +639,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `promptfoo` | not checked | - |
 | `prowlarr` | yes | linux/amd64, linux/arm64 |
 | `proxyscotch` | yes | linux/amd64, linux/arm64 |
+| `pulse-analytics` | not checked | - |
 | `pushgateway` | not checked | - |
 | `pyroscope` | not checked | - |
 | `qbittorrent` | yes | linux/amd64, linux/arm64 |
@@ -775,6 +782,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 195 not checked** of 
 | `unpoller` | not checked | - |
 | `unstructured` | yes | linux/amd64, linux/arm64 |
 | `upsnap` | not checked | - |
+| `uptime-kuma` | not checked | - |
 | `valkey` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le |
 | `vault` | yes | linux/386, linux/amd64, linux/arm64 |
 | `vaultwarden` | yes | linux/amd64, linux/arm, linux/arm64 |

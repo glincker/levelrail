@@ -182,6 +182,34 @@
       "enabled": {
         "label": "Reenvío",
         "help": "Activa o pausa el reenvío sin perder la configuración."
+      },
+      "target_splunk": {
+        "label": "URL del endpoint HEC",
+        "help": "URL del HTTP Event Collector de Splunk. La ruta de eventos se añade si falta."
+      },
+      "token": {
+        "label": "Token HEC",
+        "help": "Se guarda cifrado y no se vuelve a mostrar. Déjalo vacío para conservar el valor guardado."
+      },
+      "index": {
+        "label": "Índice",
+        "help": "Índice de Splunk opcional para los eventos."
+      },
+      "target_elasticsearch": {
+        "label": "URL del clúster",
+        "help": "URL base de Elasticsearch u OpenSearch. La ruta bulk se añade si falta."
+      },
+      "username": {
+        "label": "Usuario",
+        "help": "Usuario de autenticación básica. Déjalo vacío para enviar la credencial como clave de API."
+      },
+      "credential": {
+        "label": "Contraseña o clave de API",
+        "help": "Se guarda cifrado y no se vuelve a mostrar. Déjalo vacío para conservar el valor guardado."
+      },
+      "index_elasticsearch": {
+        "label": "Nombre del índice",
+        "help": "Nombre del índice o flujo de datos, acorde a tu plantilla de índice. Usa {date} para el día UTC. Vacío usa el valor por defecto."
       }
     },
     "notificationChannel": {
@@ -322,7 +350,11 @@
     }
   },
   "logDrain": {
-    "advanced": "Avanzado"
+    "advanced": "Avanzado",
+    "typeSplunk": "Splunk HEC",
+    "splunkHint": "Cada lote de líneas de registro se envía como eventos HEC de Splunk.",
+    "typeElasticsearch": "Elasticsearch u OpenSearch",
+    "elasticsearchHint": "Cada lote de líneas de registro se envía con la API bulk y se reintenta con espera creciente si falla."
   },
   "agentListing": {
     "title": "Añadir a tu agente de código",

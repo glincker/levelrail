@@ -2067,9 +2067,12 @@ levelrail-cli proxy status [flags]
 levelrail-cli proxy apply [flags]
 levelrail-cli proxy verify [--domain D] [flags]
 levelrail-cli proxy disable [flags]
+levelrail-cli proxy config [--app NAME] [--node ID] [flags]
 ```
 
 Without a subcommand: shows which container publishes ports 80 and 443 and the configuration to paste into that proxy, for the dashboard (`--domain`) or an app's domain (`--app`, upstream is the ingress HTTP port). `setup` detects a Traefik (Coolify's included) and, with `--confirm`, turns on `tls_terminated_upstream`, saves the detected entrypoints, certificate resolver, directory and upstream host, writes one route file per domain and verifies each over HTTPS; without `--confirm` it is a dry run. It exits with an API error and the precise gap (`detection_incomplete`, `upstream_unreachable` with the drop-in fix, `not_writable`) when it cannot proceed. `status` prints detection, per-domain state (`missing`, `written`, `stale`, `error`), certificate issuer and expiry, and the checklist. `apply` rewrites the files now, `verify` probes again, `disable` removes the files it wrote. Writes need a root scoped token. Details: [Run behind an existing proxy](/behind-an-existing-proxy#one-step-setup-traefik-including-coolify).
+
+`config` prints the generated Caddy routes and the published ports, read only and built from stored app settings, so env values and secrets never appear. `--app` and `--node` narrow it.
 
 `--provider` picks the proxy (`auto`, the default, uses the one detected). nginx is managed: `setup --confirm` writes one `.conf` per domain, validates it with `nginx -t` and rolls back on failure. Caddy and HAProxy only render a snippet to apply by hand.
 
@@ -2335,6 +2338,8 @@ levelrail-cli settings runtime reset KEY [--confirm-weakening] [flags]
 levelrail-cli settings runtime apply [flags]
 levelrail-cli settings updates get [flags]
 levelrail-cli settings updates set --channel CHANNEL [--auto-update] [flags]
+levelrail-cli settings ssh-keys list|add|rm [--name NAME] [--key PUBLIC_KEY | --key-file PATH] [flags]
+levelrail-cli settings brand get|set [--name N] [--color HEX] [--color-dark HEX] [--logo-file PATH] [--support-url URL] [--support-email ADDR] [--docs-url URL] [--discussions-url URL] [--reset] [flags]
 levelrail-cli settings deploy-url-copies get|set <off|private|public|default> [flags]
 levelrail-cli settings deploy-freeze show [flags]
 levelrail-cli settings deploy-freeze set --cron EXPR --duration D [flags]
@@ -2349,7 +2354,8 @@ levelrail-cli settings ai-assistant get|set|clear [flags]
 - `edge get|set|fix` shows and changes request limits and the trusted proxy list; `fix` detects the proxy in front of this server and trusts it. `levelrail-cli ingress-limits show|set|clear APP` is the per-app request body cap. See [Domains and ingress](/domains-and-ingress#edge-limits-client-ips-and-failover).
 - `dashboard-url set` sets the public dashboard URL; once it is `https://`, sign in over plain HTTP is refused (`--url ""` clears it).
 - `dashboard-url fix` switches the URL to `https://` on the primary domain once it answers over https with a valid certificate. The same Fix button sits in Settings, General (Settings health) and Security. CLI and MCP gating of beta features follows the Settings switches (`APP_EXPERIMENTAL` stays an override).
-- `deploy-url-copies` sets whether retained deploy copies are off, private (suspended, no public host or certificate, the default) or public; a stored value wins over `APP_DEPLOY_URL_COPIES` and applies without a restart. `updates` configures the release channel and auto update checking. `deploy-freeze` manages fleet wide freeze windows; per app windows are under `apps freeze`.
+- `ssh-keys` lists, adds and removes account SSH public keys (Settings, SSH keys); only the public half is stored, a private key is refused, and adds and removals are audited without the key text.
+- `brand` edits the dashboard name, accent colors, logo and links on top of the brand file; an empty value inherits the file again and `--reset` clears every edit. `deploy-url-copies` sets whether retained deploy copies are off, private (suspended, no public host or certificate, the default) or public; a stored value wins over `APP_DEPLOY_URL_COPIES` and applies without a restart. `updates` configures the release channel and auto update checking. `deploy-freeze` manages fleet wide freeze windows; per app windows are under `apps freeze`.
 - `ai-assistant` is experimental (`APP_EXPERIMENTAL=ai-chat`): `get` shows the active model, the fallback chain and the limits (keys are never returned), `providers list|set|test|remove|models` manages provider keys, `use <provider> <model>` picks the active model, `fallback set` sets the fallback chain, and `usage` shows token use.
 
 ## Git integrations

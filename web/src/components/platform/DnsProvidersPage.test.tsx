@@ -181,7 +181,7 @@ describe('DnsProvidersPage', () => {
       await screen.findByRole('list', { name: 'DNS providers' }),
     )
     expect(await tiles.findAllByText('Connected')).toHaveLength(2)
-    expect(tiles.getAllByText('Not connected')).toHaveLength(3)
+    expect(tiles.getAllByText('Not connected')).toHaveLength(5)
     expect(
       tiles.getByRole('button', { name: 'Open GoDaddy' }),
     ).toBeInTheDocument()

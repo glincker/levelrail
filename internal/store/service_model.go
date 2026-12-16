@@ -163,6 +163,8 @@ type DesiredService struct {
 	// ErrStaleDesiredService unless the stored revision still equals Rev.
 	Rev      int64
 	CheckRev bool
+	// Icon is the dashboard icon name; only SetAppIcon writes it, so a save never touches it.
+	Icon string
 	// NextCache overrides the app.yaml next.cache (none or redis); empty defers to the spec and a save never clears it.
 	NextCache string
 	// NextImageCache overrides next.image_cache (persistent or none); empty defers to the spec and a save never clears it.

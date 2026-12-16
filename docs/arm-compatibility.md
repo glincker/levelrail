@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 195 unknown, of 674 templates.
+464 listed, 15 amd64 only, 203 unknown, of 682 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -67,9 +67,11 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `big-agi` | unknown | not tested |
 | `blackbox-exporter` | unknown | not tested |
 | `blocky` | unknown | not tested |
+| `bolt-diy` | unknown | not tested |
 | `bookstack` | listed | pass |
 | `browserless` | listed | not tested |
 | `budge` | listed | not tested |
+| `budget-board` | unknown | not tested |
 | `budibase` | listed | not tested |
 | `bugsink` | listed | not tested |
 | `bytebase` | listed | not tested |
@@ -92,6 +94,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `chibisafe` | listed | not tested |
 | `chisel` | unknown | not tested |
 | `chroma` | listed | not tested |
+| `chromium` | unknown | not tested |
 | `chronograf` | unknown | not tested |
 | `cinny` | listed | not tested |
 | `cleanuparr` | listed | not tested |
@@ -237,6 +240,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `homarr` | listed | not tested |
 | `home-assistant` | listed | not tested |
 | `homebox` | listed | not tested |
+| `homebridge` | unknown | not tested |
 | `homepage` | listed | pass |
 | `homer` | listed | pass |
 | `hoppscotch` | listed | not tested |
@@ -420,6 +424,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `oauth2-proxy` | unknown | not tested |
 | `obsidian-livesync` | listed | not tested |
 | `ocis` | unknown | not tested |
+| `octoprint` | unknown | not tested |
 | `odoo` | listed | not tested |
 | `ollama` | listed | not tested |
 | `ollama-deepseek` | listed | not tested |
@@ -459,6 +464,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `owncast` | listed | not tested |
 | `owncloud` | listed | not tested |
 | `pairdrop` | listed | pass |
+| `palmr` | unknown | not tested |
 | `palworld` | listed | not tested |
 | `paperless-ai` | unknown | not tested |
 | `paperless-ngx` | listed | pass |
@@ -509,6 +515,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `promptfoo` | unknown | not tested |
 | `prowlarr` | listed | not tested |
 | `proxyscotch` | listed | not tested |
+| `pulse-analytics` | unknown | not tested |
 | `pushgateway` | unknown | not tested |
 | `pyroscope` | unknown | not tested |
 | `qbittorrent` | listed | not tested |
@@ -651,6 +658,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `unpoller` | unknown | not tested |
 | `unstructured` | listed | not tested |
 | `upsnap` | unknown | not tested |
+| `uptime-kuma` | unknown | not tested |
 | `valkey` | listed | pass |
 | `vault` | listed | not tested |
 | `vaultwarden` | listed | pass |

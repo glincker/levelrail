@@ -312,3 +312,34 @@ func ScanHostKey(ctx context.Context, hostPort string, timeout time.Duration, al
 	}
 	return strings.TrimSpace(string(ssh.MarshalAuthorizedKey(got))), nil
 }
+
+// maxPublicKeyLen bounds a pasted public key line before it is parsed.
+const maxPublicKeyLen = 16 << 10
+
+// ParsePublic validates one authorized_keys public key and returns its
+// normalized "type base64" form (comment dropped), key type and SHA256
+// fingerprint. Private keys, key options, DSA keys and multi-line input are refused.
+func ParsePublic(line string) (normalized, keyType, fingerprint string, err error) {
+	line = strings.TrimSpace(line)
+	if line == "" {
+		return "", "", "", errors.New("public key is required")
+	}
+	if strings.Contains(line, "PRIVATE KEY") {
+		return "", "", "", errors.New("that is a private key; paste the public key instead")
+	}
+	if len(line) > maxPublicKeyLen || strings.ContainsAny(line, "\r\n") {
+		return "", "", "", errors.New("public key must be a single authorized_keys line")
+	}
+	pub, _, options, _, perr := ssh.ParseAuthorizedKey([]byte(line))
+	if perr != nil {
+		return "", "", "", errors.New("not a valid public key in authorized_keys format")
+	}
+	if len(options) > 0 {
+		return "", "", "", errors.New("key options are not allowed")
+	}
+	if pub.Type() == "ssh-dss" { // literal: ssh.KeyAlgoDSA is deprecated
+		return "", "", "", errors.New("DSA keys are not supported")
+	}
+	normalized = strings.TrimSpace(string(ssh.MarshalAuthorizedKey(pub)))
+	return normalized, pub.Type(), ssh.FingerprintSHA256(pub), nil
+}

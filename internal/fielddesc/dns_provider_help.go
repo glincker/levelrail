@@ -102,6 +102,22 @@ var DNSProviderHelp = []ProviderHelp{
 		CredFields: []string{"key", "secret"},
 	},
 	{
+		ID: "ovh", Name: "OVHcloud",
+		Steps:      []string{"Create an application on the OVHcloud API page to get an application key and secret.", "Request a consumer key with GET on /domain/zone, and GET, POST, PUT and DELETE on /domain/zone/*.", "Pass the credential as appkey:appsecret:consumerkey, or as ca:appkey:appsecret:consumerkey or us:appkey:appsecret:consumerkey for those regions."},
+		Scopes:     []string{"GET /domain/zone", "GET /domain/zone/*", "POST /domain/zone/*", "PUT /domain/zone/*", "DELETE /domain/zone/*"},
+		DocURL:     "https://help.ovhcloud.com/csm/en-api-getting-started-ovhcloud-api",
+		KeyPageURL: "https://api.ovh.com/createToken/",
+		CredFields: []string{"application_key", "application_secret", "consumer_key"},
+	},
+	{
+		ID: "infomaniak", Name: "Infomaniak",
+		Steps:      []string{"Open the Infomaniak API token page and create a token.", "Give it the domain:read, dns:read and dns:write scopes.", "Paste the token as the credential."},
+		Scopes:     []string{"domain:read", "dns:read", "dns:write"},
+		DocURL:     "https://developer.infomaniak.com/docs/api/get/2/zones/%7Bzone%7D/records",
+		KeyPageURL: "https://manager.infomaniak.com/v3/infomaniak-api",
+		CredFields: []string{"token"},
+	},
+	{
 		ID: "namecheap", Name: "Namecheap", Status: StatusBeta, StatusNote: "Not yet verified against a live account.",
 		Steps:       []string{"Enable API access on the account's API access page and copy the API key.", "Add this server's public IPv4 address to the API allowlist; Namecheap only accepts calls from listed addresses.", "Pass the credential as apiuser:apikey:clientip, where clientip is that allowlisted address.", "The domain must use Namecheap DNS for records to be editable."},
 		Scopes:      []string{},

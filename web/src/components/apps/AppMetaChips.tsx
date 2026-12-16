@@ -7,17 +7,22 @@ import { Badge } from '@/components/ui/badge'
 import { TemplateLogo } from '../TemplateLogo'
 import { logoIdForImage } from '../../lib/imageLogo'
 import { KindBadge, RestartChip } from './AppKindCard'
+import { BrandIcon, isBrandIconName } from '../BrandIcon'
 import { isBackendKind } from '../../lib/appKind'
 import type { AppListEntry } from '../../types/appDetail'
 
-export function AppLogo({ image }: { image: string }) {
+export function AppLogo({ image, icon }: { image: string; icon?: string }) {
   return (
     <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-      <TemplateLogo
-        id={logoIdForImage(image) ?? ''}
-        className="size-4"
-        fallback={<PackageGlassIcon className="size-5" aria-hidden="true" />}
-      />
+      {icon && isBrandIconName(icon) ? (
+        <BrandIcon name={icon} className="size-4" />
+      ) : (
+        <TemplateLogo
+          id={logoIdForImage(image) ?? ''}
+          className="size-4"
+          fallback={<PackageGlassIcon className="size-5" aria-hidden="true" />}
+        />
+      )}
     </span>
   )
 }

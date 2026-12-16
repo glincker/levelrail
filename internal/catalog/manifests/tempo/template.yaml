@@ -3,6 +3,7 @@ name: Grafana Tempo
 description: Distributed tracing backend that stores traces on local disk and accepts OTLP over gRPC and HTTP. The install form carries tempo.yaml as an editable file.
 icon: tree-structure
 category: Monitoring
+tags: [tracing, observability]
 documentation_url: https://grafana.com/docs/tempo/latest/
 source_repo: https://github.com/grafana/tempo
 license: AGPL-3.0-only

@@ -28,6 +28,9 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - tracing
+        - observability
     first_run: []
     compose_file: compose.yaml
     recommended_memory_bytes: 536870912

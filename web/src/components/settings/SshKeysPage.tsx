@@ -1,0 +1,226 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { KeyGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { RoleGate } from '@/components/ui/RoleGate'
+import { Textarea } from '@/components/ui/textarea'
+import { toast } from '@/components/ui/toast'
+import {
+  useAddSshKey,
+  useDeleteSshKey,
+  useSshKeys,
+  type SshKey,
+} from '../../queries/sshKeys'
+
+/** SshKeysPage lists, adds and removes account SSH public keys. */
+export function SshKeysPage() {
+  const { t } = useTranslation('settings')
+  const { data: keys } = useSshKeys()
+  const [adding, setAdding] = useState(false)
+  const [removing, setRemoving] = useState<SshKey | null>(null)
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <KeyGlassIcon className="size-5" aria-hidden="true" />
+          {t('sshKeys.title')}
+        </CardTitle>
+        <CardDescription>{t('sshKeys.description')}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <RoleGate ability="root">
+          <Button type="button" onClick={() => setAdding(true)}>
+            {t('sshKeys.add')}
+          </Button>
+        </RoleGate>
+        {keys && keys.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('sshKeys.empty')}</p>
+        ) : (
+          <ul className="divide-y rounded-md border">
+            {(keys ?? []).map((k) => (
+              <li
+                key={k.id}
+                className="flex flex-wrap items-center justify-between gap-2 p-3"
+              >
+                <div className="min-w-0">
+                  <p className="font-medium">{k.name}</p>
+                  <p className="break-all font-mono text-xs text-muted-foreground">
+                    {k.key_type} {k.fingerprint}
+                  </p>
+                </div>
+                <RoleGate ability="root">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setRemoving(k)}
+                  >
+                    <TrashGlassIcon className="size-4" aria-hidden="true" />
+                    {t('sshKeys.remove')}
+                  </Button>
+                </RoleGate>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+      <AddKeyDialog open={adding} onClose={() => setAdding(false)} />
+      <RemoveKeyDialog target={removing} onClose={() => setRemoving(null)} />
+    </Card>
+  )
+}
+
+function AddKeyDialog({
+  open,
+  onClose,
+}: {
+  open: boolean
+  onClose: () => void
+}) {
+  const { t } = useTranslation('settings')
+  const add = useAddSshKey()
+  const [name, setName] = useState('')
+  const [publicKey, setPublicKey] = useState('')
+  const close = () => {
+    setName('')
+    setPublicKey('')
+    add.reset()
+    onClose()
+  }
+  const submit = () =>
+    add.mutate(
+      { name: name.trim(), public_key: publicKey.trim() },
+      {
+        onSuccess: () => {
+          toast.add({ title: t('sshKeys.added'), type: 'success' })
+          close()
+        },
+      },
+    )
+  return (
+    <Dialog open={open} onOpenChange={(o) => (o ? undefined : close())}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('sshKeys.addTitle')}</DialogTitle>
+          <DialogDescription>{t('sshKeys.addDescription')}</DialogDescription>
+        </DialogHeader>
+        {add.error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{add.error.message}</AlertDescription>
+          </Alert>
+        ) : null}
+        <Field>
+          <FieldLabel htmlFor="ssh-key-name">
+            {t('sshKeys.fields.name')}
+          </FieldLabel>
+          <Input
+            id="ssh-key-name"
+            value={name}
+            maxLength={64}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="ssh-key-public">
+            {t('sshKeys.fields.publicKey')}
+          </FieldLabel>
+          <Textarea
+            id="ssh-key-public"
+            rows={4}
+            className="font-mono text-xs"
+            placeholder={t('sshKeys.publicKeyPlaceholder')}
+            value={publicKey}
+            onChange={(e) => setPublicKey(e.target.value)}
+          />
+        </Field>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={close}>
+            {t('sshKeys.cancel')}
+          </Button>
+          <Button
+            type="button"
+            disabled={!name.trim() || !publicKey.trim() || add.isPending}
+            onClick={submit}
+          >
+            {add.isPending ? t('sshKeys.adding') : t('sshKeys.add')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function RemoveKeyDialog({
+  target,
+  onClose,
+}: {
+  target: SshKey | null
+  onClose: () => void
+}) {
+  const { t } = useTranslation('settings')
+  const del = useDeleteSshKey()
+  const close = () => {
+    del.reset()
+    onClose()
+  }
+  return (
+    <Dialog
+      open={target !== null}
+      onOpenChange={(o) => (o ? undefined : close())}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('sshKeys.removeTitle')}</DialogTitle>
+          <DialogDescription>
+            {t('sshKeys.removeDescription', { name: target?.name ?? '' })}
+          </DialogDescription>
+        </DialogHeader>
+        {del.error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{del.error.message}</AlertDescription>
+          </Alert>
+        ) : null}
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={close}>
+            {t('sshKeys.cancel')}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={del.isPending}
+            onClick={() =>
+              target &&
+              del.mutate(target.id, {
+                onSuccess: () => {
+                  toast.add({ title: t('sshKeys.removed'), type: 'success' })
+                  close()
+                },
+              })
+            }
+          >
+            {del.isPending ? t('sshKeys.removing') : t('sshKeys.remove')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

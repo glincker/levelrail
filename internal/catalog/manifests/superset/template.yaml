@@ -3,6 +3,7 @@ name: Apache Superset
 description: A business intelligence platform for exploring data and building dashboards, with its metadata kept in SQLite.
 icon: chart-bar
 category: Analytics
+tags: [bi, dashboards, sql]
 documentation_url: https://superset.apache.org/docs/intro
 source_repo: https://github.com/apache/superset
 license: Apache-2.0

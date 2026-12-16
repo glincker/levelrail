@@ -3,6 +3,7 @@ name: Apache Kafka
 description: A single broker Apache Kafka in KRaft mode (no ZooKeeper) on the official image, with a persistent volume. It is not published on the host and speaks plaintext, so reach it only from other services in this project at kafka:9092.
 icon: network
 category: Infrastructure
+tags: [messaging, streaming]
 documentation_url: https://kafka.apache.org/documentation/
 source_repo: https://github.com/apache/kafka
 license: Apache-2.0

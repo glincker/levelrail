@@ -1,0 +1,25 @@
+id: bolt-diy
+name: bolt.diy
+description: A browser app that builds and runs full-stack web projects from a prompt, using the language model provider you choose. The app needs a provider API key before it can generate code; add one from its settings page after the first visit.
+icon: code
+category: AI
+documentation_url: https://stackblitz-labs.github.io/bolt.diy/
+source_repo: https://github.com/stackblitz-labs/bolt.diy
+license: MIT
+license_class: permissive
+license_url: https://github.com/stackblitz-labs/bolt.diy/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 1073741824
+first_run:
+  - Open the app and add a model provider API key in the settings before you prompt it.
+domains:
+  - service: bolt
+    port: 5173
+    description: Public address of bolt.diy.
+healthcheck:
+  service: bolt
+  port: 5173
+  path: /

@@ -21,7 +21,9 @@
     "route53": "Amazon Route 53",
     "googleclouddns": "Google Cloud DNS",
     "godaddy": "GoDaddy",
-    "namecheap": "Namecheap"
+    "namecheap": "Namecheap",
+    "ovh": "OVHcloud",
+    "infomaniak": "Infomaniak"
   },
   "attention": {
     "noCredential": "Enabled but no credential is stored.",
@@ -48,7 +50,9 @@
     "route53": "Needs an IAM key pair limited to ListHostedZones, ListResourceRecordSets, ChangeResourceRecordSets and GetChange.",
     "googleclouddns": "Needs a service account key with the DNS Administrator role on the project.",
     "godaddy": "Needs a GoDaddy API key and secret with access to the domains you want managed.",
-    "namecheap": "Needs a Namecheap API user, API key and the whitelisted IP this server calls from."
+    "namecheap": "Needs a Namecheap API user, API key and the whitelisted IP this server calls from.",
+    "ovh": "Needs an OVHcloud application key and secret plus a consumer key with access to the DNS zone routes.",
+    "infomaniak": "Needs an Infomaniak API token with the domain:read, dns:read and dns:write scopes."
   },
   "field": {
     "cloudflareToken": "Cloudflare API token",
@@ -63,7 +67,11 @@
     "godaddySecret": "GoDaddy API secret",
     "namecheapUser": "Namecheap API user",
     "namecheapKey": "Namecheap API key",
-    "namecheapIp": "Whitelisted client IP"
+    "namecheapIp": "Whitelisted client IP",
+    "ovhKey": "OVHcloud application key",
+    "ovhSecret": "OVHcloud application secret",
+    "ovhConsumer": "OVHcloud consumer key",
+    "infomaniakToken": "Infomaniak API token"
   },
   "test": {
     "button": "Test connection",

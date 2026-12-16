@@ -26,6 +26,10 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - bi
+        - dashboards
+        - sql
     first_run:
         - Open the page, create the admin account, then connect the databases you want to explore.
     compose_file: compose.yaml

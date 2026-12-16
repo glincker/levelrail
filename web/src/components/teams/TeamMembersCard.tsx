@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,7 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { useAuthUsername } from '../../hooks/useAuthUsername'
 import {
@@ -49,6 +51,7 @@ export function TeamMembersCard({
   const setRole = useSetMemberRole(team.id)
   const remove = useRemoveMember(team.id)
   const transfer = useTransferTeam(team.id)
+  const [transferTo, setTransferTo] = useState<TeamMemberResource | null>(null)
   const canManage = team.default
     ? root
     : root || team.role === 'owner' || team.role === 'admin'
@@ -167,7 +170,7 @@ export function TeamMembersCard({
                     variant="ghost"
                     size="sm"
                     onClick={() => {
-                      transfer.mutate(m.user_id, report('members.transferred'))
+                      setTransferTo(m)
                     }}
                   >
                     {t('members.transfer')}
@@ -190,6 +193,30 @@ export function TeamMembersCard({
           }}
         />
       </CardContent>
+      <ConfirmDialog
+        open={transferTo !== null}
+        onOpenChange={(open) => {
+          if (!open) setTransferTo(null)
+        }}
+        tone="destructive"
+        title={t('members.transferTitle')}
+        description={t('members.transferConfirm', {
+          email: transferTo?.email ?? '',
+        })}
+        confirmLabel={t('members.transferTitle')}
+        pending={transfer.isPending}
+        onConfirm={() => {
+          if (transferTo === null) return
+          const { onSuccess, onError } = report('members.transferred')
+          transfer.mutate(transferTo.user_id, {
+            onSuccess: () => {
+              setTransferTo(null)
+              onSuccess()
+            },
+            onError,
+          })
+        }}
+      />
     </Card>
   )
 }

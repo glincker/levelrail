@@ -88,7 +88,7 @@ export function SampleAppDeploy() {
             {deployNow.isPending ? t('sample.deploying') : t('sample.deploy')}
           </Button>
           <span className="text-xs text-muted-foreground">
-            {t('sample.otherLabel')}
+            {t('sample.other')}
           </span>
           <Link
             to="/apps/new"

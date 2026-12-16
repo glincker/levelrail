@@ -114,5 +114,14 @@
   },
   "status": {
     "asleep": "Asleep"
+  },
+  "icon": {
+    "title": "Icon",
+    "hint": "Shown next to this app in lists. Pick none to use the logo from its image.",
+    "none": "None",
+    "saved": "Icon saved",
+    "errorTitle": "Could not save the icon",
+    "choose": "Choose the {{name}} icon",
+    "label": "App icon"
   }
 }

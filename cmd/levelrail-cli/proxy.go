@@ -15,6 +15,8 @@ func runProxy(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 			return runProxyImport(prog, args[1:], stdout, stderr, lookupEnv)
 		case "import-nginx":
 			return runProxyImport(prog, append([]string{"nginx"}, args[1:]...), stdout, stderr, lookupEnv)
+		case "config":
+			return runProxyConfig(prog, args[1:], stdout, stderr, lookupEnv)
 		case "export":
 			return runProxyExport(prog, args[1:], stdout, stderr, lookupEnv)
 		case "install":
@@ -75,6 +77,7 @@ func proxyUsage(prog string) string {
   %[1]s proxy install [--provider traefik] [--confirm]
   %[1]s proxy status
   %[1]s proxy routes
+  %[1]s proxy config [--app NAME] [--node ID]   read-only Caddy routes and published ports
   %[1]s proxy apply
   %[1]s proxy verify [--domain D [--retry-cert]]
   %[1]s proxy disable

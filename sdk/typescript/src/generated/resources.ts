@@ -77,6 +77,8 @@ export function createResources(op: Bind) {
       compareDeployTimelines: op("handleCompareDeployTimelines"),
       /** Deploy comparison (deploy_compare.go): a before/after diff between two attempts, or one attempt against the... Requires `read`. GET /api/v1/apps/{name}/deploys/compare */
       compareDeploys: op("handleCompareDeploys"),
+      /** Summarizes a failed deploy now with the configured AI provider, replacing any earlier summary. Requires `deploy`. POST /api/v1/deploys/{id}/ai-summary */
+      createDeployAISummary: op("handleCreateDeployAISummary"),
       /** Creates a named deploy freeze, one-off or weekly, for everything, an environment or a list of apps. Requires `root`. POST /api/v1/deploy-freezes */
       createDeployFreeze: op("handleCreateDeployFreeze"),
       /** Creates a read-only, expiring link to one deploy log of an app. Requires `write:sensitive`. POST /api/v1/apps/{name}/deploys/{deployId}/share */
@@ -109,6 +111,8 @@ export function createResources(op: Bind) {
       explainDeploy: op("handleExplainDeploy"),
       /** Get Deploy Requires `read`. GET /api/v1/apps/{name}/deploys/{deployId} */
       getDeploy: op("handleGetDeploy"),
+      /** AI cause and next step for a failed deploy (deploy_ai_summary.go): read the stored one, or summarize now; o... Requires `read`. GET /api/v1/deploys/{id}/ai-summary */
+      getDeployAISummary: op("handleGetDeployAISummary"),
       /** Get Deploy Approval Requires `read`. GET /api/v1/deploy-approvals/{id} */
       getDeployApproval: op("handleGetDeployApproval"),
       /** Returns one named deploy freeze. Requires `read`. GET /api/v1/deploy-freezes/{id} */

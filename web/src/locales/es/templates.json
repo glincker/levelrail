@@ -355,6 +355,8 @@
       "arch": "Arquitectura",
       "anyArch": "Cualquier arquitectura",
       "access": "Accesibilidad",
+      "tag": "Etiqueta",
+      "anyTag": "Cualquier etiqueta",
       "anyAccess": "Cualquier accesibilidad",
       "worksOnIp": "Funciona con una IP (no necesita dominio)"
     },

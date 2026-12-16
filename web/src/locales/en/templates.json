@@ -355,6 +355,8 @@
       "arch": "Architecture",
       "anyArch": "Any architecture",
       "access": "Reachability",
+      "tag": "Tag",
+      "anyTag": "Any tag",
       "anyAccess": "Any reachability",
       "worksOnIp": "Works on an IP (no domain needed)"
     },

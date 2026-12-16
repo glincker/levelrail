@@ -31,6 +31,8 @@ The dashboard form, the CLI flags and the API all read one field registry, serve
 | Porkbun | `porkbun` | stable | `api_key`, `secret_key` | none listed | no | https://porkbun.com/account/api |
 | deSEC | `desec` | stable | `token` | none listed | no | https://desec.io/tokens |
 | GoDaddy | `godaddy` | stable | `key`, `secret` | none listed | no | https://developer.godaddy.com/keys |
+| OVHcloud | `ovh` | stable | `application_key`, `application_secret`, `consumer_key` | `GET /domain/zone`, `GET /domain/zone/*`, `POST /domain/zone/*`, `PUT /domain/zone/*`, `DELETE /domain/zone/*` | no | https://api.ovh.com/createToken/ |
+| Infomaniak | `infomaniak` | stable | `token` | `domain:read`, `dns:read`, `dns:write` | no | https://manager.infomaniak.com/v3/infomaniak-api |
 | Namecheap | `namecheap` | beta | `api_user`, `api_key`, `client_ip` | none listed | yes | https://ap.www.namecheap.com/settings/tools/apiaccess/ |
 
 ### Cloudflare
@@ -103,6 +105,22 @@ Docs: https://desec.readthedocs.io/en/latest/dns/rrsets.html
 3. Pass the key and secret as key:secret.
 
 Docs: https://developer.godaddy.com/doc/endpoint/domains
+
+### OVHcloud
+
+1. Create an application on the OVHcloud API page to get an application key and secret.
+2. Request a consumer key with GET on /domain/zone, and GET, POST, PUT and DELETE on /domain/zone/*.
+3. Pass the credential as appkey:appsecret:consumerkey, or as ca:appkey:appsecret:consumerkey or us:appkey:appsecret:consumerkey for those regions.
+
+Docs: https://help.ovhcloud.com/csm/en-api-getting-started-ovhcloud-api
+
+### Infomaniak
+
+1. Open the Infomaniak API token page and create a token.
+2. Give it the domain:read, dns:read and dns:write scopes.
+3. Paste the token as the credential.
+
+Docs: https://developer.infomaniak.com/docs/api/get/2/zones/%7Bzone%7D/records
 
 ### Namecheap
 

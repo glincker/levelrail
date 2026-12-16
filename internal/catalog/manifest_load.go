@@ -77,6 +77,25 @@ func LoadManifest(fsys fs.FS, dir string) (Manifest, error) {
 	return m, nil
 }
 
+// validateTags requires unique lowercase slugs within the count and length caps.
+func (m Manifest) validateTags() []error {
+	var errs []error
+	if len(m.Tags) > MaxManifestTags {
+		errs = append(errs, fmt.Errorf("tags has %d entries, the limit is %d", len(m.Tags), MaxManifestTags))
+	}
+	seen := map[string]bool{}
+	for _, tag := range m.Tags {
+		switch {
+		case len(tag) > MaxManifestTagLength || !tagPattern.MatchString(tag):
+			errs = append(errs, fmt.Errorf("tag %q must be a lowercase slug of at most %d characters", tag, MaxManifestTagLength))
+		case seen[tag]:
+			errs = append(errs, fmt.Errorf("tag %q is listed twice", tag))
+		}
+		seen[tag] = true
+	}
+	return errs
+}
+
 // Validate checks the manifest's fields, that its prompts and placeholders
 // match one to one, and that a sample render deploys through the compose path.
 func (m Manifest) Validate() error {
@@ -92,6 +111,7 @@ func (m Manifest) Validate() error {
 	if m.RecommendedMemoryBytes <= 0 {
 		errs = append(errs, fmt.Errorf("recommended_memory_bytes must be positive"))
 	}
+	errs = append(errs, m.validateTags()...)
 	errs = append(errs, m.validateMarketplaceFields()...)
 	errs = append(errs, m.validatePrompts()...)
 	errs = append(errs, m.validateCapabilityShape()...)

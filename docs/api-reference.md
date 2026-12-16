@@ -352,6 +352,11 @@ Endpoints for:
 | GET | /api/v1/settings/ddns | AbilityRoot | handleGetDDNS |
 | PUT | /api/v1/settings/ddns | AbilityRoot | handlePutDDNS |
 | GET | /api/v1/settings/ddns/status | AbilityRoot | handleDDNSStatus |
+| GET | /api/v1/settings/brand | AbilityRead | handleGetBrandSettings |
+| PUT | /api/v1/settings/brand | AbilityRoot | handlePutBrandSettings |
+| GET | /api/v1/settings/ssh-keys | AbilityRead | handleListSSHKeys |
+| POST | /api/v1/settings/ssh-keys | AbilityRoot | handleAddSSHKey |
+| DELETE | /api/v1/settings/ssh-keys/{id} | AbilityRoot | handleDeleteSSHKey |
 | GET | /api/v1/settings/deploy-url-copies | AbilityRead | handleGetDeployURLCopies |
 | PUT | /api/v1/settings/deploy-url-copies | AbilityRoot | handlePutDeployURLCopies |
 | GET | /api/v1/settings/supply-chain | AbilityRead | handleGetSupplyChainDefault |
@@ -982,6 +987,8 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/at/revert | AbilityWrite | handleAppAtRevert |
 | GET | /api/v1/apps/{name}/container-files | AbilityRoot | handleContainerFilesList |
 | GET | /api/v1/apps/{name}/container-files/download | AbilityRoot | handleContainerFilesDownload |
+| GET | /api/v1/deploys/{id}/ai-summary | AbilityRead | handleGetDeployAISummary |
+| POST | /api/v1/deploys/{id}/ai-summary | AbilityDeploy | handleCreateDeployAISummary |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -2115,6 +2122,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/templates/custom | AbilityRead | handleListCustomTemplates |
 | DELETE | /api/v1/templates/custom/{id} | AbilityWrite | handleDeleteCustomTemplate |
 | GET | /api/v1/network/proxy | AbilityRead | handleGetNetworkProxy |
+| GET | /api/v1/network/proxy/config | AbilityRead | handleGetNetworkProxyConfig |
 | GET | /api/v1/firewall/host | AbilityRead | handleHostFirewallStatus |
 | POST | /api/v1/firewall/host/enable | AbilityRoot | handleEnableHostFirewall |
 | POST | /api/v1/firewall/host/disable | AbilityRoot | handleDisableHostFirewall |

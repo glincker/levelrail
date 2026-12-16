@@ -194,7 +194,7 @@ func outcomeHint(provider, outcome, need string) string {
 var providerLabels = map[string]string{
 	ProviderCloudflare: "Cloudflare", ProviderRoute53: "Route 53", ProviderGoogleCloud: "Google Cloud DNS",
 	ProviderDigitalOcean: "DigitalOcean", ProviderHetzner: "Hetzner", ProviderAzure: "Azure DNS",
-	ProviderPorkbun: "Porkbun", ProviderDeSEC: "deSEC", ProviderGoDaddy: "GoDaddy", ProviderNamecheap: "Namecheap",
+	ProviderPorkbun: "Porkbun", ProviderDeSEC: "deSEC", ProviderGoDaddy: "GoDaddy", ProviderNamecheap: "Namecheap", ProviderOVH: "OVHcloud", ProviderInfomaniak: "Infomaniak",
 }
 
 func providerLabel(provider string) string {

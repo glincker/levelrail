@@ -26,6 +26,10 @@ manifest:
     status_reason: ""
     replaced_by: ""
     aliases: []
+    tags:
+        - database
+        - sql
+        - relational
     first_run:
         - Read the generated passwords from the app secrets, then connect with the application user or as root from a service in the same project.
     compose_file: compose.yaml

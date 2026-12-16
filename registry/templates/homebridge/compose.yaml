@@ -1,0 +1,14 @@
+services:
+    homebridge:
+        image: homebridge/homebridge:2026-12-11
+        ports: ["8581"]
+        environment:
+            TZ: Etc/UTC
+        volumes:
+            - homebridge_data:/homebridge
+        healthcheck:
+            test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:8581/', r => process.exit(r.statusCode < 400 ? 0 : 1)).on('error', () => process.exit(1))\""]
+            interval: 30s
+            timeout: 6s
+            retries: 10
+            start_period: 60s

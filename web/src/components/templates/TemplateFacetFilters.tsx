@@ -16,9 +16,11 @@ const ARCHES: TemplateArch[] = ['amd64', 'arm64']
 export function TemplateFacetFilters({
   facets,
   onChange,
+  tags = [],
 }: {
   facets: TemplateFacets
   onChange: (next: TemplateFacets) => void
+  tags?: readonly string[]
 }) {
   const { t } = useTranslation('templates')
   return (
@@ -58,6 +60,22 @@ export function TemplateFacetFilters({
           </option>
         ))}
       </NativeSelect>
+      {tags.length > 0 ? (
+        <NativeSelect
+          aria-label={t('facts.filter.tag')}
+          value={facets.tag ?? ''}
+          onChange={(e) => {
+            onChange({ ...facets, tag: e.target.value || undefined })
+          }}
+        >
+          <option value="">{t('facts.filter.anyTag')}</option>
+          {tags.map((tag) => (
+            <option key={tag} value={tag}>
+              {tag}
+            </option>
+          ))}
+        </NativeSelect>
+      ) : null}
       <NativeSelect
         aria-label={t('facts.filter.access')}
         value={facets.access ?? ''}

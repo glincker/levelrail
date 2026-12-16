@@ -3,6 +3,7 @@ name: Traefik
 description: "A cloud native reverse proxy and load balancer with a built-in dashboard, on the official image. The dashboard has no login, so put it behind an access rule before you give it a public address."
 icon: network
 category: Infrastructure
+tags: [reverse-proxy, load-balancer, tls]
 documentation_url: https://doc.traefik.io/traefik/
 source_repo: https://github.com/traefik/traefik
 license: MIT
