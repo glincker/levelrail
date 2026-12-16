@@ -11,14 +11,17 @@ import (
 	"os"
 	"path"
 	"strings"
+	"sync/atomic"
 	"time"
 
+	"github.com/glincker/levelrail/internal/diskfree"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 const (
 	defaultContainerFilesUploadMB = 100
+	defaultContainerFilesUploads  = 2
 	containerFilesCommandOutput   = 4 << 10
 )
 
@@ -26,6 +29,18 @@ const (
 var containerProtectedDirs = map[string]bool{
 	"/": true, "/bin": true, "/boot": true, "/dev": true, "/etc": true, "/lib": true, "/lib32": true, "/lib64": true,
 	"/libx32": true, "/proc": true, "/run": true, "/sbin": true, "/sys": true, "/usr": true, "/var": true,
+	"/root": true, "/usr/bin": true, "/usr/sbin": true, "/usr/lib": true, "/usr/lib64": true, "/usr/local/bin": true, "/var/lib": true,
+}
+
+// containerUploadGate counts the uploads a router is spooling or copying right now.
+type containerUploadGate struct{ n atomic.Int32 }
+
+func (g *containerUploadGate) acquire(limit int64) (func(), bool) {
+	if int64(g.n.Add(1)) > limit {
+		g.n.Add(-1)
+		return nil, false
+	}
+	return func() { g.n.Add(-1) }, true
 }
 
 type containerCommandRunner interface {
@@ -37,7 +52,11 @@ type containerFileChange struct {
 	Size int64  `json:"size,omitempty"`
 }
 
-func containerPathProtected(p string) bool {
+// containerPathProtected also refuses a recursive delete one or two levels under /usr.
+func containerPathProtected(p string, recursive bool) bool {
+	if rel, ok := strings.CutPrefix(p, "/usr/"); ok && recursive && strings.Count(rel, "/") <= 1 {
+		return true
+	}
 	if containerProtectedDirs[p] {
 		return true
 	}
@@ -49,21 +68,36 @@ func containerPathProtected(p string) bool {
 	return false
 }
 
-// statContainerPath returns the stat of p and, for a regular file, its tar header (owner and mode).
+// statContainerPath returns the stat of p and, for a file or folder, its tar header (owner and mode).
 func statContainerPath(ctx context.Context, ar docker.ArchiveRuntime, id, p string) (docker.PathStat, *tar.Header, error) {
 	rc, st, err := ar.CopyFromContainer(ctx, id, p, containerFilesTarOverhead)
 	if err != nil {
 		return docker.PathStat{}, nil, err
 	}
 	defer func() { _ = rc.Close() }()
-	if !st.Mode.IsRegular() {
+	if !st.Mode.IsRegular() && !st.Mode.IsDir() {
 		return st, nil, nil
 	}
 	h, err := tar.NewReader(rc).Next()
 	if err != nil {
-		return docker.PathStat{}, nil, fmt.Errorf("read file header: %w", err)
+		return docker.PathStat{}, nil, fmt.Errorf("read path header: %w", err)
 	}
 	return st, h, nil
+}
+
+// auditContainerChange writes the detailed row when the handler returns, whatever the outcome.
+// Fields the handler adds to detail before then are included.
+func (rt *Router) auditContainerChange(w http.ResponseWriter, r *http.Request, action string) (*statusRecorder, map[string]any, func()) {
+	p := r.URL.Query().Get("path")
+	if len(p) > containerFilesMaxPathLen {
+		p = p[:containerFilesMaxPathLen]
+	}
+	rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+	detail := map[string]any{"path": p}
+	return rec, detail, func() {
+		detail["status"] = rec.status
+		rt.auditContainerFile(r, action, rec.status, detail)
+	}
 }
 
 func isArchiveNotFound(err error) bool {
@@ -72,7 +106,9 @@ func isArchiveNotFound(err error) bool {
 
 // handleContainerFilesWrite creates or replaces one file from the raw request body,
 // keeping the mode and owner of a file that already exists.
-func (rt *Router) handleContainerFilesWrite(w http.ResponseWriter, r *http.Request) {
+func (rt *Router) handleContainerFilesWrite(rw http.ResponseWriter, r *http.Request) {
+	w, detail, done := rt.auditContainerChange(rw, r, "app.container_file.write")
+	defer done()
 	ar, id, p, ok := rt.containerFilesTarget(w, r)
 	if !ok {
 		return
@@ -82,6 +118,12 @@ func (rt *Router) handleContainerFilesWrite(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	limit := rt.containerFilesMB(r, runtimesettings.KeyContainerFilesUploadMaxMB, defaultContainerFilesUploadMB) << 20
+	release, ok := rt.containerUploads.acquire(rt.containerFilesMB(r, runtimesettings.KeyContainerFilesUploadConcurrency, defaultContainerFilesUploads))
+	if !ok {
+		writeError(w, http.StatusTooManyRequests, "too many uploads are running, try again shortly")
+		return
+	}
+	defer release()
 	// The body is received in full first, so a dropped client never leaves a half written file.
 	body, size, ok := rt.spoolContainerUpload(w, r, limit)
 	if !ok {
@@ -99,6 +141,7 @@ func (rt *Router) handleContainerFilesWrite(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	hdr.Size = size
+	detail["size"] = size
 	pr, pw := io.Pipe()
 	go func() { _ = pw.CloseWithError(writeSingleFileTar(pw, hdr, body)) }()
 	err := ar.CopyToContainer(ctx, id, path.Dir(p), pr, 0)
@@ -111,7 +154,6 @@ func (rt *Router) handleContainerFilesWrite(w http.ResponseWriter, r *http.Reque
 		rt.writeContainerFilesErr(w, err, r.PathValue("name"))
 		return
 	}
-	rt.auditContainerFile(r, "app.container_file.write", map[string]any{"path": p, "size": size})
 	writeJSON(w, http.StatusOK, containerFileChange{Path: p, Size: size})
 }
 
@@ -119,6 +161,14 @@ func (rt *Router) spoolContainerUpload(w http.ResponseWriter, r *http.Request, l
 	tooLarge := fmt.Sprintf("file is larger than the %d MB upload limit", limit>>20)
 	if r.ContentLength > limit {
 		writeError(w, http.StatusRequestEntityTooLarge, tooLarge)
+		return nil, 0, false
+	}
+	need := r.ContentLength
+	if need < 0 {
+		need = limit
+	}
+	if info, err := diskfree.Stat(os.TempDir()); err == nil && info.Free < need {
+		writeError(w, http.StatusInsufficientStorage, "not enough free disk space on the control plane for this upload")
 		return nil, 0, false
 	}
 	f, err := os.CreateTemp("", "container-upload-*")
@@ -151,7 +201,7 @@ func (rt *Router) containerWriteHeader(ctx context.Context, w http.ResponseWrite
 	hdr := &tar.Header{Name: path.Base(p), Typeflag: tar.TypeReg, Mode: 0o644, ModTime: time.Now()}
 	st, existing, err := statContainerPath(ctx, ar, id, p)
 	switch {
-	case err == nil && existing != nil:
+	case err == nil && st.Mode.IsRegular():
 		hdr.Mode, hdr.Uid, hdr.Gid = existing.Mode&0o777, existing.Uid, existing.Gid
 		return hdr, true
 	case err == nil && st.Mode&os.ModeSymlink != 0:
@@ -164,7 +214,7 @@ func (rt *Router) containerWriteHeader(ctx context.Context, w http.ResponseWrite
 		rt.writeContainerFilesErr(w, err, r.PathValue("name"))
 		return nil, false
 	}
-	parent, _, err := statContainerPath(ctx, ar, id, path.Dir(p))
+	parent, dirHeader, err := statContainerPath(ctx, ar, id, path.Dir(p))
 	if err != nil {
 		rt.writeContainerFilesErr(w, err, r.PathValue("name"))
 		return nil, false
@@ -172,6 +222,10 @@ func (rt *Router) containerWriteHeader(ctx context.Context, w http.ResponseWrite
 	if parent.Mode.IsRegular() {
 		writeError(w, http.StatusBadRequest, "the parent of this path is not a folder")
 		return nil, false
+	}
+	// A new file belongs to the folder's owner, so an app that is not root can edit it.
+	if dirHeader != nil && dirHeader.Typeflag == tar.TypeDir {
+		hdr.Uid, hdr.Gid = dirHeader.Uid, dirHeader.Gid
 	}
 	return hdr, true
 }
@@ -188,7 +242,9 @@ func writeSingleFileTar(w io.Writer, hdr *tar.Header, body io.Reader) error {
 }
 
 // handleContainerFilesMkdir creates a folder, and any missing parents, in the running container.
-func (rt *Router) handleContainerFilesMkdir(w http.ResponseWriter, r *http.Request) {
+func (rt *Router) handleContainerFilesMkdir(rw http.ResponseWriter, r *http.Request) {
+	w, _, done := rt.auditContainerChange(rw, r, "app.container_file.mkdir")
+	defer done()
 	ar, id, p, ok := rt.containerFilesTarget(w, r)
 	if !ok {
 		return
@@ -198,22 +254,24 @@ func (rt *Router) handleContainerFilesMkdir(w http.ResponseWriter, r *http.Reque
 	if _, ok := rt.runContainerFileCommand(ctx, w, r, ar, id, "mkdir", "-p", "--", p); !ok {
 		return
 	}
-	rt.auditContainerFile(r, "app.container_file.mkdir", map[string]any{"path": p})
 	writeJSON(w, http.StatusOK, containerFileChange{Path: p})
 }
 
 // handleContainerFilesDelete removes a file or an empty folder, or a whole folder with
 // recursive=true. System directories are always refused.
-func (rt *Router) handleContainerFilesDelete(w http.ResponseWriter, r *http.Request) {
+func (rt *Router) handleContainerFilesDelete(rw http.ResponseWriter, r *http.Request) {
+	w, detail, done := rt.auditContainerChange(rw, r, "app.container_file.delete")
+	defer done()
+	recursive := r.URL.Query().Get("recursive") == "true"
+	detail["recursive"] = recursive
 	ar, id, p, ok := rt.containerFilesTarget(w, r)
 	if !ok {
 		return
 	}
-	if containerPathProtected(p) {
+	if containerPathProtected(p, recursive) {
 		writeError(w, http.StatusBadRequest, "refusing to delete a system directory")
 		return
 	}
-	recursive := r.URL.Query().Get("recursive") == "true"
 	ctx, cancel := context.WithTimeout(r.Context(), containerFilesCopyTimeout)
 	defer cancel()
 
@@ -222,6 +280,7 @@ func (rt *Router) handleContainerFilesDelete(w http.ResponseWriter, r *http.Requ
 		rt.writeContainerFilesErr(w, err, r.PathValue("name"))
 		return
 	}
+	detail["size"] = st.Size
 	argv := []string{"rm", "-f", "--", p}
 	switch {
 	case recursive:
@@ -231,18 +290,20 @@ func (rt *Router) handleContainerFilesDelete(w http.ResponseWriter, r *http.Requ
 			return
 		}
 		real := strings.TrimSuffix(parent, "\n")
-		if !path.IsAbs(real) || containerPathProtected(path.Join(real, path.Base(p))) {
+		// rm gets the resolved path, so the check and the delete act on the same place.
+		target := path.Join(real, path.Base(p))
+		if !path.IsAbs(real) || containerPathProtected(target, true) {
 			writeError(w, http.StatusBadRequest, "refusing to delete a system directory")
 			return
 		}
-		argv = []string{"rm", "-rf", "--", p}
+		detail["resolved"] = target
+		argv = []string{"rm", "-rf", "--", target}
 	case st.Mode.IsDir():
 		argv = []string{"rmdir", "--", p}
 	}
 	if _, ok := rt.runContainerFileCommand(ctx, w, r, ar, id, argv...); !ok {
 		return
 	}
-	rt.auditContainerFile(r, "app.container_file.delete", map[string]any{"path": p, "size": st.Size, "recursive": recursive})
 	writeJSON(w, http.StatusOK, containerFileChange{Path: p})
 }
 

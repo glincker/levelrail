@@ -5,6 +5,8 @@ const (
 	KeyContainerFilesDownloadMaxMB = "container_files.download_max_mb"
 	KeyContainerFilesListScanMB    = "container_files.list_scan_mb"
 	KeyContainerFilesUploadMaxMB   = "container_files.upload_max_mb"
+
+	KeyContainerFilesUploadConcurrency = "container_files.upload_concurrency"
 )
 
 func init() {
@@ -26,5 +28,11 @@ func init() {
 		Apply: ApplyLive, CheckValue: intRangeCheck(1, 4096),
 		Title:       "Container files: largest upload",
 		Description: "Largest single file, in megabytes, that can be uploaded or saved into a running app container, from 1 to 4096. Bigger files are refused.",
+	})
+	Register(Definition{
+		Key: KeyContainerFilesUploadConcurrency, Category: CategorySecurity, Kind: KindInt, Default: "2",
+		Apply: ApplyLive, CheckValue: intRangeCheck(1, 32),
+		Title:       "Container files: uploads at once",
+		Description: "How many container file uploads the control plane handles at the same time, from 1 to 32. Extra ones are asked to retry.",
 	})
 }

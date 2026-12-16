@@ -79,12 +79,32 @@ func TestContainerFiles_WriteAndDeleteRefusals(t *testing.T) {
 		{http.MethodDelete, "?path=/&recursive=true"},
 		{http.MethodDelete, "?path=/etc/&recursive=true"},
 		{http.MethodDelete, "?path=/proc/1/root&recursive=true"},
+		{http.MethodDelete, "?path=/usr/local/share&recursive=true"},
 	} {
 		rec := httptest.NewRecorder()
 		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, tc.method, "/api/v1/apps/web/container-files"+tc.query, ""))
 		if rec.Code != http.StatusBadRequest {
 			t.Errorf("%s %s: status = %d, want 400, body = %s", tc.method, tc.query, rec.Code, rec.Body.String())
 		}
+	}
+	rt.containerUploads.n.Store(defaultContainerFilesUploads)
+	busy := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(busy, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/container-files?path=/etc/app.conf", "x"))
+	if busy.Code != http.StatusTooManyRequests {
+		t.Errorf("upload over the concurrency limit: status = %d, want 429", busy.Code)
+	}
+	rows, err := db.ListAuditEntries(context.Background(), 50, nil, store.AuditEntryFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	refused := 0
+	for _, e := range rows {
+		if e.Action == "app.container_file.delete" && e.StatusCode == http.StatusBadRequest && strings.Contains(e.Detail, `"recursive":true`) {
+			refused++
+		}
+	}
+	if refused != 4 {
+		t.Errorf("audit rows for refused recursive deletes = %d, want 4", refused)
 	}
 	code := matrixDo(rt, http.MethodPut, "/api/v1/apps/web/container-files?path=/etc/app.conf", bearer(reader))
 	if code != http.StatusForbidden {

@@ -266,11 +266,11 @@ func safeDownloadName(name string) string {
 // auditContainerFileDownload records which file left the container, since a download can
 // carry the same secrets an exec session could read.
 func (rt *Router) auditContainerFileDownload(r *http.Request, p string, size int64) {
-	rt.auditContainerFile(r, "app.container_file.downloaded", map[string]any{"path": p, "size": size})
+	rt.auditContainerFile(r, "app.container_file.downloaded", http.StatusOK, map[string]any{"path": p, "size": size})
 }
 
 // auditContainerFile writes a named audit row. detail never carries file content.
-func (rt *Router) auditContainerFile(r *http.Request, action string, detail map[string]any) {
+func (rt *Router) auditContainerFile(r *http.Request, action string, status int, detail map[string]any) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -286,7 +286,7 @@ func (rt *Router) auditContainerFile(r *http.Request, action string, detail map[
 	raw, _ := json.Marshal(detail)
 	entry := store.AuditEntry{
 		ID: id, ActorType: typ, ActorID: actorID, ActorName: actorName, Ability: AbilityRoot, Method: r.Method,
-		Path: auditRequestPath(r.URL.Path), StatusCode: http.StatusOK, RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
+		Path: auditRequestPath(r.URL.Path), StatusCode: status, RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
 		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: action, Detail: string(raw),
 	}
 	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
