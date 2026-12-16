@@ -251,6 +251,9 @@
         "host_port": {
           "type": "integer"
         },
+        "icon": {
+          "type": "string"
+        },
         "image": {
           "type": "string"
         },
@@ -674,6 +677,9 @@
         },
         "host_port": {
           "type": "integer"
+        },
+        "icon": {
+          "type": "string"
         },
         "image": {
           "type": "string"
@@ -1739,10 +1745,16 @@
         "header_name": {
           "type": "string"
         },
+        "index": {
+          "type": "string"
+        },
         "target": {
           "type": "string"
         },
         "type": {
+          "type": "string"
+        },
+        "username": {
           "type": "string"
         }
       },

@@ -39,6 +39,8 @@ internal/deploy 29
 internal/deploysafety 58
 internal/deploytrace 56
 internal/diagnose 42
+# failsummary (AI deploy summary) imports internal/ai, adding one dependent to dnsnames, reconcile and httpx.
+internal/dnsnames 21
 internal/dnszones 29
 internal/docker 241
 internal/dockerguard 87
@@ -75,7 +77,7 @@ internal/platformimport 49
 internal/policy 219
 internal/probemark 219
 internal/quota 216
-internal/reconcile 217
+internal/reconcile 218
 internal/reconcile/database 47
 internal/rolloutpolicy 228
 internal/runtimesettings 94
@@ -101,7 +103,7 @@ internal/whlog 231
 kit/cronexpr 227
 kit/diskspace 54
 kit/forecast 25
-kit/httpx 22
+kit/httpx 23
 kit/ids 100
 kit/netguard 241
 kit/pathfilter 29
