@@ -70,7 +70,7 @@ func devLoginLink(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv
 	env = append(env, "APP_DATA_DIR="+st.DataDir)
 	out, errOut, err := devLoginLinkRun(context.Background(), bin, env, args)
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s dev login-link: %v\n%s", prog, err, devLoginLinkReason(append(errOut, out...)))
+		_, _ = fmt.Fprintf(stderr, "%s dev login-link: %v\n%s", prog, err, devLoginLinkReason(errOut))
 		return exitValidation
 	}
 	var res devLoginLinkResult

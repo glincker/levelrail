@@ -92,7 +92,8 @@ func (c *Controller) tlsLibraryCerts(ctx context.Context, s TLSLibrarySettings) 
 			}
 		}
 		msg := "ingress: resolve own certificate failed, its hosts use automatic issuance this pass"
-		if i := slices.IndexFunc(previous, func(p ingress.LibraryCert) bool { return p.ID == r.ID }); i >= 0 {
+		// Only the same version is reused: a replaced or rolled back key must never be served again.
+		if i := slices.IndexFunc(previous, func(p ingress.LibraryCert) bool { return p.ID == r.ID && p.Version == r.ActiveVersion }); i >= 0 {
 			msg = "ingress: resolve own certificate failed, keeping the last good one"
 			out = append(out, previous[i])
 		}
