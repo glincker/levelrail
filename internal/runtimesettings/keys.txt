@@ -1593,3 +1593,4 @@ tls.library.swap_check_timeout_seconds
 tls.served_check.interval_minutes
 tls.served_check.timeout_seconds
 tls.served_check.max_hosts
+tls.renewal_watch.interval_seconds

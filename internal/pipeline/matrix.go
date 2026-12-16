@@ -137,6 +137,8 @@ func (t Triggers) Matches(ev Event) bool {
 		return t.Pipeline != nil
 	case TriggerAlert:
 		return t.Alert != nil
+	case TriggerCertRenewed:
+		return t.CertRenewed != nil
 	}
 	return false
 }

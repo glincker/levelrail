@@ -306,6 +306,9 @@ func triggerNames(t pipeline.Triggers) []string {
 	if t.Alert != nil {
 		out = append(out, pipeline.TriggerAlert)
 	}
+	if t.CertRenewed != nil {
+		out = append(out, pipeline.TriggerCertRenewed)
+	}
 	return out
 }
 

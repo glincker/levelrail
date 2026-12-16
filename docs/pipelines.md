@@ -175,6 +175,7 @@ on:
 | `webhook` | another system POSTs to the pipeline's secret webhook URL |
 | `pipeline` | another pipeline of the same owner finishes (see [Start after another pipeline](/pipelines-chaining#start-after-another-pipeline)) |
 | `alert` | a named alert rule starts firing (see [Start when an alert fires](/pipelines-chaining#start-when-an-alert-fires)) |
+| `cert_renewed` | a host gets a new certificate, optionally limited by `hosts` globs (see [Do something when a certificate renews](/domain-certificates#do-something-when-a-certificate-renews)) |
 
 A trigger key with no value (`push:`) means "on, any branch". A file with no `on` block is manual and API only. Branch and tag filters accept `*` (within one path segment) and `**`. A `pull_request` trigger's `branches` filter matches the pull request's target branch.
 

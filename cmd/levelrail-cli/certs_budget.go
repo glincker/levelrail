@@ -15,6 +15,8 @@ func runCerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 			return runCertsTrust(prog, args[1:], stdout, stderr, lookupEnv)
 		case "internal-ca":
 			return runCertsInternalCA(prog, args[1:], stdout, stderr, lookupEnv)
+		case "hooks":
+			return runCertsHooks(prog, args[1:], stdout, stderr, lookupEnv)
 		case "served":
 			return runCertsServed(prog, args[1:], stdout, stderr, lookupEnv)
 		case "library":
@@ -22,7 +24,7 @@ func runCerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		}
 	}
 	if len(args) == 0 || args[0] != "budget" {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s certs budget [flags]\n  %s certs ct [--run] [flags]\n  %s certs trust list|add|remove|bundle [flags]\n  %s certs library <command> [flags]\n  %s certs internal-ca get|trust [flags]\n  %s certs served [--run] [flags]\n", prog, prog, prog, prog, prog, prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s certs budget [flags]\n  %s certs ct [--run] [flags]\n  %s certs trust list|add|remove|bundle [flags]\n  %s certs library <command> [flags]\n  %s certs internal-ca get|trust [flags]\n  %s certs served [--run] [flags]\n  %s certs hooks [test --host H] [flags]\n", prog, prog, prog, prog, prog, prog, prog)
 		return exitUsage
 	}
 	label := "certs budget"

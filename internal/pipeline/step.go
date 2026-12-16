@@ -656,4 +656,5 @@ func (jr *jobRun) triggerEnv(env map[string]string) {
 		env["PIPELINE_WEBHOOK_PAYLOAD"] = jr.run.TriggerPayload
 		env["PIPELINE_WEBHOOK_CONTENT_TYPE"] = jr.run.TriggerContentType
 	}
+	certEnv(env, jr.run)
 }

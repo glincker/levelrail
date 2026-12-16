@@ -399,3 +399,51 @@ After the swap, the server makes a TLS handshake with its own ingress for each s
 On an offline or air-gapped setup whose ingress the server cannot dial, pass `--no-swap-check`. The swap then happens with a warning and no automatic rollback.
 
 In the API, `PUT /api/v1/tls/library/{id}` and `POST .../{id}/rollback` take `confirm_lost_hosts` and `swap_check` (send `false` to skip). The rollback also takes `dry_run`.
+
+## Do something when a certificate renews
+
+When a host starts serving a new certificate for the same names, Levelrail emits `cert.renewed`. That covers automatic renewals, replacing or rolling back a certificate in your library, and uploading a new one for an app. The event carries the host, the source (`automatic`, `library` or `app_upload`), the old and new SHA-256 fingerprint, the expiry, the issuer and the public certificate chain. It never carries a private key.
+
+The first certificate seen for a host is not a renewal. `tls.renewal_watch.interval_seconds` (default 300, 0 turns it off) sets how often certificates are compared.
+
+### Webhook
+
+Subscribe an [event webhook](event-webhooks.md) to `cert.renewed`. Deliveries are signed like any other. The `data` object holds `host`, `source`, `old_fingerprint`, `new_fingerprint`, `not_after`, `issuer` and `chain_pem`.
+
+### Pipeline
+
+Add `on: cert_renewed`, optionally limited to hosts with a glob. An instance pipeline sees every host. A project or app pipeline sees only hosts its own apps serve. The job gets `CERT_HOST`, `CERT_SOURCE`, `CERT_FINGERPRINT`, `CERT_OLD_FINGERPRINT`, `CERT_NOT_AFTER`, `CERT_ISSUER`, `CERT_CHAIN_PEM` and `CERT_TEST`.
+
+This project pipeline copies the chain to a NAS over SSH. `NAS_SSH_KEY`, `NAS_KNOWN_HOSTS` and `NAS_TARGET` (for example `admin@nas.local`) are project secrets.
+
+```yaml
+version: 1
+name: send-chain-to-nas
+on:
+  cert_renewed:
+    hosts: "*.example.com"
+jobs:
+  copy:
+    image: alpine:3
+    steps:
+      - name: copy
+        secrets: [NAS_SSH_KEY, NAS_KNOWN_HOSTS, NAS_TARGET]
+        run: |
+          apk add --no-cache openssh-client
+          umask 077
+          printf '%s\n' "$NAS_SSH_KEY" > id
+          printf '%s\n' "$NAS_KNOWN_HOSTS" > known_hosts
+          printf '%s' "$CERT_CHAIN_PEM" > chain.pem
+          scp -i id -o UserKnownHostsFile=known_hosts chain.pem "$NAS_TARGET:/volume1/certs/fullchain.pem"
+```
+
+Only the public chain is sent, so the target must already hold the matching key. Reload commands go in the same step, over `ssh`.
+
+### List and test
+
+```bash
+levelrail-cli certs hooks                              # what runs on renewal
+levelrail-cli certs hooks test --host nas.example.com  # send a test event
+```
+
+Both need the root ability. The test sends the host's current certificate with `test` set (`CERT_TEST=true` in pipelines), so listening webhooks and pipelines really run. It is recorded in the audit log. The API is `GET /api/v1/tls/renewal-hooks` and `POST /api/v1/tls/renewal-hooks/test`.

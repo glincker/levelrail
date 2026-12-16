@@ -46,6 +46,7 @@ var (
 		pipeline.TriggerSchedule:    true,
 		pipeline.TriggerPipeline:    true,
 		pipeline.TriggerAlert:       true,
+		pipeline.TriggerCertRenewed: true,
 		pipeline.TriggerAPI:         true,
 	}
 )

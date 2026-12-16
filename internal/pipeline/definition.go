@@ -46,6 +46,7 @@ const (
 	TriggerWebhook     = "webhook"
 	TriggerPipeline    = "pipeline"
 	TriggerAlert       = "alert"
+	TriggerCertRenewed = "cert_renewed"
 )
 
 // Duration is a time.Duration that unmarshals from a Go duration string.
@@ -124,6 +125,13 @@ type Triggers struct {
 	Pipeline *UpstreamTrigger `yaml:"pipeline,omitempty" json:"pipeline,omitempty"`
 	// Alert starts a run when a named alert rule starts firing.
 	Alert *AlertTrigger `yaml:"alert,omitempty" json:"alert,omitempty"`
+	// CertRenewed starts a run when a host gets a new certificate.
+	CertRenewed *CertRenewedTrigger `yaml:"cert_renewed,omitempty" json:"cert_renewed,omitempty"`
+}
+
+// CertRenewedTrigger limits the renewed hosts that start a run; empty means any.
+type CertRenewedTrigger struct {
+	Hosts StringList `yaml:"hosts,omitempty" json:"hosts,omitempty"`
 }
 
 // AlertTrigger names the alert rules that start a run.

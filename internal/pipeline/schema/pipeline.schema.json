@@ -146,6 +146,13 @@
             "severity": { "$ref": "#/$defs/stringOrList" }
           }
         },
+        "cert_renewed": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "hosts": { "$ref": "#/$defs/stringOrList" }
+          }
+        },
         "webhook": {
           "type": ["object", "null"],
           "additionalProperties": false,

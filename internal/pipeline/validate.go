@@ -131,6 +131,13 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 			}
 		}
 	}
+	if def.On.CertRenewed != nil {
+		for _, prm := range def.DeclaredParameters() {
+			if prm.Required && prm.Default == "" {
+				add("on.cert_renewed", fmt.Sprintf("parameter %q is required and has no default, so a renewal cannot start this pipeline: add a default or drop required", prm.Name))
+			}
+		}
+	}
 	seen := map[string]bool{}
 	for i, prm := range def.Parameters {
 		if seen[prm.Name] {
