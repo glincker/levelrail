@@ -47,6 +47,10 @@ vi.mock('../../queries/projects', () => ({
 vi.mock('../../queries/projectTopology', () => ({
   useLiveProjectTopology: () => ({ data: live }),
 }))
+vi.mock('../../queries/canvasDraft', () => ({
+  useCanvasDraft: () => ({ isSuccess: false, data: undefined }),
+  useSaveCanvasDraft: () => ({ mutate: vi.fn() }),
+}))
 vi.mock('../env/StepUpDialog', () => ({ StepUpDialog: () => null }))
 vi.mock('./CanvasReviewDialog', () => ({ CanvasReviewDialog: () => null }))
 vi.mock('./CanvasForms', () => ({

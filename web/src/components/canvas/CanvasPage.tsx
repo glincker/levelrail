@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { LayoutGridGlassIcon } from '@thesvg/ui-react'
@@ -46,8 +46,12 @@ import {
   loadDraft,
   pruneDraft,
   saveDraft,
+  type ServerCanvasDraft,
   type StoredDraft,
 } from '../../lib/canvasDraftStorage'
+import { ApiError } from '../../lib/apiError'
+import { canvasSelection, type ViewContext } from '../../lib/viewContext'
+import { useCanvasDraft, useSaveCanvasDraft } from '../../queries/canvasDraft'
 import { useLiveProjectTopology } from '../../queries/projectTopology'
 import { useProject } from '../../queries/projects'
 import { CanvasDraftPanel } from './CanvasDraftPanel'
@@ -79,10 +83,27 @@ interface Adding {
   at?: Point
 }
 
+const SAVE_DEBOUNCE_MS = Number(
+  import.meta.env.VITE_CANVAS_DRAFT_SAVE_MS ?? 800,
+)
+
+function bumpCounter(ops: readonly DraftOp[]) {
+  for (const op of ops) {
+    const n = Number(op.id.replace('op-', ''))
+    if (Number.isInteger(n) && n > opCounter) opCounter = n
+  }
+}
+
 const dbEngine = (item: PaletteItem): DraftEngine =>
   item === 'app' ? 'postgres' : item
 
-export function CanvasPage({ projectId }: { projectId: string }) {
+export function CanvasPage({
+  projectId,
+  context = {},
+}: {
+  projectId: string
+  context?: ViewContext
+}) {
   const t = useUntypedNamespaceT('canvas')
   const { data: project } = useProject(projectId)
   const { data: live } = useLiveProjectTopology(projectId)
@@ -99,13 +120,72 @@ export function CanvasPage({ projectId }: { projectId: string }) {
     restored?.placements ?? {},
   )
   const isMobile = useIsMobile()
+  const serverDraft = useCanvasDraft(projectId)
+  const saveMut = useSaveCanvasDraft()
+  const baseHash = useRef('')
+  const synced = useRef<string | null>(null)
+  const [conflict, setConflict] = useState(false)
+  const selection = canvasSelection(context)
 
   const graph = useMemo(() => effectiveGraph(live, ops), [live, ops])
   const review = useCanvasReview(projectId, project.name, ops)
 
+  const draftKey = (o: readonly DraftOp[], p: CanvasPositions) =>
+    JSON.stringify({ ops: o, placements: p })
+
+  // Takes the server copy as the base; the server wins over the offline cache.
+  function adopt(server: ServerCanvasDraft) {
+    baseHash.current = server.hash
+    const next = pruneDraft(server, live)
+    bumpCounter(next.ops)
+    setOps(next.ops)
+    setPlacements(next.placements)
+    synced.current = draftKey(next.ops, next.placements)
+  }
+
+  const serverReady = serverDraft.isSuccess
   useEffect(() => {
+    if (!serverReady || synced.current !== null) return
+    const server = serverDraft.data
+    if (server.hash === '') {
+      synced.current = ops.length > 0 ? '' : draftKey(ops, placements)
+      return
+    }
+    // Adopting the server copy is the sync this effect exists for.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    adopt(server)
+    setShowRestored(server.ops.length > 0)
+  }, [serverReady]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    // Local copy first, it is the offline write-behind cache.
     saveDraft(projectId, { ops, placements })
-  }, [projectId, ops, placements])
+    if (synced.current === null) return
+    if (draftKey(ops, placements) === synced.current) return
+    const timer = window.setTimeout(() => {
+      saveMut.mutate(
+        {
+          projectId,
+          draft: { ops, placements },
+          baseHash: baseHash.current || undefined,
+        },
+        {
+          onSuccess: (saved) => {
+            baseHash.current = saved.hash
+            synced.current = draftKey(ops, placements)
+          },
+          onError: (err) => {
+            if (!(err instanceof ApiError) || err.status !== 409) return
+            setConflict(true)
+            void serverDraft.refetch().then((r) => {
+              if (r.data) adopt(r.data)
+            })
+          },
+        },
+      )
+    }, SAVE_DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [projectId, ops, placements]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function discard() {
     setOps([])
@@ -224,6 +304,11 @@ export function CanvasPage({ projectId }: { projectId: string }) {
           restored={showRestored}
           onReview={review.review}
         />
+        {conflict ? (
+          <p role="status" className="px-1 text-xs text-muted-foreground">
+            {t('draft.conflict')}
+          </p>
+        ) : null}
       </div>
 
       {graph.nodes.length === 0 ? (
@@ -260,6 +345,7 @@ export function CanvasPage({ projectId }: { projectId: string }) {
           }}
           onConnectNodes={connectNodes}
           nodeActions={nodeActions}
+          initialSelectedId={selection?.nodeId}
         />
       )}
 

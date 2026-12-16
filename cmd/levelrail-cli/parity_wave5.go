@@ -11,6 +11,7 @@ import (
 
 // parityWave5Verbs adds the canvas draft routes, the config import plan and the template favorites read.
 func parityWave5Verbs() map[string]map[string]extraVerb {
+	// ref: 000d8d24e918
 	return map[string]map[string]extraVerb{
 		"projects": {
 			"canvas-draft-show":    {pv: pathVerb{mGet, "/api/v1/projects/%s/canvas-draft", "<project-id>", 1, "your unapplied canvas changes for a project", false}},

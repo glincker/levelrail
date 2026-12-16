@@ -26,7 +26,8 @@
     "review": "审阅更改",
     "discard": "丢弃草稿",
     "restored": "已恢复你未保存的草稿",
-    "details": "详情"
+    "details": "详情",
+    "conflict": "此草稿已在别处更改，显示的是最新版本。"
   },
   "appForm": {
     "title": "添加应用",
@@ -164,5 +165,13 @@
     "selected": "已选择 {{kind}} {{name}}",
     "openTab": "打开 {{tab}}",
     "open": "打开"
+  },
+  "pending": {
+    "label": "待处理的画布草稿",
+    "open": "打开",
+    "apply": "应用",
+    "discardTitle": "放弃此草稿?",
+    "discardBody": "待处理的更改将被移除。尚未应用任何内容。",
+    "discardFailed": "无法放弃草稿,请重试。"
   }
 }

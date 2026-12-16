@@ -26,7 +26,8 @@
     "review": "変更を確認",
     "discard": "下書きを破棄",
     "restored": "保存されていない下書きを復元しました",
-    "details": "詳細"
+    "details": "詳細",
+    "conflict": "この下書きは別の場所で変更されました。最新版を表示しています。"
   },
   "appForm": {
     "title": "アプリを追加",
@@ -164,5 +165,13 @@
     "selected": "{{kind}} {{name}} を選択中",
     "openTab": "{{tab}} を開く",
     "open": "開く"
+  },
+  "pending": {
+    "label": "保留中のキャンバス下書き",
+    "open": "開く",
+    "apply": "適用",
+    "discardTitle": "この下書きを破棄しますか?",
+    "discardBody": "保留中の変更は削除されます。何も適用されていません。",
+    "discardFailed": "下書きを破棄できませんでした。もう一度お試しください。"
   }
 }

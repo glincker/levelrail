@@ -28,7 +28,8 @@
     "review": "Examiner les changements",
     "discard": "Abandonner le brouillon",
     "restored": "Votre brouillon non enregistré a été restauré",
-    "details": "Détails"
+    "details": "Détails",
+    "conflict": "Ce brouillon a été modifié ailleurs, la dernière version est affichée."
   },
   "appForm": {
     "title": "Ajouter une app",
@@ -166,5 +167,13 @@
     "selected": "{{kind}} {{name}} sélectionné",
     "openTab": "Ouvrir {{tab}}",
     "open": "Ouvrir"
+  },
+  "pending": {
+    "label": "Brouillon de canevas en attente",
+    "open": "Ouvrir",
+    "apply": "Appliquer",
+    "discardTitle": "Abandonner ce brouillon ?",
+    "discardBody": "Les modifications en attente sont supprimées. Rien n'a été appliqué.",
+    "discardFailed": "Impossible d'abandonner le brouillon. Réessayez."
   }
 }

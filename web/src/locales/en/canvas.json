@@ -27,7 +27,8 @@
     "review": "Review changes",
     "discard": "Discard draft",
     "restored": "Restored your unsaved draft",
-    "details": "Details"
+    "details": "Details",
+    "conflict": "This draft changed elsewhere, showing the latest version."
   },
   "appForm": {
     "title": "Add an app",
@@ -165,5 +166,13 @@
     "selected": "Selected {{kind}} {{name}}",
     "openTab": "Open {{tab}}",
     "open": "Open"
+  },
+  "pending": {
+    "label": "Pending canvas draft",
+    "open": "Open",
+    "apply": "Apply",
+    "discardTitle": "Discard this draft?",
+    "discardBody": "The pending changes are removed for everyone using your account. Nothing has been applied.",
+    "discardFailed": "Could not discard the draft. Try again."
   }
 }

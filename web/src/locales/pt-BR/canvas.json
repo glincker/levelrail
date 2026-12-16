@@ -28,7 +28,8 @@
     "review": "Revisar alterações",
     "discard": "Descartar rascunho",
     "restored": "Seu rascunho não salvo foi restaurado",
-    "details": "Detalhes"
+    "details": "Detalhes",
+    "conflict": "Este rascunho mudou em outro lugar, mostrando a versão mais recente."
   },
   "appForm": {
     "title": "Adicionar um app",
@@ -166,5 +167,13 @@
     "selected": "{{kind}} {{name}} selecionado",
     "openTab": "Abrir {{tab}}",
     "open": "Abrir"
+  },
+  "pending": {
+    "label": "Rascunho de canvas pendente",
+    "open": "Abrir",
+    "apply": "Aplicar",
+    "discardTitle": "Descartar este rascunho?",
+    "discardBody": "As alterações pendentes são removidas. Nada foi aplicado.",
+    "discardFailed": "Não foi possível descartar o rascunho. Tente novamente."
   }
 }

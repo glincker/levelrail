@@ -32,6 +32,7 @@ import { ImageSigningCard } from '../../../components/projects/ImageSigningCard'
 import { ScanPolicyCard } from '../../../components/projects/ScanPolicyCard'
 import { RestorePointsCard } from '../../../components/projects/RestorePointsCard'
 import { MoveToOrganizationDialog } from '../../../components/MoveToOrganizationDialog'
+import { PendingDraftChip } from '../../../components/canvas/PendingDraftChip'
 import { CanvasLink } from '../../../components/canvas/CanvasLink'
 import { ProjectViewActions } from '../../../components/viewMode/ProjectViewActions'
 import { ViewModeSwitch } from '../../../components/viewMode/ViewModeSwitch'
@@ -146,7 +147,7 @@ function ProjectDetailPage() {
   if (view.mode === 'canvas' && !view.isMobile) {
     return (
       <Suspense fallback={<ProjectDetailPending />}>
-        <CanvasPage projectId={id} />
+        <CanvasPage projectId={id} context={search} />
       </Suspense>
     )
   }
@@ -206,6 +207,9 @@ function ProjectDetailPage() {
             projectName={project.name}
             currentOrgId={project.org_id}
           />
+        </div>
+        <div className="mt-2">
+          <PendingDraftChip projectId={project.id} projectName={project.name} />
         </div>
       </PageTemplate>
 

@@ -13,6 +13,7 @@ import {
   deleteAppConnection,
   type AppConnection,
 } from '../queries/appConnections'
+import { canvasDraftKeys } from '../queries/canvasDraft'
 import { projectTopologyKeys } from '../queries/projectTopology'
 import { appDetailQueryOptions, appKeys, deleteApp } from '../queries/apps'
 import { databaseKeys, deleteDatabase } from '../queries/databases'
@@ -226,6 +227,9 @@ export function useCanvasReview(
       setApplying(false)
       void queryClient.invalidateQueries({
         queryKey: projectTopologyKeys.detail(projectId),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: canvasDraftKeys.project(projectId),
       })
       void queryClient.invalidateQueries({ queryKey: appConnectionKeys.all })
       if (removals.length > 0) {

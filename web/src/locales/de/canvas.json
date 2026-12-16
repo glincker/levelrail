@@ -27,7 +27,8 @@
     "review": "Änderungen prüfen",
     "discard": "Entwurf verwerfen",
     "restored": "Dein nicht gespeicherter Entwurf wurde wiederhergestellt",
-    "details": "Details"
+    "details": "Details",
+    "conflict": "Dieser Entwurf wurde anderswo geändert, die neueste Version wird angezeigt."
   },
   "appForm": {
     "title": "App hinzufügen",
@@ -165,5 +166,13 @@
     "selected": "{{kind}} {{name}} ausgewählt",
     "openTab": "{{tab}} öffnen",
     "open": "Öffnen"
+  },
+  "pending": {
+    "label": "Ausstehender Canvas-Entwurf",
+    "open": "Öffnen",
+    "apply": "Anwenden",
+    "discardTitle": "Diesen Entwurf verwerfen?",
+    "discardBody": "Die ausstehenden Änderungen werden entfernt. Es wurde nichts angewendet.",
+    "discardFailed": "Der Entwurf konnte nicht verworfen werden. Versuche es erneut."
   }
 }

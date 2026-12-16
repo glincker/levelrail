@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useMemo, useRef, useState } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import {
   MinimizeGlassIcon,
   RotateCcwGlassIcon,
@@ -43,6 +43,7 @@ export function InfraCanvas({
   onDropItem,
   onConnectNodes,
   nodeActions,
+  initialSelectedId,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
@@ -51,8 +52,10 @@ export function InfraCanvas({
   onDropItem?: (item: string, at: Point) => void
   onConnectNodes?: (appId: string, targetId: string) => void
   nodeActions?: (node: ProjectTopologyNode) => ReactNode
+  // Opens with this node selected, for links from the dashboard.
+  initialSelectedId?: string
 }) {
-  const { t } = useTranslation('infraCanvas')
+  const t = useUntypedNamespaceT('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
   const [showInfra, setShowInfra] = useState(false)
   const canvasView = useMemo(
@@ -62,7 +65,9 @@ export function InfraCanvas({
   const graph = canvasView.graph
   const c = useInfraCanvas(projectId, graph, containerRef, placements)
   const [link, setLink] = useState<{ from: Point; to: Point } | null>(null)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(
+    initialSelectedId ?? null,
+  )
   const pan = useRef<{ x: number; y: number } | null>(null)
   const databases = useDatabases()
   const engineByName = useMemo(

@@ -27,7 +27,8 @@
     "review": "Revisar los cambios",
     "discard": "Descartar el borrador",
     "restored": "Se restauró tu borrador sin guardar",
-    "details": "Detalles"
+    "details": "Detalles",
+    "conflict": "Este borrador cambió en otro lugar, se muestra la versión más reciente."
   },
   "appForm": {
     "title": "Añadir una app",
@@ -165,5 +166,13 @@
     "selected": "{{kind}} {{name}} seleccionado",
     "openTab": "Abrir {{tab}}",
     "open": "Abrir"
+  },
+  "pending": {
+    "label": "Borrador de lienzo pendiente",
+    "open": "Abrir",
+    "apply": "Aplicar",
+    "discardTitle": "¿Descartar este borrador?",
+    "discardBody": "Los cambios pendientes se eliminan. No se ha aplicado nada.",
+    "discardFailed": "No se pudo descartar el borrador. Inténtalo de nuevo."
   }
 }
