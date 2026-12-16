@@ -885,6 +885,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"PUT /api/v1/dns/zones/{zone}/records":                                                  "requireAbility, handler checks scope: handleUpdateDNSZoneRecord",
 	"PUT /api/v1/domains/standalone/{domain}":                                               "requireAbility, handler checks scope: handleUpdateStandaloneDomain",
 	"PUT /api/v1/environments/{id}/env":                                                     "requireAbility, handler checks scope: handleSetEnvironmentEnv",
+	"POST /api/v1/environments/{id}/env/copy":                                               "requireEnvironmentGrant wraps it, and the handler authorizes read on the source environment",
 	"PUT /api/v1/environments/{id}/env/secrets/{key}":                                       "requireAbility, handler checks scope: handleSetEnvironmentEnvSecret",
 	"PUT /api/v1/environments/{id}/defaults":                                                "requireEnvironmentGrant wrapper checks the environment, handleSetEnvironmentDefaults needs team admin",
 	"POST /api/v1/environments/{id}/promotions/{promotionId}/undo":                          "requireEnvironmentGrant wrapper checks the environment, the handler loads the promotion only inside it",

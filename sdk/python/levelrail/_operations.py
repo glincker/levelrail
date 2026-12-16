@@ -458,6 +458,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleConvertEnvToSecret": Operation("POST", "/api/v1/apps/{name}/env/{key}/convert-to-secret", True, False),
     "handleCoolifyExitReport": Operation("POST", "/api/v1/migration/coolify/exit-report", True, False),
     "handleCopyDatabaseData": Operation("POST", "/api/v1/imports/platform/databases/{name}/copy", True, False),
+    "handleCopyEnvironmentEnv": Operation("POST", "/api/v1/environments/{id}/env/copy", True, False),
     "handleCordonNode": Operation("POST", "/api/v1/nodes/{id}/cordon", True, False),
     "handleCoreStatus": Operation("GET", "/api/v1/system/core", False, False),
     "handleCostAnomalies": Operation("GET", "/api/v1/costs/anomalies", False, False),

@@ -143,7 +143,25 @@
       "only_in_b": "Only in {{b}}",
       "changed": "Changed",
       "masked": "Secret"
-    }
+    },
+    "copyDialog": {
+      "title": "Copy keys from {{from}} to {{to}}",
+      "description": "Review what changes first. Values are copied on the server and are never shown.",
+      "loading": "Checking what would change...",
+      "action": {
+        "add": "Add",
+        "overwrite": "Overwrite",
+        "skip": "Skip"
+      },
+      "secretKept": "Secret, stays sealed",
+      "overwrite": "Overwrite keys that already exist",
+      "cancel": "Cancel",
+      "close": "Close",
+      "apply": "Copy {{count}} keys",
+      "done": "Copied {{count}} keys to {{name}}."
+    },
+    "selectRow": "Select {{key}}",
+    "copySelected": "Copy {{count}} selected to {{name}}"
   },
   "promoteSbom": {
     "link": "Download the SBOM of this image"

@@ -184,6 +184,10 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/environments/{id}/env/secrets/{key}/rotate", rt.requireAuth(rt.requireEnvironmentGrant(AbilityRead, rt.requireAbility(AbilityWriteSensitive, rt.handleRotateEnvironmentEnvSecret))))
 	mux.HandleFunc("DELETE /api/v1/environments/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleDeleteEnvironmentEnvSecret)))
 
+	// Copy chosen shared env keys from another environment of the same project,
+	// with a dry run; secret values move server side and are never returned.
+	mux.HandleFunc("POST /api/v1/environments/{id}/env/copy", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleCopyEnvironmentEnv)))
+
 	// Shared env vars every app filed under this project inherits
 	// (project_env.go): same AbilityRead/AbilityWrite boundary as the
 	// project CRUD routes just above.

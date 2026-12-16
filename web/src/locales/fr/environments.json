@@ -143,7 +143,25 @@
       "only_in_b": "Seulement dans {{b}}",
       "changed": "Modifié",
       "masked": "Secret"
-    }
+    },
+    "copyDialog": {
+      "title": "Copier les cles de {{from}} vers {{to}}",
+      "description": "Verifiez d'abord ce qui change. Les valeurs sont copiees sur le serveur et jamais affichees.",
+      "loading": "Verification des changements...",
+      "action": {
+        "add": "Ajouter",
+        "overwrite": "Ecraser",
+        "skip": "Ignorer"
+      },
+      "secretKept": "Secret, reste scelle",
+      "overwrite": "Ecraser les cles existantes",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "apply": "Copier {{count}} cles",
+      "done": "{{count}} cles copiees vers {{name}}."
+    },
+    "selectRow": "Selectionner {{key}}",
+    "copySelected": "Copier {{count}} selectionnees vers {{name}}"
   },
   "promoteSbom": {
     "link": "Télécharger le SBOM de cette image"

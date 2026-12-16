@@ -1,0 +1,181 @@
+import { useEffect, useState } from 'react'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import {
+  useCopyEnvironmentEnv,
+  type EnvCopyAction,
+  type EnvCopyResponse,
+} from '../queries/environmentEnvCopy'
+
+const ACTION_VARIANT: Record<EnvCopyAction, 'success' | 'warning' | 'outline'> =
+  { add: 'success', overwrite: 'warning', skip: 'outline' }
+
+// Shows the dry run for the chosen keys first, then copies on confirm.
+export function EnvironmentEnvCopyDialog({
+  open,
+  onOpenChange,
+  projectId,
+  compareA,
+  compareB,
+  from,
+  to,
+  fromName,
+  toName,
+  keys,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  projectId: string
+  compareA: string
+  compareB: string
+  from: string
+  to: string
+  fromName: string
+  toName: string
+  keys: string[]
+}) {
+  const t = useUntypedNamespaceT('environments')
+  const [overwrite, setOverwrite] = useState(false)
+  const [plan, setPlan] = useState<EnvCopyResponse | null>(null)
+  const [done, setDone] = useState<EnvCopyResponse | null>(null)
+  const copy = useCopyEnvironmentEnv(projectId, compareA, compareB)
+  const { mutate: dryRun } = copy
+  // Callers pass a fresh array each render; the joined string is the stable dependency.
+  const keysKey = keys.join('\n')
+
+  useEffect(() => {
+    dryRun(
+      {
+        toId: to,
+        req: {
+          from_environment_id: from,
+          keys: keysKey.split('\n'),
+          overwrite,
+          dry_run: true,
+        },
+      },
+      {
+        onSuccess: setPlan,
+      },
+    )
+  }, [overwrite, from, to, keysKey, dryRun])
+
+  const applicable = plan?.results.filter((r) => r.action !== 'skip') ?? []
+
+  function apply() {
+    copy.mutate(
+      {
+        toId: to,
+        req: {
+          from_environment_id: from,
+          keys,
+          overwrite,
+          dry_run: false,
+        },
+      },
+      { onSuccess: setDone },
+    )
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>
+            {t('compare.copyDialog.title', { from: fromName, to: toName })}
+          </DialogTitle>
+          <DialogDescription>
+            {t('compare.copyDialog.description')}
+          </DialogDescription>
+        </DialogHeader>
+
+        {done ? (
+          <p role="status" className="text-sm">
+            {t('compare.copyDialog.done', {
+              count: done.results.filter((r) => r.action !== 'skip').length,
+              name: toName,
+            })}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {copy.isError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {copy.error.message}
+              </p>
+            ) : null}
+            {plan === null && !copy.isError ? (
+              <p className="text-sm text-muted-foreground">
+                {t('compare.copyDialog.loading')}
+              </p>
+            ) : null}
+            {plan ? (
+              <ul className="max-h-60 space-y-1 overflow-auto text-sm">
+                {plan.results.map((r) => (
+                  <li key={r.key} className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs">{r.key}</span>
+                    <Badge variant={ACTION_VARIANT[r.action]}>
+                      {t(`compare.copyDialog.action.${r.action}`)}
+                    </Badge>
+                    {r.secret ? (
+                      <span className="text-xs text-muted-foreground">
+                        {t('compare.copyDialog.secretKept')}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="copy-overwrite"
+                checked={overwrite}
+                onCheckedChange={(v) => {
+                  setOverwrite(v === true)
+                }}
+              />
+              <Label htmlFor="copy-overwrite" className="text-sm">
+                {t('compare.copyDialog.overwrite')}
+              </Label>
+            </div>
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              onOpenChange(false)
+            }}
+          >
+            {done
+              ? t('compare.copyDialog.close')
+              : t('compare.copyDialog.cancel')}
+          </Button>
+          {done ? null : (
+            <Button
+              type="button"
+              disabled={applicable.length === 0 || copy.isPending}
+              onClick={apply}
+            >
+              {t('compare.copyDialog.apply', { count: applicable.length })}
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+// ref: e0b21051757f

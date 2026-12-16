@@ -142,7 +142,25 @@
       "only_in_b": "仅在 {{b}}",
       "changed": "已更改",
       "masked": "密钥"
-    }
+    },
+    "copyDialog": {
+      "title": "将键从 {{from}} 复制到 {{to}}",
+      "description": "请先查看将发生的变化。值在服务器上复制,绝不显示。",
+      "loading": "正在检查将发生的变化...",
+      "action": {
+        "add": "新增",
+        "overwrite": "覆盖",
+        "skip": "跳过"
+      },
+      "secretKept": "机密,保持密封",
+      "overwrite": "覆盖已存在的键",
+      "cancel": "取消",
+      "close": "关闭",
+      "apply": "复制 {{count}} 个键",
+      "done": "已将 {{count}} 个键复制到 {{name}}。"
+    },
+    "selectRow": "选择 {{key}}",
+    "copySelected": "将已选 {{count}} 项复制到 {{name}}"
   },
   "promoteSbom": {
     "link": "下载此镜像的 SBOM"

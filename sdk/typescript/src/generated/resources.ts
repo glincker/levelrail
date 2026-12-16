@@ -13,6 +13,8 @@ export function createResources(op: Bind) {
       setEnvironmentBuilders: op("handleSetEnvironmentBuilders"),
     },
     environments: {
+      /** Copy chosen shared env keys from another environment of the same project, with a dry run; secret values mov... Requires `write`. POST /api/v1/environments/{id}/env/copy */
+      copyEnvironmentEnv: op("handleCopyEnvironmentEnv"),
       /** Create Global Environment Requires `write`. POST /api/v1/environments */
       createGlobalEnvironment: op("handleCreateGlobalEnvironment"),
       /** Delete Environment Requires `write`. DELETE /api/v1/environments/{id} */

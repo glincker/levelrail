@@ -143,7 +143,25 @@
       "only_in_b": "Nur in {{b}}",
       "changed": "Geändert",
       "masked": "Geheimnis"
-    }
+    },
+    "copyDialog": {
+      "title": "Schluessel von {{from}} nach {{to}} kopieren",
+      "description": "Pruefe zuerst, was sich aendert. Werte werden auf dem Server kopiert und nie angezeigt.",
+      "loading": "Pruefe, was sich aendern wuerde...",
+      "action": {
+        "add": "Hinzufuegen",
+        "overwrite": "Ueberschreiben",
+        "skip": "Ueberspringen"
+      },
+      "secretKept": "Geheimnis, bleibt versiegelt",
+      "overwrite": "Vorhandene Schluessel ueberschreiben",
+      "cancel": "Abbrechen",
+      "close": "Schliessen",
+      "apply": "{{count}} Schluessel kopieren",
+      "done": "{{count}} Schluessel nach {{name}} kopiert."
+    },
+    "selectRow": "{{key}} auswaehlen",
+    "copySelected": "{{count}} ausgewaehlte nach {{name}} kopieren"
   },
   "promoteSbom": {
     "link": "SBOM dieses Images herunterladen"

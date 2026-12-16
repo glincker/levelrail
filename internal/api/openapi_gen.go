@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3066 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3067 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2692,6 +2692,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/environments/{id}/env", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetEnvironmentEnv", Description: "Shared env vars every service tagged with this environment inherits (environment_env.go): the tier between organizations/{id}/env and projects/{id}/env above and a service's own env below."},
 	{Method: "PUT", Path: "/api/v1/environments/{id}/env", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentEnv", Description: ""},
 	{Method: "GET", Path: "/api/v1/environments/{id}/env/all", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListEnvironmentEnvAll", Description: "Secret-backed shared env vars at the environment tier, mirroring the organization tier's own four routes above."},
+	{Method: "POST", Path: "/api/v1/environments/{id}/env/copy", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCopyEnvironmentEnv", Description: "Copy chosen shared env keys from another environment of the same project, with a dry run; secret values move server side and are never returned."},
 	{Method: "GET", Path: "/api/v1/environments/{id}/env/secrets", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListEnvironmentEnvSecretKeys", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/environments/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteEnvironmentEnvSecret", Description: ""},
 	{Method: "PUT", Path: "/api/v1/environments/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentEnvSecret", Description: ""},

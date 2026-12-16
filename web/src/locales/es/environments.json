@@ -143,7 +143,25 @@
       "only_in_b": "Solo en {{b}}",
       "changed": "Cambiado",
       "masked": "Secreto"
-    }
+    },
+    "copyDialog": {
+      "title": "Copiar claves de {{from}} a {{to}}",
+      "description": "Revisa primero que cambia. Los valores se copian en el servidor y nunca se muestran.",
+      "loading": "Comprobando que cambiaria...",
+      "action": {
+        "add": "Anadir",
+        "overwrite": "Sobrescribir",
+        "skip": "Omitir"
+      },
+      "secretKept": "Secreto, sigue sellado",
+      "overwrite": "Sobrescribir claves que ya existen",
+      "cancel": "Cancelar",
+      "close": "Cerrar",
+      "apply": "Copiar {{count}} claves",
+      "done": "Se copiaron {{count}} claves a {{name}}."
+    },
+    "selectRow": "Seleccionar {{key}}",
+    "copySelected": "Copiar {{count}} seleccionadas a {{name}}"
   },
   "promoteSbom": {
     "link": "Descargar el SBOM de esta imagen"

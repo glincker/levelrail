@@ -97,6 +97,10 @@ The approvals list filters by environment id only.
 
 Per-environment variables and secrets work for these environments the same way they do for project environments. See [Projects and organizations](/projects-and-organizations) if you use per-project environments too.
 
+### Copy chosen keys between environments
+
+To bring a few keys from one environment of a project into another, use `levelrail environments env copy <to-env> --from <env> --key K [--key K] [--overwrite] [--dry-run]`, or tick the differing rows in the environment compare view and choose Copy. The dry run lists each key as add, overwrite or skip first. A key that already exists in the target is skipped unless you overwrite. Values are copied on the server and never returned; a secret key arrives as a secret. You need write access to the target and read access to the source, and both must be in the same project. Each copy is audited as `environment.env.copy` with key names only.
+
 ## API
 
 | Method | Path | Ability |
@@ -105,6 +109,7 @@ Per-environment variables and secrets work for these environments the same way t
 | `POST` | `/api/v1/environments` | `write` |
 | `PATCH` | `/api/v1/environments/{id}` | `write` |
 | `DELETE` | `/api/v1/environments/{id}` | `write` |
+| `POST` | `/api/v1/environments/{id}/env/copy` | `write` (and `read` on the source) |
 | `PUT` | `/api/v1/apps/{name}/environment` | `write` |
 | `PUT` | `/api/v1/databases/{name}/environment` | `write` |
 

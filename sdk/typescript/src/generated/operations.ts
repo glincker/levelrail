@@ -1596,6 +1596,7 @@ export const operations = {
   handleGetEnvironmentEnv: ["GET","/api/v1/environments/{id}/env",0,0],
   handleSetEnvironmentEnv: ["PUT","/api/v1/environments/{id}/env",1,0],
   handleListEnvironmentEnvAll: ["GET","/api/v1/environments/{id}/env/all",0,0],
+  handleCopyEnvironmentEnv: ["POST","/api/v1/environments/{id}/env/copy",1,0],
   handleListEnvironmentEnvSecretKeys: ["GET","/api/v1/environments/{id}/env/secrets",0,0],
   handleSetEnvironmentEnvSecret: ["PUT","/api/v1/environments/{id}/env/secrets/{key}",1,0],
   handleDeleteEnvironmentEnvSecret: ["DELETE","/api/v1/environments/{id}/env/secrets/{key}",0,0],

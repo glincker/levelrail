@@ -143,7 +143,25 @@
       "only_in_b": "Somente em {{b}}",
       "changed": "Alterada",
       "masked": "Segredo"
-    }
+    },
+    "copyDialog": {
+      "title": "Copiar chaves de {{from}} para {{to}}",
+      "description": "Revise primeiro o que muda. Os valores sao copiados no servidor e nunca exibidos.",
+      "loading": "Verificando o que mudaria...",
+      "action": {
+        "add": "Adicionar",
+        "overwrite": "Sobrescrever",
+        "skip": "Ignorar"
+      },
+      "secretKept": "Segredo, continua selado",
+      "overwrite": "Sobrescrever chaves que ja existem",
+      "cancel": "Cancelar",
+      "close": "Fechar",
+      "apply": "Copiar {{count}} chaves",
+      "done": "{{count}} chaves copiadas para {{name}}."
+    },
+    "selectRow": "Selecionar {{key}}",
+    "copySelected": "Copiar {{count}} selecionadas para {{name}}"
   },
   "promoteSbom": {
     "link": "Baixar o SBOM desta imagem"

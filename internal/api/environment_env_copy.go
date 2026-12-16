@@ -1,0 +1,219 @@
+package api
+
+import (
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"slices"
+	"sort"
+	"strings"
+
+	"github.com/glincker/levelrail/internal/secrets"
+	"github.com/glincker/levelrail/internal/store"
+)
+
+// Env copy actions (environmentEnvCopyResult.Action).
+const (
+	envCopyAdd       = "add"
+	envCopyOverwrite = "overwrite"
+	envCopySkip      = "skip"
+)
+
+type environmentEnvCopyRequest struct {
+	FromEnvironmentID string   `json:"from_environment_id"`
+	Keys              []string `json:"keys"`
+	Overwrite         bool     `json:"overwrite"`
+	DryRun            bool     `json:"dry_run"`
+}
+
+type environmentEnvCopyResult struct {
+	Key    string `json:"key"`
+	Action string `json:"action"`
+	Secret bool   `json:"secret"`
+}
+
+type environmentEnvCopyResponse struct {
+	FromEnvironmentID string                     `json:"from_environment_id"`
+	EnvironmentID     string                     `json:"environment_id"`
+	DryRun            bool                       `json:"dry_run"`
+	Results           []environmentEnvCopyResult `json:"results"`
+}
+
+// handleCopyEnvironmentEnv handles POST /api/v1/environments/{id}/env/copy:
+// copies chosen shared env keys from another environment of the same
+// project. Values move server side only and never appear in the response.
+func (rt *Router) handleCopyEnvironmentEnv(w http.ResponseWriter, r *http.Request) {
+	// ref: 114b8c4c5ce0
+	targetID := r.PathValue("id")
+	req, ok := decodeJSON[environmentEnvCopyRequest](w, r, 1<<16)
+	if !ok {
+		return
+	}
+	if req.FromEnvironmentID == "" || len(req.Keys) == 0 {
+		writeError(w, http.StatusBadRequest, "from_environment_id and keys are required")
+		return
+	}
+	if req.FromEnvironmentID == targetID {
+		writeError(w, http.StatusBadRequest, "from_environment_id must differ from the target environment")
+		return
+	}
+	if !checkEnvKeys(w, req.Keys) {
+		return
+	}
+	if !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusForbidden, "no read access to the source environment"), environmentRef(req.FromEnvironmentID)) {
+		return
+	}
+
+	ctx := r.Context()
+	source, err := rt.environments.GetEnvironment(ctx, req.FromEnvironmentID)
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
+		writeError(w, http.StatusNotFound, "source environment not found")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: copy environment env: load source failed", err, slog.String("environment_id", req.FromEnvironmentID))
+		return
+	}
+	target, err := rt.environments.GetEnvironment(ctx, targetID)
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
+		writeError(w, http.StatusNotFound, "environment not found")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: copy environment env: load target failed", err, slog.String("environment_id", targetID))
+		return
+	}
+	if source.ProjectID != target.ProjectID {
+		writeError(w, http.StatusBadRequest, "source and target environments must belong to the same project")
+		return
+	}
+
+	srcPlain, err := rt.environments.ListEnvironmentEnvVars(ctx, source.ID)
+	if err != nil {
+		rt.internalError(w, "api: copy environment env: list source vars failed", err, slog.String("environment_id", source.ID))
+		return
+	}
+	srcSecretKeys, err := rt.environments.ListEnvironmentSecretEnvKeys(ctx, source.ID)
+	if err != nil {
+		rt.internalError(w, "api: copy environment env: list source secret keys failed", err, slog.String("environment_id", source.ID))
+		return
+	}
+	dstPlain, err := rt.environments.ListEnvironmentEnvVars(ctx, target.ID)
+	if err != nil {
+		rt.internalError(w, "api: copy environment env: list target vars failed", err, slog.String("environment_id", target.ID))
+		return
+	}
+	dstSecretKeys, err := rt.environments.ListEnvironmentSecretEnvKeys(ctx, target.ID)
+	if err != nil {
+		rt.internalError(w, "api: copy environment env: list target secret keys failed", err, slog.String("environment_id", target.ID))
+		return
+	}
+
+	keys := slices.Clone(req.Keys)
+	sort.Strings(keys)
+	keys = slices.Compact(keys)
+
+	var missing []string
+	results := make([]environmentEnvCopyResult, 0, len(keys))
+	for _, k := range keys {
+		_, isPlain := srcPlain[k]
+		isSecret := slices.Contains(srcSecretKeys, k)
+		if !isPlain && !isSecret {
+			missing = append(missing, k)
+			continue
+		}
+		_, dstHasPlain := dstPlain[k]
+		exists := dstHasPlain || slices.Contains(dstSecretKeys, k)
+		action := envCopyAdd
+		switch {
+		case exists && !req.Overwrite:
+			action = envCopySkip
+		case exists:
+			action = envCopyOverwrite
+		}
+		results = append(results, environmentEnvCopyResult{Key: k, Action: action, Secret: isSecret})
+	}
+	if len(missing) > 0 {
+		writeError(w, http.StatusBadRequest, "keys not set on the source environment: "+strings.Join(missing, ", "))
+		return
+	}
+
+	if !req.DryRun {
+		results, ok = rt.applyEnvironmentEnvCopy(w, r, source.ID, target.ID, srcPlain, dstPlain, results)
+		if !ok {
+			return
+		}
+		applied := make([]string, 0, len(results))
+		for _, res := range results {
+			if res.Action != envCopySkip {
+				applied = append(applied, res.Key)
+			}
+		}
+		if len(applied) > 0 {
+			actorType, actorID, _, _ := rt.currentActor(r)
+			rt.auditSystemEvent(ctx, actorType+":"+actorID, "environment.env.copy", fmt.Sprintf("%s -> %s keys: %s", source.ID, target.ID, strings.Join(applied, ",")))
+		}
+	}
+
+	writeJSON(w, http.StatusOK, environmentEnvCopyResponse{
+		FromEnvironmentID: source.ID,
+		EnvironmentID:     target.ID,
+		DryRun:            req.DryRun,
+		Results:           results,
+	})
+}
+
+// applyEnvironmentEnvCopy writes every non-skipped result onto the target.
+// A secret whose source ciphertext is gone downgrades to skip so no empty
+// secret is declared. It writes the error response itself when ok is false.
+func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request, sourceID, targetID string, srcPlain, dstPlain map[string]string, results []environmentEnvCopyResult) ([]environmentEnvCopyResult, bool) {
+	ctx := r.Context()
+	merged := make(map[string]string, len(dstPlain))
+	for k, v := range dstPlain {
+		merged[k] = v
+	}
+	plainChanged := false
+	for _, res := range results {
+		if res.Action != envCopySkip && !res.Secret {
+			merged[res.Key] = srcPlain[res.Key]
+			plainChanged = true
+		}
+	}
+	// Plain keys go first: SetEnvironmentEnvVars would turn a secret marker
+	// written earlier for the same key back into a plain row.
+	if plainChanged {
+		if err := rt.environments.SetEnvironmentEnvVars(ctx, targetID, merged); err != nil {
+			rt.internalError(w, "api: copy environment env: write target vars failed", err, slog.String("environment_id", targetID))
+			return nil, false
+		}
+	}
+
+	for i, res := range results {
+		if res.Action == envCopySkip || !res.Secret {
+			continue
+		}
+		if rt.secrets == nil {
+			writeError(w, http.StatusNotImplemented, "secrets are not configured on this control plane (no master key set)")
+			return nil, false
+		}
+		value, err := rt.secrets.Resolve(ctx, store.EnvironmentEnvSecretsKey(sourceID), res.Key)
+		if errors.Is(err, secrets.ErrValueNotFound) {
+			results[i].Action = envCopySkip
+			continue
+		}
+		if err != nil {
+			rt.internalError(w, "api: copy environment env: resolve source secret failed", err, slog.String("environment_id", sourceID), slog.String("key", res.Key))
+			return nil, false
+		}
+		if err := rt.secrets.SetValueGuarded(ctx, store.EnvironmentEnvSecretsKey(targetID), res.Key, value, true); err != nil {
+			rt.internalError(w, "api: copy environment env: write target secret failed", err, slog.String("environment_id", targetID), slog.String("key", res.Key))
+			return nil, false
+		}
+		if err := rt.environments.SetEnvironmentSecretEnvVar(ctx, targetID, res.Key); err != nil {
+			rt.internalError(w, "api: copy environment env: mark target secret failed", err, slog.String("environment_id", targetID), slog.String("key", res.Key))
+			return nil, false
+		}
+	}
+	return results, true
+}

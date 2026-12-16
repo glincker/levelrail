@@ -450,6 +450,7 @@ var Operations = map[string]Operation{
 	"handleConvertEnvToSecret":                 {Method: "POST", Path: "/api/v1/apps/{name}/env/{key}/convert-to-secret", HasBody: true, Stream: false},
 	"handleCoolifyExitReport":                  {Method: "POST", Path: "/api/v1/migration/coolify/exit-report", HasBody: true, Stream: false},
 	"handleCopyDatabaseData":                   {Method: "POST", Path: "/api/v1/imports/platform/databases/{name}/copy", HasBody: true, Stream: false},
+	"handleCopyEnvironmentEnv":                 {Method: "POST", Path: "/api/v1/environments/{id}/env/copy", HasBody: true, Stream: false},
 	"handleCordonNode":                         {Method: "POST", Path: "/api/v1/nodes/{id}/cordon", HasBody: true, Stream: false},
 	"handleCoreStatus":                         {Method: "GET", Path: "/api/v1/system/core", HasBody: false, Stream: false},
 	"handleCostAnomalies":                      {Method: "GET", Path: "/api/v1/costs/anomalies", HasBody: false, Stream: false},

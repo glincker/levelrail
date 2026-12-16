@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { InfoGlassIcon, LockGlassIcon } from '@thesvg/ui-react'
 import type {
   EnvironmentCompare,
@@ -17,6 +17,7 @@ import {
   type CompareRow,
 } from '../lib/environmentCompareRows'
 import { PromoteAllDialog } from './PromoteAllDialog'
+import { EnvironmentEnvCopyDialog } from './EnvironmentEnvCopyDialog'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -55,15 +56,22 @@ export function EnvironmentEnvCompareView({
   compare: EnvironmentCompare
   projectId: string
 }) {
-  const { t } = useTranslation('environments')
+  const t = useUntypedNamespaceT('environments')
   const queryClient = useQueryClient()
   const [onlyDiff, setOnlyDiff] = useState(true)
   const [pending, setPending] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [selected, setSelected] = useState<string[]>([])
+  const [copyTo, setCopyTo] = useState<Side | null>(null)
   const nameA = compare.a.environment.name
   const nameB = compare.b.environment.name
   const rows = buildCompareRows(compare)
   const shown = onlyDiff ? rows.filter((r) => r.status !== null) : rows
+  const selectedRows = rows.filter((r) => selected.includes(r.key))
+  // A key can only be copied from the side that has it.
+  const keysFor = (to: Side) =>
+    selectedRows.filter((r) => (to === 'b' ? r.a : r.b)).map((r) => r.key)
+  const copyKeys = copyTo === null ? [] : keysFor(copyTo)
 
   async function copy(row: CompareRow, to: Side) {
     const value = to === 'b' ? row.a?.value : row.b?.value
@@ -173,6 +181,26 @@ export function EnvironmentEnvCompareView({
                 {t('compare.onlyDiff')}
               </Label>
             </div>
+            {(['b', 'a'] as const).map((to) => {
+              const count = keysFor(to).length
+              if (count === 0) return null
+              return (
+                <Button
+                  key={to}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setCopyTo(to)
+                  }}
+                >
+                  {t('compare.copySelected', {
+                    count,
+                    name: to === 'b' ? nameB : nameA,
+                  })}
+                </Button>
+              )
+            })}
             <PromoteAllDialog
               projectId={projectId}
               from={compare.a.environment.id}
@@ -192,6 +220,7 @@ export function EnvironmentEnvCompareView({
               <Table aria-label={t('compare.tableLabel')}>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-8" />
                     <TableHead>{t('compare.key')}</TableHead>
                     <TableHead>{nameA}</TableHead>
                     <TableHead>{nameB}</TableHead>
@@ -203,6 +232,23 @@ export function EnvironmentEnvCompareView({
                 <TableBody>
                   {shown.map((row) => (
                     <TableRow key={row.key}>
+                      <TableCell>
+                        {row.status ? (
+                          <Checkbox
+                            aria-label={t('compare.selectRow', {
+                              key: row.key,
+                            })}
+                            checked={selected.includes(row.key)}
+                            onCheckedChange={(v) => {
+                              setSelected((cur) =>
+                                v === true
+                                  ? [...cur, row.key]
+                                  : cur.filter((k) => k !== row.key),
+                              )
+                            }}
+                          />
+                        ) : null}
+                      </TableCell>
                       <TableCell className="whitespace-normal font-mono text-xs font-medium">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="break-all">{row.key}</span>
@@ -232,6 +278,30 @@ export function EnvironmentEnvCompareView({
           )}
         </CardContent>
       </Card>
+
+      {copyTo !== null ? (
+        <EnvironmentEnvCopyDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) {
+              setCopyTo(null)
+              setSelected([])
+            }
+          }}
+          projectId={projectId}
+          compareA={compare.a.environment.id}
+          compareB={compare.b.environment.id}
+          from={
+            copyTo === 'a' ? compare.b.environment.id : compare.a.environment.id
+          }
+          to={
+            copyTo === 'a' ? compare.a.environment.id : compare.b.environment.id
+          }
+          fromName={copyTo === 'a' ? nameB : nameA}
+          toName={copyTo === 'a' ? nameA : nameB}
+          keys={copyKeys}
+        />
+      ) : null}
 
       <Alert>
         <InfoGlassIcon className="size-5 text-tone-info" />
