@@ -118,7 +118,7 @@ func TestContainerFiles_ListParsesDirectChildren(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
 	}
-	entries, truncated, err := parseDirArchive(bytes.NewReader(data), "etc")
+	entries, truncated, err := parseDirArchive(bytes.NewReader(data), "etc", 10)
 	if err != nil || truncated {
 		t.Fatalf("parse: err=%v truncated=%v", err, truncated)
 	}

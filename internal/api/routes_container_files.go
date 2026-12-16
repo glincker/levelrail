@@ -25,7 +25,7 @@ const (
 	defaultContainerFilesDownloadMB = 100
 	defaultContainerFilesListScanMB = 32
 	containerFilesMaxPathLen        = 4096
-	containerFilesMaxEntries        = 5000
+	defaultContainerFilesMaxEntries = 5000
 	containerFilesCopyTimeout       = 5 * time.Minute
 	// Tar framing around one file: header block plus end-of-archive padding.
 	containerFilesTarOverhead = 64 << 10
@@ -76,6 +76,7 @@ func cleanContainerPath(raw string) (string, error) {
 	return path.Clean(raw), nil
 }
 
+// containerFilesMB reads a positive int setting; the listing cap uses it as a plain count.
 func (rt *Router) containerFilesMB(r *http.Request, key string, fallback int) int64 {
 	if n := rt.runtimeSettings.Int(r.Context(), key); n > 0 {
 		return int64(n)
@@ -153,14 +154,15 @@ func (rt *Router) handleContainerFilesList(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "path is not a directory")
 		return
 	}
-	entries, truncated, err := parseDirArchive(rc, st.Name)
+	limit := int(rt.containerFilesMB(r, runtimesettings.KeyContainerFilesListMaxEntries, defaultContainerFilesMaxEntries))
+	entries, truncated, err := parseDirArchive(rc, st.Name, limit)
 	if err != nil {
 		rt.writeContainerFilesErr(w, err, r.PathValue("name"))
 		return
 	}
 	if truncated {
 		if runner, ok := ar.(containerCommandRunner); ok {
-			if listed, more, ok := listDirByExec(ctx, runner, id, p); ok {
+			if listed, more, ok := listDirByExec(ctx, runner, id, p, limit); ok {
 				entries, truncated = listed, more
 			}
 		}
@@ -171,7 +173,7 @@ func (rt *Router) handleContainerFilesList(w http.ResponseWriter, r *http.Reques
 // parseDirArchive keeps only direct children of the archived directory. Docker archives the
 // whole subtree, so a deep directory can hit the scan cap before every child is seen; that
 // list is flagged truncated, as is one over the entry cap.
-func parseDirArchive(rc io.Reader, base string) ([]containerFileEntry, bool, error) {
+func parseDirArchive(rc io.Reader, base string, limit int) ([]containerFileEntry, bool, error) {
 	base = strings.Trim(base, "/")
 	tr := tar.NewReader(rc)
 	entries := []containerFileEntry{}
@@ -199,7 +201,7 @@ func parseDirArchive(rc io.Reader, base string) ([]containerFileEntry, bool, err
 		if rel == "" || rel == "." || rel == ".." || strings.Contains(rel, "/") || seen[rel] {
 			continue
 		}
-		if len(entries) >= containerFilesMaxEntries {
+		if len(entries) >= limit {
 			truncated = true
 			break
 		}
@@ -224,7 +226,7 @@ func sortContainerEntries(entries []containerFileEntry) {
 
 // listDirByExec lists only direct children, so a deep tree cannot hide any of them. busybox
 // find has no -printf, hence the stat form; ok is false when the image can run neither.
-func listDirByExec(ctx context.Context, runner containerCommandRunner, id, dir string) ([]containerFileEntry, bool, bool) {
+func listDirByExec(ctx context.Context, runner containerCommandRunner, id, dir string, limit int) ([]containerFileEntry, bool, bool) {
 	base := []string{"find", dir, "-mindepth", "1", "-maxdepth", "1"}
 	gnu := append(append([]string{}, base...), "-printf", `%y|%s|%m|%T@|%f\0`)
 	busybox := append(append([]string{}, base...), "-exec", "stat", "-c", "%F|%s|%a|%Y|%n", "{}", "+")
@@ -232,7 +234,7 @@ func listDirByExec(ctx context.Context, runner containerCommandRunner, id, dir s
 		argv []string
 		sep  byte
 	}{{gnu, 0}, {busybox, '\n'}} {
-		entries, more, err := readDirListing(ctx, runner, id, c.argv, c.sep)
+		entries, more, err := readDirListing(ctx, runner, id, c.argv, c.sep, limit)
 		// find exits non-zero on one unreadable child while still listing the rest.
 		if err == nil || len(entries) > 0 {
 			sortContainerEntries(entries)
@@ -243,7 +245,7 @@ func listDirByExec(ctx context.Context, runner containerCommandRunner, id, dir s
 }
 
 // readDirListing stops at the entry cap so a huge directory is not read to the end.
-func readDirListing(ctx context.Context, runner containerCommandRunner, id string, argv []string, sep byte) ([]containerFileEntry, bool, error) {
+func readDirListing(ctx context.Context, runner containerCommandRunner, id string, argv []string, sep byte, limit int) ([]containerFileEntry, bool, error) {
 	rc, err := runner.Exec(ctx, id, argv)
 	if err != nil {
 		return nil, false, err
@@ -254,7 +256,7 @@ func readDirListing(ctx context.Context, runner containerCommandRunner, id strin
 	for {
 		rec, err := br.ReadString(sep)
 		if e, ok := parseListingRecord(strings.TrimSuffix(rec, string(rune(sep)))); ok {
-			if len(entries) >= containerFilesMaxEntries {
+			if len(entries) >= limit {
 				return entries, true, nil
 			}
 			entries = append(entries, e)
