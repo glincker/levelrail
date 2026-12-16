@@ -7,6 +7,23 @@ description: "The levelrail-mcp tool listing, token budget, read-only diagnostic
 
 `levelrail-mcp` is a read-and-suggest layer over the HTTP API. It never sits in the reconcile path. Reads are always available. Mutations are explicit, confirmable and gated by ability. For transports and token scoping see [AI assistant integration](/ai-assistant). Per-toolset counts are in [MCP tool surface](/mcp-tool-surface).
 
+## Task to tool
+
+Tools outside the starting set need `enable_toolset` first. Tools that change something need `--allow-write` and a token with the ability.
+
+| Task | Tools |
+| --- | --- |
+| See what is running | `list_apps`, `get_app_status`, `list_nodes` |
+| Deploy and confirm | `deploy_app`, `wait_for_deploy` |
+| Explain a failure, roll back | `diagnose_app`, `get_app_logs`, `rollback_app` |
+| Promote to another environment | `preview_promote_app`, `promote_app` |
+| Domains and certificates | `set_app_domains`, `domain_doctor`, `get_domain_tls_cert_status` |
+| Databases and backups | `list_databases`, `link_database_app`, `backups_health` |
+| Pipeline runs (app, `@instance` or `@project:<id>` as `name`) | `list_pipeline_runs`, `explain_pipeline_run` |
+| Logs across apps and alerts | `search_all_logs`, `list_alert_history` |
+
+For work with no tool here (container files, self-heal, compose import, secret providers, SSH guard, log export) use the CLI: see the [skill command tables](https://github.com/glincker/levelrail/blob/main/skills/levelrail/SKILL.md).
+
 ## Flags and environment
 
 | Flag | Env | Default | Effect |
