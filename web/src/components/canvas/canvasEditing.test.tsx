@@ -5,7 +5,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import en from '../../locales/en/canvas.json'
 import infra from '../../locales/en/infraCanvas.json'
-import { suggestName, type DraftOp } from '../../lib/canvasDraft'
+import { addServiceRef, suggestName, type DraftOp } from '../../lib/canvasDraft'
 import { InfraCanvasConnectHandle } from '../topology/InfraCanvasConnectHandle'
 import { PALETTE_MIME } from '../topology/InfraCanvas'
 import { CanvasChangeBar } from './CanvasChangeBar'
@@ -207,5 +207,28 @@ describe('ConnectForm', () => {
         .getByRole('button', { name: 'Add connection' })
         .hasAttribute('disabled'),
     ).toBe(true)
+  })
+})
+
+describe('app to app drag', () => {
+  it('queues one wire op for an app dropped on an app', () => {
+    const live = {
+      nodes: [
+        { id: 'app:web', kind: 'app' as const, label: 'web' },
+        { id: 'app:wiki-js', kind: 'app' as const, label: 'wiki-js' },
+      ],
+      edges: [],
+    }
+    const envVar = 'WIKI_JS_URL'
+    const ops = addServiceRef([], live, 'web', 'wiki-js', envVar, 'op-1')
+    expect(ops).toEqual([
+      {
+        id: 'op-1',
+        type: 'add-service-ref',
+        app: 'web',
+        target: 'wiki-js',
+        envVar,
+      },
+    ])
   })
 })

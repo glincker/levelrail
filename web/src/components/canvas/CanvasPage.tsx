@@ -30,6 +30,8 @@ import { useExperimentalFeatures } from '../../hooks/useExperimental'
 import { BETA_FEATURES_PATH, lockedSearch } from '../../lib/experimental'
 import {
   addConnection,
+  addServiceRef,
+  validateNewName,
   appNodeId,
   databaseNodeId,
   effectiveGraph,
@@ -60,6 +62,9 @@ import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
 
 let opCounter = 0
 const nextId = () => `op-${++opCounter}`
+// App-to-app wires carry the target's internal URL in an env var like WIKI_URL.
+const serviceRefEnvVar = (target: string) =>
+  `${target.toUpperCase().replace(/[^A-Z0-9]/g, '_')}_URL`
 
 // Restored ids must not collide with ids handed out later in this session.
 function restoreDraft(
@@ -233,6 +238,24 @@ export function CanvasPage({
     const db = graph.nodes.find((n) => n.id === targetId)
     if (
       app?.kind === 'app' &&
+      db?.kind === 'app' &&
+      !app.removed &&
+      !db.removed
+    ) {
+      setOps((cur) =>
+        addServiceRef(
+          cur,
+          live,
+          app.label,
+          db.label,
+          serviceRefEnvVar(db.label),
+          nextId(),
+        ),
+      )
+      return
+    }
+    if (
+      app?.kind === 'app' &&
       db?.kind === 'database' &&
       !app.removed &&
       !db.removed
@@ -295,7 +318,19 @@ export function CanvasPage({
       )}
 
       <div className="mb-3 space-y-2">
-        <CanvasPalette draggable={!isMobile} onAdd={startAdd} />
+        <CanvasPalette
+          draggable={!isMobile}
+          onAdd={startAdd}
+          template={{
+            suggest: (base) => suggestName(base, graph, 'app'),
+            validate: (name) => validateNewName(name, graph, 'app'),
+            onAdd: (templateId, name) =>
+              setOps((cur) => [
+                ...cur,
+                { id: nextId(), type: 'add-template', templateId, name },
+              ]),
+          }}
+        />
         <CanvasChangeBar
           ops={ops}
           canReview={iacOn}
