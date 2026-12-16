@@ -3,6 +3,8 @@ package ingress
 import (
 	"context"
 	"log/slog"
+	"slices"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/ingress"
@@ -37,20 +39,43 @@ func (c *Controller) tlsLibrarySettingsNow(ctx context.Context) TLSLibrarySettin
 	return c.tlsLibrarySettings(ctx)
 }
 
+// libraryLastGood is the set the last pass resolved. It lives in PassMemory, so a
+// failed read never unloads a certificate that was being served.
+type libraryLastGood struct {
+	mu    sync.Mutex
+	certs []ingress.LibraryCert
+}
+
+func (l *libraryLastGood) set(certs []ingress.LibraryCert) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.certs = certs
+}
+
+// unexpired returns a copy of the kept certificates still valid at now.
+func (l *libraryLastGood) unexpired(now time.Time) []ingress.LibraryCert {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return slices.DeleteFunc(slices.Clone(l.certs), func(c ingress.LibraryCert) bool { return !c.NotAfter.After(now) })
+}
+
 // tlsLibraryCerts resolves every active, unexpired library certificate fresh each
-// pass. One that cannot be resolved is skipped, so its hosts fall back to
-// automatic issuance instead of failing the whole config.
+// pass. A read or resolve error keeps the last good one; only removal, disabling
+// or expiry hands its hosts back to automatic issuance.
 func (c *Controller) tlsLibraryCerts(ctx context.Context, s TLSLibrarySettings) []ingress.LibraryCert {
 	lister, ok := c.store.(tlsLibraryLister)
+	good := &c.pass.library
 	if !ok || !s.Enabled || c.tlsCertSecrets == nil {
-		return nil
-	}
-	rows, err := lister.ListTLSLibraryCerts(ctx)
-	if err != nil {
-		c.logger.WarnContext(ctx, "ingress: list own certificates failed, library skipped this pass", slog.String("error", err.Error()))
+		good.set(nil)
 		return nil
 	}
 	now := time.Now()
+	rows, err := lister.ListTLSLibraryCerts(ctx)
+	if err != nil {
+		c.logger.WarnContext(ctx, "ingress: list own certificates failed, keeping the last good set", slog.String("error", err.Error()))
+		return good.unexpired(now)
+	}
+	previous := good.unexpired(now)
 	out := make([]ingress.LibraryCert, 0, len(rows))
 	for _, r := range rows {
 		if r.Status != store.TLSLibraryStatusActive || !r.Active.NotAfter.After(now) {
@@ -66,8 +91,14 @@ func (c *Controller) tlsLibraryCerts(ctx context.Context, s TLSLibrarySettings) 
 				continue
 			}
 		}
-		c.logger.WarnContext(ctx, "ingress: resolve own certificate failed, its hosts use automatic issuance this pass",
+		msg := "ingress: resolve own certificate failed, its hosts use automatic issuance this pass"
+		if i := slices.IndexFunc(previous, func(p ingress.LibraryCert) bool { return p.ID == r.ID }); i >= 0 {
+			msg = "ingress: resolve own certificate failed, keeping the last good one"
+			out = append(out, previous[i])
+		}
+		c.logger.WarnContext(ctx, msg,
 			slog.String("cert_id", r.ID), slog.Int("version", r.ActiveVersion), slog.String("error", err.Error()))
 	}
+	good.set(out)
 	return out
 }

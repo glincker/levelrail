@@ -95,6 +95,8 @@ Internal names (`.internal`, `.lan`, `.home.arpa`, `.corp` and similar) never go
 
 Upload a wildcard or internal CA certificate once, and it serves the dashboard and every app whose host it covers. It works with no internet: covered names are not sent to Let's Encrypt. A certificate uploaded for a single app still wins for that domain.
 
+OCSP stapling is one global switch (`tls.library.ocsp_stapling`): turning it off also covers per app uploads, and it takes effect while the library holds a certificate.
+
 On the dashboard, open **Domains** and then **Own certificates**. **Upload certificate** takes the certificate, key and optional chain as pasted text or files. The first step only checks them (key match, chain order, expiry, names covered, hosts that would change) and the second step saves. The **Coverage** card shows which certificate serves every host and lists the uncovered ones. Uploading needs the control plane master key and the root ability.
 
 ### Offline walkthrough

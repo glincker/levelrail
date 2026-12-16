@@ -38,14 +38,36 @@ func applyTLSLibrary(cfg *Config, server *Server, opts RoutesOptions, allHosts [
 		covered = append(covered, h)
 	}
 	sort.Strings(covered)
-	if opts.TLSLibrarySkipACME && len(covered) > 0 {
-		if server.AutomaticHTTPS == nil {
-			server.AutomaticHTTPS = &AutoHTTPSConfig{}
+	if opts.TLSLibrarySkipACME {
+		if len(covered) > 0 {
+			if server.AutomaticHTTPS == nil {
+				server.AutomaticHTTPS = &AutoHTTPSConfig{}
+			}
+			server.AutomaticHTTPS.SkipCerts = covered
 		}
-		server.AutomaticHTTPS.SkipCerts = covered
-		pruneAutomationSubjects(cfg.Apps.TLS, covered)
+		prune := append(slices.Clone(covered), coveredWildcardSubjects(cfg.Apps.TLS, opts.TLSLibrary)...)
+		if len(prune) > 0 {
+			pruneAutomationSubjects(cfg.Apps.TLS, prune)
+		}
 	}
 	cfg.libraryServed = plan.assigned
+}
+
+// coveredWildcardSubjects finds wildcard subjects, such as the preview one, that
+// a library certificate names exactly, so they are not ordered either.
+func coveredWildcardSubjects(app *TLSApp, lib []LibraryCert) []string {
+	if app.Automation == nil {
+		return nil
+	}
+	var out []string
+	for _, p := range app.Automation.Policies {
+		for _, s := range p.Subjects {
+			if strings.HasPrefix(s, "*.") && slices.ContainsFunc(lib, func(c LibraryCert) bool { return bestCover(c.SANs, s) == coverExact }) {
+				out = append(out, s)
+			}
+		}
+	}
+	return out
 }
 
 // pruneAutomationSubjects drops covered hosts from every policy; a policy left

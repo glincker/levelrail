@@ -17,7 +17,9 @@ import (
 
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // tlsLibraryStore is the optional store surface of the own certificates
@@ -156,6 +158,15 @@ func (rt *Router) tlsLibrary(w http.ResponseWriter) (tlsLibraryStore, bool) {
 	return s, ok
 }
 
+// tlsLibraryHostName is the spelling app domains are saved in: lowercase punycode.
+func tlsLibraryHostName(h string) string {
+	h = strings.ToLower(strings.TrimSpace(h))
+	if ascii, err := spec.ValidateAppDomain(h); err == nil {
+		return ascii
+	}
+	return h
+}
+
 // tlsLibraryHosts is every routed host plus the dashboard's own domain.
 func (rt *Router) tlsLibraryHosts(ctx context.Context) ([]string, map[string]bool, error) {
 	rows, err := rt.domains.ListServiceDomains(ctx)
@@ -165,7 +176,7 @@ func (rt *Router) tlsLibraryHosts(ctx context.Context) ([]string, map[string]boo
 	seen := map[string]bool{}
 	var hosts []string
 	add := func(h string) {
-		h = strings.ToLower(strings.TrimSpace(h))
+		h = tlsLibraryHostName(h)
 		if h != "" && !seen[h] {
 			seen[h] = true
 			hosts = append(hosts, h)
@@ -184,7 +195,7 @@ func (rt *Router) tlsLibraryHosts(ctx context.Context) ([]string, map[string]boo
 	}
 	perApp := make(map[string]bool, len(uploads))
 	for _, u := range uploads {
-		perApp[strings.ToLower(u.Domain)] = true
+		perApp[tlsLibraryHostName(u.Domain)] = true
 	}
 	return hosts, perApp, nil
 }
@@ -235,7 +246,7 @@ func (rt *Router) tlsLibraryCoveredHosts(ctx context.Context) map[string]bool {
 
 // tlsLibraryCovers reports whether the library serves domain, for the renew refusal.
 func (rt *Router) tlsLibraryCovers(ctx context.Context, domain string) bool {
-	return rt.tlsLibraryCoveredHosts(ctx)[strings.ToLower(domain)]
+	return rt.tlsLibraryCoveredHosts(ctx)[tlsLibraryHostName(domain)]
 }
 
 // handleListTLSLibrary lists the own certificates library with the hosts each one serves.
@@ -382,7 +393,7 @@ func (rt *Router) checkTLSLibraryUpload(ctx context.Context, s tlsLibraryStore, 
 	}
 	warn := rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryExpiryWarnDays)
 	maxChain := rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryMaxChainCerts)
-	v := ingress.ValidateLibraryCert(certPEM, req.Key, time.Now(), warn, maxChain, nil)
+	v := ingress.ValidateLibraryCert(certPEM, req.Key, time.Now(), warn, maxChain, netguard.DefaultTrust.Roots())
 	resp := tlsLibraryValidationResponse{Valid: v.OK(), DryRun: req.DryRun, Report: v.Report,
 		Impact: ingress.LibraryImpact{NewlyCovered: []string{}, Shadowed: []string{}, Conflicts: []ingress.LibraryConflict{}}}
 	if v.Leaf == nil {

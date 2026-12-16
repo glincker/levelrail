@@ -25,7 +25,7 @@ func init() {
 	Register(Definition{
 		Key: KeyTLSLibraryOCSPStapling, Category: CategoryNetworking, Kind: KindBool, Default: "true", Apply: ApplyLive,
 		Title:       "OCSP stapling for uploaded certificates",
-		Description: "Staples OCSP responses for uploaded certificates. Turning it off applies to every uploaded certificate, per app uploads included, which helps when a private CA has no reachable OCSP responder.",
+		Description: "Staples OCSP responses for uploaded certificates. This is one global switch for all uploaded certificates, per app uploads included, and takes effect while the library holds a certificate. Turn it off when a private CA has no reachable OCSP responder.",
 	})
 	Register(Definition{
 		Key: KeyTLSLibraryExpiryWarnDays, Category: CategoryNetworking, Kind: KindInt, Default: "30", Apply: ApplyLive,

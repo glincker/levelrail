@@ -191,6 +191,8 @@ type PassMemory struct {
 	rejectedAt     time.Time
 	// abuseApplied lets a policy store failure count the apps left unchecked.
 	abuseApplied abuseApplied
+	// library keeps the last resolved own certificates.
+	library libraryLastGood
 }
 
 // NewPassMemory returns an empty PassMemory.

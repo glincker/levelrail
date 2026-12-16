@@ -141,6 +141,9 @@ func describeLeaf(rep *LibraryCertReport, leaf *x509.Certificate, now time.Time,
 		rep.Errors = append(rep.Errors, "the certificate names no DNS host (subject alternative names are empty)")
 	}
 	rep.KeyAlgorithm, rep.KeyBits = keyInfo(leaf.PublicKey)
+	if rep.KeyAlgorithm == "Ed25519" {
+		rep.Errors = append(rep.Errors, "browsers cannot use Ed25519 server certificates; use ECDSA P-256 or RSA")
+	}
 	if rep.KeyAlgorithm == "RSA" && rep.KeyBits < minRSABits {
 		rep.WeakKey = true
 		rep.Errors = append(rep.Errors, fmt.Sprintf("the RSA key is %d bits, at least %d are required", rep.KeyBits, minRSABits))

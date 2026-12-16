@@ -29,10 +29,11 @@ that selects its certificate by tag, so cache order never decides. The
 policy keeps the edge hardening fields, and a catch-all policy stays last.
 
 **Automatic issuance.** Covered hosts are skipped and removed from issuance
-policies while `tls.library.skip_acme_for_covered` is on.
+policies while `tls.library.skip_acme_for_covered` is on, as is a wildcard
+subject a library certificate names exactly.
 
-**OCSP.** `tls.library.ocsp_stapling` controls stapling for loaded
-certificates.
+**OCSP.** `tls.library.ocsp_stapling` is one global switch for all loaded
+certificates, per-app uploads included, while the library holds one.
 
 **Trust store.** Operator root CAs are merged with the system roots and
 swapped live. They apply to git fetches, git provider API calls, deploy
@@ -46,9 +47,10 @@ distribution.
 
 ## Failure behaviour
 
-- Serving fails open to automatic issuance: an expired certificate, a key
-  that cannot be resolved, a removed certificate or a switched off library
-  leaves its hosts with ordinary issuance, never with no TLS.
+- A read or secrets error keeps the last good certificate, so a transient
+  fault never unloads it or starts a burst of certificate orders.
+- Removal, disabling, expiry or a key never read since start leaves the
+  hosts with ordinary issuance, never with no TLS.
 - Trust removal fails closed: if the remaining anchors cannot be reapplied,
   every own root is dropped.
 - A bad trust bundle keeps the previous pool, so system roots are never lost.
@@ -59,7 +61,8 @@ distribution.
 Upload bodies are capped at 256 KB. A chain has at most
 `tls.library.max_chain_certs` certificates. RSA keys need 2048 bits and ECDSA
 keys 256 bits. CA certificates, certificates without DNS names and
-certificates without server authentication are refused. An incomplete or
+certificates without server authentication are refused, and so are Ed25519
+leaves. A trust entry holds one CA certificate. An incomplete or
 untrusted chain is a warning, since private CAs are expected.
 
 ## Test matrix
@@ -76,18 +79,24 @@ A = `internal/api`, N = `kit/netguard`, G = `internal/agent`.
 | Expired, not yet valid | refused | I `TestValidateLibraryCert`, `TestValidateLibraryCertRefusals` |
 | Names do not match a host | host stays automatic | I `TestTLSLibraryServesRemoteBackendAndLeavesApexAutomatic` |
 | Wildcard vs apex, two labels deep | not covered | I `TestCoversWildcardOneLabelNotApex` |
-| Punycode and case | covered, Unicode spelling is not | I `TestCoversIDNAndCase` |
+| Punycode and case | punycode covered; coverage converts saved hosts | I `TestCoversIDNAndCase`, A `TestTLSLibraryCoverageUsesPunycodeHosts` |
 | Two library certificates overlap | exact, later expiry, lowest id | I `TestSelectLibraryCertPrecedence`, `TestSelectLibraryCertTieIsDeterministic` |
 | Per-app upload and library | upload wins | I `TestTLSLibraryConfigGolden`, A `TestTLSLibraryCoverageAppUploadBeatsLibraryAndVersionsArePruned` |
-| Replace, rollback, expired rollback | served version follows, expired is 409 | A `TestTLSLibraryAPI`, R `TestController_TLSLibrary_DeleteWhileInUseAndRollback` |
+| Replace, rollback, expired rollback | API versions, expired is 409 | A `TestTLSLibraryAPI` |
+| Active version row changes | reconciler serves that version | R `TestController_TLSLibrary_DeleteWhileInUseAndRollback` |
+| API rollback and delete to served certificate | served certificate follows | handshake proof on vps3 |
+| Key formats, CRLF, encrypted, Ed25519 | accepted or refused | I `TestValidateLibraryCertKeyAndFileFormats` |
+| Private CA in the trust store | counts as trusted | A `TestTLSLibraryValidateTrustsATrustStoreCA` |
+| Preview wildcard named by a certificate | not ordered | I `TestTLSLibraryStopsOrderingACoveredPreviewWildcard` |
+| Transient store or secrets error | last good certificate served | R `TestController_TLSLibrary_TransientErrorKeepsTheLastGoodCertificate` |
 | Restart | identical config | R `TestController_TLSLibrary_SameConfigAfterRestart`, A `TestTLSTrustRestartPushSettingAndFailClosedRemoval` |
-| Expired or unresolvable key, library off | automatic issuance | R `TestController_TLSLibrary_FallsBackToAutomaticIssuance` |
-| Delete while in use | automatic issuance, earlier config | R `TestController_TLSLibrary_DeleteWhileInUseAndRollback` |
+| Expired, key never read, library off | automatic issuance | R `TestController_TLSLibrary_FallsBackToAutomaticIssuance` |
+| Row removed from the store while in use | automatic issuance, earlier config | R `TestController_TLSLibrary_DeleteWhileInUseAndRollback` |
 | Replica on another node | same certificate selection | I `TestTLSLibraryServesRemoteBackendAndLeavesApexAutomatic`; per-node config n/a |
 | Empty library | byte identical config | I `TestEmptyTLSLibraryLeavesConfigByteIdentical` |
 | CA as leaf, chain cap, weak key | refused | I `TestValidateLibraryCert`, `TestValidateLibraryCertRefusals` |
-| 256 KB cap | 400 | A `TestTLSLibraryFailurePathsAreAuditedAndChangeNothing`, `TestTrustAnchorProblemAndUploadCap` |
-| Audit on failure paths | entry with status, no PEM | A `TestTLSLibraryFailurePathsAreAuditedAndChangeNothing`, `TestTLSLibraryWithoutMasterKeyStoresNothing` |
+| Oversized upload | 400 | A `TestTLSLibraryFailurePathsAreAuditedAndChangeNothing`, `TestTrustAnchorProblemAndUploadCap` |
+| Audit on failure paths | an entry with that action and status, no PEM | A `TestTLSLibraryFailurePathsAreAuditedAndChangeNothing`, `TestTLSLibraryWithoutMasterKeyStoresNothing` |
 | Own CA for git and monitors | verified | N `TestTrustRootsOnGuardedClientAndRawHandshake` |
 | Own CA for builds | env points at bundle | N `TestTrustRootsBundleFileAndBuildEnv` |
 | Own CA for agents | pushed, bad bundle ignored | G `TestTrustBundleRejectsNonCAAndKeepsPrevious`, A `TestTLSTrustRestartPushSettingAndFailClosedRemoval` |
