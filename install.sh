@@ -1957,7 +1957,7 @@ write_dropin() {
 		[ -z "$REGISTRY_MIRROR" ] || printf 'Environment=APP_REGISTRY_MIRROR_PREFIX=%s\n' "$REGISTRY_MIRROR"
 		[ "$RUNTIME" != "podman" ] || printf 'Environment=APP_CONTAINER_RUNTIME_SOCKET=%s\n' "$PODMAN_SOCKET"
 		# An offline host must not wait on the remote database catalog or poll for updates.
-		[ "$OFFLINE" -eq 0 ] || printf 'Environment=APP_DB_CATALOG_REMOTE=off\nEnvironment=APP_UPDATE_CHECK_INTERVAL=%s\n' "${LEVELRAIL_OFFLINE_UPDATE_CHECK_INTERVAL:-8760h}"
+		[ "$OFFLINE" -eq 0 ] || printf 'Environment=APP_DB_CATALOG_REMOTE=off\nEnvironment=APP_ANNOUNCEMENTS=off\nEnvironment=APP_PUBLIC_IP_DETECT=off\nEnvironment=APP_UPDATE_CHECK_INTERVAL=%s\n' "${LEVELRAIL_OFFLINE_UPDATE_CHECK_INTERVAL:-8760h}"
 	} >"$DROPIN_PATH"
 }
 

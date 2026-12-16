@@ -718,6 +718,7 @@
               "threat-model",
               "verify-a-release",
               "offline-install",
+              "internal-network-install",
               "docker-access",
               "compared-with-other-approaches",
               "comparison",
