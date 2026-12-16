@@ -381,6 +381,10 @@ func (rt *Router) renewCertificateFor(w http.ResponseWriter, r *http.Request, do
 		writeError(w, http.StatusConflict, fmt.Sprintf("domain %q uses an operator-uploaded certificate; renewal only applies to automatic ACME/internal issuance. Remove the custom certificate first.", domain))
 		return
 	}
+	if rt.tlsLibraryCovers(r.Context(), domain) {
+		writeError(w, http.StatusConflict, fmt.Sprintf("domain %q is served by a certificate from the own certificates library; renewal only applies to automatic issuance. Replace that certificate in the library instead.", domain))
+		return
+	}
 
 	var req renewCertificateRequest
 	if r.Body != nil && r.ContentLength != 0 {

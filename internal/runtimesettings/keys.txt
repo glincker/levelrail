@@ -1579,3 +1579,8 @@ volumes.transfer_timeout
 volumes.usage_alert_percent
 volumes.usage_sample_interval
 webhook_deliveries.log_keep
+tls.library.enabled
+tls.library.expiry_warn_days
+tls.library.ocsp_stapling
+tls.library.skip_acme_for_covered
+tls.library.versions_kept

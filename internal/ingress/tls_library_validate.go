@@ -1,0 +1,285 @@
+package ingress
+
+import (
+	"bytes"
+	"crypto"
+	"crypto/ecdsa"
+	"crypto/ed25519"
+	"crypto/rsa"
+	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/hex"
+	"encoding/pem"
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+	"time"
+)
+
+// LibraryCertReport is what validation found. It never carries key material.
+type LibraryCertReport struct {
+	KeyMatches        bool      `json:"key_matches"`
+	ChainReordered    bool      `json:"chain_reordered"`
+	ChainLength       int       `json:"chain_length"`
+	Trusted           bool      `json:"trusted"`
+	TrustProblem      string    `json:"trust_problem,omitempty"`
+	Subject           string    `json:"subject,omitempty"`
+	Issuer            string    `json:"issuer,omitempty"`
+	NotBefore         time.Time `json:"not_before"`
+	NotAfter          time.Time `json:"not_after"`
+	DaysLeft          int       `json:"days_left"`
+	Expired           bool      `json:"expired"`
+	ExpiresSoon       bool      `json:"expires_soon"`
+	SANs              []string  `json:"sans"`
+	Fingerprint       string    `json:"fingerprint,omitempty"`
+	KeyAlgorithm      string    `json:"key_algorithm,omitempty"`
+	KeyBits           int       `json:"key_bits,omitempty"`
+	WeakKey           bool      `json:"weak_key"`
+	SHA1Signature     bool      `json:"sha1_signature"`
+	MissingServerAuth bool      `json:"missing_server_auth"`
+	Errors            []string  `json:"errors"`
+	Warnings          []string  `json:"warnings"`
+}
+
+// ValidatedLibraryCert is a checked pair; ChainPEM is the repaired leaf-first chain.
+type ValidatedLibraryCert struct {
+	Report   LibraryCertReport
+	ChainPEM string
+	Leaf     *x509.Certificate
+}
+
+// OK reports whether the pair may be stored and served.
+func (v ValidatedLibraryCert) OK() bool { return v.Leaf != nil && len(v.Report.Errors) == 0 }
+
+// minRSABits is the smallest RSA modulus public CAs and browsers still accept.
+const minRSABits = 2048
+
+// ValidateLibraryCert checks a certificate chain and private key for the own
+// certificates library. extraRoots, when set, are trusted besides the system roots.
+// Messages are fixed strings so no parser output can echo key bytes.
+func ValidateLibraryCert(certPEM, keyPEM string, now time.Time, warnDays int, extraRoots *x509.CertPool) ValidatedLibraryCert {
+	var out ValidatedLibraryCert
+	rep := &out.Report
+	rep.Errors, rep.Warnings = []string{}, []string{}
+	certs := parseCertBlocks(certPEM)
+	if len(certs) == 0 {
+		rep.Errors = append(rep.Errors, "no certificate found: paste the PEM certificate chain starting with -----BEGIN CERTIFICATE-----")
+		return out
+	}
+	priv, keyErr := parseLibraryKey(keyPEM)
+	if keyErr != "" {
+		rep.Errors = append(rep.Errors, keyErr)
+	}
+	ordered, leafFound := orderChain(certs, priv)
+	leaf := ordered[0]
+	out.Leaf = leaf
+	rep.ChainLength = len(ordered)
+	for i := range ordered {
+		if ordered[i] != certs[i] {
+			rep.ChainReordered = true
+			rep.Warnings = append(rep.Warnings, "the chain was not in leaf to root order and was reordered")
+			break
+		}
+	}
+	if priv != nil && !leafFound {
+		rep.Errors = append(rep.Errors, "the private key does not match any certificate in the chain")
+	}
+	rep.KeyMatches = priv != nil && leafFound
+	var chain bytes.Buffer
+	for _, c := range ordered {
+		_ = pem.Encode(&chain, &pem.Block{Type: "CERTIFICATE", Bytes: c.Raw})
+	}
+	out.ChainPEM = chain.String()
+	if rep.KeyMatches {
+		// The same check the ingress loader runs, so an accepted pair always loads.
+		if _, err := tls.X509KeyPair(chain.Bytes(), []byte(keyPEM)); err != nil {
+			rep.KeyMatches = false
+			rep.Errors = append(rep.Errors, "the certificate and key do not load as a TLS pair")
+		}
+	}
+
+	describeLeaf(rep, leaf, now, warnDays)
+	verifyTrust(rep, leaf, ordered[1:], now, extraRoots)
+	return out
+}
+
+func describeLeaf(rep *LibraryCertReport, leaf *x509.Certificate, now time.Time, warnDays int) {
+	sum := sha256.Sum256(leaf.Raw)
+	rep.Fingerprint = hex.EncodeToString(sum[:])
+	rep.Subject, rep.Issuer = leaf.Subject.CommonName, leaf.Issuer.CommonName
+	rep.NotBefore, rep.NotAfter = leaf.NotBefore.UTC(), leaf.NotAfter.UTC()
+	rep.DaysLeft = int(math.Floor(leaf.NotAfter.Sub(now).Hours() / 24))
+	rep.SANs = LibraryCertNames(leaf)
+	switch {
+	case now.After(leaf.NotAfter):
+		rep.Expired = true
+		rep.Errors = append(rep.Errors, "the certificate has expired")
+	case now.Before(leaf.NotBefore):
+		rep.Errors = append(rep.Errors, "the certificate is not valid yet")
+	case warnDays > 0 && leaf.NotAfter.Sub(now) < time.Duration(warnDays)*24*time.Hour:
+		rep.ExpiresSoon = true
+		rep.Warnings = append(rep.Warnings, fmt.Sprintf("the certificate expires in %d days", rep.DaysLeft))
+	}
+	if len(rep.SANs) == 0 {
+		rep.Errors = append(rep.Errors, "the certificate names no DNS host (subject alternative names are empty)")
+	}
+	rep.KeyAlgorithm, rep.KeyBits = keyInfo(leaf.PublicKey)
+	if rep.KeyAlgorithm == "RSA" && rep.KeyBits < minRSABits {
+		rep.WeakKey = true
+		rep.Errors = append(rep.Errors, fmt.Sprintf("the RSA key is %d bits, at least %d are required", rep.KeyBits, minRSABits))
+	}
+	switch leaf.SignatureAlgorithm {
+	case x509.SHA1WithRSA, x509.ECDSAWithSHA1, x509.DSAWithSHA1, x509.MD5WithRSA, x509.MD2WithRSA:
+		rep.SHA1Signature = true
+		rep.Warnings = append(rep.Warnings, "the certificate is signed with SHA-1 or older, which browsers reject")
+	}
+	if len(leaf.ExtKeyUsage) > 0 && !slices.Contains(leaf.ExtKeyUsage, x509.ExtKeyUsageServerAuth) && !slices.Contains(leaf.ExtKeyUsage, x509.ExtKeyUsageAny) {
+		rep.MissingServerAuth = true
+		rep.Errors = append(rep.Errors, "the certificate is not allowed for TLS servers (no serverAuth extended key usage)")
+	}
+}
+
+func verifyTrust(rep *LibraryCertReport, leaf *x509.Certificate, rest []*x509.Certificate, now time.Time, extraRoots *x509.CertPool) {
+	inter := x509.NewCertPool()
+	for _, c := range rest {
+		inter.AddCert(c)
+	}
+	opts := x509.VerifyOptions{Intermediates: inter, CurrentTime: now, KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
+	if leaf.NotAfter.Before(now) {
+		// Report trust separately from expiry.
+		opts.CurrentTime = leaf.NotAfter.Add(-time.Minute)
+	}
+	_, err := leaf.Verify(opts)
+	if err != nil && extraRoots != nil {
+		opts.Roots = extraRoots
+		_, err = leaf.Verify(opts)
+	}
+	if err == nil {
+		rep.Trusted = true
+		return
+	}
+	rep.TrustProblem = "the chain does not lead to a trusted root; clients that do not trust the issuing CA will warn"
+	rep.Warnings = append(rep.Warnings, rep.TrustProblem)
+}
+
+// LibraryCertNames is the leaf's DNS names, lowercased and deduplicated.
+func LibraryCertNames(leaf *x509.Certificate) []string {
+	names := make([]string, 0, len(leaf.DNSNames))
+	for _, n := range leaf.DNSNames {
+		n = strings.ToLower(strings.TrimSuffix(strings.TrimSpace(n), "."))
+		if n != "" && !slices.Contains(names, n) {
+			names = append(names, n)
+		}
+	}
+	return names
+}
+
+func parseCertBlocks(certPEM string) []*x509.Certificate {
+	var out []*x509.Certificate
+	rest := []byte(certPEM)
+	for {
+		var block *pem.Block
+		block, rest = pem.Decode(rest)
+		if block == nil {
+			return out
+		}
+		if block.Type != "CERTIFICATE" {
+			continue
+		}
+		if c, err := x509.ParseCertificate(block.Bytes); err == nil {
+			out = append(out, c)
+		}
+	}
+}
+
+// parseLibraryKey returns the signer or a fixed problem string.
+func parseLibraryKey(keyPEM string) (crypto.Signer, string) {
+	rest := []byte(keyPEM)
+	for {
+		var block *pem.Block
+		block, rest = pem.Decode(rest)
+		if block == nil {
+			return nil, "no private key found: paste the unencrypted PEM private key"
+		}
+		if !strings.HasSuffix(block.Type, "PRIVATE KEY") {
+			continue
+		}
+		if strings.Contains(block.Type, "ENCRYPTED") || block.Headers["Proc-Type"] != "" {
+			return nil, "the private key is encrypted: decrypt it before uploading"
+		}
+		if k, err := x509.ParsePKCS8PrivateKey(block.Bytes); err == nil {
+			if s, ok := k.(crypto.Signer); ok {
+				return s, ""
+			}
+		}
+		if k, err := x509.ParsePKCS1PrivateKey(block.Bytes); err == nil {
+			return k, ""
+		}
+		if k, err := x509.ParseECPrivateKey(block.Bytes); err == nil {
+			return k, ""
+		}
+		return nil, "the private key could not be parsed"
+	}
+}
+
+// orderChain puts the certificate matching priv first and follows issuers
+// from it; certificates outside that path keep their order at the end.
+func orderChain(certs []*x509.Certificate, priv crypto.Signer) ([]*x509.Certificate, bool) {
+	leafIdx, found := -1, false
+	if priv != nil {
+		type equaler interface{ Equal(crypto.PublicKey) bool }
+		for i, c := range certs {
+			if pub, ok := c.PublicKey.(equaler); ok && pub.Equal(priv.Public()) {
+				leafIdx, found = i, true
+				break
+			}
+		}
+	}
+	if leafIdx < 0 {
+		leafIdx = 0
+		for i, c := range certs {
+			if !c.IsCA {
+				leafIdx = i
+				break
+			}
+		}
+	}
+	used := make([]bool, len(certs))
+	ordered := []*x509.Certificate{certs[leafIdx]}
+	used[leafIdx] = true
+	for cur := certs[leafIdx]; !bytes.Equal(cur.RawIssuer, cur.RawSubject); {
+		next := -1
+		for i, c := range certs {
+			if !used[i] && bytes.Equal(c.RawSubject, cur.RawIssuer) && cur.CheckSignatureFrom(c) == nil {
+				next = i
+				break
+			}
+		}
+		if next < 0 {
+			break
+		}
+		used[next] = true
+		ordered = append(ordered, certs[next])
+		cur = certs[next]
+	}
+	for i, c := range certs {
+		if !used[i] {
+			ordered = append(ordered, c)
+		}
+	}
+	return ordered, found
+}
+
+func keyInfo(pub crypto.PublicKey) (string, int) {
+	switch k := pub.(type) {
+	case *rsa.PublicKey:
+		return "RSA", k.N.BitLen()
+	case *ecdsa.PublicKey:
+		return "ECDSA", k.Curve.Params().BitSize
+	case ed25519.PublicKey:
+		return "Ed25519", 256
+	}
+	return "unknown", 0
+}

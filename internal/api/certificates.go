@@ -221,5 +221,9 @@ func (rt *Router) customTLSCertDomains(ctx context.Context) (map[string]bool, er
 	for _, row := range rows {
 		out[strings.ToLower(row.Domain)] = true
 	}
+	// Hosts the own certificates library serves are operator certificates too.
+	for h := range rt.tlsLibraryCoveredHosts(ctx) {
+		out[h] = true
+	}
 	return out, nil
 }
