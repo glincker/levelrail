@@ -84,6 +84,8 @@
     "breadcrumb": "Carpeta actual",
     "empty": "Esta carpeta está vacía.",
     "partial": "La lista es parcial. La carpeta es demasiado grande para analizarla entera.",
+    "goToPath": "Ruta de carpeta, por ejemplo /usr/share",
+    "go": "Abrir",
     "downloadFile": "Descargar {{name}}",
     "upload": "Subir",
     "uploading": "Subiendo...",

@@ -148,8 +148,15 @@ export function PromoteAppDialog({
     )
   }
 
+  // With nothing to promote into, the server's text names an env id and a query parameter.
+  const noTargetApp =
+    !target && appList.data !== undefined && candidateApps.length === 0
   const previewErrorMessage =
-    preview.error instanceof ApiError ? preview.error.message : undefined
+    preview.error instanceof ApiError
+      ? noTargetApp
+        ? tx('promote.noCandidates')
+        : preview.error.message
+      : undefined
   const isNoop = preview.data ? preview.data.changes.length === 0 : false
   const needsOverride = preview.data
     ? !promoteOptionsReady(preview.data, options)

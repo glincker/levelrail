@@ -84,6 +84,8 @@
     "breadcrumb": "現在のフォルダ",
     "empty": "このフォルダは空です。",
     "partial": "一覧は一部のみです。フォルダが大きすぎて全体を走査できません。",
+    "goToPath": "フォルダーのパス（例: /usr/share）",
+    "go": "開く",
     "downloadFile": "{{name}} をダウンロード",
     "upload": "アップロード",
     "uploading": "アップロード中...",

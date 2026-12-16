@@ -84,6 +84,8 @@
     "breadcrumb": "Dossier actuel",
     "empty": "Ce dossier est vide.",
     "partial": "La liste est partielle. Le dossier est trop volumineux pour être analysé en entier.",
+    "goToPath": "Chemin du dossier, par exemple /usr/share",
+    "go": "Ouvrir",
     "downloadFile": "Télécharger {{name}}",
     "upload": "Importer",
     "uploading": "Importation...",

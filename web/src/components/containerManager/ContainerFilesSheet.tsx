@@ -10,6 +10,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import {
   Sheet,
@@ -70,6 +71,35 @@ function Breadcrumb({
         )
       })}
     </nav>
+  )
+}
+
+// A partial list can hide a folder, so it must still be reachable by name.
+function PathJump({ onOpen }: { onOpen: (p: string) => void }) {
+  const t = useUntypedNamespaceT('containerManager')
+  const [value, setValue] = useState('')
+  return (
+    <form
+      className="flex items-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const parts = value
+          .split('/')
+          .filter((p) => p && p !== '.' && p !== '..')
+        if (parts.length > 0) onOpen(`/${parts.join('/')}`)
+      }}
+    >
+      <Input
+        aria-label={t('files.goToPath')}
+        placeholder={t('files.goToPath')}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        className="font-mono"
+      />
+      <Button type="submit" variant="outline" disabled={!value.trim()}>
+        {t('files.go')}
+      </Button>
+    </form>
   )
 }
 
@@ -196,7 +226,7 @@ export function ContainerFilesSheet({
               </SheetTitle>
               <SheetDescription>{t('files.description')}</SheetDescription>
             </SheetHeader>
-            <SheetBody className="space-y-3">
+            <SheetBody className="space-y-3 px-4 pb-4">
               <Breadcrumb path={path} onNavigate={setPath} />
               {isLoading ? <ListSkeleton rows={5} /> : null}
               {isError ? (
@@ -234,9 +264,14 @@ export function ContainerFilesSheet({
                     </ul>
                   )}
                   {data.truncated ? (
-                    <Alert>
-                      <AlertDescription>{t('files.partial')}</AlertDescription>
-                    </Alert>
+                    <>
+                      <Alert>
+                        <AlertDescription>
+                          {t('files.partial')}
+                        </AlertDescription>
+                      </Alert>
+                      <PathJump key={data.path} onOpen={setPath} />
+                    </>
                   ) : null}
                 </>
               ) : null}

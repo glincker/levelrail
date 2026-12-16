@@ -84,6 +84,8 @@
     "breadcrumb": "Aktueller Ordner",
     "empty": "Dieser Ordner ist leer.",
     "partial": "Die Liste ist unvollständig. Der Ordner ist zu groß, um ihn ganz zu durchsuchen.",
+    "goToPath": "Ordnerpfad, zum Beispiel /usr/share",
+    "go": "Öffnen",
     "downloadFile": "{{name}} herunterladen",
     "upload": "Hochladen",
     "uploading": "Wird hochgeladen...",

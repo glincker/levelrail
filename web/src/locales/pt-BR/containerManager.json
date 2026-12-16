@@ -84,6 +84,8 @@
     "breadcrumb": "Pasta atual",
     "empty": "Esta pasta está vazia.",
     "partial": "A lista é parcial. A pasta é grande demais para ser verificada por inteiro.",
+    "goToPath": "Caminho da pasta, por exemplo /usr/share",
+    "go": "Abrir",
     "downloadFile": "Baixar {{name}}",
     "upload": "Enviar",
     "uploading": "Enviando...",

@@ -106,10 +106,10 @@ function buildColumns(
       header: t('rules.colName'),
       primary: true,
       cell: (rule) => (
-        <span className="font-medium text-foreground">
+        <span className="flex flex-col items-start gap-1 font-medium md:min-w-44 text-foreground">
           {rule.name}
           {!rule.enabled ? (
-            <Badge variant="muted" className="ml-2">
+            <Badge variant="muted">
               {rule.labels?.disabled_reason
                 ? t('rules.autoDisabled')
                 : t('rules.disabled')}
@@ -128,6 +128,10 @@ function buildColumns(
       header: t('rules.colState'),
       cell: (rule) => {
         const state: RuleState = ruleState(rule)
+        // A rule that is off is not evaluated, so it must not read as healthy.
+        if (!rule.enabled) {
+          return <span className="text-muted-foreground">-</span>
+        }
         return (
           <div className="flex flex-col items-start gap-1">
             <Badge variant={STATE_BADGE_VARIANT[state]}>
@@ -218,7 +222,7 @@ function StateSummary({ rules }: { rules: AlertRule[] }) {
   const { t } = useTranslation('alertSetup')
   const counts = useMemo(() => {
     const result: Record<RuleState, number> = { firing: 0, pending: 0, ok: 0 }
-    for (const rule of rules) {
+    for (const rule of rules.filter((r) => r.enabled)) {
       result[ruleState(rule)] += 1
     }
     return result
@@ -302,7 +306,7 @@ export function AlertRulesPanel({
               getRowId={(rule) => rule.id}
               ariaLabel={t('tableLabels.alertRules')}
               renderActions={(rule) => (
-                <span className="flex flex-wrap justify-end gap-2">
+                <span className="flex flex-wrap justify-end gap-2 max-md:max-w-36">
                   <SendTestRuleButton
                     appName={appName}
                     ruleId={rule.id}

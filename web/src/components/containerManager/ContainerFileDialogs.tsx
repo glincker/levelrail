@@ -220,7 +220,13 @@ export function DeletePathDialog({
     >
       {isDir ? (
         <Label className="flex items-center gap-2">
-          <Checkbox checked={recursive} onCheckedChange={setRecursive} />
+          <Checkbox
+            checked={recursive}
+            onCheckedChange={(next) => {
+              setRecursive(next)
+              remove.reset()
+            }}
+          />
           {t('files.deleteEverything')}
         </Label>
       ) : null}

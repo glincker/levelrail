@@ -84,6 +84,8 @@
     "breadcrumb": "Current folder",
     "empty": "This folder is empty.",
     "partial": "The list is partial. The folder is too large to scan in full.",
+    "goToPath": "Folder path, for example /usr/share",
+    "go": "Open",
     "downloadFile": "Download {{name}}",
     "upload": "Upload",
     "uploading": "Uploading...",
