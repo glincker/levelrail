@@ -36,6 +36,7 @@
     "generic": "generisch",
     "colName": "Name",
     "disabled": "Deaktiviert",
+    "autoDisabled": "Von Levelrail deaktiviert",
     "colState": "Zustand",
     "stateFiring": "Ausgelöst",
     "statePending": "Ausstehend",

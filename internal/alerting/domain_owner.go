@@ -37,6 +37,11 @@ func (e *Engine) SetDomainOwners(owners DomainOwnerSource, rules domainRuleSaver
 	e.domainRules = domainRuleDeps{owners: owners, rules: rules}
 }
 
+// SetOnAutoDisabled reports each rule the platform turns off by itself; app is its former owner.
+func (e *Engine) SetOnAutoDisabled(fn func(ctx context.Context, r Rule, app, reason string)) {
+	e.onAutoDisabled = fn
+}
+
 // retireMovedDomainRule is level-triggered, so every route that moves a host is covered.
 // A failed lookup or a host with no owner right now (detach, edit, rename) changes nothing.
 func (e *Engine) retireMovedDomainRule(ctx context.Context, r Rule, now time.Time) (bool, error) {
@@ -82,5 +87,8 @@ func (e *Engine) retireMovedDomainRule(ctx context.Context, r Rule, now time.Tim
 		return true, fmt.Errorf("alerting: disable moved domain rule: %w", err)
 	}
 	e.logger.Info("alerting: disabled rule for moved domain", slog.String("rule_id", r.ID), slog.String("domain", host))
+	if e.onAutoDisabled != nil {
+		e.onAutoDisabled(ctx, next, was, next.Labels[LabelDisabledReason])
+	}
 	return true, nil
 }

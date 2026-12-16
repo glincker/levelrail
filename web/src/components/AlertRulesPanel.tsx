@@ -110,8 +110,15 @@ function buildColumns(
           {rule.name}
           {!rule.enabled ? (
             <Badge variant="muted" className="ml-2">
-              {t('rules.disabled')}
+              {rule.labels?.disabled_reason
+                ? t('rules.autoDisabled')
+                : t('rules.disabled')}
             </Badge>
+          ) : null}
+          {!rule.enabled && rule.labels?.disabled_reason ? (
+            <span className="block text-xs font-normal text-muted-foreground">
+              {rule.labels.disabled_reason}
+            </span>
           ) : null}
         </span>
       ),

@@ -36,6 +36,7 @@
     "generic": "汎用",
     "colName": "名前",
     "disabled": "無効",
+    "autoDisabled": "Levelrail が無効化",
     "colState": "状態",
     "stateFiring": "発報中",
     "statePending": "保留中",

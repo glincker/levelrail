@@ -36,6 +36,7 @@
     "generic": "общее",
     "colName": "Название",
     "disabled": "Отключено",
+    "autoDisabled": "Отключено Levelrail",
     "colState": "Состояние",
     "stateFiring": "Сработало",
     "statePending": "Ожидание",

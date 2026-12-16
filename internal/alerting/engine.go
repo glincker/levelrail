@@ -46,7 +46,8 @@ type Engine struct {
 	routing     *alertRouting
 	actions     *ruleActions
 
-	onFiring func(context.Context, Rule)
+	onFiring       func(context.Context, Rule)
+	onAutoDisabled func(ctx context.Context, r Rule, app, reason string)
 
 	cpuPolicy  func() CPUAlertPolicy
 	logHazards func(context.Context) ([]string, bool)

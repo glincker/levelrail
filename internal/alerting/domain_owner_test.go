@@ -33,6 +33,10 @@ func TestDomainRuleRetiredAfterHostMoves(t *testing.T) {
 	owner, rules := &fixedOwner{app: "web"}, &memRules{}
 	e := &Engine{rules: rules, logger: slog.New(slog.NewTextHandler(io.Discard, nil))}
 	e.SetDomainOwners(owner, rules)
+	var reported []string
+	e.SetOnAutoDisabled(func(_ context.Context, r Rule, app, reason string) {
+		reported = append(reported, r.ID+" "+app+" "+reason)
+	})
 
 	r := Rule{ID: "r1", ResourceID: "domain:a.example.com", Enabled: true}
 	rules.saved = r
@@ -44,6 +48,9 @@ func TestDomainRuleRetiredAfterHostMoves(t *testing.T) {
 	retired, err := e.retireMovedDomainRule(ctx, r, now)
 	if err != nil || !retired || rules.saved.Enabled || rules.saved.Labels[LabelDisabledReason] == "" {
 		t.Fatalf("after move: retired=%v err=%v rule=%+v", retired, err, rules.saved)
+	}
+	if want := "r1 web " + rules.saved.Labels[LabelDisabledReason]; len(reported) != 1 || reported[0] != want {
+		t.Fatalf("auto-disable must be reported once: %q", reported)
 	}
 }
 

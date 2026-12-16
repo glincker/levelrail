@@ -276,6 +276,7 @@ func (s *bootState) startAlerting() {
 	}, db)
 	alertingEngine.SetDomainTraffic(apiRouter)
 	alertingEngine.SetDomainOwners(db, alertingDB)
+	alertingEngine.SetOnAutoDisabled(auditRuleAutoDisabled(db, logger))
 	alertingEngine.SetCPUAlerts(cpuAlertPolicy(apiRouter.RuntimeSettings))
 	alertingEngine.SetLogHazards(apiRouter.HostLogHazards)
 	docker.SetLogReadLimits(liveLogReadLimits(apiRouter.RuntimeSettings))
