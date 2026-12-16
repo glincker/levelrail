@@ -12,6 +12,7 @@
 # shot-scraper processes per theme, default 4), ONLY="name1,name2" (output names),
 # THEMES="dark,light", FORCE_BUILD=1 (ignore the build cache), WAIT_FLOOR_MS (default 800),
 # SHOTS_FILE (another shot list; the stubbed views are skipped then),
+# APPEARANCE_JSON (dashboard appearance settings to capture with),
 # DEMO_URL (shoot an already running demo instance, skips build, seed and serve).
 set -uo pipefail
 
@@ -178,15 +179,20 @@ LEVELRAIL_URL="$BASE_URL" LEVELRAIL_USER=demo LEVELRAIL_PASS=demo-readonly \
 STATE_DARK="$SCRATCH_DIR/storage_state_dark.json"
 STATE_LIGHT="$SCRATCH_DIR/storage_state_light.json"
 python3 - "$STORAGE_STATE" "$STATE_DARK" "$STATE_LIGHT" "$BASE_URL" <<'PY' || fail "could not write storage states"
-import json, sys
+import json, os, sys
 src, dark, light, origin = sys.argv[1:5]
 base = json.load(open(src))
+appearance = os.environ.get("APPEARANCE_JSON")
 managed = {"levelrail-theme", "demo.tour.dismissed.v1"}
+if appearance:
+    managed.add("levelrail-appearance-v1")
 for path, theme in ((dark, "dark"), (light, "light")):
     state = dict(base)
     origins = []
     found = False
     extra = [{"name": "levelrail-theme", "value": theme}, {"name": "demo.tour.dismissed.v1", "value": "1"}]
+    if appearance:
+        extra.append({"name": "levelrail-appearance-v1", "value": appearance})
     for o in base.get("origins", []):
         if o.get("origin") != origin:
             origins.append(o)
