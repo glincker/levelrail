@@ -133,5 +133,15 @@
     "cancelLabel": "Anfrage {{name}} abbrechen",
     "cancelDescription": "Der private Schlüssel dieser Anfrage wird gelöscht. Ein dafür signiertes Zertifikat ist dann unbrauchbar.",
     "empty": "Keine Anfrage wartet auf ein signiertes Zertifikat."
+  },
+  "emptyTitle": "Noch keine Zertifikate hochgeladen",
+  "row": {
+    "unused": "Unbenutzt",
+    "unusedHint": "Bedient noch keinen Host",
+    "hosts_one": "{{count}} Host",
+    "hosts_other": "{{count}} Hosts",
+    "more": "Weitere Aktionen für {{name}}",
+    "noMatch": "Kein Zertifikat passt zu diesem Filter.",
+    "listLabel": "Hochgeladene Zertifikate"
   }
 }

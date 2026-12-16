@@ -49,5 +49,9 @@
     "agents": "Envoyer aux agents",
     "saved": "Réglage enregistré",
     "saveFailed": "Impossible d'enregistrer le réglage."
-  }
+  },
+  "emptyTitle": "Aucune CA de confiance",
+  "rowMore": "Plus d'actions pour {{name}}",
+  "noMatch": "Aucune CA ne correspond à ce filtre.",
+  "listLabel": "CA de confiance"
 }

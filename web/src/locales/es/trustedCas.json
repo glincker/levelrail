@@ -49,5 +49,9 @@
     "agents": "Enviar a los agentes",
     "saved": "Ajuste guardado",
     "saveFailed": "No se pudo guardar el ajuste."
-  }
+  },
+  "emptyTitle": "Aún no hay CA de confianza",
+  "rowMore": "Más acciones para {{name}}",
+  "noMatch": "Ninguna CA coincide con este filtro.",
+  "listLabel": "CA de confianza"
 }

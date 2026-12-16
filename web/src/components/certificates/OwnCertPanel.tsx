@@ -1,17 +1,15 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@/components/ui/badge'
+import {
+  ClockGlassIcon,
+  ReplaceGlassIcon,
+  TrashGlassIcon,
+  UploadGlassIcon,
+} from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { ApiError } from '../../lib/apiError'
@@ -20,7 +18,23 @@ import {
   useRemoveOwnCert,
   type OwnCert,
 } from '../../queries/tlsLibrary'
+import { IssuerLogo } from './CertHubBadges'
 import { CertRequestPanel } from './CertRequestPanel'
+import {
+  CertEmpty,
+  ExpiryRing,
+  NameChips,
+  RowChip,
+  RowMenu,
+} from './CertRowParts'
+import { CertTimeline } from './CertTimeline'
+import {
+  ROW_CLASS,
+  HEALTH_TONE,
+  healthOf,
+  useExpiryWarnDays,
+  type HealthFilter,
+} from './certHealth'
 import { OwnCertCoverageCard } from './OwnCertCoverageCard'
 import { wildcardFirst } from './ownCertNames'
 import { OwnCertUploadDialog } from './OwnCertUploadDialog'
@@ -29,128 +43,127 @@ import { formatDay } from './trustedCaDates'
 
 type Action = 'replace' | 'versions' | 'remove'
 
-function CertTable({
-  items,
+const rowId = (id: string) => `own-cert-${id}`
+
+function CertRow({
+  cert,
+  warnDays,
   onAction,
 }: {
-  items: OwnCert[]
+  cert: OwnCert
+  warnDays: number | undefined
   onAction: (action: Action, cert: OwnCert) => void
 }) {
   const { t, i18n } = useTranslation('ownCerts')
+  const hosts = cert.served_hosts ?? []
+  const health = healthOf(cert.expired ? -1 : cert.days_left, warnDays)
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t('columns.name')}</TableHead>
-            <TableHead>{t('columns.names')}</TableHead>
-            <TableHead>{t('columns.issuer')}</TableHead>
-            <TableHead>{t('columns.expires')}</TableHead>
-            <TableHead>{t('columns.version')}</TableHead>
-            <TableHead>{t('columns.hosts')}</TableHead>
-            <TableHead>
-              <span className="sr-only">{t('columns.actions')}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {items.map((c) => {
-            const names = wildcardFirst(c.sans ?? []).join(', ')
-            const hosts = c.served_hosts ?? []
-            return (
-              <TableRow key={c.id}>
-                <TableCell className="font-medium">
-                  {c.name}
-                  {c.status === 'expired' ? (
-                    <Badge variant="destructive" className="ml-1.5">
-                      {t('expired')}
-                    </Badge>
-                  ) : null}
-                </TableCell>
-                <TableCell className="max-w-48 truncate" title={names}>
-                  {names}
-                </TableCell>
-                <TableCell className="max-w-36 truncate" title={c.issuer}>
-                  {c.issuer}
-                </TableCell>
-                <TableCell>
-                  {formatDay(c.not_after, i18n.language)}
-                  <span
-                    className={cn(
-                      'block text-xs',
-                      c.expired ? 'text-tone-danger' : 'text-muted-foreground',
-                    )}
-                  >
-                    {c.expired
-                      ? c.status === 'expired'
-                        ? null
-                        : t('expired')
-                      : t('daysLeft', { count: c.days_left })}
-                  </span>
-                </TableCell>
-                <TableCell className="tabular-nums">
-                  {c.active_version}
-                </TableCell>
-                <TableCell className="tabular-nums" title={hosts.join(', ')}>
-                  {hosts.length}
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-wrap justify-end gap-1">
-                    {(['replace', 'versions', 'remove'] as const).map((a) => (
-                      <Button
-                        key={a}
-                        size="sm"
-                        variant="outline"
-                        writeAction={a !== 'versions'}
-                        aria-label={t(`actions.${a}Label`, { name: c.name })}
-                        onClick={() => {
-                          onAction(a, c)
-                        }}
-                      >
-                        {t(`actions.${a}`)}
-                      </Button>
-                    ))}
-                  </div>
-                </TableCell>
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
-    </div>
+    <li id={rowId(cert.id)} tabIndex={-1} data-list-row className={ROW_CLASS}>
+      <IssuerLogo issuer={cert.issuer} />
+      <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
+        <span className="truncate text-sm font-medium text-foreground">
+          {cert.name}
+        </span>
+        <NameChips names={wildcardFirst(cert.sans ?? [])} />
+      </div>
+      <span className="flex shrink-0 items-center gap-1.5">
+        {hosts.length === 0 ? (
+          <RowChip title={t('row.unusedHint')}>{t('row.unused')}</RowChip>
+        ) : (
+          <RowChip tone="ok" title={hosts.join(', ')}>
+            {t('row.hosts', { count: hosts.length })}
+          </RowChip>
+        )}
+        {cert.active_version > 1 ? (
+          <RowChip title={t('columns.version')}>v{cert.active_version}</RowChip>
+        ) : null}
+      </span>
+      <ExpiryRing
+        notBefore={cert.not_before}
+        notAfter={cert.not_after}
+        days={cert.expired ? -1 : cert.days_left}
+        tone={HEALTH_TONE[health]}
+        label={
+          cert.expired ? t('expired') : t('daysLeft', { count: cert.days_left })
+        }
+        date={formatDay(cert.not_after, i18n.language)}
+      />
+      <span className="ml-auto flex shrink-0 items-center gap-1">
+        <Button
+          size="sm"
+          variant={health === 'healthy' ? 'ghost' : 'outline'}
+          writeAction
+          aria-label={t('actions.replaceLabel', { name: cert.name })}
+          onClick={() => {
+            onAction('replace', cert)
+          }}
+        >
+          <ReplaceGlassIcon size="1.1em" aria-hidden="true" />
+          <span className="hidden md:inline">{t('actions.replace')}</span>
+        </Button>
+        <RowMenu label={t('row.more', { name: cert.name })}>
+          <DropdownMenuItem
+            onClick={() => {
+              onAction('versions', cert)
+            }}
+          >
+            <ClockGlassIcon size="1.3em" aria-hidden="true" />
+            {t('actions.versions')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="text-tone-danger"
+            onClick={() => {
+              onAction('remove', cert)
+            }}
+          >
+            <TrashGlassIcon size="1.3em" aria-hidden="true" />
+            {t('actions.remove')}
+          </DropdownMenuItem>
+        </RowMenu>
+      </span>
+    </li>
   )
 }
 
-export function OwnCertPanel() {
+export function OwnCertPanel({
+  health,
+  onHealth,
+  onUpload,
+}: {
+  health: HealthFilter | null
+  onHealth: (next: HealthFilter | null) => void
+  onUpload: () => void
+}) {
   const { t } = useTranslation('ownCerts')
   const list = useQuery(ownCertsQueryOptions())
   const remove = useRemoveOwnCert()
-  const [open, setOpen] = useState<{
-    action: Action | 'upload'
-    cert: OwnCert | null
-  } | null>(null)
+  const warnDays = useExpiryWarnDays()
+  const [open, setOpen] = useState<{ action: Action; cert: OwnCert } | null>(
+    null,
+  )
   const readOnly = list.error instanceof ApiError && list.error.status === 403
   const items = list.data?.items ?? []
+  const healthOfCert = (c: OwnCert) =>
+    healthOf(c.expired ? -1 : c.days_left, warnDays)
+  const visible = items.filter((c) =>
+    health === null
+      ? true
+      : health === 'unused'
+        ? (c.served_hosts ?? []).length === 0
+        : healthOfCert(c) === health,
+  )
   const close = () => {
     setOpen(null)
     remove.reset()
   }
+  const focusRow = (id: string) => {
+    const el = document.getElementById(rowId(id))
+    el?.scrollIntoView({ block: 'nearest' })
+    el?.focus()
+  }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{t('offline')}</p>
-        {list.isSuccess ? (
-          <Button
-            writeAction
-            onClick={() => {
-              setOpen({ action: 'upload', cert: null })
-            }}
-          >
-            {t('upload.open')}
-          </Button>
-        ) : null}
-      </div>
+    <div className="space-y-3">
       {readOnly ? (
         <p className="rounded-lg border border-border bg-card px-4 py-3 text-sm">
           {t('readOnly')}
@@ -170,26 +183,83 @@ export function OwnCertPanel() {
             {t('retry')}
           </Button>
         </div>
+      ) : items.length === 0 ? (
+        <>
+          <CertEmpty
+            title={t('emptyTitle')}
+            body={`${t('empty')} ${t('offline')}`}
+            action={
+              <Button size="sm" writeAction onClick={onUpload}>
+                <UploadGlassIcon size="1.1em" aria-hidden="true" />
+                {t('upload.open')}
+              </Button>
+            }
+          />
+          <CertRequestPanel />
+        </>
       ) : (
         <>
-          {items.length === 0 ? (
+          <CertTimeline
+            items={items.map((c) => ({
+              id: c.id,
+              name: c.name,
+              notAfter: c.not_after,
+              days: c.expired ? -1 : c.days_left,
+              health: healthOfCert(c),
+            }))}
+            unused={
+              items.filter((c) => (c.served_hosts ?? []).length === 0).length
+            }
+            active={health}
+            onFilter={onHealth}
+            onOpen={focusRow}
+            fix={(item) => {
+              const cert = items.find((c) => c.id === item.id)
+              return cert ? (
+                <Button
+                  size="xs"
+                  variant="outline"
+                  writeAction
+                  onClick={() => {
+                    setOpen({ action: 'replace', cert })
+                  }}
+                >
+                  {t('actions.replace')}
+                </Button>
+              ) : null
+            }}
+          />
+          {visible.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-              {t('empty')}
+              {t('row.noMatch')}
             </p>
           ) : (
-            <CertTable
-              items={items}
-              onAction={(action, cert) => {
-                setOpen({ action, cert })
-              }}
-            />
+            <ul
+              aria-label={t('row.listLabel')}
+              className={cn(
+                'divide-y divide-border rounded-lg border border-border bg-card',
+              )}
+            >
+              {visible.map((c) => (
+                <CertRow
+                  key={c.id}
+                  cert={c}
+                  warnDays={warnDays}
+                  onAction={(action, cert) => {
+                    setOpen({ action, cert })
+                  }}
+                />
+              ))}
+            </ul>
           )}
-          <CertRequestPanel />
-          <OwnCertCoverageCard />
+          <div className="grid gap-3 xl:grid-cols-2">
+            <CertRequestPanel />
+            <OwnCertCoverageCard />
+          </div>
         </>
       )}
       <OwnCertUploadDialog
-        open={open?.action === 'upload' || open?.action === 'replace'}
+        open={open?.action === 'replace'}
         target={open?.action === 'replace' ? open.cert : null}
         onOpenChange={(next) => {
           if (!next) close()
@@ -205,13 +275,13 @@ export function OwnCertPanel() {
           if (!next) close()
         }}
         tone="destructive"
-        title={t('remove.title', { name: open?.cert?.name ?? '' })}
+        title={t('remove.title', { name: open?.cert.name ?? '' })}
         description={t('remove.description')}
         confirmLabel={t('actions.remove')}
         pending={remove.isPending}
         error={remove.error?.message}
         onConfirm={() => {
-          if (!open?.cert) return
+          if (!open) return
           remove.mutate(open.cert.id, {
             onSuccess: () => {
               toast.add({ title: t('remove.done'), type: 'success' })

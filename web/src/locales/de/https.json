@@ -375,7 +375,7 @@
       "proxy": "Vorgeschalteter Proxy"
     },
     "tab": {
-      "domains": "Domains",
+      "domains": "In Verwendung",
       "library": "Eigene Zertifikate",
       "settings": "Einstellungen",
       "trust": "Vertrauenswürdige CAs"
@@ -391,6 +391,25 @@
       "no_staple": "Nicht geheftet",
       "stale": "Veraltet",
       "no_responder": "Kein Responder (die CA veröffentlicht keinen)"
+    },
+    "offlineHint": "Funktioniert ohne Internet: hier abgedeckte Namen überspringen Let's Encrypt.",
+    "daysLeft_one": "Noch {{count}} Tag",
+    "daysLeft_other": "Noch {{count}} Tage",
+    "timeline": {
+      "label": "Ablauf-Zeitleiste",
+      "filterLabel": "Nach Zustand filtern",
+      "expired": "Abgelaufen",
+      "later": "Später",
+      "marker": "{{name}}, läuft ab {{when}}",
+      "urgentExpired": "{{name}} ist abgelaufen",
+      "urgentSoon_one": "{{name}}: noch {{count}} Tag",
+      "urgentSoon_other": "{{name}}: noch {{count}} Tage",
+      "health": {
+        "expired": "Abgelaufen",
+        "expiring": "Läuft ab",
+        "healthy": "Gültig",
+        "unused": "Unbenutzt"
+      }
     }
   },
   "served": {

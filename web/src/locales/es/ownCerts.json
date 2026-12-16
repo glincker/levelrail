@@ -134,5 +134,15 @@
     "cancelLabel": "Cancelar la solicitud {{name}}",
     "cancelDescription": "La clave privada de esta solicitud se borra. Un certificado firmado para ella ya no servirá.",
     "empty": "Ninguna solicitud espera un certificado firmado."
+  },
+  "emptyTitle": "Aún no hay certificados subidos",
+  "row": {
+    "unused": "Sin uso",
+    "unusedHint": "Aún no sirve ningún host",
+    "hosts_one": "{{count}} host",
+    "hosts_other": "{{count}} hosts",
+    "more": "Más acciones para {{name}}",
+    "noMatch": "Ningún certificado coincide con este filtro.",
+    "listLabel": "Certificados subidos"
   }
 }

@@ -132,5 +132,14 @@
     "cancelLabel": "取消申请 {{name}}",
     "cancelDescription": "此申请的私钥将被删除。为其签发的证书将无法再使用。",
     "empty": "没有等待签发证书的申请。"
+  },
+  "emptyTitle": "尚未上传证书",
+  "row": {
+    "unused": "未使用",
+    "unusedHint": "尚未服务任何主机",
+    "hosts_other": "{{count}} 个主机",
+    "more": "{{name}} 的更多操作",
+    "noMatch": "没有证书匹配此筛选。",
+    "listLabel": "已上传的证书"
   }
 }

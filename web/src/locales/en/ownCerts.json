@@ -133,5 +133,15 @@
     "cancelLabel": "Cancel request {{name}}",
     "cancelDescription": "The private key of this request is erased. A certificate signed for it can no longer be used.",
     "empty": "No request is waiting for a signed certificate."
+  },
+  "emptyTitle": "No certificates uploaded yet",
+  "row": {
+    "unused": "Unused",
+    "unusedHint": "Serves no host yet",
+    "hosts_one": "{{count}} host",
+    "hosts_other": "{{count}} hosts",
+    "more": "More actions for {{name}}",
+    "noMatch": "No certificate matches this filter.",
+    "listLabel": "Uploaded certificates"
   }
 }

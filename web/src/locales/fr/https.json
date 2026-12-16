@@ -376,7 +376,7 @@
       "proxy": "Proxy en façade"
     },
     "tab": {
-      "domains": "Domaines",
+      "domains": "Utilisés",
       "library": "Certificats propres",
       "settings": "Réglages",
       "trust": "AC de confiance"
@@ -392,6 +392,25 @@
       "no_staple": "Non agrafé",
       "stale": "Périmé",
       "no_responder": "Aucun répondeur (l'AC n'en publie pas)"
+    },
+    "offlineHint": "Fonctionne sans internet : les noms couverts ici évitent Let's Encrypt.",
+    "daysLeft_one": "{{count}} jour restant",
+    "daysLeft_other": "{{count}} jours restants",
+    "timeline": {
+      "label": "Chronologie des expirations",
+      "filterLabel": "Filtrer par état",
+      "expired": "Expirés",
+      "later": "Plus tard",
+      "marker": "{{name}}, expire en {{when}}",
+      "urgentExpired": "{{name}} a expiré",
+      "urgentSoon_one": "{{name}} : {{count}} jour restant",
+      "urgentSoon_other": "{{name}} : {{count}} jours restants",
+      "health": {
+        "expired": "Expirés",
+        "expiring": "Bientôt expirés",
+        "healthy": "Valides",
+        "unused": "Inutilisés"
+      }
     }
   },
   "served": {

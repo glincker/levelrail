@@ -383,7 +383,7 @@
       "proxy": "Фронтовый прокси"
     },
     "tab": {
-      "domains": "Домены",
+      "domains": "Используются",
       "library": "Свои сертификаты",
       "settings": "Настройки",
       "trust": "Доверенные CA"
@@ -399,6 +399,29 @@
       "no_staple": "Без степлинга",
       "stale": "Устарел",
       "no_responder": "Нет респондера (CA его не публикует)"
+    },
+    "offlineHint": "Работает без интернета: имена, покрытые здесь, не используют Let's Encrypt.",
+    "daysLeft_one": "Остался {{count}} день",
+    "daysLeft_other": "Осталось {{count}} дн.",
+    "daysLeft_few": "Осталось {{count}} дня",
+    "daysLeft_many": "Осталось {{count}} дней",
+    "timeline": {
+      "label": "Шкала истечения",
+      "filterLabel": "Фильтр по состоянию",
+      "expired": "Истекли",
+      "later": "Позже",
+      "marker": "{{name}}, истекает {{when}}",
+      "urgentExpired": "Срок {{name}} истёк",
+      "urgentSoon_one": "{{name}}: остался {{count}} день",
+      "urgentSoon_other": "{{name}}: осталось {{count}} дн.",
+      "urgentSoon_few": "{{name}}: осталось {{count}} дня",
+      "urgentSoon_many": "{{name}}: осталось {{count}} дней",
+      "health": {
+        "expired": "Истекли",
+        "expiring": "Истекают",
+        "healthy": "В порядке",
+        "unused": "Не используются"
+      }
     }
   },
   "served": {

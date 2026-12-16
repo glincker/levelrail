@@ -47,5 +47,9 @@
     "agents": "エージェントに送る",
     "saved": "設定を保存しました",
     "saveFailed": "設定を保存できませんでした。"
-  }
+  },
+  "emptyTitle": "信頼済み CA はまだありません",
+  "rowMore": "{{name}} のその他の操作",
+  "noMatch": "このフィルターに一致する CA はありません。",
+  "listLabel": "信頼済み CA"
 }

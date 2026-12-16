@@ -242,7 +242,7 @@
     "description": "Every certificate your domains serve, your own uploads and the CAs you trust, in one place.",
     "tabsLabel": "Certificate views",
     "tab": {
-      "domains": "Domains",
+      "domains": "In use",
       "library": "Own certificates",
       "trust": "Trusted CAs",
       "settings": "Settings"
@@ -363,6 +363,25 @@
       "no_staple": "Not stapled",
       "stale": "Stale",
       "no_responder": "No responder (the CA publishes none)"
+    },
+    "offlineHint": "Works with no internet: names covered here skip Let's Encrypt.",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "timeline": {
+      "label": "Expiry timeline",
+      "filterLabel": "Filter by health",
+      "expired": "Expired",
+      "later": "Later",
+      "marker": "{{name}}, expires {{when}}",
+      "urgentExpired": "{{name}} has expired",
+      "urgentSoon_one": "{{name}}: {{count}} day left",
+      "urgentSoon_other": "{{name}}: {{count}} days left",
+      "health": {
+        "expired": "Expired",
+        "expiring": "Expiring",
+        "healthy": "Healthy",
+        "unused": "Unused"
+      }
     }
   },
   "internalCa": {

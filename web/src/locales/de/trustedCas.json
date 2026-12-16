@@ -48,5 +48,9 @@
     "agents": "An Agents senden",
     "saved": "Einstellung gespeichert",
     "saveFailed": "Die Einstellung konnte nicht gespeichert werden."
-  }
+  },
+  "emptyTitle": "Noch keine vertrauenswürdigen CAs",
+  "rowMore": "Weitere Aktionen für {{name}}",
+  "noMatch": "Keine CA passt zu diesem Filter.",
+  "listLabel": "Vertrauenswürdige CAs"
 }

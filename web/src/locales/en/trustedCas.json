@@ -48,5 +48,9 @@
     "agents": "Send to agents",
     "saved": "Setting saved",
     "saveFailed": "The setting could not be saved."
-  }
+  },
+  "emptyTitle": "No trusted CAs yet",
+  "rowMore": "More actions for {{name}}",
+  "noMatch": "No CA matches this filter.",
+  "listLabel": "Trusted CAs"
 }

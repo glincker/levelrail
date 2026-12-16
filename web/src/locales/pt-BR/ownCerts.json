@@ -134,5 +134,15 @@
     "cancelLabel": "Cancelar a solicitação {{name}}",
     "cancelDescription": "A chave privada desta solicitação é apagada. Um certificado assinado para ela não poderá mais ser usado.",
     "empty": "Nenhuma solicitação aguarda certificado assinado."
+  },
+  "emptyTitle": "Nenhum certificado enviado ainda",
+  "row": {
+    "unused": "Sem uso",
+    "unusedHint": "Ainda não atende nenhum host",
+    "hosts_one": "{{count}} host",
+    "hosts_other": "{{count}} hosts",
+    "more": "Mais ações para {{name}}",
+    "noMatch": "Nenhum certificado corresponde a este filtro.",
+    "listLabel": "Certificados enviados"
   }
 }

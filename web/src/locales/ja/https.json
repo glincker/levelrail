@@ -372,7 +372,7 @@
       "proxy": "前段のプロキシ"
     },
     "tab": {
-      "domains": "ドメイン",
+      "domains": "使用中",
       "library": "独自の証明書",
       "settings": "設定",
       "trust": "信頼されたCA"
@@ -388,6 +388,23 @@
       "no_staple": "ステープルなし",
       "stale": "古い",
       "no_responder": "レスポンダーなし (CA が公開していません)"
+    },
+    "offlineHint": "インターネットなしで動作します。ここで対象の名前は Let's Encrypt を使いません。",
+    "daysLeft_other": "残り {{count}} 日",
+    "timeline": {
+      "label": "有効期限タイムライン",
+      "filterLabel": "状態で絞り込む",
+      "expired": "期限切れ",
+      "later": "以降",
+      "marker": "{{name}}、{{when}} に期限切れ",
+      "urgentExpired": "{{name}} は期限切れです",
+      "urgentSoon_other": "{{name}}: 残り {{count}} 日",
+      "health": {
+        "expired": "期限切れ",
+        "expiring": "期限間近",
+        "healthy": "正常",
+        "unused": "未使用"
+      }
     }
   },
   "served": {

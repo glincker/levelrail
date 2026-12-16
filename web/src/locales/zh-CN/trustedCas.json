@@ -47,5 +47,9 @@
     "agents": "下发到代理",
     "saved": "设置已保存",
     "saveFailed": "无法保存设置。"
-  }
+  },
+  "emptyTitle": "尚无受信任的 CA",
+  "rowMore": "{{name}} 的更多操作",
+  "noMatch": "没有 CA 匹配此筛选。",
+  "listLabel": "受信任的 CA"
 }

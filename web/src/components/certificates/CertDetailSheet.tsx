@@ -227,16 +227,19 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
       </section>
 
       {appName ? (
-        <CliHints
-          title={t('certHub.cli.title')}
-          items={certDetailCommands(
-            activeClient(),
-            appName,
-            domain,
-            cert?.source,
-            Boolean(library),
-          ).map((c) => ({ ...c, label: t(`certHub.cli.${c.id}`) }))}
-        />
+        <div className="flex items-center justify-end gap-2 text-xs text-muted-foreground">
+          <span aria-hidden="true">{t('certHub.cli.title')}</span>
+          <CliHints
+            title={t('certHub.cli.title')}
+            items={certDetailCommands(
+              activeClient(),
+              appName,
+              domain,
+              cert?.source,
+              Boolean(library),
+            ).map((c) => ({ ...c, label: t(`certHub.cli.${c.id}`) }))}
+          />
+        </div>
       ) : null}
     </div>
   )

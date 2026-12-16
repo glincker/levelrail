@@ -134,5 +134,15 @@
     "cancelLabel": "Annuler la demande {{name}}",
     "cancelDescription": "La clé privée de cette demande est effacée. Un certificat signé pour elle ne pourra plus être utilisé.",
     "empty": "Aucune demande n’attend de certificat signé."
+  },
+  "emptyTitle": "Aucun certificat téléversé",
+  "row": {
+    "unused": "Inutilisé",
+    "unusedHint": "Ne sert encore aucun hôte",
+    "hosts_one": "{{count}} hôte",
+    "hosts_other": "{{count}} hôtes",
+    "more": "Plus d'actions pour {{name}}",
+    "noMatch": "Aucun certificat ne correspond à ce filtre.",
+    "listLabel": "Certificats téléversés"
   }
 }

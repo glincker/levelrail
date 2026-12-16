@@ -2,13 +2,29 @@ import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { UploadGlassIcon } from '@thesvg/ui-react'
+import {
+  DownloadGlassIcon,
+  PlusGlassIcon,
+  UploadGlassIcon,
+} from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { AddTrustedCaDialog } from '../../components/certificates/AddTrustedCaDialog'
 import { AutoHostList } from '../../components/certificates/AutoHostList'
 import { CertBudgetCard } from '../../components/certificates/CertBudgetCard'
 import { CertDetailSheet } from '../../components/certificates/CertDetailSheet'
 import { CertHubList } from '../../components/certificates/CertHubList'
+import { CertTimeline } from '../../components/certificates/CertTimeline'
+import {
+  domainHealth,
+  isHealthFilter,
+  type HealthFilter,
+  type TimelineItem,
+} from '../../components/certificates/certHealth'
+import { certLifecycle } from '../../components/brand/certLifecycle'
+import { RenewCertificateButton } from '../../components/RenewCertificateButton'
+import { useAbilities } from '../../hooks/useAbilities'
+import { TRUST_BUNDLE_URL } from '../../queries/trustedCas'
 import { CTWatchCard } from '../../components/certificates/CTWatchCard'
 import { InternalCaCard } from '../../components/certificates/InternalCaCard'
 import { OwnCertPanel } from '../../components/certificates/OwnCertPanel'
@@ -21,7 +37,10 @@ import { CertificatesEmptyState } from '../../components/empty/CertificatesEmpty
 import { EnableHttpsCard } from '../../components/EnableHttpsCard'
 import { PageTemplate } from '../../components/shell/PageTemplate'
 import { activeClient } from '../../lib/cliCommand'
-import { mergeCertificateCenterRows } from '../../lib/certificateCenter'
+import {
+  mergeCertificateCenterRows,
+  type CertificateCenterRow,
+} from '../../lib/certificateCenter'
 import {
   CERT_HUB_VIEWS,
   certHubCommands,
@@ -49,6 +68,7 @@ interface HubSearch {
   view?: CertHubView
   filter?: CertHubFilter
   cert?: string
+  health?: HealthFilter
 }
 
 // One certificates home: every view is a search param on this route, so the
@@ -67,6 +87,7 @@ export const Route = createFileRoute('/domains/certificates')({
     ...(isCertHubFilter(search.filter) && search.filter !== 'all'
       ? { filter: search.filter }
       : {}),
+    ...(isHealthFilter(search.health) ? { health: search.health } : {}),
     ...(typeof search.cert === 'string' && search.cert !== ''
       ? { cert: search.cert }
       : {}),
@@ -113,11 +134,9 @@ function HubTabs({
 }
 
 function DomainsView({ search }: { search: HubSearch }) {
-  const { t } = useTranslation('https')
   const navigate = Route.useNavigate()
   const { data: certificates } = useSuspenseQuery(certificatesQueryOptions())
   const [query, setQuery] = useState('')
-  const [uploadOpen, setUploadOpen] = useState(false)
   const { connected, source, setSource } = useSourceFilter(
     search.source,
     (next) => {
@@ -150,18 +169,28 @@ function DomainsView({ search }: { search: HubSearch }) {
           pending={pending}
           stale={cloudflareMetaOf(domains)?.stale === true}
         />
-        <Button
-          size="sm"
-          writeAction
-          className="ml-auto"
-          onClick={() => {
-            setUploadOpen(true)
-          }}
-        >
-          <UploadGlassIcon size="1.2em" aria-hidden="true" />
-          {t('certHub.uploadOwn')}
-        </Button>
       </div>
+      {rows.length > 0 ? (
+        <CertTimeline
+          items={domainTimelineItems(rows)}
+          active={search.health ?? null}
+          onFilter={(h) => {
+            setSearch({ health: h ?? undefined })
+          }}
+          onOpen={(domain) => {
+            setSearch({ cert: domain })
+          }}
+          fix={(item) => {
+            const row = rows.find((r) => r.domain === item.id)
+            return row?.appName && (!row.cert || row.cert.source === 'acme') ? (
+              <RenewCertificateButton
+                appName={row.appName}
+                domain={row.domain}
+              />
+            ) : null
+          }}
+        />
+      ) : null}
       {rows.length > 0 ? (
         <ServedCheckCard
           onOpenHost={(domain) => {
@@ -174,6 +203,7 @@ function DomainsView({ search }: { search: HubSearch }) {
       ) : (
         <CertHubList
           rows={rows}
+          health={search.health === 'unused' ? null : (search.health ?? null)}
           filter={search.filter ?? 'all'}
           query={query}
           selected={search.cert}
@@ -192,13 +222,18 @@ function DomainsView({ search }: { search: HubSearch }) {
           setSearch({ cert: undefined })
         }}
       />
-      <OwnCertUploadDialog
-        open={uploadOpen}
-        target={null}
-        onOpenChange={setUploadOpen}
-      />
     </div>
   )
+}
+
+function domainTimelineItems(rows: CertificateCenterRow[]): TimelineItem[] {
+  return rows.flatMap((r) => {
+    const health = domainHealth(r)
+    const notAfter = r.cert?.not_after
+    if (!health || !notAfter) return []
+    const { days } = certLifecycle(r.cert?.status ?? '', notAfter, 0)
+    return [{ id: r.domain, name: r.domain, notAfter, days, health }]
+  })
 }
 
 function SettingsView() {
@@ -217,8 +252,18 @@ function SettingsView() {
 
 function CertificatesHub() {
   const { t } = useTranslation('https')
+  const { t: tc } = useTranslation('trustedCas')
   const search = Route.useSearch()
   const view = search.view ?? 'domains'
+  const navigate = Route.useNavigate()
+  const [dialog, setDialog] = useState<'upload' | 'addCa' | null>(null)
+  const canDownload = useAbilities().can('read:sensitive')
+  const setHealth = (h: HealthFilter | null) => {
+    void navigate({
+      search: (prev) => ({ ...prev, health: h ?? undefined }),
+      replace: true,
+    })
+  }
   const { data: certificates } = useSuspenseQuery(certificatesQueryOptions())
   const { data: domains } = useSuspenseQuery(domainsQueryOptions())
   const rows = mergeCertificateCenterRows(domains, certificates)
@@ -236,27 +281,91 @@ function CertificatesHub() {
   return (
     <PageTemplate
       title={t('certHub.title')}
-      description={t('certHub.description')}
       helpPath="/domain-certificates"
-      tabs={<HubTabs view={view} counts={{ domains: risk.length }} />}
-      aside={
-        <CliHints
-          title={t('certHub.cli.title')}
-          info={t(`certHub.info.${view}`)}
-          items={commands}
-        />
+      tabs={
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <HubTabs view={view} counts={{ domains: risk.length }} />
+          </div>
+          {view === 'trust' && canDownload ? (
+            <Button
+              size="sm"
+              variant="outline"
+              render={<a href={TRUST_BUNDLE_URL} download="ca-bundle.pem" />}
+              nativeButton={false}
+            >
+              <DownloadGlassIcon size="1.1em" aria-hidden="true" />
+              <span className="hidden sm:inline">{tc('download')}</span>
+            </Button>
+          ) : null}
+          {view === 'trust' ? (
+            <Button
+              size="sm"
+              writeAction
+              onClick={() => {
+                setDialog('addCa')
+              }}
+            >
+              <PlusGlassIcon size="1.1em" aria-hidden="true" />
+              <span className="hidden sm:inline">{tc('add.open')}</span>
+            </Button>
+          ) : view === 'settings' ? null : (
+            <Button
+              size="sm"
+              writeAction
+              title={t('certHub.offlineHint')}
+              onClick={() => {
+                setDialog('upload')
+              }}
+            >
+              <UploadGlassIcon size="1.1em" aria-hidden="true" />
+              <span className="hidden sm:inline">{t('certHub.uploadOwn')}</span>
+            </Button>
+          )}
+          <CliHints
+            title={t('certHub.cli.title')}
+            info={t(`certHub.info.${view}`)}
+            items={commands}
+          />
+        </div>
       }
-      asideLabel={t('certHub.cli.title')}
     >
       {view === 'domains' ? <DomainsView search={search} /> : null}
-      {view === 'library' ? <OwnCertPanel /> : null}
+      {view === 'library' ? (
+        <OwnCertPanel
+          health={search.health ?? null}
+          onHealth={setHealth}
+          onUpload={() => {
+            setDialog('upload')
+          }}
+        />
+      ) : null}
       {view === 'trust' ? (
         <div className="space-y-3">
+          <TrustedCaPanel
+            health={search.health === 'unused' ? null : (search.health ?? null)}
+            onHealth={setHealth}
+            onAdd={() => {
+              setDialog('addCa')
+            }}
+          />
           <InternalCaCard />
-          <TrustedCaPanel />
         </div>
       ) : null}
       {view === 'settings' ? <SettingsView /> : null}
+      <OwnCertUploadDialog
+        open={dialog === 'upload'}
+        target={null}
+        onOpenChange={(open) => {
+          setDialog(open ? 'upload' : null)
+        }}
+      />
+      <AddTrustedCaDialog
+        open={dialog === 'addCa'}
+        onOpenChange={(open) => {
+          setDialog(open ? 'addCa' : null)
+        }}
+      />
     </PageTemplate>
   )
 }

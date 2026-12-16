@@ -372,7 +372,7 @@
       "proxy": "前置代理"
     },
     "tab": {
-      "domains": "域名",
+      "domains": "使用中",
       "library": "自有证书",
       "settings": "设置",
       "trust": "受信任的 CA"
@@ -388,6 +388,23 @@
       "no_staple": "未装订",
       "stale": "已过期",
       "no_responder": "无响应程序 (CA 未发布)"
+    },
+    "offlineHint": "无需联网：此处覆盖的名称会跳过 Let's Encrypt。",
+    "daysLeft_other": "剩余 {{count}} 天",
+    "timeline": {
+      "label": "到期时间线",
+      "filterLabel": "按状态筛选",
+      "expired": "已过期",
+      "later": "以后",
+      "marker": "{{name}}，{{when}} 到期",
+      "urgentExpired": "{{name}} 已过期",
+      "urgentSoon_other": "{{name}}：剩余 {{count}} 天",
+      "health": {
+        "expired": "已过期",
+        "expiring": "即将到期",
+        "healthy": "正常",
+        "unused": "未使用"
+      }
     }
   },
   "served": {

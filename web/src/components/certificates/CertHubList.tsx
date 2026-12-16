@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { ChevronRightGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
-import { ValidityBar } from '../brand/CertBadges'
 import { certLifecycle } from '../brand/certLifecycle'
 import { RenewCertificateButton } from '../RenewCertificateButton'
 import {
@@ -20,6 +19,14 @@ import {
   type CertHubFilter,
 } from '../../lib/certHub'
 import { CertHubBadges, IssuerLogo } from './CertHubBadges'
+import { ExpiryRing } from './CertRowParts'
+import {
+  HEALTH_TONE,
+  ROW_CLASS,
+  domainHealth,
+  domainRowId,
+  type CertHealth,
+} from './certHealth'
 
 function HubRow({
   row,
@@ -34,15 +41,15 @@ function HubRow({
   const { cert, appName, domain } = row
   const internal = cert ? isInternalCert(cert) : false
   const proxy = cert ? isProxyManagedCert(cert) : row.tlsOwner === 'proxy'
+  const life = certLifecycle(cert?.status ?? '', cert?.not_after, 0)
   const canRenew =
     Boolean(appName) && !proxy && (!cert || cert.source === 'acme')
   return (
     <li
       data-list-row
-      className={cn(
-        'flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 hover:bg-muted/40',
-        selected && 'bg-muted/60',
-      )}
+      id={domainRowId(domain)}
+      tabIndex={-1}
+      className={cn(ROW_CLASS, selected && 'bg-muted/60')}
     >
       <IssuerLogo issuer={cert?.issuer} kind={cert?.kind} />
       <button
@@ -66,22 +73,24 @@ function HubRow({
       </button>
       <CertHubBadges badges={certBadgesFor(row)} max={3} />
       {cert && !internal && cert.not_after ? (
-        <ValidityBar
+        <ExpiryRing
           notBefore={cert.not_before}
           notAfter={cert.not_after}
-          state={certLifecycle(cert.status, cert.not_after, 0).state}
-          className="hidden md:flex"
+          days={life.days}
+          tone={HEALTH_TONE[domainHealth(row) ?? 'healthy']}
+          label={
+            life.state === 'expired'
+              ? t('certHub.timeline.health.expired')
+              : t('certHub.daysLeft', { count: life.days })
+          }
+          date={certExpiryDate(cert.not_after)}
         />
-      ) : null}
-      <span
-        className="w-24 text-right text-xs tabular-nums text-muted-foreground"
-        title={cert?.not_after}
-      >
-        {cert && !internal && cert.not_after
-          ? certExpiryDate(cert.not_after)
-          : t('certHub.autoRenewed')}
-      </span>
-      <span className="flex items-center gap-1">
+      ) : (
+        <span className="w-32 shrink-0 text-xs text-muted-foreground sm:w-34">
+          {t('certHub.autoRenewed')}
+        </span>
+      )}
+      <span className="ml-auto flex shrink-0 items-center gap-1">
         {canRenew && appName && isAtRisk(row) ? (
           <RenewCertificateButton appName={appName} domain={domain} />
         ) : null}
@@ -104,6 +113,7 @@ function HubRow({
 /** Filterable, searchable certificate list that scrolls inside itself, not the page. */
 export function CertHubList({
   rows,
+  health = null,
   filter,
   query,
   selected,
@@ -112,6 +122,7 @@ export function CertHubList({
   onOpen,
 }: {
   rows: CertificateCenterRow[]
+  health?: CertHealth | null
   filter: CertHubFilter
   query: string
   selected?: string
@@ -121,7 +132,10 @@ export function CertHubList({
 }) {
   const { t } = useTranslation('https')
   const visible = rows.filter(
-    (r) => matchesFilter(r, filter) && matchesQuery(r, query),
+    (r) =>
+      matchesFilter(r, filter) &&
+      matchesQuery(r, query) &&
+      (health === null || domainHealth(r) === health),
   )
   const counts = Object.fromEntries(
     CERT_HUB_FILTERS.map((f) => [
@@ -188,7 +202,7 @@ export function CertHubList({
       ) : (
         <ul
           aria-label={t('certHub.listLabel')}
-          className="relative max-h-[calc(100dvh-22rem)] min-h-48 divide-y divide-border overflow-y-auto overscroll-contain rounded-lg border border-border bg-card"
+          className="relative max-h-[calc(100dvh-26rem)] min-h-48 divide-y divide-border overflow-y-auto overscroll-contain rounded-lg border border-border bg-card"
         >
           {visible.map((row) => (
             <HubRow

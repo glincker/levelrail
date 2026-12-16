@@ -376,7 +376,7 @@
       "proxy": "Proxy na frente"
     },
     "tab": {
-      "domains": "Domínios",
+      "domains": "Em uso",
       "library": "Certificados próprios",
       "settings": "Configurações",
       "trust": "CAs confiáveis"
@@ -392,6 +392,25 @@
       "no_staple": "Sem grampeamento",
       "stale": "Desatualizado",
       "no_responder": "Sem respondedor (a CA não publica nenhum)"
+    },
+    "offlineHint": "Funciona sem internet: os nomes cobertos aqui pulam o Let's Encrypt.",
+    "daysLeft_one": "Falta {{count}} dia",
+    "daysLeft_other": "Faltam {{count}} dias",
+    "timeline": {
+      "label": "Linha do tempo de expiração",
+      "filterLabel": "Filtrar por estado",
+      "expired": "Expirados",
+      "later": "Depois",
+      "marker": "{{name}}, expira em {{when}}",
+      "urgentExpired": "{{name}} expirou",
+      "urgentSoon_one": "{{name}}: falta {{count}} dia",
+      "urgentSoon_other": "{{name}}: faltam {{count}} dias",
+      "health": {
+        "expired": "Expirados",
+        "expiring": "Expirando",
+        "healthy": "Válidos",
+        "unused": "Sem uso"
+      }
     }
   },
   "served": {
