@@ -1,0 +1,56 @@
+x-env: &env
+    PRETIX_PRETIX_URL: ${SERVICE_URL_PRETIX:-http://localhost}
+    PRETIX_PRETIX_TRUST_X_FORWARDED_PROTO: "on"
+    PRETIX_DATABASE_BACKEND: postgresql
+    PRETIX_DATABASE_NAME: pretix
+    PRETIX_DATABASE_USER: pretix
+    PRETIX_DATABASE_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+    PRETIX_DATABASE_HOST: db
+    PRETIX_REDIS_LOCATION: redis://:${SERVICE_PASSWORD_32_REDIS_PASSWORD}@redis:6379/0
+    PRETIX_REDIS_SESSIONS: "true"
+    PRETIX_CELERY_BACKEND: redis://:${SERVICE_PASSWORD_32_REDIS_PASSWORD}@redis:6379/1
+    PRETIX_CELERY_BROKER: redis://:${SERVICE_PASSWORD_32_REDIS_PASSWORD}@redis:6379/2
+services:
+    pretix:
+        image: pretix/standalone:2026.10.1
+        ports: ["80"]
+        environment: *env
+        volumes:
+            - data:/data
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:80/healthcheck/"]
+            interval: 20s
+            timeout: 10s
+            retries: 15
+            start_period: 120s
+    redis:
+        image: redis:7.4.2-alpine
+        command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$REDIS_PASSWORD\""]
+        environment:
+            REDIS_PASSWORD: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}
+            REDISCLI_AUTH: ${SERVICE_PASSWORD_32_REDIS_PASSWORD}
+        volumes:
+            - redis:/data
+        healthcheck:
+            test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+    db:
+        image: postgres:16.16-alpine
+        environment:
+            POSTGRES_USER: pretix
+            POSTGRES_DB: pretix
+            POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U pretix -d pretix"]
+            interval: 10s
+            timeout: 5s
+            retries: 10

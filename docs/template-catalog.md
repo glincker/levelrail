@@ -25,19 +25,19 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (693 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (698 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
 | [AI](#ai) | 55 |
 | [Analytics](#analytics) | 11 |
-| [Applications](#applications) | 52 |
+| [Applications](#applications) | 53 |
 | [Automation](#automation) | 14 |
-| [Communication](#communication) | 34 |
+| [Communication](#communication) | 35 |
 | [Dashboard](#dashboard) | 9 |
 | [Database Tools](#database-tools) | 51 |
-| [Developer Tools](#developer-tools) | 93 |
-| [Finance](#finance) | 15 |
+| [Developer Tools](#developer-tools) | 95 |
+| [Finance](#finance) | 16 |
 | [Games](#games) | 5 |
 | [Infrastructure](#infrastructure) | 37 |
 | [IoT](#iot) | 3 |
@@ -170,6 +170,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (693 en
 | [Ombi](https://docs.ombi.app/) | A request portal where media server users ask for movies and shows and your download apps fill them. GPL-2.0 licensed. On first open, the wizard creates the admin account and connects your media server and Sonarr or Radarr. | `ombi` |  |  |
 | [openHAB](https://www.openhab.org/docs/) | A vendor neutral home automation hub that connects thousands of smart devices and services. | `openhab` |  |  |
 | [OrangeHRM](https://docs.orangehrm.com/) | An open-source human resources management suite: PTO, recruitment, performance, and an employee directory. | `orangehrm` |  |  |
+| [pretix](https://docs.pretix.eu/self-hosting/installation/docker_smallscale/) | Ticket sales for conferences, shows and other events, backed by Postgres and Redis. | `pretix` |  |  |
 | [Redlib](https://github.com/redlib-org/redlib) | A private, lightweight front-end for browsing Reddit without tracking or ads. | `redlib` |  |  |
 | [RSS-Bridge](https://rss-bridge.github.io/rss-bridge/) | Generates RSS and Atom feeds for websites that do not offer them, using a library of small bridges. Unlicense (public domain). Runs in one container with no database. Public to anyone with the link, so restrict it if you only want private use. | `rss-bridge` |  |  |
 | [SABnzbd](https://sabnzbd.org/wiki/) | A Usenet binary downloader with a web interface, RSS and post-processing. GPL-2.0 licensed. On first open, run the setup wizard to add your Usenet provider; if you serve it on a domain, add that host name under Config, Special, host_whitelist. | `sabnzbd` |  |  |
@@ -212,6 +213,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (693 en
 | --- | --- | --- | --- | --- |
 | [Apache Answer](https://answer.apache.org/docs/) | A Q&A platform for building a community knowledge base, in the style of a self-hosted Stack Overflow. | `answer` |  |  |
 | [Apprise API](https://github.com/caronc/apprise-api) | A single HTTP endpoint that fans a notification out to 100+ services such as Slack, Discord, and email. | `apprise-api` |  |  |
+| [Bluesky PDS](https://github.com/bluesky-social/pds#readme) | A personal data server that hosts your own account and data on the AT Protocol network. | `bluesky-pds` |  |  |
 | [Campfire](https://github.com/basecamp/once-campfire) | Basecamp's open-source group chat app: rooms, direct messages, and file sharing, self-hosted as one container. | `campfire` |  |  |
 | [Chatwoot](https://www.chatwoot.com/docs/self-hosted/) | An open-source customer support platform for live chat, email, and social messaging. | `chatwoot` |  |  |
 | [Cinny](https://github.com/cinnyapp/cinny#self-hosting) | A simple, elegant Matrix client for the web. | `cinny` |  |  |
@@ -349,6 +351,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [GitBucket](https://github.com/gitbucket/gitbucket/wiki) | A Git hosting platform with issues, pull requests and a wiki, on a data volume. The first account is root with the password root, so change it right after the first sign in. | `gitbucket` |  |  |
 | [Gitea](https://docs.gitea.com) | A lightweight, self-hosted Git service with issues, pull requests, and a package registry. | `gitea` |  |  |
 | [Gitea (Postgres)](https://docs.gitea.com) | Gitea backed by Postgres instead of its default MySQL, for operators standardizing on one database engine. | `gitea-postgres` |  |  |
+| [Gitea Mirror](https://github.com/RayLabsHQ/gitea-mirror#readme) | Mirrors repositories from GitHub into your own Gitea server on a schedule, with a web dashboard. | `gitea-mirror` |  |  |
 | [GitLab](https://docs.gitlab.com/ee/install/docker.html) | GitLab Community Edition: Git hosting, CI/CD, issues, and a container registry in one Omnibus image. | `gitlab` |  |  |
 | [GitLab CE](https://docs.gitlab.com/install/docker/installation/) | A complete DevOps platform for source control, code review, issues, and CI/CD in one place. | `gitlab-ce` |  |  |
 | [Gitness](https://docs.harness.io/open-source) | Harness Open Source, a Git host with code review, pipelines and an artifact registry in one binary. Apache-2.0 licensed. Uses an embedded SQLite database on the data volume. The first user to register becomes the admin, then turn off sign-ups. Pipelines that run containers need Docker access, which this template does not grant. | `gitness` |  |  |
@@ -363,8 +366,8 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Inngest](https://www.inngest.com/docs/self-hosting) | A durable workflow engine for background jobs, queues, cron and event-driven functions, backed by Postgres and Redis. | `inngest` |  |  |
 | [IT Tools](https://it-tools.tech) | A collection of handy online tools for developers: converters, generators, formatters, and more. | `it-tools` |  |  |
 | [Jenkins](https://www.jenkins.io/doc) | The long-running automation server for building, testing, and deploying with thousands of plugins. | `jenkins` |  |  |
-| [Jupyter Notebook](https://jupyter.org/) | A Jupyter Notebook server for interactive Python data work, protected by a generated access token. | `jupyter-notebook` |  |  |
 | [Jupyter Notebook](https://jupyter.org/documentation) | A web-based notebook environment for interactive Python, data analysis, and visualization. | `jupyter-notebook-python` |  |  |
+| [Jupyter Notebook](https://jupyter.org/) | A Jupyter Notebook server for interactive Python data work, protected by a generated access token. | `jupyter-notebook` |  |  |
 | [JupyterHub](https://jupyterhub.readthedocs.io/) | Multi user server that manages and proxies notebook servers. The install form carries jupyterhub_config.py as an editable file with a generated shared password, so it starts with a working login. | `jupyterhub` |  |  |
 | [Kellnr](https://kellnr.io/documentation) | Self-hosted registry for private Rust crates with a web UI and docs hosting. Runs a single container with data on a volume. | `kellnr` |  |  |
 | [Kroki](https://docs.kroki.io/) | An API that turns diagram text such as Mermaid, PlantUML and Graphviz into images. It has no database and no login, so restrict who can reach it. | `kroki` |  |  |
@@ -379,6 +382,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [MAZANOKE](https://github.com/civilblur/mazanoke) | A private image optimizer that compresses and converts photos in the browser. Images are processed on the visitor device and never uploaded to the server. | `mazanoke` |  |  |
 | [MCP Inspector](https://github.com/modelcontextprotocol/inspector) | The official visual tester for Model Context Protocol servers: connect, list tools and resources and call them from the browser. MIT licensed. Open the logs to copy the session token. | `mcp-inspector` |  |  |
 | [Meilisearch](https://www.meilisearch.com/docs) | A fast, typo-tolerant search engine API you can drop into any app's search bar. | `meilisearch` |  |  |
+| [Nakama](https://heroiclabs.com/docs/nakama/) | A game server for accounts, matchmaking, chat and leaderboards, backed by Postgres. | `nakama` |  |  |
 | [Nginx UI](https://nginxui.com/guide/getting-started.html) | A web interface to edit nginx configuration, certificates and sites. This runs its own nginx inside the container and stores its config in volumes. | `nginx-ui` |  |  |
 | [NocoBase](https://docs.nocobase.com/) | An extensible no-code/low-code platform for building internal tools and databases. | `nocobase` |  |  |
 | [Novu](https://docs.novu.co/community/self-hosting-novu/overview) | An open source notification infrastructure for email, SMS, push and in-app messages. | `novu` |  |  |
@@ -434,6 +438,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Hammond](https://github.com/alfhou/hammond) | A vehicle expense tracker for fuel, service and other costs with charts. | `hammond` |  |  |
 | [I hate money](https://ihatemoney.readthedocs.io/) | A shared expense tracker for groups, with no account needed. | `ihatemoney` |  |  |
 | [Invoice Ninja](https://invoiceninja.github.io) | Self-hosted invoicing, quotes, and payments for freelancers and small businesses. | `invoice-ninja` |  |  |
+| [InvoiceShelf](https://docs.invoiceshelf.com) | Invoicing, estimates, expenses and payments for small businesses, backed by Postgres. | `invoiceshelf` |  |  |
 | [Paymenter](https://paymenter.org/docs/guides/docker) | Open-source billing and client management for hosting providers, with invoices, subscriptions and provisioning extensions. | `paymenter` |  |  |
 | [Spliit](https://github.com/spliit-app/spliit) | A free way to split expenses with friends and groups, no accounts needed. Share a group link and everyone adds expenses. MIT licensed, backed by Postgres. | `spliit` |  |  |
 | [Sure](https://github.com/we-promise/sure) | A privacy-first personal finance app for tracking net worth, budgets, and investments across every account. | `sure` |  |  |

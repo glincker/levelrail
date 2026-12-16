@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 214 unknown, of 693 templates.
+464 listed, 15 amd64 only, 219 unknown, of 698 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -69,6 +69,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `big-agi` | unknown | not tested |
 | `blackbox-exporter` | unknown | not tested |
 | `blocky` | unknown | not tested |
+| `bluesky-pds` | unknown | not tested |
 | `bolt-diy` | unknown | not tested |
 | `bookstack` | listed | pass |
 | `browserless` | listed | not tested |
@@ -205,6 +206,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `ghostfolio` | listed | not tested |
 | `gitbucket` | unknown | not tested |
 | `gitea` | listed | pass |
+| `gitea-mirror` | unknown | not tested |
 | `gitea-postgres` | listed | not tested |
 | `gitlab` | amd64 only | not tested |
 | `gitlab-ce` | listed | not tested |
@@ -264,6 +266,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `influxdb` | listed | pass |
 | `inngest` | listed | not tested |
 | `invoice-ninja` | listed | not tested |
+| `invoiceshelf` | unknown | not tested |
 | `isso` | unknown | not tested |
 | `it-tools` | listed | pass |
 | `jackett` | listed | not tested |
@@ -402,6 +405,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `n8n-mcp` | unknown | not tested |
 | `n8n-postgres` | listed | not tested |
 | `n8n-queue` | unknown | not tested |
+| `nakama` | unknown | not tested |
 | `nats` | listed | pass |
 | `navidrome` | listed | pass |
 | `neo4j` | listed | not tested |
@@ -518,6 +522,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `postiz` | listed | not tested |
 | `poznote` | listed | not tested |
 | `prefect` | listed | not tested |
+| `pretix` | unknown | not tested |
 | `privatebin` | listed | pass |
 | `profilarr` | listed | not tested |
 | `projectsend` | listed | not tested |

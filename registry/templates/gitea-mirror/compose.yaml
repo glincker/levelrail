@@ -1,0 +1,16 @@
+services:
+    gitea-mirror:
+        image: ghcr.io/raylabshq/gitea-mirror:v3.85.0
+        ports: ["4321"]
+        environment:
+            BETTER_AUTH_SECRET: ${SERVICE_PASSWORD_48_AUTH_SECRET}
+            BETTER_AUTH_URL: ${SERVICE_URL_GITEA_MIRROR:-http://localhost:4321}
+            BETTER_AUTH_TRUSTED_ORIGINS: ${SERVICE_URL_GITEA_MIRROR:-http://localhost:4321}
+        volumes:
+            - data:/app/data
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:4321/api/health"]
+            interval: 15s
+            timeout: 10s
+            retries: 10
+            start_period: 30s

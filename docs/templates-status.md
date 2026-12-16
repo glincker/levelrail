@@ -146,7 +146,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 214 not checked** of 693 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 219 not checked** of 698 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -193,6 +193,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 214 not checked** of 
 | `big-agi` | not checked | - |
 | `blackbox-exporter` | not checked | - |
 | `blocky` | not checked | - |
+| `bluesky-pds` | not checked | - |
 | `bolt-diy` | not checked | - |
 | `bookstack` | yes | linux/amd64, linux/arm64 |
 | `browserless` | yes | linux/amd64, linux/arm64 |
@@ -329,6 +330,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 214 not checked** of 
 | `ghostfolio` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `gitbucket` | not checked | - |
 | `gitea` | yes | linux/amd64, linux/arm64 |
+| `gitea-mirror` | not checked | - |
 | `gitea-postgres` | yes | linux/amd64, linux/arm64 |
 | `gitlab` | amd64 only | linux/amd64 |
 | `gitlab-ce` | yes | linux/amd64, linux/arm64 |
@@ -388,6 +390,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 214 not checked** of 
 | `influxdb` | yes | linux/amd64, linux/arm64 |
 | `inngest` | yes | linux/amd64, linux/arm64 |
 | `invoice-ninja` | yes | linux/amd64, linux/arm64 |
+| `invoiceshelf` | not checked | - |
 | `isso` | not checked | - |
 | `it-tools` | yes | linux/amd64, linux/arm64 |
 | `jackett` | yes | linux/amd64, linux/arm64 |
@@ -526,6 +529,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 214 not checked** of 
 | `n8n-mcp` | not checked | - |
 | `n8n-postgres` | yes | linux/amd64, linux/arm64 |
 | `n8n-queue` | not checked | - |
+| `nakama` | not checked | - |
 | `nats` | yes | linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `navidrome` | yes | linux/386, linux/amd64, linux/arm, linux/arm64 |
 | `neo4j` | yes | linux/amd64, linux/arm64 |
@@ -642,6 +646,7 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 214 not checked** of 
 | `postiz` | yes | linux/amd64, linux/arm64 |
 | `poznote` | yes | linux/amd64, linux/arm64 |
 | `prefect` | yes | linux/amd64, linux/arm64 |
+| `pretix` | not checked | - |
 | `privatebin` | yes | linux/386, linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/s390x |
 | `profilarr` | yes | linux/amd64, linux/arm64 |
 | `projectsend` | yes | linux/amd64, linux/arm64 |

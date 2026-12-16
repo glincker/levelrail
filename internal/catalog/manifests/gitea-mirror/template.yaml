@@ -1,0 +1,32 @@
+id: gitea-mirror
+name: Gitea Mirror
+description: Mirrors repositories from GitHub into your own Gitea server on a schedule, with a web dashboard.
+icon: git
+category: Developer Tools
+documentation_url: https://github.com/RayLabsHQ/gitea-mirror#readme
+source_repo: https://github.com/RayLabsHQ/gitea-mirror
+license: AGPL-3.0
+license_class: network-copyleft
+license_url: https://github.com/RayLabsHQ/gitea-mirror/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Create the first account on the sign up page, then add your GitHub and Gitea tokens.
+env:
+  - key: AUTH_SECRET
+    label: Auth secret
+    description: Signs sessions and protects stored tokens. Keep it.
+    generate: password
+    length: 48
+    secret: true
+domains:
+  - service: gitea-mirror
+    port: 4321
+    description: Public address of Gitea Mirror.
+healthcheck:
+  service: gitea-mirror
+  port: 4321
+  path: /api/health

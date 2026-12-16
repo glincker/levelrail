@@ -6571,6 +6571,212 @@
    }
   },
   {
+   "id": "bluesky-pds",
+   "aliases": [],
+   "name": "Bluesky PDS",
+   "slogan": "A personal data server that hosts your own account and data on the AT Protocol network.",
+   "description": "A personal data server that hosts your own account and data on the AT Protocol network.",
+   "first_run": [
+    "Use a domain of its own. Handles under it also need a wildcard DNS record and certificate.",
+    "Create accounts with the admin password through the pdsadmin tool or an invite code."
+   ],
+   "category": "Communication",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/bluesky-social/pds",
+   "documentation_url": "https://github.com/bluesky-social/pds#readme",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/bluesky-social/pds/blob/main/LICENSE-MIT"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "bluesky-pds",
+     "image": "ghcr.io/bluesky-social/pds",
+     "tag": "0.4.5069",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "JWT_SECRET",
+      "label": "Token secret",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "PLC_ROTATION_KEY",
+      "label": "Rotation key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "bluesky-pds",
+     "image": "ghcr.io/bluesky-social/pds:0.4.5069",
+     "ports": [
+      3000
+     ],
+     "volumes": [
+      "data -> /pds"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_BLOBSTORE_DISK_LOCATION",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_BSKY_APP_VIEW_DID",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_BSKY_APP_VIEW_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_CRAWLERS",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_DATA_DIRECTORY",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_DID_PLC_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_HOSTNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_INVITE_REQUIRED",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_JWT_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX",
+     "kind": "generated"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_REPORT_SERVICE_DID",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_REPORT_SERVICE_URL",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "bluesky-pds"
+      ],
+      "detail": "PDS_ADMIN_PASSWORD, PDS_JWT_SECRET, PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "bluesky-pds"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "bolt-diy",
    "aliases": [],
    "name": "bolt.diy",
@@ -26710,6 +26916,144 @@
    }
   },
   {
+   "id": "gitea-mirror",
+   "aliases": [],
+   "name": "Gitea Mirror",
+   "slogan": "Mirrors repositories from GitHub into your own Gitea server on a schedule, with a web dashboard.",
+   "description": "Mirrors repositories from GitHub into your own Gitea server on a schedule, with a web dashboard.",
+   "first_run": [
+    "Create the first account on the sign up page, then add your GitHub and Gitea tokens."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/RayLabsHQ/gitea-mirror",
+   "documentation_url": "https://github.com/RayLabsHQ/gitea-mirror#readme",
+   "license": {
+    "spdx": "AGPL-3.0",
+    "class": "network-copyleft",
+    "url": "https://github.com/RayLabsHQ/gitea-mirror/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "gitea-mirror",
+     "image": "ghcr.io/raylabshq/gitea-mirror",
+     "tag": "v3.85.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "AUTH_SECRET",
+      "label": "Auth secret",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "gitea-mirror",
+     "image": "ghcr.io/raylabshq/gitea-mirror:v3.85.0",
+     "ports": [
+      4321
+     ],
+     "volumes": [
+      "data -> /app/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "gitea-mirror",
+     "name": "BETTER_AUTH_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "gitea-mirror",
+     "name": "BETTER_AUTH_TRUSTED_ORIGINS",
+     "kind": "preset"
+    },
+    {
+     "service": "gitea-mirror",
+     "name": "BETTER_AUTH_URL",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "gitea-mirror"
+      ],
+      "detail": "BETTER_AUTH_SECRET",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "gitea-mirror"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "gitea-postgres",
    "aliases": [],
    "name": "Gitea (Postgres)",
@@ -35522,6 +35866,235 @@
        "redis"
       ],
       "detail": "invoiceninja_data, invoiceninja_db_data, invoiceninja_redis_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "invoiceshelf",
+   "aliases": [],
+   "name": "InvoiceShelf",
+   "slogan": "Invoicing, estimates, expenses and payments for small businesses, backed by Postgres.",
+   "description": "Invoicing, estimates, expenses and payments for small businesses, backed by Postgres.",
+   "first_run": [
+    "Open the address and follow the setup wizard. The database is already filled in."
+   ],
+   "category": "Finance",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/InvoiceShelf/InvoiceShelf",
+   "documentation_url": "https://docs.invoiceshelf.com",
+   "license": {
+    "spdx": "AGPL-3.0",
+    "class": "network-copyleft",
+    "url": "https://github.com/InvoiceShelf/InvoiceShelf/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "invoiceshelf",
+     "image": "invoiceshelf/invoiceshelf",
+     "tag": "2.4.9",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "invoiceshelf",
+     "image": "invoiceshelf/invoiceshelf:2.4.9",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "storage -> /var/www/html/storage",
+      "modules -> /var/www/html/Modules"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "APP_DEBUG",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "APP_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "APP_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "APP_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "CACHE_STORE",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_CONNECTION",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_DATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_USERNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "SANCTUM_STATEFUL_DOMAINS",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "SESSION_DOMAIN",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "SESSION_DRIVER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "invoiceshelf"
+      ],
+      "detail": "DB_PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db",
+       "invoiceshelf"
+      ],
+      "detail": "modules, pgdata, storage",
       "message": "Stores data in named volumes"
      }
     ],
@@ -57026,6 +57599,214 @@
    }
   },
   {
+   "id": "nakama",
+   "aliases": [],
+   "name": "Nakama",
+   "slogan": "A game server for accounts, matchmaking, chat and leaderboards, backed by Postgres.",
+   "description": "A game server for accounts, matchmaking, chat and leaderboards, backed by Postgres.",
+   "first_run": [
+    "The domain serves the game API on port 7350. The admin console listens on port 7351, user admin."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/heroiclabs/nakama",
+   "documentation_url": "https://heroiclabs.com/docs/nakama/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/heroiclabs/nakama/blob/master/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "nakama",
+     "image": "heroiclabs/nakama",
+     "tag": "3.43.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "CONSOLE_PASSWORD",
+      "label": "Console password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "SERVER_KEY",
+      "label": "Server key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "SESSION_KEY",
+      "label": "Session key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "HTTP_KEY",
+      "label": "Runtime HTTP key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "nakama",
+     "image": "heroiclabs/nakama:3.43.0",
+     "ports": [
+      7350,
+      7351
+     ],
+     "volumes": [
+      "data -> /nakama/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "nakama",
+     "name": "CONSOLE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "nakama",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "nakama",
+     "name": "HTTP_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "nakama",
+     "name": "SERVER_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "nakama",
+     "name": "SESSION_KEY",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "nakama"
+      ],
+      "detail": "CONSOLE_PASSWORD, DB_PASSWORD, HTTP_KEY, SERVER_KEY, SESSION_KEY, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db",
+       "nakama"
+      ],
+      "detail": "data, pgdata",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "nats",
    "aliases": [],
    "name": "NATS",
@@ -75191,6 +75972,255 @@
        "prefect"
       ],
       "detail": "prefect_data, prefect_db_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pretix",
+   "aliases": [],
+   "name": "pretix",
+   "slogan": "Ticket sales for conferences, shows and other events, backed by Postgres and Redis.",
+   "description": "Ticket sales for conferences, shows and other events, backed by Postgres and Redis.",
+   "first_run": [
+    "Sign in at /control as admin@localhost with password admin and change both at once."
+   ],
+   "category": "Applications",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/pretix/pretix",
+   "documentation_url": "https://docs.pretix.eu/self-hosting/installation/docker_smallscale/",
+   "license": {
+    "spdx": "LicenseRef-pretix-AGPL-with-terms",
+    "class": "source-available",
+    "url": "https://github.com/pretix/pretix/blob/master/LICENSE"
+   },
+   "hosted_use": "restricted",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "pretix",
+     "image": "pretix/standalone",
+     "tag": "2026.10.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "redis",
+     "image": "redis",
+     "tag": "7.4.2-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "REDIS_PASSWORD",
+      "label": "Redis password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "pretix",
+     "image": "pretix/standalone:2026.10.1",
+     "ports": [
+      80
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    },
+    {
+     "name": "redis",
+     "image": "redis:7.4.2-alpine",
+     "ports": [],
+     "volumes": [
+      "redis -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_CELERY_BACKEND",
+     "kind": "generated"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_CELERY_BROKER",
+     "kind": "generated"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_DATABASE_BACKEND",
+     "kind": "preset"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_DATABASE_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_DATABASE_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_DATABASE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_DATABASE_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_PRETIX_TRUST_X_FORWARDED_PROTO",
+     "kind": "preset"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_PRETIX_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_REDIS_LOCATION",
+     "kind": "generated"
+    },
+    {
+     "service": "pretix",
+     "name": "PRETIX_REDIS_SESSIONS",
+     "kind": "preset"
+    },
+    {
+     "service": "redis",
+     "name": "REDISCLI_AUTH",
+     "kind": "generated"
+    },
+    {
+     "service": "redis",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "pretix",
+       "redis"
+      ],
+      "detail": "POSTGRES_PASSWORD, PRETIX_CELERY_BACKEND, PRETIX_CELERY_BROKER, PRETIX_DATABASE_PASSWORD, PRETIX_REDIS_LOCATION, REDISCLI_AUTH, REDIS_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db",
+       "pretix",
+       "redis"
+      ],
+      "detail": "data, pgdata, redis",
       "message": "Stores data in named volumes"
      }
     ],

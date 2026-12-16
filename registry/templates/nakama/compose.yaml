@@ -1,0 +1,39 @@
+services:
+    nakama:
+        image: heroiclabs/nakama:3.43.0
+        ports: ["7350", "7351"]
+        entrypoint: ["/bin/sh", "-ec"]
+        command:
+            - |
+              /nakama/nakama migrate up --database.address "nakama:$DB_PASSWORD@db:5432/nakama"
+              exec /nakama/nakama --database.address "nakama:$DB_PASSWORD@db:5432/nakama" --socket.server_key "$SERVER_KEY" --session.encryption_key "$SESSION_KEY" --runtime.http_key "$HTTP_KEY" --console.username admin --console.password "$CONSOLE_PASSWORD"
+        environment:
+            DB_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+            SERVER_KEY: ${SERVICE_PASSWORD_32_SERVER_KEY}
+            SESSION_KEY: ${SERVICE_PASSWORD_48_SESSION_KEY}
+            HTTP_KEY: ${SERVICE_PASSWORD_48_HTTP_KEY}
+            CONSOLE_PASSWORD: ${SERVICE_PASSWORD_32_CONSOLE_PASSWORD}
+        volumes:
+            - data:/nakama/data
+        depends_on:
+            db:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "/nakama/nakama", "healthcheck"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+    db:
+        image: postgres:16.16-alpine
+        environment:
+            POSTGRES_USER: nakama
+            POSTGRES_DB: nakama
+            POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U nakama -d nakama"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
