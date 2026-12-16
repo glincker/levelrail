@@ -96296,6 +96296,11 @@
     },
     {
      "service": "builder",
+     "name": "HOSTNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "builder",
      "name": "NEXTAUTH_URL",
      "kind": "preset"
     },
@@ -96353,6 +96358,11 @@
      "service": "viewer",
      "name": "ENCRYPTION_SECRET",
      "kind": "generated"
+    },
+    {
+     "service": "viewer",
+     "name": "HOSTNAME",
+     "kind": "preset"
     },
     {
      "service": "viewer",
