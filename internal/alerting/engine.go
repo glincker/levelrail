@@ -45,6 +45,8 @@ type Engine struct {
 	routing *alertRouting
 	actions *ruleActions
 
+	onFiring func(context.Context, Rule)
+
 	cpuPolicy  func() CPUAlertPolicy
 	logHazards func(context.Context) ([]string, bool)
 	cpu        cpuStates
@@ -235,6 +237,9 @@ func (e *Engine) SetAutoRollback(st AutoRollbackStore, nudger deploy.ReconcileNu
 	e.autoRollback = st
 	e.autoRollbackNudger = nudger
 }
+
+// SetOnFiring calls fn once each time a rule starts firing.
+func (e *Engine) SetOnFiring(fn func(context.Context, Rule)) { e.onFiring = fn }
 
 // SetSLOBurnAutoRollback enables SLO-burn auto-rollback; history must be a separate *DB from st.
 func (e *Engine) SetSLOBurnAutoRollback(st SLOAutoRollbackStore, nudger deploy.ReconcileNudger, history SLOBurnHistoryRecorder) {
@@ -1025,6 +1030,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 			}
 			e.dispatch(ctx, next, false, certNotices, patchNotices, diskSpaceNotices, resourceUsageNotices, domainHealthNotices, nodeNotices, taskFailureNotice, backupMissingNoticeText, sloNotice, versionSkewNotice)
 			e.runRuleAction(ctx, next)
+			if e.onFiring != nil {
+				e.onFiring(ctx, next)
+			}
 			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource {
 				MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger)
 			}

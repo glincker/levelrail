@@ -42,10 +42,12 @@
     "schedule": "Zeitplan",
     "api": "API",
     "webhook": "Webhook",
-    "pipeline": "Pipeline"
+    "pipeline": "Pipeline",
+    "alert": "Alarm"
   },
   "upstream": {
-    "startedBy": "Gestartet von <run>{{name}}</run>"
+    "startedBy": "Gestartet von <run>{{name}}</run>",
+    "alert": "Gestartet durch Alarm {{rule}}"
   },
   "meta": {
     "title": "Auslöser und Parameter",

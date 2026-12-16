@@ -42,10 +42,12 @@
     "schedule": "Agendamento",
     "api": "API",
     "webhook": "Webhook",
-    "pipeline": "Pipeline"
+    "pipeline": "Pipeline",
+    "alert": "Alerta"
   },
   "upstream": {
-    "startedBy": "Iniciado por <run>{{name}}</run>"
+    "startedBy": "Iniciado por <run>{{name}}</run>",
+    "alert": "Iniciada pelo alerta {{rule}}"
   },
   "meta": {
     "title": "Gatilho e parâmetros",

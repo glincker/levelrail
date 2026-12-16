@@ -25,6 +25,9 @@ const (
 	PipelineFinallyTimeoutDefault = 10 * time.Minute
 )
 
+// KeyPipelineAlertCooldown spaces the runs one alert rule may start.
+const KeyPipelineAlertCooldown = "pipelines.alert_trigger_cooldown"
+
 // KeyPipelineMaxParallel caps the shards one job may declare with parallel.
 const KeyPipelineMaxParallel = "pipelines.max_parallel"
 
@@ -98,6 +101,11 @@ func init() {
 		Key: KeyPipelineFinallyTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: PipelineFinallyTimeoutDefault.String(), Env: "APP_PIPELINE_FINALLY_TIMEOUT", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(PipelineFinallyTimeoutFloor, PipelineFinallyTimeoutCeil),
 		Title:      "Pipeline finally block: longest run", Description: "The most a job's finally block may take, from 1s to 1h, and the limit used when a job sets no finally_timeout. A longer finally_timeout is cut to this. A change applies to the next finally block.",
+	})
+	Register(Definition{
+		Key: KeyPipelineAlertCooldown, Category: CategoryDeploys, Kind: KindDuration, Default: "10m0s", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
+		Title:      "Pipeline alert trigger: cooldown", Description: "Shortest gap between two runs one alert rule may start in one pipeline, from 1m to 24h. A change applies to the next firing alert.",
 	})
 	Register(Definition{
 		Key: KeyPipelineServiceHealthTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "2m0s", Env: "APP_PIPELINE_SERVICE_HEALTH_TIMEOUT", Apply: ApplyLive,

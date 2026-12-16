@@ -45,6 +45,7 @@ const (
 	TriggerAPI         = "api"
 	TriggerWebhook     = "webhook"
 	TriggerPipeline    = "pipeline"
+	TriggerAlert       = "alert"
 )
 
 // Duration is a time.Duration that unmarshals from a Go duration string.
@@ -121,6 +122,15 @@ type Triggers struct {
 	Webhook *WebhookTrigger `yaml:"webhook,omitempty" json:"webhook,omitempty"`
 	// Pipeline starts a run when another pipeline of the same owner finishes.
 	Pipeline *UpstreamTrigger `yaml:"pipeline,omitempty" json:"pipeline,omitempty"`
+	// Alert starts a run when a named alert rule starts firing.
+	Alert *AlertTrigger `yaml:"alert,omitempty" json:"alert,omitempty"`
+}
+
+// AlertTrigger names the alert rules that start a run.
+type AlertTrigger struct {
+	Rules StringList `yaml:"rules" json:"rules"`
+	// Severity limits the trigger to rules of these severities; empty means any.
+	Severity StringList `yaml:"severity,omitempty" json:"severity,omitempty"`
 }
 
 // UpstreamTrigger names the upstream pipelines and the results that start a run.

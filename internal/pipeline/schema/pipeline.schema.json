@@ -137,6 +137,15 @@
             "status": { "$ref": "#/$defs/stringOrList" }
           }
         },
+        "alert": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rules"],
+          "properties": {
+            "rules": { "$ref": "#/$defs/stringOrList" },
+            "severity": { "$ref": "#/$defs/stringOrList" }
+          }
+        },
         "webhook": {
           "type": ["object", "null"],
           "additionalProperties": false,

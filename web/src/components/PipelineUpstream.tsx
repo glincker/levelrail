@@ -1,10 +1,14 @@
 import { Link } from '@tanstack/react-router'
-import { Trans } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import type { PipelineRun } from '../types/pipelines'
 
 // Only app pipelines have a run page to link to.
 export function PipelineUpstream({ run }: { run: PipelineRun }) {
-  const { upstream, app } = run
+  const { t } = useTranslation('pipelines')
+  const { upstream, alert, app } = run
+  if (alert) {
+    return <>{t('upstream.alert', { rule: alert.rule })}</>
+  }
   if (!upstream) {
     return null
   }

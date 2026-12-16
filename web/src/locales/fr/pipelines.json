@@ -42,10 +42,12 @@
     "schedule": "Planification",
     "api": "API",
     "webhook": "Webhook",
-    "pipeline": "Pipeline"
+    "pipeline": "Pipeline",
+    "alert": "Alerte"
   },
   "upstream": {
-    "startedBy": "Démarré par <run>{{name}}</run>"
+    "startedBy": "Démarré par <run>{{name}}</run>",
+    "alert": "Démarrée par l’alerte {{rule}}"
   },
   "meta": {
     "title": "Déclencheur et paramètres",

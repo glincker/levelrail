@@ -319,7 +319,7 @@ func (s *bootState) wireRouter() {
 		return derivedBuildLimits().MaxConcurrent
 	}
 	placer := pipelinePlacer(db, agentRegistry, hostReports, runtimesettings.New(db, os.LookupEnv), pipelineLoads, pipelineSlots)
-	startPipelines(ctx, logger, b, db, secretsManager, client, agentRegistry, placer, builder, engine, deployDispatcher, apiRouter, agentDataDir)
+	s.pipelineEngine = startPipelines(ctx, logger, b, db, secretsManager, client, agentRegistry, placer, builder, engine, deployDispatcher, apiRouter, agentDataDir)
 	startExternalDatabaseMonitor(ctx, logger, db, secretsManager, client, agentRegistry)
 	httpServer := &http.Server{
 		Addr:              httpAddr(),

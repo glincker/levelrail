@@ -42,10 +42,12 @@
     "schedule": "Schedule",
     "api": "API",
     "webhook": "Webhook",
-    "pipeline": "Pipeline"
+    "pipeline": "Pipeline",
+    "alert": "Alert"
   },
   "upstream": {
-    "startedBy": "Started by <run>{{name}}</run>"
+    "startedBy": "Started by <run>{{name}}</run>",
+    "alert": "Started by alert {{rule}}"
   },
   "meta": {
     "title": "Trigger and parameters",

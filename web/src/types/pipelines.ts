@@ -21,6 +21,7 @@ export type PipelineTrigger =
   | 'api'
   | 'webhook'
   | 'pipeline'
+  | 'alert'
 
 export interface PipelineRunBrief {
   id: string
@@ -139,6 +140,7 @@ export interface PipelineRun {
   payload_bytes?: number
   payload_type?: string
   upstream?: { run_id: string; pipeline: string }
+  alert?: { rule: string; severity: string; app?: string }
   status: PipelineStatus
   reason?: string
   created_at: string

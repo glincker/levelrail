@@ -42,10 +42,12 @@
     "schedule": "计划",
     "api": "API",
     "webhook": "Webhook",
-    "pipeline": "流水线"
+    "pipeline": "流水线",
+    "alert": "告警"
   },
   "upstream": {
-    "startedBy": "由 <run>{{name}}</run> 启动"
+    "startedBy": "由 <run>{{name}}</run> 启动",
+    "alert": "由告警 {{rule}} 启动"
   },
   "meta": {
     "title": "触发与参数",

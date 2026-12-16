@@ -21,6 +21,8 @@ import {
 } from '../../queries/scopedPipelines'
 import { PipelineStatusBadge } from '../PipelineStatusBadge'
 import type { ProjectOption } from './CreatePipelineDialog'
+import { PipelineUpstream } from '../PipelineUpstream'
+import { ScopedRunDialog } from './ScopedRunDialog'
 
 const ScopedDesignSheet = lazy(() => import('./ScopedDesignSheet'))
 
@@ -41,6 +43,7 @@ export function ScopedPipelines({
   const start = useStartScopedRun()
   const remove = useDeleteScopedPipeline()
   const [doomed, setDoomed] = useState<OwnedPipeline | null>(null)
+  const [prompting, setPrompting] = useState<OwnedPipeline | null>(null)
   const [viewing, setViewing] = useState<OwnedPipeline | null>(null)
 
   const ownerLabel = (o: PipelineOwner) =>
@@ -105,12 +108,16 @@ export function ScopedPipelines({
                   size="sm"
                   disabled={!pipeline.enabled || start.isPending}
                   aria-label={t('page.runNamed', { name: pipeline.name })}
-                  onClick={() =>
+                  onClick={() => {
+                    if (pipeline.parameters?.length) {
+                      setPrompting({ owner, pipeline })
+                      return
+                    }
                     start.mutate(
                       { owner, name: pipeline.name, req: {} },
                       { onSuccess: (r) => onOpenRun(owner, r.id) },
                     )
-                  }
+                  }}
                 >
                   <PlayGlassIcon size="1.4em" aria-hidden="true" />
                   {t('run.button')}
@@ -145,6 +152,11 @@ export function ScopedPipelines({
                   <span className="font-medium">
                     {run.pipeline_name} #{run.number}
                   </span>
+                  {run.alert || run.upstream ? (
+                    <span className="text-xs text-muted-foreground">
+                      <PipelineUpstream run={run} />
+                    </span>
+                  ) : null}
                   <span className="ml-auto text-xs text-muted-foreground">
                     {formatDateTime(new Date(run.created_at))}
                   </span>
@@ -163,6 +175,16 @@ export function ScopedPipelines({
           />
         ) : null}
       </Suspense>
+      {prompting ? (
+        <ScopedRunDialog
+          owned={prompting}
+          onClose={() => setPrompting(null)}
+          onStarted={(id) => {
+            setPrompting(null)
+            onOpenRun(prompting.owner, id)
+          }}
+        />
+      ) : null}
       <ConfirmDialog
         open={doomed !== null}
         onOpenChange={(open) => {

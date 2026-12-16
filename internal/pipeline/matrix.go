@@ -135,6 +135,8 @@ func (t Triggers) Matches(ev Event) bool {
 		return len(t.Schedule) > 0
 	case TriggerPipeline:
 		return t.Pipeline != nil
+	case TriggerAlert:
+		return t.Alert != nil
 	}
 	return false
 }

@@ -16,7 +16,7 @@ export function PipelineRunMeta({ run }: { run: PipelineRun }) {
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
         <dt className="text-muted-foreground">{t('meta.source')}</dt>
         <dd className="text-foreground">
-          {run.upstream ? (
+          {run.upstream || run.alert ? (
             <PipelineUpstream run={run} />
           ) : (
             <>

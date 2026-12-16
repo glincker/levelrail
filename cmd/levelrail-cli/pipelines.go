@@ -507,6 +507,9 @@ func triggerSummary(r apiclient.PipelineRunResource) string {
 	if r.Upstream != nil {
 		return r.Trigger + " (" + r.Upstream.Pipeline + ")"
 	}
+	if r.Alert != nil {
+		return r.Trigger + " (" + r.Alert.Rule + ")"
+	}
 	return r.Trigger
 }
 
@@ -528,6 +531,9 @@ func printPipelineRun(out io.Writer, r apiclient.PipelineRunResource) {
 	_, _ = fmt.Fprintf(out, "  trigger: %s %s\n", r.Trigger, r.Actor)
 	if r.Upstream != nil {
 		_, _ = fmt.Fprintf(out, "  started by: %s (run %s)\n", r.Upstream.Pipeline, r.Upstream.RunID)
+	}
+	if r.Alert != nil {
+		_, _ = fmt.Fprintf(out, "  started by alert: %s (%s)\n", r.Alert.Rule, r.Alert.Severity)
 	}
 	if r.CostMicros > 0 {
 		_, _ = fmt.Fprintf(out, "  est. cost: %s (%.1f compute min)\n", formatCostMicros(r.CostMicros), float64(r.ComputeSeconds)/60)

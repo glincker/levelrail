@@ -42,10 +42,12 @@
     "schedule": "スケジュール",
     "api": "API",
     "webhook": "Webhook",
-    "pipeline": "パイプライン"
+    "pipeline": "パイプライン",
+    "alert": "アラート"
   },
   "upstream": {
-    "startedBy": "<run>{{name}}</run> により開始"
+    "startedBy": "<run>{{name}}</run> により開始",
+    "alert": "アラート {{rule}} により開始"
   },
   "meta": {
     "title": "トリガーとパラメーター",

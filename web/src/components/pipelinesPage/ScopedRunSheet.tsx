@@ -19,6 +19,7 @@ import {
 } from '../../queries/scopedPipelines'
 import type { PipelineJob } from '../../types/pipelines'
 import { PipelineStatusBadge } from '../PipelineStatusBadge'
+import { PipelineUpstream } from '../PipelineUpstream'
 
 function JobLogs({
   owner,
@@ -117,6 +118,11 @@ export default function ScopedRunSheet({
                   </span>
                 ) : null}
               </div>
+              {run.alert || run.upstream ? (
+                <p className="text-sm text-muted-foreground">
+                  <PipelineUpstream run={run} />
+                </p>
+              ) : null}
               {pending.map((a) => (
                 <div
                   key={a.id}

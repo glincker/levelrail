@@ -26,6 +26,7 @@ import (
 	"github.com/glincker/levelrail/internal/loadbalancer"
 	"github.com/glincker/levelrail/internal/migrateagent"
 	"github.com/glincker/levelrail/internal/orphans"
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/preview"
 	"github.com/glincker/levelrail/internal/proxyroutes"
@@ -105,6 +106,7 @@ type bootState struct {
 	routeCheck          ingressdriver.RouteCheck
 	gate                deployGate
 	alertingEngine      *alerting.Engine
+	pipelineEngine      *pipeline.Engine
 	livenessTracker     *application.LivenessTracker
 	restartBackoff      *application.RestartBackoff
 }

@@ -174,6 +174,7 @@ on:
 | `api` | an API token starts it |
 | `webhook` | another system POSTs to the pipeline's secret webhook URL |
 | `pipeline` | another pipeline of the same owner finishes (see [Start after another pipeline](#start-after-another-pipeline)) |
+| `alert` | a named alert rule starts firing (see [Start when an alert fires](#start-when-an-alert-fires)) |
 
 A trigger key with no value (`push:`) means "on, any branch". A file with no `on` block is manual and API only. Branch and tag filters accept `*` (within one path segment) and `**`. A `pull_request` trigger's `branches` filter matches the pull request's target branch.
 
@@ -192,6 +193,22 @@ A run starts each time one of the named pipelines finishes with a listed result.
 - The run page, the run list and `pipelines runs` show which pipeline started it.
 - A pipeline cannot name itself. Loops through several pipelines stop at the `pipelines.max_chain_depth` setting (5 by default), and the trigger log records the refusal.
 - Naming a pipeline that does not exist yet is a warning, not an error.
+
+### Start when an alert fires
+
+```yaml
+on:
+  alert:
+    rules: [disk-full, web-down]
+    severity: [warning, critical]
+```
+
+A run starts when a listed alert rule changes to firing. It does not start again while the rule keeps firing, or when it resolves. `severity` is optional and takes `info`, `warning` and `critical`.
+
+- An instance pipeline may react to any rule. A project pipeline reacts only to rules that target an app of that project, and an app pipeline only to rules that target that app. A rule with no app target starts instance pipelines only.
+- One rule starts one pipeline at most once per `pipelines.alert_trigger_cooldown` (10 minutes by default). The cooldown resets when the control plane restarts.
+- The run page, the run list and `pipelines runs` show which alert started the run.
+- Parameters take their defaults, so a required parameter with no default stops the run. The trigger log records why.
 
 ### Parameters
 

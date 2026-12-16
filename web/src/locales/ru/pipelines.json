@@ -42,10 +42,12 @@
     "schedule": "Расписание",
     "api": "API",
     "webhook": "Вебхук",
-    "pipeline": "Конвейер"
+    "pipeline": "Конвейер",
+    "alert": "Оповещение"
   },
   "upstream": {
-    "startedBy": "Запущен конвейером <run>{{name}}</run>"
+    "startedBy": "Запущен конвейером <run>{{name}}</run>",
+    "alert": "Запущено по оповещению {{rule}}"
   },
   "meta": {
     "title": "Триггер и параметры",

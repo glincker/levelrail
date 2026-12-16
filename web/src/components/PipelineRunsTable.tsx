@@ -52,7 +52,7 @@ export function PipelineRunsTable({
         priority: 2,
         cell: (r) => (
           <span className="text-xs text-muted-foreground">
-            {r.upstream ? (
+            {r.upstream || r.alert ? (
               <PipelineUpstream run={r} />
             ) : (
               <>

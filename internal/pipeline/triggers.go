@@ -36,6 +36,9 @@ func (t *Triggers) UnmarshalYAML(n *yaml.Node) error {
 		case "pipeline":
 			t.Pipeline = &UpstreamTrigger{}
 			err = decodeUnlessNull(val, isNull, t.Pipeline)
+		case "alert":
+			t.Alert = &AlertTrigger{}
+			err = decodeUnlessNull(val, isNull, t.Alert)
 		case "schedule":
 			err = val.Decode(&t.Schedule)
 		case "api":
@@ -62,7 +65,7 @@ func decodeUnlessNull(val *yaml.Node, isNull bool, out any) error {
 
 // IsEmpty reports whether no trigger is configured.
 func (t Triggers) IsEmpty() bool {
-	return t.Push == nil && t.PullRequest == nil && t.Tag == nil && t.MergeGroup == nil && t.Manual == nil && len(t.Schedule) == 0 && !t.API && t.Webhook == nil && t.Pipeline == nil
+	return t.Push == nil && t.PullRequest == nil && t.Tag == nil && t.MergeGroup == nil && t.Manual == nil && len(t.Schedule) == 0 && !t.API && t.Webhook == nil && t.Pipeline == nil && t.Alert == nil
 }
 
 // decodeAPITrigger accepts api: true and api: {} (an empty map means enabled,

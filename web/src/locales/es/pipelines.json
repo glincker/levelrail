@@ -42,10 +42,12 @@
     "schedule": "Programación",
     "api": "API",
     "webhook": "Webhook",
-    "pipeline": "Pipeline"
+    "pipeline": "Pipeline",
+    "alert": "Alerta"
   },
   "upstream": {
-    "startedBy": "Iniciado por <run>{{name}}</run>"
+    "startedBy": "Iniciado por <run>{{name}}</run>",
+    "alert": "Iniciada por la alerta {{rule}}"
   },
   "meta": {
     "title": "Disparador y parámetros",

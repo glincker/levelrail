@@ -77,6 +77,7 @@ type PipelineRunResource struct {
 	PayloadBytes int               `json:"payload_bytes,omitempty"`
 	PayloadType  string            `json:"payload_type,omitempty"`
 	Upstream     *PipelineUpstream `json:"upstream,omitempty"`
+	Alert        *PipelineAlert    `json:"alert,omitempty"`
 	Status       string            `json:"status"`
 	Reason       string            `json:"reason,omitempty"`
 	CreatedAt    time.Time         `json:"created_at"`
@@ -427,4 +428,11 @@ func (c *Client) SetArtifactRetention(ctx context.Context, project string, keepR
 // ClearArtifactRetention calls DELETE /api/v1/projects/{project}/artifact-retention.
 func (c *Client) ClearArtifactRetention(ctx context.Context, project string) error {
 	return c.del(ctx, artifactRetentionPath(project))
+}
+
+// PipelineAlert is the alert that started a run.
+type PipelineAlert struct {
+	Rule     string `json:"rule"`
+	Severity string `json:"severity"`
+	App      string `json:"app,omitempty"`
 }

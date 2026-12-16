@@ -1087,6 +1087,7 @@ pairing.max_ttl
 perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
+pipelines.alert_trigger_cooldown
 pipelines.cache_volume_max_mb
 pipelines.check_runs
 pipelines.cost_per_compute_minute_micros

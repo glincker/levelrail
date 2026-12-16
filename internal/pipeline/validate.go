@@ -114,6 +114,16 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 			}
 		}
 	}
+	if at := def.On.Alert; at != nil {
+		if len(at.Rules) == 0 {
+			add("on.alert", "name at least one alert rule in rules")
+		}
+		for _, sv := range at.Severity {
+			if !slices.Contains(alertSeverities, sv) {
+				add("on.alert.severity", fmt.Sprintf("unknown severity %q (use %s)", sv, strings.Join(alertSeverities, ", ")))
+			}
+		}
+	}
 	seen := map[string]bool{}
 	for i, prm := range def.Parameters {
 		if seen[prm.Name] {

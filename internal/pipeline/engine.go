@@ -41,6 +41,10 @@ type Engine struct {
 	waitSeq int
 	idle    atomic.Bool
 
+	// alertLast holds when each pipeline and alert rule pair last started a run.
+	alertMu   sync.Mutex
+	alertLast map[string]time.Time
+
 	// oidcRequests backs the runtime OIDC token request endpoint (see
 	// oidc_request.go): one entry per running job that opted into oidc,
 	// so a job needing tokens for more than one audience can request

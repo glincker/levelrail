@@ -85,6 +85,13 @@ type runBrief struct {
 	Status string `json:"status"`
 }
 
+// pipelineAlert is the alert that started an alert triggered run.
+type pipelineAlert struct {
+	Rule     string `json:"rule"`
+	Severity string `json:"severity"`
+	App      string `json:"app,omitempty"`
+}
+
 // pipelineUpstream is the run that started a pipeline triggered run.
 type pipelineUpstream struct {
 	RunID    string `json:"run_id"`
@@ -110,6 +117,7 @@ type pipelineRunResource struct {
 	PayloadBytes int               `json:"payload_bytes,omitempty"`
 	PayloadType  string            `json:"payload_type,omitempty"`
 	Upstream     *pipelineUpstream `json:"upstream,omitempty"`
+	Alert        *pipelineAlert    `json:"alert,omitempty"`
 	Status       string            `json:"status"`
 	Reason       string            `json:"reason,omitempty"`
 	CreatedAt    time.Time         `json:"created_at"`
@@ -295,6 +303,9 @@ func triggerNames(t pipeline.Triggers) []string {
 	if t.Pipeline != nil {
 		out = append(out, pipeline.TriggerPipeline)
 	}
+	if t.Alert != nil {
+		out = append(out, pipeline.TriggerAlert)
+	}
 	return out
 }
 
@@ -310,6 +321,8 @@ func toRunResource(r store.PipelineRun, pipelineName string) pipelineRunResource
 	_ = json.Unmarshal([]byte(r.InputsJSON), &res.Inputs)
 	if u, ok := pipeline.UpstreamOf(r); ok {
 		res.Upstream = &pipelineUpstream{RunID: u.RunID, Pipeline: u.Pipeline}
+	} else if a, ok := pipeline.AlertOf(r); ok {
+		res.Alert = &pipelineAlert{Rule: a.Rule, Severity: a.Severity, App: a.App}
 	} else {
 		res.PayloadBytes, res.PayloadType = len(r.TriggerPayload), r.TriggerContentType
 	}
