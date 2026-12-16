@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3129 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3133 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2667,6 +2667,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/templates/sources/{name}/templates", Ability: "AbilityRoot", Group: "Other", Handler: "handleListTemplateSourceEntries", Description: ""},
 	{Method: "GET", Path: "/api/v1/templates/sources/{name}/templates/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetTemplateSourceEntry", Description: ""},
 	{Method: "POST", Path: "/api/v1/templates/sources/{name}/templates/{id}/approve", Ability: "AbilityRoot", Group: "Other", Handler: "handleApproveTemplateSourceEntry", Description: ""},
+	{Method: "GET", Path: "/api/v1/tls/trust", Ability: "AbilityRoot", Group: "Other", Handler: "handleListTLSTrust", Description: "List the root CA certificates this server trusts in addition to the system roots."},
+	{Method: "POST", Path: "/api/v1/tls/trust", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddTLSTrust", Description: "Add one root CA certificate to the trusted set, or preview it with dry_run."},
+	{Method: "GET", Path: "/api/v1/tls/trust/bundle.pem", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleTLSTrustBundle", Description: "Download the trusted root CA certificates as one PEM bundle, for nodes and build images."},
+	{Method: "DELETE", Path: "/api/v1/tls/trust/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteTLSTrust", Description: "Remove one root CA certificate from the trusted set."},
 	{Method: "POST", Path: "/api/v1/tokens/bulk-revoke", Ability: "Session", Group: "Other", Handler: "handleBulkRevokeTokens", Description: "Bulk revoke is session only like the single revoke; prune deletes rows so it is AbilityRoot."},
 	{Method: "POST", Path: "/api/v1/tokens/prune", Ability: "AbilityRoot", Group: "Other", Handler: "handlePruneTokens", Description: ""},
 	{Method: "POST", Path: "/api/v1/tokens/sweep", Ability: "Session", Group: "Other", Handler: "handleSweepTokens", Description: "Session only and root: revokes idle tokens, so a bearer token can never call it."},
