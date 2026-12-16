@@ -66,7 +66,13 @@ func (db *DB) SetDeployAttemptDigest(ctx context.Context, id, digest, reason str
 // for deploys with no container for the application controller to observe.
 func (db *DB) SetDeployAttemptRollout(ctx context.Context, id, state string) error {
 	defer db.noteChange(ChangeDeploys)
-	prior := db.rolloutStateOf(ctx, id)
+	var started string
+	if state == RolloutStateServing {
+		var err error
+		if started, err = db.startServing(ctx, "?", id); err != nil {
+			return fmt.Errorf("store: start serving deploy attempt %q: %w", id, err)
+		}
+	}
 	res, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET rollout_state = ? WHERE id = ?`, state, id)
 	if err != nil {
 		return fmt.Errorf("store: set deploy attempt %q rollout: %w", id, err)
@@ -78,8 +84,8 @@ func (db *DB) SetDeployAttemptRollout(ctx context.Context, id, state string) err
 		if err := db.supersedeServingBefore(ctx, id); err != nil {
 			return err
 		}
-		if prior != RolloutStateServing {
-			db.notifyRollout(ctx, id)
+		if started != "" && db.firstAnnounce(started) {
+			db.notifyRollout(ctx, started)
 		}
 	}
 	return nil
@@ -90,12 +96,23 @@ func (db *DB) SetDeployAttemptRollout(ctx context.Context, id, state string) err
 // reconciler can call it on every pass without write amplification.
 func (db *DB) RecordRollout(ctx context.Context, serviceName, image, state, runningImageID string) error {
 	defer db.noteChange(ChangeDeploys)
-	var priorID, priorState string
-	if state == RolloutStateServing {
-		// Best effort: only used to announce the change to serving once.
-		_ = db.QueryRowContext(ctx, `
-			SELECT id, rollout_state FROM deploy_attempts WHERE service_name = ? AND image = ? AND status = ?
-			ORDER BY started_at DESC LIMIT 1`, serviceName, image, DeployAttemptStatusSucceeded).Scan(&priorID, &priorState)
+	const newest = `(SELECT id FROM deploy_attempts WHERE service_name = ? AND image = ? AND status = ?
+		ORDER BY started_at DESC LIMIT 1)`
+	var started string
+	switch state {
+	case RolloutStateServing:
+		var err error
+		if started, err = db.startServing(ctx, newest, serviceName, image, DeployAttemptStatusSucceeded); err != nil {
+			return fmt.Errorf("store: start serving %q: %w", serviceName, err)
+		}
+	case RolloutStateMismatch:
+		// A mismatch announces nothing until it serves or fails; one that already served stays quiet.
+		var served string
+		err := db.QueryRowContext(ctx, `SELECT id FROM deploy_attempts WHERE id = `+newest+` AND rollout_state = ?`,
+			serviceName, image, DeployAttemptStatusSucceeded, RolloutStateServing).Scan(&served)
+		if err == nil {
+			db.firstAnnounce(served)
+		}
 	}
 	_, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET rollout_state = ?, running_image_id = ?
@@ -124,8 +141,8 @@ func (db *DB) RecordRollout(ctx context.Context, serviceName, image, state, runn
 	if err := db.supersedeServingBefore(ctx, id); err != nil {
 		return err
 	}
-	if id == priorID && priorState != RolloutStateServing {
-		db.notifyRollout(ctx, id)
+	if started != "" && db.firstAnnounce(started) {
+		db.notifyRollout(ctx, started)
 	}
 	return nil
 }
@@ -151,8 +168,22 @@ func (db *DB) supersedeServingBefore(ctx context.Context, id string) error {
 func (db *DB) RecordRolloutFailure(ctx context.Context, serviceName, image, reason string) error {
 	defer db.noteChange(ChangeDeploys)
 	reason = secretmask.Mask(reason)
+	// A row an inspect failure already announced only gets the real reason, quietly.
+	res, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET error = ?
+		WHERE id = (
+			SELECT id FROM deploy_attempts
+			WHERE service_name = ? AND image = ? AND (status = ? OR `+inspectFailedSQL+`)
+			ORDER BY started_at DESC LIMIT 1
+		) AND `+inspectFailedSQL, reason, serviceName, image, DeployAttemptStatusSucceeded)
+	if err != nil {
+		return fmt.Errorf("store: record rollout failure for %q: %w", serviceName, err)
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		return nil
+	}
 	var id string
-	err := db.QueryRowContext(ctx, `
+	err = db.QueryRowContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, rollout_state = ?, error = ?, finished_at = COALESCE(finished_at, ?)
 		WHERE id = (
 			SELECT id FROM deploy_attempts

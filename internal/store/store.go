@@ -31,6 +31,8 @@ type DB struct {
 	attemptObs atomic.Pointer[AttemptObserver]
 	// rolloutObs hears rollout results; see SetRolloutObserver.
 	rolloutObs atomic.Pointer[RolloutObserver]
+	// announced holds attempt ids already seen serving, so a mismatch flap stays quiet.
+	announced sync.Map
 	// changeObs tells the dashboard change stream which row family was written.
 	changeObs atomic.Pointer[ChangeNotifier]
 	// deletedHook drops in-memory state tied to a deleted app's name.

@@ -338,7 +338,7 @@ func TestRecordPlainDeployAttempt_DispatchesSucceededNotification(t *testing.T) 
 			t.Fatal(err)
 		}
 	}
-	calls := notifier.awaitCalls(t, 1)
+	calls := notifier.settledCalls(t, 1)
 	if len(calls) != 1 {
 		t.Fatalf("Dispatch called %d times, want 1", len(calls))
 	}
@@ -367,7 +367,7 @@ func TestRolloutFailure_DispatchesFailedOnce(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	calls := notifier.awaitCalls(t, 1)
+	calls := notifier.settledCalls(t, 1)
 	if len(calls) != 1 || calls[0].ev.Succeeded || calls[0].ev.Error != "image pull failed" {
 		t.Fatalf("Dispatch calls = %+v, want one failure with the reason", calls)
 	}
@@ -463,4 +463,12 @@ func waitForRollout(t *testing.T, db *store.DB, app string) {
 	if err := db.RecordRollout(context.Background(), app, image, store.RolloutStateServing, "sha256:x"); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// settledCalls waits for n calls, then a short window so a late duplicate shows up.
+func (f *fakeDeployNotifier) settledCalls(t *testing.T, n int) []fakeDeployNotifierCall {
+	t.Helper()
+	f.awaitCalls(t, n)
+	time.Sleep(200 * time.Millisecond)
+	return f.snapshot()
 }
