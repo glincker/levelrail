@@ -1536,6 +1536,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleImageVerify": Operation("POST", "/api/v1/images/verify", True, False),
     "handleImportAppBundle": Operation("POST", "/api/v1/apps/import-bundle", True, False),
     "handleImportCloudflareDNS": Operation("POST", "/api/v1/cloudflare/zones/{zone}/dns/import", True, False),
+    "handleImportConfigPlan": Operation("POST", "/api/v1/imports/config/plan", True, False),
     "handleImportConnectionProfiles": Operation("POST", "/api/v1/connection-profiles/import", True, False),
     "handleImportCustomTemplate": Operation("POST", "/api/v1/templates/custom", True, False),
     "handleImportDNSZoneRecords": Operation("POST", "/api/v1/dns/zones/{zone}/records/import", True, False),

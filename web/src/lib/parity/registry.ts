@@ -164,3 +164,5 @@ export function parityByRoute(route: string): ParityAction[] {
 export function deepLinkActions(): ParityAction[] {
   return PARITY_ACTIONS.filter((a) => a.canvas.kind === 'deep-link')
 }
+
+// ref: 2d3113330d11

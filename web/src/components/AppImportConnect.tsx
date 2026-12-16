@@ -15,14 +15,14 @@ import {
 } from '../queries/appImport'
 import type { WizardSource } from '../lib/migrateSources'
 
-type Mode = 'api' | 'docker' | 'compose' | 'dokku' | 'ssh'
+type Mode = 'api' | 'docker' | 'compose' | 'dokku' | 'ssh' | 'dokku-ssh'
 const API_PLATFORMS = ['coolify', 'dokploy', 'caprover'] as const
 type ApiPlatform = (typeof API_PLATFORMS)[number]
 
 function isApiPlatform(p: string | undefined): p is ApiPlatform {
   return API_PLATFORMS.some((x) => x === p)
 }
-type FileMode = Exclude<Mode, 'api' | 'ssh'>
+type FileMode = Exclude<Mode, 'api' | 'ssh' | 'dokku-ssh'>
 
 const FILE_MODES: readonly string[] = ['docker', 'compose', 'dokku']
 
@@ -32,7 +32,13 @@ function isFileMode(m: string | undefined): m is FileMode {
 
 function initialMode(p: string | undefined): Mode {
   if (p === 'docker-ssh' || p === 'ssh') return 'ssh'
+  // Reading the host over SSH is the recommended way to move Dokku apps.
+  if (p === 'dokku-ssh' || p === 'dokku') return 'dokku-ssh'
   return isFileMode(p) ? p : 'api'
+}
+
+function isSSHMode(m: Mode): m is 'ssh' | 'dokku-ssh' {
+  return m === 'ssh' || m === 'dokku-ssh'
 }
 
 function initialPlatform(p: string | undefined): ApiPlatform {
@@ -84,7 +90,7 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (mode === 'ssh') return
+    if (isSSHMode(mode)) return
     const source = buildSource()
     const done = (id: string) => {
       setToken('')
@@ -117,9 +123,19 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
           {t('appImport.connect.description')}
         </p>
       </div>
-      {picked ? null : (
+      {picked && source !== 'dokku' ? null : (
         <div className="flex flex-wrap gap-2" role="group">
-          {(['api', 'docker', 'compose', 'dokku', 'ssh'] as const).map((m) => (
+          {(picked
+            ? (['dokku-ssh', 'dokku'] as const)
+            : ([
+                'api',
+                'docker',
+                'compose',
+                'dokku',
+                'dokku-ssh',
+                'ssh',
+              ] as const)
+          ).map((m) => (
             <Button
               key={m}
               type="button"
@@ -133,8 +149,13 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
           ))}
         </div>
       )}
-      {mode === 'ssh' ? (
-        <AppImportSSHConnect reconnect={reconnect} onCreated={onCreated} />
+      {isSSHMode(mode) ? (
+        <AppImportSSHConnect
+          key={mode}
+          reconnect={reconnect}
+          platform={mode === 'dokku-ssh' ? 'dokku-ssh' : 'docker-ssh'}
+          onCreated={onCreated}
+        />
       ) : isFileMode(mode) ? (
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">
@@ -239,7 +260,7 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
           </div>
         </div>
       )}
-      {mode === 'ssh' ? null : (
+      {isSSHMode(mode) ? null : (
         <details>
           <summary className="cursor-pointer text-sm text-muted-foreground">
             {t('appImport.connect.network')}
@@ -275,12 +296,12 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
           </div>
         </details>
       )}
-      {mode === 'ssh' ? null : (
+      {isSSHMode(mode) ? null : (
         <p className="text-xs text-muted-foreground">
           {t('appImport.connect.readOnly')}
         </p>
       )}
-      {error && mode !== 'ssh' ? (
+      {error && !isSSHMode(mode) ? (
         <Alert variant="destructive">
           <AlertTitle>{t('appImport.connect.error')}</AlertTitle>
           <AlertDescription className="break-words whitespace-pre-wrap">
@@ -288,7 +309,7 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
           </AlertDescription>
         </Alert>
       ) : null}
-      {mode === 'ssh' ? null : (
+      {isSSHMode(mode) ? null : (
         <div className="space-y-3">
           {mode === 'api' ? (
             <MigrationSourceTest

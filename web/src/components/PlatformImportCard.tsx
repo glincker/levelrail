@@ -28,6 +28,7 @@ import {
   type ExtrasToggles,
 } from '../lib/platformImportExtras'
 import { isSelectable, itemKey } from '../lib/platformImport'
+import { HerokuUploadImport } from './HerokuUploadImport'
 
 type Step = 'connect' | 'review' | 'done'
 
@@ -62,6 +63,8 @@ export function PlatformImportCard({
   const [url, setUrl] = useState('')
   const [token, setToken] = useState('')
   const [teamId, setTeamId] = useState('')
+  // Without a token the config upload is the recommended way to move a Heroku app.
+  const [herokuUpload, setHerokuUpload] = useState(true)
   const [insecure, setInsecure] = useState(false)
   const [allowPrivate, setAllowPrivate] = useState(false)
   const [skipTaken, setSkipTaken] = useState(false)
@@ -295,6 +298,10 @@ export function PlatformImportCard({
     )
   }
 
+  if (platform === 'heroku' && herokuUpload && token === '') {
+    return <HerokuUploadImport onUseToken={() => setHerokuUpload(false)} />
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -318,7 +325,10 @@ export function PlatformImportCard({
                   type="button"
                   variant={platform === p.id ? 'default' : 'outline'}
                   aria-pressed={platform === p.id}
-                  onClick={() => setPlatform(p.id)}
+                  onClick={() => {
+                    setPlatform(p.id)
+                    setHerokuUpload(true)
+                  }}
                 >
                   {p.label}
                 </Button>
@@ -398,11 +408,25 @@ export function PlatformImportCard({
               {errorMessage(discover.error)}
             </Banner>
           ) : null}
-          <Button type="submit" disabled={discover.isPending}>
-            {discover.isPending
-              ? t('platformImport.reading')
-              : t('platformImport.discover')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={discover.isPending}>
+              {discover.isPending
+                ? t('platformImport.reading')
+                : t('platformImport.discover')}
+            </Button>
+            {platform === 'heroku' ? (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setToken('')
+                  setHerokuUpload(true)
+                }}
+              >
+                {t('platformImport.uploadInstead')}
+              </Button>
+            ) : null}
+          </div>
         </form>
       </CardContent>
     </Card>

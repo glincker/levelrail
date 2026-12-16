@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3067 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3068 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2038,6 +2038,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/images/signature-policy/validate", Ability: "AbilityWrite", Group: "Other", Handler: "handleValidateImageSignaturePolicy", Description: "Checks the configured signature policy and, with a ref, verifies one sample image."},
 	{Method: "POST", Path: "/api/v1/images/verify", Ability: "AbilityWrite", Group: "Other", Handler: "handleImageVerify", Description: ""},
 	{Method: "POST", Path: "/api/v1/imports/analyze", Ability: "AbilityWrite", Group: "Other", Handler: "handleAnalyzeImport", Description: "Reads a bounded set of files through the provider API, never a host clone, and returns suggestions with evidence."},
+	{Method: "POST", Path: "/api/v1/imports/config/plan", Ability: "AbilityWrite", Group: "Other", Handler: "handleImportConfigPlan", Description: "Translates an uploaded Procfile and app.json into reviewable stack documents."},
 	{Method: "POST", Path: "/api/v1/imports/plan", Ability: "AbilityWrite", Group: "Other", Handler: "handleImportPlan", Description: "Import front door: classifies pasted input and returns a plan preview, creating nothing. AbilityWrite because it makes outbound fetches."},
 	{Method: "POST", Path: "/api/v1/imports/platform/apply", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleApplyPlatformImport", Description: ""},
 	{Method: "GET", Path: "/api/v1/imports/platform/databases", Ability: "AbilityRead", Group: "Other", Handler: "handleListDatabaseDataCopies", Description: ""},

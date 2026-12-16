@@ -342,6 +342,7 @@
       "docker": "Docker snapshot",
       "ssh": "Server over SSH",
       "databases": "Databases only"
-    }
+    },
+    "docs": "Read the {{name}} guide"
   }
 }

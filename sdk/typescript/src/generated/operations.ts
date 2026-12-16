@@ -1823,6 +1823,7 @@ export const operations = {
   handleImageVerify: ["POST","/api/v1/images/verify",1,0],
   handleImportK8s: ["POST","/api/v1/import/k8s",1,0],
   AnalyzeImportPostapiv1importsanalyze: ["POST","/api/v1/imports/analyze",1,0],
+  handleImportConfigPlan: ["POST","/api/v1/imports/config/plan",1,0],
   handleImportPlan: ["POST","/api/v1/imports/plan",1,0],
   handleApplyPlatformImport: ["POST","/api/v1/imports/platform/apply",1,0],
   handleListDatabaseDataCopies: ["GET","/api/v1/imports/platform/databases",0,0],

@@ -3296,6 +3296,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/sleep/schedules/{id}/pause | AbilityDeploy | handlePauseSleepSchedule |
 | POST | /api/v1/sleep/schedules/{id}/resume | AbilityDeploy | handleResumeSleepSchedule |
 | POST | /api/v1/sleep/schedules/{id}/run | AbilityDeploy | handleRunSleepSchedule |
+| POST | /api/v1/imports/config/plan | AbilityWrite | handleImportConfigPlan |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

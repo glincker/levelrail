@@ -342,6 +342,7 @@
       "docker": "Snapshot do Docker",
       "ssh": "Servidor via SSH",
       "databases": "Somente bancos de dados"
-    }
+    },
+    "docs": "Ler o guia de {{name}}"
   }
 }

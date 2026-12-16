@@ -25,6 +25,8 @@ import { AppImportSSHFix } from './AppImportSSHFix'
 
 interface Props {
   reconnect?: { id: string; url: string }
+  // dokku-ssh reads the Dokku config through the same login, no Docker probe.
+  platform?: 'docker-ssh' | 'dokku-ssh'
   onCreated: (id: string) => void
 }
 
@@ -38,12 +40,18 @@ function parseSSHURL(url: string | undefined): { host: string; port: string } {
   }
 }
 
-export function AppImportSSHConnect({ reconnect, onCreated }: Props) {
+export function AppImportSSHConnect({
+  reconnect,
+  platform = 'docker-ssh',
+  onCreated,
+}: Props) {
+  const dokku = platform === 'dokku-ssh'
   const { t } = useTranslation('migration')
   const initial = parseSSHURL(reconnect?.url)
   const [host, setHost] = useState(initial.host)
   const [port, setPort] = useState(initial.port)
-  const [user, setUser] = useState('root')
+  const [user, setUser] = useState(dokku ? 'dokku' : 'root')
+  const [appName, setAppName] = useState('')
   const [key, setKey] = useState('')
   const [passphrase, setPassphrase] = useState('')
   const [password, setPassword] = useState('')
@@ -64,6 +72,7 @@ export function AppImportSSHConnect({ reconnect, onCreated }: Props) {
   const hasCredential = key.trim() !== '' || password !== ''
   const pinned = insecure || (fingerprint.trim() !== '' && confirmed)
   const canTest = host.trim() !== '' && hasCredential && pinned
+  const canSubmit = canTest
 
   function login(over?: Partial<AppImportSSHLogin>): AppImportSSHLogin {
     return {
@@ -108,9 +117,10 @@ export function AppImportSSHConnect({ reconnect, onCreated }: Props) {
 
   function connectSession() {
     const source = {
-      platform: 'docker-ssh',
+      platform,
       url: '',
       token: '',
+      dokku_app_name: dokku && appName.trim() ? appName.trim() : undefined,
       ssh: login(),
       ...network,
     }
@@ -139,7 +149,11 @@ export function AppImportSSHConnect({ reconnect, onCreated }: Props) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        {t('appImport.ssh.description')}
+        {t(
+          dokku
+            ? 'appImport.ssh.dokkuDescription'
+            : 'appImport.ssh.description',
+        )}
       </p>
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="space-y-1.5 sm:col-span-2">
@@ -176,6 +190,20 @@ export function AppImportSSHConnect({ reconnect, onCreated }: Props) {
             onChange={(e) => setUser(e.target.value)}
           />
         </div>
+        {dokku ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="appimport-ssh-app">
+              {t('appImport.ssh.dokkuApp')}
+            </Label>
+            <Input
+              id="appimport-ssh-app"
+              autoComplete="off"
+              placeholder={t('appImport.ssh.dokkuAppPlaceholder')}
+              value={appName}
+              onChange={(e) => setAppName(e.target.value)}
+            />
+          </div>
+        ) : null}
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="appimport-ssh-pass">
             {t('appImport.ssh.passphrase')}
@@ -227,19 +255,21 @@ export function AppImportSSHConnect({ reconnect, onCreated }: Props) {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="appimport-ssh-socket">
-              {t('appImport.ssh.socket')}
-            </Label>
-            <Input
-              id="appimport-ssh-socket"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="/var/run/docker.sock"
-              value={socket}
-              onChange={(e) => setSocket(e.target.value)}
-            />
-          </div>
+          {dokku ? null : (
+            <div className="space-y-1.5">
+              <Label htmlFor="appimport-ssh-socket">
+                {t('appImport.ssh.socket')}
+              </Label>
+              <Input
+                id="appimport-ssh-socket"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="/var/run/docker.sock"
+                value={socket}
+                onChange={(e) => setSocket(e.target.value)}
+              />
+            </div>
+          )}
           <Label className="flex items-center gap-2 font-normal">
             <Checkbox
               aria-label={t('appImport.connect.private')}
@@ -370,68 +400,72 @@ export function AppImportSSHConnect({ reconnect, onCreated }: Props) {
         ) : null}
       </section>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!canTest || test.isPending}
-          onClick={() => runTest()}
-        >
-          <PlugGlassIcon size="1.4em" aria-hidden />
-          {test.isPending
-            ? t('appImport.ssh.testing')
-            : t('appImport.ssh.test')}
-        </Button>
-        <span className="text-xs text-muted-foreground">
-          {t('appImport.ssh.readOnlyNote')}
-        </span>
-      </div>
-      {test.isError ? (
-        <Alert variant="destructive">
-          <AlertDescription>{test.error.message}</AlertDescription>
-        </Alert>
-      ) : null}
-      {result && !result.ok ? (
-        <AppImportSSHFix
-          result={result}
-          busy={test.isPending}
-          currentSocket={socket}
-          onRecheck={() => runTest()}
-          onUseFingerprint={pick}
-          onUseSocket={(p) => {
-            setSocket(p)
-            runTest({ socket_path: p })
-          }}
-          onAllowPrivate={() => setPriv(true)}
-        />
-      ) : null}
-      {result?.ok && result.overview ? (
-        <Alert role="status">
-          <ShieldCheckGlassIcon
-            className="text-tone-success"
-            size="1.4em"
-            aria-hidden
-          />
-          <AlertTitle>{t('appImport.ssh.ok.title')}</AlertTitle>
-          <AlertDescription className="space-y-1">
-            <p>{result.reads ?? t('appImport.ssh.ok.reads')}</p>
-            <p>
-              {t('appImport.ssh.ok.counts', {
-                version: result.overview.docker_version,
-                containers: result.overview.containers,
-                running: result.overview.running,
-                volumes: result.overview.volumes,
-                images: result.overview.images,
-              })}
-            </p>
-            {(result.warnings ?? []).map((w) => (
-              <p key={w} className="text-destructive">
-                {w}
-              </p>
-            ))}
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      {dokku ? null : (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!canTest || test.isPending}
+              onClick={() => runTest()}
+            >
+              <PlugGlassIcon size="1.4em" aria-hidden />
+              {test.isPending
+                ? t('appImport.ssh.testing')
+                : t('appImport.ssh.test')}
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              {t('appImport.ssh.readOnlyNote')}
+            </span>
+          </div>
+          {test.isError ? (
+            <Alert variant="destructive">
+              <AlertDescription>{test.error.message}</AlertDescription>
+            </Alert>
+          ) : null}
+          {result && !result.ok ? (
+            <AppImportSSHFix
+              result={result}
+              busy={test.isPending}
+              currentSocket={socket}
+              onRecheck={() => runTest()}
+              onUseFingerprint={pick}
+              onUseSocket={(p) => {
+                setSocket(p)
+                runTest({ socket_path: p })
+              }}
+              onAllowPrivate={() => setPriv(true)}
+            />
+          ) : null}
+          {result?.ok && result.overview ? (
+            <Alert role="status">
+              <ShieldCheckGlassIcon
+                className="text-tone-success"
+                size="1.4em"
+                aria-hidden
+              />
+              <AlertTitle>{t('appImport.ssh.ok.title')}</AlertTitle>
+              <AlertDescription className="space-y-1">
+                <p>{result.reads ?? t('appImport.ssh.ok.reads')}</p>
+                <p>
+                  {t('appImport.ssh.ok.counts', {
+                    version: result.overview.docker_version,
+                    containers: result.overview.containers,
+                    running: result.overview.running,
+                    volumes: result.overview.volumes,
+                    images: result.overview.images,
+                  })}
+                </p>
+                {(result.warnings ?? []).map((w) => (
+                  <p key={w} className="text-destructive">
+                    {w}
+                  </p>
+                ))}
+              </AlertDescription>
+            </Alert>
+          ) : null}
+        </>
+      )}
       {submitError ? (
         <Alert variant="destructive">
           <AlertTitle>{t('appImport.connect.error')}</AlertTitle>
@@ -445,7 +479,7 @@ export function AppImportSSHConnect({ reconnect, onCreated }: Props) {
       </p>
       <Button
         type="button"
-        disabled={!canTest || submitting}
+        disabled={!(dokku ? canSubmit : canTest) || submitting}
         onClick={connectSession}
       >
         {submitting

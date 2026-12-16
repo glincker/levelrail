@@ -252,7 +252,8 @@
         "docker": "Dockerスナップショット",
         "compose": "Composeファイル",
         "dokku": "Dokkuのenvダンプ",
-        "ssh": "SSHで接続"
+        "ssh": "SSHで接続",
+        "dokku-ssh": "SSH 経由の Dokku"
       },
       "fileDescription": {
         "docker": "APIトークンは不要です。旧サーバーで実行した下のコマンドの出力を貼り付けてください。コンテナの設定と環境変数を読み取るだけで、旧サーバー側は何も変更されません。",
@@ -613,7 +614,10 @@
           "failed": "失敗",
           "skipped": "コマンドを使用"
         }
-      }
+      },
+      "dokkuDescription": "SSH 経由で読み取り専用の dokku コマンドを使い、ドメイン、ポート、ストレージ、スケール、環境変数名を読み取ります。旧ホストは変更されません。",
+      "dokkuApp": "アプリ名",
+      "dokkuAppPlaceholder": "すべてのアプリ"
     },
     "exit": {
       "title": "移行完了レポート",
@@ -762,7 +766,8 @@
         "seconds": "seconds of downtime (DNS switch)",
         "data-copy": "downtime while data is copied"
       }
-    }
+    },
+    "uploadInstead": "代わりに app.json と Procfile をアップロード"
   },
   "importPlan": {
     "sampleBadge": "サンプルプラン",
@@ -891,5 +896,23 @@
     "start": "計画を承認したら、次のコマンドでアプリをステージングしてください: {{apply}}",
     "resume": "セッションがすでにあります。まず状態を確認してください: {{receipt}}",
     "text": "このサーバーへのアプリ移行を手伝ってください。\n移行元の種類: {{type}}\n\nまず、この読み取り専用コマンドを実行してください:\n{{command}}\n\n{{next}}\nステージしたアプリの検証: {{verify}}\n取り消し: {{rollback}}\n\nルール:\n- トークン、パスワード、秘密鍵をこのチャットに貼るよう求めないでください。移行元のトークンは私が自分のシェルで {{tokenEnv}} に設定します。\n- すべての apply の前、データ、ボリューム、イメージのコピーの前、切り替えや DNS 変更の前に必ず確認してください。\n- 先に計画と警告を見せ、不明な点があれば止まってください。"
+  },
+  "herokuUpload": {
+    "title": "app.json と Procfile から Heroku を移行",
+    "intro": "トークンは不要です。リポジトリの 2 つのファイルをアップロードし、ドライランを確認してから適用します。環境変数の値は読み取りません。",
+    "files": "Procfile と app.json を選択",
+    "stack": "スタック名",
+    "imageRepo": "イメージリポジトリ",
+    "failed": "ファイルを変換できませんでした",
+    "findings": "検出事項",
+    "services": "見つかったサービス: {{list}}",
+    "dryRun": "ドライラン",
+    "applied": "適用しました",
+    "appliedCounts": "{{applied}} 件適用、{{failed}} 件失敗。",
+    "reading": "読み取り中",
+    "preview": "プランを表示",
+    "applying": "適用中",
+    "apply": "適用",
+    "useToken": "API トークンを使う"
   }
 }

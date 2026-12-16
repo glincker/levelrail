@@ -46,10 +46,11 @@ Do not stop or change anything on the old platform.
 </Tab>
 <Tab title="Dashboard">
 
-1. Open **Migrate** (in Settings or the command palette) and choose your source. In the migration wizard choose **Connect over SSH** and enter the address, user and key.
-2. Press **Read host key**, compare the fingerprint with the Dokku host and confirm it.
-3. Press **Test connection**, then **Read inventory**.
-4. Select apps, press **Stage apps**, move images, then press **Verify all**.
+1. Open **Migrate** (in Settings or the command palette) and choose **Dokku**. The page opens at `/migrate?from=dokku`, so you can bookmark it.
+2. **Dokku over SSH** is preselected. Enter the address and the `dokku` user, add the key, press **Read host key**, compare the fingerprint with the Dokku host and confirm it. Leave **App name** empty to read every app.
+3. Press **Connect**. The dashboard reads domains, ports, storage, scale and env key names, then shows the plan. Nothing is created until you apply it.
+   To also move images and volumes, choose **Connect over SSH** in the wizard instead (the Docker socket route), then press **Test connection** and **Read inventory**.
+4. Select apps, press **Stage apps**, move images (Docker socket route), then press **Verify all**.
 5. **Volumes**: copy over SSH, or run the printed commands.
 6. Add domains to each app, then switch DNS (CLI steps 4 and 6).
 
@@ -67,7 +68,7 @@ With no `--fingerprint` it lists the host keys. Compare one on the Dokku host, t
 levelrail-cli import apps --from docker-ssh --ssh root@dokku.example.com --ssh-key ~/.ssh/old_key \
   --fingerprint SHA256:... --apply
 ```
-You see "Staged (stopped and not routed)" and a session id. Use `--plan` instead of `--apply` to look first.
+You see "Staged (stopped and not routed)" and a session id. Use `--plan` instead of `--apply` to look first. Use `--from docker-ssh` here because only that session type can move images and volumes in step 3.
 
 ### Read the Dokku config over SSH (optional)
 The `dokku-ssh` source runs read-only `dokku` subcommands on the host (`config:export`, `domains:report`, `ports:report`, `storage:report`, `ps:scale`, `builder:report`, `git:report`, `letsencrypt:report` and the datastore `:list` and `:links`) with the same login and host key pinning. It adds domains, ports, storage, scale, env key names and a linked database note to the plan. The SSH user must be allowed to run `dokku`.

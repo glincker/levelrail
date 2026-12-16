@@ -198,7 +198,13 @@ export function AppImportWizard({ source }: { source: WizardSource }) {
   const [fresh, setFresh] = useState(false)
   const del = useDeleteAppImportSession()
   const platform = sessionPlatform(source)
-  const latest = list.data?.find((s) => s.platform === platform)?.id ?? null
+  // A Dokku read over SSH is stored as dokku-ssh, so it resumes under the Dokku entry.
+  const latest =
+    list.data?.find(
+      (s) =>
+        s.platform === platform ||
+        (source === 'dokku' && s.platform === 'dokku-ssh'),
+    )?.id ?? null
   const id = fresh ? picked : (picked ?? latest)
   const session = useAppImportSession(id)
 

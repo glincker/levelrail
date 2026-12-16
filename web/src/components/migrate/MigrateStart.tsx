@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { BrandIcon } from '../BrandIcon'
+import { HelpLink } from '../HelpLink'
 import {
   MIGRATE_SOURCES,
+  SOURCE_DOCS,
   SOURCE_MARKS,
   isDirectSource,
   isWizardSource,
@@ -96,6 +98,13 @@ export function MigrateStart({
           </li>
         ))}
       </ul>
+      {source && SOURCE_DOCS[source] ? (
+        <HelpLink
+          variant="inline"
+          path={`/migrate-from-${SOURCE_DOCS[source]}`}
+          label={t('start.docs', { name: t(`start.source.${source}`) })}
+        />
+      ) : null}
       {source ? (
         <Suspense fallback={<Skeleton className="h-40 w-full rounded-lg" />}>
           <SourceTool source={source} />

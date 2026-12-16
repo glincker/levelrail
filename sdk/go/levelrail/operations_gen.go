@@ -1528,6 +1528,7 @@ var Operations = map[string]Operation{
 	"handleImageVerify":                        {Method: "POST", Path: "/api/v1/images/verify", HasBody: true, Stream: false},
 	"handleImportAppBundle":                    {Method: "POST", Path: "/api/v1/apps/import-bundle", HasBody: true, Stream: false},
 	"handleImportCloudflareDNS":                {Method: "POST", Path: "/api/v1/cloudflare/zones/{zone}/dns/import", HasBody: true, Stream: false},
+	"handleImportConfigPlan":                   {Method: "POST", Path: "/api/v1/imports/config/plan", HasBody: true, Stream: false},
 	"handleImportConnectionProfiles":           {Method: "POST", Path: "/api/v1/connection-profiles/import", HasBody: true, Stream: false},
 	"handleImportCustomTemplate":               {Method: "POST", Path: "/api/v1/templates/custom", HasBody: true, Stream: false},
 	"handleImportDNSZoneRecords":               {Method: "POST", Path: "/api/v1/dns/zones/{zone}/records/import", HasBody: true, Stream: false},
