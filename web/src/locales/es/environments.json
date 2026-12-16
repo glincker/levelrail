@@ -194,7 +194,10 @@
       "restored_one": "{{count}} app restaurada.",
       "restored_other": "{{count}} apps restauradas.",
       "requested_one": "{{count}} aprobación solicitada.",
-      "requested_other": "{{count}} aprobaciones solicitadas."
-    }
+      "requested_other": "{{count}} aprobaciones solicitadas.",
+      "summary": "Cada app vuelve a la imagen que ejecutaba antes."
+    },
+    "undo_of": "Deshace la promoción {{time}}",
+    "undo_of_earlier": "Deshace una promoción anterior"
   }
 }

@@ -194,7 +194,10 @@
       "restored_one": "{{count}} App wiederhergestellt.",
       "restored_other": "{{count}} Apps wiederhergestellt.",
       "requested_one": "{{count}} Freigabe angefordert.",
-      "requested_other": "{{count}} Freigaben angefordert."
-    }
+      "requested_other": "{{count}} Freigaben angefordert.",
+      "summary": "Jede App kehrt zu dem Image zurück, das sie vorher ausgeführt hat."
+    },
+    "undo_of": "Rückgängig gemacht: Promotion {{time}}",
+    "undo_of_earlier": "Rückgängig gemacht: frühere Promotion"
   }
 }

@@ -194,7 +194,10 @@
       "restored_one": "{{count}} app restored.",
       "restored_other": "{{count}} apps restored.",
       "requested_one": "{{count}} approval requested.",
-      "requested_other": "{{count}} approvals requested."
-    }
+      "requested_other": "{{count}} approvals requested.",
+      "summary": "Each app returns to the image it ran before."
+    },
+    "undo_of": "Undo of the promotion {{time}}",
+    "undo_of_earlier": "Undo of an earlier promotion"
   }
 }

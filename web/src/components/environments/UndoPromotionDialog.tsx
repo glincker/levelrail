@@ -51,7 +51,9 @@ export function UndoPromotionDialog({
         <DialogHeader>
           <DialogTitle>{t('promotions.undo.title')}</DialogTitle>
           <DialogDescription>
-            {t('promotions.undo.description')}
+            {done || failure
+              ? t('promotions.undo.summary')
+              : t('promotions.undo.description')}
           </DialogDescription>
         </DialogHeader>
 

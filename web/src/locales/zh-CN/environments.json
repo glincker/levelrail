@@ -190,7 +190,10 @@
       "cancel": "取消",
       "close": "关闭",
       "restored_other": "已恢复 {{count}} 个应用。",
-      "requested_other": "已发起 {{count}} 个审批请求。"
-    }
+      "requested_other": "已发起 {{count}} 个审批请求。",
+      "summary": "每个应用都会恢复到之前运行的镜像。"
+    },
+    "undo_of": "撤销{{time}}的推广",
+    "undo_of_earlier": "撤销较早的推广"
   }
 }

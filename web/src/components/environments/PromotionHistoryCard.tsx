@@ -41,10 +41,12 @@ function canUndo(p: EnvironmentPromotion): boolean {
 function PromotionRow({
   p,
   fromName,
+  undoOfAt,
   onUndo,
 }: Readonly<{
   p: EnvironmentPromotion
   fromName: string
+  undoOfAt?: string
   onUndo: () => void
 }>) {
   const t = useUntypedNamespaceT('environments')
@@ -57,7 +59,13 @@ function PromotionRow({
         <time dateTime={p.at} title={formatAbsoluteTime(p.at)} className="w-24">
           {formatRelativeTime(p.at)}
         </time>
-        <span>{t('promotions.from', { env: fromName })}</span>
+        <span>
+          {p.undo_of
+            ? undoOfAt
+              ? t('promotions.undo_of', { time: formatRelativeTime(undoOfAt) })
+              : t('promotions.undo_of_earlier')
+            : t('promotions.from', { env: fromName })}
+        </span>
         <button
           type="button"
           aria-expanded={open}
@@ -144,6 +152,7 @@ export function PromotionHistoryCard({
                 key={p.id}
                 p={p}
                 fromName={envName(p.from_env)}
+                undoOfAt={items.find((o) => o.id === p.undo_of)?.at}
                 onUndo={() => {
                   setTarget(p)
                 }}

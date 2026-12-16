@@ -1,7 +1,7 @@
 // Promotion history and undo for one environment (internal/api
 // environment_promotions.go).
 
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import { deployApprovalKeys } from './deployApprovals'
@@ -83,8 +83,17 @@ interface UndoInput {
 
 // A dry run changes nothing, so it invalidates nothing beyond the list.
 export function useUndoPromotion(envId: string) {
+  const queryClient = useQueryClient()
   return useApiMutation({
     meta: { errorToast: false },
+    // A refused undo (409) means the list behind the dialog is stale.
+    onError: (_err, vars: UndoInput) => {
+      if (!vars.dryRun) {
+        void queryClient.invalidateQueries({
+          queryKey: promotionKeys.list(envId),
+        })
+      }
+    },
     fn: ({ promotionId, dryRun }: UndoInput) =>
       send<UndoPromotionResult>(
         `/api/v1/environments/${encodeURIComponent(envId)}/promotions/${encodeURIComponent(promotionId)}/undo`,
