@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import type { RunTarget } from '../lib/pipelineScope'
 import { useLogStream, type LogLine } from '../hooks/useLogStream'
 import { LogTerminal } from './LogTerminal'
 import { pipelineLogStreamUrl, usePipelineRunLogs } from '../queries/pipelines'
@@ -10,7 +11,7 @@ function LiveLogs({
   runId,
   job,
 }: {
-  app: string
+  app: RunTarget
   runId: string
   job: string
 }) {
@@ -36,7 +37,7 @@ function StoredLogs({
   step,
   live,
 }: {
-  app: string
+  app: RunTarget
   runId: string
   job: string
   step?: number
@@ -88,7 +89,7 @@ export function PipelineRunLogs({
   step,
   live,
 }: {
-  app: string
+  app: RunTarget
   runId: string
   job: string
   step?: number

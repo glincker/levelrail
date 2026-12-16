@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DownloadGlassIcon, PackageGlassIcon } from '@thesvg/ui-react'
 import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import type { RunTarget } from '../lib/pipelineScope'
 import { formatSize } from '../lib/format'
 import {
   artifactDownloadUrl,
@@ -14,7 +15,7 @@ export function PipelineArtifactsPanel({
   app,
   runId,
 }: {
-  app: string
+  app: RunTarget
   runId: string
 }) {
   const { t } = useTranslation('pipelines')

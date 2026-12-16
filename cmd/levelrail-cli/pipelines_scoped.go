@@ -173,6 +173,42 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 }
 
+// parseRun parses a run verb taking <app> <run-id>, or --instance or
+// --project <id> with just <run-id>. pos[0] is then the scope's run ref.
+func (c *pipelineCmd) parseRun(args []string, lookupEnv func(string) (string, bool)) (client *Client, pos []string, of outputFlags, jsonOut bool, code int, ok bool) {
+	instance := c.fs.Bool("instance", false, "the run belongs to an instance pipeline (needs an instance admin)")
+	project := c.fs.String("project", "", "the run belongs to a pipeline of this project id")
+	client, pos, of, jsonOut, code, ok = c.parse(args, 1, 2, lookupEnv)
+	if !ok {
+		return client, pos, of, jsonOut, code, false
+	}
+	scoped := *instance || *project != ""
+	want := 2
+	if scoped {
+		want = 1
+	}
+	if (*instance && *project != "") || len(pos) != want {
+		_, _ = fmt.Fprintf(c.stderr, "%s: %s takes <app> <run-id>, or one of --instance or --project with <run-id>\n\n", c.prog, c.label)
+		c.fs.Usage()
+		return client, pos, of, jsonOut, exitUsage, false
+	}
+	if scoped {
+		pos = []string{apiclient.PipelineScope{Project: *project}.RunRef(), pos[0]}
+	}
+	return client, pos, of, jsonOut, code, true
+}
+
+// runRefArgs spells an app or scope run ref back as command line arguments.
+func runRefArgs(app string) string {
+	if app == (apiclient.PipelineScope{}).RunRef() {
+		return "--instance"
+	}
+	if id, ok := strings.CutPrefix(app, "@project:"); ok {
+		return "--project " + id
+	}
+	return app
+}
+
 // saveScopedPipeline creates the file's pipeline, or replaces it when it exists.
 func saveScopedPipeline(ctx context.Context, client *Client, s apiclient.PipelineScope, file, name string) (apiclient.PipelineResource, error) {
 	var none apiclient.PipelineResource

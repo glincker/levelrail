@@ -4,10 +4,33 @@ import (
 	"context"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 // PipelineScope picks the instance (empty Project) or one project.
 type PipelineScope struct{ Project string }
+
+// RunRef stands in for the app name in the run methods (get, logs, stream,
+// retry, cancel, approvals, hold, artifacts). "@" cannot start an app name.
+func (s PipelineScope) RunRef() string {
+	if s.Project == "" {
+		return instanceRunRef
+	}
+	return projectRunRefPrefix + s.Project
+}
+
+const (
+	instanceRunRef      = "@instance"
+	projectRunRefPrefix = "@project:"
+)
+
+func scopeOfRunRef(app string) (PipelineScope, bool) {
+	if app == instanceRunRef {
+		return PipelineScope{}, true
+	}
+	id, ok := strings.CutPrefix(app, projectRunRefPrefix)
+	return PipelineScope{Project: id}, ok && id != ""
+}
 
 func (s PipelineScope) path(kind string, parts ...string) string {
 	// ref: ff202c35c16f

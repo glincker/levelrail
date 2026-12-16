@@ -18,7 +18,7 @@ func runPipelinesArtifacts(prog string, args []string, stdout, stderr io.Writer,
 	c := newPipelineCmd(prog, "pipelines artifacts", "print the artifacts as JSON", stdout, stderr)
 	job := c.fs.String("download", "", "job key whose artifact archive to download")
 	out := c.fs.String("out", "", "file to write the download to (default: run-<id>-<job>.tar.gz in the current directory)")
-	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
+	client, pos, of, jsonOut, code, ok := c.parseRun(args, lookupEnv)
 	if !ok {
 		return code
 	}

@@ -10,47 +10,16 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
+import { EMPTY_LIVE } from '../../lib/pipelineRunEvents'
 import type { PipelineOwner } from '../../lib/pipelineScope'
 import { isTerminalStatus } from '../../queries/pipelines'
-import {
-  useScopedRun,
-  useScopedRunAction,
-  useScopedRunLogs,
-} from '../../queries/scopedPipelines'
-import type { PipelineJob } from '../../types/pipelines'
+import { useScopedRun, useScopedRunAction } from '../../queries/scopedPipelines'
+import { PipelineArtifactsPanel } from '../PipelineArtifactsPanel'
+import { PipelineHoldGate } from '../PipelineHoldGate'
+import { PipelineJobList } from '../PipelineJobList'
+import { PipelineRunLogs } from '../PipelineRunLogs'
 import { PipelineStatusBadge } from '../PipelineStatusBadge'
 import { PipelineUpstream } from '../PipelineUpstream'
-
-function JobLogs({
-  owner,
-  runId,
-  job,
-}: {
-  owner: PipelineOwner
-  runId: string
-  job: PipelineJob
-}) {
-  const { t } = useTranslation('pipelines')
-  const { data, error } = useScopedRunLogs(
-    owner,
-    runId,
-    job.key,
-    !isTerminalStatus(job.status),
-  )
-  return (
-    <pre
-      tabIndex={0}
-      aria-label={t('page.logsFor', { job: job.name })}
-      className="max-h-64 overflow-auto rounded-md bg-muted p-2 font-mono text-xs break-all whitespace-pre-wrap text-foreground"
-    >
-      {error
-        ? error.message
-        : data?.length
-          ? data.map((l) => l.line).join('\n')
-          : t('page.noLogs')}
-    </pre>
-  )
-}
 
 export default function ScopedRunSheet({
   owner,
@@ -66,12 +35,21 @@ export default function ScopedRunSheet({
   const { t } = useTranslation('pipelines')
   const { data: run, error } = useScopedRun(owner, runId)
   const action = useScopedRunAction(owner, runId)
-  const [openJob, setOpenJob] = useState('')
+  const [picked, setPicked] = useState('')
   const pending = (run?.approvals ?? []).filter((a) => !a.decision)
+  const jobs = run?.jobs ?? []
+  const selected =
+    jobs.find((j) => j.key === picked) ??
+    jobs.find((j) => j.status === 'failed') ??
+    jobs.find((j) => j.status === 'running') ??
+    jobs[0]
+  const usesArtifacts = jobs.some((j) =>
+    j.steps.some((s) => s.kind === 'artifact-collect'),
+  )
 
   return (
     <Sheet open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <SheetContent side="right" className="sm:max-w-xl">
+      <SheetContent side="right" className="sm:max-w-2xl">
         <SheetHeader>
           <SheetTitle>
             {run ? `${run.pipeline_name} #${run.number}` : t('page.run')}
@@ -123,6 +101,9 @@ export default function ScopedRunSheet({
                   <PipelineUpstream run={run} />
                 </p>
               ) : null}
+              {run.hold && run.hold.state === 'pending' ? (
+                <PipelineHoldGate app={owner} runId={run.id} hold={run.hold} />
+              ) : null}
               {pending.map((a) => (
                 <div
                   key={a.id}
@@ -148,33 +129,26 @@ export default function ScopedRunSheet({
                   ))}
                 </div>
               ))}
-              <ul className="space-y-2">
-                {(run.jobs ?? []).map((job) => (
-                  <li
-                    key={job.key}
-                    className="space-y-2 rounded-md border border-border p-2"
-                  >
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <PipelineStatusBadge status={job.status} />
-                      <span className="font-medium">{job.name}</span>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="ml-auto"
-                        aria-expanded={openJob === job.key}
-                        onClick={() =>
-                          setOpenJob(openJob === job.key ? '' : job.key)
-                        }
-                      >
-                        {t('page.logs')}
-                      </Button>
-                    </div>
-                    {openJob === job.key ? (
-                      <JobLogs owner={owner} runId={runId} job={job} />
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
+              {jobs.length > 0 ? (
+                <PipelineJobList
+                  app={owner}
+                  run={run}
+                  live={EMPTY_LIVE}
+                  selected={selected?.key ?? ''}
+                  onSelect={setPicked}
+                />
+              ) : null}
+              {selected ? (
+                <PipelineRunLogs
+                  app={owner}
+                  runId={run.id}
+                  job={selected.key}
+                  live={!isTerminalStatus(run.status)}
+                />
+              ) : null}
+              {usesArtifacts ? (
+                <PipelineArtifactsPanel app={owner} runId={run.id} />
+              ) : null}
             </>
           )}
         </SheetBody>

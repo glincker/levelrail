@@ -33,6 +33,17 @@ export function ownerRunsUrl(owner: PipelineOwner): string {
   return `${ownerBase(owner)}/${leaf}`
 }
 
+// An app name, or the owner of an instance or project pipeline.
+export type RunTarget = string | PipelineOwner
+
+export function runUrl(target: RunTarget, runId: string): string {
+  const runs =
+    typeof target === 'string'
+      ? `/api/v1/apps/${encodeURIComponent(target)}/pipeline-runs`
+      : ownerRunsUrl(target)
+  return `${runs}/${encodeURIComponent(runId)}`
+}
+
 export type ScopedTemplateId =
   'health-check' | 'approved-task' | 'repo-tests' | 'build-artifact'
 

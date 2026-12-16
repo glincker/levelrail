@@ -11,13 +11,14 @@ import type {
 } from '../types/pipelines'
 import { jsonInit, pipelineKeys, requestJson } from './pipelines'
 import { useApiMutation } from './useApiMutation'
+import { runUrl, type RunTarget } from '../lib/pipelineScope'
 
 function base(app: string): string {
   return `/api/v1/apps/${encodeURIComponent(app)}`
 }
 
 export const pipelineExtraKeys = {
-  artifacts: (app: string, runId: string) =>
+  artifacts: (app: RunTarget, runId: string) =>
     [...pipelineKeys.all(app), 'artifacts', runId] as const,
   webhook: (app: string, name: string) =>
     [...pipelineKeys.all(app), 'webhook', name] as const,
@@ -26,19 +27,19 @@ export const pipelineExtraKeys = {
 }
 
 export function artifactDownloadUrl(
-  app: string,
+  app: RunTarget,
   runId: string,
   artifactId: string,
 ): string {
-  return `${base(app)}/pipeline-runs/${encodeURIComponent(runId)}/artifacts/${encodeURIComponent(artifactId)}/download`
+  return `${runUrl(app, runId)}/artifacts/${encodeURIComponent(artifactId)}/download`
 }
 
-export function usePipelineArtifacts(app: string, runId: string) {
+export function usePipelineArtifacts(app: RunTarget, runId: string) {
   return useQuery({
     queryKey: pipelineExtraKeys.artifacts(app, runId),
     queryFn: () =>
       requestJson<PipelineArtifact[]>(
-        `${base(app)}/pipeline-runs/${encodeURIComponent(runId)}/artifacts`,
+        `${runUrl(app, runId)}/artifacts`,
         'fetch pipeline artifacts',
       ),
   })

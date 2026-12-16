@@ -26,6 +26,7 @@ import type {
   PipelineValidation,
 } from '../types/pipelines'
 import { appKeys } from './apps'
+import { ownerKey, runUrl, type RunTarget } from '../lib/pipelineScope'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 // Poll cadence while a run is in flight; settled state stops polling.
@@ -33,7 +34,10 @@ const POLL_2000_MS = 2000
 const POLL_3000_MS = 3000
 
 export const pipelineKeys = {
-  all: (app: string) => [...appKeys.detail(app), 'pipelines'] as const,
+  all: (app: RunTarget) =>
+    typeof app === 'string'
+      ? ([...appKeys.detail(app), 'pipelines'] as const)
+      : (['scoped-pipelines', ownerKey(app)] as const),
   list: (app: string) => [...pipelineKeys.all(app), 'list'] as const,
   detail: (app: string, name: string) =>
     [...pipelineKeys.all(app), 'detail', name] as const,
@@ -41,7 +45,7 @@ export const pipelineKeys = {
     [...pipelineKeys.all(app), 'runs', pipeline ?? ''] as const,
   run: (app: string, id: string) =>
     [...pipelineKeys.all(app), 'run', id] as const,
-  logs: (app: string, id: string, job: string, step?: number) =>
+  logs: (app: RunTarget, id: string, job: string, step?: number) =>
     [...pipelineKeys.all(app), 'logs', id, job, step ?? 'all'] as const,
   sync: (app: string) => [...pipelineKeys.all(app), 'sync'] as const,
   triggers: (app: string) => [...pipelineKeys.all(app), 'triggers'] as const,
@@ -138,7 +142,7 @@ export function usePipelineRun(app: string, id: string) {
 }
 
 export function usePipelineRunLogs(
-  app: string,
+  app: RunTarget,
   id: string,
   job: string,
   live = false,
@@ -150,18 +154,18 @@ export function usePipelineRunLogs(
     queryKey: pipelineKeys.logs(app, id, job, step),
     queryFn: () =>
       requestJson<PipelineLogLine[]>(
-        `${base(app)}/pipeline-runs/${encodeURIComponent(id)}/logs?limit=5000&job=${encodeURIComponent(job)}${stepParam}`,
+        `${runUrl(app, id)}/logs?limit=5000&job=${encodeURIComponent(job)}${stepParam}`,
         'fetch pipeline logs',
       ),
   })
 }
 
 export function pipelineLogStreamUrl(
-  app: string,
+  app: RunTarget,
   id: string,
   job: string,
 ): string {
-  return `${base(app)}/pipeline-runs/${encodeURIComponent(id)}/logs/stream?job=${encodeURIComponent(job)}`
+  return `${runUrl(app, id)}/logs/stream?job=${encodeURIComponent(job)}`
 }
 
 // app lets the server warn about upstream pipeline names that do not exist.
@@ -388,12 +392,12 @@ export function usePipelineTriggers(app: string) {
   })
 }
 
-export function useDecidePipelineRunHold(app: string, runId: string) {
+export function useDecidePipelineRunHold(app: RunTarget, runId: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (decision: 'approved' | 'rejected') =>
       requestJson<unknown>(
-        `${base(app)}/pipeline-runs/${encodeURIComponent(runId)}/hold`,
+        `${runUrl(app, runId)}/hold`,
         'decide held run',
         jsonInit('POST', { decision }),
       ),

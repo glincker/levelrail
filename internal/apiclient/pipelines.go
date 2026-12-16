@@ -219,6 +219,9 @@ func (c *Client) BrandShortName(ctx context.Context) (string, error) {
 
 func pipelinePath(app string, parts ...string) string {
 	p := "/api/v1/apps/" + PathEscape(app)
+	if scope, ok := scopeOfRunRef(app); ok && len(parts) > 0 {
+		p, parts = scope.path(parts[0]), parts[1:]
+	}
 	for _, s := range parts {
 		p += "/" + PathEscape(s)
 	}

@@ -90,10 +90,18 @@ func (rt *Router) resolveCaller(ctx context.Context, r *http.Request) (principal
 // calls revoked once when the gate stops passing. The returned stop ends
 // the watcher and must be called when the stream ends.
 func (rt *Router) watchAuthorization(r *http.Request, required string, resourceFn func(*http.Request) string, revoked func()) (stop func()) {
+	resource := resourceFn(r)
+	return rt.watchGate(r, revoked, func(ctx context.Context, probe *http.Request) bool {
+		return rt.stillAuthorized(ctx, probe, required, resource)
+	})
+}
+
+// watchGate runs allowed on the recheck interval and calls revoked once when
+// it fails. The returned stop ends the watcher.
+func (rt *Router) watchGate(r *http.Request, revoked func(), allowed func(context.Context, *http.Request) bool) (stop func()) {
 	revoked = sync.OnceFunc(revoked)
 	stopLib := rt.watchLibSession(r, revoked)
 	probe := r.Clone(context.WithoutCancel(r.Context()))
-	resource := resourceFn(r)
 	done := make(chan struct{})
 	go func() {
 		ticker := time.NewTicker(streamRecheckInterval)
@@ -103,7 +111,7 @@ func (rt *Router) watchAuthorization(r *http.Request, required string, resourceF
 			case <-done:
 				return
 			case <-ticker.C:
-				if !rt.stillAuthorized(probe.Context(), probe, required, resource) {
+				if !allowed(probe.Context(), probe) {
 					revoked()
 					return
 				}
@@ -128,8 +136,22 @@ func (rt *Router) withStreamReauth(resourceFn func(*http.Request) string, next h
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithCancel(r.Context())
 		defer cancel()
-		stop := rt.watchAuthorization(r, AbilityRead, resourceFn, cancel)
+		stop := rt.watchGate(r, cancel, rt.readStreamGate(r, resourceFn(r)))
 		defer stop()
 		next(w, r.WithContext(ctx))
+	}
+}
+
+// readStreamGate is the recheck for a streaming route. Scoped pipeline runs keep
+// their route's extra rules: instance stays root, and no environment limit.
+func (rt *Router) readStreamGate(r *http.Request, resource string) func(context.Context, *http.Request) bool {
+	owner := r.PathValue("name")
+	required := AbilityRead
+	if owner == store.InstancePipelineOwner() {
+		required = AbilityRoot
+	}
+	scoped := store.IsReservedPipelineOwner(owner)
+	return func(ctx context.Context, probe *http.Request) bool {
+		return rt.stillAuthorized(ctx, probe, required, resource) && (!scoped || rt.stillUnrestricted(ctx, probe))
 	}
 }

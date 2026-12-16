@@ -9,7 +9,6 @@ import {
 } from '../lib/pipelineScope'
 import type {
   Pipeline,
-  PipelineLogLine,
   PipelineRun,
   PipelineSaveRequest,
   PipelineStartRequest,
@@ -25,8 +24,6 @@ export const scopedPipelineKeys = {
   runs: (o: PipelineOwner) => [...scopedPipelineKeys.owner(o), 'runs'] as const,
   run: (o: PipelineOwner, id: string) =>
     [...scopedPipelineKeys.owner(o), 'run', id] as const,
-  logs: (o: PipelineOwner, id: string, job: string) =>
-    [...scopedPipelineKeys.owner(o), 'logs', id, job] as const,
 }
 
 const POLL_MS = 3000
@@ -111,23 +108,6 @@ export function useScopedRun(owner: PipelineOwner, id: string) {
       query.state.data && isTerminalStatus(query.state.data.status)
         ? false
         : POLL_MS,
-  })
-}
-
-export function useScopedRunLogs(
-  owner: PipelineOwner,
-  id: string,
-  job: string,
-  live: boolean,
-) {
-  return useQuery({
-    queryKey: scopedPipelineKeys.logs(owner, id, job),
-    queryFn: () =>
-      requestJson<PipelineLogLine[]>(
-        `${ownerRunsUrl(owner)}/${encodeURIComponent(id)}/logs?limit=1000&job=${encodeURIComponent(job)}`,
-        'fetch pipeline logs',
-      ),
-    refetchInterval: live ? POLL_MS : false,
   })
 }
 

@@ -1,8 +1,11 @@
 package api
 
 import (
+	"context"
 	"errors"
+	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/pipeline"
@@ -62,6 +65,26 @@ func (rt *Router) withPipelineOwner(w http.ResponseWriter, r *http.Request, owne
 		r.SetPathValue("id", rid)
 	}
 	next(w, r)
+}
+
+// scopedOwnerResource reads the owner key, since withPipelineOwner has already
+// replaced the path id with the run id.
+func scopedOwnerResource(r *http.Request) string {
+	return strings.TrimPrefix(r.PathValue("name"), "@")
+}
+
+// stillUnrestricted re-runs withPipelineOwner's visibility refusal, failing closed.
+func (rt *Router) stillUnrestricted(ctx context.Context, r *http.Request) bool {
+	principalType, principalID, _, err := rt.resolveCaller(ctx, r)
+	if err != nil {
+		return false
+	}
+	vis, err := rt.principalVisibility(ctx, principalType, principalID)
+	if err != nil {
+		rt.logger.Warn("api: scoped stream visibility lookup failed", slog.String("error", err.Error()))
+		return false
+	}
+	return !vis.Restricted
 }
 
 // handleListScopedPipelines lists the pipelines of a project or the instance.

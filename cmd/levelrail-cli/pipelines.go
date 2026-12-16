@@ -49,12 +49,12 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow | --watch] [flags]   --watch prints each job and step status change; --input is the older spelling of --param
   %[1]s pipelines runs <app> [<run-id>] [--pipeline N] [--limit N] [flags]   list runs, or show one run's jobs and steps
   %[1]s pipelines runs --all [--status S] [--app A] [--trigger T] [--pipeline N] [--limit N] [flags]   list runs across every app
-  %[1]s pipelines logs <app> <run-id> [--job KEY] [--follow] [flags]
-  %[1]s pipelines cancel <app> <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
-  %[1]s pipelines retry <app> <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
-  %[1]s pipelines approve <app> <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
+  %[1]s pipelines logs <app>|--instance|--project ID <run-id> [--job KEY] [--follow] [flags]
+  %[1]s pipelines cancel <app>|--instance|--project ID <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
+  %[1]s pipelines retry <app>|--instance|--project ID <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
+  %[1]s pipelines approve <app>|--instance|--project ID <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
   %[1]s pipelines sync <app> [--repo-truth=true|false] [flags]   sync pipeline files from the repository now, or set repository as source of truth
-  %[1]s pipelines artifacts <app> <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
+  %[1]s pipelines artifacts <app>|--instance|--project ID <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
   %[1]s pipelines cache <app> [--clear] [flags]            show the step cache entries of an app, or clear them
   %[1]s pipelines cache-volumes [--prune [--apply]] [flags]  list job cache volumes, or evict down to the cap (dry run unless --apply)
   %[1]s pipelines triggers <app> [flags]                   why recent git events did or did not start runs
@@ -465,7 +465,7 @@ func followPipelineRun(prog string, client *Client, app, runID, job string, stdo
 	}
 	if ctx.Err() != nil {
 		if !jsonOut {
-			_, _ = fmt.Fprintf(stdout, "stopped following, the run keeps going. cancel it with: %s pipelines cancel %s %s\n", prog, app, runID)
+			_, _ = fmt.Fprintf(stdout, "stopped following, the run keeps going. cancel it with: %s pipelines cancel %s %s\n", prog, runRefArgs(app), runID)
 		}
 		return exitOK
 	}
@@ -591,7 +591,7 @@ func runPipelinesLogs(prog string, args []string, stdout, stderr io.Writer, look
 	c := newPipelineCmd(prog, "pipelines logs", "print log lines as JSON", stdout, stderr)
 	job := c.fs.String("job", "", "only this job key")
 	follow := c.fs.Bool("follow", false, "keep streaming until the run finishes")
-	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
+	client, pos, of, jsonOut, code, ok := c.parseRun(args, lookupEnv)
 	if !ok {
 		return code
 	}
@@ -614,7 +614,7 @@ func runPipelinesApprove(prog string, args []string, stdout, stderr io.Writer, l
 	reject := c.fs.Bool("reject", false, "reject the gate instead of approving it")
 	comment := c.fs.String("comment", "", "comment recorded with the decision")
 	only := c.fs.Int64("approval", 0, "decide only this approval id (default: every pending gate of the run)")
-	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
+	client, pos, of, jsonOut, code, ok := c.parseRun(args, lookupEnv)
 	if !ok {
 		return code
 	}
