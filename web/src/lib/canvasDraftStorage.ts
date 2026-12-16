@@ -30,6 +30,10 @@ export function isOp(v: unknown): v is DraftOp {
       return str(v.app) && str(v.database) && typeof v.envVar === 'string'
     case 'disconnect':
       return str(v.app) && str(v.database)
+    case 'add-template':
+      return str(v.templateId) && str(v.name)
+    case 'add-service-ref':
+      return str(v.app) && str(v.target) && str(v.envVar)
     case 'remove-app':
     case 'remove-database':
       return str(v.name)
@@ -54,8 +58,10 @@ export function pruneDraft(
   )
   const ops: DraftOp[] = []
   for (const op of draft.ops) {
-    if (op.type === 'add-app') apps.add(op.name)
-    else if (op.type === 'add-database') dbs.add(op.name)
+    if (op.type === 'add-app' || op.type === 'add-template') apps.add(op.name)
+    else if (op.type === 'add-service-ref') {
+      if (!apps.has(op.app) || !apps.has(op.target)) continue
+    } else if (op.type === 'add-database') dbs.add(op.name)
     else if (op.type === 'remove-app') {
       if (!apps.has(op.name)) continue
     } else if (op.type === 'remove-database') {
@@ -65,7 +71,7 @@ export function pruneDraft(
   }
   const added = new Set(
     ops.flatMap((o) =>
-      o.type === 'add-app'
+      o.type === 'add-app' || o.type === 'add-template'
         ? [`app:${o.name}`]
         : o.type === 'add-database'
           ? [`database:${o.name}`]

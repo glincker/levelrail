@@ -82,7 +82,9 @@
     "connect": "Conectar {{app}} a {{database}}",
     "disconnect": "Desconectar {{app}} de {{database}}",
     "removeApp": "Eliminar la app {{name}}",
-    "removeDatabase": "Eliminar la base de datos {{name}}"
+    "removeDatabase": "Eliminar la base de datos {{name}}",
+    "addTemplate": "Añadir {{name}} desde la plantilla {{template}}",
+    "addServiceRef": "Conectar {{app}} con {{target}}"
   },
   "review": {
     "title": "Revisar los cambios",
@@ -103,7 +105,9 @@
       "connectAuto": "Conectar {{app}} a {{database}}",
       "disconnect": "Desconectar {{app}} de {{database}} ({{envVar}})",
       "unsupported": "{{app}} llega a {{database}} mediante su app.yaml, no mediante una conexión, así que el lienzo no puede quitarla. Edita app.yaml en su lugar.",
-      "loading": "Buscando las conexiones actuales..."
+      "loading": "Buscando las conexiones actuales...",
+      "template": "Instalar la plantilla {{templateId}} como {{name}}",
+      "serviceRef": "Definir {{envVar}} en {{app}} con la URL interna de {{target}}"
     },
     "nothing": "No hay nada que aplicar.",
     "apply": "Aplicar",
@@ -152,7 +156,8 @@
       "postgres": "Añadir base de datos Postgres",
       "redis": "Añadir base de datos Redis",
       "mysql": "Añadir base de datos MySQL"
-    }
+    },
+    "fromTemplate": "Desde plantilla"
   },
   "removed": {
     "status": "Se eliminará",
@@ -174,5 +179,15 @@
     "discardTitle": "¿Descartar este borrador?",
     "discardBody": "Los cambios pendientes se eliminan. No se ha aplicado nada.",
     "discardFailed": "No se pudo descartar el borrador. Inténtalo de nuevo."
+  },
+  "templatePicker": {
+    "title": "Añadir desde una plantilla",
+    "description": "Elige una plantilla del catálogo. Se añade al borrador como app y se instala al aplicar.",
+    "search": "Buscar plantillas",
+    "loadError": "No se pudo cargar el catálogo de plantillas.",
+    "list": "Plantillas",
+    "empty": "Ninguna plantilla coincide.",
+    "name": "Nombre",
+    "submit": "Añadir al borrador"
   }
 }

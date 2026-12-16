@@ -82,7 +82,9 @@
     "connect": "{{app}} mit {{database}} verbinden",
     "disconnect": "{{app}} von {{database}} trennen",
     "removeApp": "App {{name}} entfernen",
-    "removeDatabase": "Datenbank {{name}} entfernen"
+    "removeDatabase": "Datenbank {{name}} entfernen",
+    "addTemplate": "{{name}} aus Vorlage {{template}} hinzufügen",
+    "addServiceRef": "{{app}} mit {{target}} verbinden"
   },
   "review": {
     "title": "Änderungen prüfen",
@@ -103,7 +105,9 @@
       "connectAuto": "{{app}} mit {{database}} verbinden",
       "disconnect": "{{app}} von {{database}} trennen ({{envVar}})",
       "unsupported": "{{app}} erreicht {{database}} über seine app.yaml, nicht über eine Verbindung, daher kann Canvas sie nicht entfernen. Bearbeiten Sie stattdessen die app.yaml.",
-      "loading": "Aktuelle Verbindungen werden abgefragt..."
+      "loading": "Aktuelle Verbindungen werden abgefragt...",
+      "template": "Vorlage {{templateId}} als {{name}} installieren",
+      "serviceRef": "{{envVar}} auf {{app}} auf die interne URL von {{target}} setzen"
     },
     "nothing": "Nichts anzuwenden.",
     "apply": "Anwenden",
@@ -152,7 +156,8 @@
       "postgres": "Postgres-Datenbank hinzufügen",
       "redis": "Redis-Datenbank hinzufügen",
       "mysql": "MySQL-Datenbank hinzufügen"
-    }
+    },
+    "fromTemplate": "Aus Vorlage"
   },
   "removed": {
     "status": "Wird entfernt",
@@ -174,5 +179,15 @@
     "discardTitle": "Diesen Entwurf verwerfen?",
     "discardBody": "Die ausstehenden Änderungen werden entfernt. Es wurde nichts angewendet.",
     "discardFailed": "Der Entwurf konnte nicht verworfen werden. Versuche es erneut."
+  },
+  "templatePicker": {
+    "title": "Aus einer Vorlage hinzufügen",
+    "description": "Wähle eine Katalogvorlage. Sie wird als App zum Entwurf hinzugefügt und beim Anwenden installiert.",
+    "search": "Vorlagen suchen",
+    "loadError": "Der Vorlagenkatalog konnte nicht geladen werden.",
+    "list": "Vorlagen",
+    "empty": "Keine Vorlage passt.",
+    "name": "Name",
+    "submit": "Zum Entwurf hinzufügen"
   }
 }

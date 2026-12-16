@@ -10,6 +10,13 @@ export interface StepResult {
 export interface StepRunner {
   connect: (app: string, database: string, envVar: string) => Promise<void>
   disconnect: (app: string, envVar: string) => Promise<void>
+  template: (name: string, templateId: string) => Promise<void>
+  serviceRef: (
+    app: string,
+    envVar: string,
+    target: string,
+    port: number | null,
+  ) => Promise<void>
 }
 
 // Stops at the first failure and marks the rest skipped, like the plan apply does.
@@ -27,6 +34,10 @@ export async function runConnectionSteps(
     try {
       if (step.kind === 'connect') {
         await runner.connect(step.app, step.database, step.envVar)
+      } else if (step.kind === 'template') {
+        await runner.template(step.name, step.templateId)
+      } else if (step.kind === 'service-ref') {
+        await runner.serviceRef(step.app, step.envVar, step.target, step.port)
       } else {
         await runner.disconnect(step.app, step.envVar)
       }

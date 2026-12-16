@@ -32,6 +32,14 @@ export type DraftOp =
       // Id of the remove op that queued this disconnect, so undo drops both.
       via?: string
     }
+  | { id: string; type: 'add-template'; templateId: string; name: string }
+  | {
+      id: string
+      type: 'add-service-ref'
+      app: string
+      target: string
+      envVar: string
+    }
   | { id: string; type: 'remove-app'; name: string }
   | { id: string; type: 'remove-database'; name: string }
 
@@ -40,6 +48,15 @@ export type RemovalStep = { kind: 'app' | 'database'; name: string }
 export type ConnectionStep =
   | { kind: 'connect'; app: string; database: string; envVar: string }
   | { kind: 'disconnect'; app: string; database: string; envVar: string }
+  | { kind: 'template'; name: string; templateId: string }
+  // port is the target's known port, or null when only the apply can tell.
+  | {
+      kind: 'service-ref'
+      app: string
+      target: string
+      envVar: string
+      port: number | null
+    }
 
 export const DRAFT_ENGINES: readonly DraftEngine[] = [
   'postgres',
@@ -95,7 +112,12 @@ export function removeOp(ops: readonly DraftOp[], id: string): DraftOp[] {
   return ops.filter((o) => {
     if (o.id === id) return false
     if (o.type === 'disconnect' && o.via === id) return false
-    if (target.type === 'add-app') return !('app' in o) || o.app !== target.name
+    if (target.type === 'add-app' || target.type === 'add-template') {
+      return (
+        (!('app' in o) || o.app !== target.name) &&
+        (o.type !== 'add-service-ref' || o.target !== target.name)
+      )
+    }
     if (target.type === 'add-database') {
       return !('database' in o) || o.database !== target.name
     }
@@ -217,6 +239,19 @@ export function effectiveGraph(
         draft: true,
         engine: op.engine,
       })
+    } else if (op.type === 'add-template') {
+      nodes.push({
+        id: appNodeId(op.name),
+        kind: 'app',
+        label: op.name,
+        draft: true,
+      })
+    } else if (op.type === 'add-service-ref') {
+      edges.push({
+        from: appNodeId(op.app),
+        to: appNodeId(op.target),
+        kind: 'depends_on',
+      })
     } else if (op.type === 'connect') {
       edges.push({
         from: appNodeId(op.app),
@@ -289,6 +324,44 @@ export function draftFiles(
   return files
 }
 
+// Wires one app to another by an env var holding the target's internal URL. The
+// URL is built at apply time from the target's name and port, never a secret.
+export function addServiceRef(
+  ops: readonly DraftOp[],
+  graph: ProjectTopologyGraph,
+  app: string,
+  target: string,
+  envVar: string,
+  id: string,
+): DraftOp[] {
+  if (app === target) return [...ops]
+  const dup = ops.some(
+    (o) => o.type === 'add-service-ref' && o.app === app && o.envVar === envVar,
+  )
+  const known = new Set(effectiveGraph(graph, ops).nodes.map((n) => n.id))
+  if (dup || !known.has(appNodeId(app)) || !known.has(appNodeId(target))) {
+    return [...ops]
+  }
+  return [...ops, { id, type: 'add-service-ref', app, target, envVar }]
+}
+
+export const serviceRefUrl = (target: string, port: number | null) =>
+  port ? `http://${target}:${port}` : `http://${target}`
+
+// Ports of apps the draft adds itself; live apps are looked up at review time.
+export function draftPorts(ops: readonly DraftOp[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const o of ops) if (o.type === 'add-app') out[o.name] = o.port
+  return out
+}
+
+export const serviceRefTargets = (ops: readonly DraftOp[]): string[] =>
+  Array.from(
+    new Set(
+      ops.flatMap((o) => (o.type === 'add-service-ref' ? [o.target] : [])),
+    ),
+  )
+
 export interface ResolvedSteps {
   steps: ConnectionStep[]
   // Edges the connections API does not own (declared in app.yaml), left untouched.
@@ -298,11 +371,26 @@ export interface ResolvedSteps {
 export function resolveConnectionSteps(
   ops: readonly DraftOp[],
   live: Readonly<Record<string, readonly AppConnection[]>>,
+  ports: Readonly<Record<string, number>> = {},
 ): ResolvedSteps {
   const steps: ConnectionStep[] = []
   const unsupported: { app: string; database: string }[] = []
   for (const op of ops) {
-    if (op.type === 'connect') {
+    if (op.type === 'add-template') {
+      steps.push({
+        kind: 'template',
+        name: op.name,
+        templateId: op.templateId,
+      })
+    } else if (op.type === 'add-service-ref') {
+      steps.push({
+        kind: 'service-ref',
+        app: op.app,
+        target: op.target,
+        envVar: op.envVar,
+        port: ports[op.target] ?? null,
+      })
+    } else if (op.type === 'connect') {
       steps.push({
         kind: 'connect',
         app: op.app,

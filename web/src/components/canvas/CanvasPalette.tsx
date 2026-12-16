@@ -1,20 +1,28 @@
+import { lazy, Suspense, useState } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
-import { LayersGlassIcon } from '@thesvg/ui-react'
+import { LayersGlassIcon, PackageGlassIcon } from '@thesvg/ui-react'
 import { BrandIcon } from '@/components/BrandIcon'
 import { Button } from '@/components/ui/button'
 import { engineBrand } from '../../lib/engineBrand'
 import { PALETTE_MIME } from '../topology/InfraCanvas'
 import { PALETTE_ITEMS, type PaletteItem } from './paletteItems'
+import type { TemplatePickerHandlers } from './TemplatePicker'
+
+const TemplatePicker = lazy(() => import('./TemplatePicker'))
 
 // Click adds (keyboard and touch), drag places the new box on the canvas.
 export function CanvasPalette({
   draggable,
   onAdd,
+  template,
 }: {
   draggable: boolean
   onAdd: (item: PaletteItem) => void
+  // Omit to hide the From template entry.
+  template?: TemplatePickerHandlers
 }) {
   const t = useUntypedNamespaceT('canvas')
+  const [picking, setPicking] = useState(false)
   return (
     <div
       role="toolbar"
@@ -47,6 +55,32 @@ export function CanvasPalette({
           </Button>
         )
       })}
+      {template ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className={draggable ? undefined : 'max-sm:h-11'}
+          onClick={() => setPicking(true)}
+        >
+          <PackageGlassIcon size="1.4em" aria-hidden="true" />
+          {t('palette.fromTemplate')}
+        </Button>
+      ) : null}
+      {template && picking ? (
+        <Suspense fallback={null}>
+          <TemplatePicker
+            open
+            onOpenChange={setPicking}
+            suggest={template.suggest}
+            validate={template.validate}
+            onAdd={(id, name) => {
+              template.onAdd(id, name)
+              setPicking(false)
+            }}
+          />
+        </Suspense>
+      ) : null}
       {draggable ? (
         <p className="text-xs text-muted-foreground">{t('palette.hint')}</p>
       ) : null}

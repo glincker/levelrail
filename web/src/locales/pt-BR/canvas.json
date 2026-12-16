@@ -83,7 +83,9 @@
     "connect": "Conectar {{app}} a {{database}}",
     "disconnect": "Desconectar {{app}} de {{database}}",
     "removeApp": "Remover o app {{name}}",
-    "removeDatabase": "Remover o banco de dados {{name}}"
+    "removeDatabase": "Remover o banco de dados {{name}}",
+    "addTemplate": "Adicionar {{name}} do modelo {{template}}",
+    "addServiceRef": "Conectar {{app}} a {{target}}"
   },
   "review": {
     "title": "Revisar alterações",
@@ -104,7 +106,9 @@
       "connectAuto": "Conectar {{app}} a {{database}}",
       "disconnect": "Desconectar {{app}} de {{database}} ({{envVar}})",
       "unsupported": "{{app}} acessa {{database}} pelo seu app.yaml, não por uma conexão, então o Canvas não pode removê-la. Edite o app.yaml.",
-      "loading": "Buscando as conexões atuais..."
+      "loading": "Buscando as conexões atuais...",
+      "template": "Instalar o modelo {{templateId}} como {{name}}",
+      "serviceRef": "Definir {{envVar}} em {{app}} com a URL interna de {{target}}"
     },
     "nothing": "Nada a aplicar.",
     "apply": "Aplicar",
@@ -153,7 +157,8 @@
       "postgres": "Adicionar banco de dados Postgres",
       "redis": "Adicionar banco de dados Redis",
       "mysql": "Adicionar banco de dados MySQL"
-    }
+    },
+    "fromTemplate": "De um modelo"
   },
   "removed": {
     "status": "Será removido",
@@ -175,5 +180,15 @@
     "discardTitle": "Descartar este rascunho?",
     "discardBody": "As alterações pendentes são removidas. Nada foi aplicado.",
     "discardFailed": "Não foi possível descartar o rascunho. Tente novamente."
+  },
+  "templatePicker": {
+    "title": "Adicionar de um modelo",
+    "description": "Escolha um modelo do catálogo. Ele entra no rascunho como app e é instalado ao aplicar.",
+    "search": "Buscar modelos",
+    "loadError": "Não foi possível carregar o catálogo de modelos.",
+    "list": "Modelos",
+    "empty": "Nenhum modelo corresponde.",
+    "name": "Nome",
+    "submit": "Adicionar ao rascunho"
   }
 }

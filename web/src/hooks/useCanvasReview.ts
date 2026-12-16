@@ -17,14 +17,19 @@ import { canvasDraftKeys } from '../queries/canvasDraft'
 import { projectTopologyKeys } from '../queries/projectTopology'
 import { appDetailQueryOptions, appKeys, deleteApp } from '../queries/apps'
 import { databaseKeys, deleteDatabase } from '../queries/databases'
+import { serviceTemplatesQueryOptions } from '../queries/serviceTemplates'
+import { installCanvasTemplate, setAppEnvVar } from '../lib/canvasWire'
 import { isStepUpRequired } from '../queries/envProtection'
 import { useStepUpGate } from './useStepUpGate'
 import {
   disconnectApps,
   draftFiles,
+  draftPorts,
   hasPlanOps,
   removalSteps,
   resolveConnectionSteps,
+  serviceRefTargets,
+  serviceRefUrl,
   type DraftOp,
   type RemovalStep,
 } from '../lib/canvasDraft'
@@ -136,14 +141,31 @@ export function useCanvasReview(
       enabled: open,
     })),
   })
-  const lookupsLoading = lookups.some((q) => q.isLoading)
+  // Live targets of an app to app wire: their port comes from the app itself.
+  const liveTargets = useMemo(() => {
+    const drafted = draftPorts(ops)
+    return serviceRefTargets(ops).filter((n) => !(n in drafted))
+  }, [ops])
+  const targetDetails = useQueries({
+    queries: liveTargets.map((name) => ({
+      ...appDetailQueryOptions(name),
+      enabled: open,
+    })),
+  })
+  const lookupsLoading =
+    lookups.some((q) => q.isLoading) || targetDetails.some((q) => q.isLoading)
   const resolved = useMemo(() => {
     const live: Record<string, readonly AppConnection[]> = {}
     apps.forEach((app, i) => {
       live[app] = lookups[i]?.data ?? []
     })
-    return resolveConnectionSteps(ops, live)
-  }, [apps, lookups, ops])
+    const ports = { ...draftPorts(ops) }
+    liveTargets.forEach((name, i) => {
+      const port = targetDetails[i]?.data?.port
+      if (port) ports[name] = port
+    })
+    return resolveConnectionSteps(ops, live, ports)
+  }, [apps, lookups, ops, liveTargets, targetDetails])
 
   const files = useMemo(() => draftFiles(ops, projectName), [ops, projectName])
 
@@ -201,6 +223,17 @@ export function useCanvasReview(
               })
             },
             disconnect: (app, envVar) => deleteAppConnection(app, envVar),
+            template: async (name, templateId) => {
+              const list = await queryClient.fetchQuery(
+                serviceTemplatesQueryOptions(),
+              )
+              const installable = list.find(
+                (x) => x.id === templateId,
+              )?.installable
+              await installCanvasTemplate(templateId, name, !!installable)
+            },
+            serviceRef: (app, envVar, target, port) =>
+              setAppEnvVar(app, envVar, serviceRefUrl(target, port)),
           })
         : resolved.steps.map((step) => ({ step, status: 'skipped' as const }))
       const stepsClean = steps.every((s) => s.status === 'applied')
@@ -232,6 +265,7 @@ export function useCanvasReview(
         queryKey: canvasDraftKeys.project(projectId),
       })
       void queryClient.invalidateQueries({ queryKey: appConnectionKeys.all })
+      void queryClient.invalidateQueries({ queryKey: appKeys.all })
       if (removals.length > 0) {
         void queryClient.invalidateQueries({ queryKey: appKeys.all })
         void queryClient.invalidateQueries({ queryKey: databaseKeys.all })

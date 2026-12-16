@@ -12,7 +12,12 @@ describe('runConnectionSteps', () => {
   it('runs every step in order when all succeed', async () => {
     const connect = vi.fn().mockResolvedValue(undefined)
     const disconnect = vi.fn().mockResolvedValue(undefined)
-    const out = await runConnectionSteps(steps, { connect, disconnect })
+    const out = await runConnectionSteps(steps, {
+      connect,
+      disconnect,
+      template: vi.fn(),
+      serviceRef: vi.fn(),
+    })
     expect(out.map((r) => r.status)).toEqual(['applied', 'applied', 'applied'])
     expect(connect).toHaveBeenCalledWith('a', 'd', 'X')
     expect(disconnect).toHaveBeenCalledWith('b', 'Y')
@@ -21,7 +26,12 @@ describe('runConnectionSteps', () => {
   it('stops at the first failure and skips the rest', async () => {
     const connect = vi.fn().mockResolvedValue(undefined)
     const disconnect = vi.fn().mockRejectedValue(new Error('unknown database'))
-    const out = await runConnectionSteps(steps, { connect, disconnect })
+    const out = await runConnectionSteps(steps, {
+      connect,
+      disconnect,
+      template: vi.fn(),
+      serviceRef: vi.fn(),
+    })
     expect(out.map((r) => r.status)).toEqual(['applied', 'failed', 'skipped'])
     expect(out[1]?.error).toBe('unknown database')
     expect(connect).toHaveBeenCalledTimes(1)

@@ -171,9 +171,7 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
             ) : (
               <ul className="space-y-1 text-sm">
                 {resolved.steps.map((s) => (
-                  <li key={`${s.kind}:${s.app}:${s.database}:${s.envVar}`}>
-                    {stepText(t, s)}
-                  </li>
+                  <li key={stepKey(s)}>{stepText(t, s)}</li>
                 ))}
               </ul>
             )}
@@ -316,7 +314,7 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
             {outcome.steps.length > 0 ? (
               <ul className="space-y-1 text-sm">
                 {outcome.steps.map((r) => (
-                  <li key={`${r.step.kind}:${r.step.app}:${r.step.envVar}`}>
+                  <li key={stepKey(r.step)}>
                     {stepText(t, r.step)}: {statusText(t, r.status, r.error)}
                   </li>
                 ))}
@@ -361,7 +359,15 @@ function statusText(
     : t('review.stepStatus.skipped')
 }
 
+function stepKey(s: ConnectionStep): string {
+  if (s.kind === 'template') return `template:${s.name}`
+  if (s.kind === 'service-ref') return `ref:${s.app}:${s.envVar}`
+  return `${s.kind}:${s.app}:${s.database}:${s.envVar}`
+}
+
 function stepText(t: UntypedT, s: ConnectionStep): string {
+  if (s.kind === 'template') return t('review.steps.template', s)
+  if (s.kind === 'service-ref') return t('review.steps.serviceRef', s)
   if (s.kind === 'disconnect') return t('review.steps.disconnect', s)
   return s.envVar
     ? t('review.steps.connect', s)

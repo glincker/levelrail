@@ -82,7 +82,9 @@
     "connect": "Connect {{app}} to {{database}}",
     "disconnect": "Disconnect {{app}} from {{database}}",
     "removeApp": "Remove app {{name}}",
-    "removeDatabase": "Remove database {{name}}"
+    "removeDatabase": "Remove database {{name}}",
+    "addTemplate": "Add {{name}} from template {{template}}",
+    "addServiceRef": "Wire {{app}} to {{target}}"
   },
   "review": {
     "title": "Review changes",
@@ -103,7 +105,9 @@
       "connectAuto": "Connect {{app}} to {{database}}",
       "disconnect": "Disconnect {{app}} from {{database}} ({{envVar}})",
       "unsupported": "{{app}} reaches {{database}} through its app.yaml, not a connection, so Canvas cannot remove it. Edit app.yaml instead.",
-      "loading": "Looking up current connections..."
+      "loading": "Looking up current connections...",
+      "template": "Install template {{templateId}} as {{name}}",
+      "serviceRef": "Set {{envVar}} on {{app}} to the internal URL of {{target}}"
     },
     "nothing": "Nothing to apply.",
     "apply": "Apply",
@@ -152,7 +156,8 @@
       "postgres": "Add Postgres database",
       "redis": "Add Redis database",
       "mysql": "Add MySQL database"
-    }
+    },
+    "fromTemplate": "From template"
   },
   "removed": {
     "status": "Removing",
@@ -174,5 +179,15 @@
     "discardTitle": "Discard this draft?",
     "discardBody": "The pending changes are removed for everyone using your account. Nothing has been applied.",
     "discardFailed": "Could not discard the draft. Try again."
+  },
+  "templatePicker": {
+    "title": "Add from a template",
+    "description": "Pick a catalog template. It is added to the draft as an app and installs when you apply.",
+    "search": "Search templates",
+    "loadError": "Could not load the template catalog.",
+    "list": "Templates",
+    "empty": "No template matches.",
+    "name": "Name",
+    "submit": "Add to draft"
   }
 }

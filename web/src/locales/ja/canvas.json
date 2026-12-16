@@ -81,7 +81,9 @@
     "connect": "{{app}}を{{database}}に接続",
     "disconnect": "{{app}}と{{database}}の接続を解除",
     "removeApp": "アプリ {{name}} を削除",
-    "removeDatabase": "データベース {{name}} を削除"
+    "removeDatabase": "データベース {{name}} を削除",
+    "addTemplate": "テンプレート {{template}} から {{name}} を追加",
+    "addServiceRef": "{{app}} を {{target}} に接続"
   },
   "review": {
     "title": "変更を確認",
@@ -102,7 +104,9 @@
       "connectAuto": "{{app}}を{{database}}に接続",
       "disconnect": "{{app}}と{{database}}({{envVar}})の接続を解除",
       "unsupported": "{{app}}は、接続ではなくapp.yamlを通して{{database}}に到達しているため、キャンバスでは削除できません。代わりにapp.yamlを編集してください。",
-      "loading": "現在の接続を確認中..."
+      "loading": "現在の接続を確認中...",
+      "template": "テンプレート {{templateId}} を {{name}} としてインストール",
+      "serviceRef": "{{app}} の {{envVar}} を {{target}} の内部 URL に設定"
     },
     "nothing": "適用するものはありません。",
     "apply": "適用",
@@ -151,7 +155,8 @@
       "postgres": "Postgres データベースを追加",
       "redis": "Redis データベースを追加",
       "mysql": "MySQL データベースを追加"
-    }
+    },
+    "fromTemplate": "テンプレートから"
   },
   "removed": {
     "status": "削除予定",
@@ -173,5 +178,15 @@
     "discardTitle": "この下書きを破棄しますか?",
     "discardBody": "保留中の変更は削除されます。何も適用されていません。",
     "discardFailed": "下書きを破棄できませんでした。もう一度お試しください。"
+  },
+  "templatePicker": {
+    "title": "テンプレートから追加",
+    "description": "カタログのテンプレートを選びます。アプリとして下書きに追加され、適用時にインストールされます。",
+    "search": "テンプレートを検索",
+    "loadError": "テンプレートカタログを読み込めませんでした。",
+    "list": "テンプレート",
+    "empty": "一致するテンプレートはありません。",
+    "name": "名前",
+    "submit": "下書きに追加"
   }
 }

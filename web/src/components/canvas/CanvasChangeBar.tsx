@@ -16,6 +16,10 @@ function opLabel(t: UntypedT, op: DraftOp): string {
       return t('ops.connect', { app: op.app, database: op.database })
     case 'disconnect':
       return t('ops.disconnect', { app: op.app, database: op.database })
+    case 'add-template':
+      return t('ops.addTemplate', { name: op.name, template: op.templateId })
+    case 'add-service-ref':
+      return t('ops.addServiceRef', { app: op.app, target: op.target })
     case 'remove-app':
       return t('ops.removeApp', { name: op.name })
     case 'remove-database':

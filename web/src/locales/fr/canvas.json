@@ -83,7 +83,9 @@
     "connect": "Relier {{app}} à {{database}}",
     "disconnect": "Déconnecter {{app}} de {{database}}",
     "removeApp": "Supprimer l'app {{name}}",
-    "removeDatabase": "Supprimer la base de données {{name}}"
+    "removeDatabase": "Supprimer la base de données {{name}}",
+    "addTemplate": "Ajouter {{name}} depuis le modèle {{template}}",
+    "addServiceRef": "Relier {{app}} à {{target}}"
   },
   "review": {
     "title": "Examiner les changements",
@@ -104,7 +106,9 @@
       "connectAuto": "Relier {{app}} à {{database}}",
       "disconnect": "Déconnecter {{app}} de {{database}} ({{envVar}})",
       "unsupported": "{{app}} joint {{database}} via son app.yaml, et non via une connexion, le canevas ne peut donc pas la supprimer. Modifiez app.yaml à la place.",
-      "loading": "Recherche des connexions actuelles..."
+      "loading": "Recherche des connexions actuelles...",
+      "template": "Installer le modèle {{templateId}} sous le nom {{name}}",
+      "serviceRef": "Définir {{envVar}} sur {{app}} avec l'URL interne de {{target}}"
     },
     "nothing": "Rien à appliquer.",
     "apply": "Appliquer",
@@ -153,7 +157,8 @@
       "postgres": "Ajouter une base de données Postgres",
       "redis": "Ajouter une base de données Redis",
       "mysql": "Ajouter une base de données MySQL"
-    }
+    },
+    "fromTemplate": "Depuis un modèle"
   },
   "removed": {
     "status": "Suppression prévue",
@@ -175,5 +180,15 @@
     "discardTitle": "Abandonner ce brouillon ?",
     "discardBody": "Les modifications en attente sont supprimées. Rien n'a été appliqué.",
     "discardFailed": "Impossible d'abandonner le brouillon. Réessayez."
+  },
+  "templatePicker": {
+    "title": "Ajouter depuis un modèle",
+    "description": "Choisissez un modèle du catalogue. Il est ajouté au brouillon comme app et s'installe à l'application.",
+    "search": "Rechercher des modèles",
+    "loadError": "Impossible de charger le catalogue de modèles.",
+    "list": "Modèles",
+    "empty": "Aucun modèle ne correspond.",
+    "name": "Nom",
+    "submit": "Ajouter au brouillon"
   }
 }

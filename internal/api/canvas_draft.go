@@ -25,13 +25,14 @@ const (
 )
 
 var (
-	canvasDraftNameRe    = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
-	canvasDraftEnvRe     = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,127}$`)
-	canvasDraftIDRe      = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
-	canvasDraftImageRe   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}$`)
-	canvasDraftVersionRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$`)
-	canvasDraftNodeRe    = regexp.MustCompile(`^(app|database):[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
-	canvasDraftEngines   = map[string]bool{"postgres": true, "redis": true, "mysql": true}
+	canvasDraftNameRe     = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+	canvasDraftEnvRe      = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,127}$`)
+	canvasDraftIDRe       = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+	canvasDraftImageRe    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}$`)
+	canvasDraftVersionRe  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$`)
+	canvasDraftTemplateRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
+	canvasDraftNodeRe     = regexp.MustCompile(`^(app|database):[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+	canvasDraftEngines    = map[string]bool{"postgres": true, "redis": true, "mysql": true}
 )
 
 // canvasDraftStore is the slice of the store the draft routes need.
@@ -54,6 +55,9 @@ type canvasDraftOp struct {
 	Database *string `json:"database,omitempty"`
 	EnvVar   *string `json:"envVar,omitempty"`
 	Via      *string `json:"via,omitempty"`
+	// TemplateID and Target are catalog and app names; wiring never carries a value.
+	TemplateID *string `json:"templateId,omitempty"`
+	Target     *string `json:"target,omitempty"`
 }
 
 type canvasDraftPoint struct {
@@ -116,6 +120,7 @@ func validCanvasDraftOp(op canvasDraftOp) bool {
 	has := map[string]bool{
 		"name": op.Name != nil, "image": op.Image != nil, "port": op.Port != nil, "engine": op.Engine != nil,
 		"version": op.Version != nil, "app": op.App != nil, "database": op.Database != nil, "envVar": op.EnvVar != nil, "via": op.Via != nil,
+		"templateId": op.TemplateID != nil, "target": op.Target != nil,
 	}
 	only := func(keep ...string) bool {
 		allowed := map[string]bool{}
@@ -142,6 +147,11 @@ func validCanvasDraftOp(op canvasDraftOp) bool {
 	case "disconnect":
 		return only("app", "database", "via") && matches(canvasDraftNameRe, op.App) && matches(canvasDraftNameRe, op.Database) &&
 			(op.Via == nil || canvasDraftIDRe.MatchString(*op.Via))
+	case "add-template":
+		return only("templateId", "name") && matches(canvasDraftTemplateRe, op.TemplateID) && matches(canvasDraftNameRe, op.Name)
+	case "add-service-ref":
+		return only("app", "target", "envVar") && matches(canvasDraftNameRe, op.App) && matches(canvasDraftNameRe, op.Target) &&
+			*op.App != *op.Target && matches(canvasDraftEnvRe, op.EnvVar)
 	case "remove-app", "remove-database":
 		return only("name") && matches(canvasDraftNameRe, op.Name)
 	}
