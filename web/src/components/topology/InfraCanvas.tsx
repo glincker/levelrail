@@ -29,6 +29,7 @@ import { InfraCanvasConnectHandle } from './InfraCanvasConnectHandle'
 import { InfraCanvasEdges } from './InfraCanvasEdges'
 import { InfraCanvasNode } from './InfraCanvasNode'
 import { InfraCanvasPanel } from './InfraCanvasPanel'
+import type { ViewContext } from '../../lib/viewContext'
 
 const PAN_STEP = 80
 
@@ -44,6 +45,7 @@ export function InfraCanvas({
   onConnectNodes,
   nodeActions,
   initialSelectedId,
+  viewContext,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
@@ -54,6 +56,8 @@ export function InfraCanvas({
   nodeActions?: (node: ProjectTopologyNode) => ReactNode
   // Opens with this node selected, for links from the dashboard.
   initialSelectedId?: string
+  // Lets ?tab= open the matching inspector tab.
+  viewContext?: ViewContext
 }) {
   const t = useUntypedNamespaceT('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -291,6 +295,9 @@ export function InfraCanvas({
       {selected ? (
         <InfraCanvasPanel
           node={selected}
+          viewContext={
+            selected.id === initialSelectedId ? viewContext : undefined
+          }
           health={healthOf(selected)}
           nodes={nodesById}
           edges={fullGraph.edges}

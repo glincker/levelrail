@@ -21,3 +21,5 @@ export function inspectorTabFromContext(ctx: ViewContext): InspectorTab | null {
   const tab = canvasSelection(ctx)?.tab
   return isInspectorTab(tab) ? tab : null
 }
+
+// ref: be3cc8657750

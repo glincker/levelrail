@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
 import { useApp } from '../../../queries/apps'
 import {
@@ -28,7 +28,7 @@ const EnvContractCard = lazy(() =>
 
 export function EnvironmentTab({ name }: { name: string }) {
   const { data: app } = useApp(name)
-  const { t } = useTranslation('envEditor')
+  const t = useUntypedNamespaceT('envEditor')
   const [request, setRequest] = useState<EnvFocusRequest | null>(null)
 
   return (
@@ -75,3 +75,5 @@ export function EnvironmentTab({ name }: { name: string }) {
     </div>
   )
 }
+
+// ref: fca4ba8ffa2b

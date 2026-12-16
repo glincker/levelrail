@@ -346,6 +346,7 @@ export function CanvasPage({
           onConnectNodes={connectNodes}
           nodeActions={nodeActions}
           initialSelectedId={selection?.nodeId}
+          viewContext={context}
         />
       )}
 
