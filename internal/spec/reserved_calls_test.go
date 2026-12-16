@@ -76,6 +76,7 @@ var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, n
 	"api/ups.go:handleGetUPS":                                            `namespace is the constant "ups-settings", which is in the reserved list`,
 	"api/ups.go:handleSetUPSPassword":                                    `namespace is the constant "ups-settings", which is in the reserved list`,
 	"api/ups.go:UPSPassword":                                             `namespace is the constant "ups-settings", which is in the reserved list`,
+	"hubs/rotate.go:Apply":                                               `namespace is a hub SecretService constant (cloudflare-hub, hetzner-hub, digitalocean-hub, aws-hub), each in the reserved list`,
 	"backup/agent_files.go:Head":                                         "a restic snapshot lookup, not a secrets call",
 	"reconcile/objectstorage/controller.go:ensureKeyPair":                `namespace is "object-storage/root" or "backup-target/<id>"; the slash means no app name can take it`,
 	"api/connection_profiles.go:profileWire":                             `namespace is "connection-profile/<name>"; the slash means no app name can take it`,
