@@ -47,7 +47,7 @@ function ExposureList({ items }: { items: PrivateAccessExposure[] }) {
 }
 
 function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('privateAccess')
   const apply = useApplyPrivateAccess()
   const revert = useRevertPrivateAccess()
   const [picked, setPicked] = useState<string[]>([])
@@ -64,7 +64,7 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
       onSuccess: (r) => {
         setResult(r)
         setPicked([])
-        toast.add({ title: t('privateAccess.applied'), type: 'success' })
+        toast.add({ title: t('applied'), type: 'success' })
       },
     })
   }
@@ -75,23 +75,22 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
         <CardTitle className="flex items-center gap-2">
           <BrandTile name="tailscale" label={TAILSCALE} size="xs" />
           <BrandTile name="wireguard" label={WIREGUARD} size="xs" />
-          {t('privateAccess.title')}
+          {t('title')}
           {link ? <Badge variant="outline">{link.name}</Badge> : null}
         </CardTitle>
-        <CardDescription>{t('privateAccess.description')}</CardDescription>
+        <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         {!status.detected ? (
-          <p className="text-muted-foreground">{t('privateAccess.none')}</p>
+          <p className="text-muted-foreground">{t('none')}</p>
         ) : (
           <div className="space-y-2">
             <p>
-              {t('privateAccess.address')}{' '}
-              <code className="font-mono">{status.address}</code>
+              {t('address')} <code className="font-mono">{status.address}</code>
             </p>
             {status.dashboard_url ? (
               <p>
-                {t('privateAccess.dashboard')}{' '}
+                {t('dashboard')}{' '}
                 <a
                   className="underline underline-offset-4"
                   href={status.dashboard_url}
@@ -100,9 +99,7 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
                 </a>
               </p>
             ) : (
-              <p className="text-muted-foreground">
-                {t('privateAccess.dashboardOff')}
-              </p>
+              <p className="text-muted-foreground">{t('dashboardOff')}</p>
             )}
             <ul className="flex flex-wrap gap-x-4 gap-y-1">
               {status.urls.map((u) => (
@@ -118,14 +115,14 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
 
         <div className="space-y-1">
           <p className="font-medium">
-            {t('privateAccess.publicNow', { count: status.public.length })}
+            {t('publicNow', { count: status.public.length })}
           </p>
           <ExposureList items={status.public} />
         </div>
 
         {status.rebound.length > 0 ? (
           <div className="space-y-2">
-            <p className="font-medium">{t('privateAccess.reboundTitle')}</p>
+            <p className="font-medium">{t('reboundTitle')}</p>
             <ul className="space-y-1">
               {status.rebound.map((b) => (
                 <li key={b.app} className="flex flex-wrap items-center gap-2">
@@ -134,9 +131,7 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
                     {b.address}
                   </code>
                   {b.stale ? (
-                    <Badge variant="destructive">
-                      {t('privateAccess.stale')}
-                    </Badge>
+                    <Badge variant="destructive">{t('stale')}</Badge>
                   ) : null}
                   <Button
                     variant={b.stale ? 'default' : 'outline'}
@@ -146,13 +141,13 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
                       revert.mutate([b.app], {
                         onSuccess: () =>
                           toast.add({
-                            title: t('privateAccess.reverted'),
+                            title: t('reverted'),
                             type: 'success',
                           }),
                       })
                     }
                   >
-                    {t('privateAccess.revert')}
+                    {t('revert')}
                   </Button>
                 </li>
               ))}
@@ -162,15 +157,15 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
 
         {status.detected && movable.length > 0 ? (
           <div className="space-y-2">
-            <p className="font-medium">{t('privateAccess.moveTitle')}</p>
+            <p className="font-medium">{t('moveTitle')}</p>
             {!status.enabled ? (
               <p className="text-muted-foreground">
-                {t('privateAccess.disabled')}{' '}
+                {t('disabled')}{' '}
                 <Link
                   to="/settings/security-runtime"
                   className="underline underline-offset-4"
                 >
-                  {t('privateAccess.openSettings')}
+                  {t('openSettings')}
                 </Link>
               </p>
             ) : null}
@@ -193,7 +188,7 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
                 !status.enabled || picked.length === 0 || apply.isPending
               }
             >
-              {t('privateAccess.apply')}
+              {t('apply')}
             </Button>
           </div>
         ) : null}
@@ -202,11 +197,11 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
           <div className="space-y-1" role="status">
             <p className="font-medium">
               {result.diff.added.length === 0
-                ? t('privateAccess.nothingNew')
-                : t('privateAccess.newPublic')}
+                ? t('nothingNew')
+                : t('newPublic')}
             </p>
             <p className="text-muted-foreground">
-              {t('privateAccess.removed', {
+              {t('removed', {
                 count: result.diff.removed.length,
               })}
             </p>

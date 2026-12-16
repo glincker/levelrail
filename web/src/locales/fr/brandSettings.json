@@ -1,0 +1,20 @@
+{
+  "title": "Marque",
+  "description": "Nom, couleurs d’accent, logo et liens affichés par ce tableau de bord. Un champ vide utilise le fichier de marque.",
+  "fields": {
+    "name": "Nom du produit",
+    "supportUrl": "Lien d’assistance",
+    "supportEmail": "E-mail d’assistance",
+    "docsUrl": "Lien de la documentation",
+    "discussionsUrl": "Lien de la communauté",
+    "primaryColor": "Couleur d’accent",
+    "primaryColorDark": "Couleur d’accent en mode sombre",
+    "logoSvg": "Logo (SVG)"
+  },
+  "logoHint": "Un élément <svg> simple. Les scripts sont refusés.",
+  "invalidColor": "Utilisez six chiffres hexadécimaux, par exemple #107292.",
+  "save": "Enregistrer la marque",
+  "saving": "Enregistrement...",
+  "reset": "Revenir au fichier de marque",
+  "saved": "Marque enregistrée."
+}

@@ -1,0 +1,29 @@
+{
+  "title": "SSH 鍵",
+  "description": "このアカウントに保存した公開鍵です。保存されるのは公開部分のみです。",
+  "empty": "SSH 鍵はまだありません。",
+  "add": "鍵を追加",
+  "adding": "追加中...",
+  "cancel": "キャンセル",
+  "close": "閉じる",
+  "addTitle": "SSH 鍵を追加",
+  "addDescription": "authorized_keys 形式の公開鍵を貼り付けてください。秘密鍵は拒否されます。",
+  "fields": {
+    "name": "名前",
+    "publicKey": "公開鍵"
+  },
+  "publicKeyPlaceholder": "ssh-ed25519 AAAA...",
+  "columns": {
+    "name": "名前",
+    "type": "種類",
+    "fingerprint": "フィンガープリント"
+  },
+  "remove": "削除",
+  "removeTitle": "この鍵を削除しますか？",
+  "removeDescription": "{{name}} は一覧に表示されなくなります。すでにこの鍵を信頼しているサーバーからは何も削除されません。",
+  "removing": "削除中...",
+  "added": "SSH 鍵を追加しました。",
+  "removed": "SSH 鍵を削除しました。",
+  "copy": "フィンガープリントをコピー",
+  "copied": "フィンガープリントをコピーしました。"
+}

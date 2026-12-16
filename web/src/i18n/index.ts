@@ -310,6 +310,9 @@ export const NAMESPACES = [
   'buildPatches',
   'sandboxes',
   'cloudStorageForms',
+  'brandSettings',
+  'sshKeys',
+  'privateAccess',
 ] as const
 
 void i18n

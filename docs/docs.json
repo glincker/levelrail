@@ -432,6 +432,7 @@
               "use-any-ci",
               "pipelines",
               "pipelines-oidc",
+              "pipelines-chaining",
               "pipelines-quickstart",
               "pipelines-import",
               "git-integrations",

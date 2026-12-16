@@ -1,0 +1,29 @@
+{
+  "title": "Clés SSH",
+  "description": "Clés publiques enregistrées sur ce compte. Seule la partie publique est conservée.",
+  "empty": "Aucune clé SSH pour le moment.",
+  "add": "Ajouter la clé",
+  "adding": "Ajout...",
+  "cancel": "Annuler",
+  "close": "Fermer",
+  "addTitle": "Ajouter une clé SSH",
+  "addDescription": "Collez une clé publique au format authorized_keys. Une clé privée est refusée.",
+  "fields": {
+    "name": "Nom",
+    "publicKey": "Clé publique"
+  },
+  "publicKeyPlaceholder": "ssh-ed25519 AAAA...",
+  "columns": {
+    "name": "Nom",
+    "type": "Type",
+    "fingerprint": "Empreinte"
+  },
+  "remove": "Supprimer",
+  "removeTitle": "Supprimer cette clé ?",
+  "removeDescription": "{{name}} ne figurera plus dans la liste. Rien n’est supprimé des serveurs qui lui font déjà confiance.",
+  "removing": "Suppression...",
+  "added": "Clé SSH ajoutée.",
+  "removed": "Clé SSH supprimée.",
+  "copy": "Copier l’empreinte",
+  "copied": "Empreinte copiée."
+}

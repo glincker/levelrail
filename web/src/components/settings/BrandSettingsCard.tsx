@@ -51,19 +51,19 @@ function BrandSettingsForm({
   saved: BrandFields
   base: BrandFields
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('brandSettings')
   const [edits, setEdits] = useState<BrandFields | null>(null)
   const update = useUpdateBrandSettings()
   const draft = edits ?? saved
   const set = (patch: Partial<BrandFields>) => setEdits({ ...draft, ...patch })
   const labels = {
-    name: t('brandSettings.fields.name'),
-    support_url: t('brandSettings.fields.supportUrl'),
-    support_email: t('brandSettings.fields.supportEmail'),
-    docs_url: t('brandSettings.fields.docsUrl'),
-    discussions_url: t('brandSettings.fields.discussionsUrl'),
-    primary_color: t('brandSettings.fields.primaryColor'),
-    primary_color_dark: t('brandSettings.fields.primaryColorDark'),
+    name: t('fields.name'),
+    support_url: t('fields.supportUrl'),
+    support_email: t('fields.supportEmail'),
+    docs_url: t('fields.docsUrl'),
+    discussions_url: t('fields.discussionsUrl'),
+    primary_color: t('fields.primaryColor'),
+    primary_color_dark: t('fields.primaryColorDark'),
   }
   const colorInvalid = (v: string) => v.trim() !== '' && !HEX.test(v.trim())
   const invalid = COLOR_FIELDS.some((k) => colorInvalid(draft[k]))
@@ -73,7 +73,7 @@ function BrandSettingsForm({
     update.mutate(next, {
       onSuccess: () => {
         setEdits(null)
-        toast.add({ title: t('brandSettings.saved'), type: 'success' })
+        toast.add({ title: t('saved'), type: 'success' })
       },
     })
 
@@ -82,9 +82,9 @@ function BrandSettingsForm({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <PaletteGlassIcon className="size-5" aria-hidden="true" />
-          {t('brandSettings.title')}
+          {t('title')}
         </CardTitle>
-        <CardDescription>{t('brandSettings.description')}</CardDescription>
+        <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {update.error ? (
@@ -116,14 +116,14 @@ function BrandSettingsForm({
                 className="sm:max-w-40"
               />
               {colorInvalid(draft[k]) ? (
-                <FieldError>{t('brandSettings.invalidColor')}</FieldError>
+                <FieldError>{t('invalidColor')}</FieldError>
               ) : null}
             </Field>
           ))}
         </div>
         <Field>
           <FieldLabel htmlFor="brand-logo_svg">
-            {t('brandSettings.fields.logoSvg')}
+            {t('fields.logoSvg')}
           </FieldLabel>
           <Textarea
             id="brand-logo_svg"
@@ -132,7 +132,7 @@ function BrandSettingsForm({
             value={draft.logo_svg}
             onChange={(e) => set({ logo_svg: e.target.value })}
           />
-          <FieldDescription>{t('brandSettings.logoHint')}</FieldDescription>
+          <FieldDescription>{t('logoHint')}</FieldDescription>
         </Field>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -141,9 +141,7 @@ function BrandSettingsForm({
             onClick={() => save(draft)}
           >
             <SaveGlassIcon size="1.4em" />
-            {update.isPending
-              ? t('brandSettings.saving')
-              : t('brandSettings.save')}
+            {update.isPending ? t('saving') : t('save')}
           </Button>
           <Button
             type="button"
@@ -151,7 +149,7 @@ function BrandSettingsForm({
             disabled={update.isPending}
             onClick={() => save(EMPTY)}
           >
-            {t('brandSettings.reset')}
+            {t('reset')}
           </Button>
         </div>
       </CardContent>

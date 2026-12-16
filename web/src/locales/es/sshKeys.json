@@ -1,0 +1,29 @@
+{
+  "title": "Claves SSH",
+  "description": "Claves públicas guardadas en esta cuenta. Solo se guarda la parte pública.",
+  "empty": "Aún no hay claves SSH.",
+  "add": "Añadir clave",
+  "adding": "Añadiendo...",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "addTitle": "Añadir una clave SSH",
+  "addDescription": "Pega una clave pública en formato authorized_keys. Se rechaza una clave privada.",
+  "fields": {
+    "name": "Nombre",
+    "publicKey": "Clave pública"
+  },
+  "publicKeyPlaceholder": "ssh-ed25519 AAAA...",
+  "columns": {
+    "name": "Nombre",
+    "type": "Tipo",
+    "fingerprint": "Huella"
+  },
+  "remove": "Eliminar",
+  "removeTitle": "¿Eliminar esta clave?",
+  "removeDescription": "{{name}} dejará de aparecer en la lista. No se borra nada de los servidores que ya confían en ella.",
+  "removing": "Eliminando...",
+  "added": "Clave SSH añadida.",
+  "removed": "Clave SSH eliminada.",
+  "copy": "Copiar huella",
+  "copied": "Huella copiada."
+}

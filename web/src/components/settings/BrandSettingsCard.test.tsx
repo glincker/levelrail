@@ -4,15 +4,15 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import commonEn from '../../locales/en/common.json'
-import settingsEn from '../../locales/en/settings.json'
+import brandSettingsEn from '../../locales/en/brandSettings.json'
 import { BrandSettingsCard } from './BrandSettingsCard'
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'settings'],
+  ns: ['common', 'brandSettings'],
   defaultNS: 'common',
-  resources: { en: { common: commonEn, settings: settingsEn } },
+  resources: { en: { common: commonEn, brandSettings: brandSettingsEn } },
   interpolation: { escapeValue: false },
 })
 

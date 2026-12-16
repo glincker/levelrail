@@ -1,0 +1,29 @@
+{
+  "title": "SSH keys",
+  "description": "Public keys saved on this account. Only the public half is stored.",
+  "empty": "No SSH keys yet.",
+  "add": "Add key",
+  "adding": "Adding...",
+  "cancel": "Cancel",
+  "close": "Close",
+  "addTitle": "Add an SSH key",
+  "addDescription": "Paste a public key in authorized_keys format. A private key is refused.",
+  "fields": {
+    "name": "Name",
+    "publicKey": "Public key"
+  },
+  "publicKeyPlaceholder": "ssh-ed25519 AAAA...",
+  "columns": {
+    "name": "Name",
+    "type": "Type",
+    "fingerprint": "Fingerprint"
+  },
+  "remove": "Remove",
+  "removeTitle": "Remove this key?",
+  "removeDescription": "{{name}} will no longer be listed. Nothing is deleted from servers that already trust it.",
+  "removing": "Removing...",
+  "added": "SSH key added.",
+  "removed": "SSH key removed.",
+  "copy": "Copy fingerprint",
+  "copied": "Fingerprint copied."
+}

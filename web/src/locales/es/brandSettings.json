@@ -1,0 +1,20 @@
+{
+  "title": "Marca",
+  "description": "El nombre, los colores de acento, el logo y los enlaces que muestra este panel. Un campo vacío usa el archivo de marca.",
+  "fields": {
+    "name": "Nombre del producto",
+    "supportUrl": "Enlace de soporte",
+    "supportEmail": "Correo de soporte",
+    "docsUrl": "Enlace a la documentación",
+    "discussionsUrl": "Enlace a la comunidad",
+    "primaryColor": "Color de acento",
+    "primaryColorDark": "Color de acento en modo oscuro",
+    "logoSvg": "Logo (SVG)"
+  },
+  "logoHint": "Un elemento <svg> simple. Se rechazan los scripts.",
+  "invalidColor": "Usa seis dígitos hexadecimales, como #107292.",
+  "save": "Guardar marca",
+  "saving": "Guardando...",
+  "reset": "Restablecer al archivo de marca",
+  "saved": "Marca guardada."
+}

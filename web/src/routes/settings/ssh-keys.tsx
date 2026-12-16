@@ -9,12 +9,12 @@ export const Route = createFileRoute('/settings/ssh-keys')({
 })
 
 function SshKeysRoute() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('sshKeys')
   return (
     <PageTemplate
       icon={<KeyGlassIcon size="1.4em" />}
-      title={t('sshKeys.title')}
-      description={t('sshKeys.description')}
+      title={t('title')}
+      description={t('description')}
     >
       <SshKeysPage />
     </PageTemplate>
