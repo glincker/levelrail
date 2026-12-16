@@ -4,11 +4,13 @@ import (
 	"archive/tar"
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -20,11 +22,16 @@ type fakeArchiveRuntime struct {
 	tarBytes []byte
 	stat     docker.PathStat
 	calls    int
+	tarErr   error
 }
 
 func (f *fakeArchiveRuntime) CopyFromContainer(context.Context, string, string, int64) (io.ReadCloser, docker.PathStat, error) {
 	f.calls++
-	return io.NopCloser(bytes.NewReader(f.tarBytes)), f.stat, nil
+	var r io.Reader = bytes.NewReader(f.tarBytes)
+	if f.tarErr != nil {
+		r = io.MultiReader(r, iotest.ErrReader(f.tarErr))
+	}
+	return io.NopCloser(r), f.stat, nil
 }
 
 func (f *fakeArchiveRuntime) CopyToContainer(context.Context, string, string, io.Reader, int64) error {
@@ -153,4 +160,36 @@ func newContainerFilesRouter(t *testing.T, fake *fakeArchiveRuntime) (*Router, *
 	db := openTestDB(t)
 	resolver := func(string) (docker.Runtime, error) { return fake, nil }
 	return NewRouter(discardLogger(), testBrand(), db, WithExecRuntime(resolver)), db
+}
+
+func TestContainerFiles_BigFolderListsByExec(t *testing.T) {
+	data := buildTar(t, []tar.Header{
+		{Name: "big/", Typeflag: tar.TypeDir, Mode: 0o755},
+		{Name: "big/deep", Typeflag: tar.TypeReg, Mode: 0o644},
+	}, strings.Repeat("x", 4096))
+	fake := &fakeArchiveRuntime{
+		fakeExecAppRuntime: &fakeExecAppRuntime{
+			inspectState: &docker.ContainerState{ID: "c1", Running: true},
+			execReader:   io.NopCloser(strings.NewReader("f|5|644|1767323045.5|a|b\x00d|4096|755|1767323045|sub\x00")),
+		},
+		tarBytes: data[:1024],
+		stat:     docker.PathStat{Name: "big", Mode: 0o755 | 1<<31},
+	}
+	fake.tarErr = docker.ErrArchiveTooLarge
+	rt, db := newContainerFilesRouter(t, fake)
+	cookie := loginTestSession(t, rt, db)
+	seedExecApp(t, db)
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/container-files?path=/big", ""))
+	var got containerFilesResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	if got.Truncated || len(got.Entries) != 2 || got.Entries[0].Name != "sub" || got.Entries[1].Name != "a|b" || got.Entries[1].Size != 5 {
+		t.Errorf("listing = %+v, want sub then a|b, not truncated", got)
+	}
+	if strings.Join(fake.gotCmd[:2], " ") != "find /big" {
+		t.Errorf("argv = %q, want find on the requested path", fake.gotCmd)
+	}
 }

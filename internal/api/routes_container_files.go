@@ -2,6 +2,7 @@ package api
 
 import (
 	"archive/tar"
+	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
@@ -157,6 +158,13 @@ func (rt *Router) handleContainerFilesList(w http.ResponseWriter, r *http.Reques
 		rt.writeContainerFilesErr(w, err, r.PathValue("name"))
 		return
 	}
+	if truncated {
+		if runner, ok := ar.(containerCommandRunner); ok {
+			if listed, more, ok := listDirByExec(ctx, runner, id, p); ok {
+				entries, truncated = listed, more
+			}
+		}
+	}
 	writeJSON(w, http.StatusOK, containerFilesResponse{Path: p, Entries: entries, Truncated: truncated})
 }
 
@@ -201,13 +209,91 @@ func parseDirArchive(rc io.Reader, base string) ([]containerFileEntry, bool, err
 			Mode: strconv.FormatUint(uint64(h.FileInfo().Mode().Perm()), 8), ModTime: h.ModTime.UTC().Format(time.RFC3339),
 		})
 	}
+	sortContainerEntries(entries)
+	return entries, truncated, nil
+}
+
+func sortContainerEntries(entries []containerFileEntry) {
 	sort.Slice(entries, func(i, j int) bool {
 		if (entries[i].Type == "dir") != (entries[j].Type == "dir") {
 			return entries[i].Type == "dir"
 		}
 		return entries[i].Name < entries[j].Name
 	})
-	return entries, truncated, nil
+}
+
+// listDirByExec lists only direct children, so a deep tree cannot hide any of them. busybox
+// find has no -printf, hence the stat form; ok is false when the image can run neither.
+func listDirByExec(ctx context.Context, runner containerCommandRunner, id, dir string) ([]containerFileEntry, bool, bool) {
+	base := []string{"find", dir, "-mindepth", "1", "-maxdepth", "1"}
+	gnu := append(append([]string{}, base...), "-printf", `%y|%s|%m|%T@|%f\0`)
+	busybox := append(append([]string{}, base...), "-exec", "stat", "-c", "%F|%s|%a|%Y|%n", "{}", "+")
+	for _, c := range []struct {
+		argv []string
+		sep  byte
+	}{{gnu, 0}, {busybox, '\n'}} {
+		entries, more, err := readDirListing(ctx, runner, id, c.argv, c.sep)
+		// find exits non-zero on one unreadable child while still listing the rest.
+		if err == nil || len(entries) > 0 {
+			sortContainerEntries(entries)
+			return entries, more, true
+		}
+	}
+	return nil, false, false
+}
+
+// readDirListing stops at the entry cap so a huge directory is not read to the end.
+func readDirListing(ctx context.Context, runner containerCommandRunner, id string, argv []string, sep byte) ([]containerFileEntry, bool, error) {
+	rc, err := runner.Exec(ctx, id, argv)
+	if err != nil {
+		return nil, false, err
+	}
+	defer func() { _ = rc.Close() }()
+	br := bufio.NewReader(rc)
+	entries := []containerFileEntry{}
+	for {
+		rec, err := br.ReadString(sep)
+		if e, ok := parseListingRecord(strings.TrimSuffix(rec, string(rune(sep)))); ok {
+			if len(entries) >= containerFilesMaxEntries {
+				return entries, true, nil
+			}
+			entries = append(entries, e)
+		}
+		if errors.Is(err, io.EOF) {
+			return entries, false, nil
+		}
+		if err != nil {
+			return entries, true, err
+		}
+	}
+}
+
+// parseListingRecord reads "type|size|mode|mtime|name", the name last so it may hold "|".
+func parseListingRecord(rec string) (containerFileEntry, bool) {
+	f := strings.SplitN(rec, "|", 5)
+	if len(f) != 5 {
+		return containerFileEntry{}, false
+	}
+	size, sizeErr := strconv.ParseInt(f[1], 10, 64)
+	mode, modeErr := strconv.ParseUint(f[2], 8, 32)
+	mtime, timeErr := strconv.ParseFloat(f[3], 64)
+	name := path.Base(f[4])
+	if sizeErr != nil || modeErr != nil || timeErr != nil || name == "." || name == ".." || name == "/" {
+		return containerFileEntry{}, false
+	}
+	typ := "other"
+	switch f[0] {
+	case "d", "directory":
+		typ = "dir"
+	case "l", "symbolic link":
+		typ = "symlink"
+	case "f", "regular file", "regular empty file":
+		typ = "file"
+	}
+	return containerFileEntry{
+		Name: name, Type: typ, Size: size, Mode: strconv.FormatUint(mode&0o777, 8),
+		ModTime: time.Unix(int64(mtime), 0).UTC().Format(time.RFC3339),
+	}, true
 }
 
 // handleContainerFilesDownload streams one regular file, refusing directories, links and

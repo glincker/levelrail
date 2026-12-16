@@ -193,6 +193,53 @@ function FileRow({
   )
 }
 
+function FileList({
+  app,
+  dir,
+  entries,
+  onOpen,
+}: {
+  app: string
+  dir: string
+  entries: ContainerFileEntry[]
+  onOpen: (p: string) => void
+}) {
+  const t = useUntypedNamespaceT('containerManager')
+  const [filter, setFilter] = useState('')
+  const needle = filter.trim().toLowerCase()
+  const shown = needle
+    ? entries.filter((e) => e.name.toLowerCase().includes(needle))
+    : entries
+  return (
+    <>
+      <Input
+        type="search"
+        aria-label={t('files.filter')}
+        placeholder={t('files.filter')}
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      {shown.length === 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t('files.noMatch')}
+        </p>
+      ) : (
+        <ul className="divide-y divide-border rounded-md border border-border">
+          {shown.map((entry) => (
+            <FileRow
+              key={entry.name}
+              app={app}
+              dir={dir}
+              entry={entry}
+              onOpen={onOpen}
+            />
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
 export function ContainerFilesSheet({
   app,
   onClose,
@@ -251,23 +298,19 @@ export function ContainerFilesSheet({
                       {t('files.empty')}
                     </p>
                   ) : (
-                    <ul className="divide-y divide-border rounded-md border border-border">
-                      {data.entries.map((entry) => (
-                        <FileRow
-                          key={entry.name}
-                          app={app}
-                          dir={data.path}
-                          entry={entry}
-                          onOpen={setPath}
-                        />
-                      ))}
-                    </ul>
+                    <FileList
+                      key={data.path}
+                      app={app}
+                      dir={data.path}
+                      entries={data.entries}
+                      onOpen={setPath}
+                    />
                   )}
                   {data.truncated ? (
                     <>
                       <Alert>
                         <AlertDescription>
-                          {t('files.partial')}
+                          {t('files.partial', { count: data.entries.length })}
                         </AlertDescription>
                       </Alert>
                       <PathJump key={data.path} onOpen={setPath} />
