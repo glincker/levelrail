@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the README banner and the home social cards.
 
-A grainy brand backdrop (black base in dark), the headline, and the dashboard
+A grainy backdrop (neutral black in dark), the headline, and the dashboard
 tilted in a frame running off the right and bottom edges. Screenshots come from
 scripts/screenshots/carousel.py, so run that first.
 
@@ -40,21 +40,21 @@ def ellipse(rx, ry, at, color):
 
 
 THEMES = {
+    # neutral black: no blue light, only a faint warm and lime cast so the grain has something to sit on
     "dark": dict(
-        bg="#030405", ink="#f4f6f8", sub="#aab5bd", url="#5cc4e8", ring="rgba(92,196,232,.75)", drop=".8",
+        bg="#050505", ink="#f7f7f5", sub="#b4b4ae", url=LIME, ring="rgba(255,255,255,.22)", drop=".9",
         grad=f"linear-gradient(90deg,#5cc4e8 0%,#9fe0c8 48%,{LIME} 100%)",
-        glows=[ellipse(52, 92, "92% 4%", "rgba(34,170,214,.95)"), ellipse(34, 62, "56% 0%", "rgba(16,120,150,.75)"),
-               ellipse(20, 38, "100% 0%", "rgba(238,243,95,.60)"), ellipse(48, 46, "84% 104%", "rgba(20,150,170,.70)"),
-               ellipse(24, 40, "0% 0%", "rgba(15,110,130,.45)")],
-        grain=.11, blend="screen", halo="rgba(47,179,220,.45)",
-        chip=f"background:{LIME};color:#12150a", ghost="background:rgba(92,196,232,.14);color:#c6ecf7;box-shadow:inset 0 0 0 1px rgba(92,196,232,.55)"),
+        glows=[ellipse(44, 70, "96% 0%", "rgba(214,222,170,.26)"), ellipse(36, 44, "78% 108%", "rgba(238,243,95,.13)"),
+               ellipse(50, 60, "0% 0%", "rgba(255,250,235,.07)")],
+        grain=.13, blend="screen", halo="rgba(238,243,95,.07)", edge="rgba(255,255,240,.45)",
+        chip=f"background:{LIME};color:#12150a", ghost="background:rgba(255,255,255,.06);color:#e9e9e4;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)"),
     "light": dict(
         bg="#f5f7fa", ink="#0e1013", sub="#3f474f", url="#0d6a86", ring="rgba(13,106,134,.55)", drop=".34",
         grad="linear-gradient(90deg,#0d6a86 0%,#3f7d6a 55%,#7f8600 100%)",
         glows=[ellipse(52, 82, "100% 0%", "rgba(47,179,220,.92)"), ellipse(42, 72, "60% 0%", "rgba(150,130,255,.72)"),
                ellipse(34, 62, "0% 0%", "rgba(70,205,170,.80)"), ellipse(32, 56, "100% 76%", "rgba(238,243,95,.95)"),
                ellipse(46, 40, "0% 104%", "rgba(47,179,220,.34)")],
-        grain=.17, blend="multiply", halo="rgba(47,179,220,.30)",
+        grain=.17, blend="multiply", halo="rgba(47,179,220,.30)", edge="rgba(160,232,255,.55)",
         chip=f"background:{LIME};color:#12150a;box-shadow:inset 0 0 0 1px #c9ce2a", ghost="background:rgba(13,106,134,.11);color:#0a5268;box-shadow:inset 0 0 0 1px rgba(13,106,134,.42)"),
 }
 
@@ -95,19 +95,19 @@ def front_html(theme, w, h):
 @font-face{{font-family:M;src:url({mono});font-weight:100 900}}
 html,body{{margin:0;width:{w}px;height:{h}px;overflow:hidden;background:transparent;font-family:I,sans-serif;-webkit-font-smoothing:antialiased}}
 .logo{{position:absolute;left:58px;top:{40 + top}px;height:74px}}
-main{{position:absolute;left:62px;top:{152 + top}px;width:560px}}
-h1{{margin:0;font-size:61px;line-height:1.07;font-weight:600;letter-spacing:-.036em;color:{t["ink"]}}}
+main{{position:absolute;left:62px;top:{148 + top}px;width:480px}}
+h1{{margin:0;font-size:56px;line-height:1.07;font-weight:600;letter-spacing:-.036em;color:{t["ink"]}}}
 h1 em{{display:block;width:max-content;padding-right:.05em;font-style:normal;background:{t["grad"]};-webkit-background-clip:text;color:transparent}}
-p{{margin:22px 0 0;width:480px;font-size:22px;line-height:1.42;font-weight:450;color:{t["sub"]}}}
+p{{margin:22px 0 0;width:450px;font-size:21px;line-height:1.42;font-weight:450;color:{t["sub"]}}}
 ul{{display:flex;gap:9px;margin:26px 0 0;padding:0;list-style:none}}
 ul+ul{{margin-top:10px}}
-li{{padding:8px 14px;border-radius:50px;font-family:M,monospace;font-size:14.5px;font-weight:600;white-space:nowrap}}
+li{{padding:8px 13px;border-radius:50px;font-family:M,monospace;font-size:13.5px;font-weight:600;white-space:nowrap}}
 .url{{position:absolute;left:62px;bottom:32px;font-family:M,monospace;font-size:20px;font-weight:500;color:{t["url"]}}}
-.frame{{position:absolute;left:590px;top:{106 + top}px;width:960px;height:600px;border-radius:16px;overflow:hidden;transform-origin:0 0;
+.frame{{position:absolute;left:552px;top:{56 + top}px;width:960px;height:675px;border-radius:16px;overflow:hidden;transform-origin:0 0;
 transform:perspective(1900px) rotateY(-13deg) rotateX(4deg) rotateZ(-1.6deg);
 box-shadow:0 0 0 1.5px {t["ring"]},0 0 70px {t["halo"]},-30px 46px 80px rgba(0,0,0,{t["drop"]})}}
 .frame img{{display:block;width:960px}}
-.frame b{{position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 1.5px 0 rgba(160,232,255,.55),inset 1.5px 0 0 rgba(160,232,255,.28);
+.frame b{{position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 1.5px 0 {t["edge"]},inset 1.5px 0 0 {t["edge"]};
 background:linear-gradient(118deg,rgba(255,255,255,.075),transparent 34%)}}
 </style><div class="frame"><img src="{uri("image/png", ASSETS / "readme/hero-shot-dark.png")}"><b></b></div>
 <img class="logo" src="{uri("image/svg+xml", lockup)}">

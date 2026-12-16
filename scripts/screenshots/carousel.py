@@ -13,6 +13,7 @@ Needs what capture-demo.sh needs (see docs/screenshots.md for hosts with a
 Docker socket) plus Pillow. Optional env: CONTACT_SHEET=path.png.
 """
 import base64
+import json
 import os
 import subprocess
 import sys
@@ -30,8 +31,12 @@ FONT = ROOT / "web/node_modules/@fontsource-variable/inter/files/inter-latin-wgh
 HOLD_MS = 3200
 STEP_MS = 45
 STEPS = 10
-# The dashboard's own neutral black and plain backdrop settings.
-APPEARANCE = '{"darkBase":"black","lightBase":"white","backdrop":"plain"}'
+# Product settings used for the captures: neutral black, plain backdrop, and a start
+# view ordered so health, apps and deploys come first.
+STORAGE = {
+    "levelrail-appearance-v1": '{"darkBase":"black","lightBase":"white","backdrop":"plain"}',
+    "dashboard.layout.v1": '{"order":["fleet","apps","activity","attention"],"hidden":["usage","advisor","alerts","sleep","resources"]}',
+}
 W, H = 1600, 1088
 SHOT_W, SHOT_H, SHOT_X, SHOT_Y = 1536, 960, 32, 32
 CAPTION_Y = SHOT_Y + SHOT_H
@@ -39,7 +44,7 @@ RADIUS = 14
 
 # (title, caption), same order as shots-carousel.yml.
 COPY = [
-    ("Fleet", "Health, traffic and recent deploys on one screen."),
+    ("Dashboard", "Apps, traffic and recent deploys on one screen."),
     ("Deploys", "Build logs with filters, rollback and a receipt."),
     ("Traffic", "Visitors, status codes and top pages for every app."),
     ("Templates", "Search the catalog, set a few values, deploy."),
@@ -70,7 +75,8 @@ i.on{{background:{t["on"]}}}
 
 def capture(frames):
     env = dict(os.environ, OUT_DIR=str(frames), SHOTS_FILE=str(HERE / "shots-carousel.yml"), SCALE_FACTOR="2",
-               NO_OPTIMIZE="1", APPEARANCE_JSON=APPEARANCE)
+               NO_OPTIMIZE="1",
+               EXTRA_STORAGE_JSON=json.dumps(STORAGE), SEED_SQL=str(HERE / "demo-showcase-seed.sql"))
     subprocess.run(["bash", str(HERE / "capture-demo.sh")], env=env, check=True)
 
 
