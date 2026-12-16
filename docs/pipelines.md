@@ -173,8 +173,25 @@ on:
 | `manual` | someone starts it from the dashboard or a CLI login session, with the declared parameters. API tokens and CI need `api: true` |
 | `api` | an API token starts it |
 | `webhook` | another system POSTs to the pipeline's secret webhook URL |
+| `pipeline` | another pipeline of the same owner finishes (see [Start after another pipeline](#start-after-another-pipeline)) |
 
 A trigger key with no value (`push:`) means "on, any branch". A file with no `on` block is manual and API only. Branch and tag filters accept `*` (within one path segment) and `**`. A `pull_request` trigger's `branches` filter matches the pull request's target branch.
+
+### Start after another pipeline
+
+```yaml
+on:
+  pipeline:
+    pipelines: [build, test]
+    status: [succeeded]
+```
+
+A run starts each time one of the named pipelines finishes with a listed result. `status` takes `succeeded` (the default) and `failed`; a cancelled run starts nothing. Only pipelines with the same owner count: the same app, the same project, or the instance.
+
+- The new run uses the same ref and commit as the run that started it, and keeps its restrictions, so a run of an untrusted pull request stays without secrets further down the chain.
+- The run page, the run list and `pipelines runs` show which pipeline started it.
+- A pipeline cannot name itself. Loops through several pipelines stop at the `pipelines.max_chain_depth` setting (5 by default), and the trigger log records the refusal.
+- Naming a pipeline that does not exist yet is a warning, not an error.
 
 ### Parameters
 

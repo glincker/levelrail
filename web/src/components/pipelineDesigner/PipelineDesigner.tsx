@@ -187,8 +187,8 @@ export default function PipelineDesigner({
           {error ? error.message : t('definitionGraph.empty')}
         </p>
       ) : (
-        <div className="flex flex-wrap items-start gap-2">
-          <div className="max-h-[24rem] min-w-0 flex-1 basis-80 overflow-auto rounded-md bg-muted/20">
+        <div className="flex flex-col gap-2">
+          <div className="max-h-[24rem] min-w-0 overflow-auto rounded-md bg-muted/20">
             <svg
               ref={svgRef}
               width={layout.width}

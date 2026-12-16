@@ -128,6 +128,15 @@
         },
         "schedule": { "type": "array", "items": { "type": "string" } },
         "api": { "oneOf": [ { "type": "boolean" }, { "type": "object", "maxProperties": 0 } ] },
+        "pipeline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pipelines"],
+          "properties": {
+            "pipelines": { "$ref": "#/$defs/stringOrList" },
+            "status": { "$ref": "#/$defs/stringOrList" }
+          }
+        },
         "webhook": {
           "type": ["object", "null"],
           "additionalProperties": false,

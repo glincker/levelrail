@@ -124,6 +124,9 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		MaxParallel: func(ctx context.Context) int {
 			return acts.settings.Limit(ctx, runtimesettings.KeyPipelineMaxParallel)
 		},
+		MaxChainDepth: func(ctx context.Context) int {
+			return acts.settings.Limit(ctx, runtimesettings.KeyPipelineMaxChainDepth)
+		},
 		ServiceLimits: func(ctx context.Context) pipeline.ServiceLimits {
 			return pipelineServiceLimits(ctx, acts.settings)
 		},

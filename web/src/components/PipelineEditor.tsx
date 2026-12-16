@@ -134,7 +134,7 @@ export function PipelineEditor({
   const boxRef = useRef<HTMLTextAreaElement>(null)
   const save = useSavePipeline(appName)
   const { t } = useTranslation('pipelines')
-  const validate = useValidatePipeline()
+  const validate = useValidatePipeline(appName)
   const navigate = useNavigate()
 
   const text = yaml ?? existing.data?.yaml ?? ''
@@ -273,14 +273,19 @@ export function PipelineEditor({
       ) : null}
       <div aria-live="polite" className="text-sm">
         {valid ? (
-          <p className="flex items-center gap-1.5 text-green-700 dark:text-green-400">
-            <CircleCheckGlassIcon
-              className="size-5 text-tone-success"
-              aria-hidden="true"
-            />
-            Valid
-            {validate.data?.jobs ? `, ${validate.data.jobs} jobs` : ''}
-          </p>
+          <>
+            <p className="flex items-center gap-1.5 text-green-700 dark:text-green-400">
+              <CircleCheckGlassIcon
+                className="size-5 text-tone-success"
+                aria-hidden="true"
+              />
+              Valid
+              {validate.data?.jobs ? `, ${validate.data.jobs} jobs` : ''}
+            </p>
+            {issues.length > 0 ? (
+              <IssueList issues={issues} onJump={(line) => jump(line)} />
+            ) : null}
+          </>
         ) : issues.length > 0 ? (
           <IssueList issues={issues} onJump={(line) => jump(line)} />
         ) : (

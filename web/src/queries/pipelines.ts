@@ -164,13 +164,14 @@ export function pipelineLogStreamUrl(
   return `${base(app)}/pipeline-runs/${encodeURIComponent(id)}/logs/stream?job=${encodeURIComponent(job)}`
 }
 
-export function useValidatePipeline() {
+// app lets the server warn about upstream pipeline names that do not exist.
+export function useValidatePipeline(app?: string) {
   return useMutation({
     mutationFn: (yaml: string) =>
       requestJson<PipelineValidation>(
         '/api/v1/pipelines/validate',
         'validate pipeline',
-        jsonInit('POST', { yaml }),
+        jsonInit('POST', { yaml, app }),
       ),
   })
 }

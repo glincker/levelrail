@@ -44,6 +44,7 @@ const (
 	TriggerSchedule    = "schedule"
 	TriggerAPI         = "api"
 	TriggerWebhook     = "webhook"
+	TriggerPipeline    = "pipeline"
 )
 
 // Duration is a time.Duration that unmarshals from a Go duration string.
@@ -118,6 +119,15 @@ type Triggers struct {
 	API         bool               `yaml:"api,omitempty" json:"api,omitempty"`
 	// Webhook accepts runs from the pipeline's inbound webhook trigger.
 	Webhook *WebhookTrigger `yaml:"webhook,omitempty" json:"webhook,omitempty"`
+	// Pipeline starts a run when another pipeline of the same owner finishes.
+	Pipeline *UpstreamTrigger `yaml:"pipeline,omitempty" json:"pipeline,omitempty"`
+}
+
+// UpstreamTrigger names the upstream pipelines and the results that start a run.
+type UpstreamTrigger struct {
+	Pipelines StringList `yaml:"pipelines" json:"pipelines"`
+	// Status is succeeded (the default), failed, or both.
+	Status StringList `yaml:"status,omitempty" json:"status,omitempty"`
 }
 
 // WebhookTrigger opts the pipeline into inbound webhook runs. The URL token

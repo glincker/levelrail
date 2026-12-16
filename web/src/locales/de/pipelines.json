@@ -41,7 +41,11 @@
     "manual": "Manuell",
     "schedule": "Zeitplan",
     "api": "API",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "pipeline": "Pipeline"
+  },
+  "upstream": {
+    "startedBy": "Gestartet von <run>{{name}}</run>"
   },
   "meta": {
     "title": "Auslöser und Parameter",

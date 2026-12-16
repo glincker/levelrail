@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { formatSize } from '../lib/format'
 import type { PipelineRun } from '../types/pipelines'
+import { PipelineUpstream } from './PipelineUpstream'
 
 export function PipelineRunMeta({ run }: { run: PipelineRun }) {
   const { t } = useTranslation('pipelines')
@@ -15,8 +16,14 @@ export function PipelineRunMeta({ run }: { run: PipelineRun }) {
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
         <dt className="text-muted-foreground">{t('meta.source')}</dt>
         <dd className="text-foreground">
-          {t(`trigger.${run.trigger}`, { defaultValue: run.trigger })}
-          {run.actor ? ` (${run.actor})` : ''}
+          {run.upstream ? (
+            <PipelineUpstream run={run} />
+          ) : (
+            <>
+              {t(`trigger.${run.trigger}`, { defaultValue: run.trigger })}
+              {run.actor ? ` (${run.actor})` : ''}
+            </>
+          )}
         </dd>
         {run.ref ? (
           <>

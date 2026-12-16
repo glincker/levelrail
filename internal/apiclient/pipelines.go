@@ -53,6 +53,12 @@ type PipelineValidation struct {
 	Jobs     int             `json:"jobs,omitempty"`
 }
 
+// PipelineUpstream is the run that started a pipeline triggered run.
+type PipelineUpstream struct {
+	RunID    string `json:"run_id"`
+	Pipeline string `json:"pipeline"`
+}
+
 // PipelineRunResource mirrors internal/api's pipelineRunResource.
 type PipelineRunResource struct {
 	ID           string            `json:"id"`
@@ -70,6 +76,7 @@ type PipelineRunResource struct {
 	RerunNote    string            `json:"rerun_note,omitempty"`
 	PayloadBytes int               `json:"payload_bytes,omitempty"`
 	PayloadType  string            `json:"payload_type,omitempty"`
+	Upstream     *PipelineUpstream `json:"upstream,omitempty"`
 	Status       string            `json:"status"`
 	Reason       string            `json:"reason,omitempty"`
 	CreatedAt    time.Time         `json:"created_at"`

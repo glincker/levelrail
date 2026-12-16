@@ -33,6 +33,7 @@ const TRIGGER_OPTIONS: PipelineTrigger[] = [
   'manual',
   'schedule',
   'api',
+  'pipeline',
 ]
 
 export function PipelineOverviewFilters({

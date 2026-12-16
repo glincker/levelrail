@@ -150,6 +150,8 @@ type Config struct {
 	ServiceHealthTimeout func(ctx context.Context) time.Duration
 	// MaxParallel, when set, reads the most shards one job may declare; nil uses DefaultMaxParallel.
 	MaxParallel func(ctx context.Context) int
+	// MaxChainDepth, when set, reads how many pipelines may start one another in a row.
+	MaxChainDepth func(ctx context.Context) int
 	// ServiceLimits, when set, reads the service caps live; nil uses DefaultServiceLimits.
 	ServiceLimits func(ctx context.Context) ServiceLimits
 	// InstanceID marks service objects as this control plane's, so leftovers of pruned runs can be removed.

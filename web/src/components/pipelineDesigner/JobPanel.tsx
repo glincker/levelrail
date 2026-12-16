@@ -60,7 +60,7 @@ export default function JobPanel({
           onClose()
         }
       }}
-      className="flex w-full min-w-0 flex-col gap-2 rounded-md border border-border bg-card p-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-72"
+      className="flex w-full min-w-0 flex-col gap-2 rounded-md border border-border bg-card p-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <form
         className="flex items-center gap-1.5"

@@ -41,7 +41,11 @@
     "manual": "Manual",
     "schedule": "Schedule",
     "api": "API",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "pipeline": "Pipeline"
+  },
+  "upstream": {
+    "startedBy": "Started by <run>{{name}}</run>"
   },
   "meta": {
     "title": "Trigger and parameters",

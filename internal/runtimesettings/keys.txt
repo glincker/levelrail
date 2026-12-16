@@ -1092,6 +1092,7 @@ pipelines.check_runs
 pipelines.cost_per_compute_minute_micros
 pipelines.finally_timeout
 pipelines.fork_runs_on_control_plane
+pipelines.max_chain_depth
 pipelines.max_parallel
 pipelines.oidc_listen_port
 pipelines.placement.shared_slots

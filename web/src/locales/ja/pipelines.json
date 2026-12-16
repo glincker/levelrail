@@ -41,7 +41,11 @@
     "manual": "手動",
     "schedule": "スケジュール",
     "api": "API",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "pipeline": "パイプライン"
+  },
+  "upstream": {
+    "startedBy": "<run>{{name}}</run> により開始"
   },
   "meta": {
     "title": "トリガーとパラメーター",

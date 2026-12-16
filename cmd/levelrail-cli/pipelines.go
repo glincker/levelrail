@@ -497,10 +497,17 @@ func runPipelinesRuns(prog string, args []string, stdout, stderr io.Writer, look
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tPIPELINE\t#\tSTATUS\tTRIGGER\tREF\tSTARTED\tREPORTED\tREASON")
 		for _, r := range runs {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n", r.ID, r.PipelineName, r.Number, r.Status, r.Trigger, r.Ref, r.CreatedAt.Local().Format(time.DateTime), reportSummary(r.Report), r.Reason)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n", r.ID, r.PipelineName, r.Number, r.Status, triggerSummary(r), r.Ref, r.CreatedAt.Local().Format(time.DateTime), reportSummary(r.Report), r.Reason)
 		}
 		_ = tw.Flush()
 	})
+}
+
+func triggerSummary(r apiclient.PipelineRunResource) string {
+	if r.Upstream != nil {
+		return r.Trigger + " (" + r.Upstream.Pipeline + ")"
+	}
+	return r.Trigger
 }
 
 // reportSummary is the one-word outcome of a run's forge status post.
@@ -519,6 +526,9 @@ func reportSummary(r *apiclient.PipelineReport) string {
 func printPipelineRun(out io.Writer, r apiclient.PipelineRunResource) {
 	_, _ = fmt.Fprintf(out, "run #%d of %s: %s (%s)\n", r.Number, r.PipelineName, r.Status, r.Reason)
 	_, _ = fmt.Fprintf(out, "  trigger: %s %s\n", r.Trigger, r.Actor)
+	if r.Upstream != nil {
+		_, _ = fmt.Fprintf(out, "  started by: %s (run %s)\n", r.Upstream.Pipeline, r.Upstream.RunID)
+	}
 	if r.CostMicros > 0 {
 		_, _ = fmt.Fprintf(out, "  est. cost: %s (%.1f compute min)\n", formatCostMicros(r.CostMicros), float64(r.ComputeSeconds)/60)
 	}

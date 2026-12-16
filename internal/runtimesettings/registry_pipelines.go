@@ -28,6 +28,9 @@ const (
 // KeyPipelineMaxParallel caps the shards one job may declare with parallel.
 const KeyPipelineMaxParallel = "pipelines.max_parallel"
 
+// KeyPipelineMaxChainDepth caps how many pipelines may start one another in a row.
+const KeyPipelineMaxChainDepth = "pipelines.max_chain_depth"
+
 // KeyPipelineServiceHealthTimeout is the longest wait for one job service to become healthy.
 const KeyPipelineServiceHealthTimeout = "pipelines.service_health_timeout"
 
@@ -47,6 +50,8 @@ func init() {
 	}
 	limit(KeyPipelineMaxParallel, "APP_PIPELINE_MAX_PARALLEL", "16", "Pipeline jobs: most parallel shards",
 		"Most shards one job may declare with parallel, from 1 to 256. A run asking for more fails. A change applies to the next run.", 1, 256)
+	limit(KeyPipelineMaxChainDepth, "APP_PIPELINE_MAX_CHAIN_DEPTH", "5", "Pipeline triggers: longest chain",
+		"Most pipelines that may start one another in a row through on.pipeline, from 1 to 50. A longer chain stops there, which also ends loops. A change applies to the next finished run.", 1, 50)
 	limit(KeyPipelineServiceMaxPerJob, "APP_PIPELINE_SERVICE_MAX_PER_JOB", "5", "Pipeline services: most per job",
 		"Most service containers one job may declare, from 1 to 20. A job with more fails. A change applies to the next job.", 1, 20)
 	limit(KeyPipelineServiceMemory, "APP_PIPELINE_SERVICE_MEMORY_MIB", "1024", "Pipeline services: default memory",

@@ -41,7 +41,11 @@
     "manual": "Manual",
     "schedule": "Programación",
     "api": "API",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "pipeline": "Pipeline"
+  },
+  "upstream": {
+    "startedBy": "Iniciado por <run>{{name}}</run>"
   },
   "meta": {
     "title": "Disparador y parámetros",

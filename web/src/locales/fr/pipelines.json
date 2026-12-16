@@ -41,7 +41,11 @@
     "manual": "Manuel",
     "schedule": "Planification",
     "api": "API",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "pipeline": "Pipeline"
+  },
+  "upstream": {
+    "startedBy": "Démarré par <run>{{name}}</run>"
   },
   "meta": {
     "title": "Déclencheur et paramètres",

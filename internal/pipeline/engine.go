@@ -276,6 +276,7 @@ func (e *Engine) finishRun(ctx context.Context, run store.PipelineRun, status, r
 		e.reportRun(ctx, run, def, reportStateFor(status), fmt.Sprintf("Run #%d %s", run.Number, status))
 	}
 	e.progress(run.ID)
+	e.startDownstream(ctx, run, status)
 	return nil
 }
 

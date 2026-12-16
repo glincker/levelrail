@@ -41,7 +41,11 @@
     "manual": "Вручную",
     "schedule": "Расписание",
     "api": "API",
-    "webhook": "Вебхук"
+    "webhook": "Вебхук",
+    "pipeline": "Конвейер"
+  },
+  "upstream": {
+    "startedBy": "Запущен конвейером <run>{{name}}</run>"
   },
   "meta": {
     "title": "Триггер и параметры",

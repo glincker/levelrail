@@ -20,6 +20,7 @@ export type PipelineTrigger =
   | 'schedule'
   | 'api'
   | 'webhook'
+  | 'pipeline'
 
 export interface PipelineRunBrief {
   id: string
@@ -137,6 +138,7 @@ export interface PipelineRun {
   rerun_note?: string
   payload_bytes?: number
   payload_type?: string
+  upstream?: { run_id: string; pipeline: string }
   status: PipelineStatus
   reason?: string
   created_at: string

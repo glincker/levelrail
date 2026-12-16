@@ -44,6 +44,7 @@ var (
 		pipeline.TriggerTag:         true,
 		pipeline.TriggerManual:      true,
 		pipeline.TriggerSchedule:    true,
+		pipeline.TriggerPipeline:    true,
 		pipeline.TriggerAPI:         true,
 	}
 )

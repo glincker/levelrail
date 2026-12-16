@@ -13,6 +13,7 @@ import { formatDuration } from '../lib/pipelineStatus'
 import { PipelineReportLink } from './PipelineReportLink'
 import { PipelineStatusBadge } from './PipelineStatusBadge'
 import { formatDateTime } from '@/lib/formatDate'
+import { PipelineUpstream } from './PipelineUpstream'
 
 export function PipelineRunsTable({
   appName,
@@ -51,8 +52,14 @@ export function PipelineRunsTable({
         priority: 2,
         cell: (r) => (
           <span className="text-xs text-muted-foreground">
-            {r.trigger}
-            {r.actor ? ` by ${r.actor}` : ''}
+            {r.upstream ? (
+              <PipelineUpstream run={r} />
+            ) : (
+              <>
+                {r.trigger}
+                {r.actor ? ` by ${r.actor}` : ''}
+              </>
+            )}
           </span>
         ),
       },

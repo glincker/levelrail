@@ -12,6 +12,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
 )
 
@@ -98,6 +99,19 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 	for i, s := range def.On.Schedule {
 		if err := cronexpr.Validate(s, time.UTC, time.Now()); err != nil {
 			add(fmt.Sprintf("on.schedule.%d", i), err.Error())
+		}
+	}
+	if pt := def.On.Pipeline; pt != nil {
+		if len(pt.Pipelines) == 0 {
+			add("on.pipeline", "name at least one upstream pipeline in pipelines")
+		}
+		if slices.Contains(pt.Pipelines, def.Name) {
+			add("on.pipeline.pipelines", fmt.Sprintf("pipeline %q cannot start itself", def.Name))
+		}
+		for _, st := range pt.Status {
+			if st != store.PipelineStatusSucceeded && st != store.PipelineStatusFailed {
+				add("on.pipeline.status", fmt.Sprintf("unknown status %q (use succeeded, failed)", st))
+			}
 		}
 	}
 	seen := map[string]bool{}

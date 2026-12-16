@@ -36,6 +36,7 @@ import { PipelineHoldGate } from './PipelineHoldGate'
 import { PipelineJobList } from './PipelineJobList'
 import { PipelineTestReportPanel } from './PipelineTestReportPanel'
 import { PipelineRunMeta } from './PipelineRunMeta'
+import { PipelineUpstream } from './PipelineUpstream'
 import { PipelineReportLink } from './PipelineReportLink'
 import { PipelineRunLogs } from './PipelineRunLogs'
 import { PipelineStatusBadge } from './PipelineStatusBadge'
@@ -119,18 +120,22 @@ function RunHeader({ app, run }: { app: string; run: PipelineRun }) {
           <PipelineStatusBadge status={run.status} />
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          {run.actor
-            ? t('detail.trigger', {
-                trigger: t(`trigger.${run.trigger}`, {
-                  defaultValue: run.trigger,
-                }),
-                actor: run.actor,
-              })
-            : t('detail.triggerNoActor', {
-                trigger: t(`trigger.${run.trigger}`, {
-                  defaultValue: run.trigger,
-                }),
-              })}
+          {run.upstream ? (
+            <PipelineUpstream run={run} />
+          ) : run.actor ? (
+            t('detail.trigger', {
+              trigger: t(`trigger.${run.trigger}`, {
+                defaultValue: run.trigger,
+              }),
+              actor: run.actor,
+            })
+          ) : (
+            t('detail.triggerNoActor', {
+              trigger: t(`trigger.${run.trigger}`, {
+                defaultValue: run.trigger,
+              }),
+            })
+          )}
           {run.ref ? ` on ${run.ref}` : ''}
           {run.commit_sha ? ` at ${run.commit_sha.slice(0, 8)}` : ''}
           {run.started_at
