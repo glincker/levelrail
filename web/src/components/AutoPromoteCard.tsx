@@ -1,8 +1,18 @@
+import { ApiError } from '@/lib/apiError'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { Progress } from '@/components/ui/progress'
 import { Switch } from '@/components/ui/switch'
 import { formatDateTime } from '@/lib/formatDate'
 import { useAutoPromote, useSetAutoPromote } from '../queries/promote'
+
+const REFUSAL_CODES = new Set([
+  'promote_no_next_environment',
+  'promote_no_target_app',
+  'promote_multiple_targets',
+  'auto_promote_target_wrong_environment',
+  'auto_promote_production_source',
+  'auto_promote_credential',
+])
 
 // AutoPromoteCard is "apps auto-promote" on the dashboard: the switch, the
 // current release's soak and what happened last time.
@@ -33,6 +43,12 @@ export function AutoPromoteCard({
         : 0
     : 0
   const last = data?.last
+  const errorText =
+    error instanceof ApiError && error.code && REFUSAL_CODES.has(error.code)
+      ? tx(`autoPromote.refusal.${error.code}`, {
+          environment: error.environment ?? '',
+        })
+      : error?.message
 
   return (
     <section className="space-y-2 rounded-lg border p-3">
@@ -91,7 +107,7 @@ export function AutoPromoteCard({
       ) : null}
       {error ? (
         <p role="alert" className="text-xs text-destructive">
-          {error.message}
+          {errorText}
         </p>
       ) : null}
     </section>

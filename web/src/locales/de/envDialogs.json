@@ -88,6 +88,14 @@
       "approval_decided": "Freigabe {{status}}",
       "up_to_date": "bereits aktuell",
       "failed": "fehlgeschlagen"
+    },
+    "refusal": {
+      "promote_no_next_environment": "Es gibt keine nächste Umgebung. Lege eine an oder ordne dieser App eine Umgebung zu.",
+      "promote_no_target_app": "In {{environment}} gibt es keine App als Ziel. Lege dort eine an oder nenne eine Ziel-App.",
+      "promote_multiple_targets": "Mehrere Apps in {{environment}} kommen als Ziel infrage. Nenne eine davon.",
+      "auto_promote_target_wrong_environment": "Die Ziel-App liegt nicht in {{environment}}, der nächsten Umgebung.",
+      "auto_promote_production_source": "Auto-Promotion funktioniert nur für Apps außerhalb der Produktion.",
+      "auto_promote_credential": "Mit dieser Anmeldung kann nicht selbstständig promotet werden. Nutze ein Benutzerkonto oder ein Token, das beide Apps deployen darf."
     }
   }
 }

@@ -289,7 +289,8 @@
         "app": "应用",
         "browser": "浏览器"
       }
-    }
+    },
+    "noTraffic": "无流量"
   },
   "appAnalysis": {
     "confidence": "{{level}}置信度",

@@ -292,7 +292,8 @@
         "app": "app",
         "browser": "navegador"
       }
-    }
+    },
+    "noTraffic": "Sem tráfego"
   },
   "appAnalysis": {
     "confidence": "Confiança {{level}}",

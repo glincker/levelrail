@@ -302,7 +302,6 @@
       "empty": "Auf der Quelle wurden keine Anwendungen gefunden.",
       "noProject": "Kein Projekt",
       "showMore": "{{count}} weitere anzeigen",
-      "continue": "Mit {{count}} App(s) fortfahren",
       "pickOne": "Wählen Sie mindestens eine App, um fortzufahren.",
       "stale": "Das Token wird nicht mehr gehalten, daher stammen diese Urteile vom letzten Lesen. Geben Sie es erneut ein, um sie zu aktualisieren.",
       "maps": {
@@ -334,7 +333,13 @@
         "service": "One-Click-Dienst",
         "unknown": "Unbekannt"
       },
-      "crons": "{{count}} Cron-Job(s)"
+      "crons": "{{count}} Cron-Job(s)",
+      "continue": "Weiter mit {{apps}}",
+      "continueBoth": "Weiter mit {{apps}} und {{databases}}",
+      "appCount_one": "{{count}} App",
+      "appCount_other": "{{count}} Apps",
+      "databaseCount_one": "{{count}} Datenbank",
+      "databaseCount_other": "{{count}} Datenbanken"
     },
     "preflight": {
       "title": "Vorabprüfung und Zuordnung",

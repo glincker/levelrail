@@ -255,7 +255,8 @@
         "git": "rama de git"
       }
     },
-    "colNode": "Nodo"
+    "colNode": "Nodo",
+    "noTraffic": "Sin tráfico"
   },
   "appAnalysis": {
     "confidence": "Confianza {{level}}",

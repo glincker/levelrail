@@ -295,7 +295,8 @@
         "app": "приложение",
         "browser": "браузер"
       }
-    }
+    },
+    "noTraffic": "Нет трафика"
   },
   "appAnalysis": {
     "confidence": "Уверенность: {{level}}",

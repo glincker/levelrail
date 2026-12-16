@@ -44,6 +44,45 @@
       "sandboxes": "Sandboxes",
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventaire"
+    },
+    "status": {
+      "ok": "Tout va bien",
+      "issues_one": "{{count}} problème",
+      "issues_many": "{{count}} problèmes",
+      "issues_other": "{{count}} problèmes",
+      "triggerLabel": "État de la plateforme : {{label}}",
+      "title": "État de la plateforme",
+      "healthy": "Docker, disque, nœuds et certificats sont en bon état.",
+      "view": "Voir",
+      "snooze": "Reporter",
+      "snoozeItem": "Reporter {{title}}",
+      "snoozedCount": "{{count}} reporté(s)",
+      "showAgain": "Afficher à nouveau",
+      "insecureTitle": "Le tableau de bord n'est pas en HTTPS",
+      "insecureDetail": "Les sessions circulent sans chiffrement"
+    },
+    "banner": {
+      "dismiss": "Fermer",
+      "retryNow": "Réessayer maintenant",
+      "offline": "Impossible de joindre le plan de contrôle. Les mises à jour en direct sont en pause.",
+      "dockerDown": "Docker est injoignable. Les déploiements et les redémarrages échoueront.",
+      "viewNode": "Voir le nœud",
+      "diskFull": "Disque presque plein.",
+      "diskFullDetail": "Disque presque plein, {{detail}}."
+    },
+    "accountMenu": {
+      "account": "Paramètres du compte",
+      "feedback": "Commentaires",
+      "theme": "Thème",
+      "changelog": "Journal des modifications",
+      "help": "Aide",
+      "docs": "Documentation",
+      "allNormal": "Tout fonctionne",
+      "issues_one": "{{count}} problème demande votre attention",
+      "issues_many": "{{count}} problèmes demandent votre attention",
+      "issues_other": "{{count}} problèmes demandent votre attention",
+      "settings": "Paramètres",
+      "customize": "Personnaliser la barre latérale"
     }
   },
   "deploySettings": {
@@ -105,5 +144,8 @@
       "analyze": "Analyser les versions",
       "analyzeAgain": "Analyser à nouveau"
     }
+  },
+  "appsList": {
+    "noTraffic": "Aucun trafic"
   }
 }

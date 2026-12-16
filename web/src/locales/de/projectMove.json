@@ -28,5 +28,7 @@
   "move": "Projekt verschieben",
   "moving": "Wird verschoben...",
   "moved": "Projekt \"{{name}}\" wurde verschoben.",
-  "noTeams": "Noch keine Teams. Legen Sie zuerst eines in den Einstellungen an."
+  "noTeams": "Noch keine Teams. Legen Sie zuerst eines in den Einstellungen an.",
+  "teamLabel": "Team:",
+  "teamNone": "keines"
 }

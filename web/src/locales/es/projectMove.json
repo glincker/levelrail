@@ -28,5 +28,7 @@
   "move": "Mover proyecto",
   "moving": "Moviendo...",
   "moved": "Proyecto \"{{name}}\" movido.",
-  "noTeams": "Aún no hay equipos. Crea uno primero en Ajustes."
+  "noTeams": "Aún no hay equipos. Crea uno primero en Ajustes.",
+  "teamLabel": "Equipo:",
+  "teamNone": "ninguno"
 }

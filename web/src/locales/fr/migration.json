@@ -302,7 +302,6 @@
       "empty": "Aucune application n'a été trouvée sur la source.",
       "noProject": "Aucun projet",
       "showMore": "Afficher {{count}} de plus",
-      "continue": "Continuer avec {{count}} app(s)",
       "pickOne": "Sélectionnez au moins une app pour continuer.",
       "stale": "Le token n'est plus conservé, donc ces verdicts datent de la dernière lecture. Saisissez-le à nouveau pour les actualiser.",
       "maps": {
@@ -334,7 +333,15 @@
         "service": "Service en un clic",
         "unknown": "Inconnue"
       },
-      "crons": "{{count}} tâche(s) cron"
+      "crons": "{{count}} tâche(s) cron",
+      "continue": "Continuer avec {{apps}}",
+      "continueBoth": "Continuer avec {{apps}} et {{databases}}",
+      "appCount_one": "{{count}} application",
+      "appCount_other": "{{count}} applications",
+      "appCount_many": "{{count}} applications",
+      "databaseCount_one": "{{count}} base de données",
+      "databaseCount_other": "{{count}} bases de données",
+      "databaseCount_many": "{{count}} bases de données"
     },
     "preflight": {
       "title": "Contrôles préalables et correspondances",

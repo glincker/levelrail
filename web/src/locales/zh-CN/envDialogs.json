@@ -83,6 +83,14 @@
       "approval_decided": "批准状态 {{status}}",
       "up_to_date": "已是最新",
       "failed": "失败"
+    },
+    "refusal": {
+      "promote_no_next_environment": "没有下一个环境。请添加一个环境，或为此应用指定环境。",
+      "promote_no_target_app": "{{environment}} 中没有可作为目标的应用。请在那里创建一个，或指定目标应用。",
+      "promote_multiple_targets": "{{environment}} 中有多个应用可作为目标，请指定一个。",
+      "auto_promote_target_wrong_environment": "目标应用不在下一个环境 {{environment}} 中。",
+      "auto_promote_production_source": "自动晋级仅适用于非生产环境的应用。",
+      "auto_promote_credential": "当前凭据无法自动持续晋级。请使用用户账户，或使用可部署这两个应用的令牌。"
     }
   }
 }

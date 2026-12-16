@@ -28,5 +28,7 @@
   "move": "Déplacer le projet",
   "moving": "Déplacement...",
   "moved": "Projet \"{{name}}\" déplacé.",
-  "noTeams": "Aucune équipe pour le moment. Créez-en une dans les Paramètres."
+  "noTeams": "Aucune équipe pour le moment. Créez-en une dans les Paramètres.",
+  "teamLabel": "Équipe :",
+  "teamNone": "aucune"
 }

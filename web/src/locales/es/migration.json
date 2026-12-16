@@ -302,7 +302,6 @@
       "empty": "No se encontró ninguna aplicación en el origen.",
       "noProject": "Sin proyecto",
       "showMore": "Mostrar {{count}} más",
-      "continue": "Continuar con {{count}} app(s)",
       "pickOne": "Selecciona al menos una app para continuar.",
       "stale": "El token ya no se mantiene, así que estos veredictos son de la última lectura. Introdúcelo de nuevo para actualizarlos.",
       "maps": {
@@ -334,7 +333,15 @@
         "service": "Servicio de un clic",
         "unknown": "Desconocido"
       },
-      "crons": "{{count}} cron job(s)"
+      "crons": "{{count}} cron job(s)",
+      "continue": "Continuar con {{apps}}",
+      "continueBoth": "Continuar con {{apps}} y {{databases}}",
+      "appCount_one": "{{count}} app",
+      "appCount_other": "{{count}} apps",
+      "appCount_many": "{{count}} apps",
+      "databaseCount_one": "{{count}} base de datos",
+      "databaseCount_other": "{{count}} bases de datos",
+      "databaseCount_many": "{{count}} bases de datos"
     },
     "preflight": {
       "title": "Comprobación previa y asignación",

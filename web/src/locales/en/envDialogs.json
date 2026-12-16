@@ -88,6 +88,14 @@
       "approval_decided": "approval {{status}}",
       "up_to_date": "already up to date",
       "failed": "failed"
+    },
+    "refusal": {
+      "promote_no_next_environment": "There is no next environment. Add one, or tag this app with an environment.",
+      "promote_no_target_app": "No app in {{environment}} to promote to. Create one there, or name a target app.",
+      "promote_multiple_targets": "Several apps in {{environment}} could be the target. Name one.",
+      "auto_promote_target_wrong_environment": "The target app is not in {{environment}}, the next environment.",
+      "auto_promote_production_source": "Auto-promote only works for apps outside production.",
+      "auto_promote_credential": "This sign-in cannot keep promoting on its own. Use a user account or a token that can deploy both apps."
     }
   }
 }

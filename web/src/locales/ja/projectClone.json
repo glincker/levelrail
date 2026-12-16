@@ -30,5 +30,15 @@
   "done": "プロジェクトを複製しました。",
   "lifecycleHintLabel": "プロジェクトの権限",
   "moreActions": "その他のプロジェクト操作",
-  "deleteAction": "削除"
+  "deleteAction": "削除",
+  "lifecycle": {
+    "stop": "プロジェクトを停止",
+    "start": "プロジェクトを開始",
+    "stopping": "停止しています...",
+    "starting": "開始しています...",
+    "stoppingToast": "「{{name}}」を停止しています: {{apps}}、{{databases}}。",
+    "startingToast": "「{{name}}」を開始しています: {{apps}}、{{databases}}。",
+    "apps_other": "{{count}} 個のアプリ",
+    "databases_other": "{{count}} 個のデータベース"
+  }
 }

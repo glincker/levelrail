@@ -287,6 +287,24 @@ func (rt *Router) applyPromotion(ctx context.Context, res promoteResolution, rel
 	return updated, nil
 }
 
+// Stable refusal codes the dashboard translates; the message stays for API and CLI callers.
+const (
+	codePromoteNoNextEnvironment = "promote_no_next_environment"
+	codePromoteNoTargetApp       = "promote_no_target_app"
+	codePromoteMultipleTargets   = "promote_multiple_targets"
+)
+
+type promoteRefusal struct {
+	Error       string `json:"error"`
+	Code        string `json:"code"`
+	Message     string `json:"message"`
+	Environment string `json:"environment,omitempty"`
+}
+
+func writePromoteRefusal(w http.ResponseWriter, status int, code, environment, msg string) {
+	writeJSON(w, status, promoteRefusal{Error: msg, Code: code, Message: msg, Environment: environment})
+}
+
 // promoteResolution is what resolvePromotion found: the source app, the
 // environment being promoted into, and the target app within it.
 type promoteResolution struct {
@@ -328,7 +346,7 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 				rt.internalError(w, "api: resolve promotion: list environments failed", errors.New("list failed"), slog.String("name", sourceName))
 				return promoteResolution{}, false
 			}
-			writeError(w, http.StatusBadRequest, msg)
+			writePromoteRefusal(w, http.StatusBadRequest, codePromoteNoNextEnvironment, "", msg)
 			return promoteResolution{}, false
 		}
 		envID = next
@@ -386,7 +404,7 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 	switch len(candidates) {
 	case 0:
 		skipIdempotencyRecord(r)
-		writeError(w, http.StatusNotFound, "no app tagged with environment "+envID+" found in this project; specify ?target=<app-name>")
+		writePromoteRefusal(w, http.StatusNotFound, codePromoteNoTargetApp, env.Name, "no app tagged with environment "+env.Name+" found in this project; name a target app")
 		return promoteResolution{}, false
 	case 1:
 		return promoteResolution{source: *source, target: candidates[0], env: env}, true
@@ -395,7 +413,7 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 		for i, c := range candidates {
 			names[i] = c.Name
 		}
-		writeError(w, http.StatusBadRequest, "multiple apps tagged with environment "+envID+" in this project ("+strings.Join(names, ", ")+"); specify ?target=<app-name>")
+		writePromoteRefusal(w, http.StatusBadRequest, codePromoteMultipleTargets, env.Name, "multiple apps tagged with environment "+env.Name+" in this project ("+strings.Join(names, ", ")+"); name a target app")
 		return promoteResolution{}, false
 	}
 }

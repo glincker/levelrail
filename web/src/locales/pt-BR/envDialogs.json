@@ -93,6 +93,14 @@
       "approval_decided": "aprovação {{status}}",
       "up_to_date": "já estava atualizado",
       "failed": "falhou"
+    },
+    "refusal": {
+      "promote_no_next_environment": "Não há próximo ambiente. Adicione um ou defina um ambiente para este app.",
+      "promote_no_target_app": "Nenhum app em {{environment}} para receber a promoção. Crie um lá ou informe um app de destino.",
+      "promote_multiple_targets": "Vários apps em {{environment}} podem ser o destino. Informe um.",
+      "auto_promote_target_wrong_environment": "O app de destino não está em {{environment}}, o próximo ambiente.",
+      "auto_promote_production_source": "A promoção automática funciona apenas para apps fora de produção.",
+      "auto_promote_credential": "Este acesso não pode promover sozinho. Use uma conta de usuário ou um token que possa implantar os dois apps."
     }
   }
 }

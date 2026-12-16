@@ -281,6 +281,18 @@ export function AppImportInventory({
   const selected = session.items
     .filter((i) => i.selected)
     .map((i) => i.source_id)
+  const databaseCount = (session.databases ?? []).filter(
+    (d) => d.managed && d.create,
+  ).length
+  const apps = t('appImport.inventory.appCount', { count: selected.length })
+  const continueLabel = databaseCount
+    ? t('appImport.inventory.continueBoth', {
+        apps,
+        databases: t('appImport.inventory.databaseCount', {
+          count: databaseCount,
+        }),
+      })
+    : t('appImport.inventory.continue', { apps })
 
   function toggle(id: string, on: boolean) {
     const next = on ? [...selected, id] : selected.filter((s) => s !== id)
@@ -375,7 +387,7 @@ export function AppImportInventory({
       ))}
       <div className="flex items-center gap-3">
         <Button disabled={selected.length === 0} onClick={onNext}>
-          {t('appImport.inventory.continue', { count: selected.length })}
+          {continueLabel}
         </Button>
         {selected.length === 0 ? (
           <span className="text-xs text-muted-foreground">

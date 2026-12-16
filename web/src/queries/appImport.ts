@@ -152,12 +152,7 @@ export interface AppImportSession {
   connected: boolean
   running: boolean
   items: AppImportItem[]
-  databases: {
-    source_id: string
-    name: string
-    host: string
-    target?: string
-  }[]
+  databases: AppImportDatabase[]
   preflight?: AppImportPreflight
   counts: Record<string, number>
   states: Record<string, number>

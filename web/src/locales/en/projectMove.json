@@ -28,5 +28,7 @@
   "move": "Move project",
   "moving": "Moving...",
   "moved": "Project \"{{name}}\" moved.",
-  "noTeams": "No teams yet. Create one from Settings first."
+  "noTeams": "No teams yet. Create one from Settings first.",
+  "teamLabel": "Team:",
+  "teamNone": "none"
 }

@@ -302,7 +302,6 @@
       "empty": "移行元にアプリケーションが見つかりませんでした。",
       "noProject": "プロジェクトなし",
       "showMore": "さらに{{count}}件を表示",
-      "continue": "{{count}}件のアプリで続行",
       "pickOne": "続行するには、アプリを1つ以上選択してください。",
       "stale": "トークンはもう保持されていないため、これらの判定は前回の読み取り時点のものです。更新するにはトークンを再入力してください。",
       "maps": {
@@ -334,7 +333,11 @@
         "service": "ワンクリックサービス",
         "unknown": "不明"
       },
-      "crons": "cronジョブ{{count}}件"
+      "crons": "cronジョブ{{count}}件",
+      "continue": "{{apps}}で続行",
+      "continueBoth": "{{apps}}と{{databases}}で続行",
+      "appCount_other": "{{count}} 個のアプリ",
+      "databaseCount_other": "{{count}} 個のデータベース"
     },
     "preflight": {
       "title": "事前チェックとマッピング",

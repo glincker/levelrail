@@ -30,5 +30,21 @@
   "done": "Проект клонирован.",
   "lifecycleHintLabel": "Права проекта",
   "moreActions": "Другие действия с проектом",
-  "deleteAction": "Удалить"
+  "deleteAction": "Удалить",
+  "lifecycle": {
+    "stop": "Остановить проект",
+    "start": "Запустить проект",
+    "stopping": "Остановка...",
+    "starting": "Запуск...",
+    "stoppingToast": "Останавливаем «{{name}}»: {{apps}}, {{databases}}.",
+    "startingToast": "Запускаем «{{name}}»: {{apps}}, {{databases}}.",
+    "apps_one": "{{count}} приложение",
+    "apps_few": "{{count}} приложения",
+    "apps_many": "{{count}} приложений",
+    "apps_other": "{{count}} приложения",
+    "databases_one": "{{count}} база данных",
+    "databases_few": "{{count}} базы данных",
+    "databases_many": "{{count}} баз данных",
+    "databases_other": "{{count}} базы данных"
+  }
 }

@@ -302,7 +302,6 @@
       "empty": "No applications were found on the source.",
       "noProject": "No project",
       "showMore": "Show {{count}} more",
-      "continue": "Continue with {{count}} app(s)",
       "pickOne": "Select at least one app to continue.",
       "stale": "The token is no longer held, so these verdicts date from the last read. Enter it again to refresh them.",
       "maps": {
@@ -334,7 +333,13 @@
         "service": "One-click service",
         "unknown": "Unknown"
       },
-      "crons": "{{count}} cron job(s)"
+      "crons": "{{count}} cron job(s)",
+      "continue": "Continue with {{apps}}",
+      "continueBoth": "Continue with {{apps}} and {{databases}}",
+      "appCount_one": "{{count}} app",
+      "appCount_other": "{{count}} apps",
+      "databaseCount_one": "{{count}} database",
+      "databaseCount_other": "{{count}} databases"
     },
     "preflight": {
       "title": "Preflight and mapping",

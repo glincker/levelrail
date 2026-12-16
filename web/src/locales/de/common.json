@@ -44,6 +44,43 @@
       "sandboxes": "Sandboxes",
       "hubs-aws": "AWS",
       "hubs-inventory": "Inventar"
+    },
+    "status": {
+      "ok": "Alles in Ordnung",
+      "issues_one": "{{count}} Problem",
+      "issues_other": "{{count}} Probleme",
+      "triggerLabel": "Plattformstatus: {{label}}",
+      "title": "Plattformstatus",
+      "healthy": "Docker, Datenträger, Knoten und Zertifikate sehen gut aus.",
+      "view": "Ansehen",
+      "snooze": "Zurückstellen",
+      "snoozeItem": "{{title}} zurückstellen",
+      "snoozedCount": "{{count}} zurückgestellt",
+      "showAgain": "Wieder anzeigen",
+      "insecureTitle": "Dashboard läuft nicht über HTTPS",
+      "insecureDetail": "Sitzungen werden unverschlüsselt übertragen"
+    },
+    "banner": {
+      "dismiss": "Ausblenden",
+      "retryNow": "Jetzt erneut versuchen",
+      "offline": "Die Control Plane ist nicht erreichbar. Live-Aktualisierungen sind angehalten.",
+      "dockerDown": "Docker ist nicht erreichbar. Deployments und Neustarts schlagen fehl.",
+      "viewNode": "Knoten ansehen",
+      "diskFull": "Datenträger fast voll.",
+      "diskFullDetail": "Datenträger fast voll, {{detail}}."
+    },
+    "accountMenu": {
+      "account": "Kontoeinstellungen",
+      "feedback": "Feedback",
+      "theme": "Design",
+      "changelog": "Änderungsprotokoll",
+      "help": "Hilfe",
+      "docs": "Dokumentation",
+      "allNormal": "Alles läuft",
+      "issues_one": "{{count}} Problem braucht Aufmerksamkeit",
+      "issues_other": "{{count}} Probleme brauchen Aufmerksamkeit",
+      "settings": "Einstellungen",
+      "customize": "Seitenleiste anpassen"
     }
   },
   "deploySettings": {
@@ -105,5 +142,8 @@
       "analyze": "Releases analysieren",
       "analyzeAgain": "Erneut analysieren"
     }
+  },
+  "appsList": {
+    "noTraffic": "Kein Traffic"
   }
 }

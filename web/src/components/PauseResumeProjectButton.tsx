@@ -35,6 +35,13 @@ export function PauseResumeProjectButton({
   >([])
   const [forced, setForced] = useState(false)
 
+  const counts = (result: ProjectLifecycleResult) => ({
+    apps: t('lifecycle.apps', { count: result.succeeded_apps.length }),
+    databases: t('lifecycle.databases', {
+      count: result.succeeded_databases.length,
+    }),
+  })
+
   function stop(force: boolean) {
     stopProject.mutate(
       { id, force },
@@ -49,7 +56,7 @@ export function PauseResumeProjectButton({
             })),
           ])
           toast.add({
-            title: `Stopping "${name}": ${result.succeeded_apps.length} app(s), ${result.succeeded_databases.length} database(s).`,
+            title: t('lifecycle.stoppingToast', { name, ...counts(result) }),
             type: 'success',
           })
         },
@@ -69,7 +76,7 @@ export function PauseResumeProjectButton({
         onClick={() => stop(false)}
       >
         <PauseGlassIcon className="size-5" aria-hidden="true" />
-        {stopProject.isPending ? 'Stopping...' : 'Stop project'}
+        {t(stopProject.isPending ? 'lifecycle.stopping' : 'lifecycle.stop')}
       </Button>
       <Button
         variant="outline"
@@ -81,7 +88,10 @@ export function PauseResumeProjectButton({
             {
               onSuccess: (result) => {
                 toast.add({
-                  title: `Starting "${name}": ${result.succeeded_apps.length} app(s), ${result.succeeded_databases.length} database(s).`,
+                  title: t('lifecycle.startingToast', {
+                    name,
+                    ...counts(result),
+                  }),
                   type: 'success',
                 })
               },
@@ -93,7 +103,7 @@ export function PauseResumeProjectButton({
         }}
       >
         <PlayGlassIcon className="size-5" aria-hidden="true" />
-        {startProject.isPending ? 'Starting...' : 'Start project'}
+        {t(startProject.isPending ? 'lifecycle.starting' : 'lifecycle.start')}
       </Button>
       <SkippedAppsDialog
         skipped={skipped}

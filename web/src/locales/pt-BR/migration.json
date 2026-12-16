@@ -302,7 +302,6 @@
       "empty": "Nenhuma aplicação foi encontrada na origem.",
       "noProject": "Sem projeto",
       "showMore": "Mostrar mais {{count}}",
-      "continue": "Continuar com {{count}} app(s)",
       "pickOne": "Selecione pelo menos um app para continuar.",
       "stale": "O token não é mais mantido, então estes veredictos datam da última leitura. Informe-o novamente para atualizá-los.",
       "maps": {
@@ -334,7 +333,15 @@
         "service": "Serviço de um clique",
         "unknown": "Desconhecida"
       },
-      "crons": "{{count}} job(s) cron"
+      "crons": "{{count}} job(s) cron",
+      "continue": "Continuar com {{apps}}",
+      "continueBoth": "Continuar com {{apps}} e {{databases}}",
+      "appCount_one": "{{count}} app",
+      "appCount_other": "{{count}} apps",
+      "appCount_many": "{{count}} apps",
+      "databaseCount_one": "{{count}} banco de dados",
+      "databaseCount_other": "{{count}} bancos de dados",
+      "databaseCount_many": "{{count}} bancos de dados"
     },
     "preflight": {
       "title": "Preflight e mapeamento",

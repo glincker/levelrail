@@ -302,7 +302,6 @@
       "empty": "在源端没有发现应用。",
       "noProject": "无项目",
       "showMore": "再显示 {{count}} 个",
-      "continue": "继续处理 {{count}} 个应用",
       "pickOne": "请至少选择一个应用以继续。",
       "stale": "令牌已不再保存，因此这些结论来自上一次读取。请再次输入以刷新。",
       "maps": {
@@ -334,7 +333,11 @@
         "service": "一键服务",
         "unknown": "未知"
       },
-      "crons": "{{count}} 个 cron 任务"
+      "crons": "{{count}} 个 cron 任务",
+      "continue": "继续处理 {{apps}}",
+      "continueBoth": "继续处理 {{apps}} 和 {{databases}}",
+      "appCount_other": "{{count}} 个应用",
+      "databaseCount_other": "{{count}} 个数据库"
     },
     "preflight": {
       "title": "预检与映射",

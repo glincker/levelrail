@@ -88,7 +88,7 @@ func (rt *Router) handlePutAutoPromote(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if res.target.EnvironmentID != res.env.ID {
-			writeError(w, http.StatusBadRequest, "target app "+res.target.Name+" is not in "+res.env.Name+", the next environment after this app's own")
+			writePromoteRefusal(w, http.StatusBadRequest, "auto_promote_target_wrong_environment", res.env.Name, "target app "+res.target.Name+" is not in "+res.env.Name+", the next environment after this app's own")
 			return
 		}
 		source, err := rt.environments.GetEnvironment(r.Context(), res.source.EnvironmentID)
@@ -97,7 +97,7 @@ func (rt *Router) handlePutAutoPromote(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if productionLike(source) {
-			writeError(w, http.StatusBadRequest, "auto-promote is only for apps in a non-production environment")
+			writePromoteRefusal(w, http.StatusBadRequest, "auto_promote_production_source", source.Name, "auto-promote is only for apps in a non-production environment")
 			return
 		}
 		if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusForbidden, "your account lacks the required ability on the target app (needs "+AbilityDeploy+")"), appRef(res.target.Name)) {
@@ -105,7 +105,7 @@ func (rt *Router) handlePutAutoPromote(w http.ResponseWriter, r *http.Request) {
 		}
 		actorType, actorID, actorName, ok := rt.currentActor(r)
 		if !ok || (actorType != store.PrincipalTypeUser && actorType != store.PrincipalTypeToken) {
-			writeError(w, http.StatusForbidden, "auto-promote must be turned on by a user or an API token")
+			writePromoteRefusal(w, http.StatusForbidden, "auto_promote_credential", res.env.Name, "auto-promote must be turned on by a user or an API token")
 			return
 		}
 		next.TargetApp, next.EnabledByType, next.EnabledByID, next.EnabledByName = res.target.Name, actorType, actorID, actorName
@@ -115,7 +115,7 @@ func (rt *Router) handlePutAutoPromote(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !allowed {
-			writeError(w, http.StatusForbidden, "this credential cannot keep promoting on its own; use a user account or a non-agent token with deploy on both apps")
+			writePromoteRefusal(w, http.StatusForbidden, "auto_promote_credential", res.env.Name, "this credential cannot keep promoting on its own; use a user account or a non-agent token with deploy on both apps")
 			return
 		}
 	}

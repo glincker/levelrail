@@ -125,6 +125,7 @@ function ProjectDetailPage() {
   const { data: project } = useProject(id)
   const { apps: projectApps, databases: projectDatabases } = useProjectModel(id)
   const tc = useUntypedNamespaceT('canvas')
+  const tm = useUntypedNamespaceT('projectMove')
   const search = Route.useSearch()
   const focus = parseNode(search.node)
   const focusPath = dashboardPathFor(search)
@@ -190,7 +191,7 @@ function ProjectDetailPage() {
         }
       >
         <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-          <span>Organization:</span>
+          <span>{tm('teamLabel')}</span>
           {project.org_id ? (
             <Link
               to="/organizations/$id"
@@ -200,7 +201,7 @@ function ProjectDetailPage() {
               {organizationName ?? project.org_id}
             </Link>
           ) : (
-            <span className="italic">none</span>
+            <span className="italic">{tm('teamNone')}</span>
           )}
           <MoveToOrganizationDialog
             projectId={project.id}

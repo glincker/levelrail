@@ -83,6 +83,14 @@
       "approval_decided": "承認の状態 {{status}}",
       "up_to_date": "すでに最新",
       "failed": "失敗"
+    },
+    "refusal": {
+      "promote_no_next_environment": "次の環境がありません。環境を追加するか、このアプリに環境を設定してください。",
+      "promote_no_target_app": "{{environment}} に昇格先のアプリがありません。そこに作成するか、対象アプリを指定してください。",
+      "promote_multiple_targets": "{{environment}} に対象となるアプリが複数あります。1 つ指定してください。",
+      "auto_promote_target_wrong_environment": "対象アプリは次の環境 {{environment}} にありません。",
+      "auto_promote_production_source": "自動昇格は本番以外のアプリでのみ使用できます。",
+      "auto_promote_credential": "この認証情報では自動で昇格を続けられません。ユーザーアカウントか、両方のアプリをデプロイできるトークンを使用してください。"
     }
   }
 }

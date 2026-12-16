@@ -93,6 +93,14 @@
       "approval_decided": "approbation {{status}}",
       "up_to_date": "déjà à jour",
       "failed": "échec"
+    },
+    "refusal": {
+      "promote_no_next_environment": "Il n'y a pas d'environnement suivant. Ajoutez-en un ou associez un environnement à cette application.",
+      "promote_no_target_app": "Aucune application dans {{environment}} comme cible. Créez-en une ou indiquez une application cible.",
+      "promote_multiple_targets": "Plusieurs applications de {{environment}} peuvent être la cible. Indiquez-en une.",
+      "auto_promote_target_wrong_environment": "L'application cible n'est pas dans {{environment}}, l'environnement suivant.",
+      "auto_promote_production_source": "La promotion automatique ne fonctionne que pour les applications hors production.",
+      "auto_promote_credential": "Cette connexion ne peut pas promouvoir seule. Utilisez un compte utilisateur ou un jeton autorisé à déployer les deux applications."
     }
   }
 }
