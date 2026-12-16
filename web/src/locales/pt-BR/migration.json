@@ -258,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "Nenhum token de API é necessário. Cole a saída do comando abaixo, executado no servidor antigo. Ele lê as configurações dos containers e as variáveis de ambiente, e não altera nada lá.",
-        "compose": "Cole um arquivo docker-compose. Cada serviço com uma imagem vira um app. Serviços de banco de dados não são criados aqui: mova os dados com \"Somente bancos de dados\" e depois mapeie o nome de host antigo na verificação prévia. Nada é contatado.",
+        "compose": "Cole um arquivo docker-compose. Cada serviço com uma imagem vira um app, e serviços postgres, mysql, mariadb, redis ou mongo viram bancos de dados gerenciados, a menos que você os desmarque. Os dados não são copiados. Nada é contatado.",
         "dokku": "Cole o ambiente de um app do Dokku. Somente as variáveis dele são lidas, então defina a imagem, a porta e os domínios depois do planejamento. Nada é contatado."
       },
       "fileCommand": {
@@ -320,6 +320,11 @@
       "volume": "Volume {{path}} ({{size}})",
       "sizeUnknown": "tamanho não informado pela origem",
       "dbMoved": "usa {{name}}, já movido para {{target}}",
+      "createDatabase": "Criar um banco de dados gerenciado para {{name}}",
+      "managedDatabase": "Banco de dados gerenciado",
+      "databaseCreate": "Criado vazio como {{name}} e vinculado aos apps que o usam. Os dados não são copiados.",
+      "databaseSkip": "Não será criado. Conecte um você mesmo com: databases link {{name}} <app>",
+      "dbCreated": "{{name}} é criado aqui como {{target}}",
       "dbNotMoved": "usa {{name}}, ainda não movido para cá",
       "next": "Próximo: {{action}}",
       "source": {

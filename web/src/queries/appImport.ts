@@ -47,6 +47,11 @@ export interface AppImportVolumeEntry {
 }
 
 export interface AppImportDatabase {
+  engine?: string
+  version?: string
+  managed?: boolean
+  create?: boolean
+  new_name?: string
   source_id: string
   name: string
   host: string
@@ -327,6 +332,7 @@ export interface AppImportPlanUpdate {
   selected?: string[]
   collision?: 'suffix' | 'skip'
   step?: AppImportStep
+  skip_databases?: string[]
 }
 
 export function usePutAppImportPlan() {

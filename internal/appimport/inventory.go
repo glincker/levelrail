@@ -42,7 +42,7 @@ func DatabaseRefs(d *platformimport.Discovery, c Context) []DBRef {
 	out := make([]DBRef, 0, len(d.Databases))
 	for _, db := range d.Databases {
 		target, host := c.lookupTarget(db)
-		out = append(out, DBRef{SourceID: db.SourceID, Name: db.Name, Host: dbHost(db), Target: target, TargetHost: host})
+		out = append(out, DBRef{SourceID: db.SourceID, Name: db.Name, Host: dbHost(db), Target: target, TargetHost: host, Engine: db.Engine, Version: db.Version})
 	}
 	return out
 }
@@ -205,7 +205,7 @@ func judgeApp(a platformimport.App, dbHosts []string, byHost map[string]DBRef) E
 	for _, r := range referencedDatabases(a.Env, dbHosts, byHost) {
 		e.Databases = append(e.Databases, r)
 		if r.Target == "" {
-			attention = append(attention, Finding{Reason: "connects to the source database " + r.Name + ", which is not moved here yet",
+			attention = append(attention, Finding{Reason: notMovedReason(r.Name),
 				Next: "move " + r.Name + " with the database migration hub, then plan again"})
 			continue
 		}
@@ -213,7 +213,11 @@ func judgeApp(a platformimport.App, dbHosts []string, byHost map[string]DBRef) E
 			Next: "map " + r.Host + " to " + r.TargetHost + " in the preflight step"})
 	}
 	if len(a.Volumes) > 0 {
-		notes = append(notes, Finding{Reason: plural(len(a.Volumes), "persistent volume") + " start empty here",
+		verb := " start empty here"
+		if len(a.Volumes) == 1 {
+			verb = " starts empty here"
+		}
+		notes = append(notes, Finding{Reason: plural(len(a.Volumes), "persistent volume") + verb,
 			Next: "copy each volume with the generated command, then confirm it"})
 	}
 	for _, n := range a.Notes {
@@ -230,14 +234,12 @@ func judgeApp(a platformimport.App, dbHosts []string, byHost map[string]DBRef) E
 	for _, c := range a.Crons {
 		notes = append(notes, Finding{Reason: "scheduled task " + c.Name + " (" + c.Schedule + ") is created as a scheduled job, disabled until cutover", Next: "enable the job after traffic is switched so it does not run on both hosts"})
 	}
-	e.Findings = append(attention, notes...)
-	e.Verdict = VerdictReady
-	switch {
-	case len(attention) > 0:
-		e.Verdict = VerdictAttention
-	case len(notes) > 0:
-		e.Verdict = VerdictNotes
+	e.attention = map[string]bool{}
+	for _, f := range attention {
+		e.attention[f.Reason] = true
 	}
+	e.Findings = append(attention, notes...)
+	e.Verdict = verdictFor(len(attention), len(notes))
 	return e
 }
 

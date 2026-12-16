@@ -26,6 +26,7 @@ type importAppsFlags struct {
 	tokenStdin, plan, apply, verify, receipt, rollback, exitReport, test           bool
 	acceptSuggested, insecure, allowPrivate, allowLoopback                         bool
 	jsonOut                                                                        bool
+	databases                                                                      string
 	images                                                                         imageMoveFlags
 	ssh                                                                            importSSHFlags
 	maps                                                                           mapPairs
@@ -72,6 +73,7 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	fs.StringVar(&f.token, "token", "", "source token (prefer "+envImportSourceToken+" or --token-stdin)")
 	fs.BoolVar(&f.tokenStdin, "token-stdin", false, "read the source token from the first line of stdin")
 	fs.StringVar(&f.project, "project", "", "target project for --from compose, created when missing")
+	fs.StringVar(&f.databases, "databases", "managed", "with --from compose: managed creates database services and links them, skip leaves them out")
 	fs.BoolVar(&f.plan, "plan", false, "print the inventory, verdicts and preflight, create nothing")
 	fs.BoolVar(&f.plan, "dry-run", false, "alias of --plan")
 	fs.BoolVar(&f.test, "test", false, "connect to the source once and report what it holds, store nothing")
@@ -166,6 +168,9 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	}
 	req := apiclient.AppImportRequest{Platform: f.from, URL: srcURL, Token: token, Snapshot: snapshot, SSH: conn, AppName: f.appName, Project: f.project, InsecureTLS: f.insecure, AllowPrivate: f.allowPrivate,
 		AllowLoopback: f.allowLoopback, Collision: f.collision, Mappings: f.maps, Only: f.onlyList()}
+	if f.from == "compose" {
+		req.Databases = f.databases
+	}
 	if f.test {
 		return runImportAppsTest(ctx, client, f, req, stdout, stderr)
 	}
@@ -303,8 +308,20 @@ func printAppImportView(stdout, stderr io.Writer, jsonOut bool, v apiclient.AppI
 			_, _ = fmt.Fprintf(stdout, "  result: %s\n", it.Reason)
 		}
 	}
+	printAppImportDatabases(stdout, v.Databases)
 	printAppImportPreflight(stdout, v)
 	return exitOK
+}
+
+func printAppImportDatabases(w io.Writer, dbs []apiclient.AppImportDatabase) {
+	for _, d := range dbs {
+		switch {
+		case d.Managed && d.Create:
+			_, _ = fmt.Fprintf(w, "\nManaged database %s (%s): created empty as %s and linked to the apps that use it\n", d.Name, d.Engine, d.NewName)
+		case d.Managed:
+			_, _ = fmt.Fprintf(w, "\nDatabase service %s (%s): not created\n", d.Name, d.Engine)
+		}
+	}
 }
 
 func printAppImportPreflight(w io.Writer, v apiclient.AppImportView) {

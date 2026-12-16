@@ -258,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "不需要 API 令牌。粘贴在旧服务器上运行下方命令的输出。它会读取容器设置和环境变量，不会在那里更改任何内容。",
-        "compose": "粘贴 docker-compose 文件。每个带镜像的服务会成为一个应用。数据库服务不会在此创建：请用“仅数据库”迁移数据，然后在预检中映射旧主机名。不会连接任何外部系统。",
+        "compose": "粘贴 docker-compose 文件。每个带镜像的服务会成为一个应用，postgres、mysql、mariadb、redis 或 mongo 服务会成为托管数据库（可取消勾选）。不会复制数据。不会连接任何外部系统。",
         "dokku": "粘贴一个 Dokku 应用的环境。只会读取其变量，因此请在规划后设置镜像、端口和域名。不会连接任何外部系统。"
       },
       "fileCommand": {
@@ -320,6 +320,11 @@
       "volume": "卷 {{path}}（{{size}}）",
       "sizeUnknown": "源端未报告大小",
       "dbMoved": "使用 {{name}}，已迁移到 {{target}}",
+      "createDatabase": "为 {{name}} 创建托管数据库",
+      "managedDatabase": "托管数据库",
+      "databaseCreate": "将以 {{name}} 创建空数据库，并关联到使用它的应用。不会复制数据。",
+      "databaseSkip": "不会创建。请自行连接：databases link {{name}} <app>",
+      "dbCreated": "{{name}} 在此创建为 {{target}}",
       "dbNotMoved": "使用 {{name}}，尚未迁移到此处",
       "next": "下一步：{{action}}",
       "source": {

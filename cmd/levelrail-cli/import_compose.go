@@ -12,12 +12,13 @@ func runImportCompose(prog string, args []string, stdin io.Reader, stdout, stder
 	// ref: 64978b77000c
 	fs := flag.NewFlagSet(prog+" import compose", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	var file, project, apiURL, profile, collision string
+	var file, project, apiURL, profile, collision, databases string
 	var dryRun, jsonOut bool
 	fs.StringVar(&file, "file", "", "compose file to import (- for stdin)")
 	fs.StringVar(&project, "project", "", "target project, created when missing")
 	fs.BoolVar(&dryRun, "dry-run", false, "list what would be created and what cannot be mapped, create nothing")
 	fs.StringVar(&collision, "collision", "suffix", "name collision handling: suffix or skip")
+	fs.StringVar(&databases, "databases", "managed", "database services: managed creates them empty and links the apps, skip leaves them out")
 	fs.StringVar(&apiURL, "api-url", "", "control plane API base URL")
 	fs.StringVar(&profile, "profile", "", "named credentials profile for the control plane")
 	fs.BoolVar(&jsonOut, "json", false, "print JSON")
@@ -25,8 +26,10 @@ func runImportCompose(prog string, args []string, stdin io.Reader, stdout, stder
 		_, _ = fmt.Fprintf(stderr, `Usage:
   %[1]s import compose --file F --project P [--dry-run]
 
-Each service becomes an app or a managed database. Apps are staged stopped and
-not routed; nothing runs on this machine and no other file is read.
+Each service with an image becomes an app. A postgres, mysql, mariadb, redis or
+mongo service becomes a managed database, created empty and linked to the apps
+that point at it (--databases=skip leaves it out). Apps are staged stopped and
+not routed; no data is copied and no other file is read.
 
 Flags:
 `, prog)
@@ -46,7 +49,7 @@ Flags:
 	if dryRun {
 		mode = "--plan"
 	}
-	fwd := []string{"--from", "compose", "--snapshot", file, "--project", project, "--collision", collision, mode}
+	fwd := []string{"--from", "compose", "--snapshot", file, "--project", project, "--collision", collision, "--databases", databases, mode}
 	if apiURL != "" {
 		fwd = append(fwd, "--api-url", apiURL)
 	}

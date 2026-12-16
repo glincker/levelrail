@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/appimport"
 	"github.com/glincker/levelrail/internal/platformimport"
 	"github.com/glincker/levelrail/internal/platformimport/dokployextras"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -372,6 +373,7 @@ type importApplier struct {
 	connect map[string][]string
 	// providerRefs lets imported secrets hold provider references; only a root caller sets it.
 	providerRefs bool
+	links        map[string][]appimport.EnvLink
 }
 
 func (a *importApplier) projectID(ctx context.Context, name string) (string, error) {

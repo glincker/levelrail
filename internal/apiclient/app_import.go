@@ -31,6 +31,8 @@ type AppImportRequest struct {
 	Only          []string           `json:"only,omitempty"`
 	Collision     string             `json:"collision,omitempty"`
 	Mappings      []AppImportMapping `json:"mappings,omitempty"`
+	// Databases is "managed" (default) or "skip", for compose database services.
+	Databases string `json:"databases,omitempty"`
 }
 
 // AppImportFinding is one reason behind a verdict.
@@ -55,6 +57,11 @@ type AppImportDatabase struct {
 	Host       string `json:"host"`
 	Target     string `json:"target,omitempty"`
 	TargetHost string `json:"target_host,omitempty"`
+	Engine     string `json:"engine,omitempty"`
+	Version    string `json:"version,omitempty"`
+	Managed    bool   `json:"managed,omitempty"`
+	Create     bool   `json:"create,omitempty"`
+	NewName    string `json:"new_name,omitempty"`
 }
 
 // AppImportEntry is one inventory row. It never holds an env value.

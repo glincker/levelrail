@@ -258,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "No API token needed. Paste the output of the command below, run on the old server. It reads container settings and environment variables, and changes nothing there.",
-        "compose": "Paste a docker-compose file. Each service with an image becomes an app. Database services are not created here: move their data with \"Databases only\", then map the old hostname in preflight. Nothing is contacted.",
+        "compose": "Paste a docker-compose file. Each service with an image becomes an app, and postgres, mysql, mariadb, redis or mongo services become managed databases unless you untick them. Data is not copied. Nothing is contacted.",
         "dokku": "Paste the environment of one Dokku app. Only its variables are read, so set the image, port and domains after planning. Nothing is contacted."
       },
       "fileCommand": {
@@ -320,6 +320,11 @@
       "volume": "Volume {{path}} ({{size}})",
       "sizeUnknown": "size not reported by the source",
       "dbMoved": "uses {{name}}, already moved to {{target}}",
+      "createDatabase": "Create a managed database for {{name}}",
+      "managedDatabase": "Managed database",
+      "databaseCreate": "Created empty as {{name}} and linked to the apps that use it. Data is not copied.",
+      "databaseSkip": "Not created. Connect one yourself with: databases link {{name}} <app>",
+      "dbCreated": "{{name}} is created here as {{target}}",
       "dbNotMoved": "uses {{name}}, not moved here yet",
       "next": "Next: {{action}}",
       "source": {

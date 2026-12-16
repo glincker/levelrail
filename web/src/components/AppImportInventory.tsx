@@ -5,12 +5,14 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
+  type AppImportDatabase,
   usePutAppImportPlan,
   type AppImportItem,
   type AppImportSession,
 } from '../queries/appImport'
 import { formatMemory, sourceLabel, verdictVariant } from './appImportFormat'
 import { AppImportConnect } from './AppImportConnect'
+import { EngineMark } from './EngineMark'
 import { formatBytes } from './migrationHubFormat'
 
 const PAGE = 50
@@ -111,7 +113,12 @@ function Row({
                         name: d.name,
                         target: d.target,
                       })
-                    : t('appImport.inventory.dbNotMoved', { name: d.name }),
+                    : d.create
+                      ? t('appImport.inventory.dbCreated', {
+                          name: d.name,
+                          target: d.new_name,
+                        })
+                      : t('appImport.inventory.dbNotMoved', { name: d.name }),
                 )
                 .join('; ')}
             </p>
@@ -133,6 +140,56 @@ function Row({
         </ul>
       ) : null}
     </li>
+  )
+}
+
+function ManagedDatabases({
+  databases,
+  locked,
+  onChange,
+}: {
+  databases: AppImportDatabase[]
+  locked: boolean
+  onChange: (skip: string[]) => void
+}) {
+  const { t } = useTranslation('migration')
+  const managed = databases.filter((d) => d.managed)
+  if (managed.length === 0) return null
+  const skipped = managed.filter((d) => !d.create).map((d) => d.source_id)
+  return (
+    <ul className="space-y-2">
+      {managed.map((d) => (
+        <li
+          key={d.source_id}
+          className="flex flex-wrap items-center gap-2 rounded-md border p-3 text-sm"
+        >
+          <Checkbox
+            aria-label={t('appImport.inventory.createDatabase', {
+              name: d.name,
+            })}
+            checked={!!d.create}
+            disabled={locked}
+            onCheckedChange={(v) =>
+              onChange(
+                v === true
+                  ? skipped.filter((id) => id !== d.source_id)
+                  : [...skipped, d.source_id],
+              )
+            }
+          />
+          <EngineMark engine={d.engine ?? ''} />
+          <span className="font-medium">{d.name}</span>
+          <Badge variant="outline">
+            {t('appImport.inventory.managedDatabase')}
+          </Badge>
+          <span className="basis-full text-xs text-muted-foreground">
+            {d.create
+              ? t('appImport.inventory.databaseCreate', { name: d.new_name })
+              : t('appImport.inventory.databaseSkip', { name: d.name })}
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -306,6 +363,13 @@ export function AppImportInventory({
           {t('appImport.inventory.empty')}
         </p>
       ) : null}
+      <ManagedDatabases
+        databases={session.databases ?? []}
+        locked={locked || put.isPending}
+        onChange={(skip) =>
+          put.mutate({ id: session.id, update: { skip_databases: skip } })
+        }
+      />
       {groups.map((g) => (
         <GroupSection key={g.key} group={g} locked={locked} onToggle={toggle} />
       ))}

@@ -258,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "Kein API-Token nötig. Fügen Sie die Ausgabe des Befehls unten ein, der auf dem alten Server ausgeführt wurde. Er liest Container-Einstellungen und Umgebungsvariablen und ändert dort nichts.",
-        "compose": "Fügen Sie eine docker-compose-Datei ein. Jeder Dienst mit einem Image wird zu einer App. Datenbankdienste werden hier nicht angelegt: Übertragen Sie ihre Daten mit „Nur Datenbanken“ und ordnen Sie dann den alten Hostnamen in der Vorabprüfung zu. Es wird nichts kontaktiert.",
+        "compose": "Fügen Sie eine docker-compose-Datei ein. Jeder Dienst mit einem Image wird zu einer App, und postgres-, mysql-, mariadb-, redis- oder mongo-Dienste werden zu verwalteten Datenbanken, sofern Sie das nicht abwählen. Daten werden nicht kopiert. Es wird nichts kontaktiert.",
         "dokku": "Fügen Sie die Umgebung einer Dokku-App ein. Es werden nur ihre Variablen gelesen, legen Sie daher Image, Port und Domains nach der Planung fest. Es wird nichts kontaktiert."
       },
       "fileCommand": {
@@ -320,6 +320,11 @@
       "volume": "Volume {{path}} ({{size}})",
       "sizeUnknown": "Größe von der Quelle nicht gemeldet",
       "dbMoved": "verwendet {{name}}, bereits nach {{target}} verschoben",
+      "createDatabase": "Verwaltete Datenbank für {{name}} anlegen",
+      "managedDatabase": "Verwaltete Datenbank",
+      "databaseCreate": "Wird leer als {{name}} angelegt und mit den Apps verknüpft, die sie nutzen. Daten werden nicht kopiert.",
+      "databaseSkip": "Wird nicht angelegt. Verbinden Sie selbst eine mit: databases link {{name}} <app>",
+      "dbCreated": "{{name}} wird hier als {{target}} angelegt",
       "dbNotMoved": "verwendet {{name}}, noch nicht hierher verschoben",
       "next": "Als Nächstes: {{action}}",
       "source": {

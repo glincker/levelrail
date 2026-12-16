@@ -42,6 +42,12 @@ func (a *importApplier) finishStaging(ctx context.Context, p platformimport.AppP
 		}
 		warns = append(warns, fmt.Sprintf("added %s so the app joins the network of %s and can use its credentials", envVar, db))
 	}
+	for _, l := range a.links[p.Name] {
+		if err := rt.apps.SetServiceDatabaseEnvVar(ctx, p.Name, l.Key, &store.DatabaseEnvRef{Database: l.Database, Field: l.Field}); err != nil {
+			return warns, fmt.Errorf("link database %q: %w", l.Database, err)
+		}
+		warns = append(warns, fmt.Sprintf("linked %s to the managed database %s", l.Key, l.Database))
+	}
 	return warns, nil
 }
 
