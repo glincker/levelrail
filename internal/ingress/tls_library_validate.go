@@ -153,7 +153,13 @@ func describeLeaf(rep *LibraryCertReport, leaf *x509.Certificate, now time.Time,
 		rep.Errors = append(rep.Errors, fmt.Sprintf("the ECDSA curve is %d bits, at least %d are required", rep.KeyBits, minECDSABits))
 	}
 	if leaf.IsCA || leaf.KeyUsage&x509.KeyUsageCertSign != 0 {
-		rep.Errors = append(rep.Errors, "the certificate is a CA certificate; upload the server certificate it issued instead")
+		// openssl req -x509 marks self-signed certificates CA:TRUE by default; accept
+		// those when they name hosts, as the per-domain upload does.
+		if selfSigned(leaf) && len(rep.SANs) > 0 {
+			rep.Warnings = append(rep.Warnings, "the certificate is self-signed and marked as a CA; it is served as is, and clients must trust it directly")
+		} else {
+			rep.Errors = append(rep.Errors, "the certificate is a CA certificate; upload the server certificate it issued instead")
+		}
 	}
 	switch leaf.SignatureAlgorithm {
 	case x509.SHA1WithRSA, x509.ECDSAWithSHA1, x509.DSAWithSHA1, x509.MD5WithRSA, x509.MD2WithRSA:
@@ -318,4 +324,10 @@ func keyInfo(pub crypto.PublicKey) (string, int) {
 		return "Ed25519", 256
 	}
 	return "unknown", 0
+}
+
+// selfSigned reports whether the certificate names itself as issuer and its own
+// key verifies its signature.
+func selfSigned(c *x509.Certificate) bool {
+	return bytes.Equal(c.RawIssuer, c.RawSubject) && c.CheckSignatureFrom(c) == nil
 }
