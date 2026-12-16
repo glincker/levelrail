@@ -27,6 +27,20 @@ describe('canvas draft storage', () => {
     expect(loadDraft('p1')).toBeNull()
   })
 
+  it('keeps a database draft with a blank version', () => {
+    const db: DraftOp[] = [
+      {
+        id: 'op-1',
+        type: 'add-database',
+        name: 'main',
+        engine: 'mysql',
+        version: '',
+      },
+    ]
+    saveDraft('p1', { ops: db, placements: {} })
+    expect(loadDraft('p1')?.ops).toEqual(db)
+  })
+
   it('drops corrupt JSON, wrong versions and wrong shapes', () => {
     const key = draftStorageKey('p1')
     for (const raw of [

@@ -77,11 +77,30 @@ export function mergePositions(
   saved: CanvasPositions,
 ): CanvasPositions {
   const base = defaultPositions(graph)
+  const taken: Point[] = []
   for (const n of graph.nodes) {
     const s = saved[n.id]
-    if (s) base[n.id] = s
+    if (!s) continue
+    base[n.id] = s
+    taken.push(s)
+  }
+  if (taken.length === 0) return base
+  // A node moved by hand can sit on a new node's default slot, so step down.
+  for (const n of graph.nodes) {
+    const p = base[n.id]
+    if (saved[n.id] || !p) continue
+    let y = p.y
+    while (taken.some((o) => overlaps(o, p.x, y))) y += NODE_HEIGHT + ROW_GAP
+    base[n.id] = { x: p.x, y }
+    taken.push({ x: p.x, y })
   }
   return base
+}
+
+function overlaps(other: Point, x: number, y: number): boolean {
+  return (
+    Math.abs(other.x - x) < NODE_WIDTH && Math.abs(other.y - y) < NODE_HEIGHT
+  )
 }
 
 export function clampScale(scale: number): number {

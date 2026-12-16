@@ -141,3 +141,19 @@ describe('buildCanvasView', () => {
     expect(v.infraHidden).toBe(0)
   })
 })
+
+describe('mergePositions with hand placed nodes', () => {
+  it('moves a new node off a saved one', () => {
+    const graph: Parameters<typeof mergePositions>[0] = {
+      nodes: [
+        { id: 'app:web', kind: 'app', label: 'web' },
+        { id: 'database:db', kind: 'database', label: 'db' },
+      ],
+      edges: [],
+    }
+    const slot = defaultPositions(graph)['database:db']!
+    const merged = mergePositions(graph, { 'app:web': { ...slot } })
+    expect(merged['database:db']!.x).toBe(slot.x)
+    expect(merged['database:db']!.y).toBeGreaterThanOrEqual(slot.y + 56)
+  })
+})
