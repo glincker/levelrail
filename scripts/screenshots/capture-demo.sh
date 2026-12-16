@@ -12,6 +12,8 @@
 # shot-scraper processes per theme, default 4), ONLY="name1,name2" (output names),
 # THEMES="dark,light", FORCE_BUILD=1 (ignore the build cache), WAIT_FLOOR_MS (default 800),
 # SHOTS_FILE (another shot list; the stubbed views are skipped then),
+# EXTRA_STORAGE_JSON (localStorage entries, such as appearance settings, to capture with),
+# SEED_SQL (a file applied to the scratch demo database after seeding),
 # DEMO_URL (shoot an already running demo instance, skips build, seed and serve).
 set -uo pipefail
 
@@ -137,6 +139,10 @@ else
   log "sqlite3 not found, skipping extra release seed"
 fi
 
+if [ -n "${SEED_SQL:-}" ]; then
+  sqlite3 "$DATA_DIR/levelrail.db" <"$SEED_SQL" || fail "SEED_SQL failed"
+fi
+
 # demo serve refuses to start when any of the unset variables is present.
 env -u DOCKER_HOST -u APP_AGENT_ADDR -u APP_INGRESS_HTTP_ADDR -u APP_INGRESS_HTTPS_ADDR \
   APP_BRAND_FILE="$REPO_ROOT/brand.yaml" \
@@ -178,15 +184,17 @@ LEVELRAIL_URL="$BASE_URL" LEVELRAIL_USER=demo LEVELRAIL_PASS=demo-readonly \
 STATE_DARK="$SCRATCH_DIR/storage_state_dark.json"
 STATE_LIGHT="$SCRATCH_DIR/storage_state_light.json"
 python3 - "$STORAGE_STATE" "$STATE_DARK" "$STATE_LIGHT" "$BASE_URL" <<'PY' || fail "could not write storage states"
-import json, sys
+import json, os, sys
 src, dark, light, origin = sys.argv[1:5]
 base = json.load(open(src))
-managed = {"levelrail-theme", "demo.tour.dismissed.v1"}
+stored = json.loads(os.environ.get("EXTRA_STORAGE_JSON") or "{}")
+managed = {"levelrail-theme", "demo.tour.dismissed.v1", *stored}
 for path, theme in ((dark, "dark"), (light, "light")):
     state = dict(base)
     origins = []
     found = False
     extra = [{"name": "levelrail-theme", "value": theme}, {"name": "demo.tour.dismissed.v1", "value": "1"}]
+    extra += [{"name": k, "value": v} for k, v in stored.items()]
     for o in base.get("origins", []):
         if o.get("origin") != origin:
             origins.append(o)
