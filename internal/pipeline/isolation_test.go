@@ -2,6 +2,7 @@ package pipeline
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -150,5 +151,14 @@ func TestForkRunRefusesLocalNodeByID(t *testing.T) {
 	}
 	if err := hs.e.refuseForkNode(context.Background(), store.PipelineRun{}, "cp-node"); err != nil {
 		t.Fatalf("trusted run refused: %v", err)
+	}
+}
+
+func TestScopedOwnerStepResolvesNoSecrets(t *testing.T) {
+	for _, owner := range []string{store.InstancePipelineOwner(), store.ProjectPipelineOwner("p1")} {
+		jr := &jobRun{e: &Engine{}, run: store.PipelineRun{AppName: owner}, def: &Definition{}, jd: &Job{}}
+		if _, err := jr.stepScope(context.Background(), Step{Secrets: []string{"TOKEN"}}); !errors.Is(err, errScopedSecrets) {
+			t.Errorf("%s: err = %v, want errScopedSecrets", owner, err)
+		}
 	}
 }

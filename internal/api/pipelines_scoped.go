@@ -105,16 +105,13 @@ func (rt *Router) handleCreateScopedPipeline(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	owner := r.PathValue("name")
-	if _, err := rt.pipelineStore.GetPipelineByName(r.Context(), owner, name); err == nil {
-		writeError(w, http.StatusConflict, "a pipeline with this name already exists")
-		return
-	} else if !errors.Is(err, store.ErrPipelineNotFound) {
-		rt.internalError(w, "api: create pipeline: lookup failed", err)
-		return
-	}
 	now := time.Now().UTC()
 	p := store.Pipeline{ID: newPipelineID(), AppName: owner, Name: name, YAML: req.YAML, Enabled: req.Enabled == nil || *req.Enabled, CreatedAt: now, UpdatedAt: now}
-	saved, err := rt.pipelineStore.SavePipeline(r.Context(), p)
+	saved, err := rt.pipelineStore.CreatePipeline(r.Context(), p)
+	if errors.Is(err, store.ErrPipelineExists) {
+		writeError(w, http.StatusConflict, "a pipeline with this name already exists")
+		return
+	}
 	if err != nil {
 		rt.internalError(w, "api: create pipeline failed", err)
 		return

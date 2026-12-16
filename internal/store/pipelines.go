@@ -84,6 +84,28 @@ func scanPipeline(scan func(...any) error) (Pipeline, error) {
 	return p, nil
 }
 
+// ErrPipelineExists means the owner already has a pipeline with this name.
+var ErrPipelineExists = errors.New("store: pipeline already exists")
+
+// CreatePipeline inserts p and never replaces an existing pipeline.
+func (db *DB) CreatePipeline(ctx context.Context, p Pipeline) (Pipeline, error) {
+	if p.Source == "" {
+		p.Source = "ui"
+	}
+	p.Scope, p.ProjectID = ParsePipelineOwner(p.AppName)
+	_, err := db.ExecContext(ctx, `
+		INSERT INTO pipelines (id, app_name, name, source, yaml, enabled, created_at, updated_at, source_sha, synced_hash, grant_type, grant_id, grant_pins, scope, project_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, p.ID, p.AppName, p.Name, p.Source, p.YAML, p.Enabled, formatTime(p.CreatedAt), formatTime(p.UpdatedAt), p.SourceSHA, p.SyncedHash, p.GrantType, p.GrantID, p.GrantPins, p.Scope, p.ProjectID)
+	if isUniqueViolation(err) {
+		return Pipeline{}, ErrPipelineExists
+	}
+	if err != nil {
+		return Pipeline{}, fmt.Errorf("store: create pipeline %q: %w", p.Name, err)
+	}
+	return db.GetPipelineByName(ctx, p.AppName, p.Name)
+}
+
 // SavePipeline inserts p, or replaces the YAML, enabled flag, and sync
 // bookkeeping of the existing pipeline with the same app and name. The stored row is returned.
 func (db *DB) SavePipeline(ctx context.Context, p Pipeline) (Pipeline, error) {

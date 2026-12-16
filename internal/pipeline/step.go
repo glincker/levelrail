@@ -37,6 +37,8 @@ func (jr *jobRun) execStep(ctx context.Context, k int, p plannedStep, step Step)
 	return nil, jr.execControlStep(ctx, k, p, step)
 }
 
+var errScopedSecrets = errors.New("project and instance pipelines cannot use secrets")
+
 // stepScope resolves the scope for a step, fetching every secret it
 // references and registering the values for log masking.
 func (jr *jobRun) stepScope(ctx context.Context, step Step, texts ...string) (Scope, error) {
@@ -61,6 +63,10 @@ func (jr *jobRun) stepScope(ctx context.Context, step Step, texts ...string) (Sc
 	}
 	if len(names) > 0 && jr.run.Isolation != "" {
 		return sc, errIsolatedSecrets
+	}
+	// Save and Start already refuse this; no secret may resolve under an owner key.
+	if len(names) > 0 && store.IsReservedPipelineOwner(jr.run.AppName) {
+		return sc, errScopedSecrets
 	}
 	for n := range names {
 		if jr.e.cfg.Secrets == nil {

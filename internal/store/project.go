@@ -146,7 +146,12 @@ func (db *DB) DeleteProject(ctx context.Context, id string) error {
 	if id == GlobalProjectID {
 		return ErrReservedProject
 	}
-	res, err := db.ExecContext(ctx, `DELETE FROM projects WHERE id = ?`, id)
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete project %q: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `DELETE FROM projects WHERE id = ?`, id)
 	if err != nil {
 		return fmt.Errorf("store: delete project %q: %w", id, err)
 	}
@@ -157,8 +162,12 @@ func (db *DB) DeleteProject(ctx context.Context, id string) error {
 	if n == 0 {
 		return ErrProjectNotFound
 	}
-	if _, err := db.ExecContext(ctx, `DELETE FROM pipelines WHERE scope = ? AND project_id = ?`, PipelineScopeProject, id); err != nil {
+	// Runs, jobs and logs go with their pipeline by foreign key cascade.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM pipelines WHERE scope = ? AND project_id = ?`, PipelineScopeProject, id); err != nil {
 		return fmt.Errorf("store: delete project %q pipelines: %w", id, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: delete project %q: %w", id, err)
 	}
 	return nil
 }

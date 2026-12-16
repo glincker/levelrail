@@ -24,6 +24,7 @@ import (
 // PipelineStore is the store surface the pipeline handlers need.
 type PipelineStore interface {
 	SavePipeline(ctx context.Context, p store.Pipeline) (store.Pipeline, error)
+	CreatePipeline(ctx context.Context, p store.Pipeline) (store.Pipeline, error)
 	GetPipelineByName(ctx context.Context, app, name string) (store.Pipeline, error)
 	ListPipelines(ctx context.Context, app string) ([]store.Pipeline, error)
 	DeletePipeline(ctx context.Context, id string) error
