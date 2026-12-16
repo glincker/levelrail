@@ -109,21 +109,14 @@ on:
 jobs:
   build:
     image: alpine:3.20
+    artifacts: [out/report.txt]
     steps:
       - run: mkdir -p out && date > out/report.txt
-      - uses: artifact-upload
-        with:
-          name: report
-          path: out
   verify:
     needs: [build]
     image: alpine:3.20
     steps:
-      - uses: artifact-download
-        with:
-          name: report
-          path: in
-      - run: cat in/report.txt
+      - run: cat out/report.txt
 `,
   },
 ]

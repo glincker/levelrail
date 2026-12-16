@@ -1,7 +1,12 @@
 // Artifacts and inbound webhook triggers of a pipeline
 // (internal/api/pipelines_artifacts.go and pipelines_webhook.go).
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type {
   PipelineArtifact,
   PipelineRun,
@@ -34,9 +39,15 @@ export function artifactDownloadUrl(
   return `${runUrl(app, runId)}/artifacts/${encodeURIComponent(artifactId)}/download`
 }
 
-export function usePipelineArtifacts(app: RunTarget, runId: string) {
+// revision changes as jobs finish, so artifacts stored later are fetched.
+export function usePipelineArtifacts(
+  app: RunTarget,
+  runId: string,
+  revision = '',
+) {
   return useQuery({
-    queryKey: pipelineExtraKeys.artifacts(app, runId),
+    queryKey: [...pipelineExtraKeys.artifacts(app, runId), revision],
+    placeholderData: keepPreviousData,
     queryFn: () =>
       requestJson<PipelineArtifact[]>(
         `${runUrl(app, runId)}/artifacts`,

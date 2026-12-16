@@ -69,7 +69,7 @@ export default function ScopedRunSheet({
             {run ? `${run.pipeline_name} #${run.number}` : t('page.run')}
           </SheetTitle>
         </SheetHeader>
-        <SheetBody className="space-y-4">
+        <SheetBody className="space-y-4 px-4 pb-4">
           {error ? (
             <Alert variant="destructive">
               <AlertDescription>{error.message}</AlertDescription>
@@ -104,7 +104,7 @@ export default function ScopedRunSheet({
                     {t('detail.cancel')}
                   </Button>
                 )}
-                {run.reason ? (
+                {run.reason && run.reason !== run.status ? (
                   <span className="text-xs text-muted-foreground">
                     {run.reason}
                   </span>
@@ -161,7 +161,11 @@ export default function ScopedRunSheet({
                 />
               ) : null}
               {usesArtifacts ? (
-                <PipelineArtifactsPanel app={owner} runId={run.id} />
+                <PipelineArtifactsPanel
+                  app={owner}
+                  runId={run.id}
+                  revision={(run.jobs ?? []).map((j) => j.status).join()}
+                />
               ) : null}
             </>
           )}

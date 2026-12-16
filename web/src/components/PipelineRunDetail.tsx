@@ -345,7 +345,11 @@ export function PipelineRunDetail({
       <div className="grid gap-4 border-t border-border pt-4 lg:grid-cols-2">
         <PipelineRunMeta run={run} />
         {usesArtifacts ? (
-          <PipelineArtifactsPanel app={app} runId={run.id} />
+          <PipelineArtifactsPanel
+            app={app}
+            runId={run.id}
+            revision={(run.jobs ?? []).map((j) => j.status).join()}
+          />
         ) : null}
       </div>
     </section>

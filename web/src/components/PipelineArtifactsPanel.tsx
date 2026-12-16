@@ -14,12 +14,14 @@ import { formatDate } from '@/lib/formatDate'
 export function PipelineArtifactsPanel({
   app,
   runId,
+  revision,
 }: {
   app: RunTarget
   runId: string
+  revision?: string
 }) {
   const { t } = useTranslation('pipelines')
-  const { data, isLoading, error } = usePipelineArtifacts(app, runId)
+  const { data, isLoading, error } = usePipelineArtifacts(app, runId, revision)
   const list = data ?? []
   return (
     <section aria-labelledby="run-artifacts" className="space-y-2">
