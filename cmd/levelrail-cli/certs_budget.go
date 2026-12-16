@@ -13,12 +13,14 @@ func runCerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 			return runCertsCT(prog, args[1:], stdout, stderr, lookupEnv)
 		case "trust":
 			return runCertsTrust(prog, args[1:], stdout, stderr, lookupEnv)
+		case "internal-ca":
+			return runCertsInternalCA(prog, args[1:], stdout, stderr, lookupEnv)
 		case "library":
 			return runCertsLibrary(prog, args[1:], stdout, stderr, lookupEnv)
 		}
 	}
 	if len(args) == 0 || args[0] != "budget" {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s certs budget [flags]\n  %s certs ct [--run] [flags]\n  %s certs trust list|add|remove|bundle [flags]\n  %s certs library <command> [flags]\n", prog, prog, prog, prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s certs budget [flags]\n  %s certs ct [--run] [flags]\n  %s certs trust list|add|remove|bundle [flags]\n  %s certs library <command> [flags]\n  %s certs internal-ca get|trust [flags]\n", prog, prog, prog, prog, prog)
 		return exitUsage
 	}
 	label := "certs budget"

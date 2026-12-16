@@ -305,6 +305,7 @@ var toolTable = map[string]Meta{
 	"get_scim_status":                       {clsR, "identity", 0},
 	"list_sso_group_mappings":               {clsR, "identity", 0},
 	"list_certificates":                     {clsR, "domains", 0},
+	"get_internal_ca":                       {clsR, "domains", 0},
 	"get_cloudflare_tunnel_status":          {clsR, "domains", outb},
 	"get_app_log_drain":                     {clsR, "logs", sens},
 	"list_storage_destinations":             {clsR, "logs", sens},
