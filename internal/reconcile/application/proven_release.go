@@ -52,8 +52,8 @@ func staticFingerprint(imageID string, desired *store.DesiredService) string {
 
 // withoutSelfHealToggle keeps flipping the self-heal switch from looking like a new release.
 func withoutSelfHealToggle(h *store.ServiceHealth) *store.ServiceHealth {
-	if h == nil || (h.SelfHealOverride == "" && !h.SelfHealOn) {
-		return h
+	if h == nil {
+		return nil
 	}
 	out := *h
 	out.SelfHealOverride, out.SelfHealOn = "", false

@@ -23,7 +23,7 @@ func TestProbeResultsTrimmedAndSelfHealSingleField(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	got, err := db.ListProbeResults(ctx)
+	got, err := db.ListProbeResults(ctx, 10)
 	if err != nil || len(got) != 2 || !got[1].RestartSkipped || !got[1].At.Equal(base.Add(3*time.Second)) {
 		t.Fatalf("probe results = %+v, %v", got, err)
 	}

@@ -710,7 +710,7 @@ func (s *bootState) liveness() *application.LivenessTracker {
 	if s.livenessTracker == nil {
 		s.livenessTracker = application.NewLivenessTracker()
 		if s.db != nil {
-			if err := s.livenessTracker.SetProbeStore(context.Background(), s.db); err != nil {
+			if err := s.livenessTracker.SetProbeStore(context.Background(), s.db, runtimesettings.MaxProbeHistory); err != nil {
 				slog.Warn("boot: probe history not restored", slog.String("error", err.Error()))
 			}
 		}

@@ -7,6 +7,9 @@ const (
 	KeyHealthProbePersist = "health.probe_persist_interval"
 )
 
+// MaxProbeHistory is the largest health.probe_history, which also bounds the boot load.
+const MaxProbeHistory = 500
+
 func init() {
 	// ref: c9c0b8270262
 	Register(Definition{
@@ -17,7 +20,7 @@ func init() {
 	})
 	Register(Definition{
 		Key: KeyHealthProbeHistory, Category: CategoryDeploys, Kind: KindInt, Default: "50",
-		Apply: ApplyLive, CheckValue: intRangeCheck(1, 500),
+		Apply: ApplyLive, CheckValue: intRangeCheck(1, MaxProbeHistory),
 		Title:       "Probe results kept per app",
 		Description: "How many liveness and startup probe results are kept for each app, from 1 to 500.",
 	})

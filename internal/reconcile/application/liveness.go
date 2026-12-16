@@ -37,6 +37,7 @@ const (
 	livenessProbeUnavailable
 	livenessDegraded
 	livenessRepairDisabled
+	livenessStartupFailed
 	livenessRestarted
 	livenessRestartFailed
 )
@@ -79,6 +80,9 @@ type LivenessTracker struct {
 	history    map[string][]ProbeSample
 	probeStore ProbeStore
 	saved      map[probeKey]ProbeSample
+	// skipNoted and startupFlagged live here because controller state does not survive a pass.
+	skipNoted      map[string]bool
+	startupFlagged map[string]bool
 	// startup holds liveness off per container until its startup probe passes.
 	startup *startupgate.Gate
 }
@@ -157,6 +161,7 @@ func (t *LivenessTracker) reset(name string, now time.Time) {
 	defer t.mu.Unlock()
 	t.state[name] = &livenessEntry{lastProbe: now}
 	t.startup.Reset(name)
+	delete(t.skipNoted, name)
 }
 
 // resetAll is reset for every name in names, plus retain: the shape a
@@ -168,6 +173,7 @@ func (t *LivenessTracker) resetAll(serviceName string, names []string, now time.
 	for _, name := range names {
 		t.state[name] = &livenessEntry{lastProbe: now}
 		t.startup.Reset(name)
+		delete(t.skipNoted, name)
 	}
 }
 
@@ -194,10 +200,31 @@ func (t *LivenessTracker) retain(serviceName string, names []string) {
 		}
 	}
 	// No containers left means the app is gone or stopped: a later app with the same name starts clean.
-	if len(names) == 0 {
+	var dropStored ProbeStore
+	if len(names) == 0 && t.history[serviceName] != nil {
 		delete(t.history, serviceName)
+		dropStored = t.probeStore
+	}
+	gonePrefix := func(name string) bool { return !keep[name] && ownsContainer(serviceName, name) }
+	for k := range t.saved {
+		if k.app == serviceName && gonePrefix(k.target) {
+			delete(t.saved, k)
+		}
+	}
+	for name := range t.skipNoted {
+		if gonePrefix(name) {
+			delete(t.skipNoted, name)
+		}
+	}
+	for name := range t.startupFlagged {
+		if gonePrefix(name) {
+			delete(t.startupFlagged, name)
+		}
 	}
 	t.mu.Unlock()
+	if dropStored != nil {
+		dropProbeResults(dropStored, serviceName)
+	}
 	for _, name := range gone {
 		t.flag(name, serviceName, false, 0, time.Now())
 	}
@@ -287,7 +314,7 @@ func (c *Controller) checkReplicaLiveness(ctx context.Context, target string, de
 	probeErr := c.checkAndRecord(ctx, ProbeKindLiveness, target, at, cfg)
 	if probeErr == nil {
 		c.liveness.recordSuccess(target, now)
-		c.clearRepairDisabled(target + probeNoteSuffix)
+		c.liveness.clearSkipNote(target)
 		return livenessOutcome{}
 	}
 	return c.handleLivenessFailure(ctx, target, desired, state, threshold, now, probeErr)
@@ -363,6 +390,8 @@ func (c *Controller) steadyStateResult(ctx context.Context, targets []string, de
 		// whole point of having a threshold: one blip must not flip the
 		// app to "attention needed" in the dashboard.
 		return readyWithDetail("LivenessDegraded", out.err), nil
+	case livenessStartupFailed:
+		return notReady("StartupFailedSelfHealOff", out.err), nil
 	case livenessRepairDisabled:
 		return readyWithDetail(reasonDriftRepairDisabled, out.err), nil
 	case livenessProbeUnavailable:

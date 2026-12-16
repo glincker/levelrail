@@ -16,14 +16,19 @@ func (m *memProbeStore) SaveProbeResult(_ context.Context, p store.ProbeResult, 
 	return nil
 }
 
-func (m *memProbeStore) ListProbeResults(context.Context) ([]store.ProbeResult, error) {
+func (m *memProbeStore) DeleteProbeResults(context.Context, string) error {
+	m.rows = nil
+	return nil
+}
+
+func (m *memProbeStore) ListProbeResults(context.Context, int) ([]store.ProbeResult, error) {
 	return m.rows, nil
 }
 
 func TestProbeHistoryPersistsOnChangeAndReloads(t *testing.T) {
 	mem := &memProbeStore{}
 	tr := NewLivenessTracker()
-	if err := tr.SetProbeStore(context.Background(), mem); err != nil {
+	if err := tr.SetProbeStore(context.Background(), mem, 50); err != nil {
 		t.Fatal(err)
 	}
 	base := time.Unix(1000, 0)
@@ -44,11 +49,15 @@ func TestProbeHistoryPersistsOnChangeAndReloads(t *testing.T) {
 		t.Fatalf("writes = %+v", mem.rows)
 	}
 	next := NewLivenessTracker()
-	if err := next.SetProbeStore(context.Background(), mem); err != nil {
+	if err := next.SetProbeStore(context.Background(), mem, 50); err != nil {
 		t.Fatal(err)
 	}
 	if got := next.ProbeHistory("web", 50); len(got) != 3 {
 		t.Fatalf("reloaded = %+v", got)
+	}
+	next.retain("web", nil)
+	if len(mem.rows) != 0 {
+		t.Fatalf("rows left after the app lost its containers: %+v", mem.rows)
 	}
 }
 
@@ -60,16 +69,45 @@ func TestController_Startup_SelfHealOffSkipsRestart(t *testing.T) {
 	desired.Health.SelfHealOverride = store.SelfHealOff
 	rt.seed(ContainerName("web", desired.Image, ""), true)
 
-	c := New("web", &fakeStore{svc: desired}, rt)
+	tracker := NewLivenessTracker()
+	var unhealthy []bool
+	tracker.SetObserver(func(_, _ string, bad bool, _ int, _ time.Time) { unhealthy = append(unhealthy, bad) })
+	st := &eventStore{fakeStore: &fakeStore{svc: desired}}
+	// A fresh controller per pass, as the dynamic source builds them.
+	pass := func() string {
+		res, _ := New("web", st, rt, WithLivenessTracker(tracker)).Reconcile(context.Background())
+		return res.Conditions[0].Reason
+	}
 	for range 5 {
-		_, _ = c.Reconcile(context.Background())
+		pass()
 		settle()
 	}
-	if rt.stopCalls != 0 {
-		t.Fatalf("stopCalls = %d, want 0 while self-heal is off", rt.stopCalls)
+	if got := pass(); got != "StartupFailedSelfHealOff" {
+		t.Fatalf("reason = %q", got)
 	}
-	history := c.liveness.ProbeHistory("web", 50)
+	if rt.stopCalls != 0 || st.events != 1 || len(unhealthy) == 0 || !unhealthy[0] {
+		t.Fatalf("stopCalls = %d, events = %d, unhealthy = %v", rt.stopCalls, st.events, unhealthy)
+	}
+	history := tracker.ProbeHistory("web", 50)
 	if len(history) == 0 || !history[len(history)-1].RestartSkipped {
 		t.Fatalf("history = %+v, want the skipped restart marked", history)
 	}
+	backend.setStatus(http.StatusOK)
+	for range 3 {
+		settle()
+		pass()
+	}
+	if unhealthy[len(unhealthy)-1] {
+		t.Fatal("a startup probe that passes must clear the alert")
+	}
+}
+
+type eventStore struct {
+	*fakeStore
+	events int
+}
+
+func (s *eventStore) AddAppEvent(context.Context, store.AppEvent) error {
+	s.events++
+	return nil
 }

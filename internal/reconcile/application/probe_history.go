@@ -23,9 +23,6 @@ const (
 
 	defaultProbeHistory         = 50
 	defaultProbePersistInterval = 5 * time.Minute
-
-	// probeNoteSuffix keeps probe skip notes apart from drift notes, which clear on every pass.
-	probeNoteSuffix = "#probe"
 )
 
 // ProbeSample is one probe result. It carries the failure kind only, never probe output.
@@ -43,14 +40,52 @@ type ProbeSample struct {
 // ProbeStore keeps probe results across control plane restarts.
 type ProbeStore interface {
 	SaveProbeResult(ctx context.Context, p store.ProbeResult, keep int) error
-	ListProbeResults(ctx context.Context) ([]store.ProbeResult, error)
+	ListProbeResults(ctx context.Context, perApp int) ([]store.ProbeResult, error)
+	DeleteProbeResults(ctx context.Context, app string) error
+}
+
+// probeWriteTimeout bounds a history write so a busy database cannot stall a reconcile pass.
+const probeWriteTimeout = 2 * time.Second
+
+func dropProbeResults(ps ProbeStore, app string) {
+	ctx, cancel := context.WithTimeout(context.Background(), probeWriteTimeout)
+	defer cancel()
+	if err := ps.DeleteProbeResults(ctx, app); err != nil {
+		slog.Warn("reconcile: drop probe history failed", slog.String("service", app), slog.String("error", err.Error()))
+	}
+}
+
+func (t *LivenessTracker) skipped(name string) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.skipNoted[name]
+}
+
+// noteSkip is true the first time name's restart is skipped since it last recovered or restarted.
+func (t *LivenessTracker) noteSkip(name string) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.skipNoted[name] {
+		return false
+	}
+	if t.skipNoted == nil {
+		t.skipNoted = map[string]bool{}
+	}
+	t.skipNoted[name] = true
+	return true
+}
+
+func (t *LivenessTracker) clearSkipNote(name string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	delete(t.skipNoted, name)
 }
 
 type probeKey struct{ app, target, kind string }
 
 // SetProbeStore loads the stored history and persists later results. Set it before the tracker is shared.
-func (t *LivenessTracker) SetProbeStore(ctx context.Context, ps ProbeStore) error {
-	stored, err := ps.ListProbeResults(ctx)
+func (t *LivenessTracker) SetProbeStore(ctx context.Context, ps ProbeStore, perApp int) error {
+	stored, err := ps.ListProbeResults(ctx, perApp)
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.probeStore = ps
@@ -110,6 +145,8 @@ func (t *LivenessTracker) persist(ctx context.Context, app string, s ProbeSample
 	t.mu.Lock()
 	ps := t.probeStore
 	t.mu.Unlock()
+	ctx, cancel := context.WithTimeout(ctx, probeWriteTimeout)
+	defer cancel()
 	err := ps.SaveProbeResult(ctx, store.ProbeResult{App: app, At: s.At, Kind: s.Kind, Target: s.Target, Outcome: s.Outcome,
 		Reason: s.Reason, LatencyMS: s.LatencyMS, RestartSkipped: s.RestartSkipped}, keep)
 	if err != nil {
@@ -119,7 +156,9 @@ func (t *LivenessTracker) persist(ctx context.Context, app string, s ProbeSample
 
 // noteProbeRestartSkipped records that a failed probe would have restarted target.
 func (c *Controller) noteProbeRestartSkipped(ctx context.Context, target, kind, reason, would string) {
-	c.noteRepairDisabled(ctx, target+probeNoteSuffix, reason, would)
+	if c.liveness.noteSkip(target) {
+		c.addHealEvent(ctx, "Self-heal skipped: turned off for this app", reason+": would "+would)
+	}
 	if s, ok := c.liveness.markRestartSkipped(c.serviceName, target, kind); ok {
 		c.liveness.persist(ctx, c.serviceName, s, c.health().ProbeHistory)
 	}
