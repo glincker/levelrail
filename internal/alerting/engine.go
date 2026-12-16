@@ -42,8 +42,9 @@ const crashloopLogLookback = 15 * time.Minute
 
 // Engine evaluates enabled rules each tick and notifies only on firing or resolved transitions, never on repeats.
 type Engine struct {
-	routing *alertRouting
-	actions *ruleActions
+	domainRules domainRuleDeps
+	routing     *alertRouting
+	actions     *ruleActions
 
 	onFiring func(context.Context, Rule)
 
@@ -973,6 +974,15 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 		case KindCertExpiring, KindCertRenewalStalled, KindDomainNotResolving, KindDomainTrafficDrop, KindParkedDomainCertExpiry, KindDomainRegistrationExpiry:
+			if r.Kind == KindDomainTrafficDrop {
+				retired, rerr := e.retireMovedDomainRule(ctx, r, now)
+				if rerr != nil {
+					errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, rerr))
+				}
+				if retired {
+					continue
+				}
+			}
 			var skip bool
 			var notices []string
 			next, notices, skip, err = e.evaluateTrafficKind(ctx, r, now)

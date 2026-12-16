@@ -133,6 +133,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 	}
 	e.ticks++
 	// The first tick clears what a crashed process left behind.
+	if e.ticks == 1 {
+		e.reapOrphans(ctx)
+	}
 	if e.ticks == 1 || e.ticks%60 == 0 {
 		e.reapServices(ctx)
 	}
@@ -181,8 +184,14 @@ func (e *Engine) reapDeletedRuns(ctx context.Context, active []store.PipelineRun
 
 	var errs []error
 	for _, id := range unlisted {
-		_, err := e.cfg.Store.GetPipelineRun(ctx, id)
+		run, err := e.cfg.Store.GetPipelineRun(ctx, id)
 		if err == nil {
+			// A finished run has nothing left to trace.
+			if store.IsPipelineTerminal(run.Status) {
+				e.mu.Lock()
+				delete(e.runJobs, id)
+				e.mu.Unlock()
+			}
 			continue
 		}
 		if !errors.Is(err, store.ErrPipelineRunNotFound) {

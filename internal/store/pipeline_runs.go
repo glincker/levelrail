@@ -144,6 +144,19 @@ func (db *DB) GetPipelineRun(ctx context.Context, id string) (PipelineRun, error
 	return r, nil
 }
 
+// GetPipelineRunIDByPrefix resolves the short run id used in container and volume names.
+func (db *DB) GetPipelineRunIDByPrefix(ctx context.Context, prefix string) (string, error) {
+	var id string
+	err := db.QueryRowContext(ctx, `SELECT id FROM pipeline_runs WHERE substr(id, 1, ?) = ? LIMIT 1`, len(prefix), prefix).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrPipelineRunNotFound
+	}
+	if err != nil {
+		return "", fmt.Errorf("store: find pipeline run by prefix %q: %w", prefix, err)
+	}
+	return id, nil
+}
+
 func (db *DB) queryPipelineRuns(ctx context.Context, where string, args ...any) ([]PipelineRun, error) {
 	rows, err := db.QueryContext(ctx, `SELECT `+pipelineRunCols+` FROM pipeline_runs `+where, args...)
 	if err != nil {
@@ -177,11 +190,12 @@ func (db *DB) ListPipelineRuns(ctx context.Context, app, pipelineID string, limi
 }
 
 // LastAlertPipelineRunAt returns when an alert rule last started a run of the pipeline.
+// Ordered by insertion: RFC3339Nano text trims zeros and misorders within a second.
 func (db *DB) LastAlertPipelineRunAt(ctx context.Context, pipelineID, ruleID string) (time.Time, bool, error) {
 	var created string
 	err := db.QueryRowContext(ctx, `SELECT created_at FROM pipeline_runs WHERE pipeline_id = ? AND trigger_kind = 'alert'
 		AND CASE WHEN json_valid(trigger_payload) THEN json_extract(trigger_payload, '$.rule_id') END = ?
-		ORDER BY created_at DESC LIMIT 1`, pipelineID, ruleID).Scan(&created)
+		ORDER BY rowid DESC LIMIT 1`, pipelineID, ruleID).Scan(&created)
 	if errors.Is(err, sql.ErrNoRows) {
 		return time.Time{}, false, nil
 	}
