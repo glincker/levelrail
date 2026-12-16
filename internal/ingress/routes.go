@@ -729,9 +729,13 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	}
 	if opts.Hardening != nil {
 		opts.Hardening.applyServer(server)
-		if opts.Inherited.Active() {
-			server.Protocols = withoutProtocol(server.Protocols, "h3")
+	}
+	if opts.Inherited.Active() {
+		// QUIC cannot run on an fd listener and Caddy enables h3 when no protocols are set.
+		if len(server.Protocols) == 0 {
+			server.Protocols = []string{"h1", "h2", "h3"}
 		}
+		server.Protocols = withoutProtocol(server.Protocols, "h3")
 	}
 
 	cfg := &Config{
@@ -850,23 +854,35 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	// With inherited sockets port 80 is already held by systemd, so the plain
 	// server takes over that descriptor instead of a new listener.
 	if opts.PlainHTTP && opts.Inherited.Active() && opts.Inherited.HTTP != 0 {
-		plain := *server
-		plain.Listen = []string{"fd/" + strconv.Itoa(opts.Inherited.HTTP)}
-		plain.AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
-		// Caddy cannot read the port of an fd listener, so any TLS policy here makes it speak TLS.
-		plain.TLSConnectionPolicies = nil
-		cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = &plain
+		cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = plainServer(server, "fd/"+strconv.Itoa(opts.Inherited.HTTP))
 	}
 
 	if opts.PlainHTTP && opts.HTTPPort != 0 && !opts.Inherited.Active() {
-		plain := *server
-		plain.Listen = []string{net.JoinHostPort(opts.HTTPBindHost, strconv.Itoa(opts.HTTPPort))}
-		plain.AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
-		plain.TLSConnectionPolicies = nil
-		cfg.Apps.HTTP.Servers[opts.ServerName+"-plain"] = &plain
+		cfg.Apps.HTTP.Servers[opts.ServerName+"-plain"] = plainServer(server, net.JoinHostPort(opts.HTTPBindHost, strconv.Itoa(opts.HTTPPort)))
 	}
 
 	return cfg, nil
+}
+
+// plainServer builds the plain HTTP twin of the TLS server from an allow list,
+// so a TLS-only field added later never reaches a listener without TLS. Caddy
+// cannot read the port of an fd listener and speaks TLS on it whenever a policy is set.
+func plainServer(main *Server, listen string) *Server {
+	return &Server{
+		Listen:               []string{listen},
+		Routes:               main.Routes,
+		AutomaticHTTPS:       &AutoHTTPSConfig{Disabled: true},
+		ReadHeaderTimeout:    main.ReadHeaderTimeout,
+		ReadTimeout:          main.ReadTimeout,
+		WriteTimeout:         main.WriteTimeout,
+		IdleTimeout:          main.IdleTimeout,
+		MaxHeaderBytes:       main.MaxHeaderBytes,
+		Protocols:            withoutProtocol(main.Protocols, "h3"),
+		TrustedProxies:       main.TrustedProxies,
+		TrustedProxiesStrict: main.TrustedProxiesStrict,
+		ClientIPHeaders:      main.ClientIPHeaders,
+		Errors:               main.Errors,
+	}
 }
 
 func safeMatcherHosts(hosts []string) []string {
