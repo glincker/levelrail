@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
-import { useSuspenseQuery } from '@tanstack/react-query'
 import {
   DatabaseGlassIcon,
   FolderGlassIcon,
@@ -14,6 +13,8 @@ import {
 } from '../../../queries/projects'
 import { appListQueryOptions } from '../../../queries/apps'
 import { databaseListQueryOptions } from '../../../queries/databases'
+import { projectTopologyQueryOptions } from '../../../queries/projectTopology'
+import { useProjectModel } from '../../../queries/projectModel'
 import { environmentListQueryOptions } from '../../../queries/environments'
 import { projectEnvQueryOptions } from '../../../queries/projectEnv'
 import { useOrganizationListOptional } from '../../../queries/organizations'
@@ -36,6 +37,12 @@ import { ProjectViewActions } from '../../../components/viewMode/ProjectViewActi
 import { ViewModeSwitch } from '../../../components/viewMode/ViewModeSwitch'
 import { useViewMode } from '../../../hooks/useViewMode'
 import { parseViewMode, VIEW_PARAM } from '../../../lib/viewMode'
+import {
+  dashboardPathFor,
+  normalizeViewContext,
+  parseNode,
+  rowAnchorId,
+} from '../../../lib/viewContext'
 import { RiskyApprovalsSwitch } from '../../../components/projects/riskyapprovals/RiskyApprovalsSwitch'
 import { QuotaCard } from '../../../components/teams/QuotaCard'
 import { ProjectSpendCard } from '../../../components/spend/ProjectSpendCard'
@@ -77,15 +84,18 @@ const CanvasPage = lazy(() =>
 )
 
 export const Route = createFileRoute('/projects/$id/')({
-  validateSearch: (search: Record<string, unknown>): { view?: string } => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { view?: string; node?: string; tab?: string } => {
     const view = parseViewMode(search[VIEW_PARAM])
-    return view ? { view } : {}
+    return { ...(view ? { view } : {}), ...normalizeViewContext(search) }
   },
   loader: ({ context: { queryClient }, params: { id } }) =>
     Promise.all([
       queryClient.ensureQueryData(projectDetailQueryOptions(id)),
       queryClient.ensureQueryData(appListQueryOptions()),
       queryClient.ensureQueryData(databaseListQueryOptions()),
+      queryClient.ensureQueryData(projectTopologyQueryOptions(id)),
       queryClient.ensureQueryData(environmentListQueryOptions(id)),
       queryClient.ensureQueryData(projectEnvQueryOptions(id)),
     ]),
@@ -94,16 +104,35 @@ export const Route = createFileRoute('/projects/$id/')({
   errorComponent: resourceErrorComponent('project'),
 })
 
+function rowClass(
+  focus: ReturnType<typeof parseNode>,
+  kind: 'app' | 'database',
+  name: string,
+): string {
+  return focus?.kind === kind && focus.name === name
+    ? 'bg-primary/10 ring-1 ring-inset ring-primary/40'
+    : ''
+}
+
 function ProjectDetailPage() {
   const { id } = Route.useParams()
-  const { t } = useTranslation('createFrom')
+  const t = useUntypedNamespaceT('createFrom')
   const view = useViewMode('project')
   useEffect(() => {
     rememberViewedProject(id)
   }, [id])
   const { data: project } = useProject(id)
-  const { data: apps } = useSuspenseQuery(appListQueryOptions())
-  const { data: databases } = useSuspenseQuery(databaseListQueryOptions())
+  const { apps: projectApps, databases: projectDatabases } = useProjectModel(id)
+  const tc = useUntypedNamespaceT('canvas')
+  const search = Route.useSearch()
+  const focus = parseNode(search.node)
+  const focusPath = dashboardPathFor(search)
+  useEffect(() => {
+    if (!focus) return
+    document
+      .getElementById(rowAnchorId(focus))
+      ?.scrollIntoView({ block: 'center' })
+  }, [focus?.kind, focus?.name]) // eslint-disable-line react-hooks/exhaustive-deps
   // Optional convenience only, see useOrganizationListOptional's own doc
   // comment: resolving org_id to a human-readable name is a display
   // nicety, a failed/slow fetch just means the raw id is shown instead.
@@ -112,8 +141,6 @@ function ProjectDetailPage() {
     (o) => o.id === project.org_id,
   )?.name
 
-  const projectApps = apps.filter((a) => a.project_id === id)
-  const projectDatabases = databases.filter((d) => d.project_id === id)
   const isEmpty = projectApps.length === 0 && projectDatabases.length === 0
 
   if (view.mode === 'canvas' && !view.isMobile) {
@@ -126,6 +153,14 @@ function ProjectDetailPage() {
 
   return (
     <div className="space-y-6">
+      {view.mode === 'canvas' && view.isMobile ? (
+        <p
+          role="note"
+          className="rounded-md border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground"
+        >
+          {tc('mobileNote')}
+        </p>
+      ) : null}
       <PageTemplate
         breadcrumb={<Breadcrumbs projectId={id} />}
         title={project.name}
@@ -184,6 +219,18 @@ function ProjectDetailPage() {
       ) : (
         <>
           <ProjectServicesPanel projectId={id} />
+          {focus && focusPath ? (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span>
+                {tc('focus.selected', { kind: focus.kind, name: focus.name })}
+              </span>
+              <a href={focusPath} className="text-foreground hover:underline">
+                {tc(search.tab ? 'focus.openTab' : 'focus.open', {
+                  tab: search.tab,
+                })}
+              </a>
+            </p>
+          ) : null}
           {projectApps.length > 0 ? (
             <Card>
               <CardHeader>
@@ -195,7 +242,13 @@ function ProjectDetailPage() {
               <CardContent className="p-0">
                 <div className="overflow-hidden rounded-b-lg border-t border-border">
                   {projectApps.map((app) => (
-                    <AppRow key={app.name} app={app} />
+                    <div
+                      key={app.name}
+                      id={rowAnchorId({ kind: 'app', name: app.name })}
+                      className={rowClass(focus, 'app', app.name)}
+                    >
+                      <AppRow app={app} />
+                    </div>
                   ))}
                 </div>
               </CardContent>
@@ -213,7 +266,16 @@ function ProjectDetailPage() {
               <CardContent className="p-0">
                 <div className="overflow-hidden rounded-b-lg border-t border-border">
                   {projectDatabases.map((database) => (
-                    <DatabaseRow key={database.name} database={database} />
+                    <div
+                      key={database.name}
+                      id={rowAnchorId({
+                        kind: 'database',
+                        name: database.name,
+                      })}
+                      className={rowClass(focus, 'database', database.name)}
+                    >
+                      <DatabaseRow database={database} />
+                    </div>
                   ))}
                 </div>
               </CardContent>

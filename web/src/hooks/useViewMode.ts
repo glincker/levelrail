@@ -7,6 +7,7 @@ import { putViewMode, viewModeQueryOptions } from '../queries/viewMode'
 import {
   parseViewMode,
   readDeviceViewModes,
+  nextViewSearch,
   resolveViewMode,
   VIEW_PARAM,
   writeDeviceViewMode,
@@ -48,10 +49,8 @@ export function useViewMode(surface: ViewSurface) {
       writeDeviceViewMode(surface, next)
       void navigate({
         to: '.',
-        search: ((prev: Record<string, unknown>) => ({
-          ...prev,
-          [VIEW_PARAM]: next,
-        })) as never,
+        search: ((prev: Record<string, unknown>) =>
+          nextViewSearch(prev, next)) as never,
         replace: true,
       })
       void putViewMode(surface, next)

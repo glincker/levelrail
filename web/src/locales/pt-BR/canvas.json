@@ -160,5 +160,11 @@
     "undo": "Desfazer remoção",
     "removeLabel": "Enfileirar a remoção de {{name}}",
     "undoLabel": "Desfazer a remoção de {{name}}"
+  },
+  "mobileNote": "O Canvas não está disponível no celular, mostrando o painel.",
+  "focus": {
+    "selected": "{{kind}} {{name}} selecionado",
+    "openTab": "Abrir {{tab}}",
+    "open": "Abrir"
   }
 }

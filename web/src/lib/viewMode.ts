@@ -2,6 +2,8 @@ export const VIEW_MODES = ['dashboard', 'canvas'] as const
 export type ViewMode = (typeof VIEW_MODES)[number]
 export type ViewSurface = 'project' | 'infra'
 
+import { normalizeViewContext } from './viewContext'
+
 export const VIEW_PARAM = 'view'
 export const VIEW_DEVICE_KEY = 'levelrail-view-mode'
 
@@ -23,6 +25,17 @@ export interface ViewModeInputs {
 export function resolveViewMode(i: ViewModeInputs): ViewMode {
   if (!i.canvasAvailable) return 'dashboard'
   return i.url ?? i.account ?? i.device ?? i.fallback
+}
+
+// Next search for a mode switch: filters carry, node and tab are re-validated.
+export function nextViewSearch(
+  prev: Record<string, unknown>,
+  next: ViewMode,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...prev, [VIEW_PARAM]: next }
+  delete out.node
+  delete out.tab
+  return { ...out, ...normalizeViewContext(prev) }
 }
 
 export function readDeviceViewModes(): ViewModes {

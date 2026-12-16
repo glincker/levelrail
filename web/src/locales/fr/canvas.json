@@ -160,5 +160,11 @@
     "undo": "Annuler la suppression",
     "removeLabel": "Mettre en file la suppression de {{name}}",
     "undoLabel": "Annuler la suppression de {{name}}"
+  },
+  "mobileNote": "Canvas n'est pas disponible sur téléphone, le tableau de bord est affiché.",
+  "focus": {
+    "selected": "{{kind}} {{name}} sélectionné",
+    "openTab": "Ouvrir {{tab}}",
+    "open": "Ouvrir"
   }
 }

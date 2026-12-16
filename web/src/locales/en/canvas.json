@@ -159,5 +159,11 @@
     "undo": "Undo remove",
     "removeLabel": "Queue removal of {{name}}",
     "undoLabel": "Undo removal of {{name}}"
+  },
+  "mobileNote": "Canvas is not available on phones, showing the dashboard.",
+  "focus": {
+    "selected": "Selected {{kind}} {{name}}",
+    "openTab": "Open {{tab}}",
+    "open": "Open"
   }
 }

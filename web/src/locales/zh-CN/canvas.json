@@ -158,5 +158,11 @@
     "undo": "撤销移除",
     "removeLabel": "将 {{name}} 加入移除队列",
     "undoLabel": "撤销移除 {{name}}"
+  },
+  "mobileNote": "手机上无法使用 Canvas，已显示仪表板。",
+  "focus": {
+    "selected": "已选择 {{kind}} {{name}}",
+    "openTab": "打开 {{tab}}",
+    "open": "打开"
   }
 }
