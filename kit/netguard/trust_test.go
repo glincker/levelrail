@@ -51,7 +51,7 @@ func TestTrustRootsRefuseNonCA(t *testing.T) {
 
 func TestTrustRootsHotSwapTransport(t *testing.T) {
 	caPEM, leaf := testCA(t)
-	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {}))
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	srv.TLS = &tls.Config{Certificates: []tls.Certificate{leaf}, MinVersion: tls.VersionTLS12}
 	srv.StartTLS()
 	defer srv.Close()
@@ -108,7 +108,7 @@ func TestTrustRootsBundleFileAndBuildEnv(t *testing.T) {
 	if err := s.WriteBundle(path); err != nil {
 		t.Fatal(err)
 	}
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile(filepath.Clean(path))
 	if err != nil || !strings.Contains(string(b), strings.TrimSpace(string(caPEM))) {
 		t.Fatalf("bundle file must hold the anchor: %v", err)
 	}
@@ -135,4 +135,30 @@ func TestTrustRootsBundleFileAndBuildEnv(t *testing.T) {
 	if err := s.WriteBundle(filepath.Join(path, "under-a-file", "x.pem")); err == nil || s.BuildEnv() != nil {
 		t.Fatal("a failed write must clear the recorded bundle")
 	}
+}
+
+// Git fetches use the guarded client and monitor checks use Roots; both must accept the operator's CA.
+func TestTrustRootsOnGuardedClientAndRawHandshake(t *testing.T) {
+	t.Setenv("LR_TEST_ALLOW_PRIVATE", "true")
+	caPEM, leaf := testCA(t)
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	srv.TLS = &tls.Config{Certificates: []tls.Certificate{leaf}, MinVersion: tls.VersionTLS12}
+	srv.StartTLS()
+	defer srv.Close()
+
+	s := netguard.NewTrustStore()
+	client := s.Wrap(netguard.NewClientAllowing("LR_TEST_ALLOW_PRIVATE", "LR_TEST_ALLOW_PRIVATE"))
+	if _, err := s.Set(caPEM); err != nil {
+		t.Fatal(err)
+	}
+	resp, err := client.Get(srv.URL)
+	if err != nil {
+		t.Fatalf("guarded client must trust the CA: %v", err)
+	}
+	_ = resp.Body.Close()
+	conn, err := tls.Dial("tcp", srv.Listener.Addr().String(), &tls.Config{ServerName: "127.0.0.1", MinVersion: tls.VersionTLS12, RootCAs: s.Roots()})
+	if err != nil {
+		t.Fatalf("handshake with Roots(): %v", err)
+	}
+	_ = conn.Close()
 }

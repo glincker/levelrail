@@ -78,6 +78,11 @@ func ValidateLibraryCert(certPEM, keyPEM string, now time.Time, warnDays, maxCha
 		rep.Errors = append(rep.Errors, fmt.Sprintf("the chain has %d certificates, at most %d are allowed", len(certs), maxChain))
 		return out
 	}
+	// A block that does not parse would otherwise vanish from the served chain unnoticed.
+	if strings.Count(certPEM, "-----BEGIN CERTIFICATE-----") != len(certs) {
+		rep.Errors = append(rep.Errors, "a certificate in the chain is damaged or cut off: paste the whole PEM file again")
+	}
+	certs = uniqueCerts(certs)
 	priv, keyErr := parseLibraryKey(keyPEM)
 	if keyErr != "" {
 		rep.Errors = append(rep.Errors, keyErr)
@@ -209,6 +214,17 @@ func parseCertBlocks(certPEM string) []*x509.Certificate {
 			out = append(out, c)
 		}
 	}
+}
+
+// uniqueCerts drops repeats, as when the full chain is pasted into both fields.
+func uniqueCerts(certs []*x509.Certificate) []*x509.Certificate {
+	out := certs[:0:0]
+	for _, c := range certs {
+		if !slices.ContainsFunc(out, c.Equal) {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // parseLibraryKey returns the signer or a fixed problem string.
