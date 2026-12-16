@@ -508,6 +508,17 @@ func (jr *jobRun) execControlStep(ctx context.Context, k int, p plannedStep, ste
 				return nil
 			}
 		}
+		if ch := with["channel"]; ch != "" {
+			// An untrusted run must not choose where a message goes.
+			if jr.run.Isolation != "" {
+				return errIsolatedStep
+			}
+			if err := act.NotifyChannel(ctx, jr.run.AppName, ch, ok, with["message"]); err != nil {
+				return fmt.Errorf("notify: %w", err)
+			}
+			logf("notification sent")
+			return nil
+		}
 		target := firstNonEmpty(with["app"], app)
 		if jr.run.Isolation != "" {
 			target = app

@@ -49,12 +49,14 @@ export default function PipelineDesigner({
   onSelectJob,
   onChange,
   onShowYaml,
+  notifyChannels,
 }: {
   yaml: string
   source?: string
   onSelectJob?: (key: string) => void
   onChange?: (next: string) => void
   onShowYaml?: () => void
+  notifyChannels?: { value: string; label: string }[]
 }) {
   const { t } = useTranslation('pipelines')
   const edits = useDesignerEdits(source, onChange)
@@ -399,6 +401,7 @@ export default function PipelineDesigner({
               jobs={jobs}
               stages={last?.stages ?? []}
               pending={edits.pending}
+              notifyChannels={notifyChannels}
               onOp={(op) => edits.apply(op)}
               onRename={(to) =>
                 edits.apply({ op: 'rename_job', job: current.key, to }, () =>

@@ -289,6 +289,9 @@ func (jr *jobRun) runPlan(ctx context.Context) outcome {
 			jr.recordFailure(ctx, k, step, "invalid condition: "+err.Error(), nil)
 			continue
 		}
+		if !run && notifiesAfterFailure(step) {
+			run = true
+		}
 		if !run {
 			reason := "condition not met"
 			if step.If == "" {
@@ -310,6 +313,11 @@ func (jr *jobRun) runPlan(ctx context.Context) outcome {
 		return outcomeFailed
 	}
 	return outcomeSucceeded
+}
+
+// notifiesAfterFailure lets a channel notice asking for failures run without an explicit if.
+func notifiesAfterFailure(s Step) bool {
+	return s.If == "" && s.Kind() == KindNotify && s.With["channel"] != "" && (s.With["on"] == "failure" || s.With["on"] == "always")
 }
 
 func (jr *jobRun) interruptedOutcome(ctx context.Context) outcome {

@@ -119,6 +119,8 @@ type Actions interface {
 	Promote(ctx context.Context, from, to string, log func(line string)) (image string, err error)
 	Rollback(ctx context.Context, service string, log func(line string)) (image string, err error)
 	Notify(ctx context.Context, app string, succeeded bool, message string) error
+	// NotifyChannel sends to one channel, after checking that the pipeline owner may use it.
+	NotifyChannel(ctx context.Context, owner, channel string, succeeded bool, message string) error
 }
 
 // Config wires an Engine. Zero limits fall back to the defaults below;

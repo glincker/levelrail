@@ -24,7 +24,12 @@ func ScopedIssues(def *Definition) []Issue {
 			add(fmt.Sprintf("job %q: oidc needs an app pipeline", name))
 		}
 		for _, s := range job.AllSteps() {
-			if !slices.Contains(scopedStepKinds, s.Kind()) {
+			if s.Kind() == KindNotify {
+				// Only the channel form works without an app; the run checks the channel's team.
+				if s.With["channel"] == "" || s.With["app"] != "" {
+					add(fmt.Sprintf("job %q: notify needs with.channel and no with.app in a project or instance pipeline", name))
+				}
+			} else if !slices.Contains(scopedStepKinds, s.Kind()) {
 				add(fmt.Sprintf("job %q: step %q needs an app pipeline", name, s.Kind()))
 			}
 			if len(s.Secrets) > 0 {

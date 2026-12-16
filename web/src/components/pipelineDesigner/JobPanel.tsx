@@ -14,6 +14,12 @@ import type { PipelineEditOp, PipelineGraphNode } from '../../types/pipelines'
 // Only kinds that are valid without extra arguments.
 const STEP_KINDS = ['run', 'build', 'deploy', 'approval', 'rollback'] as const
 
+// Project and instance pipelines have no app, so only these kinds work.
+const SCOPED_KINDS = ['run', 'approval', 'notify'] as const
+const NOTIFY_WHEN = ['failure', 'always'] as const
+
+type StepKind = (typeof STEP_KINDS)[number] | 'notify'
+
 const ICON_BUTTON = 'size-7 shrink-0 p-0'
 
 export default function JobPanel({
@@ -21,6 +27,7 @@ export default function JobPanel({
   jobs,
   stages,
   pending,
+  notifyChannels,
   onOp,
   onRename,
   onRemove,
@@ -30,6 +37,8 @@ export default function JobPanel({
   jobs: string[]
   stages: string[]
   pending: boolean
+  /** Set for project and instance pipelines, which notify a channel. */
+  notifyChannels?: { value: string; label: string }[]
   onOp: (op: PipelineEditOp) => void
   onRename: (to: string) => void
   onRemove: () => void
@@ -37,8 +46,15 @@ export default function JobPanel({
 }) {
   const { t } = useTranslation('pipelines')
   const [name, setName] = useState(node.key)
-  const [kind, setKind] = useState<(typeof STEP_KINDS)[number]>('run')
+  const [kind, setKind] = useState<StepKind>('run')
   const [command, setCommand] = useState('')
+  const [channel, setChannel] = useState('')
+  const [message, setMessage] = useState('')
+  const [when, setWhen] = useState<(typeof NOTIFY_WHEN)[number]>('failure')
+  const kinds: readonly StepKind[] = notifyChannels ? SCOPED_KINDS : STEP_KINDS
+  const incomplete =
+    (kind === 'run' && command.trim() === '') ||
+    (kind === 'notify' && (channel === '' || message.trim() === ''))
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     ref.current?.focus()
@@ -198,10 +214,20 @@ export default function JobPanel({
       </ol>
 
       <form
-        className="flex items-center gap-1.5"
+        className="flex flex-wrap items-center gap-1.5"
         onSubmit={(e) => {
           e.preventDefault()
-          if (kind !== 'run') {
+          if (kind === 'notify') {
+            if (!incomplete) {
+              onOp({
+                op: 'add_step',
+                job,
+                uses: kind,
+                with: { channel, message: message.trim(), on: when },
+              })
+              setMessage('')
+            }
+          } else if (kind !== 'run') {
             onOp({ op: 'add_step', job, uses: kind })
           } else if (command.trim()) {
             onOp({ op: 'add_step', job, run: command })
@@ -213,10 +239,10 @@ export default function JobPanel({
           aria-label={t('designer.stepKind')}
           value={kind}
           onChange={(e) =>
-            setKind(STEP_KINDS.find((k) => k === e.target.value) ?? 'run')
+            setKind(kinds.find((k) => k === e.target.value) ?? 'run')
           }
         >
-          {STEP_KINDS.map((k) => (
+          {kinds.map((k) => (
             <option key={k} value={k}>
               {k}
             </option>
@@ -231,11 +257,51 @@ export default function JobPanel({
             className="min-w-0 flex-1"
           />
         ) : null}
+        {kind === 'notify' ? (
+          <>
+            <NativeSelect
+              aria-label={t('designer.channel')}
+              value={channel}
+              onChange={(e) => setChannel(e.target.value)}
+            >
+              <option value="" disabled>
+                {t('designer.channel')}
+              </option>
+              {notifyChannels?.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </NativeSelect>
+            <NativeSelect
+              aria-label={t('designer.notifyWhen')}
+              value={when}
+              onChange={(e) =>
+                setWhen(
+                  NOTIFY_WHEN.find((w) => w === e.target.value) ?? 'failure',
+                )
+              }
+            >
+              <option value="failure">{t('designer.notifyFailure')}</option>
+              <option value="always">{t('designer.notifyAlways')}</option>
+            </NativeSelect>
+            <Input
+              aria-label={t('designer.message')}
+              placeholder={t('designer.message')}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="min-w-0 flex-1"
+            />
+            <p className="w-full text-xs text-muted-foreground">
+              {t('designer.channelHint')}
+            </p>
+          </>
+        ) : null}
         <Button
           type="submit"
           size="sm"
           variant="outline"
-          disabled={pending || (kind === 'run' && command.trim() === '')}
+          disabled={pending || incomplete}
         >
           {t('designer.addStep')}
         </Button>

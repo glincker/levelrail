@@ -19,6 +19,7 @@ import {
   useUpdateScopedPipeline,
 } from '../../queries/scopedPipelines'
 import PipelineDesigner from '../pipelineDesigner/PipelineDesigner'
+import { useNotificationChannelsOptional } from '../../queries/notificationChannels'
 
 export default function ScopedDesignSheet({
   owner,
@@ -32,6 +33,14 @@ export default function ScopedDesignSheet({
   const { t } = useTranslation('pipelines')
   const { data, error } = useScopedPipeline(owner, name)
   const save = useUpdateScopedPipeline()
+  const channels = useNotificationChannelsOptional().data ?? []
+  // Names read better in YAML; a repeated name needs the id.
+  const notifyChannels = channels.map((c) => ({
+    value: channels.some((o) => o.id !== c.id && o.name === c.name)
+      ? c.id
+      : c.name,
+    label: c.name,
+  }))
   const [draft, setDraft] = useState<string | null>(null)
   const boxRef = useRef<HTMLTextAreaElement>(null)
   const saved = data?.yaml ?? ''
@@ -55,6 +64,7 @@ export default function ScopedDesignSheet({
             // Design first: the graph needs the full width at every size.
             <div className="flex flex-col gap-3">
               <PipelineDesigner
+                notifyChannels={notifyChannels}
                 yaml={debounced || text}
                 source={text}
                 onChange={setDraft}

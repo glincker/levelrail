@@ -387,7 +387,13 @@ export type PipelineEditOp =
   | { op: 'rename_job'; job: string; to: string }
   | { op: 'add_need' | 'remove_need'; job: string; need: string }
   | { op: 'set_stage'; job: string; stage: string }
-  | { op: 'add_step'; job: string; run?: string; uses?: string }
+  | {
+      op: 'add_step'
+      job: string
+      run?: string
+      uses?: string
+      with?: Record<string, string>
+    }
   | { op: 'remove_step'; job: string; index: number }
   | { op: 'move_step'; job: string; index: number; dest: number }
 

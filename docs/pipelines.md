@@ -362,12 +362,27 @@ Steps that run in the container: `run` (a shell script), `test` (`with.command`)
 | `deploy` | `service`, `image`, `strategy`, `wait` | Points a service at an image and waits for it to become ready. `image` defaults to the `image` output of a needed job. `strategy` is `rolling`, `recreate`, or `blue-green`. |
 | `promote` | `from`, `to` | Deploys the image currently running in `from` to `to`. |
 | `rollback` | `service` | Redeploys the previous known-good image. |
-| `notify` | `message`, `app`, `on` (`always`, `success`, `failure`) | Sends a message to the app's deploy notification targets. |
+| `notify` | `message`, `app` or `channel`, `on` (`always`, `success`, `failure`) | Sends a message to the app's deploy notification targets, or to one notification channel in project and instance pipelines. |
 | `approval` | `message`, `approvers` (`deploy`, `write`, `root`), `timeout` | Pauses the job until someone with that ability decides. |
 | `backup` | `database`, `target`, `label` | Backs up a managed database to a backup target (by ID) and waits for it. Sets the output `backup_id`. |
 | `run-job` | `command`, `app` | Runs `command` with `sh -c` as a one-off job on `app` (default: the pipeline's app) and waits for it to succeed. Needs exec access enabled on the app. Output stays in the app's job run history. |
 | `artifact-upload` | `name`, `path` | Copies files from the workspace into a run-wide artifact. |
 | `artifact-download` | `name`, `path` | Copies an artifact into the workspace. |
+
+### Notify a channel from a shared pipeline
+
+Project and instance pipelines have no app, so `notify` takes `with.channel`, a channel name or ID. With `on: failure` or `on: always` and no `if`, the step also runs after an earlier step in the job has failed.
+
+```yaml
+      - run: ./nightly.sh
+      - uses: notify
+        with:
+          channel: ops
+          on: failure
+          message: nightly job failed
+```
+
+An instance pipeline may use any channel. A project pipeline may use channels of projects in its own team, plus channels with no project when it belongs to the default team. Channels with chat approvals or login notices are never available to it. This is checked each time the step runs. A channel that is missing or not allowed fails the step with the same message.
 
 Approval steps must come before any step that uses the container, because the container is not started while a job waits. `service`, `from`, `to`, and `app` must be literal names. Steps that target a different app than the pipeline's own can only be saved by a caller with the `root` ability.
 
