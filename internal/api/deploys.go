@@ -14,7 +14,6 @@ import (
 
 	"github.com/distribution/reference"
 
-	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/deploytrace"
@@ -412,12 +411,6 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 	if opts.release != nil {
 		opts.release()
 	}
-	if rt.deployNotifier != nil {
-		rt.deployNotifier.Dispatch(ctx, resourceIDForApp(existing.Name), alerting.DeployOutcome{
-			AppName: existing.Name, Image: updated.Image, Succeeded: true,
-			ReleaseNotes: rt.releaseNotesForDeploy(ctx, existing.Name, ""),
-		})
-	}
 	return updated, nil
 }
 
@@ -698,12 +691,6 @@ func (rt *Router) recordResolvedDeployAttempt(ctx context.Context, svc store.Des
 		return
 	}
 	rt.attestFinishedAttempt(ctx, id)
-	if rt.deployNotifier != nil && source != store.DeployAttemptSourceRestart && source != store.DeployAttemptSourceStart {
-		rt.deployNotifier.Dispatch(ctx, resourceIDForApp(serviceName), alerting.DeployOutcome{
-			AppName: serviceName, Image: image, Succeeded: true,
-			ReleaseNotes: rt.releaseNotesForDeploy(ctx, serviceName, source),
-		})
-	}
 }
 
 // imageUpdateReviewLine summarises an automatic image update for review: the digest

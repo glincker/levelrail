@@ -342,7 +342,7 @@ func (jr *jobRun) setup(ctx context.Context, k int) error {
 		jr.sink.Line(k, "stdout", "no repository source configured, skipping checkout")
 		return nil
 	}
-	url, token, err := jr.e.cfg.Source.RepoInfo(ctx, jr.run.AppName)
+	repo, ok, err := jr.repoInfo(ctx)
 	if errors.Is(err, ErrNoRepo) {
 		jr.sink.Line(k, "stdout", "app has no connected repository, skipping checkout")
 		return nil
@@ -350,7 +350,24 @@ func (jr *jobRun) setup(ctx context.Context, k int) error {
 	if err != nil {
 		return fmt.Errorf("resolve repository: %w", err)
 	}
-	return jr.checkout(ctx, k, url, token)
+	if !ok {
+		return nil
+	}
+	return jr.checkout(ctx, k, repo.url, repo.token)
+}
+
+type repoRef struct{ url, token string }
+
+// repoInfo returns ok=false for project and instance pipelines, which have no repository.
+func (jr *jobRun) repoInfo(ctx context.Context) (repoRef, bool, error) {
+	if store.IsReservedPipelineOwner(jr.run.AppName) {
+		return repoRef{}, false, nil
+	}
+	url, token, err := jr.e.cfg.Source.RepoInfo(ctx, jr.run.AppName)
+	if err != nil {
+		return repoRef{}, false, err
+	}
+	return repoRef{url, token}, true, nil
 }
 
 func (jr *jobRun) checkout(ctx context.Context, k int, url, token string) error {

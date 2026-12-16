@@ -50,6 +50,13 @@ func (t *DeployOutcomeTracker) Record(ev DeployOutcome, at time.Time) {
 	t.failures[ev.AppName] = DeployFailure{AppName: ev.AppName, Image: ev.Image, Error: ev.Error, At: at}
 }
 
+// Forget drops an app's unresolved failure.
+func (t *DeployOutcomeTracker) Forget(app string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	delete(t.failures, app)
+}
+
 // RecentDeployFailures implements DeployFailureSource, ordered by app name.
 func (t *DeployOutcomeTracker) RecentDeployFailures(since time.Time) []DeployFailure {
 	t.mu.Lock()

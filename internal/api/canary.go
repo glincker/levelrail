@@ -422,12 +422,8 @@ func (rt *Router) promoteCanary(ctx context.Context, c store.CanaryRelease, reas
 		trigger := rt.imageTrigger(ctx, *svc, true, reason)
 		trigger.Source = store.DeployAttemptSourceImage
 		trigger.Ordered, trigger.Sequencer = nil, nil
-		updated, err := trigger.Deploy(ctx, *svc, c.Image)
-		if err != nil {
+		if _, err := trigger.Deploy(ctx, *svc, c.Image); err != nil {
 			return err
-		}
-		if rt.deployNotifier != nil {
-			rt.deployNotifier.Dispatch(ctx, resourceIDForApp(name), alerting.DeployOutcome{AppName: name, Image: updated.Image, Succeeded: true})
 		}
 	}
 	rt.recordCanaryOutcome(ctx, c, store.CanaryOutcomePromoted, reason)

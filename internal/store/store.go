@@ -29,6 +29,8 @@ type DB struct {
 	ro *sql.DB
 	// attemptObs is the optional shadow release hook; see SetAttemptObserver.
 	attemptObs atomic.Pointer[AttemptObserver]
+	// rolloutObs hears rollout results; see SetRolloutObserver.
+	rolloutObs atomic.Pointer[RolloutObserver]
 	// changeObs tells the dashboard change stream which row family was written.
 	changeObs atomic.Pointer[ChangeNotifier]
 	// deletedHook drops in-memory state tied to a deleted app's name.

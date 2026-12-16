@@ -173,6 +173,8 @@ type Router struct {
 	hubScopeOnce sync.Once
 	hubScope     string
 
+	containerUploads containerUploadGate
+
 	doctorEdge *DoctorIngressEdge // set via SetDoctorIngressEdge
 	// nil is valid: the resilience check reports the route snapshot as off.
 	ingressResilience *IngressResilience
@@ -1431,5 +1433,6 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	// Set here, not in Handler: requests read these while another Handler call builds.
 	rt.devLoginToken, _ = rt.devLoginEnabled()
 	rt.slowRequests.stats.bound = rt.liveRouteStatBound
+	rt.watchRollouts()
 	return rt
 }

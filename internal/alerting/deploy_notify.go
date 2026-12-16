@@ -484,6 +484,13 @@ func (d *DeployDispatcher) Outcomes() DeployFailureSource {
 	return d.outcomes
 }
 
+// ForgetApp drops what the deploy_failed rule remembers about a deleted app.
+func (d *DeployDispatcher) ForgetApp(app string) {
+	if d.outcomes != nil {
+		d.outcomes.Forget(app)
+	}
+}
+
 // WithLogSources lets the dispatcher attach the tail of the failing build or
 // container output to a failed deploy notification. Either may be nil.
 func (d *DeployDispatcher) WithLogSources(runtime LogsSource, build DeployLogSource) *DeployDispatcher {

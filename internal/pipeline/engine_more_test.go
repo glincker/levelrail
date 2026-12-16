@@ -84,6 +84,18 @@ func TestCheckoutSkippedWithoutRepository(t *testing.T) {
 	}
 }
 
+func TestScopedOwnerCheckoutNeverAsksForARepository(t *testing.T) {
+	t.Parallel()
+	for _, owner := range []string{store.InstancePipelineOwner(), store.ProjectPipelineOwner("p1")} {
+		h := newHarness(t, okHandler)
+		h.e.cfg.Source = fakeSource{err: errors.New("asked for a repository")}
+		jr := &jobRun{e: h.e, run: store.PipelineRun{AppName: owner}, jd: &Job{}}
+		if _, ok, err := jr.repoInfo(context.Background()); ok || err != nil {
+			t.Errorf("%s: ok = %v, err = %v, want silently skipped", owner, ok, err)
+		}
+	}
+}
+
 func TestCancelAfterRestartCleansOrphanedJob(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, func(string) execResult { return execResult{Block: true} })

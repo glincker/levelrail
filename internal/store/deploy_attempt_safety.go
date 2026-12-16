@@ -66,6 +66,7 @@ func (db *DB) SetDeployAttemptDigest(ctx context.Context, id, digest, reason str
 // for deploys with no container for the application controller to observe.
 func (db *DB) SetDeployAttemptRollout(ctx context.Context, id, state string) error {
 	defer db.noteChange(ChangeDeploys)
+	prior := db.rolloutStateOf(ctx, id)
 	res, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET rollout_state = ? WHERE id = ?`, state, id)
 	if err != nil {
 		return fmt.Errorf("store: set deploy attempt %q rollout: %w", id, err)
@@ -77,6 +78,9 @@ func (db *DB) SetDeployAttemptRollout(ctx context.Context, id, state string) err
 		if err := db.supersedeServingBefore(ctx, id); err != nil {
 			return err
 		}
+		if prior != RolloutStateServing {
+			db.notifyRollout(ctx, id)
+		}
 	}
 	return nil
 }
@@ -86,6 +90,13 @@ func (db *DB) SetDeployAttemptRollout(ctx context.Context, id, state string) err
 // reconciler can call it on every pass without write amplification.
 func (db *DB) RecordRollout(ctx context.Context, serviceName, image, state, runningImageID string) error {
 	defer db.noteChange(ChangeDeploys)
+	var priorID, priorState string
+	if state == RolloutStateServing {
+		// Best effort: only used to announce the change to serving once.
+		_ = db.QueryRowContext(ctx, `
+			SELECT id, rollout_state FROM deploy_attempts WHERE service_name = ? AND image = ? AND status = ?
+			ORDER BY started_at DESC LIMIT 1`, serviceName, image, DeployAttemptStatusSucceeded).Scan(&priorID, &priorState)
+	}
 	_, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET rollout_state = ?, running_image_id = ?
 		WHERE id = (
@@ -110,7 +121,13 @@ func (db *DB) RecordRollout(ctx context.Context, serviceName, image, state, runn
 	if err != nil {
 		return fmt.Errorf("store: record rollout for %q: %w", serviceName, err)
 	}
-	return db.supersedeServingBefore(ctx, id)
+	if err := db.supersedeServingBefore(ctx, id); err != nil {
+		return err
+	}
+	if id == priorID && priorState != RolloutStateServing {
+		db.notifyRollout(ctx, id)
+	}
+	return nil
 }
 
 // supersedeServingBefore marks every other serving attempt of the same app
@@ -134,18 +151,24 @@ func (db *DB) supersedeServingBefore(ctx context.Context, id string) error {
 func (db *DB) RecordRolloutFailure(ctx context.Context, serviceName, image, reason string) error {
 	defer db.noteChange(ChangeDeploys)
 	reason = secretmask.Mask(reason)
-	_, err := db.ExecContext(ctx, `
+	var id string
+	err := db.QueryRowContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, rollout_state = ?, error = ?, finished_at = COALESCE(finished_at, ?)
 		WHERE id = (
 			SELECT id FROM deploy_attempts
 			WHERE service_name = ? AND image = ? AND (status = ? OR `+inspectFailedSQL+`)
 			ORDER BY started_at DESC LIMIT 1
 		) AND rollout_state NOT IN (?, ?)
+		RETURNING id
 	`, DeployAttemptStatusFailed, RolloutStateFailed, reason, time.Now().UTC().Format(time.RFC3339Nano),
-		serviceName, image, DeployAttemptStatusSucceeded, RolloutStateServing, RolloutStateSuperseded)
+		serviceName, image, DeployAttemptStatusSucceeded, RolloutStateServing, RolloutStateSuperseded).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
 	if err != nil {
 		return fmt.Errorf("store: record rollout failure for %q: %w", serviceName, err)
 	}
+	db.notifyRollout(ctx, id)
 	return nil
 }
 
@@ -180,6 +203,7 @@ func (db *DB) RecordInspectFailure(ctx context.Context, serviceName, image, reas
 	if err != nil {
 		return "", fmt.Errorf("store: record inspect failure for %q: %w", serviceName, err)
 	}
+	db.notifyRollout(ctx, id)
 	return id, nil
 }
 
@@ -208,7 +232,11 @@ func (db *DB) RecoverInspectFailure(ctx context.Context, serviceName, image, id,
 	if n, _ := res.RowsAffected(); n == 0 {
 		return nil
 	}
-	return db.supersedeServingBefore(ctx, id)
+	if err := db.supersedeServingBefore(ctx, id); err != nil {
+		return err
+	}
+	db.notifyRollout(ctx, id)
+	return nil
 }
 
 // RecoverRestartRollout flips the service's newest attempt back to
