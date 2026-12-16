@@ -54,7 +54,23 @@
     "cancel": "Annuler",
     "created": "Bucket créé.",
     "createdBody": "{{app}} reçoit ses variables d'env S3 au prochain démarrage du container.",
-    "failed": "Impossible de créer le bucket."
+    "failed": "Impossible de créer le bucket.",
+    "customize": "Personnaliser",
+    "presets": {
+      "label": "Type de bucket",
+      "private": {
+        "label": "Privé",
+        "caption": "Sans quota, fichiers conservés"
+      },
+      "public": {
+        "label": "Public",
+        "caption": "Fichiers lisibles par URL"
+      },
+      "temporary": {
+        "label": "Temporaire",
+        "caption": "Les fichiers expirent après 30 jours"
+      }
+    }
   },
   "browser": {
     "title": "Fichiers dans {{name}}",

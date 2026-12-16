@@ -133,12 +133,48 @@
     "auditStreamHint": "Die Zustellung erfolgt mindestens einmal und setzt dort fort, wo sie gestoppt hat. Jedes Ereignis trägt die Felder der Audit-Hashkette, damit der Empfänger das Log verifizieren kann.",
     "advanced": "Erweitert",
     "back": "Zurück",
-    "tenant": "Mandanten-ID (optional)"
+    "tenant": "Mandanten-ID (optional)",
+    "customize": "Anpassen"
   },
   "gallery": {
     "hint": "Wählen Sie, wohin Daten gesendet werden.",
     "logs": "Logs",
     "audit": "Audit-Log",
     "metrics": "Metriken"
+  },
+  "presets": {
+    "label": "Export-Vorgabe",
+    "allLogs": {
+      "label": "Alles",
+      "caption": "Jede Logzeile, alle Stufen"
+    },
+    "warnings": {
+      "label": "Warnungen und Fehler",
+      "caption": "Ohne Debug- und Info-Rauschen"
+    },
+    "errors": {
+      "label": "Nur Fehler",
+      "caption": "Nur Fehlerzeilen"
+    },
+    "standard": {
+      "label": "Standard",
+      "caption": "Alle 60 Sekunden"
+    },
+    "fine": {
+      "label": "Fein",
+      "caption": "Alle 15 Sekunden"
+    },
+    "light": {
+      "label": "Sparsam",
+      "caption": "Alle 5 Minuten"
+    },
+    "live": {
+      "label": "Neue Ereignisse",
+      "caption": "Ereignisse ab jetzt weiterleiten"
+    },
+    "history": {
+      "label": "Mit Verlauf",
+      "caption": "Auch frühere Ereignisse senden"
+    }
   }
 }

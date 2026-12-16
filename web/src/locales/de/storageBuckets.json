@@ -54,7 +54,23 @@
     "cancel": "Abbrechen",
     "created": "Bucket erstellt.",
     "createdBody": "{{app}} erhält seine S3-Umgebungsvariablen beim nächsten Container-Start.",
-    "failed": "Der Bucket konnte nicht erstellt werden."
+    "failed": "Der Bucket konnte nicht erstellt werden.",
+    "customize": "Anpassen",
+    "presets": {
+      "label": "Bucket-Typ",
+      "private": {
+        "label": "Privat",
+        "caption": "Kein Kontingent, Dateien bleiben"
+      },
+      "public": {
+        "label": "Öffentlich",
+        "caption": "Dateien per URL lesbar"
+      },
+      "temporary": {
+        "label": "Temporär",
+        "caption": "Dateien laufen nach 30 Tagen ab"
+      }
+    }
   },
   "browser": {
     "title": "Dateien in {{name}}",

@@ -133,12 +133,48 @@
     "auditStreamHint": "La entrega es al menos una vez y se reanuda donde se detuvo. Cada evento lleva los campos de la cadena de hash de auditoría para que el receptor pueda verificar el registro.",
     "advanced": "Avanzado",
     "back": "Atrás",
-    "tenant": "ID de inquilino (opcional)"
+    "tenant": "ID de inquilino (opcional)",
+    "customize": "Personalizar"
   },
   "gallery": {
     "hint": "Elige adónde enviar los datos.",
     "logs": "Logs",
     "audit": "Registro de auditoría",
     "metrics": "Métricas"
+  },
+  "presets": {
+    "label": "Ajuste de exportación",
+    "allLogs": {
+      "label": "Todo",
+      "caption": "Cada línea de log, todos los niveles"
+    },
+    "warnings": {
+      "label": "Avisos y errores",
+      "caption": "Sin ruido de debug ni info"
+    },
+    "errors": {
+      "label": "Solo errores",
+      "caption": "Solo líneas de error"
+    },
+    "standard": {
+      "label": "Estándar",
+      "caption": "Cada 60 segundos"
+    },
+    "fine": {
+      "label": "Fino",
+      "caption": "Cada 15 segundos"
+    },
+    "light": {
+      "label": "Ligero",
+      "caption": "Cada 5 minutos"
+    },
+    "live": {
+      "label": "Eventos nuevos",
+      "caption": "Reenviar eventos desde ahora"
+    },
+    "history": {
+      "label": "Con historial",
+      "caption": "Enviar también eventos pasados"
+    }
   }
 }

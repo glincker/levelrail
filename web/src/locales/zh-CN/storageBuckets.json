@@ -54,7 +54,23 @@
     "cancel": "取消",
     "created": "存储桶已创建。",
     "createdBody": "{{app}} 将在下次容器启动时获得其 S3 环境变量。",
-    "failed": "无法创建存储桶。"
+    "failed": "无法创建存储桶。",
+    "customize": "自定义",
+    "presets": {
+      "label": "Bucket 类型",
+      "private": {
+        "label": "私有",
+        "caption": "无配额,文件保留"
+      },
+      "public": {
+        "label": "公开",
+        "caption": "文件可通过 URL 读取"
+      },
+      "temporary": {
+        "label": "临时",
+        "caption": "文件 30 天后过期"
+      }
+    }
   },
   "browser": {
     "title": "{{name}} 中的文件",
