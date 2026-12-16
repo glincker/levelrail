@@ -75,6 +75,8 @@ const (
 	KindSecretExpiring Kind = "secret_expiring" //nolint:gosec // a rule kind name, not a credential
 	// KindCertWriteFailing is platform-wide: it fires while a certificate write to storage failed and no later write for that domain succeeded.
 	KindCertWriteFailing Kind = "cert_write_failing"
+	// KindCertServedMismatch is platform-wide: it fires while a routed host serves an unexpected certificate.
+	KindCertServedMismatch Kind = "cert_served_mismatch"
 
 	// KindVersionSkew is platform-wide: it fires while the running build
 	// is behind the configured update channel's latest release

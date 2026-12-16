@@ -170,6 +170,10 @@ type Engine struct {
 	// watchTracker remembers which watches a firing query_watch rule already announced.
 	watchTracker *budgetTracker
 
+	// certServed and servedTracker back cert_served_mismatch, deduplicated per host.
+	certServed    CertServedSource
+	servedTracker *budgetTracker
+
 	noise *NoiseControl
 
 	changes     ChangeSource
@@ -335,6 +339,9 @@ func (e *Engine) SetQueryWatches(src QueryWatchSource) {
 	e.watchTracker = newBudgetTracker()
 }
 
+// SetCertServed replaces the served certificate check source, the process-wide holder by default.
+func (e *Engine) SetCertServed(src CertServedSource) { e.certServed = src }
+
 // SetCleanup enables kind=cleanup_failing rules.
 func (e *Engine) SetCleanup(src CleanupSource) { e.cleanup = src }
 
@@ -494,7 +501,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 		var next Rule
 		var certNotices, patchNotices, diskSpaceNotices, resourceUsageNotices, domainHealthNotices, nodeNotices []string
 		var taskFailureNotice, backupMissingNoticeText, sloNotice, versionSkewNotice string
-		var budgetKeys, watchIDs []string
+		var budgetKeys, watchIDs, servedHosts []string
 		var certSuperseded bool
 		switch r.Kind {
 		case KindThreshold:
@@ -852,6 +859,19 @@ func (e *Engine) Tick(ctx context.Context) error {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
 			}
+		case KindCertServedMismatch:
+			src := e.certServed
+			if src == nil {
+				src = DefaultCertServedHealth()
+			}
+			if e.servedTracker == nil {
+				e.servedTracker = newBudgetTracker()
+			}
+			next, backupMissingNoticeText, servedHosts, err = EvaluateCertServed(ctx, src, r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
 		case KindCertWriteFailing:
 			if e.certWrites == nil {
 				continue
@@ -1035,6 +1055,10 @@ func (e *Engine) Tick(ctx context.Context) error {
 				e.watchTracker.forget(r.ID)
 				e.watchTracker.record(r.ID, watchIDs)
 			}
+			if r.Kind == KindCertServedMismatch {
+				e.servedTracker.forget(r.ID)
+				e.servedTracker.record(r.ID, servedHosts)
+			}
 			if r.Kind == KindCostAnomaly {
 				e.anomalyTracker.forget(r.ID)
 				e.anomalyTracker.record(r.ID, budgetKeys)
@@ -1068,6 +1092,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 			if r.Kind == KindQueryWatch {
 				e.watchTracker.forget(r.ID)
 			}
+			if r.Kind == KindCertServedMismatch {
+				e.servedTracker.forget(r.ID)
+			}
 			if r.Kind == KindCostAnomaly {
 				e.anomalyTracker.forget(r.ID)
 			}
@@ -1083,6 +1110,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 				e.dispatch(ctx, next, false, certNotices, nil, nil, nil, nil, nil, "", "", "", "")
 			}
 			if r.Kind == KindQueryWatch && e.watchTracker.record(r.ID, watchIDs) {
+				e.dispatch(ctx, next, false, nil, nil, nil, nil, nil, nil, "", backupMissingNoticeText, "", "")
+			}
+			if r.Kind == KindCertServedMismatch && e.servedTracker.record(r.ID, servedHosts) {
 				e.dispatch(ctx, next, false, nil, nil, nil, nil, nil, nil, "", backupMissingNoticeText, "", "")
 			}
 			if r.Kind == KindCostAnomaly && e.anomalyTracker.record(r.ID, budgetKeys) {
@@ -1171,7 +1201,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 	if (r.Kind == KindDomainHealth || r.Kind == KindDomainNotResolving || r.Kind == KindDomainTrafficDrop) && !resolved {
 		ev.DomainHealthNotices = domainHealthNotices
 	}
-	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || IsDefaultRule(r)) && !resolved {
+	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindCertServedMismatch || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || IsDefaultRule(r)) && !resolved {
 		ev.BackupMissingNotice = backupMissingNotice
 	}
 	if r.Kind == KindVersionSkew && !resolved {

@@ -97,6 +97,7 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 	}{
 		{"docker-log-hazards", "Docker log rotation conflict or stuck log readers", KindDockerLogHazard, SeverityWarning},
 		{"cert-write-failing", "Certificate storage writes are failing", KindCertWriteFailing, SeverityCritical},
+		{"cert-served-mismatch", "A host serves an unexpected certificate", KindCertServedMismatch, SeverityWarning},
 		{"secret-ref-failing", "A secret reference does not resolve", KindSecretRefFailing, SeverityWarning},
 		{"secret-expiring", "An app secret is near its expiry date", KindSecretExpiring, SeverityWarning},
 		{"audit-chain-broken", "Audit log chain is broken", KindAuditChainBroken, SeverityCritical},
