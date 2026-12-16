@@ -1,0 +1,52 @@
+{
+  "title": "Vertrauenswürdige CAs",
+  "description": "Eigene Stammzertifizierungsstellen, denen zusätzlich zu den Systemzertifikaten vertraut wird.",
+  "loading": "Vertrauenswürdige CAs werden geladen",
+  "loadError": "Die vertrauenswürdigen CAs konnten nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "empty": "Noch keine eigene CA hinterlegt. Fügen Sie Ihre Stamm-CA hinzu, um private HTTPS-Dienste zu nutzen.",
+  "readOnly": "Nur der Root-Benutzer kann diese Liste sehen und ändern.",
+  "download": "Bundle herunterladen",
+  "expired": "Abgelaufen",
+  "daysLeft_one": "noch {{count}} Tag",
+  "daysLeft_other": "noch {{count}} Tage",
+  "columns": {
+    "name": "Name",
+    "subject": "Inhaber",
+    "fingerprint": "Fingerabdruck (SHA-256)",
+    "expires": "Läuft ab",
+    "addedBy": "Hinzugefügt von",
+    "actions": "Aktionen"
+  },
+  "add": {
+    "open": "CA hinzufügen",
+    "title": "Stamm-CA vertrauen",
+    "description": "Fügen Sie ein CA-Zertifikat ein oder wählen Sie eine Datei. Es wird vor dem Speichern geprüft.",
+    "name": "Name (optional)",
+    "namePlaceholder": "Standard ist der Zertifikatsname",
+    "pem": "Zertifikat (PEM)",
+    "file": "Oder Datei hochladen",
+    "check": "Prüfung",
+    "isCa": "Gültiges CA-Zertifikat",
+    "cancel": "Abbrechen",
+    "preview": "Zertifikat prüfen",
+    "save": "Dieser CA vertrauen",
+    "saved": "{{name}} ist jetzt vertrauenswürdig",
+    "warning": "Warnung"
+  },
+  "remove": {
+    "action": "Entfernen",
+    "label": "{{name}} entfernen",
+    "title": "{{name}} entfernen?",
+    "description": "Verbindungen, die von dieser CA abhängen, scheitern an der Zertifikatsprüfung.",
+    "done": "CA entfernt"
+  },
+  "applies": {
+    "title": "Wofür die vertrauenswürdigen CAs gelten",
+    "body": "Git-Klone und Health-Checks verwenden sie. Builds und Agents verwenden sie, wenn unten aktiviert.",
+    "builds": "In Builds verwenden",
+    "agents": "An Agents senden",
+    "saved": "Einstellung gespeichert",
+    "saveFailed": "Die Einstellung konnte nicht gespeichert werden."
+  }
+}

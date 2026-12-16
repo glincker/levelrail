@@ -23,6 +23,7 @@
     "sessionPolicy": "Политика сессий",
     "tokens": "API-токены",
     "traffic": "Трафик",
-    "vault": "Vault"
+    "vault": "Vault",
+    "trustedCas": "Доверенные ЦС"
   }
 }

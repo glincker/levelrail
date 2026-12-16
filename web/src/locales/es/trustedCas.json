@@ -1,0 +1,53 @@
+{
+  "title": "CA de confianza",
+  "description": "Sus propias autoridades raíz, de confianza además de las raíces del sistema.",
+  "loading": "Cargando las CA de confianza",
+  "loadError": "No se pudieron cargar las CA de confianza.",
+  "retry": "Reintentar",
+  "empty": "Todavía no hay ninguna CA propia. Añada su CA raíz para usar servicios HTTPS privados.",
+  "readOnly": "Solo el usuario root puede ver y cambiar esta lista.",
+  "download": "Descargar paquete",
+  "expired": "Caducada",
+  "daysLeft_one": "queda {{count}} día",
+  "daysLeft_other": "quedan {{count}} días",
+  "daysLeft_many": "quedan {{count}} días",
+  "columns": {
+    "name": "Nombre",
+    "subject": "Sujeto",
+    "fingerprint": "Huella (SHA-256)",
+    "expires": "Caduca",
+    "addedBy": "Añadida por",
+    "actions": "Acciones"
+  },
+  "add": {
+    "open": "Añadir CA",
+    "title": "Confiar en una CA raíz",
+    "description": "Pegue un certificado de CA o elija un archivo. Se comprueba antes de guardar nada.",
+    "name": "Nombre (opcional)",
+    "namePlaceholder": "Por defecto, el nombre del certificado",
+    "pem": "Certificado (PEM)",
+    "file": "O suba un archivo",
+    "check": "Comprobación",
+    "isCa": "Certificado de CA válido",
+    "cancel": "Cancelar",
+    "preview": "Comprobar certificado",
+    "save": "Confiar en esta CA",
+    "saved": "{{name}} ya es de confianza",
+    "warning": "Advertencia"
+  },
+  "remove": {
+    "action": "Quitar",
+    "label": "Quitar {{name}}",
+    "title": "¿Quitar {{name}}?",
+    "description": "Las conexiones que dependan de esta CA fallarán la verificación del certificado.",
+    "done": "CA quitada"
+  },
+  "applies": {
+    "title": "A qué se aplican las CA de confianza",
+    "body": "Las usan las clonaciones de Git y las comprobaciones de estado. Las compilaciones y los agentes las usan si se activan abajo.",
+    "builds": "Usar en compilaciones",
+    "agents": "Enviar a los agentes",
+    "saved": "Ajuste guardado",
+    "saveFailed": "No se pudo guardar el ajuste."
+  }
+}

@@ -1628,7 +1628,8 @@
     "label": "ドメインと関連項目",
     "domains": "ドメイン",
     "certificates": "証明書",
-    "dns": "DNS"
+    "dns": "DNS",
+    "trustedCas": "信頼するCA"
   },
   "www": {
     "title": "www アドレス",

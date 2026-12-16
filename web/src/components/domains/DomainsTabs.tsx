@@ -7,13 +7,14 @@ import { cn } from '@/lib/utils'
 export function DomainsTabs({
   active = 'domains',
 }: {
-  active?: 'domains' | 'certificates' | 'dns'
+  active?: 'domains' | 'certificates' | 'trusted-cas' | 'dns'
 }) {
   const { t } = useTranslation('domains')
   const items = [
-    { to: '/domains', key: 'domains' },
-    { to: '/domains/certificates', key: 'certificates' },
-    { to: '/dns', key: 'dns' },
+    { id: 'domains', to: '/domains', key: 'domains' },
+    { id: 'certificates', to: '/domains/certificates', key: 'certificates' },
+    { id: 'trusted-cas', to: '/domains/trusted-cas', key: 'trustedCas' },
+    { id: 'dns', to: '/dns', key: 'dns' },
   ] as const
   return (
     <nav aria-label={t('tabs.label')} className="border-b border-foreground/10">
@@ -22,10 +23,10 @@ export function DomainsTabs({
           <li key={item.key}>
             <Link
               to={item.to}
-              aria-current={item.key === active ? 'page' : undefined}
+              aria-current={item.id === active ? 'page' : undefined}
               className={cn(
                 'inline-flex h-9 items-center border-b-2 px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                item.key === active
+                item.id === active
                   ? 'border-primary text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}

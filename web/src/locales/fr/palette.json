@@ -232,7 +232,8 @@
       "nav-hubs-cloudflare-drift": "Ouvre cet onglet du hub Cloudflare.",
       "nav-hubs-cloudflare-grants": "Ouvre cet onglet du hub Cloudflare.",
       "nav-hubs-cloudflare-activity": "Ouvre cet onglet du hub Cloudflare.",
-      "nav-hubs-cloudflare-registrar": "Ouvre cet onglet du hub Cloudflare."
+      "nav-hubs-cloudflare-registrar": "Ouvre cet onglet du hub Cloudflare.",
+      "settings-trusted-cas": "Gérez les certificats d'AC racine approuvés par ce serveur."
     },
     "logs": "Logs",
     "deploys": "Deploys",

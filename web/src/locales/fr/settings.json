@@ -752,6 +752,10 @@
       "ssh-keys": {
         "title": "Clés SSH",
         "description": "Clés publiques enregistrées sur ce compte : lister, ajouter et supprimer."
+      },
+      "trusted-cas": {
+        "title": "AC de confiance",
+        "description": "Certificats d'AC racine approuvés par ce serveur en plus des racines du système."
       }
     },
     "search": "Rechercher dans les paramètres",

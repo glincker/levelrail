@@ -648,6 +648,7 @@ Usage:
   %[1]s models list|get|deploy|logs|delete|restart|rotate-key|gpus [flags]   AI models on GPU nodes
   %[1]s certs budget [flags]           certificates issued in the last 7 days against the warning level
   %[1]s certs ct [--run] [flags]       certificates in public Certificate Transparency logs that this server did not issue
+  %[1]s certs trust list|add|remove|bundle   your own root CAs, trusted beside the system roots
   %[1]s domains list [flags]           list every app's domains in one call
   %[1]s dns zones|records|check|health-checks ...   DNS zones, records, delegation and propagation at Cloudflare or Route53
   %[1]s preview status|enable|disable|capture|prune <app> [flags]   deploy preview screenshots (opt-in per app)

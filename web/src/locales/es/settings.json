@@ -350,6 +350,10 @@
       "ssh-keys": {
         "title": "Claves SSH",
         "description": "Claves públicas guardadas en esta cuenta: lista, añade y elimina."
+      },
+      "trusted-cas": {
+        "title": "CA de confianza",
+        "description": "Certificados de CA raíz en los que este servidor confía además de las raíces del sistema."
       }
     },
     "search": "Buscar en la configuración",

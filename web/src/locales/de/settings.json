@@ -752,6 +752,10 @@
       "ssh-keys": {
         "title": "SSH-Schlüssel",
         "description": "Auf diesem Konto gespeicherte öffentliche Schlüssel: auflisten, hinzufügen und entfernen."
+      },
+      "trusted-cas": {
+        "title": "Vertrauenswürdige CAs",
+        "description": "Stamm-CA-Zertifikate, denen dieser Server zusätzlich zu den Systemzertifikaten vertraut."
       }
     },
     "search": "Einstellungen durchsuchen",

@@ -232,7 +232,8 @@
       "nav-hubs-cloudflare-drift": "Открывает эту вкладку хаба Cloudflare.",
       "nav-hubs-cloudflare-grants": "Открывает эту вкладку хаба Cloudflare.",
       "nav-hubs-cloudflare-activity": "Открывает эту вкладку хаба Cloudflare.",
-      "nav-hubs-cloudflare-registrar": "Открывает эту вкладку хаба Cloudflare."
+      "nav-hubs-cloudflare-registrar": "Открывает эту вкладку хаба Cloudflare.",
+      "settings-trusted-cas": "Управляйте корневыми сертификатами ЦС, которым доверяет этот сервер."
     },
     "logs": "Логи",
     "deploys": "Деплои",

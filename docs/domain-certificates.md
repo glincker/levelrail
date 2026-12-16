@@ -89,6 +89,40 @@ An upload is all or nothing: if saving the key or the record fails, the previous
 
 The ingress pass never degrades a domain silently. Each pass records a per-domain issue, shown on the domain list (and by `levelrail-cli domains list`): an uploaded certificate that cannot be read (automatic issuance is used instead), a basic auth password that cannot be read (the domain is not routed rather than served open), a wildcard with no DNS-01 provider, or a standalone target that is unavailable. A dropped domain also turns the ingress Ready condition False with the domain names; fixing the cause clears it on the next pass. Each issue on the domain list has a Fix button: **Use automatic certificate** (root only, clears the uploaded certificate) or **Upload again** for a certificate, **Set password** for basic auth, **Connect DNS provider** for a wildcard, **Open app** or **Check target** for an unavailable target.
 
+## Trust your own root CA
+
+If your Git server, health check targets or internal services use certificates from a private certificate authority, add its root certificate so the server trusts it alongside the system roots. This works fully offline: nothing is downloaded and no public CA is contacted.
+
+On the dashboard, open **Domains** and then **Trusted CAs**. **Add CA** checks the certificate (subject, expiry, CA flag) before anything is saved. From the CLI:
+
+```bash
+levelrail-cli certs trust add --file root-ca.pem --name "Lab root" --dry-run
+levelrail-cli certs trust add --file root-ca.pem --name "Lab root"
+levelrail-cli certs trust list
+levelrail-cli certs trust remove <id>
+levelrail-cli certs trust bundle --out ca-bundle.pem
+```
+
+The API is `GET` and `POST /api/v1/tls/trust`, `DELETE /api/v1/tls/trust/{id}` and `GET /api/v1/tls/trust/bundle.pem`. Listing, adding and removing need the root ability. Downloading the bundle needs `read:sensitive`. Each entry is one CA certificate, and expired certificates are refused. A CA without name constraints can sign any name, and the check step warns you about it.
+
+Git clones and health checks use the trusted roots. Two runtime settings, both on by default, apply without a restart:
+
+| Setting | What it does |
+| --- | --- |
+| `tls.trust.inject_into_builds` | Points `SSL_CERT_FILE` and `GIT_SSL_CAINFO` of build and git child processes at a bundle of the system roots plus yours |
+| `tls.trust.push_to_agents` | Sends your root CAs to connected agents for their outbound HTTPS. The agent link to this server keeps its own enrollment CA |
+
+### Private Docker registries
+
+The Docker daemon pulls images with its own trust store and does not read this list. For a registry signed by your CA, copy the certificate to every node that pulls from it:
+
+```bash
+sudo mkdir -p /etc/docker/certs.d/registry.example.internal:5000
+sudo cp root-ca.pem /etc/docker/certs.d/registry.example.internal:5000/ca.crt
+```
+
+The directory name is the registry host and port, exactly as written in the image reference.
+
 ## DNS-01 for single hosts
 
 By default only wildcard hosts use DNS-01. If port 80 is closed or the server is behind CGNAT, turn it on for every host. This is a runtime setting (`ingress.dns01_all_hosts`): you manage it from the ingress settings card or the CLI, a stored value applies without a restart, and `APP_INGRESS_DNS01_ALL_HOSTS` only seeds the default while nothing is stored.

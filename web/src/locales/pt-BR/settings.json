@@ -760,6 +760,10 @@
       "ssh-keys": {
         "title": "Chaves SSH",
         "description": "Chaves públicas salvas nesta conta: listar, adicionar e remover."
+      },
+      "trusted-cas": {
+        "title": "CAs confiáveis",
+        "description": "Certificados de CA raiz em que este servidor confia além das raízes do sistema."
       }
     },
     "search": "Buscar configurações",

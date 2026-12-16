@@ -1691,7 +1691,8 @@
     "label": "Домены и связанное",
     "domains": "Домены",
     "certificates": "Сертификаты",
-    "dns": "DNS"
+    "dns": "DNS",
+    "trustedCas": "Доверенные ЦС"
   },
   "www": {
     "title": "Адрес с www",

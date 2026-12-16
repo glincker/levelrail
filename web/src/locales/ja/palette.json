@@ -232,7 +232,8 @@
       "nav-hubs-cloudflare-drift": "Cloudflare ハブのこのタブを開きます。",
       "nav-hubs-cloudflare-grants": "Cloudflare ハブのこのタブを開きます。",
       "nav-hubs-cloudflare-activity": "Cloudflare ハブのこのタブを開きます。",
-      "nav-hubs-cloudflare-registrar": "Cloudflare ハブのこのタブを開きます。"
+      "nav-hubs-cloudflare-registrar": "Cloudflare ハブのこのタブを開きます。",
+      "settings-trusted-cas": "このサーバーが信頼するルートCA証明書を管理します。"
     },
     "logs": "ログ",
     "deploys": "デプロイ",

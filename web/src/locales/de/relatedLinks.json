@@ -23,6 +23,7 @@
     "sessionPolicy": "Sitzungsrichtlinie",
     "tokens": "API-Tokens",
     "traffic": "Traffic",
-    "vault": "Vault"
+    "vault": "Vault",
+    "trustedCas": "Vertrauenswürdige CAs"
   }
 }

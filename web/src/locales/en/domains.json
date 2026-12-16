@@ -1649,7 +1649,8 @@
     "label": "Domains and related",
     "domains": "Domains",
     "certificates": "Certificates",
-    "dns": "DNS"
+    "dns": "DNS",
+    "trustedCas": "Trusted CAs"
   },
   "www": {
     "title": "www address",

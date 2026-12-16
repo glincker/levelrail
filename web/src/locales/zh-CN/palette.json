@@ -232,7 +232,8 @@
       "nav-hubs-cloudflare-drift": "打开 Cloudflare 中心的此标签页。",
       "nav-hubs-cloudflare-grants": "打开 Cloudflare 中心的此标签页。",
       "nav-hubs-cloudflare-activity": "打开 Cloudflare 中心的此标签页。",
-      "nav-hubs-cloudflare-registrar": "打开 Cloudflare 中心的此标签页。"
+      "nav-hubs-cloudflare-registrar": "打开 Cloudflare 中心的此标签页。",
+      "settings-trusted-cas": "管理本服务器信任的根 CA 证书。"
     },
     "logs": "日志",
     "deploys": "部署",

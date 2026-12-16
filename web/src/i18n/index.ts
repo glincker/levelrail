@@ -282,6 +282,7 @@ export const NAMESPACES = [
   'supplyProvenance',
   'projectHealth',
   'certBudget',
+  'trustedCas',
   'appRows',
   'tokensNotices',
   'tokenList',

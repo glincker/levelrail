@@ -752,6 +752,10 @@
       "ssh-keys": {
         "title": "SSH 密钥",
         "description": "此账户保存的公钥：列出、添加和移除。"
+      },
+      "trusted-cas": {
+        "title": "受信任的 CA",
+        "description": "本服务器在系统根证书之外额外信任的根 CA 证书。"
       }
     },
     "search": "搜索设置",

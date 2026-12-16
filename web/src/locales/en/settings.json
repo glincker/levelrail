@@ -752,6 +752,10 @@
       "ssh-keys": {
         "title": "SSH keys",
         "description": "Public keys saved on this account: list, add and remove."
+      },
+      "trusted-cas": {
+        "title": "Trusted CAs",
+        "description": "Root CA certificates this server trusts in addition to the system roots."
       }
     },
     "search": "Search settings",

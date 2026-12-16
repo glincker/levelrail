@@ -23,6 +23,7 @@
     "sessionPolicy": "Política de sessão",
     "tokens": "Tokens de API",
     "traffic": "Tráfego",
-    "vault": "Cofre"
+    "vault": "Cofre",
+    "trustedCas": "CAs confiáveis"
   }
 }

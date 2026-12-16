@@ -752,6 +752,10 @@
       "ssh-keys": {
         "title": "SSH 鍵",
         "description": "このアカウントに保存した公開鍵の一覧表示、追加、削除。"
+      },
+      "trusted-cas": {
+        "title": "信頼するCA",
+        "description": "システムのルート証明書に加えてこのサーバーが信頼するルートCA証明書です。"
       }
     },
     "search": "設定を検索",
