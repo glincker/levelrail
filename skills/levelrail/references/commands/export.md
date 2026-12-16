@@ -46,8 +46,8 @@ Usage:
   levelrail-cli export audit [--from T] [--to T] [--format ndjson|csv] [flags]   download the audit log
 
 Kinds: logs_http, logs_loki, logs_otlp, logs_syslog, logs_newrelic, logs_datadog, logs_axiom,
-logs_betterstack, audit_webhook, audit_s3, audit_splunk, audit_syslog, audit_otlp, traces_otlp, metrics_otlp,
-metrics_remote_write.
+logs_betterstack, logs_opensearch, audit_webhook, audit_s3, audit_splunk, audit_syslog, audit_otlp, traces_otlp,
+metrics_otlp, metrics_remote_write. logs_opensearch also works with Elasticsearch.
 Run "levelrail-cli export destinations create -h" for the create flags.
 ```
 
