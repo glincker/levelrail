@@ -1,5 +1,12 @@
 import { NativeSelect } from '@/components/ui/native-select'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { SearchGlassIcon } from '@thesvg/ui-react'
@@ -11,7 +18,6 @@ import { dnsZonesQueryOptions } from '@/queries/dns'
 import type { DnsZone } from '@/types/dns'
 import { DomainsUsing } from './dns-providers/DomainsUsing'
 import { ProviderSheet } from './dns-providers/ProviderSheet'
-import { ZoneSheet } from './dns-providers/ZoneSheet'
 import { ZonesTable } from './dns-providers/ZonesTable'
 import {
   PROVIDER_HASH,
@@ -21,6 +27,11 @@ import {
   type ProviderId,
 } from './dns-providers/providers'
 import { useProviderStates } from './dns-providers/useProviderStates'
+
+// Loaded on first open to keep the page chunk within its budget.
+const ZoneSheet = lazy(() =>
+  import('./dns-providers/ZoneSheet').then((m) => ({ default: m.ZoneSheet })),
+)
 
 const STATUS_VARIANT = {
   connected: 'success',
@@ -44,6 +55,8 @@ export function DnsProvidersPage() {
     providerFromHash(typeof window === 'undefined' ? '' : window.location.hash),
   )
   const [zone, setZone] = useState<DnsZone | null>(null)
+  const [zoneOpened, setZoneOpened] = useState(false)
+  if (zone && !zoneOpened) setZoneOpened(true)
 
   useEffect(() => {
     const onHash = () => setSheet(providerFromHash(window.location.hash))
@@ -212,7 +225,11 @@ export function DnsProvidersPage() {
           })
         }
       />
-      <ZoneSheet zone={zone} onClose={() => setZone(null)} />
+      {zoneOpened ? (
+        <Suspense fallback={null}>
+          <ZoneSheet zone={zone} onClose={() => setZone(null)} />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

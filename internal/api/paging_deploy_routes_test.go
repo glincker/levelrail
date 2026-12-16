@@ -18,8 +18,9 @@ import (
 
 // walkPages calls h with a ceiling of 2 and follows offset to the end, returning the
 // total the header reported and every body seen.
-func walkPages(t *testing.T, h http.HandlerFunc, path string, vals map[string]string, ceiling int) (string, []string) {
+func walkPages(t *testing.T, h http.HandlerFunc, path string, vals map[string]string) (string, []string) {
 	t.Helper()
+	const ceiling = 2
 	var bodies []string
 	total := ""
 	for offset := 0; ; {
@@ -59,7 +60,7 @@ func TestPredeploySnapshotsPageToEnd(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	total, pages := walkPages(t, rt.handleListPredeploySnapshots, "/api/v1/apps/web/predeploy-snapshots", map[string]string{"name": "web"}, 2)
+	total, pages := walkPages(t, rt.handleListPredeploySnapshots, "/api/v1/apps/web/predeploy-snapshots", map[string]string{"name": "web"})
 	if total != "5" || len(pages) != 3 {
 		t.Fatalf("total %q pages %d, want 5 and 3", total, len(pages))
 	}
@@ -107,7 +108,7 @@ func TestStaticSiteDeploysPageToEnd(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	total, pages := walkPages(t, rt.handleListStaticSiteDeploys, "/api/v1/static-sites/web/deploys", map[string]string{"name": "web"}, 2)
+	total, pages := walkPages(t, rt.handleListStaticSiteDeploys, "/api/v1/static-sites/web/deploys", map[string]string{"name": "web"})
 	if total != "5" || len(pages) != 3 {
 		t.Fatalf("total %q pages %d, want 5 and 3", total, len(pages))
 	}
@@ -139,7 +140,7 @@ func TestStaticSiteDeploysRetainedOnLaterPages(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	total, pages := walkPages(t, rt.handleListStaticSiteDeploys, "/api/v1/static-sites/web/deploys", map[string]string{"name": "web"}, 2)
+	total, pages := walkPages(t, rt.handleListStaticSiteDeploys, "/api/v1/static-sites/web/deploys", map[string]string{"name": "web"})
 	if total != "6" || len(pages) != 3 {
 		t.Fatalf("total %q pages %d, want 6 and 3", total, len(pages))
 	}
@@ -170,7 +171,7 @@ func TestAppReleasesPageToEnd(t *testing.T) {
 		}
 		time.Sleep(3 * time.Millisecond)
 	}
-	total, pages := walkPages(t, rt.handleListAppReleases, "/api/v1/apps/web/releases", map[string]string{"name": "web"}, 2)
+	total, pages := walkPages(t, rt.handleListAppReleases, "/api/v1/apps/web/releases", map[string]string{"name": "web"})
 	if total != "5" || len(pages) != 3 {
 		t.Fatalf("total %q pages %d, want 5 and 3", total, len(pages))
 	}
@@ -191,7 +192,7 @@ func TestSecretLeaksPageToEnd(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	total, pages := walkPages(t, rt.handleListSecretLeaks, "/api/v1/apps/web/secret-leaks", map[string]string{"name": "web"}, 2)
+	total, pages := walkPages(t, rt.handleListSecretLeaks, "/api/v1/apps/web/secret-leaks", map[string]string{"name": "web"})
 	if total != "5" || len(pages) != 3 {
 		t.Fatalf("total %q pages %d, want 5 and 3", total, len(pages))
 	}
