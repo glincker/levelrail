@@ -158,11 +158,15 @@ describe('previews tab', () => {
       expect(screen.queryByText(x)).not.toBeInTheDocument()
     }
   })
-  it('shows the rest once PR previews are on', () => {
+  it('shows the rest once PR previews are on', async () => {
     state.source.data = { preview_enabled: true }
     renderRoute(PreviewsRoute)
-    for (const x of ['ttl', 'contexts', 'policy', 'lifecycle']) {
+    for (const x of ['ttl', 'contexts']) {
       expect(screen.getByText(x)).toBeInTheDocument()
+    }
+    // Policy and lifecycle cards load lazily.
+    for (const x of ['policy', 'lifecycle']) {
+      expect(await screen.findByText(x)).toBeInTheDocument()
     }
   })
 })
