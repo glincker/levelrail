@@ -188,6 +188,10 @@ func parityExtraTarget(args []string) (group, sub string, rest []string, ok bool
 	case group == "cloudflare" && sub == "pages" && len(args) >= 3:
 		group, sub, rest = "pages", args[2], args[3:]
 	}
+	// The write verbs under container-files are dispatched by runApps, not as a path verb.
+	if sub == "container-files" && len(rest) > 0 && isContainerFilesWriteVerb(rest[0]) {
+		return group, sub, rest, false
+	}
 	switch sub {
 	case "key", "provision-discard", "provision-retry", "table-rows", "table-structure", "grant-delete",
 		"bundle", "loadbalancer-import", "status-link-create", "status-link-revoke",

@@ -30,12 +30,15 @@ const (
 	containerFilesTarOverhead = 64 << 10
 )
 
-// registerContainerFileRoutes wires the read-only file browser. Both routes sit at
-// AbilityRoot like exec, since a file read can expose the same secrets.
+// registerContainerFileRoutes wires the container file manager. Every route sits at
+// AbilityRoot like exec, since reading or changing files gives the same access.
 func (rt *Router) registerContainerFileRoutes(mux *http.ServeMux) {
 	// ref: c5b416f88db4
 	mux.HandleFunc("GET /api/v1/apps/{name}/container-files", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesList))
 	mux.HandleFunc("GET /api/v1/apps/{name}/container-files/download", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesDownload))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/container-files", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesWrite))
+	mux.HandleFunc("POST /api/v1/apps/{name}/container-files/mkdir", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesMkdir))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/container-files", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesDelete))
 }
 
 type containerFileEntry struct {
@@ -263,6 +266,11 @@ func safeDownloadName(name string) string {
 // auditContainerFileDownload records which file left the container, since a download can
 // carry the same secrets an exec session could read.
 func (rt *Router) auditContainerFileDownload(r *http.Request, p string, size int64) {
+	rt.auditContainerFile(r, "app.container_file.downloaded", map[string]any{"path": p, "size": size})
+}
+
+// auditContainerFile writes a named audit row. detail never carries file content.
+func (rt *Router) auditContainerFile(r *http.Request, action string, detail map[string]any) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -274,11 +282,12 @@ func (rt *Router) auditContainerFileDownload(r *http.Request, p string, size int
 	if typ == store.PrincipalTypeUser {
 		typ = auditActorSession
 	}
-	detail, _ := json.Marshal(map[string]any{"app": r.PathValue("name"), "path": p, "size": size})
+	detail["app"] = r.PathValue("name")
+	raw, _ := json.Marshal(detail)
 	entry := store.AuditEntry{
 		ID: id, ActorType: typ, ActorID: actorID, ActorName: actorName, Ability: AbilityRoot, Method: r.Method,
 		Path: auditRequestPath(r.URL.Path), StatusCode: http.StatusOK, RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
-		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: "app.container_file.downloaded", Detail: string(detail),
+		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: action, Detail: string(raw),
 	}
 	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
 		rt.logger.Warn("api: save container file audit failed", slog.String("error", err.Error()))

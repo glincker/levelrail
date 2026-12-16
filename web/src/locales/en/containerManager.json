@@ -80,10 +80,31 @@
   },
   "files": {
     "title": "Files: {{name}}",
-    "description": "Read-only view of the running container filesystem.",
+    "description": "View and change files in the running container. Changes are lost when the app is redeployed, unless the folder is a volume.",
     "breadcrumb": "Current folder",
     "empty": "This folder is empty.",
     "partial": "The list is partial. The folder is too large to scan in full.",
-    "downloadFile": "Download {{name}}"
+    "downloadFile": "Download {{name}}",
+    "upload": "Upload",
+    "uploading": "Uploading...",
+    "newFolder": "New folder",
+    "folderName": "Folder name",
+    "create": "Create",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "contentLabel": "File contents",
+    "notText": "This file is not plain text, so it cannot be edited here. Download it instead.",
+    "editFile": "Edit {{name}}",
+    "deleteEntry": "Delete {{name}}",
+    "deleteTitle": "Delete {{name}}?",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "deleteFileHint": "The file is removed from the running container.",
+    "deleteFolderHint": "Only an empty folder is removed unless you also delete everything inside it.",
+    "deleteEverything": "Delete everything inside this folder",
+    "replaceTitle": "Replace {{name}}?",
+    "replaceHint": "A file with this name already exists here. Its contents will be overwritten.",
+    "replace": "Replace"
   }
 }

@@ -80,10 +80,31 @@
   },
   "files": {
     "title": "Arquivos: {{name}}",
-    "description": "Visualização somente leitura do sistema de arquivos do contêiner em execução.",
+    "description": "Veja e altere arquivos no contêiner em execução. As alterações são perdidas quando o app é implantado de novo, a menos que a pasta seja um volume.",
     "breadcrumb": "Pasta atual",
     "empty": "Esta pasta está vazia.",
     "partial": "A lista é parcial. A pasta é grande demais para ser verificada por inteiro.",
-    "downloadFile": "Baixar {{name}}"
+    "downloadFile": "Baixar {{name}}",
+    "upload": "Enviar",
+    "uploading": "Enviando...",
+    "newFolder": "Nova pasta",
+    "folderName": "Nome da pasta",
+    "create": "Criar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "contentLabel": "Conteúdo do arquivo",
+    "notText": "Este arquivo não é texto simples e não pode ser editado aqui. Baixe-o.",
+    "editFile": "Editar {{name}}",
+    "deleteEntry": "Excluir {{name}}",
+    "deleteTitle": "Excluir {{name}}?",
+    "delete": "Excluir",
+    "deleting": "Excluindo...",
+    "deleteFileHint": "O arquivo é removido do contêiner em execução.",
+    "deleteFolderHint": "Só uma pasta vazia é removida, a menos que você também exclua todo o conteúdo.",
+    "deleteEverything": "Excluir todo o conteúdo desta pasta",
+    "replaceTitle": "Substituir {{name}}?",
+    "replaceHint": "Já existe um arquivo com este nome aqui. O conteúdo será sobrescrito.",
+    "replace": "Substituir"
   }
 }

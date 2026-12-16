@@ -5,8 +5,11 @@ import {
   DownloadGlassIcon,
   FileGlassIcon,
   FolderGlassIcon,
+  PencilGlassIcon,
+  TrashGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import {
   Sheet,
@@ -23,6 +26,8 @@ import {
   useContainerFiles,
   type ContainerFileEntry,
 } from '@/queries/containerFiles'
+import { DeletePathDialog, EditFileDialog } from './ContainerFileDialogs'
+import { ContainerFileToolbar } from './ContainerFileToolbar'
 
 function joinPath(dir: string, name: string): string {
   return dir === '/' ? `/${name}` : `${dir}/${name}`
@@ -81,6 +86,7 @@ function FileRow({
 }) {
   const t = useUntypedNamespaceT('containerManager')
   const full = joinPath(dir, entry.name)
+  const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
   return (
     <li className="flex items-center gap-3 px-3 py-2 text-sm">
       {entry.type === 'dir' ? (
@@ -117,6 +123,42 @@ function FileRow({
       ) : (
         <span className="w-7" />
       )}
+      {entry.type === 'file' ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          writeAction
+          aria-label={t('files.editFile', { name: entry.name })}
+          onClick={() => setDialog('edit')}
+        >
+          <PencilGlassIcon size="1.4em" />
+        </Button>
+      ) : (
+        <span className="w-7" />
+      )}
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        writeAction
+        aria-label={t('files.deleteEntry', { name: entry.name })}
+        onClick={() => setDialog('delete')}
+      >
+        <TrashGlassIcon size="1.4em" />
+      </Button>
+      {dialog === 'edit' ? (
+        <EditFileDialog app={app} path={full} onClose={() => setDialog(null)} />
+      ) : null}
+      {dialog === 'delete' ? (
+        <DeletePathDialog
+          app={app}
+          path={full}
+          name={entry.name}
+          isDir={entry.type === 'dir'}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
     </li>
   )
 }
@@ -168,6 +210,12 @@ export function ContainerFilesSheet({
               ) : null}
               {data ? (
                 <>
+                  <ContainerFileToolbar
+                    key={data.path}
+                    app={app}
+                    dir={data.path}
+                    names={data.entries.map((entry) => entry.name)}
+                  />
                   {data.entries.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                       {t('files.empty')}
