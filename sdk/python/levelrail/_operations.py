@@ -2360,6 +2360,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleRedeemPeerBackupCode": Operation("POST", "/api/v1/peer-backups/pair", True, False),
     "handleRedeliverWebhook": Operation("POST", "/api/v1/webhook-deliveries/{id}/redeliver", True, False),
     "handleRedeployCompose": Operation("POST", "/api/v1/apps/{name}/compose/redeploy", True, False),
+    "handleRedeployPreviewEnvironment": Operation("POST", "/api/v1/apps/{name}/previews/{number}/redeploy", True, False),
     "handleRefreshBackupProtection": Operation("POST", "/api/v1/backups/protection/refresh", True, False),
     "handleRefreshCloudSpend": Operation("POST", "/api/v1/cloud-accounts/{id}/spend/refresh", True, False),
     "handleRefreshDatabaseCatalog": Operation("POST", "/api/v1/database-catalog/refresh", True, False),
@@ -2856,6 +2857,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleStopDatabase": Operation("POST", "/api/v1/databases/{name}/stop", True, False),
     "handleStopFirewallEdgeAttack": Operation("DELETE", "/api/v1/firewall/edge/attack-mode", False, False),
     "handleStopOrphanedContainer": Operation("POST", "/api/v1/system/containers/{name}/stop", True, False),
+    "handleStopPreviewEnvironment": Operation("POST", "/api/v1/apps/{name}/previews/{number}/stop", True, False),
     "handleStopProject": Operation("POST", "/api/v1/projects/{id}/stop", True, False),
     "handleStopRequestCapture": Operation("DELETE", "/api/v1/apps/{name}/request-capture", False, False),
     "handleStopSplit": Operation("DELETE", "/api/v1/apps/{name}/split", False, False),
@@ -3068,5 +3070,6 @@ OPERATIONS: Dict[str, Operation] = {
     "handleWakeHook": Operation("GET", "/api/v1/hooks/wake", False, False),
     "handleWakeModel": Operation("POST", "/api/v1/models/{name}/wake", True, False),
     "handleWakeNode": Operation("POST", "/api/v1/nodes/{id}/wake", True, False),
+    "handleWakePreviewEnvironment": Operation("POST", "/api/v1/apps/{name}/previews/{number}/wake", True, False),
     "handleWhoami": Operation("GET", "/api/v1/auth/whoami", False, False),
 }

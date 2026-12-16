@@ -1163,6 +1163,8 @@ export function createResources(op: Bind) {
       reclaimAppBuildCache: op("handleReclaimAppBuildCache"),
       /** Redeploy Compose Requires `deploy`. POST /api/v1/apps/{name}/compose/redeploy */
       redeployCompose: op("handleRedeployCompose"),
+      /** Rebuilds one preview at its recorded head commit (or recorded image) through the normal deploy path. Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/redeploy */
+      redeployPreviewEnvironment: op("handleRedeployPreviewEnvironment"),
       /** Register Git Source Webhook Requires `write:sensitive`. POST /api/v1/apps/{name}/git-source/webhook/register */
       registerGitSourceWebhook: op("handleRegisterGitSourceWebhook"),
       /** Force re-issuance of domain's automatic certificate (domain_tls_cert.go's handleRenewDomainCertificate): de... Requires `root`. POST /api/v1/apps/{name}/domains/{domain}/cert/renew */
@@ -1497,6 +1499,8 @@ export function createResources(op: Bind) {
       stopAppPostapiv1appsnamestop: op("StopAppPostapiv1appsnamestop"),
       /** Stop App Watch Requires `deploy`. POST /api/v1/apps/{name}/watch/stop */
       stopAppWatch: op("handleStopAppWatch"),
+      /** Suspends every service of one preview and keeps its row and TTL. Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/stop */
+      stopPreviewEnvironment: op("handleStopPreviewEnvironment"),
       /** Stop the capture and discard everything it holds. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/request-capture */
       stopRequestCapture: op("handleStopRequestCapture"),
       /** Stop Split Requires `deploy`. DELETE /api/v1/apps/{name}/split */
@@ -1571,6 +1575,8 @@ export function createResources(op: Bind) {
       volumeSizeHistory: op("handleVolumeSizeHistory"),
       /** Starts a sleeping app now. Requires `deploy`. POST /api/v1/apps/{name}/sleep/wake */
       wakeApp: op("handleWakeApp"),
+      /** Starts the services of a stopped preview again. Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/wake */
+      wakePreviewEnvironment: op("handleWakePreviewEnvironment"),
     },
     staticSites: {
       /** Add Static Site Domain Requires `write`. POST /api/v1/static-sites/{name}/domains */

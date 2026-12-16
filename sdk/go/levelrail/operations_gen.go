@@ -2352,6 +2352,7 @@ var Operations = map[string]Operation{
 	"handleRedeemPeerBackupCode":               {Method: "POST", Path: "/api/v1/peer-backups/pair", HasBody: true, Stream: false},
 	"handleRedeliverWebhook":                   {Method: "POST", Path: "/api/v1/webhook-deliveries/{id}/redeliver", HasBody: true, Stream: false},
 	"handleRedeployCompose":                    {Method: "POST", Path: "/api/v1/apps/{name}/compose/redeploy", HasBody: true, Stream: false},
+	"handleRedeployPreviewEnvironment":         {Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/redeploy", HasBody: true, Stream: false},
 	"handleRefreshBackupProtection":            {Method: "POST", Path: "/api/v1/backups/protection/refresh", HasBody: true, Stream: false},
 	"handleRefreshCloudSpend":                  {Method: "POST", Path: "/api/v1/cloud-accounts/{id}/spend/refresh", HasBody: true, Stream: false},
 	"handleRefreshDatabaseCatalog":             {Method: "POST", Path: "/api/v1/database-catalog/refresh", HasBody: true, Stream: false},
@@ -2848,6 +2849,7 @@ var Operations = map[string]Operation{
 	"handleStopDatabase":                       {Method: "POST", Path: "/api/v1/databases/{name}/stop", HasBody: true, Stream: false},
 	"handleStopFirewallEdgeAttack":             {Method: "DELETE", Path: "/api/v1/firewall/edge/attack-mode", HasBody: false, Stream: false},
 	"handleStopOrphanedContainer":              {Method: "POST", Path: "/api/v1/system/containers/{name}/stop", HasBody: true, Stream: false},
+	"handleStopPreviewEnvironment":             {Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/stop", HasBody: true, Stream: false},
 	"handleStopProject":                        {Method: "POST", Path: "/api/v1/projects/{id}/stop", HasBody: true, Stream: false},
 	"handleStopRequestCapture":                 {Method: "DELETE", Path: "/api/v1/apps/{name}/request-capture", HasBody: false, Stream: false},
 	"handleStopSplit":                          {Method: "DELETE", Path: "/api/v1/apps/{name}/split", HasBody: false, Stream: false},
@@ -3060,5 +3062,6 @@ var Operations = map[string]Operation{
 	"handleWakeHook":                           {Method: "GET", Path: "/api/v1/hooks/wake", HasBody: false, Stream: false},
 	"handleWakeModel":                          {Method: "POST", Path: "/api/v1/models/{name}/wake", HasBody: true, Stream: false},
 	"handleWakeNode":                           {Method: "POST", Path: "/api/v1/nodes/{id}/wake", HasBody: true, Stream: false},
+	"handleWakePreviewEnvironment":             {Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/wake", HasBody: true, Stream: false},
 	"handleWhoami":                             {Method: "GET", Path: "/api/v1/auth/whoami", HasBody: false, Stream: false},
 }
