@@ -156,5 +156,17 @@
       "summary": "每次部署运行约 10 秒的浏览器。",
       "cost": "每次部署后运行约 10 秒的浏览器容器,并显示真实页面。浏览器镜像约 143 MB,只下载一次,闲置时会被再次移除。"
     }
+  },
+  "run": {
+    "redeploy": "重新部署",
+    "stop": "停止",
+    "wake": "唤醒",
+    "redeployLabel": "重新部署拉取请求 {{number}} 的预览",
+    "stopLabel": "停止拉取请求 {{number}} 的预览",
+    "wakeLabel": "唤醒拉取请求 {{number}} 的预览",
+    "redeploySuccess": "已开始重新部署 PR #{{number}}。",
+    "stopSuccess": "PR #{{number}} 的预览已停止。",
+    "wakeSuccess": "PR #{{number}} 的预览正在唤醒。",
+    "error": "无法更新预览。"
   }
 }

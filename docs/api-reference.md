@@ -1045,6 +1045,9 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/previews | AbilityDeploy | handleCreatePreviewFromImage |
 | GET | /api/v1/apps/{name}/git-source/decisions | AbilityRead | handleListGitPushDecisions |
 | PUT | /api/v1/apps/{name}/secrets/{key}/expiry | AbilityWrite | handleSetSecretExpiry |
+| POST | /api/v1/apps/{name}/previews/{number}/redeploy | AbilityDeploy | handleRedeployPreviewEnvironment |
+| POST | /api/v1/apps/{name}/previews/{number}/stop | AbilityDeploy | handleStopPreviewEnvironment |
+| POST | /api/v1/apps/{name}/previews/{number}/wake | AbilityDeploy | handleWakePreviewEnvironment |
 
 ## Telemetry
 

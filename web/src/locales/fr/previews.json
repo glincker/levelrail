@@ -156,5 +156,17 @@
       "summary": "Lance un navigateur pendant environ 10 s par deploy.",
       "cost": "Lance un container de navigateur pendant environ 10 secondes après chaque deploy et affiche la vraie page. L'image du navigateur pèse environ 143 Mo, téléchargée une fois puis supprimée quand elle reste inutilisée."
     }
+  },
+  "run": {
+    "redeploy": "Redéployer",
+    "stop": "Arrêter",
+    "wake": "Réveiller",
+    "redeployLabel": "Redéployer l'aperçu de la pull request {{number}}",
+    "stopLabel": "Arrêter l'aperçu de la pull request {{number}}",
+    "wakeLabel": "Réveiller l'aperçu de la pull request {{number}}",
+    "redeploySuccess": "Redéploiement lancé pour la PR #{{number}}.",
+    "stopSuccess": "Aperçu de la PR #{{number}} arrêté.",
+    "wakeSuccess": "Aperçu de la PR #{{number}} en réveil.",
+    "error": "Impossible de mettre à jour l'aperçu."
   }
 }

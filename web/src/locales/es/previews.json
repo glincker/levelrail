@@ -156,5 +156,17 @@
       "summary": "Ejecuta un navegador unos 10 s por despliegue.",
       "cost": "Ejecuta un contenedor de navegador unos 10 segundos tras cada despliegue y muestra la página real. La imagen del navegador ocupa unos 143 MB, se descarga una vez y se elimina de nuevo cuando no se usa."
     }
+  },
+  "run": {
+    "redeploy": "Redesplegar",
+    "stop": "Detener",
+    "wake": "Reactivar",
+    "redeployLabel": "Redesplegar la vista previa de la solicitud {{number}}",
+    "stopLabel": "Detener la vista previa de la solicitud {{number}}",
+    "wakeLabel": "Reactivar la vista previa de la solicitud {{number}}",
+    "redeploySuccess": "Redespliegue iniciado para PR #{{number}}.",
+    "stopSuccess": "Vista previa de PR #{{number}} detenida.",
+    "wakeSuccess": "Vista previa de PR #{{number}} reactivándose.",
+    "error": "No se pudo actualizar la vista previa."
   }
 }

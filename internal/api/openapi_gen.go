@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3061 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3064 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2810,7 +2810,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/env", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleSetPRPreviewEnv", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/previews/{number}/env/{id}", Ability: "AbilityWrite", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleDeletePRPreviewEnv", Description: "Handles DELETE .../previews/{number}/env/{id}."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/extend", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleExtendPreviewEnvironment", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/redeploy", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleRedeployPreviewEnvironment", Description: "Rebuilds one preview at its recorded head commit (or recorded image) through the normal deploy path."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/stop", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleStopPreviewEnvironment", Description: "Suspends every service of one preview and keeps its row and TTL."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/teardown", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleTeardownPreviewEnvironment", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/wake", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleWakePreviewEnvironment", Description: "Starts the services of a stopped preview again."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/secrets", Ability: "AbilityRead", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleListSecrets", Description: "List known secret keys (never values) and toggle a key's lock. GET at AbilityRead, matching GET .../git-source's own GET=Read/PUT=WriteSensitive split just below: a key NAME is no more sensitive than a git-source's connection config."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/secrets/{key}", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleDeleteSecret", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/secrets/{key}", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleSetSecret", Description: "Secrets. Set-only: there is deliberately no GET, returning a value (even to its own owner over an authenticated session) is exactly the kind of exposure envelope encryption exists to avoid."},

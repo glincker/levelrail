@@ -3436,6 +3436,7 @@ type PreviewEnvironmentResource struct {
 	Stale        bool   `json:"stale"`
 	ExpiresAt    string `json:"expires_at,omitempty"`
 	Extended     bool   `json:"extended"`
+	Stopped      bool   `json:"stopped"`
 	IsFork       bool   `json:"is_fork"`
 	HeadRepo     string `json:"head_repo,omitempty"`
 	// EphemeralDatabases mirrors internal/api's own EphemeralDatabases

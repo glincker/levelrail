@@ -22,6 +22,7 @@ export interface PreviewEnvironment {
   stale: boolean
   expires_at?: string
   extended?: boolean
+  stopped?: boolean
   is_fork: boolean
   head_repo?: string
   // Absent on older servers; the card then falls back to the app policy.

@@ -313,6 +313,7 @@ levelrail-cli apps moves get <name> <id> [flags]
 - `apps builds trigger` builds an image from a git source and deploys it to an existing app.
 - `apps promote` promotes the app's image onto a sibling app in another environment. `--release` promotes a specific release id from `releases list` instead of the one the app is bound to. When the `deploys.promote_min_healthy` runtime setting is set, an early promotion is refused with the time left; `--override-soak` promotes anyway and is audited. `--preview` also prints the image's scan findings by severity; the `promote.vuln_gate` runtime setting can refuse a promote into a protected environment above a severity, and `--force` overrides it. With `promote.vuln_gate_action` set to `hold` the promote goes to the approvers with the findings instead.
 - `apps rollback --wait` blocks until the rollback deploy is healthy (`--timeout`, default 5m): exit 0 healthy, 5 failed, 6 timed out.
+- `apps previews redeploy` rebuilds one preview at its recorded head commit (or the image it runs); `--sha` must match that commit, `--wait` behaves like `create --wait`. `stop` stops its containers without removing it and `wake` starts it again; the expiry clock keeps running. All three need deploy access.
 - `apps previews create --wait` waits until the preview is healthy, then prints its URL (`--json` includes `url`): exit 0 healthy, 5 failed or held for approval, 6 timed out.
 - `environments promote --dry-run` (alias of `--preview`) shows what each target app would change and sends no promotion; `--idempotency-key KEY` makes a retried CI run apply once (default derived from project, environments and CI run id). `--dry-run` with `--wait` is a usage error.
 - `environments promote --wait` waits for every promoted app to be healthy (`--timeout`, default 5m): exit 0, 5 failed, 6 timed out.
@@ -606,6 +607,9 @@ levelrail-cli apps previews disable <app-name> [flags]
 levelrail-cli apps previews approve <app-name> <pr-number> --yes
 levelrail-cli apps previews teardown <app-name> <pr-number> [flags]
 levelrail-cli apps previews extend <app-name> <pr-number> [--hours 24] [flags]
+levelrail-cli apps previews redeploy <app-name> <pr-number> [--sha S] [--wait] [--timeout 5m] [flags]
+levelrail-cli apps previews stop <app-name> <pr-number> [flags]
+levelrail-cli apps previews wake <app-name> <pr-number> [flags]
 levelrail-cli apps previews settings <app-name> [flags]
 levelrail-cli previews list|delete|extend|settings|approve ...
 levelrail-cli apps previews pr-status enable <app-name> [flags]

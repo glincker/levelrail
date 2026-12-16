@@ -42,6 +42,8 @@ type previewEnvironmentResource struct {
 	ExpiresAt string `json:"expires_at,omitempty"`
 	// Extended reports an operator-granted extension past the TTL.
 	Extended bool `json:"extended"`
+	// Stopped is true while every service of the preview is suspended; the row keeps its status.
+	Stopped bool `json:"stopped"`
 	// IsFork marks a pull request from another repository; HeadRepo names it.
 	IsFork   bool   `json:"is_fork"`
 	HeadRepo string `json:"head_repo,omitempty"`
@@ -107,6 +109,7 @@ func (rt *Router) toPreviewEnvironmentResource(ctx context.Context, p store.Prev
 		PRNumber: p.PRNumber, PreviewAppID: p.PreviewAppID, Branch: p.Branch, HeadSHA: p.HeadSHA,
 		Domain: p.Domain, Status: p.Status, StatusReason: p.StatusReason,
 		CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt, Stale: stale,
+		Stopped:            rt.previewStopped(ctx, p),
 		EphemeralDatabases: rt.listPreviewEphemeralDatabaseResources(ctx, p.ID),
 		DatabaseIsolations: rt.listPreviewDatabaseIsolationResources(ctx, p.ID),
 	}

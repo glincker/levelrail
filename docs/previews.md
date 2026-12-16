@@ -91,6 +91,9 @@ Static site previews get the same gate. If it cannot be created (no username, no
 levelrail-cli previews list [app] [flags]
 levelrail-cli previews extend <app> <pr> [--hours 24] [flags]
 levelrail-cli previews delete <app> <pr> [flags]
+levelrail-cli previews redeploy <app> <pr> [--sha S] [--wait] [flags]
+levelrail-cli previews stop <app> <pr> [flags]
+levelrail-cli previews wake <app> <pr> [flags]
 levelrail-cli previews settings <app> [flags]
 levelrail-cli previews approve <app> <pr> --yes [--share-secrets]
 ```
@@ -114,6 +117,9 @@ The app needs a connected source repository with previews enabled. Image preview
 | `GET /api/v1/apps/{name}/previews` | List an app's previews |
 | `POST /api/v1/apps/{name}/previews/{number}/extend` | Add hours to one preview's expiry |
 | `POST /api/v1/apps/{name}/previews/{number}/teardown` | Remove one preview now |
+| `POST /api/v1/apps/{name}/previews/{number}/redeploy` | Rebuild one preview at its recorded head commit or image (optional `sha` must match; a held fork preview answers 409) |
+| `POST /api/v1/apps/{name}/previews/{number}/stop` | Stop one preview without removing it; its expiry keeps running |
+| `POST /api/v1/apps/{name}/previews/{number}/wake` | Start a stopped preview again |
 | `POST /api/v1/apps/{name}/previews/{number}/approve` | Deploy a held fork pull request once (`share_secrets` optional) |
 | `GET`, `PUT /api/v1/apps/{name}/preview-policy` | Read or change the policy |
 

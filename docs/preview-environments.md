@@ -51,6 +51,9 @@ Manual controls:
 ```sh
 levelrail-cli apps previews teardown web 42
 levelrail-cli apps previews extend web 42 --hours 48
+levelrail-cli apps previews redeploy web 42 --wait
+levelrail-cli apps previews stop web 42
+levelrail-cli apps previews wake web 42
 levelrail-cli apps previews sweep
 ```
 

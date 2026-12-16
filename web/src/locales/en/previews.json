@@ -156,5 +156,17 @@
       "summary": "Runs a browser for about 10 s per deploy.",
       "cost": "Runs a browser container for about 10 seconds after each deploy and shows the real page. The browser image is about 143 MB, downloaded once and removed again when it sits unused."
     }
+  },
+  "run": {
+    "redeploy": "Redeploy",
+    "stop": "Stop",
+    "wake": "Wake",
+    "redeployLabel": "Redeploy preview for pull request {{number}}",
+    "stopLabel": "Stop preview for pull request {{number}}",
+    "wakeLabel": "Wake preview for pull request {{number}}",
+    "redeploySuccess": "Redeploy started for PR #{{number}}.",
+    "stopSuccess": "Preview for PR #{{number}} stopped.",
+    "wakeSuccess": "Preview for PR #{{number}} is waking.",
+    "error": "Could not update the preview."
   }
 }

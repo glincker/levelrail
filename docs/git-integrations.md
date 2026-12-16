@@ -692,6 +692,7 @@ The TTL sweep covers a pull-request-closed delivery that never arrived. A backgr
 | `GET` | `/api/v1/apps/{name}/previews`, `/api/v1/previews` | `read` |
 | `POST` | `/api/v1/apps/{name}/previews/{number}/teardown` | `deploy` |
 | `POST` | `/api/v1/apps/{name}/previews/{number}/extend` | `deploy` |
+| `POST` | `/api/v1/apps/{name}/previews/{number}/redeploy`, `/stop`, `/wake` | `deploy` |
 | `POST` | `/api/v1/previews/sweep` | `deploy` |
 | `GET`, `PUT` | `/api/v1/apps/{name}/preview-policy` | `read`, `write:sensitive` |
 | `POST` | `/api/v1/apps/{name}/previews/{number}/approve` | `write:sensitive` |
