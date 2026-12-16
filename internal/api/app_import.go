@@ -92,6 +92,9 @@ func (s *appImportState) set(id string, req platformImportRequest, disc *platfor
 	next := &appImportLive{req: req, disc: disc, expires: time.Now().Add(envDuration(envHubPasswordTTL, 2*time.Hour))}
 	if old, ok := s.live[id]; ok {
 		next.skipAllDBs, next.skipDBs = old.skipAllDBs, old.skipDBs
+	} else {
+		// Databases are created only when a caller asks for them.
+		next.skipAllDBs = true
 	}
 	s.live[id] = next
 }

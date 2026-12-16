@@ -216,7 +216,7 @@ func (rt *Router) writeAppImportView(w http.ResponseWriter, r *http.Request, sta
 type appImportCreateRequest struct {
 	platformImportRequest
 	Mappings []appimport.Mapping `json:"mappings,omitempty"`
-	// Databases is "managed" (default) or "skip", for compose database services.
+	// Databases is "skip" (default) or "managed", for compose database services.
 	Databases string `json:"databases,omitempty"`
 }
 
@@ -300,7 +300,7 @@ func (rt *Router) handleAppImportPlan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	live := &appImportLive{req: req.platformImportRequest, disc: disc, expires: time.Now().Add(time.Minute),
-		skipAllDBs: req.Databases == appImportDatabasesSkip}
+		skipAllDBs: req.Databases != appImportDatabasesManaged}
 	inv, err := rt.composeInventory(r.Context(), sess, disc, ictx, live)
 	if err != nil {
 		rt.internalError(w, "api: app import: plan failed", err)
@@ -368,7 +368,7 @@ func (rt *Router) handleCreateAppImportSession(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: app import: read targets failed", err)
 		return
 	}
-	inv, err := rt.composeInventory(r.Context(), sess, disc, ictx, &appImportLive{disc: disc, skipAllDBs: req.Databases == appImportDatabasesSkip})
+	inv, err := rt.composeInventory(r.Context(), sess, disc, ictx, &appImportLive{disc: disc, skipAllDBs: req.Databases != appImportDatabasesManaged})
 	if err != nil {
 		rt.internalError(w, "api: app import: read databases failed", err)
 		return
@@ -379,9 +379,7 @@ func (rt *Router) handleCreateAppImportSession(w http.ResponseWriter, r *http.Re
 		return
 	}
 	rt.appImportLive.set(id, req.platformImportRequest, disc)
-	if req.Databases == appImportDatabasesSkip {
-		rt.appImportLive.setSkippedDatabases(id, true, nil)
-	}
+	rt.appImportLive.chooseDatabases(id, req.Databases)
 	kept = true
 	rt.logger.Info("api: app import session created", slog.String("session_id", id), slog.String("platform", req.Platform), slog.Int("items", len(items)))
 	stored, err := rt.appImports.ListAppImportItems(r.Context(), id)
@@ -463,6 +461,7 @@ func (rt *Router) handleConnectAppImportSession(w http.ResponseWriter, r *http.R
 		return
 	}
 	rt.appImportLive.set(sess.ID, req.platformImportRequest, disc)
+	rt.appImportLive.chooseDatabases(sess.ID, req.Databases)
 	kept = true
 	ictx, _, err := rt.appImportContext(r.Context())
 	if err != nil {

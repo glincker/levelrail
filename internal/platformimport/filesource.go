@@ -43,7 +43,7 @@ func (s ComposeSource) Discover(_ context.Context) (*Discovery, error) {
 				Reason: "service has no image (build: only)", Manual: "build and push an image, or create the app from its git repository"})
 			continue
 		}
-		if engine, ver := engineFromImage(svc.Image); engine != "" {
+		if engine, ver := composeEngine(svc.Image); engine != "" {
 			d.Databases = append(d.Databases, Database{SourceID: k, Name: k, Engine: engine, Version: ver, Project: s.Project})
 			continue
 		}

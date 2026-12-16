@@ -10,6 +10,30 @@ import (
 	"github.com/glincker/levelrail/internal/compose"
 )
 
+// composeDatabaseRepos are matched exactly, so a tool named after an engine stays an app.
+var composeDatabaseRepos = map[string]bool{
+	"postgres": true, "bitnami/postgresql": true, "pgvector/pgvector": true, "postgis/postgis": true, "timescale/timescaledb": true,
+	"mysql": true, "bitnami/mysql": true, "mariadb": true, "bitnami/mariadb": true,
+	"redis": true, "bitnami/redis": true, "valkey/valkey": true, "bitnami/valkey": true,
+	"mongo": true, "bitnami/mongodb": true,
+	"eqalpha/keydb": true, "dragonflydb/dragonfly": true, "clickhouse": true, "clickhouse/clickhouse-server": true,
+	"getmeili/meilisearch": true, "qdrant/qdrant": true, "typesense/typesense": true, "memcached": true,
+}
+
+func composeEngine(image string) (engine, version string) {
+	repo, _, _ := strings.Cut(strings.ToLower(image), "@")
+	if i := strings.LastIndex(repo, ":"); i > strings.LastIndex(repo, "/") {
+		repo = repo[:i]
+	}
+	if host, rest, ok := strings.Cut(repo, "/"); ok && strings.ContainsAny(host, ".:") {
+		repo = rest
+	}
+	if !composeDatabaseRepos[strings.TrimPrefix(repo, "library/")] {
+		return "", ""
+	}
+	return engineFromImage(image)
+}
+
 // composeHealth maps a compose healthcheck onto an exec probe, nil when there is none.
 func composeHealth(h *compose.Healthcheck) *HealthCheck {
 	// ref: 1116bdf5c3ec

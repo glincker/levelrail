@@ -176,6 +176,8 @@ export interface AppImportSource {
   dokku_app_name?: string
   // compose: the project everything is created in.
   project?: string
+  // compose: database services are only created when this is "managed".
+  databases?: 'managed' | 'skip'
   allow_loopback?: boolean
   allow_private?: boolean
   insecure_tls?: boolean

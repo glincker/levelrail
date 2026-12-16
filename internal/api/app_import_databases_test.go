@@ -34,7 +34,7 @@ func TestAppImportComposeManagedDatabases(t *testing.T) {
 	h := newAppImportHarness(t)
 	ctx := context.Background()
 
-	v := h.view(h.call(http.MethodPost, appImportBase+"/sessions", composeImportBody(t, "")))
+	v := h.view(h.call(http.MethodPost, appImportBase+"/sessions", composeImportBody(t, "managed")))
 	web := v.item("web")
 	if !web.Selected || len(v.Databases) != 2 || !v.Databases[0].Create || !v.Databases[1].Create {
 		t.Fatalf("web selected=%v databases=%+v findings=%+v", web.Selected, v.Databases, web.Entry.Findings)
@@ -57,7 +57,7 @@ func TestAppImportComposeManagedDatabases(t *testing.T) {
 
 func TestAppImportComposeSkipDatabases(t *testing.T) {
 	h := newAppImportHarness(t)
-	v := h.view(h.call(http.MethodPost, appImportBase+"/sessions", composeImportBody(t, "skip")))
+	v := h.view(h.call(http.MethodPost, appImportBase+"/sessions", composeImportBody(t, "")))
 	if len(v.Databases) != 2 || v.Databases[0].Create || v.Databases[1].Create || v.item("web").Selected {
 		t.Fatalf("skip must keep the manual path: %+v", v.Databases)
 	}

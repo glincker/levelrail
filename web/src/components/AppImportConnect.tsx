@@ -84,6 +84,7 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
       snapshot: fileMode ? snapshot : undefined,
       dokku_app_name: mode === 'dokku' ? appName.trim() : undefined,
       project: mode === 'compose' ? project.trim() || undefined : undefined,
+      databases: mode === 'compose' ? 'managed' : undefined,
       allow_loopback: loopback || undefined,
       allow_private: priv || undefined,
       insecure_tls: insecure || undefined,

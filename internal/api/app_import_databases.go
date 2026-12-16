@@ -97,6 +97,18 @@ func (rt *Router) composeInventory(ctx context.Context, sess store.AppImportSess
 	return inv, nil
 }
 
+// chooseDatabases applies the request's choice; without one the earlier choice stays.
+func (s *appImportState) chooseDatabases(id, choice string) {
+	cur := s.get(id)
+	switch {
+	case cur == nil:
+	case choice == appImportDatabasesSkip:
+		s.setSkippedDatabases(id, true, nil)
+	case choice == appImportDatabasesManaged && cur.skipAllDBs:
+		s.setSkippedDatabases(id, false, nil)
+	}
+}
+
 // setSkippedDatabases records the choice next to the in-memory source.
 func (s *appImportState) setSkippedDatabases(id string, all bool, ids []string) {
 	s.mu.Lock()
