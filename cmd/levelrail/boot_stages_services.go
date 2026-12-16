@@ -577,6 +577,9 @@ func (s *bootState) startReconciler() {
 		lanDomain: func(c context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressLANDomain)
 		},
+		internalSuffixes: func(c context.Context) []string {
+			return s.apiRouter.RuntimeSettings().List(c, runtimesettings.KeyIngressInternalSuffixes)
+		},
 		fallbackCerts: func(c context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressFallbackCerts)
 		},

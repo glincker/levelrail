@@ -389,6 +389,8 @@ type RoutesOptions struct {
 	LazyCertHosts []string
 	// InternalTLSHosts get the internal issuer only: their public TLS ends upstream (a tunnel).
 	InternalTLSHosts []string
+	// InternalSuffixes are operator-private zones that, like the reserved ones, never go to a public CA.
+	InternalSuffixes []string
 	// PlainHTTP serves the same routes over unencrypted HTTP on HTTPPort,
 	// for a proxy in front that terminates TLS and dials this port.
 	PlainHTTP bool
@@ -843,7 +845,11 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		}
 
 		deferHostCerts(cfg.Apps.TLS, opts.LazyCertHosts)
-		internalIssuerHosts(cfg.Apps.TLS, opts.InternalTLSHosts)
+		internalOnly := opts.InternalTLSHosts
+		if opts.ACMEEnabled {
+			internalOnly = slices.Concat(internalOnly, internalSubjects(cfg.Apps.TLS, opts.InternalSuffixes))
+		}
+		internalIssuerHosts(cfg.Apps.TLS, internalOnly)
 
 		if opts.Inherited.Active() {
 			disableHTTPChallenge(cfg.Apps.TLS)

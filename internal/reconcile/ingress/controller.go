@@ -327,7 +327,8 @@ type Controller struct {
 	// lanDomain is read every pass; nil or empty means off.
 	lanDomain func(context.Context) string
 	// fallbackCerts returns the ingress.fallback_certs mode; nil means eager.
-	fallbackCerts func(context.Context) string
+	fallbackCerts    func(context.Context) string
+	internalSuffixes func(context.Context) []string
 	// issueWildcardDNS reports whether a fallback host may order its certificate at creation; nil means yes.
 	issueWildcardDNS func(context.Context) bool
 
@@ -692,6 +693,18 @@ func (c *Controller) lanDomainFor(ctx context.Context, hasDNS bool) string {
 			"DNS provider credential missing: names under the LAN domain need DNS-01 for a trusted certificate")
 	}
 	return domain
+}
+
+// WithInternalSuffixes supplies the live ingress.internal_suffixes value, resolved on each pass.
+func WithInternalSuffixes(fn func(context.Context) []string) Option {
+	return func(c *Controller) { c.internalSuffixes = fn }
+}
+
+func (c *Controller) internalSuffixesNow(ctx context.Context) []string {
+	if c.internalSuffixes == nil {
+		return nil
+	}
+	return c.internalSuffixes(ctx)
 }
 
 // WithFallbackCerts supplies the live ingress.fallback_certs mode, resolved on each pass.
@@ -1414,6 +1427,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		Streams:              streamRoutes,
 	}
 	routesOpts.InternalTLSHosts = c.upstreamTLSHosts(ctx, settings.PrimaryDomain)
+	routesOpts.InternalSuffixes = c.internalSuffixesNow(ctx)
 	libSettings := c.tlsLibrarySettingsNow(ctx)
 	routesOpts.TLSLibrary = c.tlsLibraryCerts(ctx, libSettings)
 	routesOpts.TLSLibrarySkipACME, routesOpts.TLSLibraryOCSPStapling = libSettings.SkipACME, libSettings.OCSPStapling

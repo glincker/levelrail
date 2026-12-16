@@ -16,37 +16,67 @@ import (
 // fallbackKeyInternal is certmagic's issuer key for Caddy's internal issuer.
 const fallbackKeyInternal = "local"
 
-// acmeUnissuableSuffixes are TLDs a public CA never signs (RFC 2606, RFC 6761
-// and Let's Encrypt's own policy), so ACME for them can only fail.
+// acmeUnissuableSuffixes are names a public CA never signs (RFC 2606, 6761,
+// 8375 and common private zones), so ACME for them can only fail.
 var acmeUnissuableSuffixes = []string{
 	"localhost", "test", "example", "invalid", "local", "internal",
+	"lan", "home.arpa", "corp", "intranet", "private",
 }
 
 // acmeUnissuableDomains are second-level names RFC 2606 reserves.
 var acmeUnissuableDomains = []string{"example.com", "example.net", "example.org"}
 
 // ACMEIssuable reports whether a public CA can plausibly issue for host.
-// Wildcards are judged by their base name.
-func ACMEIssuable(host string) bool {
-	h := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "*."), "."))
-	if h == "" || net.ParseIP(h) != nil || !strings.Contains(h, ".") {
-		return false
-	}
-	return !reservedName(h)
+// Wildcards are judged by their base name; extra adds operator-private suffixes.
+func ACMEIssuable(host string, extra ...string) bool {
+	return !internalName(host, extra) && !reservedName(baseName(host))
 }
 
-func reservedName(h string) bool {
-	for _, s := range acmeUnissuableSuffixes {
-		if h == s || strings.HasSuffix(h, "."+s) {
-			return true
-		}
+func baseName(host string) string {
+	return strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "*."), "."))
+}
+
+// internalName reports whether host only means something on a private network.
+func internalName(host string, extra []string) bool {
+	h := baseName(host)
+	if h == "" || net.ParseIP(h) != nil || !strings.Contains(h, ".") || hasSuffixIn(h, acmeUnissuableSuffixes) {
+		return true
 	}
-	for _, d := range acmeUnissuableDomains {
-		if h == d || strings.HasSuffix(h, "."+d) {
+	for _, s := range extra {
+		if s = strings.Trim(baseName(s), "."); s != "" && hasSuffixIn(h, []string{s}) {
 			return true
 		}
 	}
 	return false
+}
+
+func hasSuffixIn(h string, suffixes []string) bool {
+	for _, s := range suffixes {
+		if h == s || strings.HasSuffix(h, "."+s) {
+			return true
+		}
+	}
+	return false
+}
+
+func reservedName(h string) bool {
+	return hasSuffixIn(h, acmeUnissuableSuffixes) || hasSuffixIn(h, acmeUnissuableDomains)
+}
+
+// internalSubjects lists the automation subjects that only get the internal issuer.
+func internalSubjects(app *TLSApp, extra []string) []string {
+	if app == nil || app.Automation == nil {
+		return nil
+	}
+	var out []string
+	for _, p := range app.Automation.Policies {
+		for _, s := range p.Subjects {
+			if internalName(s, extra) {
+				out = append(out, s)
+			}
+		}
+	}
+	return out
 }
 
 // Reasons ValidateACMEContact rejects an address, so callers can tell them apart.

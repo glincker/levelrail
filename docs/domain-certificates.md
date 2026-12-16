@@ -89,6 +89,8 @@ An upload is all or nothing: if saving the key or the record fails, the previous
 
 The ingress pass never degrades a domain silently. Each pass records a per-domain issue, shown on the domain list (and by `levelrail-cli domains list`): an uploaded certificate that cannot be read (automatic issuance is used instead), a basic auth password that cannot be read (the domain is not routed rather than served open), a wildcard with no DNS-01 provider, or a standalone target that is unavailable. A dropped domain also turns the ingress Ready condition False with the domain names; fixing the cause clears it on the next pass. Each issue on the domain list has a Fix button: **Use automatic certificate** (root only, clears the uploaded certificate) or **Upload again** for a certificate, **Set password** for basic auth, **Connect DNS provider** for a wildcard, **Open app** or **Check target** for an unavailable target.
 
+Internal names (`.internal`, `.lan`, `.home.arpa`, `.corp` and similar) never go to Let's Encrypt and get an internal certificate; add more suffixes with the `ingress.internal_suffixes` setting.
+
 ## Your own certificates (wildcard, internal CA)
 
 Upload a wildcard or internal CA certificate once, and it serves the dashboard and every app whose host it covers. It works with no internet: covered names are not sent to Let's Encrypt. A certificate uploaded for a single app still wins for that domain.
