@@ -322,3 +322,31 @@ func TestPipelineRunDetailEstimatesCost(t *testing.T) {
 		t.Fatalf("insights must carry the rate: %s (%v)", rec.Body.String(), err)
 	}
 }
+
+func TestPipelineConcurrentCreateKeepsOne(t *testing.T) {
+	rt, db, _ := newPipelineRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedScheduledTaskApp(t, db, "web")
+	h := rt.Handler()
+
+	const n = 8
+	reqs := make([]*http.Request, n)
+	for i := range reqs {
+		reqs[i] = authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/pipelines", jsonBody(t, map[string]string{"yaml": apiPipelineYAML}))
+	}
+	codes := make(chan int, n)
+	for _, req := range reqs {
+		go func() {
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			codes <- rec.Code
+		}()
+	}
+	got := map[int]int{}
+	for range n {
+		got[<-codes]++
+	}
+	if got[http.StatusCreated] != 1 || got[http.StatusConflict] != n-1 {
+		t.Fatalf("codes = %v, want one 201 and the rest 409", got)
+	}
+}

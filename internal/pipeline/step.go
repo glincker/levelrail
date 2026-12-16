@@ -117,7 +117,7 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 	for _, n := range step.Secrets {
 		env[n] = sc.Vars["secrets."+n]
 	}
-	if jr.jd.OIDC != nil && jr.run.Isolation == "" {
+	if jr.jd.OIDC != nil && jr.run.Isolation == "" && !store.IsReservedPipelineOwner(jr.run.AppName) {
 		if jr.jd.OIDC.Audience != "" {
 			token, err := jr.oidcToken(ctx, jr.jd.OIDC.Audience)
 			if err != nil {

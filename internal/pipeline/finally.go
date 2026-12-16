@@ -50,6 +50,13 @@ func (e *Engine) abortFinally(jobID string) {
 	}
 }
 
+func (e *Engine) forgetFinally(jobID string) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	delete(e.finally.aborted, jobID)
+	delete(e.finally.requested, jobID)
+}
+
 func (e *Engine) trackFinally(jobID string, cancel context.CancelCauseFunc) (done func()) {
 	e.mu.Lock()
 	defer e.mu.Unlock()

@@ -3,6 +3,7 @@ package pipeline
 import (
 	"context"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -513,5 +514,66 @@ func TestRunTimeout(t *testing.T) {
 	got := h.done(run.ID)
 	if got.Status != store.PipelineStatusFailed || !strings.Contains(got.Reason, "timed out") {
 		t.Fatalf("run = %s %q", got.Status, got.Reason)
+	}
+}
+
+type volumeRuntime struct {
+	*fakeRuntime
+	mu      sync.Mutex
+	removed []string
+}
+
+func (v *volumeRuntime) RemoveVolume(_ context.Context, name string) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	v.removed = append(v.removed, name)
+	return nil
+}
+
+func (v *volumeRuntime) removedCount(name string) int {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	n := 0
+	for _, r := range v.removed {
+		if r == name {
+			n++
+		}
+	}
+	return n
+}
+
+func TestDeletedRunIsCancelledAndCleanedUp(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t, func(string) execResult { return execResult{Block: true} })
+	vr := &volumeRuntime{fakeRuntime: h.rt}
+	h.e.cfg.Runtime = func(string) (Runtime, error) { return vr, nil }
+	yaml := "version: 1\njobs:\n  t:\n    image: a\n    steps:\n      - run: sleep 100\n    finally:\n      - run: sleep 200\n"
+	run := h.start(h.save(yaml), StartOptions{})
+	h.until(run.ID, func(store.PipelineRun) bool { return h.rt.ran("sleep 100") > 0 })
+	job := h.jobs(run.ID)["t"]
+	ctx := context.Background()
+	if _, err := h.db.ExecContext(ctx, `DELETE FROM pipeline_runs WHERE id = ?`, run.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	h.e.Wait()
+	if err := h.e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	art, ws := h.e.artifactsVolume(run.ID), h.e.workspaceVolume(run.ID, job.ID)
+	if vr.removedCount(art) != 1 || vr.removedCount(ws) == 0 {
+		t.Fatalf("removed = %v, want %s and %s", vr.removed, art, ws)
+	}
+	if h.rt.liveContainers() != 0 {
+		t.Error("container leaked for a deleted run")
+	}
+	before := len(vr.removed)
+	if err := h.e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if len(vr.removed) != before {
+		t.Errorf("second tick removed again: %v", vr.removed[before:])
 	}
 }

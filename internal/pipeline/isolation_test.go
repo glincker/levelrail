@@ -160,5 +160,11 @@ func TestScopedOwnerStepResolvesNoSecrets(t *testing.T) {
 		if _, err := jr.stepScope(context.Background(), Step{Secrets: []string{"TOKEN"}}); !errors.Is(err, errScopedSecrets) {
 			t.Errorf("%s: err = %v, want errScopedSecrets", owner, err)
 		}
+		e := &Engine{cfg: Config{OIDCIssuer: func(context.Context, OIDCTokenRequest) (string, error) { return "minted", nil }}}
+		jr = &jobRun{e: e, mask: &masker{}, run: store.PipelineRun{AppName: owner}, def: &Definition{}, jd: &Job{OIDC: &OIDCRequest{Audience: "aud"}}}
+		env, err := jr.stepEnv(context.Background(), Step{}, Scope{})
+		if err != nil || env["PIPELINE_OIDC_TOKEN"] != "" {
+			t.Errorf("%s: scoped owner got an oidc token, err = %v", owner, err)
+		}
 	}
 }
