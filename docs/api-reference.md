@@ -1383,6 +1383,9 @@ Endpoints for:
 | GET | /api/v1/environments/{id}/promotions | AbilityRead | handleListEnvironmentPromotions |
 | POST | /api/v1/environments/{id}/promotions/{promotionId}/undo | AbilityDeploy | handleUndoEnvironmentPromotion |
 | POST | /api/v1/environments/{id}/env/copy | AbilityWrite | handleCopyEnvironmentEnv |
+| GET | /api/v1/projects/{id}/canvas-draft | AbilityRead | handleGetCanvasDraft |
+| PUT | /api/v1/projects/{id}/canvas-draft | AbilityWrite | handlePutCanvasDraft |
+| DELETE | /api/v1/projects/{id}/canvas-draft | AbilityWrite | handleDeleteCanvasDraft |
 
 ## Nodes
 

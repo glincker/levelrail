@@ -356,6 +356,8 @@ canary.p95_floor_ms
 canary.stages
 canary.sticky
 canary.tick
+canvas.draft_max_bytes
+canvas.draft_max_projects
 cdn.purge_coalesce_seconds
 cdn.purge_history
 certificates.weekly_issue_warn

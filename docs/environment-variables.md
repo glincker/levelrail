@@ -1407,6 +1407,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_TARGET_RPO_HOURS` | [`backups.target_rpo_hours`](/runtime-settings#data-retention) | `0` |
 | `APP_BACKUP_TARGET_RTO_MINUTES` | [`backups.target_rto_minutes`](/runtime-settings#data-retention) | `0` |
 | `APP_BACKUP_UNPROTECTED_INCLUDE_NEVER_RAN` | [`backups.unprotected_alert_include_never_ran`](/runtime-settings#data-retention) | `true` |
+| `LEVELRAIL_CANVAS_DRAFT_MAX_BYTES` | [`canvas.draft_max_bytes`](/runtime-settings#data-retention) | `32768` |
+| `LEVELRAIL_CANVAS_DRAFT_MAX_PROJECTS` | [`canvas.draft_max_projects`](/runtime-settings#data-retention) | `50` |
 | `APP_CDN_PURGE_HISTORY` | [`cdn.purge_history`](/runtime-settings#data-retention) | `20` |
 | `APP_CLEANUP_ENABLED` | [`cleanup.enabled`](/runtime-settings#data-retention) | `true` |
 | `APP_CLEANUP_FAILING_FLOOR` | [`cleanup.failing_floor`](/runtime-settings#data-retention) | `1` |

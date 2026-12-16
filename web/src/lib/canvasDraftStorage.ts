@@ -15,7 +15,7 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 const str = (v: unknown): v is string => typeof v === 'string' && v !== ''
 
-function isOp(v: unknown): v is DraftOp {
+export function isOp(v: unknown): v is DraftOp {
   if (!isObj(v) || !str(v.id)) return false
   switch (v.type) {
     case 'add-app':
@@ -122,6 +122,31 @@ export function clearDraft(projectId: string): void {
     window.localStorage.removeItem(draftStorageKey(projectId))
   } catch {
     // Nothing to clear when storage is unavailable.
+  }
+}
+
+export interface ServerCanvasDraft extends StoredDraft {
+  // Empty when the server holds no draft for the project.
+  hash: string
+}
+
+// One time move of a browser-only draft to the server; the local copy then stays
+// only as the offline cache the next save refreshes.
+export async function migrateLocalDraft(
+  projectId: string,
+  server: ServerCanvasDraft,
+  put: (draft: StoredDraft) => Promise<ServerCanvasDraft>,
+): Promise<ServerCanvasDraft> {
+  if (server.hash !== '') return server
+  const local = loadDraft(projectId)
+  if (!local || local.ops.length === 0) return server
+  try {
+    const saved = await put(local)
+    clearDraft(projectId)
+    return saved
+  } catch {
+    // Offline or refused: the local copy stays and the next load retries.
+    return server
   }
 }
 
