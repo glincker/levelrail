@@ -25,8 +25,8 @@ const charsPerToken = 4
 // dashes as underscores (e.g. READ_ONLY).
 var modeTokenBudgets = map[Mode]int{
 	ModeReadOnly: 47250,
-	ModeStandard: 60700,
-	ModeFull:     65800,
+	ModeStandard: 60400,
+	ModeFull:     65500,
 }
 
 // compactTokenBudgets are the ceilings for the listing levelrail-mcp serves
