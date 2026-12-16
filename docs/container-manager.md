@@ -11,8 +11,8 @@ The container manager gathers the day to day Docker views in one place: a live e
 `GET /api/v1/system/docker/events` is a server-sent stream of container events (start, stop, die, oom). Each event carries only the time, type, action, container name, owning app, node and the exit code of a die. Environment values and labels are never sent. The caller needs the root ability because daemon activity is fleet wide.
 
 ```
-levelrail system events --app web
-levelrail system events --node edge-1 --json
+levelrail-cli system events --app web
+levelrail-cli system events --node edge-1 --json
 ```
 
 Pass `node` to read a connected agent's daemon. When a stream is faster than the reader, the extra events are dropped and the next event reports how many in `dropped`. The rate and buffer limits are runtime settings, `events.docker_max_per_second` and `events.docker_buffer`, under Observability.

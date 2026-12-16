@@ -8,8 +8,8 @@ A sandbox is a short-lived copy of an environment or a single app, running on a 
 ## Create one
 
 ```sh
-levelrail sandboxes create --environment env_abc --ref feature/login --ttl 7200
-levelrail sandboxes create --app web --ref 3f2a9c1 --name try-login --env FEATURE_X=on
+levelrail-cli sandboxes create --environment env_abc --ref feature/login --ttl 7200
+levelrail-cli sandboxes create --app web --ref 3f2a9c1 --name try-login --env FEATURE_X=on
 ```
 
 The same call over the API is `POST /api/v1/sandboxes` with `source_environment_id` or `source_app`, `ref`, and optional `name`, `ttl_seconds` and `env`.
@@ -30,7 +30,7 @@ The same call over the API is `POST /api/v1/sandboxes` with `source_environment_
 | `sandboxes.max_active_total` | 50 | Live sandboxes in total, 0 for no limit |
 | `sandboxes.sweep_interval_seconds` | 60 | How often expired sandboxes are removed, 5 to 86400 |
 
-Extend with `levelrail sandboxes extend <id> --ttl 3600`. The seconds are added to the current expiry, and the result may not be further from now than the maximum lifetime. Delete early with `levelrail sandboxes rm <id>`.
+Extend with `levelrail-cli sandboxes extend <id> --ttl 3600`. The seconds are added to the current expiry, and the result may not be further from now than the maximum lifetime. Delete early with `levelrail-cli sandboxes rm <id>`.
 
 ## Expiry
 

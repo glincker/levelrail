@@ -284,6 +284,9 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	case "organizations":
 		return runAppsOrganizations(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "projects":
+		if hasParityExtra("", args) {
+			return runParityExtra(prog, "", args, stdout, stderr, lookupEnv)
+		}
 		return runAppsProjects(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "environments":
 		return runAppsEnvironments(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // args is non-empty here: the len(args)==0 guard above already returned, same as every other case in this switch

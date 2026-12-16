@@ -65,6 +65,10 @@ func (rt *Router) handleCreateDeployAISummary(w http.ResponseWriter, r *http.Req
 	if !ok {
 		return
 	}
+	// The route only checks the global ability; a deny on this app must still apply.
+	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusForbidden, "summarizing needs deploy access on the app"), appRef(a.ServiceName)) {
+		return
+	}
 	ctx := r.Context()
 	res, err := rt.deployAISummaries.Summarize(ctx, failsummary.Input{
 		DeployID: a.ID, AppName: a.ServiceName, Error: a.Error, Failed: deployAttemptFailed(a),

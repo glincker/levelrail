@@ -99,7 +99,7 @@ Per-environment variables and secrets work for these environments the same way t
 
 ### Copy chosen keys between environments
 
-To bring a few keys from one environment of a project into another, use `levelrail environments env copy <to-env> --from <env> --key K [--key K] [--overwrite] [--dry-run]`, or tick the differing rows in the environment compare view and choose Copy. The dry run lists each key as add, overwrite or skip first. A key that already exists in the target is skipped unless you overwrite. Values are copied on the server and never returned; a secret key arrives as a secret. You need write access to the target and read access to the source, and both must be in the same project. Each copy is audited as `environment.env.copy` with key names only.
+To bring a few keys from one environment of a project into another, use `levelrail-cli environments env copy <to-env> --from <env> --key K [--key K] [--overwrite] [--dry-run]`, or tick the differing rows in the environment compare view and choose Copy. The dry run lists each key as add, overwrite or skip first. A key that already exists in the target is skipped unless you overwrite. Values are copied on the server and never returned; a secret key arrives as a secret. You need write access to the target and read access to the source, and both must be in the same project. Each copy is audited as `environment.env.copy` with key names only.
 
 ## API
 

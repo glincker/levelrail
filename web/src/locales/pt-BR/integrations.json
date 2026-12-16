@@ -186,6 +186,34 @@
       "enabled": {
         "label": "Encaminhamento",
         "help": "Ative ou pause o encaminhamento sem perder as configurações."
+      },
+      "target_splunk": {
+        "label": "URL do endpoint HEC",
+        "help": "URL do HTTP Event Collector do Splunk. O caminho de eventos é adicionado quando ausente."
+      },
+      "token": {
+        "label": "Token HEC",
+        "help": "Armazenado criptografado e nunca exibido novamente. Deixe em branco para manter o valor armazenado."
+      },
+      "index": {
+        "label": "Índice",
+        "help": "Índice Splunk opcional para os eventos."
+      },
+      "target_elasticsearch": {
+        "label": "URL do cluster",
+        "help": "URL base do Elasticsearch ou OpenSearch. O caminho bulk é adicionado quando ausente."
+      },
+      "username": {
+        "label": "Usuário",
+        "help": "Usuário de autenticação básica. Deixe em branco para enviar a credencial como chave de API."
+      },
+      "credential": {
+        "label": "Senha ou chave de API",
+        "help": "Armazenada criptografada e nunca exibida novamente. Deixe em branco para manter o valor armazenado."
+      },
+      "index_elasticsearch": {
+        "label": "Nome do índice",
+        "help": "Nome do índice ou fluxo de dados, de acordo com seu modelo de índice. Use {date} para o dia UTC. Vazio usa o padrão."
       }
     },
     "notificationChannel": {

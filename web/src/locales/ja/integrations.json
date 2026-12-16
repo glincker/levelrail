@@ -177,6 +177,34 @@
       "enabled": {
         "label": "転送",
         "help": "設定を残したまま転送をオンまたは一時停止します。"
+      },
+      "target_splunk": {
+        "label": "HECエンドポイントURL",
+        "help": "Splunk HTTP Event CollectorのURLです。イベントのパスがない場合は追加されます。"
+      },
+      "token": {
+        "label": "HECトークン",
+        "help": "暗号化して保存され、再表示されません。空欄のままにすると保存済みの値を保持します。"
+      },
+      "index": {
+        "label": "インデックス",
+        "help": "イベントを送る任意のSplunkインデックスです。"
+      },
+      "target_elasticsearch": {
+        "label": "クラスターURL",
+        "help": "ElasticsearchまたはOpenSearchのベースURLです。bulkのパスがない場合は追加されます。"
+      },
+      "username": {
+        "label": "ユーザー名",
+        "help": "Basic認証のユーザーです。空欄にすると認証情報をAPIキーとして送信します。"
+      },
+      "credential": {
+        "label": "パスワードまたはAPIキー",
+        "help": "暗号化して保存され、再表示されません。空欄のままにすると保存済みの値を保持します。"
+      },
+      "index_elasticsearch": {
+        "label": "インデックス名",
+        "help": "インデックステンプレートに合うインデックスまたはデータストリームの名前です。{date}はUTCの日付になります。空欄なら既定値を使います。"
       }
     },
     "notificationChannel": {

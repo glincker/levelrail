@@ -10,8 +10,8 @@ Two per-app build settings change what gets built from a git checkout without to
 The override text replaces the Dockerfile at `build.path` (or the default `Dockerfile` in the build directory) for every later build. The repository stays unchanged.
 
 ```
-levelrail apps build-settings set my-app --dockerfile-file ./Dockerfile.prod
-levelrail apps build-settings set my-app --dockerfile-file ""   # remove it
+levelrail-cli apps build-settings set my-app --dockerfile-file ./Dockerfile.prod
+levelrail-cli apps build-settings set my-app --dockerfile-file ""   # remove it
 ```
 
 ## Source patches
@@ -19,8 +19,8 @@ levelrail apps build-settings set my-app --dockerfile-file ""   # remove it
 Each patch is a unified diff (`git diff` output works). Patches apply in the order stored, to the checkout, before the build. File paths are relative to the repository root, with the usual `a/` and `b/` prefixes. A patch can edit, add (`--- /dev/null`) or delete (`+++ /dev/null`) files, and cannot reach outside the checkout.
 
 ```
-levelrail apps build-settings set my-app --patch-file fix-cors.diff --patch-file pin-node.diff
-levelrail apps build-settings set my-app --clear-patches
+levelrail-cli apps build-settings set my-app --patch-file fix-cors.diff --patch-file pin-node.diff
+levelrail-cli apps build-settings set my-app --clear-patches
 ```
 
 The list you pass replaces the stored one. The patch name is the file name.

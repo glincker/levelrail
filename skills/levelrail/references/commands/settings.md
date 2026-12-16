@@ -104,6 +104,22 @@ Features wired at server start show "restart to apply" until the control
 plane restarts; --restart asks it to restart right away (root, supervised installs).
 ```
 
+## levelrail-cli settings brand
+
+Subcommands: get, set
+
+```
+Usage:
+  levelrail-cli settings brand get [flags]
+  levelrail-cli settings brand set [--name N] [--color HEX] [--color-dark HEX] [--logo-file PATH]
+      [--support-url URL] [--support-email ADDR] [--docs-url URL] [--discussions-url URL]
+      [--reset] [flags]
+
+The name, accent colors, logo and links the dashboard shows. A field you do not pass
+keeps its stored edit. Pass an empty value, such as --name "", to inherit the brand
+file again, or --reset to clear every edit. --logo-file reads an SVG file.
+```
+
 ## levelrail-cli settings dashboard-url
 
 Subcommands: fix, get, set

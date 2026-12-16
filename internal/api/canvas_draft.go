@@ -167,9 +167,17 @@ func validCanvasDraftPlacements(p map[string]canvasDraftPoint) bool {
 	return true
 }
 
-// canvasDraftProject 404s an unknown project and returns the preference key for the caller's draft of it.
+// canvasDraftProject 404s a project that is unknown or closed to the caller and returns the preference key of the caller's draft.
+// App and database names inside a draft are never resolved; they only go back to the caller who wrote them.
 func (rt *Router) canvasDraftProject(w http.ResponseWriter, r *http.Request) (string, bool) {
 	id := r.PathValue("id")
+	ability := AbilityRead
+	if r.Method != http.MethodGet {
+		ability = AbilityWrite
+	}
+	if !rt.authorizeRefs(w, r, ability, notFoundAs(http.StatusNotFound, "project not found"), projectRef(id)) {
+		return "", false
+	}
 	if _, err := rt.projects.GetProject(r.Context(), id); errors.Is(err, store.ErrProjectNotFound) {
 		writeError(w, http.StatusNotFound, "project not found")
 		return "", false

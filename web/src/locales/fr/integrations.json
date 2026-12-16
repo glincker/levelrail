@@ -182,6 +182,34 @@
       "enabled": {
         "label": "Transfert",
         "help": "Activer ou suspendre le transfert sans perdre les réglages."
+      },
+      "target_splunk": {
+        "label": "URL du point de terminaison HEC",
+        "help": "URL du HTTP Event Collector de Splunk. Le chemin des événements est ajouté s'il manque."
+      },
+      "token": {
+        "label": "Jeton HEC",
+        "help": "Stocké chiffré et jamais réaffiché. Laissez vide pour conserver la valeur enregistrée."
+      },
+      "index": {
+        "label": "Index",
+        "help": "Index Splunk facultatif pour les événements."
+      },
+      "target_elasticsearch": {
+        "label": "URL du cluster",
+        "help": "URL de base d'Elasticsearch ou OpenSearch. Le chemin bulk est ajouté s'il manque."
+      },
+      "username": {
+        "label": "Nom d'utilisateur",
+        "help": "Utilisateur de l'authentification basique. Laissez vide pour envoyer l'identifiant comme clé d'API."
+      },
+      "credential": {
+        "label": "Mot de passe ou clé d'API",
+        "help": "Stocké chiffré et jamais réaffiché. Laissez vide pour conserver la valeur enregistrée."
+      },
+      "index_elasticsearch": {
+        "label": "Nom de l'index",
+        "help": "Nom de l'index ou du flux de données, conforme à votre modèle d'index. Utilisez {date} pour le jour UTC. Vide utilise la valeur par défaut."
       }
     },
     "notificationChannel": {

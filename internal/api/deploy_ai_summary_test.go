@@ -81,4 +81,9 @@ func TestDeployAISummaryRoutes(t *testing.T) {
 	if code, body := do(http.MethodGet, reader); code != http.StatusOK || body.State != store.DeployAISummaryReady {
 		t.Fatalf("GET after summary = %d %+v", code, body)
 	}
+	denied := seedMatrixToken(t, db, "ais-denied", []string{AbilityRead, AbilityDeploy})
+	attachTestPolicy(t, db, "deny-web-deploy", "Deny", AbilityDeploy, "app:web", store.PrincipalTypeToken, "ais-denied")
+	if code, _ := do(http.MethodPost, denied); code != http.StatusForbidden || len(fake.got) != 1 {
+		t.Fatalf("POST with deploy denied on the app = %d, summarize calls %d", code, len(fake.got))
+	}
 }

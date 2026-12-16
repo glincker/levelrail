@@ -12,7 +12,7 @@ A project that holds several apps and databases behaves as one unit: one service
 - `start_after`: the app's declared start order (see [stacks](stacks.md)).
 - `env`: a `*_URL`, `*_HOST` or `*_ADDR` value that points at another service of the project by name.
 
-The CLI prints the same data with `levelrail projects services <id>`. For the diagram form see [service topology graph](service-topology-graph.md).
+The CLI prints the same data with `levelrail-cli projects services <id>`. For the diagram form see [service topology graph](service-topology-graph.md).
 
 ## Discovery names
 
@@ -33,9 +33,9 @@ Shared env set on the project is inherited by every app (see the shared env docs
 - Each step goes through the app's own deploy and rollback handlers, so freezes, approvals and gates still apply. The run needs deploy access to every app in the plan and is audited as `project.deploy` or `project.rollback`.
 
 ```
-levelrail projects deploy <id>            # print the plan
-levelrail projects deploy <id> --apply    # run it
-levelrail projects rollback <id> --apply
+levelrail-cli projects deploy <id>            # print the plan
+levelrail-cli projects deploy <id> --apply    # run it
+levelrail-cli projects rollback <id> --apply
 ```
 
 How long to wait for a service is a runtime setting: `projects.deploy.health_timeout_seconds` (default 120, seeded from `APP_PROJECT_DEPLOY_HEALTH_TIMEOUT_SECONDS`) and `projects.deploy.health_poll_seconds`. Change them in Settings without a restart.

@@ -24,14 +24,14 @@ spec:
 ## Export
 
 ```
-levelrail proxy export
+levelrail-cli proxy export
 ```
 
 prints the document for the live settings. The API serves the same through `GET /api/v1/export?proxy=true` for a root caller. No secret is ever part of the document.
 
 ## Plan and drift
 
-`levelrail apply --dry-run` shows a changed field as one update. It also shows drift: when a managed route file on disk differs from what the provider would write now, or is missing, the plan lists the file names (never the content) and apply rewrites them. The Network page shows the same as a badge with an "Export as code" button.
+`levelrail-cli apply --dry-run` shows a changed field as one update. It also shows drift: when a managed route file on disk differs from what the provider would write now, or is missing, the plan lists the file names (never the content) and apply rewrites them. The Network page shows the same as a badge with an "Export as code" button.
 
 ## Apply
 
@@ -40,7 +40,7 @@ Apply saves the settings through the same call the dashboard uses. The proxy val
 ## Import from an existing nginx host
 
 ```
-levelrail proxy import-nginx /etc/nginx --out ./proxy --container proxy --cert-dir /etc/nginx/certs --dynamic-dir /srv/proxy/conf.d
+levelrail-cli proxy import-nginx /etc/nginx --out ./proxy --container proxy --cert-dir /etc/nginx/certs --dynamic-dir /srv/proxy/conf.d
 ```
 
 writes one `Domain` document per host, an import report, and, when all three of those flags are given, a `proxy-integration.yaml`. Review the files, then apply them.

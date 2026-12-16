@@ -223,6 +223,7 @@ var sseWriters = map[string]string{
 	"internal/api/doctor_checks_extra.go":     "UNREVIEWED: doctor check results",
 	"internal/api/pipelines.go":               "masked: pipeline_logs are masked at insert",
 	"internal/api/deploy_timeline.go":         "UNREVIEWED: deploy timeline",
+	"internal/api/docker_events.go":           "structured daemon event fields only: action, container name, app, node, exit code",
 	"internal/api/dns_watch.go":               "structured watch entries only: domain, app, state, timestamps",
 	"internal/api/pipelines_stream_events.go": "structured run, job and step state; reasons are masked at store write",
 }

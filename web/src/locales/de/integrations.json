@@ -182,6 +182,34 @@
       "enabled": {
         "label": "Weiterleitung",
         "help": "Weiterleitung ein- oder ausschalten, ohne die Einstellungen zu verlieren."
+      },
+      "target_splunk": {
+        "label": "HEC-Endpunkt-URL",
+        "help": "URL des Splunk HTTP Event Collector. Der Ereignispfad wird ergänzt, falls er fehlt."
+      },
+      "token": {
+        "label": "HEC-Token",
+        "help": "Verschlüsselt gespeichert und nie wieder angezeigt. Leer lassen, um den gespeicherten Wert zu behalten."
+      },
+      "index": {
+        "label": "Index",
+        "help": "Optionaler Splunk-Index für die Ereignisse."
+      },
+      "target_elasticsearch": {
+        "label": "Cluster-URL",
+        "help": "Basis-URL von Elasticsearch oder OpenSearch. Der Bulk-Pfad wird ergänzt, falls er fehlt."
+      },
+      "username": {
+        "label": "Benutzername",
+        "help": "Benutzer für Basic Auth. Leer lassen, um die Zugangsdaten als API-Schlüssel zu senden."
+      },
+      "credential": {
+        "label": "Passwort oder API-Schlüssel",
+        "help": "Verschlüsselt gespeichert und nie wieder angezeigt. Leer lassen, um den gespeicherten Wert zu behalten."
+      },
+      "index_elasticsearch": {
+        "label": "Indexname",
+        "help": "Name des Index oder Datenstroms, passend zu deiner Indexvorlage. {date} steht für den UTC-Tag. Leer verwendet den Standard."
       }
     },
     "notificationChannel": {
