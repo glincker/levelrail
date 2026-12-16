@@ -382,18 +382,21 @@ export function CanvasPage({
           nodeActions={nodeActions}
         />
       ) : (
-        <InfraCanvas
-          projectId={projectId}
-          graph={graph}
-          placements={placements}
-          onDropItem={(item, at) => {
-            if (isPaletteItem(item)) startAdd(item, at)
-          }}
-          onConnectNodes={connectNodes}
-          nodeActions={nodeActions}
-          initialSelectedId={selection?.nodeId}
-          viewContext={context}
-        />
+        <div className="h-[calc(100dvh-15rem)] min-h-[32rem] overflow-hidden rounded-2xl border border-border">
+          <InfraCanvas
+            fullBleed
+            projectId={projectId}
+            graph={graph}
+            placements={placements}
+            onDropItem={(item, at) => {
+              if (isPaletteItem(item)) startAdd(item, at)
+            }}
+            onConnectNodes={connectNodes}
+            nodeActions={nodeActions}
+            initialSelectedId={selection?.nodeId}
+            viewContext={context}
+          />
+        </div>
       )}
 
       <AddAppDialog

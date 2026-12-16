@@ -7,6 +7,7 @@ import {
   ServerGlassIcon,
   MinusGlassIcon,
   PlusGlassIcon,
+  MapGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type {
@@ -15,25 +16,38 @@ import type {
 } from '../../types/projectTopology'
 import { useDatabases } from '@/queries/databases'
 import { useInfraCanvas } from '../../hooks/useInfraCanvas'
+import { useCanvasNodeFacts } from '../../hooks/useCanvasNodeFacts'
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import {
+  bandLayout,
   brandOfNode,
   buildCanvasView,
   canvasHeightClass,
   healthOf,
   nodeIntersects,
+  visibleWorldRect,
   NODE_HEIGHT,
   NODE_WIDTH,
   type CanvasPositions,
   type Point,
 } from '../../lib/infraCanvasLayout'
+import { InfraCanvasBands } from './InfraCanvasBands'
 import { InfraCanvasConnectHandle } from './InfraCanvasConnectHandle'
 import { InfraCanvasEdges } from './InfraCanvasEdges'
+import { InfraCanvasInspector } from './InfraCanvasInspector'
+import { InfraCanvasMinimap } from './InfraCanvasMinimap'
 import { InfraCanvasNode } from './InfraCanvasNode'
-import { InfraCanvasPanel } from './InfraCanvasPanel'
+import { InfraCanvasNodeMenu } from './InfraCanvasNodeMenu'
+import {
+  inspectorTabFromContext,
+  type InspectorTab,
+} from '../canvas/inspector/inspectorTabs'
 import type { ViewContext } from '../../lib/viewContext'
 import { cn } from '@/lib/utils'
 
 const PAN_STEP = 80
+const FLOAT_BAR =
+  'flex items-center gap-0.5 rounded-xl border border-border bg-card/95 p-1 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/80'
 
 export const PALETTE_MIME = 'application/x-levelrail-canvas'
 
@@ -48,6 +62,8 @@ export function InfraCanvas({
   nodeActions,
   initialSelectedId,
   viewContext,
+  fullBleed = false,
+  overlay,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
@@ -60,15 +76,27 @@ export function InfraCanvas({
   initialSelectedId?: string
   // Lets ?tab= open the matching inspector tab.
   viewContext?: ViewContext
+  // Workspace view: fills its parent instead of sizing to the graph.
+  fullBleed?: boolean
+  // Floating controls the host places top left (Create, full screen).
+  overlay?: ReactNode
 }) {
   const t = useUntypedNamespaceT('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
   const [showInfra, setShowInfra] = useState(false)
+  const [showMap, setShowMap] = useState(true)
+  const [pinned, setPinned] = useState(false)
+  const [tab, setTab] = useState<InspectorTab | null>(() =>
+    viewContext ? inspectorTabFromContext(viewContext) : null,
+  )
+  const reducedMotion = usePrefersReducedMotion()
   const canvasView = useMemo(
     () => buildCanvasView(fullGraph, showInfra),
     [fullGraph, showInfra],
   )
   const graph = canvasView.graph
+  const bands = useMemo(() => bandLayout(graph).bands, [graph])
+  const facts = useCanvasNodeFacts(fullGraph)
   const c = useInfraCanvas(projectId, graph, containerRef, placements)
   const [link, setLink] = useState<{ from: Point; to: Point } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(
@@ -97,14 +125,23 @@ export function InfraCanvas({
     () => new Set(visibleNodes.map((n) => n.id)),
     [visibleNodes],
   )
+  const screenRect = useMemo(
+    () => visibleWorldRect(c.view, c.size, 0),
+    [c.view, c.size],
+  )
   const hidden = graph.nodes.length - visibleNodes.length
   const selected = selectedId ? nodesById.get(selectedId) : undefined
+
+  const open = (id: string, nextTab?: InspectorTab) => {
+    setSelectedId(id)
+    if (nextTab) setTab(nextTab)
+  }
 
   const onBgDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
     pan.current = { x: e.clientX, y: e.clientY }
-    setSelectedId(null)
+    if (!pinned) setSelectedId(null)
   }
   const onBgMove = (e: PointerEvent<HTMLDivElement>) => {
     const p = pan.current
@@ -117,10 +154,17 @@ export function InfraCanvas({
   }
 
   return (
-    <div
+    <InfraCanvasNodeMenu
+      nodes={nodesById}
+      onOpen={open}
       className={cn(
-        'relative overflow-hidden rounded-xl border border-border bg-muted/20',
-        canvasHeightClass(c.positions, selected !== undefined),
+        'relative block overflow-hidden',
+        fullBleed
+          ? 'h-full bg-muted/20'
+          : [
+              'rounded-xl border border-border bg-muted/20',
+              canvasHeightClass(c.positions, selected !== undefined),
+            ],
       )}
     >
       <div
@@ -132,7 +176,7 @@ export function InfraCanvas({
         onPointerUp={onBgUp}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return
-          if (e.key === 'Escape') setSelectedId(null)
+          if (e.key === 'Escape' && !pinned) setSelectedId(null)
           else if (e.key === 'ArrowLeft') c.panBy(PAN_STEP, 0)
           else if (e.key === 'ArrowRight') c.panBy(-PAN_STEP, 0)
           else if (e.key === 'ArrowUp') c.panBy(0, PAN_STEP)
@@ -158,7 +202,7 @@ export function InfraCanvas({
             y: (e.clientY - rect.top - y) / scale - NODE_HEIGHT / 2,
           })
         }}
-        className="absolute inset-0 touch-none cursor-grab focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+        className="absolute inset-0 touch-none cursor-grab bg-[radial-gradient(circle,var(--color-border)_1px,transparent_1px)] bg-[size:24px_24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing"
       >
         <div
           // Compositor-only: one transform on the layer, never per node.
@@ -168,11 +212,14 @@ export function InfraCanvas({
           }}
           className="absolute left-0 top-0 will-change-transform"
         >
+          <InfraCanvasBands bands={bands} positions={c.positions} />
           <InfraCanvasEdges
             edges={graph.edges}
             positions={c.positions}
             visible={visibleIds}
             highlighted={selectedId}
+            facts={facts}
+            reducedMotion={reducedMotion}
           />
           {link ? (
             <svg
@@ -206,6 +253,7 @@ export function InfraCanvas({
                 onSelect={setSelectedId}
                 onMove={c.moveNode}
                 onMoveEnd={c.persist}
+                facts={facts.get(n.id)}
               />
             )
             return (
@@ -227,92 +275,143 @@ export function InfraCanvas({
         </div>
       </div>
 
-      <div
-        role="toolbar"
-        aria-label={t('toolbar.label')}
-        className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1"
-      >
-        <Button
-          variant="ghost"
-          size="icon"
-          className="max-sm:size-11"
-          onClick={() => c.zoomBy(1.2)}
-          aria-label={t('toolbar.zoomIn')}
+      {overlay ? (
+        <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 [&>*]:pointer-events-auto">
+          {overlay}
+        </div>
+      ) : null}
+
+      <div className="absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2">
+        <div
+          role="toolbar"
+          aria-label={t('toolbar.zoomBar')}
+          className={FLOAT_BAR}
         >
-          <PlusGlassIcon className="size-5" aria-hidden="true" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="max-sm:size-11"
-          onClick={() => c.zoomBy(1 / 1.2)}
-          aria-label={t('toolbar.zoomOut')}
-        >
-          <MinusGlassIcon className="size-5" aria-hidden="true" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="max-sm:size-11"
-          onClick={c.fit}
-          aria-label={t('toolbar.fit')}
-        >
-          <MinimizeGlassIcon className="size-5" aria-hidden="true" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="max-sm:size-11"
-          onClick={c.resetLayout}
-          aria-label={t('toolbar.resetLayout')}
-        >
-          <RotateCcwGlassIcon className="size-5" aria-hidden="true" />
-        </Button>
-        {fullGraph.nodes.some(
-          (n) => n.kind === 'load_balancer' || n.kind === 'node',
-        ) ? (
           <Button
-            variant={showInfra ? 'secondary' : 'ghost'}
-            size="sm"
-            className="max-sm:h-11"
-            aria-pressed={showInfra}
-            onClick={() => setShowInfra((v) => !v)}
+            variant="ghost"
+            size="icon-sm"
+            className="max-sm:size-11"
+            onClick={() => c.zoomBy(1 / 1.2)}
+            aria-label={t('toolbar.zoomOut')}
           >
-            <ServerGlassIcon className="size-4" aria-hidden="true" />
-            {t('toolbar.infra')}
+            <MinusGlassIcon className="size-4" aria-hidden="true" />
           </Button>
-        ) : null}
-        <Suspense fallback={null}>
-          <TopologyExportMenu projectId={projectId} />
-        </Suspense>
-        <span
-          className="whitespace-nowrap px-2 text-xs text-muted-foreground"
-          aria-live="polite"
+          <Button
+            variant="ghost"
+            size="sm"
+            className="min-w-14 tabular-nums max-sm:h-11"
+            onClick={() => c.zoomTo(1)}
+            aria-label={t('toolbar.zoomReset')}
+            title={t('toolbar.zoomReset')}
+          >
+            <span aria-live="polite">
+              {t('toolbar.zoomPercent', {
+                percent: Math.round(c.view.scale * 100),
+              })}
+            </span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="max-sm:size-11"
+            onClick={() => c.zoomBy(1.2)}
+            aria-label={t('toolbar.zoomIn')}
+          >
+            <PlusGlassIcon className="size-4" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="max-sm:size-11"
+            onClick={c.fit}
+            aria-label={t('toolbar.fit')}
+            title={t('toolbar.fit')}
+          >
+            <MinimizeGlassIcon className="size-4" aria-hidden="true" />
+          </Button>
+        </div>
+        <div
+          role="toolbar"
+          aria-label={t('toolbar.label')}
+          className={FLOAT_BAR}
         >
-          {t('toolbar.zoomLevel', { percent: Math.round(c.view.scale * 100) })}
-        </span>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="max-sm:size-11"
+            onClick={c.resetLayout}
+            aria-label={t('toolbar.resetLayout')}
+            title={t('toolbar.resetLayout')}
+          >
+            <RotateCcwGlassIcon className="size-4" aria-hidden="true" />
+          </Button>
+          <Button
+            variant={showMap ? 'secondary' : 'ghost'}
+            size="icon-sm"
+            className="max-sm:size-11"
+            aria-pressed={showMap}
+            onClick={() => setShowMap((v) => !v)}
+            aria-label={t('minimap.toggle')}
+            title={t('minimap.toggle')}
+          >
+            <MapGlassIcon className="size-4" aria-hidden="true" />
+          </Button>
+          {fullGraph.nodes.some(
+            (n) => n.kind === 'load_balancer' || n.kind === 'node',
+          ) ? (
+            <Button
+              variant={showInfra ? 'secondary' : 'ghost'}
+              size="sm"
+              className="max-sm:h-11"
+              aria-pressed={showInfra}
+              onClick={() => setShowInfra((v) => !v)}
+            >
+              <ServerGlassIcon className="size-4" aria-hidden="true" />
+              {t('toolbar.infra')}
+            </Button>
+          ) : null}
+          <Suspense fallback={null}>
+            <TopologyExportMenu projectId={projectId} />
+          </Suspense>
+        </div>
       </div>
 
+      {showMap ? (
+        <div className="absolute bottom-3 right-3 z-10 overflow-hidden rounded-xl border border-border bg-card/95 p-1 shadow-md max-sm:hidden">
+          <InfraCanvasMinimap
+            nodes={graph.nodes}
+            positions={c.positions}
+            health={healthOf}
+            viewRect={screenRect}
+            onCenter={c.centerOn}
+          />
+        </div>
+      ) : null}
+
       {hidden > 0 ? (
-        <p className="absolute left-3 top-3 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
+        <p className="absolute bottom-16 left-3 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
           {t('toolbar.hidden', { count: hidden })}
         </p>
       ) : null}
 
       {selected ? (
-        <InfraCanvasPanel
+        <InfraCanvasInspector
+          pinned={pinned}
+          onPinnedChange={setPinned}
           node={selected}
-          viewContext={
-            selected.id === initialSelectedId ? viewContext : undefined
-          }
+          inspectorTab={tab}
+          onInspectorTabChange={setTab}
           health={healthOf(selected)}
           nodes={nodesById}
           edges={fullGraph.edges}
-          onClose={() => setSelectedId(null)}
+          onClose={() => {
+            setSelectedId(null)
+            setPinned(false)
+          }}
           onSelect={setSelectedId}
           actions={nodeActions?.(selected)}
         />
       ) : null}
-    </div>
+    </InfraCanvasNodeMenu>
   )
 }

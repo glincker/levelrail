@@ -43,7 +43,10 @@
     "resetLayout": "重置布局",
     "infra": "基础设施",
     "zoomLevel": "缩放 {{percent}}%",
-    "hidden": "有 {{count}} 个资源在屏幕之外，平移到它们之前不会绘制。"
+    "hidden": "有 {{count}} 个资源在屏幕之外，平移到它们之前不会绘制。",
+    "zoomBar": "缩放",
+    "zoomReset": "将缩放重置为 100%",
+    "zoomPercent": "{{percent}}%"
   },
   "tray": {
     "label": "{{name}} 挂载的卷",
@@ -72,5 +75,50 @@
     "copied": "拓扑已复制。",
     "failed": "无法导出拓扑。"
   },
-  "connectHandle": "拖到数据库以连接 {{name}}"
+  "connectHandle": "拖到数据库以连接 {{name}}",
+  "band": {
+    "edge": "域名",
+    "service": "服务",
+    "data": "数据",
+    "host": "主机"
+  },
+  "facts": {
+    "appKind": {
+      "web": "Web",
+      "api": "API",
+      "worker": "Worker",
+      "cron": "Cron",
+      "database": "数据库",
+      "static": "静态"
+    },
+    "replicas": "副本: {{count}}",
+    "build": "构建 {{time}}",
+    "noBackups": "无备份",
+    "backups": "备份 {{schedule}}",
+    "volume": "卷 {{name}}",
+    "routesTo": "路由到 {{name}}",
+    "rate": "{{rate}} 请求/秒"
+  },
+  "menu": {
+    "label": "{{name}} 的操作",
+    "open": "打开",
+    "logs": "日志",
+    "deploy": "部署",
+    "restart": "重启",
+    "settings": "设置",
+    "restarted": "正在重启 {{name}}",
+    "restartFailed": "重启失败"
+  },
+  "minimap": {
+    "label": "画布概览",
+    "toggle": "显示概览图"
+  },
+  "inspector": {
+    "move": "移动面板",
+    "moveHint": "拖动标题栏或使用方向键",
+    "pin": "固定面板",
+    "dock": "停靠到右侧",
+    "expand": "加宽面板",
+    "narrow": "收窄面板"
+  }
 }

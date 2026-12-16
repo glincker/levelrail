@@ -37,6 +37,7 @@ import { CanvasLink } from '../../../components/canvas/CanvasLink'
 import { ProjectViewActions } from '../../../components/viewMode/ProjectViewActions'
 import { ViewModeSwitch } from '../../../components/viewMode/ViewModeSwitch'
 import { useViewMode } from '../../../hooks/useViewMode'
+import { pickStringSearch } from '../../../lib/urlDialog'
 import { parseViewMode, VIEW_PARAM } from '../../../lib/viewMode'
 import {
   dashboardPathFor,
@@ -87,9 +88,14 @@ const CanvasPage = lazy(() =>
 export const Route = createFileRoute('/projects/$id/')({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { view?: string; node?: string; tab?: string } => {
+  ): { view?: string; node?: string; tab?: string; panel?: string } => {
     const view = parseViewMode(search[VIEW_PARAM])
-    return { ...(view ? { view } : {}), ...normalizeViewContext(search) }
+    // panel: a deploy setting sheet opened from the canvas inspector.
+    return {
+      ...(view ? { view } : {}),
+      ...normalizeViewContext(search),
+      ...pickStringSearch(search, ['panel']),
+    }
   },
   loader: ({ context: { queryClient }, params: { id } }) =>
     Promise.all([

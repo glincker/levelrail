@@ -43,7 +43,10 @@
     "resetLayout": "Redefinir layout",
     "infra": "Infra",
     "zoomLevel": "Zoom de {{percent}} por cento",
-    "hidden": "{{count}} recursos estão fora da tela e não são desenhados até você navegar até eles."
+    "hidden": "{{count}} recursos estão fora da tela e não são desenhados até você navegar até eles.",
+    "zoomBar": "Zoom",
+    "zoomReset": "Voltar o zoom para 100 por cento",
+    "zoomPercent": "{{percent}}%"
   },
   "tray": {
     "label": "Volumes montados por {{name}}",
@@ -72,5 +75,50 @@
     "copied": "Topologia copiada.",
     "failed": "Não foi possível exportar a topologia."
   },
-  "connectHandle": "Arraste até um banco de dados para conectar {{name}}"
+  "connectHandle": "Arraste até um banco de dados para conectar {{name}}",
+  "band": {
+    "edge": "Domínios",
+    "service": "Serviços",
+    "data": "Dados",
+    "host": "Hosts"
+  },
+  "facts": {
+    "appKind": {
+      "web": "Web",
+      "api": "API",
+      "worker": "Worker",
+      "cron": "Cron",
+      "database": "Banco de dados",
+      "static": "Estático"
+    },
+    "replicas": "Réplicas: {{count}}",
+    "build": "Build {{time}}",
+    "noBackups": "Sem backups",
+    "backups": "Backups {{schedule}}",
+    "volume": "Volume {{name}}",
+    "routesTo": "Encaminha para {{name}}",
+    "rate": "{{rate}} req/s"
+  },
+  "menu": {
+    "label": "Ações para {{name}}",
+    "open": "Abrir",
+    "logs": "Logs",
+    "deploy": "Implantar",
+    "restart": "Reiniciar",
+    "settings": "Configurações",
+    "restarted": "Reiniciando {{name}}",
+    "restartFailed": "Falha ao reiniciar"
+  },
+  "minimap": {
+    "label": "Visão geral do canvas",
+    "toggle": "Mostrar mapa geral"
+  },
+  "inspector": {
+    "move": "Mover painel",
+    "moveHint": "Arraste o cabeçalho ou use as setas",
+    "pin": "Fixar painel",
+    "dock": "Encaixar à direita",
+    "expand": "Alargar painel",
+    "narrow": "Estreitar painel"
+  }
 }

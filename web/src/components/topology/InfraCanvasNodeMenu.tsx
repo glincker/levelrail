@@ -1,0 +1,147 @@
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate } from '@tanstack/react-router'
+import { ContextMenu } from '@base-ui/react/context-menu'
+import {
+  ArrowUpRightGlassIcon,
+  RocketGlassIcon,
+  RotateCwGlassIcon,
+  SettingsGlassIcon,
+  TerminalGlassIcon,
+} from '@thesvg/ui-react'
+import { toast } from '@/components/ui/toast'
+import { useRestartApp } from '@/queries/apps'
+import type { ProjectTopologyNode } from '../../types/projectTopology'
+import type { InspectorTab } from '../canvas/inspector/inspectorTabs'
+
+const ITEM =
+  'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-foreground/[0.06] data-highlighted:text-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground'
+
+// One menu for the whole surface: the right clicked node is read from the
+// event target, so 50 nodes cost one listener. Shift+F10 works on a focused node.
+export function InfraCanvasNodeMenu({
+  nodes,
+  onOpen,
+  className,
+  children,
+}: {
+  nodes: ReadonlyMap<string, ProjectTopologyNode>
+  onOpen: (id: string, tab?: InspectorTab) => void
+  className?: string
+  children: ReactNode
+}) {
+  const { t } = useTranslation('infraCanvas')
+  const navigate = useNavigate()
+  const restart = useRestartApp()
+  const [target, setTarget] = useState<ProjectTopologyNode | null>(null)
+  const app = target?.kind === 'app' && !target.draft ? target.label : null
+
+  return (
+    <ContextMenu.Root
+      onOpenChange={(open) => {
+        if (!open) setTarget(null)
+      }}
+    >
+      <ContextMenu.Trigger
+        className={className}
+        onContextMenuCapture={(e) => {
+          const el = (e.target as HTMLElement).closest('[data-node-id]')
+          const id = el?.getAttribute('data-node-id')
+          const node = id ? nodes.get(id) : undefined
+          if (!node) {
+            e.preventDefault()
+            e.stopPropagation()
+            return
+          }
+          setTarget(node)
+        }}
+      >
+        {children}
+      </ContextMenu.Trigger>
+      <ContextMenu.Portal>
+        <ContextMenu.Positioner className="isolate z-50">
+          <ContextMenu.Popup
+            aria-label={t('menu.label', { name: target?.label ?? '' })}
+            className="z-50 min-w-44 menu-surface motion-overlay rounded-container p-1 text-sm text-popover-foreground outline-hidden"
+          >
+            {target ? (
+              <>
+                <ContextMenu.Item
+                  className={ITEM}
+                  onClick={() => onOpen(target.id)}
+                >
+                  <ArrowUpRightGlassIcon aria-hidden="true" />
+                  {t('menu.open')}
+                </ContextMenu.Item>
+                {app ? (
+                  <>
+                    <ContextMenu.Item
+                      className={ITEM}
+                      onClick={() => onOpen(target.id, 'logs')}
+                    >
+                      <TerminalGlassIcon aria-hidden="true" />
+                      {t('menu.logs')}
+                    </ContextMenu.Item>
+                    <ContextMenu.Item
+                      className={ITEM}
+                      onClick={() =>
+                        void navigate({
+                          to: '/apps/$name/deploys',
+                          params: { name: app },
+                        })
+                      }
+                    >
+                      <RocketGlassIcon aria-hidden="true" />
+                      {t('menu.deploy')}
+                    </ContextMenu.Item>
+                    <ContextMenu.Item
+                      className={ITEM}
+                      disabled={restart.isPending}
+                      onClick={() =>
+                        restart.mutate(app, {
+                          onSuccess: () =>
+                            toast.add({
+                              title: t('menu.restarted', { name: app }),
+                              type: 'success',
+                            }),
+                          onError: (err) =>
+                            toast.add({
+                              title: t('menu.restartFailed'),
+                              description: err.message,
+                              type: 'error',
+                            }),
+                        })
+                      }
+                    >
+                      <RotateCwGlassIcon aria-hidden="true" />
+                      {t('menu.restart')}
+                    </ContextMenu.Item>
+                  </>
+                ) : null}
+                {app || (target.kind === 'database' && !target.draft) ? (
+                  <ContextMenu.Item
+                    className={ITEM}
+                    onClick={() =>
+                      void (app
+                        ? navigate({
+                            to: '/apps/$name/deploy-settings',
+                            params: { name: app },
+                          })
+                        : navigate({
+                            to: '/databases/$name',
+                            params: { name: target.label },
+                          }))
+                    }
+                  >
+                    <SettingsGlassIcon aria-hidden="true" />
+                    {t('menu.settings')}
+                  </ContextMenu.Item>
+                ) : null}
+              </>
+            ) : null}
+          </ContextMenu.Popup>
+        </ContextMenu.Positioner>
+      </ContextMenu.Portal>
+    </ContextMenu.Root>
+  )
+}

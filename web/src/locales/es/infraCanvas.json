@@ -43,7 +43,10 @@
     "resetLayout": "Restablecer la disposición",
     "infra": "Infra",
     "zoomLevel": "Zoom {{percent}} por ciento",
-    "hidden": "{{count}} recursos están fuera de pantalla y no se dibujan hasta que te desplaces hasta ellos."
+    "hidden": "{{count}} recursos están fuera de pantalla y no se dibujan hasta que te desplaces hasta ellos.",
+    "zoomBar": "Zoom",
+    "zoomReset": "Restablecer zoom al 100 por ciento",
+    "zoomPercent": "{{percent}} %"
   },
   "tray": {
     "label": "Volúmenes montados por {{name}}",
@@ -72,5 +75,50 @@
     "copied": "Topología copiada.",
     "failed": "No se pudo exportar la topología."
   },
-  "connectHandle": "Arrastra a una base de datos para conectar {{name}}"
+  "connectHandle": "Arrastra a una base de datos para conectar {{name}}",
+  "band": {
+    "edge": "Dominios",
+    "service": "Servicios",
+    "data": "Datos",
+    "host": "Hosts"
+  },
+  "facts": {
+    "appKind": {
+      "web": "Web",
+      "api": "API",
+      "worker": "Worker",
+      "cron": "Cron",
+      "database": "Base de datos",
+      "static": "Estático"
+    },
+    "replicas": "Réplicas: {{count}}",
+    "build": "Compilación {{time}}",
+    "noBackups": "Sin copias de seguridad",
+    "backups": "Copias {{schedule}}",
+    "volume": "Volumen {{name}}",
+    "routesTo": "Dirige a {{name}}",
+    "rate": "{{rate}} sol./s"
+  },
+  "menu": {
+    "label": "Acciones para {{name}}",
+    "open": "Abrir",
+    "logs": "Registros",
+    "deploy": "Desplegar",
+    "restart": "Reiniciar",
+    "settings": "Ajustes",
+    "restarted": "Reiniciando {{name}}",
+    "restartFailed": "Error al reiniciar"
+  },
+  "minimap": {
+    "label": "Vista general del lienzo",
+    "toggle": "Mostrar mapa general"
+  },
+  "inspector": {
+    "move": "Mover panel",
+    "moveHint": "Arrastra la cabecera o usa las flechas",
+    "pin": "Fijar panel",
+    "dock": "Acoplar a la derecha",
+    "expand": "Ensanchar panel",
+    "narrow": "Estrechar panel"
+  }
 }

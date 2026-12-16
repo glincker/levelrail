@@ -43,7 +43,10 @@
     "resetLayout": "Reset layout",
     "infra": "Infra",
     "zoomLevel": "Zoom {{percent}} percent",
-    "hidden": "{{count}} resources are offscreen and not drawn until you pan to them."
+    "hidden": "{{count}} resources are offscreen and not drawn until you pan to them.",
+    "zoomBar": "Zoom",
+    "zoomReset": "Reset zoom to 100 percent",
+    "zoomPercent": "{{percent}}%"
   },
   "tray": {
     "label": "Volumes mounted by {{name}}",
@@ -72,5 +75,50 @@
     "copied": "Topology copied.",
     "failed": "Could not export the topology."
   },
-  "connectHandle": "Drag to a database to connect {{name}}"
+  "connectHandle": "Drag to a database to connect {{name}}",
+  "band": {
+    "edge": "Domains",
+    "service": "Services",
+    "data": "Data",
+    "host": "Hosts"
+  },
+  "facts": {
+    "appKind": {
+      "web": "Web",
+      "api": "API",
+      "worker": "Worker",
+      "cron": "Cron",
+      "database": "Database",
+      "static": "Static"
+    },
+    "replicas": "Replicas: {{count}}",
+    "build": "Build {{time}}",
+    "noBackups": "No backups",
+    "backups": "Backups {{schedule}}",
+    "volume": "Volume {{name}}",
+    "routesTo": "Routes to {{name}}",
+    "rate": "{{rate}} req/s"
+  },
+  "menu": {
+    "label": "Actions for {{name}}",
+    "open": "Open",
+    "logs": "Logs",
+    "deploy": "Deploy",
+    "restart": "Restart",
+    "settings": "Settings",
+    "restarted": "Restarting {{name}}",
+    "restartFailed": "Restart failed"
+  },
+  "minimap": {
+    "label": "Canvas overview",
+    "toggle": "Show overview map"
+  },
+  "inspector": {
+    "move": "Move panel",
+    "moveHint": "Drag the header or use the arrow keys",
+    "pin": "Pin panel",
+    "dock": "Dock to the right",
+    "expand": "Widen panel",
+    "narrow": "Narrow panel"
+  }
 }

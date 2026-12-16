@@ -13,7 +13,7 @@ import {
 const DB_DIR = path.resolve(import.meta.dirname, '../../routes/databases/$name')
 
 // Lowering this is the goal: each tab that moves into the inspector drops it.
-const EXPECTED_DEEP_LINKS = 54
+const EXPECTED_DEEP_LINKS = 52
 
 describe('parity registry', () => {
   it('has unique ids', () => {

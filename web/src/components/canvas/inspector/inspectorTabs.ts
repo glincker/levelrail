@@ -3,9 +3,11 @@ import { canvasSelection, type ViewContext } from '../../../lib/viewContext'
 // Slugs match the dashboard app tab slugs and the parity registry ids.
 export const INSPECTOR_TABS = [
   'overview',
-  'deploys',
   'logs',
+  'deploys',
   'environment',
+  'metrics',
+  'deploy-settings',
   'domains',
 ] as const
 export type InspectorTab = (typeof INSPECTOR_TABS)[number]

@@ -1,4 +1,10 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import {
+  lazy,
+  Suspense,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -38,6 +44,10 @@ interface Props {
   /** Opens the tab named by ?tab= when no controlled tab is given. */
   viewContext?: ViewContext
   onInspectorTabChange?: (tab: InspectorTab | null) => void
+  // Floating inspector: the host positions the panel and adds its own window controls.
+  embedded?: boolean
+  chrome?: ReactNode
+  headerProps?: HTMLAttributes<HTMLDivElement>
 }
 
 export function InfraCanvasPanel({
@@ -51,6 +61,9 @@ export function InfraCanvasPanel({
   inspectorTab,
   viewContext,
   onInspectorTabChange,
+  embedded = false,
+  chrome,
+  headerProps,
 }: Props) {
   const t = useUntypedNamespaceT('infraCanvas')
   const [localTab, setLocalTab] = useState<InspectorTab | null>(() =>
@@ -76,11 +89,19 @@ export function InfraCanvasPanel({
     <aside
       aria-label={t('panel.label', { name: node.label })}
       className={cn(
-        'absolute inset-y-0 right-0 z-10 flex max-w-full flex-col gap-4 overflow-y-auto border-l border-border bg-card p-4',
-        tab ? 'w-[min(48rem,100%)]' : 'w-72',
+        embedded
+          ? 'flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-4'
+          : 'absolute inset-y-0 right-0 z-10 flex max-w-full flex-col gap-4 overflow-y-auto border-l border-border bg-card p-4',
+        !embedded && (tab ? 'w-[min(48rem,100%)]' : 'w-72'),
       )}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div
+        {...headerProps}
+        className={cn(
+          'flex items-start justify-between gap-2',
+          headerProps?.className,
+        )}
+      >
         <div className="min-w-0">
           <p className="truncate font-medium text-foreground">{node.label}</p>
           <p className="text-xs text-muted-foreground">
@@ -91,6 +112,7 @@ export function InfraCanvasPanel({
           </p>
           {health === 'asleep' ? <AsleepStatus /> : null}
         </div>
+        {chrome}
         <Button
           variant="ghost"
           size="icon"

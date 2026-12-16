@@ -6,6 +6,8 @@
     "deploys": "部署",
     "logs": "日志",
     "environment": "环境",
-    "domains": "域名"
+    "domains": "域名",
+    "metrics": "指标",
+    "deploy-settings": "设置"
   }
 }

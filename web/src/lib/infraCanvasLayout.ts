@@ -31,43 +31,106 @@ export type CanvasHealth =
   'healthy' | 'deploying' | 'failed' | 'idle' | 'asleep'
 
 export const NODE_WIDTH = 232
-export const NODE_HEIGHT = 56
+export const NODE_HEIGHT = 76
 export const MIN_SCALE = 0.15
 export const MAX_SCALE = 2.5
 
-const COLUMN_GAP = 96
-const ROW_GAP = 44
-const ROWS_PER_COLUMN = 12
-const COLUMN_ORDER: ProjectTopologyNodeKind[] = [
-  'domain',
-  'load_balancer',
-  'app',
-  'database',
-  'volume',
-  'node',
-]
+const COL_GAP = 40
+const ROW_GAP = 32
+const BAND_GAP = 112
+const PER_ROW = 8
 
-// Stacks each kind into columns of at most ROWS_PER_COLUMN so a 200 node
-// project spreads sideways instead of producing one endless column.
-export function defaultPositions(graph: ProjectTopologyGraph): CanvasPositions {
-  const out: CanvasPositions = {}
-  let cursorX = 0
-  for (const kind of COLUMN_ORDER) {
-    const nodes = graph.nodes.filter((n) => n.kind === kind)
-    nodes.forEach((n, i) => {
-      const col = Math.floor(i / ROWS_PER_COLUMN)
-      const row = i % ROWS_PER_COLUMN
-      out[n.id] = {
-        x: cursorX + col * (NODE_WIDTH + 32),
-        y: row * (NODE_HEIGHT + ROW_GAP),
-      }
-    })
-    if (nodes.length > 0) {
-      const cols = Math.ceil(nodes.length / ROWS_PER_COLUMN)
-      cursorX += cols * (NODE_WIDTH + 32) + COLUMN_GAP
+// Levels top to bottom: what users hit, what runs, what stores. Hosts only show with infra on.
+export const CANVAS_BANDS = ['edge', 'service', 'data', 'host'] as const
+export type CanvasBand = (typeof CANVAS_BANDS)[number]
+
+const BAND_OF: Record<ProjectTopologyNodeKind, CanvasBand> = {
+  domain: 'edge',
+  load_balancer: 'edge',
+  app: 'service',
+  database: 'data',
+  volume: 'data',
+  node: 'host',
+}
+
+export function bandOf(kind: ProjectTopologyNodeKind): CanvasBand {
+  return BAND_OF[kind]
+}
+
+export interface BandSlot {
+  band: CanvasBand
+  y: number
+  height: number
+}
+
+// Edge and data nodes sort by the first app they touch, so rails stay short and mostly vertical.
+function bandOrder(graph: ProjectTopologyGraph): Map<CanvasBand, string[]> {
+  const appIndex = new Map<string, number>()
+  graph.nodes.forEach((n) => {
+    if (n.kind === 'app') appIndex.set(n.id, appIndex.size)
+  })
+  const anchor = (id: string): number => {
+    let best = Number.MAX_SAFE_INTEGER
+    for (const e of graph.edges) {
+      const other = e.from === id ? e.to : e.to === id ? e.from : null
+      const i = other ? appIndex.get(other) : undefined
+      if (i !== undefined && i < best) best = i
     }
+    return best
+  }
+  const out = new Map<CanvasBand, string[]>()
+  for (const band of CANVAS_BANDS) {
+    const ids = graph.nodes.filter((n) => BAND_OF[n.kind] === band)
+    const keyed = ids.map((n, i) => ({
+      id: n.id,
+      key: band === 'service' ? i : anchor(n.id),
+      i,
+    }))
+    keyed.sort((a, b) => a.key - b.key || a.i - b.i)
+    if (keyed.length > 0)
+      out.set(
+        band,
+        keyed.map((k) => k.id),
+      )
   }
   return out
+}
+
+// Rows per band, each row centred on the widest one so a band reads as a level.
+export function bandLayout(graph: ProjectTopologyGraph): {
+  positions: CanvasPositions
+  bands: BandSlot[]
+} {
+  const order = bandOrder(graph)
+  const rowWidth = (n: number) => n * NODE_WIDTH + (n - 1) * COL_GAP
+  let widest = 0
+  for (const ids of order.values())
+    widest = Math.max(widest, rowWidth(Math.min(ids.length, PER_ROW)))
+  const positions: CanvasPositions = {}
+  const bands: BandSlot[] = []
+  let y = 0
+  for (const band of CANVAS_BANDS) {
+    const ids = order.get(band)
+    if (!ids) continue
+    const rows = Math.ceil(ids.length / PER_ROW)
+    ids.forEach((id, i) => {
+      const row = Math.floor(i / PER_ROW)
+      const inRow = Math.min(PER_ROW, ids.length - row * PER_ROW)
+      const offset = (widest - rowWidth(inRow)) / 2
+      positions[id] = {
+        x: offset + (i % PER_ROW) * (NODE_WIDTH + COL_GAP),
+        y: y + row * (NODE_HEIGHT + ROW_GAP),
+      }
+    })
+    const height = rows * NODE_HEIGHT + (rows - 1) * ROW_GAP
+    bands.push({ band, y, height })
+    y += height + BAND_GAP
+  }
+  return { positions, bands }
+}
+
+export function defaultPositions(graph: ProjectTopologyGraph): CanvasPositions {
+  return bandLayout(graph).positions
 }
 
 // Saved positions win per node; nodes added since the last save fall
@@ -85,14 +148,14 @@ export function mergePositions(
     taken.push(s)
   }
   if (taken.length === 0) return base
-  // A node moved by hand can sit on a new node's default slot, so step down.
+  // A node moved by hand can sit on a new node's default slot, so step along its level.
   for (const n of graph.nodes) {
     const p = base[n.id]
     if (saved[n.id] || !p) continue
-    let y = p.y
-    while (taken.some((o) => overlaps(o, p.x, y))) y += NODE_HEIGHT + ROW_GAP
-    base[n.id] = { x: p.x, y }
-    taken.push({ x: p.x, y })
+    let x = p.x
+    while (taken.some((o) => overlaps(o, x, p.y))) x += NODE_WIDTH + COL_GAP
+    base[n.id] = { x, y: p.y }
+    taken.push({ x, y: p.y })
   }
   return base
 }
