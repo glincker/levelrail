@@ -277,6 +277,7 @@ var DispatchedVerbs = []string{
 	"create",
 	"credential",
 	"credentials",
+	"csr",
 	"ct",
 	"current-context",
 	"cutover",
