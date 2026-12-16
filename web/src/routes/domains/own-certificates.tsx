@@ -1,25 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
-import { OwnCertPanel } from '../../components/certificates/OwnCertPanel'
-import { DomainsTabs } from '../../components/domains/DomainsTabs'
-import { PageTemplate } from '../../components/shell/PageTemplate'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
+// Own certificates live in the certificates hub; old links land on its library tab.
 export const Route = createFileRoute('/domains/own-certificates')({
-  component: OwnCertificatesPage,
+  beforeLoad: () => {
+    redirect({
+      to: '/domains/certificates',
+      search: { view: 'library' },
+      replace: true,
+      throw: true,
+    })
+  },
 })
-
-function OwnCertificatesPage() {
-  const { t } = useTranslation('ownCerts')
-  return (
-    <PageTemplate
-      title={t('title')}
-      description={t('description')}
-      helpPath="/domain-certificates"
-      tabs={<DomainsTabs active="certificates" />}
-    >
-      <OwnCertPanel />
-    </PageTemplate>
-  )
-}
 
 // ref: e457431bd700

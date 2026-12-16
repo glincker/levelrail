@@ -48,8 +48,6 @@ export const RELATED_LINKS: Readonly<Record<string, RelatedLinkEntry[]>> = {
     { to: '/domains/trusted-cas', labelKey: 'trustedCas' },
   ],
   '/domains/certificates': [
-    { to: '/domains/own-certificates', labelKey: 'ownCertificates' },
-    { to: '/domains/trusted-cas', labelKey: 'trustedCas' },
     { to: '/domains', labelKey: 'domains' },
     { to: '/settings/platform/https', labelKey: 'platformHttps' },
   ],
