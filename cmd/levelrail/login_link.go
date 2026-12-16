@@ -7,12 +7,15 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/api"
+	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -41,6 +44,8 @@ type hostLoginLinkResult struct {
 	Email     string    `json:"email"`
 	ExpiresAt time.Time `json:"expires_at"`
 	ExpiresIn int       `json:"expires_in"`
+	// Note says where the link points when that is not this host's listen address.
+	Note string `json:"note,omitempty"`
 }
 
 // runLoginLink is the login-link host command. It mirrors approve-signin:
@@ -74,7 +79,11 @@ func runLoginLink(ctx context.Context, args []string, stdout, stderr io.Writer, 
 	}
 	defer func() { _ = db.Close() }()
 
-	link, err := api.MintHostLoginLink(ctx, db, runtimesettings.New(db, nil), *user, *ttl, time.Now())
+	eng, err := authengine.New(db.DB, authengine.Config{BaseURL: "http://localhost", Directory: authengine.NewDirectory(db.DB)})
+	if err != nil {
+		return fmt.Errorf("start auth engine: %w", err)
+	}
+	link, err := api.MintHostLoginLink(ctx, db, eng, runtimesettings.New(db, nil), *user, *ttl, time.Now())
 	if err != nil {
 		return err
 	}
@@ -82,7 +91,7 @@ func runLoginLink(ctx context.Context, args []string, stdout, stderr io.Writer, 
 	base, note := hostLoginLinkBase(ctx, db)
 	res := hostLoginLinkResult{
 		ID: link.ID, URL: base + path, Path: path, UserID: link.UserID, Email: link.Email,
-		ExpiresAt: link.ExpiresAt, ExpiresIn: int(link.TTL / time.Second),
+		ExpiresAt: link.ExpiresAt, ExpiresIn: int(link.TTL / time.Second), Note: note,
 	}
 	if *jsonOut {
 		enc := json.NewEncoder(stdout)
@@ -101,7 +110,7 @@ func runLoginLink(ctx context.Context, args []string, stdout, stderr io.Writer, 
 // hostLoginLinkBase prefers the saved dashboard URL, else the address setup-token would print.
 func hostLoginLinkBase(ctx context.Context, db *store.DB) (base, note string) {
 	if saved, err := db.GetDashboardURL(ctx); err == nil && saved != "" {
-		return strings.TrimRight(saved, "/"), ""
+		return strings.TrimRight(saved, "/"), savedDashboardNote(saved, runningHTTPAddr(ctx, dataDirFromEnv()))
 	}
 	host := publicHost()
 	link := chooseSetupLink(SetupLinkInput{
@@ -115,4 +124,20 @@ func hostLoginLinkBase(ctx context.Context, db *store.DB) (base, note string) {
 		note = "note: " + link.Reason + "\nnext: " + link.Command
 	}
 	return link.URL, note
+}
+
+// savedDashboardNote names both hosts when the saved dashboard URL is not the local listen address.
+func savedDashboardNote(saved, listenAddr string) string {
+	u, err := url.Parse(saved)
+	if err != nil || u.Hostname() == "" {
+		return ""
+	}
+	listenHost, _, err := net.SplitHostPort(listenAddr)
+	if err != nil {
+		listenHost = listenAddr
+	}
+	if strings.EqualFold(u.Hostname(), listenHost) {
+		return ""
+	}
+	return fmt.Sprintf("note: the link points at %s (saved dashboard URL), not at this host's listen address %s", u.Hostname(), listenAddr)
 }

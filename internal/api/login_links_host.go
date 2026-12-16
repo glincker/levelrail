@@ -5,9 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"log/slog"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -28,11 +31,16 @@ var (
 	ErrHostLoginLinkNoAdmin = errors.New("no instance admin account exists yet; finish setup with setup-token")
 	// ErrHostLoginLinkTTL means the requested lifetime is outside 1s to 15m.
 	ErrHostLoginLinkTTL = errors.New("ttl must be between 1s and 15m")
+	// ErrHostLoginLinkAccount means the target is disabled or must use single sign-on.
+	ErrHostLoginLinkAccount = errors.New("this account is disabled or must sign in with single sign-on")
+	// ErrHostLoginLinkPassword means the target must change its password first.
+	ErrHostLoginLinkPassword = errors.New(passwordChangeRequiredMessage)
 )
 
 // HostLoginLinkStore is what minting a link from the host reads and writes.
 type HostLoginLinkStore interface {
-	ListUsers(ctx context.Context) ([]store.User, error)
+	AuthStore
+	SSOStore
 	EmergencyLockState(ctx context.Context) (store.EmergencyLock, error)
 	CreateLoginLink(ctx context.Context, l store.LoginLink) error
 	RevokeLoginLink(ctx context.Context, id string, now time.Time) error
@@ -63,7 +71,8 @@ func LoginLinkPath(token string) string {
 
 // MintHostLoginLink mints a single-use login link with host authority: the
 // caller proved it by opening the data directory. userRef empty means the setup admin.
-func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, settings HostLoginLinkSettings, userRef string, ttl time.Duration, now time.Time) (HostLoginLink, error) {
+// eng may be nil, as for a router without an auth engine.
+func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, eng *authengine.Engine, settings HostLoginLinkSettings, userRef string, ttl time.Duration, now time.Time) (HostLoginLink, error) {
 	if ttl < 0 || (ttl > 0 && ttl < time.Second) || ttl > HostLoginLinkMaxTTL {
 		return HostLoginLink{}, ErrHostLoginLinkTTL
 	}
@@ -98,6 +107,18 @@ func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, settings Host
 			return HostLoginLink{}, fmt.Errorf("no account %q: %w", ref, store.ErrUserNotFound)
 		}
 	}
+	// Same target checks as the API mint, through the same router helpers, so no dead link is printed.
+	rt := &Router{auth: db, sso: db, authEngine: eng, logger: slog.New(slog.NewTextHandler(io.Discard, nil))}
+	if rt.ssoBlocksLocalSignIn(ctx, target.ID) {
+		return HostLoginLink{}, ErrHostLoginLinkAccount
+	}
+	mustChange, err := rt.mustChangePassword(ctx, target.ID)
+	if err != nil {
+		return HostLoginLink{}, err
+	}
+	if mustChange {
+		return HostLoginLink{}, ErrHostLoginLinkPassword
+	}
 	// The redeem check wants a root minter and lets a root sign in only as itself.
 	minter := admin.ID
 	if hasAbility(target.Abilities, AbilityRoot) {
@@ -125,6 +146,14 @@ func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, settings Host
 	}
 	if err := db.CreateLoginLink(ctx, link); err != nil {
 		return HostLoginLink{}, fmt.Errorf("save login link: %w", err)
+	}
+	// A lock taken while this link was written must still win.
+	if lock, err := db.EmergencyLockState(ctx); err != nil || lock.Locked {
+		_ = db.RevokeLoginLink(ctx, id, now)
+		if err != nil {
+			return HostLoginLink{}, fmt.Errorf("read emergency lock: %w", err)
+		}
+		return HostLoginLink{}, ErrHostLoginLinkLocked
 	}
 	if err := auditHostLoginLink(ctx, db, id, target.ID, now); err != nil {
 		// An unaudited capability must not survive.
