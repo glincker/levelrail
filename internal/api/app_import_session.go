@@ -220,7 +220,7 @@ type appImportCreateRequest struct {
 
 func (rt *Router) decodeAppImportCreate(w http.ResponseWriter, r *http.Request) (appImportCreateRequest, platformimport.Source, bool) {
 	var req appImportCreateRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxAppImportBody)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, rt.importBodyLimit(r.Context(), maxAppImportBody))).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return req, nil, false
 	}
@@ -475,7 +475,7 @@ func (rt *Router) handlePutAppImportPlan(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	var req putAppImportPlanRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxAppImportBody)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, rt.importBodyLimit(r.Context(), maxAppImportBody))).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}

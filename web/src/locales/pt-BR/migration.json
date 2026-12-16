@@ -245,6 +245,7 @@
       "submit": "Ler inventário",
       "submitting": "Lendo...",
       "dockerTitle": "Assumir containers de um host Docker",
+      "project": "Projeto (opcional, criado se não existir)",
       "snapshotHelp": "Contém variáveis de ambiente, incluindo segredos. Mantido em memória somente durante esta sessão e enviado no corpo da requisição. Nunca armazenado nem registrado em log.",
       "snapshotFile": "Ou carregue-o de um arquivo",
       "mode": {

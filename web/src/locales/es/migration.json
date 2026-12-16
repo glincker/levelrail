@@ -245,6 +245,7 @@
       "submit": "Leer el inventario",
       "submitting": "Leyendo...",
       "dockerTitle": "Reclamar contenedores de un host de Docker",
+      "project": "Proyecto (opcional, se crea si no existe)",
       "snapshotHelp": "Contiene variables de entorno, incluidos secretos. Se mantiene en memoria solo durante esta sesión y se envía en el cuerpo de la petición. Nunca se guarda ni se registra.",
       "snapshotFile": "O cárgalo desde un archivo",
       "mode": {

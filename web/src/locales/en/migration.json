@@ -245,6 +245,7 @@
       "submit": "Read inventory",
       "submitting": "Reading...",
       "dockerTitle": "Claim containers from a Docker host",
+      "project": "Project (optional, created if it does not exist)",
       "snapshotHelp": "Contains environment variables, including secrets. Held in memory for this session only and sent in the request body. Never stored or logged.",
       "snapshotFile": "Or load it from a file",
       "mode": {

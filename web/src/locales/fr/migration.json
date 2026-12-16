@@ -245,6 +245,7 @@
       "submit": "Lire l'inventaire",
       "submitting": "Lecture...",
       "dockerTitle": "Reprendre les containers d'un hôte Docker",
+      "project": "Projet (facultatif, créé s’il n’existe pas)",
       "snapshotHelp": "Contient des variables d'environnement, dont des secrets. Conservé en mémoire pour cette session uniquement et envoyé dans le corps de la requête. Jamais stocké ni journalisé.",
       "snapshotFile": "Ou chargez-le depuis un fichier",
       "mode": {

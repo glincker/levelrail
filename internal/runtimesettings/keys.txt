@@ -134,6 +134,7 @@ approvals.risky_projects
 apps.bundle_import_max_bytes
 apps.bundle_import_max_entries
 apps.bundle_import_max_entry_bytes
+apps.compose_import_max_bytes
 apps.containers_inspect_timeout
 apps.env_apply_on_set
 apps.max_replicas_per_service

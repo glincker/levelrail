@@ -24,6 +24,7 @@ type AppImportRequest struct {
 	Snapshot      string             `json:"snapshot,omitempty"`
 	SSH           *AppImportSSH      `json:"ssh,omitempty"`
 	AppName       string             `json:"dokku_app_name,omitempty"`
+	Project       string             `json:"project,omitempty"`
 	InsecureTLS   bool               `json:"insecure_tls,omitempty"`
 	AllowPrivate  bool               `json:"allow_private,omitempty"`
 	AllowLoopback bool               `json:"allow_loopback,omitempty"`

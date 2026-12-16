@@ -169,6 +169,8 @@ export interface AppImportSource {
   snapshot?: string
   // dokku: the app the env dump belongs to.
   dokku_app_name?: string
+  // compose: the project everything is created in.
+  project?: string
   allow_loopback?: boolean
   allow_private?: boolean
   insecure_tls?: boolean

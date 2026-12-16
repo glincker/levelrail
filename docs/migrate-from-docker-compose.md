@@ -108,6 +108,27 @@ It prints `go`, `wait`, `no-go` or `switched` per domain with the record to set.
 
 <span id="how-do-i-verify-and-roll-back-verify-and-roll-back" /><span id="verify-and-roll-back" />
 
+## Import into one project
+`import compose` is the short form of the steps above, with a target project:
+
+```bash
+levelrail-cli import compose --file docker-compose.yml --project shop --dry-run
+levelrail-cli import compose --file docker-compose.yml --project shop
+```
+
+The dry run creates nothing and lists, per service, what becomes an app or a managed database and what cannot be mapped:
+
+| In the file | Result |
+| --- | --- |
+| `image`, `ports`, `environment`, `healthcheck` | App with its port, env and an exec health check |
+| Secret-looking values | Stored as secrets and never shown. `${VAR}` secrets are left for you to set |
+| Named volumes | Managed volumes, created empty |
+| Bind mounts | Flagged for your decision |
+| `postgres`, `mysql`, `mariadb`, `redis`, `mongo` images | Managed databases, with the env keys that point at them and the link command |
+| `depends_on`, `command`, `entrypoint`, `privileged` and similar | Listed with the reason |
+
+Without `--dry-run` the apps are staged stopped and not routed. Only the pasted file is read, and nothing runs on the host. In the dashboard, choose **Compose file** under **Migrate** and fill in **Project**. The file size cap is the `apps.compose_import_max_bytes` [runtime setting](/runtime-settings).
+
 ## Roll back
 Point DNS back and `docker compose start` the old services. To remove what was staged:
 ```bash

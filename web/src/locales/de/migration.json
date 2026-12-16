@@ -245,6 +245,7 @@
       "submit": "Bestand lesen",
       "submitting": "Wird gelesen...",
       "dockerTitle": "Container von einem Docker-Host übernehmen",
+      "project": "Projekt (optional, wird angelegt, falls es nicht existiert)",
       "snapshotHelp": "Enthält Umgebungsvariablen, auch Secrets. Wird nur für diese Sitzung im Speicher gehalten und im Anfrage-Body gesendet. Nie gespeichert oder protokolliert.",
       "snapshotFile": "Oder aus einer Datei laden",
       "mode": {

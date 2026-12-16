@@ -22,6 +22,7 @@ const (
 
 type importAppsFlags struct {
 	from, url, token, only, collision, apiURL, profile, session, snapshot, appName string
+	project                                                                        string
 	tokenStdin, plan, apply, verify, receipt, rollback, exitReport, test           bool
 	acceptSuggested, insecure, allowPrivate, allowLoopback                         bool
 	jsonOut                                                                        bool
@@ -70,6 +71,7 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	fs.StringVar(&f.appName, "app-name", "", "the one app to read (--from dokku-ssh) or the app an env-only dokku dump belongs to (--from dokku); a report dump names its own apps")
 	fs.StringVar(&f.token, "token", "", "source token (prefer "+envImportSourceToken+" or --token-stdin)")
 	fs.BoolVar(&f.tokenStdin, "token-stdin", false, "read the source token from the first line of stdin")
+	fs.StringVar(&f.project, "project", "", "target project for --from compose, created when missing")
 	fs.BoolVar(&f.plan, "plan", false, "print the inventory, verdicts and preflight, create nothing")
 	fs.BoolVar(&f.plan, "dry-run", false, "alias of --plan")
 	fs.BoolVar(&f.test, "test", false, "connect to the source once and report what it holds, store nothing")
@@ -162,7 +164,7 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 			return code
 		}
 	}
-	req := apiclient.AppImportRequest{Platform: f.from, URL: srcURL, Token: token, Snapshot: snapshot, SSH: conn, AppName: f.appName, InsecureTLS: f.insecure, AllowPrivate: f.allowPrivate,
+	req := apiclient.AppImportRequest{Platform: f.from, URL: srcURL, Token: token, Snapshot: snapshot, SSH: conn, AppName: f.appName, Project: f.project, InsecureTLS: f.insecure, AllowPrivate: f.allowPrivate,
 		AllowLoopback: f.allowLoopback, Collision: f.collision, Mappings: f.maps, Only: f.onlyList()}
 	if f.test {
 		return runImportAppsTest(ctx, client, f, req, stdout, stderr)
@@ -381,6 +383,7 @@ It is sent to this control plane in the request body only and never stored.
 
 Other flags:
   --collision MODE     name collision handling: suffix (default) or skip
+  --project NAME       target project for --from compose, created when missing
   --insecure-tls       skip TLS verification of the source
   --allow-loopback     allow a loopback source (the control plane also needs APP_IMPORT_ALLOW_LOOPBACK=true)
   --wait DURATION      how long --verify and --transfer-images wait (default 15m)

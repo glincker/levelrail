@@ -68,6 +68,7 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
   const picked = !!reconnect || !!source
   const [appName, setAppName] = useState('')
   const [snapshot, setSnapshot] = useState('')
+  const [project, setProject] = useState('')
   const [loopback, setLoopback] = useState(false)
   const [priv, setPriv] = useState(false)
   const [insecure, setInsecure] = useState(false)
@@ -82,6 +83,7 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
       token: fileMode ? '' : token,
       snapshot: fileMode ? snapshot : undefined,
       dokku_app_name: mode === 'dokku' ? appName.trim() : undefined,
+      project: mode === 'compose' ? project.trim() || undefined : undefined,
       allow_loopback: loopback || undefined,
       allow_private: priv || undefined,
       insecure_tls: insecure || undefined,
@@ -175,6 +177,19 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
                 autoComplete="off"
                 value={appName}
                 onChange={(e) => setAppName(e.target.value)}
+              />
+            </div>
+          ) : null}
+          {mode === 'compose' ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="appimport-project">
+                {t('appImport.connect.project')}
+              </Label>
+              <Input
+                id="appimport-project"
+                autoComplete="off"
+                value={project}
+                onChange={(e) => setProject(e.target.value)}
               />
             </div>
           ) : null}
