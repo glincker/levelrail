@@ -25,9 +25,10 @@ When the CLI is not signed in, for example on a fresh box or after a lockout, ru
 ```bash
 sudo levelrail login-link                          # the setup admin
 sudo levelrail login-link --user dev@example.com --ttl 2m --json
+sudo levelrail login-link --url https://dash.example.com    # where the link should point
 ```
 
-Reading the data directory is the authority, the same as `approve-signin` and `recover-admin`, so no session or token is needed. The link uses the saved dashboard URL, else the address `setup-token` prints. It is audited with actor `host`, its lifetime is capped by `auth.login_link_ttl_seconds` and never exceeds 15 minutes, and it is refused while the instance is under emergency lock.
+Reading the data directory is the authority, the same as `approve-signin` and `recover-admin`, so no session or token is needed. The link uses `--url` when given, else the saved dashboard URL, else the server's listen address when it is loopback (127.0.0.1, ::1 or localhost), else the address `setup-token` prints. A plain http link to a public address is still printed, with a warning on stderr and `insecure_url: true` in JSON. It is audited with actor `host`, its lifetime is capped by `auth.login_link_ttl_seconds` and never exceeds 15 minutes, and it is refused while the instance is under emergency lock.
 
 For the private instance that `levelrail-cli dev` runs, `levelrail-cli dev login-link` does the same against its data directory and prints a link to the local dashboard.
 

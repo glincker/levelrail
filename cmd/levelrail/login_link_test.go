@@ -157,3 +157,34 @@ func TestLoginLinkHostRefusedUnderEmergencyLock(t *testing.T) {
 		t.Fatalf("err = %v, want the lock refusal", err)
 	}
 }
+
+func TestLoginLinkHostBaseChoice(t *testing.T) {
+	public := func() SetupLink { return SetupLink{URL: "http://203.0.113.7:8180"} }
+	cases := []struct {
+		name     string
+		in       loginLinkBaseInput
+		base     string
+		insecure bool
+	}{
+		{"flag wins", loginLinkBaseInput{Flag: "https://dash.example.test/", Saved: "https://saved.example.test", ListenAddr: "127.0.0.1:8180", Fallback: public}, "https://dash.example.test", false},
+		{"saved url", loginLinkBaseInput{Saved: "https://saved.example.test/", ListenAddr: "127.0.0.1:8180", Fallback: public}, "https://saved.example.test", false},
+		{"loopback listen", loginLinkBaseInput{ListenAddr: "127.0.0.1:8180", Fallback: public}, "http://127.0.0.1:8180", false},
+		{"ipv6 loopback listen", loginLinkBaseInput{ListenAddr: "[::1]:8180", Fallback: public}, "http://[::1]:8180", false},
+		{"localhost listen", loginLinkBaseInput{ListenAddr: "localhost:8180", Fallback: public}, "http://localhost:8180", false},
+		{"public plain http is flagged", loginLinkBaseInput{ListenAddr: ":8180", Fallback: public}, "http://203.0.113.7:8180", true},
+		{"plain http flag to a public host is flagged", loginLinkBaseInput{Flag: "http://203.0.113.7:8180", Fallback: public}, "http://203.0.113.7:8180", true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := chooseLoginLinkBase(c.in)
+			if got.Base != c.base || got.Insecure != c.insecure {
+				t.Errorf("got base %q insecure %t, want %q %t", got.Base, got.Insecure, c.base, c.insecure)
+			}
+		})
+	}
+	for _, bad := range []string{"ftp://dash.example.test", "https://dash.example.test/login", "https://", "dash.example.test", "https://dash.example.test/?x=1"} {
+		if validLoginLinkBase(bad) == nil {
+			t.Errorf("--url %q must be refused", bad)
+		}
+	}
+}

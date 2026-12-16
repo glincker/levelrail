@@ -30,7 +30,7 @@ Commands:
   recover-admin      reset an account (--create adds a new root one, --reset-2fa removes two-factor)
   emergency-token    mint a short-lived emergency access token
   approve-signin     approve a waiting new-browser sign-in from the host (<request id> --match <number>)
-  login-link         print a single-use dashboard sign-in link ([--user EMAIL] [--ttl 5m] [--json])
+  login-link         print a single-use dashboard sign-in link ([--user EMAIL] [--ttl 5m] [--url BASE] [--json])
   enable-https       turn on HTTPS for a domain (--domain HOST --email ADDRESS [--staging])
   access-policy-reset  remove every session policy (IP allowlist lockout recovery)
   emergency-unlock     lift the emergency lock from the host (deploys run again)
