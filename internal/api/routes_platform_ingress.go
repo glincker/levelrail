@@ -106,6 +106,10 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/domains/{domain}/tls-cert", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleClearDomainTLSCert))
 	// Own certificates library, root only: shared certificates matched to hosts by name.
 	rt.registerTLSLibraryRoutes(mux)
+	rt.registerTLSInternalCARoutes(mux)
+	rt.registerTLSLibraryRequestRoutes(mux)
+	rt.registerDomainHTTPSFixRoutes(mux)
+	rt.registerTLSServedRoutes(mux)
 
 	// Force re-issuance of domain's automatic certificate (domain_tls_cert.go's
 	// handleRenewDomainCertificate): deletes the stored certmagic entry

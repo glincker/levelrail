@@ -304,6 +304,7 @@ func (s *bootState) wireRouter() {
 	startStackDrift(ctx, logger, db, apiRouter)
 	apiRouter.StartStackSync(ctx)
 	apiRouter.StartIaCDriftCheck(ctx)
+	apiRouter.StartTLSServedCheck(ctx)
 	apiRouter.StartBranchExpiry(ctx)
 	apiRouter.StartProviderCapabilityRecheck(ctx)
 	apiRouter.StartSplitTesting(ctx)
