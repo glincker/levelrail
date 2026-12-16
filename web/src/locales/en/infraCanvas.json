@@ -46,7 +46,9 @@
     "hidden": "{{count}} resources are offscreen and not drawn until you pan to them.",
     "zoomBar": "Zoom",
     "zoomReset": "Reset zoom to 100 percent",
-    "zoomPercent": "{{percent}}%"
+    "zoomPercent": "{{percent}}%",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen"
   },
   "tray": {
     "label": "Volumes mounted by {{name}}",
@@ -97,7 +99,9 @@
     "backups": "Backups {{schedule}}",
     "volume": "Volume {{name}}",
     "routesTo": "Routes to {{name}}",
-    "rate": "{{rate}} req/s"
+    "rate": "{{rate}} req/s",
+    "backupsDaily": "Backups daily {{time}}",
+    "backupsDays": "Backups {{days}} {{time}}"
   },
   "menu": {
     "label": "Actions for {{name}}",
@@ -120,5 +124,17 @@
     "dock": "Dock to the right",
     "expand": "Widen panel",
     "narrow": "Narrow panel"
-  }
+  },
+  "create": {
+    "button": "Create",
+    "add": "Add to the canvas"
+  },
+  "mini": {
+    "label": "Quick navigation",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "apps": "Apps",
+    "databases": "Databases"
+  },
+  "hint": "Click a box for details. Right click for actions. Hold Ctrl or Cmd and scroll to zoom."
 }

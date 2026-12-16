@@ -21,10 +21,13 @@ const NUDGE = 16
 // Floating window over the canvas: drag by its header, dock to the right
 // edge, pin so background clicks keep it open, widen for logs and metrics.
 export function InfraCanvasInspector({
+  belowOverlay = false,
   pinned,
   onPinnedChange,
   ...panel
 }: PanelProps & {
+  // Starts under the host's floating Create button instead of over it.
+  belowOverlay?: boolean
   pinned: boolean
   onPinnedChange: (pinned: boolean) => void
 }) {
@@ -84,13 +87,17 @@ export function InfraCanvasInspector({
       aria-label={t('panel.label', { name: panel.node.label })}
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && !pinned) panel.onClose()
+        if (e.key !== 'Escape') return
+        e.preventDefault()
+        if (!pinned) panel.onClose()
       }}
       className={cn(
         'z-20 flex flex-col overflow-hidden bg-card text-card-foreground',
         docked
           ? 'absolute inset-y-0 right-0 border-l border-border'
-          : 'absolute right-3 top-3 max-h-[calc(100%-1.5rem)] rounded-2xl border border-border shadow-xl ring-1 ring-foreground/5',
+          : belowOverlay
+            ? 'absolute right-3 top-14 max-h-[calc(100%-4.5rem)] rounded-2xl border border-border shadow-xl ring-1 ring-foreground/5'
+            : 'absolute right-3 top-3 max-h-[calc(100%-1.5rem)] rounded-2xl border border-border shadow-xl ring-1 ring-foreground/5',
         wide
           ? 'w-[min(52rem,calc(100%-1.5rem))]'
           : 'w-[min(30rem,calc(100%-1.5rem))]',

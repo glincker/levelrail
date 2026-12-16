@@ -46,7 +46,9 @@
     "hidden": "{{count}}件のリソースが画面外にあります。移動するまで描画されません。",
     "zoomBar": "ズーム",
     "zoomReset": "ズームを100%に戻す",
-    "zoomPercent": "{{percent}}%"
+    "zoomPercent": "{{percent}}%",
+    "fullscreen": "全画面",
+    "exitFullscreen": "全画面を終了"
   },
   "tray": {
     "label": "{{name}} がマウントしているボリューム",
@@ -97,7 +99,9 @@
     "backups": "バックアップ {{schedule}}",
     "volume": "ボリューム {{name}}",
     "routesTo": "{{name}} へルーティング",
-    "rate": "{{rate}} req/s"
+    "rate": "{{rate}} req/s",
+    "backupsDaily": "毎日 {{time}} にバックアップ",
+    "backupsDays": "{{days}} {{time}} にバックアップ"
   },
   "menu": {
     "label": "{{name}} の操作",
@@ -120,5 +124,17 @@
     "dock": "右にドッキング",
     "expand": "パネルを広げる",
     "narrow": "パネルを狭める"
-  }
+  },
+  "create": {
+    "button": "作成",
+    "add": "キャンバスに追加"
+  },
+  "mini": {
+    "label": "クイックナビゲーション",
+    "dashboard": "ダッシュボード",
+    "projects": "プロジェクト",
+    "apps": "アプリ",
+    "databases": "データベース"
+  },
+  "hint": "ボックスをクリックで詳細、右クリックで操作、Ctrl または Cmd を押しながらスクロールでズーム。"
 }

@@ -1,6 +1,7 @@
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { InfoTip } from '@/components/ui/info-tip'
 import type { ProjectTopologyGraph } from '../../types/projectTopology'
 import { ConnectForm } from './CanvasForms'
 
@@ -45,9 +46,12 @@ export function CanvasDraftPanel({
       </section>
 
       <section aria-labelledby="canvas-conn-heading" className="space-y-2">
-        <h2 id="canvas-conn-heading" className="font-medium">
-          {t('connections.title')}
-        </h2>
+        <div className="flex items-center gap-1">
+          <h2 id="canvas-conn-heading" className="font-medium">
+            {t('connections.title')}
+          </h2>
+          <InfoTip label={t('limits.title')}>{t('limits.body')}</InfoTip>
+        </div>
         {bindings.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             {t('connections.none')}
@@ -87,11 +91,6 @@ export function CanvasDraftPanel({
             })}
           </p>
         ) : null}
-      </section>
-
-      <section className="rounded-lg border border-border p-3">
-        <h2 className="text-xs font-medium">{t('limits.title')}</h2>
-        <p className="mt-1 text-xs text-muted-foreground">{t('limits.body')}</p>
       </section>
     </div>
   )

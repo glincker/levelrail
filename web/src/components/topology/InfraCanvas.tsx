@@ -8,6 +8,8 @@ import {
   MinusGlassIcon,
   PlusGlassIcon,
   MapGlassIcon,
+  Maximize2GlassIcon,
+  Minimize2GlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type {
@@ -64,6 +66,8 @@ export function InfraCanvas({
   viewContext,
   fullBleed = false,
   overlay,
+  fullscreen = false,
+  onFullscreenChange,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
@@ -80,6 +84,9 @@ export function InfraCanvas({
   fullBleed?: boolean
   // Floating controls the host places top left (Create, full screen).
   overlay?: ReactNode
+  // Omit to hide the full screen button (topology page).
+  fullscreen?: boolean
+  onFullscreenChange?: (on: boolean) => void
 }) {
   const t = useUntypedNamespaceT('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -176,8 +183,11 @@ export function InfraCanvas({
         onPointerUp={onBgUp}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return
-          if (e.key === 'Escape' && !pinned) setSelectedId(null)
-          else if (e.key === 'ArrowLeft') c.panBy(PAN_STEP, 0)
+          if (e.key === 'Escape' && selectedId && !pinned) {
+            // Marks Escape used, so full screen stays on while a panel closes.
+            e.preventDefault()
+            setSelectedId(null)
+          } else if (e.key === 'ArrowLeft') c.panBy(PAN_STEP, 0)
           else if (e.key === 'ArrowRight') c.panBy(-PAN_STEP, 0)
           else if (e.key === 'ArrowUp') c.panBy(0, PAN_STEP)
           else if (e.key === 'ArrowDown') c.panBy(0, -PAN_STEP)
@@ -276,7 +286,7 @@ export function InfraCanvas({
       </div>
 
       {overlay ? (
-        <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 [&>*]:pointer-events-auto">
+        <div className="pointer-events-none absolute right-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center justify-end gap-2 [&>*]:pointer-events-auto">
           {overlay}
         </div>
       ) : null}
@@ -329,6 +339,31 @@ export function InfraCanvas({
           >
             <MinimizeGlassIcon className="size-4" aria-hidden="true" />
           </Button>
+          {onFullscreenChange ? (
+            <Button
+              variant={fullscreen ? 'secondary' : 'ghost'}
+              size="icon-sm"
+              className="max-sm:size-11"
+              aria-pressed={fullscreen}
+              onClick={() => onFullscreenChange(!fullscreen)}
+              aria-label={
+                fullscreen
+                  ? t('toolbar.exitFullscreen')
+                  : t('toolbar.fullscreen')
+              }
+              title={
+                fullscreen
+                  ? t('toolbar.exitFullscreen')
+                  : t('toolbar.fullscreen')
+              }
+            >
+              {fullscreen ? (
+                <Minimize2GlassIcon className="size-4" aria-hidden="true" />
+              ) : (
+                <Maximize2GlassIcon className="size-4" aria-hidden="true" />
+              )}
+            </Button>
+          ) : null}
         </div>
         <div
           role="toolbar"
@@ -388,6 +423,12 @@ export function InfraCanvas({
         </div>
       ) : null}
 
+      {fullBleed ? (
+        <p className="pointer-events-none absolute bottom-4 left-1/2 z-0 -translate-x-1/2 whitespace-nowrap rounded-full bg-card/80 px-3 py-1 text-xs text-muted-foreground max-xl:hidden">
+          {t('hint')}
+        </p>
+      ) : null}
+
       {hidden > 0 ? (
         <p className="absolute bottom-16 left-3 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
           {t('toolbar.hidden', { count: hidden })}
@@ -396,6 +437,7 @@ export function InfraCanvas({
 
       {selected ? (
         <InfraCanvasInspector
+          belowOverlay={overlay !== undefined}
           pinned={pinned}
           onPinnedChange={setPinned}
           node={selected}

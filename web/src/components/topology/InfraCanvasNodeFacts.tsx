@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { describeCron } from '../schedule/scheduleGrid'
 import { cn } from '@/lib/utils'
 import { TONE } from '@/components/kit/tone'
 import type { ProjectTopologyNodeKind } from '../../types/projectTopology'
@@ -16,7 +17,7 @@ export function NodeFactsLine({
   kind: ProjectTopologyNodeKind
   facts: CanvasNodeFacts
 }) {
-  const { t } = useTranslation('infraCanvas')
+  const { t, i18n } = useTranslation('infraCanvas')
   const parts: string[] = []
   if (kind === 'app') {
     if (facts.appKind) parts.push(t(`facts.appKind.${facts.appKind}`))
@@ -30,8 +31,16 @@ export function NodeFactsLine({
         facts.version ? `${facts.engine} ${facts.version}` : facts.engine,
       )
     if (facts.backupSchedule === null) parts.push(t('facts.noBackups'))
-    else if (facts.backupSchedule)
-      parts.push(t('facts.backups', { schedule: facts.backupSchedule }))
+    else if (facts.backupSchedule) {
+      const c = describeCron(facts.backupSchedule, i18n.language)
+      parts.push(
+        c.kind === 'daily'
+          ? t('facts.backupsDaily', { time: c.time })
+          : c.kind === 'days'
+            ? t('facts.backupsDays', { days: c.days, time: c.time })
+            : t('facts.backups', { schedule: facts.backupSchedule }),
+      )
+    }
     if (facts.volumeLabel)
       parts.push(t('facts.volume', { name: facts.volumeLabel }))
   } else if (kind === 'domain' && facts.routesTo) {
@@ -40,7 +49,7 @@ export function NodeFactsLine({
   const rate = facts.ratePerSec
   if (parts.length === 0 && rate === undefined) return null
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
       {parts.length > 0 ? (
         <span className="min-w-0 truncate">{parts.join(' · ')}</span>
       ) : null}

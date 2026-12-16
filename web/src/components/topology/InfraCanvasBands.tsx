@@ -51,7 +51,7 @@ function InfraCanvasBandsBase({
           <text
             x={x + 16}
             y={b.y - PAD_Y + 18}
-            className="fill-muted-foreground text-[11px] font-medium uppercase tracking-wider"
+            className="fill-muted-foreground text-xs font-medium"
           >
             {t(`band.${b.band}`)}
           </text>

@@ -46,7 +46,9 @@
     "hidden": "{{count}} ressources sont hors écran et ne sont pas dessinées tant que vous ne vous en approchez pas.",
     "zoomBar": "Zoom",
     "zoomReset": "Remettre le zoom à 100 pour cent",
-    "zoomPercent": "{{percent}} %"
+    "zoomPercent": "{{percent}} %",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran"
   },
   "tray": {
     "label": "Volumes montés par {{name}}",
@@ -97,7 +99,9 @@
     "backups": "Sauvegardes {{schedule}}",
     "volume": "Volume {{name}}",
     "routesTo": "Redirige vers {{name}}",
-    "rate": "{{rate}} req./s"
+    "rate": "{{rate}} req./s",
+    "backupsDaily": "Sauvegardes chaque jour {{time}}",
+    "backupsDays": "Sauvegardes {{days}} {{time}}"
   },
   "menu": {
     "label": "Actions pour {{name}}",
@@ -120,5 +124,17 @@
     "dock": "Ancrer à droite",
     "expand": "Élargir le panneau",
     "narrow": "Réduire le panneau"
-  }
+  },
+  "create": {
+    "button": "Créer",
+    "add": "Ajouter au canevas"
+  },
+  "mini": {
+    "label": "Navigation rapide",
+    "dashboard": "Tableau de bord",
+    "projects": "Projets",
+    "apps": "Apps",
+    "databases": "Bases de données"
+  },
+  "hint": "Cliquez sur une boîte pour les détails. Clic droit pour les actions. Maintenez Ctrl ou Cmd et faites défiler pour zoomer."
 }

@@ -57,7 +57,7 @@ export function NodeInspectorStrip({ tab, onTabChange }: StripProps) {
         )
       }}
     >
-      <TabsList aria-label={t('label')} className="max-w-full overflow-x-auto">
+      <TabsList aria-label={t('label')} className="max-w-full">
         <TabsTrigger value="summary">{t('summary')}</TabsTrigger>
         {INSPECTOR_TABS.map((id) => (
           <TabsTrigger key={id} value={id}>

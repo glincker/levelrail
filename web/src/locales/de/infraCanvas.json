@@ -46,7 +46,9 @@
     "hidden": "{{count}} Ressourcen liegen außerhalb des Bildes und werden erst gezeichnet, wenn Sie dorthin verschieben.",
     "zoomBar": "Zoom",
     "zoomReset": "Zoom auf 100 Prozent zurücksetzen",
-    "zoomPercent": "{{percent}} %"
+    "zoomPercent": "{{percent}} %",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden"
   },
   "tray": {
     "label": "Von {{name}} eingehängte Volumes",
@@ -97,7 +99,9 @@
     "backups": "Backups {{schedule}}",
     "volume": "Volume {{name}}",
     "routesTo": "Leitet zu {{name}}",
-    "rate": "{{rate}} Anfr./s"
+    "rate": "{{rate}} Anfr./s",
+    "backupsDaily": "Backups täglich {{time}}",
+    "backupsDays": "Backups {{days}} {{time}}"
   },
   "menu": {
     "label": "Aktionen für {{name}}",
@@ -120,5 +124,17 @@
     "dock": "Rechts andocken",
     "expand": "Panel verbreitern",
     "narrow": "Panel verschmälern"
-  }
+  },
+  "create": {
+    "button": "Erstellen",
+    "add": "Zum Canvas hinzufügen"
+  },
+  "mini": {
+    "label": "Schnellnavigation",
+    "dashboard": "Dashboard",
+    "projects": "Projekte",
+    "apps": "Apps",
+    "databases": "Datenbanken"
+  },
+  "hint": "Box anklicken für Details. Rechtsklick für Aktionen. Strg oder Cmd halten und scrollen zum Zoomen."
 }
