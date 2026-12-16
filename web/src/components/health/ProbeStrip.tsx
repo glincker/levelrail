@@ -26,14 +26,20 @@ export function ProbeStrip({ app }: Readonly<{ app: string }>) {
       time: new Date(p.at).toLocaleTimeString(i18n.language),
       latency: p.latency_ms,
     })
+  const latest = data.results.at(-1)
   return (
     <section
       aria-labelledby="health-probe-strip"
       className="rounded-lg border border-border bg-card p-3"
     >
-      <h2 id="health-probe-strip" className="text-sm font-semibold">
-        {t('healthPage.probeStrip.title')}
-      </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h2 id="health-probe-strip" className="text-sm font-semibold">
+          {t('healthPage.probeStrip.title')}
+        </h2>
+        {latest ? (
+          <p className="text-xs text-muted-foreground">{label(latest)}</p>
+        ) : null}
+      </div>
       {data.results.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t('healthPage.probeStrip.empty')}

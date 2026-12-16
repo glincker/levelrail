@@ -258,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "No hace falta ningún token de API. Pega la salida del comando de abajo, ejecutado en el servidor antiguo. Lee los ajustes de los contenedores y las variables de entorno, y no cambia nada allí.",
-        "compose": "Pega un archivo docker-compose. Cada servicio con una imagen se convierte en una app, y las imágenes de bases de datos pasan a ser bases de datos gestionadas. No se contacta con nada.",
+        "compose": "Pega un archivo docker-compose. Cada servicio con una imagen se convierte en una app. Los servicios de base de datos no se crean aquí: mueve sus datos con \"Solo bases de datos\" y luego asigna el nombre de host antiguo en la comprobación previa. No se contacta con nada.",
         "dokku": "Pega el entorno de una app de Dokku. Solo se leen sus variables, así que define la imagen, el puerto y los dominios tras planificar. No se contacta con nada."
       },
       "fileCommand": {
@@ -363,6 +363,10 @@
       "diff": "Valores que reescribe una asignación",
       "diffHelp": "Las contraseñas dentro de las cadenas de conexión se enmascaran. Solo cambia el nombre de host, así que actualiza el usuario y la contraseña si la nueva base de datos usa credenciales distintas.",
       "secret": "secreto",
+      "status": {
+        "warn": "aviso",
+        "fail": "error"
+      },
       "continue": "Continuar con la preparación",
       "blocked": "{{count}} comprobación(es) bloqueante(s)"
     },

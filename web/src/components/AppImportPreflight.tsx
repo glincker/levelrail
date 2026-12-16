@@ -146,7 +146,11 @@ function Checks({ checks }: { checks: AppImportCheck[] }) {
             className="rounded-md border p-2 text-sm"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={statusVariant[c.status]}>{c.status}</Badge>
+              <Badge variant={statusVariant[c.status]}>
+                {t(`appImport.preflight.status.${c.status}`, {
+                  defaultValue: c.status,
+                })}
+              </Badge>
               {c.app ? <span className="font-medium">{c.app}</span> : null}
               <span className="text-xs text-muted-foreground">
                 {t(`appImport.preflight.check.${c.id}`, { defaultValue: c.id })}

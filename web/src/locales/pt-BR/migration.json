@@ -258,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "Nenhum token de API é necessário. Cole a saída do comando abaixo, executado no servidor antigo. Ele lê as configurações dos containers e as variáveis de ambiente, e não altera nada lá.",
-        "compose": "Cole um arquivo docker-compose. Cada serviço com uma imagem vira um app, e as imagens de banco de dados viram bancos de dados gerenciados. Nada é contatado.",
+        "compose": "Cole um arquivo docker-compose. Cada serviço com uma imagem vira um app. Serviços de banco de dados não são criados aqui: mova os dados com \"Somente bancos de dados\" e depois mapeie o nome de host antigo na verificação prévia. Nada é contatado.",
         "dokku": "Cole o ambiente de um app do Dokku. Somente as variáveis dele são lidas, então defina a imagem, a porta e os domínios depois do planejamento. Nada é contatado."
       },
       "fileCommand": {
@@ -363,6 +363,10 @@
       "diff": "Valores que um mapeamento reescreve",
       "diffHelp": "As senhas dentro de strings de conexão são mascaradas. Somente o hostname muda, então atualize o usuário e a senha se o novo banco de dados usar credenciais diferentes.",
       "secret": "segredo",
+      "status": {
+        "warn": "aviso",
+        "fail": "falha"
+      },
       "continue": "Continuar para a preparação",
       "blocked": "{{count}} verificação(ões) bloqueando"
     },

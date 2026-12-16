@@ -98,7 +98,7 @@ func databaseEnvNotes(app *App, databases []Database) {
 		}
 		sort.Strings(keys)
 		app.Notes = append(app.Notes, Note{
-			Reason: strings.Join(keys, ", ") + " points at the " + db.Name + " service, which becomes a managed database",
+			Reason: strings.Join(keys, ", ") + " points at the " + db.Name + " service, which has to be a managed database here",
 			Manual: "connect it with: databases link " + SanitizeName(db.Name) + " " + SanitizeName(app.Name)})
 	}
 }

@@ -258,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "No API token needed. Paste the output of the command below, run on the old server. It reads container settings and environment variables, and changes nothing there.",
-        "compose": "Paste a docker-compose file. Each service with an image becomes an app, and database images become managed databases. Nothing is contacted.",
+        "compose": "Paste a docker-compose file. Each service with an image becomes an app. Database services are not created here: move their data with \"Databases only\", then map the old hostname in preflight. Nothing is contacted.",
         "dokku": "Paste the environment of one Dokku app. Only its variables are read, so set the image, port and domains after planning. Nothing is contacted."
       },
       "fileCommand": {
@@ -363,6 +363,10 @@
       "diff": "Values a mapping rewrites",
       "diffHelp": "Passwords inside connection strings are masked. Only the hostname changes, so update the user and password if the new database uses different credentials.",
       "secret": "secret",
+      "status": {
+        "warn": "warning",
+        "fail": "failed"
+      },
       "continue": "Continue to staging",
       "blocked": "{{count}} blocking check(s)"
     },

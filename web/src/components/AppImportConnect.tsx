@@ -121,9 +121,11 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
                 })
               : t(`appImport.connect.mode.${mode}`)}
         </h3>
-        <p className="text-sm text-muted-foreground">
-          {t('appImport.connect.description')}
-        </p>
+        {isFileMode(mode) ? null : (
+          <p className="text-sm text-muted-foreground">
+            {t('appImport.connect.description')}
+          </p>
+        )}
       </div>
       {picked && source !== 'dokku' ? null : (
         <div className="flex flex-wrap gap-2" role="group">
@@ -275,7 +277,7 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
           </div>
         </div>
       )}
-      {isSSHMode(mode) ? null : (
+      {isSSHMode(mode) || isFileMode(mode) ? null : (
         <details>
           <summary className="cursor-pointer text-sm text-muted-foreground">
             {t('appImport.connect.network')}

@@ -258,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "Kein API-Token nötig. Fügen Sie die Ausgabe des Befehls unten ein, der auf dem alten Server ausgeführt wurde. Er liest Container-Einstellungen und Umgebungsvariablen und ändert dort nichts.",
-        "compose": "Fügen Sie eine docker-compose-Datei ein. Jeder Dienst mit einem Image wird zu einer App, und Datenbank-Images werden zu verwalteten Datenbanken. Es wird nichts kontaktiert.",
+        "compose": "Fügen Sie eine docker-compose-Datei ein. Jeder Dienst mit einem Image wird zu einer App. Datenbankdienste werden hier nicht angelegt: Übertragen Sie ihre Daten mit „Nur Datenbanken“ und ordnen Sie dann den alten Hostnamen in der Vorabprüfung zu. Es wird nichts kontaktiert.",
         "dokku": "Fügen Sie die Umgebung einer Dokku-App ein. Es werden nur ihre Variablen gelesen, legen Sie daher Image, Port und Domains nach der Planung fest. Es wird nichts kontaktiert."
       },
       "fileCommand": {
@@ -363,6 +363,10 @@
       "diff": "Werte, die eine Zuordnung umschreibt",
       "diffHelp": "Passwörter in Verbindungszeichenfolgen werden maskiert. Nur der Hostname ändert sich, aktualisieren Sie also Benutzer und Passwort, wenn die neue Datenbank andere Zugangsdaten verwendet.",
       "secret": "Secret",
+      "status": {
+        "warn": "Warnung",
+        "fail": "Fehler"
+      },
       "continue": "Weiter zur Bereitstellung",
       "blocked": "{{count}} blockierende Prüfung(en)"
     },

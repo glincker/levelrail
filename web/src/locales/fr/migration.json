@@ -258,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "Aucun token d'API nécessaire. Collez la sortie de la commande ci-dessous, exécutée sur l'ancien serveur. Elle lit les réglages des containers et les variables d'environnement, et ne change rien là-bas.",
-        "compose": "Collez un fichier docker-compose. Chaque service avec une image devient une app, et les images de bases de données deviennent des bases de données gérées. Rien n'est contacté.",
+        "compose": "Collez un fichier docker-compose. Chaque service avec une image devient une app. Les services de base de données ne sont pas créés ici : déplacez leurs données avec « Bases de données seules », puis associez l'ancien nom d'hôte lors du contrôle préalable. Rien n'est contacté.",
         "dokku": "Collez l'environnement d'une app Dokku. Seules ses variables sont lues, donc définissez l'image, le port et les domaines après la planification. Rien n'est contacté."
       },
       "fileCommand": {
@@ -363,6 +363,10 @@
       "diff": "Valeurs qu'une correspondance réécrit",
       "diffHelp": "Les mots de passe dans les chaînes de connexion sont masqués. Seul le nom d'hôte change, donc mettez à jour l'utilisateur et le mot de passe si la nouvelle base de données utilise d'autres identifiants.",
       "secret": "secret",
+      "status": {
+        "warn": "alerte",
+        "fail": "échec"
+      },
       "continue": "Continuer vers la préparation",
       "blocked": "{{count}} contrôle(s) bloquant(s)"
     },
