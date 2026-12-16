@@ -354,13 +354,19 @@
     }
   },
   "definitionGraph": {
-    "title": "Job-Graph",
-    "description": "Schreibgeschuetzte Ansicht der Jobs in dieser Datei und ihrer Abhaengigkeiten. Aendere das YAML oben, um sie zu bearbeiten.",
+    "title": "Entwurf",
+    "description": "Jobs, Schritte und Abhängigkeiten aus dem YAML. Zum Ändern das YAML bearbeiten.",
     "needs": "Benoetigt",
     "noDeps": "Keine Abhaengigkeiten",
     "stage": "Stage",
     "steps": "Schritte",
-    "empty": "Fuege einen Job hinzu, um den Graphen zu sehen."
+    "empty": "Fuege einen Job hinzu, um den Graphen zu sehen.",
+    "stageOrder": "Jede Stufe wartet auf die vorherigen.",
+    "stale": "Das YAML ist gerade nicht lesbar. Der letzte lesbare Entwurf wird angezeigt.",
+    "canvas": "Pipeline-Jobs und ihre Abhängigkeiten",
+    "moreSteps_one": "+{{count}} weiterer Schritt",
+    "moreSteps_other": "+{{count}} weitere Schritte",
+    "yaml": "Pipeline-YAML"
   },
   "page": {
     "title": "Pipelines",
@@ -415,6 +421,8 @@
         "title": "Artefakt bauen und prüfen",
         "description": "Ein Job erzeugt eine Datei, der nächste prüft sie."
       }
-    }
+    },
+    "design": "Entwurf",
+    "designNamed": "Entwurf von {{name}} anzeigen"
   }
 }

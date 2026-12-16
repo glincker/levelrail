@@ -68,6 +68,17 @@ export function useScopedPipelines(owners: PipelineOwner[]) {
   })
 }
 
+export function useScopedPipeline(owner: PipelineOwner, name: string) {
+  return useQuery({
+    queryKey: [...scopedPipelineKeys.owner(owner), 'one', name],
+    queryFn: () =>
+      requestJson<Pipeline>(
+        `${ownerPipelinesUrl(owner)}/${encodeURIComponent(name)}`,
+        'fetch pipeline',
+      ),
+  })
+}
+
 export function useScopedRuns(owners: PipelineOwner[]) {
   return useQueries({
     queries: owners.map((owner) => ({

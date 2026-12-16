@@ -354,13 +354,19 @@
     }
   },
   "definitionGraph": {
-    "title": "Grafo de jobs",
-    "description": "Visao somente leitura dos jobs deste arquivo e do que cada um precisa. Edite o YAML acima para alterar.",
+    "title": "Desenho",
+    "description": "Jobs, etapas e dependências lidos do YAML. Edite o YAML para alterá-los.",
     "needs": "Precisa de",
     "noDeps": "Sem dependencias",
     "stage": "Etapa",
     "steps": "Passos",
-    "empty": "Adicione um job para ver o grafo."
+    "empty": "Adicione um job para ver o grafo.",
+    "stageOrder": "Cada estágio espera os anteriores.",
+    "stale": "O YAML não pode ser lido agora. Mostrando o último desenho legível.",
+    "canvas": "Jobs do pipeline e suas dependências",
+    "moreSteps_one": "+{{count}} etapa",
+    "moreSteps_other": "+{{count}} etapas",
+    "yaml": "YAML do pipeline"
   },
   "page": {
     "title": "Pipelines",
@@ -415,6 +421,8 @@
         "title": "Gerar e conferir um artefato",
         "description": "Um job gera um arquivo e o próximo o verifica."
       }
-    }
+    },
+    "design": "Desenho",
+    "designNamed": "Mostrar o desenho de {{name}}"
   }
 }

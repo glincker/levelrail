@@ -354,13 +354,19 @@
     }
   },
   "definitionGraph": {
-    "title": "Job graph",
-    "description": "Read only view of the jobs in this file and what each one needs. Edit the YAML above to change it.",
+    "title": "Design",
+    "description": "Jobs, steps and dependencies read from the YAML. Edit the YAML to change them.",
     "needs": "Needs",
     "noDeps": "No dependencies",
     "stage": "Stage",
     "steps": "Steps",
-    "empty": "Add a job to see the graph."
+    "empty": "Add a job to see the graph.",
+    "stageOrder": "Each stage waits for the ones before it.",
+    "stale": "The YAML cannot be read right now. Showing the last readable design.",
+    "canvas": "Pipeline jobs and their dependencies",
+    "moreSteps_one": "+{{count}} more step",
+    "moreSteps_other": "+{{count}} more steps",
+    "yaml": "Pipeline YAML"
   },
   "page": {
     "title": "Pipelines",
@@ -415,6 +421,8 @@
         "title": "Build and check an artifact",
         "description": "Produce a file in one job, verify it in the next."
       }
-    }
+    },
+    "design": "Design",
+    "designNamed": "Show the design of {{name}}"
   }
 }

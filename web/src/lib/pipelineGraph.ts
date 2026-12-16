@@ -275,7 +275,16 @@ interface Placed {
   cy: number
 }
 
-function placedMembers(layout: GraphLayout): Placed[] {
+// The parts of a layout that arrow-key movement needs.
+export interface Navigable {
+  nodes: {
+    column: number
+    y: number
+    members: { key: string; y: number; height: number }[]
+  }[]
+}
+
+function placedMembers(layout: Navigable): Placed[] {
   return layout.nodes.flatMap((n) =>
     n.members.map((m) => ({
       key: m.key,
@@ -289,7 +298,7 @@ function placedMembers(layout: GraphLayout): Placed[] {
 // in the column, left and right go to the nearest job in the next column
 // that has any, by vertical distance.
 export function neighborKey(
-  layout: GraphLayout,
+  layout: Navigable,
   from: string,
   dir: Direction,
 ): string | undefined {

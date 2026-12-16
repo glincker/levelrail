@@ -354,13 +354,19 @@
     }
   },
   "definitionGraph": {
-    "title": "任务图",
-    "description": "只读显示此文件中的任务及其依赖。如需修改,请编辑上方的 YAML。",
+    "title": "设计",
+    "description": "从 YAML 读取的作业、步骤和依赖关系。要修改请编辑 YAML。",
     "needs": "依赖",
     "noDeps": "无依赖",
     "stage": "阶段",
     "steps": "步骤",
-    "empty": "添加任务后即可查看图。"
+    "empty": "添加任务后即可查看图。",
+    "stageOrder": "每个阶段都会等待之前的阶段完成。",
+    "stale": "当前无法读取 YAML。正在显示上一次可读取的设计。",
+    "canvas": "流水线作业及其依赖关系",
+    "moreSteps_one": "另外 {{count}} 个步骤",
+    "moreSteps_other": "另外 {{count}} 个步骤",
+    "yaml": "流水线 YAML"
   },
   "page": {
     "title": "流水线",
@@ -415,6 +421,8 @@
         "title": "构建并校验制品",
         "description": "一个作业生成文件，下一个作业进行校验。"
       }
-    }
+    },
+    "design": "设计",
+    "designNamed": "查看 {{name}} 的设计"
   }
 }

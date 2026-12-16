@@ -1,6 +1,10 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PlayGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
+import {
+  BinaryTreeGlassIcon,
+  PlayGlassIcon,
+  TrashGlassIcon,
+} from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -17,6 +21,8 @@ import {
 } from '../../queries/scopedPipelines'
 import { PipelineStatusBadge } from '../PipelineStatusBadge'
 import type { ProjectOption } from './CreatePipelineDialog'
+
+const ScopedDesignSheet = lazy(() => import('./ScopedDesignSheet'))
 
 export function ScopedPipelines({
   owners,
@@ -35,6 +41,7 @@ export function ScopedPipelines({
   const start = useStartScopedRun()
   const remove = useDeleteScopedPipeline()
   const [doomed, setDoomed] = useState<OwnedPipeline | null>(null)
+  const [viewing, setViewing] = useState<OwnedPipeline | null>(null)
 
   const ownerLabel = (o: PipelineOwner) =>
     o.kind === 'instance'
@@ -85,6 +92,15 @@ export function ScopedPipelines({
                 </button>
               ) : null}
               <span className="ml-auto flex gap-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  aria-label={t('page.designNamed', { name: pipeline.name })}
+                  onClick={() => setViewing({ owner, pipeline })}
+                >
+                  <BinaryTreeGlassIcon size="1.4em" aria-hidden="true" />
+                  {t('page.design')}
+                </Button>
                 <Button
                   size="sm"
                   disabled={!pipeline.enabled || start.isPending}
@@ -138,6 +154,15 @@ export function ScopedPipelines({
           </ul>
         </>
       ) : null}
+      <Suspense fallback={null}>
+        {viewing ? (
+          <ScopedDesignSheet
+            owner={viewing.owner}
+            name={viewing.pipeline.name}
+            onClose={() => setViewing(null)}
+          />
+        ) : null}
+      </Suspense>
       <ConfirmDialog
         open={doomed !== null}
         onOpenChange={(open) => {

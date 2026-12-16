@@ -3,6 +3,7 @@
 // runs under /apps/{name}/pipeline-runs, plus POST /pipelines/validate.
 
 import {
+  keepPreviousData,
   queryOptions,
   useMutation,
   useQuery,
@@ -172,9 +173,10 @@ export function useValidatePipeline() {
   })
 }
 
-export function usePipelineDefinitionGraph() {
-  return useMutation({
-    mutationFn: async (yaml: string) => {
+export function usePipelineDefinitionGraph(yaml: string) {
+  return useQuery({
+    queryKey: ['pipeline-definition-graph', yaml],
+    queryFn: async () => {
       const res = await requestJson<{ graph: PipelineDefinitionGraphData }>(
         '/api/v1/pipelines/graph',
         'read pipeline graph',
@@ -182,6 +184,10 @@ export function usePipelineDefinitionGraph() {
       )
       return res.graph
     },
+    enabled: yaml.trim() !== '',
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    retry: false,
   })
 }
 

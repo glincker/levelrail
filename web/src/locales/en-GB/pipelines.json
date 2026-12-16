@@ -6,8 +6,8 @@
     "loadFailed": "Artefacts could not be loaded"
   },
   "definitionGraph": {
-    "title": "Job graph",
-    "description": "Read only view of the jobs in this file and what each one needs. Edit the YAML above to change it.",
+    "title": "Design",
+    "description": "Jobs, steps and dependencies read from the YAML. Edit the YAML to change them.",
     "needs": "Needs",
     "noDeps": "No dependencies",
     "stage": "Stage",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -19,12 +19,16 @@ import {
   useSavePipeline,
   useValidatePipeline,
 } from '../queries/pipelines'
+import { jobLine } from '../lib/pipelineDesign'
 import { lineOffsets, NEW_PIPELINE_YAML } from '../lib/pipelineTemplate'
-import { PipelineDefinitionGraph } from './PipelineDefinitionGraph'
 import { PipelineTriggerFilters } from './PipelineTriggerFilters'
 import type { PipelineIssue } from '../types/pipelines'
 
 const LINE_HEIGHT_CLASS = 'leading-5'
+
+const PipelineDesigner = lazy(
+  () => import('./pipelineDesigner/PipelineDesigner'),
+)
 
 function IssueList({
   issues,
@@ -171,13 +175,15 @@ export function PipelineEditor({
   const valid = settled && validate.data?.valid === true
   const errorLines = new Set(issues.map((i) => i.line).filter((l) => l > 0))
 
-  const jump = (line: number) => {
+  const jump = (line: number, focus = true) => {
     const box = boxRef.current
     if (!box || line < 1) {
       return
     }
     const [start, end] = lineOffsets(text, line)
-    box.focus()
+    if (focus) {
+      box.focus()
+    }
     box.setSelectionRange(start, end)
     box.scrollTop = Math.max(0, (line - 3) * 20)
   }
@@ -240,12 +246,20 @@ export function PipelineEditor({
           </div>
         ) : null}
       </div>
-      <YamlBox
-        value={text}
-        onChange={setYaml}
-        errorLines={errorLines}
-        boxRef={boxRef}
-      />
+      <div className="grid items-start gap-3 xl:grid-cols-2">
+        <YamlBox
+          value={text}
+          onChange={setYaml}
+          errorLines={errorLines}
+          boxRef={boxRef}
+        />
+        <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+          <PipelineDesigner
+            yaml={debounced}
+            onSelectJob={(key) => jump(jobLine(text, key), false)}
+          />
+        </Suspense>
+      </div>
       {valid && validate.data?.filters ? (
         <PipelineTriggerFilters
           key={JSON.stringify(validate.data.filters)}
@@ -254,7 +268,6 @@ export function PipelineEditor({
           onApply={setYaml}
         />
       ) : null}
-      {valid ? <PipelineDefinitionGraph yaml={debounced} /> : null}
       <div aria-live="polite" className="text-sm">
         {valid ? (
           <p className="flex items-center gap-1.5 text-green-700 dark:text-green-400">
@@ -266,7 +279,7 @@ export function PipelineEditor({
             {validate.data?.jobs ? `, ${validate.data.jobs} jobs` : ''}
           </p>
         ) : issues.length > 0 ? (
-          <IssueList issues={issues} onJump={jump} />
+          <IssueList issues={issues} onJump={(line) => jump(line)} />
         ) : (
           <p className="text-muted-foreground">Checking...</p>
         )}
