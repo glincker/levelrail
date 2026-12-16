@@ -41,8 +41,8 @@ func TestSSHGuardDecider(t *testing.T) {
 	if len(v.Block) != 1 || !slices.Equal(v.Release, []netip.Addr{a("203.0.113.5")}) {
 		t.Fatalf("cap or release wrong: %+v", v)
 	}
-	f.Ignore = map[netip.Addr]time.Time{a("2001:db8::7"): now}
+	f.Unblocked = []netip.Addr{a("2001:db8::7")}
 	if got := JudgeSSHGuard(f).Block; !slices.Equal(got, []netip.Addr{a("198.51.100.1")}) {
-		t.Fatalf("ignored failures counted: %v", got)
+		t.Fatalf("unblocked address blocked again: %v", got)
 	}
 }

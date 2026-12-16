@@ -46,6 +46,11 @@ func (c *Client) UnblockSSHGuard(ctx context.Context, id, ip string) (SSHGuard, 
 	return c.sshGuard(ctx, http.MethodPost, id, "/unblock", map[string]string{"ip": ip})
 }
 
+// UnblockAllSSHGuard removes every block and leaves the guard on.
+func (c *Client) UnblockAllSSHGuard(ctx context.Context, id string) (SSHGuard, error) {
+	return c.sshGuard(ctx, http.MethodPost, id, "/unblock", map[string]bool{"all": true})
+}
+
 // AllowSSHGuard adds or removes an allowlist entry.
 func (c *Client) AllowSSHGuard(ctx context.Context, id, cidr string, add bool) (SSHGuard, error) {
 	method := http.MethodPost

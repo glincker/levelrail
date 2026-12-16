@@ -12,5 +12,6 @@
   "allowlistHint": "Private Netze, Clusterknoten, deine aktuelle Adresse und kürzlich erfolgreiche Anmeldungen sind immer erlaubt.",
   "cidr": "Adresse oder CIDR",
   "allow": "Erlauben",
-  "remove": "{{entry}} entfernen"
+  "remove": "{{entry}} entfernen",
+  "unblockAll": "Alle entsperren"
 }

@@ -226,6 +226,10 @@ func (rt *Router) handleSetRuntimeSetting(w http.ResponseWriter, r *http.Request
 		return
 	}
 	key := r.PathValue("key")
+	if isSSHGuardListKey(key) {
+		writeJSON(w, http.StatusBadRequest, runtimeSettingError{Error: errSSHGuardManaged.Error(), Code: errCodeInvalidValue, Field: "value"})
+		return
+	}
 	var req runtimeSettingRequest
 	if err := decodeJSONBody(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
@@ -290,6 +294,10 @@ func (rt *Router) handleResetRuntimeSetting(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	key := r.PathValue("key")
+	if isSSHGuardListKey(key) {
+		writeJSON(w, http.StatusBadRequest, runtimeSettingError{Error: errSSHGuardManaged.Error(), Code: errCodeInvalidValue, Field: "value"})
+		return
+	}
 	if key == runtimesettings.KeyPolicyImageSigners {
 		rt.signerMu.Lock()
 		defer rt.signerMu.Unlock()

@@ -68,6 +68,9 @@ var errRootPasskeyMissing = errors.New("these root accounts have no passkey yet,
 
 // settingWriteGuard is the one check every runtime setting writer and the env seed share.
 func (rt *Router) settingWriteGuard(ctx context.Context, key, canonical string) error {
+	if err := sshGuardSettingGuard(ctx, key); err != nil {
+		return err
+	}
 	if key == runtimesettings.KeyIngressLANDomain {
 		return rt.lanDomainGuard(ctx, canonical)
 	}

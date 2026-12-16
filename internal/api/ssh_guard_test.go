@@ -2,11 +2,13 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/sshguard"
 )
 
@@ -41,6 +43,20 @@ func TestSSHGuardAPIAuthz(t *testing.T) {
 		if got := call(c[0], c[1], c[2], ""); got != http.StatusOK {
 			t.Errorf("admin %s %s = %d, want 200", c[0], c[1], got)
 		}
+	}
+	if got := call(http.MethodPost, "/unblock", `{"all":true}`, ""); got != http.StatusOK || !strings.Contains(strings.Join(ops, ","), sshguard.OpFlush) {
+		t.Fatalf("unblock all = %d, ops %v", got, ops)
+	}
+	if _, err := rt.runtimeSettings.Set(t.Context(), runtimesettings.KeySSHGuardAllow, []byte(`[]`), "test"); err == nil {
+		req := httptest.NewRequest(http.MethodPut, "/api/v1/settings/runtime/"+runtimesettings.KeySSHGuardNodes, strings.NewReader(`{"value":[]}`))
+		req.AddCookie(cookie)
+		w := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(w, req)
+		if w.Code != http.StatusBadRequest {
+			t.Errorf("general settings write = %d, want 400", w.Code)
+		}
+	} else if !errors.Is(err, errSSHGuardManaged) {
+		t.Errorf("direct set: %v", err)
 	}
 	if got := call(http.MethodPut, "", `{"enabled":false}`, ""); got != http.StatusOK || !strings.Contains(strings.Join(ops, ","), sshguard.OpOff) {
 		t.Fatalf("off = %d, ops %v", got, ops)

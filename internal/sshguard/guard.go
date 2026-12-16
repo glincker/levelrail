@@ -27,6 +27,7 @@ const (
 	OpTick    = "tick"
 	OpStatus  = "status"
 	OpUnblock = "unblock"
+	OpFlush   = "flush"
 	OpOff     = "off"
 )
 
@@ -38,9 +39,7 @@ type Request struct {
 	BlockSeconds  int64    `json:"block_seconds,omitempty"`
 	MaxBlocks     int      `json:"max_blocks,omitempty"`
 	Allow         []string `json:"allow,omitempty"`
-	// Ignore maps an unblocked address to the unix time it was unblocked.
-	Ignore map[string]int64 `json:"ignore,omitempty"`
-	IP     string           `json:"ip,omitempty"`
+	IP            string   `json:"ip,omitempty"`
 }
 
 // Block is one active block.
@@ -71,13 +70,44 @@ type Deps struct {
 // maxAuthLog bounds how much of auth.log one tick reads.
 const maxAuthLog = 8 << 20
 
+// maxLogLines bounds the journal query.
+const maxLogLines = 100_000
+
+// tailBuffer keeps the last limit bytes of a command's output.
+type tailBuffer struct {
+	b     []byte
+	limit int
+}
+
+func (t *tailBuffer) Write(p []byte) (int, error) {
+	t.b = append(t.b, p...)
+	if len(t.b) > 2*t.limit {
+		t.b = append(t.b[:0], t.b[len(t.b)-t.limit:]...)
+	}
+	return len(p), nil
+}
+
+func (t *tailBuffer) bytes() []byte {
+	if len(t.b) > t.limit {
+		return t.b[len(t.b)-t.limit:]
+	}
+	return t.b
+}
+
+func runCapped(ctx context.Context, name string, args ...string) ([]byte, error) {
+	cmd := exec.CommandContext(ctx, name, args...) //nolint:gosec // fixed tools and arguments built from parsed addresses
+	out := &tailBuffer{limit: maxAuthLog}
+	cmd.Stdout, cmd.Stderr = out, out
+	err := cmd.Run()
+	return out.bytes(), err
+}
+
 // acceptedLookback is how long a successful login keeps its source protected.
 const acceptedLookback = 24 * time.Hour
 
 // SystemDeps runs the real tools.
 func SystemDeps() Deps {
-	sys := hostfw.SystemDeps()
-	return Deps{GOOS: runtime.GOOS, LookPath: exec.LookPath, Run: sys.Run, ReadFile: readTail, Glob: filepath.Glob, Now: time.Now}
+	return Deps{GOOS: runtime.GOOS, LookPath: exec.LookPath, Run: runCapped, ReadFile: readTail, Glob: filepath.Glob, Now: time.Now}
 }
 
 func readTail(path string) ([]byte, error) {
@@ -111,7 +141,7 @@ func Handle(ctx context.Context, d Deps, req Request) (Response, error) {
 		return res, nil
 	}
 	res.Supported = true
-	blocks, exists, err := listBlocks(ctx, d)
+	blocks, unblocked, exists, err := listSets(ctx, d)
 	if err != nil {
 		res.Supported, res.Reason = false, err.Error()
 		return res, nil
@@ -128,19 +158,28 @@ func Handle(ctx context.Context, d Deps, req Request) (Response, error) {
 		}
 		res.Blocks = []Block{}
 		return res, nil
-	case OpUnblock:
+	case OpUnblock, OpFlush:
+		if !exists {
+			return res, nil
+		}
+		if err := ensureTable(ctx, d); err != nil {
+			return res, err
+		}
+		if req.Op == OpFlush {
+			return res, flush(ctx, d, &res, req.WindowSeconds)
+		}
 		a, err := netip.ParseAddr(req.IP)
 		if err != nil {
 			return res, fmt.Errorf("sshguard: bad address %q", req.IP)
 		}
-		return res, remove(ctx, d, &res, a.Unmap().WithZone(""))
+		return res, unblock(ctx, d, &res, a.Unmap().WithZone(""), req.WindowSeconds)
 	case OpTick:
-		return res, tick(ctx, d, req, &res)
+		return res, tick(ctx, d, req, &res, unblocked)
 	}
 	return res, fmt.Errorf("sshguard: unknown operation %q", req.Op)
 }
 
-func tick(ctx context.Context, d Deps, req Request, res *Response) error {
+func tick(ctx context.Context, d Deps, req Request, res *Response, unblocked []netip.Addr) error {
 	now := d.Now()
 	window := time.Duration(req.WindowSeconds) * time.Second
 	log, err := readLog(ctx, d, now.Add(-max(window, acceptedLookback)))
@@ -150,15 +189,10 @@ func tick(ctx context.Context, d Deps, req Request, res *Response) error {
 	}
 	ev := Parse(log, now)
 	facts := core.SSHGuardFacts{Now: now, Window: window, MaxFailures: req.MaxFailures, MaxBlocks: req.MaxBlocks,
-		Failures: ev.Failures, Ignore: map[netip.Addr]time.Time{}, Allow: ParsePrefixes(req.Allow)}
+		Failures: ev.Failures, Unblocked: unblocked, Allow: ParsePrefixes(req.Allow)}
 	for a, at := range ev.Accepted {
 		if now.Sub(at) <= acceptedLookback {
 			facts.Allow = append(facts.Allow, netip.PrefixFrom(a, a.BitLen()))
-		}
-	}
-	for ip, ts := range req.Ignore {
-		if a, err := netip.ParseAddr(ip); err == nil {
-			facts.Ignore[a.Unmap()] = time.Unix(ts, 0)
 		}
 	}
 	for _, b := range res.Blocks {
@@ -211,12 +245,19 @@ func ParsePrefix(s string) (netip.Prefix, error) {
 	return p.Masked(), nil
 }
 
+// readLog prefers journald: once the ssh unit has logged there, auth.log, which
+// local users can write to, is never read.
 func readLog(ctx context.Context, d Deps, since time.Time) (string, error) {
 	if _, err := d.LookPath("journalctl"); err == nil {
-		out, err := d.Run(ctx, "journalctl", "-u", "ssh", "-u", "sshd", "-o", "short-unix", "--no-pager", "-q",
-			"--since", "@"+strconv.FormatInt(since.Unix(), 10))
+		query := []string{"-u", "ssh", "-u", "sshd", "-o", "short-unix", "--no-pager", "-q"}
+		out, err := d.Run(ctx, "journalctl", append(query, "-n", strconv.Itoa(maxLogLines),
+			"--since", "@"+strconv.FormatInt(since.Unix(), 10))...)
 		if err == nil && strings.Contains(string(out), "sshd") {
 			return string(out), nil
+		}
+		last, lerr := d.Run(ctx, "journalctl", append(query, "-n", "1")...)
+		if err == nil && lerr == nil && strings.Contains(string(last), "sshd") {
+			return "", nil
 		}
 	}
 	b, err := d.ReadFile("/var/log/auth.log")
@@ -267,25 +308,26 @@ func sshPorts(d Deps) []string {
 type nftList struct {
 	Nftables []struct {
 		Set *struct {
+			Name string            `json:"name"`
 			Elem []json.RawMessage `json:"elem"`
 		} `json:"set"`
 	} `json:"nftables"`
 }
 
-// listBlocks reads our table; exists is false when it was never created.
-func listBlocks(ctx context.Context, d Deps) ([]Block, bool, error) {
+// listSets reads our table; exists is false when it was never created.
+func listSets(ctx context.Context, d Deps) (blocks []Block, unblocked []netip.Addr, exists bool, err error) {
+	blocks = []Block{}
 	out, err := d.Run(ctx, "nft", "-j", "list", "table", "inet", tableName)
 	if err != nil {
 		if strings.Contains(string(out), "No such file or directory") {
-			return []Block{}, false, nil
+			return blocks, nil, false, nil
 		}
-		return nil, false, fmt.Errorf("nftables is not readable: %s", strings.TrimSpace(string(out)))
+		return nil, nil, false, fmt.Errorf("nftables is not readable: %s", strings.TrimSpace(string(out)))
 	}
 	var l nftList
 	if err := json.Unmarshal(out, &l); err != nil {
-		return nil, false, fmt.Errorf("nftables output: %w", err)
+		return nil, nil, false, fmt.Errorf("nftables output: %w", err)
 	}
-	blocks := []Block{}
 	for _, n := range l.Nftables {
 		if n.Set == nil {
 			continue
@@ -297,10 +339,15 @@ func listBlocks(ctx context.Context, d Deps) ([]Block, bool, error) {
 					Expires int64  `json:"expires"`
 				} `json:"elem"`
 			}
-			if json.Unmarshal(raw, &e) == nil && e.Elem.Val != "" {
+			if json.Unmarshal(raw, &e) != nil || e.Elem.Val == "" {
+				continue
+			}
+			if !strings.HasPrefix(n.Set.Name, "unblocked") {
 				blocks = append(blocks, Block{IP: e.Elem.Val, RemainingSeconds: e.Elem.Expires})
+			} else if a, err := netip.ParseAddr(e.Elem.Val); err == nil {
+				unblocked = append(unblocked, a)
 			}
 		}
 	}
-	return blocks, true, nil
+	return blocks, unblocked, true, nil
 }

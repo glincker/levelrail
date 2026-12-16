@@ -35,6 +35,7 @@ export function useSSHGuard(nodeId: string) {
 export type SSHGuardChange =
   | { kind: 'enable'; enabled: boolean }
   | { kind: 'unblock'; ip: string }
+  | { kind: 'unblockAll' }
   | { kind: 'allow'; cidr: string }
   | { kind: 'disallow'; cidr: string }
 
@@ -44,6 +45,8 @@ function request(change: SSHGuardChange): [string, string, object] {
       return ['PUT', '', { enabled: change.enabled }]
     case 'unblock':
       return ['POST', '/unblock', { ip: change.ip }]
+    case 'unblockAll':
+      return ['POST', '/unblock', { all: true }]
     case 'allow':
       return ['POST', '/allow', { cidr: change.cidr }]
     case 'disallow':

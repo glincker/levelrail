@@ -122,6 +122,19 @@ export function NodeSSHGuardCard({ nodeId }: Readonly<{ nodeId: string }>) {
                 ))}
               </ul>
             )}
+            {canChange && data.blocks.length > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={change.isPending}
+                onClick={() => {
+                  change.mutate({ kind: 'unblockAll' })
+                }}
+              >
+                {t('unblockAll')}
+              </Button>
+            ) : null}
             <div className="space-y-2">
               <p className="text-sm font-medium">{t('allowlist')}</p>
               <p className="text-xs text-muted-foreground">

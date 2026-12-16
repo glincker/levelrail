@@ -12,5 +12,6 @@
   "allowlistHint": "Las redes privadas, los nodos del clúster, tu dirección actual y los inicios de sesión recientes correctos siempre se permiten.",
   "cidr": "Dirección o CIDR",
   "allow": "Permitir",
-  "remove": "Quitar {{entry}}"
+  "remove": "Quitar {{entry}}",
+  "unblockAll": "Desbloquear todo"
 }

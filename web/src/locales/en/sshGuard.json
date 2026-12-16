@@ -12,5 +12,6 @@
   "allowlistHint": "Private ranges, cluster nodes, your current address and recent successful logins are always allowed.",
   "cidr": "Address or CIDR",
   "allow": "Allow",
-  "remove": "Remove {{entry}}"
+  "remove": "Remove {{entry}}",
+  "unblockAll": "Unblock all"
 }

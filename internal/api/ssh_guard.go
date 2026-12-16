@@ -19,8 +19,28 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// sshGuardMemory is how long a dashboard address stays protected and an unblock is remembered.
+// sshGuardMemory is how long a dashboard address stays protected.
 const sshGuardMemory = 24 * time.Hour
+
+// sshGuardResolveTimeout bounds the lookup of one node hostname.
+const sshGuardResolveTimeout = 2 * time.Second
+
+// sshGuardWriteKey marks a context allowed to write the guard's list settings.
+type sshGuardWriteKey struct{}
+
+var errSSHGuardManaged = errors.New("change this through the node's SSH guard (dashboard, levelrail-cli nodes ssh-guard or /api/v1/nodes/{id}/ssh-guard)")
+
+func isSSHGuardListKey(key string) bool {
+	return key == runtimesettings.KeySSHGuardNodes || key == runtimesettings.KeySSHGuardAllow
+}
+
+// sshGuardSettingGuard keeps the node list and allowlist behind the routes that check node abilities.
+func sshGuardSettingGuard(ctx context.Context, key string) error {
+	if !isSSHGuardListKey(key) || ctx.Value(sshGuardWriteKey{}) != nil {
+		return nil
+	}
+	return errSSHGuardManaged
+}
 
 // sshGuardCallTimeout bounds one operation on a node.
 const sshGuardCallTimeout = 20 * time.Second
@@ -35,8 +55,8 @@ type sshGuardState struct {
 	settings sync.Mutex
 	mu       sync.Mutex
 	nodes    map[string]*sync.Mutex
-	sessions map[string]time.Time
-	ignore   map[string]map[string]int64
+	// sessions holds, per node, the addresses root admins changed the guard from.
+	sessions map[string]map[string]time.Time
 	// local replaces the control plane host's executor in tests.
 	local func(context.Context, sshguard.Request) (sshguard.Response, error)
 }
@@ -58,8 +78,9 @@ type sshGuardSetRequest struct {
 	Enabled bool `json:"enabled"`
 }
 
-type sshGuardIPRequest struct {
-	IP string `json:"ip"`
+type sshGuardUnblockRequest struct {
+	IP  string `json:"ip,omitempty"`
+	All bool   `json:"all,omitempty"`
 }
 
 type sshGuardCIDRRequest struct {
@@ -94,26 +115,46 @@ func (rt *Router) sshGuardNode(w http.ResponseWriter, r *http.Request) (string, 
 	return id, true
 }
 
-// rememberSSHGuardSession protects the address the caller is signed in from.
-func (rt *Router) rememberSSHGuardSession(r *http.Request) {
-	ips := []string{clientIP(r)}
-	// Behind a local proxy the last forwarded entry is the one the proxy saw.
-	if a, err := netip.ParseAddr(ips[0]); err == nil && (a.IsLoopback() || a.IsPrivate()) {
-		if f := strings.Split(r.Header.Get("X-Forwarded-For"), ","); len(f) > 0 {
-			ips = append(ips, strings.TrimSpace(f[len(f)-1]))
-		}
+// rememberSSHGuardSession protects the caller's address on this node. Only the
+// root-gated write routes call it.
+func (rt *Router) rememberSSHGuardSession(r *http.Request, id string) {
+	a, err := netip.ParseAddr(clientIP(r))
+	if err != nil {
+		return
 	}
 	s := &rt.sshGuard
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.sessions == nil {
-		s.sessions = map[string]time.Time{}
+		s.sessions = map[string]map[string]time.Time{}
 	}
-	for _, ip := range ips {
-		if _, err := netip.ParseAddr(ip); err == nil {
-			s.sessions[ip] = time.Now()
+	if s.sessions[id] == nil {
+		s.sessions[id] = map[string]time.Time{}
+	}
+	s.sessions[id][a.String()] = time.Now()
+}
+
+// sshGuardNodeHosts returns every node address, resolving hostnames.
+func (rt *Router) sshGuardNodeHosts(ctx context.Context, hosts []string) []string {
+	var out []string
+	for _, h := range hosts {
+		if v, _, err := net.SplitHostPort(h); err == nil {
+			h = v
 		}
+		if _, err := sshguard.ParsePrefix(h); err == nil || h == "" {
+			out = append(out, h)
+			continue
+		}
+		lctx, cancel := context.WithTimeout(ctx, sshGuardResolveTimeout)
+		ips, err := net.DefaultResolver.LookupHost(lctx, h)
+		cancel()
+		if err != nil {
+			rt.logger.Warn("api: ssh guard: resolve node address failed", slog.String("host", h), slog.String("error", err.Error()))
+			continue
+		}
+		out = append(out, ips...)
 	}
+	return out
 }
 
 func (rt *Router) sshGuardEnabled(ctx context.Context, id string) bool {
@@ -140,7 +181,6 @@ func (rt *Router) sshGuardRequest(ctx context.Context, id, op string) sshguard.R
 		BlockSeconds:  int64(rs.Duration(ctx, runtimesettings.KeySSHGuardBlockDuration).Seconds()),
 		MaxBlocks:     rs.Int(ctx, runtimesettings.KeySSHGuardMaxBlocks),
 		Allow:         rt.sshGuardAllowlist(ctx, id),
-		Ignore:        map[string]int64{},
 	}
 	if addrs, err := net.InterfaceAddrs(); err == nil {
 		for _, a := range addrs {
@@ -157,26 +197,20 @@ func (rt *Router) sshGuardRequest(ctx context.Context, id, op string) sshguard.R
 			req.Op = sshguard.OpStatus
 		}
 	}
+	var hosts []string
 	for _, n := range nodes {
-		for _, v := range []string{n.Address, n.MeshAddress} {
-			if h, _, err := net.SplitHostPort(v); err == nil {
-				v = h
-			}
-			req.Allow = append(req.Allow, v)
-		}
+		hosts = append(hosts, n.Address, n.MeshAddress)
 	}
+	req.Allow = append(req.Allow, rt.sshGuardNodeHosts(ctx, hosts)...)
 	s := &rt.sshGuard
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for ip, at := range s.sessions {
+	for ip, at := range s.sessions[id] {
 		if time.Since(at) > sshGuardMemory {
-			delete(s.sessions, ip)
+			delete(s.sessions[id], ip)
 			continue
 		}
 		req.Allow = append(req.Allow, ip)
-	}
-	for ip, at := range s.ignore[id] {
-		req.Ignore[ip] = at
 	}
 	return req
 }
@@ -238,7 +272,7 @@ func (rt *Router) editSSHGuardList(ctx context.Context, key, entry string, add b
 	if err != nil {
 		return err
 	}
-	_, err = rt.runtimeSettings.Set(ctx, key, raw, actor)
+	_, err = rt.runtimeSettings.Set(context.WithValue(ctx, sshGuardWriteKey{}, true), key, raw, actor)
 	return err
 }
 
@@ -252,7 +286,10 @@ func (rt *Router) saveSSHGuardAudit(ctx context.Context, e store.AuditEntry, det
 		return
 	}
 	body, _ := json.Marshal(detail)
-	e.ID, e.Ability, e.Detail, e.StatusCode = id, AbilityRoot, string(body), http.StatusOK
+	e.ID, e.Ability, e.Detail = id, AbilityRoot, string(body)
+	if e.StatusCode == 0 {
+		e.StatusCode = http.StatusOK
+	}
 	e.CreatedAt = store.FormatAuditTime(time.Now())
 	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(ctx), e); err != nil {
 		rt.logger.Warn("api: save ssh guard audit entry failed", slog.String("error", err.Error()))
@@ -262,9 +299,13 @@ func (rt *Router) saveSSHGuardAudit(ctx context.Context, e store.AuditEntry, det
 }
 
 func (rt *Router) auditSSHGuard(r *http.Request, action string, detail map[string]string) {
+	rt.auditSSHGuardStatus(r, action, http.StatusOK, detail)
+}
+
+func (rt *Router) auditSSHGuardStatus(r *http.Request, action string, status int, detail map[string]string) {
 	actorType, actorID, actorName, _ := rt.currentActor(r)
 	rt.saveSSHGuardAudit(r.Context(), store.AuditEntry{
-		ActorType: actorType, ActorID: actorID, ActorName: actorName, Action: action,
+		ActorType: actorType, ActorID: actorID, ActorName: actorName, Action: action, StatusCode: status,
 		Method: r.Method, Path: r.URL.Path, RemoteAddr: clientIP(r), ClientKind: clientKindFromUserAgent(r.UserAgent()),
 	}, detail)
 }
@@ -275,7 +316,6 @@ func (rt *Router) handleGetSSHGuard(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	rt.rememberSSHGuardSession(r)
 	writeJSON(w, http.StatusOK, rt.sshGuardStatus(r.Context(), id))
 }
 
@@ -290,7 +330,7 @@ func (rt *Router) handleSetSSHGuard(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	rt.rememberSSHGuardSession(r)
+	rt.rememberSSHGuardSession(r, id)
 	lock := rt.sshGuard.nodeLock(id)
 	lock.Lock()
 	defer lock.Unlock()
@@ -319,46 +359,51 @@ func (rt *Router) handleSetSSHGuard(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, rt.sshGuardStatus(r.Context(), id))
 }
 
-// handleSSHGuardUnblock removes one active block.
+// handleSSHGuardUnblock removes one block, or every block with all, and leaves the guard on.
 func (rt *Router) handleSSHGuardUnblock(w http.ResponseWriter, r *http.Request) {
 	id, ok := rt.sshGuardNode(w, r)
 	if !ok {
 		return
 	}
-	var body sshGuardIPRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(&body); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
-		return
+	var body sshGuardUnblockRequest
+	err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(&body)
+	detail := map[string]string{"node_id": id}
+	op, ip := sshguard.OpFlush, ""
+	if err == nil && !body.All {
+		var addr netip.Addr
+		addr, err = netip.ParseAddr(strings.TrimSpace(body.IP))
+		op, ip = sshguard.OpUnblock, addr.Unmap().WithZone("").String()
 	}
-	addr, err := netip.ParseAddr(strings.TrimSpace(body.IP))
+	action := "ssh_guard.unblock"
+	if body.All {
+		action = "ssh_guard.unblock_all"
+	}
 	if err != nil {
-		writeError(w, http.StatusBadRequest, "ip must be an IP address")
+		rt.auditSSHGuardStatus(r, action, http.StatusBadRequest, detail)
+		writeError(w, http.StatusBadRequest, "send an IP address in ip, or all set to true")
 		return
 	}
-	ip := addr.Unmap().WithZone("").String()
-	rt.rememberSSHGuardSession(r)
+	if ip != "" {
+		detail["ip"] = ip
+	}
+	rt.rememberSSHGuardSession(r, id)
 	lock := rt.sshGuard.nodeLock(id)
 	lock.Lock()
 	defer lock.Unlock()
-	rt.sshGuard.mu.Lock()
-	if rt.sshGuard.ignore == nil {
-		rt.sshGuard.ignore = map[string]map[string]int64{}
-	}
-	if rt.sshGuard.ignore[id] == nil {
-		rt.sshGuard.ignore[id] = map[string]int64{}
-	}
-	for k, at := range rt.sshGuard.ignore[id] {
-		if time.Since(time.Unix(at, 0)) > sshGuardMemory {
-			delete(rt.sshGuard.ignore[id], k)
-		}
-	}
-	rt.sshGuard.ignore[id][ip] = time.Now().Unix()
-	rt.sshGuard.mu.Unlock()
-	if _, err := rt.callSSHGuard(r.Context(), id, sshguard.Request{Op: sshguard.OpUnblock, IP: ip}); err != nil {
+	req := rt.sshGuardRequest(r.Context(), id, op)
+	req.IP = ip
+	res, err := rt.callSSHGuard(r.Context(), id, req)
+	if err != nil {
+		rt.auditSSHGuardStatus(r, action, http.StatusInternalServerError, detail)
 		rt.internalError(w, "api: ssh guard: unblock failed", err, slog.String("node_id", id))
 		return
 	}
-	rt.auditSSHGuard(r, "ssh_guard.unblock", map[string]string{"node_id": id, "ip": ip})
+	if !res.Supported {
+		rt.auditSSHGuardStatus(r, action, http.StatusConflict, detail)
+		writeError(w, http.StatusConflict, "SSH guard is not available on this node: "+res.Reason)
+		return
+	}
+	rt.auditSSHGuard(r, action, detail)
 	writeJSON(w, http.StatusOK, rt.sshGuardStatus(r.Context(), id))
 }
 
@@ -377,7 +422,7 @@ func (rt *Router) changeSSHGuardAllow(w http.ResponseWriter, r *http.Request, ad
 		writeError(w, http.StatusBadRequest, "cidr must be an IP address or CIDR")
 		return
 	}
-	rt.rememberSSHGuardSession(r)
+	rt.rememberSSHGuardSession(r, id)
 	cidr := p.String()
 	if err := rt.editSSHGuardList(r.Context(), runtimesettings.KeySSHGuardAllow, id+"="+cidr, add, rt.actorForRequest(r)); err != nil {
 		rt.internalError(w, "api: ssh guard: save allowlist failed", err, slog.String("node_id", id))

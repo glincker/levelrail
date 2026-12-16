@@ -12,5 +12,6 @@
   "allowlistHint": "Redes privadas, nós do cluster, seu endereço atual e logins recentes bem-sucedidos são sempre permitidos.",
   "cidr": "Endereço ou CIDR",
   "allow": "Permitir",
-  "remove": "Remover {{entry}}"
+  "remove": "Remover {{entry}}",
+  "unblockAll": "Desbloquear tudo"
 }

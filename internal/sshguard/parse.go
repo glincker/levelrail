@@ -17,14 +17,55 @@ type Events struct {
 	Accepted map[netip.Addr]time.Time
 }
 
+// Usernames and certificate key ids are attacker text. The first "from" must
+// be the only reading of the line, or the line is skipped. In auth.log any
+// local user can forge a whole sshd line; journald (by unit) does not allow it.
 var (
-	sshdPrefix = regexp.MustCompile(`sshd(?:-session|-auth)?\[(\d+)\]: (.*)$`)
-	// Usernames are attacker text, so every pattern takes the address from the end of the line.
-	failedLine  = regexp.MustCompile(`^Failed \S+ for .* from (\S+) port \d+(?: ssh2)?(?::[^"]*)?$`)
-	acceptLine  = regexp.MustCompile(`^Accepted \S+ for .* from (\S+) port \d+(?: ssh2)?(?::[^"]*)?$`)
-	invalidLine = regexp.MustCompile(`^Invalid user .* from (\S+) port \d+$`)
+	sshdPrefix  = regexp.MustCompile(`^(\S+ \S+ |[A-Z][a-z]{2} +\d+ [\d:]+ \S+ )sshd(?:-session|-auth)?\[(\d+)\]: (.*)$`)
+	failedHead  = regexp.MustCompile(`^Failed \S+ for `)
+	acceptHead  = regexp.MustCompile(`^Accepted \S+ for `)
+	invalidHead = regexp.MustCompile(`^Invalid user `)
+	fromPhrase  = regexp.MustCompile(` from (\S+) port \d+`)
+	authTail    = regexp.MustCompile(`^(?: ssh2(?:: .*)?)?$`)
 	preauthLine = regexp.MustCompile(`^(?:Connection closed by|Disconnected from|Disconnecting) (?:invalid|authenticating) user .*?(\S+) port \d+(?:: Too many authentication failures)? \[preauth\]$`)
 )
+
+// fromAuth reads the source of a Failed or Accepted line.
+func fromAuth(head *regexp.Regexp, msg string) (netip.Addr, bool) {
+	loc := fromPhrase.FindStringSubmatchIndex(msg)
+	if !head.MatchString(msg) || loc == nil {
+		return netip.Addr{}, false
+	}
+	rest := msg[loc[1]:]
+	if !authTail.MatchString(rest) || strings.Count(rest, " ssh2") > 1 {
+		return netip.Addr{}, false
+	}
+	return parseSource(msg[loc[2]:loc[3]])
+}
+
+func fromInvalid(msg string) (netip.Addr, bool) {
+	loc := fromPhrase.FindStringSubmatchIndex(msg)
+	if !invalidHead.MatchString(msg) || loc == nil || loc[1] != len(msg) {
+		return netip.Addr{}, false
+	}
+	return parseSource(msg[loc[2]:loc[3]])
+}
+
+func fromPreauth(msg string) (netip.Addr, bool) {
+	m := preauthLine.FindStringSubmatch(msg)
+	if m == nil {
+		return netip.Addr{}, false
+	}
+	return parseSource(m[1])
+}
+
+func parseSource(s string) (netip.Addr, bool) {
+	a, err := netip.ParseAddr(s)
+	if err != nil {
+		return netip.Addr{}, false
+	}
+	return a.Unmap().WithZone(""), true
+}
 
 // Parse reads sshd lines in journald short-unix or syslog format. Lines it
 // cannot parse are ignored.
@@ -42,21 +83,21 @@ func Parse(log string, now time.Time) Events {
 		if m == nil {
 			continue
 		}
-		at, ok := lineTime(line[:m[0]], now)
+		at, ok := lineTime(line[m[2]:m[3]], now)
 		if !ok {
 			continue
 		}
-		pid, msg := line[m[2]:m[3]], line[m[4]:m[5]]
-		if a, ok := match(failedLine, msg); ok {
+		pid, msg := line[m[4]:m[5]], line[m[6]:m[7]]
+		if a, ok := fromAuth(failedHead, msg); ok {
 			ev.Failures[a] = append(ev.Failures[a], at)
 			failed[key{pid, a}] = true
-		} else if a, ok := match(acceptLine, msg); ok {
+		} else if a, ok := fromAuth(acceptHead, msg); ok {
 			if at.After(ev.Accepted[a]) {
 				ev.Accepted[a] = at
 			}
-		} else if a, ok := match(invalidLine, msg); ok {
+		} else if a, ok := fromInvalid(msg); ok {
 			soft[key{pid, a}] = at
-		} else if a, ok := match(preauthLine, msg); ok {
+		} else if a, ok := fromPreauth(msg); ok {
 			soft[key{pid, a}] = at
 		}
 	}
@@ -67,18 +108,6 @@ func Parse(log string, now time.Time) Events {
 		}
 	}
 	return ev
-}
-
-func match(re *regexp.Regexp, msg string) (netip.Addr, bool) {
-	m := re.FindStringSubmatch(msg)
-	if m == nil {
-		return netip.Addr{}, false
-	}
-	a, err := netip.ParseAddr(m[1])
-	if err != nil {
-		return netip.Addr{}, false
-	}
-	return a.Unmap().WithZone(""), true
 }
 
 // lineTime reads the timestamp ahead of the process name: unix seconds,

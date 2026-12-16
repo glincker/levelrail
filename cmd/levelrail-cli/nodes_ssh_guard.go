@@ -11,8 +11,9 @@ import (
 
 func runNodesSSHGuard(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes ssh-guard", "print the state as JSON", stderr)
+	all := fs.Bool("all", false, "remove every block (unblock)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "ssh-guard <node> on | off | status | unblock <ip> | allow <cidr> | disallow <cidr>",
+		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "ssh-guard <node> on | off | status | unblock <ip>|--all | allow <cidr> | disallow <cidr>",
 			"Blocks source addresses that fail SSH login too often on a Linux node. Off removes the blocks it added.\nThresholds are runtime settings (ssh_guard.*)."))
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -21,7 +22,10 @@ func runNodesSSHGuard(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	pos := fs.Args()
 	want := map[string]int{"on": 2, "off": 2, "status": 2, "unblock": 3, "allow": 3, "disallow": 3}
-	if len(pos) < 2 || want[pos[1]] != len(pos) {
+	if len(pos) >= 2 && pos[1] == "unblock" && *all {
+		want["unblock"] = 2
+	}
+	if len(pos) < 2 || want[pos[1]] != len(pos) || (*all && pos[1] != "unblock") {
 		fs.Usage()
 		return exitUsage
 	}
@@ -36,7 +40,11 @@ func runNodesSSHGuard(prog string, args []string, stdout, stderr io.Writer, look
 	case "on", "off":
 		res, err = client.SetSSHGuard(ctx, id, verb == "on")
 	case "unblock":
-		res, err = client.UnblockSSHGuard(ctx, id, pos[2])
+		if *all {
+			res, err = client.UnblockAllSSHGuard(ctx, id)
+		} else {
+			res, err = client.UnblockSSHGuard(ctx, id, pos[2])
+		}
 	default:
 		res, err = client.AllowSSHGuard(ctx, id, pos[2], verb == "allow")
 	}

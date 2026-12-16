@@ -12,5 +12,6 @@
   "allowlistHint": "私有网段、集群节点、您当前的地址以及近期成功登录的地址始终放行。",
   "cidr": "地址或 CIDR",
   "allow": "放行",
-  "remove": "移除 {{entry}}"
+  "remove": "移除 {{entry}}",
+  "unblockAll": "全部解除封禁"
 }

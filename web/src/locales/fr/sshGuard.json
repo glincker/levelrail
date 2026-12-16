@@ -12,5 +12,6 @@
   "allowlistHint": "Les réseaux privés, les nœuds du cluster, votre adresse actuelle et les connexions récentes réussies sont toujours autorisés.",
   "cidr": "Adresse ou CIDR",
   "allow": "Autoriser",
-  "remove": "Retirer {{entry}}"
+  "remove": "Retirer {{entry}}",
+  "unblockAll": "Tout débloquer"
 }

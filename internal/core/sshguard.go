@@ -15,10 +15,10 @@ type SSHGuardFacts struct {
 	MaxBlocks int
 	// Failures holds failure times per source address.
 	Failures map[netip.Addr][]time.Time
-	// Ignore drops failures up to this time, so an unblocked address is not re-blocked at once.
-	Ignore  map[netip.Addr]time.Time
-	Allow   []netip.Prefix
-	Blocked []netip.Addr
+	// Unblocked addresses were released by an operator and are not blocked again yet.
+	Unblocked []netip.Addr
+	Allow     []netip.Prefix
+	Blocked   []netip.Addr
 }
 
 // SSHGuardVerdict lists addresses to block and blocked addresses to release.
@@ -60,19 +60,19 @@ func JudgeSSHGuard(f SSHGuardFacts) SSHGuardVerdict {
 	if f.MaxFailures < 1 || f.Window <= 0 {
 		return v
 	}
+	unblocked := map[netip.Addr]bool{}
+	for _, a := range f.Unblocked {
+		unblocked[a] = true
+	}
 	cutoff := f.Now.Add(-f.Window)
 	count := map[netip.Addr]int{}
 	for a, times := range f.Failures {
-		if blocked[a] || SSHGuardExempt(a, f.Allow) {
+		if blocked[a] || unblocked[a] || SSHGuardExempt(a, f.Allow) {
 			continue
-		}
-		since := cutoff
-		if ig, ok := f.Ignore[a]; ok && ig.After(since) {
-			since = ig
 		}
 		n := 0
 		for _, t := range times {
-			if t.After(since) {
+			if t.After(cutoff) {
 				n++
 			}
 		}

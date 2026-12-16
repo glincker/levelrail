@@ -182,3 +182,14 @@ Ports 80 and 443 for ingress and ACME.
 
 </Card>
 </CardGroup>
+
+## SSH guard
+
+SSH guard blocks a source address that fails SSH login too often on a Linux node. It is off on every node until you turn it on, from the node page, `levelrail-cli nodes ssh-guard <node> on`, or `PUT /api/v1/nodes/{id}/ssh-guard`.
+
+- Blocks cover the SSH ports only and expire on their own, even if Levelrail stops.
+- Turning it off deletes only the `levelrail_sshguard` nftables table.
+- Release one address or all of them from the node page, the API, or `nodes ssh-guard <node> unblock <ip>` and `unblock --all`. All of these go over HTTPS, so a blocked SSH connection does not lock you out.
+- Never blocked: loopback, private, link-local and carrier NAT ranges, the control plane's interface addresses, node addresses, your allowlist, the address a root admin last changed the guard from, and sources of a successful login in the last 24 hours.
+- If the control plane or your admin machine reaches a node through a NAT or a public address that is not on an interface, add it with `nodes ssh-guard <node> allow <address or CIDR>`.
+- The node needs `nft` and either journald or `/var/log/auth.log`. journald is preferred. Where only `auth.log` exists, any local user can write a line that looks like it came from sshd, and so cause an address to be blocked or protected.
