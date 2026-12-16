@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"fmt"
+	"github.com/glincker/levelrail/internal/store"
 	"net/http"
 )
 
@@ -40,6 +41,10 @@ func (rt *Router) hubQueueAccess(r *http.Request) (hubqAccess, error) {
 	}
 	_, agentLimited := rt.restrictedAgent(r)
 	see := memoApp(func(app string) bool {
+		// Project and instance runs are read through their own scoped routes.
+		if store.IsReservedPipelineOwner(app) {
+			return false
+		}
 		if filtered && !rt.canReadDeploymentApp(ctx, canRead, app) {
 			return false
 		}

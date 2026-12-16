@@ -91,6 +91,9 @@ type callerAccess struct {
 }
 
 func (a callerAccess) can(ability, app string) bool {
+	if store.IsReservedPipelineOwner(app) {
+		return false
+	}
 	if a.scope != nil {
 		return a.scope.authorize(a.abilities, a.policies, ability, resourcePrefixApp, app)
 	}

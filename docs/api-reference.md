@@ -1393,6 +1393,18 @@ Endpoints for:
 | GET | /api/v1/projects/{id}/canvas-draft | AbilityRead | handleGetCanvasDraft |
 | PUT | /api/v1/projects/{id}/canvas-draft | AbilityWrite | handlePutCanvasDraft |
 | DELETE | /api/v1/projects/{id}/canvas-draft | AbilityWrite | handleDeleteCanvasDraft |
+| GET | /api/v1/projects/{id}/scoped-pipelines | AbilityRead | handleListScopedPipelines |
+| POST | /api/v1/projects/{id}/scoped-pipelines | AbilityWrite | handleCreateScopedPipeline |
+| GET | /api/v1/projects/{id}/scoped-pipelines/{pname} | AbilityRead | handleGetPipeline |
+| PUT | /api/v1/projects/{id}/scoped-pipelines/{pname} | AbilityWrite | handleUpdateScopedPipeline |
+| DELETE | /api/v1/projects/{id}/scoped-pipelines/{pname} | AbilityWrite | handleDeletePipeline |
+| POST | /api/v1/projects/{id}/scoped-pipelines/{pname}/runs | AbilityDeploy | handleStartPipelineRun |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs | AbilityRead | handleListScopedPipelineRuns |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid} | AbilityRead | handleGetPipelineRun |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs | AbilityRead | handleListPipelineRunLogs |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/cancel | AbilityDeploy | handleCancelPipelineRun |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/rerun | AbilityDeploy | handleRerunPipelineRun |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/approvals/{approval} | AbilityDeploy | handleDecidePipelineApproval |
 
 ## Nodes
 
@@ -3308,6 +3320,18 @@ Routes that do not fit an existing group.
 | POST | /api/v1/sleep/schedules/{id}/resume | AbilityDeploy | handleResumeSleepSchedule |
 | POST | /api/v1/sleep/schedules/{id}/run | AbilityDeploy | handleRunSleepSchedule |
 | POST | /api/v1/imports/config/plan | AbilityWrite | handleImportConfigPlan |
+| GET | /api/v1/instance/pipelines | AbilityRoot | handleListScopedPipelines |
+| POST | /api/v1/instance/pipelines | AbilityRoot | handleCreateScopedPipeline |
+| GET | /api/v1/instance/pipelines/{pname} | AbilityRoot | handleGetPipeline |
+| PUT | /api/v1/instance/pipelines/{pname} | AbilityRoot | handleUpdateScopedPipeline |
+| DELETE | /api/v1/instance/pipelines/{pname} | AbilityRoot | handleDeletePipeline |
+| POST | /api/v1/instance/pipelines/{pname}/runs | AbilityRoot | handleStartPipelineRun |
+| GET | /api/v1/instance/pipeline-runs | AbilityRoot | handleListScopedPipelineRuns |
+| GET | /api/v1/instance/pipeline-runs/{rid} | AbilityRoot | handleGetPipelineRun |
+| GET | /api/v1/instance/pipeline-runs/{rid}/logs | AbilityRoot | handleListPipelineRunLogs |
+| POST | /api/v1/instance/pipeline-runs/{rid}/cancel | AbilityRoot | handleCancelPipelineRun |
+| POST | /api/v1/instance/pipeline-runs/{rid}/rerun | AbilityRoot | handleRerunPipelineRun |
+| POST | /api/v1/instance/pipeline-runs/{rid}/approvals/{approval} | AbilityRoot | handleDecidePipelineApproval |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

@@ -94,6 +94,15 @@ func TestParamRoutesAreScopedOrAllowlisted(t *testing.T) {
 // paramRouteScopeAllowlist maps routes that check ownership inside the handler
 // (or are public by design) to a short reason. Shrink it, never grow it silently.
 var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names and reasons, no credentials
+	"GET /api/v1/instance/pipelines/{pname}":                                                "root only; an instance pipeline has no per app or project reach",
+	"PUT /api/v1/instance/pipelines/{pname}":                                                "root only; an instance pipeline has no per app or project reach",
+	"DELETE /api/v1/instance/pipelines/{pname}":                                             "root only; an instance pipeline has no per app or project reach",
+	"POST /api/v1/instance/pipelines/{pname}/runs":                                          "root only; an instance pipeline has no per app or project reach",
+	"GET /api/v1/instance/pipeline-runs/{rid}":                                              "root only; an instance pipeline has no per app or project reach",
+	"GET /api/v1/instance/pipeline-runs/{rid}/logs":                                         "root only; an instance pipeline has no per app or project reach",
+	"POST /api/v1/instance/pipeline-runs/{rid}/cancel":                                      "root only; an instance pipeline has no per app or project reach",
+	"POST /api/v1/instance/pipeline-runs/{rid}/rerun":                                       "root only; an instance pipeline has no per app or project reach",
+	"POST /api/v1/instance/pipeline-runs/{rid}/approvals/{approval}":                        "root only; an instance pipeline has no per app or project reach",
 	"POST /api/v1/hetzner/servers/{id}/actions/{action}":                                    "root only Hetzner route, the param names a Hetzner object reached through the hub token, not a Levelrail resource",
 	"PATCH /api/v1/hetzner/servers/{id}/labels":                                             "root only Hetzner route, the param names a Hetzner object reached through the hub token, not a Levelrail resource",
 	"PUT /api/v1/hetzner/firewalls/{id}/rules":                                              "root only Hetzner route, the param names a Hetzner object reached through the hub token, not a Levelrail resource",

@@ -62,6 +62,7 @@ func (rt *Router) registerPipelineRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/projects/{id}/pipelines/{pname}", rt.requireAbility(AbilityWrite, rt.handlePutProjectPipeline))
 	mux.HandleFunc("DELETE /api/v1/projects/{id}/pipelines/{pname}", rt.requireAbility(AbilityWrite, rt.handleDeleteProjectPipeline))
 	mux.HandleFunc("POST /api/v1/projects/{id}/pipelines/{pname}/apply", rt.requireAbility(AbilityDeploy, rt.handleApplyProjectPipeline))
+	rt.registerScopedPipelineRoutes(mux)
 	mux.HandleFunc("POST /api/v1/pipelines/validate", rt.requireAbility(AbilityRead, rt.handleValidatePipeline))
 	mux.HandleFunc("POST /api/v1/pipelines/filters", rt.requireAbility(AbilityRead, rt.handlePipelineFilters))
 	mux.HandleFunc("GET /api/v1/pipelines/schema", rt.requireAbility(AbilityRead, rt.handlePipelineSchema))

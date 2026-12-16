@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 var (
@@ -89,7 +90,7 @@ func mapText(m map[string]string) []string {
 func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]string, error) {
 	env := map[string]string{
 		"CI": "true", "PIPELINE_RUN_ID": jr.run.ID, "PIPELINE_RUN_NUMBER": fmt.Sprint(jr.run.Number), "PIPELINE_JOB": jr.row.Key,
-		"PIPELINE_SHA": jr.run.CommitSHA, "PIPELINE_REF": jr.run.Ref, "PIPELINE_APP": jr.run.AppName,
+		"PIPELINE_SHA": jr.run.CommitSHA, "PIPELINE_REF": jr.run.Ref, "PIPELINE_APP": store.PipelineOwnerApp(jr.run.AppName),
 		"PIPELINE_TRIGGER": jr.run.TriggerKind,
 	}
 	jr.triggerEnv(env)

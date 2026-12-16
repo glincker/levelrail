@@ -13,6 +13,8 @@ import (
 type PipelineResource struct {
 	ID       string   `json:"id"`
 	App      string   `json:"app"`
+	Scope    string   `json:"scope,omitempty"`
+	Project  string   `json:"project,omitempty"`
 	Name     string   `json:"name"`
 	Source   string   `json:"source"`
 	Enabled  bool     `json:"enabled"`
@@ -56,6 +58,8 @@ type PipelineRunResource struct {
 	PipelineID   string            `json:"pipeline_id"`
 	PipelineName string            `json:"pipeline_name"`
 	App          string            `json:"app"`
+	Scope        string            `json:"scope,omitempty"`
+	Project      string            `json:"project,omitempty"`
 	Number       int               `json:"number"`
 	Trigger      string            `json:"trigger"`
 	Actor        string            `json:"actor,omitempty"`

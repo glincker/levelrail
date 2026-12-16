@@ -157,5 +157,8 @@ func (db *DB) DeleteProject(ctx context.Context, id string) error {
 	if n == 0 {
 		return ErrProjectNotFound
 	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM pipelines WHERE scope = ? AND project_id = ?`, PipelineScopeProject, id); err != nil {
+		return fmt.Errorf("store: delete project %q pipelines: %w", id, err)
+	}
 	return nil
 }

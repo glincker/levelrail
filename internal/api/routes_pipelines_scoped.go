@@ -1,0 +1,35 @@
+package api
+
+import "net/http"
+
+// registerScopedPipelineRoutes mounts pipelines that belong to the instance or
+// to a project instead of an app. Instance ones are root only.
+func (rt *Router) registerScopedPipelineRoutes(mux *http.ServeMux) {
+	// ref: bd793ebd7866
+	mux.HandleFunc("GET /api/v1/instance/pipelines", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleListScopedPipelines)))
+	mux.HandleFunc("POST /api/v1/instance/pipelines", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleCreateScopedPipeline)))
+	mux.HandleFunc("GET /api/v1/instance/pipelines/{pname}", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleGetPipeline)))
+	mux.HandleFunc("PUT /api/v1/instance/pipelines/{pname}", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleUpdateScopedPipeline)))
+	mux.HandleFunc("DELETE /api/v1/instance/pipelines/{pname}", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleDeletePipeline)))
+	mux.HandleFunc("POST /api/v1/instance/pipelines/{pname}/runs", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleStartPipelineRun)))
+	mux.HandleFunc("GET /api/v1/instance/pipeline-runs", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleListScopedPipelineRuns)))
+	mux.HandleFunc("GET /api/v1/instance/pipeline-runs/{rid}", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleGetPipelineRun)))
+	mux.HandleFunc("GET /api/v1/instance/pipeline-runs/{rid}/logs", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleListPipelineRunLogs)))
+	mux.HandleFunc("POST /api/v1/instance/pipeline-runs/{rid}/cancel", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleCancelPipelineRun)))
+	mux.HandleFunc("POST /api/v1/instance/pipeline-runs/{rid}/rerun", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleRerunPipelineRun)))
+	mux.HandleFunc("POST /api/v1/instance/pipeline-runs/{rid}/approvals/{approval}", rt.requireAbility(AbilityRoot, rt.instancePipelines(rt.handleDecidePipelineApproval)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/scoped-pipelines", rt.requireAbilityForResource(AbilityRead, scopedProjectResource, rt.projectScopedPipelines(rt.handleListScopedPipelines)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/scoped-pipelines", rt.requireAbilityForResource(AbilityWrite, scopedProjectResource, rt.projectScopedPipelines(rt.handleCreateScopedPipeline)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/scoped-pipelines/{pname}", rt.requireAbilityForResource(AbilityRead, scopedProjectResource, rt.projectScopedPipelines(rt.handleGetPipeline)))
+	mux.HandleFunc("PUT /api/v1/projects/{id}/scoped-pipelines/{pname}", rt.requireAbilityForResource(AbilityWrite, scopedProjectResource, rt.projectScopedPipelines(rt.handleUpdateScopedPipeline)))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}/scoped-pipelines/{pname}", rt.requireAbilityForResource(AbilityWrite, scopedProjectResource, rt.projectScopedPipelines(rt.handleDeletePipeline)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/scoped-pipelines/{pname}/runs", rt.requireAbilityForResource(AbilityDeploy, scopedProjectResource, rt.projectScopedPipelines(rt.handleStartPipelineRun)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/scoped-pipeline-runs", rt.requireAbilityForResource(AbilityRead, scopedProjectResource, rt.projectScopedPipelines(rt.handleListScopedPipelineRuns)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}", rt.requireAbilityForResource(AbilityRead, scopedProjectResource, rt.projectScopedPipelines(rt.handleGetPipelineRun)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs", rt.requireAbilityForResource(AbilityRead, scopedProjectResource, rt.projectScopedPipelines(rt.handleListPipelineRunLogs)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/cancel", rt.requireAbilityForResource(AbilityDeploy, scopedProjectResource, rt.projectScopedPipelines(rt.handleCancelPipelineRun)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/rerun", rt.requireAbilityForResource(AbilityDeploy, scopedProjectResource, rt.projectScopedPipelines(rt.handleRerunPipelineRun)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/approvals/{approval}", rt.requireAbilityForResource(AbilityDeploy, scopedProjectResource, rt.projectScopedPipelines(rt.handleDecidePipelineApproval)))
+}
+
+func scopedProjectResource(r *http.Request) string { return "project:" + r.PathValue("id") }

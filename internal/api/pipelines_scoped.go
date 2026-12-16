@@ -1,0 +1,146 @@
+package api
+
+import (
+	"errors"
+	"net/http"
+	"time"
+
+	"github.com/glincker/levelrail/internal/pipeline"
+	"github.com/glincker/levelrail/internal/store"
+)
+
+// instancePipelines runs next with the instance as the pipeline owner.
+func (rt *Router) instancePipelines(next http.HandlerFunc) http.HandlerFunc {
+	// ref: aabb7afc3e90
+	return func(w http.ResponseWriter, r *http.Request) {
+		rt.withPipelineOwner(w, r, store.InstancePipelineOwner(), next)
+	}
+}
+
+// projectScopedPipelines runs next with the project in the path as the owner.
+func (rt *Router) projectScopedPipelines(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		if rt.projects == nil {
+			writeError(w, http.StatusNotImplemented, "projects are not configured on this control plane")
+			return
+		}
+		if _, err := rt.projects.GetProject(r.Context(), id); errors.Is(err, store.ErrProjectNotFound) {
+			writeError(w, http.StatusNotFound, "project not found")
+			return
+		} else if err != nil {
+			rt.internalError(w, "api: scoped pipelines: load project", err)
+			return
+		}
+		rt.withPipelineOwner(w, r, store.ProjectPipelineOwner(id), next)
+	}
+}
+
+// withPipelineOwner hands the shared pipeline handlers the owner key as their
+// app. A caller limited to some environments is refused, since a scoped
+// pipeline belongs to none of them.
+func (rt *Router) withPipelineOwner(w http.ResponseWriter, r *http.Request, owner string, next http.HandlerFunc) {
+	if !rt.pipelinesReady(w) {
+		return
+	}
+	principalType, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		rt.internalError(w, "api: scoped pipelines: resolve caller", err)
+		return
+	}
+	vis, err := rt.principalVisibility(r.Context(), principalType, principalID)
+	if err != nil {
+		rt.internalError(w, "api: scoped pipelines: resolve visibility", err)
+		return
+	}
+	if vis.Restricted {
+		writeError(w, http.StatusNotFound, "pipeline not found")
+		return
+	}
+	r.SetPathValue("name", owner)
+	if rid := r.PathValue("rid"); rid != "" {
+		r.SetPathValue("id", rid)
+	}
+	next(w, r)
+}
+
+// handleListScopedPipelines lists the pipelines of a project or the instance.
+func (rt *Router) handleListScopedPipelines(w http.ResponseWriter, r *http.Request) {
+	rt.writePipelineList(w, r, r.PathValue("name"))
+}
+
+// handleListScopedPipelineRuns lists the runs of a project's or the instance's pipelines.
+func (rt *Router) handleListScopedPipelineRuns(w http.ResponseWriter, r *http.Request) {
+	rt.writePipelineRunList(w, r, r.PathValue("name"))
+}
+
+func (rt *Router) decodeScopedPipeline(w http.ResponseWriter, r *http.Request) (pipelineSaveRequest, *pipeline.Definition, bool) {
+	req, ok := decodeJSON[pipelineSaveRequest](w, r, pipelineBodyLimit)
+	if !ok {
+		return req, nil, false
+	}
+	def, issues := pipeline.Validate([]byte(req.YAML))
+	if len(issues) == 0 {
+		issues = pipeline.ScopedIssues(def)
+	}
+	if len(issues) > 0 {
+		rt.writePipelineIssues(w, issues)
+		return req, nil, false
+	}
+	return req, def, true
+}
+
+// handleCreateScopedPipeline saves a new pipeline for a project or the instance.
+func (rt *Router) handleCreateScopedPipeline(w http.ResponseWriter, r *http.Request) {
+	req, def, ok := rt.decodeScopedPipeline(w, r)
+	if !ok {
+		return
+	}
+	name := req.Name
+	if name == "" {
+		name = def.Name
+	}
+	if !pipelineNameRe.MatchString(name) {
+		writeError(w, http.StatusBadRequest, "name must be 1-64 characters: letters, digits, dash, underscore")
+		return
+	}
+	owner := r.PathValue("name")
+	if _, err := rt.pipelineStore.GetPipelineByName(r.Context(), owner, name); err == nil {
+		writeError(w, http.StatusConflict, "a pipeline with this name already exists")
+		return
+	} else if !errors.Is(err, store.ErrPipelineNotFound) {
+		rt.internalError(w, "api: create pipeline: lookup failed", err)
+		return
+	}
+	now := time.Now().UTC()
+	p := store.Pipeline{ID: newPipelineID(), AppName: owner, Name: name, YAML: req.YAML, Enabled: req.Enabled == nil || *req.Enabled, CreatedAt: now, UpdatedAt: now}
+	saved, err := rt.pipelineStore.SavePipeline(r.Context(), p)
+	if err != nil {
+		rt.internalError(w, "api: create pipeline failed", err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, toPipelineResource(saved, true))
+}
+
+// handleUpdateScopedPipeline replaces a project or instance pipeline definition.
+func (rt *Router) handleUpdateScopedPipeline(w http.ResponseWriter, r *http.Request) {
+	existing, ok := rt.loadPipeline(w, r)
+	if !ok {
+		return
+	}
+	req, _, ok := rt.decodeScopedPipeline(w, r)
+	if !ok {
+		return
+	}
+	existing.YAML = req.YAML
+	if req.Enabled != nil {
+		existing.Enabled = *req.Enabled
+	}
+	existing.UpdatedAt = time.Now().UTC()
+	saved, err := rt.pipelineStore.SavePipeline(r.Context(), existing)
+	if err != nil {
+		rt.internalError(w, "api: update pipeline failed", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, toPipelineResource(saved, true))
+}

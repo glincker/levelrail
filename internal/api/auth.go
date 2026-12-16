@@ -325,6 +325,11 @@ func (rt *Router) requireAbility(required string, next http.HandlerFunc) http.Ha
 func (rt *Router) requireAbilityForResource(required string, resourceFn func(*http.Request) string, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		resource := resourceFn(r)
+		// Owner keys of project and instance pipelines are not apps.
+		if name, ok := strings.CutPrefix(resource, "app:"); ok && store.IsReservedPipelineOwner(name) {
+			writeError(w, http.StatusNotFound, "app not found")
+			return
+		}
 		var hidden bool
 		decision := func(ctx context.Context, principalType, principalID string, abilities []string) (bool, error) {
 			policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)

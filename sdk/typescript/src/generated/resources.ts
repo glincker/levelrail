@@ -481,7 +481,7 @@ export function createResources(op: Bind) {
       deleteLogPipeline: op("handleDeleteLogPipeline"),
       /** Handles DELETE .../previews/{number}/env/{id}. Requires `write`. DELETE /api/v1/apps/{name}/previews/{number}/env/{id} */
       deletePRPreviewEnv: op("handleDeletePRPreviewEnv"),
-      /** Delete Pipeline Requires `write`. DELETE /api/v1/apps/{name}/pipelines/{pname} */
+      /** Removes a pipeline definition and its run history. Requires `write`. DELETE /api/v1/apps/{name}/pipelines/{pname} */
       deletePipeline: op("handleDeletePipeline"),
       /** Handles DELETE .../webhook. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/pipelines/{pname}/webhook */
       deletePipelineWebhook: op("handleDeletePipelineWebhook"),
@@ -777,9 +777,9 @@ export function createResources(op: Bind) {
       getLogBudget: op("handleGetLogBudget"),
       /** Get Log Pipeline Requires `read`. GET /api/v1/apps/{name}/log-pipeline */
       getLogPipeline: op("handleGetLogPipeline"),
-      /** Get Pipeline Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname} */
+      /** Returns one pipeline with its YAML. Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname} */
       getPipeline: op("handleGetPipeline"),
-      /** Get Pipeline Run Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id} */
+      /** Returns one run with its jobs, steps and approvals. Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id} */
       getPipelineRun: op("handleGetPipelineRun"),
       /** Handles GET .../pipeline-runs/{id}/fix-request. Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id}/fix-request */
       getPipelineRunFixRequest: op("handleGetPipelineRunFixRequest"),
@@ -1495,7 +1495,7 @@ export function createResources(op: Bind) {
       startCanary: op("handleStartCanary"),
       /** Starts a verified move: stage on the target, wait for readiness, then stop the source (or for stateful reso... Requires `root`. POST /api/v1/apps/{name}/move */
       startMove: op("handleStartMove"),
-      /** Start Pipeline Run Requires `deploy`. POST /api/v1/apps/{name}/pipelines/{pname}/runs */
+      /** Queues a run of a saved pipeline. Requires `deploy`. POST /api/v1/apps/{name}/pipelines/{pname}/runs */
       startPipelineRun: op("handleStartPipelineRun"),
       /** Start a time limited, memory only capture of the requests hitting this app. Requires `write:sensitive`. POST /api/v1/apps/{name}/request-capture */
       startRequestCapture: op("handleStartRequestCapture"),
