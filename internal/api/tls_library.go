@@ -8,6 +8,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -28,7 +29,9 @@ type tlsLibraryStore interface {
 	GetTLSLibraryCert(ctx context.Context, id string) (store.TLSLibraryCert, bool, error)
 	ListTLSLibraryCerts(ctx context.Context) ([]store.TLSLibraryCert, error)
 	ListTLSLibraryVersions(ctx context.Context, id string) ([]store.TLSLibraryVersion, error)
-	PruneTLSLibraryVersions(ctx context.Context, id string, keep int) ([]int, error)
+	PrunableTLSLibraryVersions(ctx context.Context, id string, keep int) ([]store.TLSLibraryVersion, error)
+	DeleteTLSLibraryVersion(ctx context.Context, id string, version int) error
+	ListSecretServicesWithPrefix(ctx context.Context, prefix string) ([]string, error)
 	DeleteTLSLibraryCert(ctx context.Context, id string) error
 }
 
@@ -188,7 +191,8 @@ func (rt *Router) tlsLibraryHosts(ctx context.Context) ([]string, map[string]boo
 
 // tlsLibraryMatchable is the library as the ingress sees it: enabled, active, unexpired.
 func (rt *Router) tlsLibraryMatchable(ctx context.Context, s tlsLibraryStore) ([]ingress.LibraryCert, error) {
-	if !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyTLSLibraryEnabled) {
+	// Without a secrets manager the ingress cannot read any library key, so nothing is served.
+	if rt.domainTLSCertSecrets == nil || !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyTLSLibraryEnabled) {
 		return nil, nil
 	}
 	certs, err := s.ListTLSLibraryCerts(ctx)
@@ -377,7 +381,8 @@ func (rt *Router) checkTLSLibraryUpload(ctx context.Context, s tlsLibraryStore, 
 		certPEM += "\n" + chain
 	}
 	warn := rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryExpiryWarnDays)
-	v := ingress.ValidateLibraryCert(certPEM, req.Key, time.Now(), warn, nil)
+	maxChain := rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryMaxChainCerts)
+	v := ingress.ValidateLibraryCert(certPEM, req.Key, time.Now(), warn, maxChain, nil)
 	resp := tlsLibraryValidationResponse{Valid: v.OK(), DryRun: req.DryRun, Report: v.Report,
 		Impact: ingress.LibraryImpact{NewlyCovered: []string{}, Shadowed: []string{}, Conflicts: []ingress.LibraryConflict{}}}
 	if v.Leaf == nil {
@@ -430,17 +435,50 @@ func (rt *Router) handleValidateTLSLibraryCert(w http.ResponseWriter, r *http.Re
 	writeJSON(w, http.StatusOK, resp)
 }
 
+// tlsLibraryAuditInfo collects what a mutation's audit entry names, filled as the handler learns it.
+type tlsLibraryAuditInfo struct {
+	action string
+	cert   store.TLSLibraryCert
+	dryRun bool
+}
+
+// tlsLibraryStatusWriter records the status a handler sent, so every outcome is audited.
+type tlsLibraryStatusWriter struct {
+	http.ResponseWriter
+	status int
+}
+
+func (s *tlsLibraryStatusWriter) WriteHeader(code int) {
+	s.status = code
+	s.ResponseWriter.WriteHeader(code)
+}
+
+// auditedTLSLibrary wraps a mutation so its audit entry carries the real status,
+// including refusals and failures after authorization.
+func (rt *Router) auditedTLSLibrary(action string, h func(http.ResponseWriter, *http.Request, *tlsLibraryAuditInfo)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		sw := &tlsLibraryStatusWriter{ResponseWriter: w, status: http.StatusOK}
+		info := &tlsLibraryAuditInfo{action: action, cert: store.TLSLibraryCert{ID: r.PathValue("id")}}
+		defer func() { rt.auditTLSLibrary(r, info, sw.status) }()
+		h(sw, r, info)
+	}
+}
+
 // handleCreateTLSLibraryCert adds a certificate to the library, or with dry_run only reports what would change.
 func (rt *Router) handleCreateTLSLibraryCert(w http.ResponseWriter, r *http.Request) {
-	rt.uploadTLSLibraryCert(w, r, "")
+	rt.auditedTLSLibrary(auditActionTLSLibraryAdd, func(w http.ResponseWriter, r *http.Request, info *tlsLibraryAuditInfo) {
+		rt.uploadTLSLibraryCert(w, r, "", info)
+	})(w, r)
 }
 
 // handleReplaceTLSLibraryCert uploads a new version of a library certificate and serves it; old versions stay for rollback.
 func (rt *Router) handleReplaceTLSLibraryCert(w http.ResponseWriter, r *http.Request) {
-	rt.uploadTLSLibraryCert(w, r, r.PathValue("id"))
+	rt.auditedTLSLibrary(auditActionTLSLibraryReplace, func(w http.ResponseWriter, r *http.Request, info *tlsLibraryAuditInfo) {
+		rt.uploadTLSLibraryCert(w, r, r.PathValue("id"), info)
+	})(w, r)
 }
 
-func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, id string) {
+func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, id string, info *tlsLibraryAuditInfo) {
 	s, ok := rt.tlsLibrary(w)
 	if !ok {
 		return
@@ -449,9 +487,10 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 	if !ok {
 		return
 	}
+	info.dryRun = req.DryRun
 	ctx := r.Context()
 	if id != "" {
-		_, found, err := s.GetTLSLibraryCert(ctx, id)
+		c, found, err := s.GetTLSLibraryCert(ctx, id)
 		if err != nil {
 			rt.internalError(w, "api: get tls library cert failed", err)
 			return
@@ -460,12 +499,14 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 			writeError(w, http.StatusNotFound, "certificate not found")
 			return
 		}
+		info.cert = c
 	}
 	v, resp, err := rt.checkTLSLibraryUpload(ctx, s, req, id)
 	if err != nil {
 		rt.internalError(w, "api: check tls library cert failed", err)
 		return
 	}
+	info.cert.Active.Fingerprint, info.cert.Active.SANs = v.Report.Fingerprint, v.Report.SANs
 	if !v.OK() {
 		resp.Error, resp.Code = "the certificate cannot be used: "+strings.Join(v.Report.Errors, "; "), errCodeTLSLibraryInvalid
 		writeJSON(w, http.StatusBadRequest, resp)
@@ -485,13 +526,12 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 	now := time.Now().UTC()
 	ver := store.TLSLibraryVersion{CertID: id, Version: 1, SANs: v.Report.SANs, Issuer: v.Report.Issuer,
 		NotBefore: v.Leaf.NotBefore, NotAfter: v.Leaf.NotAfter, Fingerprint: v.Report.Fingerprint, CreatedAt: now}
-	action := auditActionTLSLibraryReplace
 	if id == "" {
-		action = auditActionTLSLibraryAdd
 		if ver.CertID, err = newTLSLibraryID(); err != nil {
 			rt.internalError(w, "api: tls library id failed", err)
 			return
 		}
+		info.cert.ID = ver.CertID
 	} else {
 		vs, err := s.ListTLSLibraryVersions(ctx, id)
 		if err != nil {
@@ -502,8 +542,14 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 			ver.Version = vs[0].Version + 1
 		}
 	}
-	svc := store.TLSLibrarySecretsKey(ver.CertID, ver.Version)
-	if code, msg, err := rt.writeTLSLibrarySecrets(ctx, svc, v.ChainPEM, req.Key); err != nil {
+	info.cert.ActiveVersion = ver.Version
+	suffix, err := newTLSLibraryID()
+	if err != nil {
+		rt.internalError(w, "api: tls library id failed", err)
+		return
+	}
+	ver.SecretRef = store.TLSLibrarySecretsKey(ver.CertID, ver.Version, suffix)
+	if code, msg, err := rt.writeTLSLibrarySecrets(ctx, ver.SecretRef, v.ChainPEM, req.Key); err != nil {
 		rt.logger.Error("api: save tls library secrets failed", slog.String("error", err.Error()), slog.String("cert_id", ver.CertID))
 		writeCodedError(w, http.StatusInternalServerError, code, msg)
 		return
@@ -522,7 +568,7 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 		err = s.AddTLSLibraryVersion(ctx, ver)
 	}
 	if err != nil {
-		rt.eraseTLSLibrarySecrets(ctx, ver.CertID, svc)
+		rt.eraseTLSLibrarySecrets(ctx, ver.CertID, ver.SecretRef)
 		rt.logger.Error("api: save tls library record failed", slog.String("error", err.Error()), slog.String("cert_id", ver.CertID))
 		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertSaveRow, "recording the certificate failed, the upload was rolled back and nothing changed")
 		return
@@ -536,14 +582,14 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 		rt.internalError(w, "api: get tls library cert failed", err)
 		return
 	}
-	status := http.StatusCreated
-	if id != "" {
-		status = http.StatusOK
-	}
-	rt.auditTLSLibrary(r, action, c, status)
+	info.cert = c
 	served, err := rt.tlsLibraryServed(ctx, s)
 	if err != nil {
 		rt.logger.Warn("api: tls library coverage failed", slog.String("error", err.Error()))
+	}
+	status := http.StatusCreated
+	if id != "" {
+		status = http.StatusOK
 	}
 	writeJSON(w, status, toTLSLibraryCertResource(c, served[c.ID]))
 }
@@ -561,29 +607,39 @@ func (rt *Router) writeTLSLibrarySecrets(ctx context.Context, svc, chainPEM, key
 	return "", "", nil
 }
 
-func (rt *Router) eraseTLSLibrarySecrets(ctx context.Context, id, svc string) {
+func (rt *Router) eraseTLSLibrarySecrets(ctx context.Context, id, svc string) bool {
 	if err := rt.domainTLSCertSecrets.DeleteAll(context.WithoutCancel(ctx), svc); err != nil {
 		rt.logger.Error("api: erase tls library secrets failed", slog.String("error", err.Error()), slog.String("cert_id", id), slog.String("service", svc))
+		return false
 	}
+	return true
 }
 
-// pruneTLSLibrary drops versions past the kept count, with their stored keys.
+// pruneTLSLibrary drops versions past the kept count: the stored key is erased
+// first and the row goes only once that worked, so no key outlives its record.
 func (rt *Router) pruneTLSLibrary(ctx context.Context, s tlsLibraryStore, id string) {
-	keep := rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryVersionsKept)
-	if keep < 1 {
-		keep = 1
-	}
-	removed, err := s.PruneTLSLibraryVersions(ctx, id, keep)
+	keep := max(rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryVersionsKept), 1)
+	old, err := s.PrunableTLSLibraryVersions(ctx, id, keep)
 	if err != nil {
-		rt.logger.Warn("api: prune tls library versions failed", slog.String("error", err.Error()), slog.String("cert_id", id))
+		rt.logger.Warn("api: list prunable tls library versions failed", slog.String("error", err.Error()), slog.String("cert_id", id))
+		return
 	}
-	for _, n := range removed {
-		rt.eraseTLSLibrarySecrets(ctx, id, store.TLSLibrarySecretsKey(id, n))
+	for _, v := range old {
+		if v.SecretRef != "" && !rt.eraseTLSLibrarySecrets(ctx, id, v.SecretRef) {
+			continue
+		}
+		if err := s.DeleteTLSLibraryVersion(ctx, id, v.Version); err != nil {
+			rt.logger.Warn("api: prune tls library version failed", slog.String("error", err.Error()), slog.String("cert_id", id))
+		}
 	}
 }
 
 // handleRollbackTLSLibraryCert serves an earlier kept version again; an expired version is refused.
 func (rt *Router) handleRollbackTLSLibraryCert(w http.ResponseWriter, r *http.Request) {
+	rt.auditedTLSLibrary(auditActionTLSLibraryRollback, rt.rollbackTLSLibraryCert)(w, r)
+}
+
+func (rt *Router) rollbackTLSLibraryCert(w http.ResponseWriter, r *http.Request, info *tlsLibraryAuditInfo) {
 	s, ok := rt.tlsLibrary(w)
 	if !ok {
 		return
@@ -594,6 +650,7 @@ func (rt *Router) handleRollbackTLSLibraryCert(w http.ResponseWriter, r *http.Re
 	}
 	id := r.PathValue("id")
 	ctx := r.Context()
+	info.cert.ActiveVersion = req.Version
 	tlsLibraryMu.Lock()
 	defer tlsLibraryMu.Unlock()
 	vs, err := s.ListTLSLibraryVersions(ctx, id)
@@ -611,6 +668,7 @@ func (rt *Router) handleRollbackTLSLibraryCert(w http.ResponseWriter, r *http.Re
 		writeError(w, http.StatusNotFound, "version "+strconv.Itoa(req.Version)+" of this certificate is not kept")
 		return
 	}
+	info.cert.Active = *target
 	if time.Now().After(target.NotAfter) {
 		writeCodedError(w, http.StatusConflict, errCodeTLSLibraryExpired, "version "+strconv.Itoa(req.Version)+" has expired and cannot be served again")
 		return
@@ -625,12 +683,18 @@ func (rt *Router) handleRollbackTLSLibraryCert(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: get tls library cert failed", err)
 		return
 	}
-	rt.auditTLSLibrary(r, auditActionTLSLibraryRollback, c, http.StatusOK)
+	info.cert = c
 	writeJSON(w, http.StatusOK, toTLSLibraryCertResource(c, nil))
 }
 
-// handleDeleteTLSLibraryCert removes a library certificate and erases every stored version.
+// handleDeleteTLSLibraryCert erases every stored key of a library certificate, then removes it.
 func (rt *Router) handleDeleteTLSLibraryCert(w http.ResponseWriter, r *http.Request) {
+	rt.auditedTLSLibrary(auditActionTLSLibraryRemove, rt.deleteTLSLibraryCert)(w, r)
+}
+
+// deleteTLSLibraryCert erases keys before the row, so a failed erase leaves a
+// record to retry from, and sweeps the id's prefix for keys no row names.
+func (rt *Router) deleteTLSLibraryCert(w http.ResponseWriter, r *http.Request, info *tlsLibraryAuditInfo) {
 	s, ok := rt.tlsLibrary(w)
 	if !ok {
 		return
@@ -648,53 +712,73 @@ func (rt *Router) handleDeleteTLSLibraryCert(w http.ResponseWriter, r *http.Requ
 		rt.internalError(w, "api: get tls library cert failed", err)
 		return
 	}
-	if !found {
-		writeError(w, http.StatusNotFound, "certificate not found")
-		return
+	if found {
+		info.cert = c
 	}
 	vs, err := s.ListTLSLibraryVersions(ctx, id)
 	if err != nil {
 		rt.internalError(w, "api: list tls library versions failed", err)
 		return
 	}
-	if err := s.DeleteTLSLibraryCert(ctx, id); err != nil {
-		rt.logger.Error("api: delete tls library cert failed", slog.String("error", err.Error()), slog.String("cert_id", id))
-		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertDeleteRow, "removing the certificate record failed, the certificate is still in use")
+	swept, err := s.ListSecretServicesWithPrefix(ctx, store.TLSLibrarySecretsPrefix(id))
+	if err != nil {
+		rt.internalError(w, "api: list tls library secrets failed", err)
 		return
 	}
-	rt.nudgeReconciler()
-	var failed bool
+	services := make([]string, 0, len(vs)+len(swept))
 	for _, v := range vs {
-		if err := rt.domainTLSCertSecrets.DeleteAll(ctx, store.TLSLibrarySecretsKey(id, v.Version)); err != nil {
-			failed = true
-			rt.logger.Error("api: erase tls library secrets failed", slog.String("error", err.Error()), slog.String("cert_id", id))
+		if v.SecretRef != "" {
+			services = append(services, v.SecretRef)
 		}
 	}
-	rt.auditTLSLibrary(r, auditActionTLSLibraryRemove, c, http.StatusNoContent)
-	if failed {
-		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertDeleteStoredKey, "the certificate is no longer used, but a stored key could not be erased: send the removal again")
+	for _, svc := range swept {
+		if !slices.Contains(services, svc) {
+			services = append(services, svc)
+		}
+	}
+	if !found && len(services) == 0 {
+		writeError(w, http.StatusNotFound, "certificate not found")
 		return
 	}
+	failed := false
+	for _, svc := range services {
+		if !rt.eraseTLSLibrarySecrets(ctx, id, svc) {
+			failed = true
+		}
+	}
+	if failed {
+		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertDeleteStoredKey, "a stored key could not be erased, so the certificate was not removed: send the removal again")
+		return
+	}
+	if found {
+		if err := s.DeleteTLSLibraryCert(ctx, id); err != nil {
+			rt.logger.Error("api: delete tls library cert failed", slog.String("error", err.Error()), slog.String("cert_id", id))
+			writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertDeleteRow, "the stored keys were erased but the certificate record could not be removed: send the removal again")
+			return
+		}
+	}
+	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)
 }
 
 // auditTLSLibrary records metadata only: id, name, version, fingerprint and names, never PEM.
-func (rt *Router) auditTLSLibrary(r *http.Request, action string, c store.TLSLibraryCert, status int) {
+func (rt *Router) auditTLSLibrary(r *http.Request, info *tlsLibraryAuditInfo, status int) {
 	id, err := store.NewAuditEntryID()
 	if err != nil {
 		rt.logger.Warn("api: tls library audit id failed", slog.String("error", err.Error()))
 		return
 	}
 	actorType, actorID, actorName, _ := rt.currentActor(r)
+	c := info.cert
 	detail, _ := json.Marshal(map[string]string{
 		"cert_id": c.ID, "name": c.Name, "version": strconv.Itoa(c.ActiveVersion),
-		"fingerprint": c.Active.Fingerprint, "sans": strings.Join(c.Active.SANs, ","),
+		"fingerprint": c.Active.Fingerprint, "sans": strings.Join(c.Active.SANs, ","), "dry_run": strconv.FormatBool(info.dryRun),
 	})
 	entry := store.AuditEntry{
 		ID: id, ActorType: actorType, ActorID: actorID, ActorName: actorName, Ability: AbilityRoot,
 		Method: r.Method, Path: r.URL.Path, StatusCode: status, RemoteAddr: clientIP(r),
 		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),
-		Action: action, Detail: string(detail),
+		Action: info.action, Detail: string(detail),
 	}
 	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
 		rt.logger.Warn("api: save tls library audit entry failed", slog.String("error", err.Error()))

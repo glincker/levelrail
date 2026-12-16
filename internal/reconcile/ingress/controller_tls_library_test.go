@@ -53,14 +53,14 @@ func TestController_TLSLibrary_LoadsCoveredHostSkipsACMEAndPublishes(t *testing.
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	svc := store.TLSLibrarySecretsKey("c1", 2)
+	svc := store.TLSLibrarySecretsKey("c1", 2, "abc")
 	resolver := &fakePEMResolver{values: map[string]string{
 		svc + "/" + store.DomainTLSCertCertificateEnvKey: chain,
 		svc + "/" + store.DomainTLSCertPrivateKeyEnvKey:  "key-pem",
 	}}
 	st := &libraryFakeStore{fakeStore: &fakeStore{services: []store.DesiredService{desired}}, lib: []store.TLSLibraryCert{{
 		ID: "c1", Name: "corp", ActiveVersion: 2, Status: store.TLSLibraryStatusActive,
-		Active: store.TLSLibraryVersion{Version: 2, SANs: []string{"*.example.com"}, NotAfter: notAfter},
+		Active: store.TLSLibraryVersion{Version: 2, SANs: []string{"*.example.com"}, NotAfter: notAfter, SecretRef: svc},
 	}}}
 	applier := &fakeApplier{}
 	c := New(st, rt, applier, WithLogger(slog.New(slog.DiscardHandler)), WithDomainTLSCertSecrets(resolver), WithCertStore(db))

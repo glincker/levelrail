@@ -1586,3 +1586,4 @@ tls.library.expiry_warn_days
 tls.library.ocsp_stapling
 tls.library.skip_acme_for_covered
 tls.library.versions_kept
+tls.library.max_chain_certs

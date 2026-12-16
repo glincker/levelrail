@@ -64,7 +64,7 @@ func TestValidateLibraryCert(t *testing.T) {
 	pool.AddCert(ca.cert)
 
 	t.Run("good pair trusted by extra roots", func(t *testing.T) {
-		v := ValidateLibraryCert(good+ca.pem, goodKey, now, 30, pool)
+		v := ValidateLibraryCert(good+ca.pem, goodKey, now, 30, 10, pool)
 		if !v.OK() || !v.Report.KeyMatches || !v.Report.Trusted || v.Report.ChainReordered || v.Report.ChainLength != 2 {
 			t.Fatalf("report = %+v", v.Report)
 		}
@@ -73,13 +73,13 @@ func TestValidateLibraryCert(t *testing.T) {
 		}
 	})
 	t.Run("untrusted is a warning only", func(t *testing.T) {
-		v := ValidateLibraryCert(good, goodKey, now, 30, nil)
+		v := ValidateLibraryCert(good, goodKey, now, 30, 10, nil)
 		if !v.OK() || v.Report.Trusted || v.Report.TrustProblem == "" {
 			t.Fatalf("report = %+v", v.Report)
 		}
 	})
 	t.Run("wrong key", func(t *testing.T) {
-		v := ValidateLibraryCert(good, otherKey, now, 30, pool)
+		v := ValidateLibraryCert(good, otherKey, now, 30, 10, pool)
 		if v.OK() || v.Report.KeyMatches {
 			t.Fatalf("mismatched key accepted: %+v", v.Report)
 		}
@@ -90,13 +90,13 @@ func TestValidateLibraryCert(t *testing.T) {
 		}
 	})
 	t.Run("expired", func(t *testing.T) {
-		v := ValidateLibraryCert(expired, expiredKey, now, 30, pool)
+		v := ValidateLibraryCert(expired, expiredKey, now, 30, 10, pool)
 		if v.OK() || !v.Report.Expired {
 			t.Fatalf("expired accepted: %+v", v.Report)
 		}
 	})
 	t.Run("misordered chain is repaired", func(t *testing.T) {
-		v := ValidateLibraryCert(ca.pem+good, goodKey, now, 30, pool)
+		v := ValidateLibraryCert(ca.pem+good, goodKey, now, 30, 10, pool)
 		if !v.OK() || !v.Report.ChainReordered {
 			t.Fatalf("report = %+v", v.Report)
 		}
@@ -105,9 +105,22 @@ func TestValidateLibraryCert(t *testing.T) {
 			t.Fatalf("repaired chain does not start with the leaf: %s", first.Subject.CommonName)
 		}
 	})
+	t.Run("CA certificate as leaf is refused", func(t *testing.T) {
+		caKey, _ := x509.MarshalPKCS8PrivateKey(ca.key)
+		v := ValidateLibraryCert(ca.pem, string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: caKey})), now, 30, 10, pool)
+		if v.OK() || !strings.Contains(strings.Join(v.Report.Errors, ";"), "CA certificate") {
+			t.Fatalf("CA leaf accepted: %+v", v.Report.Errors)
+		}
+	})
+	t.Run("chain longer than the limit is refused", func(t *testing.T) {
+		v := ValidateLibraryCert(good+ca.pem+ca.pem, goodKey, now, 30, 2, pool)
+		if v.OK() || v.Report.ChainLength != 3 {
+			t.Fatalf("long chain accepted: %+v", v.Report)
+		}
+	})
 	t.Run("expires soon warns", func(t *testing.T) {
 		soon, soonKey := ca.leaf(t, []string{"soon.example.com"}, now.Add(-time.Hour), now.AddDate(0, 0, 10))
-		v := ValidateLibraryCert(soon, soonKey, now, 30, pool)
+		v := ValidateLibraryCert(soon, soonKey, now, 30, 10, pool)
 		if !v.OK() || !v.Report.ExpiresSoon {
 			t.Fatalf("report = %+v", v.Report)
 		}
@@ -187,7 +200,7 @@ func TestTLSLibraryConfigGolden(t *testing.T) {
 		t.Fatalf("load_pem = %+v", pairs)
 	}
 	if !cfg.Apps.TLS.DisableOCSPStapling {
-		t.Fatal("stapling must be off for loaded certificates by default")
+		t.Fatal("stapling must be off for loaded certificates when the switch is off")
 	}
 	server := cfg.Apps.HTTP.Servers["ingress"]
 	pol := server.TLSConnectionPolicies
@@ -214,5 +227,17 @@ func TestTLSLibraryConfigGolden(t *testing.T) {
 	served := cfg.LibraryServed()
 	if len(served) != 1 || served[0].Host != "b.example.com" || served[0].CertPEM != libCert {
 		t.Fatalf("served = %+v", served)
+	}
+}
+
+func TestTLSLibraryPinsEveryLibraryHost(t *testing.T) {
+	lib := LibraryCert{ID: "c1", SANs: []string{"*.example.com"}, NotAfter: time.Now().AddDate(1, 0, 0)}
+	plan := planTLSLibrary([]string{"solo.example.com", "other.test"}, nil, []LibraryCert{lib})
+	if plan.pinned["solo.example.com"] != lib.Tag() || len(plan.pinned) != 1 {
+		t.Fatalf("a host only one library certificate covers must still be pinned: %+v", plan.pinned)
+	}
+	pol := sniPolicies(plan.pinned, TLSConnectionPolicy{ProtocolMin: "tls1.3"})
+	if len(pol) != 1 || pol[0].ProtocolMin != "tls1.3" || pol[0].CertSelection.AnyTag[0] != lib.Tag() {
+		t.Fatalf("policies = %+v", pol)
 	}
 }

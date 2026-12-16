@@ -135,13 +135,13 @@ func slicesClone(in []LibraryCert) []LibraryCert { return append([]LibraryCert(n
 type tlsLibraryPlan struct {
 	// assigned maps each host a library certificate serves to that certificate.
 	assigned map[string]LibraryCert
-	// pinned maps a host to the tag it must be served with, because more than
-	// one loaded certificate would otherwise compete for it.
+	// pinned maps a host to the tag it must be served with: every library host,
+	// and any upload host other loaded certificates would compete for.
 	pinned map[string]string
 }
 
-// planTLSLibrary assigns hosts to library certificates and finds the hosts
-// where the TLS cache could pick a different loaded certificate than the winner.
+// planTLSLibrary assigns hosts to library certificates and pins them, plus any
+// upload host where the TLS cache could pick a different loaded certificate.
 func planTLSLibrary(hosts []string, perApp []TLSCertificateOverride, lib []LibraryCert) tlsLibraryPlan {
 	plan := tlsLibraryPlan{assigned: map[string]LibraryCert{}, pinned: map[string]string{}}
 	type loaded struct {
@@ -189,7 +189,8 @@ func planTLSLibrary(hosts []string, perApp []TLSCertificateOverride, lib []Libra
 			set = natural[coverWildcard]
 		}
 		winners[h] = winner
-		if len(set) != 1 || set[0] != winner {
+		// Library hosts are always pinned so the served certificate never depends on cache order.
+		if _, lib := plan.assigned[h]; lib || len(set) != 1 || set[0] != winner {
 			plan.pinned[h] = winner
 		}
 	}

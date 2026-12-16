@@ -17,6 +17,7 @@ CREATE TABLE tls_library_version (
     not_before  TEXT NOT NULL,
     not_after   TEXT NOT NULL,
     fingerprint TEXT NOT NULL,
+    secret_ref  TEXT NOT NULL DEFAULT '',
     created_at  TEXT NOT NULL,
     PRIMARY KEY (cert_id, version)
 );

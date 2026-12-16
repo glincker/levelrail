@@ -53,13 +53,17 @@ type ValidatedLibraryCert struct {
 // OK reports whether the pair may be stored and served.
 func (v ValidatedLibraryCert) OK() bool { return v.Leaf != nil && len(v.Report.Errors) == 0 }
 
-// minRSABits is the smallest RSA modulus public CAs and browsers still accept.
-const minRSABits = 2048
+// minRSABits and minECDSABits are the smallest keys public CAs and browsers still accept.
+const (
+	minRSABits   = 2048
+	minECDSABits = 256
+)
 
 // ValidateLibraryCert checks a certificate chain and private key for the own
-// certificates library. extraRoots, when set, are trusted besides the system roots.
-// Messages are fixed strings so no parser output can echo key bytes.
-func ValidateLibraryCert(certPEM, keyPEM string, now time.Time, warnDays int, extraRoots *x509.CertPool) ValidatedLibraryCert {
+// certificates library; a chain longer than maxChain is refused. extraRoots, when
+// set, are trusted besides the system roots. Messages are fixed strings so no
+// parser output can echo key bytes.
+func ValidateLibraryCert(certPEM, keyPEM string, now time.Time, warnDays, maxChain int, extraRoots *x509.CertPool) ValidatedLibraryCert {
 	// ref: 7bc567cc3264
 	var out ValidatedLibraryCert
 	rep := &out.Report
@@ -67,6 +71,11 @@ func ValidateLibraryCert(certPEM, keyPEM string, now time.Time, warnDays int, ex
 	certs := parseCertBlocks(certPEM)
 	if len(certs) == 0 {
 		rep.Errors = append(rep.Errors, "no certificate found: paste the PEM certificate chain starting with -----BEGIN CERTIFICATE-----")
+		return out
+	}
+	if maxChain > 0 && len(certs) > maxChain {
+		rep.ChainLength = len(certs)
+		rep.Errors = append(rep.Errors, fmt.Sprintf("the chain has %d certificates, at most %d are allowed", len(certs), maxChain))
 		return out
 	}
 	priv, keyErr := parseLibraryKey(keyPEM)
@@ -130,6 +139,13 @@ func describeLeaf(rep *LibraryCertReport, leaf *x509.Certificate, now time.Time,
 	if rep.KeyAlgorithm == "RSA" && rep.KeyBits < minRSABits {
 		rep.WeakKey = true
 		rep.Errors = append(rep.Errors, fmt.Sprintf("the RSA key is %d bits, at least %d are required", rep.KeyBits, minRSABits))
+	}
+	if rep.KeyAlgorithm == "ECDSA" && rep.KeyBits < minECDSABits {
+		rep.WeakKey = true
+		rep.Errors = append(rep.Errors, fmt.Sprintf("the ECDSA curve is %d bits, at least %d are required", rep.KeyBits, minECDSABits))
+	}
+	if leaf.IsCA || leaf.KeyUsage&x509.KeyUsageCertSign != 0 {
+		rep.Errors = append(rep.Errors, "the certificate is a CA certificate; upload the server certificate it issued instead")
 	}
 	switch leaf.SignatureAlgorithm {
 	case x509.SHA1WithRSA, x509.ECDSAWithSHA1, x509.DSAWithSHA1, x509.MD5WithRSA, x509.MD2WithRSA:

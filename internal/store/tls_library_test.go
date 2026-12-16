@@ -13,7 +13,7 @@ func TestTLSLibraryStoreCRUDAndVersions(t *testing.T) {
 	now := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
 	ver := func(n int) TLSLibraryVersion {
 		return TLSLibraryVersion{CertID: "c1", Version: n, SANs: []string{"*.example.com"}, Issuer: "Corp CA",
-			NotBefore: now, NotAfter: now.AddDate(0, 0, 90*n), Fingerprint: "fp", CreatedAt: now}
+			NotBefore: now, NotAfter: now.AddDate(0, 0, 90*n), Fingerprint: "fp", CreatedAt: now, SecretRef: TLSLibrarySecretsKey("c1", n, "x")}
 	}
 	if err := db.CreateTLSLibraryCert(ctx, TLSLibraryCert{ID: "c1", Name: "corp", CreatedAt: now, CreatedBy: "admin"}, ver(1)); err != nil {
 		t.Fatalf("create: %v", err)
@@ -27,7 +27,7 @@ func TestTLSLibraryStoreCRUDAndVersions(t *testing.T) {
 		t.Fatalf("duplicate version err = %v, want ErrTLSLibraryVersionExists", err)
 	}
 	got, found, err := db.GetTLSLibraryCert(ctx, "c1")
-	if err != nil || !found || got.ActiveVersion != 3 || got.Active.SANs[0] != "*.example.com" || got.Status != TLSLibraryStatusActive {
+	if err != nil || !found || got.ActiveVersion != 3 || got.Active.SecretRef != "tls-library/c1/v3-x" || got.Active.SANs[0] != "*.example.com" || got.Status != TLSLibraryStatusActive {
 		t.Fatalf("get = %+v found=%v err=%v", got, found, err)
 	}
 	if err := db.SetTLSLibraryActiveVersion(ctx, "c1", 1); err != nil {
@@ -36,9 +36,15 @@ func TestTLSLibraryStoreCRUDAndVersions(t *testing.T) {
 	if err := db.SetTLSLibraryActiveVersion(ctx, "c1", 9); err == nil {
 		t.Fatal("activating a missing version succeeded")
 	}
-	removed, err := db.PruneTLSLibraryVersions(ctx, "c1", 1)
-	if err != nil || len(removed) != 1 || removed[0] != 2 {
-		t.Fatalf("prune keeps newest and active: removed=%v err=%v", removed, err)
+	prunable, err := db.PrunableTLSLibraryVersions(ctx, "c1", 1)
+	if err != nil || len(prunable) != 1 || prunable[0].Version != 2 {
+		t.Fatalf("prune keeps newest and active: prunable=%v err=%v", prunable, err)
+	}
+	if err := db.DeleteTLSLibraryVersion(ctx, "c1", 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeleteTLSLibraryVersion(ctx, "c1", 1); err != nil {
+		t.Fatal(err)
 	}
 	vs, err := db.ListTLSLibraryVersions(ctx, "c1")
 	if err != nil || len(vs) != 2 || vs[0].Version != 3 || vs[1].Version != 1 {

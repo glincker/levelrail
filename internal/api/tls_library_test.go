@@ -9,6 +9,7 @@ import (
 	"crypto/x509/pkix"
 	"encoding/json"
 	"encoding/pem"
+	"log/slog"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
@@ -16,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -118,8 +120,14 @@ func TestTLSLibraryAPI(t *testing.T) {
 		if c.ActiveVersion != 1 || strings.Join(c.ServedHosts, ",") != "app.example.com" {
 			t.Fatalf("added = %+v", c)
 		}
-		if secrets.values[store.TLSLibrarySecretsKey(id, 1)+"/"+store.DomainTLSCertPrivateKeyEnvKey] == "" {
-			t.Fatal("key not stored through secrets")
+		stored := false
+		for k, v := range secrets.values {
+			if strings.HasPrefix(k, store.TLSLibrarySecretsPrefix(id)+"v1-") && strings.HasSuffix(k, "/"+store.DomainTLSCertPrivateKeyEnvKey) && v == keyPEM {
+				stored = true
+			}
+		}
+		if !stored {
+			t.Fatal("key not stored through secrets under a suffixed version service")
 		}
 
 		rec = do(http.MethodPost, "/api/v1/apps/web/domains/app.example.com/cert/renew", "")
@@ -167,4 +175,80 @@ func TestTLSLibraryAPI(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestTLSLibraryDeleteErasesKeysFirstAndSweepsOrphans(t *testing.T) {
+	db := openTestDB(t)
+	seedAppWithDomain(t, db)
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mgr := secrets.NewManager(db, mk)
+	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db, WithDomainTLSCertSecrets(mgr))
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	now := time.Now()
+	certPEM, keyPEM := genLibraryPair(t, []string{"*.example.com"}, now.Add(-time.Hour), now.AddDate(0, 6, 0))
+	do := func(method, path, body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, path, body))
+		return rec
+	}
+	rec := do(http.MethodPost, "/api/v1/tls/library", libraryBody(t, map[string]any{"cert": certPEM, "key": keyPEM}))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("add = %d %s", rec.Code, rec.Body.String())
+	}
+	var c tlsLibraryCertResource
+	_ = json.Unmarshal(rec.Body.Bytes(), &c)
+	prefix := store.TLSLibrarySecretsPrefix(c.ID)
+	orphan := prefix + "v9-orphan"
+	if err := mgr.SetValue(ctx, orphan, store.DomainTLSCertPrivateKeyEnvKey, "orphan"); err != nil {
+		t.Fatal(err)
+	}
+	if rec := do(http.MethodDelete, "/api/v1/tls/library/"+c.ID, ""); rec.Code != http.StatusNoContent {
+		t.Fatalf("delete = %d %s", rec.Code, rec.Body.String())
+	}
+	if left, _ := db.ListSecretServicesWithPrefix(ctx, prefix); len(left) != 0 {
+		t.Fatalf("keys left after delete: %v", left)
+	}
+	// With the row already gone, a removal still sweeps keys under the id.
+	if err := mgr.SetValue(ctx, orphan, store.DomainTLSCertPrivateKeyEnvKey, "orphan"); err != nil {
+		t.Fatal(err)
+	}
+	if rec := do(http.MethodDelete, "/api/v1/tls/library/"+c.ID, ""); rec.Code != http.StatusNoContent {
+		t.Fatalf("sweep delete = %d %s", rec.Code, rec.Body.String())
+	}
+	if left, _ := db.ListSecretServicesWithPrefix(ctx, prefix); len(left) != 0 {
+		t.Fatalf("orphan left after sweep: %v", left)
+	}
+	if rec := do(http.MethodDelete, "/api/v1/tls/library/"+c.ID, ""); rec.Code != http.StatusNotFound {
+		t.Fatalf("delete of nothing = %d, want 404", rec.Code)
+	}
+}
+
+func TestTLSLibraryRefusedUploadIsAuditedWithItsStatus(t *testing.T) {
+	rt, db := newTestRouterWithDomainTLSCertSecrets(t, newFakeDomainTLSCertSecrets())
+	cookie := loginTestSession(t, rt, db)
+	now := time.Now()
+	certPEM, _ := genLibraryPair(t, []string{"a.example.com"}, now.Add(-time.Hour), now.AddDate(0, 6, 0))
+	_, otherKey := genLibraryPair(t, []string{"b.example.com"}, now.Add(-time.Hour), now.AddDate(0, 6, 0))
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/tls/library", libraryBody(t, map[string]any{"cert": certPEM, "key": otherKey})))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("mismatched pair = %d, want 400", rec.Code)
+	}
+	entries, err := db.ListAuditEntries(context.Background(), 50, nil, store.AuditEntryFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if e.Action == auditActionTLSLibraryAdd {
+			if e.StatusCode != http.StatusBadRequest || strings.Contains(e.Detail, "PRIVATE KEY") {
+				t.Fatalf("audit entry = status %d detail %s", e.StatusCode, e.Detail)
+			}
+			return
+		}
+	}
+	t.Fatal("refused upload was not audited")
 }

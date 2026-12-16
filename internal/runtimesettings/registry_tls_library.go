@@ -7,6 +7,7 @@ const (
 	KeyTLSLibraryOCSPStapling       = "tls.library.ocsp_stapling"
 	KeyTLSLibraryExpiryWarnDays     = "tls.library.expiry_warn_days"
 	KeyTLSLibraryVersionsKept       = "tls.library.versions_kept"
+	KeyTLSLibraryMaxChainCerts      = "tls.library.max_chain_certs"
 )
 
 func init() {
@@ -22,9 +23,9 @@ func init() {
 		Description: "Hosts a library certificate covers request no automatic certificate. Off keeps requesting one as a backup, and the ingress may serve either.",
 	})
 	Register(Definition{
-		Key: KeyTLSLibraryOCSPStapling, Category: CategoryNetworking, Kind: KindBool, Default: "false", Apply: ApplyLive,
+		Key: KeyTLSLibraryOCSPStapling, Category: CategoryNetworking, Kind: KindBool, Default: "true", Apply: ApplyLive,
 		Title:       "OCSP stapling for uploaded certificates",
-		Description: "Staples OCSP responses for uploaded certificates. Off by default because private CAs often have no reachable OCSP responder.",
+		Description: "Staples OCSP responses for uploaded certificates. Turning it off applies to every uploaded certificate, per app uploads included, which helps when a private CA has no reachable OCSP responder.",
 	})
 	Register(Definition{
 		Key: KeyTLSLibraryExpiryWarnDays, Category: CategoryNetworking, Kind: KindInt, Default: "30", Apply: ApplyLive,
@@ -37,5 +38,11 @@ func init() {
 		CheckValue:  intRangeCheck(1, 20),
 		Title:       "Own certificate versions kept",
 		Description: "How many past versions of each library certificate are kept for rollback. From 1 to 20.",
+	})
+	Register(Definition{
+		Key: KeyTLSLibraryMaxChainCerts, Category: CategoryNetworking, Kind: KindInt, Default: "10", Apply: ApplyLive,
+		CheckValue:  intRangeCheck(1, 50),
+		Title:       "Own certificate chain length limit",
+		Description: "Most certificates one uploaded chain may hold, the server certificate included. From 1 to 50.",
 	})
 }

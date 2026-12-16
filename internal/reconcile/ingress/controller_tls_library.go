@@ -3,8 +3,6 @@ package ingress
 import (
 	"context"
 	"log/slog"
-	"slices"
-	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/ingress"
@@ -19,7 +17,7 @@ type TLSLibrarySettings struct {
 }
 
 // defaultTLSLibrarySettings match the runtime setting defaults.
-var defaultTLSLibrarySettings = TLSLibrarySettings{Enabled: true, SkipACME: true}
+var defaultTLSLibrarySettings = TLSLibrarySettings{Enabled: true, SkipACME: true, OCSPStapling: true}
 
 // tlsLibraryLister is the optional store surface for the library, so ServiceStore does not grow.
 type tlsLibraryLister interface {
@@ -58,7 +56,7 @@ func (c *Controller) tlsLibraryCerts(ctx context.Context, s TLSLibrarySettings) 
 		if r.Status != store.TLSLibraryStatusActive || !r.Active.NotAfter.After(now) {
 			continue
 		}
-		key := store.TLSLibrarySecretsKey(r.ID, r.ActiveVersion)
+		key := r.Active.SecretRef
 		certPEM, err := c.tlsCertSecrets.Resolve(ctx, key, store.DomainTLSCertCertificateEnvKey)
 		if err == nil {
 			var keyPEM string
@@ -70,20 +68,6 @@ func (c *Controller) tlsLibraryCerts(ctx context.Context, s TLSLibrarySettings) 
 		}
 		c.logger.WarnContext(ctx, "ingress: resolve own certificate failed, its hosts use automatic issuance this pass",
 			slog.String("cert_id", r.ID), slog.Int("version", r.ActiveVersion), slog.String("error", err.Error()))
-	}
-	return out
-}
-
-// withLibraryServed adds the library hosts no per-app upload claims to overrides.
-func (c *Controller) withLibraryServed(overrides []ingress.TLSCertificateOverride) []ingress.TLSCertificateOverride {
-	if len(c.libraryServed) == 0 {
-		return overrides
-	}
-	out := slices.Clone(overrides)
-	for _, l := range c.libraryServed {
-		if !slices.ContainsFunc(overrides, func(o ingress.TLSCertificateOverride) bool { return strings.EqualFold(o.Host, l.Host) }) {
-			out = append(out, l)
-		}
 	}
 	return out
 }

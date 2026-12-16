@@ -17,11 +17,15 @@ const TLSLibraryStatusActive = "active"
 var ErrTLSLibraryVersionExists = errors.New("store: tls library version already exists")
 
 // TLSLibrarySecretsKey is the secrets service one library certificate version is stored under,
-// with the same certificate and private key env keys a per-domain upload uses.
-func TLSLibrarySecretsKey(id string, version int) string {
+// with the same certificate and private key env keys a per-domain upload uses. The random
+// suffix keeps a half-written upload from ever landing on another writer's service.
+func TLSLibrarySecretsKey(id string, version int, suffix string) string {
 	// ref: 0444a163d8a0
-	return "tls-library/" + id + "/v" + strconv.Itoa(version)
+	return TLSLibrarySecretsPrefix(id) + "v" + strconv.Itoa(version) + "-" + suffix
 }
+
+// TLSLibrarySecretsPrefix is the prefix every version's secrets service of id starts with.
+func TLSLibrarySecretsPrefix(id string) string { return "tls-library/" + id + "/" }
 
 // TLSLibraryCert is one own certificate in the library; Active is its served version.
 type TLSLibraryCert struct {
@@ -44,11 +48,13 @@ type TLSLibraryVersion struct {
 	NotAfter    time.Time
 	Fingerprint string
 	CreatedAt   time.Time
+	// SecretRef is the secrets service holding this version's chain and key.
+	SecretRef string
 }
 
 const tlsLibrarySelect = `
 	SELECT c.id, c.name, c.active_version, c.status, c.created_at, c.created_by,
-	       v.version, v.sans_json, v.issuer, v.not_before, v.not_after, v.fingerprint, v.created_at
+	       v.version, v.sans_json, v.issuer, v.not_before, v.not_after, v.fingerprint, v.created_at, v.secret_ref
 	FROM tls_library_cert c
 	JOIN tls_library_version v ON v.cert_id = c.id AND v.version = c.active_version`
 
@@ -111,9 +117,9 @@ func insertTLSLibraryVersion(ctx context.Context, tx *sql.Tx, v TLSLibraryVersio
 		return fmt.Errorf("store: encode tls library sans: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO tls_library_version (cert_id, version, sans_json, issuer, not_before, not_after, fingerprint, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-	`, v.CertID, v.Version, string(sans), v.Issuer, formatTLSLibTime(v.NotBefore), formatTLSLibTime(v.NotAfter), v.Fingerprint, formatTLSLibTime(v.CreatedAt)); err != nil {
+		INSERT INTO tls_library_version (cert_id, version, sans_json, issuer, not_before, not_after, fingerprint, created_at, secret_ref)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, v.CertID, v.Version, string(sans), v.Issuer, formatTLSLibTime(v.NotBefore), formatTLSLibTime(v.NotAfter), v.Fingerprint, formatTLSLibTime(v.CreatedAt), v.SecretRef); err != nil {
 		return fmt.Errorf("store: insert tls library version: %w", err)
 	}
 	return nil
@@ -164,7 +170,7 @@ func scanTLSLibraryCerts(rows *sql.Rows) ([]TLSLibraryCert, error) {
 		var c TLSLibraryCert
 		var created, sans, vb, va, vc string
 		if err := rows.Scan(&c.ID, &c.Name, &c.ActiveVersion, &c.Status, &created, &c.CreatedBy,
-			&c.Active.Version, &sans, &c.Active.Issuer, &vb, &va, &c.Active.Fingerprint, &vc); err != nil {
+			&c.Active.Version, &sans, &c.Active.Issuer, &vb, &va, &c.Active.Fingerprint, &vc, &c.Active.SecretRef); err != nil {
 			return nil, fmt.Errorf("store: scan tls library cert: %w", err)
 		}
 		c.Active.CertID = c.ID
@@ -186,7 +192,7 @@ func scanTLSLibraryCerts(rows *sql.Rows) ([]TLSLibraryCert, error) {
 // ListTLSLibraryVersions returns every kept version of a certificate, newest first.
 func (db *DB) ListTLSLibraryVersions(ctx context.Context, id string) ([]TLSLibraryVersion, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT version, sans_json, issuer, not_before, not_after, fingerprint, created_at
+		SELECT version, sans_json, issuer, not_before, not_after, fingerprint, created_at, secret_ref
 		FROM tls_library_version WHERE cert_id = ? ORDER BY version DESC
 	`, id)
 	if err != nil {
@@ -197,7 +203,7 @@ func (db *DB) ListTLSLibraryVersions(ctx context.Context, id string) ([]TLSLibra
 	for rows.Next() {
 		v := TLSLibraryVersion{CertID: id}
 		var sans, vb, va, vc string
-		if err := rows.Scan(&v.Version, &sans, &v.Issuer, &vb, &va, &v.Fingerprint, &vc); err != nil {
+		if err := rows.Scan(&v.Version, &sans, &v.Issuer, &vb, &va, &v.Fingerprint, &vc, &v.SecretRef); err != nil {
 			return nil, fmt.Errorf("store: scan tls library version: %w", err)
 		}
 		if err := json.Unmarshal([]byte(sans), &v.SANs); err != nil {
@@ -214,9 +220,9 @@ func (db *DB) ListTLSLibraryVersions(ctx context.Context, id string) ([]TLSLibra
 	return out, nil
 }
 
-// PruneTLSLibraryVersions keeps the newest keep versions plus the active one and
-// returns the removed version numbers so the caller can erase their secrets.
-func (db *DB) PruneTLSLibraryVersions(ctx context.Context, id string, keep int) ([]int, error) {
+// PrunableTLSLibraryVersions returns the versions past the newest keep, never the
+// active one, so the caller can erase each secret before deleting its row.
+func (db *DB) PrunableTLSLibraryVersions(ctx context.Context, id string, keep int) ([]TLSLibraryVersion, error) {
 	c, found, err := db.GetTLSLibraryCert(ctx, id)
 	if err != nil || !found {
 		return nil, err
@@ -225,17 +231,47 @@ func (db *DB) PruneTLSLibraryVersions(ctx context.Context, id string, keep int) 
 	if err != nil {
 		return nil, err
 	}
-	var removed []int
+	var out []TLSLibraryVersion
 	for i, v := range versions {
-		if i < keep || v.Version == c.ActiveVersion {
-			continue
+		if i >= keep && v.Version != c.ActiveVersion {
+			out = append(out, v)
 		}
-		if _, err := db.ExecContext(ctx, `DELETE FROM tls_library_version WHERE cert_id = ? AND version = ?`, id, v.Version); err != nil {
-			return removed, fmt.Errorf("store: prune tls library version: %w", err)
-		}
-		removed = append(removed, v.Version)
 	}
-	return removed, nil
+	return out, nil
+}
+
+// DeleteTLSLibraryVersion removes one inactive version row.
+func (db *DB) DeleteTLSLibraryVersion(ctx context.Context, id string, version int) error {
+	if _, err := db.ExecContext(ctx, `
+		DELETE FROM tls_library_version WHERE cert_id = ? AND version = ?
+		AND version <> (SELECT active_version FROM tls_library_cert WHERE id = ?)
+	`, id, version, id); err != nil {
+		return fmt.Errorf("store: delete tls library version: %w", err)
+	}
+	return nil
+}
+
+// ListSecretServicesWithPrefix names every secrets service starting with prefix,
+// so a removal can sweep versions no row points at any more.
+func (db *DB) ListSecretServicesWithPrefix(ctx context.Context, prefix string) ([]string, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT service_name FROM service_secrets WHERE substr(service_name, 1, ?) = ?
+		UNION SELECT service_name FROM service_secret_values WHERE substr(service_name, 1, ?) = ?
+		ORDER BY 1
+	`, len(prefix), prefix, len(prefix), prefix)
+	if err != nil {
+		return nil, fmt.Errorf("store: list secret services by prefix: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, fmt.Errorf("store: scan secret service: %w", err)
+		}
+		out = append(out, name)
+	}
+	return out, rows.Err()
 }
 
 // DeleteTLSLibraryCert removes a certificate and every version row. Idempotent.
