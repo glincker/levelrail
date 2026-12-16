@@ -117,18 +117,56 @@ func (rt *Router) decodeScopedPipeline(w http.ResponseWriter, r *http.Request) (
 	return req, def, true
 }
 
-// authorizeProjectEnvRefs holds a pipeline reading project env to what the
-// project env routes require, which a project only IAM grant does not give.
+// authorizeProjectEnvRefs holds secret references to write:sensitive and vars
+// to read, which a project only IAM grant does not give.
 func (rt *Router) authorizeProjectEnvRefs(w http.ResponseWriter, r *http.Request, def *pipeline.Definition) bool {
 	secrets, vars := pipeline.ProjectEnvRefs(def)
-	if secrets && !rt.callerHasAbility(r, AbilityWrite) {
-		writeError(w, http.StatusForbidden, "a pipeline that reads project secrets requires the write ability")
-		return false
+	if secrets {
+		allowed, err := rt.callerMayReadProjectSecrets(r)
+		if err != nil {
+			rt.internalError(w, "api: scoped pipelines: authorize secrets", err)
+			return false
+		}
+		if !allowed {
+			writeError(w, http.StatusForbidden, "a pipeline that reads project secrets requires the write:sensitive ability")
+			return false
+		}
 	}
 	if vars && !rt.callerHasAbility(r, AbilityRead) {
 		writeError(w, http.StatusForbidden, "a pipeline that reads project vars requires the read ability")
 		return false
 	}
+	return true
+}
+
+func (rt *Router) callerMayReadProjectSecrets(r *http.Request) (bool, error) {
+	if !rt.callerHasAbility(r, AbilityWriteSensitive) {
+		return false, nil
+	}
+	principalType, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		return false, err
+	}
+	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	if err != nil {
+		return false, err
+	}
+	_, projectID := store.ParsePipelineOwner(r.PathValue("name"))
+	return projectSecretsAllowed([]string{AbilityWriteSensitive}, policies, projectID), nil
+}
+
+// stampSecretGrant records who vouches for def's secret references, so each run can re-check them.
+func (rt *Router) stampSecretGrant(w http.ResponseWriter, r *http.Request, def *pipeline.Definition, p *store.Pipeline) bool {
+	p.GrantType, p.GrantID, p.GrantPins = "", "", ""
+	if secrets, _ := pipeline.ProjectEnvRefs(def); !secrets {
+		return true
+	}
+	principalType, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		rt.internalError(w, "api: scoped pipelines: resolve author", err)
+		return false
+	}
+	p.GrantType, p.GrantID = principalType, principalID
 	return true
 }
 
@@ -149,6 +187,9 @@ func (rt *Router) handleCreateScopedPipeline(w http.ResponseWriter, r *http.Requ
 	owner := r.PathValue("name")
 	now := time.Now().UTC()
 	p := store.Pipeline{ID: newPipelineID(), AppName: owner, Name: name, YAML: req.YAML, Enabled: req.Enabled == nil || *req.Enabled, CreatedAt: now, UpdatedAt: now}
+	if !rt.stampSecretGrant(w, r, def, &p) {
+		return
+	}
 	saved, err := rt.pipelineStore.CreatePipeline(r.Context(), p)
 	if errors.Is(err, store.ErrPipelineExists) {
 		writeError(w, http.StatusConflict, "a pipeline with this name already exists")
@@ -167,8 +208,8 @@ func (rt *Router) handleUpdateScopedPipeline(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
-	req, _, ok := rt.decodeScopedPipeline(w, r)
-	if !ok {
+	req, def, ok := rt.decodeScopedPipeline(w, r)
+	if !ok || !rt.stampSecretGrant(w, r, def, &existing) {
 		return
 	}
 	existing.YAML = req.YAML

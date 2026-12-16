@@ -2,6 +2,7 @@ package pipeline
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -42,6 +43,7 @@ func projectHarness(t *testing.T) *harness {
 		}
 	}
 	h.e.cfg.ProjectEnv = h.db
+	h.e.cfg.Ops = &fakeOps{}
 	h.e.cfg.Secrets = namespacedSecrets{
 		store.ProjectEnvSecretsKey("p1") + "/TOKEN": "p1-s3cr3t",
 		store.ProjectEnvSecretsKey("p2") + "/OTHER": "p2-s3cr3t",
@@ -69,7 +71,7 @@ func TestProjectPipelineSecretsAndVarsResolveMasked(t *testing.T) {
 	if logs := h.logs(run.ID); strings.Contains(logs, "p1-s3cr3t") || !strings.Contains(logs, "token is ***") {
 		t.Errorf("secret not masked: %q", logs)
 	}
-	if script := h.rt.scripts[len(h.rt.scripts)-1]; !strings.Contains(script, "eu-west") {
+	if script := h.rt.scripts[len(h.rt.scripts)-1]; !strings.Contains(script, "eu-west") || !strings.Contains(script, "${PIPELINE_EXPR_VARS_REGION}") {
 		t.Errorf("var not passed to the step: %q", script)
 	}
 }
@@ -83,6 +85,25 @@ func TestProjectPipelineSecretFromAnotherProjectFails(t *testing.T) {
 	}
 	out := h.dump(run.ID) + h.logs(run.ID)
 	if !strings.Contains(out, "not set in this project") || strings.Contains(out, "TOKEN") || strings.Contains(out, "s3cr3t") {
+		t.Errorf("unexpected failure output: %q", out)
+	}
+}
+
+func TestProjectPipelineScheduledRunRefusesSecretsWhenGrantIsGone(t *testing.T) {
+	t.Parallel()
+	h := projectHarness(t)
+	h.e.cfg.Ops = &fakeOps{secretsDenied: errors.New("whoever saved this pipeline no longer has write:sensitive")}
+	yaml := "version: 1\non:\n  schedule:\n    - \"0 3 * * *\"\njobs:\n  t:\n    image: a\n    steps:\n      - run: echo ${{ secrets.TOKEN }}\n"
+	now := time.Now().UTC()
+	p, err := h.db.SavePipeline(context.Background(), store.Pipeline{ID: "pipe-s", AppName: store.ProjectPipelineOwner("p1"), Name: "s", YAML: yaml, Enabled: true, CreatedAt: now, UpdatedAt: now})
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := h.start(p, StartOptions{Trigger: TriggerSchedule})
+	if got := h.done(run.ID); got.Status != store.PipelineStatusFailed {
+		t.Fatalf("run = %s\n%s", got.Status, h.dump(run.ID))
+	}
+	if out := h.dump(run.ID) + h.logs(run.ID); !strings.Contains(out, "no longer has write:sensitive") || strings.Contains(out, "s3cr3t") {
 		t.Errorf("unexpected failure output: %q", out)
 	}
 }

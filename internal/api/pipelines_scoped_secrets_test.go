@@ -16,7 +16,8 @@ func TestProjectPipelineSecretRefsNeedEnvWriteAbility(t *testing.T) {
 		t.Fatal(err)
 	}
 	granted := newBranchTokenWith(t, db, "granted", []string{AbilityRead}, stmtDoc("Allow", `"write"`, `"project:p1"`))
-	writer := newBranchTokenWith(t, db, "writer", []string{AbilityRead, AbilityWrite})
+	ci := newBranchTokenWith(t, db, "ci", []string{AbilityRead, AbilityWrite, AbilityDeploy})
+	writer := newBranchTokenWith(t, db, "writer", []string{AbilityRead, AbilityWrite, AbilityWriteSensitive})
 	h := rt.Handler()
 	call := func(token, method, path, run string) int {
 		yaml := "version: 1\nname: s\njobs:\n  t:\n    image: alpine\n    steps:\n      - run: " + run + "\n"
@@ -32,7 +33,24 @@ func TestProjectPipelineSecretRefsNeedEnvWriteAbility(t *testing.T) {
 	if got := call(granted, http.MethodPut, base+"/s", "echo ${{ secrets.TOKEN }}"); got != http.StatusForbidden {
 		t.Errorf("secret update without write = %d, want 403", got)
 	}
+	if got := call(ci, http.MethodPut, base+"/s", "echo ${{ secrets.TOKEN }}"); got != http.StatusForbidden {
+		t.Errorf("secret update from a CI token = %d, want 403", got)
+	}
 	if got := call(writer, http.MethodPut, base+"/s", "echo ${{ secrets.TOKEN }}"); got != http.StatusOK {
-		t.Errorf("secret update with write = %d, want 200", got)
+		t.Fatalf("secret update with write:sensitive = %d, want 200", got)
+	}
+
+	saved, err := db.GetPipelineByName(context.Background(), store.ProjectPipelineOwner("p1"), "s")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := rt.AuthorizeSecretRefs(context.Background(), saved); err != nil {
+		t.Fatalf("author still allowed, got %v", err)
+	}
+	if err := db.RevokeAPIToken(context.Background(), "writer"); err != nil {
+		t.Fatal(err)
+	}
+	if err := rt.AuthorizeSecretRefs(context.Background(), saved); err == nil {
+		t.Error("a revoked author must not vouch for secrets")
 	}
 }

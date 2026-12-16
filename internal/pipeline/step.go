@@ -63,11 +63,11 @@ func (jr *jobRun) stepScope(ctx context.Context, step Step, texts ...string) (Sc
 			names[m[1]] = true
 		}
 	}
-	if len(names) > 0 && jr.run.Isolation != "" {
-		return sc, errIsolatedSecrets
-	}
 	scope, projectID := store.ParsePipelineOwner(jr.run.AppName)
 	vars := varRefs(all...)
+	if jr.run.Isolation != "" && (len(names) > 0 || (scope == store.PipelineScopeProject && len(vars) > 0)) {
+		return sc, errIsolatedSecrets
+	}
 	// Save and Start already refuse this; nothing may resolve under the instance owner key.
 	if scope == store.PipelineScopeInstance && (len(names) > 0 || len(vars) > 0) {
 		return sc, errScopedSecrets
@@ -75,6 +75,11 @@ func (jr *jobRun) stepScope(ctx context.Context, step Step, texts ...string) (Sc
 	if scope == store.PipelineScopeProject {
 		if err := jr.addProjectVars(ctx, &sc, projectID, vars); err != nil {
 			return sc, err
+		}
+		if len(names) > 0 {
+			if err := jr.checkSecretGrant(ctx); err != nil {
+				return sc, err
+			}
 		}
 	}
 	for n := range names {
@@ -109,6 +114,22 @@ func (jr *jobRun) addProjectVars(ctx context.Context, sc *Scope, projectID strin
 		sc.Vars["vars."+n] = v
 	}
 	return nil
+}
+
+// checkSecretGrant re-checks on every read that whoever saved the secret
+// references may still read them, whatever triggered the run.
+func (jr *jobRun) checkSecretGrant(ctx context.Context) error {
+	if jr.e.cfg.Ops == nil {
+		return errors.New("project secrets cannot be authorized on this control plane")
+	}
+	p, err := jr.e.cfg.Store.GetPipeline(ctx, jr.run.PipelineID)
+	if err != nil {
+		return fmt.Errorf("load pipeline: %w", err)
+	}
+	if p.AppName != jr.run.AppName {
+		return errors.New("the run does not belong to this pipeline's owner")
+	}
+	return jr.e.cfg.Ops.AuthorizeSecretRefs(ctx, p)
 }
 
 // resolveSecret reads from the run owner's own namespace only.

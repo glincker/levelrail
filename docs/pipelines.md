@@ -766,7 +766,7 @@ Pipeline steps can read every secret of their own app, so treat write access to 
 
 A project pipeline reads the project's own shared env. Use <span v-pre>`${{ secrets.NAME }}`</span> for a secret variable (or list it under a step's `secrets:`), and <span v-pre>`${{ vars.NAME }}`</span> for a plain one. Secret values are masked in logs. Vars are not masked, and `if` conditions cannot read them. A name that is not in the project's env fails the step.
 
-Saving a pipeline that reads project secrets needs the `write` ability, the same as setting them, and reading vars needs `read`. A grant on the project alone is not enough. Instance pipelines have no secrets or vars.
+Saving a pipeline that reads project secrets needs the `write:sensitive` ability, and reading vars needs `read`. A grant on the project alone is not enough. Every run checks that whoever saved the pipeline still has `write:sensitive`, and fails the step otherwise: save it again to fix it. Untrusted runs get neither secrets nor vars. Instance pipelines have no secrets or vars.
 
 ### Environments, approval and secret scope
 
