@@ -35,6 +35,7 @@ type promotionStore interface {
 }
 
 func (rt *Router) promotions() promotionStore {
+	// ref: d3aa06ee4cec
 	s, _ := rt.apps.(promotionStore)
 	return s
 }

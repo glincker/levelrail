@@ -16,6 +16,7 @@ type HealthDefaults struct {
 // a runtime setting change applies without a restart. A budget set through
 // WithReadyBudget still wins.
 func WithHealthDefaults(fn func() HealthDefaults) Option {
+	// ref: 29ea1567adbc
 	return func(ctrl *Controller) { ctrl.healthDefaults = fn }
 }
 

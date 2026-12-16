@@ -44,6 +44,7 @@ type EnvironmentPromotion struct {
 
 // NewEnvironmentPromotionID mints a random promotion id.
 func NewEnvironmentPromotionID() (string, error) {
+	// ref: e8a0ccda0ff5
 	buf := make([]byte, 9)
 	if _, err := rand.Read(buf); err != nil {
 		return "", fmt.Errorf("store: generate promotion id: %w", err)

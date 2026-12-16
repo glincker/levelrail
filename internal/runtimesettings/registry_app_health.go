@@ -17,6 +17,7 @@ const (
 )
 
 func init() {
+	// ref: 108605c0fa4e
 	Register(Definition{
 		Key: KeyHealthReadyBudget, Category: CategoryDeploys, Kind: KindDuration, Default: "1m",
 		Apply: ApplyLive, CheckValue: durationRangeCheck(time.Second, 24*time.Hour),

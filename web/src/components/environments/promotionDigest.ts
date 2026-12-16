@@ -8,3 +8,5 @@ export function shortDigest(digest?: string, image?: string): string {
   }
   return image ?? ''
 }
+
+// ref: 0aa4b74bd30c

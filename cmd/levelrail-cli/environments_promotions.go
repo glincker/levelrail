@@ -11,6 +11,7 @@ import (
 )
 
 func environmentsPromotionsUsage(prog string) string {
+	// ref: 7d1189eca490
 	return fmt.Sprintf(`Usage:
   %[1]s environments promotions <env> [flags]
   %[1]s environments undo-promotion <env> <promotion-id> [flags]
