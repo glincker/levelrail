@@ -293,6 +293,7 @@ var Tree = map[string]*Node{
 		"detach":               nil,
 		"doctor":               nil,
 		"diagnose":             nil,
+		"fix-https":            nil,
 		"www-plan":             nil,
 		"www-apply":            nil,
 		"cutover":              nil,

@@ -275,6 +275,18 @@ Each finding is `ok`, `warn` or `error`. Where a fix exists it names it and prin
 
 Ports are probed from this server. To check them from the internet, set `doctor.reachability_dialback_url`; without it, reachability from outside is reported as unknown.
 
+## Fix my HTTPS
+
+One check covers the common causes of broken HTTPS for a domain: DNS records, ports 80 and 443, CAA records, a proxy such as Cloudflare, certificate authority errors and rate limits, internal names, own certificates and the chain actually served.
+
+```bash
+levelrail-cli domains fix-https shop.example.com
+```
+
+Each finding is `ok`, `warn` or `error`. Where a fix exists it names it and prints the command, or the exact record to enter. The check changes nothing. The API is `GET /api/v1/domains/{domain}/https-check`.
+
+Ports are probed from this server. To check them from the internet, set `doctor.reachability_dialback_url`; without it, reachability from outside is reported as unknown.
+
 ## Next steps
 
 <CardGroup cols={2}>
