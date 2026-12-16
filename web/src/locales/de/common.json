@@ -1,94 +1,74 @@
 {
-  "hubs": {
-    "title": "Hubs",
-    "description": "Verbinde einen Anbieter einmal und verwalte DNS, Tunnel, Speicher und mehr an einem Ort.",
-    "listLabel": "Verfügbare Hubs",
-    "inventoryLink": "Inventar aller Hubs",
-    "connected": "Verbunden",
-    "notConnected": "Nicht verbunden",
-    "comingSoon": "Demnächst",
-    "error": "Status nicht verfügbar",
-    "summary": {
-      "cloudflare": "DNS, Tunnel, R2, Pages, Workers, Zertifikate und Access.",
-      "aws": "EC2-Instanzen, Sicherheitsgruppen, VPCs und Route-53-Zonen, nur lesend.",
-      "hetzner": "Cloud-Server, Firewalls, Volumes und IPs, mit geplanten Power-Aktionen.",
-      "digitalocean": "Droplets, Domains und DNS-Einträge, Volumes, Firewalls, Load Balancer und Kubernetes, mit geplanten Änderungen."
-    },
-    "degraded": "Eingeschränkt",
-    "connect": "Verbinden",
-    "features": "Funktionen: {{count}}",
-    "checked": "Geprüft {{when}}",
-    "counters": {
-      "zones": "Zonen: {{count}}",
-      "dnsRecords": "DNS-Einträge: {{count}}",
-      "tunnels": "Tunnel: {{count}}",
-      "tunnelsHealthy": "Tunnel: {{healthy}} von {{count}} fehlerfrei",
-      "instances": "Instanzen: {{count}}",
-      "securityGroups": "Sicherheitsgruppen: {{count}}",
-      "vpcs": "VPCs: {{count}}",
-      "hostedZones": "Gehostete Zonen: {{count}}",
-      "drift": "Offene Abweichungen: {{count}}"
-    },
-    "loadError": "Der Hub-Status konnte nicht geladen werden. Es wird nur die Liste angezeigt."
+  "inlineEdit": {
+    "failed": "Umbenennen fehlgeschlagen"
   },
-  "shell": {
-    "versionStatus": {
-      "healthy": "Aktuell",
-      "update": "Update verfügbar",
-      "degraded": "Eingeschränkt",
-      "incident": "Störung",
-      "busy": "Neustart läuft",
-      "unknown": "Status unbekannt"
-    },
-    "nav": {
-      "sandboxes": "Sandboxes",
-      "hubs-aws": "AWS",
-      "hubs-inventory": "Inventar"
-    },
-    "status": {
-      "ok": "Alles in Ordnung",
-      "issues_one": "{{count}} Problem",
-      "issues_other": "{{count}} Probleme",
-      "triggerLabel": "Plattformstatus: {{label}}",
-      "title": "Plattformstatus",
-      "healthy": "Docker, Datenträger, Knoten und Zertifikate sehen gut aus.",
-      "view": "Ansehen",
-      "snooze": "Zurückstellen",
-      "snoozeItem": "{{title}} zurückstellen",
-      "snoozedCount": "{{count}} zurückgestellt",
-      "showAgain": "Wieder anzeigen",
-      "insecureTitle": "Dashboard läuft nicht über HTTPS",
-      "insecureDetail": "Sitzungen werden unverschlüsselt übertragen"
-    },
-    "banner": {
-      "dismiss": "Ausblenden",
-      "retryNow": "Jetzt erneut versuchen",
-      "offline": "Die Control Plane ist nicht erreichbar. Live-Aktualisierungen sind angehalten.",
-      "dockerDown": "Docker ist nicht erreichbar. Deployments und Neustarts schlagen fehl.",
-      "viewNode": "Knoten ansehen",
-      "diskFull": "Datenträger fast voll.",
-      "diskFullDetail": "Datenträger fast voll, {{detail}}."
-    },
-    "accountMenu": {
-      "account": "Kontoeinstellungen",
-      "feedback": "Feedback",
-      "theme": "Design",
-      "changelog": "Änderungsprotokoll",
-      "help": "Hilfe",
-      "docs": "Dokumentation",
-      "allNormal": "Alles läuft",
-      "issues_one": "{{count}} Problem braucht Aufmerksamkeit",
-      "issues_other": "{{count}} Probleme brauchen Aufmerksamkeit",
-      "settings": "Einstellungen",
-      "customize": "Seitenleiste anpassen"
+  "deployNote": {
+    "queueLabel": "Zur Warteschlange",
+    "queueBody": "Deployments einer App laufen nacheinander. Dieses startet automatisch, sobald das davor liegende Deployment abgeschlossen oder abgebrochen ist."
+  },
+  "statusReasons": {
+    "about": "Was dieser Grund bedeutet",
+    "next": "Nächster Schritt:"
+  },
+  "nodeSelect": {
+    "auto": "Automatisch (geringste Auslastung)",
+    "autoHint": "Automatisch wählt den am wenigsten ausgelasteten geeigneten Knoten. Wählen Sie einen Knoten aus, um die App fest dort zu platzieren.",
+    "picker": {
+      "choose": "Knoten auswählen",
+      "cost": "{{amount}}/Monat",
+      "freeCpu": "{{value}} CPU frei",
+      "freeMemory": "{{value}} frei",
+      "search": "Knoten suchen",
+      "empty": "Keine passenden Knoten",
+      "local": "Dieser Server",
+      "unmanaged": "Nicht verwaltet",
+      "health": {
+        "healthy": "Gesund",
+        "offline": "Offline",
+        "cordoned": "Gesperrt",
+        "pending": "Ausstehend"
+      }
     }
   },
-  "deploySettings": {
-    "cards": {
-      "identity": "Gibt dieser App signierte Token, um sich gegenüber AWS, GCP, Azure oder Vault auszuweisen."
-    }
+  "draft": {
+    "message": "Sie haben einen nicht gespeicherten Entwurf von {{time}}.",
+    "continue": "Dort weitermachen, wo Sie aufgehört haben",
+    "startOver": "Neu beginnen",
+    "dismiss": "Verwerfen"
   },
   "deployHistory": {
+    "filters": {
+      "search": "Nachricht, Commit oder Autor suchen",
+      "branch": "Branch",
+      "author": "Autor",
+      "status": "Status",
+      "all": "Alle ({{label}})",
+      "clear": "Filter zurücksetzen",
+      "noMatch": "Keine Deployments passen zu diesen Filtern",
+      "noMatchHint": "Setzen Sie die Filter zurück, um alle Deployments zu sehen."
+    },
+    "visit": "Öffnen",
+    "visitLabel": "{{url}} öffnen",
+    "promote": "In die Produktion befördern",
+    "promoteHint": "Macht diesen genauen Build zum aktiven Release, festgelegt über seinen Digest",
+    "promoted": "Beförderung gestartet.",
+    "promotedPending": "Die Beförderung wartet auf Freigabe.",
+    "promoteFailed": "Beförderung fehlgeschlagen.",
+    "deployNow": "Jetzt deployen",
+    "loadOlder": "Ältere Deployments laden",
+    "latest": "Neuestes Deployment",
+    "earlier": "Frühere Deployments",
+    "failedLog": "Log der fehlgeschlagenen Phase ansehen",
+    "watchLog": "Beobachten",
+    "viewLogs": "Logs",
+    "settingsLink": "Deploy-Einstellungen",
+    "settingsLinkHint": "Optionen für Build, Ausführung, Sicherheit und Automatisierung dieser App finden Sie an einer Stelle.",
+    "settingsLinkCta": "Deploy-Einstellungen öffnen",
+    "rerunOf": "Wiederholung von {{id}}",
+    "rerunOfLabel": "Logs von {{id}} öffnen, dem Deployment, das dieses wiederholt hat",
+    "current": "Aktuell",
+    "rollbackBadge": "Rollback",
+    "outcomeFailed": "Wird nicht ausgeliefert",
     "rollBack": "Zurückrollen",
     "selectToCompare": "Zum Vergleich auswählen",
     "compareWith": "{{title}} mit dem Live-Release vergleichen",
@@ -143,7 +123,1795 @@
       "analyzeAgain": "Erneut analysieren"
     }
   },
+  "actions": {
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "retry": "Erneut versuchen",
+    "backToApps": "Zurück zu den Apps",
+    "viewOverview": "Übersicht ansehen",
+    "viewApp": "App ansehen",
+    "viewDatabase": "Datenbank ansehen",
+    "closeToast": "Benachrichtigung schließen"
+  },
+  "deployApprovalStatus": {
+    "all": "Alle",
+    "pending": "Ausstehend",
+    "approving": "Wird angewendet",
+    "approved": "Freigegeben",
+    "rejected": "Abgelehnt",
+    "expired": "Abgelaufen"
+  },
+  "tableLabels": {
+    "appServices": "App-Dienste",
+    "bindMounts": "Bind-Mounts",
+    "modelKeys": "API-Schlüssel",
+    "agentTokens": "Agenten-Tokens",
+    "approvals": "Deploy-Freigaben",
+    "registryCredentials": "Registry-Zugangsdaten",
+    "networkShares": "Netzwerkfreigaben",
+    "deployNotifyTargets": "Ziele für Deploy-Benachrichtigungen",
+    "statusComponents": "Komponenten der Statusseite",
+    "alertRules": "Alarmregeln",
+    "alertSilences": "Alarm-Stummschaltungen",
+    "maintenanceWindows": "Wartungsfenster",
+    "featureFlags": "Feature-Flags"
+  },
+  "healthScore": {
+    "title": "Zustand und Bereitschaft",
+    "notFound": "\"{{appName}}\" wurde nicht gefunden. Die App wurde möglicherweise gelöscht oder gehört zu einer anderen Instanz als der, bei der Sie angemeldet sind.",
+    "loadFailed": "Zustand und Bereitschaft konnten nicht geladen werden. {{message}}",
+    "status": {
+      "pass": "Bereit",
+      "warn": "Prüfen",
+      "fail": "Braucht Aufmerksamkeit"
+    },
+    "summary": "{{pass}} von {{total}} Prüfungen bestanden",
+    "allClear": "Alle Prüfungen bestanden. Es ist nichts zu tun.",
+    "needsAction": "Beheben"
+  },
+  "healthExplain": {
+    "label": "Warum",
+    "failingCheck": "Prüfung {{target}} schlägt seit {{since}} fehl",
+    "restarts": "Neustarts: {{n}}",
+    "crashloop": "Absturzschleife",
+    "backoff": "{{n}} Neustarts, nächster Neustart in {{seconds}} s (um {{at}})",
+    "stopRetrying": "Wiederholen beenden",
+    "lastDeploy": "Letztes Deployment: {{status}}",
+    "logError": "Letzter Fehler: {{line}}",
+    "next": {
+      "apply_preset": "Das Health-Preset {{preset}} ausprobieren",
+      "rollback": "Auf das vorherige Deployment zurückrollen",
+      "view_logs": "Die Logs prüfen"
+    }
+  },
+  "logs": {
+    "previousContainerEnded": "Vorherige Container-Instanz beendet",
+    "copyLineAria": "Diese Logzeile kopieren",
+    "copyLine": "Zeile kopieren",
+    "copied": "Kopiert",
+    "lineCopied": "Zeile kopiert",
+    "expandJson": "JSON aufklappen",
+    "collapseJson": "JSON zuklappen",
+    "step": {
+      "matches_one": "{{count}} Treffer",
+      "matches_other": "{{count}} Treffer",
+      "status": {
+        "running": "Läuft",
+        "done": "Fertig",
+        "cached": "Aus dem Cache",
+        "failed": "Fehlgeschlagen",
+        "canceled": "Abgebrochen"
+      },
+      "copyLineLink": "Link zu Zeile {{line}} kopieren",
+      "linkCopied": "Link kopiert",
+      "copyFailed": "Der Link konnte nicht kopiert werden",
+      "lineGone": "Zeile {{line}} ist älter als die auf dieser Seite gehaltenen Zeilen. Laden Sie das Log herunter, um sie zu lesen."
+    }
+  },
+  "sessionLink": {
+    "signingIn": "Sie werden angemeldet...",
+    "invalid": "Dieser Anmeldelink ist ungültig oder abgelaufen. Fordern Sie einen neuen an.",
+    "backToSignIn": "Zurück zur Anmeldung"
+  },
+  "ssoAutoRedirect": {
+    "redirecting": "Sie werden zu {{provider}} weitergeleitet...",
+    "cancel": "Abbrechen",
+    "cancelled": "Automatische Weiterleitung abgebrochen.",
+    "passwordInstead": "Stattdessen mit Passwort anmelden"
+  },
+  "insecureBanner": {
+    "title": "Diese Verbindung ist nicht verschlüsselt",
+    "body": "Ihr Passwort und Ihre Sitzung werden im Klartext übertragen. Nutzen Sie Ihre eigene Domain oder die kostenlose HTTPS-Adresse, wenn dieser Server über das Internet auf den Ports 80 und 443 erreichbar ist.",
+    "action": "HTTPS einrichten"
+  },
+  "sessionEnded": {
+    "notice": "Sie wurden abgemeldet, weil Ihre Sitzung beendet wurde, etwa nach einem Update oder Neustart. Melden Sie sich erneut an, um fortzufahren. API-Tokens sind nicht betroffen."
+  },
+  "loadMore": {
+    "showing": "{{loaded}} von {{total}} angezeigt",
+    "button": "Mehr laden"
+  },
   "appsList": {
+    "quick": {
+      "open": "{{domain}} öffnen",
+      "redeploy": "{{name}} neu deployen",
+      "logs": "Logs für {{name}}"
+    },
+    "title": "Apps",
+    "tableLabel": "Apps",
+    "colName": "Name",
+    "colNode": "Knoten",
+    "colTraffic": "Datenverkehr 1 h",
+    "colP95": "p95",
+    "colErrors": "Fehler",
+    "colDeployed": "Deployt",
+    "colTls": "TLS",
+    "tlsNone": "Keine Domain",
+    "selectApp": "{{name}} auswählen",
+    "count_one": "{{count}} App",
+    "count_other": "{{count}} Apps",
+    "count_filtered_one": "{{count}} von {{total}} App",
+    "count_filtered_other": "{{count}} von {{total}} Apps",
+    "selectAll": "Alle auswählen",
+    "deselectAll": "Auswahl aufheben",
+    "newDatabase": "Neue Datenbank",
+    "newApp": "Neue App",
+    "import": "Importieren",
+    "connectGit": "Git verbinden",
+    "firstRun": {
+      "title": "Deployen Sie Ihre erste App",
+      "subtitle": "Wählen Sie einen Ausgangspunkt. In ein paar Minuten haben Sie eine laufende App und einen Link.",
+      "template": {
+        "title": "Aus einer Vorlage",
+        "body": "Installationen mit einem Klick, etwa Postgres, n8n oder Ghost."
+      },
+      "git": {
+        "title": "Aus einem Git-Repository",
+        "body": "Ein Repository mit Dockerfile bauen und deployen."
+      },
+      "image": {
+        "title": "Aus einem Container-Image",
+        "body": "Ein beliebiges Image aus einer Registry ausführen."
+      }
+    },
+    "emptyTitle": "Noch keine Apps",
+    "emptyBody": "Deployen Sie aus einem Git-Repository oder einem Container-Image oder importieren Sie Apps von einer anderen Plattform.",
+    "noMatchTitle": "Keine Apps gefunden",
+    "noMatchBody": "Keine App passt zum aktuellen Status und zur Suche. Setzen Sie die Filter zurück, um alle {{total}} zu sehen.",
+    "clearFilters": "Filter zurücksetzen",
+    "errorBody": "Die App-Liste konnte nicht geladen werden. {{message}}",
+    "retry": "Erneut versuchen",
+    "banner": {
+      "description": "Deployen Sie über einen Git-Link, ein Container-Image oder eine Vorlage und öffnen Sie die App dann im Browser.",
+      "compactDescription": "Alles, was auf diesem Server läuft.",
+      "diagram": {
+        "git": "Git-Branch",
+        "app": "App",
+        "browser": "Browser"
+      }
+    },
     "noTraffic": "Kein Traffic"
+  },
+  "appAnalysis": {
+    "confidence": "{{level}} Zuverlässigkeit",
+    "causes": "Vermutete Ursachen",
+    "hide": "Bericht ausblenden",
+    "loadFailed": "Dieser Bericht konnte nicht geladen werden.",
+    "loading": "Bericht wird geladen",
+    "recommendations": "Empfehlungen",
+    "status": {
+      "complete": "Vollständig",
+      "insufficient_data": "Zu wenig Daten"
+    },
+    "saving": "Spart etwa ${{amount}}/Monat",
+    "timeline": "Zeitleiste",
+    "title": "Analyse",
+    "view": "Bericht ansehen",
+    "evidence": {
+      "title": "Belege",
+      "metric": "Metrik",
+      "trend": "Trend",
+      "anomalies_one": "{{count}} Auffälligkeit",
+      "anomalies_other": "{{count}} Auffälligkeiten",
+      "sizingChange": "{{current}} auf {{suggested}}",
+      "logLevel": "{{level}}: {{lines}} Zeilen, {{groups}} Gruppen",
+      "restarts_one": "{{count}} Neustart",
+      "restarts_other": "{{count}} Neustarts",
+      "dimension": {
+        "memory": "Speicher",
+        "cpu": "CPU"
+      },
+      "trends": {
+        "flat": "gleichbleibend",
+        "none": "keine Daten",
+        "rising": "steigend",
+        "falling": "fallend"
+      }
+    }
+  },
+  "appReleases": {
+    "title": "Releases",
+    "current": "Aktuell"
+  },
+  "appResourceTree": {
+    "title": "Ressourcen",
+    "groups": {
+      "databases": "Datenbanken",
+      "deployment": "Deployment",
+      "domains": "Domains",
+      "env": "Env-Schlüssel",
+      "replicas": "Replikate",
+      "volumes": "Volumes"
+    }
+  },
+  "appSectionHelp": "Die Anleitung zu dieser Seite lesen",
+  "appActions": {
+    "deploy": "Deployen",
+    "restart": "Neu starten",
+    "restarting": "Wird neu gestartet...",
+    "more": "Weitere Aktionen",
+    "redeploy": "Aktuelles neu deployen",
+    "manageInPages": "In Seiten verwalten",
+    "redeploying": "Wird neu deployt...",
+    "start": "Starten",
+    "stop": "Stoppen",
+    "promote": "Befördern...",
+    "clone": "Klonen...",
+    "delete": "Löschen...",
+    "wake": "Jetzt aufwecken"
+  },
+  "paletteAction": {
+    "restartTitle": "{{name}} neu starten?",
+    "restartDescription": "Die laufenden Container werden durch neue ersetzt.",
+    "restartConsequence": "Anfragen können kurz fehlschlagen, während die App wieder hochfährt.",
+    "restartConfirm": "Neu starten",
+    "stopTitle": "{{name}} stoppen?",
+    "stopDescription": "Die App nimmt keinen Datenverkehr mehr an, bis Sie sie wieder starten.",
+    "stopConsequence": "Konfiguration, Env-Variablen und Domains bleiben erhalten.",
+    "stopConfirm": "Stoppen",
+    "rollbackTitle": "{{name}} zurückrollen?",
+    "rollbackDescription": "Stellt das vorherige Release erneut bereit: {{image}}.",
+    "rollbackConsequence": "Das aktuelle Release wird nicht mehr ausgeliefert, sobald das vorherige fehlerfrei läuft.",
+    "rollbackConfirm": "Zurückrollen",
+    "rollbackNone": "{{name}} hat kein vorheriges Release, auf das zurückgerollt werden könnte.",
+    "rollbackFailed": "Zurückrollen fehlgeschlagen",
+    "rollbackStarted": "\"{{name}}\" wird zurückgerollt.",
+    "pending": "Wird bearbeitet...",
+    "alreadyStopped": "{{name}} ist bereits gestoppt."
+  },
+  "unsavedGuard": {
+    "title": "Nicht gespeicherte Änderungen verwerfen?",
+    "description": "Sie haben Änderungen, die nicht gespeichert sind. Wenn Sie jetzt gehen, gehen sie verloren.",
+    "keep": "Weiter bearbeiten",
+    "discard": "Verwerfen"
+  },
+  "confirmDialog": {
+    "cancel": "Abbrechen",
+    "typePrompt": "Geben Sie {{value}} ein, um zu bestätigen",
+    "impactLead": "Sie verlieren: {{items}}.",
+    "impactVolumes_one": "{{count}} Volume",
+    "impactVolumes_other": "{{count}} Volumes",
+    "impactDomains_one": "{{count}} Domain",
+    "impactDomains_other": "{{count}} Domains",
+    "impactBackups_one": "Backups bleiben {{count}} Tag",
+    "impactBackups_other": "Backups bleiben {{count}} Tage"
+  },
+  "deleteApp": {
+    "trigger": "Löschen",
+    "title": "\"{{name}}\" löschen?",
+    "description": "Dies stoppt und entfernt die Container der App und löscht danach die App. Ist ihr Knoten nicht erreichbar, wird die App trotzdem gelöscht und die Bereinigung wiederholt, bis sie gelingt. Dies kann nicht rückgängig gemacht werden.",
+    "cancel": "Abbrechen",
+    "confirm": "{{name}} löschen",
+    "deleting": "Wird gelöscht...",
+    "deleted": "App \"{{name}}\" gelöscht.",
+    "pendingTitle": "App \"{{name}}\" gelöscht, Bereinigung ausstehend.",
+    "pendingDescription": "Ihre Container wurden noch nicht entfernt ({{reason}}). Die Bereinigung wird automatisch wiederholt."
+  },
+  "cascadeDelete": {
+    "label": "Auch alles darin löschen",
+    "hint": "Entfernt jede App und jede Datenbank darin sowie deren Container. Volumes bleiben erhalten. Lässt sich etwas nicht entfernen, geht nichts anderes verloren und Sie können dies erneut ausführen."
+  },
+  "loginHelp": {
+    "lockedOut": "Ausgesperrt? Führen Sie auf dem Server aus:",
+    "emergencyDocs": "Notfallzugang"
+  },
+  "appTabs": {
+    "sections": "App-Bereiche",
+    "pages": "Seiten in {{section}}",
+    "showAll": "Alle Tabs anzeigen ({{count}} ausgeblendet)",
+    "showLess": "Nicht zutreffende Tabs ausblenden",
+    "groups": {
+      "deploy": "Deployment",
+      "traffic": "Datenverkehr",
+      "config": "Konfiguration",
+      "observe": "Beobachtung"
+    },
+    "items": {
+      "containers": "Container"
+    },
+    "more": "Mehr",
+    "overview": "Übersicht"
+  },
+  "recommended": {
+    "title": "Als Nächstes empfohlen",
+    "dismiss": "Ausblenden: {{title}}",
+    "more": "+{{count}} weitere",
+    "less": "Weniger anzeigen",
+    "failed_deploy": {
+      "title": "Das letzte Deployment ist fehlgeschlagen",
+      "button": "Build-Log ansehen"
+    },
+    "add_domain": {
+      "title": "Noch keine Domain",
+      "button": "Domain hinzufügen"
+    },
+    "enable_backups": {
+      "title": "Eine Datenbank hat keinen Backup-Zeitplan",
+      "button": "Backups einschalten"
+    },
+    "add_health_check": {
+      "title": "Kein Health-Check",
+      "button": "Health-Check hinzufügen"
+    },
+    "enable_previews": {
+      "title": "Vorschauen sind für Ihre Pull Requests aus",
+      "button": "Vorschauen aktivieren"
+    }
+  },
+  "shell": {
+    "versionStatus": {
+      "healthy": "Aktuell",
+      "update": "Update verfügbar",
+      "degraded": "Eingeschränkt",
+      "incident": "Störung",
+      "busy": "Neustart läuft",
+      "unknown": "Status unbekannt"
+    },
+    "sectionTabs": {
+      "deployments": {
+        "label": "Deployment-Bereiche",
+        "deploys": "Deployments",
+        "timeline": "Zeitleiste",
+        "builds": "Builds",
+        "hub": "Hub"
+      },
+      "platform": {
+        "label": "Plattform-Bereiche",
+        "overview": "Übersicht",
+        "https": "HTTPS",
+        "ingress": "Ingress",
+        "addresses": "Adressen",
+        "dnsProviders": "DNS-Anbieter"
+      },
+      "cost": {
+        "label": "Nutzungs- und Kostenbereiche",
+        "usage": "Nutzung",
+        "costs": "Kostenübersicht"
+      }
+    },
+    "navTabs": {
+      "group": {
+        "apps": "App-Bereiche",
+        "pipelines": "Pipeline-Bereiche",
+        "databases": "Datenbank-Bereiche",
+        "storage": "Speicher-Bereiche",
+        "domains": "Domain-Bereiche",
+        "traffic": "Datenverkehr-Bereiche",
+        "servers": "Server-Bereiche",
+        "registry": "Registry-Bereiche",
+        "cost": "Nutzungs- und Kostenbereiche",
+        "alerts": "Alarm-Bereiche",
+        "security": "Sicherheitsbereiche"
+      },
+      "tab": {
+        "apps": "Apps",
+        "projects": "Projekte",
+        "templates": "Vorlagen",
+        "tags": "Tags",
+        "variables": "Variablen",
+        "sources": "Quellen",
+        "gitWriteback": "Git-Rückschreiben",
+        "updates": "Updates",
+        "buildServer": "Build-Server",
+        "pipelines": "Pipelines",
+        "approvals": "Freigaben",
+        "databases": "Datenbanken",
+        "backups": "Backups",
+        "storage": "Übersicht",
+        "assets": "Assets",
+        "networkShares": "Netzwerkfreigaben",
+        "domains": "Domains",
+        "dns": "DNS",
+        "mail": "E-Mail",
+        "proxy": "Proxy",
+        "loadBalancers": "Load Balancer",
+        "cdn": "CDN",
+        "firewall": "Firewall",
+        "nodes": "Server",
+        "privateNetworks": "Privates Netzwerk",
+        "topology": "Topologie",
+        "certificates": "Zertifikate",
+        "channels": "Kanäle",
+        "status": "Status",
+        "alerts": "Alarme",
+        "providers": "Cloud-Anbieter",
+        "images": "Images",
+        "registry": "Registry",
+        "credentials": "Zugangsdaten",
+        "usage": "Nutzung",
+        "costs": "Kosten",
+        "advisor": "Ressourcenberater",
+        "resources": "Ressourcen",
+        "security": "Sicherheitszentrale",
+        "iam": "IAM-Richtlinien",
+        "imageScanning": "Image-Scans",
+        "bootstrapScripts": "Bootstrap-Skripte",
+        "clusters": "Kubernetes",
+        "keys": "Schlüssel und Tokens",
+        "team": "Team",
+        "auditLog": "Audit-Log",
+        "incidents": "Vorfälle"
+      }
+    },
+    "pins": {
+      "group": "Angeheftet",
+      "pin": "{{label}} anheften",
+      "limit": "Limit für angeheftete Einträge erreicht ({{max}}). Lösen Sie zuerst einen."
+    },
+    "customize": {
+      "open": "Seitenleiste anpassen"
+    },
+    "locked": {
+      "badge": "Beta",
+      "description": "Dies ist eine Beta-Funktion und sie ist ausgeschaltet. Öffnen Sie sie, um zu den Beta-Funktionen zu gelangen und sie einzuschalten.",
+      "paletteSubtitle": "Gesperrte Beta-Funktion. In den Beta-Funktionen aktivieren"
+    },
+    "skipToContent": "Zum Inhalt springen",
+    "routeAnnounced": "{{title}} geöffnet",
+    "topBar": "Kopfleiste",
+    "toggleSidebar": "Seitenleiste ein- oder ausblenden",
+    "search": {
+      "label": "Suchen oder einen Befehl ausführen",
+      "placeholder": "Suchen oder springen zu..."
+    },
+    "dashboardTitle": "Dashboard",
+    "status": {
+      "ok": "Alles in Ordnung",
+      "issues_one": "{{count}} Problem",
+      "issues_other": "{{count}} Probleme",
+      "triggerLabel": "Plattformstatus: {{label}}",
+      "title": "Plattformstatus",
+      "healthy": "Docker, Datenträger, Knoten und Zertifikate sehen gut aus.",
+      "view": "Ansehen",
+      "snooze": "Zurückstellen",
+      "snoozeItem": "{{title}} zurückstellen",
+      "snoozedCount": "{{count}} zurückgestellt",
+      "showAgain": "Wieder anzeigen",
+      "insecureTitle": "Dashboard läuft nicht über HTTPS",
+      "insecureDetail": "Sitzungen werden unverschlüsselt übertragen"
+    },
+    "snoozeFor": {
+      "1h": "1 Stunde",
+      "1d": "1 Tag",
+      "forever": "Dauerhaft"
+    },
+    "theme": {
+      "label": "Design: {{theme}}",
+      "menu": "Design wählen",
+      "heading": "Design",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "oled": "OLED-Schwarz",
+      "system": "System"
+    },
+    "help": {
+      "label": "Hilfe",
+      "forPage": "Hilfe zu dieser Seite",
+      "getStarted": "Erste Schritte",
+      "docs": "Dokumentation",
+      "troubleshooting": "Fehlerbehebung",
+      "systemStatus": "Doctor",
+      "report": "Problem melden",
+      "community": "Die Community fragen",
+      "suggest": "Funktion vorschlagen",
+      "copyDetails": "Details für den Support kopieren",
+      "detailsHeader": "Levelrail-Supportdetails"
+    },
+    "account": {
+      "controlPlane": "Steuerungsebene",
+      "updateAvailable": "Update verfügbar: {{version}}",
+      "updateAvailableShort": "Update verfügbar",
+      "signOut": "Abmelden"
+    },
+    "breadcrumb": {
+      "label": "Brotkrumennavigation",
+      "home": "Start",
+      "settings": "Einstellungen",
+      "organizations": "Organisationen"
+    },
+    "navGroup": {
+      "home": "Start",
+      "primary": "Start",
+      "build": "Build",
+      "data": "Daten",
+      "traffic": "Netzwerk",
+      "infrastructure": "Infrastruktur",
+      "platform": "Plattform",
+      "access": "Sicherheit",
+      "ai": "KI",
+      "more": "Mehr",
+      "hubs": "Hubs"
+    },
+    "nav": {
+      "launch": "Launcher",
+      "dashboard": "Dashboard",
+      "incidents": "Vorfälle",
+      "status": "Status",
+      "apps": "Apps",
+      "deployments": "Deployments",
+      "schedules": "Zeitpläne",
+      "fleet": "Flotte",
+      "oncall": "Bereitschaft",
+      "projects": "Projekte",
+      "templates": "Vorlagen",
+      "tags": "Tags",
+      "get-started": "Erste Schritte",
+      "welcome": "Einrichtung beim ersten Start",
+      "migrate": "Migrieren",
+      "databases": "Datenbanken",
+      "backups": "Backups",
+      "domains": "Domains",
+      "dns": "DNS",
+      "proxy": "Datenverkehr",
+      "loadbalancers": "Load Balancer",
+      "firewall": "Firewall",
+      "private-networks": "Privates Netzwerk",
+      "nodes": "Server",
+      "clusters": "Kubernetes",
+      "network": "Topologie",
+      "cdn": "CDN und Caches",
+      "registry": "Registry",
+      "registry-credentials": "Zugangsdaten",
+      "network-shares": "Netzwerkfreigaben",
+      "node-providers": "Cloud-Anbieter",
+      "iam-policies": "IAM-Richtlinien",
+      "models": "KI-Modelle",
+      "update-center": "Update-Center",
+      "build-server": "Build-Server",
+      "pipelines": "Pipelines",
+      "approvals": "Deploy-Freigaben",
+      "inbox": "Posteingang",
+      "alerts": "Alarme",
+      "assistant": "KI-Assistent",
+      "settings": "Einstellungen",
+      "help": "Hilfe",
+      "functions": "Funktionen",
+      "pages": "Seiten",
+      "storage": "Speicher",
+      "assets": "Assets",
+      "sandboxes": "Sandboxes",
+      "mail": "E-Mail",
+      "resource-advisor": "Ressourcenberater",
+      "usage": "Nutzung und Kosten",
+      "resources": "Ressourcen",
+      "security": "Sicherheit",
+      "console": "Konsole",
+      "integrations": "Integrationen",
+      "integrations-aws-link": "AWS-Konto verknüpfen",
+      "service-map": "Service-Karte",
+      "hubs": "Alle Hubs",
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
+      "hubs-inventory": "Inventar",
+      "hubs-digitalocean": "DigitalOcean"
+    },
+    "quickNav": {
+      "label": "Schnellnavigation (L gedrückt halten)"
+    },
+    "newApp": "Neue App",
+    "pageWidth": {
+      "compact": "Kompakte Breite",
+      "comfortable": "Komfortable Breite",
+      "wide": "Breit",
+      "full": "Volle Breite",
+      "custom": "Genaue Breite"
+    },
+    "logoStatus": {
+      "healthy": "Alles ist in Ordnung",
+      "update": "Ein Update ist verfügbar",
+      "degraded": "Eingeschränkt: Einige Prüfungen brauchen Aufmerksamkeit",
+      "incident": "Vorfall: Eine Zustandsprüfung schlägt fehl",
+      "busy": "Ein Upgrade oder Neustart läuft",
+      "unknown": "Status unbekannt"
+    },
+    "accountMenu": {
+      "account": "Kontoeinstellungen",
+      "feedback": "Feedback",
+      "theme": "Design",
+      "changelog": "Änderungsprotokoll",
+      "help": "Hilfe",
+      "docs": "Dokumentation",
+      "allNormal": "Alles läuft",
+      "issues_one": "{{count}} Problem braucht Aufmerksamkeit",
+      "issues_other": "{{count}} Probleme brauchen Aufmerksamkeit",
+      "settings": "Einstellungen",
+      "customize": "Seitenleiste anpassen"
+    },
+    "banner": {
+      "dismiss": "Ausblenden",
+      "retryNow": "Jetzt erneut versuchen",
+      "offline": "Die Control Plane ist nicht erreichbar. Live-Aktualisierungen sind angehalten.",
+      "dockerDown": "Docker ist nicht erreichbar. Deployments und Neustarts schlagen fehl.",
+      "viewNode": "Knoten ansehen",
+      "diskFull": "Datenträger fast voll.",
+      "diskFullDetail": "Datenträger fast voll, {{detail}}."
+    },
+    "notifications": {
+      "title": "Benachrichtigungen",
+      "unread": "Benachrichtigungen: {{count}} ungelesen",
+      "allRead": "Benachrichtigungen: alle gelesen"
+    },
+    "whatsNew": {
+      "title": "Neuigkeiten",
+      "unread": "Neuigkeiten: {{count}} ungelesen",
+      "allCaughtUp": "Neuigkeiten: alles gelesen",
+      "empty": "Noch keine Release-Notizen verfügbar.",
+      "loading": "Release-Notizen werden geladen...",
+      "error": "Release-Notizen konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "markSeen": "Alle als gesehen markieren",
+      "updateAvailable": "Update verfügbar: {{version}}",
+      "onLatest": "Sie verwenden die neueste Version",
+      "versionUnknown": "Versionsstatus unbekannt",
+      "allChangesGrouped": "Alle Änderungen",
+      "openFullNotes": "Vollständige Release-Notizen öffnen",
+      "update": "Jetzt aktualisieren",
+      "releaseNotes": "Release-Notizen",
+      "highlights": "Highlights",
+      "allChanges": "Alle Änderungen ({{count}})",
+      "toast": {
+        "title": "Auf {{version}} aktualisiert",
+        "body": "Sehen Sie, was neu ist",
+        "open": "Sehen Sie, was neu ist"
+      },
+      "groups": {
+        "apps": "Apps",
+        "domains": "Domains",
+        "storage": "Speicher",
+        "nextjs": "Next.js",
+        "other": "Sonstiges"
+      },
+      "cta": {
+        "domains": "Domains öffnen",
+        "storage": "Speicher öffnen",
+        "apps": "Apps öffnen",
+        "deployments": "Deployments öffnen",
+        "settings": "Einstellungen öffnen"
+      }
+    },
+    "navAttention": "{{count}} brauchen Aufmerksamkeit",
+    "headerMore": "Weitere Kopfleisten-Steuerungen",
+    "headerUtilities": "Mehr: Neuigkeiten, Chat, Hilfe und Design",
+    "chat": "Chat",
+    "appsLoadError": "Apps konnten nicht geladen werden"
+  },
+  "cliConsole": {
+    "title": "Konsole",
+    "description": "Führt die CLI in Ihrem Namen aus. Jeder Befehl wird protokolliert.",
+    "navLabel": "Konsole",
+    "terminalLabel": "Terminal der CLI-Konsole",
+    "pressEnter": "Drücken Sie Enter zum Verbinden. Eine neue Bestätigung ist erforderlich.",
+    "connecting": "Verbindung wird hergestellt...",
+    "connected": "Verbunden mit {{server}}. Geben Sie help ein, um die Befehle anzuzeigen.",
+    "disconnected": "Getrennt, drücken Sie Enter zum erneuten Verbinden",
+    "connectFailed": "Verbindung fehlgeschlagen, drücken Sie Enter zum erneuten Versuch",
+    "connectFailedWith": "Verbindung fehlgeschlagen: {{message}}",
+    "reconnectHint": "Drücken Sie Enter zum erneuten Versuch",
+    "stepUpCancelled": "Bestätigung abgebrochen.",
+    "exitCode": "Exit-Code {{code}}",
+    "genericError": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
+    "unknownCommand": "Unbekannter Befehl: {{name}}",
+    "helpIntro": "Verfügbare Befehle (Tab vervollständigt, help <command> listet Unterbefehle auf):",
+    "helpLocal": "Außerdem: help, clear. Strg+C bricht einen laufenden Befehl ab, Strg+L leert den Bildschirm.",
+    "state": {
+      "idle": "Nicht verbunden",
+      "connecting": "Verbindung wird hergestellt",
+      "open": "Verbunden",
+      "closed": "Getrennt"
+    },
+    "quick": {
+      "title": "Schnellaktionen",
+      "connectFirst": "Verbinden Sie die Konsole, um Schnellaktionen zu sehen.",
+      "groups": {
+        "overview": "Übersicht",
+        "apps": "Apps",
+        "platform": "Plattform"
+      },
+      "params": {
+        "app": "App",
+        "node": "Knoten",
+        "image": "Image für das Zurückrollen"
+      },
+      "pick": "Auswählen...",
+      "willRun": "Wird ausgeführt",
+      "incomplete": "Füllen Sie die Felder oben aus",
+      "run": "Ausführen",
+      "review": "Prüfen",
+      "stop": "Stoppen",
+      "selectedApp": "Ausgewählte App",
+      "clearSelected": "Ausgewählte App aufheben",
+      "confirmTitle": "Diesen Befehl ausführen?",
+      "actions": {
+        "status": {
+          "label": "Status"
+        },
+        "version": {
+          "label": "Version"
+        },
+        "appsList": {
+          "label": "Apps auflisten"
+        },
+        "deploysList": {
+          "label": "Deployments auflisten"
+        },
+        "nodesList": {
+          "label": "Knoten auflisten"
+        },
+        "databasesList": {
+          "label": "Datenbanken auflisten"
+        },
+        "appStatus": {
+          "label": "App-Status"
+        },
+        "appLogs": {
+          "label": "App-Logs"
+        },
+        "appDeploys": {
+          "label": "App-Deployments"
+        },
+        "nodeGet": {
+          "label": "Knotendetails"
+        },
+        "appRestart": {
+          "label": "App neu starten"
+        },
+        "appRedeploy": {
+          "label": "App neu deployen"
+        },
+        "appRollback": {
+          "label": "App zurückrollen",
+          "consequence": "Die App wird wieder auf ein älteres Image gesetzt und ihr Container ersetzt."
+        },
+        "systemRestart": {
+          "label": "Plattform neu starten",
+          "consequence": "Die Steuerungsebene startet neu, und das Dashboard ist nicht verfügbar, bis sie wieder läuft."
+        }
+      }
+    },
+    "dock": {
+      "offTitle": "Konsole ist ausgeschaltet",
+      "offDescription": "Die CLI-Konsole ist eine Beta-Funktion und standardmäßig ausgeschaltet. Ein Administrator kann sie unter Einstellungen, Beta-Funktionen einschalten."
+    }
+  },
+  "dock": {
+    "region": "Assistenten-Dock",
+    "regionSide": "Seitenpanel des Assistenten-Docks",
+    "header": "Dock-Kopfzeile",
+    "moveHint": "Mit den Pfeiltasten verschieben Sie das Dock, mit Umschalt in größeren Schritten, Pos1 setzt die Position zurück.",
+    "toggle": "Assistenten-Dock ein- oder ausblenden",
+    "toggleHint": "Assistenten-Dock (Strg+J, Strg+Umschalt+M ändert das Layout)",
+    "launcher": "Assistenten-Dock öffnen",
+    "launcherUnread": "Assistenten-Dock öffnen, neue Antwort",
+    "unread": "Neue Antwort",
+    "close": "Dock schließen",
+    "minimize": "Auf Launcher verkleinern",
+    "maximize": "Dock maximieren",
+    "restore": "Dock-Größe wiederherstellen",
+    "menu": "Dock-Layout und Optionen",
+    "tabsLabel": "Dock-Tabs",
+    "resizeWidth": "Breite des Docks ändern",
+    "resizeHeight": "Höhe des Docks ändern",
+    "sheetHandle": "Nach unten ziehen zum Verkleinern",
+    "mode": {
+      "float": "Schwebendes Fenster",
+      "bottom": "Unteres Panel",
+      "side": "Rechtes Seitenpanel"
+    },
+    "push": "Seiteninhalt verschieben",
+    "reset": "Position und Größe zurücksetzen",
+    "tabs": {
+      "aiChat": "KI-Chat",
+      "console": "Konsole"
+    },
+    "ai": {
+      "notConfiguredTitle": "Kein KI-Anbieter konfiguriert",
+      "notConfiguredDescription": "Fügen Sie in den Einstellungen einen eigenen API-Schlüssel (BYOK) hinzu, um mit dem Chatten zu beginnen.",
+      "configure": "KI-Assistenten konfigurieren",
+      "experimentalOffTitle": "KI-Chat ist ausgeschaltet",
+      "experimentalOffDescription": "Der KI-Chat ist eine Beta-Funktion und standardmäßig ausgeschaltet. Ein Administrator kann ihn unter Einstellungen, Beta-Funktionen einschalten. Kein Serverzugriff nötig.",
+      "enableInSettings": "In den Einstellungen einschalten"
+    }
+  },
+  "login": {
+    "signInTitle": "Anmelden",
+    "signInHint": "Geben Sie Ihre Zugangsdaten ein, um fortzufahren.",
+    "setupTitle": "Administratorkonto einrichten",
+    "setupHint": "Legen Sie das erste Konto für diese Instanz an. Die Registrierung gilt nur für das erste Konto.",
+    "signInTab": "Anmelden",
+    "setupTab": "Administratorkonto einrichten"
+  },
+  "localMode": {
+    "title": "Läuft auf diesem Computer",
+    "body": "Ihre Apps und Daten bleiben auf diesem Computer, und nur dieser Computer kann sie öffnen.",
+    "resetUnavailable": "Zurücksetzen ist verfügbar, wenn die Instanz mit dem Dev-Befehl gestartet wurde.",
+    "reset": "Zurücksetzen",
+    "failed": "Das Zurücksetzen konnte nicht gestartet werden.",
+    "dialog": {
+      "title": "Diese lokale Instanz zurücksetzen?",
+      "description": "Alle Apps, Datenbankeinträge, Secrets und Einstellungen werden gelöscht, und die Instanz startet neu.",
+      "consequence1": "Bereits erstellte Container laufen weiter, bis Sie sie entfernen.",
+      "consequence2": "Ein neuer Einrichtungslink wird im Terminal ausgegeben, in dem der Dev-Befehl läuft.",
+      "confirm": "Instanz zurücksetzen",
+      "resetting": "Wird zurückgesetzt...",
+      "cancel": "Abbrechen"
+    },
+    "titleHost": "Läuft auf diesem {{host}}",
+    "details": "Details",
+    "dataDir": "Datenordner:",
+    "dataDirVm": "Datenordner in der privaten virtuellen Maschine:"
+  },
+  "controlPlaneRestart": {
+    "action": "Steuerungsebene neu starten",
+    "title": "Steuerungsebene neu starten?",
+    "description": "Dashboard und API sind für ein paar Sekunden offline, während der Prozess neu startet. Laufende Apps und Datenbanken laufen weiter.",
+    "consequence1": "Laufende Deployments und Log-Streams werden unterbrochen und danach fortgesetzt.",
+    "consequence2": "Verbundene Knoten verbinden sich von selbst neu.",
+    "unsupported": "Der automatische Neustart ist hier nicht verfügbar: Nichts würde den Prozess wieder starten.",
+    "stopping": "Neustart: Die Steuerungsebene wird heruntergefahren...",
+    "waiting": "Neustart: Warten, bis die Steuerungsebene wieder läuft...",
+    "back": "Die Steuerungsebene ist wieder online.",
+    "timeout": "Die Steuerungsebene ist nach zwei Minuten nicht zurückgekehrt. Prüfen Sie den Dienst auf dem Server.",
+    "keepWaiting": "Weiter warten",
+    "dismiss": "Ausblenden"
+  },
+  "foundation": {
+    "signIn": {
+      "eyebrowSignIn": "Anmelden",
+      "eyebrowSetup": "Erster Start",
+      "titleSignIn": "Anmelden",
+      "titleSetup": "Administratorkonto einrichten",
+      "subtitleSignIn": "Geben Sie Ihre Zugangsdaten ein, um fortzufahren.",
+      "subtitleSetup": "Legen Sie das erste Konto für diese Instanz an. Die Registrierung gilt nur für das erste Konto.",
+      "tabSignIn": "Anmelden",
+      "tabSetup": "Administratorkonto einrichten",
+      "restoreLostServer": "Ich stelle einen verlorenen Server wieder her",
+      "or": "oder",
+      "continueWith": "Weiter mit {{provider}}",
+      "sso": "SSO",
+      "errors": {
+        "generic": "Anmeldung fehlgeschlagen. Versuchen Sie es erneut.",
+        "provider_denied": "Die Anmeldung wurde abgebrochen.",
+        "invalid_state": "Dieser Anmeldelink ist abgelaufen oder wurde bereits verwendet. Versuchen Sie es erneut.",
+        "exchange_failed": "Die Anmeldung beim Anbieter ist fehlgeschlagen. Versuchen Sie es erneut.",
+        "userinfo_failed": "Ihre Kontodaten konnten nicht vom Anbieter gelesen werden.",
+        "domain_not_allowed": "Die Anmeldung ist auf bestimmte E-Mail-Domains beschränkt, und Ihr Konto passt nicht dazu.",
+        "email_in_use": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Melden Sie sich mit Ihrem Passwort an und verbinden Sie diesen Anbieter danach in den Einstellungen.",
+        "already_linked": "Diese Identität ist bereits mit einem anderen Benutzer verknüpft.",
+        "rate_limited": "Zu viele Anmeldeversuche. Warten Sie eine Minute und versuchen Sie es erneut.",
+        "saml_unavailable": "Single Sign-on ist momentan nicht verfügbar. Bitten Sie einen Administrator, die SAML-Verbindung zu prüfen.",
+        "saml_invalid": "Die Antwort Ihres Identitätsanbieters konnte nicht verifiziert werden. Versuchen Sie es erneut oder bitten Sie einen Administrator, die SAML-Einstellungen zu prüfen.",
+        "saml_replayed": "Diese Anmeldeantwort wurde bereits verwendet. Starten Sie die Anmeldung erneut.",
+        "sso_not_provisioned": "Ihr Konto wurde hier noch nicht eingerichtet. Bitten Sie einen Administrator, Sie einzuladen, oder die automatische Kontoerstellung einzuschalten.",
+        "sso_no_role": "Die Gruppen Ihres Identitätsanbieters gewähren hier keinen Zugriff. Bitten Sie einen Administrator, eine Ihrer Gruppen einer Rolle zuzuordnen.",
+        "sso_no_email": "Ihr Identitätsanbieter hat keine E-Mail-Adresse gesendet, daher konnte kein Konto zugeordnet werden.",
+        "account_disabled": "Dieses Konto ist deaktiviert. Bitten Sie einen Administrator, den Zugang wiederherzustellen."
+      },
+      "ssoEmail": "Geschäftliche E-Mail",
+      "ssoContinue": "Mit SSO fortfahren",
+      "ssoCheck": "Weiter",
+      "ssoContinueWith": "Mit SSO fortfahren ({{name}})",
+      "ssoRouted": "Ihre Organisation meldet sich über {{provider}} an.",
+      "ssoNoRoute": "Für diese E-Mail-Adresse ist kein Single Sign-on eingerichtet. Melden Sie sich mit Ihrem Passwort oder einer anderen Option an."
+    },
+    "banner": {
+      "dismiss": "Ausblenden"
+    },
+    "saveBar": {
+      "label": "Nicht gespeicherte Änderungen",
+      "unsaved": "Sie haben nicht gespeicherte Änderungen.",
+      "save": "Änderungen speichern",
+      "saving": "Wird gespeichert...",
+      "discard": "Verwerfen"
+    },
+    "table": {
+      "actions": "Aktionen",
+      "select": "Auswählen",
+      "columns": "Spalten",
+      "rowActions": "Aktionen für {{name}}"
+    }
+  },
+  "confirmAction": {
+    "token": {
+      "trigger": "Widerrufen",
+      "title": "\"{{name}}\" widerrufen?",
+      "consequence0": "Alles, was dieses Token verwendet, verliert sofort den Zugriff.",
+      "consequence1": "Dies kann nicht rückgängig gemacht werden.",
+      "abilities": "Berechtigungen: {{abilities}}",
+      "confirm": "Token widerrufen",
+      "pending": "Wird widerrufen...",
+      "success": "Token \"{{name}}\" widerrufen.",
+      "devFixture": "Entwicklungs-Fixture-Tokens werden beim nächsten Start im Dev-Modus neu angelegt, sofern Sie sie nicht aus der Fixture-Datei entfernen."
+    },
+    "alertRule": {
+      "trigger": "Löschen",
+      "title": "\"{{name}}\" löschen?",
+      "confirm": "Regel löschen",
+      "pending": "Wird gelöscht...",
+      "success": "Alarmregel \"{{name}}\" gelöscht.",
+      "consequence0": "Die Regel wird sofort nicht mehr ausgewertet und löst keine Benachrichtigungen mehr aus.",
+      "consequence1": "Dies kann nicht rückgängig gemacht werden."
+    },
+    "backupTarget": {
+      "trigger": "Löschen",
+      "title": "\"{{name}}\" löschen?",
+      "confirm": "Löschen",
+      "pending": "Wird gelöscht...",
+      "success": "Backup-Ziel \"{{name}}\" gelöscht.",
+      "consequence0": "Die Verbindung zu diesem Bucket wird entfernt.",
+      "consequence1": "Dort bereits gesicherte Daten werden nicht gelöscht.",
+      "consequence2": "Dies kann nicht rückgängig gemacht werden.",
+      "error": "\"{{name}}\" konnte nicht gelöscht werden."
+    },
+    "networkShare": {
+      "trigger": "Löschen",
+      "title": "\"{{name}}\" löschen?",
+      "confirm": "Löschen",
+      "pending": "Wird gelöscht...",
+      "success": "Netzwerkfreigabe \"{{name}}\" gelöscht.",
+      "consequence0": "Jedes App-Volume, das diese Freigabe noch einbindet, startet beim nächsten Deployment nicht mehr.",
+      "consequence1": "Dies kann nicht rückgängig gemacht werden.",
+      "error": "\"{{name}}\" konnte nicht gelöscht werden."
+    },
+    "registryCredential": {
+      "trigger": "Löschen",
+      "title": "\"{{name}}\" löschen?",
+      "confirm": "Löschen",
+      "pending": "Wird gelöscht...",
+      "success": "Registry-Zugangsdaten \"{{name}}\" gelöscht.",
+      "consequence0": "Jeder Dienst, der diese Zugangsdaten verwendet, kann beim nächsten Deployment kein privates Image mehr abrufen.",
+      "consequence1": "Dies kann nicht rückgängig gemacht werden.",
+      "error": "\"{{name}}\" konnte nicht gelöscht werden."
+    },
+    "model": {
+      "trigger": "Löschen",
+      "title": "\"{{name}}\" löschen?",
+      "confirm": "Löschen",
+      "pending": "Wird gelöscht...",
+      "success": "Modell \"{{name}}\" gelöscht.",
+      "consequence0": "Der Engine-Container wird entfernt und der API-Schlüssel funktioniert nicht mehr.",
+      "consequence1": "Heruntergeladene Gewichte bleiben erhalten, daher wird beim erneuten Deployment desselben Modells nicht noch einmal heruntergeladen."
+    },
+    "featureFlag": {
+      "trigger": "Löschen",
+      "title": "\"{{name}}\" löschen?",
+      "confirm": "Flag löschen",
+      "pending": "Wird gelöscht...",
+      "success": "Feature-Flag gelöscht.",
+      "consequence0": "Das Flag wird sofort nicht mehr aufgelöst.",
+      "consequence1": "Jede App, die dafür noch den Evaluate-Endpunkt aufruft, erhält einen 404-Fehler.",
+      "consequence2": "Dies kann nicht rückgängig gemacht werden."
+    }
+  },
+  "lockedOut": {
+    "link": "Ausgesperrt?",
+    "title": "Vom Server aus wieder hineinkommen",
+    "description": "Diese Befehle laufen auf dem Rechner, der die Steuerungsebene hostet, als Benutzer, der deren Datenverzeichnis lesen kann. Hier wird weder E-Mail noch ein anderer angemeldeter Browser benötigt.",
+    "copy": "Befehl kopieren",
+    "vm": {
+      "title": "Wieder in diese Mac-Instanz gelangen",
+      "description": "Dieser Server läuft in einer virtuellen Maschine, die von der Mac-App verwaltet wird, daher können Host-Befehle nicht direkt im Mac-Terminal laufen."
+    },
+    "routes": {
+      "vm": {
+        "app": {
+          "title": "In der Mac-App zurücksetzen",
+          "body": "Drücken Sie in der Mac-App Cmd+K und wählen Sie \"Dashboard-Passwort zurücksetzen\"."
+        },
+        "terminal": {
+          "title": "Über ein Terminal zurücksetzen",
+          "body": "Öffnen Sie mit dem ersten Befehl eine Shell in der virtuellen Maschine und führen Sie darin den zweiten aus."
+        }
+      },
+      "password": {
+        "title": "Administratorpasswort zurücksetzen",
+        "body": "Gibt einmalig ein neues Passwort aus, meldet dieses Konto überall ab und hebt die Sperre auf."
+      },
+      "token": {
+        "title": "Ein kurzlebiges Root-Token erhalten",
+        "body": "Zum Korrigieren von Einstellungen über die CLI, wenn das Dashboard nicht genutzt werden kann. Es läuft von selbst ab."
+      },
+      "twofactor": {
+        "title": "Authenticator verloren",
+        "body": "Setzt das Passwort zurück und entfernt die Zwei-Faktor-Authentifizierung dieses Kontos."
+      }
+    },
+    "approvalNote": "Bei einer Anmeldung, die auf Freigabe wartet, zeigt der Freigabebildschirm den genauen Befehl."
+  },
+  "pages": {
+    "title": "Seiten",
+    "count_one": "{{count}} Seite",
+    "count_other": "{{count}} Seiten",
+    "noDomain": "keine Domain"
+  },
+  "gitAccess": {
+    "validate": "Zugriff prüfen",
+    "validating": "Wird geprüft...",
+    "recheck": "Erneut prüfen",
+    "ok": "Zugriff funktioniert.",
+    "fix": "Beheben",
+    "checks": {
+      "repo_url": "Repository-URL",
+      "credential": "Zugangsdaten",
+      "access": "Repository-Zugriff",
+      "connection": "Verbindung",
+      "installation": "Installation",
+      "credentials": "App-Zugangsdaten"
+    }
+  },
+  "replicaNotice": {
+    "sameServer": "Alle {{replicas}} Replikate laufen auf demselben Server. Zusätzliche Replikate erhöhen die Kapazität und verteilen die Last dort, schützen die App aber nicht, wenn dieser Server ausfällt.",
+    "autoscaleOwned": "Der Autoscaler legt die Anzahl der Replikate für diese App fest. Ändern Sie die Autoscale-Richtlinie oder entfernen Sie sie, um die Replikate manuell festzulegen."
+  },
+  "templateDefaults": {
+    "strategyReason": "Von der Vorlage festgelegt: {{reason}}",
+    "recreateDowntime": "Neu erstellen stoppt den alten Container, bevor der neue startet, daher gibt es bei jedem Deployment eine kurze Ausfallzeit. Ein Deployment, das die Bereitschaftsprüfung nicht besteht, rollt auf das vorherige Image zurück.",
+    "memoryNote": "Dieses Limit ist doppelt so hoch wie der empfohlene Arbeitsspeicher der Vorlage, um Reserven zu lassen. Bearbeiten Sie es hier, um es zu ändern."
+  },
+  "boot": {
+    "unreachableTitle": "Der Server ist nicht erreichbar",
+    "unreachableBody": "Ihre Anmeldung konnte nicht geprüft werden. Stellen Sie sicher, dass der Server läuft, und versuchen Sie es dann erneut.",
+    "retry": "Erneut versuchen",
+    "retrying": "Wird versucht..."
+  },
+  "pageLoading": {
+    "label": "Seite wird geladen"
+  },
+  "deployRetry": {
+    "retry": "Deployment wiederholen",
+    "more": "Weitere Wiederholungsoptionen",
+    "rebuild": "Aus dem Quellcode neu bauen",
+    "rebuildNoCache": "Ohne Cache neu bauen"
+  },
+  "deploySettings": {
+    "recommended": "Leer gelassene Felder verwenden den Standard der Plattform, der grau im Feld angezeigt wird.",
+    "groups": {
+      "build": {
+        "title": "Build",
+        "description": "Wie Ihr Quellcode zu einem Image wird: Hooks, Caching und was geprüft wird."
+      },
+      "run": {
+        "title": "Ausführung",
+        "description": "Wie die neue Version startet: Port, Rollout-Strategie und Befehle vor dem Deployment."
+      },
+      "safety": {
+        "title": "Sicherheit",
+        "description": "Was den Live-Datenverkehr schützt: Health-Checks, Zurückrollen, Canary und Sperrzeiten."
+      },
+      "automation": {
+        "title": "Automatisierung",
+        "description": "Was für Sie deployt: Zeitpläne, Vorschauen, Image-Updates und CI."
+      }
+    },
+    "cards": {
+      "buildHooks": "Führt eigene Befehle an festgelegten Punkten eines Builds aus, etwa vor oder nach dem Build-Schritt.",
+      "buildCache": "Verwendet unveränderte Layer zwischen Builds wieder, damit wiederholte Builds schneller fertig sind.",
+      "supplyChain": "Prüft jedes gebaute Image auf bekannte Schwachstellen und kann riskante Releases blockieren.",
+      "secretScan": "Sucht in Ihrem Quellcode nach geleakten Zugangsdaten, bevor er ausgeliefert wird.",
+      "port": "Legt den Port fest, auf dem Ihre App lauscht, damit der Datenverkehr am richtigen Ziel ankommt.",
+      "strategy": "Legt fest, wie ein neues Release das alte ersetzt und wie viele Replikate laufen.",
+      "hooks": "Führt einen Befehl aus, etwa eine Datenbankmigration, bevor ein neues Release startet.",
+      "safety": "Legt fest, wie lange ein neues Release fehlerfrei laufen muss, bevor das alte ausgemustert wird.",
+      "watch": "Beobachtet ein Release nach dem Livegehen weiter und rollt es zurück, wenn es sich verschlechtert.",
+      "autoRollback": "Stellt das letzte funktionierende Image erneut bereit, wenn ein Crashloop-Alarm auslöst.",
+      "predeploySnapshot": "Sichert verknüpfte Datenbanken vor jedem Deployment, damit ein Zurückrollen auch die Daten wiederherstellen kann.",
+      "sloBurn": "Rollt automatisch zurück, wenn das Fehlerbudget nach einem Deployment zu schnell verbraucht wird.",
+      "canary": "Leitet einen kleinen Anteil des Datenverkehrs auf ein neues Image, bevor es alle erhalten.",
+      "freeze": "Blockiert automatische Deployments in Zeiträumen, die Sie wählen, etwa an Feiertagen.",
+      "scheduled": "Stellt ein Deployment in die Warteschlange, das zu einem späteren Zeitpunkt Ihrer Wahl läuft.",
+      "cancelSuperseded": "Bricht ältere wartende Deployments ab, sobald ein neueres eingeht.",
+      "preview": "Erstellt eine Miniaturansicht jedes Deployments, die im Deployment-Verlauf angezeigt wird.",
+      "imageAutoUpdate": "Stellt automatisch neu bereit, sobald für Ihren Tag ein neueres Image veröffentlicht wird.",
+      "badge": "Zeigt ein Live-Badge zum Deployment-Status, das Sie in eine README einbetten können.",
+      "githubActions": "Erlaubt einem GitHub-Actions-Workflow, diese App zu deployen.",
+      "ciDeploy": "Gibt Ihrem CI-System ein Token und einen Befehl, um diese App zu deployen.",
+      "rolloutPolicy": "Begrenzt, wie viele Replikate während eines rollierenden Rollouts überlasten oder nicht verfügbar sein dürfen.",
+      "buildRunner": "Legt fest, auf welchem Build-Knoten diese App gebaut wird, oder überlässt es der globalen Strategie.",
+      "imageRetention": "Löscht ältere Images dieser App und behält so viele, wie Sie wählen.",
+      "appExpiry": "Stoppt die App an einem Datum Ihrer Wahl und löscht sie danach nach einer Schonfrist.",
+      "restartSchedule": "Startet die App nach einem Cron- oder Intervall-Zeitplan neu.",
+      "startAfter": "Wartet auf andere Apps oder Datenbanken, bevor diese App startet.",
+      "identity": "Gibt dieser App signierte Token, um sich gegenüber AWS, GCP, Azure oder Vault auszuweisen.",
+      "devices": "Gibt dieser App einen USB-Funkmodul-, Kamera- oder GPU-Render-Knoten.",
+      "ciTemplates": "Stellt Ihnen eine fertige Pipeline-Datei für Ihr CI-System bereit."
+    }
+  },
+  "cardSkeleton": {
+    "loading": "Wird geladen"
+  },
+  "cancelSuperseded": {
+    "title": "Ersetzte wartende Deployments",
+    "infoLabel": "Zum Ersetzen wartender Deployments",
+    "infoBody": "Ersetzt werden nur Deployments, die noch in der Warteschlange warten, und nur durch ein neueres für denselben Branch. Ein Deployment, das bereits gebaut wird, wird nie automatisch abgebrochen.",
+    "enabled": "Aktiviert",
+    "enabledHint": "Wenn für einen Branch ein neuerer Commit hinter einem laufenden Deployment eingereiht wird, werden ältere wartende Deployments für diesen Branch als ersetzt markiert, statt nacheinander gebaut zu werden.",
+    "on": "Ersetzte wartende Deployments werden ersetzt.",
+    "off": "Wartende Deployments bleiben erhalten.",
+    "saveFailed": "Die Einstellung konnte nicht aktualisiert werden."
+  },
+  "codeBlock": {
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "wrap": "Umbrechen",
+    "reveal": "Anzeigen",
+    "hide": "Verbergen",
+    "region": "Code",
+    "commandRegion": "Befehl"
+  },
+  "banners": {
+    "loadBalancers": {
+      "title": "Load Balancer",
+      "description": "Verteilen Sie den Datenverkehr einer App auf ihre Replikate, mit Health-Checks und sanften Umschaltungen.",
+      "compactDescription": "Jede App, die Datenverkehr verteilt, mit dem Zustand ihrer Upstreams.",
+      "diagram": {
+        "browser": "Browser",
+        "balancer": "Load Balancer",
+        "server": "Server"
+      }
+    },
+    "projects": {
+      "title": "Projekte",
+      "description": "Optionale Labels, um eine App mit ihrer Datenbank und ihrem Cache zu gruppieren. Die Art, wie sie laufen, ändert sich nicht.",
+      "compactDescription": "Labels, die zusammengehörige Apps und Datenbanken gruppieren.",
+      "count_one": "{{count}} Projekt",
+      "count_other": "{{count}} Projekte",
+      "diagram": {
+        "project": "Projekt",
+        "members": "Apps und Datenbanken"
+      }
+    }
+  },
+  "projectsPage": {
+    "list": {
+      "name": "Name",
+      "created": "Erstellt",
+      "pin": "{{name}} anheften",
+      "unpin": "{{name}} lösen"
+    },
+    "sort": {
+      "label": "Sortieren nach",
+      "name": "Name",
+      "newest": "Neueste zuerst",
+      "oldest": "Älteste zuerst"
+    },
+    "empty": {
+      "title": "Noch keine Projekte",
+      "description": "Projekte gruppieren eine App mit ihrer Datenbank und ihrem Cache. Legen Sie eines an, um mit dem Ordnen zu beginnen."
+    },
+    "error": {
+      "title": "Projekte konnten nicht geladen werden",
+      "description": "{{error}}",
+      "retry": "Erneut versuchen"
+    },
+    "card": {
+      "rename": "{{name}} umbenennen",
+      "actions": "Aktionen für {{name}}",
+      "pinned": "Angeheftet",
+      "clone": "Klonen",
+      "delete": "Löschen",
+      "created": "Erstellt {{when}}"
+    }
+  },
+  "apiError": {
+    "recheckDocker": "Docker erneut prüfen",
+    "rechecking": "Wird geprüft...",
+    "fixing": "Wird behoben...",
+    "fixFailed": "Die Korrektur hat nicht funktioniert.",
+    "requestId": "Anfrage-ID: {{id}}",
+    "copyRequestId": "Anfrage-ID kopieren",
+    "copied": "Kopiert",
+    "generic": "Der Server hat einen Fehler gemeldet. Versuchen Sie es erneut.",
+    "toastTitle": "Das hat nicht funktioniert",
+    "whatThisMeans": "Was das bedeutet:",
+    "friendly": {
+      "generic": {
+        "action": "Versuchen Sie es erneut und geben Sie die Anfrage-ID an, falls es weiter fehlschlägt.",
+        "title": "Etwas ist schiefgelaufen"
+      },
+      "docker": {
+        "message": "Docker ist auf diesem Host nicht erreichbar.",
+        "action": "Starten Sie Docker und prüfen Sie dann erneut.",
+        "title": "Docker läuft nicht"
+      },
+      "unauthorized": {
+        "message": "Ihre Sitzung ist beendet.",
+        "action": "Melden Sie sich erneut an, um fortzufahren.",
+        "title": "Sie sind abgemeldet"
+      },
+      "forbidden": {
+        "message": "Ihr Konto darf das nicht.",
+        "action": "Bitten Sie einen Inhaber oder Administrator um Zugriff.",
+        "title": "Nicht erlaubt"
+      },
+      "conflict": {
+        "message": "Dies steht im Konflikt mit etwas, das bereits existiert.",
+        "action": "Benennen Sie es um oder entfernen Sie das bestehende, und versuchen Sie es dann erneut.",
+        "title": "Existiert bereits"
+      },
+      "validation": {
+        "message": "Einige der Werte sind nicht gültig.",
+        "action": "Prüfen Sie die Felder und versuchen Sie es erneut.",
+        "title": "Bitte prüfen Sie die Angaben"
+      },
+      "rateLimited": {
+        "message": "Zu viele Anfragen in kurzer Zeit.",
+        "action": "Warten Sie einen Moment und versuchen Sie es erneut.",
+        "title": "Zu viele Anfragen"
+      },
+      "diskFull": {
+        "message": "Dem Server ist der Speicherplatz ausgegangen.",
+        "action": "Schaffen Sie unter Einstellungen, Bereinigung Speicherplatz und versuchen Sie es erneut.",
+        "title": "Kein Speicherplatz mehr"
+      },
+      "unreachable": {
+        "message": "Die Steuerungsebene antwortet nicht.",
+        "action": "Warten Sie einige Sekunden und versuchen Sie es erneut.",
+        "title": "Server antwortet nicht"
+      },
+      "network": {
+        "message": "Der Server ist nicht erreichbar.",
+        "action": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "title": "Der Server ist nicht erreichbar"
+      },
+      "missingAbility": {
+        "title": "Berechtigung fehlt",
+        "message": "Dafür wird die Berechtigung {{ability}} benötigt.",
+        "action": "Verwenden Sie ein Token oder eine Rolle, die sie hat, oder bitten Sie einen Administrator."
+      },
+      "timeout": {
+        "title": "Die Anfrage hat das Zeitlimit überschritten",
+        "message": "Der Server hat zu lange für die Antwort gebraucht.",
+        "action": "Warten Sie einen Moment und versuchen Sie es erneut."
+      },
+      "notFound": {
+        "title": "Nicht gefunden",
+        "message": "Dieses Element existiert nicht mehr.",
+        "action": "Laden Sie die Seite neu. Es wurde möglicherweise umbenannt oder gelöscht."
+      },
+      "tooLarge": {
+        "title": "Zu groß",
+        "message": "Der Upload ist größer, als der Server annimmt.",
+        "action": "Verwenden Sie eine kleinere Datei und versuchen Sie es erneut."
+      },
+      "serverError": {
+        "title": "Serverfehler",
+        "message": "Der Server hat einen Fehler gemeldet. Versuchen Sie es erneut.",
+        "action": "Versuchen Sie es gleich noch einmal und geben Sie die Anfrage-ID an, falls es weiter fehlschlägt."
+      },
+      "needsConfirmation": {
+        "title": "Bestätigung nötig",
+        "message": "Diese Änderung braucht zuerst Ihre Bestätigung.",
+        "action": "Prüfen Sie die Warnung, bestätigen Sie und versuchen Sie es dann erneut."
+      },
+      "domainTaken": {
+        "title": "Domain wird bereits verwendet",
+        "message": "Eine andere App verwendet diese Domain bereits.",
+        "action": "Wählen Sie eine andere Domain oder entfernen Sie sie aus der anderen App."
+      },
+      "emailTaken": {
+        "title": "E-Mail wird bereits verwendet",
+        "message": "Diese E-Mail gehört zu einem anderen Konto.",
+        "action": "Verwenden Sie eine andere E-Mail-Adresse."
+      },
+      "stepUp": {
+        "title": "Bestätigen Sie, dass Sie es sind",
+        "message": "Diese Aktion braucht eine erneute Identitätsprüfung.",
+        "action": "Geben Sie auf Nachfrage Ihren Code oder Passkey ein und versuchen Sie es erneut."
+      },
+      "portConflict": {
+        "title": "Port bereits veröffentlicht",
+        "message": "Ein anderer Dienst veröffentlicht diesen Port bereits.",
+        "action": "Wählen Sie einen freien Port und versuchen Sie es erneut."
+      },
+      "emailNotConfigured": {
+        "title": "E-Mail ist nicht eingerichtet",
+        "message": "Es ist noch kein E-Mail-Anbieter konfiguriert.",
+        "action": "Fügen Sie einen unter Einstellungen, E-Mail hinzu und versuchen Sie es erneut."
+      },
+      "badToken": {
+        "title": "Token abgelehnt",
+        "message": "Das Token oder die Zugangsdaten wurden abgelehnt oder sind abgelaufen.",
+        "action": "Erstellen Sie ein neues Token mit den richtigen Rechten und versuchen Sie es erneut."
+      },
+      "emergencyLocked": {
+        "title": "Deployments sind gesperrt",
+        "message": "Eine Notfallsperre friert Deployments auf dieser Instanz ein.",
+        "action": "Ein Root-Benutzer kann sie unter Sicherheit, Richtlinie aufheben. Zurückrollen und Health-Neustarts funktionieren weiterhin."
+      },
+      "tokenIpNotAllowed": {
+        "title": "Adresse nicht erlaubt",
+        "message": "Dieses Token ist auf bestimmte Netzwerke beschränkt, und die Anfrage kam von einer anderen Adresse.",
+        "action": "Verwenden Sie das Token aus einem erlaubten Netzwerk oder lassen Sie seinen Inhaber die erlaubten Netzwerke unter Einstellungen, Tokens bearbeiten."
+      }
+    }
+  },
+  "notFound": {
+    "requested": "Angefragt: {{name}}",
+    "causes": "Es wurde möglicherweise umbenannt oder gelöscht, oder es gehört zu einem anderen Projekt oder einer anderen Umgebung als der, die im Kopfbereich-Umschalter gewählt ist.",
+    "didYouMean": "Meinten Sie",
+    "resources": {
+      "app": {
+        "title": "App nicht gefunden",
+        "list": "Zurück zu den Apps",
+        "create": "Neue App deployen"
+      },
+      "database": {
+        "title": "Datenbank nicht gefunden",
+        "list": "Zurück zu den Datenbanken"
+      },
+      "domain": {
+        "title": "Domain nicht gefunden",
+        "list": "Zurück zu den Domains"
+      },
+      "template": {
+        "title": "Vorlage nicht gefunden",
+        "list": "Zurück zu den Vorlagen"
+      },
+      "project": {
+        "title": "Projekt nicht gefunden",
+        "list": "Zurück zu den Projekten"
+      },
+      "generic": {
+        "title": "Seite nicht gefunden",
+        "list": "Zurück zum Dashboard"
+      }
+    }
+  },
+  "routeError": {
+    "generic": {
+      "title": "Etwas ist schiefgelaufen",
+      "body": "Auf dieser Seite ist ein unerwarteter Fehler aufgetreten. Ein erneuter Versuch behebt ihn oft. Tritt er weiter auf, kopieren Sie die Details und melden Sie den Fehler.",
+      "retry": "Erneut versuchen",
+      "home": "Zurück zum Dashboard"
+    },
+    "unreachable": {
+      "title": "Die Steuerungsebene ist nicht erreichbar",
+      "body": "Der Server hat nicht geantwortet oder einen Fehler zurückgegeben. Ihre Apps laufen weiter. Prüfen Sie, ob die Steuerungsebene läuft, und versuchen Sie es dann erneut.",
+      "retry": "Erneut versuchen"
+    },
+    "details": "Details",
+    "copy": "Details kopieren",
+    "copied": "Kopiert",
+    "report": "Problem melden",
+    "requestId": "Anfrage-ID: {{id}}",
+    "detailsHeader": "Fehlerbericht"
+  },
+  "secretInput": {
+    "show": "Wert anzeigen",
+    "hide": "Wert verbergen",
+    "existing": "Gesetzt. Leer lassen, um den aktuellen Wert beizubehalten."
+  },
+  "lbTraffic": {
+    "title": "Datenverkehr",
+    "empty": "Noch keine Datenverkehrsdaten",
+    "emptyHint": "Raten erscheinen, sobald Anfragen über den Ingress gelaufen sind.",
+    "rps": "{{value}} Anfragen/s",
+    "errors": "{{value}} Fehler",
+    "p50": "p50 {{value}} ms",
+    "p95": "p95 {{value}} ms",
+    "sparkline": "Anfragen pro Sekunde in den letzten {{minutes}} Minuten für {{dial}}"
+  },
+  "formErrorSummary": {
+    "title_one": "{{count}} Feld braucht Aufmerksamkeit",
+    "title_other": "{{count}} Felder brauchen Aufmerksamkeit",
+    "name": "Name",
+    "engine": "Engine",
+    "version": "Version",
+    "envKey": "Variablenname, Zeile {{row}}",
+    "envValue": "Variablenwert, Zeile {{row}}"
+  },
+  "appPower": {
+    "restartTitle": "{{name}} neu starten?",
+    "restartDescription": "Container werden durch neue ersetzt, daher ist die App kurz nicht erreichbar.",
+    "restartConsequenceRequests": "Laufende Anfragen können fehlschlagen, während sie wieder hochfährt.",
+    "restartConsequencePolicy": "Die Neustart-Richtlinie bringt sie bei einem Absturz selbstständig zurück.",
+    "restartConfirm": "Neu starten",
+    "restartSkip": "Beim Neustart nicht mehr fragen",
+    "stopTitle": "{{name}} stoppen?",
+    "stopDescription": "Die App nimmt keinen Datenverkehr mehr an, bis Sie sie wieder starten.",
+    "stopConsequenceRequests": "Laufende Anfragen werden verworfen.",
+    "stopConsequencePolicy": "Die Neustart-Richtlinie bringt sie nicht zurück. Konfiguration, Env-Variablen und Domains bleiben erhalten.",
+    "stopConfirm": "Stoppen",
+    "pending": "Wird bearbeitet...",
+    "applying": "Änderungen werden angewendet.",
+    "restarting": "Wird neu gestartet...",
+    "stillRestarting": "Läuft immer noch neu...",
+    "stopping": "Wird gestoppt...",
+    "restarted": "\"{{name}}\" neu gestartet.",
+    "stopped": "\"{{name}}\" gestoppt.",
+    "restartFailed": "\"{{name}}\" ist nicht zurückgekehrt",
+    "stillRestartingToast": "\"{{name}}\" wird immer noch neu gestartet",
+    "stillRestartingHint": "Sie hat noch nicht gemeldet, dass sie gesund ist. Prüfen Sie die Logs.",
+    "stillStoppingToast": "\"{{name}}\" wird immer noch gestoppt",
+    "viewLogs": "Logs ansehen",
+    "starting": "\"{{name}}\" wird gestartet."
+  },
+  "resourceLabels": {
+    "title": "Labels",
+    "description": "Frei wählbare Schlüssel-Wert-Paare zum Gruppieren und Filtern. Sie ändern nicht, wie die Ressource läuft.",
+    "empty": "Noch keine Labels.",
+    "edit": "Labels bearbeiten",
+    "save": "Labels speichern",
+    "saving": "Wird gespeichert...",
+    "cancel": "Abbrechen",
+    "saved": "Labels gespeichert",
+    "keyPlaceholder": "Schlüssel",
+    "valuePlaceholder": "Wert",
+    "add": "Label hinzufügen",
+    "remove": "Label {{key}} entfernen",
+    "duplicate": "Jeder Schlüssel kann nur einmal verwendet werden.",
+    "incomplete": "Füllen Sie Schlüssel und Wert aus oder entfernen Sie die Zeile.",
+    "filterLabel": "Nach Label filtern",
+    "filterButton": "Labels",
+    "filterPlaceholder": "env=prod,tier!=db",
+    "filterInvalid": "Dieser Selektor konnte nicht gelesen werden."
+  },
+  "pinnedDigest": {
+    "tip": "Die Freigabe deployt genau dieses Image, auch wenn sich der Tag verschiebt.",
+    "copy": "Vollständigen Image-Digest kopieren",
+    "copied": "Image-Digest kopiert"
+  },
+  "visitors": {
+    "title": "Besucher",
+    "windowLabel": "Zeitfenster",
+    "window": {
+      "1h": "1 Std.",
+      "24h": "24 Std.",
+      "7d": "7 T.",
+      "30d": "30 T."
+    },
+    "requests": "Anfragen",
+    "visitorsLabel": "Eindeutige Besucher",
+    "visitorsHint": "Nur Personen: Seitenaufrufe echter Besucher, ohne Bots, Monitore, API-Aufrufe oder Assets. Gezählt pro {{period}} Datenschutzzeitraum; angezeigt wird der aktivste Zeitraum in diesem Fenster. Keine Gesamtzahl eindeutiger Besucher.",
+    "trend": "Anfragen im gewählten Zeitfenster",
+    "statusLabel": "Antworten nach Klasse",
+    "details": "Top-Seiten und Verweise",
+    "topPaths": "Top-Seiten",
+    "topReferrers": "Top-Verweise",
+    "none": "Nichts erfasst",
+    "byDomain": "Nach Domain",
+    "domainRow": "{{requests}} Anfragen, {{visitors}} Besucher",
+    "partial": "Die Daten beginnen {{when}}, später als dieses Fenster, daher können die Zahlen unvollständig sein.",
+    "empty": "Noch keine Anfragen in diesem Fenster.",
+    "loadError": "Besucherzahlen sind momentan nicht verfügbar.",
+    "retry": "Erneut versuchen",
+    "viewTraffic": "Datenverkehrsdetails",
+    "section": "Besucher",
+    "domainLabel": "Domain",
+    "allDomains": "Alle Domains",
+    "statusSplit": "Statusaufteilung",
+    "pathHeader": "Seite",
+    "referrerHeader": "Verweis",
+    "countHeader": "Anfragen",
+    "topPathsCaption": "Top 10 der Seiten in diesem Fenster",
+    "topReferrersCaption": "Top 10 der Verweise in diesem Fenster",
+    "unavailable": "Besucherzahlen benötigen das Zugriffslog des Edge-Servers, das auf dieser Installation nicht aktiviert ist.",
+    "chartHeading": "Anfragen im Zeitverlauf",
+    "exportCsv": "CSV herunterladen",
+    "exportEmpty": "In diesem Fenster gibt es nichts zu exportieren.",
+    "topPagesCaption": "Top 10 der Seiten nach Seitenaufrufen in diesem Fenster",
+    "viewsHeader": "Seitenaufrufe",
+    "classSplit": "Anfragen nach Typ",
+    "classLabel": "Anfragen nach Datenverkehrsklasse",
+    "classes": {
+      "page": "Seiten",
+      "api": "API",
+      "asset": "Assets",
+      "bot": "Bots",
+      "prefetch": "Vorabruf",
+      "other": "Sonstige"
+    },
+    "noPageViews": "Noch keine Seitenaufrufe. {{total}} API-, Asset- und Bot-Anfragen wurden gesehen.",
+    "people": "Personen",
+    "sessions": "Besuche (Schätzung)",
+    "sessionsHint": "Geschätzt aus Seitenaufrufen: Die Aufrufe einer Person werden nach einer inaktiven Zeit, die in den Einstellungen festgelegt wird, in Besuche aufgeteilt. Keine erfassten Sitzungen.",
+    "trendHumans": "Seitenaufrufe von Menschen im gewählten Zeitfenster",
+    "showAll": "Alle Anfragen anzeigen",
+    "showHumans": "Seitenaufrufe von Menschen anzeigen",
+    "pageLoads": "Seitenaufrufe",
+    "allRequests": "Alle Anfragen",
+    "otherTraffic": "Sonstiger Datenverkehr",
+    "footer": "Am Ingress gemessen, Besucher werden pro Tag gezählt",
+    "other": {
+      "bots": "Bots",
+      "monitors": "Monitore",
+      "api": "API",
+      "assets": "Assets",
+      "errors": "Fehler"
+    }
+  },
+  "overviewHero": {
+    "addressInfo": "Über diese Adresse",
+    "addTag": "Tag hinzufügen...",
+    "addTagTitle": "Tag hinzufügen",
+    "tagName": "Tag-Name",
+    "tagAdd": "Tag hinzufügen",
+    "tagAdding": "Wird hinzugefügt...",
+    "removeTag": "Tag {{name}} entfernen",
+    "retryDeploy": "Deployment wiederholen",
+    "deploy": "Deployen",
+    "restart": "Neu starten",
+    "openApp": "App öffnen",
+    "stickyLabel": "App-Kopfzeile"
+  },
+  "reportIssue": {
+    "title": "Vor dem Melden prüfen",
+    "description": "Dies öffnet ein vorausgefülltes Formular \"{{template}}\" auf GitHub. Es wird erst gesendet, wenn Sie es dort absenden.",
+    "issueTitle": "Titel",
+    "include": "{{field}} einschließen",
+    "privacy": "Es werden nur die hier aufgeführten Details gesendet. Keine Tokens, Cookies, Env-Werte, E-Mail-Adressen oder Query-Strings.",
+    "count": "{{used}} Zeichen, Limit {{max}}",
+    "cancel": "Abbrechen",
+    "open": "Auf GitHub öffnen",
+    "templates": {
+      "bug_report": "Fehlerbericht",
+      "docs_problem": "Problem mit der Dokumentation",
+      "migration_problem": "Problem bei der Migration",
+      "feature_request": "Funktionswunsch",
+      "template_request": "Vorlagenwunsch"
+    },
+    "fields": {
+      "version": "Dashboard-Version",
+      "component": "Komponente",
+      "actual": "Was passiert ist",
+      "context": "Umgebung",
+      "page": "Dokumentationsseite",
+      "problem": "Was falsch oder fehlend ist",
+      "failed": "Was fehlgeschlagen ist",
+      "config": "Quellkonfiguration",
+      "solution": "Gewünschtes Verhalten",
+      "service": "Dienstname",
+      "upstream": "Link zum Upstream-Projekt",
+      "ports": "Ports"
+    }
+  },
+  "kit": {
+    "jumpTo": "Springen zu",
+    "onThisPage": "Auf dieser Seite",
+    "retry": "Erneut versuchen"
+  },
+  "roleGate": {
+    "needsAdmin": "Administrator erforderlich",
+    "needsOperator": "Operator erforderlich"
+  },
+  "overview": {
+    "connectGitSource": "Git-Quelle verbinden"
+  },
+  "a11y": {
+    "routeNotFound": {
+      "title": "Seite nicht gefunden",
+      "body": "Diese Adresse passt zu keiner Seite. Die Seite wurde möglicherweise verschoben oder der Link ist veraltet.",
+      "suggestions": "Seiten mit ähnlichem Namen",
+      "home": "Zurück zum Dashboard"
+    },
+    "tables": {
+      "alertHistory": "Alarmhistorie",
+      "appExposure": "Veröffentlichte Ports",
+      "appReplicas": "App-Replikate",
+      "archiveFiles": "Archivdateien",
+      "dnsRecords": "DNS-Einträge",
+      "importEnv": "Importierte Umgebungsvariablen",
+      "investigationMetrics": "Untersuchungsmetriken",
+      "investigationEvents": "Untersuchungsereignisse",
+      "modelUsage": "Modellnutzung",
+      "pipelineInsights": "Pipeline-Auswertungen",
+      "pipelineSlowSteps": "Langsamste Pipeline-Schritte",
+      "splitTests": "Varianten des Split-Tests",
+      "statusWebhooks": "Webhooks der Statusseite",
+      "myAccess": "Mein Zugriff",
+      "agentConnect": "Agentenverbindungen",
+      "aiUsage": "KI-Nutzung",
+      "appAnalysis": "App-Analyse",
+      "vitalsRoutes": "Web-Vitals nach Route",
+      "cleanupHistory": "Bereinigungsverlauf",
+      "engineStats": "Statistiken der Datenbank-Engine",
+      "buildReport": "Build-Bericht",
+      "dnsDelegation": "DNS-Delegation",
+      "dnsPropagation": "Ergebnisse der DNS-Verbreitung",
+      "redirects": "Weiterleitungen",
+      "serverAddresses": "Serveradressen",
+      "exposure": "Veröffentlichung",
+      "firewallPorts": "Offene Ports",
+      "functionKv": "Einträge des Funktions-Key-Value-Speichers",
+      "mailQueue": "Mail-Warteschlange",
+      "importPlan": "Importplan",
+      "importPlanServices": "Dienste im Importplan",
+      "nodePatches": "Knoten-Patches",
+      "pluginPanel": "Plugin-Daten",
+      "plugins": "Plugins",
+      "trustedKeys": "Vertrauenswürdige Signaturschlüssel",
+      "findingChanges": "Vorgeschlagene Änderungen",
+      "benchmarkCompare": "Benchmark-Vergleich",
+      "benchmarkResults": "Benchmark-Ergebnisse",
+      "benchmarkSteps": "Benchmark-Schritte",
+      "benchmarkSamples": "Benchmark-Messungen",
+      "benchmarkRuns": "Benchmark-Läufe",
+      "trafficDiff": "Vorschau der Datenverkehrsänderung",
+      "trafficTopPaths": "Top-Pfade",
+      "trafficBreakdown": "Aufschlüsselung des Datenverkehrs",
+      "trafficErrors": "Datenverkehrsfehler",
+      "firewallRules": "Firewall-Regeln",
+      "mobileDevices": "Mobilgeräte"
+    }
+  },
+  "resourceNotes": {
+    "title": "Beschreibung und Notizen",
+    "hint": "Halten Sie den Verantwortlichen, den Zweck und Runbook-Links fest. Markdown wird unterstützt.",
+    "empty": "Noch keine Beschreibung oder Notizen.",
+    "edit": "Notizen bearbeiten",
+    "descriptionLabel": "Beschreibung",
+    "descriptionPlaceholder": "Kurze Zusammenfassung, die in der Liste angezeigt wird",
+    "notesLabel": "Notizen",
+    "notesPlaceholder": "Verantwortlicher, Zweck, Runbook-Links",
+    "preview": "Vorschau",
+    "write": "Bearbeiten",
+    "noSecrets": "Wer diese Ressource lesen kann, kann ihre Notizen lesen. Legen Sie hier niemals Secrets ab.",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "saved": "Notizen gespeichert"
+  },
+  "copyCommand": {
+    "trigger": "{{name}} als Befehl kopieren",
+    "title": "Als Befehl kopieren",
+    "cli": "{{action}}: CLI-Befehl",
+    "api": "{{action}}: API-Aufruf",
+    "copiedCli": "CLI-Befehl kopiert",
+    "copiedApi": "API-Aufruf kopiert, setzen Sie zuerst die Token-Variable",
+    "actions": {
+      "app_restart": "Neu starten",
+      "app_stop": "Stoppen",
+      "app_start": "Starten",
+      "app_scale": "Skalieren",
+      "app_rollback": "Zurückrollen",
+      "deploy_rollback": "Auf dieses Deployment zurückrollen",
+      "database_start": "Starten",
+      "database_stop": "Stoppen",
+      "database_backup": "Jetzt sichern",
+      "domain_check": "Prüfen",
+      "domain_remove": "Entfernen",
+      "cert_renew": "Zertifikat erneuern",
+      "job_run": "Jetzt ausführen",
+      "node_cordon": "Sperren",
+      "node_uncordon": "Entsperren"
+    }
+  },
+  "language": {
+    "label": "Sprache",
+    "change": "Sprache ändern, aktuell: {{language}}",
+    "browserDefault": "Browser-Standard",
+    "saveFailed": "Ihre Sprache konnte nicht gespeichert werden.",
+    "menuTitle": "Sprache",
+    "useBrowser": "Browsersprache verwenden",
+    "addon": "Erweiterung"
+  },
+  "copyView": {
+    "trigger": "Diese Ansicht kopieren",
+    "link": "Als Link kopieren",
+    "cli": "Als CLI-Befehl kopieren",
+    "copiedLink": "Link kopiert",
+    "copiedCli": "CLI-Befehl kopiert",
+    "partial": "Filter, die die CLI nicht unterstützt, wurden weggelassen.",
+    "csv": "CSV herunterladen",
+    "csvNone": "In dieser Ansicht gibt es keine Tabelle zum Exportieren."
+  },
+  "slowLoad": {
+    "message": "Lädt noch, {{what}} ist langsam",
+    "page": "diese Seite",
+    "retry": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "health": "Systemzustand prüfen"
+  },
+  "stickySaveBar": {
+    "label": "Nicht gespeicherte Änderungen",
+    "changed_one": "{{count}} Änderung",
+    "changed_other": "{{count}} Änderungen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert...",
+    "discard": "Verwerfen"
+  },
+  "undo": {
+    "action": "Rückgängig",
+    "tagRemoved": "Tag {{name}} entfernt.",
+    "envRemoved": "Variable entfernt.",
+    "pinRemoved": "Seite gelöst."
+  },
+  "decisionEngine": {
+    "label": "Entscheidungs-Engine",
+    "version": "v{{version}}",
+    "protocol": "Protokollversion {{version}}",
+    "state": {
+      "builtin": "Eingebaut",
+      "starting": "Externe Engine startet",
+      "active": "Externe Engine aktiv",
+      "frozen": "Pausiert",
+      "incompatible": "Version nicht unterstützt, eingebaute Engine wird genutzt",
+      "verification_failed": "Prüfung fehlgeschlagen, eingebaute Engine wird genutzt"
+    },
+    "usage": {
+      "label": "Nutzung der Entscheidungs-Engine seit dem Start",
+      "engine": "{{count}} durch Engine",
+      "fellBack": "{{count}} durch eingebaute Engine",
+      "refused": "{{count}} abgelehnt",
+      "last": "zuletzt {{time}}"
+    },
+    "warnings": {
+      "title": "Einige Einstellungen haben noch keine Wirkung"
+    },
+    "frozen": {
+      "title": "Entscheidungen pausiert, Engine startet neu",
+      "body": "Bestehende Platzierungen bleiben, wie sie sind. Es werden keine Knoten geräumt und keine neuen Platzierungen auf entfernten Knoten vorgenommen, bis die externe Engine wieder läuft."
+    }
+  },
+  "calendarFeed": {
+    "title": "Kalender-Feed",
+    "description": "Wartungsfenster und Zertifikatsabläufe in jeder Kalender-App.",
+    "create": "Link erstellen",
+    "replace": "Neuer Link",
+    "revoke": "Widerrufen",
+    "linkLabel": "Link zum Kalender-Feed",
+    "shownOnce": "Kopieren Sie ihn jetzt, er wird nur einmal angezeigt. Wer diesen Link hat, kann Ihren Feed lesen."
+  },
+  "sheet": {
+    "minimize": "Verkleinern",
+    "restore": "Wiederherstellen",
+    "expand": "Erweitern",
+    "shrink": "Verkleinern",
+    "close": "Schließen",
+    "esc": "Esc",
+    "resize": "Panel-Größe ändern. Ziehen oder mit den Pfeiltasten. Doppelklick setzt zurück.",
+    "swipe": "Nach unten ziehen zum Schließen"
+  },
+  "hubs": {
+    "title": "Hubs",
+    "description": "Verbinde einen Anbieter einmal und verwalte DNS, Tunnel, Speicher und mehr an einem Ort.",
+    "listLabel": "Verfügbare Hubs",
+    "inventoryLink": "Inventar aller Hubs",
+    "connected": "Verbunden",
+    "notConnected": "Nicht verbunden",
+    "comingSoon": "Demnächst",
+    "error": "Status nicht verfügbar",
+    "summary": {
+      "cloudflare": "DNS, Tunnel, R2, Pages, Workers, Zertifikate und Access.",
+      "aws": "EC2-Instanzen, Sicherheitsgruppen, VPCs und Route-53-Zonen, nur lesend.",
+      "hetzner": "Cloud-Server, Firewalls, Volumes und IPs, mit geplanten Power-Aktionen.",
+      "digitalocean": "Droplets, Domains und DNS-Einträge, Volumes, Firewalls, Load Balancer und Kubernetes, mit geplanten Änderungen."
+    },
+    "degraded": "Eingeschränkt",
+    "connect": "Verbinden",
+    "features": "Funktionen: {{count}}",
+    "checked": "Geprüft {{when}}",
+    "counters": {
+      "zones": "Zonen: {{count}}",
+      "dnsRecords": "DNS-Einträge: {{count}}",
+      "tunnels": "Tunnel: {{count}}",
+      "tunnelsHealthy": "Tunnel: {{healthy}} von {{count}} fehlerfrei",
+      "instances": "Instanzen: {{count}}",
+      "securityGroups": "Sicherheitsgruppen: {{count}}",
+      "vpcs": "VPCs: {{count}}",
+      "hostedZones": "Gehostete Zonen: {{count}}",
+      "drift": "Offene Abweichungen: {{count}}"
+    },
+    "loadError": "Der Hub-Status konnte nicht geladen werden. Es wird nur die Liste angezeigt."
   }
 }
