@@ -21,6 +21,8 @@ type digestRuntime struct {
 	ids        map[string]string
 	inspectErr error
 	now        time.Time
+	// stuckID, when set, is what every created container runs, standing in for a registry tag that moved.
+	stuckID string
 }
 
 func newDigestRuntime(ids map[string]string) *digestRuntime {
@@ -43,6 +45,9 @@ func (d *digestRuntime) Create(ctx context.Context, spec docker.ContainerSpec) (
 	defer d.mu.Unlock()
 	cs := d.containers[spec.Name]
 	cs.ImageID = d.ids[spec.Image]
+	if d.stuckID != "" {
+		cs.ImageID = d.stuckID
+	}
 	cs.Created = d.now
 	return id, nil
 }
@@ -127,6 +132,7 @@ func TestReconcile_RunningImageMismatchIsNeverReady(t *testing.T) {
 	rec := &fakeRollouts{}
 	desired := &store.DesiredService{Name: "web", Image: ref, Port: 80}
 	target := ContainerName("web", NameImage(*desired), "")
+	rt.stuckID = "sha256:cfgold"
 	rt.seedRunning(target, "sha256:cfgold", time.Now())
 	c := New("web", &fakeStore{svc: desired}, rt, WithRolloutRecorder(rec))
 
@@ -331,6 +337,7 @@ func TestImageIDCache_RunningContentMismatchIsStillCaughtWhileCached(t *testing.
 
 	rt.mu.Lock()
 	rt.containers[target].ImageID = "sha256:tampered"
+	rt.stuckID = "sha256:tampered"
 	rt.mu.Unlock()
 
 	second := New("web", &fakeStore{svc: desired}, rt, WithImageIDCache(cache, "local"))

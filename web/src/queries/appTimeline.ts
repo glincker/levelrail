@@ -23,6 +23,7 @@ export type TimelineKind =
   | 'slept'
   | 'woke'
   | 'wake_failed'
+  | 'self_heal'
 
 export type TimelineStatus =
   'succeeded' | 'failed' | 'in_progress' | 'pending' | 'info'

@@ -389,6 +389,7 @@ func toServiceHealth(h spec.Health) (store.ServiceHealth, error) {
 		return out, fmt.Errorf("readyTimeout: %w", err)
 	}
 	out.ReadyTimeout = readyTimeout
+	out.SelfHealOff = h.SelfHeal != nil && !*h.SelfHeal
 	return out, nil
 }
 

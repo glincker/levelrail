@@ -187,6 +187,7 @@ func TestSpreadMismatchOnNonPrimaryNodeIsMismatchNotFailed(t *testing.T) {
 	h := newModelHarness(ref, []string{"", "n1"})
 	h.model.rows = []*modelRow{{image: ref, status: store.DeployAttemptStatusSucceeded}}
 	rt := newDigestRuntime(map[string]string{ref: "sha256:cfgnew"})
+	rt.stuckID = "sha256:cfgold"
 	rt.seedRunning(replicaContainerName("web", ref, "", 1), "sha256:cfgold", rt.now)
 	h.rts["n1"] = rt.fakeRuntime
 	c := NewSpreadController("web", SpreadDeps{

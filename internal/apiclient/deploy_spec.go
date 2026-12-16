@@ -67,6 +67,7 @@ type DeploySpecServiceHealth struct {
 	Liveness     *DeploySpecServiceProbe `json:"liveness,omitempty"`
 	Startup      *DeploySpecServiceProbe `json:"startup,omitempty"`
 	ReadyTimeout string                  `json:"readyTimeout,omitempty"`
+	SelfHeal     *bool                   `json:"selfHeal,omitempty"`
 }
 
 // DeploySpecServiceResources mirrors internal/spec.Resources:

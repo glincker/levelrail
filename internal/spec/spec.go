@@ -386,6 +386,8 @@ type Health struct {
 	// cold start (a JVM app, a big migration, a slow external connection)
 	// can legitimately take longer than 60s without ever being unhealthy.
 	ReadyTimeout string `yaml:"readyTimeout,omitempty"`
+	// SelfHeal false stops the reconciler from recreating or restarting the app on its own; nil keeps it on.
+	SelfHeal *bool `yaml:"selfHeal,omitempty" json:"selfHeal,omitempty"`
 }
 
 // Probe is a single health check: an HTTP(S) request to Path, a command run

@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"sync"
 	"time"
 
@@ -33,6 +34,7 @@ const (
 	livenessOK livenessSeverity = iota
 	livenessProbeUnavailable
 	livenessDegraded
+	livenessRepairDisabled
 	livenessRestarted
 	livenessRestartFailed
 )
@@ -241,7 +243,7 @@ func (c *Controller) checkLiveness(ctx context.Context, targets []string, desire
 		if threshold <= 0 {
 			threshold = defaultLivenessFailures
 		}
-		out := c.checkReplicaLiveness(ctx, target, desired.NodeID, desired.Port, *cfg, interval, threshold, now)
+		out := c.checkReplicaLiveness(ctx, target, desired, *cfg, interval, threshold, now)
 		if out.severity > worst.severity {
 			worst = out
 		}
@@ -249,7 +251,7 @@ func (c *Controller) checkLiveness(ctx context.Context, targets []string, desire
 	return worst
 }
 
-func (c *Controller) checkReplicaLiveness(ctx context.Context, target, nodeID string, port int, cfg store.ServiceProbe, interval time.Duration, threshold int, now time.Time) livenessOutcome {
+func (c *Controller) checkReplicaLiveness(ctx context.Context, target string, desired *store.DesiredService, cfg store.ServiceProbe, interval time.Duration, threshold int, now time.Time) livenessOutcome {
 	if !c.liveness.due(target, now, interval) {
 		return livenessOutcome{}
 	}
@@ -266,7 +268,7 @@ func (c *Controller) checkReplicaLiveness(ctx context.Context, target, nodeID st
 		return livenessOutcome{}
 	}
 
-	at, err := c.probeTarget(ctx, state, cfg, port, nodeID)
+	at, err := c.probeTarget(ctx, state, cfg, desired.Port, desired.NodeID)
 	if err != nil {
 		return livenessOutcome{severity: livenessProbeUnavailable, err: fmt.Errorf("liveness probe: %w", err)}
 	}
@@ -276,12 +278,12 @@ func (c *Controller) checkReplicaLiveness(ctx context.Context, target, nodeID st
 		c.liveness.recordSuccess(target, now)
 		return livenessOutcome{}
 	}
-	return c.handleLivenessFailure(ctx, target, state, threshold, now, probeErr)
+	return c.handleLivenessFailure(ctx, target, desired, state, threshold, now, probeErr)
 }
 
 // handleLivenessFailure counts one failure and, once threshold
 // consecutive failures are in, restarts the container.
-func (c *Controller) handleLivenessFailure(ctx context.Context, target string, state *docker.ContainerState, threshold int, now time.Time, probeErr error) livenessOutcome {
+func (c *Controller) handleLivenessFailure(ctx context.Context, target string, desired *store.DesiredService, state *docker.ContainerState, threshold int, now time.Time, probeErr error) livenessOutcome {
 	failures := c.liveness.recordFailure(target, now)
 	if failures >= threshold {
 		c.liveness.flag(target, c.serviceName, true, failures, now)
@@ -290,10 +292,15 @@ func (c *Controller) handleLivenessFailure(ctx context.Context, target string, s
 		return livenessOutcome{severity: livenessDegraded, err: fmt.Errorf("liveness probe for %q failed (%d/%d): %w", target, failures, threshold, probeErr)}
 	}
 
+	if selfHealOff(desired) {
+		c.noteRepairDisabled(ctx, target, healLivenessFailed, "restart the unresponsive container")
+		return livenessOutcome{severity: livenessRepairDisabled, err: fmt.Errorf("liveness probe for %q failed %d times; self-heal is off so the container was not restarted", target, failures)}
+	}
 	if err := c.restartReplica(ctx, state); err != nil {
 		return livenessOutcome{severity: livenessRestartFailed, err: fmt.Errorf("liveness probe for %q failed %d times and the restart failed: %w", target, failures, err)}
 	}
 	c.liveness.reset(target, now)
+	c.recordSelfHeal(ctx, healLivenessFailed, "restarted "+target+" after "+strconv.Itoa(failures)+" failed liveness probes")
 	return livenessOutcome{severity: livenessRestarted, err: fmt.Errorf("liveness probe for %q failed %d times (%v), container restarted", target, failures, probeErr)} //nolint:errorlint // probeErr can be nil when the probe reports no error
 }
 
@@ -327,6 +334,8 @@ func (c *Controller) steadyStateResult(ctx context.Context, targets []string, de
 		// whole point of having a threshold: one blip must not flip the
 		// app to "attention needed" in the dashboard.
 		return readyWithDetail("LivenessDegraded", out.err), nil
+	case livenessRepairDisabled:
+		return readyWithDetail(reasonDriftRepairDisabled, out.err), nil
 	case livenessProbeUnavailable:
 		// No evidence the app is unhealthy, only that this pass could
 		// not find out, so the error surfaces without downgrading
