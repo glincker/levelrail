@@ -45,6 +45,9 @@ func (r *Resolver) fetchSSM(ctx context.Context, cfg Config, token string, ref R
 			Value *string `json:"Value"`
 		} `json:"Parameter"`
 	}
+	if !ssmNamePattern.MatchString(ref.Name) {
+		return "", fmt.Errorf("%s: parameter name is not valid", cfg.Type)
+	}
 	payload := map[string]any{"Name": ref.Name, "WithDecryption": true}
 	if err := r.callAWS(ctx, cfg, token, "AmazonSSM.GetParameter", payload, t, &out); err != nil {
 		return "", err

@@ -173,6 +173,11 @@ func (p *providerAdapter) providerRef(ref secretsource.Ref) (secretprovider.Ref,
 		if ref.Path != "" {
 			out.Name = "/" + strings.Trim(ref.Path, "/") + "/" + ref.Key
 		}
+	case secretprovider.TypeAzureKV:
+		// Names are flat, so a path must fail rather than be dropped.
+		if ref.Path != "" {
+			return out, fmt.Errorf("%w: azure key vault references take no path", secretsource.ErrInvalidRef)
+		}
 	case secretprovider.TypeOnePassword:
 		parts := strings.Split(ref.Path, "/")
 		switch len(parts) {

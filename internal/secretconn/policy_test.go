@@ -117,6 +117,34 @@ func TestDopplerRefusesPrefixDelegation(t *testing.T) {
 	}
 }
 
+func TestFlatAndReservedNamespacesRefuseDelegation(t *testing.T) {
+	svc, _ := newSvc(storeVaultOff())
+	svc.Envs = testEnvs()
+	svc.Build = func(Connection) secretsource.Provider { return secretsource.NewFake("c") }
+	ctx := context.Background()
+	team, reserved, envs := []string{"team-a"}, []string{"aws/service"}, []string{"prod"}
+	azure := Input{Type: TypeAzureKV, Credential: "tenant:client:fake", Config: Config{Project: "my-vault"},
+		AllowedPrefixes: &team, AllowedEnvs: &envs}
+	if _, err := svc.Create(ctx, "root", "az", azure); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("azure prefixes = %v", err)
+	}
+	azure.AllowedPrefixes = nil
+	if _, err := svc.Create(ctx, "root", "az", azure); err != nil {
+		t.Fatal(err)
+	}
+	if svc.DelegatedRefAllowed(ctx, "az", "env-prod", "team-a") {
+		t.Fatal("a delegated user must be refused on an azure connection")
+	}
+	p := &providerAdapter{typ: TypeAzureKV, name: "az"}
+	if _, err := p.providerRef(secretsource.Ref{Path: "team-a", Key: "other"}); !errors.Is(err, secretsource.ErrInvalidRef) {
+		t.Fatalf("azure ref with a path = %v", err)
+	}
+	ssm := Input{Type: TypeAWSSSM, Credential: "AKIAFAKE:fake", Config: Config{Region: "us-east-1"}, AllowedPrefixes: &reserved}
+	if _, err := svc.Create(ctx, "root", "ps", ssm); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("reserved ssm prefix = %v", err)
+	}
+}
+
 func TestCreateLoserNeverTouchesWinnersCredential(t *testing.T) {
 	svc, sec := newSvc(storeVaultOff())
 	svc.Build = func(Connection) secretsource.Provider { return secretsource.NewFake("c") }

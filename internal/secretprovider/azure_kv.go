@@ -114,7 +114,8 @@ func (r *Resolver) azureGet(ctx context.Context, cfg Config, cred, path string, 
 		return err
 	}
 	err = r.call(ctx, cfg, http.MethodGet, access, path, query, nil, t, out)
-	if errors.Is(err, ErrUnauthorized) {
+	// Only 401 means a stale token; 403 is a permission answer a new sign in cannot change.
+	if errors.Is(err, ErrUnauthorized) && strings.Contains(err.Error(), "(HTTP 401)") {
 		r.dropIdentity(cfg.Type+"/"+cfg.Name, access)
 		if access, err = r.azureToken(ctx, cfg, cred, t); err != nil {
 			return err

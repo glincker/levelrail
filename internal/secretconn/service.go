@@ -584,8 +584,8 @@ func (s *Service) rowCredential(ctx context.Context, r store.SecretConnection) (
 	return s.Secrets.Resolve(ctx, SecretsOwner, tokenKey(r.Name))
 }
 
-// savedPolicy validates a policy for storage: Doppler cannot delegate by prefix, and env names
-// are resolved to ids now. resolve forces a fresh resolution; otherwise stored ids are kept.
+// savedPolicy validates a policy for storage: flat namespaces cannot delegate by prefix, and env
+// names are resolved to ids now. resolve forces a fresh resolution; otherwise stored ids are kept.
 func (s *Service) savedPolicy(ctx context.Context, typ string, p Policy, resolve bool) (Policy, error) {
 	pol, err := NormalizePolicy(p)
 	if err != nil {
@@ -593,6 +593,16 @@ func (s *Service) savedPolicy(ctx context.Context, typ string, p Policy, resolve
 	}
 	if typ == TypeDoppler && len(pol.AllowedPrefixes) > 0 {
 		return Policy{}, invalid("allowed_prefixes cannot narrow a Doppler connection, which is scoped by project and config; use a Vault, Infisical or 1Password connection to delegate")
+	}
+	if typ == TypeAzureKV && len(pol.AllowedPrefixes) > 0 {
+		return Policy{}, invalid("allowed_prefixes cannot narrow an Azure Key Vault connection, whose secret names are flat; use a separate vault per team to delegate")
+	}
+	if typ == TypeAWSSSM {
+		for _, p := range pol.AllowedPrefixes {
+			if first, _, _ := strings.Cut(p, "/"); strings.EqualFold(first, "aws") {
+				return Policy{}, invalid("allowed_prefixes cannot include the reserved AWS parameter paths under /aws")
+			}
+		}
 	}
 	if len(pol.AllowedEnvs) > 0 && (resolve || len(pol.AllowedEnvIDs) == 0) {
 		if pol.AllowedEnvIDs, err = s.resolveEnvIDs(ctx, pol.AllowedEnvs); err != nil {
