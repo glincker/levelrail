@@ -165,12 +165,29 @@ func certsLibraryUpload(ctx context.Context, c cliCall, verb, id string, o certs
 	if err != nil {
 		return c.fail(fmt.Errorf("save certificate: %w", err))
 	}
-	return c.render(res, func() { printLibraryCert(c.stdout, res) })
+	return c.render(res, func() {
+		printLibraryCert(c.stdout, res)
+		printLostHosts(c.stdout, res.NoLongerCovered)
+	})
+}
+
+func printLostHosts(w io.Writer, hosts []string) {
+	if len(hosts) > 0 {
+		_, _ = fmt.Fprintf(w, "warning: no longer covered by any library certificate: %s\n", strings.Join(hosts, ", "))
+	}
+}
+
+// expiryText hides the zero time an unreadable certificate would otherwise print.
+func expiryText(notAfter string, daysLeft int) string {
+	if notAfter == "" || strings.HasPrefix(notAfter, "0001-") {
+		return "unreadable"
+	}
+	return fmt.Sprintf("%s (%d days left)", notAfter, daysLeft)
 }
 
 func printLibraryCert(w io.Writer, c apiclient.TLSLibraryCert) {
-	_, _ = fmt.Fprintf(w, "%s  %s\n  names    %s\n  issuer   %s\n  expires  %s (%d days left)\n  version  %d\n  serves   %s\n",
-		c.ID, c.Name, strings.Join(c.SANs, ", "), c.Issuer, c.NotAfter, c.DaysLeft, c.ActiveVersion, joinOrNone(c.ServedHosts))
+	_, _ = fmt.Fprintf(w, "%s  %s\n  names    %s\n  issuer   %s\n  expires  %s\n  version  %d\n  serves   %s\n",
+		c.ID, c.Name, strings.Join(c.SANs, ", "), c.Issuer, expiryText(c.NotAfter, c.DaysLeft), c.ActiveVersion, joinOrNone(c.ServedHosts))
 }
 
 func printLibraryValidation(w io.Writer, v apiclient.TLSLibraryValidation) {
@@ -182,11 +199,12 @@ func printLibraryValidation(w io.Writer, v apiclient.TLSLibraryValidation) {
 	if r.ChainReordered {
 		chain = "repaired"
 	}
-	_, _ = fmt.Fprintf(w, "%s\n  key matches    %t\n  chain          %s\n  expires        %s (%d days left)\n  names          %s\n  newly covered  %s\n",
-		verdict, r.KeyMatches, chain, r.NotAfter, r.DaysLeft, joinOrNone(r.SANs), joinOrNone(v.Impact.NewlyCovered))
+	_, _ = fmt.Fprintf(w, "%s\n  key matches    %t\n  chain          %s\n  expires        %s\n  names          %s\n  newly covered  %s\n",
+		verdict, r.KeyMatches, chain, expiryText(r.NotAfter, r.DaysLeft), joinOrNone(r.SANs), joinOrNone(v.Impact.NewlyCovered))
 	if len(v.Impact.Shadowed) > 0 {
 		_, _ = fmt.Fprintf(w, "  kept by per-app uploads  %s\n", strings.Join(v.Impact.Shadowed, ", "))
 	}
+	printLostHosts(w, v.Impact.NoLongerCovered)
 	for _, e := range r.Errors {
 		_, _ = fmt.Fprintf(w, "error: %s\n", e)
 	}

@@ -989,6 +989,8 @@ type DomainTLSCertResource struct {
 	Enabled    bool   `json:"enabled"`
 	UploadedAt string `json:"uploaded_at,omitempty"`
 	ExpiresAt  string `json:"expires_at,omitempty"`
+	// Warnings are set by an upload that was accepted with reservations.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // SetDomainTLSCertRequest mirrors internal/api's

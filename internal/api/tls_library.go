@@ -84,6 +84,8 @@ type tlsLibraryCertResource struct {
 	CreatedAt     string   `json:"created_at"`
 	CreatedBy     string   `json:"created_by"`
 	ServedHosts   []string `json:"served_hosts"`
+	// NoLongerCovered is set by a replace that stops serving hosts.
+	NoLongerCovered []string `json:"no_longer_covered,omitempty"`
 }
 
 type tlsLibraryListResponse struct {
@@ -395,7 +397,7 @@ func (rt *Router) checkTLSLibraryUpload(ctx context.Context, s tlsLibraryStore, 
 	maxChain := rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryMaxChainCerts)
 	v := ingress.ValidateLibraryCert(certPEM, req.Key, time.Now(), warn, maxChain, netguard.DefaultTrust.Roots())
 	resp := tlsLibraryValidationResponse{Valid: v.OK(), DryRun: req.DryRun, Report: v.Report,
-		Impact: ingress.LibraryImpact{NewlyCovered: []string{}, Shadowed: []string{}, Conflicts: []ingress.LibraryConflict{}}}
+		Impact: ingress.LibraryImpact{NewlyCovered: []string{}, Shadowed: []string{}, Conflicts: []ingress.LibraryConflict{}, NoLongerCovered: []string{}}}
 	if v.Leaf == nil {
 		return v, resp, nil
 	}
@@ -417,7 +419,7 @@ func (rt *Router) checkTLSLibraryUpload(ctx context.Context, s tlsLibraryStore, 
 
 func (rt *Router) decodeTLSLibraryUpload(w http.ResponseWriter, r *http.Request) (tlsLibraryUploadRequest, bool) {
 	var req tlsLibraryUploadRequest
-	if !decodeReqLimit(w, r, &req, maxTLSLibraryBody) {
+	if refuseOversizedTLSUpload(w, r) || !decodeReqLimit(w, r, &req, maxTLSLibraryBody) {
 		return req, false
 	}
 	if strings.TrimSpace(req.Cert) == "" || strings.TrimSpace(req.Key) == "" {
@@ -560,7 +562,7 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 		return
 	}
 	ver.SecretRef = store.TLSLibrarySecretsKey(ver.CertID, ver.Version, suffix)
-	if code, msg, err := rt.writeTLSLibrarySecrets(ctx, ver.SecretRef, v.ChainPEM, req.Key); err != nil {
+	if code, msg, err := rt.writeTLSLibrarySecrets(ctx, ver.SecretRef, v.ChainPEM, v.KeyPEM); err != nil {
 		rt.logger.Error("api: save tls library secrets failed", slog.String("error", err.Error()), slog.String("cert_id", ver.CertID))
 		writeCodedError(w, http.StatusInternalServerError, code, msg)
 		return
@@ -602,7 +604,9 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 	if id != "" {
 		status = http.StatusOK
 	}
-	writeJSON(w, status, toTLSLibraryCertResource(c, served[c.ID]))
+	out := toTLSLibraryCertResource(c, served[c.ID])
+	out.NoLongerCovered = resp.Impact.NoLongerCovered
+	writeJSON(w, status, out)
 }
 
 // writeTLSLibrarySecrets stores chain and key, erasing both if either write fails.

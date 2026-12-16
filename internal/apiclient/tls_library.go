@@ -24,6 +24,8 @@ type TLSLibraryCert struct {
 	CreatedAt     string   `json:"created_at"`
 	CreatedBy     string   `json:"created_by"`
 	ServedHosts   []string `json:"served_hosts"`
+	// NoLongerCovered is set by a replace that stops serving hosts.
+	NoLongerCovered []string `json:"no_longer_covered,omitempty"`
 }
 
 // TLSLibraryList mirrors internal/api's tlsLibraryListResponse.
@@ -80,7 +82,9 @@ type TLSLibraryReport struct {
 type TLSLibraryImpact struct {
 	NewlyCovered []string `json:"newly_covered"`
 	Shadowed     []string `json:"shadowed_by_app_upload"`
-	Conflicts    []struct {
+	// NoLongerCovered are hosts a replacement would stop serving.
+	NoLongerCovered []string `json:"no_longer_covered"`
+	Conflicts       []struct {
 		Host   string `json:"host"`
 		CertID string `json:"cert_id"`
 		Wins   bool   `json:"wins"`

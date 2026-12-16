@@ -88,6 +88,8 @@ type LibraryImpact struct {
 	NewlyCovered []string          `json:"newly_covered"`
 	Shadowed     []string          `json:"shadowed_by_app_upload"`
 	Conflicts    []LibraryConflict `json:"conflicts"`
+	// NoLongerCovered are hosts the replaced certificate serves that no library certificate would.
+	NoLongerCovered []string `json:"no_longer_covered"`
 }
 
 // LibraryConflict names a host another library certificate covers at the same level.
@@ -100,7 +102,7 @@ type LibraryConflict struct {
 // ImpactOf reports, for cand against hosts, the hosts it starts to serve, the
 // ones a per-app upload keeps, and same-level overlaps with other library certs.
 func ImpactOf(cand LibraryCert, hosts []string, perApp map[string]bool, others []LibraryCert) LibraryImpact {
-	out := LibraryImpact{NewlyCovered: []string{}, Shadowed: []string{}, Conflicts: []LibraryConflict{}}
+	out := LibraryImpact{NewlyCovered: []string{}, Shadowed: []string{}, Conflicts: []LibraryConflict{}, NoLongerCovered: []string{}}
 	rest := make([]LibraryCert, 0, len(others))
 	for _, o := range others {
 		if o.ID != cand.ID {
@@ -110,6 +112,12 @@ func ImpactOf(cand LibraryCert, hosts []string, perApp map[string]bool, others [
 	for _, h := range hosts {
 		lvl := bestCover(cand.SANs, h)
 		if lvl == coverNone {
+			own := perApp[strings.ToLower(h)]
+			if cur, ok := SelectLibraryCert(h, own, others); ok && cur.ID == cand.ID {
+				if _, still := SelectLibraryCert(h, own, rest); !still {
+					out.NoLongerCovered = append(out.NoLongerCovered, h)
+				}
+			}
 			continue
 		}
 		if perApp[strings.ToLower(h)] {

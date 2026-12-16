@@ -59,12 +59,16 @@ func NewTrustStore() *TrustStore {
 // ParseCACerts parses every PEM certificate in b and refuses any that is not a CA certificate.
 func ParseCACerts(b []byte) ([]*x509.Certificate, error) {
 	var out []*x509.Certificate
-	rest := b
+	// A byte order mark hides the first BEGIN line from pem.Decode.
+	rest := bytes.ReplaceAll(b, []byte("\ufeff"), nil)
 	for {
 		var block *pem.Block
 		block, rest = pem.Decode(rest)
 		if block == nil {
 			break
+		}
+		if block.Type == "TRUSTED CERTIFICATE" {
+			return nil, errors.New("netguard: TRUSTED CERTIFICATE blocks are not accepted, convert with openssl x509 -in trusted.pem -out ca.pem")
 		}
 		if block.Type != "CERTIFICATE" {
 			return nil, fmt.Errorf("netguard: unexpected PEM block %q, only CERTIFICATE is accepted", block.Type)

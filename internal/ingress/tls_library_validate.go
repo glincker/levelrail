@@ -47,7 +47,9 @@ type LibraryCertReport struct {
 type ValidatedLibraryCert struct {
 	Report   LibraryCertReport
 	ChainPEM string
-	Leaf     *x509.Certificate
+	// KeyPEM is the normalized key, the one to store.
+	KeyPEM string
+	Leaf   *x509.Certificate
 }
 
 // OK reports whether the pair may be stored and served.
@@ -68,9 +70,11 @@ func ValidateLibraryCert(certPEM, keyPEM string, now time.Time, warnDays, maxCha
 	var out ValidatedLibraryCert
 	rep := &out.Report
 	rep.Errors, rep.Warnings = []string{}, []string{}
+	certPEM, keyPEM = normalizePEM(certPEM), normalizePEM(keyPEM)
+	out.KeyPEM = keyPEM
 	certs := parseCertBlocks(certPEM)
 	if len(certs) == 0 {
-		rep.Errors = append(rep.Errors, "no certificate found: paste the PEM certificate chain starting with -----BEGIN CERTIFICATE-----")
+		rep.Errors = append(rep.Errors, missingCertMessage(certPEM))
 		return out
 	}
 	if maxChain > 0 && len(certs) > maxChain {
@@ -79,7 +83,7 @@ func ValidateLibraryCert(certPEM, keyPEM string, now time.Time, warnDays, maxCha
 		return out
 	}
 	// A block that does not parse would otherwise vanish from the served chain unnoticed.
-	if strings.Count(certPEM, "-----BEGIN CERTIFICATE-----") != len(certs) {
+	if strings.Count(certPEM, "-----BEGIN CERTIFICATE-----")+strings.Count(certPEM, "-----BEGIN TRUSTED CERTIFICATE-----") != len(certs) {
 		rep.Errors = append(rep.Errors, "a certificate in the chain is damaged or cut off: paste the whole PEM file again")
 	}
 	certs = uniqueCerts(certs)
@@ -116,6 +120,7 @@ func ValidateLibraryCert(certPEM, keyPEM string, now time.Time, warnDays, maxCha
 	}
 
 	describeLeaf(rep, leaf, now, warnDays)
+	warnExtraCerts(rep, ordered)
 	verifyTrust(rep, leaf, ordered[1:], now, extraRoots)
 	return out
 }
@@ -139,6 +144,14 @@ func describeLeaf(rep *LibraryCertReport, leaf *x509.Certificate, now time.Time,
 	}
 	if len(rep.SANs) == 0 {
 		rep.Errors = append(rep.Errors, "the certificate names no DNS host (subject alternative names are empty)")
+	}
+	for _, n := range rep.SANs {
+		if !usableName(n) {
+			rep.Errors = append(rep.Errors, fmt.Sprintf("the certificate name %q is not usable: a wildcard must be one leading \"*.\" label, as in *.example.com", n))
+		}
+	}
+	if leaf.KeyUsage != 0 && leaf.KeyUsage&(x509.KeyUsageDigitalSignature|x509.KeyUsageKeyEncipherment) == 0 {
+		rep.Warnings = append(rep.Warnings, "the certificate key usage allows neither digitalSignature nor keyEncipherment, so browsers may refuse it")
 	}
 	rep.KeyAlgorithm, rep.KeyBits = keyInfo(leaf.PublicKey)
 	if rep.KeyAlgorithm == "Ed25519" {
@@ -178,9 +191,15 @@ func verifyTrust(rep *LibraryCertReport, leaf *x509.Certificate, rest []*x509.Ce
 		inter.AddCert(c)
 	}
 	opts := x509.VerifyOptions{Intermediates: inter, CurrentTime: now, KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
-	if leaf.NotAfter.Before(now) {
-		// Report trust separately from expiry.
+	// Report trust separately from the leaf's validity window and key usage.
+	switch {
+	case leaf.NotAfter.Before(now):
 		opts.CurrentTime = leaf.NotAfter.Add(-time.Minute)
+	case leaf.NotBefore.After(now):
+		opts.CurrentTime = leaf.NotBefore.Add(time.Minute)
+	}
+	if rep.MissingServerAuth {
+		opts.KeyUsages = []x509.ExtKeyUsage{x509.ExtKeyUsageAny}
 	}
 	_, err := leaf.Verify(opts)
 	if err != nil && extraRoots != nil {
@@ -189,10 +208,48 @@ func verifyTrust(rep *LibraryCertReport, leaf *x509.Certificate, rest []*x509.Ce
 	}
 	if err == nil {
 		rep.Trusted = true
+	}
+	expired := false
+	for _, c := range rest {
+		if !now.After(c.NotAfter) {
+			continue
+		}
+		expired = true
+		msg := fmt.Sprintf("the intermediate certificate %q in the chain expired on %s", c.Subject.CommonName, c.NotAfter.UTC().Format(time.DateOnly))
+		if err == nil {
+			rep.Warnings = append(rep.Warnings, msg+": remove it from the chain")
+		} else {
+			rep.Errors = append(rep.Errors, msg+": replace it with the current one from your CA")
+		}
+	}
+	if err == nil {
 		return
 	}
 	rep.TrustProblem = "the chain does not lead to a trusted root; clients that do not trust the issuing CA will warn"
-	rep.Warnings = append(rep.Warnings, rep.TrustProblem)
+	if !expired {
+		rep.Warnings = append(rep.Warnings, rep.TrustProblem)
+	}
+}
+
+// warnExtraCerts names chain entries that signed nothing else in the upload.
+func warnExtraCerts(rep *LibraryCertReport, ordered []*x509.Certificate) {
+	for _, c := range ordered[1:] {
+		signed := slices.ContainsFunc(ordered, func(d *x509.Certificate) bool {
+			return !d.Equal(c) && bytes.Equal(d.RawIssuer, c.RawSubject) && d.CheckSignatureFrom(c) == nil
+		})
+		if !signed {
+			rep.Warnings = append(rep.Warnings, fmt.Sprintf("the certificate %q does not belong to this chain and is still served with it", c.Subject.CommonName))
+		}
+	}
+}
+
+// usableName reports whether a certificate name is a host or a single label wildcard.
+func usableName(n string) bool {
+	if !strings.Contains(n, "*") {
+		return true
+	}
+	base, ok := strings.CutPrefix(n, "*.")
+	return ok && base != "" && !strings.HasPrefix(base, ".") && !strings.Contains(base, "*")
 }
 
 // LibraryCertNames is the leaf's DNS names, lowercased and deduplicated.
@@ -216,10 +273,11 @@ func parseCertBlocks(certPEM string) []*x509.Certificate {
 		if block == nil {
 			return out
 		}
-		if block.Type != "CERTIFICATE" {
+		der, ok := certificateDER(block)
+		if !ok {
 			continue
 		}
-		if c, err := x509.ParseCertificate(block.Bytes); err == nil {
+		if c, err := x509.ParseCertificate(der); err == nil {
 			out = append(out, c)
 		}
 	}
@@ -243,10 +301,13 @@ func parseLibraryKey(keyPEM string) (crypto.Signer, string) {
 		var block *pem.Block
 		block, rest = pem.Decode(rest)
 		if block == nil {
-			return nil, "no private key found: paste the unencrypted PEM private key"
+			return nil, missingKeyMessage(keyPEM)
 		}
 		if !strings.HasSuffix(block.Type, "PRIVATE KEY") {
 			continue
+		}
+		if block.Type == "OPENSSH PRIVATE KEY" {
+			return nil, hintOpenSSH
 		}
 		if strings.Contains(block.Type, "ENCRYPTED") || block.Headers["Proc-Type"] != "" {
 			return nil, "the private key is encrypted: decrypt it before uploading"

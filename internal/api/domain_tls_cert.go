@@ -19,6 +19,7 @@ import (
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // DomainTLSCertStore is the store surface GET/PUT/DELETE
@@ -59,6 +60,8 @@ type domainTLSCertResource struct {
 	// says why when the last pass could not use it.
 	Applied    bool   `json:"applied"`
 	ApplyIssue string `json:"apply_issue,omitempty"`
+	// Warnings are set by an upload that was accepted with reservations.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 const (
@@ -195,7 +198,7 @@ func (rt *Router) handleSetDomainTLSCert(w http.ResponseWriter, r *http.Request)
 	}
 
 	var req setDomainTLSCertRequest
-	if !decodeReq(w, r, &req) {
+	if refuseOversizedTLSUpload(w, r) || !decodeReq(w, r, &req) {
 		return
 	}
 	req.Cert = strings.TrimSpace(req.Cert)
@@ -205,13 +208,13 @@ func (rt *Router) handleSetDomainTLSCert(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	leaf, err := validateCertKeyPair(req.Cert, req.Key)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+	v := rt.checkDomainTLSUpload(r.Context(), domain, req)
+	if !v.OK() {
+		writeError(w, http.StatusBadRequest, "the certificate cannot be used: "+strings.Join(v.Report.Errors, "; "))
 		return
 	}
 
-	if code, msg, err := rt.saveDomainTLSCert(r.Context(), domain, req.Cert, req.Key, leaf); err != nil {
+	if code, msg, err := rt.saveDomainTLSCert(r.Context(), domain, strings.TrimSpace(v.ChainPEM), strings.TrimSpace(v.KeyPEM), v.Leaf); err != nil {
 		rt.logger.Error("api: save domain tls cert failed", slog.String("error", err.Error()), slog.String("domain", domain))
 		writeCodedError(w, http.StatusInternalServerError, code, msg)
 		return
@@ -225,7 +228,28 @@ func (rt *Router) handleSetDomainTLSCert(w http.ResponseWriter, r *http.Request)
 	}
 	res := toDomainTLSCertResource(domain, cert, found)
 	rt.annotateTLSCertApplied(r.Context(), &res, cert)
+	res.Warnings = v.Report.Warnings
 	writeJSON(w, http.StatusOK, res)
+}
+
+// refuseOversizedTLSUpload names the size limit, which the body decoder would report as malformed.
+func refuseOversizedTLSUpload(w http.ResponseWriter, r *http.Request) bool {
+	if r.ContentLength <= maxTLSLibraryBody {
+		return false
+	}
+	writeError(w, http.StatusBadRequest, fmt.Sprintf("the upload is larger than %d KB: send only the certificate, its chain and the key", maxTLSLibraryBody>>10))
+	return true
+}
+
+// checkDomainTLSUpload holds a per-app upload to the library's rules, plus covering its domain.
+func (rt *Router) checkDomainTLSUpload(ctx context.Context, domain string, req setDomainTLSCertRequest) ingress.ValidatedLibraryCert {
+	warn := rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryExpiryWarnDays)
+	maxChain := rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryMaxChainCerts)
+	v := ingress.ValidateLibraryCert(req.Cert, req.Key, time.Now(), warn, maxChain, netguard.DefaultTrust.Roots())
+	if v.Leaf != nil && len(v.Report.SANs) > 0 && !ingress.Covers(v.Report.SANs, tlsLibraryHostName(domain)) {
+		v.Report.Errors = append(v.Report.Errors, fmt.Sprintf("the certificate does not cover %s, it names %s", domain, strings.Join(v.Report.SANs, ", ")))
+	}
+	return v
 }
 
 // saveDomainTLSCert writes a validated pair for domain and rolls back on any failed step. Shared with the
