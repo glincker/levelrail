@@ -45,7 +45,18 @@
     "cancel": "Cancelar",
     "check": "Verificar certificado",
     "save": "Salvar certificado",
-    "saved": "{{name}} salvo"
+    "saved": "{{name}} salvo",
+    "drop": "Solte os arquivos do certificado aqui ou procure",
+    "dropHint": "Certificado, chave privada e cadeia, em qualquer ordem. PEM, DER ou PFX.",
+    "browse": "Escolher arquivos do certificado",
+    "pasteShow": "Colar texto",
+    "pasteHide": "Ocultar texto colado",
+    "tile": {
+      "pasted": "Colado",
+      "optional": "Opcional",
+      "missing": "Faltando",
+      "remove": "Remover {{what}}"
+    }
   },
   "report": {
     "problems": "Problemas",

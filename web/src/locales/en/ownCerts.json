@@ -45,7 +45,18 @@
     "cancel": "Cancel",
     "check": "Check certificate",
     "save": "Save certificate",
-    "saved": "{{name}} saved"
+    "saved": "{{name}} saved",
+    "drop": "Drop certificate files here or browse",
+    "dropHint": "Certificate, private key and chain, in any order. PEM, DER or PFX.",
+    "browse": "Choose certificate files",
+    "pasteShow": "Paste text instead",
+    "pasteHide": "Hide pasted text",
+    "tile": {
+      "pasted": "Pasted",
+      "optional": "Optional",
+      "missing": "Missing",
+      "remove": "Remove {{what}}"
+    }
   },
   "report": {
     "problems": "Problems",

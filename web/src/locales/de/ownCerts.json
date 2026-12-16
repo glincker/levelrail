@@ -45,7 +45,18 @@
     "cancel": "Abbrechen",
     "check": "Zertifikat prüfen",
     "save": "Zertifikat speichern",
-    "saved": "{{name}} gespeichert"
+    "saved": "{{name}} gespeichert",
+    "drop": "Zertifikatsdateien hier ablegen oder auswählen",
+    "dropHint": "Zertifikat, privater Schlüssel und Kette, in beliebiger Reihenfolge. PEM, DER oder PFX.",
+    "browse": "Zertifikatsdateien auswählen",
+    "pasteShow": "Stattdessen Text einfügen",
+    "pasteHide": "Eingefügten Text ausblenden",
+    "tile": {
+      "pasted": "Eingefügt",
+      "optional": "Optional",
+      "missing": "Fehlt",
+      "remove": "{{what}} entfernen"
+    }
   },
   "report": {
     "problems": "Probleme",

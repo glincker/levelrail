@@ -44,7 +44,18 @@
     "cancel": "キャンセル",
     "check": "証明書を確認",
     "save": "証明書を保存",
-    "saved": "{{name}} を保存しました"
+    "saved": "{{name}} を保存しました",
+    "drop": "証明書ファイルをここにドロップするか参照",
+    "dropHint": "証明書、秘密鍵、チェーンを順不同で。PEM、DER、PFX に対応。",
+    "browse": "証明書ファイルを選択",
+    "pasteShow": "代わりにテキストを貼り付け",
+    "pasteHide": "貼り付けたテキストを隠す",
+    "tile": {
+      "pasted": "貼り付け済み",
+      "optional": "任意",
+      "missing": "未設定",
+      "remove": "{{what}} を削除"
+    }
   },
   "report": {
     "problems": "問題",
