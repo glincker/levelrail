@@ -107,6 +107,8 @@ export function CreateDataExportDestinationDialog({
     setTenant,
     index,
     setIndex,
+    auth,
+    setAuth,
     sink,
     setSink,
     reset,
@@ -288,9 +290,10 @@ export function CreateDataExportDestinationDialog({
 
                   {kind === 'logs_opensearch' ? (
                     <OpenSearchFields
-                      values={{ index, username, apiKey }}
+                      values={{ index, auth, username, apiKey }}
                       onChange={(next) => {
                         if (next.index !== undefined) setIndex(next.index)
+                        if (next.auth !== undefined) setAuth(next.auth)
                         if (next.username !== undefined)
                           setUsername(next.username)
                         if (next.apiKey !== undefined) setApiKey(next.apiKey)

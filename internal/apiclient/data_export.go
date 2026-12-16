@@ -17,6 +17,7 @@ type ExportOptions struct {
 	Site            string            `json:"site,omitempty"`
 	Dataset         string            `json:"dataset,omitempty"`
 	Username        string            `json:"username,omitempty"`
+	Auth            string            `json:"auth,omitempty"`
 
 	Index              string `json:"index,omitempty"`
 	Source             string `json:"source,omitempty"`

@@ -17,6 +17,7 @@ import {
 import { useCreateDataExportDestination } from '../../queries/dataExport'
 import type {
   CreateDataExportDestinationRequest,
+  DataExportAuth,
   DataExportKind,
 } from '../../types/dataExport'
 
@@ -44,6 +45,7 @@ export function useDataExportDestinationForm(
   const [username, setUsername] = useState('')
   const [tenant, setTenant] = useState('')
   const [index, setIndex] = useState('')
+  const [auth, setAuth] = useState<DataExportAuth>('basic')
   const [sink, setSink] = useState<AuditSinkValues>(EMPTY_AUDIT_SINK)
 
   function reset() {
@@ -62,6 +64,7 @@ export function useDataExportDestinationForm(
     setUsername('')
     setTenant('')
     setIndex('')
+    setAuth('basic')
     setRegion('us')
     setSite('')
     setDataset('')
@@ -110,9 +113,13 @@ export function useDataExportDestinationForm(
       options.storage_target_id = target
       if (prefix.trim()) options.prefix = prefix.trim()
     }
-    if (kind === 'logs_opensearch') options.index = index.trim()
+    if (kind === 'logs_opensearch') {
+      options.index = index.trim()
+      if (apiKey.trim()) options.auth = auth
+    }
     if (
-      (kind === 'metrics_remote_write' || kind === 'logs_opensearch') &&
+      (kind === 'metrics_remote_write' ||
+        (kind === 'logs_opensearch' && auth === 'basic')) &&
       username.trim()
     ) {
       options.username = username.trim()
@@ -175,7 +182,9 @@ export function useDataExportDestinationForm(
           : kind === 'logs_opensearch'
             ? endpoint !== '' &&
               index.trim() !== '' &&
-              (username.trim() === '' || apiKey.trim() !== '')
+              (auth === 'basic'
+                ? (username.trim() === '') === (apiKey.trim() === '')
+                : apiKey.trim() !== '')
             : endpoint !== '')
 
   return {
@@ -215,6 +224,8 @@ export function useDataExportDestinationForm(
     setTenant,
     index,
     setIndex,
+    auth,
+    setAuth,
     sink,
     setSink,
     reset,

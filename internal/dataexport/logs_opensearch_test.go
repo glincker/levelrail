@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/store/storetest"
 	"github.com/glincker/levelrail/kit/netguard"
 )
 
@@ -23,7 +24,7 @@ func TestOpenSearchSender(t *testing.T) {
 		_, _ = io.WriteString(w, reply)
 	}))
 	defer srv.Close()
-	s := &openSearchSender{url: OpenSearchBulkURL(srv.URL), client: srv.Client(), headers: openSearchAuthHeaders("", "k1"), index: "app-logs", source: "test"}
+	s := &openSearchSender{url: OpenSearchBulkURL(srv.URL), client: srv.Client(), headers: openSearchAuthHeaders(store.ExportOptions{}, "k1"), index: "app-logs", source: "test"}
 	recs := []LogRecord{{Time: time.Unix(1, 0), App: "web", Stream: "stdout", Level: "info", Message: "hello"}}
 
 	if err := s.send(context.Background(), recs); err != nil {
@@ -34,7 +35,7 @@ func TestOpenSearchSender(t *testing.T) {
 		!strings.Contains(lines[0], `"_index":"app-logs"`) || !strings.Contains(lines[1], `"message":"hello"`) {
 		t.Fatalf("auth %q path %q body %q", auth, path, body)
 	}
-	if got := openSearchAuthHeaders("u", "p")["Authorization"]; got != "Basic dTpw" {
+	if got := openSearchAuthHeaders(store.ExportOptions{Username: "u"}, "p")["Authorization"]; got != "Basic dTpw" {
 		t.Fatalf("basic header %q", got)
 	}
 
@@ -59,5 +60,47 @@ func TestOpenSearchSender(t *testing.T) {
 	})
 	if !errors.Is(err, ErrInvalid) {
 		t.Fatalf("metadata endpoint must be refused, got %v", err)
+	}
+}
+
+func openSearchFixture(t *testing.T) (*Service, string) {
+	t.Helper()
+	db := storetest.Open(t)
+	svc := newTestService(t, db, nil)
+	d, err := svc.Create(context.Background(), Input{
+		Name: "os", Kind: store.ExportKindLogsOpenSearch, Endpoint: "http://127.0.0.1:9200", APIKey: "pw",
+		Options: store.ExportOptions{Index: "app-logs", Username: "u"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return svc, d.ID
+}
+
+func TestUpdateEndpointHostNeedsCredential(t *testing.T) {
+	svc, id := openSearchFixture(t)
+	moved, samehost, key := "http://127.0.0.2:9200", "http://127.0.0.1:9200/es", "pw2"
+	if _, err := svc.Update(context.Background(), id, Patch{Endpoint: &moved}); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("host change without credential: %v", err)
+	}
+	if _, err := svc.Update(context.Background(), id, Patch{Endpoint: &samehost}); err != nil {
+		t.Fatalf("path change: %v", err)
+	}
+	if _, err := svc.Update(context.Background(), id, Patch{Endpoint: &moved, APIKey: &key}); err != nil {
+		t.Fatalf("host change with credential: %v", err)
+	}
+}
+
+func TestUpdateOpenSearchUsernameNeedsPassword(t *testing.T) {
+	svc, id := openSearchFixture(t)
+	key := "pw2"
+	for _, o := range []store.ExportOptions{{Index: "app-logs", Username: "other"}, {Index: "app-logs", Auth: "bearer"}} {
+		if _, err := svc.Update(context.Background(), id, Patch{Options: &o}); !errors.Is(err, ErrInvalid) {
+			t.Fatalf("%+v without password: %v", o, err)
+		}
+	}
+	o := store.ExportOptions{Index: "app-logs", Username: "other"}
+	if _, err := svc.Update(context.Background(), id, Patch{Options: &o, APIKey: &key}); err != nil {
+		t.Fatalf("username change with password: %v", err)
 	}
 }

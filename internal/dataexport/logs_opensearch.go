@@ -16,6 +16,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // Lowercase names accepted by both engines for an index or data stream.
@@ -24,27 +26,61 @@ var openSearchIndex = regexp.MustCompile(`^[a-z0-9.][a-z0-9._-]{0,254}$`)
 // bulkResponseLimit bounds the filtered _bulk reply read into memory.
 const bulkResponseLimit = 8 << 20
 
+const bulkReasonLimit = 64
+
+func truncateRunes(v string, n int) string {
+	if r := []rune(v); len(r) > n {
+		return string(r[:n])
+	}
+	return v
+}
+
 func validateOpenSearch(in Input) error {
 	// ref: 2978695cfdba
 	i := in.Options.Index
 	if !openSearchIndex.MatchString(i) || i == "." || i == ".." {
 		return errors.New("options.index is required: lowercase letters, digits, dot, dash and underscore")
 	}
-	if in.Options.Username == "" {
-		return nil
+	auth, user := openSearchScheme(in.Options), in.Options.Username
+	switch {
+	case auth != openSearchBasic && auth != openSearchAPIKey && auth != openSearchBearer:
+		return errors.New("options.auth must be basic, apikey or bearer")
+	case auth != openSearchBasic && user != "":
+		return errors.New("username applies to basic auth only")
+	case in.Options.Auth == openSearchBasic && user == "":
+		return errors.New("basic auth needs a username")
+	case (user != "" || in.Options.Auth != "") && in.Headers["Authorization"] == "":
+		return fmt.Errorf("%s auth needs a password or key (api_key)", auth)
 	}
-	if in.Headers["Authorization"] == "" {
-		return errors.New("username needs a password (api_key)")
-	}
-	return validateRemoteWriteAuth(in.Options.Username)
+	return validateRemoteWriteAuth(user)
 }
 
-// openSearchAuthHeaders is basic auth with a username, an API key without.
-func openSearchAuthHeaders(username, key string) map[string]string {
-	if username != "" {
-		return map[string]string{"Authorization": "Basic " + base64.StdEncoding.EncodeToString([]byte(username+":"+key))}
+const (
+	openSearchBasic  = "basic"
+	openSearchAPIKey = "apikey"
+	openSearchBearer = "bearer"
+)
+
+// openSearchScheme resolves the effective auth scheme of the options.
+func openSearchScheme(o store.ExportOptions) string {
+	switch {
+	case o.Auth != "":
+		return o.Auth
+	case o.Username != "":
+		return openSearchBasic
 	}
-	return map[string]string{"Authorization": "ApiKey " + key}
+	return openSearchAPIKey
+}
+
+func openSearchAuthHeaders(o store.ExportOptions, key string) map[string]string {
+	v := "ApiKey " + key
+	switch openSearchScheme(o) {
+	case openSearchBasic:
+		v = "Basic " + base64.StdEncoding.EncodeToString([]byte(o.Username+":"+key))
+	case openSearchBearer:
+		v = "Bearer " + key
+	}
+	return map[string]string{"Authorization": v}
 }
 
 // OpenSearchBulkURL appends /_bulk, keeping any reverse proxy path prefix.
@@ -90,7 +126,7 @@ func (s *openSearchSender) payload(recs []LogRecord) ([]byte, error) {
 	enc := json.NewEncoder(&buf)
 	for _, r := range recs {
 		at := r.Time.UTC().Format(time.RFC3339Nano)
-		sum := sha256.Sum256([]byte(strings.Join([]string{r.App, r.Stream, at, r.Message}, "\x00")))
+		sum := sha256.Sum256([]byte(strings.Join([]string{r.App, r.Stream, at, strconv.FormatUint(r.Seq, 10), r.Message}, "\x00")))
 		action := map[string]map[string]string{"create": {"_index": s.index, "_id": hex.EncodeToString(sum[:16])}}
 		if err := enc.Encode(action); err != nil {
 			return nil, err
@@ -159,15 +195,16 @@ func bulkResult(body io.Reader) error {
 			failed++
 			retry = retry || r.Status == http.StatusTooManyRequests || r.Status >= 500
 			if first == "" {
-				first = strconv.Itoa(r.Status) + " " + r.Error.Type + ": " + r.Error.Reason
+				// Reasons can quote log content, so only a short prefix is stored.
+				first = fmt.Sprintf("%d %s: %s", r.Status, r.Error.Type, truncateRunes(r.Error.Reason, bulkReasonLimit))
 			}
 		}
 	}
+	if len(out.Items) == 0 {
+		return errors.New("opensearch reported errors without item results")
+	}
 	if failed == 0 {
 		return nil
-	}
-	if len(first) > 256 {
-		first = first[:256]
 	}
 	err := fmt.Errorf("opensearch rejected %d documents: %s", failed, first)
 	if retry {

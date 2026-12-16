@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import type { DataExportAuth } from '../../types/dataExport'
 
 export interface OpenSearchValues {
   index: string
+  auth: DataExportAuth
   username: string
   apiKey: string
 }
@@ -33,16 +36,35 @@ export function OpenSearchFields({
         <FieldDescription>{t('form.osIndexHint')}</FieldDescription>
       </Field>
       <Field>
-        <FieldLabel htmlFor="export-os-user">{t('form.osUsername')}</FieldLabel>
-        <Input
-          id="export-os-user"
-          autoComplete="off"
-          value={values.username}
+        <FieldLabel htmlFor="export-os-auth">{t('form.osAuth')}</FieldLabel>
+        <NativeSelect
+          id="export-os-auth"
+          value={values.auth}
           onChange={(e) => {
-            onChange({ username: e.target.value })
+            onChange({ auth: e.target.value as DataExportAuth })
           }}
-        />
+        >
+          <option value="basic">{t('form.osAuthBasic')}</option>
+          <option value="apikey">{t('form.osAuthApiKey')}</option>
+          <option value="bearer">{t('form.osAuthBearer')}</option>
+        </NativeSelect>
+        <FieldDescription>{t('form.osAuthHint')}</FieldDescription>
       </Field>
+      {values.auth === 'basic' ? (
+        <Field>
+          <FieldLabel htmlFor="export-os-user">
+            {t('form.osUsername')}
+          </FieldLabel>
+          <Input
+            id="export-os-user"
+            autoComplete="off"
+            value={values.username}
+            onChange={(e) => {
+              onChange({ username: e.target.value })
+            }}
+          />
+        </Field>
+      ) : null}
       <Field>
         <FieldLabel htmlFor="export-os-key">{t('form.osKey')}</FieldLabel>
         <Input

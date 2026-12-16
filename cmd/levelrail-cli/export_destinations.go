@@ -93,7 +93,7 @@ func printExportTable(out io.Writer, dests []apiclient.ExportDestinationResource
 
 func runExportDestCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var name, kind, endpoint, minLevel, target, prefix, hmacKey string
-	var apiKeyEnv, region, site, dataset, username string
+	var apiKeyEnv, region, site, dataset, username, auth string
 	var index, source, sourceType, facility, appName string
 	var interval int
 	var backfill, disabled, gzip, insecure bool
@@ -119,7 +119,9 @@ Flags:
   --gzip                 audit_splunk and audit_otlp: gzip request bodies
   --insecure-skip-verify skip TLS certificate verification (audit_splunk, audit_syslog, audit_otlp), unsafe
   --username string      basic auth user for metrics_remote_write and logs_opensearch, used with --api-key-env
-                         (without it the key is a bearer token, or an ApiKey for logs_opensearch)
+                         (without it the key is a bearer token; logs_opensearch: see --auth)
+  --auth SCHEME          logs_opensearch: basic (--username plus password), apikey (Elasticsearch,
+                         base64 of id:key) or bearer; default basic with a username, apikey without
   --region us|eu         New Relic and Axiom region
   --site HOST            Datadog site, for example datadoghq.eu
   --dataset NAME         Axiom dataset
@@ -150,6 +152,7 @@ Flags:
 		fs.StringVar(&site, "site", "", "Datadog site")
 		fs.StringVar(&dataset, "dataset", "", "Axiom dataset")
 		fs.StringVar(&username, "username", "", "basic auth user")
+		fs.StringVar(&auth, "auth", "", "OpenSearch auth: basic, apikey or bearer")
 		fs.IntVar(&interval, "interval", 0, "metrics push interval in seconds")
 		fs.BoolVar(&backfill, "backfill", false, "start audit export from the oldest row")
 		fs.BoolVar(&disabled, "disabled", false, "create paused")
@@ -170,7 +173,7 @@ Flags:
 	enabled := !disabled
 	req := apiclient.CreateExportDestinationRequest{
 		Name: name, Kind: kind, Endpoint: endpoint, Enabled: &enabled, Apps: apps, MinLevel: minLevel, HMACKey: hmacKey,
-		Options: apiclient.ExportOptions{StorageTargetID: target, Prefix: prefix, IntervalSeconds: interval, Backfill: backfill, Region: region, Site: site, Dataset: dataset, Username: username,
+		Options: apiclient.ExportOptions{StorageTargetID: target, Prefix: prefix, IntervalSeconds: interval, Backfill: backfill, Region: region, Site: site, Dataset: dataset, Username: username, Auth: auth,
 			Index: index, Source: source, SourceType: sourceType, Facility: facility, AppName: appName, Gzip: gzip, InsecureSkipVerify: insecure},
 	}
 	if apiKeyEnv != "" {

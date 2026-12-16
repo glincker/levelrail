@@ -61,6 +61,7 @@ type exportOptionsResource struct {
 	Site            string            `json:"site,omitempty"`
 	Dataset         string            `json:"dataset,omitempty"`
 	Username        string            `json:"username,omitempty"`
+	Auth            string            `json:"auth,omitempty"`
 	// Audit stream sink settings (audit_splunk, audit_syslog, audit_otlp).
 	Index              string `json:"index,omitempty"`
 	Source             string `json:"source,omitempty"`
@@ -92,12 +93,12 @@ type exportDestinationResource struct {
 }
 
 func toExportOptions(o store.ExportOptions) exportOptionsResource {
-	return exportOptionsResource{StorageTargetID: o.StorageTargetID, Prefix: o.Prefix, Labels: o.Labels, IntervalSeconds: o.IntervalSeconds, Backfill: o.Backfill, Region: o.Region, Site: o.Site, Dataset: o.Dataset, Username: o.Username,
+	return exportOptionsResource{StorageTargetID: o.StorageTargetID, Prefix: o.Prefix, Labels: o.Labels, IntervalSeconds: o.IntervalSeconds, Backfill: o.Backfill, Region: o.Region, Site: o.Site, Dataset: o.Dataset, Username: o.Username, Auth: o.Auth,
 		Index: o.Index, Source: o.Source, SourceType: o.SourceType, Gzip: o.Gzip, InsecureSkipVerify: o.InsecureSkipVerify, Facility: o.Facility, AppName: o.AppName}
 }
 
 func (o exportOptionsResource) toStore() store.ExportOptions {
-	return store.ExportOptions{StorageTargetID: o.StorageTargetID, Prefix: o.Prefix, Labels: o.Labels, IntervalSeconds: o.IntervalSeconds, Backfill: o.Backfill, Region: o.Region, Site: o.Site, Dataset: o.Dataset, Username: o.Username,
+	return store.ExportOptions{StorageTargetID: o.StorageTargetID, Prefix: o.Prefix, Labels: o.Labels, IntervalSeconds: o.IntervalSeconds, Backfill: o.Backfill, Region: o.Region, Site: o.Site, Dataset: o.Dataset, Username: o.Username, Auth: o.Auth,
 		Index: o.Index, Source: o.Source, SourceType: o.SourceType, Gzip: o.Gzip, InsecureSkipVerify: o.InsecureSkipVerify, Facility: o.Facility, AppName: o.AppName}
 }
 

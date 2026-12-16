@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -295,6 +296,9 @@ func (s *Service) validate(ctx context.Context, in Input) error {
 			return invalid("header %q has an invalid value", k)
 		}
 	}
+	if in.Options.Auth != "" && in.Kind != store.ExportKindLogsOpenSearch {
+		return invalid("auth applies to logs_opensearch only")
+	}
 	if in.Options.Username != "" {
 		if in.Kind != store.ExportKindMetricsRemoteWrite && in.Kind != store.ExportKindLogsOpenSearch {
 			return invalid("username applies to metrics_remote_write and logs_opensearch only")
@@ -376,7 +380,7 @@ func (s *Service) Create(ctx context.Context, in Input) (store.ExportDestination
 		in.Headers = mergeHeaders(in.Headers, remoteWriteAuthHeaders(in.Options.Username, in.APIKey))
 	}
 	if in.Kind == store.ExportKindLogsOpenSearch && in.APIKey != "" {
-		in.Headers = mergeHeaders(in.Headers, openSearchAuthHeaders(in.Options.Username, in.APIKey))
+		in.Headers = mergeHeaders(in.Headers, openSearchAuthHeaders(in.Options, in.APIKey))
 	}
 	if in.Kind == store.ExportKindAuditSplunk && in.APIKey != "" {
 		in.Headers = mergeHeaders(in.Headers, splunkAuthHeaders(in.APIKey))
@@ -414,6 +418,60 @@ func (s *Service) Create(ctx context.Context, in Input) (store.ExportDestination
 	return d, nil
 }
 
+func endpointHost(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return raw
+	}
+	return strings.ToLower(u.Host)
+}
+
+// hostMoved reports a change of destination host that needs the credential again.
+func hostMoved(kind store.ExportKind, from, to string) bool {
+	// New Relic and Axiom region hosts are fixed and vendor owned, so the key stays with the vendor.
+	if isRegionPreset(kind, from) && isRegionPreset(kind, to) {
+		return false
+	}
+	return endpointHost(from) != endpointHost(to)
+}
+
+func isRegionPreset(kind store.ExportKind, endpoint string) bool {
+	if kind != store.ExportKindLogsNewRelic && kind != store.ExportKindLogsAxiom {
+		return false
+	}
+	u, err := url.Parse(endpoint)
+	if err != nil || u.Scheme != "https" {
+		return false
+	}
+	for _, region := range []string{"us", "eu"} {
+		// The dataset only shapes the path, so any placeholder yields the preset host.
+		preset, err := VendorEndpoint(kind, store.ExportOptions{Region: region, Dataset: "d"})
+		if err == nil && endpointHost(preset) == endpointHost(endpoint) {
+			return true
+		}
+	}
+	return false
+}
+
+// checkCredentialReuse stops a stored credential from following a change of
+// destination host, or of who and how logs_opensearch authenticates.
+func checkCredentialReuse(d store.ExportDestination, oldEndpoint string, old store.ExportOptions, stored secretBlob, p Patch) error {
+	keyed := p.APIKey != nil && *p.APIKey != "" && (IsVendorLogKind(d.Kind) || d.Kind == store.ExportKindMetricsRemoteWrite ||
+		d.Kind == store.ExportKindAuditSplunk || d.Kind == store.ExportKindLogsOpenSearch)
+	if hostMoved(d.Kind, oldEndpoint, d.Endpoint) && !keyed && p.Headers == nil &&
+		(len(stored.Headers) > 0 || (stored.HMACKey != "" && p.HMACKey == nil)) {
+		return invalid("re-enter the credential when changing the endpoint host")
+	}
+	if d.Kind != store.ExportKindLogsOpenSearch || stored.Headers["Authorization"] == "" || keyed ||
+		(p.Headers != nil && (*p.Headers)["Authorization"] != "") {
+		return nil
+	}
+	if old.Username != d.Options.Username || openSearchScheme(old) != openSearchScheme(d.Options) {
+		return invalid("re-enter the password when changing the username")
+	}
+	return nil
+}
+
 // Update applies a Patch, re-validating the merged result.
 func (s *Service) Update(ctx context.Context, id string, p Patch) (store.ExportDestination, error) {
 	d, err := s.d.Store.GetExportDestination(ctx, id)
@@ -424,6 +482,7 @@ func (s *Service) Update(ctx context.Context, id string, p Patch) (store.ExportD
 	if err != nil {
 		return store.ExportDestination{}, err
 	}
+	stored, oldEndpoint, oldOptions := blob, d.Endpoint, d.Options
 	if p.Name != nil {
 		d.Name = strings.TrimSpace(*p.Name)
 	}
@@ -442,27 +501,32 @@ func (s *Service) Update(ctx context.Context, id string, p Patch) (store.ExportD
 	if p.Options != nil {
 		d.Options = *p.Options
 	}
+	// A region, site or dataset change moves a preset endpoint with it.
+	if IsVendorLogKind(d.Kind) && p.Options != nil && p.Endpoint == nil {
+		if ep, err := VendorEndpoint(d.Kind, d.Options); err == nil {
+			d.Endpoint = ep
+		}
+	}
+	if err := checkCredentialReuse(d, oldEndpoint, oldOptions, stored, p); err != nil {
+		return store.ExportDestination{}, err
+	}
+	// A new host gets only what was sent with this change, never stored headers.
+	if p.Headers == nil && len(stored.Headers) > 0 && hostMoved(d.Kind, oldEndpoint, d.Endpoint) {
+		p.Headers = &map[string]string{}
+	}
 	if p.Headers != nil {
 		blob.Headers = *p.Headers
 	}
-	if IsVendorLogKind(d.Kind) {
-		if p.APIKey != nil && *p.APIKey != "" {
-			blob.Headers = mergeHeaders(blob.Headers, vendorKeyHeaders(d.Kind, *p.APIKey))
-			p.Headers = &blob.Headers
-		}
-		// A region, site or dataset change moves a preset endpoint with it.
-		if p.Options != nil && p.Endpoint == nil {
-			if ep, err := VendorEndpoint(d.Kind, d.Options); err == nil {
-				d.Endpoint = ep
-			}
-		}
+	if IsVendorLogKind(d.Kind) && p.APIKey != nil && *p.APIKey != "" {
+		blob.Headers = mergeHeaders(blob.Headers, vendorKeyHeaders(d.Kind, *p.APIKey))
+		p.Headers = &blob.Headers
 	}
 	if d.Kind == store.ExportKindMetricsRemoteWrite && p.APIKey != nil && *p.APIKey != "" {
 		blob.Headers = mergeHeaders(blob.Headers, remoteWriteAuthHeaders(d.Options.Username, *p.APIKey))
 		p.Headers = &blob.Headers
 	}
 	if d.Kind == store.ExportKindLogsOpenSearch && p.APIKey != nil && *p.APIKey != "" {
-		blob.Headers = mergeHeaders(blob.Headers, openSearchAuthHeaders(d.Options.Username, *p.APIKey))
+		blob.Headers = mergeHeaders(blob.Headers, openSearchAuthHeaders(d.Options, *p.APIKey))
 		p.Headers = &blob.Headers
 	}
 	if d.Kind == store.ExportKindAuditSplunk && p.APIKey != nil && *p.APIKey != "" {

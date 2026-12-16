@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -27,7 +28,11 @@ type LogRecord struct {
 	Level   string
 	Message string
 	Fields  json.RawMessage
+	// Seq separates identical lines logged at the same instant.
+	Seq uint64
 }
+
+var recordSeq atomic.Uint64
 
 // NewLogRecord derives the export shape of a stored log line. The level is
 // the structured "level" or "severity" field when the line is JSON, else
@@ -40,7 +45,7 @@ func NewLogRecord(e telemetry.LogEntry) LogRecord {
 	case "":
 		kind, name = "app", e.ResourceID
 	}
-	r := LogRecord{Time: e.Timestamp.UTC(), Kind: kind, App: name, Stream: e.Stream, Message: e.Message}
+	r := LogRecord{Time: e.Timestamp.UTC(), Kind: kind, App: name, Stream: e.Stream, Message: e.Message, Seq: recordSeq.Add(1)}
 	r.Level = "info"
 	if e.Stream == "stderr" {
 		r.Level = "error"
