@@ -684,7 +684,11 @@ func (rt *Router) rollbackTLSLibraryCert(w http.ResponseWriter, r *http.Request,
 		return
 	}
 	info.cert = c
-	writeJSON(w, http.StatusOK, toTLSLibraryCertResource(c, nil))
+	served, err := rt.tlsLibraryServed(ctx, s)
+	if err != nil {
+		rt.logger.Warn("api: tls library coverage failed", slog.String("error", err.Error()))
+	}
+	writeJSON(w, http.StatusOK, toTLSLibraryCertResource(c, served[c.ID]))
 }
 
 // handleDeleteTLSLibraryCert erases every stored key of a library certificate, then removes it.
