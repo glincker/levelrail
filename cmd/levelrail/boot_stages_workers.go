@@ -749,6 +749,8 @@ func (s *bootState) startSchedulers() {
 
 	// The per-request expiry check already blocks stale approvals; this sweep only updates UI state.
 	apiRouter.StartDeployApprovalExpirySweep(ctx, deployApprovalSweepInterval(logger))
+
+	apiRouter.StartAutoPromoteSweep(ctx)
 }
 
 // serve serves HTTP and runs the reconcile engine until shutdown.

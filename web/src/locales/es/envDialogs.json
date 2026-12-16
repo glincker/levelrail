@@ -65,5 +65,31 @@
     "toastPendingDescription": "El entorno de destino está protegido: otra persona con permisos suficientes debe aprobarla antes de ejecutarse.",
     "toastDoneTitle": "«{{app}}» promovida a «{{target}}».",
     "toastDoneDescription": "Ahora ejecuta {{image}}."
+  },
+  "autoPromote": {
+    "title": "Promover automáticamente tras observación",
+    "hint": "Una versión nueva pasa al siguiente entorno cuando lleva {{minutes}} min en buen estado.",
+    "targetApproval": "Siguiente: {{target}}, tras la aprobación de una persona.",
+    "targetDirect": "Siguiente: {{target}}.",
+    "soak": "Progreso de la observación",
+    "waiting": {
+      "no_release": "Aún no hay versión que promover.",
+      "already_promoted": "Esta versión ya se promovió.",
+      "deploy_running": "Esperando a que termine un despliegue.",
+      "unhealthy": "Esperando a que la app esté en buen estado.",
+      "soaking": "En observación, {{percent}}% completado.",
+      "blocked": "Bloqueado.",
+      "frozen": "En espera, hay una congelación de despliegues.",
+      "not_allowed": "Detenido: quien lo activó ya no puede desplegar ambas apps. Apágalo y vuelve a encenderlo.",
+      "no_target": "Detenido: cambió el siguiente entorno o la app de destino. Apágalo y vuelve a encenderlo."
+    },
+    "last": "Última: {{time}} a {{target}}: {{result}}.",
+    "result": {
+      "promoted": "promovida",
+      "approval_pending": "aprobación pendiente",
+      "approval_decided": "aprobación {{status}}",
+      "up_to_date": "ya estaba al día",
+      "failed": "falló"
+    }
   }
 }

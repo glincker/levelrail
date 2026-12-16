@@ -55,5 +55,31 @@
     "toastPendingDescription": "対象環境は保護されています。実行前に、十分な権限を持つ別のユーザーの承認が必要です。",
     "toastDoneTitle": "「{{app}}」を「{{target}}」に昇格しました。",
     "toastDoneDescription": "現在 {{image}} を実行中です。"
+  },
+  "autoPromote": {
+    "title": "監視期間後に自動昇格",
+    "hint": "新しいリリースは {{minutes}} 分間正常に稼働すると次の環境へ移ります。",
+    "targetApproval": "次: {{target}} (担当者の承認後)",
+    "targetDirect": "次: {{target}}",
+    "soak": "監視の進捗",
+    "waiting": {
+      "no_release": "昇格するリリースはまだありません。",
+      "already_promoted": "このリリースは昇格済みです。",
+      "deploy_running": "デプロイの完了を待っています。",
+      "unhealthy": "アプリが正常になるのを待っています。",
+      "soaking": "監視中です ({{percent}}% 完了)。",
+      "blocked": "ブロックされています。",
+      "frozen": "デプロイ凍結中のため待機しています。",
+      "not_allowed": "停止中: 有効にしたユーザーが両方のアプリをデプロイできなくなりました。一度オフにして再度オンにしてください。",
+      "no_target": "停止中: 次の環境または対象アプリが変更されました。一度オフにして再度オンにしてください。"
+    },
+    "last": "直近: {{time}} に {{target}} へ: {{result}}",
+    "result": {
+      "promoted": "昇格しました",
+      "approval_pending": "承認待ち",
+      "approval_decided": "承認の状態 {{status}}",
+      "up_to_date": "すでに最新",
+      "failed": "失敗"
+    }
   }
 }

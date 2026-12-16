@@ -34,6 +34,7 @@ import { PresetCards } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { PromotePlan } from './PromotePlan'
+import { AutoPromoteCard } from './AutoPromoteCard'
 import {
   EMPTY_PROMOTE_OPTIONS,
   promoteOptionsReady,
@@ -308,6 +309,10 @@ export function PromoteAppDialog({
             }
           />
         )}
+
+        {projectId && environments.length > 0 ? (
+          <AutoPromoteCard appName={appName} target={target} open={open} />
+        ) : null}
 
         {promote.isError ? (
           <Alert variant="destructive">

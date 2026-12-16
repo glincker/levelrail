@@ -129,15 +129,23 @@ func (rt *Router) requestDeployApproval(w http.ResponseWriter, r *http.Request, 
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return deployApprovalResource{}, false
 	}
-	id, err := store.NewDeployApprovalID()
+	a, err := rt.fileDeployApproval(r.Context(), actorType, actorID, actorName, env, serviceName, sourceServiceName, action, image, opts)
 	if err != nil {
-		rt.internalError(w, "api: request deploy approval: mint id failed", err)
+		rt.internalError(w, "api: request deploy approval failed", err, slog.String("service", serviceName))
 		return deployApprovalResource{}, false
 	}
-	human, err := rt.approvalHuman(r.Context(), actorType, actorID)
+	return toDeployApprovalResource(a), true
+}
+
+// fileDeployApproval saves and announces a pending approval for an explicit requester.
+func (rt *Router) fileDeployApproval(ctx context.Context, actorType, actorID, actorName string, env store.Environment, serviceName, sourceServiceName, action, image string, opts deployApprovalOptions) (store.DeployApproval, error) {
+	id, err := store.NewDeployApprovalID()
 	if err != nil {
-		rt.internalError(w, "api: request deploy approval: resolve requester failed", err)
-		return deployApprovalResource{}, false
+		return store.DeployApproval{}, fmt.Errorf("mint approval id: %w", err)
+	}
+	human, err := rt.approvalHuman(ctx, actorType, actorID)
+	if err != nil {
+		return store.DeployApproval{}, fmt.Errorf("resolve requester: %w", err)
 	}
 	now := time.Now().UTC()
 	a := store.DeployApproval{
@@ -151,12 +159,11 @@ func (rt *Router) requestDeployApproval(w http.ResponseWriter, r *http.Request, 
 		FreezeOverride: opts.freezeOverride, Pull: opts.pull, IncludeEnv: opts.includeEnv,
 		PromoteEnv: opts.promoteEnv, ReleaseID: opts.releaseID, BatchID: opts.batchID,
 	}
-	if err := rt.deployApprovals.SaveDeployApproval(r.Context(), a); err != nil {
-		rt.internalError(w, "api: request deploy approval failed", err, slog.String("service", serviceName))
-		return deployApprovalResource{}, false
+	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
+		return store.DeployApproval{}, fmt.Errorf("save approval: %w", err)
 	}
-	rt.notifyApprovalRequested(r.Context(), a)
-	return toDeployApprovalResource(a), true
+	rt.notifyApprovalRequested(ctx, a)
+	return a, nil
 }
 
 // expireIfStale reports a's status as DeployApprovalStatusExpired,

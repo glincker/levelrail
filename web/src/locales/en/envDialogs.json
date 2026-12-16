@@ -60,5 +60,31 @@
     "toastPendingDescription": "The target environment is protected: a different, sufficiently privileged user must approve it before it runs.",
     "toastDoneTitle": "Promoted “{{app}}” onto “{{target}}”.",
     "toastDoneDescription": "Now running {{image}}."
+  },
+  "autoPromote": {
+    "title": "Auto-promote after soak",
+    "hint": "A new release moves to the next environment once it has been healthy for {{minutes}} min.",
+    "targetApproval": "Next: {{target}}, after a person approves.",
+    "targetDirect": "Next: {{target}}.",
+    "soak": "Soak progress",
+    "waiting": {
+      "no_release": "No release to promote yet.",
+      "already_promoted": "This release was already promoted.",
+      "deploy_running": "Waiting for a deploy to finish.",
+      "unhealthy": "Waiting for the app to be healthy.",
+      "soaking": "Soaking, {{percent}}% done.",
+      "blocked": "Blocked.",
+      "frozen": "Waiting, a deploy freeze is active.",
+      "not_allowed": "Stopped: whoever turned this on can no longer deploy both apps. Switch it off and on again.",
+      "no_target": "Stopped: the next environment or target app changed. Switch it off and on again."
+    },
+    "last": "Last: {{time}} to {{target}}: {{result}}.",
+    "result": {
+      "promoted": "promoted",
+      "approval_pending": "approval pending",
+      "approval_decided": "approval {{status}}",
+      "up_to_date": "already up to date",
+      "failed": "failed"
+    }
   }
 }

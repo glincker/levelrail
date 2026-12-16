@@ -159,6 +159,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsAttestation(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploys":
 		return runAppsDeploys(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "auto-promote":
+		return runAppsAutoPromote(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "promote":
 		return runAppsPromote(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as below
 	case "drift":
@@ -620,6 +622,7 @@ func appsUsage(prog string) string {
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes
   %[1]s apps containers <name> [flags]    per replica container: state, image, ports, usage
   %[1]s apps container-changes <name> [flags]  files changed inside the running containers, suspicious ones flagged
+  %[1]s apps auto-promote <app> [on|off|status]  promote to the next environment after a soak
   %[1]s apps self-heal <name> [on|off|inherit]  show or set automatic repair for an app
   %[1]s apps probes <name> [flags]        recent liveness and startup probe results
   %[1]s apps health-score <name> [flags]  pass/warn/fail readiness verdict: deploy, security, resilience, observability

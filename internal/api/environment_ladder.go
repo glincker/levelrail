@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -83,11 +84,11 @@ func (rt *Router) handleCreateEnvironmentLadder(w http.ResponseWriter, r *http.R
 
 // nextEnvironment returns the environment after the source app's own one in
 // the project's sort order. The message is for the caller when there is none.
-func (rt *Router) nextEnvironment(r *http.Request, source store.DesiredService) (string, string) {
+func (rt *Router) nextEnvironment(ctx context.Context, source store.DesiredService) (string, string) {
 	if source.EnvironmentID == "" {
 		return "", "app " + source.Name + " is not tagged with an environment, so there is no next one; pass an explicit environment id"
 	}
-	envs, err := rt.environments.ListEnvironmentsByProject(r.Context(), source.ProjectID)
+	envs, err := rt.environments.ListEnvironmentsByProject(ctx, source.ProjectID)
 	if err != nil {
 		return "", ""
 	}

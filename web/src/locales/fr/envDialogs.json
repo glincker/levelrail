@@ -65,5 +65,31 @@
     "toastPendingDescription": "L'environnement cible est protégé : une autre personne disposant des droits suffisants doit l'approuver avant l'exécution.",
     "toastDoneTitle": "« {{app}} » promue vers « {{target}} ».",
     "toastDoneDescription": "Exécute maintenant {{image}}."
+  },
+  "autoPromote": {
+    "title": "Promotion automatique après observation",
+    "hint": "Une nouvelle version passe à l’environnement suivant après {{minutes}} min sans problème.",
+    "targetApproval": "Ensuite : {{target}}, après approbation d’une personne.",
+    "targetDirect": "Ensuite : {{target}}.",
+    "soak": "Progression de l’observation",
+    "waiting": {
+      "no_release": "Aucune version à promouvoir pour l’instant.",
+      "already_promoted": "Cette version a déjà été promue.",
+      "deploy_running": "En attente de la fin d’un déploiement.",
+      "unhealthy": "En attente que l’application soit saine.",
+      "soaking": "Observation en cours, {{percent}} % effectués.",
+      "blocked": "Bloqué.",
+      "frozen": "En attente, un gel des déploiements est actif.",
+      "not_allowed": "Arrêté : la personne qui l’a activé ne peut plus déployer les deux applications. Désactivez puis réactivez.",
+      "no_target": "Arrêté : l’environnement suivant ou l’application cible a changé. Désactivez puis réactivez."
+    },
+    "last": "Dernière : {{time}} vers {{target}} : {{result}}.",
+    "result": {
+      "promoted": "promue",
+      "approval_pending": "approbation en attente",
+      "approval_decided": "approbation {{status}}",
+      "up_to_date": "déjà à jour",
+      "failed": "échec"
+    }
   }
 }
