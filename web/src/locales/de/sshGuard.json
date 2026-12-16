@@ -1,0 +1,16 @@
+{
+  "title": "SSH-Schutz",
+  "description": "Sperrt vorübergehend Adressen, deren SSH-Anmeldung zu oft fehlschlägt.",
+  "policy": "Sperre nach {{failures}} Fehlversuchen in {{window}} Min. für {{block}} Min.",
+  "loading": "SSH-Schutz wird geladen",
+  "enable": "Wiederholte fehlgeschlagene SSH-Anmeldungen sperren",
+  "unsupported": "Auf diesem Knoten nicht verfügbar: {{reason}}",
+  "noBlocks": "Keine Adresse ist gesperrt.",
+  "remaining": "noch {{minutes}} Min.",
+  "unblock": "Entsperren",
+  "allowlist": "Nie sperren",
+  "allowlistHint": "Private Netze, Clusterknoten, deine aktuelle Adresse und kürzlich erfolgreiche Anmeldungen sind immer erlaubt.",
+  "cidr": "Adresse oder CIDR",
+  "allow": "Erlauben",
+  "remove": "{{entry}} entfernen"
+}

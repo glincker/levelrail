@@ -129,6 +129,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesTaint(prog, rest, stdout, stderr, lookupEnv)
 	case "reserve":
 		return runNodesReserve(prog, rest, stdout, stderr, lookupEnv)
+	case "ssh-guard":
+		return runNodesSSHGuard(prog, rest, stdout, stderr, lookupEnv)
 	case "maintenance":
 		return runNodesMaintenance(prog, rest, stdout, stderr, lookupEnv)
 	case "groups":
@@ -197,6 +199,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes label <id> <amd64|arm64|key[=value]|-key> ...           add or remove labels a pipeline runs_on can match
   %[1]s nodes taint <id> [key[=value]:Effect ...] [--clear]          show or replace the taints that keep workloads off a node
   %[1]s nodes reserve list|set|clear <id> [purpose] [flags]          keep CPU and memory of a node back from placement
+  %[1]s nodes ssh-guard <node> on|off|status|unblock|allow|disallow   block repeated SSH login failures
   %[1]s nodes maintenance list|add|remove [<id>] [flags]              schedule a window that cordons a node and mutes its alerts
   %[1]s nodes placement <app|database> <name> [key=value ...]        show or set which node labels a resource requires
   %[1]s nodes targets [flags]                                        deploy targets grouped by cloud account

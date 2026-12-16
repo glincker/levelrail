@@ -174,6 +174,7 @@ type Router struct {
 	hubScope     string
 
 	containerUploads containerUploadGate
+	sshGuard         sshGuardState
 
 	doctorEdge *DoctorIngressEdge // set via SetDoctorIngressEdge
 	// nil is valid: the resilience check reports the route snapshot as off.

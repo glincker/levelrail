@@ -1,0 +1,16 @@
+{
+  "title": "SSH guard",
+  "description": "Temporarily blocks addresses that fail SSH login too often.",
+  "policy": "Block after {{failures}} failures in {{window}} min, for {{block}} min.",
+  "loading": "Loading SSH guard",
+  "enable": "Block repeated SSH login failures",
+  "unsupported": "Not available on this node: {{reason}}",
+  "noBlocks": "No address is blocked.",
+  "remaining": "{{minutes}} min left",
+  "unblock": "Unblock",
+  "allowlist": "Never block",
+  "allowlistHint": "Private ranges, cluster nodes, your current address and recent successful logins are always allowed.",
+  "cidr": "Address or CIDR",
+  "allow": "Allow",
+  "remove": "Remove {{entry}}"
+}

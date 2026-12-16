@@ -1,0 +1,16 @@
+{
+  "title": "Proteção SSH",
+  "description": "Bloqueia temporariamente endereços que falham demais no login SSH.",
+  "policy": "Bloqueio após {{failures}} falhas em {{window}} min, por {{block}} min.",
+  "loading": "Carregando a proteção SSH",
+  "enable": "Bloquear falhas repetidas de login SSH",
+  "unsupported": "Indisponível neste nó: {{reason}}",
+  "noBlocks": "Nenhum endereço bloqueado.",
+  "remaining": "restam {{minutes}} min",
+  "unblock": "Desbloquear",
+  "allowlist": "Nunca bloquear",
+  "allowlistHint": "Redes privadas, nós do cluster, seu endereço atual e logins recentes bem-sucedidos são sempre permitidos.",
+  "cidr": "Endereço ou CIDR",
+  "allow": "Permitir",
+  "remove": "Remover {{entry}}"
+}

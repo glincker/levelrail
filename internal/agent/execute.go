@@ -220,6 +220,14 @@ func Execute(ctx context.Context, rt docker.Runtime, req *agentpb.AgentRequest, 
 		}
 		resp.Result = &agentpb.AgentResponse_MonitorProbe{MonitorProbe: out}
 
+	case *agentpb.AgentRequest_SshGuard:
+		out, err := executeSSHGuard(ctx, op.SshGuard)
+		if err != nil {
+			resp.Error = err.Error()
+			return resp
+		}
+		resp.Result = &agentpb.AgentResponse_SshGuard{SshGuard: out}
+
 	case *agentpb.AgentRequest_TunnelOpen:
 		out, err := executeTunnelOpen(ctx, rt, op.TunnelOpen)
 		if err != nil {

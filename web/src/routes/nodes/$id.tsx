@@ -36,6 +36,7 @@ import { NodeEventsCard } from '../../components/NodeEventsCard'
 import { NodeHealthTimelineCard } from '../../components/nodes/NodeHealthTimelineCard'
 import { NodeDoctorCard } from '../../components/nodes/NodeDoctorCard'
 import { NodeMaintenanceCard } from '../../components/nodes/NodeMaintenanceCard'
+import { NodeSSHGuardCard } from '../../components/nodes/NodeSSHGuardCard'
 import { routeErrorMessage } from '../../lib/apiError'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -260,6 +261,7 @@ function NodeDetailPage() {
       <NodeTaintsCard nodeId={id} />
       <NodeDrainsCard nodeId={id} />
       <NodeMaintenanceCard nodeId={id} />
+      <NodeSSHGuardCard nodeId={id} />
       <NodeSSHHostKeyBanner nodeId={id} />
       <Suspense fallback={<Skeleton className="h-24 w-full" />}>
         <NodeFailureCard nodeId={id} />

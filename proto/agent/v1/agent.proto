@@ -370,6 +370,9 @@ message AgentRequest {
     // EnsureShareVolume mounts a network share on this node. An agent that
     // predates it answers with an unknown op error instead of a local volume.
     EnsureShareVolumeRequest ensure_share_volume = 33;
+    // SSHGuard reads or changes the node's SSH source blocks. Sent only to
+    // agents advertising "ssh_guard".
+    SSHGuardRequest ssh_guard = 34;
   }
 }
 
@@ -407,7 +410,17 @@ message AgentResponse {
     CleanupResponse cleanup = 20;
     ListVolumesResponse list_volumes = 21;
     MonitorProbeResponse monitor_probe = 22;
+    SSHGuardResponse ssh_guard = 23;
   }
+}
+
+// SSHGuardRequest and SSHGuardResponse carry internal/sshguard JSON.
+message SSHGuardRequest {
+  bytes body = 1;
+}
+
+message SSHGuardResponse {
+  bytes body = 1;
 }
 
 // TunnelOpenRequest names the target by service and container port only.

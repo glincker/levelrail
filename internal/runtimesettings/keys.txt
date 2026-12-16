@@ -499,6 +499,7 @@ connections.binding_rule_value_max_len
 connections.binding_rules_max_bytes
 connections.expiry_warn
 container_files.download_max_mb
+container_files.list_max_entries
 container_files.list_scan_mb
 container_files.upload_concurrency
 container_files.upload_max_mb
@@ -1392,6 +1393,13 @@ sleep.stack
 spend.pause_stops_apps
 spool.max_age_seconds
 spool.quota_bytes
+ssh_guard.allow
+ssh_guard.block_duration
+ssh_guard.check_interval
+ssh_guard.max_blocks
+ssh_guard.max_failures
+ssh_guard.nodes
+ssh_guard.window
 stacks.approval_ttl
 stacks.drift_interval_seconds
 stacks.drift_rotation_minutes

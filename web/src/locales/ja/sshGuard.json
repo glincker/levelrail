@@ -1,0 +1,16 @@
+{
+  "title": "SSH ガード",
+  "description": "SSH ログインに何度も失敗するアドレスを一時的にブロックします。",
+  "policy": "{{window}} 分間に {{failures}} 回失敗すると {{block}} 分間ブロックします。",
+  "loading": "SSH ガードを読み込み中",
+  "enable": "繰り返す SSH ログイン失敗をブロックする",
+  "unsupported": "このノードでは利用できません: {{reason}}",
+  "noBlocks": "ブロック中のアドレスはありません。",
+  "remaining": "残り {{minutes}} 分",
+  "unblock": "ブロック解除",
+  "allowlist": "ブロックしない",
+  "allowlistHint": "プライベートネットワーク、クラスタのノード、現在のアドレス、最近ログインに成功したアドレスは常に許可されます。",
+  "cidr": "アドレスまたは CIDR",
+  "allow": "許可",
+  "remove": "{{entry}} を削除"
+}

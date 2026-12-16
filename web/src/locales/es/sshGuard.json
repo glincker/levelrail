@@ -1,0 +1,16 @@
+{
+  "title": "Protección SSH",
+  "description": "Bloquea temporalmente las direcciones que fallan demasiadas veces al iniciar sesión por SSH.",
+  "policy": "Bloqueo tras {{failures}} fallos en {{window}} min, durante {{block}} min.",
+  "loading": "Cargando protección SSH",
+  "enable": "Bloquear fallos repetidos de inicio de sesión SSH",
+  "unsupported": "No disponible en este nodo: {{reason}}",
+  "noBlocks": "No hay direcciones bloqueadas.",
+  "remaining": "quedan {{minutes}} min",
+  "unblock": "Desbloquear",
+  "allowlist": "No bloquear nunca",
+  "allowlistHint": "Las redes privadas, los nodos del clúster, tu dirección actual y los inicios de sesión recientes correctos siempre se permiten.",
+  "cidr": "Dirección o CIDR",
+  "allow": "Permitir",
+  "remove": "Quitar {{entry}}"
+}

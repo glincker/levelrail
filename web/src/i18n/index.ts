@@ -77,6 +77,7 @@ export const NAMESPACES = [
   'costAnomalies',
   'secretShare',
   'nodeMaintenance',
+  'sshGuard',
   'bucketWebhooks',
   'dbIntegrations',
   'dbBranches',

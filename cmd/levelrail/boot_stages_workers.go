@@ -698,6 +698,8 @@ func (s *bootState) startSchedulers() {
 	// Dead man's switch: pings an operator URL so an external monitor pages when the control plane goes silent. Empty URL means off.
 	go selfheartbeat.New(selfheartbeat.ConfigFromEnv(os.LookupEnv), apiRouter.RuntimeSettings(), logger).Run(ctx)
 
+	go apiRouter.RunSSHGuard(ctx)
+
 	// Moves cold audit, deploy and pipeline rows into archive bundles when the policy is on.
 	go func() {
 		if err := apiRouter.RunArchiveSweeper(ctx, 0); err != nil && !errors.Is(err, context.Canceled) {
