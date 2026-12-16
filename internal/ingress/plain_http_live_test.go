@@ -20,6 +20,9 @@ func TestPlainHTTP_Live(t *testing.T) {
 	defer app.Close()
 
 	tlsPort, httpPort := freePort(t), freePort(t)
+	// The runtime TLS floor is always set in production; it must not turn the plain listener into TLS.
+	h := DefaultHardening()
+	h.TLSMinVersion = "1.2"
 	cfg, err := BuildRoutesConfig(RoutesOptions{
 		ServerName: "plain",
 		ListenAddr: fmt.Sprintf("127.0.0.1:%d", tlsPort),
@@ -28,6 +31,7 @@ func TestPlainHTTP_Live(t *testing.T) {
 		TLS:        true,
 		Routes:     []ProxyRoute{{Hosts: []string{"app.test"}, BackendDial: app.Listener.Addr().String()}},
 		StorageDir: t.TempDir(),
+		Hardening:  &h,
 	})
 	if err != nil {
 		t.Fatal(err)

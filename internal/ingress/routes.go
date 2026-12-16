@@ -853,6 +853,8 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		plain := *server
 		plain.Listen = []string{"fd/" + strconv.Itoa(opts.Inherited.HTTP)}
 		plain.AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
+		// Caddy cannot read the port of an fd listener, so any TLS policy here makes it speak TLS.
+		plain.TLSConnectionPolicies = nil
 		cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = &plain
 	}
 
@@ -860,6 +862,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		plain := *server
 		plain.Listen = []string{net.JoinHostPort(opts.HTTPBindHost, strconv.Itoa(opts.HTTPPort))}
 		plain.AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
+		plain.TLSConnectionPolicies = nil
 		cfg.Apps.HTTP.Servers[opts.ServerName+"-plain"] = &plain
 	}
 

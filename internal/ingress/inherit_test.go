@@ -94,6 +94,7 @@ func TestBuildRoutesConfig_InheritedSocketsServePlainHTTPRoutes(t *testing.T) {
 		PlainHTTP:  true,
 		Routes:     []ProxyRoute{{Hosts: []string{"app.localhost"}, BackendDial: "127.0.0.1:9"}},
 		Inherited:  &InheritedSockets{HTTPS: 3, HTTP: 4, HTTPSPort: 443, HTTPPort: 80},
+		Hardening:  &Hardening{TLSMinVersion: "1.2"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -108,6 +109,9 @@ func TestBuildRoutesConfig_InheritedSocketsServePlainHTTPRoutes(t *testing.T) {
 	}
 	if main.Listen[0] != "fd/3" {
 		t.Errorf("main listen = %v", main.Listen)
+	}
+	if len(main.TLSConnectionPolicies) == 0 || len(plain.TLSConnectionPolicies) != 0 {
+		t.Errorf("tls policies: main %d, plain %d; a policy on the plain server makes Caddy speak TLS there", len(main.TLSConnectionPolicies), len(plain.TLSConnectionPolicies))
 	}
 }
 
