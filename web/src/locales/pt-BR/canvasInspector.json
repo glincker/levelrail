@@ -1,0 +1,11 @@
+{
+  "label": "Abas do inspetor",
+  "summary": "Resumo",
+  "tab": {
+    "overview": "Visão geral",
+    "deploys": "Implantações",
+    "logs": "Logs",
+    "environment": "Ambiente",
+    "domains": "Domínios"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "label": "インスペクタータブ",
+  "summary": "概要",
+  "tab": {
+    "overview": "オーバービュー",
+    "deploys": "デプロイ",
+    "logs": "ログ",
+    "environment": "環境",
+    "domains": "ドメイン"
+  }
+}

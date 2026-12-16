@@ -57,6 +57,7 @@ export const NAMESPACES = [
   'announcements',
   'upgradeSafety',
   'infraCanvas',
+  'canvasInspector',
   'canvas',
   'mailServer',
   'dnsSetup',

@@ -1,0 +1,11 @@
+{
+  "label": "检查器标签",
+  "summary": "摘要",
+  "tab": {
+    "overview": "概览",
+    "deploys": "部署",
+    "logs": "日志",
+    "environment": "环境",
+    "domains": "域名"
+  }
+}

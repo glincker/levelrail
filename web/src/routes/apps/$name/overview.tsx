@@ -1,61 +1,7 @@
-import { Suspense, lazy } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { ResourceLabelsCard } from '../../../components/ResourceLabelsCard'
-import { useApp } from '../../../queries/apps'
 import { deployAttemptsQueryOptions } from '../../../queries/deployAttempts'
-import { useDeployProgress } from '../../../hooks/useDeployProgress'
-import { AppActionsCard } from '../../../components/actions/AppActionsCard'
-import { BuildQueueBanner } from '../../../components/buildQueue/BuildQueueBanner'
-import { OverviewPage } from '../../../components/overview/OverviewPage'
-import { SleepOverviewRow } from '../../../components/sleep/SleepOverviewRow'
-import { AppEdgeCard } from '../../../components/apps/AppEdgeCard'
-import { RestoreProofCard } from '../../../components/apps/RestoreProofCard'
-import { ManagedByStackPanel } from '../../../components/apps/ManagedByStackPanel'
-import { AppHelpersCard } from '../../../components/apps/AppHelpersCard'
-import { OomHintCard } from '../../../components/apps/OomHintCard'
-import { LaunchSuccessCard } from '../../../components/apps/LaunchSuccessCard'
-import { PendingChangesNotice } from '../../../components/apps/PendingChangesNotice'
-import { AppDriftBadge } from '../../../components/apps/AppDriftBadge'
-import { TemplateUpgradeBadge } from '../../../components/apps/TemplateUpgradeBadge'
-import { AppLinksPanel } from '../../../components/apps/links/AppLinksPanel'
-import { OfficeHoursPanel } from '../../../components/apps/officehours/OfficeHoursPanel'
-import { PanelHost } from '../../../components/plugins/PanelHost'
+import { OverviewTab } from '../../../components/apps/tabs/OverviewTab'
 import { Skeleton } from '@/components/ui/skeleton'
-
-// These sections render nothing in many setups, so they load as their own
-// chunks and run their queries only once the chunk arrives.
-const AppResourceTree = lazy(() =>
-  import('../../../components/apps/AppResourceTree').then((m) => ({
-    default: m.AppResourceTree,
-  })),
-)
-const AppReleases = lazy(() =>
-  import('../../../components/apps/AppReleases').then((m) => ({
-    default: m.AppReleases,
-  })),
-)
-const AppAnalysis = lazy(() =>
-  import('../../../components/apps/AppAnalysis').then((m) => ({
-    default: m.AppAnalysis,
-  })),
-)
-
-const AppCloudflareCard = lazy(
-  () => import('../../../components/apps/AppCloudflareCard'),
-)
-const KafkaViewPanel = lazy(
-  () => import('../../../components/apps/KafkaViewPanel'),
-)
-const ResourceNotesCard = lazy(() =>
-  import('../../../components/apps/ResourceNotesCard').then((m) => ({
-    default: m.ResourceNotesCard,
-  })),
-)
-const NextStatusCard = lazy(() =>
-  import('../../../components/apps/NextStatusCard').then((m) => ({
-    default: m.NextStatusCard,
-  })),
-)
 
 // The loader primes deploy attempts (same query the Deploys tab uses); app
 // and conditions come from the cache the parent layout route already primed.
@@ -68,44 +14,7 @@ export const Route = createFileRoute('/apps/$name/overview')({
 
 function OverviewSection() {
   const { name } = Route.useParams()
-  const { data: app } = useApp(name)
-  const { attempts, conditions } = useDeployProgress(name)
-  return (
-    <div className="space-y-6">
-      <BuildQueueBanner />
-      <ManagedByStackPanel stack={app.managed_by_stack} />
-      <PendingChangesNotice appName={name} />
-      <TemplateUpgradeBadge appName={name} />
-      <AppDriftBadge appName={name} />
-      <OomHintCard appName={name} />
-      <AppHelpersCard appName={name} />
-      <LaunchSuccessCard app={app} attempts={attempts} />
-      <SleepOverviewRow appName={name} />
-      <OverviewPage app={app} conditions={conditions} attempts={attempts} />
-      <AppActionsCard appName={name} />
-      <AppEdgeCard appName={name} />
-      <RestoreProofCard appName={name} />
-      <Suspense fallback={null}>
-        <AppResourceTree app={app} conditions={conditions} />
-        <NextStatusCard app={app} />
-        <AppReleases appName={name} />
-        <AppAnalysis appName={name} />
-        <AppCloudflareCard appId={name} />
-        <ResourceNotesCard path="apps" name={name} />
-      </Suspense>
-      {app.template_id === 'kafka-cluster' ? (
-        <Suspense fallback={null}>
-          <KafkaViewPanel appName={name} />
-        </Suspense>
-      ) : null}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <AppLinksPanel appName={name} />
-        <OfficeHoursPanel appName={name} />
-      </div>
-      <ResourceLabelsCard path="apps" name={name} />
-      <PanelHost slot="app-detail" appId={name} />
-    </div>
-  )
+  return <OverviewTab name={name} />
 }
 
 // Mirrors OverviewPage's own section order (hero, setup ring, suggestions,

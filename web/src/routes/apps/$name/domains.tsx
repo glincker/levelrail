@@ -1,14 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
-import { useApp } from '../../../queries/apps'
 import { certificatesQueryOptions } from '../../../queries/certificates'
-import { AppMaintenanceToggle } from '../../../components/maintenance/AppMaintenanceToggle'
-import { DomainAttachButton } from '../../../components/domainAttach/DomainAttachActions'
-import { DomainEditor } from '../../../components/DomainEditor'
-import { AppIngressLimitsCard } from '../../../components/AppIngressLimitsCard'
-import { ShieldRecommendedCard } from '../../../components/ShieldRecommendedCard'
-import { showDomainExtras } from '../../../lib/appTabState'
+import { DomainsTab } from '../../../components/apps/tabs/DomainsTab'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -24,23 +18,7 @@ export const Route = createFileRoute('/apps/$name/domains')({
 
 function DomainsSection() {
   const { name } = Route.useParams()
-  const { data: app } = useApp(name)
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <AppMaintenanceToggle appName={name} />
-        <DomainAttachButton appId={name} />
-      </div>
-      <DomainEditor app={app} />
-      {showDomainExtras(app.domains) ? (
-        <>
-          <ShieldRecommendedCard appName={name} />
-          <AppIngressLimitsCard appName={name} />
-        </>
-      ) : null}
-    </div>
-  )
+  return <DomainsTab name={name} />
 }
 
 // Mirrors DomainEditor's own card: header, a couple of domain rows (input

@@ -1,0 +1,11 @@
+{
+  "label": "Pestañas del inspector",
+  "summary": "Resumen",
+  "tab": {
+    "overview": "General",
+    "deploys": "Despliegues",
+    "logs": "Registros",
+    "environment": "Entorno",
+    "domains": "Dominios"
+  }
+}

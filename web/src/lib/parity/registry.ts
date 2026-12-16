@@ -26,6 +26,15 @@ function appTab(slug: string, reason = NOT_EMBEDDED): ParityAction {
   }
 }
 
+function inspectorTab(slug: string): ParityAction {
+  return {
+    id: `app.${slug}`,
+    kind: 'app',
+    dashboard: `/apps/$name/${slug}`,
+    canvas: { kind: 'inspector-tab', tab: slug },
+  }
+}
+
 function dbRoute(slug: string, reason = NOT_EMBEDDED): ParityAction {
   return {
     id: `db.${slug}`,
@@ -98,22 +107,22 @@ export const PARITY_ACTIONS: readonly ParityAction[] = [
     dashboard: '/apps/$name/overview',
     canvas: { kind: 'node-action', id: 'restart' },
   },
-  appTab('overview', LINK_ONLY),
-  appTab('deploys', LINK_ONLY),
+  inspectorTab('overview'),
+  inspectorTab('deploys'),
   appTab('source'),
   appTab('delivery'),
   appTab('previews'),
   appTab('deploy-settings'),
   appTab('pipelines'),
   appTab('go-live'),
-  appTab('domains', LINK_ONLY),
+  inspectorTab('domains'),
   appTab('loadbalancer'),
   appTab('load-balancer'),
   appTab('network'),
   appTab('cache'),
   appTab('forms'),
   appTab('static-routes'),
-  appTab('environment'),
+  inspectorTab('environment'),
   appTab('services'),
   appTab('resources'),
   appTab('sleep'),
@@ -125,7 +134,7 @@ export const PARITY_ACTIONS: readonly ParityAction[] = [
   appTab('split-testing'),
   appTab('integrations'),
   appTab('metrics'),
-  appTab('logs', LINK_ONLY),
+  inspectorTab('logs'),
   appTab('log-pipeline'),
   appTab('requests'),
   appTab('traffic'),

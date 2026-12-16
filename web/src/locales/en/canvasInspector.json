@@ -1,0 +1,11 @@
+{
+  "label": "Inspector tabs",
+  "summary": "Summary",
+  "tab": {
+    "overview": "Overview",
+    "deploys": "Deploys",
+    "logs": "Logs",
+    "environment": "Environment",
+    "domains": "Domains"
+  }
+}

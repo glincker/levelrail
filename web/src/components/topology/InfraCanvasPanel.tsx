@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { AsleepStatus } from '../apps/AsleepStatus'
 import type {
   ProjectTopologyEdge,
@@ -10,6 +11,19 @@ import type {
 import { InfraCanvasActions } from './InfraCanvasActions'
 import { InfraCanvasNodeLinks } from './InfraCanvasNodeLinks'
 import { type CanvasHealth, neighbours } from '../../lib/infraCanvasLayout'
+import { NodeInspectorStrip } from '../canvas/inspector/NodeInspector'
+import {
+  inspectorTabFromContext,
+  type InspectorTab,
+} from '../canvas/inspector/inspectorTabs'
+import type { ViewContext } from '../../lib/viewContext'
+
+// The tab bodies pull in large trees, so they load only once a tab opens.
+const NodeInspectorBody = lazy(() =>
+  import('../canvas/inspector/NodeInspector').then((m) => ({
+    default: m.NodeInspectorBody,
+  })),
+)
 
 interface Props {
   node: ProjectTopologyNode
@@ -19,6 +33,11 @@ interface Props {
   onClose: () => void
   onSelect: (id: string) => void
   actions?: ReactNode
+  /** Controlled inspector tab (registry slug); local state when omitted. */
+  inspectorTab?: InspectorTab | null
+  /** Opens the tab named by ?tab= when no controlled tab is given. */
+  viewContext?: ViewContext
+  onInspectorTabChange?: (tab: InspectorTab | null) => void
 }
 
 export function InfraCanvasPanel({
@@ -29,8 +48,24 @@ export function InfraCanvasPanel({
   onClose,
   onSelect,
   actions,
+  inspectorTab,
+  viewContext,
+  onInspectorTabChange,
 }: Props) {
-  const { t } = useTranslation('infraCanvas')
+  const t = useUntypedNamespaceT('infraCanvas')
+  const [localTab, setLocalTab] = useState<InspectorTab | null>(() =>
+    viewContext ? inspectorTabFromContext(viewContext) : null,
+  )
+  const isApp = node.kind === 'app' && !node.draft
+  const tab = isApp
+    ? inspectorTab !== undefined
+      ? inspectorTab
+      : localTab
+    : null
+  const setTab = (next: InspectorTab | null) => {
+    setLocalTab(next)
+    onInspectorTabChange?.(next)
+  }
   const related = neighbours(edges, node.id)
   const ownerApp =
     node.kind === 'domain'
@@ -40,7 +75,10 @@ export function InfraCanvasPanel({
   return (
     <aside
       aria-label={t('panel.label', { name: node.label })}
-      className="absolute inset-y-0 right-0 z-10 flex w-72 max-w-full flex-col gap-4 overflow-y-auto border-l border-border bg-card p-4"
+      className={cn(
+        'absolute inset-y-0 right-0 z-10 flex max-w-full flex-col gap-4 overflow-y-auto border-l border-border bg-card p-4',
+        tab ? 'w-[min(48rem,100%)]' : 'w-72',
+      )}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -64,9 +102,15 @@ export function InfraCanvasPanel({
         </Button>
       </div>
 
-      {node.kind === 'app' && !node.draft ? (
-        <InfraCanvasActions appName={node.label} />
+      {isApp ? <NodeInspectorStrip tab={tab} onTabChange={setTab} /> : null}
+
+      {isApp && tab ? (
+        <Suspense fallback={null}>
+          <NodeInspectorBody appName={node.label} tab={tab} />
+        </Suspense>
       ) : null}
+
+      {isApp ? <InfraCanvasActions appName={node.label} /> : null}
 
       {actions}
 
