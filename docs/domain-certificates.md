@@ -284,3 +284,38 @@ OVHcloud is a token-style DNS provider. Store the credential as `appkey:appsecre
 ## Infomaniak DNS
 
 Infomaniak is a token-style DNS provider. Create an API token on the Infomaniak API token page with the `domain:read`, `dns:read` and `dns:write` scopes and store it as the credential. Every domain of the account is listed as a zone. It manages records and DNS-01 challenge records; record TTLs are held between 60 seconds and one day, as the API requires. Creating or deleting zones is not available through this provider.
+
+## Request a certificate from your company CA
+
+If your company's certificate authority signs certificates for you, Levelrail can
+make the signing request (CSR). The private key is generated on the server,
+stored encrypted like other library keys, and never shown or downloaded. You need
+the root ability.
+
+1. Create the request. `--key` is `ecdsa-p256` (default), `rsa2048` or `rsa3072`;
+   `--org` and `--org-unit` are optional.
+
+   ```bash
+   levelrail-cli certs library request create --san '*.corp.example.com' --san corp.example.com
+   ```
+
+2. Download the CSR and send it to your CA team.
+
+   ```bash
+   levelrail-cli certs library request csr <id> --out req.csr
+   ```
+
+3. Upload the signed certificate, with any intermediate certificates.
+
+   ```bash
+   levelrail-cli certs library request complete <id> --cert-file signed.pem --chain-file chain.pem
+   ```
+
+The certificate joins your own certificates library and serves every host it
+covers. It must be signed over this request's CSR, otherwise it is refused.
+
+`certs library request list` shows every request. `certs library request cancel <id>`
+cancels a pending one and erases its private key.
+
+The API is `POST` and `GET /api/v1/tls/library-requests`, `GET .../{id}`,
+`GET .../{id}/csr`, `POST .../{id}/complete` and `DELETE .../{id}`.
