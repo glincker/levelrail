@@ -143,6 +143,9 @@ func (rt *Router) callerMayReadProjectSecrets(r *http.Request) (bool, error) {
 	if !rt.callerHasAbility(r, AbilityWriteSensitive) {
 		return false, nil
 	}
+	if _, restricted := rt.restrictedAgent(r); restricted {
+		return false, nil
+	}
 	principalType, principalID, _, err := rt.callerPrincipal(r)
 	if err != nil {
 		return false, err

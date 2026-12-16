@@ -54,3 +54,34 @@ func TestProjectPipelineSecretRefsNeedEnvWriteAbility(t *testing.T) {
 		t.Error("a revoked author must not vouch for secrets")
 	}
 }
+
+func TestProjectPipelineSecretRefsRefuseRestrictedAgentTokens(t *testing.T) {
+	rt, db, _ := newPipelineRouter(t)
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "p1", Name: "p1", CreatedAt: time.Now().UTC().Format(time.RFC3339)}); err != nil {
+		t.Fatal(err)
+	}
+	owner := storeUserWithAbilitiesForTest(t, db, "owner@example.com", []string{AbilityRoot})
+	abilities := []string{AbilityRead, AbilityWrite, AbilityWriteSensitive}
+	tok := store.APIToken{ID: "t_agent", Name: "agent", TokenHash: hashToken("agent-secret"), Abilities: abilities, OwnerUserID: owner.ID}
+	if err := db.SaveAPIToken(ctx, tok); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveAgent(ctx, store.Agent{ID: "a1", OwnerUserID: owner.ID, Name: "bot", Status: store.AgentStatusActive,
+		CreatedAt: time.Now(), ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.LinkAgentToken(ctx, tok.ID, "a1"); err != nil {
+		t.Fatal(err)
+	}
+	body := jsonBody(t, map[string]string{"yaml": "version: 1\nname: s\njobs:\n  t:\n    image: alpine\n    steps:\n      - run: echo ${{ secrets.TOKEN }}\n"})
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, bearerRequest(http.MethodPost, "/api/v1/projects/p1/scoped-pipelines", body, "agent-secret"))
+	if rec.Code != http.StatusForbidden {
+		t.Errorf("agent create = %d %s, want 403", rec.Code, rec.Body.String())
+	}
+	saved := store.Pipeline{AppName: store.ProjectPipelineOwner("p1"), GrantType: store.PrincipalTypeToken, GrantID: tok.ID}
+	if err := rt.AuthorizeSecretRefs(ctx, saved); err == nil {
+		t.Error("an agent token without production reach must not vouch for secrets")
+	}
+}
