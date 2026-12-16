@@ -54,6 +54,8 @@ const (
 	// X.509 upper bounds for a common name and for organization fields.
 	maxTLSSubjectField = 64
 	maxTLSRequestName  = 120
+	// Public CAs stop at 100 names per certificate, so more cannot be signed anyway.
+	maxTLSRequestSANs = 100
 )
 
 var tlsRequestHostPattern = regexp.MustCompile(`^(\*\.)?([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)*[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?$`)
@@ -156,16 +158,28 @@ func tlsRequestNames(in []string) ([]string, error) {
 	if len(out) == 0 {
 		return nil, errors.New("at least one DNS name is required in sans")
 	}
+	if len(out) > maxTLSRequestSANs {
+		return nil, fmt.Errorf("a request can name at most %d DNS names", maxTLSRequestSANs)
+	}
 	return out, nil
 }
 
-func tlsRequestSubjectField(label, v string) ([]string, error) {
+// tlsRequestText trims a free text field, refuses control characters and cuts it to limit runes.
+func tlsRequestText(label, v string, limit int) (string, error) {
 	v = strings.TrimSpace(v)
-	if v == "" {
-		return nil, nil
+	if strings.ContainsFunc(v, unicode.IsControl) {
+		return "", fmt.Errorf("%s must not contain control characters", label)
 	}
-	if len(v) > maxTLSSubjectField || strings.ContainsFunc(v, unicode.IsControl) {
-		return nil, fmt.Errorf("%s must be at most %d printable characters", label, maxTLSSubjectField)
+	if r := []rune(v); len(r) > limit {
+		v = strings.TrimSpace(string(r[:limit]))
+	}
+	return v, nil
+}
+
+func tlsRequestSubjectField(label, v string) ([]string, error) {
+	v, err := tlsRequestText(label, v, maxTLSSubjectField)
+	if err != nil || v == "" {
+		return nil, err
 	}
 	return []string{v}, nil
 }
@@ -235,12 +249,14 @@ func (rt *Router) createTLSLibraryRequest(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	name := strings.TrimSpace(body.Name)
-	if name == "" {
-		name = sans[0]
+	name, err := tlsRequestText("name", body.Name, maxTLSRequestName)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
 	}
-	if len(name) > maxTLSRequestName {
-		name = name[:maxTLSRequestName]
+	if name == "" {
+		// A host name is ASCII, so this cut cannot split a character.
+		name = sans[0][:min(len(sans[0]), maxTLSRequestName)]
 	}
 
 	var ids [3]string
@@ -280,7 +296,9 @@ func (rt *Router) createTLSLibraryRequest(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if err := s.CreateTLSLibraryRequest(ctx, req); err != nil {
-		rt.eraseTLSLibrarySecrets(ctx, req.ID, req.SecretRef)
+		if !rt.eraseTLSLibrarySecrets(ctx, req.ID, req.SecretRef) {
+			rt.logger.Warn("api: a tls request key is left without a request", slog.String("request_id", req.ID), slog.String("secret_ref", req.SecretRef))
+		}
 		rt.internalError(w, "api: save tls request failed", err)
 		return
 	}
@@ -467,17 +485,17 @@ func (rt *Router) cancelTLSLibraryRequest(w http.ResponseWriter, r *http.Request
 		return
 	}
 	*info = req
-	// A completed request's key is the served certificate's key and must not be touched.
-	if req.Status == store.TLSLibraryRequestCompleted {
+	// The row changes first, so only a request that is not completed ever loses its key.
+	// A cancelled one matches again, which lets a failed erase be retried.
+	if err := s.CancelTLSLibraryRequest(ctx, req.ID); errors.Is(err, store.ErrTLSLibraryRequestNotPending) {
 		writeCodedError(w, http.StatusConflict, errCodeTLSRequestClosed, "this request is completed: remove the certificate from the library instead")
+		return
+	} else if err != nil {
+		rt.internalError(w, "api: cancel tls request failed", err)
 		return
 	}
 	if !rt.eraseTLSLibrarySecrets(ctx, req.ID, req.SecretRef) {
-		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertDeleteStoredKey, "the stored key could not be erased: send the cancel again")
-		return
-	}
-	if err := s.CancelTLSLibraryRequest(ctx, req.ID); err != nil {
-		rt.internalError(w, "api: cancel tls request failed", err)
+		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertDeleteStoredKey, "the request is cancelled but the stored key could not be erased: send the cancel again")
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)

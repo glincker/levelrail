@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
@@ -129,6 +130,9 @@ func TestTLSLibraryRequestAPI(t *testing.T) {
 		t.Fatal("completed certificate does not keep the request key")
 	}
 
+	secrets.err = errors.New("erase down")
+	do(http.MethodDelete, base+"/"+other.ID, "", http.StatusInternalServerError)
+	secrets.err = nil
 	do(http.MethodDelete, base+"/"+other.ID, "", http.StatusNoContent)
 	cancelled, _, _ := db.GetTLSLibraryRequest(context.Background(), other.ID)
 	if _, ok := secrets.values[cancelled.SecretRef+"/"+store.DomainTLSCertPrivateKeyEnvKey]; ok || cancelled.Status != store.TLSLibraryRequestCancelled {
@@ -150,5 +154,25 @@ func TestTLSLibraryRequestAPI(t *testing.T) {
 	}
 	if strings.Contains(bodies.String(), "PRIVATE KEY") {
 		t.Fatal("key material in a response or audit detail")
+	}
+}
+
+func TestTLSLibraryRequestInputLimits(t *testing.T) {
+	names := make([]string, maxTLSRequestSANs+1)
+	for i := range names {
+		names[i] = fmt.Sprintf("h%d.example.com", i)
+	}
+	if _, err := tlsRequestNames(names); err == nil {
+		t.Fatal("too many names accepted")
+	}
+	if got, err := tlsRequestNames(names[:maxTLSRequestSANs]); err != nil || len(got) != maxTLSRequestSANs {
+		t.Fatalf("limit refused: %d %v", len(got), err)
+	}
+	long := strings.Repeat("\u00e9", maxTLSRequestName+5)
+	if got, err := tlsRequestText("name", long, maxTLSRequestName); err != nil || got != strings.Repeat("\u00e9", maxTLSRequestName) {
+		t.Fatalf("cut split a rune or missed the limit: %q %v", got, err)
+	}
+	if _, err := tlsRequestSubjectField("organization", "a\nb"); err == nil {
+		t.Fatal("control character accepted")
 	}
 }
