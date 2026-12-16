@@ -39,6 +39,7 @@ const firefoxTrustNote = "Firefox keeps its own store (NSS): import the file und
 
 // internalCATrustSteps lists every OS with the one matching goos and osRelease first.
 func internalCATrustSteps(file, goos, osRelease string) []trustSteps {
+	// ref: 430ae14c100b
 	f := file
 	if strings.ContainsAny(f, " \t'\"$`;&|()<>*?\x5c") {
 		f = "'" + strings.ReplaceAll(f, "'", `'\''`) + "'"

@@ -74,6 +74,7 @@ type actorCooldown struct {
 
 // take reports how long key still has to wait, and starts a new window when it is zero.
 func (c *actorCooldown) take(key string, window time.Duration, now time.Time) time.Duration {
+	// ref: 277040bb584f
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for k, at := range c.last {

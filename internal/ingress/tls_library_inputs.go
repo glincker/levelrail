@@ -21,6 +21,7 @@ const (
 // normalizePEM repairs pastes that pem.Decode skips silently: byte order marks,
 // escaped newlines copied from JSON, and indented lines. Base64 has no backslash or space.
 func normalizePEM(s string) string {
+	// ref: 4309ad785277
 	s = strings.ReplaceAll(s, "\ufeff", "")
 	if !strings.Contains(s, "-----BEGIN") {
 		return s

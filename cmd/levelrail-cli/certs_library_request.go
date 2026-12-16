@@ -30,6 +30,7 @@ type certsLibraryRequestOpts struct {
 }
 
 func runCertsLibraryRequest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: dd84eb444411
 	if len(args) == 0 || !slices.Contains([]string{"create", "list", "csr", "complete", "cancel"}, args[0]) {
 		_, _ = fmt.Fprintf(stderr, certsLibraryRequestUsage, prog)
 		return exitUsage

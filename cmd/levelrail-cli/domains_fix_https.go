@@ -12,6 +12,7 @@ import (
 
 // runDomainsFixHTTPS implements "domains fix-https <domain>".
 func runDomainsFixHTTPS(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: f14a990a18d1
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains fix-https", "print the findings as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains fix-https <domain> [flags]\n\nChecks every common cause of broken HTTPS for <domain> (DNS, ports 80 and 443,\nCAA, proxy, certificate authority errors, coverage and the served chain) and\nprints the command that fixes each problem. It changes nothing.\n\nFlags:\n", prog)

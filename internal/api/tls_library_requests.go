@@ -92,6 +92,7 @@ type tlsLibraryRequestListResponse struct {
 
 // The path is "library-requests" because "library/requests/{id}" would collide with "library/{id}/versions".
 func (rt *Router) registerTLSLibraryRequestRoutes(mux *http.ServeMux) {
+	// ref: 0f7cc29efeba
 	mux.HandleFunc("POST /api/v1/tls/library-requests", rt.requireAbility(AbilityRoot, rt.handleCreateTLSLibraryRequest))
 	mux.HandleFunc("GET /api/v1/tls/library-requests", rt.requireAbility(AbilityRoot, rt.handleListTLSLibraryRequests))
 	mux.HandleFunc("GET /api/v1/tls/library-requests/{id}", rt.requireAbility(AbilityRoot, rt.handleGetTLSLibraryRequest))

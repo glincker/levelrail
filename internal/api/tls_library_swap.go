@@ -69,6 +69,7 @@ type swapCandidate struct {
 }
 
 func emptyTLSLibraryImpact() ingress.LibraryImpact {
+	// ref: 68926d7d7f95
 	return ingress.LibraryImpact{NewlyCovered: []string{}, Shadowed: []string{}, Conflicts: []ingress.LibraryConflict{},
 		NoLongerCovered: []string{}, MovesToAutomatic: []string{}, Changes: []ingress.LibraryHostChange{}}
 }

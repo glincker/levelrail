@@ -38,6 +38,7 @@ type TLSRenewTest struct {
 
 // GetTLSRenewHooks lists the webhooks and pipelines listening for renewals.
 func (c *Client) GetTLSRenewHooks(ctx context.Context) (TLSRenewHooks, error) {
+	// ref: 0377c27ada32
 	return getJSON[TLSRenewHooks](ctx, c, "/api/v1/tls/renewal-hooks")
 }
 

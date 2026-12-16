@@ -10,6 +10,7 @@ import (
 )
 
 func runCertsHooks(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 92c103f4567a
 	if len(args) > 0 && args[0] == "test" {
 		return runCertsHooksTest(prog, args[1:], stdout, stderr, lookupEnv)
 	}

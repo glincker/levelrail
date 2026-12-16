@@ -84,6 +84,7 @@ type seenCert struct {
 
 // publicChain re-encodes only the blocks that parse as certificates, so a key stored beside them never leaves.
 func publicChain(data []byte) (string, *x509.Certificate) {
+	// ref: 404808e81cae
 	var out strings.Builder
 	var leaf *x509.Certificate
 	for {

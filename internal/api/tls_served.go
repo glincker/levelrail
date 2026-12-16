@@ -76,6 +76,7 @@ type tlsServedState struct {
 var tlsServedStates sync.Map
 
 func (rt *Router) tlsServed() *tlsServedState {
+	// ref: 1804879b9950
 	s, _ := tlsServedStates.LoadOrStore(rt, &tlsServedState{dial: dialServedChain, health: alerting.DefaultCertServedHealth()})
 	return s.(*tlsServedState)
 }

@@ -34,5 +34,6 @@ type HTTPSCheck struct {
 
 // DomainHTTPSCheck runs every common HTTPS check for domain.
 func (c *Client) DomainHTTPSCheck(ctx context.Context, domain string) (HTTPSCheck, error) {
+	// ref: 496cbd218e48
 	return getJSON[HTTPSCheck](ctx, c, "/api/v1/domains/"+PathEscape(domain)+"/https-check")
 }

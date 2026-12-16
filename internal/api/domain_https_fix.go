@@ -61,6 +61,7 @@ type httpsCheckResponse struct {
 }
 
 func (rt *Router) registerDomainHTTPSFixRoutes(mux *http.ServeMux) {
+	// ref: bdce8b4f6a8b
 	mux.HandleFunc("GET /api/v1/domains/{domain}/https-check", rt.requireAbility(AbilityRead, rt.handleDomainHTTPSCheck))
 }
 

@@ -8,6 +8,7 @@ const (
 )
 
 func init() {
+	// ref: e7320367f654
 	Register(Definition{
 		Key: KeyTLSRenewalWatchIntervalSeconds, Category: CategoryNetworking, Kind: KindInt, Default: "300", Apply: ApplyLive,
 		CheckValue:  intRangeCheck(0, 86400),

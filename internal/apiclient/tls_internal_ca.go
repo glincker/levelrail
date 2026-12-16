@@ -13,5 +13,6 @@ type InternalCA struct {
 
 // GetInternalCA fetches the root certificate of the built-in authority for internal names.
 func (c *Client) GetInternalCA(ctx context.Context) (InternalCA, error) {
+	// ref: 246bf8682d71
 	return getJSON[InternalCA](ctx, c, "/api/v1/tls/internal-ca")
 }

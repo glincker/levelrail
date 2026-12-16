@@ -40,6 +40,7 @@ const tlsLibraryRequestSelect = `
 
 // CreateTLSLibraryRequest inserts a pending request.
 func (db *DB) CreateTLSLibraryRequest(ctx context.Context, r TLSLibraryRequest) error {
+	// ref: 624248a5352b
 	sans, err := json.Marshal(r.SANs)
 	if err != nil {
 		return fmt.Errorf("store: encode tls library request sans: %w", err)

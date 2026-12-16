@@ -35,6 +35,7 @@ func DefaultCertServedHealth() *CertServedHealth { return defaultCertServedHealt
 
 // Set replaces the findings with those of a finished cycle.
 func (h *CertServedHealth) Set(findings []CertServedFinding) {
+	// ref: 025e9436e8ea
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.checked, h.findings = true, slices.Clone(findings)

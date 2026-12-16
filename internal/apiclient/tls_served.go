@@ -29,6 +29,7 @@ type TLSServed struct {
 
 // GetTLSServed fetches what every routed host served at the last check.
 func (c *Client) GetTLSServed(ctx context.Context) (TLSServed, error) {
+	// ref: 44789ecaf529
 	return getJSON[TLSServed](ctx, c, "/api/v1/tls/served")
 }
 

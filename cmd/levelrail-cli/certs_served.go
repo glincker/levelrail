@@ -9,6 +9,7 @@ import (
 )
 
 func runCertsServed(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 47c88f99bc26
 	label := "certs served"
 	usage := fmt.Sprintf("Usage:\n  %s %s [--run] [flags]\n\nWhat every routed host really serves, compared with the certificate it should serve. --run checks now (root ability, once a minute).\n\nFlags:\n  --run   run the check now\n%s", prog, label, commonFlagsHelp)
 	var run bool

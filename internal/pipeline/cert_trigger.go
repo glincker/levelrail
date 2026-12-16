@@ -33,6 +33,7 @@ type CertRenewal struct {
 
 // CertRenewalOf returns the renewal that started r.
 func CertRenewalOf(r store.PipelineRun) (CertRenewal, bool) {
+	// ref: a22ce6d596bf
 	var c CertRenewal
 	if r.TriggerKind != TriggerCertRenewed || json.Unmarshal([]byte(r.TriggerPayload), &c) != nil || c.Host == "" {
 		return CertRenewal{}, false

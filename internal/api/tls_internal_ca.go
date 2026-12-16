@@ -32,6 +32,7 @@ type internalCAResponse struct {
 }
 
 func (rt *Router) registerTLSInternalCARoutes(mux *http.ServeMux) {
+	// ref: 76b716de48ca
 	mux.HandleFunc("GET /api/v1/tls/internal-ca", rt.requireAbility(AbilityRead, rt.handleGetInternalCA))
 }
 

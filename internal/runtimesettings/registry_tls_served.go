@@ -8,6 +8,7 @@ const (
 )
 
 func init() {
+	// ref: 2399eb769400
 	Register(Definition{
 		Key: KeyTLSServedCheckIntervalMinutes, Category: CategoryNetworking, Kind: KindInt, Default: "360", Apply: ApplyLive,
 		CheckValue:  intRangeCheck(0, 10080),
