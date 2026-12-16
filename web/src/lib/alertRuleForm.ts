@@ -47,6 +47,7 @@ export const ALERT_KIND_OPTIONS: {
     label: 'Certificate expiry',
     Icon: ShieldAlertGlassIcon,
   },
+  { value: 'cert_served_mismatch', Icon: ShieldAlertGlassIcon },
   { value: 'patch_status', label: 'Node patch status', Icon: WrenchGlassIcon },
   {
     value: 'scheduled_task_failure',
@@ -154,6 +155,7 @@ export const alertRuleFormSchema = z
       'crashloop',
       'oom_killed',
       'cert_expiry',
+      'cert_served_mismatch',
       'patch_status',
       'scheduled_task_failure',
       'scheduled_task_missed',
@@ -212,6 +214,7 @@ export const alertRuleFormSchema = z
     // not a metric or a restart count.
     if (
       data.kind === 'cert_expiry' ||
+      data.kind === 'cert_served_mismatch' ||
       data.kind === 'patch_status' ||
       data.kind === 'node_disk_space' ||
       data.kind === 'node_resource_usage' ||

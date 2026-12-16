@@ -17,6 +17,7 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { CertMessages } from './certificates/CertMessages'
 import { useCompactSettings } from './domains/compactSettings'
 import { SettingSummary } from './domains/SettingSummary'
 import {
@@ -191,23 +192,27 @@ export function DomainTLSCertControl({
           </Alert>
         ) : null}
         {setCert.isError ? (
-          <Alert variant="destructive">
-            <AlertDescription>
-              {setCert.error.message}
-              {setCert.error.status === 501 ? (
-                <>
-                  {' '}
-                  <a
-                    href="/settings/general"
-                    className="underline underline-offset-2"
-                  >
-                    {t('proxySetup.byo.masterKeyFix')}
-                  </a>
-                </>
-              ) : null}
-            </AlertDescription>
-          </Alert>
+          <>
+            <CertMessages
+              tone="danger"
+              title={t('proxySetup.byo.uploadFailed')}
+              messages={[setCert.error.message]}
+            />
+            {setCert.error.status === 501 ? (
+              <a
+                href="/settings/general"
+                className="text-xs underline underline-offset-2"
+              >
+                {t('proxySetup.byo.masterKeyFix')}
+              </a>
+            ) : null}
+          </>
         ) : null}
+        <CertMessages
+          tone="warning"
+          title={t('proxySetup.byo.warnings')}
+          messages={setCert.data?.warnings ?? []}
+        />
         {clearCert.isError ? (
           <Alert variant="destructive">
             <AlertDescription>{clearCert.error.message}</AlertDescription>

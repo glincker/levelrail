@@ -315,6 +315,11 @@
       "label": "Anomalie de coût",
       "description": "Se déclenche quand une application, ou le total, coûte aujourd'hui bien plus que son coût journalier habituel.",
       "action": "Ouvrez la page des coûts pour voir le principal facteur, puis vérifiez les déploiements, la mise à l'échelle et le trafic récents de cette application."
+    },
+    "cert_served_mismatch": {
+      "label": "Certificat servi inattendu",
+      "description": "Se déclenche tant qu’un hôte sert un autre certificat que celui attendu.",
+      "action": "Ouvrez Certificats, vérifiez l’état de l’hôte, puis lancez Réparer mon HTTPS."
     }
   },
   "budgetThreshold": {

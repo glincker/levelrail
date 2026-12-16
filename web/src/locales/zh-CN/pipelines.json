@@ -43,7 +43,8 @@
     "api": "API",
     "webhook": "Webhook",
     "pipeline": "流水线",
-    "alert": "告警"
+    "alert": "告警",
+    "cert_renewed": "证书已续期"
   },
   "upstream": {
     "startedBy": "由 <run>{{name}}</run> 启动",

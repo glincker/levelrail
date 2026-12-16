@@ -684,7 +684,8 @@
       "automatic": "TLS automatique",
       "add": "Ajouter un certificat",
       "replace": "Remplacer",
-      "close": "Fermer"
+      "close": "Fermer",
+      "warnings": "Importé avec des avertissements"
     }
   },
   "ingressUpstream": {

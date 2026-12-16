@@ -315,6 +315,11 @@
       "label": "Anomalia de custo",
       "description": "Dispara quando um app, ou o total, custa hoje muito mais que o custo diário habitual.",
       "action": "Abra a página de custos para ver a principal causa e confira os deploys, o escalonamento e o tráfego recentes desse app."
+    },
+    "cert_served_mismatch": {
+      "label": "Certificado servido divergente",
+      "description": "Dispara enquanto um host serve um certificado diferente do esperado.",
+      "action": "Abra Certificados, veja o status do host e execute Corrigir meu HTTPS."
     }
   },
   "budgetThreshold": {

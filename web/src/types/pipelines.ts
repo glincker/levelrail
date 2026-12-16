@@ -22,6 +22,7 @@ export type PipelineTrigger =
   | 'webhook'
   | 'pipeline'
   | 'alert'
+  | 'cert_renewed'
 
 export interface PipelineRunBrief {
   id: string

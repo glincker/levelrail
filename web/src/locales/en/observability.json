@@ -315,6 +315,11 @@
       "label": "Cost anomaly",
       "description": "Fires when an app, or the total, costs far more today than its usual daily cost.",
       "action": "Open the costs page to see the top driver, then check recent deploys, scaling and traffic for that app."
+    },
+    "cert_served_mismatch": {
+      "label": "Served certificate mismatch",
+      "description": "Fires while a routed host serves a certificate other than the expected one.",
+      "action": "Open Certificates, check the served status of the host, then run Fix my HTTPS."
     }
   },
   "budgetThreshold": {

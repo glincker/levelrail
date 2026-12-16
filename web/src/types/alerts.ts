@@ -80,6 +80,7 @@ export type AlertRuleKind =
   | 'deploy_duration_regression'
   | 'secret_expiring'
   | 'cost_anomaly'
+  | 'cert_served_mismatch'
 
 // log_pattern and log_level_rate only (internal/alerting.LogRuleConfig).
 export interface LogRuleConfig {

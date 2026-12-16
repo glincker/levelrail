@@ -271,5 +271,58 @@
       "requestCreate": "为公司 CA 创建签名请求",
       "requestComplete": "上传 CA 签发的证书"
     }
+  },
+  "served": {
+    "title": "实际提供的证书",
+    "allOk": "全部符合预期",
+    "problems_one": "{{count}} 个主机异常",
+    "problems_other": "{{count}} 个主机异常",
+    "checkedAt": "检查时间：{{when}}。",
+    "never": "尚未检查。",
+    "loading": "正在加载上次检查",
+    "every_one": "每 {{count}} 分钟运行一次。",
+    "every_other": "每 {{count}} 分钟运行一次。",
+    "scheduleOff": "定时检查已关闭。",
+    "settings": "设置",
+    "save": "保存",
+    "checkNow": "立即检查",
+    "checking": "检查中",
+    "cooldown": "不到一分钟前刚检查过，请稍后重试。",
+    "skipped_one": "超出上限的 {{count}} 个主机已跳过。",
+    "skipped_other": "超出上限的 {{count}} 个主机已跳过。",
+    "expected": "预期",
+    "served": "实际",
+    "detail": "详情",
+    "nothing": "未提供任何证书",
+    "hostUnchecked": "此主机未包含在上次检查中。",
+    "status": {
+      "ok": "正常",
+      "mismatch": "不匹配",
+      "expiring": "即将过期",
+      "handshake_error": "握手失败",
+      "not_covered": "未覆盖"
+    },
+    "source": {
+      "app_upload": "应用上传",
+      "library": "自有证书",
+      "automatic": "自动"
+    }
+  },
+  "renewHooks": {
+    "title": "续期时",
+    "howTo": "如何设置",
+    "empty": "尚无任务运行。为 webhook 订阅 cert.renewed，或在流水线中添加 on: cert_renewed。",
+    "rootOnly": "仅 root 用户可查看此列表。",
+    "kind": {
+      "webhook": "Webhook",
+      "pipeline": "流水线"
+    },
+    "allHosts": "所有主机",
+    "disabled": "已停用",
+    "host": "要测试的主机",
+    "test": "发送测试",
+    "sent": "测试事件已发送。",
+    "cooldown": "刚刚发送过测试，请一分钟后重试。",
+    "channels": "事件 Webhook"
   }
 }

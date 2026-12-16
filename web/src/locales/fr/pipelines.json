@@ -43,7 +43,8 @@
     "api": "API",
     "webhook": "Webhook",
     "pipeline": "Pipeline",
-    "alert": "Alerte"
+    "alert": "Alerte",
+    "cert_renewed": "Certificat renouvelé"
   },
   "upstream": {
     "startedBy": "Démarré par <run>{{name}}</run>",

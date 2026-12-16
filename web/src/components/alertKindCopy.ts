@@ -113,6 +113,11 @@ export const ALERT_KIND_COPY = {
     description: 'alertKinds.secret_expiring.description',
     action: 'alertKinds.secret_expiring.action',
   },
+  cert_served_mismatch: {
+    label: 'alertKinds.cert_served_mismatch.label',
+    description: 'alertKinds.cert_served_mismatch.description',
+    action: 'alertKinds.cert_served_mismatch.action',
+  },
   cost_anomaly: {
     label: 'alertKinds.cost_anomaly.label',
     description: 'alertKinds.cost_anomaly.description',

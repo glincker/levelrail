@@ -313,3 +313,20 @@ export const INTERNAL_CA_TRUST_STEPS = [
     commands: [`certutil -addstore -f ROOT "${INTERNAL_CA_FILE}"`],
   },
 ] as const
+
+export function servedCommands(cli: string): CliHintCommand[] {
+  return [
+    { id: 'served', command: `${cli} certs served` },
+    { id: 'servedRun', command: `${cli} certs served --run` },
+  ]
+}
+
+export function renewHookCommands(cli: string): CliHintCommand[] {
+  return [
+    { id: 'hooks', command: `${cli} certs hooks` },
+    {
+      id: 'hooksTest',
+      command: `${cli} certs hooks test --host app.example.com`,
+    },
+  ]
+}

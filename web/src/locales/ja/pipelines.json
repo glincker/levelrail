@@ -43,7 +43,8 @@
     "api": "API",
     "webhook": "Webhook",
     "pipeline": "パイプライン",
-    "alert": "アラート"
+    "alert": "アラート",
+    "cert_renewed": "証明書の更新"
   },
   "upstream": {
     "startedBy": "<run>{{name}}</run> により開始",

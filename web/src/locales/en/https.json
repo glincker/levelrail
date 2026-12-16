@@ -382,5 +382,58 @@
       "error": "Problem"
     },
     "applied": "Done. The check ran again."
+  },
+  "served": {
+    "title": "Served certificates",
+    "allOk": "All as expected",
+    "problems_one": "{{count}} host differs",
+    "problems_other": "{{count}} hosts differ",
+    "checkedAt": "Checked {{when}}.",
+    "never": "No check has run yet.",
+    "loading": "Loading the last check",
+    "every_one": "Runs every {{count}} minute.",
+    "every_other": "Runs every {{count}} minutes.",
+    "scheduleOff": "The schedule is off.",
+    "settings": "Settings",
+    "save": "Save",
+    "checkNow": "Check now",
+    "checking": "Checking",
+    "cooldown": "A check ran less than a minute ago. Try again shortly.",
+    "skipped_one": "{{count}} host over the limit was skipped.",
+    "skipped_other": "{{count}} hosts over the limit were skipped.",
+    "expected": "Expected",
+    "served": "Served",
+    "detail": "Detail",
+    "nothing": "Nothing was served",
+    "hostUnchecked": "This host was not part of the last check.",
+    "status": {
+      "ok": "OK",
+      "mismatch": "Mismatch",
+      "expiring": "Expiring",
+      "handshake_error": "Handshake failed",
+      "not_covered": "Not covered"
+    },
+    "source": {
+      "app_upload": "App upload",
+      "library": "Own certificate",
+      "automatic": "Automatic"
+    }
+  },
+  "renewHooks": {
+    "title": "On renewal",
+    "howTo": "How to set this up",
+    "empty": "Nothing runs yet. Subscribe a webhook to cert.renewed or add on: cert_renewed to a pipeline.",
+    "rootOnly": "Only the root user can see this list.",
+    "kind": {
+      "webhook": "Webhook",
+      "pipeline": "Pipeline"
+    },
+    "allHosts": "All hosts",
+    "disabled": "Disabled",
+    "host": "Host to test",
+    "test": "Send test",
+    "sent": "Test event sent.",
+    "cooldown": "A test was just sent. Try again in a minute.",
+    "channels": "Event webhooks"
   }
 }

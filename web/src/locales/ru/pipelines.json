@@ -43,7 +43,8 @@
     "api": "API",
     "webhook": "Вебхук",
     "pipeline": "Конвейер",
-    "alert": "Оповещение"
+    "alert": "Оповещение",
+    "cert_renewed": "Сертификат продлён"
   },
   "upstream": {
     "startedBy": "Запущен конвейером <run>{{name}}</run>",

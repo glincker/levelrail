@@ -273,5 +273,58 @@
       "requestCreate": "Criar solicitação de assinatura para a CA da empresa",
       "requestComplete": "Enviar o certificado assinado pela CA"
     }
+  },
+  "served": {
+    "title": "Certificados servidos",
+    "allOk": "Tudo como esperado",
+    "problems_one": "{{count}} host diverge",
+    "problems_other": "{{count}} hosts divergem",
+    "checkedAt": "Verificado em {{when}}.",
+    "never": "Nenhuma verificação ainda.",
+    "loading": "Carregando a última verificação",
+    "every_one": "Executa a cada {{count}} minuto.",
+    "every_other": "Executa a cada {{count}} minutos.",
+    "scheduleOff": "O agendamento está desligado.",
+    "settings": "Ajustes",
+    "save": "Salvar",
+    "checkNow": "Verificar agora",
+    "checking": "Verificando",
+    "cooldown": "Uma verificação foi feita há menos de um minuto. Tente de novo em instantes.",
+    "skipped_one": "{{count}} host acima do limite foi ignorado.",
+    "skipped_other": "{{count}} hosts acima do limite foram ignorados.",
+    "expected": "Esperado",
+    "served": "Servido",
+    "detail": "Detalhe",
+    "nothing": "Nada foi servido",
+    "hostUnchecked": "Este host não entrou na última verificação.",
+    "status": {
+      "ok": "OK",
+      "mismatch": "Divergente",
+      "expiring": "Expirando",
+      "handshake_error": "Falha no handshake",
+      "not_covered": "Não coberto"
+    },
+    "source": {
+      "app_upload": "Envio do app",
+      "library": "Certificado próprio",
+      "automatic": "Automático"
+    }
+  },
+  "renewHooks": {
+    "title": "Na renovação",
+    "howTo": "Como configurar",
+    "empty": "Nada é executado ainda. Inscreva um webhook em cert.renewed ou adicione on: cert_renewed a um pipeline.",
+    "rootOnly": "Somente o usuário root pode ver esta lista.",
+    "kind": {
+      "webhook": "Webhook",
+      "pipeline": "Pipeline"
+    },
+    "allHosts": "Todos os hosts",
+    "disabled": "Desativado",
+    "host": "Host a testar",
+    "test": "Enviar teste",
+    "sent": "Evento de teste enviado.",
+    "cooldown": "Um teste acabou de ser enviado. Tente de novo em um minuto.",
+    "channels": "Webhooks de eventos"
   }
 }

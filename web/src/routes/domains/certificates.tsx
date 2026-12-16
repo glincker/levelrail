@@ -12,6 +12,8 @@ import { CertHubList } from '../../components/certificates/CertHubList'
 import { CTWatchCard } from '../../components/certificates/CTWatchCard'
 import { InternalCaCard } from '../../components/certificates/InternalCaCard'
 import { OwnCertPanel } from '../../components/certificates/OwnCertPanel'
+import { RenewHooksCard } from '../../components/certificates/RenewHooksCard'
+import { ServedCheckCard } from '../../components/certificates/ServedCheck'
 import { OwnCertUploadDialog } from '../../components/certificates/OwnCertUploadDialog'
 import { TrustedCaPanel } from '../../components/certificates/TrustedCaPanel'
 import { CliHints } from '../../components/cli/CliHints'
@@ -160,6 +162,13 @@ function DomainsView({ search }: { search: HubSearch }) {
           {t('certHub.uploadOwn')}
         </Button>
       </div>
+      {rows.length > 0 ? (
+        <ServedCheckCard
+          onOpenHost={(domain) => {
+            setSearch({ cert: domain })
+          }}
+        />
+      ) : null}
       {rows.length === 0 ? (
         <CertificatesEmptyState total={0} />
       ) : (
@@ -193,12 +202,15 @@ function DomainsView({ search }: { search: HubSearch }) {
 }
 
 function SettingsView() {
+  const { data: certificates } = useSuspenseQuery(certificatesQueryOptions())
+  const hosts = certificates.map((c) => c.domain)
   return (
     <div className="grid gap-3 lg:grid-cols-2">
       <EnableHttpsCard compact />
       <CertBudgetCard />
       <CTWatchCard />
       <AutoHostList />
+      <RenewHooksCard hosts={hosts} />
     </div>
   )
 }

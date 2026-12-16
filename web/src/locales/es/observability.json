@@ -142,6 +142,11 @@
       "label": "Anomalía de coste",
       "description": "Se activa cuando una app, o el total, cuesta hoy mucho más de lo habitual al día.",
       "action": "Abre la página de costes para ver la principal causa y revisa los despliegues, el escalado y el tráfico recientes de esa app."
+    },
+    "cert_served_mismatch": {
+      "label": "Certificado servido no coincide",
+      "description": "Se activa mientras un host sirve un certificado distinto del esperado.",
+      "action": "Abra Certificados, revise el estado del host y ejecute Arreglar mi HTTPS."
     }
   },
   "budgetThreshold": {

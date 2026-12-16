@@ -678,7 +678,8 @@
       "automatic": "自動 TLS",
       "add": "証明書を追加",
       "replace": "置き換え",
-      "close": "閉じる"
+      "close": "閉じる",
+      "warnings": "警告ありでアップロードしました"
     }
   },
   "ingressUpstream": {

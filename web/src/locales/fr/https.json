@@ -273,5 +273,58 @@
       "requestCreate": "Créer une demande de signature pour l’AC de l’entreprise",
       "requestComplete": "Importer le certificat signé par votre AC"
     }
+  },
+  "served": {
+    "title": "Certificats servis",
+    "allOk": "Tout est conforme",
+    "problems_one": "{{count}} hôte diffère",
+    "problems_other": "{{count}} hôtes diffèrent",
+    "checkedAt": "Vérifié le {{when}}.",
+    "never": "Aucune vérification pour le moment.",
+    "loading": "Chargement de la dernière vérification",
+    "every_one": "S’exécute toutes les {{count}} minute.",
+    "every_other": "S’exécute toutes les {{count}} minutes.",
+    "scheduleOff": "La planification est désactivée.",
+    "settings": "Réglages",
+    "save": "Enregistrer",
+    "checkNow": "Vérifier maintenant",
+    "checking": "Vérification",
+    "cooldown": "Une vérification a eu lieu il y a moins d’une minute. Réessayez bientôt.",
+    "skipped_one": "{{count}} hôte au-delà de la limite a été ignoré.",
+    "skipped_other": "{{count}} hôtes au-delà de la limite ont été ignorés.",
+    "expected": "Attendu",
+    "served": "Servi",
+    "detail": "Détail",
+    "nothing": "Rien n’a été servi",
+    "hostUnchecked": "Cet hôte ne faisait pas partie de la dernière vérification.",
+    "status": {
+      "ok": "OK",
+      "mismatch": "Divergence",
+      "expiring": "Expire bientôt",
+      "handshake_error": "Échec du handshake",
+      "not_covered": "Non couvert"
+    },
+    "source": {
+      "app_upload": "Import de l’application",
+      "library": "Certificat personnel",
+      "automatic": "Automatique"
+    }
+  },
+  "renewHooks": {
+    "title": "Au renouvellement",
+    "howTo": "Comment le configurer",
+    "empty": "Rien ne s’exécute encore. Abonnez un webhook à cert.renewed ou ajoutez on: cert_renewed à un pipeline.",
+    "rootOnly": "Seul l’utilisateur root peut voir cette liste.",
+    "kind": {
+      "webhook": "Webhook",
+      "pipeline": "Pipeline"
+    },
+    "allHosts": "Tous les hôtes",
+    "disabled": "Désactivé",
+    "host": "Hôte à tester",
+    "test": "Envoyer un test",
+    "sent": "Événement de test envoyé.",
+    "cooldown": "Un test vient d’être envoyé. Réessayez dans une minute.",
+    "channels": "Webhooks d’événements"
   }
 }

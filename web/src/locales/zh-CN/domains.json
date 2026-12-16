@@ -678,7 +678,8 @@
       "automatic": "自动 TLS",
       "add": "添加证书",
       "replace": "替换",
-      "close": "关闭"
+      "close": "关闭",
+      "warnings": "已上传，但有警告"
     }
   },
   "ingressUpstream": {
