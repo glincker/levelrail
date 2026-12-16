@@ -1,4 +1,4 @@
-<!-- translated-from: README.md blob:48baeaaf4b63571f3d96167d750b7fb17b73c1af lang:zh-Hans -->
+<!-- translated-from: README.md blob:7b655bc1342179cd70f5b89eba88e43a73460a30 lang:zh-Hans -->
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="72"></picture></a></p>
 <h3>Levelrail：开源自托管 PaaS，Vercel 和 Coolify 的替代方案</h3>
@@ -47,7 +47,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail 是属于你自己的自托管平台，用于运行应用、数据库、AI 工具和域名。</strong><br />
 把它安装到你的服务器上，执行 <code>git push</code> 或选择一个一键应用，它就能通过 HTTPS 上线。一个开源的 Go 二进制文件（Apache 2.0），可通过仪表盘、CLI、API、Terraform 或 MCP 操作。</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-zh-Hans-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-zh-Hans-light.svg" alt="660+ 个一键应用、13 种数据库引擎、271 个 MCP 工具、空闲时 223 MB 内存、1.2 秒从休眠中唤醒、每席位 $0" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-zh-Hans-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-zh-Hans-light.svg" alt="660+ 个一键应用、13 种数据库引擎、276 个 MCP 工具、空闲时 223 MB 内存、1.2 秒从休眠中唤醒、每席位 $0" width="100%"></picture>
 
 <table>
   <tr>
@@ -110,7 +110,7 @@ What you get
 * Domains, wildcard certificates and DNS (Cloudflare, Route 53, Google Cloud)
 * Metrics, logs, traces, alerts and a request inspector
 * Passkeys, OIDC, IAM and a hash-chained audit log
-* 271 MCP tools, so coding agents can deploy and operate it
+* 276 MCP tools, so coding agents can deploy and operate it
 * Dashboard, CLI, API, Terraform and OpenTofu
 
 Numbers
@@ -316,7 +316,7 @@ flowchart LR
   </tr>
 </table>
 
-271 个 [MCP 工具](../../docs/mcp.md)，按令牌的能力限定范围，写入操作需确认，并有审计。用 `npx skills add https://github.com/glincker/levelrail --skill levelrail` 添加该 skill，然后让你的 agent 部署你的仓库。若要借助 agent 安装，请把下面这段粘贴到 Claude Code、Cursor 或任何能在你的服务器上运行 shell 命令的 agent 中：
+276 个 [MCP 工具](../../docs/mcp.md)，按令牌的能力限定范围，写入操作需确认，并有审计。用 `npx skills add https://github.com/glincker/levelrail --skill levelrail` 添加该 skill，然后让你的 agent 部署你的仓库。若要借助 agent 安装，请把下面这段粘贴到 Claude Code、Cursor 或任何能在你的服务器上运行 shell 命令的 agent 中：
 
 ```text
 Install Levelrail on this server: run `sudo sh install.sh` (download and verify it first, see [GitHub release](https://github.com/glincker/levelrail/releases/latest)).
@@ -337,7 +337,7 @@ Do not write any token or password to a file or into this chat.
 | **[Git push 部署](../../docs/deploying-apps.md)** | Dockerfile、Compose 或 Railpack 构建、经健康检查的发布、回滚、金丝雀发布，以及每个拉取请求一个预览 URL | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/bitbucket/default.svg" alt="Bitbucket" title="Bitbucket" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitea/default.svg" alt="Gitea" title="Gitea" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/docker/default.svg" alt="Docker" title="Docker" width="20" height="20"> |
 | **[数据库与备份](../../docs/managing-databases.md)** | 13 种引擎、定时备份、恢复演练，以及每个拉取请求一个数据库分支 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mysql/light.svg" alt="MySQL" title="MySQL" width="20" height="20"></picture> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mariadb/default.svg" alt="MariaDB" title="MariaDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/mongodb/default.svg" alt="MongoDB" title="MongoDB" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/aws-amazon-simple-storage-service/default.svg" alt="Amazon S3" title="Amazon S3" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/minio/default.svg" alt="MinIO" title="MinIO" width="20" height="20"> |
 | **[660+ 个一键应用](../../docs/template-catalog.md)** | 无需编写 Compose 文件即可自托管 AI、分析、CMS、监控和开发者工具 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/postgresql/default.svg" alt="PostgreSQL" title="PostgreSQL" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/redis/default.svg" alt="Redis" title="Redis" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/grafana/default.svg" alt="Grafana" title="Grafana" width="20" height="20"> |
-| **[为 AI 做好准备](../../docs/cli-reference.md)** | 271 个 MCP 工具，让编码 agent 在你的权限规则下部署和调试 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> |
+| **[为 AI 做好准备](../../docs/cli-reference.md)** | 276 个 MCP 工具，让编码 agent 在你的权限规则下部署和调试 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> |
 | **[passkey 与访问控制](../../docs/identity-and-access.md)** | passkey、TOTP、OAuth 和 OIDC、团队、IAM 策略、部署审批和哈希链审计日志 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/github/default.svg" alt="GitHub" title="GitHub" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/gitlab/default.svg" alt="GitLab" title="GitLab" width="20" height="20"> |
 | **[域名与边缘](../../docs/domains-and-ingress.md)** | 自动证书（含通配符）、防火墙、机器人名单、重定向和按域名设置的响应头 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/letsencrypt/default.svg" alt="Let's Encrypt" title="Let's Encrypt" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="20" height="20"> |
 | **[无需开放端口](../../docs/cloudflare-tunnel.md)** | 粘贴一个令牌即可通过 Cloudflare Tunnel 对外发布 | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="20" height="20"> |
@@ -426,7 +426,7 @@ Do not write any token or password to a file or into this chat.
 - CI 流水线。参见[流水线](../../docs/pipelines.md)。
 - 11 个按应用的集成：Sentry、PostHog、GlitchTip、OneUptime、Plausible、Datadog、Axiom、Better Stack、LogSnag、Bugsnag 和 New Relic。参见[告警](../../docs/alerts.md)。
 - 用于通知渠道的签名插件。参见[插件](../../docs/plugins.md)。
-- 面向编码 agent 的 271 个 MCP 工具。参见 [MCP](../../docs/mcp.md) 和[工具面](../../docs/mcp-tool-surface.md)。
+- 面向编码 agent 的 276 个 MCP 工具。参见 [MCP](../../docs/mcp.md) 和[工具面](../../docs/mcp-tool-surface.md)。
 - 带邮箱和 DNS 记录的邮件服务器模板。参见[邮件模板](../../docs/mail-template.md)。
 </details>
 
@@ -443,7 +443,7 @@ Do not write any token or password to a file or into this chat.
 | CLI | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/light.svg" alt="Apple" title="Apple" width="20" height="20"></picture> `brew install levelrail`、`npx levelrail-cli --help` 或 `npm install --global levelrail-cli` | [安装](../../docs/installing.md) |
 | HTTP API | Bearer 令牌，`/api/v1` | [API 参考](../../docs/api-reference.md) |
 | Terraform 和 OpenTofu | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> `source = "glincker/levelrail"` | [Terraform provider](../../docs/terraform-provider.md) |
-| MCP 和编码 agent | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> 271 个工具 | [MCP](../../docs/mcp.md) |
+| MCP 和编码 agent | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/light.svg" alt="MCP" title="MCP" width="20" height="20"></picture> 276 个工具 | [MCP](../../docs/mcp.md) |
 | 移动端 API | 在设置的 Beta 功能中启用 | [移动端 API](../../docs/mobile-api.md) |
 | Mac 上的桌面运行时 | 在你的 Mac 上运行私有 Linux 虚拟机 | [桌面运行时](../../docs/desktop-runtime.md) |
 
