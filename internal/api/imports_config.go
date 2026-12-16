@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"net/http"
 	"sort"
 	"strings"
@@ -41,9 +40,8 @@ type importConfigPlanResponse struct {
 // existing apply routes.
 func (rt *Router) handleImportConfigPlan(w http.ResponseWriter, r *http.Request) {
 	// ref: 59155c63997e
-	var req importConfigPlanRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, importPlanBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[importConfigPlanRequest](w, r, importPlanBodyLimit)
+	if !ok {
 		return
 	}
 	files := map[string][]byte{}
