@@ -992,6 +992,11 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/health/self-heal | AbilityRead | handleGetAppSelfHeal |
 | PATCH | /api/v1/apps/{name}/health/self-heal | AbilityWrite | handlePatchAppSelfHeal |
 | GET | /api/v1/apps/{name}/health/probes | AbilityRead | handleListAppProbes |
+| PUT | /api/v1/apps/{name}/container-files | AbilityRoot | handleContainerFilesWrite |
+| POST | /api/v1/apps/{name}/container-files/mkdir | AbilityRoot | handleContainerFilesMkdir |
+| DELETE | /api/v1/apps/{name}/container-files | AbilityRoot | handleContainerFilesDelete |
+| GET | /api/v1/apps/{name}/auto-promote | AbilityRead | handleGetAutoPromote |
+| PUT | /api/v1/apps/{name}/auto-promote | AbilityDeploy | handlePutAutoPromote |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

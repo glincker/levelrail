@@ -11,6 +11,7 @@ Usage:
   levelrail-cli pipelines list <app> [flags]                       list an app's pipelines
   levelrail-cli pipelines get <app> <name> [flags]                 show one pipeline and its definition
   levelrail-cli pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
+  levelrail-cli pipelines lint <file> --app A | --project ID | --instance   also warn about unknown on.pipeline names
   levelrail-cli pipelines edit --file F --op JSON [--op JSON]... [flags]   apply structural edits and print the new YAML, keeping comments; ops: add_job, remove_job, rename_job, add_need, remove_need, set_stage, add_step, remove_step, move_step
   levelrail-cli pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs, cancel, rerun, approve
   levelrail-cli pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
@@ -65,6 +66,7 @@ Usage:
   levelrail-cli pipelines list <app> [flags]                       list an app's pipelines
   levelrail-cli pipelines get <app> <name> [flags]                 show one pipeline and its definition
   levelrail-cli pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
+  levelrail-cli pipelines lint <file> --app A | --project ID | --instance   also warn about unknown on.pipeline names
   levelrail-cli pipelines edit --file F --op JSON [--op JSON]... [flags]   apply structural edits and print the new YAML, keeping comments; ops: add_job, remove_job, rename_job, add_need, remove_need, set_stage, add_step, remove_step, move_step
   levelrail-cli pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs, cancel, rerun, approve
   levelrail-cli pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project

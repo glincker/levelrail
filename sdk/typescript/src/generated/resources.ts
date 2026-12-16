@@ -367,10 +367,16 @@ export function createResources(op: Bind) {
       closeRepair: op("handleCloseRepair"),
       /** Same tier as DELETE /apps/{name}; ?volumes=true also needs write-sensitive, checked in the handler. Requires `write`. DELETE /api/v1/apps/{name}/compose */
       composeDown: op("handleComposeDown"),
+      /** Removes a file or an empty folder, or a whole folder with recursive=true. Requires `root`. DELETE /api/v1/apps/{name}/container-files */
+      containerFilesDelete: op("handleContainerFilesDelete"),
       /** Streams one regular file, refusing directories, links and anything over the runtime size cap. Requires `root`. GET /api/v1/apps/{name}/container-files/download */
       containerFilesDownload: op("handleContainerFilesDownload"),
       /** Lists one directory by reading the top level of its archive. Requires `root`. GET /api/v1/apps/{name}/container-files */
       containerFilesList: op("handleContainerFilesList"),
+      /** Creates a folder, and any missing parents, in the running container. Requires `root`. POST /api/v1/apps/{name}/container-files/mkdir */
+      containerFilesMkdir: op("handleContainerFilesMkdir"),
+      /** Creates or replaces one file from the raw request body, keeping the mode and owner of a file that already e... Requires `root`. PUT /api/v1/apps/{name}/container-files */
+      containerFilesWrite: op("handleContainerFilesWrite"),
       /** Convert Env To Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/env/{key}/convert-to-secret */
       convertEnvToSecret: op("handleConvertEnvToSecret"),
       /** Alerting: threshold and crashloop rules scoped to one app, fanned through a *alerting.DB when configured (s... Requires `write`. POST /api/v1/apps/{name}/alerts */
@@ -671,6 +677,8 @@ export function createResources(op: Bind) {
       getAppWatch: op("handleGetAppWatch"),
       /** Returns the app's identity setting, its issuer and subject, and trust setups per provider. Requires `read`. GET /api/v1/apps/{name}/identity */
       getAppWorkloadIdentity: op("handleGetAppWorkloadIdentity"),
+      /** Reports the switch, the current release's soak and the last automatic promotion. Requires `read`. GET /api/v1/apps/{name}/auto-promote */
+      getAutoPromote: op("handleGetAutoPromote"),
       /** Get Auto Rollback Requires `read`. GET /api/v1/apps/{name}/auto-rollback */
       getAutoRollback: op("handleGetAutoRollback"),
       /** Get Auto Rollback SLO Burn Requires `read`. GET /api/v1/apps/{name}/auto-rollback-slo-burn */
@@ -1133,6 +1141,8 @@ export function createResources(op: Bind) {
       putAppIngressLimits: op("handlePutAppIngressLimits"),
       /** Put App Protection Requires `write:sensitive`. PUT /api/v1/apps/{name}/protection */
       putAppProtection: op("handlePutAppProtection"),
+      /** Turns auto-promote on or off; turning it on needs deploy on the target too. Requires `deploy`. PUT /api/v1/apps/{name}/auto-promote */
+      putAutoPromote: op("handlePutAutoPromote"),
       /** Put Autoscale Requires `deploy`. PUT /api/v1/apps/{name}/autoscale */
       putAutoscale: op("handlePutAutoscale"),
       /** Put Commit Signing Requires `write:sensitive`. PUT /api/v1/apps/{name}/commit-signing */
