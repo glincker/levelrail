@@ -641,7 +641,6 @@ export const MISSING_TEMPLATE_LOGOS: readonly string[] = [
   'plantuml-server',
   'portabase',
   'poznote',
-  'pretix',
   'proxyscotch',
   'pulse-analytics',
   'pyroscope',
