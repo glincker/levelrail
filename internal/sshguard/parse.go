@@ -32,6 +32,7 @@ var (
 
 // fromAuth reads the source of a Failed or Accepted line.
 func fromAuth(head *regexp.Regexp, msg string) (netip.Addr, bool) {
+	// ref: 566ff754bf7a
 	loc := fromPhrase.FindStringSubmatchIndex(msg)
 	if !head.MatchString(msg) || loc == nil {
 		return netip.Addr{}, false

@@ -14,6 +14,7 @@ const (
 )
 
 func init() {
+	// ref: b9521d118dac
 	add := func(d Definition) {
 		d.Category, d.Apply = CategorySecurity, ApplyLive
 		Register(d)

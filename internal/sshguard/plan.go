@@ -14,6 +14,7 @@ import (
 const tableName = "levelrail_sshguard"
 
 func setName(a netip.Addr) string {
+	// ref: 6556446a340f
 	if a.Is4() {
 		return "block4"
 	}

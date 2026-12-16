@@ -10,6 +10,7 @@ import (
 )
 
 func runNodesSSHGuard(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: e8db97d5af29
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes ssh-guard", "print the state as JSON", stderr)
 	all := fs.Bool("all", false, "remove every block (unblock)")
 	fs.Usage = func() {

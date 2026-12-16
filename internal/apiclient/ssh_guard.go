@@ -26,6 +26,7 @@ type SSHGuard struct {
 }
 
 func (c *Client) sshGuard(ctx context.Context, method, id, sub string, body any) (SSHGuard, error) {
+	// ref: f7cbe791f65a
 	var out SSHGuard
 	err := c.do(ctx, method, nodePath(id)+"/ssh-guard"+sub, body, &out)
 	return out, err

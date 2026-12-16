@@ -83,6 +83,7 @@ type tailBuffer struct {
 }
 
 func (t *tailBuffer) Write(p []byte) (int, error) {
+	// ref: d65f72ec01e2
 	t.b = append(t.b, p...)
 	if len(t.b) > 2*t.limit {
 		t.b = append(t.b[:0], t.b[len(t.b)-t.limit:]...)

@@ -34,6 +34,7 @@ type sshGuardWriteKey struct{}
 var errSSHGuardManaged = errors.New("change this through the node's SSH guard (dashboard, levelrail-cli nodes ssh-guard or /api/v1/nodes/{id}/ssh-guard)")
 
 func isSSHGuardListKey(key string) bool {
+	// ref: 48a3994e3a71
 	return key == runtimesettings.KeySSHGuardNodes || key == runtimesettings.KeySSHGuardAllow
 }
 

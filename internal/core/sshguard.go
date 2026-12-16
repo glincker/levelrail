@@ -32,6 +32,7 @@ var sharedAddressSpace = netip.MustParsePrefix("100.64.0.0/10")
 
 // SSHGuardExempt reports whether an address may never be blocked.
 func SSHGuardExempt(a netip.Addr, allow []netip.Prefix) bool {
+	// ref: 1dd0e5263a34
 	a = a.Unmap().WithZone("")
 	if !a.IsValid() || a.IsLoopback() || a.IsPrivate() || a.IsLinkLocalUnicast() ||
 		a.IsMulticast() || a.IsUnspecified() || sharedAddressSpace.Contains(a) {

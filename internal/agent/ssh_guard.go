@@ -14,6 +14,7 @@ import (
 const CapSSHGuard = "ssh_guard"
 
 func executeSSHGuard(ctx context.Context, req *agentpb.SSHGuardRequest) (*agentpb.SSHGuardResponse, error) {
+	// ref: ee2c80c13140
 	var in sshguard.Request
 	if err := json.Unmarshal(req.GetBody(), &in); err != nil {
 		return nil, fmt.Errorf("agent: ssh guard request: %w", err)

@@ -17,3 +17,5 @@ export interface SSHGuard {
   block_seconds: number
   max_blocks: number
 }
+
+// ref: efdbad9ee4f2
