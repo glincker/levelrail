@@ -1510,6 +1510,11 @@ Endpoints for:
 | POST | /api/v1/nodes/{id}/maintenance | AbilityRoot | handleCreateNodeMaintenance |
 | DELETE | /api/v1/nodes/{id}/maintenance/{window} | AbilityRoot | handleDeleteNodeMaintenance |
 | GET | /api/v1/nodes/{id}/failure/timeline | AbilityRoot | handleNodeFailureTimeline |
+| GET | /api/v1/nodes/{id}/ssh-guard | AbilityRead | handleGetSSHGuard |
+| PUT | /api/v1/nodes/{id}/ssh-guard | AbilityRoot | handleSetSSHGuard |
+| POST | /api/v1/nodes/{id}/ssh-guard/unblock | AbilityRoot | handleSSHGuardUnblock |
+| POST | /api/v1/nodes/{id}/ssh-guard/allow | AbilityRoot | handleSSHGuardAllow |
+| DELETE | /api/v1/nodes/{id}/ssh-guard/allow | AbilityRoot | handleSSHGuardDisallow |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -3347,14 +3352,14 @@ Routes that do not fit an existing group.
 | POST | /api/v1/instance/pipeline-runs/{rid}/rerun | AbilityRoot | handleRerunPipelineRun |
 | POST | /api/v1/instance/pipeline-runs/{rid}/approvals/{approval} | AbilityRoot | handleDecidePipelineApproval |
 | POST | /api/v1/pipelines/edit | AbilityRead | handleEditPipeline |
-| POST | /mcp | Public |  |
-| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/instance/pipeline-runs/{rid}/logs/stream | AbilityRoot | handleStreamPipelineRunLogs |
 | POST | /api/v1/instance/pipeline-runs/{rid}/jobs/{key}/retry | AbilityRoot | handleRetryPipelineJob |
 | POST | /api/v1/instance/pipeline-runs/{rid}/jobs/{key}/cancel | AbilityRoot | handleCancelPipelineJob |
 | POST | /api/v1/instance/pipeline-runs/{rid}/hold | AbilityRoot | handleDecidePipelineRunHold |
 | GET | /api/v1/instance/pipeline-runs/{rid}/artifacts | AbilityRoot | handleListPipelineRunArtifacts |
 | GET | /api/v1/instance/pipeline-runs/{rid}/artifacts/{aid}/download | AbilityRoot | handleDownloadPipelineArtifact |
+| POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also

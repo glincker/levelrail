@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3124 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3129 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1366,7 +1366,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/nodes/{id}/health", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeHealth", Description: "Health, cordon, drain, same AbilityRoot boundary as every other node route above."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/labels", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeLabels", Description: ""},
 	{Method: "PUT", Path: "/api/v1/nodes/{id}/labels", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSetNodeLabels", Description: ""},
-	{Method: "GET", Path: "/api/v1/nodes/{id}/maintenance", Ability: "AbilityRead", Group: "Nodes", Handler: "handleListNodeMaintenance", Description: "Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon."},
+	{Method: "GET", Path: "/api/v1/nodes/{id}/maintenance", Ability: "AbilityRead", Group: "Nodes", Handler: "handleListNodeMaintenance", Description: "Lists the open and upcoming maintenance windows of one node."},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/maintenance", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleCreateNodeMaintenance", Description: "Schedules a maintenance window on a node."},
 	{Method: "DELETE", Path: "/api/v1/nodes/{id}/maintenance/{window}", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleDeleteNodeMaintenance", Description: "Removes a node maintenance window and lifts what it set."},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/mesh/rejoin", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleRejoinNodeMesh", Description: ""},
@@ -1387,6 +1387,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/nodes/{id}/revoke-cert", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleRevokeNodeCert", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/security", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeTrust", Description: "Trust panel (node_trust.go): what was verified and when."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/security/events", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleListNodeSecurityEvents", Description: ""},
+	{Method: "GET", Path: "/api/v1/nodes/{id}/ssh-guard", Ability: "AbilityRead", Group: "Nodes", Handler: "handleGetSSHGuard", Description: "Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon. SSH guard: blocks sources of repeated SSH login failures on one node."},
+	{Method: "PUT", Path: "/api/v1/nodes/{id}/ssh-guard", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSetSSHGuard", Description: "Turns the guard on or off; off removes every block it added."},
+	{Method: "DELETE", Path: "/api/v1/nodes/{id}/ssh-guard/allow", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSSHGuardDisallow", Description: "Removes an allowlist entry."},
+	{Method: "POST", Path: "/api/v1/nodes/{id}/ssh-guard/allow", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSSHGuardAllow", Description: "Adds an address or CIDR that is never blocked."},
+	{Method: "POST", Path: "/api/v1/nodes/{id}/ssh-guard/unblock", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSSHGuardUnblock", Description: "Removes one block, or every block with all, and leaves the guard on."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/ssh-host-key", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeSSHHostKey", Description: "Returns the pinned ssh host key of a node and any changed key waiting for an accept."},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/ssh-host-key/accept", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleAcceptNodeSSHHostKey", Description: "Replaces the pinned ssh host key with the pending one after a step-up."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/taints", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeTaints", Description: ""},

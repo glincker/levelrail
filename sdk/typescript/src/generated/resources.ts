@@ -1721,6 +1721,8 @@ export function createResources(op: Bind) {
       getNodeTrust: op("handleGetNodeTrust"),
       /** Reports a node's wake target, its last wake and when it came up. Requires `root`. GET /api/v1/nodes/{id}/wake */
       getNodeWake: op("handleGetNodeWake"),
+      /** Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon. Requires `read`. GET /api/v1/nodes/{id}/ssh-guard */
+      getSSHGuard: op("handleGetSSHGuard"),
       /** Lists the agent CA (root only) and every visible node certificate with expiry and renewal state, soonest ex... Requires `root`. GET /api/v1/nodes/certificates */
       listNodeCertificates: op("handleListNodeCertificates"),
       /** List Node Cleanup Runs Requires `root`. GET /api/v1/nodes/{id}/cleanup-runs */
@@ -1729,7 +1731,7 @@ export function createResources(op: Bind) {
       listNodeDrains: op("handleListNodeDrains"),
       /** List Node Events Requires `root`. GET /api/v1/nodes/{id}/events */
       listNodeEvents: op("handleListNodeEvents"),
-      /** Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon. Requires `read`. GET /api/v1/nodes/{id}/maintenance */
+      /** Lists the open and upcoming maintenance windows of one node. Requires `read`. GET /api/v1/nodes/{id}/maintenance */
       listNodeMaintenance: op("handleListNodeMaintenance"),
       /** List Node Patch Runs Requires `root`. GET /api/v1/nodes/{id}/patch/runs */
       listNodePatchRuns: op("handleListNodePatchRuns"),
@@ -1801,6 +1803,12 @@ export function createResources(op: Bind) {
       revokeNodeJoinTokens: op("handleRevokeNodeJoinTokens"),
       /** Rotate Node Mesh Key Requires `root`. POST /api/v1/nodes/{id}/mesh/rotate-key */
       rotateNodeMeshKey: op("handleRotateNodeMeshKey"),
+      /** Adds an address or CIDR that is never blocked. Requires `root`. POST /api/v1/nodes/{id}/ssh-guard/allow */
+      sSHGuardAllow: op("handleSSHGuardAllow"),
+      /** Removes an allowlist entry. Requires `root`. DELETE /api/v1/nodes/{id}/ssh-guard/allow */
+      sSHGuardDisallow: op("handleSSHGuardDisallow"),
+      /** Removes one block, or every block with all, and leaves the guard on. Requires `root`. POST /api/v1/nodes/{id}/ssh-guard/unblock */
+      sSHGuardUnblock: op("handleSSHGuardUnblock"),
       /** SSH Provision Preflight Requires `root`. POST /api/v1/nodes/ssh-provision/preflight */
       sSHProvisionPreflight: op("handleSSHProvisionPreflight"),
       /** A node's tier and an environment's allow-list decide whose builds may reach production, so sensitive writes. Requires `root`. PUT /api/v1/nodes/{id}/build-trust */
@@ -1821,6 +1829,8 @@ export function createResources(op: Bind) {
       setNodeWake: op("handleSetNodeWake"),
       /** Set Node Workloads Requires `root`. PUT /api/v1/nodes/{id}/workloads */
       setNodeWorkloads: op("handleSetNodeWorkloads"),
+      /** Turns the guard on or off; off removes every block it added. Requires `root`. PUT /api/v1/nodes/{id}/ssh-guard */
+      setSSHGuard: op("handleSetSSHGuard"),
       /** Uncordon Node Requires `root`. POST /api/v1/nodes/{id}/uncordon */
       uncordonNode: op("handleUncordonNode"),
       /** Sends one Wake on LAN packet from the control plane's network. Requires `root`. POST /api/v1/nodes/{id}/wake */
