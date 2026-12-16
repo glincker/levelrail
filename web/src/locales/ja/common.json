@@ -193,6 +193,7 @@
     "expandJson": "JSON を展開",
     "collapseJson": "JSON を折りたたむ",
     "step": {
+      "matches_one": "{{count}} 件一致",
       "matches_other": "{{count}} 件一致",
       "status": {
         "running": "実行中",
@@ -247,7 +248,9 @@
     "colTls": "TLS",
     "tlsNone": "ドメインなし",
     "selectApp": "{{name}}を選択",
+    "count_one": "{{count}} 件のアプリ",
     "count_other": "{{count}}件のアプリ",
+    "count_filtered_one": "{{total}} 件中 {{count}} 件のアプリ",
     "count_filtered_other": "{{total}}件中{{count}}件のアプリ",
     "selectAll": "すべて選択",
     "deselectAll": "すべて選択解除",
@@ -307,9 +310,11 @@
       "title": "根拠",
       "metric": "メトリクス",
       "trend": "傾向",
+      "anomalies_one": "{{count}} 件の異常",
       "anomalies_other": "異常{{count}}件",
       "sizingChange": "{{current}}から{{suggested}}へ",
       "logLevel": "{{level}}: {{lines}}行、{{groups}}グループ",
+      "restarts_one": "{{count}} 回の再起動",
       "restarts_other": "再起動{{count}}回",
       "dimension": {
         "memory": "メモリ",
@@ -382,7 +387,13 @@
   "confirmDialog": {
     "cancel": "キャンセル",
     "typePrompt": "確認のため {{value}} と入力してください",
-    "impactLead": "失われるもの: {{items}}。"
+    "impactLead": "失われるもの: {{items}}。",
+    "impactVolumes_one": "{{count}} 個のボリューム",
+    "impactVolumes_other": "{{count}} 個のボリューム",
+    "impactDomains_one": "{{count}} 件のドメイン",
+    "impactDomains_other": "{{count}} 件のドメイン",
+    "impactBackups_one": "バックアップは {{count}} 日間保持されます",
+    "impactBackups_other": "バックアップは {{count}} 日間保持されます"
   },
   "deleteApp": {
     "trigger": "削除",
@@ -565,6 +576,7 @@
     "dashboardTitle": "ダッシュボード",
     "status": {
       "ok": "すべて正常",
+      "issues_one": "{{count}} 件の問題",
       "issues_other": "{{count}}件の問題",
       "triggerLabel": "プラットフォームのステータス: {{label}}",
       "title": "プラットフォームのステータス",
@@ -720,6 +732,7 @@
       "help": "ヘルプ",
       "docs": "ドキュメント",
       "allNormal": "すべて動いています",
+      "issues_one": "{{count}} 件の問題に対応が必要です",
       "issues_other": "{{count}}件の問題に対応が必要です",
       "settings": "設定",
       "customize": "サイドバーをカスタマイズ"
@@ -1126,6 +1139,7 @@
   },
   "pages": {
     "title": "ページ",
+    "count_one": "{{count}} ページ",
     "count_other": "{{count}}ページ",
     "noDomain": "ドメインなし"
   },
@@ -1259,6 +1273,7 @@
       "title": "プロジェクト",
       "description": "アプリを、そのデータベースやキャッシュとまとめるための任意のラベルです。動作方法は何も変わりません。",
       "compactDescription": "関連するアプリとデータベースをまとめるラベルです。",
+      "count_one": "{{count}} 件のプロジェクト",
       "count_other": "{{count}}件のプロジェクト",
       "diagram": {
         "project": "プロジェクト",
@@ -1497,6 +1512,7 @@
     "sparkline": "{{dial}}の直近{{minutes}}分間の毎秒リクエスト数"
   },
   "formErrorSummary": {
+    "title_one": "{{count}} 件のフィールドに対応が必要です",
     "title_other": "{{count}}個のフィールドに対応が必要です",
     "name": "名前",
     "engine": "エンジン",

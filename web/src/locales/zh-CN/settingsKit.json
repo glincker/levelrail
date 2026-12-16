@@ -31,6 +31,7 @@
   "search": {
     "deployLabel": "搜索部署设置",
     "placeholder": "{{label}}（按 /）",
+    "count_one": "找到 {{count}} 项设置",
     "count_other": "找到 {{count}} 项设置",
     "empty": "没有匹配的设置。全局搜索请按",
     "results": "匹配的设置"
@@ -112,8 +113,11 @@
     "recreate": "重建",
     "blueGreen": "蓝绿",
     "replicas": "{{strategy}} x{{count}}",
+    "hooks_one": "{{count}} 个钩子",
     "hooks_other": "{{count}} 个钩子",
+    "windows_one": "{{count}} 个时间窗口",
     "windows_other": "{{count}} 个时间窗",
+    "trusts_one": "{{count}} 项信任设置",
     "trusts_other": "{{count}} 条信任"
   },
   "posture": {

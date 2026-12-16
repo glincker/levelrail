@@ -31,6 +31,7 @@
   "search": {
     "deployLabel": "デプロイ設定を検索",
     "placeholder": "{{label}}（/ キー）",
+    "count_one": "{{count}} 件の設定が見つかりました",
     "count_other": "{{count}} 件の設定",
     "empty": "一致する設定はありません。全体を検索:",
     "results": "一致する設定"
@@ -112,8 +113,11 @@
     "recreate": "再作成",
     "blueGreen": "ブルーグリーン",
     "replicas": "{{strategy}} x{{count}}",
+    "hooks_one": "{{count}} 件のフック",
     "hooks_other": "フック {{count}} 件",
+    "windows_one": "{{count}} 件の時間帯",
     "windows_other": "期間 {{count}} 件",
+    "trusts_one": "{{count}} 件の信頼設定",
     "trusts_other": "信頼設定 {{count}} 件"
   },
   "posture": {
