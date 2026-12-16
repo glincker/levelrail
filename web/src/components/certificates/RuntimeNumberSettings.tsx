@@ -18,7 +18,7 @@ function NumberRow({ setting }: { setting: RuntimeSetting }) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (changed) save.mutate({ key: setting.key, value: next })
+    if (changed) save.mutate({ key: setting.key, value: value.trim() })
   }
 
   return (
