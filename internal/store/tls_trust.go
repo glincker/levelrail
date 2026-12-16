@@ -20,6 +20,7 @@ type TrustAnchor struct {
 
 // SaveTrustAnchor inserts a new anchor; a duplicate fingerprint returns ErrTrustAnchorExists.
 func (db *DB) SaveTrustAnchor(ctx context.Context, a TrustAnchor) error {
+	// ref: 32211b215ce4
 	_, err := db.ExecContext(ctx, `INSERT INTO tls_trust_anchors
 		(id, name, pem, fingerprint, subject, not_after, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 		a.ID, a.Name, a.PEM, a.Fingerprint, a.Subject, a.NotAfter.Unix(), a.CreatedAt.Unix(), a.CreatedBy)

@@ -7,6 +7,7 @@ const (
 )
 
 func init() {
+	// ref: 7ff7f785edf2
 	Register(Definition{
 		Key: KeyTLSTrustInjectIntoBuilds, Category: CategorySecurity, Kind: KindBool, Default: "true",
 		Apply:       ApplyLive,

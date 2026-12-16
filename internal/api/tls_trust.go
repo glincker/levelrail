@@ -56,6 +56,7 @@ type addTLSTrustResponse struct {
 }
 
 func (rt *Router) trustAnchors() trustAnchorStore {
+	// ref: ac626eeda5d2
 	st, _ := rt.apps.(trustAnchorStore)
 	return st
 }

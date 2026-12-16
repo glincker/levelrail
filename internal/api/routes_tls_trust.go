@@ -4,6 +4,7 @@ import "net/http"
 
 // registerTLSTrustRoutes wires the operator's own root CA trust anchors.
 func (rt *Router) registerTLSTrustRoutes(mux *http.ServeMux) {
+	// ref: 68dbdca99629
 	// List the root CA certificates this server trusts in addition to the system roots.
 	mux.HandleFunc("GET /api/v1/tls/trust", rt.requireAbility(AbilityRoot, rt.handleListTLSTrust))
 	// Add one root CA certificate to the trusted set, or preview it with dry_run.

@@ -23,6 +23,7 @@ type TrustBundleSource func(ctx context.Context) []byte
 
 // SetTrustBundleSource wires the bundle provider; safe to call after the server starts.
 func (s *Server) SetTrustBundleSource(src TrustBundleSource) {
+	// ref: 730af2a7b091
 	s.trustSrc.Store(&src)
 }
 
