@@ -91,31 +91,43 @@ func (rt *Router) defaultEnvironmentFor(w http.ResponseWriter, r *http.Request, 
 	return id, true
 }
 
-// mayMoveProjectBetweenTeams requires admin in the destination team; the
-// gate already required write in the source. An empty destination means the
-// default team.
-func (rt *Router) mayMoveProjectBetweenTeams(w http.ResponseWriter, r *http.Request, projectID, dest string) bool {
-	scope, ok := callerTeamScope(r.Context())
-	if !ok || scope == nil {
-		return true
-	}
+// mayMoveProjectBetweenTeams requires admin on both teams, and instance root
+// when the default team is on either side. It returns the acting user.
+func (rt *Router) mayMoveProjectBetweenTeams(w http.ResponseWriter, r *http.Request, projectID, dest string) (string, bool) {
 	if dest == "" {
 		dest = store.DefaultTeamID
 	}
-	src := ""
+	src := store.DefaultTeamID
 	if db := rt.teamDB(); db != nil {
 		team, err := db.TeamOfProject(r.Context(), projectID)
-		if err != nil && !errors.Is(err, store.ErrProjectNotFound) {
+		if errors.Is(err, store.ErrProjectNotFound) {
+			writeError(w, http.StatusNotFound, "project not found")
+			return "", false
+		}
+		if err != nil {
 			rt.internalError(w, "api: move project: source team", err)
-			return false
+			return "", false
 		}
 		src = team
 	}
-	if !store.TeamRoleAtLeast(scope.roleOfTeam(dest), store.TeamRoleAdmin) || !store.TeamRoleAtLeast(scope.roleOfTeam(src), store.TeamRoleAdmin) {
-		writeError(w, http.StatusForbidden, "moving a project between teams needs admin in both teams")
-		return false
+	if scope, ok := callerTeamScope(r.Context()); ok && scope != nil && scope.projectID != "" {
+		writeError(w, http.StatusForbidden, "a project scoped token cannot move projects")
+		return "", false
 	}
-	return true
+	userID := ""
+	for _, team := range []string{src, dest} {
+		caller, err := rt.resolveTeamCaller(r, team)
+		if err != nil {
+			rt.internalError(w, "api: move project: caller", err)
+			return "", false
+		}
+		if !caller.canManage(team) {
+			writeError(w, http.StatusForbidden, "moving a project between teams needs admin in both teams, and instance root for the default team")
+			return "", false
+		}
+		userID = caller.userID
+	}
+	return userID, true
 }
 
 // refuseOrphaningDelete stops a team member's non-cascading delete that would

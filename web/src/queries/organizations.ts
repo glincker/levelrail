@@ -166,6 +166,57 @@ export async function setProjectOrganization(
   return (await res.json()) as ProjectResource
 }
 
+export interface ProjectMoveIssue {
+  code: string
+  items: string[]
+}
+
+export interface ProjectMovePlan {
+  apps: string[]
+  databases: string[]
+  environments: string[]
+  pipelines: string[]
+  env_var_keys: string[]
+  domains: string[]
+  blockers: ProjectMoveIssue[]
+  warnings: ProjectMoveIssue[]
+}
+
+export async function previewProjectMove(
+  projectId: string,
+  orgId: string,
+): Promise<ProjectMovePlan> {
+  const res = await fetch(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/organization?dry_run=true`,
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ org_id: orgId }),
+    },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `preview project move failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as ProjectMovePlan
+}
+
+export function useProjectMovePreview(
+  projectId: string,
+  orgId: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: [...organizationKeys.all, 'move-preview', projectId, orgId],
+    queryFn: () => previewProjectMove(projectId, orgId),
+    enabled,
+    gcTime: 0,
+    retry: false,
+  })
+}
+
 export function useSetProjectOrganization() {
   const queryClient = useQueryClient()
   return useMutation({

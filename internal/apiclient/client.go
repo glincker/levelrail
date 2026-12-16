@@ -3525,6 +3525,35 @@ func (c *Client) SetProjectOrganization(ctx context.Context, projectID, orgID st
 	return out, err
 }
 
+// PreviewProjectMove calls PUT /api/v1/projects/{id}/organization?dry_run=true.
+func (c *Client) PreviewProjectMove(ctx context.Context, projectID, orgID string) (ProjectMovePlan, error) {
+	var out ProjectMovePlan
+	err := c.do(ctx, http.MethodPut, projectPath(projectID)+"/organization?dry_run=true", SetProjectOrganizationRequest{OrgID: orgID}, &out)
+	return out, err
+}
+
+// ProjectMovePlan is what a team move would carry and what stops it.
+type ProjectMovePlan struct {
+	ProjectID    string             `json:"project_id"`
+	ProjectName  string             `json:"project_name"`
+	FromTeamID   string             `json:"from_team_id"`
+	ToTeamID     string             `json:"to_team_id"`
+	Apps         []string           `json:"apps"`
+	Databases    []string           `json:"databases"`
+	Environments []string           `json:"environments"`
+	Pipelines    []string           `json:"pipelines"`
+	EnvVarKeys   []string           `json:"env_var_keys"`
+	Domains      []string           `json:"domains"`
+	Blockers     []ProjectMoveIssue `json:"blockers"`
+	Warnings     []ProjectMoveIssue `json:"warnings"`
+}
+
+// ProjectMoveIssue is one blocker or warning of a team move.
+type ProjectMoveIssue struct {
+	Code  string   `json:"code"`
+	Items []string `json:"items"`
+}
+
 // SetProjectDefaultEnvironment calls PUT /api/v1/projects/{id}/default-environment.
 func (c *Client) SetProjectDefaultEnvironment(ctx context.Context, projectID, environmentID string) (ProjectResource, error) {
 	var out ProjectResource
