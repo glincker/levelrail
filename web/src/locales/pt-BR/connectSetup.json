@@ -99,5 +99,44 @@
       "why": "Aplique a correção provável acima e tente o deploy de novo.",
       "action": "Tentar deploy de novo"
     }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "Manutenção agendada",
+    "formLabel": "Agendar manutenção",
+    "when": "Quando",
+    "presets": {
+      "tonight": "Esta noite",
+      "weekend": "Neste fim de semana",
+      "custom": "Personalizado"
+    },
+    "presetTonight": "{{start}} às {{end}}, os apps continuam no ar",
+    "presetWeekend": "{{start}} às {{end}}, deploys em espera",
+    "presetCustomHint": "Escolha seu próprio início e fim",
+    "advanced": "Personalizar"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "Alerta de logs",
+    "alertPreset": "Gatilho do alerta",
+    "presets": {
+      "burst": "Rajada",
+      "sustained": "Contínuo",
+      "first": "Primeira ocorrência"
+    },
+    "presetCaptionCount": "{{n}} ou mais ocorrências em {{window}}",
+    "presetCaptionRate": "{{n}} ou mais linhas por minuto durante {{window}}",
+    "advanced": "Personalizar"
+  },
+  "oncallDialog": {
+    "defaultName": "Plantão",
+    "formLabel": "Escala de plantão",
+    "rotationPreset": "Ritmo de revezamento",
+    "presets": {
+      "weeklyMon": "Semanal, segunda",
+      "daily": "Diário",
+      "weeklyFri": "Semanal, sexta"
+    },
+    "presetWeekly": "Troca toda {{day}} às {{time}}",
+    "presetDaily": "Troca todo dia às {{time}}",
+    "advanced": "Personalizar"
   }
 }

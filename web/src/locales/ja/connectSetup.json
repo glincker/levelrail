@@ -99,5 +99,44 @@
       "why": "上の推定される修正を適用してから、デプロイを再試行してください。",
       "action": "デプロイを再試行"
     }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "予定メンテナンス",
+    "formLabel": "メンテナンスを予約",
+    "when": "いつ",
+    "presets": {
+      "tonight": "今夜",
+      "weekend": "今週末",
+      "custom": "カスタム"
+    },
+    "presetTonight": "{{start}} から {{end}}、アプリは稼働し続けます",
+    "presetWeekend": "{{start}} から {{end}}、デプロイを保留します",
+    "presetCustomHint": "開始と終了を自分で選択",
+    "advanced": "カスタマイズ"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "ログアラート",
+    "alertPreset": "アラートの条件",
+    "presets": {
+      "burst": "急増",
+      "sustained": "継続",
+      "first": "最初の一致"
+    },
+    "presetCaptionCount": "{{window}} に {{n}} 件以上の一致",
+    "presetCaptionRate": "{{window}} にわたり毎分 {{n}} 行以上",
+    "advanced": "カスタマイズ"
+  },
+  "oncallDialog": {
+    "defaultName": "オンコール",
+    "formLabel": "オンコールスケジュール",
+    "rotationPreset": "交代のリズム",
+    "presets": {
+      "weeklyMon": "毎週、月曜日",
+      "daily": "毎日",
+      "weeklyFri": "毎週、金曜日"
+    },
+    "presetWeekly": "毎週{{day}}の {{time}} に交代",
+    "presetDaily": "毎日 {{time}} に交代",
+    "advanced": "カスタマイズ"
   }
 }

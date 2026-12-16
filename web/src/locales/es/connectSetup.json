@@ -99,5 +99,44 @@
       "why": "Aplica la corrección probable de arriba y reintenta el despliegue.",
       "action": "Reintentar despliegue"
     }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "Mantenimiento programado",
+    "formLabel": "Programar mantenimiento",
+    "when": "Cuándo",
+    "presets": {
+      "tonight": "Esta noche",
+      "weekend": "Este fin de semana",
+      "custom": "Personalizado"
+    },
+    "presetTonight": "{{start}} a {{end}}, las apps siguen activas",
+    "presetWeekend": "{{start}} a {{end}}, despliegues en pausa",
+    "presetCustomHint": "Elige tu propio inicio y fin",
+    "advanced": "Personalizar"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "Alerta de logs",
+    "alertPreset": "Disparador de la alerta",
+    "presets": {
+      "burst": "Ráfaga",
+      "sustained": "Sostenida",
+      "first": "Primera coincidencia"
+    },
+    "presetCaptionCount": "{{n}} o más coincidencias en {{window}}",
+    "presetCaptionRate": "{{n}} o más líneas por minuto durante {{window}}",
+    "advanced": "Personalizar"
+  },
+  "oncallDialog": {
+    "defaultName": "Guardia",
+    "formLabel": "Calendario de guardia",
+    "rotationPreset": "Ritmo de relevo",
+    "presets": {
+      "weeklyMon": "Semanal, lunes",
+      "daily": "Diario",
+      "weeklyFri": "Semanal, viernes"
+    },
+    "presetWeekly": "Relevo cada {{day}} a las {{time}}",
+    "presetDaily": "Relevo cada día a las {{time}}",
+    "advanced": "Personalizar"
   }
 }

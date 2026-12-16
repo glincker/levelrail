@@ -99,5 +99,44 @@
       "why": "Appliquez la correction probable ci-dessus, puis relancez le déploiement.",
       "action": "Relancer le déploiement"
     }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "Maintenance planifiée",
+    "formLabel": "Planifier une maintenance",
+    "when": "Quand",
+    "presets": {
+      "tonight": "Cette nuit",
+      "weekend": "Ce week-end",
+      "custom": "Personnalisé"
+    },
+    "presetTonight": "{{start}} à {{end}}, les apps restent en ligne",
+    "presetWeekend": "{{start}} à {{end}}, déploiements suspendus",
+    "presetCustomHint": "Choisissez votre début et votre fin",
+    "advanced": "Personnaliser"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "Alerte de logs",
+    "alertPreset": "Déclencheur de l’alerte",
+    "presets": {
+      "burst": "Rafale",
+      "sustained": "Soutenue",
+      "first": "Première occurrence"
+    },
+    "presetCaptionCount": "{{n}} occurrences ou plus en {{window}}",
+    "presetCaptionRate": "{{n}} lignes par minute ou plus sur {{window}}",
+    "advanced": "Personnaliser"
+  },
+  "oncallDialog": {
+    "defaultName": "Astreinte",
+    "formLabel": "Planning d’astreinte",
+    "rotationPreset": "Rythme de relève",
+    "presets": {
+      "weeklyMon": "Chaque semaine, lundi",
+      "daily": "Chaque jour",
+      "weeklyFri": "Chaque semaine, vendredi"
+    },
+    "presetWeekly": "Relève chaque {{day}} à {{time}}",
+    "presetDaily": "Relève chaque jour à {{time}}",
+    "advanced": "Personnaliser"
   }
 }

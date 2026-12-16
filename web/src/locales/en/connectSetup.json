@@ -99,5 +99,44 @@
       "why": "Apply the likely fix above, then retry the deploy.",
       "action": "Retry deploy"
     }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "Scheduled maintenance",
+    "formLabel": "Schedule maintenance",
+    "when": "When",
+    "presets": {
+      "tonight": "Tonight",
+      "weekend": "This weekend",
+      "custom": "Custom"
+    },
+    "presetTonight": "{{start}} to {{end}}, apps stay up",
+    "presetWeekend": "{{start}} to {{end}}, deploys held",
+    "presetCustomHint": "Pick your own start and end",
+    "advanced": "Customize"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "Log alert",
+    "alertPreset": "Alert trigger",
+    "presets": {
+      "burst": "Burst",
+      "sustained": "Sustained",
+      "first": "First match"
+    },
+    "presetCaptionCount": "{{n}} or more matches in {{window}}",
+    "presetCaptionRate": "{{n}} or more lines per minute over {{window}}",
+    "advanced": "Customize"
+  },
+  "oncallDialog": {
+    "defaultName": "On-call",
+    "formLabel": "On-call schedule",
+    "rotationPreset": "Hand-off rhythm",
+    "presets": {
+      "weeklyMon": "Weekly, Monday",
+      "daily": "Daily",
+      "weeklyFri": "Weekly, Friday"
+    },
+    "presetWeekly": "Hand-off every {{day}} at {{time}}",
+    "presetDaily": "Hand-off every day at {{time}}",
+    "advanced": "Customize"
   }
 }

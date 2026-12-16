@@ -99,5 +99,44 @@
       "why": "先应用上面可能的修复，然后重试部署。",
       "action": "重试部署"
     }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "计划维护",
+    "formLabel": "安排维护",
+    "when": "时间",
+    "presets": {
+      "tonight": "今晚",
+      "weekend": "本周末",
+      "custom": "自定义"
+    },
+    "presetTonight": "{{start}} 至 {{end}}，应用保持运行",
+    "presetWeekend": "{{start}} 至 {{end}}，暂停部署",
+    "presetCustomHint": "自行选择开始和结束时间",
+    "advanced": "自定义"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "日志告警",
+    "alertPreset": "告警触发条件",
+    "presets": {
+      "burst": "突发",
+      "sustained": "持续",
+      "first": "首次匹配"
+    },
+    "presetCaptionCount": "{{window}} 内匹配 {{n}} 次或更多",
+    "presetCaptionRate": "{{window}} 内每分钟 {{n}} 行或更多",
+    "advanced": "自定义"
+  },
+  "oncallDialog": {
+    "defaultName": "值班",
+    "formLabel": "值班排班",
+    "rotationPreset": "交接节奏",
+    "presets": {
+      "weeklyMon": "每周，周一",
+      "daily": "每天",
+      "weeklyFri": "每周，周五"
+    },
+    "presetWeekly": "每{{day}} {{time}} 交接",
+    "presetDaily": "每天 {{time}} 交接",
+    "advanced": "自定义"
   }
 }

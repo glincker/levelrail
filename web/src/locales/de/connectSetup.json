@@ -99,5 +99,44 @@
       "why": "Den wahrscheinlichen Fix oben anwenden und dann den Deploy wiederholen.",
       "action": "Deploy wiederholen"
     }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "Geplante Wartung",
+    "formLabel": "Wartung planen",
+    "when": "Wann",
+    "presets": {
+      "tonight": "Heute Nacht",
+      "weekend": "Dieses Wochenende",
+      "custom": "Eigener Zeitraum"
+    },
+    "presetTonight": "{{start}} bis {{end}}, Apps bleiben online",
+    "presetWeekend": "{{start}} bis {{end}}, Deploys pausiert",
+    "presetCustomHint": "Start und Ende selbst wählen",
+    "advanced": "Anpassen"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "Log-Alarm",
+    "alertPreset": "Alarmauslöser",
+    "presets": {
+      "burst": "Spitze",
+      "sustained": "Anhaltend",
+      "first": "Erster Treffer"
+    },
+    "presetCaptionCount": "{{n}} oder mehr Treffer in {{window}}",
+    "presetCaptionRate": "{{n}} oder mehr Zeilen pro Minute über {{window}}",
+    "advanced": "Anpassen"
+  },
+  "oncallDialog": {
+    "defaultName": "Bereitschaft",
+    "formLabel": "Bereitschaftsplan",
+    "rotationPreset": "Übergaberhythmus",
+    "presets": {
+      "weeklyMon": "Wöchentlich, Montag",
+      "daily": "Täglich",
+      "weeklyFri": "Wöchentlich, Freitag"
+    },
+    "presetWeekly": "Übergabe jeden {{day}} um {{time}}",
+    "presetDaily": "Übergabe täglich um {{time}}",
+    "advanced": "Anpassen"
   }
 }

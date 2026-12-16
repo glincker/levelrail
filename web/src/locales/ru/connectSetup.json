@@ -99,5 +99,44 @@
       "why": "Примените вероятное исправление выше, затем повторите деплой.",
       "action": "Повторить деплой"
     }
+  },
+  "maintenanceDialog": {
+    "defaultTitle": "Плановое обслуживание",
+    "formLabel": "Запланировать обслуживание",
+    "when": "Когда",
+    "presets": {
+      "tonight": "Сегодня ночью",
+      "weekend": "В эти выходные",
+      "custom": "Свой вариант"
+    },
+    "presetTonight": "С {{start}} до {{end}}, приложения работают",
+    "presetWeekend": "С {{start}} до {{end}}, деплои приостановлены",
+    "presetCustomHint": "Выберите начало и конец сами",
+    "advanced": "Настроить"
+  },
+  "logAlertDialog": {
+    "alertFormLabel": "Алерт по логам",
+    "alertPreset": "Условие алерта",
+    "presets": {
+      "burst": "Всплеск",
+      "sustained": "Длительный",
+      "first": "Первое совпадение"
+    },
+    "presetCaptionCount": "{{n}} и более совпадений за {{window}}",
+    "presetCaptionRate": "{{n}} и более строк в минуту в течение {{window}}",
+    "advanced": "Настроить"
+  },
+  "oncallDialog": {
+    "defaultName": "Дежурство",
+    "formLabel": "График дежурств",
+    "rotationPreset": "Ритм смены",
+    "presets": {
+      "weeklyMon": "Еженедельно, понедельник",
+      "daily": "Ежедневно",
+      "weeklyFri": "Еженедельно, пятница"
+    },
+    "presetWeekly": "Смена каждый день недели «{{day}}» в {{time}}",
+    "presetDaily": "Смена каждый день в {{time}}",
+    "advanced": "Настроить"
   }
 }
