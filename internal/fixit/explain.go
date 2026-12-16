@@ -276,6 +276,8 @@ func buildExplainTable() map[string]Explanation {
 			nextFixButton+"It offers the detected addresses to choose from.", "mesh.public_address.set", KindAuto),
 		ex("plugin_egress", "Plugins run in proxy egress mode but no sidecar image is set.", "Plugins that need the network stay down.",
 			"Set the sidecar image, or change the plugins.egress_mode setting to open in Settings.", "", KindGuided),
+		ex("docker_registry_trust", "Your own root CAs are trusted by builds, git and health checks, but not by the Docker daemon.", "Pulls from a registry signed by your own CA fail until each node trusts it.",
+			"Copy the CA from GET /api/v1/tls/trust/bundle.pem to /etc/docker/certs.d/<registry host:port>/ca.crt on every node.", "", KindGuided),
 		ex("scanner_image", "The vulnerability scanner image is referenced by a tag only.", "A moved tag could change the tool that judges your images.",
 			"Set APP_SCANNER_IMAGE to the image with an @sha256: digest, or unset it to use the pinned default.", "", KindGuided),
 		ex("telemetry_budget", "Stored metrics, logs and traces are near or over their disk budget.", "A small server can fill its disk with telemetry.",

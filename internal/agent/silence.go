@@ -95,7 +95,7 @@ func NewSilenceWatcher(cfg SilenceConfig, node string, logger *slog.Logger, rnd 
 		logger = slog.New(slog.DiscardHandler)
 	}
 	return &SilenceWatcher{cfg: cfg, node: node, logger: logger, rnd: rnd, now: time.Now,
-		client: heartbeat.NewClient(cfg.AllowPrivate, cfg.Timeout), lastContact: time.Now()}
+		client: agentTrust.Wrap(heartbeat.NewClient(cfg.AllowPrivate, cfg.Timeout)), lastContact: time.Now()}
 }
 
 // SetURL stores the configured URL; an empty or invalid one disables the watcher.

@@ -43,6 +43,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerLoadBalancerRoutes(mux)
 	platformImport := rt.registerPlatformImportRoutes(mux)
 	rt.registerMigrationAgentRoutes(mux)
+	rt.registerTLSTrustRoutes(mux)
 	rt.registerAppImportRoutes(mux)
 	rt.registerTakeoverRoutes(mux)
 	rt.registerAdoptRoutes(mux)

@@ -335,6 +335,7 @@ func (s *bootState) wireRouter() {
 	s.apiRouter = apiRouter
 	liveRouter.Store(apiRouter)
 	useSharedGitSettings(apiRouter.RuntimeSettings())
+	s.startTrustAnchors()
 	s.gateSecret = gateSecret
 	s.cpDR = cpDR
 	s.httpServer = httpServer

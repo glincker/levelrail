@@ -1,0 +1,238 @@
+package api
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"log/slog"
+	"net/http"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
+)
+
+// maxTLSTrustBody caps one upload; a root CA certificate is a few KB.
+const maxTLSTrustBody = 256 << 10
+
+// trustAnchorStore is reached by type assertion so the Store interface does not grow.
+type trustAnchorStore interface {
+	SaveTrustAnchor(ctx context.Context, a store.TrustAnchor) error
+	ListTrustAnchors(ctx context.Context) ([]store.TrustAnchor, error)
+	DeleteTrustAnchor(ctx context.Context, id string) (bool, error)
+}
+
+type tlsTrustAnchor struct {
+	ID          string    `json:"id"`
+	Name        string    `json:"name"`
+	Fingerprint string    `json:"fingerprint"`
+	Subject     string    `json:"subject"`
+	NotAfter    time.Time `json:"not_after"`
+	CreatedAt   time.Time `json:"created_at"`
+	CreatedBy   string    `json:"created_by"`
+	PEM         string    `json:"pem"`
+}
+
+type tlsTrustListResponse struct {
+	Anchors    []tlsTrustAnchor `json:"anchors"`
+	Generation uint64           `json:"generation"`
+	BundlePath string           `json:"bundle_path,omitempty"`
+}
+
+type addTLSTrustRequest struct {
+	Name   string `json:"name"`
+	PEM    string `json:"pem"`
+	DryRun bool   `json:"dry_run"`
+}
+
+type addTLSTrustResponse struct {
+	Anchor tlsTrustAnchor `json:"anchor"`
+	DryRun bool           `json:"dry_run"`
+}
+
+func (rt *Router) trustAnchors() trustAnchorStore {
+	st, _ := rt.apps.(trustAnchorStore)
+	return st
+}
+
+func (rt *Router) trustBundlePath() string {
+	if rt.dataDir == "" {
+		return ""
+	}
+	return filepath.Join(rt.dataDir, "trust", "ca-bundle.pem")
+}
+
+func toTLSTrustAnchor(a store.TrustAnchor) tlsTrustAnchor {
+	return tlsTrustAnchor{ID: a.ID, Name: a.Name, Fingerprint: a.Fingerprint, Subject: a.Subject,
+		NotAfter: a.NotAfter, CreatedAt: a.CreatedAt, CreatedBy: a.CreatedBy, PEM: a.PEM}
+}
+
+// LoadTrustAnchors applies the stored anchors at boot and gates build injection on the live setting.
+func (rt *Router) LoadTrustAnchors(ctx context.Context) error {
+	netguard.DefaultTrust.SetBuildGate(func() bool {
+		return rt.runtimeSettings.Bool(context.Background(), runtimesettings.KeyTLSTrustInjectIntoBuilds)
+	})
+	return rt.applyTrustAnchors(ctx)
+}
+
+// applyTrustAnchors swaps the process pool and rewrites the bundle file from the store.
+func (rt *Router) applyTrustAnchors(ctx context.Context) error {
+	st := rt.trustAnchors()
+	if st == nil {
+		return nil
+	}
+	list, err := st.ListTrustAnchors(ctx)
+	if err != nil {
+		return err
+	}
+	var b strings.Builder
+	for _, a := range list {
+		b.WriteString(strings.TrimSpace(a.PEM))
+		b.WriteByte('\n')
+	}
+	if _, err := netguard.DefaultTrust.Set([]byte(b.String())); err != nil {
+		return err
+	}
+	if p := rt.trustBundlePath(); p != "" {
+		return netguard.DefaultTrust.WriteBundle(p)
+	}
+	return nil
+}
+
+// AgentTrustBundle is the anchors PEM pushed to agents, or nil when pushing is off.
+func (rt *Router) AgentTrustBundle(ctx context.Context) []byte {
+	if !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyTLSTrustPushToAgents) {
+		return nil
+	}
+	return netguard.DefaultTrust.PEM()
+}
+
+// handleListTLSTrust lists the root CA certificates trusted beyond the system roots.
+func (rt *Router) handleListTLSTrust(w http.ResponseWriter, r *http.Request) {
+	st := rt.trustAnchors()
+	if st == nil {
+		writeError(w, http.StatusNotImplemented, "trust anchors are not available on this store")
+		return
+	}
+	list, err := st.ListTrustAnchors(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: list trust anchors failed", err)
+		return
+	}
+	out := tlsTrustListResponse{Anchors: make([]tlsTrustAnchor, 0, len(list)), Generation: netguard.DefaultTrust.Generation()}
+	for _, a := range list {
+		out.Anchors = append(out.Anchors, toTLSTrustAnchor(a))
+	}
+	if len(list) > 0 {
+		out.BundlePath = rt.trustBundlePath()
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// handleAddTLSTrust validates one CA certificate and trusts it, or only reports it on dry_run.
+func (rt *Router) handleAddTLSTrust(w http.ResponseWriter, r *http.Request) {
+	st := rt.trustAnchors()
+	if st == nil {
+		writeError(w, http.StatusNotImplemented, "trust anchors are not available on this store")
+		return
+	}
+	var req addTLSTrustRequest
+	if !decodeReqLimit(w, r, &req, maxTLSTrustBody) {
+		return
+	}
+	req.Name = strings.TrimSpace(req.Name)
+	certs, err := netguard.ParseCACerts([]byte(req.PEM))
+	switch {
+	case err != nil:
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	case len(certs) != 1:
+		writeError(w, http.StatusBadRequest, "send one CA certificate per trust anchor")
+		return
+	}
+	c := certs[0]
+	now := time.Now().UTC()
+	if now.After(c.NotAfter) {
+		writeError(w, http.StatusBadRequest, "the CA certificate expired on "+c.NotAfter.UTC().Format(time.RFC3339))
+		return
+	}
+	sum := sha256.Sum256(c.Raw)
+	if req.Name == "" {
+		req.Name = c.Subject.CommonName
+	}
+	if req.Name == "" || len(req.Name) > 200 {
+		writeError(w, http.StatusBadRequest, "name is required and at most 200 characters")
+		return
+	}
+	idBytes := make([]byte, 8)
+	if _, err := rand.Read(idBytes); err != nil {
+		rt.internalError(w, "api: trust anchor id failed", err)
+		return
+	}
+	a := store.TrustAnchor{ID: "ta_" + hex.EncodeToString(idBytes), Name: req.Name,
+		PEM: string(netguard.EncodeCerts(certs)), Fingerprint: hex.EncodeToString(sum[:]),
+		Subject: c.Subject.String(), NotAfter: c.NotAfter.UTC(), CreatedAt: now, CreatedBy: rt.accessActor(r).name}
+	if req.DryRun {
+		writeJSON(w, http.StatusOK, addTLSTrustResponse{Anchor: toTLSTrustAnchor(a), DryRun: true})
+		return
+	}
+	if err := st.SaveTrustAnchor(r.Context(), a); err != nil {
+		if errors.Is(err, store.ErrTrustAnchorExists) {
+			writeError(w, http.StatusConflict, "this CA certificate is already trusted")
+			return
+		}
+		rt.internalError(w, "api: save trust anchor failed", err)
+		return
+	}
+	if err := rt.applyTrustAnchors(r.Context()); err != nil {
+		rt.logger.Error("api: apply trust anchors failed", slog.String("error", err.Error()))
+	}
+	writeJSON(w, http.StatusCreated, addTLSTrustResponse{Anchor: toTLSTrustAnchor(a)})
+}
+
+// handleDeleteTLSTrust stops trusting one root CA certificate.
+func (rt *Router) handleDeleteTLSTrust(w http.ResponseWriter, r *http.Request) {
+	st := rt.trustAnchors()
+	if st == nil {
+		writeError(w, http.StatusNotImplemented, "trust anchors are not available on this store")
+		return
+	}
+	found, err := st.DeleteTrustAnchor(r.Context(), r.PathValue("id"))
+	if err != nil {
+		rt.internalError(w, "api: delete trust anchor failed", err)
+		return
+	}
+	if !found {
+		writeError(w, http.StatusNotFound, "trust anchor not found")
+		return
+	}
+	if err := rt.applyTrustAnchors(r.Context()); err != nil {
+		rt.logger.Error("api: apply trust anchors failed", slog.String("error", err.Error()))
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// handleTLSTrustBundle serves the trusted root CA certificates as one PEM file.
+func (rt *Router) handleTLSTrustBundle(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/x-pem-file")
+	w.Header().Set("Content-Disposition", `attachment; filename="ca-bundle.pem"`)
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(netguard.DefaultTrust.PEM())
+}
+
+// doctorCheckDockerRegistryTrust explains that image pulls use the Docker daemon's own trust; it changes nothing.
+func (rt *Router) doctorCheckDockerRegistryTrust(context.Context) doctorCheckResource {
+	const code, name = "docker_registry_trust", "Own root CAs for image pulls"
+	n := netguard.DefaultTrust.Count()
+	if n == 0 {
+		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: "no own root CA is trusted, so image pulls use the system roots"}
+	}
+	return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK,
+		Message:  "builds, git and health checks trust your own root CAs, but the Docker daemon does not read them: for a private registry copy the CA to /etc/docker/certs.d/<registry host:port>/ca.crt on every node",
+		Evidence: "GET /api/v1/tls/trust/bundle.pem"}
+}

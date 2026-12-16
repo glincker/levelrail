@@ -32,7 +32,8 @@ var gitGuardSettings atomic.Pointer[runtimesettings.Service]
 // ssh allowlist is the live git.ssh_scan_allow_internal setting.
 func installGitNetguard(fallback *runtimesettings.Service) {
 	gitGuardSettings.Store(fallback)
-	c := githttp.NewClient(netguard.NewClientAllowing(gitAllowPrivateEnv, netguard.AllowPrivateEnv))
+	// The trust store adds the operator's own root CAs, swapped live when one is added or removed.
+	c := githttp.NewClient(netguard.DefaultTrust.Wrap(netguard.NewClientAllowing(gitAllowPrivateEnv, netguard.AllowPrivateEnv)))
 	gitclient.InstallProtocol("http", c)
 	gitclient.InstallProtocol("https", c)
 	gitsshkey.InstallGuard(gitsshkey.GuardOptions{

@@ -62,7 +62,7 @@ type Checker struct {
 // NewChecker builds a Checker whose connections refuse internal addresses
 // unless the netguard private opt-in env is set.
 func NewChecker(cfg Config) *Checker {
-	base := netguard.NewClient()
+	base := netguard.DefaultTrust.Wrap(netguard.NewClient())
 	marked := probemark.Transport(base.Transport)
 	return &Checker{
 		cfg: cfg,
@@ -132,7 +132,11 @@ func (c *Checker) checkTLS(ctx context.Context, m Monitor, res *Result) {
 		return
 	}
 	defer func() { _ = conn.Close() }()
-	tc := tls.Client(conn, &tls.Config{ServerName: m.Spec.Host, MinVersion: tls.VersionTLS12, RootCAs: c.roots})
+	roots := c.roots
+	if roots == nil {
+		roots = netguard.DefaultTrust.Roots()
+	}
+	tc := tls.Client(conn, &tls.Config{ServerName: m.Spec.Host, MinVersion: tls.VersionTLS12, RootCAs: roots})
 	if err := tc.HandshakeContext(ctx); err != nil {
 		res.Reason = classifyTLS(err)
 		return

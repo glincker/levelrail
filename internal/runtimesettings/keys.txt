@@ -1508,6 +1508,8 @@ templates.sources_max_mb
 templates.sources_max_wire_mb
 templates.sources_timeout_seconds
 templates.upgrade_run_history
+tls.trust.inject_into_builds
+tls.trust.push_to_agents
 tokens.bulk_max
 tokens.default_ttl_days
 tokens.emergency_max_live

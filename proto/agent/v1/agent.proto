@@ -262,6 +262,13 @@ message SilenceConfig {
   string url = 1;
 }
 
+// TrustBundle carries the operator's extra root CAs (PEM) for the agent's
+// outbound HTTPS; empty clears them. The agent never applies it to its own
+// mTLS link to the control plane, which keeps its enrollment CA.
+message TrustBundle {
+  bytes pem = 1;
+}
+
 // ControlMessage is one frame the control plane sends down the Session
 // stream: a request, or one frame of an in-flight exec's stdin,
 // cancellation, or output flow control.
@@ -287,6 +294,8 @@ message ControlMessage {
     RenewNow renew_now = 10;
     // SilenceConfig carries the off-host URL the agent pings if the control plane goes quiet.
     SilenceConfig silence_config = 11;
+    // TrustBundle carries extra root CAs for outbound HTTPS, sent on session start and on change.
+    TrustBundle trust_bundle = 12;
   }
 }
 

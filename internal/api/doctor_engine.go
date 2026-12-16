@@ -143,6 +143,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("reachability", doctorGroupNetwork, rt.doctorCheckReachability),
 		one("plugin_egress", doctorGroupSecurity, rt.doctorCheckPluginEgress),
 		one("scanner_image", doctorGroupSecurity, rt.doctorCheckScannerImage),
+		one("docker_registry_trust", doctorGroupSecurity, rt.doctorCheckDockerRegistryTrust),
 
 		one("master_key_rotation", doctorGroupSecurity, rt.doctorCheckMasterKeyRotation),
 		one("secret_binding", doctorGroupSecurity, rt.doctorCheckSecretBinding),
