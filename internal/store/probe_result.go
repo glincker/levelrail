@@ -16,6 +16,7 @@ type ProbeResult struct {
 
 // SaveProbeResult upserts one result and keeps only the app's newest keep rows.
 func (db *DB) SaveProbeResult(ctx context.Context, p ProbeResult, keep int) error {
+	// ref: 5adbd6f36e3f
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: save probe result for %q: %w", p.App, err)
