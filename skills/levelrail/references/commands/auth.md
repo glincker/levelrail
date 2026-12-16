@@ -125,17 +125,18 @@ Flags:
 
 ## levelrail-cli auth login-link
 
-Subcommands: list, revoke
+Subcommands: create, list, revoke
 
 ```
 Usage:
-  levelrail-cli auth login-link [--user <email>] [--ttl 2m]   print a one-time sign-in URL
+  levelrail-cli auth login-link [create] [--user <email>] [--ttl 2m]   print a one-time sign-in URL
   levelrail-cli auth login-link list                          outstanding links
   levelrail-cli auth login-link revoke <id>                   cancel one
 
 Opening the URL and clicking Sign in starts a dashboard session with that
 account's rights, without a password or passkey. A second factor that the
-account enrolled is still asked. Requires an instance admin token.
+account enrolled is still asked. Requires an instance admin token. On the
+server host itself, with no CLI sign-in, run "levelrail login-link" instead.
 
 Flags:
   --user string      email or user id the link signs in as (default: yourself)

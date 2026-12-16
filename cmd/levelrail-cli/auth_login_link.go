@@ -14,8 +14,12 @@ import (
 func runAuthLoginLink(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: b930e6a78b6e
 	action, id := "", ""
-	if len(args) > 0 && (args[0] == "list" || args[0] == "revoke") {
+	if len(args) > 0 && (args[0] == "list" || args[0] == "revoke" || args[0] == "create") {
 		action, args = args[0], args[1:]
+	}
+	// "create" is the explicit spelling of the default mint.
+	if action == "create" {
+		action = ""
 	}
 	if action == "revoke" && len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 		id, args = args[0], args[1:]
@@ -89,13 +93,14 @@ func runAuthLoginLink(prog string, args []string, stdout, stderr io.Writer, look
 
 func authLoginLinkUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s auth login-link [--user <email>] [--ttl 2m]   print a one-time sign-in URL
+  %[1]s auth login-link [create] [--user <email>] [--ttl 2m]   print a one-time sign-in URL
   %[1]s auth login-link list                          outstanding links
   %[1]s auth login-link revoke <id>                   cancel one
 
 Opening the URL and clicking Sign in starts a dashboard session with that
 account's rights, without a password or passkey. A second factor that the
-account enrolled is still asked. Requires an instance admin token.
+account enrolled is still asked. Requires an instance admin token. On the
+server host itself, with no CLI sign-in, run "levelrail login-link" instead.
 
 Flags:
   --user string      email or user id the link signs in as (default: yourself)
