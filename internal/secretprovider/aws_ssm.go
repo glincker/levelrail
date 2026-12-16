@@ -16,6 +16,7 @@ var ssmNamePattern = regexp.MustCompile(`^(arn:[A-Za-z0-9:/_.\-]+|/?[A-Za-z0-9_.
 // parseSSM reads <provider>/<parameter>[:version-or-label]. A name holding slashes
 // is hierarchical and gets the leading slash Parameter Store requires.
 func parseSSM(rest string) (Ref, bool, error) {
+	// ref: 707b0fa0f937
 	bad := func(msg string) (Ref, bool, error) { return Ref{}, true, errors.New(msg) }
 	provider, id, found := strings.Cut(rest, "/")
 	if !found || provider == "" || id == "" {

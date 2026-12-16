@@ -35,6 +35,7 @@ type AzureCredentials struct {
 
 // ParseAzureCredentials splits "<tenant id>:<client id>:<client secret>". The error never echoes the input.
 func ParseAzureCredentials(token string) (AzureCredentials, error) {
+	// ref: a76af166b663
 	parts := strings.SplitN(token, ":", 3)
 	if len(parts) != 3 || !azureTenantPattern.MatchString(parts[0]) || parts[1] == "" || parts[2] == "" {
 		return AzureCredentials{}, errors.New("azure credentials must be <tenant id>:<client id>:<client secret>")
