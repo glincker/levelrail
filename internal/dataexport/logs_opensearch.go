@@ -25,6 +25,7 @@ var openSearchIndex = regexp.MustCompile(`^[a-z0-9.][a-z0-9._-]{0,254}$`)
 const bulkResponseLimit = 8 << 20
 
 func validateOpenSearch(in Input) error {
+	// ref: 2978695cfdba
 	i := in.Options.Index
 	if !openSearchIndex.MatchString(i) || i == "." || i == ".." {
 		return errors.New("options.index is required: lowercase letters, digits, dot, dash and underscore")
