@@ -163,7 +163,8 @@
         "pass": "通过",
         "fail": "失败",
         "timeout": "超时"
-      }
+      },
+      "restartSkipped": "由于自愈功能已关闭,已跳过一次重启。"
     },
     "state": {
       "asleep": "休眠中",

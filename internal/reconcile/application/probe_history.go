@@ -3,6 +3,8 @@ package application
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 	"slices"
 	"time"
 
@@ -19,7 +21,11 @@ const (
 	ProbeFail    = "fail"
 	ProbeTimeout = "timeout"
 
-	defaultProbeHistory = 50
+	defaultProbeHistory         = 50
+	defaultProbePersistInterval = 5 * time.Minute
+
+	// probeNoteSuffix keeps probe skip notes apart from drift notes, which clear on every pass.
+	probeNoteSuffix = "#probe"
 )
 
 // ProbeSample is one probe result. It carries the failure kind only, never probe output.
@@ -30,6 +36,93 @@ type ProbeSample struct {
 	Outcome   string    `json:"outcome"`
 	Reason    string    `json:"reason,omitempty"`
 	LatencyMS int64     `json:"latency_ms"`
+	// RestartSkipped marks a failure that was due a restart while self-heal was off.
+	RestartSkipped bool `json:"restart_skipped,omitempty"`
+}
+
+// ProbeStore keeps probe results across control plane restarts.
+type ProbeStore interface {
+	SaveProbeResult(ctx context.Context, p store.ProbeResult, keep int) error
+	ListProbeResults(ctx context.Context) ([]store.ProbeResult, error)
+}
+
+type probeKey struct{ app, target, kind string }
+
+// SetProbeStore loads the stored history and persists later results. Set it before the tracker is shared.
+func (t *LivenessTracker) SetProbeStore(ctx context.Context, ps ProbeStore) error {
+	stored, err := ps.ListProbeResults(ctx)
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.probeStore = ps
+	if err != nil {
+		return fmt.Errorf("load probe history: %w", err)
+	}
+	t.history, t.saved = map[string][]ProbeSample{}, map[probeKey]ProbeSample{}
+	for _, p := range stored {
+		s := ProbeSample{At: p.At, Kind: p.Kind, Target: p.Target, Outcome: p.Outcome, Reason: p.Reason, LatencyMS: p.LatencyMS, RestartSkipped: p.RestartSkipped}
+		t.history[p.App] = append(t.history[p.App], s)
+		t.saved[probeKey{p.App, p.Target, p.Kind}] = s
+	}
+	return nil
+}
+
+// persistDue reports whether s is worth a write: a changed result, or a periodic sample.
+// Writing every probe would mean a database write per replica every few seconds.
+func (t *LivenessTracker) persistDue(app string, s ProbeSample, every time.Duration) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.probeStore == nil {
+		return false
+	}
+	k := probeKey{app, s.Target, s.Kind}
+	last, ok := t.saved[k]
+	if ok && last.Outcome == s.Outcome && last.Reason == s.Reason && s.At.Sub(last.At) < every {
+		return false
+	}
+	if t.saved == nil {
+		t.saved = map[probeKey]ProbeSample{}
+	}
+	t.saved[k] = s
+	return true
+}
+
+// markRestartSkipped flags target's newest result. ok is true when that changes what is stored.
+func (t *LivenessTracker) markRestartSkipped(app, target, kind string) (ProbeSample, bool) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	all := t.history[app]
+	for i := len(all) - 1; i >= 0; i-- {
+		if all[i].Target != target || all[i].Kind != kind {
+			continue
+		}
+		all[i].RestartSkipped = true
+		k := probeKey{app, target, kind}
+		if t.probeStore == nil || t.saved[k].RestartSkipped {
+			return ProbeSample{}, false
+		}
+		t.saved[k] = all[i]
+		return all[i], true
+	}
+	return ProbeSample{}, false
+}
+
+func (t *LivenessTracker) persist(ctx context.Context, app string, s ProbeSample, keep int) {
+	t.mu.Lock()
+	ps := t.probeStore
+	t.mu.Unlock()
+	err := ps.SaveProbeResult(ctx, store.ProbeResult{App: app, At: s.At, Kind: s.Kind, Target: s.Target, Outcome: s.Outcome,
+		Reason: s.Reason, LatencyMS: s.LatencyMS, RestartSkipped: s.RestartSkipped}, keep)
+	if err != nil {
+		slog.Warn("reconcile: save probe result failed", slog.String("service", app), slog.String("error", err.Error()))
+	}
+}
+
+// noteProbeRestartSkipped records that a failed probe would have restarted target.
+func (c *Controller) noteProbeRestartSkipped(ctx context.Context, target, kind, reason, would string) {
+	c.noteRepairDisabled(ctx, target+probeNoteSuffix, reason, would)
+	if s, ok := c.liveness.markRestartSkipped(c.serviceName, target, kind); ok {
+		c.liveness.persist(ctx, c.serviceName, s, c.health().ProbeHistory)
+	}
 }
 
 // RecordProbe appends one result for app, keeping only the newest limit.
@@ -74,7 +167,11 @@ func (c *Controller) checkAndRecord(ctx context.Context, kind, target string, at
 		}
 	}
 	if s.Reason != string(probe.FailureUnsupported) {
-		c.liveness.RecordProbe(c.serviceName, s, c.health().ProbeHistory)
+		d := c.health()
+		c.liveness.RecordProbe(c.serviceName, s, d.ProbeHistory)
+		if c.liveness.persistDue(c.serviceName, s, d.ProbePersistInterval) {
+			c.liveness.persist(ctx, c.serviceName, s, d.ProbeHistory)
+		}
 	}
 	return err
 }

@@ -260,6 +260,7 @@ func healthDefaultsLive(get func() *runtimesettings.Service) func() application.
 		return application.HealthDefaults{
 			SelfHealOffByDefault: !svc.Bool(ctx, runtimesettings.KeyHealthSelfHeal),
 			ProbeHistory:         svc.Int(ctx, runtimesettings.KeyHealthProbeHistory),
+			ProbePersistInterval: svc.Duration(ctx, runtimesettings.KeyHealthProbePersist),
 			ReadyBudget:          svc.Duration(ctx, runtimesettings.KeyHealthReadyBudget),
 			LivenessInterval:     svc.Duration(ctx, runtimesettings.KeyHealthLivenessInterval),
 			LivenessFailures:     svc.Int(ctx, runtimesettings.KeyHealthLivenessFailures),

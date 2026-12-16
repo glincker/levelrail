@@ -14,6 +14,8 @@ type HealthDefaults struct {
 	SelfHealOffByDefault bool
 	// ProbeHistory is how many probe results are kept per app.
 	ProbeHistory int
+	// ProbePersistInterval is how often an unchanged probe result is written again.
+	ProbePersistInterval time.Duration
 }
 
 // WithHealthDefaults reads the platform probe defaults live on every use, so
@@ -44,6 +46,9 @@ func (c *Controller) health() HealthDefaults {
 	}
 	if d.ProbeHistory <= 0 {
 		d.ProbeHistory = defaultProbeHistory
+	}
+	if d.ProbePersistInterval <= 0 {
+		d.ProbePersistInterval = defaultProbePersistInterval
 	}
 	if c.readyBudgetPinned || d.ReadyBudget <= 0 {
 		d.ReadyBudget = c.readyBudget

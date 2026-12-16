@@ -163,7 +163,8 @@
         "pass": "Passed",
         "fail": "Failed",
         "timeout": "Timed out"
-      }
+      },
+      "restartSkipped": "A restart was skipped because self-heal is off."
     },
     "state": {
       "asleep": "Asleep",

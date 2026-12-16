@@ -19,6 +19,7 @@ const (
 	healImageDrift       = "image_drift"
 	healConfigDrift      = "config_drift"
 	healLivenessFailed   = "liveness_failed"
+	healStartupFailed    = "startup_failed"
 )
 
 // reasonDriftRepairDisabled is the condition reason while selfHeal is off and a repair was due.

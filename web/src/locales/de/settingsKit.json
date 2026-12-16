@@ -163,7 +163,8 @@
         "pass": "Bestanden",
         "fail": "Fehlgeschlagen",
         "timeout": "Zeitüberschreitung"
-      }
+      },
+      "restartSkipped": "Ein Neustart wurde übersprungen, weil die Selbstheilung deaktiviert ist."
     },
     "state": {
       "asleep": "Schläft",

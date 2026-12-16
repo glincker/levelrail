@@ -22,6 +22,7 @@ export interface ProbeSample {
   outcome: 'pass' | 'fail' | 'timeout'
   reason?: string
   latency_ms: number
+  restart_skipped?: boolean
 }
 
 export interface AppProbes {

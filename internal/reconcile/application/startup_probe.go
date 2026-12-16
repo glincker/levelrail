@@ -50,8 +50,13 @@ func (c *Controller) checkReplicaStartup(ctx context.Context, target string, des
 	}
 	switch gate.Observe(target, probeErr == nil, budget, now) {
 	case startupgate.Started:
+		c.clearRepairDisabled(target + probeNoteSuffix)
 		return false, livenessOutcome{}
 	case startupgate.Failed:
+		if c.selfHealOff(desired) {
+			c.noteProbeRestartSkipped(ctx, target, ProbeKindStartup, healStartupFailed, "restart the container that never finished starting")
+			return true, livenessOutcome{severity: livenessRepairDisabled, err: fmt.Errorf("startup probe for %q failed %d times; self-heal is off so the container was not restarted", target, budget)}
+		}
 		if held, out := c.restartHeld(target, now); held {
 			return true, out
 		}

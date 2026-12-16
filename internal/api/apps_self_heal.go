@@ -16,7 +16,7 @@ type probeHistorySource interface {
 	ProbeHistory(app string, limit int) []application.ProbeSample
 }
 
-// SetProbeHistory wires the reconciler's in-memory probe results.
+// SetProbeHistory wires the reconciler's probe results.
 func (rt *Router) SetProbeHistory(s probeHistorySource) { rt.probeHistory = s }
 
 // appSelfHealResource is GET and PATCH /api/v1/apps/{name}/health/self-heal's body.
@@ -101,22 +101,20 @@ func (rt *Router) handlePatchAppSelfHeal(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, "override must be on, off or inherit")
 		return
 	}
+	if _, ok := rt.loadSelfHealApp(w, r); !ok {
+		return
+	}
+	name := r.PathValue("name")
+	if err := rt.apps.SetServiceSelfHealOverride(r.Context(), name, req.Override); err != nil {
+		rt.internalError(w, "api: set self-heal failed", err, slog.String("name", name))
+		return
+	}
 	svc, ok := rt.loadSelfHealApp(w, r)
 	if !ok {
 		return
 	}
-	name := r.PathValue("name")
-	health := store.ServiceHealth{}
-	if svc.Health != nil {
-		health = *svc.Health
-	}
-	health.SelfHealOverride = req.Override
-	if err := rt.apps.UpdateServiceHealth(r.Context(), name, &health); err != nil {
-		rt.internalError(w, "api: set self-heal failed", err, slog.String("name", name))
-		return
-	}
 	rt.nudgeReconciler()
-	writeJSON(w, http.StatusOK, rt.selfHealResource(r, name, &health))
+	writeJSON(w, http.StatusOK, rt.selfHealResource(r, name, svc.Health))
 }
 
 // handleListAppProbes returns an app's recent liveness and startup probe results.

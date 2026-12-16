@@ -846,6 +846,7 @@ git.writeback_max_files
 health.liveness_failures
 health.liveness_interval
 health.probe_history
+health.probe_persist_interval
 health.ready_budget
 health.self_heal
 health.startup_failures

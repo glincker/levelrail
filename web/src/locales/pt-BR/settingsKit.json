@@ -167,7 +167,8 @@
         "pass": "Passou",
         "fail": "Falhou",
         "timeout": "Tempo esgotado"
-      }
+      },
+      "restartSkipped": "Um reinício foi ignorado porque a autorrecuperação está desativada."
     },
     "state": {
       "asleep": "Dormindo",

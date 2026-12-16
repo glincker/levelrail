@@ -4,6 +4,7 @@ package runtimesettings
 const (
 	KeyHealthSelfHeal     = "health.self_heal"
 	KeyHealthProbeHistory = "health.probe_history"
+	KeyHealthProbePersist = "health.probe_persist_interval"
 )
 
 func init() {
@@ -18,6 +19,12 @@ func init() {
 		Key: KeyHealthProbeHistory, Category: CategoryDeploys, Kind: KindInt, Default: "50",
 		Apply: ApplyLive, CheckValue: intRangeCheck(1, 500),
 		Title:       "Probe results kept per app",
-		Description: "How many liveness and startup probe results are kept in memory for each app, from 1 to 500. A control plane restart clears them.",
+		Description: "How many liveness and startup probe results are kept for each app, from 1 to 500.",
+	})
+	Register(Definition{
+		Key: KeyHealthProbePersist, Category: CategoryDeploys, Kind: KindDuration, Default: "5m",
+		Apply:       ApplyLive,
+		Title:       "Probe history sample interval",
+		Description: "Changed probe results are stored at once. An unchanged result is stored again after this long.",
 	})
 }

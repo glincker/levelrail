@@ -167,7 +167,8 @@
         "pass": "Correcta",
         "fail": "Fallida",
         "timeout": "Tiempo agotado"
-      }
+      },
+      "restartSkipped": "Se omitió un reinicio porque la autorreparación está desactivada."
     },
     "state": {
       "asleep": "Dormida",

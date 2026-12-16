@@ -167,7 +167,8 @@
         "pass": "Réussie",
         "fail": "Échouée",
         "timeout": "Délai dépassé"
-      }
+      },
+      "restartSkipped": "Un redémarrage a été ignoré, car l’autoréparation est désactivée."
     },
     "state": {
       "asleep": "En veille",

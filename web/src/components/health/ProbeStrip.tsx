@@ -27,6 +27,14 @@ export function ProbeStrip({ app }: Readonly<{ app: string }>) {
       latency: p.latency_ms,
     })
   const latest = data.results.at(-1)
+  // A later pass from the same target means the skipped restart no longer matters.
+  const skipped = data.results.some(
+    (p, i) =>
+      p.restart_skipped &&
+      !data.results
+        .slice(i + 1)
+        .some((n) => n.target === p.target && n.outcome === 'pass'),
+  )
   return (
     <section
       aria-labelledby="health-probe-strip"
@@ -40,6 +48,11 @@ export function ProbeStrip({ app }: Readonly<{ app: string }>) {
           <p className="text-xs text-muted-foreground">{label(latest)}</p>
         ) : null}
       </div>
+      {skipped ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t('healthPage.probeStrip.restartSkipped')}
+        </p>
+      ) : null}
       {data.results.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t('healthPage.probeStrip.empty')}
