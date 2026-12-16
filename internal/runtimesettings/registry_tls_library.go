@@ -10,6 +10,7 @@ const (
 )
 
 func init() {
+	// ref: 17ad570183b1
 	Register(Definition{
 		Key: KeyTLSLibraryEnabled, Category: CategoryNetworking, Kind: KindBool, Default: "true", Apply: ApplyLive,
 		Title:       "Own certificates library",

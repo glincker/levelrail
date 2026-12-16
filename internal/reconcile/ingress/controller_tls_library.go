@@ -28,6 +28,7 @@ type tlsLibraryLister interface {
 
 // WithTLSLibrarySettings supplies the live library switches, read on every pass.
 func WithTLSLibrarySettings(fn func(context.Context) TLSLibrarySettings) Option {
+	// ref: d008899fd1ae
 	return func(c *Controller) { c.tlsLibrarySettings = fn }
 }
 

@@ -60,6 +60,7 @@ const minRSABits = 2048
 // certificates library. extraRoots, when set, are trusted besides the system roots.
 // Messages are fixed strings so no parser output can echo key bytes.
 func ValidateLibraryCert(certPEM, keyPEM string, now time.Time, warnDays int, extraRoots *x509.CertPool) ValidatedLibraryCert {
+	// ref: 7bc567cc3264
 	var out ValidatedLibraryCert
 	rep := &out.Report
 	rep.Errors, rep.Warnings = []string{}, []string{}

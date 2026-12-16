@@ -19,6 +19,7 @@ var ErrTLSLibraryVersionExists = errors.New("store: tls library version already 
 // TLSLibrarySecretsKey is the secrets service one library certificate version is stored under,
 // with the same certificate and private key env keys a per-domain upload uses.
 func TLSLibrarySecretsKey(id string, version int) string {
+	// ref: 0444a163d8a0
 	return "tls-library/" + id + "/v" + strconv.Itoa(version)
 }
 

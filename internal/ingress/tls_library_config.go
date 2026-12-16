@@ -9,6 +9,7 @@ import (
 // applyTLSLibrary loads every library certificate, pins hosts where loaded
 // certificates would compete, and stops automatic issuance for covered hosts.
 func applyTLSLibrary(cfg *Config, server *Server, opts RoutesOptions, allHosts []string) {
+	// ref: 779148888d60
 	if len(opts.TLSLibrary) == 0 || cfg.Apps.TLS == nil {
 		return
 	}

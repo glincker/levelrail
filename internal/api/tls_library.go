@@ -133,6 +133,7 @@ const (
 )
 
 func (rt *Router) registerTLSLibraryRoutes(mux *http.ServeMux) {
+	// ref: 382e5113b63d
 	mux.HandleFunc("GET /api/v1/tls/library", rt.requireAbility(AbilityRoot, rt.handleListTLSLibrary))
 	mux.HandleFunc("POST /api/v1/tls/library", rt.requireAbility(AbilityRoot, rt.handleCreateTLSLibraryCert))
 	mux.HandleFunc("GET /api/v1/tls/library/coverage", rt.requireAbility(AbilityRoot, rt.handleTLSLibraryCoverage))

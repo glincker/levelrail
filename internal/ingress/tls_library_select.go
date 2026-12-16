@@ -31,6 +31,7 @@ const (
 // CoverLevel says how one certificate name covers host: an exact name, a
 // wildcard for exactly one label below it (never the apex), or not at all.
 func CoverLevel(san, host string) int {
+	// ref: 6166b9cfc4be
 	san, host = strings.ToLower(strings.TrimSuffix(san, ".")), strings.ToLower(strings.TrimSuffix(host, "."))
 	if san == "" || host == "" {
 		return coverNone
