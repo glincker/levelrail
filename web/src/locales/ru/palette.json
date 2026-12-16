@@ -233,7 +233,8 @@
       "nav-hubs-cloudflare-grants": "Открывает эту вкладку хаба Cloudflare.",
       "nav-hubs-cloudflare-activity": "Открывает эту вкладку хаба Cloudflare.",
       "nav-hubs-cloudflare-registrar": "Открывает эту вкладку хаба Cloudflare.",
-      "settings-trusted-cas": "Управляйте корневыми сертификатами ЦС, которым доверяет этот сервер."
+      "settings-trusted-cas": "Управляйте корневыми сертификатами ЦС, которым доверяет этот сервер.",
+      "settings-own-certificates": "Загрузите свои wildcard-сертификаты или сертификаты внутреннего CA."
     },
     "logs": "Логи",
     "deploys": "Деплои",

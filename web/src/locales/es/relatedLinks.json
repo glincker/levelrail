@@ -24,6 +24,7 @@
     "tokens": "Tokens de API",
     "traffic": "Tráfico",
     "vault": "Bóveda",
-    "trustedCas": "CA de confianza"
+    "trustedCas": "CA de confianza",
+    "ownCertificates": "Certificados propios"
   }
 }

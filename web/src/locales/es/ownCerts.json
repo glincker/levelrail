@@ -1,0 +1,95 @@
+{
+  "title": "Certificados propios",
+  "description": "Sube una vez un certificado comodín o de una CA interna. Sirve el panel y todas las apps que cubre.",
+  "offline": "Funciona sin internet: los nombres cubiertos aquí no usan Let's Encrypt.",
+  "manage": "Certificados y autoridades propios",
+  "link": "Subir tu propio certificado comodín o de CA interna",
+  "loading": "Cargando certificados",
+  "loadError": "No se pudieron cargar los certificados.",
+  "retry": "Reintentar",
+  "empty": "Todavía no hay certificados. Sube uno para servir todos los hosts que cubra.",
+  "readOnly": "Solo el usuario root puede ver y cambiar esta lista.",
+  "expired": "Caducado",
+  "daysLeft_one": "Queda {{count}} día",
+  "daysLeft_other": "Quedan {{count}} días",
+  "columns": {
+    "name": "Nombre",
+    "names": "Nombres cubiertos",
+    "issuer": "Emisor",
+    "expires": "Caduca",
+    "version": "Versión activa",
+    "hosts": "Hosts servidos",
+    "actions": "Acciones"
+  },
+  "actions": {
+    "replace": "Reemplazar",
+    "replaceLabel": "Reemplazar {{name}}",
+    "versions": "Versiones",
+    "versionsLabel": "Versiones de {{name}}",
+    "remove": "Eliminar",
+    "removeLabel": "Eliminar {{name}}"
+  },
+  "upload": {
+    "open": "Subir certificado",
+    "title": "Subir un certificado",
+    "replaceTitle": "Reemplazar {{name}}",
+    "description": "Pega el texto PEM o elige archivos. El certificado se comprueba antes de guardar.",
+    "name": "Nombre (opcional)",
+    "namePlaceholder": "Por defecto, el primer nombre cubierto",
+    "cert": "Certificado (PEM)",
+    "certFile": "Archivo del certificado",
+    "key": "Clave privada (PEM)",
+    "keyFile": "Archivo de la clave privada",
+    "chain": "Cadena (PEM, opcional)",
+    "chainFile": "Archivo de la cadena",
+    "cancel": "Cancelar",
+    "check": "Comprobar certificado",
+    "save": "Guardar certificado",
+    "saved": "{{name}} guardado"
+  },
+  "report": {
+    "problems": "Problemas",
+    "key": "Clave privada",
+    "keyMatches": "Coincide con el certificado",
+    "keyMismatch": "No coincide con el certificado",
+    "chain": "Orden de la cadena",
+    "chainRepaired": "Reordenada correctamente",
+    "chainOk": "Correcto",
+    "expires": "Caduca",
+    "names": "Nombres cubiertos",
+    "newlyCovered": "Hosts que pasan a estar cubiertos",
+    "none": "Ninguno",
+    "shadowed": "Siguen con la subida de cada app",
+    "warnings": "Advertencias"
+  },
+  "versions": {
+    "title": "Versiones de {{name}}",
+    "description": "Versiones conservadas. Al revertir se vuelve a servir una anterior; las caducadas no se pueden servir.",
+    "number": "Versión {{version}}",
+    "expires": "Caduca el {{date}}",
+    "active": "Activa",
+    "rollback": "Revertir",
+    "rollbackLabel": "Revertir a la versión {{version}}",
+    "rolledBack": "Ahora se sirve la versión {{version}}"
+  },
+  "remove": {
+    "title": "¿Eliminar {{name}}?",
+    "description": "Las claves guardadas se borran. Los hosts que sirve vuelven a los certificados automáticos.",
+    "done": "Certificado eliminado"
+  },
+  "coverage": {
+    "title": "Cobertura",
+    "disabled": "La biblioteca está desactivada en los ajustes de ejecución, así que no se sirve ningún certificado de aquí.",
+    "empty": "Todavía no hay hosts enrutados.",
+    "host": "Host",
+    "servedBy": "Certificado",
+    "dashboard": "Panel",
+    "source": {
+      "app_upload": "Subida de la app",
+      "automatic": "Automático"
+    },
+    "uncovered": "Sin cubrir",
+    "allCovered": "Todos los hosts están cubiertos."
+  },
+  "daysLeft_many": "Quedan {{count}} días"
+}

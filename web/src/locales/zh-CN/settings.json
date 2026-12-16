@@ -756,6 +756,10 @@
       "trusted-cas": {
         "title": "受信任的 CA",
         "description": "本服务器在系统根证书之外额外信任的根 CA 证书。"
+      },
+      "own-certificates": {
+        "title": "自有证书",
+        "description": "您的通配符证书和内部 CA 证书，用于其覆盖的所有主机。"
       }
     },
     "search": "搜索设置",

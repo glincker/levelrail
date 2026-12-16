@@ -24,6 +24,7 @@
     "tokens": "Tokens d'API",
     "traffic": "Trafic",
     "vault": "Coffre-fort",
-    "trustedCas": "AC de confiance"
+    "trustedCas": "AC de confiance",
+    "ownCertificates": "Certificats personnels"
   }
 }

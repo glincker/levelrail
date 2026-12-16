@@ -24,6 +24,7 @@
     "tokens": "API-токены",
     "traffic": "Трафик",
     "vault": "Vault",
-    "trustedCas": "Доверенные ЦС"
+    "trustedCas": "Доверенные ЦС",
+    "ownCertificates": "Свои сертификаты"
   }
 }

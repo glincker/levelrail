@@ -15,7 +15,7 @@ function TrustedCasPage() {
       title={t('title')}
       description={t('description')}
       helpPath="/domain-certificates"
-      tabs={<DomainsTabs active="trusted-cas" />}
+      tabs={<DomainsTabs active="certificates" />}
     >
       <TrustedCaPanel />
     </PageTemplate>

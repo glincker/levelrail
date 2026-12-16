@@ -283,6 +283,7 @@ export const NAMESPACES = [
   'projectHealth',
   'certBudget',
   'trustedCas',
+  'ownCerts',
   'appRows',
   'tokensNotices',
   'tokenList',

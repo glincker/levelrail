@@ -1,0 +1,95 @@
+{
+  "title": "Certificados próprios",
+  "description": "Envie uma vez um certificado curinga ou de uma CA interna. Ele atende o painel e todos os apps que cobre.",
+  "offline": "Funciona sem internet: os nomes cobertos aqui não usam o Let's Encrypt.",
+  "manage": "Certificados e autoridades próprios",
+  "link": "Enviar seu próprio certificado curinga ou de CA interna",
+  "loading": "Carregando certificados",
+  "loadError": "Não foi possível carregar os certificados.",
+  "retry": "Tentar novamente",
+  "empty": "Nenhum certificado enviado. Envie um para atender todos os hosts que ele cobre.",
+  "readOnly": "Somente o usuário root pode ver e alterar esta lista.",
+  "expired": "Expirado",
+  "daysLeft_one": "Resta {{count}} dia",
+  "daysLeft_other": "Restam {{count}} dias",
+  "columns": {
+    "name": "Nome",
+    "names": "Nomes cobertos",
+    "issuer": "Emissor",
+    "expires": "Expira",
+    "version": "Versão ativa",
+    "hosts": "Hosts atendidos",
+    "actions": "Ações"
+  },
+  "actions": {
+    "replace": "Substituir",
+    "replaceLabel": "Substituir {{name}}",
+    "versions": "Versões",
+    "versionsLabel": "Versões de {{name}}",
+    "remove": "Remover",
+    "removeLabel": "Remover {{name}}"
+  },
+  "upload": {
+    "open": "Enviar certificado",
+    "title": "Enviar um certificado",
+    "replaceTitle": "Substituir {{name}}",
+    "description": "Cole o texto PEM ou escolha arquivos. O certificado é verificado antes de salvar.",
+    "name": "Nome (opcional)",
+    "namePlaceholder": "Por padrão, o primeiro nome coberto",
+    "cert": "Certificado (PEM)",
+    "certFile": "Arquivo do certificado",
+    "key": "Chave privada (PEM)",
+    "keyFile": "Arquivo da chave privada",
+    "chain": "Cadeia (PEM, opcional)",
+    "chainFile": "Arquivo da cadeia",
+    "cancel": "Cancelar",
+    "check": "Verificar certificado",
+    "save": "Salvar certificado",
+    "saved": "{{name}} salvo"
+  },
+  "report": {
+    "problems": "Problemas",
+    "key": "Chave privada",
+    "keyMatches": "Corresponde ao certificado",
+    "keyMismatch": "Não corresponde ao certificado",
+    "chain": "Ordem da cadeia",
+    "chainRepaired": "Reorganizada na ordem correta",
+    "chainOk": "Correta",
+    "expires": "Expira",
+    "names": "Nomes cobertos",
+    "newlyCovered": "Hosts que passam a ser cobertos",
+    "none": "Nenhum",
+    "shadowed": "Mantidos pelo envio de cada app",
+    "warnings": "Avisos"
+  },
+  "versions": {
+    "title": "Versões de {{name}}",
+    "description": "Versões mantidas. Reverter volta a servir uma anterior; versões expiradas não podem ser servidas.",
+    "number": "Versão {{version}}",
+    "expires": "Expira em {{date}}",
+    "active": "Ativa",
+    "rollback": "Reverter",
+    "rollbackLabel": "Reverter para a versão {{version}}",
+    "rolledBack": "Servindo agora a versão {{version}}"
+  },
+  "remove": {
+    "title": "Remover {{name}}?",
+    "description": "As chaves armazenadas são apagadas. Os hosts atendidos voltam aos certificados automáticos.",
+    "done": "Certificado removido"
+  },
+  "coverage": {
+    "title": "Cobertura",
+    "disabled": "A biblioteca está desativada nas configurações de execução, então nenhum certificado daqui é servido.",
+    "empty": "Nenhum host roteado ainda.",
+    "host": "Host",
+    "servedBy": "Certificado",
+    "dashboard": "Painel",
+    "source": {
+      "app_upload": "Envio do app",
+      "automatic": "Automático"
+    },
+    "uncovered": "Sem cobertura",
+    "allCovered": "Todos os hosts estão cobertos."
+  },
+  "daysLeft_many": "Restam {{count}} dias"
+}

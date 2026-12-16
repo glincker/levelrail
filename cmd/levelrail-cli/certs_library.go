@@ -1,0 +1,251 @@
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"slices"
+	"strings"
+
+	"github.com/glincker/levelrail/internal/apiclient"
+)
+
+const certsLibraryUsage = `Usage:
+  %[1]s certs library list [flags]
+  %[1]s certs library get <id> [flags]
+  %[1]s certs library coverage [flags]
+  %[1]s certs library validate --cert-file <pem> --key-file <pem> [--chain-file <pem>] [flags]
+  %[1]s certs library add --name <name> --cert-file <pem> --key-file <pem> [--chain-file <pem>] [--dry-run] [flags]
+  %[1]s certs library replace <id> --cert-file <pem> --key-file <pem> [--chain-file <pem>] [--dry-run] [flags]
+  %[1]s certs library versions <id> [flags]
+  %[1]s certs library rollback <id> --version <n> [flags]
+  %[1]s certs library remove <id> [flags]
+
+Your own wildcard and internal CA certificates, served to every host they cover. Needs the root
+ability. Keys are read from files only.
+`
+
+const certsLibraryFileFlags = "  --cert-file string   PEM certificate, optionally followed by its chain (required)\n" +
+	"  --key-file string    PEM private key (required)\n" +
+	"  --chain-file string  PEM intermediate certificates\n"
+
+var certsLibraryVerbs = []string{"list", "get", "coverage", "validate", "add", "replace", "versions", "rollback", "remove"}
+
+type certsLibraryOpts struct {
+	name, certFile, keyFile, chainFile string
+	version                            int
+	dryRun                             bool
+}
+
+func runCertsLibrary(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) == 0 || !slices.Contains(certsLibraryVerbs, args[0]) {
+		_, _ = fmt.Fprintf(stderr, certsLibraryUsage, prog)
+		return exitUsage
+	}
+	verb := args[0]
+	var o certsLibraryOpts
+	flagHelp := map[string]string{
+		"validate": certsLibraryFileFlags,
+		"add":      "  --name string        display name (default: the first name covered)\n" + certsLibraryFileFlags + "  --dry-run            report what would change without saving\n",
+		"replace":  certsLibraryFileFlags + "  --dry-run            report what would change without saving\n",
+		"rollback": "  --version int        kept version to serve again (required)\n",
+	}[verb]
+	usage := fmt.Sprintf(certsLibraryUsage, prog) + "\nFlags:\n" + flagHelp + commonFlagsHelp
+	c, code, ok := parseCLICall(prog, "certs library "+verb, usage, args[1:], stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		switch verb {
+		case "validate", "add", "replace":
+			fs.StringVar(&o.certFile, "cert-file", "", "PEM certificate file")
+			fs.StringVar(&o.keyFile, "key-file", "", "PEM private key file")
+			fs.StringVar(&o.chainFile, "chain-file", "", "PEM chain file")
+			if verb == "add" {
+				fs.StringVar(&o.name, "name", "", "display name")
+			}
+			if verb != "validate" {
+				fs.BoolVar(&o.dryRun, "dry-run", false, "report what would change without saving")
+			}
+		case "rollback":
+			fs.IntVar(&o.version, "version", 0, "version to serve again")
+		}
+	})
+	if !ok {
+		return code
+	}
+	ctx := context.Background()
+	switch verb {
+	case "list":
+		return certsLibraryList(ctx, c)
+	case "coverage":
+		return certsLibraryCoverage(ctx, c)
+	case "validate", "add":
+		return certsLibraryUpload(ctx, c, verb, "", o)
+	}
+	if c.fs.NArg() != 1 {
+		return c.invalid("certs library %s needs one <id>", verb)
+	}
+	id := c.fs.Arg(0)
+	switch verb {
+	case "replace":
+		return certsLibraryUpload(ctx, c, verb, id, o)
+	case "get":
+		res, err := c.client.GetTLSLibraryCert(ctx, id)
+		if err != nil {
+			return c.fail(fmt.Errorf("get certificate: %w", err))
+		}
+		return c.render(res, func() { printLibraryCert(c.stdout, res) })
+	case "versions":
+		return certsLibraryVersions(ctx, c, id)
+	case "rollback":
+		if o.version < 1 {
+			return c.invalid("--version is required")
+		}
+		res, err := c.client.RollbackTLSLibraryCert(ctx, id, o.version)
+		if err != nil {
+			return c.fail(fmt.Errorf("roll back certificate: %w", err))
+		}
+		return c.render(res, func() {
+			_, _ = fmt.Fprintf(c.stdout, "%s now serves version %d\n", res.Name, res.ActiveVersion)
+		})
+	default:
+		if err := c.client.DeleteTLSLibraryCert(ctx, id); err != nil {
+			return c.fail(fmt.Errorf("remove certificate: %w", err))
+		}
+		return c.render(map[string]string{"removed": id}, func() {
+			_, _ = fmt.Fprintf(c.stdout, "removed %s\n", id)
+		})
+	}
+}
+
+func readLibraryUpload(o certsLibraryOpts) (apiclient.TLSLibraryUpload, error) {
+	req := apiclient.TLSLibraryUpload{Name: o.name}
+	if o.certFile == "" || o.keyFile == "" {
+		return req, fmt.Errorf("--cert-file and --key-file are required")
+	}
+	for _, f := range []struct {
+		path string
+		dst  *string
+	}{{o.certFile, &req.Cert}, {o.keyFile, &req.Key}, {o.chainFile, &req.Chain}} {
+		if f.path == "" {
+			continue
+		}
+		b, err := os.ReadFile(f.path) //nolint:gosec // the operator names the files to upload
+		if err != nil {
+			return req, fmt.Errorf("read %s: %w", f.path, err)
+		}
+		*f.dst = string(b)
+	}
+	return req, nil
+}
+
+func certsLibraryUpload(ctx context.Context, c cliCall, verb, id string, o certsLibraryOpts) int {
+	req, err := readLibraryUpload(o)
+	if err != nil {
+		return c.invalid("%v", err)
+	}
+	if verb == "validate" || o.dryRun {
+		req.CertID, req.DryRun = id, true
+		res, err := c.client.ValidateTLSLibraryCert(ctx, req)
+		if err != nil {
+			return c.fail(fmt.Errorf("check certificate: %w", err))
+		}
+		code := c.render(res, func() { printLibraryValidation(c.stdout, res) })
+		if code == exitOK && !res.Valid {
+			return exitValidation
+		}
+		return code
+	}
+	var res apiclient.TLSLibraryCert
+	if id == "" {
+		res, err = c.client.AddTLSLibraryCert(ctx, req)
+	} else {
+		res, err = c.client.ReplaceTLSLibraryCert(ctx, id, req)
+	}
+	if err != nil {
+		return c.fail(fmt.Errorf("save certificate: %w", err))
+	}
+	return c.render(res, func() { printLibraryCert(c.stdout, res) })
+}
+
+func printLibraryCert(w io.Writer, c apiclient.TLSLibraryCert) {
+	_, _ = fmt.Fprintf(w, "%s  %s\n  names    %s\n  issuer   %s\n  expires  %s (%d days left)\n  version  %d\n  serves   %s\n",
+		c.ID, c.Name, strings.Join(c.SANs, ", "), c.Issuer, c.NotAfter, c.DaysLeft, c.ActiveVersion, joinOrNone(c.ServedHosts))
+}
+
+func printLibraryValidation(w io.Writer, v apiclient.TLSLibraryValidation) {
+	r := v.Report
+	verdict, chain := "not usable", "in order"
+	if v.Valid {
+		verdict = "valid, not saved"
+	}
+	if r.ChainReordered {
+		chain = "repaired"
+	}
+	_, _ = fmt.Fprintf(w, "%s\n  key matches    %t\n  chain          %s\n  expires        %s (%d days left)\n  names          %s\n  newly covered  %s\n",
+		verdict, r.KeyMatches, chain, r.NotAfter, r.DaysLeft, joinOrNone(r.SANs), joinOrNone(v.Impact.NewlyCovered))
+	if len(v.Impact.Shadowed) > 0 {
+		_, _ = fmt.Fprintf(w, "  kept by per-app uploads  %s\n", strings.Join(v.Impact.Shadowed, ", "))
+	}
+	for _, e := range r.Errors {
+		_, _ = fmt.Fprintf(w, "error: %s\n", e)
+	}
+	for _, m := range r.Warnings {
+		_, _ = fmt.Fprintf(w, "warning: %s\n", m)
+	}
+}
+
+func certsLibraryList(ctx context.Context, c cliCall) int {
+	l, err := c.client.ListTLSLibrary(ctx)
+	if err != nil {
+		return c.fail(fmt.Errorf("list certificates: %w", err))
+	}
+	return c.render(l, func() {
+		if len(l.Items) == 0 {
+			_, _ = fmt.Fprintln(c.stdout, "no own certificate is uploaded")
+			return
+		}
+		for _, i := range l.Items {
+			_, _ = fmt.Fprintf(c.stdout, "%s  %s  %s  expires %s  version %d  hosts %d\n",
+				i.ID, i.Name, strings.Join(i.SANs, ","), i.NotAfter, i.ActiveVersion, len(i.ServedHosts))
+		}
+	})
+}
+
+func certsLibraryCoverage(ctx context.Context, c cliCall) int {
+	cov, err := c.client.TLSLibraryCoverage(ctx)
+	if err != nil {
+		return c.fail(fmt.Errorf("get coverage: %w", err))
+	}
+	return c.render(cov, func() {
+		if !cov.Enabled {
+			_, _ = fmt.Fprintln(c.stdout, "the library is turned off (tls.library.enabled)")
+		}
+		for _, h := range cov.Hosts {
+			by := h.Source
+			if h.CertName != "" {
+				by += " " + h.CertName
+			}
+			_, _ = fmt.Fprintf(c.stdout, "%s  %s\n", h.Host, by)
+		}
+		_, _ = fmt.Fprintf(c.stdout, "uncovered: %s\n", joinOrNone(cov.Uncovered))
+	})
+}
+
+func certsLibraryVersions(ctx context.Context, c cliCall, id string) int {
+	l, err := c.client.ListTLSLibraryVersions(ctx, id)
+	if err != nil {
+		return c.fail(fmt.Errorf("list versions: %w", err))
+	}
+	return c.render(l, func() {
+		for _, v := range l.Versions {
+			state := ""
+			switch {
+			case v.Active:
+				state = "  active"
+			case v.Expired:
+				state = "  expired"
+			}
+			_, _ = fmt.Fprintf(c.stdout, "%d  expires %s  %.16s%s\n", v.Version, v.NotAfter, v.Fingerprint, state)
+		}
+	})
+}

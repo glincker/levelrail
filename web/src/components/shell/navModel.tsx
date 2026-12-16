@@ -48,6 +48,7 @@ export type GlobalTo =
   | '/cdn'
   | '/domains'
   | '/domains/certificates'
+  | '/domains/own-certificates'
   | '/domains/trusted-cas'
   | '/settings/notification-channels'
   | '/dns'
@@ -150,6 +151,7 @@ export const DOMAIN_GROUP_PATHS = [
   '/domains',
   '/dns',
   '/domains/certificates',
+  '/domains/own-certificates',
   '/domains/trusted-cas',
 ] as const
 export const TRAFFIC_GROUP_PATHS = [

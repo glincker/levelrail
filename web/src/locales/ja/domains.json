@@ -1628,8 +1628,7 @@
     "label": "ドメインと関連項目",
     "domains": "ドメイン",
     "certificates": "証明書",
-    "dns": "DNS",
-    "trustedCas": "信頼するCA"
+    "dns": "DNS"
   },
   "www": {
     "title": "www アドレス",

@@ -756,6 +756,10 @@
       "trusted-cas": {
         "title": "信頼するCA",
         "description": "システムのルート証明書に加えてこのサーバーが信頼するルートCA証明書です。"
+      },
+      "own-certificates": {
+        "title": "独自の証明書",
+        "description": "独自のワイルドカード証明書と社内 CA 証明書を対象の全ホストに配信します。"
       }
     },
     "search": "設定を検索",

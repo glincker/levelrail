@@ -764,6 +764,10 @@
       "trusted-cas": {
         "title": "CAs confiáveis",
         "description": "Certificados de CA raiz em que este servidor confia além das raízes do sistema."
+      },
+      "own-certificates": {
+        "title": "Certificados próprios",
+        "description": "Seus certificados curinga e de CA interna, servidos a todos os hosts cobertos."
       }
     },
     "search": "Buscar configurações",

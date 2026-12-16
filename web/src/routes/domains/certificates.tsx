@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
@@ -68,6 +68,8 @@ function DomainsHeader({ children }: { children: React.ReactNode }) {
 
 function CertificatesTab() {
   const { t } = useTranslation('settings')
+  const { t: tOwn } = useTranslation('ownCerts')
+  const { t: tTrust } = useTranslation('trustedCas')
   const { data: certificates } = useSuspenseQuery(certificatesQueryOptions())
   const navigate = Route.useNavigate()
   const { connected, source, setSource } = useSourceFilter(
@@ -113,6 +115,23 @@ function CertificatesTab() {
         pending={pending}
         stale={cloudflareMetaOf(domains)?.stale === true}
       />
+      <nav
+        aria-label={tOwn('manage')}
+        className="flex flex-wrap gap-x-4 gap-y-1 text-sm"
+      >
+        <Link
+          to="/domains/own-certificates"
+          className="text-primary underline-offset-4 hover:underline"
+        >
+          {tOwn('link')}
+        </Link>
+        <Link
+          to="/domains/trusted-cas"
+          className="text-primary underline-offset-4 hover:underline"
+        >
+          {tTrust('title')}
+        </Link>
+      </nav>
       <CertBudgetCard />
       <CTWatchCard />
       {rows.length === 0 ? (

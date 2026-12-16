@@ -756,6 +756,10 @@
       "trusted-cas": {
         "title": "Trusted CAs",
         "description": "Root CA certificates this server trusts in addition to the system roots."
+      },
+      "own-certificates": {
+        "title": "Own certificates",
+        "description": "Your own wildcard and internal CA certificates, served to every host they cover."
       }
     },
     "search": "Search settings",

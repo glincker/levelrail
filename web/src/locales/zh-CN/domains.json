@@ -1628,8 +1628,7 @@
     "label": "域名及相关",
     "domains": "域名",
     "certificates": "证书",
-    "dns": "DNS",
-    "trustedCas": "受信任的 CA"
+    "dns": "DNS"
   },
   "www": {
     "title": "www 地址",

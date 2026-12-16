@@ -1,0 +1,94 @@
+{
+  "title": "Eigene Zertifikate",
+  "description": "Laden Sie ein Wildcard- oder internes CA-Zertifikat einmal hoch. Es bedient das Dashboard und jede App, die es abdeckt.",
+  "offline": "Funktioniert ohne Internet: Hier abgedeckte Namen brauchen kein Let's Encrypt.",
+  "manage": "Eigene Zertifikate und Zertifizierungsstellen",
+  "link": "Eigenes Wildcard- oder internes CA-Zertifikat hochladen",
+  "loading": "Zertifikate werden geladen",
+  "loadError": "Die Zertifikate konnten nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "empty": "Noch kein Zertifikat hochgeladen. Laden Sie eines hoch, um alle abgedeckten Hosts zu bedienen.",
+  "readOnly": "Nur der Root-Benutzer kann diese Liste sehen und ändern.",
+  "expired": "Abgelaufen",
+  "daysLeft_one": "Noch {{count}} Tag",
+  "daysLeft_other": "Noch {{count}} Tage",
+  "columns": {
+    "name": "Name",
+    "names": "Abgedeckte Namen",
+    "issuer": "Aussteller",
+    "expires": "Läuft ab",
+    "version": "Aktive Version",
+    "hosts": "Bediente Hosts",
+    "actions": "Aktionen"
+  },
+  "actions": {
+    "replace": "Ersetzen",
+    "replaceLabel": "{{name}} ersetzen",
+    "versions": "Versionen",
+    "versionsLabel": "Versionen von {{name}}",
+    "remove": "Entfernen",
+    "removeLabel": "{{name}} entfernen"
+  },
+  "upload": {
+    "open": "Zertifikat hochladen",
+    "title": "Zertifikat hochladen",
+    "replaceTitle": "{{name}} ersetzen",
+    "description": "Fügen Sie PEM-Text ein oder wählen Sie Dateien. Das Zertifikat wird vor dem Speichern geprüft.",
+    "name": "Name (optional)",
+    "namePlaceholder": "Standard ist der erste abgedeckte Name",
+    "cert": "Zertifikat (PEM)",
+    "certFile": "Zertifikatsdatei",
+    "key": "Privater Schlüssel (PEM)",
+    "keyFile": "Datei mit privatem Schlüssel",
+    "chain": "Kette (PEM, optional)",
+    "chainFile": "Kettendatei",
+    "cancel": "Abbrechen",
+    "check": "Zertifikat prüfen",
+    "save": "Zertifikat speichern",
+    "saved": "{{name}} gespeichert"
+  },
+  "report": {
+    "problems": "Probleme",
+    "key": "Privater Schlüssel",
+    "keyMatches": "Passt zum Zertifikat",
+    "keyMismatch": "Passt nicht zum Zertifikat",
+    "chain": "Reihenfolge der Kette",
+    "chainRepaired": "In die richtige Reihenfolge gebracht",
+    "chainOk": "Korrekt",
+    "expires": "Läuft ab",
+    "names": "Abgedeckte Namen",
+    "newlyCovered": "Neu abgedeckte Hosts",
+    "none": "Keine",
+    "shadowed": "Durch App-Uploads verdeckt",
+    "warnings": "Warnungen"
+  },
+  "versions": {
+    "title": "Versionen von {{name}}",
+    "description": "Aufbewahrte Versionen. Beim Zurücksetzen wird eine frühere wieder ausgeliefert; abgelaufene Versionen sind ausgeschlossen.",
+    "number": "Version {{version}}",
+    "expires": "Läuft ab am {{date}}",
+    "active": "Aktiv",
+    "rollback": "Zurücksetzen",
+    "rollbackLabel": "Auf Version {{version}} zurücksetzen",
+    "rolledBack": "Version {{version}} wird jetzt ausgeliefert"
+  },
+  "remove": {
+    "title": "{{name}} entfernen?",
+    "description": "Die gespeicherten Schlüssel werden gelöscht. Betroffene Hosts nutzen wieder automatische Zertifikate.",
+    "done": "Zertifikat entfernt"
+  },
+  "coverage": {
+    "title": "Abdeckung",
+    "disabled": "Die Bibliothek ist in den Laufzeiteinstellungen deaktiviert, daher wird keines dieser Zertifikate ausgeliefert.",
+    "empty": "Noch kein Host geroutet.",
+    "host": "Host",
+    "servedBy": "Zertifikat",
+    "dashboard": "Dashboard",
+    "source": {
+      "app_upload": "App-Upload",
+      "automatic": "Automatisch"
+    },
+    "uncovered": "Nicht abgedeckt",
+    "allCovered": "Alle Hosts sind abgedeckt."
+  }
+}

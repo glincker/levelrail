@@ -7,13 +7,12 @@ import { cn } from '@/lib/utils'
 export function DomainsTabs({
   active = 'domains',
 }: {
-  active?: 'domains' | 'certificates' | 'trusted-cas' | 'dns'
+  active?: 'domains' | 'certificates' | 'dns'
 }) {
   const { t } = useTranslation('domains')
   const items = [
     { id: 'domains', to: '/domains', key: 'domains' },
     { id: 'certificates', to: '/domains/certificates', key: 'certificates' },
-    { id: 'trusted-cas', to: '/domains/trusted-cas', key: 'trustedCas' },
     { id: 'dns', to: '/dns', key: 'dns' },
   ] as const
   return (

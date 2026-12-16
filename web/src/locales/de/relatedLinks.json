@@ -24,6 +24,7 @@
     "tokens": "API-Tokens",
     "traffic": "Traffic",
     "vault": "Vault",
-    "trustedCas": "Vertrauenswürdige CAs"
+    "trustedCas": "Vertrauenswürdige CAs",
+    "ownCertificates": "Eigene Zertifikate"
   }
 }

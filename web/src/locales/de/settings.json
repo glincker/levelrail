@@ -756,6 +756,10 @@
       "trusted-cas": {
         "title": "Vertrauenswürdige CAs",
         "description": "Stamm-CA-Zertifikate, denen dieser Server zusätzlich zu den Systemzertifikaten vertraut."
+      },
+      "own-certificates": {
+        "title": "Eigene Zertifikate",
+        "description": "Eigene Wildcard- und interne CA-Zertifikate für alle abgedeckten Hosts."
       }
     },
     "search": "Einstellungen durchsuchen",

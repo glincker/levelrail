@@ -1,0 +1,95 @@
+{
+  "title": "Certificats personnels",
+  "description": "Importez une seule fois un certificat wildcard ou d'une CA interne. Il sert le tableau de bord et toutes les apps qu'il couvre.",
+  "offline": "Fonctionne sans internet : les noms couverts ici n'utilisent pas Let's Encrypt.",
+  "manage": "Certificats et autorités personnels",
+  "link": "Importer votre certificat wildcard ou de CA interne",
+  "loading": "Chargement des certificats",
+  "loadError": "Impossible de charger les certificats.",
+  "retry": "Réessayer",
+  "empty": "Aucun certificat importé. Importez-en un pour servir tous les hôtes qu'il couvre.",
+  "readOnly": "Seul l'utilisateur root peut voir et modifier cette liste.",
+  "expired": "Expiré",
+  "daysLeft_one": "{{count}} jour restant",
+  "daysLeft_other": "{{count}} jours restants",
+  "columns": {
+    "name": "Nom",
+    "names": "Noms couverts",
+    "issuer": "Émetteur",
+    "expires": "Expire",
+    "version": "Version active",
+    "hosts": "Hôtes servis",
+    "actions": "Actions"
+  },
+  "actions": {
+    "replace": "Remplacer",
+    "replaceLabel": "Remplacer {{name}}",
+    "versions": "Versions",
+    "versionsLabel": "Versions de {{name}}",
+    "remove": "Supprimer",
+    "removeLabel": "Supprimer {{name}}"
+  },
+  "upload": {
+    "open": "Importer un certificat",
+    "title": "Importer un certificat",
+    "replaceTitle": "Remplacer {{name}}",
+    "description": "Collez le texte PEM ou choisissez des fichiers. Le certificat est vérifié avant tout enregistrement.",
+    "name": "Nom (facultatif)",
+    "namePlaceholder": "Par défaut, le premier nom couvert",
+    "cert": "Certificat (PEM)",
+    "certFile": "Fichier du certificat",
+    "key": "Clé privée (PEM)",
+    "keyFile": "Fichier de la clé privée",
+    "chain": "Chaîne (PEM, facultative)",
+    "chainFile": "Fichier de la chaîne",
+    "cancel": "Annuler",
+    "check": "Vérifier le certificat",
+    "save": "Enregistrer le certificat",
+    "saved": "{{name}} enregistré"
+  },
+  "report": {
+    "problems": "Problèmes",
+    "key": "Clé privée",
+    "keyMatches": "Correspond au certificat",
+    "keyMismatch": "Ne correspond pas au certificat",
+    "chain": "Ordre de la chaîne",
+    "chainRepaired": "Remise dans le bon ordre",
+    "chainOk": "Correct",
+    "expires": "Expire",
+    "names": "Noms couverts",
+    "newlyCovered": "Hôtes nouvellement couverts",
+    "none": "Aucun",
+    "shadowed": "Conservent l'import propre à l'app",
+    "warnings": "Avertissements"
+  },
+  "versions": {
+    "title": "Versions de {{name}}",
+    "description": "Versions conservées. Revenir en arrière sert à nouveau une version antérieure ; les versions expirées sont exclues.",
+    "number": "Version {{version}}",
+    "expires": "Expire le {{date}}",
+    "active": "Active",
+    "rollback": "Revenir",
+    "rollbackLabel": "Revenir à la version {{version}}",
+    "rolledBack": "La version {{version}} est maintenant servie"
+  },
+  "remove": {
+    "title": "Supprimer {{name}} ?",
+    "description": "Les clés stockées sont effacées. Les hôtes concernés reviennent aux certificats automatiques.",
+    "done": "Certificat supprimé"
+  },
+  "coverage": {
+    "title": "Couverture",
+    "disabled": "La bibliothèque est désactivée dans les paramètres d'exécution, aucun certificat d'ici n'est servi.",
+    "empty": "Aucun hôte routé pour le moment.",
+    "host": "Hôte",
+    "servedBy": "Certificat",
+    "dashboard": "Tableau de bord",
+    "source": {
+      "app_upload": "Import de l'app",
+      "automatic": "Automatique"
+    },
+    "uncovered": "Non couverts",
+    "allCovered": "Tous les hôtes sont couverts."
+  },
+  "daysLeft_many": "{{count}} jours restants"
+}

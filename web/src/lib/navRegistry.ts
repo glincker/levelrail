@@ -941,6 +941,18 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     settingsArea: 'domains',
   },
   {
+    id: 'settings-own-certificates',
+    path: '/domains/own-certificates',
+    area: 'settings-domains',
+    titleKey: 'settings:nav.items.own-certificates.title',
+    icon: 'ShieldCheck',
+    helpPath: '/domain-certificates',
+    gated: null,
+    palette: true,
+    sidebar: false,
+    settingsArea: 'domains',
+  },
+  {
     id: 'settings-trusted-cas',
     path: '/domains/trusted-cas',
     area: 'settings-domains',

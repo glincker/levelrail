@@ -354,6 +354,10 @@
       "trusted-cas": {
         "title": "CA de confianza",
         "description": "Certificados de CA raíz en los que este servidor confía además de las raíces del sistema."
+      },
+      "own-certificates": {
+        "title": "Certificados propios",
+        "description": "Tus certificados comodín y de CA interna, servidos a todos los hosts que cubren."
       }
     },
     "search": "Buscar en la configuración",

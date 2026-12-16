@@ -1,0 +1,94 @@
+{
+  "title": "Own certificates",
+  "description": "Upload a wildcard or internal CA certificate once. It serves the dashboard and every app it covers.",
+  "offline": "Works with no internet: names covered here skip Let's Encrypt.",
+  "manage": "Custom certificates and authorities",
+  "link": "Upload your own wildcard or internal CA certificate",
+  "loading": "Loading certificates",
+  "loadError": "The certificates could not be loaded.",
+  "retry": "Try again",
+  "empty": "No certificate is uploaded yet. Upload one to serve every host it covers.",
+  "readOnly": "Only the root user can see and change this list.",
+  "expired": "Expired",
+  "daysLeft_one": "{{count}} day left",
+  "daysLeft_other": "{{count}} days left",
+  "columns": {
+    "name": "Name",
+    "names": "Names covered",
+    "issuer": "Issuer",
+    "expires": "Expires",
+    "version": "Active version",
+    "hosts": "Hosts served",
+    "actions": "Actions"
+  },
+  "actions": {
+    "replace": "Replace",
+    "replaceLabel": "Replace {{name}}",
+    "versions": "Versions",
+    "versionsLabel": "Versions of {{name}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}}"
+  },
+  "upload": {
+    "open": "Upload certificate",
+    "title": "Upload a certificate",
+    "replaceTitle": "Replace {{name}}",
+    "description": "Paste PEM text or choose files. The certificate is checked before anything is saved.",
+    "name": "Name (optional)",
+    "namePlaceholder": "Defaults to the first name covered",
+    "cert": "Certificate (PEM)",
+    "certFile": "Certificate file",
+    "key": "Private key (PEM)",
+    "keyFile": "Private key file",
+    "chain": "Chain (PEM, optional)",
+    "chainFile": "Chain file",
+    "cancel": "Cancel",
+    "check": "Check certificate",
+    "save": "Save certificate",
+    "saved": "{{name}} saved"
+  },
+  "report": {
+    "problems": "Problems",
+    "key": "Private key",
+    "keyMatches": "Matches the certificate",
+    "keyMismatch": "Does not match the certificate",
+    "chain": "Chain order",
+    "chainRepaired": "Repaired into the correct order",
+    "chainOk": "Correct",
+    "expires": "Expires",
+    "names": "Names covered",
+    "newlyCovered": "Newly covered hosts",
+    "none": "None",
+    "shadowed": "Kept by per-app uploads",
+    "warnings": "Warnings"
+  },
+  "versions": {
+    "title": "Versions of {{name}}",
+    "description": "Kept versions. Rolling back serves an earlier one again; expired versions cannot be served.",
+    "number": "Version {{version}}",
+    "expires": "Expires {{date}}",
+    "active": "Active",
+    "rollback": "Roll back",
+    "rollbackLabel": "Roll back to version {{version}}",
+    "rolledBack": "Now serving version {{version}}"
+  },
+  "remove": {
+    "title": "Remove {{name}}?",
+    "description": "The stored keys are erased. Hosts it serves go back to automatic certificates.",
+    "done": "Certificate removed"
+  },
+  "coverage": {
+    "title": "Coverage",
+    "disabled": "The library is turned off in runtime settings, so no certificate here is served.",
+    "empty": "No host is routed yet.",
+    "host": "Host",
+    "servedBy": "Certificate",
+    "dashboard": "Dashboard",
+    "source": {
+      "app_upload": "App upload",
+      "automatic": "Automatic"
+    },
+    "uncovered": "Uncovered",
+    "allCovered": "Every host is covered."
+  }
+}

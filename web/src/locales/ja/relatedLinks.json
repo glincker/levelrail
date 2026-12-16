@@ -24,6 +24,7 @@
     "tokens": "APIトークン",
     "traffic": "トラフィック",
     "vault": "Vault",
-    "trustedCas": "信頼するCA"
+    "trustedCas": "信頼するCA",
+    "ownCertificates": "独自の証明書"
   }
 }

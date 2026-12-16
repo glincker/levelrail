@@ -1,0 +1,93 @@
+{
+  "title": "独自の証明書",
+  "description": "ワイルドカード証明書や社内 CA の証明書を一度アップロードすると、ダッシュボードと対象の全アプリに使われます。",
+  "offline": "インターネット接続なしで動作します。ここで対象になる名前は Let's Encrypt を使いません。",
+  "manage": "独自の証明書と認証局",
+  "link": "独自のワイルドカード証明書や社内 CA 証明書をアップロード",
+  "loading": "証明書を読み込み中",
+  "loadError": "証明書を読み込めませんでした。",
+  "retry": "再試行",
+  "empty": "証明書はまだありません。アップロードすると対象のすべてのホストに使われます。",
+  "readOnly": "この一覧の閲覧と変更は root ユーザーのみ可能です。",
+  "expired": "期限切れ",
+  "daysLeft_other": "残り {{count}} 日",
+  "columns": {
+    "name": "名前",
+    "names": "対象の名前",
+    "issuer": "発行者",
+    "expires": "有効期限",
+    "version": "有効なバージョン",
+    "hosts": "配信中のホスト",
+    "actions": "操作"
+  },
+  "actions": {
+    "replace": "差し替え",
+    "replaceLabel": "{{name}} を差し替え",
+    "versions": "バージョン",
+    "versionsLabel": "{{name}} のバージョン",
+    "remove": "削除",
+    "removeLabel": "{{name}} を削除"
+  },
+  "upload": {
+    "open": "証明書をアップロード",
+    "title": "証明書のアップロード",
+    "replaceTitle": "{{name}} を差し替え",
+    "description": "PEM を貼り付けるかファイルを選択してください。保存する前に検証します。",
+    "name": "名前（任意）",
+    "namePlaceholder": "省略時は最初の対象名",
+    "cert": "証明書（PEM）",
+    "certFile": "証明書ファイル",
+    "key": "秘密鍵（PEM）",
+    "keyFile": "秘密鍵ファイル",
+    "chain": "証明書チェーン（PEM、任意）",
+    "chainFile": "チェーンファイル",
+    "cancel": "キャンセル",
+    "check": "証明書を確認",
+    "save": "証明書を保存",
+    "saved": "{{name}} を保存しました"
+  },
+  "report": {
+    "problems": "問題",
+    "key": "秘密鍵",
+    "keyMatches": "証明書と一致します",
+    "keyMismatch": "証明書と一致しません",
+    "chain": "チェーンの順序",
+    "chainRepaired": "正しい順序に並べ替えました",
+    "chainOk": "正常",
+    "expires": "有効期限",
+    "names": "対象の名前",
+    "newlyCovered": "新しく対象になるホスト",
+    "none": "なし",
+    "shadowed": "アプリ個別の証明書を優先",
+    "warnings": "警告"
+  },
+  "versions": {
+    "title": "{{name}} のバージョン",
+    "description": "保持中のバージョンです。ロールバックすると以前のものを再び配信します。期限切れは配信できません。",
+    "number": "バージョン {{version}}",
+    "expires": "有効期限 {{date}}",
+    "active": "有効",
+    "rollback": "ロールバック",
+    "rollbackLabel": "バージョン {{version}} にロールバック",
+    "rolledBack": "バージョン {{version}} を配信中です"
+  },
+  "remove": {
+    "title": "{{name}} を削除しますか？",
+    "description": "保存された鍵は消去されます。対象のホストは自動証明書に戻ります。",
+    "done": "証明書を削除しました"
+  },
+  "coverage": {
+    "title": "対象範囲",
+    "disabled": "ランタイム設定でライブラリが無効のため、ここの証明書は配信されません。",
+    "empty": "ルーティング中のホストはまだありません。",
+    "host": "ホスト",
+    "servedBy": "証明書",
+    "dashboard": "ダッシュボード",
+    "source": {
+      "app_upload": "アプリ個別",
+      "automatic": "自動"
+    },
+    "uncovered": "対象外",
+    "allCovered": "すべてのホストが対象です。"
+  }
+}

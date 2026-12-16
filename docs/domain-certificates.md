@@ -89,6 +89,47 @@ An upload is all or nothing: if saving the key or the record fails, the previous
 
 The ingress pass never degrades a domain silently. Each pass records a per-domain issue, shown on the domain list (and by `levelrail-cli domains list`): an uploaded certificate that cannot be read (automatic issuance is used instead), a basic auth password that cannot be read (the domain is not routed rather than served open), a wildcard with no DNS-01 provider, or a standalone target that is unavailable. A dropped domain also turns the ingress Ready condition False with the domain names; fixing the cause clears it on the next pass. Each issue on the domain list has a Fix button: **Use automatic certificate** (root only, clears the uploaded certificate) or **Upload again** for a certificate, **Set password** for basic auth, **Connect DNS provider** for a wildcard, **Open app** or **Check target** for an unavailable target.
 
+## Your own certificates (wildcard, internal CA)
+
+Upload a wildcard or internal CA certificate once, and it serves the dashboard and every app whose host it covers. It works with no internet: covered names are not sent to Let's Encrypt. A certificate uploaded for a single app still wins for that domain.
+
+On the dashboard, open **Domains** and then **Own certificates**. **Upload certificate** takes the certificate, key and optional chain as pasted text or files. The first step only checks them (key match, chain order, expiry, names covered, hosts that would change) and the second step saves. The **Coverage** card shows which certificate serves every host and lists the uncovered ones. Uploading needs the control plane master key and the root ability.
+
+### Offline walkthrough
+
+Create a CA and a wildcard for `lab.example.internal` with OpenSSL:
+
+```bash
+openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=Lab root" \
+  -keyout ca.key -out ca.pem
+openssl req -newkey rsa:2048 -nodes -subj "/CN=*.lab.example.internal" \
+  -keyout wildcard.key -out wildcard.csr
+printf 'subjectAltName=DNS:*.lab.example.internal,DNS:lab.example.internal\nextendedKeyUsage=serverAuth\n' > ext.cnf
+openssl x509 -req -in wildcard.csr -CA ca.pem -CAkey ca.key -CAcreateserial \
+  -days 397 -extfile ext.cnf -out wildcard.pem
+```
+
+Check it, upload it, then look at coverage:
+
+```bash
+levelrail-cli certs library validate --cert-file wildcard.pem --key-file wildcard.key --chain-file ca.pem
+levelrail-cli certs library add --name "Lab wildcard" --cert-file wildcard.pem --key-file wildcard.key --chain-file ca.pem
+levelrail-cli certs library coverage
+```
+
+Keep `ca.key` offline: the server never needs it. Trust `ca.pem` on the machines that visit these hosts, and add it under [Trust your own root CA](#trust-your-own-root-ca) so the server trusts it too.
+
+To renew, sign a new certificate and replace the old one. Kept versions can be served again until they expire:
+
+```bash
+levelrail-cli certs library replace <id> --cert-file wildcard-new.pem --key-file wildcard-new.key --chain-file ca.pem
+levelrail-cli certs library versions <id>
+levelrail-cli certs library rollback <id> --version 1
+levelrail-cli certs library remove <id>
+```
+
+The API is `GET` and `POST /api/v1/tls/library`, `POST /api/v1/tls/library/validate`, `GET /api/v1/tls/library/coverage`, `GET`, `PUT` and `DELETE /api/v1/tls/library/{id}`, `GET /api/v1/tls/library/{id}/versions` and `POST /api/v1/tls/library/{id}/rollback`.
+
 ## Trust your own root CA
 
 If your Git server, health check targets or internal services use certificates from a private certificate authority, add its root certificate so the server trusts it alongside the system roots. This works fully offline: nothing is downloaded and no public CA is contacted.

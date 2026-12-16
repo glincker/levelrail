@@ -233,7 +233,8 @@
       "nav-hubs-cloudflare-grants": "Abre esta aba do hub do Cloudflare.",
       "nav-hubs-cloudflare-activity": "Abre esta aba do hub do Cloudflare.",
       "nav-hubs-cloudflare-registrar": "Abre esta aba do hub do Cloudflare.",
-      "settings-trusted-cas": "Gerencie os certificados de CA raiz em que este servidor confia."
+      "settings-trusted-cas": "Gerencie os certificados de CA raiz em que este servidor confia.",
+      "settings-own-certificates": "Envie seus certificados curinga ou de CA interna."
     },
     "deploys": "Deploys",
     "image": "Imagem",

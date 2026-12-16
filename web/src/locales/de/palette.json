@@ -233,7 +233,8 @@
       "nav-hubs-cloudflare-grants": "Öffnet diesen Tab des Cloudflare-Hubs.",
       "nav-hubs-cloudflare-activity": "Öffnet diesen Tab des Cloudflare-Hubs.",
       "nav-hubs-cloudflare-registrar": "Öffnet diesen Tab des Cloudflare-Hubs.",
-      "settings-trusted-cas": "Verwalten Sie die Stamm-CA-Zertifikate, denen dieser Server vertraut."
+      "settings-trusted-cas": "Verwalten Sie die Stamm-CA-Zertifikate, denen dieser Server vertraut.",
+      "settings-own-certificates": "Eigene Wildcard- oder interne CA-Zertifikate hochladen."
     },
     "logs": "Logs",
     "deploys": "Deploys",

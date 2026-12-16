@@ -756,6 +756,10 @@
       "trusted-cas": {
         "title": "AC de confiance",
         "description": "Certificats d'AC racine approuvés par ce serveur en plus des racines du système."
+      },
+      "own-certificates": {
+        "title": "Certificats personnels",
+        "description": "Vos certificats wildcard et de CA interne, servis à tous les hôtes couverts."
       }
     },
     "search": "Rechercher dans les paramètres",
