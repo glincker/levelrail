@@ -163,6 +163,7 @@ export const BRAND_ICON_LOADERS: Record<
   onepassword: () => import('@thesvg/react/1password'),
   'azure-devops': () => import('@thesvg/react/azure-azure-devops'),
   axiom: () => import('@thesvg/react/axiom'),
+  opensearch: () => import('@thesvg/react/opensearch'),
   betterstack: () => import('@thesvg/react/better-stack'),
   grafana: () => import('@thesvg/react/grafana'),
   opentelemetry: () => import('@thesvg/react/opentelemetry'),

@@ -31,6 +31,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { DestinationGallery, KindMark } from './DestinationGallery'
 import { VendorFields } from './VendorFields'
+import { OpenSearchFields } from './OpenSearchFields'
 import { AuditSinkFields } from './AuditSinkFields'
 import { useDataExportDestinationForm } from './useDataExportDestinationForm'
 import { isAuditStreamKind } from '../../lib/auditSink'
@@ -104,6 +105,8 @@ export function CreateDataExportDestinationDialog({
     setUsername,
     tenant,
     setTenant,
+    index,
+    setIndex,
     sink,
     setSink,
     reset,
@@ -281,6 +284,18 @@ export function CreateDataExportDestinationDialog({
                         }}
                       />
                     </Field>
+                  ) : null}
+
+                  {kind === 'logs_opensearch' ? (
+                    <OpenSearchFields
+                      values={{ index, username, apiKey }}
+                      onChange={(next) => {
+                        if (next.index !== undefined) setIndex(next.index)
+                        if (next.username !== undefined)
+                          setUsername(next.username)
+                        if (next.apiKey !== undefined) setApiKey(next.apiKey)
+                      }}
+                    />
                   ) : null}
 
                   {isVendorKind(kind) ? (

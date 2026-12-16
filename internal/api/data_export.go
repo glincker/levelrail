@@ -112,7 +112,7 @@ func toExportDestinationResource(d store.ExportDestination, st store.ExportStatu
 	return exportDestinationResource{
 		ID: d.ID, Name: d.Name, Kind: d.Kind, Endpoint: d.Endpoint, Enabled: d.Enabled, Apps: apps, MinLevel: d.MinLevel,
 		Options: toExportOptions(d.Options), HeaderNames: names, HasHMACKey: d.Options.HasHMACKey,
-		HasAPIKey: (dataexport.IsVendorLogKind(d.Kind) || d.Kind == store.ExportKindMetricsRemoteWrite || d.Kind == store.ExportKindAuditSplunk) && len(names) > 0,
+		HasAPIKey: (dataexport.IsVendorLogKind(d.Kind) || d.Kind == store.ExportKindMetricsRemoteWrite || d.Kind == store.ExportKindAuditSplunk || d.Kind == store.ExportKindLogsOpenSearch) && len(names) > 0,
 		Status: exportStatusResource{
 			LastSuccessAt: st.LastSuccessAt, LastError: st.LastError, LastErrorAt: st.LastErrorAt, SentTotal: st.SentTotal,
 			DroppedTotal: st.DroppedTotal, FailuresTotal: st.FailuresTotal, QueueDepth: st.QueueDepth,

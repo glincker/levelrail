@@ -157,7 +157,7 @@ var (
 )
 
 func isLogKind(k store.ExportKind) bool {
-	return k == store.ExportKindLogsHTTP || k == store.ExportKindLogsSyslog || k == store.ExportKindLogsLoki || k == store.ExportKindLogsOTLP || IsVendorLogKind(k)
+	return k == store.ExportKindLogsHTTP || k == store.ExportKindLogsSyslog || k == store.ExportKindLogsLoki || k == store.ExportKindLogsOTLP || k == store.ExportKindLogsOpenSearch || IsVendorLogKind(k)
 }
 
 func isTraceKind(k store.ExportKind) bool { return k == store.ExportKindTracesOTLP }
@@ -175,8 +175,8 @@ var hecText = regexp.MustCompile(`^[A-Za-z0-9_.:/-]{1,64}$`)
 func (s *Service) validateAuditStream(in Input) error {
 	o := in.Options
 	if !isAuditStreamKind(in.Kind) {
-		if o.Index != "" || o.Source != "" || o.SourceType != "" || o.Gzip || o.InsecureSkipVerify || o.Facility != "" || o.AppName != "" {
-			return invalid("index, source, source_type, gzip, insecure_skip_verify, facility and app_name apply to audit_splunk, audit_syslog and audit_otlp only")
+		if (o.Index != "" && in.Kind != store.ExportKindLogsOpenSearch) || o.Source != "" || o.SourceType != "" || o.Gzip || o.InsecureSkipVerify || o.Facility != "" || o.AppName != "" {
+			return invalid("index, source, source_type, gzip, insecure_skip_verify, facility and app_name apply to audit_splunk, audit_syslog and audit_otlp only (index also to logs_opensearch)")
 		}
 		return nil
 	}
@@ -216,6 +216,13 @@ func (s *Service) validate(ctx context.Context, in Input) error {
 	switch in.Kind {
 	case store.ExportKindLogsHTTP, store.ExportKindLogsLoki, store.ExportKindLogsOTLP, store.ExportKindTracesOTLP, store.ExportKindAuditWebhook, store.ExportKindMetricsOTLP, store.ExportKindMetricsRemoteWrite:
 		if err := ValidateHTTPEndpoint(ctx, in.Endpoint); err != nil {
+			return invalid("%v", err)
+		}
+	case store.ExportKindLogsOpenSearch:
+		if err := ValidateHTTPEndpoint(ctx, in.Endpoint); err != nil {
+			return invalid("%v", err)
+		}
+		if err := validateOpenSearch(in); err != nil {
 			return invalid("%v", err)
 		}
 	case store.ExportKindLogsSyslog:
@@ -289,8 +296,8 @@ func (s *Service) validate(ctx context.Context, in Input) error {
 		}
 	}
 	if in.Options.Username != "" {
-		if in.Kind != store.ExportKindMetricsRemoteWrite {
-			return invalid("username applies to metrics_remote_write only")
+		if in.Kind != store.ExportKindMetricsRemoteWrite && in.Kind != store.ExportKindLogsOpenSearch {
+			return invalid("username applies to metrics_remote_write and logs_opensearch only")
 		}
 		if err := validateRemoteWriteAuth(in.Options.Username); err != nil {
 			return invalid("%v", err)
@@ -367,6 +374,9 @@ func (s *Service) Create(ctx context.Context, in Input) (store.ExportDestination
 	}
 	if in.Kind == store.ExportKindMetricsRemoteWrite && in.APIKey != "" {
 		in.Headers = mergeHeaders(in.Headers, remoteWriteAuthHeaders(in.Options.Username, in.APIKey))
+	}
+	if in.Kind == store.ExportKindLogsOpenSearch && in.APIKey != "" {
+		in.Headers = mergeHeaders(in.Headers, openSearchAuthHeaders(in.Options.Username, in.APIKey))
 	}
 	if in.Kind == store.ExportKindAuditSplunk && in.APIKey != "" {
 		in.Headers = mergeHeaders(in.Headers, splunkAuthHeaders(in.APIKey))
@@ -449,6 +459,10 @@ func (s *Service) Update(ctx context.Context, id string, p Patch) (store.ExportD
 	}
 	if d.Kind == store.ExportKindMetricsRemoteWrite && p.APIKey != nil && *p.APIKey != "" {
 		blob.Headers = mergeHeaders(blob.Headers, remoteWriteAuthHeaders(d.Options.Username, *p.APIKey))
+		p.Headers = &blob.Headers
+	}
+	if d.Kind == store.ExportKindLogsOpenSearch && p.APIKey != nil && *p.APIKey != "" {
+		blob.Headers = mergeHeaders(blob.Headers, openSearchAuthHeaders(d.Options.Username, *p.APIKey))
 		p.Headers = &blob.Headers
 	}
 	if d.Kind == store.ExportKindAuditSplunk && p.APIKey != nil && *p.APIKey != "" {

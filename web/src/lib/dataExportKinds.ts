@@ -8,6 +8,7 @@ export const KIND_MARKS: Partial<Record<DataExportKind, BrandIconName>> = {
   logs_axiom: 'axiom',
   logs_betterstack: 'betterstack',
   logs_loki: 'grafana',
+  logs_opensearch: 'opensearch',
   logs_otlp: 'opentelemetry',
   audit_otlp: 'opentelemetry',
   traces_otlp: 'opentelemetry',

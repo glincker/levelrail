@@ -163,6 +163,7 @@ const BRAND_ICON_NAME_LIST = [
   'onepassword',
   'azure-devops',
   'axiom',
+  'opensearch',
   'betterstack',
   'grafana',
   'opentelemetry',

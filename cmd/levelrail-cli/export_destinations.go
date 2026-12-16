@@ -55,8 +55,8 @@ func exportDestinationsUsage(prog string) string {
   %[1]s export audit [--from T] [--to T] [--format ndjson|csv] [flags]   download the audit log
 
 Kinds: logs_http, logs_loki, logs_otlp, logs_syslog, logs_newrelic, logs_datadog, logs_axiom,
-logs_betterstack, audit_webhook, audit_s3, audit_splunk, audit_syslog, audit_otlp, traces_otlp, metrics_otlp,
-metrics_remote_write.
+logs_betterstack, logs_opensearch, audit_webhook, audit_s3, audit_splunk, audit_syslog, audit_otlp, traces_otlp,
+metrics_otlp, metrics_remote_write. logs_opensearch also works with Elasticsearch.
 Run "%[1]s export destinations create -h" for the create flags.
 `, prog)
 }
@@ -106,18 +106,20 @@ func runExportDestCreate(prog string, args []string, stdout, stderr io.Writer, l
 Flags:
   --name string          destination name (required)
   --kind string          logs_http, logs_loki, logs_otlp, logs_syslog, logs_newrelic, logs_datadog, logs_axiom,
-                         logs_betterstack, audit_webhook, audit_s3, audit_splunk, audit_syslog, audit_otlp,
-                         traces_otlp, metrics_otlp or metrics_remote_write (required)
+                         logs_betterstack, logs_opensearch, audit_webhook, audit_s3, audit_splunk, audit_syslog,
+                         audit_otlp, traces_otlp, metrics_otlp or metrics_remote_write (required)
   --endpoint string      http(s) URL, or tcp://, tls:// or udp:// host:port for syslog; optional for vendor kinds
-  --api-key-env NAME     environment variable holding a vendor key, the Splunk HEC token, or the remote write password or token
-  --index NAME           audit_splunk: HEC index
+  --api-key-env NAME     environment variable holding a vendor key, the Splunk HEC token, the remote write password or token,
+                         or the logs_opensearch password (with --username) or API key
+  --index NAME           audit_splunk: HEC index; logs_opensearch: index or data stream (required)
   --source NAME          audit_splunk: HEC source (default: the product short name)
   --source-type NAME     audit_splunk: HEC sourcetype
   --facility NAME        audit_syslog: facility such as authpriv (default) or local0
   --app-name NAME        audit_syslog: RFC 5424 APP-NAME
   --gzip                 audit_splunk and audit_otlp: gzip request bodies
   --insecure-skip-verify skip TLS certificate verification (audit_splunk, audit_syslog, audit_otlp), unsafe
-  --username string      basic auth user for metrics_remote_write (with --api-key-env; without it the key is sent as a bearer token)
+  --username string      basic auth user for metrics_remote_write and logs_opensearch, used with --api-key-env
+                         (without it the key is a bearer token, or an ApiKey for logs_opensearch)
   --region us|eu         New Relic and Axiom region
   --site HOST            Datadog site, for example datadoghq.eu
   --dataset NAME         Axiom dataset
@@ -147,11 +149,11 @@ Flags:
 		fs.StringVar(&region, "region", "", "vendor region, us or eu")
 		fs.StringVar(&site, "site", "", "Datadog site")
 		fs.StringVar(&dataset, "dataset", "", "Axiom dataset")
-		fs.StringVar(&username, "username", "", "remote write basic auth user")
+		fs.StringVar(&username, "username", "", "basic auth user")
 		fs.IntVar(&interval, "interval", 0, "metrics push interval in seconds")
 		fs.BoolVar(&backfill, "backfill", false, "start audit export from the oldest row")
 		fs.BoolVar(&disabled, "disabled", false, "create paused")
-		fs.StringVar(&index, "index", "", "Splunk HEC index")
+		fs.StringVar(&index, "index", "", "Splunk HEC index or OpenSearch index")
 		fs.StringVar(&source, "source", "", "Splunk HEC source")
 		fs.StringVar(&sourceType, "source-type", "", "Splunk HEC sourcetype")
 		fs.StringVar(&facility, "facility", "", "syslog facility")

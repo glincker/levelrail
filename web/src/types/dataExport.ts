@@ -10,6 +10,7 @@ export type DataExportKind =
   | 'logs_datadog'
   | 'logs_axiom'
   | 'logs_betterstack'
+  | 'logs_opensearch'
   | 'audit_webhook'
   | 'audit_s3'
   | 'audit_splunk'
