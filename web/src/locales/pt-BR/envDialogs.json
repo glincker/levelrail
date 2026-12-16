@@ -73,6 +73,8 @@
     "targetDirect": "Próximo: {{target}}.",
     "soak": "Progresso da observação",
     "waiting": {
+      "no_digest": "Esta imagem não tem digest nem id de versão, então não dá para distinguir versões. Faça deploy de uma imagem fixada ou compilada.",
+      "gave_up": "Paramos de tentar esta versão após falhas repetidas.",
       "no_release": "Ainda não há versão para promover.",
       "already_promoted": "Esta versão já foi promovida.",
       "deploy_running": "Aguardando um deploy terminar.",
@@ -85,6 +87,7 @@
     },
     "last": "Última: {{time}} para {{target}}: {{result}}.",
     "result": {
+      "claimed": "em andamento",
       "promoted": "promovida",
       "approval_pending": "aprovação pendente",
       "approval_decided": "aprovação {{status}}",

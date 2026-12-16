@@ -80,7 +80,7 @@ export interface AutoPromoteSoak {
 export interface AutoPromoteLast {
   at: string
   target_app: string
-  result: 'promoted' | 'approval_pending' | 'up_to_date' | 'failed'
+  result: 'promoted' | 'approval_pending' | 'up_to_date' | 'failed' | 'claimed'
   detail?: string
   approval_id?: string
   approval_status?: string

@@ -14,10 +14,25 @@ CREATE TABLE app_auto_promote (
     last_at          TEXT NOT NULL DEFAULT '',
     updated_at       TEXT NOT NULL DEFAULT ''
 );
--- One row per release already handled, so no release is promoted twice.
+-- One row per release taken, so none is promoted twice. state: claimed, retry or done.
 CREATE TABLE app_auto_promote_releases (
     app_name   TEXT NOT NULL REFERENCES desired_services(name) ON DELETE CASCADE,
     release_id TEXT NOT NULL,
     claimed_at TEXT NOT NULL,
+    state      TEXT NOT NULL DEFAULT 'claimed',
+    attempts   INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY (app_name, release_id)
+);
+-- Who put a release into an app by way of auto-promotion, carried up the ladder.
+CREATE TABLE app_auto_promote_release_people (
+    app_name   TEXT NOT NULL REFERENCES desired_services(name) ON DELETE CASCADE,
+    release_id TEXT NOT NULL,
+    user_id    TEXT NOT NULL,
+    PRIMARY KEY (app_name, release_id, user_id)
+);
+-- People besides the requester who may not decide an approval.
+CREATE TABLE deploy_approval_co_requesters (
+    approval_id TEXT NOT NULL,
+    user_id     TEXT NOT NULL,
+    PRIMARY KEY (approval_id, user_id)
 );

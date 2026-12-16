@@ -6,7 +6,9 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
@@ -14,7 +16,7 @@ import (
 
 type brokenAutoPromoteStore struct{ *store.DB }
 
-func (brokenAutoPromoteStore) AutoPromoteReleaseSeen(context.Context, string, string) (bool, error) {
+func (brokenAutoPromoteStore) AutoPromoteReleaseSeen(context.Context, string, string, int) (bool, error) {
 	return false, errors.New("disk")
 }
 
@@ -40,6 +42,22 @@ func TestAutoPromoteSweep(t *testing.T) {
 	}
 	if err := db.UpsertConditions(ctx, applicationControllerName("web-staging"), []reconcile.Condition{{Type: "Ready", Status: reconcile.ConditionTrue}}); err != nil {
 		t.Fatalf("conditions: %v", err)
+	}
+	pinned, err := db.GetDesiredService(ctx, "web-staging")
+	if err != nil {
+		t.Fatalf("source: %v", err)
+	}
+	pinned.Image = "levelrail/web:2@sha256:" + strings.Repeat("a", 64)
+	if err := db.SaveDesiredService(ctx, *pinned); err != nil {
+		t.Fatalf("pin: %v", err)
+	}
+	deployer := storeUserWithAbilitiesForTest(t, db, "deployer@example.com", []string{AbilityRoot})
+	if err := db.SaveAuditEntry(ctx, store.AuditEntry{
+		ID: "aud_deployer", ActorType: store.PrincipalTypeUser, ActorID: deployer.ID, ActorName: "deployer",
+		Ability: AbilityDeploy, Method: http.MethodPost, Path: "/api/v1/apps/web-staging/deploys",
+		StatusCode: http.StatusAccepted, CreatedAt: store.FormatAuditTime(time.Now()),
+	}); err != nil {
+		t.Fatalf("audit: %v", err)
 	}
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web-staging/auto-promote", `{"enabled":true}`))
@@ -71,6 +89,15 @@ func TestAutoPromoteSweep(t *testing.T) {
 	target, err := db.GetDesiredService(ctx, "web-prod")
 	if err != nil || target.Image != "levelrail/web:1" {
 		t.Fatalf("protected target was deployed: %+v, %v", target, err)
+	}
+	held, err := db.ListDeployApprovals(ctx, store.DeployApprovalStatusPending, "web-prod")
+	if err != nil {
+		t.Fatalf("approvals: %v", err)
+	}
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, sessionCookieForTest(t, rt, deployer.ID), http.MethodPost, "/api/v1/deploy-approvals/"+held[0].ID+"/approve", `{}`))
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("the source deployer approved: %d %s", rec.Code, rec.Body.String())
 	}
 	got, err := db.GetAppAutoPromote(ctx, "web-staging")
 	if err != nil || got.LastResult != autoPromoteResultPending {

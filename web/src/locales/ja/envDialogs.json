@@ -63,6 +63,8 @@
     "targetDirect": "次: {{target}}",
     "soak": "監視の進捗",
     "waiting": {
+      "no_digest": "このイメージにはダイジェストもリリース ID もないため、リリースを区別できません。固定されたイメージかビルドしたイメージをデプロイしてください。",
+      "gave_up": "失敗が続いたため、このリリースの再試行を停止しました。",
       "no_release": "昇格するリリースはまだありません。",
       "already_promoted": "このリリースは昇格済みです。",
       "deploy_running": "デプロイの完了を待っています。",
@@ -75,6 +77,7 @@
     },
     "last": "直近: {{time}} に {{target}} へ: {{result}}",
     "result": {
+      "claimed": "実行中",
       "promoted": "昇格しました",
       "approval_pending": "承認待ち",
       "approval_decided": "承認の状態 {{status}}",

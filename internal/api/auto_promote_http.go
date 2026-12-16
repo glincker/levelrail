@@ -38,7 +38,10 @@ type autoPromoteRequest struct {
 	Target  string `json:"target,omitempty"`
 }
 
-const autoPromoteWaitNoTarget = "no_target"
+const (
+	autoPromoteWaitNoTarget = "no_target"
+	autoPromoteWaitGaveUp   = "gave_up"
+)
 
 func (rt *Router) autoPromoteStore(w http.ResponseWriter) (autoPromoteStore, bool) {
 	st, ok := rt.apps.(autoPromoteStore)
@@ -81,6 +84,10 @@ func (rt *Router) handlePutAutoPromote(w http.ResponseWriter, r *http.Request) {
 	if next.Enabled {
 		res, ok := rt.resolvePromotion(w, r, name, promoteNextEnvironment, req.Target)
 		if !ok {
+			return
+		}
+		if res.target.EnvironmentID != res.env.ID {
+			writeError(w, http.StatusBadRequest, "target app "+res.target.Name+" is not in "+res.env.Name+", the next environment after this app's own")
 			return
 		}
 		source, err := rt.environments.GetEnvironment(r.Context(), res.source.EnvironmentID)
@@ -161,6 +168,9 @@ func (rt *Router) writeAutoPromote(w http.ResponseWriter, r *http.Request, st au
 			out.Soak, out.Detail = &ev.soak, ev.detail
 			if ev.verdict.Action == core.AutoPromoteWait {
 				out.Waiting = ev.verdict.Reason
+			}
+			if out.Waiting == core.AutoPromoteWaitDone && s.LastRelease == ev.release && s.LastResult == autoPromoteResultFailed {
+				out.Waiting = autoPromoteWaitGaveUp
 			}
 		}
 	}

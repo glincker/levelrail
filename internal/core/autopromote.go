@@ -10,6 +10,7 @@ const (
 // Reasons an app is waiting; stable codes so clients can translate them.
 const (
 	AutoPromoteWaitNoRelease  = "no_release"
+	AutoPromoteWaitNoDigest   = "no_digest"
 	AutoPromoteWaitDone       = "already_promoted"
 	AutoPromoteWaitDeploying  = "deploy_running"
 	AutoPromoteWaitUnhealthy  = "unhealthy"
@@ -22,6 +23,7 @@ const (
 // AutoPromoteFacts is what the decider sees about one app's current release.
 type AutoPromoteFacts struct {
 	Release          string
+	Unpinned         bool
 	AlreadyPromoted  bool
 	DeployRunning    bool
 	Healthy          bool
@@ -45,6 +47,8 @@ func JudgeAutoPromote(f AutoPromoteFacts) AutoPromoteVerdict {
 		return AutoPromoteVerdict{Action: AutoPromoteWait, Reason: reason}
 	}
 	switch {
+	case f.Unpinned:
+		return wait(AutoPromoteWaitNoDigest)
 	case f.Release == "":
 		return wait(AutoPromoteWaitNoRelease)
 	case f.AlreadyPromoted:

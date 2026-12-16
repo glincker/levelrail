@@ -68,6 +68,8 @@
     "targetDirect": "Next: {{target}}.",
     "soak": "Soak progress",
     "waiting": {
+      "no_digest": "This image has no digest or release id, so auto-promote cannot tell releases apart. Deploy a pinned or built image.",
+      "gave_up": "Stopped trying this release after repeated failures.",
       "no_release": "No release to promote yet.",
       "already_promoted": "This release was already promoted.",
       "deploy_running": "Waiting for a deploy to finish.",
@@ -80,6 +82,7 @@
     },
     "last": "Last: {{time}} to {{target}}: {{result}}.",
     "result": {
+      "claimed": "in progress",
       "promoted": "promoted",
       "approval_pending": "approval pending",
       "approval_decided": "approval {{status}}",

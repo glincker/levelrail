@@ -775,6 +775,7 @@ env.reserved_prefixes
 env.revisions_keep
 env.value_max_bytes
 environments.auto_promote_interval
+environments.auto_promote_max_attempts
 environments.auto_promote_min_soak
 environments.auto_promote_tick_timeout
 errors.dedup_hours

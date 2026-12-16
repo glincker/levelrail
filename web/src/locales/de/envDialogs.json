@@ -68,6 +68,8 @@
     "targetDirect": "Als Nächstes: {{target}}.",
     "soak": "Fortschritt der Beobachtungszeit",
     "waiting": {
+      "no_digest": "Dieses Image hat weder Digest noch Release-ID, daher kann Auto-Übernahme Releases nicht unterscheiden. Deployen Sie ein fixiertes oder gebautes Image.",
+      "gave_up": "Nach wiederholten Fehlern wird dieses Release nicht mehr versucht.",
       "no_release": "Noch kein Release zum Übernehmen.",
       "already_promoted": "Dieses Release wurde bereits übernommen.",
       "deploy_running": "Wartet auf das Ende eines Deployments.",
@@ -80,6 +82,7 @@
     },
     "last": "Zuletzt: {{time}} nach {{target}}: {{result}}.",
     "result": {
+      "claimed": "läuft",
       "promoted": "übernommen",
       "approval_pending": "Freigabe ausstehend",
       "approval_decided": "Freigabe {{status}}",

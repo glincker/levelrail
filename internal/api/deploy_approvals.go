@@ -106,6 +106,11 @@ func (rt *Router) currentActor(r *http.Request) (actorType, actorID, actorName s
 	return store.PrincipalTypeToken, rec.ID, rec.Name, true
 }
 
+type coRequesterStore interface {
+	AddDeployApprovalCoRequesters(ctx context.Context, approvalID string, userIDs []string) error
+	IsDeployApprovalCoRequester(ctx context.Context, approvalID, userID string) (bool, error)
+}
+
 // deployApprovalOptions are the request options an approval applies later.
 type deployApprovalOptions struct {
 	freezeOverride string
@@ -114,6 +119,8 @@ type deployApprovalOptions struct {
 	promoteEnv     string
 	releaseID      string
 	batchID        string
+	// coRequesters are users barred from deciding besides the requester.
+	coRequesters []string
 }
 
 // requestDeployApproval creates and saves a pending deploy_approvals row
@@ -158,6 +165,16 @@ func (rt *Router) fileDeployApproval(ctx context.Context, actorType, actorID, ac
 		ExpiresAt:      store.FormatAuditTime(now.Add(rt.effectiveDeployApprovalTTL())),
 		FreezeOverride: opts.freezeOverride, Pull: opts.pull, IncludeEnv: opts.includeEnv,
 		PromoteEnv: opts.promoteEnv, ReleaseID: opts.releaseID, BatchID: opts.batchID,
+	}
+	// Barred people are saved first, so no approval exists without them.
+	if len(opts.coRequesters) > 0 {
+		st, ok := rt.deployApprovals.(coRequesterStore)
+		if !ok {
+			return store.DeployApproval{}, errors.New("this store cannot bar additional requesters")
+		}
+		if err := st.AddDeployApprovalCoRequesters(ctx, id, opts.coRequesters); err != nil {
+			return store.DeployApproval{}, fmt.Errorf("save co-requesters: %w", err)
+		}
 	}
 	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
 		return store.DeployApproval{}, fmt.Errorf("save approval: %w", err)
@@ -342,6 +359,15 @@ func (rt *Router) loadDecidableApprovalAs(ctx context.Context, id, deciderType, 
 	}
 	if reqHuman != "" && reqHuman == decHuman {
 		return store.DeployApproval{}, errSameApprover
+	}
+	if st, ok := rt.deployApprovals.(coRequesterStore); ok && decHuman != "" {
+		barred, err := st.IsDeployApprovalCoRequester(ctx, a.ID, decHuman)
+		if err != nil {
+			return store.DeployApproval{}, fmt.Errorf("api: check co-requesters: %w", err)
+		}
+		if barred {
+			return store.DeployApproval{}, errSameApprover
+		}
 	}
 	return a, nil
 }

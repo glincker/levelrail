@@ -16,6 +16,7 @@ func TestAutoPromoteDecider(t *testing.T) {
 	}{
 		{"ready", ready, AutoPromoteDeploy, ""},
 		{"protected target", with(func(f *AutoPromoteFacts) { f.TargetProtected = true }), AutoPromoteHold, ""},
+		{"mutable tag only", with(func(f *AutoPromoteFacts) { f.Unpinned = true }), AutoPromoteWait, AutoPromoteWaitNoDigest},
 		{"same release", with(func(f *AutoPromoteFacts) { f.AlreadyPromoted = true }), AutoPromoteWait, AutoPromoteWaitDone},
 		{"soaking", with(func(f *AutoPromoteFacts) { f.RemainingSeconds = 5 }), AutoPromoteWait, AutoPromoteWaitSoaking},
 		{"unhealthy", with(func(f *AutoPromoteFacts) { f.Healthy = false }), AutoPromoteWait, AutoPromoteWaitUnhealthy},

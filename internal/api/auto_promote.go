@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -22,14 +23,18 @@ const (
 	autoPromoteResultPending  = "approval_pending"
 	autoPromoteResultUpToDate = "up_to_date"
 	autoPromoteResultFailed   = "failed"
+	autoPromoteResultClaimed  = "claimed"
 )
 
 type autoPromoteStore interface {
 	GetAppAutoPromote(ctx context.Context, app string) (*store.AppAutoPromote, error)
 	ListEnabledAppAutoPromotes(ctx context.Context) ([]store.AppAutoPromote, error)
 	SaveAppAutoPromote(ctx context.Context, a store.AppAutoPromote) error
-	AutoPromoteReleaseSeen(ctx context.Context, app, release string) (bool, error)
-	ClaimAutoPromoteRelease(ctx context.Context, app, release string) (bool, error)
+	AutoPromoteReleaseSeen(ctx context.Context, app, release string, maxAttempts int) (bool, error)
+	ClaimAutoPromoteRelease(ctx context.Context, c store.AppAutoPromote, maxAttempts int) (bool, error)
+	FinishAutoPromoteRelease(ctx context.Context, app, release string, done bool) error
+	AddAutoPromoteReleasePeople(ctx context.Context, app, release string, userIDs []string) error
+	ListAutoPromoteReleasePeople(ctx context.Context, app, release string) ([]string, error)
 	SetAppAutoPromoteResult(ctx context.Context, a store.AppAutoPromote) error
 }
 
@@ -105,6 +110,9 @@ func (rt *Router) autoPromoteAllowed(ctx context.Context, s store.AppAutoPromote
 				return false, fmt.Errorf("revert expired roles: %w", err)
 			}
 		}
+		if rt.accountDisabled(ctx, s.EnabledByID) {
+			return false, nil
+		}
 		u, err := rt.auth.GetUserByID(ctx, s.EnabledByID)
 		if errors.Is(err, store.ErrUserNotFound) {
 			return false, nil
@@ -123,6 +131,23 @@ func (rt *Router) autoPromoteAllowed(ctx context.Context, s store.AppAutoPromote
 		}
 		if rec.RevokedAt != nil || rec.AgentName != "" || (rec.ExpiresAt != nil && !rec.ExpiresAt.After(time.Now())) {
 			return false, nil
+		}
+		// A narrowed or foreign-instance token may not stand in for a person.
+		if rt.tokenStackScoped(ctx, rec.ID) || rt.tokenSiteScoped(ctx, rec.ID) {
+			return false, nil
+		}
+		if rt.instance != nil {
+			info, err := rt.instanceInfo(ctx)
+			if err != nil {
+				return false, fmt.Errorf("load instance identity: %w", err)
+			}
+			ok, err := rt.instance.BindOrCheckToken(ctx, rec.ID, info.InstanceID, "")
+			if err != nil && !ok {
+				return false, fmt.Errorf("check token instance: %w", err)
+			}
+			if !ok {
+				return false, nil
+			}
 		}
 		gone, err := rt.tokenOwnerGone(ctx, rec)
 		if err != nil {
@@ -162,11 +187,12 @@ func (rt *Router) evaluateAutoPromote(ctx context.Context, st autoPromoteStore, 
 	ev.res = res
 	ev.rel = rt.promotionRelease(ctx, res.source)
 	ev.image, ev.release = rt.promotionHoldImage(ctx, res.source, ev.rel)
+	// A tag can move under us, so only a release id or a digest names a release.
 	if ev.release == "" {
-		ev.release = ev.image
+		ev.release = docker.ImageDigestOf(ev.image)
 	}
-	f := core.AutoPromoteFacts{Release: ev.release, TargetProtected: productionLike(res.env)}
-	if f.AlreadyPromoted, err = st.AutoPromoteReleaseSeen(ctx, s.AppName, ev.release); err != nil {
+	f := core.AutoPromoteFacts{Release: ev.release, Unpinned: ev.release == "" && ev.image != "", TargetProtected: productionLike(res.env)}
+	if f.AlreadyPromoted, err = st.AutoPromoteReleaseSeen(ctx, s.AppName, ev.release, rt.autoPromoteMaxAttempts(ctx)); err != nil {
 		return ev, err
 	}
 	if f.Allowed, err = rt.autoPromoteAllowed(ctx, s, res.env.ID); err != nil {
@@ -207,59 +233,85 @@ func (rt *Router) evaluateAutoPromote(ctx context.Context, st autoPromoteStore, 
 	return ev, nil
 }
 
+func (rt *Router) autoPromoteMaxAttempts(ctx context.Context) int {
+	return int(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyAutoPromoteMaxAttempts))
+}
+
+func (rt *Router) auditAutoPromote(ctx context.Context, s store.AppAutoPromote, result string) {
+	rt.auditSystemEvent(ctx, autoPromoteActorName, autoPromoteAuditAction, fmt.Sprintf("%s to %s: %s (enabled by %s)",
+		s.AppName, s.TargetApp, result, s.EnabledByName))
+}
+
 // runAutoPromote acts on a promote or hold verdict. The release is claimed
-// first, so a crash or failure can never promote it a second time.
+// first; only a transient failure leaves it open for a bounded retry.
 func (rt *Router) runAutoPromote(ctx context.Context, st autoPromoteStore, s store.AppAutoPromote, ev autoPromoteEval) error {
-	ok, err := st.ClaimAutoPromoteRelease(ctx, s.AppName, ev.release)
+	out := store.AppAutoPromote{
+		AppName: s.AppName, LastTarget: s.TargetApp, LastRelease: ev.release,
+		LastResult: autoPromoteResultClaimed, LastAt: store.FormatAuditTime(time.Now()),
+	}
+	ok, err := st.ClaimAutoPromoteRelease(ctx, out, rt.autoPromoteMaxAttempts(ctx))
 	if err != nil || !ok {
 		return err
 	}
-	out := store.AppAutoPromote{
-		AppName: s.AppName, LastTarget: s.TargetApp, LastRelease: ev.release,
-		LastResult: autoPromoteResultFailed, LastAt: store.FormatAuditTime(time.Now()),
-	}
+	rt.auditAutoPromote(ctx, s, autoPromoteResultClaimed)
+	out.LastResult = autoPromoteResultFailed
+	terminal := true
 	if ev.res.target.Image == ev.image {
 		out.LastResult = autoPromoteResultUpToDate
 	} else {
-		rt.executeAutoPromote(ctx, s, ev, &out)
+		terminal = rt.executeAutoPromote(ctx, st, s, ev, &out)
 	}
 	done := context.WithoutCancel(ctx)
-	rt.auditSystemEvent(done, autoPromoteActorName, autoPromoteAuditAction, fmt.Sprintf("%s to %s: %s (enabled by %s)",
-		s.AppName, s.TargetApp, out.LastResult, s.EnabledByName))
+	rt.auditAutoPromote(done, s, out.LastResult)
+	if err := st.FinishAutoPromoteRelease(done, s.AppName, ev.release, terminal); err != nil {
+		return err
+	}
 	return st.SetAppAutoPromoteResult(done, out)
 }
 
 // executeAutoPromote runs the deploy gates, then holds or deploys, filling out.
-func (rt *Router) executeAutoPromote(ctx context.Context, s store.AppAutoPromote, ev autoPromoteEval, out *store.AppAutoPromote) {
+// It returns false when the failure may pass on its own.
+func (rt *Router) executeAutoPromote(ctx context.Context, st autoPromoteStore, s store.AppAutoPromote, ev autoPromoteEval, out *store.AppAutoPromote) bool {
 	if status, msg := rt.enforceImageSignatureFor(ctx, s.TargetApp, ev.image); status != 0 {
 		out.LastDetail = msg
-		return
+		return false
 	}
 	refusal, contractDone := rt.envContractDeployRefusal(ctx, &ev.res.target, appEventActorSystem)
 	if refusal != "" {
 		out.LastDetail = refusal
-		return
+		return true
+	}
+	people, err := rt.autoPromotePeople(ctx, st, s, ev)
+	if err != nil {
+		out.LastDetail = err.Error()
+		return false
 	}
 	if ev.verdict.Action == core.AutoPromoteHold {
-		id, err := rt.holdAutoPromotion(ctx, s, ev)
+		id, err := rt.holdAutoPromotion(ctx, s, ev, people)
 		if err != nil {
 			out.LastDetail = err.Error()
-			return
+			return false
 		}
 		out.LastResult, out.LastApprovalID = autoPromoteResultPending, id
 	} else {
+		// Recorded first: once deployed, the next step up must know who was behind it.
+		if err := st.AddAutoPromoteReleasePeople(ctx, s.TargetApp, ev.release, people); err != nil {
+			out.LastDetail = err.Error()
+			return false
+		}
 		if err := rt.deployAutoPromotion(ctx, ev); err != nil {
 			out.LastDetail = err.Error()
-			return
+			return errors.Is(err, store.ErrDesiredImageRefused)
 		}
 		out.LastResult = autoPromoteResultPromoted
 	}
 	contractDone()
+	return true
 }
 
 // holdAutoPromotion files the normal approval, attributed to whoever enabled
-// the switch so that person cannot also approve it.
-func (rt *Router) holdAutoPromotion(ctx context.Context, s store.AppAutoPromote, ev autoPromoteEval) (string, error) {
+// the switch; they and everyone behind the release cannot approve it.
+func (rt *Router) holdAutoPromotion(ctx context.Context, s store.AppAutoPromote, ev autoPromoteEval, people []string) (string, error) {
 	snapshot, err := promoteEnvSnapshot(ev.res.source, ev.res.target, false)
 	if err != nil {
 		return "", fmt.Errorf("snapshot env: %w", err)
@@ -269,7 +321,8 @@ func (rt *Router) holdAutoPromotion(ctx context.Context, s store.AppAutoPromote,
 		releaseID = ev.rel.ID
 	}
 	a, err := rt.fileDeployApproval(ctx, s.EnabledByType, s.EnabledByID, s.EnabledByName+" ("+autoPromoteActorName+")", ev.res.env,
-		s.TargetApp, s.AppName, store.DeployApprovalActionPromote, ev.image, deployApprovalOptions{promoteEnv: snapshot, releaseID: releaseID})
+		s.TargetApp, s.AppName, store.DeployApprovalActionPromote, ev.image,
+		deployApprovalOptions{promoteEnv: snapshot, releaseID: releaseID, coRequesters: people})
 	if err != nil {
 		return "", err
 	}
