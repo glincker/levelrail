@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -10,8 +10,13 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
-import { EMPTY_LIVE } from '../../lib/pipelineRunEvents'
-import type { PipelineOwner } from '../../lib/pipelineScope'
+import { usePipelineRunEvents } from '../../hooks/usePipelineRunEvents'
+import { withLiveStatus } from '../../lib/pipelineRunEvents'
+import {
+  ownerKey,
+  parseOwnerKey,
+  type PipelineOwner,
+} from '../../lib/pipelineScope'
 import { isTerminalStatus } from '../../queries/pipelines'
 import { useScopedRun, useScopedRunAction } from '../../queries/scopedPipelines'
 import { PipelineArtifactsPanel } from '../PipelineArtifactsPanel'
@@ -33,7 +38,16 @@ export default function ScopedRunSheet({
   onRunChange: (runId: string) => void
 }) {
   const { t } = useTranslation('pipelines')
-  const { data: run, error } = useScopedRun(owner, runId)
+  const { data: polled, error } = useScopedRun(owner, runId)
+  // A new owner object each render would reopen the event stream.
+  const key = ownerKey(owner)
+  const target = useMemo(() => parseOwnerKey(key), [key])
+  const live = usePipelineRunEvents(
+    target,
+    runId,
+    !!polled && !isTerminalStatus(polled.status),
+  )
+  const run = polled ? withLiveStatus(polled, live) : undefined
   const action = useScopedRunAction(owner, runId)
   const [picked, setPicked] = useState('')
   const pending = (run?.approvals ?? []).filter((a) => !a.decision)
@@ -133,7 +147,7 @@ export default function ScopedRunSheet({
                 <PipelineJobList
                   app={owner}
                   run={run}
-                  live={EMPTY_LIVE}
+                  live={live}
                   selected={selected?.key ?? ''}
                   onSelect={setPicked}
                 />

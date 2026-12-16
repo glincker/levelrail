@@ -43,7 +43,7 @@ export const pipelineKeys = {
     [...pipelineKeys.all(app), 'detail', name] as const,
   runs: (app: string, pipeline?: string) =>
     [...pipelineKeys.all(app), 'runs', pipeline ?? ''] as const,
-  run: (app: string, id: string) =>
+  run: (app: RunTarget, id: string) =>
     [...pipelineKeys.all(app), 'run', id] as const,
   logs: (app: RunTarget, id: string, job: string, step?: number) =>
     [...pipelineKeys.all(app), 'logs', id, job, step ?? 'all'] as const,

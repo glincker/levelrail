@@ -208,6 +208,7 @@ func TestSensitiveReadRoute_Matrix(t *testing.T) {
 		{"POST", "/api/v1/loki/query", true},
 		{"GET", "/api/v1/loki/loki/api/v1/query_range", true},
 		{"GET", "/api/v1/export", true},
+		{"GET", "/api/v1/projects/p1/scoped-pipeline-runs/r1/logs/stream", true},
 		{"GET", "/api/v1/apps/web/env/export", true},
 		{"GET", "/api/v1/dashboards/d1/export", true},
 		{"GET", "/api/v1/dns/zones/example.com/records/export", true},

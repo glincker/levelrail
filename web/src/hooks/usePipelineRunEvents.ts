@@ -9,6 +9,7 @@ import {
 } from '../lib/pipelineRunEvents'
 import { pipelineEventsUrl } from '../queries/pipelineRunActions'
 import { pipelineKeys } from '../queries/pipelines'
+import type { RunTarget } from '../lib/pipelineScope'
 
 const EVENT_NAMES = ['status', 'stage', 'cache', 'end'] as const
 
@@ -21,7 +22,7 @@ function reducer(state: LiveRunState, action: Action): LiveRunState {
 // Follows the typed run events. The run query keeps polling underneath, so a
 // failed stream only clears the live overlay and polling carries on.
 export function usePipelineRunEvents(
-  app: string,
+  app: RunTarget,
   runId: string,
   enabled: boolean,
 ): LiveRunState {

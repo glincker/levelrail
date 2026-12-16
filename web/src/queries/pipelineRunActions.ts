@@ -32,8 +32,8 @@ export const pipelineCacheKey = (app: string) =>
 // replay, so this connection carries status, stage, cache and end events.
 const NO_LOG_REPLAY_AFTER = Number.MAX_SAFE_INTEGER
 
-export function pipelineEventsUrl(app: string, id: string): string {
-  return `${runPath(app, id)}/logs/stream?after=${NO_LOG_REPLAY_AFTER}`
+export function pipelineEventsUrl(app: RunTarget, id: string): string {
+  return `${runUrl(app, id)}/logs/stream?after=${NO_LOG_REPLAY_AFTER}`
 }
 
 export function useRetryPipelineJob(app: RunTarget, runId: string) {

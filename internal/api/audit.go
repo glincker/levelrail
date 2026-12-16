@@ -99,6 +99,7 @@ var sensitiveContentReadPath = regexp.MustCompile(`^/api/v1/(` +
 	`(apps|databases|models)/[^/]+/logs(/(stream|download|signatures))?` +
 	`|apps/[^/]+/deploys/[^/]+/logs(/download)?` +
 	`|apps/[^/]+/pipeline-runs/[^/]+/logs(/stream)?` +
+	`|projects/[^/]+/scoped-pipeline-runs/[^/]+/logs(/stream)?` +
 	`|apps/[^/]+/env/export` +
 	`|dashboards/[^/]+/export` +
 	`|dns/zones/[^/]+/records/export` +
