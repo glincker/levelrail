@@ -92,42 +92,49 @@ func (rt *Router) defaultEnvironmentFor(w http.ResponseWriter, r *http.Request, 
 }
 
 // mayMoveProjectBetweenTeams requires admin on both teams, and instance root
-// when the default team is on either side. It returns the acting user.
-func (rt *Router) mayMoveProjectBetweenTeams(w http.ResponseWriter, r *http.Request, projectID, dest string) (string, bool) {
+// when the default team is on either side. It returns the source team checked
+// and the audit actor (the user, or the token id for a root token without one).
+func (rt *Router) mayMoveProjectBetweenTeams(w http.ResponseWriter, r *http.Request, projectID, dest string) (src, actor string, ok bool) {
 	if dest == "" {
 		dest = store.DefaultTeamID
 	}
-	src := store.DefaultTeamID
+	src = store.DefaultTeamID
 	if db := rt.teamDB(); db != nil {
 		team, err := db.TeamOfProject(r.Context(), projectID)
 		if errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusNotFound, "project not found")
-			return "", false
+			return "", "", false
 		}
 		if err != nil {
 			rt.internalError(w, "api: move project: source team", err)
-			return "", false
+			return "", "", false
 		}
 		src = team
 	}
 	if scope, ok := callerTeamScope(r.Context()); ok && scope != nil && scope.projectID != "" {
 		writeError(w, http.StatusForbidden, "a project scoped token cannot move projects")
-		return "", false
+		return "", "", false
 	}
-	userID := ""
+	_, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		rt.internalError(w, "api: move project: principal", err)
+		return "", "", false
+	}
 	for _, team := range []string{src, dest} {
 		caller, err := rt.resolveTeamCaller(r, team)
 		if err != nil {
 			rt.internalError(w, "api: move project: caller", err)
-			return "", false
+			return "", "", false
 		}
-		if !caller.canManage(team) {
+		if !caller.canManage(team) || (caller.userID == "" && !caller.root) {
 			writeError(w, http.StatusForbidden, "moving a project between teams needs admin in both teams, and instance root for the default team")
-			return "", false
+			return "", "", false
 		}
-		userID = caller.userID
+		if actor = caller.userID; actor == "" {
+			actor = principalID
+		}
 	}
-	return userID, true
+	return src, actor, true
 }
 
 // refuseOrphaningDelete stops a team member's non-cascading delete that would

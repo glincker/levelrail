@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/quota"
 )
@@ -22,11 +23,15 @@ const (
 	MoveWarnTeamEnvLost     = "team_env_lost"
 	MoveWarnProjectTokens   = "project_tokens"
 	MoveWarnAlertRoutes     = "alert_routes"
-	moveActiveRunStatusList = `('queued', 'running')`
+	moveActiveRunStatusList = `('` + PipelineStatusQueued + `', '` + PipelineStatusPending + `', '` +
+		PipelineStatusRunning + `', '` + PipelineStatusWaitingApproval + `')`
 )
 
 // ErrProjectMoveBlocked means the plan holds blockers and nothing changed.
 var ErrProjectMoveBlocked = errors.New("store: project move blocked")
+
+// ErrProjectTeamChanged means the project left the team the caller was authorized on.
+var ErrProjectTeamChanged = errors.New("store: project team changed")
 
 // ProjectMove asks to file a project under another team.
 type ProjectMove struct {
@@ -35,6 +40,12 @@ type ProjectMove struct {
 	OrgID         string
 	DryRun        bool
 	QuotaDefaults quota.Amounts
+	// ExpectedFrom is the team the caller was authorized against.
+	ExpectedFrom string
+	// The actor and ids of the audit rows written with the move.
+	ActorID   string
+	ActorName string
+	EventIDs  [2]string
 }
 
 // MoveIssue is one blocker or warning, with the names it concerns.
@@ -67,11 +78,6 @@ func (db *DB) MoveProjectTeam(ctx context.Context, m ProjectMove) (ProjectMovePl
 	if dest == "" {
 		dest = DefaultTeamID
 	}
-	// Quota is read before the write lock; a concurrent create can only add to it.
-	exceeded, err := db.moveQuotaViolations(ctx, m.ProjectID, dest, m.QuotaDefaults)
-	if err != nil {
-		return ProjectMovePlan{}, err
-	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return ProjectMovePlan{}, fmt.Errorf("store: move project: begin: %w", err)
@@ -86,6 +92,13 @@ func (db *DB) MoveProjectTeam(ctx context.Context, m ProjectMove) (ProjectMovePl
 	if err != nil {
 		return ProjectMovePlan{}, err
 	}
+	if m.ExpectedFrom != "" && p.FromTeamID != m.ExpectedFrom {
+		return p, ErrProjectTeamChanged
+	}
+	exceeded, err := moveQuotaViolations(ctx, tx, m.ProjectID, dest, m.QuotaDefaults)
+	if err != nil {
+		return p, err
+	}
 	if len(exceeded) > 0 && p.FromTeamID != dest {
 		p.Blockers = append(p.Blockers, MoveIssue{Code: MoveBlockQuota, Items: exceeded})
 	}
@@ -98,22 +111,27 @@ func (db *DB) MoveProjectTeam(ctx context.Context, m ProjectMove) (ProjectMovePl
 	if err := applyProjectMove(ctx, tx, m, dest); err != nil {
 		return p, err
 	}
+	if p.FromTeamID != dest {
+		if err := recordMoveEvents(ctx, tx, m, p); err != nil {
+			return p, err
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return p, fmt.Errorf("store: move project: commit: %w", err)
 	}
 	return p, nil
 }
 
-func (db *DB) moveQuotaViolations(ctx context.Context, projectID, dest string, defaults quota.Amounts) ([]string, error) {
-	explicit, err := db.GetQuota(ctx, quota.ScopeTeam, dest)
+func moveQuotaViolations(ctx context.Context, tx *sql.Tx, projectID, dest string, defaults quota.Amounts) ([]string, error) {
+	explicit, err := getQuota(ctx, tx, quota.ScopeTeam, dest)
 	if err != nil {
 		return nil, fmt.Errorf("store: move project: quota: %w", err)
 	}
-	used, err := db.QuotaUsage(ctx, quota.ScopeTeam, dest)
+	used, err := quotaUsage(ctx, tx, quota.ScopeTeam, dest)
 	if err != nil {
 		return nil, fmt.Errorf("store: move project: team usage: %w", err)
 	}
-	adds, err := db.QuotaUsage(ctx, quota.ScopeProject, projectID)
+	adds, err := quotaUsage(ctx, tx, quota.ScopeProject, projectID)
 	if err != nil {
 		return nil, fmt.Errorf("store: move project: project usage: %w", err)
 	}
@@ -170,7 +188,7 @@ func planProjectMove(ctx context.Context, tx *sql.Tx, projectID, dest string) (P
 		{&p.Blockers, MoveBlockMailDomains, `SELECT domain FROM mail_domains WHERE service IN ` + moveProjectApps + ` ORDER BY 1`, []any{projectID}},
 		{&p.Blockers, MoveBlockActiveDeploys, `SELECT DISTINCT service_name FROM deploy_attempts WHERE status IN (?2, ?3)
 			AND service_name IN ` + moveProjectApps + ` ORDER BY 1`, []any{projectID, DeployAttemptStatusQueued, DeployAttemptStatusRunning}},
-		{&p.Blockers, MoveBlockActiveRuns, `SELECT id FROM pipeline_runs WHERE status IN ` + moveActiveRunStatusList + `
+		{&p.Blockers, MoveBlockActiveRuns, `SELECT id FROM pipeline_runs WHERE (status IN ` + moveActiveRunStatusList + ` OR hold_state = 'pending')
 			AND (app_name = ?2 OR app_name IN ` + moveProjectApps + `) ORDER BY 1`, []any{projectID, owner}},
 		{&p.Warnings, MoveWarnTeamEnvLost, `SELECT key FROM organization_env_vars WHERE org_id = ?1
 			AND key NOT IN (SELECT key FROM organization_env_vars WHERE org_id = ?2) ORDER BY 1`, []any{p.FromTeamID, dest}},
@@ -265,8 +283,7 @@ func moveWildcardSplits(ctx context.Context, tx *sql.Tx, moving []string, dest s
 }
 
 func applyProjectMove(ctx context.Context, tx *sql.Tx, m ProjectMove, dest string) error {
-	org := sql.NullString{String: m.OrgID, Valid: m.OrgID != ""}
-	if _, err := tx.ExecContext(ctx, `UPDATE projects SET org_id = ? WHERE id = ?`, org, m.ProjectID); err != nil {
+	if _, err := tx.ExecContext(ctx, `UPDATE projects SET org_id = ? WHERE id = ?`, dest, m.ProjectID); err != nil {
 		return fmt.Errorf("store: move project: set team: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE service_domains SET team_id = ?2 WHERE service_name IN `+moveProjectApps, m.ProjectID, dest); err != nil {
@@ -275,6 +292,20 @@ func applyProjectMove(ctx context.Context, tx *sql.Tx, m ProjectMove, dest strin
 	if _, err := tx.ExecContext(ctx, `UPDATE database_volume_owners SET team_id = ?2
 		WHERE project_id = ?1 OR name IN (SELECT name FROM desired_databases WHERE project_id = ?1)`, m.ProjectID, dest); err != nil {
 		return fmt.Errorf("store: move project: retag volumes: %w", err)
+	}
+	return nil
+}
+
+func recordMoveEvents(ctx context.Context, tx *sql.Tx, m ProjectMove, p ProjectMovePlan) error {
+	for i, e := range []TeamEvent{
+		{TeamID: p.FromTeamID, Action: "project.moved_out", Detail: p.ProjectName + " to " + p.ToTeamID},
+		{TeamID: p.ToTeamID, Action: "project.moved_in", Detail: p.ProjectName + " from " + p.FromTeamID},
+	} {
+		e.ID, e.ActorID, e.ActorName = m.EventIDs[i], m.ActorID, m.ActorName
+		e.Subject, e.CreatedAt = m.ProjectID, time.Now()
+		if err := recordTeamEvent(ctx, tx, e); err != nil {
+			return err
+		}
 	}
 	return nil
 }

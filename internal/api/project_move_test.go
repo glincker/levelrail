@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -59,5 +60,24 @@ func TestMoveTeamAuthzAndDryRun(t *testing.T) {
 		if !found {
 			t.Errorf("team %s has no %s event", team, action)
 		}
+	}
+}
+
+func TestMoveTeamRefusesOwnerlessToken(t *testing.T) {
+	f := newTeamFixture(t)
+	ctx := context.Background()
+	const plain = "ownerless-move-token"
+	if err := f.db.SaveAPIToken(ctx, store.APIToken{ID: "tok_ownerless", Name: "ownerless", TokenHash: hashToken(plain), Abilities: []string{AbilityRead, AbilityWrite}}); err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPut, "/api/v1/projects/"+projA+"/organization", strings.NewReader(`{"org_id":"`+teamB+`"}`))
+	req.Header.Set("Authorization", "Bearer "+plain)
+	rec := httptest.NewRecorder()
+	f.rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("owner-less token move = %d %s, want 403", rec.Code, rec.Body.String())
+	}
+	if got, err := f.db.TeamOfProject(ctx, projA); err != nil || got != teamA {
+		t.Fatalf("project team = %q %v, want %s", got, err, teamA)
 	}
 }

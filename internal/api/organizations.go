@@ -242,7 +242,7 @@ func (rt *Router) handleSetProjectOrganization(w http.ResponseWriter, r *http.Re
 			return
 		}
 	}
-	userID, ok := rt.mayMoveProjectBetweenTeams(w, r, projectID, req.OrgID)
+	src, actor, ok := rt.mayMoveProjectBetweenTeams(w, r, projectID, req.OrgID)
 	if !ok {
 		return
 	}
@@ -253,12 +253,28 @@ func (rt *Router) handleSetProjectOrganization(w http.ResponseWriter, r *http.Re
 	}
 
 	dryRun := r.URL.Query().Get("dry_run") == "true"
-	plan, err := mover.MoveProjectTeam(r.Context(), store.ProjectMove{
+	move := store.ProjectMove{
 		ProjectID: projectID, OrgID: req.OrgID, DryRun: dryRun, QuotaDefaults: rt.quotaDefaults(r.Context()),
-	})
+		ExpectedFrom: src, ActorID: actor, ActorName: actor,
+	}
+	if u, err := rt.auth.GetUserByID(r.Context(), actor); err == nil {
+		move.ActorName = u.Email
+	}
+	for i := range move.EventIDs {
+		id, err := randomOpaqueID("tev_")
+		if err != nil {
+			rt.internalError(w, "api: move project: event id", err)
+			return
+		}
+		move.EventIDs[i] = id
+	}
+	plan, err := mover.MoveProjectTeam(r.Context(), move)
 	switch {
 	case errors.Is(err, store.ErrProjectNotFound):
 		writeError(w, http.StatusNotFound, "project not found")
+		return
+	case errors.Is(err, store.ErrProjectTeamChanged):
+		writeError(w, http.StatusConflict, "the project changed teams meanwhile, check it and try again")
 		return
 	case errors.Is(err, store.ErrProjectMoveBlocked):
 		codes := make([]string, 0, len(plan.Blockers))
@@ -275,11 +291,6 @@ func (rt *Router) handleSetProjectOrganization(w http.ResponseWriter, r *http.Re
 		writeJSON(w, http.StatusOK, plan)
 		return
 	}
-	if plan.FromTeamID != plan.ToTeamID {
-		rt.recordTeamEvent(r, plan.FromTeamID, userID, "project.moved_out", projectID, plan.ProjectName+" to "+plan.ToTeamID)
-		rt.recordTeamEvent(r, plan.ToTeamID, userID, "project.moved_in", projectID, plan.ProjectName+" from "+plan.FromTeamID)
-	}
-
 	p, err := rt.projects.GetProject(r.Context(), projectID)
 	if err != nil {
 		rt.internalError(w, "api: reload project after org assignment failed", err, slog.String("project_id", projectID))

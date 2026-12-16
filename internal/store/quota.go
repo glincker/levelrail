@@ -13,8 +13,18 @@ import (
 // GetQuota returns the explicit limits for a scope, or all zero (unlimited)
 // when none were set.
 func (db *DB) GetQuota(ctx context.Context, scope, scopeID string) (quota.Amounts, error) {
+	return getQuota(ctx, db, scope, scopeID)
+}
+
+// quotaQuerier lets quota reads run on the pool or inside a transaction.
+type quotaQuerier interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}
+
+func getQuota(ctx context.Context, q quotaQuerier, scope, scopeID string) (quota.Amounts, error) {
 	var a quota.Amounts
-	err := db.QueryRowContext(ctx, `
+	err := q.QueryRowContext(ctx, `
 		SELECT max_apps, max_databases, max_memory_bytes, max_nano_cpus, max_previews
 		FROM resource_quotas WHERE scope = ? AND scope_id = ?`, scope, scopeID).
 		Scan(&a.Apps, &a.Databases, &a.MemoryBytes, &a.NanoCPUs, &a.Previews)
@@ -84,6 +94,10 @@ const (
 // QuotaUsage totals what a team or project currently holds. Preview apps
 // count toward memory and CPU but not toward the app count.
 func (db *DB) QuotaUsage(ctx context.Context, scope, scopeID string) (quota.Amounts, error) {
+	return quotaUsage(ctx, db, scope, scopeID)
+}
+
+func quotaUsage(ctx context.Context, q quotaQuerier, scope, scopeID string) (quota.Amounts, error) {
 	svcWhere, dbWhere := "s.project_id = ?", "d.project_id = ?"
 	svcJoin, dbJoin := "", ""
 	if scope == quota.ScopeEnvironment {
@@ -96,7 +110,7 @@ func (db *DB) QuotaUsage(ctx context.Context, scope, scopeID string) (quota.Amou
 		dbWhere = svcWhere
 	}
 	var u quota.Amounts
-	err := db.QueryRowContext(ctx, `
+	err := q.QueryRowContext(ctx, `
 		SELECT
 			COALESCE(SUM(CASE WHEN s.name NOT IN (SELECT preview_app_id FROM preview_environments) THEN 1 ELSE 0 END), 0),
 			COALESCE(SUM(`+quotaMemExpr+`), 0),
@@ -106,7 +120,7 @@ func (db *DB) QuotaUsage(ctx context.Context, scope, scopeID string) (quota.Amou
 		return quota.Amounts{}, fmt.Errorf("store: quota usage apps %s/%s: %w", scope, scopeID, err)
 	}
 	var dbCount, dbMem, dbCPU int64
-	err = db.QueryRowContext(ctx, `
+	err = q.QueryRowContext(ctx, `
 		SELECT COUNT(*),
 			COALESCE(SUM(MAX(COALESCE(json_extract(d.resources, '$.memory_bytes'), 0), COALESCE(json_extract(d.resources, '$.request_memory_bytes'), 0))), 0),
 			COALESCE(SUM(MAX(COALESCE(json_extract(d.resources, '$.nano_cpus'), 0), COALESCE(json_extract(d.resources, '$.request_nano_cpus'), 0))), 0)
@@ -115,12 +129,12 @@ func (db *DB) QuotaUsage(ctx context.Context, scope, scopeID string) (quota.Amou
 		return quota.Amounts{}, fmt.Errorf("store: quota usage databases %s/%s: %w", scope, scopeID, err)
 	}
 	u.Databases, u.MemoryBytes, u.NanoCPUs = dbCount, u.MemoryBytes+dbMem, u.NanoCPUs+dbCPU
-	workerMem, workerCPU, err := db.quotaWorkerUsage(ctx, svcJoin, svcWhere, scopeID)
+	workerMem, workerCPU, err := quotaWorkerUsage(ctx, q, svcJoin, svcWhere, scopeID)
 	if err != nil {
 		return quota.Amounts{}, fmt.Errorf("store: quota usage workers %s/%s: %w", scope, scopeID, err)
 	}
 	u.MemoryBytes, u.NanoCPUs = u.MemoryBytes+workerMem, u.NanoCPUs+workerCPU
-	err = db.QueryRowContext(ctx, `
+	err = q.QueryRowContext(ctx, `
 		SELECT COUNT(*) FROM preview_environments pe
 		JOIN desired_services s ON s.name = pe.app_name `+svcJoin+`
 		WHERE pe.status IN ('`+PreviewStatusDeploying+`', '`+PreviewStatusActive+`') AND `+svcWhere, scopeID).Scan(&u.Previews)

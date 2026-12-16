@@ -252,8 +252,8 @@ func WorkerReservation(base *ServiceResources, procs map[string]spec.Process) (m
 }
 
 // quotaWorkerUsage sums worker reservations of the services in a quota scope.
-func (db *DB) quotaWorkerUsage(ctx context.Context, join, where, scopeID string) (memory, nanoCPUs int64, err error) {
-	rows, err := db.QueryContext(ctx, `SELECT COALESCE(s.resources, ''), sp.config FROM service_processes sp
+func quotaWorkerUsage(ctx context.Context, q quotaQuerier, join, where, scopeID string) (memory, nanoCPUs int64, err error) {
+	rows, err := q.QueryContext(ctx, `SELECT COALESCE(s.resources, ''), sp.config FROM service_processes sp
 		JOIN desired_services s ON s.name = sp.service_name `+join+` WHERE `+where, scopeID)
 	if err != nil {
 		return 0, 0, fmt.Errorf("worker usage: %w", err)

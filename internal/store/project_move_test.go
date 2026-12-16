@@ -53,6 +53,13 @@ func TestMoveProjectTeam(t *testing.T) {
 	must(db.SaveProject(ctx, Project{ID: "p2", Name: "Shop", CreatedAt: "2026-10-01T00:00:00Z"}))
 	must(db.SetProjectOrganization(ctx, "p2", "team_b"))
 	move.DryRun = false
+	move.EventIDs = [2]string{"tev_1", "tev_2"}
+	stale := move
+	stale.ExpectedFrom = "team_b"
+	if _, err := db.MoveProjectTeam(ctx, stale); !errors.Is(err, ErrProjectTeamChanged) {
+		t.Fatalf("stale source = %v", err)
+	}
+	assertTeam("team_a")
 	plan, err = db.MoveProjectTeam(ctx, move)
 	if !errors.Is(err, ErrProjectMoveBlocked) || len(plan.Blockers) != 1 || plan.Blockers[0].Code != MoveBlockNameClash {
 		t.Fatalf("clash move = %+v, %v", plan.Blockers, err)
@@ -73,4 +80,15 @@ func TestMoveProjectTeam(t *testing.T) {
 	_, err = db.MoveProjectTeam(ctx, move)
 	must(err)
 	assertTeam("team_b")
+
+	// The default team is stored the way project create stores it, so counts see it.
+	move.OrgID, move.EventIDs = "", [2]string{"tev_3", "tev_4"}
+	_, err = db.MoveProjectTeam(ctx, move)
+	must(err)
+	assertTeam(DefaultTeamID)
+	var stored string
+	must(db.QueryRowContext(ctx, `SELECT org_id FROM projects WHERE id = 'p1'`).Scan(&stored))
+	if stored != DefaultTeamID {
+		t.Fatalf("org_id = %q, want %s", stored, DefaultTeamID)
+	}
 }
