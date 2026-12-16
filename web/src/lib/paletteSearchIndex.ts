@@ -61,7 +61,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-costs': 'cost billing spend money price budget',
   'action-nodes': 'server host machine vps node',
   'nav-projects': 'project group workspace environment',
-  'nav-pipelines': 'pipeline ci workflow stages promote',
+  'nav-pipelines':
+    'pipeline ci workflow stages promote templates instance project scope',
   'nav-update-center': 'update upgrade pending patch version undo',
   'nav-build-server':
     'build server ci repository pipelines only runner jenkins import',

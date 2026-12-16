@@ -30,6 +30,9 @@ export interface PipelineRunBrief {
 export interface Pipeline {
   id: string
   app: string
+  // scope and project say who owns it; app is empty outside the app scope.
+  scope?: 'app' | 'project' | 'instance'
+  project?: string
   name: string
   source: string
   enabled: boolean

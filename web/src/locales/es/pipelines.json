@@ -361,5 +361,60 @@
     "stage": "Etapa",
     "steps": "Pasos",
     "empty": "Anade un job para ver el grafo."
+  },
+  "page": {
+    "title": "Pipelines",
+    "description": "Automatización para este servidor, un proyecto o una app.",
+    "scopeLabel": "Ámbito del pipeline",
+    "scope": {
+      "all": "Todos",
+      "instance": "Instancia",
+      "project": "Proyecto",
+      "app": "App"
+    },
+    "start": "Empezar con una plantilla",
+    "badgeShared": "Instancia o proyecto",
+    "badgeApp": "App",
+    "shared": "Pipelines de instancia y de proyecto",
+    "noShared": "Aún no hay pipelines de instancia ni de proyecto. Elige una plantilla arriba.",
+    "recentRuns": "Ejecuciones recientes",
+    "appRuns": "Ejecuciones de apps",
+    "noAppRuns": "Aún no hay ejecuciones de pipelines de apps.",
+    "noMatches": "Ninguna ejecución coincide con estos filtros.",
+    "createShared": "Se ejecuta en tus nodos sin una app. Solo pasos run, test, aprobación y artefactos.",
+    "createApp": "Se guarda en la app elegida y se abre en el editor.",
+    "owner": "Propietario",
+    "projectOption": "Proyecto: {{name}}",
+    "needProject": "Crea primero un proyecto.",
+    "needApp": "Crea primero una app.",
+    "editYaml": "Editar YAML",
+    "createOnly": "Solo crear",
+    "createAndRun": "Crear y ejecutar",
+    "run": "Ejecución",
+    "logs": "Registros",
+    "logsFor": "Registros de {{job}}",
+    "noLogs": "Aún no hay líneas de registro.",
+    "runNamed": "Ejecutar {{name}}",
+    "deleteNamed": "Eliminar {{name}}",
+    "delete": "Eliminar",
+    "deleteBody": "Se eliminan el pipeline y su historial de ejecuciones.",
+    "templates": {
+      "health-check": {
+        "title": "Comprobación de estado programada",
+        "description": "Consulta una URL cada 15 minutos y falla si no responde."
+      },
+      "approved-task": {
+        "title": "Tarea aprobada",
+        "description": "Espera una aprobación y luego ejecuta un comando de mantenimiento."
+      },
+      "repo-tests": {
+        "title": "Pruebas nocturnas del repositorio",
+        "description": "Clona un repositorio y ejecuta sus pruebas cada noche."
+      },
+      "build-artifact": {
+        "title": "Construir y comprobar un artefacto",
+        "description": "Un job produce un archivo y el siguiente lo verifica."
+      }
+    }
   }
 }

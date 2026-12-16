@@ -361,5 +361,60 @@
     "stage": "阶段",
     "steps": "步骤",
     "empty": "添加任务后即可查看图。"
+  },
+  "page": {
+    "title": "流水线",
+    "description": "面向本服务器、项目或应用的自动化。",
+    "scopeLabel": "流水线范围",
+    "scope": {
+      "all": "全部",
+      "instance": "实例",
+      "project": "项目",
+      "app": "应用"
+    },
+    "start": "从模板开始",
+    "badgeShared": "实例或项目",
+    "badgeApp": "应用",
+    "shared": "实例和项目流水线",
+    "noShared": "还没有实例或项目流水线。请在上方选择一个模板。",
+    "recentRuns": "最近运行",
+    "appRuns": "应用运行",
+    "noAppRuns": "还没有应用流水线运行。",
+    "noMatches": "没有符合筛选条件的运行。",
+    "createShared": "无需应用，直接在你的节点上运行。仅支持 run、test、审批和制品步骤。",
+    "createApp": "保存到所选应用，并在编辑器中打开。",
+    "owner": "所有者",
+    "projectOption": "项目：{{name}}",
+    "needProject": "请先创建项目。",
+    "needApp": "请先创建应用。",
+    "editYaml": "编辑 YAML",
+    "createOnly": "仅创建",
+    "createAndRun": "创建并运行",
+    "run": "运行",
+    "logs": "日志",
+    "logsFor": "{{job}} 的日志",
+    "noLogs": "还没有日志。",
+    "runNamed": "运行 {{name}}",
+    "deleteNamed": "删除 {{name}}",
+    "delete": "删除",
+    "deleteBody": "流水线及其运行历史将被删除。",
+    "templates": {
+      "health-check": {
+        "title": "定时健康检查",
+        "description": "每 15 分钟请求一个 URL，无响应则失败。"
+      },
+      "approved-task": {
+        "title": "审批任务",
+        "description": "等待审批后运行维护命令。"
+      },
+      "repo-tests": {
+        "title": "每晚仓库测试",
+        "description": "每晚克隆仓库并运行测试。"
+      },
+      "build-artifact": {
+        "title": "构建并校验制品",
+        "description": "一个作业生成文件，下一个作业进行校验。"
+      }
+    }
   }
 }

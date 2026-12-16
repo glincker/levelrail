@@ -361,5 +361,60 @@
     "stage": "ステージ",
     "steps": "ステップ",
     "empty": "ジョブを追加するとグラフが表示されます。"
+  },
+  "page": {
+    "title": "パイプライン",
+    "description": "このサーバー、プロジェクト、アプリ向けの自動化です。",
+    "scopeLabel": "パイプラインの範囲",
+    "scope": {
+      "all": "すべて",
+      "instance": "インスタンス",
+      "project": "プロジェクト",
+      "app": "アプリ"
+    },
+    "start": "テンプレートから始める",
+    "badgeShared": "インスタンスまたはプロジェクト",
+    "badgeApp": "アプリ",
+    "shared": "インスタンスとプロジェクトのパイプライン",
+    "noShared": "インスタンスやプロジェクトのパイプラインはまだありません。上のテンプレートを選んでください。",
+    "recentRuns": "最近の実行",
+    "appRuns": "アプリの実行",
+    "noAppRuns": "アプリのパイプライン実行はまだありません。",
+    "noMatches": "このフィルターに一致する実行はありません。",
+    "createShared": "アプリなしで自分のノード上で実行します。run、test、承認、成果物のステップのみ使えます。",
+    "createApp": "選んだアプリに保存し、エディターで開きます。",
+    "owner": "所有者",
+    "projectOption": "プロジェクト: {{name}}",
+    "needProject": "先にプロジェクトを作成してください。",
+    "needApp": "先にアプリを作成してください。",
+    "editYaml": "YAML を編集",
+    "createOnly": "作成のみ",
+    "createAndRun": "作成して実行",
+    "run": "実行",
+    "logs": "ログ",
+    "logsFor": "{{job}} のログ",
+    "noLogs": "ログはまだありません。",
+    "runNamed": "{{name}} を実行",
+    "deleteNamed": "{{name}} を削除",
+    "delete": "削除",
+    "deleteBody": "パイプラインと実行履歴が削除されます。",
+    "templates": {
+      "health-check": {
+        "title": "定期ヘルスチェック",
+        "description": "15分ごとに URL を呼び出し、応答がなければ失敗します。"
+      },
+      "approved-task": {
+        "title": "承認付きタスク",
+        "description": "承認を待ってから保守コマンドを実行します。"
+      },
+      "repo-tests": {
+        "title": "夜間リポジトリテスト",
+        "description": "毎晩リポジトリを複製してテストを実行します。"
+      },
+      "build-artifact": {
+        "title": "成果物の作成と確認",
+        "description": "1つ目のジョブでファイルを作り、次のジョブで検証します。"
+      }
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
 import { createFileRoute } from '@tanstack/react-router'
@@ -10,66 +10,187 @@ import { PipelineOIDCCard } from '../../components/PipelineOIDCCard'
 import { PipelineOverviewFilters } from '../../components/PipelineOverviewFilters'
 import { PipelineOverviewTable } from '../../components/PipelineOverviewTable'
 import { PipelineSummaryTiles } from '../../components/PipelineSummaryTiles'
-import { PipelinesEmptyState } from '../../components/PipelinesEmptyState'
+import { ScopedPipelines } from '../../components/pipelinesPage/ScopedPipelines'
+import {
+  TemplateCards,
+  type TemplatePick,
+} from '../../components/pipelinesPage/TemplateCards'
 import { hasActiveFilters } from '../../lib/pipelineOverview'
 import { usePipelineRunRows } from '../../queries/pipelineOverview'
 import type { PipelineOverviewFilters as Filters } from '../../types/pipelineOverview'
-import { PageHeader } from '@/components/shell/PageHeader'
+import { PageTemplate } from '@/components/shell/PageTemplate'
+import { NativeSelect } from '@/components/ui/native-select'
+import { SegmentedControl } from '@/components/ui/segmented-control'
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { useIsRoot } from '../../hooks/useIsRoot'
+import type {
+  PipelineOwner,
+  PipelineScopeFilter,
+} from '../../lib/pipelineScope'
+import { projectListQueryOptions } from '../../queries/projects'
+
+const CreatePipelineDialog = lazy(
+  () => import('../../components/pipelinesPage/CreatePipelineDialog'),
+)
+const ScopedRunSheet = lazy(
+  () => import('../../components/pipelinesPage/ScopedRunSheet'),
+)
 
 export const Route = createFileRoute('/pipelines/')({
   component: PipelinesPage,
 })
 
 function PipelinesPage() {
+  const { t } = useTranslation('pipelines')
+  const [scope, setScope] = useState<PipelineScopeFilter>('all')
+  const [projectId, setProjectId] = useState('')
+  const [pick, setPick] = useState<TemplatePick | null>(null)
+  const [openRun, setOpenRun] = useState<{
+    owner: PipelineOwner
+    runId: string
+  } | null>(null)
+  const isRoot = useIsRoot()
+  const projects = useQuery(projectListQueryOptions()).data ?? []
+  const project = projects.find((p) => p.id === projectId) ?? projects[0]
+
+  const instanceOwners: PipelineOwner[] = isRoot ? [{ kind: 'instance' }] : []
+  const owners: PipelineOwner[] =
+    scope === 'instance'
+      ? instanceOwners
+      : scope === 'project'
+        ? project
+          ? [{ kind: 'project', id: project.id }]
+          : []
+        : scope === 'all'
+          ? [
+              ...instanceOwners,
+              ...projects.map((p): PipelineOwner => ({
+                kind: 'project',
+                id: p.id,
+              })),
+            ]
+          : []
+  const showAppRuns = scope === 'all' || scope === 'app'
+  const scopes: PipelineScopeFilter[] = isRoot
+    ? ['all', 'instance', 'project', 'app']
+    : ['all', 'project', 'app']
+
+  return (
+    <PageTemplate
+      icon={<BinaryTreeGlassIcon size="1.4em" />}
+      title={t('page.title')}
+      description={t('page.description')}
+      width="wide"
+    >
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            aria-label={t('page.scopeLabel')}
+            value={scope}
+            onValueChange={setScope}
+            options={scopes.map((value) => ({
+              value,
+              label: t(`page.scope.${value}`),
+            }))}
+          />
+          {scope === 'project' && project ? (
+            <NativeSelect
+              aria-label={t('page.scope.project')}
+              value={project.id}
+              onChange={(e) => setProjectId(e.target.value)}
+            >
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </NativeSelect>
+          ) : null}
+        </div>
+        <TemplateCards scope={scope} onPick={setPick} />
+        {owners.length > 0 ? (
+          <ScopedPipelines
+            owners={owners}
+            projects={projects}
+            showRuns={scope !== 'all'}
+            onOpenRun={(owner, runId) => setOpenRun({ owner, runId })}
+          />
+        ) : scope === 'project' ? (
+          <p className="text-sm text-muted-foreground">
+            {t('page.needProject')}
+          </p>
+        ) : null}
+        {showAppRuns ? <AppRuns /> : null}
+      </div>
+      <Suspense fallback={null}>
+        {pick ? (
+          <CreatePipelineDialog
+            pick={pick}
+            projects={projects}
+            canInstance={isRoot}
+            defaultOwner={
+              scope === 'instance' || scope === 'project'
+                ? owners[0]
+                : undefined
+            }
+            onClose={() => setPick(null)}
+            onRun={(owner, runId) => setOpenRun({ owner, runId })}
+          />
+        ) : null}
+        {openRun ? (
+          <ScopedRunSheet
+            key={openRun.runId}
+            owner={openRun.owner}
+            runId={openRun.runId}
+            onClose={() => setOpenRun(null)}
+            onRunChange={(runId) => setOpenRun({ ...openRun, runId })}
+          />
+        ) : null}
+      </Suspense>
+    </PageTemplate>
+  )
+}
+
+function AppRuns() {
+  const { t } = useTranslation('pipelines')
   const [filters, setFilters] = useState<Filters>({})
   const query = usePipelineRunRows(filters)
   const rows = query.data?.pages.flatMap((p) => p.runs) ?? []
   const filtered = hasActiveFilters(filters)
-  const showEmpty =
-    !query.isLoading && !query.error && rows.length === 0 && !filtered
 
+  if (!query.isLoading && !query.error && rows.length === 0 && !filtered) {
+    return (
+      <p className="text-sm text-muted-foreground">{t('page.noAppRuns')}</p>
+    )
+  }
   return (
-    <div className="space-y-6">
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <BinaryTreeGlassIcon className="size-5" aria-hidden="true" />
-        </div>
-        <PageHeader
-          title="Pipelines"
-          description="Recent CI/CD runs across every app you can read."
-        />
-      </div>
-
-      {showEmpty ? (
-        <PipelinesEmptyState />
+    <section aria-label={t('page.appRuns')} className="space-y-4">
+      <h2 className="text-sm font-semibold text-foreground">
+        {t('page.appRuns')}
+      </h2>
+      <PipelineSummaryTiles />
+      <PipelineAttentionStrip />
+      <PipelineOverviewFilters filters={filters} onChange={setFilters} />
+      {query.isLoading ? (
+        <TableSkeleton columnCount={6} rowCount={6} />
+      ) : isDemoFinalError(query.error) ? (
+        <DemoInstallState />
+      ) : query.error ? (
+        <Alert variant="destructive">
+          <AlertDescription>{query.error.message}</AlertDescription>
+        </Alert>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('page.noMatches')}</p>
       ) : (
-        <>
-          <PipelineOIDCCard />
-          <PipelineSummaryTiles />
-          <PipelineAttentionStrip />
-          <PipelineOverviewFilters filters={filters} onChange={setFilters} />
-          {query.isLoading ? (
-            <TableSkeleton columnCount={6} rowCount={6} />
-          ) : isDemoFinalError(query.error) ? (
-            <DemoInstallState />
-          ) : query.error ? (
-            <Alert variant="destructive">
-              <AlertDescription>{query.error.message}</AlertDescription>
-            </Alert>
-          ) : rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No runs match these filters.
-            </p>
-          ) : (
-            <PipelineOverviewTable
-              rows={rows}
-              hasMore={query.hasNextPage}
-              loadingMore={query.isFetchingNextPage}
-              onLoadMore={() => void query.fetchNextPage()}
-            />
-          )}
-        </>
+        <PipelineOverviewTable
+          rows={rows}
+          hasMore={query.hasNextPage}
+          loadingMore={query.isFetchingNextPage}
+          onLoadMore={() => void query.fetchNextPage()}
+        />
       )}
-    </div>
+      <PipelineOIDCCard />
+    </section>
   )
 }

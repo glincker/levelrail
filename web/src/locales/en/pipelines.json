@@ -361,5 +361,60 @@
     "stage": "Stage",
     "steps": "Steps",
     "empty": "Add a job to see the graph."
+  },
+  "page": {
+    "title": "Pipelines",
+    "description": "Automation for this server, a project or one app.",
+    "scopeLabel": "Pipeline scope",
+    "scope": {
+      "all": "All",
+      "instance": "Instance",
+      "project": "Project",
+      "app": "App"
+    },
+    "start": "Start from a template",
+    "badgeShared": "Instance or project",
+    "badgeApp": "App",
+    "shared": "Instance and project pipelines",
+    "noShared": "No instance or project pipelines yet. Pick a template above.",
+    "recentRuns": "Recent runs",
+    "appRuns": "App runs",
+    "noAppRuns": "No app pipeline runs yet.",
+    "noMatches": "No runs match these filters.",
+    "createShared": "Runs on your own nodes without an app. Run, test, approval and artifact steps only.",
+    "createApp": "Saved to the app you pick, then opened in the editor.",
+    "owner": "Owner",
+    "projectOption": "Project: {{name}}",
+    "needProject": "Create a project first.",
+    "needApp": "Create an app first.",
+    "editYaml": "Edit YAML",
+    "createOnly": "Create only",
+    "createAndRun": "Create and run",
+    "run": "Run",
+    "logs": "Logs",
+    "logsFor": "Logs for {{job}}",
+    "noLogs": "No log lines yet.",
+    "runNamed": "Run {{name}}",
+    "deleteNamed": "Delete {{name}}",
+    "delete": "Delete",
+    "deleteBody": "The pipeline and its run history are removed.",
+    "templates": {
+      "health-check": {
+        "title": "Scheduled health check",
+        "description": "Request a URL every 15 minutes and fail when it does not answer."
+      },
+      "approved-task": {
+        "title": "Approved task",
+        "description": "Wait for an approval, then run a maintenance command."
+      },
+      "repo-tests": {
+        "title": "Nightly repository tests",
+        "description": "Clone a repository and run its tests every night."
+      },
+      "build-artifact": {
+        "title": "Build and check an artifact",
+        "description": "Produce a file in one job, verify it in the next."
+      }
+    }
   }
 }
