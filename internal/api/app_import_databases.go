@@ -36,8 +36,16 @@ func (rt *Router) planManagedDatabases(ctx context.Context, sess store.AppImport
 	for _, m := range sess.Mappings {
 		mapped[strings.ToLower(m.From)] = true
 	}
+	linked, err := rt.importLinkedDatabases(ctx, live.disc, inv)
+	if err != nil {
+		return out, err
+	}
 	refByID := map[string]appimport.DBRef{}
 	for _, r := range inv.Databases {
+		// A database an earlier stage of this import created is still ours to link.
+		if linked[r.Target] {
+			r.Target, r.TargetHost = "", ""
+		}
 		if appimport.ManagedEngine(r.Engine) && r.Target == "" && !mapped[strings.ToLower(r.Host)] {
 			r.Managed, r.Create = true, !live.skipAllDBs && !live.skipDBs[r.SourceID]
 			refByID[r.SourceID] = r
@@ -79,6 +87,34 @@ func (rt *Router) planManagedDatabases(ctx context.Context, sess store.AppImport
 			out.maps = append(out.maps, appimport.Mapping{From: r.Host, To: application.DatabaseHost(r.NewName, rt.meshZone)})
 		}
 		out.refs = append(out.refs, r)
+	}
+	return out, nil
+}
+
+// importLinkedDatabases returns the databases here that an app imported from
+// this platform already uses, by link or by hostname.
+func (rt *Router) importLinkedDatabases(ctx context.Context, disc *platformimport.Discovery, inv appimport.Inventory) (map[string]bool, error) {
+	svcs, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list apps: %w", err)
+	}
+	out := map[string]bool{}
+	for _, s := range svcs {
+		if !strings.HasPrefix(s.Labels[platformimport.LabelSourceID], string(disc.Platform)+":") {
+			continue
+		}
+		for _, r := range inv.Databases {
+			if r.Target == "" {
+				continue
+			}
+			host := application.DatabaseHost(r.Target, rt.meshZone)
+			for _, ref := range s.DatabaseEnv {
+				out[r.Target] = out[r.Target] || ref.Database == r.Target
+			}
+			for _, v := range s.Env {
+				out[r.Target] = out[r.Target] || appimport.ReferencesHost(v, host)
+			}
+		}
 	}
 	return out, nil
 }

@@ -6,6 +6,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/appimport"
+	"github.com/glincker/levelrail/internal/datamigrate"
+
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -39,7 +42,12 @@ func TestAppImportComposeManagedDatabases(t *testing.T) {
 	if !web.Selected || len(v.Databases) != 2 || !v.Databases[0].Create || !v.Databases[1].Create {
 		t.Fatalf("web selected=%v databases=%+v findings=%+v", web.Selected, v.Databases, web.Entry.Findings)
 	}
-	h.call(http.MethodPost, appImportBase+"/sessions/"+v.ID+"/stage", `{}`)
+	staged := h.view(h.call(http.MethodPost, appImportBase+"/sessions/"+v.ID+"/stage", `{}`))
+	for _, c := range staged.Preflight.Checks {
+		if c.ID == appimport.CheckDBHosts && c.Status == datamigrate.CheckFail {
+			t.Errorf("db-hosts fails after the databases were created and linked: %s", c.Detail)
+		}
+	}
 
 	dbs, _ := h.db.ListDesiredDatabases(ctx)
 	svc, err := h.db.GetDesiredService(ctx, "web")

@@ -11,6 +11,8 @@ import (
 
 func isContainerFilesWriteVerb(s string) bool { return s == "put" || s == "mkdir" || s == "rm" }
 
+func isHelpArg(s string) bool { return s == "-h" || s == "-help" || s == "--help" }
+
 func containerFilesUsage(prog string) string {
 	// ref: 88062e95a4e9
 	return fmt.Sprintf(`Usage:
@@ -18,11 +20,17 @@ func containerFilesUsage(prog string) string {
   %[1]s apps container-files put <name> <path> --from <local-file>   upload or replace a file
   %[1]s apps container-files mkdir <name> <path>                     create a folder
   %[1]s apps container-files rm <name> <path> [--recursive]          delete a file or folder
+
+Every form also takes --api-url, --token, --profile, --json, --output and --query.
 `, prog)
 }
 
 // runAppsContainerFiles handles the write verbs; listing stays a plain path verb.
 func runAppsContainerFiles(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && isHelpArg(args[0]) {
+		_, _ = fmt.Fprint(stderr, containerFilesUsage(prog))
+		return exitOK
+	}
 	if len(args) == 0 || !isContainerFilesWriteVerb(args[0]) {
 		_, _ = fmt.Fprint(stderr, containerFilesUsage(prog))
 		return exitUsage

@@ -364,8 +364,13 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 		return promoteResolution{}, false
 	}
 
-	if source.ProjectID == "" || source.ProjectID != env.ProjectID {
-		writeError(w, http.StatusBadRequest, "app "+sourceName+" is not in the same project as environment "+envID+"; promotion only moves an image within one project")
+	sourceProject, err := rt.appProject(r.Context(), *source)
+	if err != nil {
+		rt.internalError(w, "api: resolve promotion: load source project failed", err, slog.String("name", sourceName))
+		return promoteResolution{}, false
+	}
+	if sourceProject == "" || sourceProject != env.ProjectID {
+		writeError(w, http.StatusBadRequest, "app "+sourceName+" is not in the same project as environment "+envID+"; promotion only moves an image within one project. Move the app into that project, or pick an environment of the app's own project")
 		return promoteResolution{}, false
 	}
 
@@ -386,7 +391,12 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 			rt.internalError(w, "api: resolve promotion: load target failed", err, slog.String("name", targetName))
 			return promoteResolution{}, false
 		}
-		if target.ProjectID != env.ProjectID {
+		targetProject, err := rt.appProject(r.Context(), *target)
+		if err != nil {
+			rt.internalError(w, "api: resolve promotion: load target project failed", err, slog.String("name", targetName))
+			return promoteResolution{}, false
+		}
+		if targetProject != env.ProjectID {
 			writeError(w, http.StatusBadRequest, "target app "+targetName+" is not in the same project as environment "+envID)
 			return promoteResolution{}, false
 		}
@@ -436,7 +446,8 @@ func (rt *Router) findPromotionCandidates(ctx context.Context, sourceName string
 		if s.Name == sourceName {
 			continue
 		}
-		if s.ProjectID == env.ProjectID && s.EnvironmentID == env.ID {
+		// An app tagged with env but given no project belongs to env's project.
+		if (s.ProjectID == env.ProjectID || s.ProjectID == "") && s.EnvironmentID == env.ID {
 			out = append(out, s)
 		}
 	}

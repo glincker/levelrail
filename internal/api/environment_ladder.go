@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -82,13 +83,33 @@ func (rt *Router) handleCreateEnvironmentLadder(w http.ResponseWriter, r *http.R
 	writeJSON(w, http.StatusOK, out)
 }
 
+// appProject is the app's project, or its environment's when the app was only
+// given an environment (assigning one does not set the project).
+func (rt *Router) appProject(ctx context.Context, svc store.DesiredService) (string, error) {
+	if svc.ProjectID != "" || svc.EnvironmentID == "" {
+		return svc.ProjectID, nil
+	}
+	env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID)
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("load environment %q: %w", svc.EnvironmentID, err)
+	}
+	return env.ProjectID, nil
+}
+
 // nextEnvironment returns the environment after the source app's own one in
 // the project's sort order. The message is for the caller when there is none.
 func (rt *Router) nextEnvironment(ctx context.Context, source store.DesiredService) (string, string) {
 	if source.EnvironmentID == "" {
 		return "", "app " + source.Name + " is not tagged with an environment, so there is no next one; pass an explicit environment id"
 	}
-	envs, err := rt.environments.ListEnvironmentsByProject(ctx, source.ProjectID)
+	projectID, err := rt.appProject(ctx, source)
+	if err != nil {
+		return "", ""
+	}
+	envs, err := rt.environments.ListEnvironmentsByProject(ctx, projectID)
 	if err != nil {
 		return "", ""
 	}

@@ -472,3 +472,13 @@ func (f *fakeDeployNotifier) settledCalls(t *testing.T, n int) []fakeDeployNotif
 	time.Sleep(200 * time.Millisecond)
 	return f.snapshot()
 }
+
+func TestDeployNotifyTarget_EnabledDefault(t *testing.T) {
+	off := false
+	for body, want := range map[*createDeployTargetRequest]bool{{ChannelID: "c"}: true, {ChannelID: "c", Enabled: &off}: false} {
+		got, err := body.toDeployTarget("id", "app/web")
+		if err != nil || got.Enabled != want {
+			t.Errorf("enabled = %v, %v, want %v", got.Enabled, err, want)
+		}
+	}
+}

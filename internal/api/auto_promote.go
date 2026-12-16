@@ -90,7 +90,15 @@ func (rt *Router) autoPromoteTarget(ctx context.Context, s store.AppAutoPromote)
 	if err != nil {
 		return res, fmt.Errorf("load target: %w", err)
 	}
-	if source.ProjectID == "" || env.ProjectID != source.ProjectID || target.ProjectID != env.ProjectID || target.EnvironmentID != env.ID {
+	sourceProject, err := rt.appProject(ctx, *source)
+	if err != nil {
+		return res, err
+	}
+	targetProject, err := rt.appProject(ctx, *target)
+	if err != nil {
+		return res, err
+	}
+	if sourceProject == "" || env.ProjectID != sourceProject || targetProject != env.ProjectID || target.EnvironmentID != env.ID {
 		return res, errAutoPromoteNoTarget
 	}
 	return promoteResolution{source: *source, target: *target, env: env}, nil

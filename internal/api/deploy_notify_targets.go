@@ -51,7 +51,8 @@ func toDeployTargetResource(t alerting.DeployTarget) deployTargetResource {
 // body: attach an already-connected channel by ID, not a fresh URL.
 type createDeployTargetRequest struct {
 	ChannelID string `json:"channel_id"`
-	Enabled   bool   `json:"enabled"`
+	// Omitted means enabled.
+	Enabled *bool `json:"enabled,omitempty"`
 }
 
 func (req createDeployTargetRequest) toDeployTarget(id, resourceID string) (alerting.DeployTarget, error) {
@@ -62,7 +63,7 @@ func (req createDeployTargetRequest) toDeployTarget(id, resourceID string) (aler
 		ID:         id,
 		ResourceID: resourceID,
 		ChannelID:  req.ChannelID,
-		Enabled:    req.Enabled,
+		Enabled:    req.Enabled == nil || *req.Enabled,
 	}, nil
 }
 

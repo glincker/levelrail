@@ -98,7 +98,7 @@ func applyManagedEntry(e *Entry, byID map[string]DBRef) {
 	for _, f := range e.Findings {
 		replaced := false
 		for _, m := range created {
-			replaced = replaced || f.Reason == notMovedReason(m.Name) || strings.Contains(f.Reason, " points at the "+m.Name+" service")
+			replaced = replaced || f.Reason == notMovedReason(m.Name) || strings.HasPrefix(f.Reason, "connects to "+m.Name+", already moved to ") || strings.Contains(f.Reason, " points at the "+m.Name+" service")
 		}
 		if replaced {
 			continue
