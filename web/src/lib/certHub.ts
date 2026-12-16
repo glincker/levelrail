@@ -197,6 +197,7 @@ export function certHubCommands(
       if (focus) {
         const target = `${shellArg(focus.app)} ${shellArg(focus.domain)}`
         list.push(c('renew', `domains tls-cert renew ${target} --wait`))
+        list.push(c('fixHttps', `domains fix-https ${shellArg(focus.domain)}`))
       }
       return list
     }
@@ -211,6 +212,19 @@ export function certHubCommands(
         c(
           'libraryAdd',
           'certs library add --name wildcard --cert-file fullchain.pem --key-file privkey.pem --dry-run',
+        ),
+        c(
+          'libraryReplace',
+          'certs library replace ID --cert-file fullchain.pem --key-file privkey.pem --dry-run',
+        ),
+        c('libraryRollback', 'certs library rollback ID --version 1 --dry-run'),
+        c(
+          'requestCreate',
+          'certs library request create --san app.example.com --key ecdsa-p256',
+        ),
+        c(
+          'requestComplete',
+          'certs library request complete ID --cert-file signed.pem',
         ),
       ]
     case 'trust':
@@ -255,3 +269,47 @@ export function certDetailCommands(
 }
 
 // ref: e3177d978130
+
+export function fixHttpsCommand(cli: string, domain: string): string {
+  return `${cli} domains fix-https ${shellArg(domain)}`
+}
+
+export function internalCaCommands(cli: string): CliHintCommand[] {
+  return [
+    {
+      id: 'internalCaGet',
+      command: `${cli} certs internal-ca get --out ${INTERNAL_CA_FILE}`,
+    },
+    { id: 'internalCaTrust', command: `${cli} certs internal-ca trust` },
+  ]
+}
+
+export const INTERNAL_CA_FILE = 'root.pem'
+
+// Same commands as `certs internal-ca trust` prints; keep the two in step.
+export const INTERNAL_CA_TRUST_STEPS = [
+  {
+    os: 'macos',
+    commands: [
+      `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ${INTERNAL_CA_FILE}`,
+    ],
+  },
+  {
+    os: 'debian',
+    commands: [
+      `sudo cp ${INTERNAL_CA_FILE} /usr/local/share/ca-certificates/levelrail-internal.crt`,
+      'sudo update-ca-certificates',
+    ],
+  },
+  {
+    os: 'fedora',
+    commands: [
+      `sudo cp ${INTERNAL_CA_FILE} /etc/pki/ca-trust/source/anchors/levelrail-internal.crt`,
+      'sudo update-ca-trust',
+    ],
+  },
+  {
+    os: 'windows',
+    commands: [`certutil -addstore -f ROOT "${INTERNAL_CA_FILE}"`],
+  },
+] as const

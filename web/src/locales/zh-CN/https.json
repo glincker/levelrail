@@ -234,5 +234,42 @@
     },
     "dnsFix": "将该名称指向本服务器的公网 IP，然后重新检查。",
     "portFix": "在主机防火墙和云服务商的安全组中开放 TCP {{port}}。部分路由器会阻止此自检。"
+  },
+  "internalCa": {
+    "title": "内部 CA",
+    "download": "下载 {{file}}",
+    "loading": "正在加载内部 CA",
+    "none": "尚无内部 CA。首个内部名称通过 HTTPS 提供时会创建。",
+    "expires": "为内部名称签发 HTTPS 证书。有效期至 {{date}}。",
+    "fingerprint": "SHA-256 指纹",
+    "trust": "在您的电脑上信任它",
+    "os": {
+      "macos": "macOS",
+      "debian": "Debian 或 Ubuntu",
+      "fedora": "Fedora 或 RHEL",
+      "windows": "Windows（以管理员身份）"
+    },
+    "firefox": "Firefox 使用独立的证书库：请在设置、证书、查看证书、证书颁发机构中导入该文件。"
+  },
+  "httpsFix": {
+    "title": "修复我的 HTTPS",
+    "checking": "正在检查 HTTPS",
+    "summary_one": "发现 {{count}} 个问题，{{passed}} 项检查通过",
+    "summary_other": "发现 {{count}} 个问题，{{passed}} 项检查通过",
+    "severity": {
+      "ok": "通过",
+      "warn": "警告",
+      "error": "问题"
+    },
+    "applied": "已完成，检查已重新运行。"
+  },
+  "certHub": {
+    "cli": {
+      "fixHttps": "查找导致此主机 HTTPS 异常的原因",
+      "libraryReplace": "预览替换证书（去掉 --dry-run 即保存）",
+      "libraryRollback": "预览回到较早版本",
+      "requestCreate": "为公司 CA 创建签名请求",
+      "requestComplete": "上传 CA 签发的证书"
+    }
   }
 }

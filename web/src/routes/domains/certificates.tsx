@@ -10,6 +10,7 @@ import { CertBudgetCard } from '../../components/certificates/CertBudgetCard'
 import { CertDetailSheet } from '../../components/certificates/CertDetailSheet'
 import { CertHubList } from '../../components/certificates/CertHubList'
 import { CTWatchCard } from '../../components/certificates/CTWatchCard'
+import { InternalCaCard } from '../../components/certificates/InternalCaCard'
 import { OwnCertPanel } from '../../components/certificates/OwnCertPanel'
 import { OwnCertUploadDialog } from '../../components/certificates/OwnCertUploadDialog'
 import { TrustedCaPanel } from '../../components/certificates/TrustedCaPanel'
@@ -234,7 +235,12 @@ function CertificatesHub() {
     >
       {view === 'domains' ? <DomainsView search={search} /> : null}
       {view === 'library' ? <OwnCertPanel /> : null}
-      {view === 'trust' ? <TrustedCaPanel /> : null}
+      {view === 'trust' ? (
+        <div className="space-y-3">
+          <InternalCaCard />
+          <TrustedCaPanel />
+        </div>
+      ) : null}
       {view === 'settings' ? <SettingsView /> : null}
     </PageTemplate>
   )

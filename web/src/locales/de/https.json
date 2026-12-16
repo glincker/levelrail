@@ -235,5 +235,42 @@
     },
     "dnsFix": "Richten Sie den Namen auf die öffentliche IP-Adresse dieses Servers und prüfen Sie dann erneut.",
     "portFix": "Öffnen Sie TCP {{port}} in der Host-Firewall und in der Sicherheitsgruppe Ihres Cloud-Anbieters. Manche Router blockieren diese Selbstprüfung."
+  },
+  "internalCa": {
+    "title": "Interne CA",
+    "download": "{{file}} herunterladen",
+    "loading": "Interne CA wird geladen",
+    "none": "Noch keine interne CA. Sie entsteht, sobald der erste interne Name über HTTPS ausgeliefert wird.",
+    "expires": "Signiert HTTPS für interne Namen. Gültig bis {{date}}.",
+    "fingerprint": "SHA-256-Fingerabdruck",
+    "trust": "Auf Ihrem Computer als vertrauenswürdig einrichten",
+    "os": {
+      "macos": "macOS",
+      "debian": "Debian oder Ubuntu",
+      "fedora": "Fedora oder RHEL",
+      "windows": "Windows (als Administrator)"
+    },
+    "firefox": "Firefox hat einen eigenen Speicher: Importieren Sie die Datei unter Einstellungen, Zertifikate, Zertifikate anzeigen, Zertifizierungsstellen."
+  },
+  "httpsFix": {
+    "title": "HTTPS reparieren",
+    "checking": "HTTPS wird geprüft",
+    "summary_one": "{{count}} Problem gefunden, {{passed}} Prüfungen bestanden",
+    "summary_other": "{{count}} Probleme gefunden, {{passed}} Prüfungen bestanden",
+    "severity": {
+      "ok": "Bestanden",
+      "warn": "Warnung",
+      "error": "Problem"
+    },
+    "applied": "Erledigt. Die Prüfung lief erneut."
+  },
+  "certHub": {
+    "cli": {
+      "fixHttps": "Ursache für defektes HTTPS auf diesem Host finden",
+      "libraryReplace": "Ersetzen als Vorschau (ohne --dry-run speichern)",
+      "libraryRollback": "Rückkehr zu einer früheren Version als Vorschau",
+      "requestCreate": "Signieranfrage für die Firmen-CA erstellen",
+      "requestComplete": "Von der CA signiertes Zertifikat hochladen"
+    }
   }
 }

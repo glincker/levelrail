@@ -90,5 +90,48 @@
     },
     "uncovered": "Uncovered",
     "allCovered": "Every host is covered."
+  },
+  "swap": {
+    "noChange": "No served host loses coverage or changes chain.",
+    "lost": "Hosts that lose coverage:",
+    "automatic": "Taken over by automatic certificates:",
+    "chainChanged": "gets a different chain",
+    "issuerChanged": "issuer changes from {{from}} to {{to}}",
+    "confirmLost": "Stop serving {{hosts}} with this certificate",
+    "advanced": "Advanced",
+    "skip": "Skip the handshake check",
+    "skipWarning": "Nothing will confirm the hosts serve this certificate, and there is no automatic rollback.",
+    "results": "Handshake results per host",
+    "hostOk": "Serves this certificate",
+    "hostFailed": "Failed",
+    "rolledBack": "Rolled back to version {{version}}",
+    "notRolledBack": "Not rolled back",
+    "done": "Done",
+    "confirmTitle": "Serve version {{version}} again?"
+  },
+  "request": {
+    "title": "Company CA requests",
+    "open": "Request from your company CA",
+    "description": "The private key is created on this server and never leaves it. Send the CSR to your CA, then upload the signed certificate.",
+    "sans": "DNS names (space or comma separated)",
+    "keyType": "Key type",
+    "key": {
+      "ecdsa-p256": "ECDSA P-256",
+      "rsa2048": "RSA 2048",
+      "rsa3072": "RSA 3072"
+    },
+    "org": "Organization (optional)",
+    "unit": "Unit (optional)",
+    "create": "Create CSR",
+    "created": "Send this signing request to your CA. It stays in the pending list until you upload the result.",
+    "csr": "Certificate signing request",
+    "download": "Download CSR",
+    "downloadLabel": "Download CSR of {{name}}",
+    "complete": "Upload signed certificate",
+    "completeLabel": "Upload signed certificate for {{name}}",
+    "cancel": "Cancel request",
+    "cancelLabel": "Cancel request {{name}}",
+    "cancelDescription": "The private key of this request is erased. A certificate signed for it can no longer be used.",
+    "empty": "No request is waiting for a signed certificate."
   }
 }

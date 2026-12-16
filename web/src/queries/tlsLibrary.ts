@@ -19,6 +19,15 @@ export interface OwnCert {
   created_at: string
   created_by: string
   served_hosts: string[] | null
+  no_longer_covered?: string[] | null
+  swap_check?: SwapHostResult[] | null
+  swap_warning?: string
+}
+
+export interface SwapHostResult {
+  host: string
+  ok: boolean
+  detail?: string
 }
 
 export interface OwnCertVersion {
@@ -52,7 +61,48 @@ export interface OwnCertValidation {
     newly_covered: string[] | null
     shadowed_by_app_upload: string[] | null
     conflicts: { host: string; cert_id: string; wins: boolean }[] | null
+    no_longer_covered?: string[] | null
+    moves_to_automatic?: string[] | null
+    chain_or_issuer_changes?: HostChange[] | null
   }
+}
+
+export interface HostChange {
+  host: string
+  cert_id: string
+  from_issuer: string
+  to_issuer: string
+  chain_changed: boolean
+}
+
+export const lostHostsOf = (preview: OwnCertValidation | null): string[] =>
+  preview?.impact.no_longer_covered ?? []
+
+export const LOST_HOSTS_CODE = 'tls_library_lost_hosts'
+export const SWAP_FAILED_CODE = 'tls_library_swap_failed'
+
+/** The 409 lost hosts preview and the 502 failed handshake result share one error type. */
+export interface SwapErrorBody {
+  code?: string
+  report?: OwnCertValidation['report']
+  impact?: OwnCertValidation['impact']
+  rolled_back?: boolean
+  active_version?: number
+  swap_check?: SwapHostResult[] | null
+}
+
+export class SwapError extends ApiError {
+  readonly body: SwapErrorBody | null
+  constructor(status: number, message: string, body: SwapErrorBody | null) {
+    super(status, message)
+    this.name = 'SwapError'
+    this.body = body
+  }
+}
+
+export interface SwapOptions {
+  confirmLostHosts?: boolean
+  skipCheck?: boolean
 }
 
 export interface OwnCertCoverage {
@@ -87,7 +137,25 @@ const BASE = '/api/v1/tls/library'
 
 const certPath = (id: string) => `${BASE}/${encodeURIComponent(id)}`
 
-async function ensureOk(res: Response, what: string): Promise<Response> {
+async function ensureSwapOk(res: Response, what: string): Promise<Response> {
+  if (res.ok) return res
+  const body = (await res
+    .clone()
+    .json()
+    .catch(() => null)) as SwapErrorBody | null
+  throw new SwapError(
+    res.status,
+    await readErrorMessage(res, `${what} failed: ${res.status}`),
+    body,
+  )
+}
+
+const swapFields = (v: SwapOptions) => ({
+  ...(v.confirmLostHosts ? { confirm_lost_hosts: true } : {}),
+  ...(v.skipCheck ? { swap_check: false } : {}),
+})
+
+export async function ensureOk(res: Response, what: string): Promise<Response> {
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -97,12 +165,12 @@ async function ensureOk(res: Response, what: string): Promise<Response> {
   return res
 }
 
-async function getJSON<T>(path: string, what: string): Promise<T> {
+export async function getJSON<T>(path: string, what: string): Promise<T> {
   const res = await ensureOk(await fetch(path), what)
   return (await res.json()) as T
 }
 
-const sendJSON = (path: string, method: string, body: unknown) =>
+export const sendJSON = (path: string, method: string, body: unknown) =>
   fetch(path, {
     method,
     headers: { 'Content-Type': 'application/json' },
@@ -110,7 +178,7 @@ const sendJSON = (path: string, method: string, body: unknown) =>
   })
 
 // A 403 means "not root", which retrying cannot change.
-const retry = (count: number, error: Error) =>
+export const retry = (count: number, error: Error) =>
   count < 2 && !(error instanceof ApiError && error.status === 403)
 
 export function ownCertsQueryOptions() {
@@ -174,13 +242,14 @@ export function useSaveOwnCert() {
   return useApiMutation({
     meta: { errorToast: false },
     gcTime: 0,
-    fn: async (v: OwnCertUpload) => {
-      const res = await ensureOk(
+    fn: async (v: OwnCertUpload & SwapOptions) => {
+      const res = await ensureSwapOk(
         await sendJSON(v.id ? certPath(v.id) : BASE, v.id ? 'PUT' : 'POST', {
           name: v.name,
           cert: v.cert,
           key: v.key,
           chain: v.chain,
+          ...swapFields(v),
         }),
         'save certificate',
       )
@@ -190,14 +259,35 @@ export function useSaveOwnCert() {
   })
 }
 
-export function useRollbackOwnCert(id: string) {
+export function usePreviewRollback(id: string) {
   return useApiMutation({
     meta: { errorToast: false },
     fn: async (version: number) => {
-      await ensureOk(
-        await sendJSON(`${certPath(id)}/rollback`, 'POST', { version }),
+      const res = await ensureOk(
+        await sendJSON(`${certPath(id)}/rollback`, 'POST', {
+          version,
+          dry_run: true,
+        }),
+        'preview roll back',
+      )
+      return (await res.json()) as OwnCertValidation
+    },
+    invalidate: [],
+  })
+}
+
+export function useRollbackOwnCert(id: string) {
+  return useApiMutation({
+    meta: { errorToast: false },
+    fn: async (v: { version: number } & SwapOptions) => {
+      const res = await ensureSwapOk(
+        await sendJSON(`${certPath(id)}/rollback`, 'POST', {
+          version: v.version,
+          ...swapFields(v),
+        }),
         'roll back certificate',
       )
+      return (await res.json()) as OwnCert
     },
     invalidate: changed,
   })

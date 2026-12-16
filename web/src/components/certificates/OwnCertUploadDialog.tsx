@@ -14,14 +14,25 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import {
+  LOST_HOSTS_CODE,
+  lostHostsOf,
+  SwapError,
   useSaveOwnCert,
   useValidateOwnCert,
   type OwnCert,
   type OwnCertValidation,
 } from '../../queries/tlsLibrary'
+import { CertMessages } from './CertMessages'
 import { OwnCertReport } from './OwnCertReport'
+import {
+  LostHostsConfirm,
+  SkipCheckToggle,
+  SwapFailure,
+  SwapHostList,
+  SwapPreview,
+} from './SwapReview'
 
-function PemField({
+export function PemField({
   id,
   label,
   fileLabel,
@@ -82,21 +93,27 @@ function UploadForm({
   const [key, setKey] = useState('')
   const [chain, setChain] = useState('')
   const [result, setResult] = useState<OwnCertValidation | null>(null)
+  const [confirmLost, setConfirmLost] = useState(false)
+  const [skipCheck, setSkipCheck] = useState(false)
+  const [saved, setSaved] = useState<OwnCert | null>(null)
   const pending = validate.isPending || save.isPending
   const ready = cert.trim() !== '' && key.trim() !== ''
   const checked = result?.valid === true
+  const lost = target ? lostHostsOf(result) : []
+  const blocked = checked && lost.length > 0 && !confirmLost
 
   // Any edit invalidates the check, so what gets saved is what was shown.
   const edit = (set: (v: string) => void) => (v: string) => {
     set(v)
     setResult(null)
+    setConfirmLost(false)
     validate.reset()
     save.reset()
   }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!ready || pending) return
+    if (!ready || pending || blocked) return
     const vars = { id: target?.id, name: name.trim(), cert, key, chain }
     if (!checked) {
       validate.mutate(vars, {
@@ -107,20 +124,66 @@ function UploadForm({
       })
       return
     }
-    save.mutate(vars, {
-      onSuccess: (saved) => {
-        setKey('')
-        save.reset()
-        toast.add({
-          title: t('upload.saved', { name: saved.name }),
-          type: 'success',
-        })
-        onDone()
+    const swap = target ? { confirmLostHosts: confirmLost, skipCheck } : {}
+    save.mutate(
+      { ...vars, ...swap },
+      {
+        onSuccess: (next) => {
+          setKey('')
+          save.reset()
+          toast.add({
+            title: t('upload.saved', { name: next.name }),
+            type: 'success',
+          })
+          // Keep the dialog open when there is something to read about the swap.
+          if (next.swap_check?.length || next.swap_warning) setSaved(next)
+          else onDone()
+        },
+        onError: (err) => {
+          // The hosts changed since the preview: show the new list to confirm.
+          if (
+            err instanceof SwapError &&
+            err.body?.code === LOST_HOSTS_CODE &&
+            err.body.report &&
+            err.body.impact
+          ) {
+            setResult({
+              valid: true,
+              report: err.body.report,
+              impact: err.body.impact,
+            })
+            setConfirmLost(false)
+          }
+        },
       },
-    })
+    )
   }
 
   const error = validate.error ?? save.error
+
+  if (saved) {
+    return (
+      <div className="space-y-3">
+        {saved.swap_warning ? (
+          <p role="status" className="text-sm text-tone-warning">
+            {saved.swap_warning}
+          </p>
+        ) : null}
+        {saved.no_longer_covered?.length ? (
+          <p className="text-sm">
+            <span className="font-semibold">{t('swap.lost')}</span>{' '}
+            {saved.no_longer_covered.join(', ')}
+          </p>
+        ) : null}
+        <SwapHostList hosts={saved.swap_check ?? []} />
+        <DialogFooter>
+          <Button type="button" onClick={onDone}>
+            {t('swap.done')}
+          </Button>
+        </DialogFooter>
+      </div>
+    )
+  }
 
   return (
     <form onSubmit={submit} className="space-y-3">
@@ -160,16 +223,34 @@ function UploadForm({
         onChange={edit(setChain)}
       />
       {error ? (
-        <p role="alert" className="text-sm text-tone-danger">
-          {error.message}
-        </p>
+        <CertMessages
+          tone="danger"
+          title={t('report.problems')}
+          messages={[error.message]}
+        />
       ) : null}
+      <SwapFailure error={save.error} />
       {result ? <OwnCertReport result={result} /> : null}
+      {target && checked && result ? (
+        <>
+          <SwapPreview preview={result} />
+          <LostHostsConfirm
+            hosts={lost}
+            checked={confirmLost}
+            onChange={setConfirmLost}
+          />
+          <SkipCheckToggle checked={skipCheck} onChange={setSkipCheck} />
+        </>
+      ) : null}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onDone}>
           {t('upload.cancel')}
         </Button>
-        <Button type="submit" writeAction disabled={!ready || pending}>
+        <Button
+          type="submit"
+          writeAction
+          disabled={!ready || pending || blocked}
+        >
           {checked ? t('upload.save') : t('upload.check')}
         </Button>
       </DialogFooter>

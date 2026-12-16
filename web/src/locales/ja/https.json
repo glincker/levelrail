@@ -234,5 +234,42 @@
     },
     "dnsFix": "名前をこのサーバーのパブリックIPアドレスに向けてから、再確認してください。",
     "portFix": "ホストのファイアウォールとクラウドのセキュリティグループで TCP {{port}} を開放してください。ルーターによってはこの自己確認をブロックします。"
+  },
+  "internalCa": {
+    "title": "内部 CA",
+    "download": "{{file}} をダウンロード",
+    "loading": "内部 CA を読み込み中",
+    "none": "内部 CA はまだありません。最初の内部名が HTTPS で配信されると作成されます。",
+    "expires": "内部名の HTTPS を署名します。有効期限: {{date}}。",
+    "fingerprint": "SHA-256 フィンガープリント",
+    "trust": "お使いのコンピューターで信頼する",
+    "os": {
+      "macos": "macOS",
+      "debian": "Debian または Ubuntu",
+      "fedora": "Fedora または RHEL",
+      "windows": "Windows (管理者として)"
+    },
+    "firefox": "Firefox は独自のストアを使います。設定の「証明書」から「証明書を表示」の「認証局証明書」でファイルをインポートしてください。"
+  },
+  "httpsFix": {
+    "title": "HTTPS を修復",
+    "checking": "HTTPS を確認中",
+    "summary_one": "{{count}} 件の問題、{{passed}} 件は正常",
+    "summary_other": "{{count}} 件の問題、{{passed}} 件は正常",
+    "severity": {
+      "ok": "正常",
+      "warn": "警告",
+      "error": "問題"
+    },
+    "applied": "完了しました。確認を再実行しました。"
+  },
+  "certHub": {
+    "cli": {
+      "fixHttps": "このホストの HTTPS 不具合を調べる",
+      "libraryReplace": "置き換えをプレビュー (保存は --dry-run を外す)",
+      "libraryRollback": "以前のバージョンへの切り戻しをプレビュー",
+      "requestCreate": "社内 CA 向けの署名リクエストを作成",
+      "requestComplete": "CA が署名した証明書をアップロード"
+    }
   }
 }

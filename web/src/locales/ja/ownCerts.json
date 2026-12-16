@@ -89,5 +89,48 @@
     },
     "uncovered": "対象外",
     "allCovered": "すべてのホストが対象です。"
+  },
+  "swap": {
+    "noChange": "配信中のホストで、対象外になるものやチェーンが変わるものはありません。",
+    "lost": "対象外になるホスト:",
+    "automatic": "自動証明書に引き継がれるホスト:",
+    "chainChanged": "のチェーンが変わります",
+    "issuerChanged": "の発行者が {{from}} から {{to}} に変わります",
+    "confirmLost": "この証明書での {{hosts}} の配信を停止する",
+    "advanced": "詳細設定",
+    "skip": "ハンドシェイク確認を省略する",
+    "skipWarning": "ホストがこの証明書を配信しているか確認されず、自動ロールバックも行われません。",
+    "results": "ホストごとのハンドシェイク結果",
+    "hostOk": "この証明書を配信中",
+    "hostFailed": "失敗",
+    "rolledBack": "バージョン {{version}} に戻しました",
+    "notRolledBack": "ロールバックされていません",
+    "done": "完了",
+    "confirmTitle": "バージョン {{version}} を再び配信しますか?"
+  },
+  "request": {
+    "title": "社内 CA へのリクエスト",
+    "open": "社内 CA に申請",
+    "description": "秘密鍵はこのサーバーで作成され、外に出ることはありません。CSR を CA に送り、署名済み証明書をアップロードしてください。",
+    "sans": "DNS 名 (空白またはカンマ区切り)",
+    "keyType": "鍵の種類",
+    "key": {
+      "ecdsa-p256": "ECDSA P-256",
+      "rsa2048": "RSA 2048",
+      "rsa3072": "RSA 3072"
+    },
+    "org": "組織 (任意)",
+    "unit": "部門 (任意)",
+    "create": "CSR を作成",
+    "created": "この署名リクエストを CA に送ってください。結果をアップロードするまで保留一覧に残ります。",
+    "csr": "証明書署名リクエスト",
+    "download": "CSR をダウンロード",
+    "downloadLabel": "{{name}} の CSR をダウンロード",
+    "complete": "署名済み証明書をアップロード",
+    "completeLabel": "{{name}} の署名済み証明書をアップロード",
+    "cancel": "リクエストを取り消す",
+    "cancelLabel": "リクエスト {{name}} を取り消す",
+    "cancelDescription": "このリクエストの秘密鍵は消去されます。署名された証明書は使えなくなります。",
+    "empty": "署名済み証明書を待つリクエストはありません。"
   }
 }

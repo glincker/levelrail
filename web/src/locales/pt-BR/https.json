@@ -236,5 +236,42 @@
     },
     "dnsFix": "Aponte o nome para o IP público deste servidor e verifique novamente.",
     "portFix": "Abra a TCP {{port}} no firewall do host e no grupo de segurança do seu provedor de nuvem. Alguns roteadores bloqueiam essa autoverificação."
+  },
+  "internalCa": {
+    "title": "CA interna",
+    "download": "Baixar {{file}}",
+    "loading": "Carregando a CA interna",
+    "none": "Ainda não há CA interna. Ela é criada quando o primeiro nome interno é servido por HTTPS.",
+    "expires": "Assina HTTPS para nomes internos. Válida até {{date}}.",
+    "fingerprint": "Impressão digital SHA-256",
+    "trust": "Confiar nela no seu computador",
+    "os": {
+      "macos": "macOS",
+      "debian": "Debian ou Ubuntu",
+      "fedora": "Fedora ou RHEL",
+      "windows": "Windows (como administrador)"
+    },
+    "firefox": "O Firefox tem seu próprio repositório: importe o arquivo em Configurações, Certificados, Ver certificados, Autoridades."
+  },
+  "httpsFix": {
+    "title": "Corrigir meu HTTPS",
+    "checking": "Verificando HTTPS",
+    "summary_one": "{{count}} problema encontrado, {{passed}} verificações aprovadas",
+    "summary_other": "{{count}} problemas encontrados, {{passed}} verificações aprovadas",
+    "severity": {
+      "ok": "Aprovado",
+      "warn": "Aviso",
+      "error": "Problema"
+    },
+    "applied": "Feito. A verificação foi executada de novo."
+  },
+  "certHub": {
+    "cli": {
+      "fixHttps": "Descobrir o que quebra o HTTPS deste host",
+      "libraryReplace": "Pré-visualizar a substituição (remova --dry-run para salvar)",
+      "libraryRollback": "Pré-visualizar a volta a uma versão anterior",
+      "requestCreate": "Criar solicitação de assinatura para a CA da empresa",
+      "requestComplete": "Enviar o certificado assinado pela CA"
+    }
   }
 }

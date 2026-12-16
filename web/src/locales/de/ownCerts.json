@@ -90,5 +90,48 @@
     },
     "uncovered": "Nicht abgedeckt",
     "allCovered": "Alle Hosts sind abgedeckt."
+  },
+  "swap": {
+    "noChange": "Kein bedienter Host verliert die Abdeckung oder wechselt die Kette.",
+    "lost": "Hosts, die die Abdeckung verlieren:",
+    "automatic": "Von automatischen Zertifikaten übernommen:",
+    "chainChanged": "erhält eine andere Kette",
+    "issuerChanged": "Aussteller wechselt von {{from}} zu {{to}}",
+    "confirmLost": "{{hosts}} nicht mehr mit diesem Zertifikat bedienen",
+    "advanced": "Erweitert",
+    "skip": "Handshake-Prüfung überspringen",
+    "skipWarning": "Nichts bestätigt dann, dass die Hosts dieses Zertifikat ausliefern, und es gibt kein automatisches Zurückrollen.",
+    "results": "Handshake-Ergebnisse je Host",
+    "hostOk": "Liefert dieses Zertifikat",
+    "hostFailed": "Fehlgeschlagen",
+    "rolledBack": "Auf Version {{version}} zurückgerollt",
+    "notRolledBack": "Nicht zurückgerollt",
+    "done": "Fertig",
+    "confirmTitle": "Version {{version}} wieder ausliefern?"
+  },
+  "request": {
+    "title": "Anfragen an die Firmen-CA",
+    "open": "Bei Ihrer Firmen-CA anfordern",
+    "description": "Der private Schlüssel wird auf diesem Server erzeugt und verlässt ihn nie. Senden Sie die CSR an Ihre CA und laden Sie dann das signierte Zertifikat hoch.",
+    "sans": "DNS-Namen (durch Leerzeichen oder Komma getrennt)",
+    "keyType": "Schlüsseltyp",
+    "key": {
+      "ecdsa-p256": "ECDSA P-256",
+      "rsa2048": "RSA 2048",
+      "rsa3072": "RSA 3072"
+    },
+    "org": "Organisation (optional)",
+    "unit": "Abteilung (optional)",
+    "create": "CSR erstellen",
+    "created": "Senden Sie diese Signieranfrage an Ihre CA. Sie bleibt in der Liste, bis Sie das Ergebnis hochladen.",
+    "csr": "Zertifikatsignieranfrage",
+    "download": "CSR herunterladen",
+    "downloadLabel": "CSR von {{name}} herunterladen",
+    "complete": "Signiertes Zertifikat hochladen",
+    "completeLabel": "Signiertes Zertifikat für {{name}} hochladen",
+    "cancel": "Anfrage abbrechen",
+    "cancelLabel": "Anfrage {{name}} abbrechen",
+    "cancelDescription": "Der private Schlüssel dieser Anfrage wird gelöscht. Ein dafür signiertes Zertifikat ist dann unbrauchbar.",
+    "empty": "Keine Anfrage wartet auf ein signiertes Zertifikat."
   }
 }

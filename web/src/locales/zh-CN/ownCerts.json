@@ -89,5 +89,48 @@
     },
     "uncovered": "未覆盖",
     "allCovered": "所有主机均已覆盖。"
+  },
+  "swap": {
+    "noChange": "没有正在服务的主机会失去覆盖或更换证书链。",
+    "lost": "将失去覆盖的主机：",
+    "automatic": "将改由自动证书接管：",
+    "chainChanged": "将使用不同的证书链",
+    "issuerChanged": "颁发者从 {{from}} 变为 {{to}}",
+    "confirmLost": "停止用此证书服务 {{hosts}}",
+    "advanced": "高级",
+    "skip": "跳过握手检查",
+    "skipWarning": "将无法确认主机是否在使用此证书，也不会自动回滚。",
+    "results": "各主机握手结果",
+    "hostOk": "正在使用此证书",
+    "hostFailed": "失败",
+    "rolledBack": "已回滚到版本 {{version}}",
+    "notRolledBack": "未回滚",
+    "done": "完成",
+    "confirmTitle": "重新使用版本 {{version}}？"
+  },
+  "request": {
+    "title": "公司 CA 申请",
+    "open": "向公司 CA 申请",
+    "description": "私钥在本服务器上生成且绝不外传。将 CSR 发给您的 CA，然后上传签发的证书。",
+    "sans": "DNS 名称（用空格或逗号分隔）",
+    "keyType": "密钥类型",
+    "key": {
+      "ecdsa-p256": "ECDSA P-256",
+      "rsa2048": "RSA 2048",
+      "rsa3072": "RSA 3072"
+    },
+    "org": "组织（可选）",
+    "unit": "部门（可选）",
+    "create": "生成 CSR",
+    "created": "将此签名请求发给您的 CA。上传结果前它会保留在待处理列表中。",
+    "csr": "证书签名请求",
+    "download": "下载 CSR",
+    "downloadLabel": "下载 {{name}} 的 CSR",
+    "complete": "上传已签发证书",
+    "completeLabel": "上传 {{name}} 的已签发证书",
+    "cancel": "取消申请",
+    "cancelLabel": "取消申请 {{name}}",
+    "cancelDescription": "此申请的私钥将被删除。为其签发的证书将无法再使用。",
+    "empty": "没有等待签发证书的申请。"
   }
 }

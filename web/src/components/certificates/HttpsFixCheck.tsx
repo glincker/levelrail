@@ -1,0 +1,183 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import {
+  CircleAlertGlassIcon,
+  CircleCheckGlassIcon,
+  CircleXGlassIcon,
+  WrenchGlassIcon,
+} from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import { activeClient } from '../../lib/cliCommand'
+import { fixHttpsCommand } from '../../lib/certHub'
+import {
+  httpsCheckQueryOptions,
+  useRunHttpsFix,
+  type HttpsFinding,
+} from '../../queries/httpsCheck'
+import { BrandIcon } from '../BrandIcon'
+import { CommandBlock } from '../ui/code-block'
+import { OwnCertUploadDialog } from './OwnCertUploadDialog'
+
+const SEVERITY = {
+  ok: { icon: CircleCheckGlassIcon, className: 'text-tone-success' },
+  warn: { icon: CircleAlertGlassIcon, className: 'text-tone-warning' },
+  error: { icon: CircleXGlassIcon, className: 'text-tone-danger' },
+}
+
+// Only facts in the finding's own text pick a logo.
+function brandOf(f: HttpsFinding): 'cloudflare' | 'letsencrypt' | null {
+  const text = `${f.title} ${f.message} ${f.fix?.label ?? ''}`
+  if (/cloudflare/i.test(text)) return 'cloudflare'
+  if (/let'?s encrypt|letsencrypt/i.test(text)) return 'letsencrypt'
+  return null
+}
+
+function Finding({
+  finding,
+  onApplied,
+}: {
+  finding: HttpsFinding
+  onApplied: () => void
+}) {
+  const { t } = useTranslation('https')
+  const run = useRunHttpsFix()
+  const [uploadOpen, setUploadOpen] = useState(false)
+  const { icon: Icon, className } = SEVERITY[finding.severity]
+  const brand = brandOf(finding)
+  const fix = finding.fix
+  // The library upload needs files, so it opens the form instead of posting.
+  const upload = fix?.id === 'use_own_certificate'
+  return (
+    <li className="space-y-1.5 py-2">
+      <div className="flex items-start gap-2">
+        <Icon
+          size="1.2em"
+          aria-hidden="true"
+          className={`mt-0.5 shrink-0 ${className}`}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1.5 text-sm font-medium">
+            {brand ? <BrandIcon name={brand} className="size-4" /> : null}
+            <span>{finding.title}</span>
+            <span className="sr-only">
+              {t(`httpsFix.severity.${finding.severity}`)}
+            </span>
+          </p>
+          <p className="text-xs break-words text-muted-foreground">
+            {finding.message}
+          </p>
+        </div>
+        {fix && (fix.api || upload) ? (
+          <Button
+            size="sm"
+            variant="outline"
+            writeAction
+            disabled={run.isPending}
+            onClick={() => {
+              if (upload) setUploadOpen(true)
+              else if (fix.api) run.mutate(fix.api, { onSuccess: onApplied })
+            }}
+          >
+            <WrenchGlassIcon size="1.2em" aria-hidden="true" />
+            {fix.label}
+          </Button>
+        ) : null}
+      </div>
+      {fix && !fix.api && !upload ? (
+        <div className="space-y-1 pl-6">
+          <p className="text-xs font-medium">{fix.label}</p>
+          {fix.record ? (
+            <CommandBlock
+              code={fix.record}
+              prompt={false}
+              wrap
+              className="p-1.5 text-xs"
+            />
+          ) : null}
+          {fix.cli ? (
+            <CommandBlock code={fix.cli} wrap className="p-1.5 text-xs" />
+          ) : null}
+        </div>
+      ) : null}
+      {run.isError ? (
+        <p role="alert" className="pl-6 text-xs text-tone-danger">
+          {run.error.message}
+        </p>
+      ) : run.isSuccess ? (
+        <p role="status" className="pl-6 text-xs text-tone-success">
+          {t('httpsFix.applied')}
+        </p>
+      ) : null}
+      {upload ? (
+        <OwnCertUploadDialog
+          open={uploadOpen}
+          target={null}
+          onOpenChange={(next) => {
+            setUploadOpen(next)
+            if (!next) onApplied()
+          }}
+        />
+      ) : null}
+    </li>
+  )
+}
+
+/** On demand check of every common cause of broken HTTPS, with fixes in place. */
+export function HttpsFixCheck({ domain }: { domain: string }) {
+  const { t } = useTranslation('https')
+  const [asked, setAsked] = useState(false)
+  const check = useQuery({
+    ...httpsCheckQueryOptions(domain),
+    enabled: asked,
+  })
+  const findings = check.data?.findings ?? []
+  const problems = findings.filter((f) => f.severity !== 'ok')
+  const passed = findings.length - problems.length
+  const refetch = () => {
+    void check.refetch()
+  }
+  return (
+    <section aria-label={t('httpsFix.title')} className="space-y-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={check.isFetching}
+          onClick={() => {
+            if (asked) refetch()
+            else setAsked(true)
+          }}
+        >
+          <WrenchGlassIcon size="1.2em" aria-hidden="true" />
+          {check.isFetching ? t('httpsFix.checking') : t('httpsFix.title')}
+        </Button>
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          {check.data
+            ? t('httpsFix.summary', { count: problems.length, passed })
+            : null}
+        </p>
+      </div>
+      {check.isError ? (
+        <p role="alert" className="text-xs text-tone-danger">
+          {check.error.message}
+        </p>
+      ) : null}
+      {problems.length > 0 ? (
+        <ul className="max-h-80 divide-y divide-border overflow-y-auto">
+          {problems.map((f) => (
+            <Finding key={f.id} finding={f} onApplied={refetch} />
+          ))}
+        </ul>
+      ) : null}
+      {asked ? (
+        <CommandBlock
+          code={fixHttpsCommand(activeClient(), domain)}
+          wrap
+          className="p-1.5 text-xs"
+        />
+      ) : null}
+    </section>
+  )
+}

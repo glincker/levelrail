@@ -91,5 +91,48 @@
     "uncovered": "Sin cubrir",
     "allCovered": "Todos los hosts están cubiertos."
   },
-  "daysLeft_many": "Quedan {{count}} días"
+  "daysLeft_many": "Quedan {{count}} días",
+  "swap": {
+    "noChange": "Ningún host servido pierde cobertura ni cambia de cadena.",
+    "lost": "Hosts que pierden cobertura:",
+    "automatic": "Pasan a certificados automáticos:",
+    "chainChanged": "recibe una cadena distinta",
+    "issuerChanged": "el emisor cambia de {{from}} a {{to}}",
+    "confirmLost": "Dejar de servir {{hosts}} con este certificado",
+    "advanced": "Avanzado",
+    "skip": "Omitir la comprobación del handshake",
+    "skipWarning": "Nada confirmará que los hosts sirven este certificado y no habrá reversión automática.",
+    "results": "Resultados del handshake por host",
+    "hostOk": "Sirve este certificado",
+    "hostFailed": "Falló",
+    "rolledBack": "Revertido a la versión {{version}}",
+    "notRolledBack": "No se revirtió",
+    "done": "Listo",
+    "confirmTitle": "¿Volver a servir la versión {{version}}?"
+  },
+  "request": {
+    "title": "Solicitudes a la CA de la empresa",
+    "open": "Solicitar a la CA de su empresa",
+    "description": "La clave privada se crea en este servidor y nunca sale de él. Envíe el CSR a su CA y después suba el certificado firmado.",
+    "sans": "Nombres DNS (separados por espacios o comas)",
+    "keyType": "Tipo de clave",
+    "key": {
+      "ecdsa-p256": "ECDSA P-256",
+      "rsa2048": "RSA 2048",
+      "rsa3072": "RSA 3072"
+    },
+    "org": "Organización (opcional)",
+    "unit": "Unidad (opcional)",
+    "create": "Crear CSR",
+    "created": "Envíe esta solicitud de firma a su CA. Sigue en la lista pendiente hasta que suba el resultado.",
+    "csr": "Solicitud de firma de certificado",
+    "download": "Descargar CSR",
+    "downloadLabel": "Descargar CSR de {{name}}",
+    "complete": "Subir certificado firmado",
+    "completeLabel": "Subir certificado firmado de {{name}}",
+    "cancel": "Cancelar solicitud",
+    "cancelLabel": "Cancelar la solicitud {{name}}",
+    "cancelDescription": "La clave privada de esta solicitud se borra. Un certificado firmado para ella ya no servirá.",
+    "empty": "Ninguna solicitud espera un certificado firmado."
+  }
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
@@ -19,6 +20,7 @@ import {
   useRemoveOwnCert,
   type OwnCert,
 } from '../../queries/tlsLibrary'
+import { CertRequestPanel } from './CertRequestPanel'
 import { OwnCertCoverageCard } from './OwnCertCoverageCard'
 import { wildcardFirst } from './ownCertNames'
 import { OwnCertUploadDialog } from './OwnCertUploadDialog'
@@ -57,7 +59,14 @@ function CertTable({
             const hosts = c.served_hosts ?? []
             return (
               <TableRow key={c.id}>
-                <TableCell className="font-medium">{c.name}</TableCell>
+                <TableCell className="font-medium">
+                  {c.name}
+                  {c.status === 'expired' ? (
+                    <Badge variant="destructive" className="ml-1.5">
+                      {t('expired')}
+                    </Badge>
+                  ) : null}
+                </TableCell>
                 <TableCell className="max-w-64 truncate" title={names}>
                   {names}
                 </TableCell>
@@ -73,7 +82,9 @@ function CertTable({
                     )}
                   >
                     {c.expired
-                      ? t('expired')
+                      ? c.status === 'expired'
+                        ? null
+                        : t('expired')
                       : t('daysLeft', { count: c.days_left })}
                   </span>
                 </TableCell>
@@ -173,6 +184,7 @@ export function OwnCertPanel() {
               }}
             />
           )}
+          <CertRequestPanel />
           <OwnCertCoverageCard />
         </>
       )}

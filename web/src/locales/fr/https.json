@@ -236,5 +236,42 @@
     },
     "dnsFix": "Faites pointer le nom vers l'adresse IP publique de ce serveur, puis relancez la vérification.",
     "portFix": "Ouvrez le TCP {{port}} dans le pare-feu de l'hôte et dans le groupe de sécurité de votre fournisseur cloud. Certains routeurs bloquent cette auto-vérification."
+  },
+  "internalCa": {
+    "title": "AC interne",
+    "download": "Télécharger {{file}}",
+    "loading": "Chargement de l’AC interne",
+    "none": "Pas encore d’AC interne. Elle est créée quand le premier nom interne est servi en HTTPS.",
+    "expires": "Signe le HTTPS des noms internes. Valide jusqu’au {{date}}.",
+    "fingerprint": "Empreinte SHA-256",
+    "trust": "L’approuver sur votre ordinateur",
+    "os": {
+      "macos": "macOS",
+      "debian": "Debian ou Ubuntu",
+      "fedora": "Fedora ou RHEL",
+      "windows": "Windows (en tant qu’administrateur)"
+    },
+    "firefox": "Firefox a son propre magasin : importez le fichier dans Paramètres, Certificats, Afficher les certificats, Autorités."
+  },
+  "httpsFix": {
+    "title": "Réparer mon HTTPS",
+    "checking": "Vérification du HTTPS",
+    "summary_one": "{{count}} problème trouvé, {{passed}} vérifications réussies",
+    "summary_other": "{{count}} problèmes trouvés, {{passed}} vérifications réussies",
+    "severity": {
+      "ok": "Réussi",
+      "warn": "Avertissement",
+      "error": "Problème"
+    },
+    "applied": "Terminé. La vérification a été relancée."
+  },
+  "certHub": {
+    "cli": {
+      "fixHttps": "Trouver ce qui casse le HTTPS de cet hôte",
+      "libraryReplace": "Prévisualiser le remplacement (retirez --dry-run pour enregistrer)",
+      "libraryRollback": "Prévisualiser le retour à une version antérieure",
+      "requestCreate": "Créer une demande de signature pour l’AC de l’entreprise",
+      "requestComplete": "Importer le certificat signé par votre AC"
+    }
   }
 }
