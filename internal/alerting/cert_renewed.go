@@ -49,6 +49,7 @@ type CertRenewedEvent struct {
 type CertRenewalStore interface {
 	CertSource
 	SaveCertStorageValue(ctx context.Context, key string, value []byte) error
+	DeleteCertStorageValue(ctx context.Context, key string) error
 }
 
 // CertRenewalWatcher compares each host's certificate with the last one seen.
@@ -57,6 +58,10 @@ type CertRenewalWatcher struct {
 	// AppUpload reports whether host's uploaded certificate is a per-app upload rather than a library one.
 	AppUpload func(ctx context.Context, host string) (bool, error)
 	Logger    *slog.Logger
+	// IncludeInternal reports internal and self-signed rotations too; nil means no.
+	IncludeInternal func(ctx context.Context) bool
+	// MaxEvents caps one scan, the rest stay unsaved for the next; nil means no cap.
+	MaxEvents func(ctx context.Context) int
 
 	mu sync.Mutex
 }
@@ -66,6 +71,8 @@ type currentCert struct {
 	names    []string
 	custom   bool
 	internal bool
+	// selfMade covers uploads too, unlike internal, which only ranks automatic certificates.
+	selfMade bool
 	notNew   time.Time
 }
 
@@ -152,7 +159,8 @@ func (w *CertRenewalWatcher) current(ctx context.Context) (map[string]currentCer
 			custom: strings.HasPrefix(key, CustomCertStoragePrefix+"/"),
 			notNew: leaf.NotBefore,
 		}
-		c.internal = !c.custom && isInternalCert(leaf, key)
+		c.selfMade = isInternalCert(leaf, key)
+		c.internal = !c.custom && c.selfMade
 		if prev, ok := out[host]; !ok || c.preferred(prev) {
 			out[host] = c
 		}
@@ -203,10 +211,15 @@ func (w *CertRenewalWatcher) Scan(ctx context.Context) ([]CertRenewedEvent, erro
 	if logger == nil {
 		logger = slog.Default()
 	}
+	includeInternal := w.IncludeInternal != nil && w.IncludeInternal(ctx)
+	maxEvents := 0
+	if w.MaxEvents != nil {
+		maxEvents = w.MaxEvents(ctx)
+	}
 	var out []CertRenewedEvent
 	for _, host := range slices.Sorted(maps.Keys(certs)) {
 		c := certs[host]
-		key := certRenewedStatePrefix + strings.Replace(host, "*", "wildcard_", 1) + ".json"
+		key := certRenewedStateKey(host)
 		var seen seenCert
 		v, err := w.Store.GetCertStorageValue(ctx, key)
 		switch {
@@ -225,7 +238,10 @@ func (w *CertRenewalWatcher) Scan(ctx context.Context) ([]CertRenewedEvent, erro
 		if c.internal && seen.Fingerprint != "" && !seen.Internal {
 			continue
 		}
-		renewed := seen.Fingerprint != "" && slices.Equal(seen.Names, c.names)
+		renewed := seen.Fingerprint != "" && slices.Equal(seen.Names, c.names) && (includeInternal || !c.selfMade)
+		if renewed && maxEvents > 0 && len(out) >= maxEvents {
+			continue
+		}
 		if renewed {
 			if c.event.Source, err = w.source(ctx, c); err != nil {
 				logger.Warn("alerting: read certificate source failed", slog.String("host", host), slog.String("error", err.Error()))
@@ -245,5 +261,38 @@ func (w *CertRenewalWatcher) Scan(ctx context.Context) ([]CertRenewedEvent, erro
 			out = append(out, c.event)
 		}
 	}
+	w.prune(ctx, logger)
 	return out, nil
+}
+
+func certRenewedStateKey(host string) string {
+	return certRenewedStatePrefix + strings.Replace(host, "*", "wildcard_", 1) + ".json"
+}
+
+// prune drops state for hosts with no stored certificate. Keys decide presence, so an unreadable one is kept.
+func (w *CertRenewalWatcher) prune(ctx context.Context, logger *slog.Logger) {
+	keys, err := w.Store.ListCertStorageKeys(ctx, certStorageCertsPrefix, true)
+	if err != nil {
+		logger.Warn("alerting: list certificates for renewal state prune failed", slog.String("error", err.Error()))
+		return
+	}
+	present := map[string]bool{}
+	for _, key := range keys {
+		if path.Ext(key) == ".crt" {
+			present[certRenewedStateKey(strings.ToLower(storageKeyDomain(key)))] = true
+		}
+	}
+	states, err := w.Store.ListCertStorageKeys(ctx, strings.TrimSuffix(certRenewedStatePrefix, "/"), true)
+	if err != nil {
+		logger.Warn("alerting: list certificate renewal state failed", slog.String("error", err.Error()))
+		return
+	}
+	for _, key := range states {
+		if present[key] {
+			continue
+		}
+		if err := w.Store.DeleteCertStorageValue(ctx, key); err != nil {
+			logger.Warn("alerting: prune certificate renewal state failed", slog.String("key", key), slog.String("error", err.Error()))
+		}
+	}
 }

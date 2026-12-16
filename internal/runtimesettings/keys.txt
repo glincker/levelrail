@@ -1594,3 +1594,5 @@ tls.served_check.interval_minutes
 tls.served_check.timeout_seconds
 tls.served_check.max_hosts
 tls.renewal_watch.interval_seconds
+tls.renewal_watch.include_internal
+tls.renewal_watch.max_events_per_scan

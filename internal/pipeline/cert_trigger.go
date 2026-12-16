@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"path"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -66,42 +68,65 @@ func ownerSeesCert(owner string, c CertRenewal) bool {
 	return c.App != "" && owner == c.App
 }
 
+// certHostMatch matches label by label, so "*" never spans a dot.
+func certHostMatch(pattern, host string) bool {
+	want, got := strings.Split(strings.ToLower(pattern), "."), strings.Split(strings.ToLower(host), ".")
+	if len(want) != len(got) {
+		return false
+	}
+	for i := range want {
+		if ok, err := path.Match(want[i], got[i]); err != nil || !ok {
+			return false
+		}
+	}
+	return true
+}
+
 func (t *CertRenewedTrigger) accepts(host string) bool {
 	if t == nil {
 		return false
 	}
-	lower := make(StringList, len(t.Hosts))
-	for i, h := range t.Hosts {
-		lower[i] = strings.ToLower(h)
-	}
-	return globAny(lower, strings.ToLower(host))
+	return len(t.Hosts) == 0 || slices.ContainsFunc(t.Hosts, func(p string) bool { return certHostMatch(p, host) })
 }
 
-// CertRenewed starts the enabled pipelines that listen for this host.
-func (e *Engine) CertRenewed(ctx context.Context, c CertRenewal) {
-	pipes, err := e.cfg.Store.ListPipelines(ctx, "")
-	if err != nil {
-		e.cfg.Logger.Warn("pipeline: list certificate pipelines failed", slog.String("host", c.Host), slog.String("error", err.Error()))
+// CertRenewed starts the enabled pipelines that listen for these hosts, validating each file once.
+// A test event only reaches pipelines that name hosts.
+func (e *Engine) CertRenewed(ctx context.Context, renewals ...CertRenewal) {
+	if len(renewals) == 0 {
 		return
 	}
-	payload, _ := json.Marshal(c)
-	ev := Event{Kind: TriggerCertRenewed}
+	pipes, err := e.cfg.Store.ListPipelines(ctx, "")
+	if err != nil {
+		e.cfg.Logger.Warn("pipeline: list certificate pipelines failed", slog.String("error", err.Error()))
+		return
+	}
 	for _, p := range pipes {
-		if !p.Enabled || !ownerSeesCert(p.AppName, c) {
+		if !p.Enabled {
 			continue
 		}
 		def, issues := Validate([]byte(p.YAML))
-		if len(issues) > 0 || !def.On.CertRenewed.accepts(c.Host) {
+		if len(issues) > 0 || def.On.CertRenewed == nil {
 			continue
 		}
-		started, err := e.Start(ctx, p, StartOptions{
-			Trigger: TriggerCertRenewed, Actor: "cert:" + c.Host, Payload: payload, PayloadContentType: certContentType,
-		})
-		if err != nil {
-			e.logTrigger(ctx, p.AppName, p.Name, ev, "", "", store.TriggerSkipped, err.Error(), "")
-			e.cfg.Logger.Warn("pipeline: start certificate pipeline failed", slog.String("pipeline_id", p.ID), slog.String("error", err.Error()))
-			continue
+		for _, c := range renewals {
+			if !ownerSeesCert(p.AppName, c) || !def.On.CertRenewed.accepts(c.Host) || (c.Test && len(def.On.CertRenewed.Hosts) == 0) {
+				continue
+			}
+			e.startCertPipeline(ctx, p, c)
 		}
-		e.logTrigger(ctx, p.AppName, p.Name, ev, "", "", store.TriggerStarted, fmt.Sprintf("certificate renewed for %q", c.Host), started.ID)
 	}
+}
+
+func (e *Engine) startCertPipeline(ctx context.Context, p store.Pipeline, c CertRenewal) {
+	payload, _ := json.Marshal(c)
+	ev := Event{Kind: TriggerCertRenewed}
+	started, err := e.Start(ctx, p, StartOptions{
+		Trigger: TriggerCertRenewed, Actor: "cert:" + c.Host, Payload: payload, PayloadContentType: certContentType,
+	})
+	if err != nil {
+		e.logTrigger(ctx, p.AppName, p.Name, ev, "", "", store.TriggerSkipped, err.Error(), "")
+		e.cfg.Logger.Warn("pipeline: start certificate pipeline failed", slog.String("pipeline_id", p.ID), slog.String("error", err.Error()))
+		return
+	}
+	e.logTrigger(ctx, p.AppName, p.Name, ev, "", "", store.TriggerStarted, fmt.Sprintf("certificate renewed for %q", c.Host), started.ID)
 }

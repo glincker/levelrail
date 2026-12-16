@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -16,10 +17,13 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-const tlsRenewIdleWait = time.Minute
+const (
+	tlsRenewIdleWait     = time.Minute
+	tlsRenewTestCooldown = time.Minute
+)
 
 type certRenewedStarter interface {
-	CertRenewed(ctx context.Context, c pipeline.CertRenewal)
+	CertRenewed(ctx context.Context, renewals ...pipeline.CertRenewal)
 }
 
 type certHostOwners interface {
@@ -60,6 +64,30 @@ type tlsRenewTestResponse struct {
 // tlsRenewWatchers holds one watcher per router, so its lock covers every scan.
 var tlsRenewWatchers sync.Map
 
+// tlsRenewTestCooldowns holds when each actor last sent a test event.
+var tlsRenewTestCooldowns = &actorCooldown{last: map[string]time.Time{}}
+
+type actorCooldown struct {
+	mu   sync.Mutex
+	last map[string]time.Time
+}
+
+// take reports how long key still has to wait, and starts a new window when it is zero.
+func (c *actorCooldown) take(key string, window time.Duration, now time.Time) time.Duration {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for k, at := range c.last {
+		if now.Sub(at) >= window {
+			delete(c.last, k)
+		}
+	}
+	if at, ok := c.last[key]; ok {
+		return window - now.Sub(at)
+	}
+	c.last[key] = now
+	return 0
+}
+
 func (rt *Router) registerTLSRenewHookRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/tls/renewal-hooks", rt.requireAbility(AbilityRoot, rt.handleListTLSRenewHooks))
 	mux.HandleFunc("POST /api/v1/tls/renewal-hooks/test", rt.requireAbility(AbilityRoot, rt.handleTestTLSRenewHook))
@@ -70,7 +98,14 @@ func (rt *Router) certRenewalWatcher() (*alerting.CertRenewalWatcher, bool) {
 	if !ok {
 		return nil, false
 	}
-	w := &alerting.CertRenewalWatcher{Store: st, Logger: rt.logger}
+	w := &alerting.CertRenewalWatcher{Store: st, Logger: rt.logger,
+		IncludeInternal: func(ctx context.Context) bool {
+			return rt.runtimeSettings.Bool(ctx, runtimesettings.KeyTLSRenewalWatchInternal)
+		},
+		MaxEvents: func(ctx context.Context) int {
+			return rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSRenewalWatchMaxEvents)
+		},
+	}
 	if rt.domainTLSCert != nil {
 		w.AppUpload = func(ctx context.Context, host string) (bool, error) {
 			_, found, err := rt.domainTLSCert.GetDomainTLSCert(ctx, host)
@@ -109,31 +144,35 @@ func (rt *Router) scanCertRenewals(ctx context.Context, w *alerting.CertRenewalW
 	if err != nil {
 		rt.logger.Warn("api: certificate renewal scan failed", slog.String("error", err.Error()))
 	}
-	for _, e := range events {
-		rt.publishCertRenewed(ctx, e, false)
-	}
+	rt.publishCertRenewed(ctx, events, false)
 }
 
-// publishCertRenewed hands one event to subscribed webhooks and pipelines.
-func (rt *Router) publishCertRenewed(ctx context.Context, e alerting.CertRenewedEvent, test bool) {
-	if rt.eventWebhooks != nil {
-		data := map[string]any{
-			"host": e.Host, "source": e.Source, "old_fingerprint": e.OldFingerprint, "new_fingerprint": e.Fingerprint,
-			"not_after": e.NotAfter.UTC().Format(time.RFC3339), "issuer": e.Issuer, "chain_pem": e.ChainPEM,
+// publishCertRenewed hands events to subscribed webhooks and pipelines.
+func (rt *Router) publishCertRenewed(ctx context.Context, events []alerting.CertRenewedEvent, test bool) {
+	runner, hasRunner := rt.pipelineRunner.(certRenewedStarter)
+	renewals := make([]pipeline.CertRenewal, 0, len(events))
+	for _, e := range events {
+		if rt.eventWebhooks != nil {
+			data := map[string]any{
+				"host": e.Host, "source": e.Source, "old_fingerprint": e.OldFingerprint, "new_fingerprint": e.Fingerprint,
+				"not_after": e.NotAfter.UTC().Format(time.RFC3339), "issuer": e.Issuer, "chain_pem": e.ChainPEM,
+			}
+			if test {
+				data["test"] = true
+			}
+			rt.eventWebhooks.Emit(eventhook.Event{Type: alerting.CertRenewedEventType, Data: data})
 		}
-		if test {
-			data["test"] = true
+		if !hasRunner {
+			continue
 		}
-		rt.eventWebhooks.Emit(eventhook.Event{Type: alerting.CertRenewedEventType, Data: data})
+		c := pipeline.CertRenewal{Host: e.Host, Source: e.Source, OldFingerprint: e.OldFingerprint, Fingerprint: e.Fingerprint,
+			NotAfter: e.NotAfter, Issuer: e.Issuer, ChainPEM: e.ChainPEM, Test: test}
+		c.App, c.ProjectID = rt.certHostOwner(ctx, e.Host)
+		renewals = append(renewals, c)
 	}
-	runner, ok := rt.pipelineRunner.(certRenewedStarter)
-	if !ok {
-		return
+	if len(renewals) > 0 {
+		runner.CertRenewed(ctx, renewals...)
 	}
-	c := pipeline.CertRenewal{Host: e.Host, Source: e.Source, OldFingerprint: e.OldFingerprint, Fingerprint: e.Fingerprint,
-		NotAfter: e.NotAfter, Issuer: e.Issuer, ChainPEM: e.ChainPEM, Test: test}
-	c.App, c.ProjectID = rt.certHostOwner(ctx, e.Host)
-	runner.CertRenewed(ctx, c)
 }
 
 // certHostOwner returns the app serving host; only an existing app is trusted.
@@ -215,8 +254,18 @@ func (rt *Router) handleTestTLSRenewHook(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusNotFound, "no certificate is stored for this host")
 		return
 	}
+	principalType, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "authentication required")
+		return
+	}
+	if wait := tlsRenewTestCooldowns.take(principalType+":"+principalID, tlsRenewTestCooldown, time.Now()); wait > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(int(wait/time.Second)+1))
+		writeError(w, http.StatusTooManyRequests, "a test event was just sent, try again in a minute")
+		return
+	}
 	e.OldFingerprint = e.Fingerprint
 	// The pipeline runs must outlive the request.
-	rt.publishCertRenewed(context.WithoutCancel(r.Context()), e, true)
+	rt.publishCertRenewed(context.WithoutCancel(r.Context()), []alerting.CertRenewedEvent{e}, true)
 	writeJSON(w, http.StatusAccepted, tlsRenewTestResponse{Host: e.Host, Source: e.Source, Fingerprint: e.Fingerprint, NotAfter: e.NotAfter})
 }

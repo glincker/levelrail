@@ -46,7 +46,7 @@ func runCertsHooks(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 func runCertsHooksTest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	label := "certs hooks test"
-	usage := fmt.Sprintf("Usage:\n  %s %s --host H [flags]\n\nSends a test cert.renewed event with the host's current certificate. Subscribed webhooks receive it and listening pipelines run (root ability, audited).\n\nFlags:\n  --host H   host to send the event for\n%s", prog, label, commonFlagsHelp)
+	usage := fmt.Sprintf("Usage:\n  %s %s --host H [flags]\n\nSends a test cert.renewed event with the host's current certificate. Subscribed webhooks receive it and matching pipelines that set hosts run (root ability, audited, once a minute).\n\nFlags:\n  --host H   host to send the event for\n%s", prog, label, commonFlagsHelp)
 	var host string
 	c, code, ok := parseCLICall(prog, label, usage, args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&host, "host", "", "host to send the event for")

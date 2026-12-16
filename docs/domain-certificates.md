@@ -404,7 +404,7 @@ In the API, `PUT /api/v1/tls/library/{id}` and `POST .../{id}/rollback` take `co
 
 When a host starts serving a new certificate for the same names, Levelrail emits `cert.renewed`. That covers automatic renewals, replacing or rolling back a certificate in your library, and uploading a new one for an app. The event carries the host, the source (`automatic`, `library` or `app_upload`), the old and new SHA-256 fingerprint, the expiry, the issuer and the public certificate chain. It never carries a private key.
 
-The first certificate seen for a host is not a renewal. `tls.renewal_watch.interval_seconds` (default 300, 0 turns it off) sets how often certificates are compared.
+The first certificate seen for a host is not a renewal. `tls.renewal_watch.interval_seconds` (default 300, 0 turns it off) sets how often certificates are compared. Internal CA and self-signed rotations are skipped unless `tls.renewal_watch.include_internal` is on. One check sends at most `tls.renewal_watch.max_events_per_scan` events (default 50), the rest follow in later checks.
 
 ### Webhook
 
@@ -412,7 +412,7 @@ Subscribe an [event webhook](event-webhooks.md) to `cert.renewed`. Deliveries ar
 
 ### Pipeline
 
-Add `on: cert_renewed`, optionally limited to hosts with a glob. An instance pipeline sees every host. A project or app pipeline sees only hosts its own apps serve. The job gets `CERT_HOST`, `CERT_SOURCE`, `CERT_FINGERPRINT`, `CERT_OLD_FINGERPRINT`, `CERT_NOT_AFTER`, `CERT_ISSUER`, `CERT_CHAIN_PEM` and `CERT_TEST`.
+Add `on: cert_renewed`, optionally limited to hosts with globs, where `*` matches exactly one label (`*.example.com` matches `nas.example.com`, not `a.b.example.com`). An instance pipeline sees every host. A project or app pipeline sees only hosts its own apps serve. The job gets `CERT_HOST`, `CERT_SOURCE`, `CERT_FINGERPRINT`, `CERT_OLD_FINGERPRINT`, `CERT_NOT_AFTER`, `CERT_ISSUER`, `CERT_CHAIN_PEM` and `CERT_TEST`.
 
 This project pipeline copies the chain to a NAS over SSH. `NAS_SSH_KEY`, `NAS_KNOWN_HOSTS` and `NAS_TARGET` (for example `admin@nas.local`) are project secrets.
 
@@ -446,4 +446,4 @@ levelrail-cli certs hooks                              # what runs on renewal
 levelrail-cli certs hooks test --host nas.example.com  # send a test event
 ```
 
-Both need the root ability. The test sends the host's current certificate with `test` set (`CERT_TEST=true` in pipelines), so listening webhooks and pipelines really run. It is recorded in the audit log. The API is `GET /api/v1/tls/renewal-hooks` and `POST /api/v1/tls/renewal-hooks/test`.
+Both need the root ability. The test sends the host's current certificate with `test` set (`CERT_TEST=true` in pipelines), so subscribed webhooks receive it and pipelines that set `hosts` run. Each caller can send one test a minute. It is recorded in the audit log. The API is `GET /api/v1/tls/renewal-hooks` and `POST /api/v1/tls/renewal-hooks/test`.
