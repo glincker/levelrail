@@ -3358,13 +3358,13 @@ Routes that do not fit an existing group.
 | POST | /api/v1/instance/pipeline-runs/{rid}/hold | AbilityRoot | handleDecidePipelineRunHold |
 | GET | /api/v1/instance/pipeline-runs/{rid}/artifacts | AbilityRoot | handleListPipelineRunArtifacts |
 | GET | /api/v1/instance/pipeline-runs/{rid}/artifacts/{aid}/download | AbilityRoot | handleDownloadPipelineArtifact |
-| POST | /mcp | Public |  |
-| GET | /api/v1/home/bundle | AbilityRead |  |
-| GET | /api/v1/shell/live | AbilityRead |  |
 | GET | /api/v1/tls/trust | AbilityRoot | handleListTLSTrust |
 | POST | /api/v1/tls/trust | AbilityRoot | handleAddTLSTrust |
 | DELETE | /api/v1/tls/trust/{id} | AbilityRoot | handleDeleteTLSTrust |
 | GET | /api/v1/tls/trust/bundle.pem | AbilityReadSensitive | handleTLSTrustBundle |
+| POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
+| GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also
 

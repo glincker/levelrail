@@ -9,6 +9,7 @@ const (
 	EventAppsDeploy                 = "apps.deploy"
 	EventAppsRollback               = "apps.rollback"
 	EventAppsUpdate                 = "apps.update"
+	EventCertRenewed                = "cert.renewed"
 	EventCleanupFailed              = "cleanup.failed"
 	EventCleanupRun                 = "cleanup.run"
 	EventCloudflareDrift            = "cloudflare.drift"
@@ -47,6 +48,7 @@ var EventTypes = []string{
 	EventAppsDeploy,
 	EventAppsRollback,
 	EventAppsUpdate,
+	EventCertRenewed,
 	EventCleanupFailed,
 	EventCleanupRun,
 	EventCloudflareDrift,
