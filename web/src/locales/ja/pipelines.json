@@ -355,7 +355,7 @@
   },
   "definitionGraph": {
     "title": "設計",
-    "description": "YAML から読み取ったジョブ、ステップ、依存関係です。変更するには YAML を編集してください。",
+    "description": "YAML から読み取ったジョブ、ステップ、依存関係です。",
     "needs": "依存",
     "noDeps": "依存なし",
     "stage": "ステージ",
@@ -424,5 +424,30 @@
     },
     "design": "設計",
     "designNamed": "{{name}} の設計を表示"
+  },
+  "designer": {
+    "edit": "編集",
+    "hint": "ジョブを選択して変更するか、点から別のジョブへドラッグして依存関係を追加します。",
+    "addJob": "ジョブを追加",
+    "addToStage": "ステージ {{name}} にジョブを追加",
+    "panel": "ジョブ {{name}}",
+    "jobName": "ジョブ名",
+    "rename": "名前を変更",
+    "close": "ジョブパネルを閉じる",
+    "noStage": "ステージなし",
+    "addNeed": "依存先を追加",
+    "removeNeed": "{{name}} への依存を解除",
+    "moveUp": "ステップ {{number}} を上へ",
+    "moveDown": "ステップ {{number}} を下へ",
+    "removeStep": "ステップ {{number}} を削除",
+    "stepKind": "ステップの種類",
+    "command": "コマンド",
+    "addStep": "ステップを追加",
+    "removeJob": "ジョブを削除",
+    "removeTitle": "ジョブ {{name}} を削除しますか？",
+    "removeBody": "ジョブとそのステップは YAML から削除され、他のジョブはこのジョブを待たなくなります。",
+    "save": "パイプラインを保存",
+    "saved": "パイプラインを保存しました。",
+    "changes_other": "{{count}} 件の変更"
   }
 }

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import '../../i18n'
 import { jobLine, layoutDesign } from '../../lib/pipelineDesign'
@@ -62,5 +63,80 @@ describe('pipeline design', () => {
     fireEvent.keyDown(job, { key: 'Enter' })
     expect(onSelectJob).toHaveBeenCalledWith('deploy')
     expect(job).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+function renderEditable(edit: () => Response) {
+  const sent: unknown[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith('/pipelines/edit')) {
+        sent.push(JSON.parse(init?.body as string))
+        return Promise.resolve(edit())
+      }
+      return Promise.resolve(Response.json({ graph }))
+    }),
+  )
+  const onChange = vi.fn()
+  function Harness() {
+    const [yaml, setYaml] = useState('jobs: {}')
+    return (
+      <PipelineDesigner
+        yaml={yaml}
+        onChange={(next) => {
+          onChange(next)
+          setYaml(next)
+        }}
+      />
+    )
+  }
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Harness />
+    </QueryClientProvider>,
+  )
+  return { sent, onChange }
+}
+
+async function openJob(name: RegExp) {
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+  const job = await screen.findByRole('button', { name })
+  fireEvent.keyDown(job, { key: 'Enter' })
+  return job
+}
+
+describe('pipeline designer editing', () => {
+  it('adds a dependency through the edit endpoint and hands back the YAML', async () => {
+    const { sent, onChange } = renderEditable(() =>
+      Response.json({ yaml: 'edited', graph, diagnostics: [] }),
+    )
+    await openJob(/^deploy\./)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Add need' }), {
+      target: { value: 'compile' },
+    })
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith('edited'))
+    expect(sent).toEqual([
+      {
+        yaml: 'jobs: {}',
+        ops: [{ op: 'add_need', job: 'deploy', need: 'compile' }],
+      },
+    ])
+    expect(screen.getByRole('button', { name: '1 change' })).toBeInTheDocument()
+  })
+
+  it('confirms a delete and shows why the server rejected it', async () => {
+    const { sent, onChange } = renderEditable(() =>
+      Response.json({ error: 'needs at least one job' }, { status: 400 }),
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    const job = await screen.findByRole('button', { name: /^compile\./ })
+    fireEvent.keyDown(job, { key: 'Delete' })
+    expect(sent).toEqual([])
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove job' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'needs at least one job',
+    )
+    expect(onChange).not.toHaveBeenCalled()
   })
 })

@@ -355,7 +355,7 @@
   },
   "definitionGraph": {
     "title": "Diseño",
-    "description": "Trabajos, pasos y dependencias leídos del YAML. Edita el YAML para cambiarlos.",
+    "description": "Trabajos, pasos y dependencias leídos del YAML.",
     "needs": "Necesita",
     "noDeps": "Sin dependencias",
     "stage": "Etapa",
@@ -424,5 +424,32 @@
     },
     "design": "Diseño",
     "designNamed": "Mostrar el diseño de {{name}}"
+  },
+  "designer": {
+    "edit": "Editar",
+    "hint": "Selecciona un trabajo para cambiarlo, o arrastra desde su punto hasta otro trabajo para añadir una dependencia.",
+    "addJob": "Añadir trabajo",
+    "addToStage": "Añadir trabajo a la etapa {{name}}",
+    "panel": "Trabajo {{name}}",
+    "jobName": "Nombre del trabajo",
+    "rename": "Renombrar",
+    "close": "Cerrar panel del trabajo",
+    "noStage": "Sin etapa",
+    "addNeed": "Añadir dependencia",
+    "removeNeed": "Dejar de depender de {{name}}",
+    "moveUp": "Subir paso {{number}}",
+    "moveDown": "Bajar paso {{number}}",
+    "removeStep": "Quitar paso {{number}}",
+    "stepKind": "Tipo de paso",
+    "command": "Comando",
+    "addStep": "Añadir paso",
+    "removeJob": "Quitar trabajo",
+    "removeTitle": "¿Quitar el trabajo {{name}}?",
+    "removeBody": "El trabajo y sus pasos salen del YAML y los demás trabajos dejan de esperarlo.",
+    "save": "Guardar pipeline",
+    "saved": "Pipeline guardado.",
+    "changes_one": "{{count}} cambio",
+    "changes_many": "{{count}} de cambios",
+    "changes_other": "{{count}} cambios"
   }
 }

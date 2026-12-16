@@ -1,0 +1,258 @@
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  ArrowDownGlassIcon,
+  ArrowUpGlassIcon,
+  TrashGlassIcon,
+  XGlassIcon,
+} from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import type { PipelineEditOp, PipelineGraphNode } from '../../types/pipelines'
+
+// Only kinds that are valid without extra arguments.
+const STEP_KINDS = ['run', 'build', 'deploy', 'approval', 'rollback'] as const
+
+const ICON_BUTTON = 'size-7 shrink-0 p-0'
+
+export default function JobPanel({
+  node,
+  jobs,
+  stages,
+  pending,
+  onOp,
+  onRename,
+  onRemove,
+  onClose,
+}: {
+  node: PipelineGraphNode
+  jobs: string[]
+  stages: string[]
+  pending: boolean
+  onOp: (op: PipelineEditOp) => void
+  onRename: (to: string) => void
+  onRemove: () => void
+  onClose: () => void
+}) {
+  const { t } = useTranslation('pipelines')
+  const [name, setName] = useState(node.key)
+  const [kind, setKind] = useState<(typeof STEP_KINDS)[number]>('run')
+  const [command, setCommand] = useState('')
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    ref.current?.focus()
+  }, [])
+
+  const job = node.key
+  const steps = node.source_steps ?? node.steps
+  const others = jobs.filter((j) => j !== job && !node.needs.includes(j))
+
+  return (
+    <div
+      ref={ref}
+      tabIndex={-1}
+      role="group"
+      aria-label={t('designer.panel', { name: job })}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation()
+          onClose()
+        }
+      }}
+      className="flex w-full min-w-0 flex-col gap-2 rounded-md border border-border bg-card p-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-72"
+    >
+      <form
+        className="flex items-center gap-1.5"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (name.trim() && name.trim() !== job) {
+            onRename(name.trim())
+          }
+        }}
+      >
+        <Input
+          aria-label={t('designer.jobName')}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="min-w-0 flex-1"
+        />
+        <Button
+          type="submit"
+          size="sm"
+          variant="outline"
+          disabled={pending || name.trim() === '' || name.trim() === job}
+        >
+          {t('designer.rename')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className={ICON_BUTTON}
+          aria-label={t('designer.close')}
+          onClick={onClose}
+        >
+          <XGlassIcon size="1.2em" aria-hidden="true" />
+        </Button>
+      </form>
+
+      {stages.length > 0 ? (
+        <NativeSelect
+          aria-label={t('definitionGraph.stage')}
+          value={node.stage ?? ''}
+          disabled={pending}
+          onChange={(e) =>
+            onOp({ op: 'set_stage', job, stage: e.target.value })
+          }
+        >
+          <option value="">{t('designer.noStage')}</option>
+          {stages.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </NativeSelect>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs font-semibold">
+          {t('definitionGraph.needs')}
+        </span>
+        {node.needs.map((need) => (
+          <button
+            key={need}
+            type="button"
+            disabled={pending}
+            aria-label={t('designer.removeNeed', { name: need })}
+            onClick={() => onOp({ op: 'remove_need', job, need })}
+            className="flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 text-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            {need}
+            <XGlassIcon size="1em" aria-hidden="true" />
+          </button>
+        ))}
+        {others.length > 0 ? (
+          <NativeSelect
+            aria-label={t('designer.addNeed')}
+            value=""
+            disabled={pending}
+            onChange={(e) =>
+              onOp({ op: 'add_need', job, need: e.target.value })
+            }
+          >
+            <option value="" disabled>
+              {t('designer.addNeed')}
+            </option>
+            {others.map((j) => (
+              <option key={j} value={j}>
+                {j}
+              </option>
+            ))}
+          </NativeSelect>
+        ) : null}
+      </div>
+
+      <ol aria-label={t('definitionGraph.steps')} className="space-y-1">
+        {steps.map((step, i) => (
+          <li key={`${i}-${step}`} className="flex items-center gap-1">
+            <span className="min-w-0 flex-1 truncate font-mono text-xs">
+              {`${i + 1}. ${step}`}
+            </span>
+            <Button
+              size="sm"
+              variant="ghost"
+              className={ICON_BUTTON}
+              disabled={pending || i === 0}
+              aria-label={t('designer.moveUp', { number: i + 1 })}
+              onClick={() =>
+                onOp({ op: 'move_step', job, index: i, dest: i - 1 })
+              }
+            >
+              <ArrowUpGlassIcon size="1.2em" aria-hidden="true" />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className={ICON_BUTTON}
+              disabled={pending || i === steps.length - 1}
+              aria-label={t('designer.moveDown', { number: i + 1 })}
+              onClick={() =>
+                onOp({ op: 'move_step', job, index: i, dest: i + 1 })
+              }
+            >
+              <ArrowDownGlassIcon size="1.2em" aria-hidden="true" />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className={ICON_BUTTON}
+              disabled={pending || steps.length === 1}
+              aria-label={t('designer.removeStep', { number: i + 1 })}
+              onClick={() => onOp({ op: 'remove_step', job, index: i })}
+            >
+              <TrashGlassIcon size="1.2em" aria-hidden="true" />
+            </Button>
+          </li>
+        ))}
+      </ol>
+
+      <form
+        className="flex items-center gap-1.5"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (kind !== 'run') {
+            onOp({ op: 'add_step', job, uses: kind })
+          } else if (command.trim()) {
+            onOp({ op: 'add_step', job, run: command })
+            setCommand('')
+          }
+        }}
+      >
+        <NativeSelect
+          aria-label={t('designer.stepKind')}
+          value={kind}
+          onChange={(e) =>
+            setKind(STEP_KINDS.find((k) => k === e.target.value) ?? 'run')
+          }
+        >
+          {STEP_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {k}
+            </option>
+          ))}
+        </NativeSelect>
+        {kind === 'run' ? (
+          <Input
+            aria-label={t('designer.command')}
+            placeholder={t('designer.command')}
+            value={command}
+            onChange={(e) => setCommand(e.target.value)}
+            className="min-w-0 flex-1"
+          />
+        ) : null}
+        <Button
+          type="submit"
+          size="sm"
+          variant="outline"
+          disabled={pending || (kind === 'run' && command.trim() === '')}
+        >
+          {t('designer.addStep')}
+        </Button>
+      </form>
+
+      <Button
+        size="sm"
+        variant="ghost"
+        className="self-start text-destructive"
+        disabled={pending}
+        onClick={onRemove}
+      >
+        <TrashGlassIcon size="1.4em" aria-hidden="true" />
+        {t('designer.removeJob')}
+      </Button>
+    </div>
+  )
+}
+
+// ref: 602215ae4219

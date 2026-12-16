@@ -955,6 +955,7 @@ var Operations = map[string]Operation{
 	"handleEBSSnapshots":                       {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/ebs/snapshots", HasBody: false, Stream: false},
 	"handleEBSVolumes":                         {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/ebs/volumes", HasBody: false, Stream: false},
 	"handleEditAppDomains":                     {Method: "PATCH", Path: "/api/v1/apps/{name}/domains", HasBody: true, Stream: false},
+	"handleEditPipeline":                       {Method: "POST", Path: "/api/v1/pipelines/edit", HasBody: true, Stream: false},
 	"handleEffectiveAccess":                    {Method: "GET", Path: "/api/v1/access/effective", HasBody: false, Stream: false},
 	"handleEffectiveSessionPolicy":             {Method: "GET", Path: "/api/v1/security/session-policy/effective", HasBody: false, Stream: false},
 	"handleElastiCacheCluster":                 {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/elasticache/clusters/{cid}", HasBody: false, Stream: false},

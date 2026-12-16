@@ -2297,6 +2297,7 @@ export const operations = {
   handleListAllPipelineRuns: ["GET","/api/v1/pipeline-runs",0,0],
   handleListPipelineCacheVolumes: ["GET","/api/v1/pipelines/cache-volumes",0,0],
   handlePrunePipelineCacheVolumes: ["POST","/api/v1/pipelines/cache-volumes/prune",1,0],
+  handleEditPipeline: ["POST","/api/v1/pipelines/edit",1,0],
   handlePipelineFilters: ["POST","/api/v1/pipelines/filters",1,0],
   handlePipelineGraph: ["POST","/api/v1/pipelines/graph",1,0],
   handleGetPipelineOIDCInfo: ["GET","/api/v1/pipelines/oidc",0,0],

@@ -963,6 +963,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleEBSSnapshots": Operation("GET", "/api/v1/cloud-accounts/{id}/aws/ebs/snapshots", False, False),
     "handleEBSVolumes": Operation("GET", "/api/v1/cloud-accounts/{id}/aws/ebs/volumes", False, False),
     "handleEditAppDomains": Operation("PATCH", "/api/v1/apps/{name}/domains", True, False),
+    "handleEditPipeline": Operation("POST", "/api/v1/pipelines/edit", True, False),
     "handleEffectiveAccess": Operation("GET", "/api/v1/access/effective", False, False),
     "handleEffectiveSessionPolicy": Operation("GET", "/api/v1/security/session-policy/effective", False, False),
     "handleElastiCacheCluster": Operation("GET", "/api/v1/cloud-accounts/{id}/aws/elasticache/clusters/{cid}", False, False),

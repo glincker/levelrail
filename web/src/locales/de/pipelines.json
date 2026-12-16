@@ -355,7 +355,7 @@
   },
   "definitionGraph": {
     "title": "Entwurf",
-    "description": "Jobs, Schritte und Abhängigkeiten aus dem YAML. Zum Ändern das YAML bearbeiten.",
+    "description": "Jobs, Schritte und Abhängigkeiten aus dem YAML.",
     "needs": "Benoetigt",
     "noDeps": "Keine Abhaengigkeiten",
     "stage": "Stage",
@@ -424,5 +424,31 @@
     },
     "design": "Entwurf",
     "designNamed": "Entwurf von {{name}} anzeigen"
+  },
+  "designer": {
+    "edit": "Bearbeiten",
+    "hint": "Wähle einen Job zum Ändern, oder ziehe von seinem Punkt auf einen anderen Job, um eine Abhängigkeit anzulegen.",
+    "addJob": "Job hinzufügen",
+    "addToStage": "Job zur Stufe {{name}} hinzufügen",
+    "panel": "Job {{name}}",
+    "jobName": "Jobname",
+    "rename": "Umbenennen",
+    "close": "Jobbereich schließen",
+    "noStage": "Keine Stufe",
+    "addNeed": "Abhängigkeit hinzufügen",
+    "removeNeed": "Nicht mehr auf {{name}} warten",
+    "moveUp": "Schritt {{number}} nach oben",
+    "moveDown": "Schritt {{number}} nach unten",
+    "removeStep": "Schritt {{number}} entfernen",
+    "stepKind": "Schritttyp",
+    "command": "Befehl",
+    "addStep": "Schritt hinzufügen",
+    "removeJob": "Job entfernen",
+    "removeTitle": "Job {{name}} entfernen?",
+    "removeBody": "Der Job und seine Schritte werden aus dem YAML entfernt, andere Jobs warten nicht mehr auf ihn.",
+    "save": "Pipeline speichern",
+    "saved": "Pipeline gespeichert.",
+    "changes_one": "{{count}} Änderung",
+    "changes_other": "{{count}} Änderungen"
   }
 }

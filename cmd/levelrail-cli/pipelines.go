@@ -37,6 +37,7 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines list <app> [flags]                       list an app's pipelines
   %[1]s pipelines get <app> <name> [flags]                 show one pipeline and its definition
   %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
+  %[1]s pipelines edit --file F --op JSON [--op JSON]... [flags]   apply structural edits and print the new YAML, keeping comments; ops: add_job, remove_job, rename_job, add_need, remove_need, set_stage, add_step, remove_step, move_step
   %[1]s pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs, cancel, rerun, approve
   %[1]s pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
   %[1]s pipelines project retention <project> [--keep-runs N] [--keep-days N] [--clear]   show or set how many runs and days of artifacts the project keeps
@@ -86,6 +87,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesGet(prog, rest, stdout, stderr, lookupEnv)
 	case "validate", "lint":
 		return runPipelinesValidate(prog, rest, stdout, stderr)
+	case "edit":
+		return runPipelinesEdit(prog, rest, stdout, stderr, lookupEnv)
 	case "scoped":
 		return runPipelinesScoped(prog, rest, stdout, stderr, lookupEnv)
 	case "project":

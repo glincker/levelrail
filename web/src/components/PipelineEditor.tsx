@@ -256,6 +256,9 @@ export function PipelineEditor({
         <Suspense fallback={<Skeleton className="h-64 w-full" />}>
           <PipelineDesigner
             yaml={debounced}
+            source={text}
+            onChange={setYaml}
+            onShowYaml={() => boxRef.current?.focus()}
             onSelectJob={(key) => jump(jobLine(text, key), false)}
           />
         </Suspense>

@@ -146,6 +146,27 @@ export function useCreateScopedPipeline() {
   })
 }
 
+export function useUpdateScopedPipeline() {
+  return useApiMutation({
+    meta: { errorToast: false },
+    fn: ({
+      owner,
+      name,
+      yaml,
+    }: {
+      owner: PipelineOwner
+      name: string
+      yaml: string
+    }) =>
+      requestJson<Pipeline>(
+        `${ownerPipelinesUrl(owner)}/${encodeURIComponent(name)}`,
+        'save pipeline',
+        jsonInit('PUT', { yaml }),
+      ),
+    invalidate,
+  })
+}
+
 export function useDeleteScopedPipeline() {
   return useApiMutation({
     meta: { errorToast: false },

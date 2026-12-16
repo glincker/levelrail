@@ -355,7 +355,7 @@
   },
   "definitionGraph": {
     "title": "Desenho",
-    "description": "Jobs, etapas e dependências lidos do YAML. Edite o YAML para alterá-los.",
+    "description": "Jobs, passos e dependências lidos do YAML.",
     "needs": "Precisa de",
     "noDeps": "Sem dependencias",
     "stage": "Etapa",
@@ -424,5 +424,31 @@
     },
     "design": "Desenho",
     "designNamed": "Mostrar o desenho de {{name}}"
+  },
+  "designer": {
+    "edit": "Editar",
+    "hint": "Selecione um job para alterá-lo, ou arraste do ponto dele até outro job para adicionar uma dependência.",
+    "addJob": "Adicionar job",
+    "addToStage": "Adicionar job ao estágio {{name}}",
+    "panel": "Job {{name}}",
+    "jobName": "Nome do job",
+    "rename": "Renomear",
+    "close": "Fechar painel do job",
+    "noStage": "Sem estágio",
+    "addNeed": "Adicionar dependência",
+    "removeNeed": "Deixar de depender de {{name}}",
+    "moveUp": "Subir passo {{number}}",
+    "moveDown": "Descer passo {{number}}",
+    "removeStep": "Remover passo {{number}}",
+    "stepKind": "Tipo de passo",
+    "command": "Comando",
+    "addStep": "Adicionar passo",
+    "removeJob": "Remover job",
+    "removeTitle": "Remover o job {{name}}?",
+    "removeBody": "O job e seus passos saem do YAML e os outros jobs deixam de esperar por ele.",
+    "save": "Salvar pipeline",
+    "saved": "Pipeline salvo.",
+    "changes_one": "{{count}} alteração",
+    "changes_other": "{{count}} alterações"
   }
 }

@@ -108,6 +108,7 @@ func restExemptionSet(groups map[string][]string) map[string]string {
 // Routes that need no audit_log row; each group states why, checked against its handler.
 var restExemptions = restExemptionSet(map[string][]string{
 	"one-time share open, audited through auditSecretShare as secret_share.read without the token": {"POST /s/{token}"},
+	"pipeline edit, rewrites a posted definition and persists nothing":                             {"POST /api/v1/pipelines/edit"},
 	"pipeline graph, computes edges of a posted definition and persists nothing":                   {"POST /api/v1/pipelines/graph"},
 	"the caller's own saved activity view filter, a personal UI preference that changes nothing shared": {
 		"POST /api/v1/cloudflare/activity/filters",

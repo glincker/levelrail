@@ -355,7 +355,7 @@
   },
   "definitionGraph": {
     "title": "Conception",
-    "description": "Jobs, étapes et dépendances lus depuis le YAML. Modifiez le YAML pour les changer.",
+    "description": "Jobs, actions et dépendances lus depuis le YAML.",
     "needs": "Necessite",
     "noDeps": "Aucune dependance",
     "stage": "Etape",
@@ -424,5 +424,32 @@
     },
     "design": "Conception",
     "designNamed": "Afficher la conception de {{name}}"
+  },
+  "designer": {
+    "edit": "Modifier",
+    "hint": "Sélectionnez un job pour le modifier, ou faites glisser son point vers un autre job pour ajouter une dépendance.",
+    "addJob": "Ajouter un job",
+    "addToStage": "Ajouter un job à l’étape {{name}}",
+    "panel": "Job {{name}}",
+    "jobName": "Nom du job",
+    "rename": "Renommer",
+    "close": "Fermer le panneau du job",
+    "noStage": "Aucune étape",
+    "addNeed": "Ajouter une dépendance",
+    "removeNeed": "Ne plus dépendre de {{name}}",
+    "moveUp": "Monter l’action {{number}}",
+    "moveDown": "Descendre l’action {{number}}",
+    "removeStep": "Supprimer l’action {{number}}",
+    "stepKind": "Type d’action",
+    "command": "Commande",
+    "addStep": "Ajouter une action",
+    "removeJob": "Supprimer le job",
+    "removeTitle": "Supprimer le job {{name}} ?",
+    "removeBody": "Le job et ses actions sont retirés du YAML et les autres jobs ne l’attendent plus.",
+    "save": "Enregistrer le pipeline",
+    "saved": "Pipeline enregistré.",
+    "changes_one": "{{count}} modification",
+    "changes_many": "{{count}} de modifications",
+    "changes_other": "{{count}} modifications"
   }
 }

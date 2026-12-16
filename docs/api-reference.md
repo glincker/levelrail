@@ -3332,6 +3332,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/instance/pipeline-runs/{rid}/cancel | AbilityRoot | handleCancelPipelineRun |
 | POST | /api/v1/instance/pipeline-runs/{rid}/rerun | AbilityRoot | handleRerunPipelineRun |
 | POST | /api/v1/instance/pipeline-runs/{rid}/approvals/{approval} | AbilityRoot | handleDecidePipelineApproval |
+| POST | /api/v1/pipelines/edit | AbilityRead | handleEditPipeline |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

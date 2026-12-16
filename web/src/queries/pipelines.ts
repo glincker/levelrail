@@ -12,6 +12,8 @@ import {
 import type {
   Pipeline,
   PipelineDefinitionGraphData,
+  PipelineEditOp,
+  PipelineEditResult,
   PipelineFiltersRequest,
   PipelineLogLine,
   PipelineRun,
@@ -173,9 +175,25 @@ export function useValidatePipeline() {
   })
 }
 
+const graphKey = (yaml: string) => ['pipeline-definition-graph', yaml]
+
+export function useEditPipeline() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (req: { yaml: string; op: PipelineEditOp }) =>
+      requestJson<PipelineEditResult>(
+        '/api/v1/pipelines/edit',
+        'edit pipeline',
+        jsonInit('POST', { yaml: req.yaml, ops: [req.op] }),
+      ),
+    // The edit already returns the graph, so the designer need not refetch it.
+    onSuccess: (res) => qc.setQueryData(graphKey(res.yaml), res.graph),
+  })
+}
+
 export function usePipelineDefinitionGraph(yaml: string) {
   return useQuery({
-    queryKey: ['pipeline-definition-graph', yaml],
+    queryKey: graphKey(yaml),
     queryFn: async () => {
       const res = await requestJson<{ graph: PipelineDefinitionGraphData }>(
         '/api/v1/pipelines/graph',

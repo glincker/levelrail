@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3103 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3104 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2369,6 +2369,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/pipeline-runs", Ability: "AbilityRead", Group: "Other", Handler: "handleListAllPipelineRuns", Description: ""},
 	{Method: "GET", Path: "/api/v1/pipelines/cache-volumes", Ability: "AbilityRead", Group: "Other", Handler: "handleListPipelineCacheVolumes", Description: "Lists the job cache volumes of the control plane node."},
 	{Method: "POST", Path: "/api/v1/pipelines/cache-volumes/prune", Ability: "AbilityRoot", Group: "Other", Handler: "handlePrunePipelineCacheVolumes", Description: "Evicts old unused job cache volumes down to the cap."},
+	{Method: "POST", Path: "/api/v1/pipelines/edit", Ability: "AbilityRead", Group: "Other", Handler: "handleEditPipeline", Description: "Applies structural edits to a posted definition and returns the new YAML, its graph and warnings without saving."},
 	{Method: "POST", Path: "/api/v1/pipelines/filters", Ability: "AbilityRead", Group: "Other", Handler: "handlePipelineFilters", Description: ""},
 	{Method: "POST", Path: "/api/v1/pipelines/graph", Ability: "AbilityRead", Group: "Other", Handler: "handlePipelineGraph", Description: "Returns the jobs and needs edges of a definition for the read-only graph."},
 	{Method: "GET", Path: "/api/v1/pipelines/oidc", Ability: "AbilityRead", Group: "Other", Handler: "handleGetPipelineOIDCInfo", Description: ""},

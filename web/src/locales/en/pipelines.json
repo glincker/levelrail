@@ -355,7 +355,7 @@
   },
   "definitionGraph": {
     "title": "Design",
-    "description": "Jobs, steps and dependencies read from the YAML. Edit the YAML to change them.",
+    "description": "Jobs, steps and dependencies read from the YAML.",
     "needs": "Needs",
     "noDeps": "No dependencies",
     "stage": "Stage",
@@ -424,5 +424,31 @@
     },
     "design": "Design",
     "designNamed": "Show the design of {{name}}"
+  },
+  "designer": {
+    "edit": "Edit",
+    "hint": "Select a job to change it, or drag from its dot onto another job to add a dependency.",
+    "addJob": "Add job",
+    "addToStage": "Add job to stage {{name}}",
+    "panel": "Job {{name}}",
+    "jobName": "Job name",
+    "rename": "Rename",
+    "close": "Close job panel",
+    "noStage": "No stage",
+    "addNeed": "Add need",
+    "removeNeed": "Stop needing {{name}}",
+    "moveUp": "Move step {{number}} up",
+    "moveDown": "Move step {{number}} down",
+    "removeStep": "Remove step {{number}}",
+    "stepKind": "Step type",
+    "command": "Command",
+    "addStep": "Add step",
+    "removeJob": "Remove job",
+    "removeTitle": "Remove job {{name}}?",
+    "removeBody": "The job and its steps leave the YAML, and other jobs stop waiting for it.",
+    "save": "Save pipeline",
+    "saved": "Pipeline saved.",
+    "changes_one": "{{count}} change",
+    "changes_other": "{{count}} changes"
   }
 }

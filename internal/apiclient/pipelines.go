@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -249,6 +250,22 @@ func (c *Client) DeletePipeline(ctx context.Context, app, name string) error {
 func (c *Client) ValidatePipeline(ctx context.Context, yamlText string) (PipelineValidation, error) {
 	var out PipelineValidation
 	return out, c.do(ctx, http.MethodPost, "/api/v1/pipelines/validate", PipelineSaveRequest{YAML: yamlText}, &out)
+}
+
+// PipelineEdit is the result of POST /api/v1/pipelines/edit.
+type PipelineEdit struct {
+	YAML        string          `json:"yaml"`
+	Diagnostics []PipelineIssue `json:"diagnostics"`
+}
+
+// EditPipeline calls POST /api/v1/pipelines/edit; each op is one JSON object.
+func (c *Client) EditPipeline(ctx context.Context, yamlText string, ops []json.RawMessage) (PipelineEdit, error) {
+	var out PipelineEdit
+	req := struct {
+		YAML string            `json:"yaml"`
+		Ops  []json.RawMessage `json:"ops"`
+	}{yamlText, ops}
+	return out, c.do(ctx, http.MethodPost, "/api/v1/pipelines/edit", req, &out)
 }
 
 // StartPipelineRun calls POST /api/v1/apps/{app}/pipelines/{name}/runs.

@@ -355,7 +355,7 @@
   },
   "definitionGraph": {
     "title": "设计",
-    "description": "从 YAML 读取的作业、步骤和依赖关系。要修改请编辑 YAML。",
+    "description": "从 YAML 读取的任务、步骤和依赖关系。",
     "needs": "依赖",
     "noDeps": "无依赖",
     "stage": "阶段",
@@ -424,5 +424,30 @@
     },
     "design": "设计",
     "designNamed": "查看 {{name}} 的设计"
+  },
+  "designer": {
+    "edit": "编辑",
+    "hint": "选择任务进行修改，或从任务的圆点拖到另一个任务以添加依赖。",
+    "addJob": "添加任务",
+    "addToStage": "向阶段 {{name}} 添加任务",
+    "panel": "任务 {{name}}",
+    "jobName": "任务名称",
+    "rename": "重命名",
+    "close": "关闭任务面板",
+    "noStage": "无阶段",
+    "addNeed": "添加依赖",
+    "removeNeed": "移除对 {{name}} 的依赖",
+    "moveUp": "上移步骤 {{number}}",
+    "moveDown": "下移步骤 {{number}}",
+    "removeStep": "删除步骤 {{number}}",
+    "stepKind": "步骤类型",
+    "command": "命令",
+    "addStep": "添加步骤",
+    "removeJob": "删除任务",
+    "removeTitle": "删除任务 {{name}}？",
+    "removeBody": "该任务及其步骤将从 YAML 中移除，其他任务不再等待它。",
+    "save": "保存流水线",
+    "saved": "流水线已保存。",
+    "changes_other": "{{count}} 处更改"
   }
 }
