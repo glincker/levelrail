@@ -7,6 +7,7 @@ const (
 )
 
 func init() {
+	// ref: bb736c1de142
 	registerLimit(Definition{
 		Key: KeyCanvasDraftMaxBytes, Category: CategoryRetention, Default: "32768", Env: "LEVELRAIL_CANVAS_DRAFT_MAX_BYTES", Apply: ApplyLive,
 		Title:       "Canvas: draft size (bytes)",

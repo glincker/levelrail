@@ -79,6 +79,7 @@ type canvasDraftResource struct {
 }
 
 func emptyCanvasDraft() canvasDraftResource {
+	// ref: 249c7096c51b
 	return canvasDraftResource{Ops: []canvasDraftOp{}, Placements: map[string]canvasDraftPoint{}}
 }
 
