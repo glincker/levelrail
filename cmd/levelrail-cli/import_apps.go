@@ -360,7 +360,7 @@ Usage:
   %[1]s import apps --from coolify|dokploy|caprover --url URL --token-stdin --plan
   %[1]s import apps --from coolify --url URL --token-stdin --plan [--only NAME] [--map OLD=NEW] [--json]
   %[1]s import apps --from docker --snapshot inspect.json --plan
-  %[1]s import apps --from compose --snapshot docker-compose.yml --plan
+  %[1]s import apps --from compose --snapshot docker-compose.yml --plan [--databases managed|skip]
   %[1]s import apps --from docker-ssh --ssh user@host[:port] --ssh-key FILE|- [--fingerprint SHA256:... | --insecure-host-key] [--ssh-socket PATH] [--allow-private] --test-connection|--plan|--apply
   %[1]s import apps --session ID --copy-volumes [--only NAME]
   %[1]s import apps --from dokku --app-name web --snapshot dokku-env.txt --plan
@@ -377,6 +377,9 @@ ever read (GET requests). --apply creates the apps stopped and not routed,
 with env and secrets imported encrypted and domains held back. --verify
 builds or pulls them, waits for readiness and stops them again. DNS, volume
 copies and routing stay with you: see the dashboard's Import apps flow.
+
+With --from compose, --databases=managed (default) creates each database service
+as an empty managed database and links the apps to it; skip leaves them out.
 
 --transfer-images moves images built on the source host into this node with
 "docker save" over SSH (the only command run there) and checks each loaded
