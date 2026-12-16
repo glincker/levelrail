@@ -1,0 +1,84 @@
+id: my-links
+name: My Links
+slogan: A self-hosted bookmark manager with collections, shared links and favicon caching, backed by Postgres. Sign-up stays closed until the first administrator is created from a setup link in the log.
+description: A self-hosted bookmark manager with collections, shared links and favicon caching, backed by Postgres. Sign-up stays closed until the first administrator is created from a setup link in the log.
+category: Productivity
+documentation_url: https://github.com/my-links/my-links
+recommended_memory_bytes: 402653184
+requires_gpu: false
+manifest:
+    id: my-links
+    name: My Links
+    description: A self-hosted bookmark manager with collections, shared links and favicon caching, backed by Postgres. Sign-up stays closed until the first administrator is created from a setup link in the log.
+    icon: link
+    category: Productivity
+    documentation_url: https://github.com/my-links/my-links
+    source_repo: https://github.com/my-links/my-links
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/my-links/my-links/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Find the line with setup_token in the my-links container log, open that link on your address and register the first administrator.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 402653184
+    env:
+        - key: APP_KEY
+          label: App key
+          description: Signs sessions and encrypts stored values. Generated once and reused on every redeploy. Changing it signs every user out.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: DB_PASSWORD
+          label: Database password
+          description: Password for the bundled Postgres database.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: TZ
+          label: Time zone
+          description: IANA time zone for dates and logs.
+          default: Etc/UTC
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: my-links
+          port: 3333
+          description: Public address of My Links.
+    healthcheck:
+        service: my-links
+        port: 3333
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

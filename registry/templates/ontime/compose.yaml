@@ -1,0 +1,14 @@
+services:
+    ontime:
+        image: getontime/ontime:v4.16.1
+        ports: ["4001"]
+        environment:
+            TZ: Etc/UTC
+        volumes:
+            - ontime_data:/data
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:4001/ || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s

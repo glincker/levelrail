@@ -1,0 +1,30 @@
+services:
+    electric:
+        image: electricsql/electric:1.8.1
+        ports: ["3000"]
+        environment:
+            DATABASE_URL: postgresql://postgres:${SERVICE_PASSWORD_32_PG_PASSWORD}@postgres:5432/electric?sslmode=disable
+            ELECTRIC_SECRET: ${SERVICE_PASSWORD_32_ELECTRIC_SECRET}
+        depends_on:
+            postgres:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:3000/v1/health || exit 1"]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+    postgres:
+        image: postgres:16.16-alpine
+        command: ["postgres", "-c", "wal_level=logical"]
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_DB: electric
+            POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_PG_PASSWORD}
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U postgres -d electric"]
+            interval: 10s
+            timeout: 5s
+            retries: 10

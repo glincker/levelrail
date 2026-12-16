@@ -1,0 +1,33 @@
+id: evolution-api
+name: Evolution API
+description: A REST API gateway for messaging channels such as WhatsApp, with instance management, webhooks and a web manager. Stores instances in Postgres and caches sessions in Redis. Licensed under Apache-2.0 plus extra conditions on frontend branding.
+icon: chat-circle
+category: Communication
+documentation_url: https://doc.evolution-api.com
+source_repo: https://github.com/evolution-foundation/evolution-api
+license: LicenseRef-Evolution-API-License
+license_class: source-available
+license_url: https://github.com/evolution-foundation/evolution-api/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 805306368
+first_boot_seconds: 120
+first_run:
+  - Send the API key in the apikey header to create an instance, or open /manager and sign in with the same key.
+env:
+  - key: AUTHENTICATION_API_KEY
+    label: Global API key
+    description: Key that authorizes every call to the API and the manager. Generated once and reused on every redeploy.
+    generate: password
+    length: 48
+    secret: true
+domains:
+  - service: evolution-api
+    port: 8080
+    description: Public address of the Evolution API and its manager.
+healthcheck:
+  service: evolution-api
+  port: 8080
+  path: /

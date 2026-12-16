@@ -116,3 +116,65 @@
   reviewed_at: "2026-11-11"
   expires: "2027-12-13"
   note: Docker guide in the repo names timberio/vector; the Docker Hub org profile links to vector.dev; image updated 2026-11-11; arm64 manifest present for 0.61.0-alpine
+- namespace: docker.io/xhofe
+  source_orgs: [AlistGo]
+  evidence: https://github.com/AlistGo/alist/blob/9526e5193614c5d03d219fcc89b92985f634a507/.github/workflows/release_docker.yml
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-15"
+  expires: "2027-12-16"
+  personal: true
+  repos: [xhofe/alist]
+  note: release workflow publishes xhofe/alist, the maintainer's own Docker Hub account; the repo moved from Xhofe/alist to AlistGo/alist
+- namespace: docker.io/getontime
+  source_orgs: [cpvalente]
+  evidence: https://github.com/cpvalente/ontime/blob/7e9bfe6bb2e23f158ced2bbb157e544a155848a8/README.md
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-15"
+  expires: "2027-12-21"
+  note: README links Docker Hub getontime/ontime and the pulls badge names it
+- namespace: docker.io/sonny93
+  source_orgs: [my-links]
+  evidence: https://github.com/my-links/my-links/blob/493ca89dbc384f81662323d3cfa0e74f20e8255f/docs/self-hosting/docker.md
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-15"
+  expires: "2027-12-27"
+  personal: true
+  repos: [sonny93/my-links]
+  note: self-hosting guide pulls sonny93/my-links from Docker Hub, the maintainer's own account; the repo moved from sonny93 to the my-links org
+- namespace: docker.io/dxflrs
+  source_orgs: [deuxfleurs-org]
+  evidence: https://github.com/deuxfleurs-org/garage/blob/52209482f9ba4dc545b8ca5c618ebcdff6ce718d/doc/book/quick-start/_index.md
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-15"
+  expires: "2028-01-02"
+  note: quick start runs dxflrs/garage; the GitHub repo is the project's mirror of git.deuxfleurs.fr/Deuxfleurs/garage
+- namespace: docker.io/lindesvard
+  source_orgs: [Openpanel-dev]
+  evidence: https://github.com/Openpanel-dev/openpanel/blob/4af7af5d66a83603f591bc089a238d3cdcff351f/self-hosting/docker-compose.template.yml
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-15"
+  expires: "2028-01-06"
+  personal: true
+  repos: [lindesvard/openpanel-api, lindesvard/openpanel-dashboard, lindesvard/openpanel-worker]
+  note: self-hosting compose names lindesvard/openpanel-api and lindesvard/openpanel-dashboard, the maintainer's own account
+- namespace: docker.io/evoapicloud
+  source_orgs: [evolution-foundation]
+  evidence: https://github.com/evolution-foundation/evolution-api/blob/182c255ae351ff31043d7d6b872799b809338c42/README.md
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-15"
+  expires: "2028-01-10"
+  note: README links Docker Hub evoapicloud/evolution-api; the repo moved from EvolutionAPI to evolution-foundation
+- namespace: docker.io/electricsql
+  source_orgs: [neondatabase]
+  evidence: https://github.com/neondatabase/electric/blob/3f9809fb0bd894cb74470d434749673492ad7acf/website/docs/sync/guides/installation.md
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-15"
+  expires: "2028-01-14"
+  note: installation guide says Electric is published as electricsql/electric; the repo moved from electric-sql to neondatabase
+- namespace: docker.io/evershop
+  source_orgs: [evershopcommerce]
+  evidence: https://github.com/evershopcommerce/evershop/blob/935c5b568c7aa281b9aa309bcf7ad6c3fb72d6fb/docker/Dockerfile
+  reviewed_by: levelrail-maintainers
+  reviewed_at: "2026-12-15"
+  expires: "2028-01-18"
+  note: docker/Dockerfile header calls this the official evershop/evershop image

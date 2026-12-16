@@ -1,0 +1,60 @@
+id: alist
+name: AList
+slogan: A file list program that puts many storage backends, such as local disks, S3 buckets and cloud drives, behind one web page with search and previews. Keeps its settings in one volume.
+description: A file list program that puts many storage backends, such as local disks, S3 buckets and cloud drives, behind one web page with search and previews. Keeps its settings in one volume.
+category: Storage
+documentation_url: https://github.com/AlistGo/alist
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: alist
+    name: AList
+    description: A file list program that puts many storage backends, such as local disks, S3 buckets and cloud drives, behind one web page with search and previews. Keeps its settings in one volume.
+    icon: folder-open
+    category: Storage
+    documentation_url: https://github.com/AlistGo/alist
+    source_repo: https://github.com/AlistGo/alist
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/AlistGo/alist/blob/main/LICENSE
+    hosted_use: unknown
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - The admin password is generated on first start and printed once in the container log. Read it there, sign in as admin and change it.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: UMASK
+          label: File mode mask
+          description: Umask applied to files the app creates.
+          default: "022"
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: alist
+          port: 5244
+          description: Public address of AList.
+    healthcheck:
+        service: alist
+        port: 5244
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

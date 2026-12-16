@@ -1,0 +1,38 @@
+id: electric
+name: Electric
+description: A sync engine that streams subsets of a Postgres database to web and mobile clients over HTTP, so apps can read local first. Runs with a bundled Postgres that has logical replication turned on.
+icon: lightning
+category: Databases
+documentation_url: https://electric-sql.com/docs
+source_repo: https://github.com/neondatabase/electric
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/neondatabase/electric/blob/main/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Create your tables in the bundled Postgres, then request shapes from the Electric address at /v1/shape with the secret as the secret query parameter.
+env:
+  - key: PG_PASSWORD
+    label: Database password
+    description: Password for the bundled Postgres database.
+    generate: password
+    length: 32
+    secret: true
+  - key: ELECTRIC_SECRET
+    label: API secret
+    description: Secret that clients pass to read shapes. Generated once and reused on every redeploy.
+    generate: password
+    length: 32
+    secret: true
+domains:
+  - service: electric
+    port: 3000
+    description: Public address of the Electric HTTP API.
+healthcheck:
+  service: electric
+  port: 3000
+  path: /v1/health

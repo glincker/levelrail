@@ -1693,6 +1693,131 @@
    }
   },
   {
+   "id": "alist",
+   "aliases": [],
+   "name": "AList",
+   "slogan": "A file list program that puts many storage backends, such as local disks, S3 buckets and cloud drives, behind one web page with search and previews. Keeps its settings in one volume.",
+   "description": "A file list program that puts many storage backends, such as local disks, S3 buckets and cloud drives, behind one web page with search and previews. Keeps its settings in one volume.",
+   "first_run": [
+    "The admin password is generated on first start and printed once in the container log. Read it there, sign in as admin and change it."
+   ],
+   "category": "Storage",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/AlistGo/alist",
+   "documentation_url": "https://github.com/AlistGo/alist",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/AlistGo/alist/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "alist",
+     "image": "xhofe/alist",
+     "tag": "v3.66.0",
+     "source_class": "verified_publisher",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "UMASK",
+      "label": "File mode mask",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "alist",
+     "image": "xhofe/alist:v3.66.0",
+     "ports": [
+      5244
+     ],
+     "volumes": [
+      "alist_data -> /opt/alist/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "alist",
+     "name": "PGID",
+     "kind": "preset"
+    },
+    {
+     "service": "alist",
+     "name": "PUID",
+     "kind": "preset"
+    },
+    {
+     "service": "alist",
+     "name": "UMASK",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "alist"
+      ],
+      "detail": "alist_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "ampache",
    "aliases": [],
    "name": "Ampache",
@@ -18864,6 +18989,177 @@
    }
   },
   {
+   "id": "electric",
+   "aliases": [],
+   "name": "Electric",
+   "slogan": "A sync engine that streams subsets of a Postgres database to web and mobile clients over HTTP, so apps can read local first. Runs with a bundled Postgres that has logical replication turned on.",
+   "description": "A sync engine that streams subsets of a Postgres database to web and mobile clients over HTTP, so apps can read local first. Runs with a bundled Postgres that has logical replication turned on.",
+   "first_run": [
+    "Create your tables in the bundled Postgres, then request shapes from the Electric address at /v1/shape with the secret as the secret query parameter."
+   ],
+   "category": "Databases",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/neondatabase/electric",
+   "documentation_url": "https://electric-sql.com/docs",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/neondatabase/electric/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "electric",
+     "image": "electricsql/electric",
+     "tag": "1.8.1",
+     "source_class": "verified_publisher",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "PG_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "ELECTRIC_SECRET",
+      "label": "API secret",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "electric",
+     "image": "electricsql/electric:1.8.1",
+     "ports": [
+      3000
+     ],
+     "volumes": []
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "electric",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "electric",
+     "name": "ELECTRIC_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "electric",
+       "postgres"
+      ],
+      "detail": "DATABASE_URL, ELECTRIC_SECRET, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "postgres"
+      ],
+      "detail": "pgdata",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "element-web",
    "aliases": [],
    "name": "Element Web",
@@ -20178,6 +20474,448 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "evershop",
+   "aliases": [],
+   "name": "EverShop",
+   "slogan": "A Node.js e-commerce platform with a storefront, an admin panel, a product catalog and checkout, backed by Postgres. Runs the published image with the database in the same stack.",
+   "description": "A Node.js e-commerce platform with a storefront, an admin panel, a product catalog and checkout, backed by Postgres. Runs the published image with the database in the same stack.",
+   "first_run": [
+    "Open a shell in the evershop container and run npm run user:create -- --email you@example.com --password a-strong-password --name Admin, then sign in at /admin."
+   ],
+   "category": "Applications",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/evershopcommerce/evershop",
+   "documentation_url": "https://evershop.io/docs",
+   "license": {
+    "spdx": "GPL-3.0-only",
+    "class": "copyleft",
+    "url": "https://github.com/evershopcommerce/evershop/blob/dev/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "evershop",
+     "image": "evershop/evershop",
+     "tag": "2.4.0",
+     "source_class": "verified_publisher",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "evershop",
+     "image": "evershop/evershop:2.4.0",
+     "ports": [
+      3000
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "evershop",
+     "name": "DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "evershop",
+     "name": "DB_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "evershop",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "evershop",
+     "name": "DB_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "evershop",
+     "name": "DB_SSLMODE",
+     "kind": "preset"
+    },
+    {
+     "service": "evershop",
+     "name": "DB_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "evershop"
+      ],
+      "detail": "DB_PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db"
+      ],
+      "detail": "pgdata",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "evolution-api",
+   "aliases": [],
+   "name": "Evolution API",
+   "slogan": "A REST API gateway for messaging channels such as WhatsApp, with instance management, webhooks and a web manager. Stores instances in Postgres and caches sessions in Redis. Licensed under Apache-2.0 plus extra conditions on frontend branding.",
+   "description": "A REST API gateway for messaging channels such as WhatsApp, with instance management, webhooks and a web manager. Stores instances in Postgres and caches sessions in Redis. Licensed under Apache-2.0 plus extra conditions on frontend branding.",
+   "first_run": [
+    "Send the API key in the apikey header to create an instance, or open /manager and sign in with the same key."
+   ],
+   "category": "Communication",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/evolution-foundation/evolution-api",
+   "documentation_url": "https://doc.evolution-api.com",
+   "license": {
+    "spdx": "LicenseRef-Evolution-API-License",
+    "class": "source-available",
+    "url": "https://github.com/evolution-foundation/evolution-api/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "evolution-api",
+     "image": "evoapicloud/evolution-api",
+     "tag": "v2.3.8",
+     "source_class": "verified_publisher",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "redis",
+     "image": "redis",
+     "tag": "7.4.7-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 768,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "AUTHENTICATION_API_KEY",
+      "label": "Global API key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "evolution-api",
+     "image": "evoapicloud/evolution-api:v2.3.8",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "instances -> /evolution/instances"
+     ]
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "redis",
+     "image": "redis:7.4.7-alpine",
+     "ports": [],
+     "volumes": [
+      "redis -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "evolution-api",
+     "name": "AUTHENTICATION_API_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "evolution-api",
+     "name": "CACHE_LOCAL_ENABLED",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "CACHE_REDIS_ENABLED",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "CACHE_REDIS_PREFIX_KEY",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "CACHE_REDIS_SAVE_INSTANCES",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "CACHE_REDIS_URI",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "DATABASE_CONNECTION_URI",
+     "kind": "generated"
+    },
+    {
+     "service": "evolution-api",
+     "name": "DATABASE_ENABLED",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "DATABASE_PROVIDER",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "DATABASE_SAVE_DATA_CHATS",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "DATABASE_SAVE_DATA_CONTACTS",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "DATABASE_SAVE_DATA_INSTANCE",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "DATABASE_SAVE_DATA_NEW_MESSAGE",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "DATABASE_SAVE_MESSAGE_UPDATE",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "SERVER_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "evolution-api",
+     "name": "TELEMETRY",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "evolution-api",
+       "postgres"
+      ],
+      "detail": "AUTHENTICATION_API_KEY, DATABASE_CONNECTION_URI, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "evolution-api",
+       "postgres",
+       "redis"
+      ],
+      "detail": "instances, pgdata, redis",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",
@@ -24791,6 +25529,152 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "garage",
+   "aliases": [],
+   "name": "Garage",
+   "slogan": "A lightweight S3 compatible object store built for small self-hosted setups. This template runs one node that configures its own layout, with the S3 API, a bucket web endpoint and an admin API.",
+   "description": "A lightweight S3 compatible object store built for small self-hosted setups. This template runs one node that configures its own layout, with the S3 API, a bucket web endpoint and an admin API.",
+   "first_run": [
+    "Open a shell in the garage container and run /garage key create my-key, then /garage bucket create my-bucket and /garage bucket allow --read --write my-bucket --key my-key. Point S3 clients at the S3 address with region garage."
+   ],
+   "category": "Storage",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/deuxfleurs-org/garage",
+   "documentation_url": "https://garagehq.deuxfleurs.fr/documentation/quick-start/",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/deuxfleurs-org/garage/blob/main-v2/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "garage",
+     "image": "dxflrs/garage",
+     "tag": "v2.6.0",
+     "source_class": "verified_publisher",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "GARAGE_RPC_SECRET",
+      "label": "RPC secret",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "GARAGE_ADMIN_TOKEN",
+      "label": "Admin API token",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "GARAGE_CONFIG",
+      "label": "garage.toml",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "garage",
+     "image": "dxflrs/garage:v2.6.0",
+     "ports": [
+      3900,
+      3903
+     ],
+     "volumes": [
+      "garage_data -> /var/lib/garage"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "garage",
+     "name": "GARAGE_ADMIN_TOKEN",
+     "kind": "generated"
+    },
+    {
+     "service": "garage",
+     "name": "GARAGE_RPC_SECRET",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "garage"
+      ],
+      "detail": "GARAGE_ADMIN_TOKEN, GARAGE_RPC_SECRET",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "garage"
+      ],
+      "detail": "garage_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",
@@ -54040,6 +54924,231 @@
    }
   },
   {
+   "id": "my-links",
+   "aliases": [],
+   "name": "My Links",
+   "slogan": "A self-hosted bookmark manager with collections, shared links and favicon caching, backed by Postgres. Sign-up stays closed until the first administrator is created from a setup link in the log.",
+   "description": "A self-hosted bookmark manager with collections, shared links and favicon caching, backed by Postgres. Sign-up stays closed until the first administrator is created from a setup link in the log.",
+   "first_run": [
+    "Find the line with setup_token in the my-links container log, open that link on your address and register the first administrator."
+   ],
+   "category": "Productivity",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/my-links/my-links",
+   "documentation_url": "https://github.com/my-links/my-links",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/my-links/my-links/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "my-links",
+     "image": "sonny93/my-links",
+     "tag": "5.6.1",
+     "source_class": "verified_publisher",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "18.4-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 384,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "APP_KEY",
+      "label": "App key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "my-links",
+     "image": "sonny93/my-links:5.6.1",
+     "ports": [
+      3333
+     ],
+     "volumes": [
+      "favicons -> /app/storage/favicons"
+     ]
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:18.4-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "my-links",
+     "name": "APP_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "my-links",
+     "name": "APP_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "my-links",
+     "name": "DB_DATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "my-links",
+     "name": "DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "my-links",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "my-links",
+     "name": "DB_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "my-links",
+     "name": "DB_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "my-links",
+     "name": "HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "my-links",
+     "name": "NODE_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "my-links",
+     "name": "PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "my-links",
+     "name": "TZ",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "my-links",
+       "postgres"
+      ],
+      "detail": "APP_KEY, DB_PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "my-links",
+       "postgres"
+      ],
+      "detail": "favicons, pgdata",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "mylar3",
    "aliases": [],
    "name": "Mylar3",
@@ -61946,6 +63055,121 @@
      {
       "code": "secret_masking",
       "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ontime",
+   "aliases": [],
+   "name": "Ontime",
+   "slogan": "A browser based scheduler for live events. Build a run of show, then share timers, cue sheets and countdown views with the crew on any screen. Keeps its project data in one volume.",
+   "description": "A browser based scheduler for live events. Build a run of show, then share timers, cue sheets and countdown views with the crew on any screen. Keeps its project data in one volume.",
+   "first_run": [
+    "Open the editor, create your first rundown and share the views from the menu with the rest of the crew."
+   ],
+   "category": "Productivity",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/cpvalente/ontime",
+   "documentation_url": "https://docs.getontime.no",
+   "license": {
+    "spdx": "GPL-3.0-or-later",
+    "class": "copyleft",
+    "url": "https://github.com/cpvalente/ontime/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "ontime",
+     "image": "getontime/ontime",
+     "tag": "v4.16.1",
+     "source_class": "verified_publisher",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "ontime",
+     "image": "getontime/ontime:v4.16.1",
+     "ports": [
+      4001
+     ],
+     "volumes": [
+      "ontime_data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "ontime",
+     "name": "TZ",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "ontime"
+      ],
+      "detail": "ontime_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "volume_backups",
