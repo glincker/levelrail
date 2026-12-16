@@ -2241,6 +2241,7 @@
   "project_count"
  ],
  "list_pipeline_runs": [
+  "pipelines",
   "runs"
  ],
  "list_plugins": [

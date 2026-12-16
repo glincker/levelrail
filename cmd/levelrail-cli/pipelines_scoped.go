@@ -17,6 +17,7 @@ import (
 var scopedVerbs = map[string][2]int{
 	"list": {0, 0}, "get": {1, 1}, "save": {1, 1}, "delete": {1, 1}, "run": {1, 1}, "runs": {0, 1},
 	"run-get": {1, 1}, "logs": {1, 1}, "cancel": {1, 1}, "rerun": {1, 1}, "approve": {2, 2},
+	"retry": {1, 1}, "release": {1, 1}, "artifacts": {1, 1},
 }
 
 // runPipelinesScoped handles `pipelines scoped <verb> --instance|--project <id>`.
@@ -29,7 +30,7 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	n, known := scopedVerbs[sub]
 	if !known {
-		_, _ = fmt.Fprintf(stderr, "%s: pipelines scoped needs list, get, save, delete, run, runs, run-get, logs, cancel, rerun or approve\n\n%s", prog, pipelinesUsage(prog))
+		_, _ = fmt.Fprintf(stderr, "%s: pipelines scoped needs list, get, save, delete, run, runs, run-get, logs, cancel, rerun, approve, retry, release or artifacts\n\n%s", prog, pipelinesUsage(prog))
 		return exitUsage
 	}
 	c := newPipelineCmd(prog, "pipelines scoped "+sub, "print the result as JSON", stdout, stderr)
@@ -37,9 +38,12 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 	project := c.fs.String("project", "", "pipelines of this project id")
 	name := c.fs.String("name", "", "save: pipeline name (default: the file's name field)")
 	ref := c.fs.String("ref", "", "run: git ref recorded on the run")
-	reject := c.fs.Bool("reject", false, "approve: reject instead of approving")
+	reject := c.fs.Bool("reject", false, "approve, release: reject instead of approving")
 	comment := c.fs.String("comment", "", "approve: note recorded with the decision")
 	limit := c.fs.Int("limit", 20, "runs: how many runs to show")
+	job := c.fs.String("job", "", "retry, cancel: only this job and what depends on it")
+	download := c.fs.String("download", "", "artifacts: job key whose artifact archive to download")
+	out := c.fs.String("out", "", "artifacts: file to write the download to")
 	var inputs csvListFlag
 	c.fs.Var(&inputs, "input", "run: name=value parameters (comma separated)")
 	client, pos, of, jsonOut, code, ok := c.parse(rest, n[0], n[1], lookupEnv)
@@ -146,7 +150,50 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 				_, _ = fmt.Fprintf(stdout, "[%s] %s\n", l.Job, l.Line)
 			}
 		})
+	case "retry":
+		var res apiclient.PipelineJobsResult
+		var err error
+		if *job != "" {
+			res, err = client.RetryScopedPipelineJob(ctx, s, pos[0], *job)
+		} else {
+			res, err = client.RerunFailedScopedPipelineRun(ctx, s, pos[0])
+		}
+		if err != nil {
+			return fail(err)
+		}
+		return c.write(of, res, func() {
+			_, _ = fmt.Fprintf(stdout, "run %s retrying: %s\n", pos[0], strings.Join(res.Jobs, ", "))
+		})
+	case "release":
+		decision := "approved"
+		if *reject {
+			decision = "rejected"
+		}
+		if err := client.DecideScopedPipelineRunHold(ctx, s, pos[0], decision); err != nil {
+			return fail(err)
+		}
+		return done(decision)
+	case "artifacts":
+		list, err := client.ListScopedPipelineRunArtifacts(ctx, s, pos[0])
+		if err != nil {
+			return fail(err)
+		}
+		if *download == "" {
+			return c.write(of, list, func() { printArtifacts(stdout, list) })
+		}
+		for _, a := range list {
+			if a.Job == *download {
+				return downloadArtifact(ctx, client, s.RunRef(), pos[0], a, *out, of, c, stdout, stderr, jsonOut)
+			}
+		}
+		return fail(fmt.Errorf("run %q has no artifact from job %q", pos[0], *download))
 	case "cancel":
+		if *job != "" {
+			if err := client.CancelScopedPipelineJob(ctx, s, pos[0], *job); err != nil {
+				return fail(err)
+			}
+			return done("cancelling")
+		}
 		if err := client.CancelScopedPipelineRun(ctx, s, pos[0]); err != nil {
 			return fail(err)
 		}

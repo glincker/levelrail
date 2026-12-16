@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -23,6 +24,9 @@ const (
 	instanceRunRef      = "@instance"
 	projectRunRefPrefix = "@project:"
 )
+
+// ScopeOfRunRef reports the shared scope a run ref names, if it names one.
+func ScopeOfRunRef(app string) (PipelineScope, bool) { return scopeOfRunRef(app) }
 
 func scopeOfRunRef(app string) (PipelineScope, bool) {
 	if app == instanceRunRef {
@@ -116,4 +120,34 @@ func (c *Client) RerunScopedPipelineRun(ctx context.Context, s PipelineScope, id
 func (c *Client) DecideScopedPipelineApproval(ctx context.Context, s PipelineScope, runID string, approvalID int64, decision, comment string) error {
 	return c.do(ctx, http.MethodPost, s.path("pipeline-runs", runID, "approvals", strconv.FormatInt(approvalID, 10)),
 		map[string]string{"decision": decision, "comment": comment}, nil)
+}
+
+// RetryScopedPipelineJob re-runs one job and what depends on it.
+func (c *Client) RetryScopedPipelineJob(ctx context.Context, s PipelineScope, runID, job string) (PipelineJobsResult, error) {
+	return c.RetryPipelineJob(ctx, s.RunRef(), runID, job)
+}
+
+// RerunFailedScopedPipelineRun re-runs every job of a run that did not succeed.
+func (c *Client) RerunFailedScopedPipelineRun(ctx context.Context, s PipelineScope, runID string) (PipelineJobsResult, error) {
+	return c.RerunFailedPipelineRun(ctx, s.RunRef(), runID)
+}
+
+// CancelScopedPipelineJob cancels one job and what depends on it.
+func (c *Client) CancelScopedPipelineJob(ctx context.Context, s PipelineScope, runID, job string) error {
+	return c.CancelPipelineJob(ctx, s.RunRef(), runID, job)
+}
+
+// DecideScopedPipelineRunHold releases or rejects a run held for approval.
+func (c *Client) DecideScopedPipelineRunHold(ctx context.Context, s PipelineScope, runID, decision string) error {
+	return c.DecidePipelineRunHold(ctx, s.RunRef(), runID, decision)
+}
+
+// ListScopedPipelineRunArtifacts lists the artifacts a run stored.
+func (c *Client) ListScopedPipelineRunArtifacts(ctx context.Context, s PipelineScope, runID string) ([]PipelineArtifact, error) {
+	return c.ListPipelineRunArtifacts(ctx, s.RunRef(), runID)
+}
+
+// DownloadScopedPipelineArtifact streams one artifact into w, returning its size and sha256.
+func (c *Client) DownloadScopedPipelineArtifact(ctx context.Context, s PipelineScope, runID, artifactID string, w io.Writer) (int64, string, error) {
+	return c.DownloadPipelineArtifact(ctx, s.RunRef(), runID, artifactID, w)
 }

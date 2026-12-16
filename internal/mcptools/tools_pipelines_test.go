@@ -68,3 +68,27 @@ func TestPipelineTools(t *testing.T) {
 		t.Errorf("explanation = %+v", ex)
 	}
 }
+
+func TestPipelineRunsToolSharedScope(t *testing.T) {
+	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/api/v1/projects/p1/scoped-pipeline-runs":
+			_ = json.NewEncoder(w).Encode([]apiclient.PipelineRunResource{{ID: "r1", PipelineName: "nightly"}})
+		case "/api/v1/projects/p1/scoped-pipelines":
+			_ = json.NewEncoder(w).Encode([]apiclient.PipelineResource{{Name: "nightly"}})
+		default:
+			t.Errorf("unexpected %s %q", r.Method, r.URL.Path)
+		}
+	})
+
+	res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "list_pipeline_runs", Arguments: map[string]any{"name": "@project:p1"}})
+	if err != nil {
+		t.Fatalf("list_pipeline_runs: %v", err)
+	}
+	var list pipelineRunsOutput
+	decodeStructured(t, res, &list)
+	if len(list.Runs) != 1 || list.Pipelines == nil {
+		t.Fatalf("out = %+v", list)
+	}
+}
