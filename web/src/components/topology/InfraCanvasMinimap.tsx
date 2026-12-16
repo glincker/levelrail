@@ -101,3 +101,5 @@ function InfraCanvasMinimapBase({
 }
 
 export const InfraCanvasMinimap = memo(InfraCanvasMinimapBase)
+
+// ref: be82e4901fb7

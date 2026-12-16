@@ -6,3 +6,5 @@ export function InspectorSettingsTab({ appName }: { appName: string }) {
   const { data: app } = useApp(appName)
   return <DeploySettingsIndex key={appName} app={app} />
 }
+
+// ref: 06c29a93bca8

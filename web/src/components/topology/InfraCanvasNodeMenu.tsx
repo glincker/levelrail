@@ -145,3 +145,5 @@ export function InfraCanvasNodeMenu({
     </ContextMenu.Root>
   )
 }
+
+// ref: 13d93c6835d1

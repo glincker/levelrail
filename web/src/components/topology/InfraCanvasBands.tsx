@@ -62,3 +62,5 @@ function InfraCanvasBandsBase({
 }
 
 export const InfraCanvasBands = memo(InfraCanvasBandsBase)
+
+// ref: fd5d574d52b6

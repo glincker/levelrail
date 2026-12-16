@@ -50,3 +50,5 @@ export function CanvasMiniSidebar({ onExit }: { onExit: () => void }) {
     </nav>
   )
 }
+
+// ref: 3d7238f638e3
