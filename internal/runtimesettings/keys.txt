@@ -1588,3 +1588,8 @@ tls.library.ocsp_stapling
 tls.library.skip_acme_for_covered
 tls.library.versions_kept
 tls.library.max_chain_certs
+tls.library.swap_check_hosts
+tls.library.swap_check_timeout_seconds
+tls.served_check.interval_minutes
+tls.served_check.timeout_seconds
+tls.served_check.max_hosts

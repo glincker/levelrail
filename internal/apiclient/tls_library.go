@@ -26,6 +26,24 @@ type TLSLibraryCert struct {
 	ServedHosts   []string `json:"served_hosts"`
 	// NoLongerCovered is set by a replace that stops serving hosts.
 	NoLongerCovered []string `json:"no_longer_covered,omitempty"`
+	// SwapCheck and SwapWarning report the handshake check after a replace or rollback.
+	SwapCheck   []TLSLibrarySwapHost `json:"swap_check,omitempty"`
+	SwapWarning string               `json:"swap_warning,omitempty"`
+}
+
+// TLSLibrarySwapHost mirrors internal/api's tlsSwapHostResult.
+type TLSLibrarySwapHost struct {
+	Host   string `json:"host"`
+	OK     bool   `json:"ok"`
+	Detail string `json:"detail,omitempty"`
+}
+
+// TLSLibraryRollback mirrors internal/api's tlsLibraryRollbackRequest.
+type TLSLibraryRollback struct {
+	Version          int   `json:"version"`
+	DryRun           bool  `json:"dry_run,omitempty"`
+	ConfirmLostHosts bool  `json:"confirm_lost_hosts,omitempty"`
+	SwapCheck        *bool `json:"swap_check,omitempty"`
 }
 
 // TLSLibraryList mirrors internal/api's tlsLibraryListResponse.
@@ -60,6 +78,10 @@ type TLSLibraryUpload struct {
 	Key    string `json:"key"`
 	CertID string `json:"cert_id,omitempty"`
 	DryRun bool   `json:"dry_run,omitempty"`
+	// ConfirmLostHosts accepts a replacement that stops serving hosts.
+	ConfirmLostHosts bool `json:"confirm_lost_hosts,omitempty"`
+	// SwapCheck false skips the handshake check after a replace.
+	SwapCheck *bool `json:"swap_check,omitempty"`
 }
 
 // TLSLibraryReport is the part of the validation report the CLI shows.
@@ -83,8 +105,16 @@ type TLSLibraryImpact struct {
 	NewlyCovered []string `json:"newly_covered"`
 	Shadowed     []string `json:"shadowed_by_app_upload"`
 	// NoLongerCovered are hosts a replacement would stop serving.
-	NoLongerCovered []string `json:"no_longer_covered"`
-	Conflicts       []struct {
+	NoLongerCovered  []string `json:"no_longer_covered"`
+	MovesToAutomatic []string `json:"moves_to_automatic"`
+	Changes          []struct {
+		Host         string `json:"host"`
+		CertID       string `json:"cert_id"`
+		FromIssuer   string `json:"from_issuer"`
+		ToIssuer     string `json:"to_issuer"`
+		ChainChanged bool   `json:"chain_changed"`
+	} `json:"chain_or_issuer_changes"`
+	Conflicts []struct {
 		Host   string `json:"host"`
 		CertID string `json:"cert_id"`
 		Wins   bool   `json:"wins"`
@@ -160,8 +190,20 @@ func (c *Client) ListTLSLibraryVersions(ctx context.Context, id string) (TLSLibr
 
 // RollbackTLSLibraryCert calls POST /api/v1/tls/library/{id}/rollback.
 func (c *Client) RollbackTLSLibraryCert(ctx context.Context, id string, version int) (TLSLibraryCert, error) {
+	return c.RollbackTLSLibrary(ctx, id, TLSLibraryRollback{Version: version})
+}
+
+// RollbackTLSLibrary is RollbackTLSLibraryCert with the swap options.
+func (c *Client) RollbackTLSLibrary(ctx context.Context, id string, req TLSLibraryRollback) (TLSLibraryCert, error) {
 	var out TLSLibraryCert
-	err := c.do(ctx, http.MethodPost, tlsLibraryCertPath(id)+"/rollback", map[string]int{"version": version}, &out)
+	err := c.do(ctx, http.MethodPost, tlsLibraryCertPath(id)+"/rollback", req, &out)
+	return out, err
+}
+
+// PreviewTLSLibraryRollback reports what a rollback would change. Nothing changes.
+func (c *Client) PreviewTLSLibraryRollback(ctx context.Context, id string, version int) (TLSLibraryValidation, error) {
+	var out TLSLibraryValidation
+	err := c.do(ctx, http.MethodPost, tlsLibraryCertPath(id)+"/rollback", TLSLibraryRollback{Version: version, DryRun: true}, &out)
 	return out, err
 }
 

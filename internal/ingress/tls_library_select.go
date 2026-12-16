@@ -90,6 +90,19 @@ type LibraryImpact struct {
 	Conflicts    []LibraryConflict `json:"conflicts"`
 	// NoLongerCovered are hosts the replaced certificate serves that no library certificate would.
 	NoLongerCovered []string `json:"no_longer_covered"`
+	// MovesToAutomatic are the lost hosts automatic issuance can take over.
+	MovesToAutomatic []string `json:"moves_to_automatic"`
+	// Changes are hosts that stay covered but get a different issuer or chain.
+	Changes []LibraryHostChange `json:"chain_or_issuer_changes"`
+}
+
+// LibraryHostChange is one host whose served issuer or chain a swap changes.
+type LibraryHostChange struct {
+	Host         string `json:"host"`
+	CertID       string `json:"cert_id"`
+	FromIssuer   string `json:"from_issuer"`
+	ToIssuer     string `json:"to_issuer"`
+	ChainChanged bool   `json:"chain_changed"`
 }
 
 // LibraryConflict names a host another library certificate covers at the same level.

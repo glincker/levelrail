@@ -62,10 +62,17 @@ type tlsLibraryUploadRequest struct {
 	Key    string `json:"key"`
 	CertID string `json:"cert_id"`
 	DryRun bool   `json:"dry_run"`
+	// ConfirmLostHosts accepts a replacement that stops serving hosts.
+	ConfirmLostHosts bool `json:"confirm_lost_hosts"`
+	// SwapCheck false skips the handshake check after the swap; absent means check.
+	SwapCheck *bool `json:"swap_check"`
 }
 
 type tlsLibraryRollbackRequest struct {
-	Version int `json:"version"`
+	Version          int   `json:"version"`
+	DryRun           bool  `json:"dry_run"`
+	ConfirmLostHosts bool  `json:"confirm_lost_hosts"`
+	SwapCheck        *bool `json:"swap_check"`
 }
 
 // tlsLibraryCertResource is a library certificate's public metadata, never its key.
@@ -86,6 +93,9 @@ type tlsLibraryCertResource struct {
 	ServedHosts   []string `json:"served_hosts"`
 	// NoLongerCovered is set by a replace that stops serving hosts.
 	NoLongerCovered []string `json:"no_longer_covered,omitempty"`
+	// SwapCheck and SwapWarning report the handshake check after a replace or rollback.
+	SwapCheck   []tlsSwapHostResult `json:"swap_check,omitempty"`
+	SwapWarning string              `json:"swap_warning,omitempty"`
 }
 
 type tlsLibraryListResponse struct {
@@ -397,7 +407,7 @@ func (rt *Router) checkTLSLibraryUpload(ctx context.Context, s tlsLibraryStore, 
 	maxChain := rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryMaxChainCerts)
 	v := ingress.ValidateLibraryCert(certPEM, req.Key, time.Now(), warn, maxChain, netguard.DefaultTrust.Roots())
 	resp := tlsLibraryValidationResponse{Valid: v.OK(), DryRun: req.DryRun, Report: v.Report,
-		Impact: ingress.LibraryImpact{NewlyCovered: []string{}, Shadowed: []string{}, Conflicts: []ingress.LibraryConflict{}, NoLongerCovered: []string{}}}
+		Impact: emptyTLSLibraryImpact()}
 	if v.Leaf == nil {
 		return v, resp, nil
 	}
@@ -414,7 +424,10 @@ func (rt *Router) checkTLSLibraryUpload(ctx context.Context, s tlsLibraryStore, 
 		cand.ID = "new"
 	}
 	resp.Impact = ingress.ImpactOf(cand, hosts, perApp, lib)
-	return v, resp, nil
+	if selfID != "" {
+		err = rt.tlsLibrarySwapImpact(ctx, s, swapCandidate{cert: cand, issuer: v.Report.Issuer, chainPEM: v.ChainPEM}, hosts, perApp, lib, &resp.Impact)
+	}
+	return v, resp, err
 }
 
 func (rt *Router) decodeTLSLibraryUpload(w http.ResponseWriter, r *http.Request) (tlsLibraryUploadRequest, bool) {
@@ -502,6 +515,11 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 	}
 	info.dryRun = req.DryRun
 	ctx := r.Context()
+	if !req.DryRun {
+		tlsLibraryMu.Lock()
+		defer tlsLibraryMu.Unlock()
+	}
+	previous := 0
 	if id != "" {
 		c, found, err := s.GetTLSLibraryCert(ctx, id)
 		if err != nil {
@@ -512,7 +530,7 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 			writeError(w, http.StatusNotFound, "certificate not found")
 			return
 		}
-		info.cert = c
+		info.cert, previous = c, c.ActiveVersion
 	}
 	v, resp, err := rt.checkTLSLibraryUpload(ctx, s, req, id)
 	if err != nil {
@@ -533,9 +551,10 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 		writeCodedError(w, http.StatusNotImplemented, errCodeTLSCertNoMasterKey, msgTLSCertNoMasterKey)
 		return
 	}
+	if refuseLostHosts(w, resp, req.ConfirmLostHosts) {
+		return
+	}
 
-	tlsLibraryMu.Lock()
-	defer tlsLibraryMu.Unlock()
 	now := time.Now().UTC()
 	ver := store.TLSLibraryVersion{CertID: id, Version: 1, SANs: v.Report.SANs, Issuer: v.Report.Issuer,
 		NotBefore: v.Leaf.NotBefore, NotAfter: v.Leaf.NotAfter, Fingerprint: v.Report.Fingerprint, CreatedAt: now}
@@ -586,10 +605,15 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertSaveRow, "recording the certificate failed, the upload was rolled back and nothing changed")
 		return
 	}
+	rt.nudgeReconciler()
+	var swap tlsSwapReport
 	if id != "" {
+		if swap, ok = rt.checkTLSSwapOrRollBack(w, r, s, req.SwapCheck, id, previous, ver); !ok {
+			return
+		}
+		// Pruned only after the check, so the version to fall back to is still there.
 		rt.pruneTLSLibrary(ctx, s, id)
 	}
-	rt.nudgeReconciler()
 	c, _, err := s.GetTLSLibraryCert(ctx, ver.CertID)
 	if err != nil {
 		rt.internalError(w, "api: get tls library cert failed", err)
@@ -606,6 +630,7 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 	}
 	out := toTLSLibraryCertResource(c, served[c.ID])
 	out.NoLongerCovered = resp.Impact.NoLongerCovered
+	out.SwapCheck, out.SwapWarning = swap.hosts, swap.warning
 	writeJSON(w, status, out)
 }
 
@@ -665,7 +690,7 @@ func (rt *Router) rollbackTLSLibraryCert(w http.ResponseWriter, r *http.Request,
 	}
 	id := r.PathValue("id")
 	ctx := r.Context()
-	info.cert.ActiveVersion = req.Version
+	info.cert.ActiveVersion, info.dryRun = req.Version, req.DryRun
 	tlsLibraryMu.Lock()
 	defer tlsLibraryMu.Unlock()
 	vs, err := s.ListTLSLibraryVersions(ctx, id)
@@ -688,11 +713,32 @@ func (rt *Router) rollbackTLSLibraryCert(w http.ResponseWriter, r *http.Request,
 		writeCodedError(w, http.StatusConflict, errCodeTLSLibraryExpired, "version "+strconv.Itoa(req.Version)+" has expired and cannot be served again")
 		return
 	}
+	current, _, err := s.GetTLSLibraryCert(ctx, id)
+	if err != nil {
+		rt.internalError(w, "api: get tls library cert failed", err)
+		return
+	}
+	resp, err := rt.tlsLibraryRollbackPreview(ctx, s, id, *target)
+	if err != nil {
+		rt.internalError(w, "api: tls library rollback preview failed", err)
+		return
+	}
+	if req.DryRun {
+		writeJSON(w, http.StatusOK, resp)
+		return
+	}
+	if refuseLostHosts(w, resp, req.ConfirmLostHosts) {
+		return
+	}
 	if err := s.SetTLSLibraryActiveVersion(ctx, id, req.Version); err != nil {
 		rt.internalError(w, "api: rollback tls library cert failed", err)
 		return
 	}
 	rt.nudgeReconciler()
+	swap, ok := rt.checkTLSSwapOrRollBack(w, r, s, req.SwapCheck, id, current.ActiveVersion, *target)
+	if !ok {
+		return
+	}
 	c, _, err := s.GetTLSLibraryCert(ctx, id)
 	if err != nil {
 		rt.internalError(w, "api: get tls library cert failed", err)
@@ -703,7 +749,10 @@ func (rt *Router) rollbackTLSLibraryCert(w http.ResponseWriter, r *http.Request,
 	if err != nil {
 		rt.logger.Warn("api: tls library coverage failed", slog.String("error", err.Error()))
 	}
-	writeJSON(w, http.StatusOK, toTLSLibraryCertResource(c, served[c.ID]))
+	out := toTLSLibraryCertResource(c, served[c.ID])
+	out.NoLongerCovered = resp.Impact.NoLongerCovered
+	out.SwapCheck, out.SwapWarning = swap.hosts, swap.warning
+	writeJSON(w, http.StatusOK, out)
 }
 
 // handleDeleteTLSLibraryCert erases every stored key of a library certificate, then removes it.
@@ -809,8 +858,13 @@ func toTLSLibraryCertResource(c store.TLSLibraryCert, served []string) tlsLibrar
 		served = []string{}
 	}
 	left := time.Until(c.Active.NotAfter)
+	// The stored status stays; only the answer says the served version ran out.
+	status := c.Status
+	if status == store.TLSLibraryStatusActive && left <= 0 {
+		status = tlsLibraryStatusExpired
+	}
 	return tlsLibraryCertResource{
-		ID: c.ID, Name: c.Name, Status: c.Status, ActiveVersion: c.ActiveVersion, SANs: c.Active.SANs, Issuer: c.Active.Issuer,
+		ID: c.ID, Name: c.Name, Status: status, ActiveVersion: c.ActiveVersion, SANs: c.Active.SANs, Issuer: c.Active.Issuer,
 		NotBefore: c.Active.NotBefore.UTC().Format(time.RFC3339), NotAfter: c.Active.NotAfter.UTC().Format(time.RFC3339),
 		DaysLeft: int(left.Hours() / 24), Expired: left <= 0, Fingerprint: c.Active.Fingerprint,
 		CreatedAt: c.CreatedAt.UTC().Format(time.RFC3339), CreatedBy: c.CreatedBy, ServedHosts: served,

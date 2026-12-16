@@ -8,6 +8,8 @@ const (
 	KeyTLSLibraryExpiryWarnDays     = "tls.library.expiry_warn_days"
 	KeyTLSLibraryVersionsKept       = "tls.library.versions_kept"
 	KeyTLSLibraryMaxChainCerts      = "tls.library.max_chain_certs"
+	KeyTLSLibrarySwapCheckHosts     = "tls.library.swap_check_hosts"
+	KeyTLSLibrarySwapCheckTimeout   = "tls.library.swap_check_timeout_seconds"
 )
 
 func init() {
@@ -44,5 +46,17 @@ func init() {
 		CheckValue:  intRangeCheck(1, 50),
 		Title:       "Own certificate chain length limit",
 		Description: "Most certificates one uploaded chain may hold, the server certificate included. From 1 to 50.",
+	})
+	Register(Definition{
+		Key: KeyTLSLibrarySwapCheckHosts, Category: CategoryNetworking, Kind: KindInt, Default: "20", Apply: ApplyLive,
+		CheckValue:  intRangeCheck(1, 200),
+		Title:       "Certificate swap check host limit",
+		Description: "Most hosts checked with a TLS handshake after a library certificate is replaced or rolled back. From 1 to 200.",
+	})
+	Register(Definition{
+		Key: KeyTLSLibrarySwapCheckTimeout, Category: CategoryNetworking, Kind: KindInt, Default: "15", Apply: ApplyLive,
+		CheckValue:  intRangeCheck(1, 120),
+		Title:       "Certificate swap check timeout",
+		Description: "Seconds to wait for the ingress to serve the new certificate before the previous version is restored. From 1 to 120.",
 	})
 }

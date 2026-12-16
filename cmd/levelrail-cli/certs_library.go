@@ -18,9 +18,9 @@ const certsLibraryUsage = `Usage:
   %[1]s certs library coverage [flags]
   %[1]s certs library validate --cert-file <pem> --key-file <pem> [--chain-file <pem>] [flags]
   %[1]s certs library add --name <name> --cert-file <pem> --key-file <pem> [--chain-file <pem>] [--dry-run] [flags]
-  %[1]s certs library replace <id> --cert-file <pem> --key-file <pem> [--chain-file <pem>] [--dry-run] [flags]
+  %[1]s certs library replace <id> --cert-file <pem> --key-file <pem> [--chain-file <pem>] [--dry-run] [--confirm-lost-hosts] [--no-swap-check] [flags]
   %[1]s certs library versions <id> [flags]
-  %[1]s certs library rollback <id> --version <n> [flags]
+  %[1]s certs library rollback <id> --version <n> [--dry-run] [--confirm-lost-hosts] [--no-swap-check] [flags]
   %[1]s certs library remove <id> [flags]
 
 Your own wildcard and internal CA certificates, served to every host they cover. Needs the root
@@ -31,16 +31,31 @@ const certsLibraryFileFlags = "  --cert-file string   PEM certificate, optionall
 	"  --key-file string    PEM private key (required)\n" +
 	"  --chain-file string  PEM intermediate certificates\n"
 
+const certsLibrarySwapFlags = "  --confirm-lost-hosts  go ahead even though some hosts stop being served\n" +
+	"  --no-swap-check       skip the TLS handshake check and automatic rollback\n"
+
 var certsLibraryVerbs = []string{"list", "get", "coverage", "validate", "add", "replace", "versions", "rollback", "remove"}
 
 type certsLibraryOpts struct {
 	name, certFile, keyFile, chainFile string
 	version                            int
-	dryRun                             bool
+	dryRun, confirmLost, noSwapCheck   bool
+}
+
+// swapCheck is nil unless the check is turned off, so the server default applies.
+func (o certsLibraryOpts) swapCheck() *bool {
+	if !o.noSwapCheck {
+		return nil
+	}
+	off := false
+	return &off
 }
 
 func runCertsLibrary(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 8fb77fb102c5
+	if len(args) > 0 && args[0] == "request" {
+		return runCertsLibraryRequest(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	if len(args) == 0 || !slices.Contains(certsLibraryVerbs, args[0]) {
 		_, _ = fmt.Fprintf(stderr, certsLibraryUsage, prog)
 		return exitUsage
@@ -50,8 +65,8 @@ func runCertsLibrary(prog string, args []string, stdout, stderr io.Writer, looku
 	flagHelp := map[string]string{
 		"validate": certsLibraryFileFlags,
 		"add":      "  --name string        display name (default: the first name covered)\n" + certsLibraryFileFlags + "  --dry-run            report what would change without saving\n",
-		"replace":  certsLibraryFileFlags + "  --dry-run            report what would change without saving\n",
-		"rollback": "  --version int        kept version to serve again (required)\n",
+		"replace":  certsLibraryFileFlags + "  --dry-run            report what would change without saving\n" + certsLibrarySwapFlags,
+		"rollback": "  --version int        kept version to serve again (required)\n  --dry-run            report what would change without saving\n" + certsLibrarySwapFlags,
 	}[verb]
 	usage := fmt.Sprintf(certsLibraryUsage, prog) + "\nFlags:\n" + flagHelp + commonFlagsHelp
 	c, code, ok := parseCLICall(prog, "certs library "+verb, usage, args[1:], stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
@@ -68,6 +83,11 @@ func runCertsLibrary(prog string, args []string, stdout, stderr io.Writer, looku
 			}
 		case "rollback":
 			fs.IntVar(&o.version, "version", 0, "version to serve again")
+			fs.BoolVar(&o.dryRun, "dry-run", false, "report what would change without saving")
+		}
+		if verb == "replace" || verb == "rollback" {
+			fs.BoolVar(&o.confirmLost, "confirm-lost-hosts", false, "go ahead even though some hosts stop being served")
+			fs.BoolVar(&o.noSwapCheck, "no-swap-check", false, "skip the handshake check and automatic rollback")
 		}
 	})
 	if !ok {
@@ -101,13 +121,7 @@ func runCertsLibrary(prog string, args []string, stdout, stderr io.Writer, looku
 		if o.version < 1 {
 			return c.invalid("--version is required")
 		}
-		res, err := c.client.RollbackTLSLibraryCert(ctx, id, o.version)
-		if err != nil {
-			return c.fail(fmt.Errorf("roll back certificate: %w", err))
-		}
-		return c.render(res, func() {
-			_, _ = fmt.Fprintf(c.stdout, "%s now serves version %d\n", res.Name, res.ActiveVersion)
-		})
+		return certsLibraryRollback(ctx, c, id, o)
 	default:
 		if err := c.client.DeleteTLSLibraryCert(ctx, id); err != nil {
 			return c.fail(fmt.Errorf("remove certificate: %w", err))
@@ -156,6 +170,22 @@ func certsLibraryUpload(ctx context.Context, c cliCall, verb, id string, o certs
 		}
 		return code
 	}
+	if id != "" {
+		preview := req
+		preview.CertID, preview.DryRun = id, true
+		p, err := c.client.ValidateTLSLibraryCert(ctx, preview)
+		if err != nil {
+			return c.fail(fmt.Errorf("check certificate: %w", err))
+		}
+		if !p.Valid {
+			printLibraryValidation(c.stderr, p)
+			return exitValidation
+		}
+		if code, ok := confirmSwapPreview(c, p, o); !ok {
+			return code
+		}
+		req.ConfirmLostHosts, req.SwapCheck = o.confirmLost, o.swapCheck()
+	}
 	var res apiclient.TLSLibraryCert
 	if id == "" {
 		res, err = c.client.AddTLSLibraryCert(ctx, req)
@@ -168,7 +198,65 @@ func certsLibraryUpload(ctx context.Context, c cliCall, verb, id string, o certs
 	return c.render(res, func() {
 		printLibraryCert(c.stdout, res)
 		printLostHosts(c.stdout, res.NoLongerCovered)
+		printSwapCheck(c.stdout, res)
 	})
+}
+
+func certsLibraryRollback(ctx context.Context, c cliCall, id string, o certsLibraryOpts) int {
+	p, err := c.client.PreviewTLSLibraryRollback(ctx, id, o.version)
+	if err != nil {
+		return c.fail(fmt.Errorf("roll back certificate: %w", err))
+	}
+	if o.dryRun {
+		return c.render(p, func() { printSwapPreview(c.stdout, p.Impact) })
+	}
+	if code, ok := confirmSwapPreview(c, p, o); !ok {
+		return code
+	}
+	res, err := c.client.RollbackTLSLibrary(ctx, id, apiclient.TLSLibraryRollback{
+		Version: o.version, ConfirmLostHosts: o.confirmLost, SwapCheck: o.swapCheck()})
+	if err != nil {
+		return c.fail(fmt.Errorf("roll back certificate: %w", err))
+	}
+	return c.render(res, func() {
+		_, _ = fmt.Fprintf(c.stdout, "%s now serves version %d\n", res.Name, res.ActiveVersion)
+		printSwapCheck(c.stdout, res)
+	})
+}
+
+// confirmSwapPreview prints the preview on stderr, keeping JSON output clean,
+// and stops a swap that drops hosts until it is confirmed.
+func confirmSwapPreview(c cliCall, p apiclient.TLSLibraryValidation, o certsLibraryOpts) (int, bool) {
+	printSwapPreview(c.stderr, p.Impact)
+	if lost := p.Impact.NoLongerCovered; len(lost) > 0 && !o.confirmLost {
+		return c.invalid("this would stop serving %s: run again with --confirm-lost-hosts", strings.Join(lost, ", ")), false
+	}
+	return exitOK, true
+}
+
+func printSwapPreview(w io.Writer, i apiclient.TLSLibraryImpact) {
+	_, _ = fmt.Fprintf(w, "preview\n  lose coverage        %s\n  move to automatic    %s\n",
+		joinOrNone(i.NoLongerCovered), joinOrNone(i.MovesToAutomatic))
+	for _, ch := range i.Changes {
+		chain := ""
+		if ch.ChainChanged {
+			chain = " (chain changes)"
+		}
+		_, _ = fmt.Fprintf(w, "  changes %s: issuer %s -> %s%s\n", ch.Host, ch.FromIssuer, ch.ToIssuer, chain)
+	}
+}
+
+func printSwapCheck(w io.Writer, res apiclient.TLSLibraryCert) {
+	for _, h := range res.SwapCheck {
+		state := "ok"
+		if !h.OK {
+			state = "failed: " + h.Detail
+		}
+		_, _ = fmt.Fprintf(w, "checked %s  %s\n", h.Host, state)
+	}
+	if res.SwapWarning != "" {
+		_, _ = fmt.Fprintf(w, "warning: %s\n", res.SwapWarning)
+	}
 }
 
 func printLostHosts(w io.Writer, hosts []string) {
@@ -224,8 +312,12 @@ func certsLibraryList(ctx context.Context, c cliCall) int {
 			return
 		}
 		for _, i := range l.Items {
-			_, _ = fmt.Fprintf(c.stdout, "%s  %s  %s  expires %s  version %d  hosts %d\n",
-				i.ID, i.Name, strings.Join(i.SANs, ","), i.NotAfter, i.ActiveVersion, len(i.ServedHosts))
+			state := ""
+			if i.Status == "expired" {
+				state = "  expired"
+			}
+			_, _ = fmt.Fprintf(c.stdout, "%s  %s  %s  expires %s  version %d  hosts %d%s\n",
+				i.ID, i.Name, strings.Join(i.SANs, ","), i.NotAfter, i.ActiveVersion, len(i.ServedHosts), state)
 		}
 	})
 }

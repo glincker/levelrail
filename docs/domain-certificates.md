@@ -263,6 +263,18 @@ serve those on your network. Pass `--address` if the detected address is wrong
 Some routers drop public DNS answers that contain private addresses (DNS
 rebinding protection). Allow your domain in the router if names do not resolve.
 
+## Fix my HTTPS
+
+One check covers the common causes of broken HTTPS for a domain: DNS records, ports 80 and 443, CAA records, a proxy such as Cloudflare, certificate authority errors and rate limits, internal names, own certificates and the chain actually served.
+
+```bash
+levelrail-cli domains fix-https shop.example.com
+```
+
+Each finding is `ok`, `warn` or `error`. Where a fix exists it names it and prints the command, or the exact record to enter. The check changes nothing. The API is `GET /api/v1/domains/{domain}/https-check`.
+
+Ports are probed from this server. To check them from the internet, set `doctor.reachability_dialback_url`; without it, reachability from outside is reported as unknown.
+
 ## Next steps
 
 <CardGroup cols={2}>
@@ -284,6 +296,27 @@ OVHcloud is a token-style DNS provider. Store the credential as `appkey:appsecre
 ## Infomaniak DNS
 
 Infomaniak is a token-style DNS provider. Create an API token on the Infomaniak API token page with the `domain:read`, `dns:read` and `dns:write` scopes and store it as the credential. Every domain of the account is listed as a zone. It manages records and DNS-01 challenge records; record TTLs are held between 60 seconds and one day, as the API requires. Creating or deleting zones is not available through this provider.
+
+## Trust internal certificates on your laptop
+
+Names on your private network get certificates from Levelrail's built-in authority, so browsers warn until your computer trusts its root certificate. The root is public and safe to share. The authority exists once the first internal name is served over HTTPS.
+
+```sh
+levelrail-cli certs internal-ca trust
+```
+
+This saves `root.pem` and prints the commands for your operating system. It does not run them. Compare the printed SHA-256 fingerprint before you trust the file, especially if you reach the server over plain HTTP.
+
+| System | Commands |
+| --- | --- |
+| macOS | `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain root.pem` |
+| Debian or Ubuntu | `sudo cp root.pem /usr/local/share/ca-certificates/levelrail-internal.crt` then `sudo update-ca-certificates` |
+| Fedora or RHEL | `sudo cp root.pem /etc/pki/ca-trust/source/anchors/levelrail-internal.crt` then `sudo update-ca-trust` |
+| Windows (as administrator) | `certutil -addstore -f ROOT root.pem` |
+
+Firefox keeps its own store (NSS): import the file under Settings, Certificates, View Certificates, Authorities.
+
+To only download the certificate, run `levelrail-cli certs internal-ca get --out root.pem`, or call `GET /api/v1/tls/internal-ca`.
 
 ## Request a certificate from your company CA
 
@@ -319,3 +352,50 @@ cancels a pending one and erases its private key.
 
 The API is `POST` and `GET /api/v1/tls/library-requests`, `GET .../{id}`,
 `GET .../{id}/csr`, `POST .../{id}/complete` and `DELETE .../{id}`.
+
+## Served certificate check
+
+Levelrail regularly connects to its own HTTPS listener as each routed host and compares
+the certificate it gets with the one that host should serve:
+
+| Source | What is expected |
+| --- | --- |
+| library | the active version of the library certificate |
+| app_upload | the certificate uploaded for that domain |
+| automatic | a valid certificate, and not an internal or self-signed one for a public name |
+
+A host is flagged on a mismatch, a handshake error, names that do not cover it, or a
+certificate close to expiry (`tls.library.expiry_warn_days`, for automatic certificates
+only in the last quarter of their lifetime). Flagged hosts raise the
+`cert_served_mismatch` alert, which clears when they are fine again.
+
+```bash
+levelrail-cli certs served          # last result
+levelrail-cli certs served --run    # check now (root ability, once a minute)
+```
+
+The API is `GET /api/v1/tls/served` and `POST /api/v1/tls/served/check`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `tls.served_check.interval_minutes` | 360 | time between checks, 0 turns the schedule off |
+| `tls.served_check.timeout_seconds` | 10 | wait for one handshake |
+| `tls.served_check.max_hosts` | 500 | most hosts checked in one cycle |
+
+## Safe replace
+
+Replacing or rolling back a certificate in your own library is checked before and after, so it cannot silently break hosts.
+
+Before anything changes, a preview lists the hosts that would lose coverage, the ones that would move to automatic issuance, and the ones that would get a different issuer or chain. A swap that stops serving a host is refused unless you confirm it.
+
+```bash
+levelrail-cli certs library replace <id> --cert-file new.pem --key-file new.key --dry-run
+levelrail-cli certs library replace <id> --cert-file new.pem --key-file new.key --confirm-lost-hosts
+levelrail-cli certs library rollback <id> --version 1 --dry-run
+```
+
+After the swap, the server makes a TLS handshake with its own ingress for each served host and compares the served certificate with the new one. If a host serves something else or the handshake fails, the previous version is restored, the event is recorded in the audit log, and the request answers 502 with the result per host. `tls.library.swap_check_hosts` caps how many hosts are checked and `tls.library.swap_check_timeout_seconds` how long the ingress has to pick up the change.
+
+On an offline or air-gapped setup whose ingress the server cannot dial, pass `--no-swap-check`. The swap then happens with a warning and no automatic rollback.
+
+In the API, `PUT /api/v1/tls/library/{id}` and `POST .../{id}/rollback` take `confirm_lost_hosts` and `swap_check` (send `false` to skip). The rollback also takes `dry_run`.
