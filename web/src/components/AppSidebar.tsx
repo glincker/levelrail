@@ -13,6 +13,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { useQuery } from '@tanstack/react-query'
+import { cn } from '@/lib/utils'
 import { useTranslation } from 'react-i18next'
 import { displayVersion } from '../lib/updateBehind'
 import { updatesQueryOptions } from '../queries/updates'
@@ -116,7 +117,13 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" variant="floating">
-      <SidebarHeader className="gap-1 px-2 py-2 group-data-[collapsible=icon]:items-center">
+      {/* The sheet's close controls float over the top right, so the header sits below them. */}
+      <SidebarHeader
+        className={cn(
+          'gap-1 px-2 py-2 group-data-[collapsible=icon]:items-center',
+          isMobile && 'pt-11',
+        )}
+      >
         <div className="flex min-h-11 items-center gap-2 px-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
           <SidebarMenu className="w-auto shrink-0">
             <SidebarMenuItem>
@@ -146,6 +153,7 @@ export function AppSidebar() {
               to="/"
               tabIndex={-1}
               aria-hidden="true"
+              title={brand.ShortName || brand.Name}
               className="truncate text-base leading-5 font-semibold tracking-tight"
             >
               {brand.ShortName || brand.Name}

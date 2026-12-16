@@ -58,7 +58,7 @@ export function VersionFooterView({
       title={label}
       className="flex h-4 w-fit max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-xs leading-4 text-muted-foreground transition-colors duration-150 ease-out hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none motion-reduce:transition-none"
     >
-      {version ? <span className="shrink-0 font-mono">{version}</span> : null}
+      {version ? <span className="min-w-0 truncate font-mono">{version}</span> : null}
       {shown ? (
         <>
           <span
@@ -70,7 +70,10 @@ export function VersionFooterView({
               TONE[STATUS_TONE[shown]].solid,
             )}
           />
-          <span data-testid="version-status" className="min-w-0 truncate">
+          <span
+            data-testid="version-status"
+            className="max-w-2/3 shrink-0 truncate"
+          >
             {t(`shell.versionStatus.${shown}`)}
           </span>
         </>

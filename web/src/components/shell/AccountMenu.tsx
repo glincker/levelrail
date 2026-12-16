@@ -101,14 +101,17 @@ export function AccountMenu({
           render={
             <SidebarMenuButton
               size="lg"
-              tooltip={name}
+              tooltip={[name, subline].filter(Boolean).join(' · ')}
               className="h-11 min-w-0 flex-1 gap-2 !p-2 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!p-1.5"
             />
           }
         >
           {avatar}
           <span className="flex min-w-0 flex-col items-start text-left group-data-[collapsible=icon]:hidden">
-            <span className="max-w-full truncate text-sm leading-4 font-medium">
+            <span
+              title={name}
+              className="max-w-full truncate text-sm leading-4 font-medium"
+            >
               {name}
             </span>
             {subline ? (
