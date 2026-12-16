@@ -27,6 +27,7 @@ type redeployPreviewRequest struct {
 
 // loadPreviewForAction resolves {name} and {number} to a preview row and writes the 400 or 404 itself.
 func (rt *Router) loadPreviewForAction(w http.ResponseWriter, r *http.Request) (*store.PreviewEnvironment, bool) {
+	// ref: a46d7f31ba8f
 	name := r.PathValue("name")
 	prNumber, err := strconv.Atoi(r.PathValue("number"))
 	if err != nil {

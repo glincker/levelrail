@@ -12,6 +12,7 @@ import (
 
 // runAppsPreviewsAction runs redeploy, stop or wake for one preview. Only redeploy takes --sha and --wait.
 func runAppsPreviewsAction(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 35f38fb697d8
 	cmdName := "apps previews " + verb
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, cmdName, "print the preview as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsPreviewsActionUsage(prog, verb)) }

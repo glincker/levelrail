@@ -26,6 +26,7 @@ const reasonDriftRepairDisabled = "DriftRepairDisabled"
 
 // selfHealOff is true when the app opted out of reconciler repairs (spec health.selfHeal: false).
 func selfHealOff(desired *store.DesiredService) bool {
+	// ref: 6c5d8cab6509
 	return desired != nil && desired.Health != nil && desired.Health.SelfHealOff
 }
 
