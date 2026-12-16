@@ -147,5 +147,36 @@
   },
   "promoteSbom": {
     "link": "SBOM dieses Images herunterladen"
+  },
+  "promotions": {
+    "title": "Promotionsverlauf",
+    "empty": "In diese Umgebung wurde noch nichts promotet.",
+    "more": "Mehr laden",
+    "from": "von {{env}}",
+    "apps_one": "{{count}} App",
+    "apps_other": "{{count}} Apps",
+    "undone": "Rückgängig durch {{by}}",
+    "result": {
+      "promoted": "Promotet",
+      "restored": "Wiederhergestellt",
+      "pending_approval": "Wartet auf Freigabe",
+      "failed": "Fehlgeschlagen",
+      "blocked": "Blockiert"
+    },
+    "undo": {
+      "button": "Rückgängig",
+      "title": "Diese Promotion rückgängig machen",
+      "description": "Jede App kehrt zum vorherigen Image zurück. Der Plan unten ist ein Testlauf.",
+      "loading": "Plan wird erstellt",
+      "approval": "Es wird eine Freigabe angefordert",
+      "confirm": "Promotion rückgängig machen",
+      "request": "Freigabe anfordern",
+      "cancel": "Abbrechen",
+      "close": "Schließen",
+      "restored_one": "{{count}} App wiederhergestellt.",
+      "restored_other": "{{count}} Apps wiederhergestellt.",
+      "requested_one": "{{count}} Freigabe angefordert.",
+      "requested_other": "{{count}} Freigaben angefordert."
+    }
   }
 }

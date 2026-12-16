@@ -146,5 +146,33 @@
   },
   "promoteSbom": {
     "link": "下载此镜像的 SBOM"
+  },
+  "promotions": {
+    "title": "提升历史",
+    "empty": "尚未向此环境提升任何内容。",
+    "more": "加载更多",
+    "from": "来自 {{env}}",
+    "apps_other": "{{count}} 个应用",
+    "undone": "已由 {{by}} 撤销",
+    "result": {
+      "promoted": "已提升",
+      "restored": "已恢复",
+      "pending_approval": "等待审批",
+      "failed": "失败",
+      "blocked": "已阻止"
+    },
+    "undo": {
+      "button": "撤销",
+      "title": "撤销此次提升",
+      "description": "每个应用将回到之前运行的镜像。下方计划为试运行。",
+      "loading": "正在生成计划",
+      "approval": "将发起审批请求",
+      "confirm": "撤销提升",
+      "request": "请求审批",
+      "cancel": "取消",
+      "close": "关闭",
+      "restored_other": "已恢复 {{count}} 个应用。",
+      "requested_other": "已发起 {{count}} 个审批请求。"
+    }
   }
 }

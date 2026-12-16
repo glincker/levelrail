@@ -146,5 +146,33 @@
   },
   "promoteSbom": {
     "link": "このイメージの SBOM をダウンロード"
+  },
+  "promotions": {
+    "title": "プロモーション履歴",
+    "empty": "この環境にはまだプロモートされたものがありません。",
+    "more": "さらに読み込む",
+    "from": "{{env}} から",
+    "apps_other": "{{count}} 個のアプリ",
+    "undone": "{{by}} が取り消し済み",
+    "result": {
+      "promoted": "プロモート済み",
+      "restored": "復元済み",
+      "pending_approval": "承認待ち",
+      "failed": "失敗",
+      "blocked": "ブロック"
+    },
+    "undo": {
+      "button": "元に戻す",
+      "title": "このプロモーションを元に戻す",
+      "description": "各アプリは以前のイメージに戻ります。以下のプランはドライランです。",
+      "loading": "プランを作成中",
+      "approval": "承認がリクエストされます",
+      "confirm": "プロモーションを元に戻す",
+      "request": "承認をリクエスト",
+      "cancel": "キャンセル",
+      "close": "閉じる",
+      "restored_other": "{{count}} 個のアプリを復元しました。",
+      "requested_other": "{{count}} 件の承認をリクエストしました。"
+    }
   }
 }

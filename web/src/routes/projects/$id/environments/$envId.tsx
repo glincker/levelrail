@@ -25,6 +25,7 @@ import { EnvironmentEnvEditor } from '../../../../components/EnvironmentEnvEdito
 import { EnvironmentDefaultsCard } from '../../../../components/environments/EnvironmentDefaultsCard'
 import { QuotaCard } from '../../../../components/teams/QuotaCard'
 import { AllowedBuildersCard } from '../../../../components/environments/AllowedBuildersCard'
+import { PromotionHistoryCard } from '../../../../components/environments/PromotionHistoryCard'
 import { SharedEnvSecretsCard } from '../../../../components/SharedEnvSecretsCard'
 import { AppRow, RowSkeleton } from '../../../../components/AppRow'
 import { routeErrorMessage } from '../../../../lib/apiError'
@@ -158,6 +159,7 @@ function EnvironmentDetailPage() {
       <AllowedBuildersCard environmentId={envId} />
       <QuotaCard scope="environment" scopeId={envId} />
       <EnvironmentDefaultsCard environmentId={envId} />
+      <PromotionHistoryCard projectId={id} envId={envId} />
 
       {siblingEnvironments.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">

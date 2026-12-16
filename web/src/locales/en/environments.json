@@ -147,5 +147,36 @@
   },
   "promoteSbom": {
     "link": "Download the SBOM of this image"
+  },
+  "promotions": {
+    "title": "Promotion history",
+    "empty": "Nothing has been promoted into this environment yet.",
+    "more": "Load more",
+    "from": "from {{env}}",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "undone": "Undone by {{by}}",
+    "result": {
+      "promoted": "Promoted",
+      "restored": "Restored",
+      "pending_approval": "Awaiting approval",
+      "failed": "Failed",
+      "blocked": "Blocked"
+    },
+    "undo": {
+      "button": "Undo",
+      "title": "Undo this promotion",
+      "description": "Each app returns to the image it ran before. The plan below is a dry run.",
+      "loading": "Planning the undo",
+      "approval": "An approval will be requested",
+      "confirm": "Undo promotion",
+      "request": "Request approval",
+      "cancel": "Cancel",
+      "close": "Close",
+      "restored_one": "{{count}} app restored.",
+      "restored_other": "{{count}} apps restored.",
+      "requested_one": "{{count}} approval requested.",
+      "requested_other": "{{count}} approvals requested."
+    }
   }
 }
