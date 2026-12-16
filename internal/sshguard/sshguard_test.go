@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/core"
 )
 
 func TestParseSSHDLines(t *testing.T) {
@@ -75,6 +77,9 @@ func TestApplyPlanSSHGuard(t *testing.T) {
 		LookPath: func(n string) (string, error) { return n, nil },
 		ReadFile: func(string) ([]byte, error) { return []byte("Port 2222\n"), nil },
 		Glob:     func(string) ([]string, error) { return nil, nil },
+		Judge: func(f Facts) Verdict {
+			return Verdict(core.JudgeSSHGuard(core.SSHGuardFacts(f)))
+		},
 		Run: func(_ context.Context, name string, args ...string) ([]byte, error) {
 			if name == "journalctl" {
 				return []byte(log.String()), nil

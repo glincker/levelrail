@@ -7,8 +7,18 @@ import (
 	"fmt"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/sshguard"
 )
+
+// sshGuardDeps wires the built-in decider into the guard.
+func sshGuardDeps() sshguard.Deps {
+	d := sshguard.SystemDeps()
+	d.Judge = func(f sshguard.Facts) sshguard.Verdict {
+		return sshguard.Verdict(core.JudgeSSHGuard(core.SSHGuardFacts(f)))
+	}
+	return d
+}
 
 // CapSSHGuard means the agent manages SSH source blocks on its own host.
 const CapSSHGuard = "ssh_guard"
@@ -19,7 +29,7 @@ func executeSSHGuard(ctx context.Context, req *agentpb.SSHGuardRequest) (*agentp
 	if err := json.Unmarshal(req.GetBody(), &in); err != nil {
 		return nil, fmt.Errorf("agent: ssh guard request: %w", err)
 	}
-	out, err := sshguard.Handle(ctx, sshguard.SystemDeps(), in)
+	out, err := sshguard.Handle(ctx, sshGuardDeps(), in)
 	if err != nil {
 		return nil, err
 	}

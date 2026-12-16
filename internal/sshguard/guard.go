@@ -18,7 +18,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/hostfw"
 )
 
@@ -68,6 +67,27 @@ type Deps struct {
 	ReadFile func(string) ([]byte, error)
 	Glob     func(string) ([]string, error)
 	Now      func() time.Time
+	// Judge is the decider (core.JudgeSSHGuard). Injected so this package stays a
+	// leaf; nil means nothing is ever blocked.
+	Judge func(Facts) Verdict
+}
+
+// Facts mirrors core.SSHGuardFacts field for field so callers convert directly.
+type Facts struct {
+	Now         time.Time
+	Window      time.Duration
+	MaxFailures int
+	MaxBlocks   int
+	Failures    map[netip.Addr][]time.Time
+	Unblocked   []netip.Addr
+	Allow       []netip.Prefix
+	Blocked     []netip.Addr
+}
+
+// Verdict mirrors core.SSHGuardVerdict.
+type Verdict struct {
+	Block   []netip.Addr
+	Release []netip.Addr
 }
 
 // maxAuthLog bounds how much of auth.log one tick reads.
@@ -193,7 +213,7 @@ func tick(ctx context.Context, d Deps, req Request, res *Response, unblocked []n
 		return nil
 	}
 	ev := Parse(log, now)
-	facts := core.SSHGuardFacts{Now: now, Window: window, MaxFailures: req.MaxFailures, MaxBlocks: req.MaxBlocks,
+	facts := Facts{Now: now, Window: window, MaxFailures: req.MaxFailures, MaxBlocks: req.MaxBlocks,
 		Failures: ev.Failures, Unblocked: unblocked, Allow: ParsePrefixes(req.Allow)}
 	for a, at := range ev.Accepted {
 		if now.Sub(at) <= acceptedLookback {
@@ -208,7 +228,11 @@ func tick(ctx context.Context, d Deps, req Request, res *Response, unblocked []n
 	if err := ensureTable(ctx, d); err != nil {
 		return err
 	}
-	v := core.JudgeSSHGuard(facts)
+	if d.Judge == nil {
+		res.Supported, res.Reason = false, "no SSH guard decider"
+		return nil
+	}
+	v := d.Judge(facts)
 	for _, a := range v.Release {
 		if err := remove(ctx, d, res, a); err != nil {
 			return err

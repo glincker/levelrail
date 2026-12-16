@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/agent"
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/sshguard"
 	"github.com/glincker/levelrail/internal/store"
@@ -247,7 +248,11 @@ func (rt *Router) callSSHGuard(ctx context.Context, id string, req sshguard.Requ
 		if rt.sshGuard.local != nil {
 			return rt.sshGuard.local(ctx, req)
 		}
-		return sshguard.Handle(ctx, sshguard.SystemDeps(), req)
+		d := sshguard.SystemDeps()
+		d.Judge = func(f sshguard.Facts) sshguard.Verdict {
+			return sshguard.Verdict(core.JudgeSSHGuard(core.SSHGuardFacts(f)))
+		}
+		return sshguard.Handle(ctx, d, req)
 	}
 	runtime, err := rt.execRuntimeFor(id)
 	if err != nil {
@@ -349,9 +354,8 @@ func (rt *Router) handleSetSSHGuard(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var body sshGuardSetRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(&body); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	body, ok := decodeJSON[sshGuardSetRequest](w, r, 1<<12)
+	if !ok {
 		return
 	}
 	rt.rememberSSHGuardSession(r, id)
@@ -391,7 +395,7 @@ func (rt *Router) handleSSHGuardUnblock(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	var body sshGuardUnblockRequest
-	err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(&body)
+	err := decodeJSONBodyLimit(r, &body, 1<<12) // keeps the audit row on a bad body
 	detail := map[string]string{"node_id": id}
 	op, ip := sshguard.OpFlush, ""
 	if err == nil && !body.All {
@@ -446,9 +450,8 @@ func (rt *Router) changeSSHGuardAllow(w http.ResponseWriter, r *http.Request, ad
 	if !ok {
 		return
 	}
-	var body sshGuardCIDRRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(&body); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	body, ok := decodeJSON[sshGuardCIDRRequest](w, r, 1<<12)
+	if !ok {
 		return
 	}
 	p, err := sshguard.ParsePrefix(body.CIDR)
