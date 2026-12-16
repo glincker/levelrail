@@ -3,6 +3,7 @@ services:
     image: baptistearno/typebot-builder:3.19.1
     ports: ["3000"]
     environment:
+      HOSTNAME: 0.0.0.0
       DATABASE_URL: postgresql://typebot:${DB_PASSWORD}@db:5432/typebot
       ENCRYPTION_SECRET: ${ENCRYPTION_SECRET}
       NEXTAUTH_URL: ${SERVICE_URL_TYPEBOT:-http://localhost:3000}
@@ -26,6 +27,7 @@ services:
     image: baptistearno/typebot-viewer:3.19.1
     ports: ["3000"]
     environment:
+      HOSTNAME: 0.0.0.0
       DATABASE_URL: postgresql://typebot:${DB_PASSWORD}@db:5432/typebot
       ENCRYPTION_SECRET: ${ENCRYPTION_SECRET}
       NEXTAUTH_URL: ${BUILDER_URL}
