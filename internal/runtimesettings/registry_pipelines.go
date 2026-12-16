@@ -31,6 +31,9 @@ const KeyPipelineAlertCooldown = "pipelines.alert_trigger_cooldown"
 // KeyPipelineAlertTimeout bounds starting the pipelines of one fired alert.
 const KeyPipelineAlertTimeout = "pipelines.alert_trigger_timeout"
 
+// KeyPipelineNotifyMaxPerRun caps the channel messages one run may send.
+const KeyPipelineNotifyMaxPerRun = "pipelines.notify_max_per_run"
+
 // KeyPipelineMaxParallel caps the shards one job may declare with parallel.
 const KeyPipelineMaxParallel = "pipelines.max_parallel"
 
@@ -56,6 +59,8 @@ func init() {
 	}
 	limit(KeyPipelineMaxParallel, "APP_PIPELINE_MAX_PARALLEL", "16", "Pipeline jobs: most parallel shards",
 		"Most shards one job may declare with parallel, from 1 to 256. A run asking for more fails. A change applies to the next run.", 1, 256)
+	limit(KeyPipelineNotifyMaxPerRun, "", "20", "Pipeline notify: most messages per run",
+		"Most messages one pipeline run may send to notification channels, from 1 to 1000. Further notify steps fail. A change applies to the next send.", 1, 1000)
 	limit(KeyPipelineMaxChainDepth, "APP_PIPELINE_MAX_CHAIN_DEPTH", "5", "Pipeline triggers: longest chain",
 		"Most pipelines that may start one another in a row through on.pipeline, from 1 to 50. A longer chain stops there, which also ends loops. A change applies to the next finished run.", 1, 50)
 	limit(KeyPipelineServiceMaxPerJob, "APP_PIPELINE_SERVICE_MAX_PER_JOB", "5", "Pipeline services: most per job",

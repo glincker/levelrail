@@ -170,7 +170,7 @@ func (e *Engine) launch(ctx context.Context, run store.PipelineRun, def *Definit
 			e.wg.Done()
 			e.Nudge()
 		}()
-		e.runJob(jctx, run, def, j)
+		e.runJob(WithRunID(jctx, run.ID), run, def, j)
 	}()
 }
 

@@ -410,6 +410,9 @@ func (rt *Router) decodePipelineSave(w http.ResponseWriter, r *http.Request) (pi
 		return req, nil, false
 	}
 	def, issues := pipeline.Validate([]byte(req.YAML))
+	if len(issues) == 0 {
+		issues = pipeline.AppIssues(def)
+	}
 	if len(issues) > 0 {
 		rt.writePipelineIssues(w, issues)
 		return req, nil, false

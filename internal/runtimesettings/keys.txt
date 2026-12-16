@@ -1108,6 +1108,7 @@ pipelines.finally_timeout
 pipelines.fork_runs_on_control_plane
 pipelines.max_chain_depth
 pipelines.max_parallel
+pipelines.notify_max_per_run
 pipelines.oidc_listen_port
 pipelines.placement.shared_slots
 pipelines.post_commit_status

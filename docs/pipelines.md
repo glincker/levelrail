@@ -382,7 +382,7 @@ Project and instance pipelines have no app, so `notify` takes `with.channel`, a 
           message: nightly job failed
 ```
 
-An instance pipeline may use any channel. A project pipeline may use channels of projects in its own team, plus channels with no project when it belongs to the default team. Channels with chat approvals or login notices are never available to it. This is checked each time the step runs. A channel that is missing or not allowed fails the step with the same message.
+An instance pipeline may use any channel. A project pipeline may use only channels of its own project, so not channels with no project or of another project. Channels with chat approvals or login notices are never available to it. This is checked each time the step runs. A channel that is missing or not allowed fails the step with the same message. An app pipeline that sets `with.channel` is rejected when saved. The message is cut at 1000 characters, group mentions are neutralised, and one run sends at most `pipelines.notify_max_per_run` messages (default 20).
 
 Approval steps must come before any step that uses the container, because the container is not started while a job waits. `service`, `from`, `to`, and `app` must be literal names. Steps that target a different app than the pipeline's own can only be saved by a caller with the `root` ability.
 
@@ -761,6 +761,12 @@ A step can publish an output by printing a line of the form `::set-output name=k
 Secrets come from the app's existing secrets (`PUT /api/v1/apps/{name}/secrets/{key}`, or **Environment** in the dashboard). Use <span v-pre>`${{ secrets.NAME }}`</span> in a step, or list names under a step's `secrets:` to export them as environment variables. Values are sent to the container through standard input, not command arguments, and are masked (`***`) in stored logs. A missing secret fails the step before it runs.
 
 Pipeline steps can read every secret of their own app, so treat write access to a pipeline as write access to those secrets.
+
+### Project pipelines
+
+A project pipeline reads the project's own shared env. Use <span v-pre>`${{ secrets.NAME }}`</span> for a secret variable (or list it under a step's `secrets:`), and <span v-pre>`${{ vars.NAME }}`</span> for a plain one. Secret values are masked in logs. Vars are not masked, and `if` conditions cannot read them. A name that is not in the project's env fails the step.
+
+Saving a pipeline that reads project secrets needs the `write` ability, the same as setting them, and reading vars needs `read`. A grant on the project alone is not enough. Instance pipelines have no secrets or vars.
 
 ### Environments, approval and secret scope
 

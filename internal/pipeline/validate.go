@@ -283,6 +283,19 @@ func stepIssues(root *yaml.Node, jp string, job *Job) []Issue {
 	return issues
 }
 
+// AppIssues lists what an app pipeline may not do; app saves apply it on top of Validate.
+func AppIssues(def *Definition) []Issue {
+	var out []Issue
+	for name, job := range def.Jobs {
+		for _, s := range job.AllSteps() {
+			if s.Kind() == KindNotify && s.With["channel"] != "" {
+				out = append(out, Issue{Message: fmt.Sprintf("job %q: notify with.channel is only for project and instance pipelines", name), Severity: SeverityError})
+			}
+		}
+	}
+	return out
+}
+
 var knownKinds = []string{KindRun, KindTest, KindBuild, KindDeploy, KindPromote, KindRollback, KindNotify, KindApproval, KindArtifactUpload, KindArtifactDownload, KindBackup, KindRunJob}
 
 func checkWith(s Step, kind string) string {

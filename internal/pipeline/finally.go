@@ -117,7 +117,7 @@ func (jr *jobRun) runFinally(status string) (failure string, aborted bool) {
 	if len(jr.jd.Finally) == 0 {
 		return "", false
 	}
-	actx, abort := context.WithCancelCause(jr.e.base)
+	actx, abort := context.WithCancelCause(WithRunID(jr.e.base, jr.run.ID))
 	defer abort(nil)
 	defer jr.e.trackFinally(jr.row.ID, abort)()
 	ctx, cancel := context.WithTimeout(actx, jr.e.finallyTimeout(time.Duration(jr.jd.FinallyTimeout)))
