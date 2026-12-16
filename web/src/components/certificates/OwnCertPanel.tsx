@@ -67,10 +67,10 @@ function CertTable({
                     </Badge>
                   ) : null}
                 </TableCell>
-                <TableCell className="max-w-64 truncate" title={names}>
+                <TableCell className="max-w-48 truncate" title={names}>
                   {names}
                 </TableCell>
-                <TableCell className="max-w-48 truncate" title={c.issuer}>
+                <TableCell className="max-w-36 truncate" title={c.issuer}>
                   {c.issuer}
                 </TableCell>
                 <TableCell>
@@ -95,7 +95,7 @@ function CertTable({
                   {hosts.length}
                 </TableCell>
                 <TableCell>
-                  <div className="flex justify-end gap-1">
+                  <div className="flex flex-wrap justify-end gap-1">
                     {(['replace', 'versions', 'remove'] as const).map((a) => (
                       <Button
                         key={a}

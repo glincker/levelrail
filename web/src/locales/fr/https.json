@@ -25,7 +25,8 @@
     "dashboardUrlFailed": "Impossible d'enregistrer l'URL du tableau de bord.",
     "failedTitle": "Impossible d'obtenir un certificat",
     "enableFailed": "Impossible d'activer HTTPS.",
-    "noHostnameKnownIp": "L'adresse IP publique de ce serveur est {{ip}}, mais il n'a pas encore de nom d'hôte sans DNS. Définissez APP_PUBLIC_HOST sur cette IP et redémarrez, ou utilisez votre propre domaine ci-dessous."
+    "noHostnameKnownIp": "L'adresse IP publique de ce serveur est {{ip}}, mais il n'a pas encore de nom d'hôte sans DNS. Définissez APP_PUBLIC_HOST sur cette IP et redémarrez, ou utilisez votre propre domaine ci-dessous.",
+    "issuedDetailOwn": "Émis par {{issuer}}, expire le {{date}}. Il provient du certificat de la bibliothèque {{name}} : importez une nouvelle version avant son expiration."
   },
   "hint": {
     "unreachable": "Let's Encrypt n'a pas pu joindre ce serveur sur le port 80. Ouvrez les ports 80 et 443 dans votre pare-feu et dans le groupe de sécurité de votre fournisseur cloud, puis réessayez.",
@@ -341,7 +342,8 @@
       "openDomain": "Ouvrir le domaine",
       "source": "Source",
       "validFrom": "Valide à partir du",
-      "validTo": "Valide jusqu'au"
+      "validTo": "Valide jusqu'au",
+      "libraryServed": "Servi par le certificat de la bibliothèque {{name}}"
     },
     "filter": {
       "all": "Tous",
@@ -382,7 +384,15 @@
     "tabsLabel": "Vues des certificats",
     "title": "Certificats",
     "unknownIssuer": "Émetteur inconnu",
-    "uploadOwn": "Envoyer un certificat"
+    "uploadOwn": "Envoyer un certificat",
+    "ocsp": {
+      "good": "Valide",
+      "revoked": "Révoqué",
+      "unknown": "Inconnu",
+      "no_staple": "Non agrafé",
+      "stale": "Périmé",
+      "no_responder": "Aucun répondeur (l'AC n'en publie pas)"
+    }
   },
   "served": {
     "title": "Certificats servis",

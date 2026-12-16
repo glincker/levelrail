@@ -243,11 +243,20 @@ export function certDetailCommands(
   app: string,
   domain: string,
   source: 'acme' | 'custom' | 'proxy' | undefined,
+  library = false,
 ): CliHintCommand[] {
   const target = `${shellArg(app)} ${shellArg(domain)}`
   const list: CliHintCommand[] = [
     { id: 'tlsGet', command: `${cli} domains tls-cert get ${target}` },
   ]
+  // A library host changes by uploading a new library version, not per domain.
+  if (library) {
+    list.push({
+      id: 'libraryCoverage',
+      command: `${cli} certs library coverage`,
+    })
+    return list
+  }
   if (source === 'custom') {
     list.push({
       id: 'tlsClear',

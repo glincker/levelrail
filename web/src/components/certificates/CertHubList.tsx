@@ -188,7 +188,7 @@ export function CertHubList({
       ) : (
         <ul
           aria-label={t('certHub.listLabel')}
-          className="max-h-[calc(100dvh-22rem)] min-h-48 divide-y divide-border overflow-y-auto overscroll-contain rounded-lg border border-border bg-card"
+          className="relative max-h-[calc(100dvh-22rem)] min-h-48 divide-y divide-border overflow-y-auto overscroll-contain rounded-lg border border-border bg-card"
         >
           {visible.map((row) => (
             <HubRow

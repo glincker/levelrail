@@ -25,7 +25,8 @@
     "dashboardUrlFailed": "ダッシュボードのURLを保存できませんでした。",
     "failedTitle": "証明書を取得できませんでした",
     "enableFailed": "HTTPSを有効にできませんでした。",
-    "noHostnameKnownIp": "このサーバーのパブリックIPアドレスは{{ip}}ですが、DNS不要のホスト名はまだありません。APP_PUBLIC_HOSTにそのIPを設定して再起動するか、下で独自のドメインを使ってください。"
+    "noHostnameKnownIp": "このサーバーのパブリックIPアドレスは{{ip}}ですが、DNS不要のホスト名はまだありません。APP_PUBLIC_HOSTにそのIPを設定して再起動するか、下で独自のドメインを使ってください。",
+    "issuedDetailOwn": "{{issuer}} が発行、有効期限は {{date}}。ライブラリ証明書 {{name}} から提供されています。期限切れの前に新しいバージョンをアップロードしてください。"
   },
   "hint": {
     "unreachable": "Let's Encryptが、このサーバーの80番ポートに到達できませんでした。ファイアウォールとクラウドプロバイダーのセキュリティグループで、80番と443番ポートを開放してから、もう一度お試しください。",
@@ -337,7 +338,8 @@
       "openDomain": "ドメインを開く",
       "source": "ソース",
       "validFrom": "有効開始日",
-      "validTo": "有効期限"
+      "validTo": "有効期限",
+      "libraryServed": "ライブラリ証明書 {{name}} で提供"
     },
     "filter": {
       "all": "すべて",
@@ -378,7 +380,15 @@
     "tabsLabel": "証明書の表示",
     "title": "証明書",
     "unknownIssuer": "不明な発行元",
-    "uploadOwn": "証明書をアップロード"
+    "uploadOwn": "証明書をアップロード",
+    "ocsp": {
+      "good": "有効",
+      "revoked": "失効",
+      "unknown": "不明",
+      "no_staple": "ステープルなし",
+      "stale": "古い",
+      "no_responder": "レスポンダーなし (CA が公開していません)"
+    }
   },
   "served": {
     "title": "配信中の証明書",

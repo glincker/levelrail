@@ -86,13 +86,13 @@ function HubTabs({
     <nav aria-label={t('certHub.tabsLabel')}>
       <ul className="-mb-px flex gap-1 overflow-x-auto">
         {CERT_HUB_VIEWS.map((v) => (
-          <li key={v}>
+          <li key={v} className="shrink-0">
             <Link
               to="/domains/certificates"
               search={v === 'domains' ? {} : { view: v }}
               aria-current={v === view ? 'page' : undefined}
               className={cn(
-                'inline-flex h-9 items-center gap-1.5 border-b-2 px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'inline-flex h-9 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 v === view
                   ? 'border-primary text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -223,7 +223,10 @@ function CertificatesHub() {
   const { data: domains } = useSuspenseQuery(domainsQueryOptions())
   const rows = mergeCertificateCenterRows(domains, certificates)
   const risk = rows.filter(isAtRisk)
-  const focus = risk.find((r) => r.appName)
+  // Renew only applies to ACME certificates, not uploaded or library ones.
+  const focus = risk.find(
+    (r) => r.appName && (!r.cert || r.cert.source === 'acme'),
+  )
   const commands = certHubCommands(
     activeClient(),
     view,

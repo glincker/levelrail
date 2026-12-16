@@ -16,6 +16,10 @@ import {
 import { HttpsPreflightLights } from './HttpsPreflightLights'
 import type { HttpsStatus } from '../queries/httpsStatus'
 import { useUpdateDashboardUrl } from '../queries/dashboardUrl'
+import {
+  libraryCertForHost,
+  ownCertsQueryOptions,
+} from '../queries/tlsLibrary'
 import { usePublicIp } from '../lib/publicIp'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -138,6 +142,10 @@ function StatusBody({
   rechecking: boolean
 }) {
   const { t } = useTranslation('https')
+  const library = libraryCertForHost(
+    useQuery(ownCertsQueryOptions()).data?.items,
+    status.domain,
+  )
   if (status.state === 'pending') {
     return (
       <div className="space-y-3">
@@ -158,7 +166,13 @@ function StatusBody({
           {t('card.issued', { domain: status.domain })}
         </p>
         <p className="text-xs text-muted-foreground">
-          {t('card.issuedDetail', { issuer: status.issuer, date })}
+          {library
+            ? t('card.issuedDetailOwn', {
+                issuer: status.issuer,
+                date,
+                name: library.name,
+              })
+            : t('card.issuedDetail', { issuer: status.issuer, date })}
         </p>
         {status.staging ? (
           <Alert>

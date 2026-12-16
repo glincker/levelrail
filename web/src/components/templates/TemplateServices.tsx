@@ -32,9 +32,12 @@ export function TemplateServices({
       </div>
       <ul className="space-y-2">
         {services.map((s) => {
+          // A service can list a dependency in both fields, so show each once.
           const deps = [
-            ...(s.depends_on ?? []),
-            ...(s.depends_on_healthy ?? []),
+            ...new Set([
+              ...(s.depends_on ?? []),
+              ...(s.depends_on_healthy ?? []),
+            ]),
           ]
           const volumes = [...(s.volumes ?? []), ...(s.bind_mounts ?? [])]
           const env = s.env ?? []

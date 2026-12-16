@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -21,6 +22,10 @@ import { isInternalCert, isProxyManagedCert } from '../../lib/certStatus'
 import type { CertificateCenterRow } from '../../lib/certificateCenter'
 import { certBadgesFor, certDetailCommands } from '../../lib/certHub'
 import { useNotificationChannelsOptional } from '../../queries/notificationChannels'
+import {
+  libraryCertForHost,
+  ownCertsQueryOptions,
+} from '../../queries/tlsLibrary'
 import { CertHubBadges, IssuerLogo } from './CertHubBadges'
 import { HttpsFixCheck } from './HttpsFixCheck'
 import { ServedHostRow } from './ServedCheck'
@@ -51,6 +56,10 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
   const [ownOpen, setOwnOpen] = useState(false)
   const channels = useNotificationChannelsOptional()
   const { cert, appName, domain } = row
+  const library = libraryCertForHost(
+    useQuery(ownCertsQueryOptions()).data?.items,
+    domain,
+  )
   const internal = cert ? isInternalCert(cert) : false
   const proxy = cert ? isProxyManagedCert(cert) : row.tlsOwner === 'proxy'
   const canRenew =
@@ -74,7 +83,16 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
         {canRenew && appName ? (
           <RenewCertificateButton appName={appName} domain={domain} />
         ) : null}
-        {appName && !proxy ? (
+        {library ? (
+          <Link
+            to="/domains/certificates"
+            search={{ view: 'library' }}
+            className="text-xs underline"
+          >
+            {t('certHub.detail.libraryServed', { name: library.name })}
+          </Link>
+        ) : null}
+        {appName && !proxy && !library ? (
           <Button
             size="sm"
             variant="outline"
@@ -92,7 +110,7 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
           </Link>
         ) : null}
       </div>
-      {ownOpen && appName ? (
+      {ownOpen && appName && !library ? (
         <DomainTLSCertControl appName={appName} domain={domain} />
       ) : null}
 
@@ -128,7 +146,9 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
             </Fact>
           ) : null}
           {cert?.ocsp_status ? (
-            <Fact label={t('certHub.detail.ocsp')}>{cert.ocsp_status}</Fact>
+            <Fact label={t('certHub.detail.ocsp')}>
+              {t(`certHub.ocsp.${cert.ocsp_status}`)}
+            </Fact>
           ) : null}
         </dl>
         {cert && !internal && cert.not_after ? (
@@ -214,6 +234,7 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
             appName,
             domain,
             cert?.source,
+            Boolean(library),
           ).map((c) => ({ ...c, label: t(`certHub.cli.${c.id}`) }))}
         />
       ) : null}

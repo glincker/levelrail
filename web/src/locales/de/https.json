@@ -25,7 +25,8 @@
     "dashboardUrlFailed": "Die Dashboard-URL konnte nicht gespeichert werden.",
     "failedTitle": "Es konnte kein Zertifikat abgerufen werden",
     "enableFailed": "HTTPS konnte nicht aktiviert werden.",
-    "noHostnameKnownIp": "Die öffentliche IP-Adresse dieses Servers ist {{ip}}, aber es gibt noch keinen DNS-freien Hostnamen. Setze APP_PUBLIC_HOST auf diese IP und starte neu, oder nutze unten deine eigene Domain."
+    "noHostnameKnownIp": "Die öffentliche IP-Adresse dieses Servers ist {{ip}}, aber es gibt noch keinen DNS-freien Hostnamen. Setze APP_PUBLIC_HOST auf diese IP und starte neu, oder nutze unten deine eigene Domain.",
+    "issuedDetailOwn": "Ausgestellt von {{issuer}}, läuft am {{date}} ab. Es stammt aus dem Bibliothekszertifikat {{name}}: Lade vor Ablauf eine neue Version hoch."
   },
   "hint": {
     "unreachable": "Let's Encrypt konnte diesen Server auf Port 80 nicht erreichen. Öffnen Sie die Ports 80 und 443 in Ihrer Firewall und in der Sicherheitsgruppe Ihres Cloud-Anbieters und versuchen Sie es dann erneut.",
@@ -340,7 +341,8 @@
       "openDomain": "Domain öffnen",
       "source": "Quelle",
       "validFrom": "Gültig ab",
-      "validTo": "Gültig bis"
+      "validTo": "Gültig bis",
+      "libraryServed": "Bereitgestellt vom Bibliothekszertifikat {{name}}"
     },
     "filter": {
       "all": "Alle",
@@ -381,7 +383,15 @@
     "tabsLabel": "Zertifikatsansichten",
     "title": "Zertifikate",
     "unknownIssuer": "Unbekannter Aussteller",
-    "uploadOwn": "Zertifikat hochladen"
+    "uploadOwn": "Zertifikat hochladen",
+    "ocsp": {
+      "good": "Gültig",
+      "revoked": "Widerrufen",
+      "unknown": "Unbekannt",
+      "no_staple": "Nicht geheftet",
+      "stale": "Veraltet",
+      "no_responder": "Kein Responder (die CA veröffentlicht keinen)"
+    }
   },
   "served": {
     "title": "Ausgelieferte Zertifikate",

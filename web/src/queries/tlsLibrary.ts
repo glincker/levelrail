@@ -307,3 +307,16 @@ export function useRemoveOwnCert() {
 }
 
 // ref: 8672450f2e99
+
+// The library certificate that serves host, if any. Hosts it serves are
+// renewed by uploading a new version, never by ACME.
+export function libraryCertForHost(
+  items: OwnCert[] | null | undefined,
+  host: string | undefined,
+): OwnCert | undefined {
+  if (!host) return undefined
+  const h = host.toLowerCase()
+  return (items ?? []).find((c) =>
+    (c.served_hosts ?? []).some((s) => s.toLowerCase() === h),
+  )
+}

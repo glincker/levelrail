@@ -25,7 +25,8 @@
     "dashboardUrlFailed": "无法保存仪表盘 URL。",
     "failedTitle": "无法获取证书",
     "enableFailed": "无法启用 HTTPS。",
-    "noHostnameKnownIp": "此服务器的公网 IP 地址是 {{ip}}，但还没有免 DNS 主机名。请将 APP_PUBLIC_HOST 设为该 IP 并重启，或使用下方自己的域名。"
+    "noHostnameKnownIp": "此服务器的公网 IP 地址是 {{ip}}，但还没有免 DNS 主机名。请将 APP_PUBLIC_HOST 设为该 IP 并重启，或使用下方自己的域名。",
+    "issuedDetailOwn": "由 {{issuer}} 签发，{{date}} 到期。它来自证书库中的证书 {{name}}：请在到期前上传新版本。"
   },
   "hint": {
     "unreachable": "Let's Encrypt 无法通过 80 端口访问此服务器。请在你的防火墙和云服务商的安全组中开放 80 和 443 端口，然后重试。",
@@ -337,7 +338,8 @@
       "openDomain": "打开域名",
       "source": "来源",
       "validFrom": "生效时间",
-      "validTo": "过期时间"
+      "validTo": "过期时间",
+      "libraryServed": "由证书库中的证书 {{name}} 提供"
     },
     "filter": {
       "all": "全部",
@@ -378,7 +380,15 @@
     "tabsLabel": "证书视图",
     "title": "证书",
     "unknownIssuer": "未知签发者",
-    "uploadOwn": "上传证书"
+    "uploadOwn": "上传证书",
+    "ocsp": {
+      "good": "有效",
+      "revoked": "已吊销",
+      "unknown": "未知",
+      "no_staple": "未装订",
+      "stale": "已过期",
+      "no_responder": "无响应程序 (CA 未发布)"
+    }
   },
   "served": {
     "title": "实际提供的证书",
