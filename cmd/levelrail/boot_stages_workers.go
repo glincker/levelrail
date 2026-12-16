@@ -200,7 +200,11 @@ func (s *bootState) startAlerting() {
 		appHealth.Record(container, service, unhealthy, failures, at)
 	})
 	if s.pipelineEngine != nil {
-		alertingEngine.SetOnFiring(startPipelinesOnAlert(db, s.pipelineEngine, logger))
+		// Off the alert tick, so a slow pipeline start never delays alerting.
+		alertingEngine.SetOnFiring(alerting.OffTick(ctx, defaultPipelineAlertQueue,
+			func(c context.Context) time.Duration {
+				return apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyPipelineAlertTimeout)
+			}, startPipelinesOnAlert(db, s.pipelineEngine, logger), logger))
 	}
 	alertingEngine.SetRuleActions(apiRouter, apiRouter.RuleActionsEnabled, apiRouter.RuleActionCooldown)
 	alertingEngine.SetAdvisoryWatch(apiRouter,

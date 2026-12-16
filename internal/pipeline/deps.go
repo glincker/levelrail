@@ -33,6 +33,7 @@ type Store interface {
 	PrunePipelineRuns(ctx context.Context, keep int) (int64, error)
 	AddPipelineTriggerLog(ctx context.Context, e store.PipelineTriggerLog) error
 	DecidePipelineRunHold(ctx context.Context, id string, approved bool, by string, now time.Time) (bool, error)
+	LastAlertPipelineRunAt(ctx context.Context, pipelineID, ruleID string) (time.Time, bool, error)
 }
 
 // Runtime is the slice of docker.Runtime a job needs, so tests can fake it

@@ -75,8 +75,54 @@ func TestAlertTriggerStarts(t *testing.T) {
 	check("severity filtered", map[string]int{})
 	h.e.AlertFired(context.Background(), fired)
 	h.e.AlertFired(context.Background(), fired)
-	check("first fire", map[string]int{"own": 1, "proj": 1, "inst": 1})
+	check("app rule with a matching name", map[string]int{"own": 1, "proj": 1})
 	now = now.Add(2 * time.Minute)
-	h.e.AlertFired(context.Background(), FiredAlert{RuleID: "r1", Rule: "disk", Severity: "critical"})
-	check("no app target", map[string]int{"own": 1, "proj": 1, "inst": 2})
+	h.e.AlertFired(context.Background(), FiredAlert{RuleID: "r2", Rule: "disk", Severity: "critical", Platform: true})
+	check("platform rule", map[string]int{"own": 1, "proj": 1, "inst": 1})
+	h.e.AlertFired(context.Background(), FiredAlert{RuleID: "r3", Rule: "disk", Severity: "critical", App: "shop", ProjectID: "p3"})
+	check("app in another project", map[string]int{"own": 1, "proj": 1, "inst": 1})
+}
+
+func TestAlertCooldownFromStoredRun(t *testing.T) {
+	h := newHarness(t, func(string) execResult { return execResult{} })
+	ctx, now := context.Background(), time.Now().UTC()
+	h.e.cfg.Now = func() time.Time { return now }
+	if _, err := h.db.SavePipeline(ctx, store.Pipeline{ID: "inst", AppName: store.InstancePipelineOwner(), Name: "inst", Enabled: true, CreatedAt: now, UpdatedAt: now,
+		YAML: "version: 1\nname: inst\non:\n  alert: { rules: [disk] }\njobs:\n  a:\n    image: alpine:3\n    steps:\n      - run: echo ok\n"}); err != nil {
+		t.Fatal(err)
+	}
+	// Stands in for a run started before a restart.
+	if _, err := h.db.CreatePipelineRun(ctx, store.PipelineRun{ID: "old", PipelineID: "inst", AppName: store.InstancePipelineOwner(),
+		TriggerKind: TriggerAlert, TriggerPayload: `{"rule_id":"r1","alert_rule":"disk"}`, CreatedAt: now.Add(-time.Minute)}); err != nil {
+		t.Fatal(err)
+	}
+	count := func() int {
+		runs, err := h.db.ListActivePipelineRuns(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(runs)
+	}
+	fired := FiredAlert{RuleID: "r1", Rule: "disk", Platform: true}
+	h.e.AlertFired(ctx, fired)
+	if got := count(); got != 1 {
+		t.Fatalf("runs inside the cooldown = %d, want 1", got)
+	}
+	now = now.Add(DefaultAlertCooldown)
+	h.e.AlertFired(ctx, fired)
+	if got := count(); got != 2 {
+		t.Fatalf("runs after the cooldown = %d, want 2", got)
+	}
+}
+
+func TestAlertValidateRequiredParameter(t *testing.T) {
+	doc := func(param string) []byte {
+		return []byte("version: 1\nname: heal\non:\n  alert: { rules: [disk] }\nparameters:\n  - " + param + "\njobs:\n  a:\n    image: alpine:3\n    steps:\n      - run: echo ok\n")
+	}
+	if _, issues := Validate(doc("{ name: target, required: true }")); len(issues) == 0 {
+		t.Error("required parameter with no default was accepted")
+	}
+	if _, issues := Validate(doc("{ name: target, required: true, default: web }")); len(issues) != 0 {
+		t.Errorf("required parameter with a default: issues = %v", issues)
+	}
 }

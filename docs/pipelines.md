@@ -205,10 +205,12 @@ on:
 
 A run starts when a listed alert rule changes to firing. It does not start again while the rule keeps firing, or when it resolves. `severity` is optional and takes `info`, `warning` and `critical`.
 
-- An instance pipeline may react to any rule. A project pipeline reacts only to rules that target an app of that project, and an app pipeline only to rules that target that app. A rule with no app target starts instance pipelines only.
-- One rule starts one pipeline at most once per `pipelines.alert_trigger_cooldown` (10 minutes by default). The cooldown resets when the control plane restarts.
+- An instance pipeline reacts only to rules with no app target: platform rules, default rules and node rules. A rule on an app never starts it, whatever the rule is called.
+- A project pipeline reacts only to rules whose target app is in that project when the rule fires, and an app pipeline only to rules that target that app.
+- One rule starts one pipeline at most once per `pipelines.alert_trigger_cooldown` (10 minutes by default). The cooldown still applies after the control plane restarts.
 - The run page, the run list and `pipelines runs` show which alert started the run.
-- Parameters take their defaults, so a required parameter with no default stops the run. The trigger log records why.
+- Parameters take their defaults, so a pipeline with `on.alert` cannot declare a required parameter with no default. Validation reports it.
+- Runs start in the background, so a slow start never delays alerting. `pipelines.alert_trigger_timeout` (30 seconds by default) bounds it. Up to 64 fired alerts may wait to start runs; more are dropped with a warning in the server log.
 
 ### Parameters
 

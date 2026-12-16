@@ -191,3 +191,8 @@ func (s *localStore) ListExpiredPipelineArtifacts(context.Context, time.Time) ([
 }
 
 func (s *localStore) DeletePipelineArtifact(context.Context, string) error { return nil }
+
+// LastAlertPipelineRunAt reports none: a local run is never started by an alert.
+func (s *localStore) LastAlertPipelineRunAt(context.Context, string, string) (time.Time, bool, error) {
+	return time.Time{}, false, nil
+}

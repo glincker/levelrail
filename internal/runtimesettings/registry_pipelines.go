@@ -28,6 +28,9 @@ const (
 // KeyPipelineAlertCooldown spaces the runs one alert rule may start.
 const KeyPipelineAlertCooldown = "pipelines.alert_trigger_cooldown"
 
+// KeyPipelineAlertTimeout bounds starting the pipelines of one fired alert.
+const KeyPipelineAlertTimeout = "pipelines.alert_trigger_timeout"
+
 // KeyPipelineMaxParallel caps the shards one job may declare with parallel.
 const KeyPipelineMaxParallel = "pipelines.max_parallel"
 
@@ -106,6 +109,11 @@ func init() {
 		Key: KeyPipelineAlertCooldown, Category: CategoryDeploys, Kind: KindDuration, Default: "10m0s", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
 		Title:      "Pipeline alert trigger: cooldown", Description: "Shortest gap between two runs one alert rule may start in one pipeline, from 1m to 24h. A change applies to the next firing alert.",
+	})
+	Register(Definition{
+		Key: KeyPipelineAlertTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "30s", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(time.Second, 5*time.Minute),
+		Title:      "Pipeline alert trigger: start timeout", Description: "Longest time starting the pipelines of one fired alert may take, from 1s to 5m. A change applies to the next firing alert.",
 	})
 	Register(Definition{
 		Key: KeyPipelineServiceHealthTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "2m0s", Env: "APP_PIPELINE_SERVICE_HEALTH_TIMEOUT", Apply: ApplyLive,

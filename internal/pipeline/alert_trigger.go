@@ -21,14 +21,17 @@ const (
 
 var alertSeverities = []string{"info", "warning", "critical"}
 
-// FiredAlert is a rule that just started firing. App and ProjectID are empty
-// when the rule targets no app, which limits it to instance pipelines.
+// FiredAlert is a rule that just started firing. App and ProjectID name the
+// app it fires for, empty when there is none.
 type FiredAlert struct {
 	RuleID    string `json:"rule_id"`
 	Rule      string `json:"alert_rule"`
 	Severity  string `json:"severity"`
 	App       string `json:"app,omitempty"`
 	ProjectID string `json:"-"`
+	// Platform marks a platform, default or node rule. Only these start instance
+	// pipelines, since app writers name their own rules freely.
+	Platform bool `json:"-"`
 }
 
 // AlertOf returns the alert that started r. Only engine started runs count,
@@ -47,7 +50,7 @@ func ownerSeesAlert(owner string, a FiredAlert) bool {
 	scope, projectID := store.ParsePipelineOwner(owner)
 	switch scope {
 	case store.PipelineScopeInstance:
-		return true
+		return a.Platform
 	case store.PipelineScopeProject:
 		return a.App != "" && projectID != "" && projectID == a.ProjectID
 	}
@@ -58,29 +61,17 @@ func (t *AlertTrigger) accepts(a FiredAlert) bool {
 	return t != nil && slices.Contains(t.Rules, a.Rule) && (len(t.Severity) == 0 || slices.Contains(t.Severity, a.Severity))
 }
 
-// claimAlert reserves the cooldown window of a pipeline and rule pair.
-func (e *Engine) claimAlert(ctx context.Context, key string) (release func(), ok bool) {
+// alertCoolingDown reads the last run from the store, so a restart keeps the window.
+func (e *Engine) alertCoolingDown(ctx context.Context, pipelineID, ruleID string) (bool, error) {
 	wait := DefaultAlertCooldown
 	if f := e.cfg.AlertCooldown; f != nil {
 		wait = f(ctx)
 	}
-	e.alertMu.Lock()
-	defer e.alertMu.Unlock()
-	now := e.cfg.Now()
-	prev, seen := e.alertLast[key]
-	if seen && now.Sub(prev) < wait {
-		return nil, false
+	last, found, err := e.cfg.Store.LastAlertPipelineRunAt(ctx, pipelineID, ruleID)
+	if err != nil {
+		return false, err
 	}
-	if e.alertLast == nil {
-		e.alertLast = map[string]time.Time{}
-	}
-	e.alertLast[key] = now
-	// A run that never started must not hold the window.
-	return func() {
-		e.alertMu.Lock()
-		defer e.alertMu.Unlock()
-		delete(e.alertLast, key)
-	}, true
+	return found && e.cfg.Now().Sub(last) < wait, nil
 }
 
 // AlertFired starts the enabled pipelines that listen for this rule.
@@ -103,8 +94,12 @@ func (e *Engine) AlertFired(ctx context.Context, a FiredAlert) {
 		if len(issues) > 0 || !def.On.Alert.accepts(a) {
 			continue
 		}
-		release, ok := e.claimAlert(ctx, p.ID+"/"+a.RuleID)
-		if !ok {
+		cooling, err := e.alertCoolingDown(ctx, p.ID, a.RuleID)
+		if err != nil {
+			e.cfg.Logger.Warn("pipeline: read alert cooldown failed", slog.String("pipeline_id", p.ID), slog.String("error", err.Error()))
+			continue
+		}
+		if cooling {
 			e.logTrigger(ctx, p.AppName, p.Name, ev, "", "", store.TriggerSkipped,
 				fmt.Sprintf("alert %q is within the pipelines.alert_trigger_cooldown setting", a.Rule), "")
 			continue
@@ -113,7 +108,6 @@ func (e *Engine) AlertFired(ctx context.Context, a FiredAlert) {
 			Trigger: TriggerAlert, Actor: "alert:" + a.Rule, Payload: payload, PayloadContentType: alertContentType,
 		})
 		if err != nil {
-			release()
 			e.logTrigger(ctx, p.AppName, p.Name, ev, "", "", store.TriggerSkipped, err.Error(), "")
 			e.cfg.Logger.Warn("pipeline: start alert pipeline failed", slog.String("pipeline_id", p.ID), slog.String("error", err.Error()))
 			continue

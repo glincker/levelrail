@@ -41,6 +41,9 @@ import (
 
 const gitSourceTokenKey = "deploy_token"
 
+// defaultPipelineAlertQueue is how many fired alerts may wait to start pipelines.
+const defaultPipelineAlertQueue = 64
+
 func envInt(name string, def int) int {
 	if v, err := strconv.Atoi(os.Getenv(name)); err == nil && v > 0 {
 		return v
@@ -210,8 +213,17 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 // The project is only trusted when the target app exists.
 func startPipelinesOnAlert(db *store.DB, engine *pipeline.Engine, logger *slog.Logger) func(context.Context, alerting.Rule) {
 	return func(ctx context.Context, r alerting.Rule) {
-		fired := pipeline.FiredAlert{RuleID: r.ID, Rule: r.Name, Severity: r.Severity}
-		if app := r.App(); app != "" && !alerting.IsDatabaseKind(r.Kind) && !alerting.IsDatabaseHealthKind(r.Kind) {
+		fired := pipeline.FiredAlert{RuleID: r.ID, Rule: r.Name, Severity: r.Severity,
+			Platform: r.ResourceID == alerting.DefaultRuleResource || strings.HasPrefix(r.ResourceID, "node:")}
+		app := r.App()
+		if host, ok := strings.CutPrefix(app, "domain:"); ok {
+			owner, _, err := db.DomainAppOwnerOf(ctx, host)
+			if err != nil {
+				logger.Warn("alert domain owner lookup failed", slog.String("rule_id", r.ID), slog.String("error", err.Error()))
+			}
+			app = owner
+		}
+		if app != "" && !alerting.IsDatabaseKind(r.Kind) && !alerting.IsDatabaseHealthKind(r.Kind) {
 			svc, err := db.GetDesiredService(ctx, app)
 			switch {
 			case err != nil:

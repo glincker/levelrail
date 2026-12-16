@@ -124,6 +124,13 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 			}
 		}
 	}
+	if def.On.Alert != nil {
+		for _, prm := range def.DeclaredParameters() {
+			if prm.Required && prm.Default == "" {
+				add("on.alert", fmt.Sprintf("parameter %q is required and has no default, so an alert cannot start this pipeline: add a default or drop required", prm.Name))
+			}
+		}
+	}
 	seen := map[string]bool{}
 	for i, prm := range def.Parameters {
 		if seen[prm.Name] {

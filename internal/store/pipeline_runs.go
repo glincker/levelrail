@@ -176,6 +176,25 @@ func (db *DB) ListPipelineRuns(ctx context.Context, app, pipelineID string, limi
 	return db.queryPipelineRuns(ctx, where+` ORDER BY created_at DESC, number DESC LIMIT ?`, append(args, limit)...)
 }
 
+// LastAlertPipelineRunAt returns when an alert rule last started a run of the pipeline.
+func (db *DB) LastAlertPipelineRunAt(ctx context.Context, pipelineID, ruleID string) (time.Time, bool, error) {
+	var created string
+	err := db.QueryRowContext(ctx, `SELECT created_at FROM pipeline_runs WHERE pipeline_id = ? AND trigger_kind = 'alert'
+		AND CASE WHEN json_valid(trigger_payload) THEN json_extract(trigger_payload, '$.rule_id') END = ?
+		ORDER BY created_at DESC LIMIT 1`, pipelineID, ruleID).Scan(&created)
+	if errors.Is(err, sql.ErrNoRows) {
+		return time.Time{}, false, nil
+	}
+	if err != nil {
+		return time.Time{}, false, fmt.Errorf("store: last alert run of pipeline %q: %w", pipelineID, err)
+	}
+	at, err := time.Parse(time.RFC3339Nano, created)
+	if err != nil {
+		return time.Time{}, false, fmt.Errorf("store: last alert run of pipeline %q: %w", pipelineID, err)
+	}
+	return at, true, nil
+}
+
 // ListActivePipelineRuns returns every queued or running run, oldest first.
 func (db *DB) ListActivePipelineRuns(ctx context.Context) ([]PipelineRun, error) {
 	return db.queryPipelineRuns(ctx, `WHERE status IN ('queued', 'running') ORDER BY created_at, number`)
