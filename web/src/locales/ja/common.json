@@ -447,6 +447,14 @@
     }
   },
   "shell": {
+    "versionStatus": {
+      "healthy": "最新です",
+      "update": "更新あり",
+      "degraded": "低下",
+      "incident": "インシデント",
+      "busy": "再起動中",
+      "unknown": "状態不明"
+    },
     "sectionTabs": {
       "deployments": {
         "label": "デプロイのセクション",

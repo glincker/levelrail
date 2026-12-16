@@ -450,6 +450,14 @@
     }
   },
   "shell": {
+    "versionStatus": {
+      "healthy": "已是最新",
+      "update": "有可用更新",
+      "degraded": "性能下降",
+      "incident": "故障",
+      "busy": "重启中",
+      "unknown": "状态未知"
+    },
     "sectionTabs": {
       "deployments": {
         "label": "部署分区",

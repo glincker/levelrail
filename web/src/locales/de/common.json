@@ -32,6 +32,14 @@
     "loadError": "Der Hub-Status konnte nicht geladen werden. Es wird nur die Liste angezeigt."
   },
   "shell": {
+    "versionStatus": {
+      "healthy": "Aktuell",
+      "update": "Update verfügbar",
+      "degraded": "Eingeschränkt",
+      "incident": "Störung",
+      "busy": "Neustart läuft",
+      "unknown": "Status unbekannt"
+    },
     "nav": {
       "sandboxes": "Sandboxes",
       "hubs-aws": "AWS",

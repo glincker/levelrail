@@ -474,6 +474,14 @@
     }
   },
   "shell": {
+    "versionStatus": {
+      "healthy": "Актуальная версия",
+      "update": "Есть обновление",
+      "degraded": "Деградация",
+      "incident": "Инцидент",
+      "busy": "Перезапуск",
+      "unknown": "Статус неизвестен"
+    },
     "sectionTabs": {
       "deployments": {
         "label": "Разделы деплоя",

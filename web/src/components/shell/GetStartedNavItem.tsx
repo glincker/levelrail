@@ -22,10 +22,10 @@ export function GetStartedNavItem() {
       hash="quickstart"
       aria-label={`${t('nav.label')}. ${label}`}
       title={label}
-      className="group/gs mx-2 mt-1 mb-1 flex flex-col gap-1.5 rounded-md px-2 py-2 text-sidebar-foreground/80 transition-colors duration-150 ease-out hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none motion-reduce:transition-none group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+      className="group/gs mb-1 flex w-full shrink-0 flex-col gap-2 rounded-md border border-sidebar-border p-2 text-sidebar-foreground/80 transition-colors duration-150 ease-out hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none motion-reduce:transition-none group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:p-0"
     >
       <span className="flex items-center gap-2 text-sm font-medium">
-        <RocketGlassIcon size="1.4em" className="shrink-0" />
+        <RocketGlassIcon aria-hidden="true" className="size-4 shrink-0" />
         <span className="min-w-0 truncate group-data-[collapsible=icon]:hidden">
           {t('nav.label')}
         </span>

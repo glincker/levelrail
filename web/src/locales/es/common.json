@@ -366,6 +366,14 @@
     "emergencyDocs": "Acceso de emergencia"
   },
   "shell": {
+    "versionStatus": {
+      "healthy": "Al día",
+      "update": "Actualización disponible",
+      "degraded": "Degradado",
+      "incident": "Incidente",
+      "busy": "Reiniciando",
+      "unknown": "Estado desconocido"
+    },
     "sectionTabs": {
       "deployments": {
         "label": "Secciones de despliegues",
