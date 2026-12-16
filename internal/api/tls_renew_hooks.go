@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -230,9 +229,8 @@ func (rt *Router) handleListTLSRenewHooks(w http.ResponseWriter, r *http.Request
 
 // handleTestTLSRenewHook sends a test cert.renewed event for one host's current certificate.
 func (rt *Router) handleTestTLSRenewHook(w http.ResponseWriter, r *http.Request) {
-	var req tlsRenewTestRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[tlsRenewTestRequest](w, r, 4<<10)
+	if !ok {
 		return
 	}
 	host := strings.ToLower(strings.TrimSpace(req.Host))
