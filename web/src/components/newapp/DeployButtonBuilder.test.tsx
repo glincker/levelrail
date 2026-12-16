@@ -1,8 +1,16 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { NewAppI18n } from '../../test/newAppI18n'
+import { DEPLOY_BUTTON_BADGE } from '../../lib/deployLink'
 import DeployButtonBuilder from './DeployButtonBuilder'
+
+const catalog = vi.hoisted(() => ({
+  data: undefined as { id: string; name: string }[] | undefined,
+}))
+vi.mock('../../queries/serviceTemplates', () => ({
+  useServiceTemplates: () => ({ data: catalog.data }),
+}))
 
 function renderBuilder() {
   render(
@@ -48,5 +56,38 @@ describe('DeployButtonBuilder', () => {
     )
     expect(screen.queryByLabelText('Markdown snippet')).toBeNull()
     expect(screen.getByText(/no values/)).toBeTruthy()
+  })
+
+  it('defaults to the template mode once the catalog loads', () => {
+    catalog.data = [{ id: 'postgres', name: 'PostgreSQL' }]
+    renderBuilder()
+    const snippet = screen.getByLabelText('Markdown snippet').textContent ?? ''
+    expect(snippet).toContain('/deploy?template=postgres')
+    expect(snippet).toContain(DEPLOY_BUTTON_BADGE)
+    expect(screen.getByLabelText('HTML snippet').textContent).toContain(
+      DEPLOY_BUTTON_BADGE,
+    )
+    catalog.data = undefined
+  })
+
+  it('builds a git repo snippet with env names', async () => {
+    renderBuilder()
+    const user = userEvent.setup()
+    await user.click(screen.getByLabelText('Git repo'))
+    await user.type(
+      screen.getByLabelText('Repository URL'),
+      'https://github.com/you/app',
+    )
+    await user.type(screen.getByLabelText(/Branch/), 'main')
+    await user.type(
+      screen.getByLabelText(/Environment variable names/),
+      'API_KEY',
+    )
+    const snippet = screen.getByLabelText('Markdown snippet').textContent ?? ''
+    expect(snippet).toContain(
+      'repo=https%3A%2F%2Fgithub.com%2Fyou%2Fapp&branch=main',
+    )
+    expect(snippet).toContain('env=API_KEY')
+    expect(snippet).toContain(DEPLOY_BUTTON_BADGE)
   })
 })

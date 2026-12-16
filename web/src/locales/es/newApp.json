@@ -659,7 +659,23 @@
     "envError": "Usa nombres en mayúsculas como DATABASE_URL, sin valores, máximo 50.",
     "snippet": "Fragmento de Markdown",
     "copy": "Copiar Markdown",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "alt": "Desplegar en Levelrail",
+    "mode": "Tipo de botón",
+    "modeTemplate": "Plantilla",
+    "modeRepo": "Repo Git",
+    "modeImage": "Imagen de contenedor",
+    "template": "Plantilla",
+    "templateHint": "Abre la página de despliegue de este servidor con la plantilla lista para revisar.",
+    "repo": "URL del repositorio",
+    "branch": "Rama (opcional)",
+    "preview": "Vista previa del botón Deploy to Levelrail",
+    "htmlSnippet": "Fragmento HTML",
+    "copyHtml": "Copiar HTML",
+    "errors": {
+      "repo": "Introduce una URL Git https o ssh sin credenciales.",
+      "branch": "Usa un nombre simple de rama o etiqueta."
+    }
   },
   "deployPage": {
     "title": "Desplegar desde un enlace",
@@ -678,7 +694,8 @@
     "reviewRepo": "Analizar y revisar",
     "reviewTemplate": "Abrir template",
     "empty": "Este enlace no incluía un repositorio ni un template válidos, así que empieza una aplicación nueva por tu cuenta.",
-    "startNew": "Empezar una aplicación nueva"
+    "startNew": "Empezar una aplicación nueva",
+    "env": "Variables por completar"
   },
   "deployLinkDialog": {
     "action": "Obtener un enlace de botón Deploy",

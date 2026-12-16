@@ -61,6 +61,8 @@ export interface WizardInitial {
   source: GitRepoSourceValue
   name?: string
   port?: number
+  /** Env var names from a link, shown as empty inputs to fill in. */
+  env?: string[]
 }
 
 /**
@@ -182,7 +184,11 @@ export function NewAppWizard({
 
   useEffect(() => {
     if (!initial) return
-    runAnalysis(initial.source, {}, {})
+    runAnalysis(
+      initial.source,
+      {},
+      Object.fromEntries((initial.env ?? []).map((k) => [k, ''])),
+    )
     // start once on mount, the user already pressed the button on /deploy
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

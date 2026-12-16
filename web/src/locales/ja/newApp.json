@@ -651,7 +651,23 @@
     "envError": "DATABASE_URLのような大文字の名前を、値なしで、最大50個まで使ってください。",
     "snippet": "Markdownのスニペット",
     "copy": "Markdownをコピー",
-    "copied": "コピーしました"
+    "copied": "コピーしました",
+    "alt": "Levelrail にデプロイ",
+    "mode": "ボタンの種類",
+    "modeTemplate": "テンプレート",
+    "modeRepo": "Git リポジトリ",
+    "modeImage": "コンテナイメージ",
+    "template": "テンプレート",
+    "templateHint": "このサーバーのデプロイページをテンプレート付きで開き、確認できる状態にします。",
+    "repo": "リポジトリ URL",
+    "branch": "ブランチ(任意)",
+    "preview": "Deploy to Levelrail ボタンのプレビュー",
+    "htmlSnippet": "HTML スニペット",
+    "copyHtml": "HTML をコピー",
+    "errors": {
+      "repo": "認証情報を含まない https または ssh の Git URL を入力してください。",
+      "branch": "通常のブランチ名またはタグ名を使ってください。"
+    }
   },
   "deployPage": {
     "title": "リンクからデプロイ",
@@ -670,7 +686,8 @@
     "reviewRepo": "解析して確認",
     "reviewTemplate": "テンプレートを開く",
     "empty": "このリンクには、有効なリポジトリまたはテンプレートが含まれていませんでした。ご自身で、新しいアプリを始めてください。",
-    "startNew": "新しいアプリを始める"
+    "startNew": "新しいアプリを始める",
+    "env": "入力が必要な変数"
   },
   "deployLinkDialog": {
     "action": "Deployボタンのリンクを取得",

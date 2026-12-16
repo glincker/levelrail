@@ -651,7 +651,23 @@
     "envError": "请使用 DATABASE_URL 这样的大写名称，不含值，最多 50 个。",
     "snippet": "Markdown 代码片段",
     "copy": "复制 Markdown",
-    "copied": "已复制"
+    "copied": "已复制",
+    "alt": "部署到 Levelrail",
+    "mode": "按钮类型",
+    "modeTemplate": "模板",
+    "modeRepo": "Git 仓库",
+    "modeImage": "容器镜像",
+    "template": "模板",
+    "templateHint": "在此服务器上打开该模板的部署页面,可直接查看。",
+    "repo": "仓库 URL",
+    "branch": "分支(可选)",
+    "preview": "Deploy to Levelrail 按钮预览",
+    "htmlSnippet": "HTML 代码片段",
+    "copyHtml": "复制 HTML",
+    "errors": {
+      "repo": "请输入不含凭据的 https 或 ssh Git URL。",
+      "branch": "请使用普通的分支或标签名。"
+    }
   },
   "deployPage": {
     "title": "从链接部署",
@@ -670,7 +686,8 @@
     "reviewRepo": "分析并审阅",
     "reviewTemplate": "打开模板",
     "empty": "此链接没有包含有效的仓库或模板。请自行新建应用。",
-    "startNew": "新建应用"
+    "startNew": "新建应用",
+    "env": "需要填写的变量"
   },
   "deployLinkDialog": {
     "action": "获取“部署”按钮链接",

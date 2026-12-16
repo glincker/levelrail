@@ -59,6 +59,19 @@ export function isValidEnvKey(v: string): boolean {
   return ENV_KEY_RE.test(v)
 }
 
+/** Splits a comma list of env names; keeps valid names and flags any entry that is not a bare name (a value, lower case, too many). */
+export function parseEnvNames(raw: string): { keys: string[]; bad: boolean } {
+  const seen = new Set<string>()
+  let bad = false
+  for (const part of raw.split(',')) {
+    const key = part.trim()
+    if (key === '') continue
+    if (!isValidEnvKey(key) || seen.size >= MAX_ENV_KEYS) bad = true
+    else seen.add(key)
+  }
+  return { keys: [...seen], bad }
+}
+
 export function isValidHealthPath(v: string): boolean {
   if (v.length > 256 || !v.startsWith('/') || v.startsWith('//')) return false
   for (const ch of v) {

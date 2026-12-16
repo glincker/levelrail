@@ -5,6 +5,8 @@ import (
 	"context"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/deploylink"
 )
 
 func TestValidateDeployLink(t *testing.T) {
@@ -53,7 +55,7 @@ func TestRun_DeployLink(t *testing.T) {
 	for _, want := range []string{
 		"https://lr.example.com/apps/new?deploy=1&image=traefik%2Fwhoami%3Alatest&name=whoami&port=80&env=TOKEN%2CREGION&health=%2Fhealth",
 		"https://docs.example.com/deploy.html?image=traefik%2Fwhoami%3Alatest&name=whoami&port=80&env=TOKEN%2CREGION&health=%2Fhealth",
-		"[![Deploy](https://docs.example.com/badges/deploy.svg)](",
+		"[![Deploy](" + deploylink.BadgeURL + ")](",
 	} {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("stdout missing %q:\n%s", want, stdout)
@@ -104,7 +106,7 @@ func TestRun_DeployLinkRepo(t *testing.T) {
 		"--api-url", "https://lr.example.com", "--open",
 	})
 	want := "https://lr.example.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fyou%2Fapp.git&branch=main&name=app&port=3000"
-	for _, s := range []string{want, "README Markdown:", "README HTML:", "docs/assets/deploy-to-levelrail.svg"} {
+	for _, s := range []string{want, "README Markdown:", "README HTML:", deploylink.BadgeURL} {
 		if !strings.Contains(stdout, s) {
 			t.Errorf("stdout missing %q:\n%s", s, stdout)
 		}
@@ -138,5 +140,14 @@ func TestRun_DeployLinkRepo_Errors(t *testing.T) {
 				t.Errorf("unexpected stdout %q", out.String())
 			}
 		})
+	}
+}
+
+func TestRun_DeployLinkTemplate_SharedBadge(t *testing.T) {
+	stdout, _ := runCLIExpectOK(t, []string{
+		"deploy-link", "--template", "postgres", "--api-url", "https://lr.example.com",
+	})
+	if !strings.Contains(stdout, "[![Deploy to ") || strings.Count(stdout, deploylink.BadgeURL) != 2 {
+		t.Errorf("template mode must print the shared badge in Markdown and HTML:\n%s", stdout)
 	}
 }

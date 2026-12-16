@@ -13,6 +13,10 @@ import (
 )
 
 // Path is the dashboard route a link opens.
+// BadgeURL is the one hosted button image every producer uses; the CDN serves
+// it from this repository so README views never reach the site.
+const BadgeURL = "https://cdn.jsdelivr.net/gh/glincker/levelrail@main/docs/assets/brand/deploy-button-split.svg"
+
 const Path = "/deploy"
 
 const (
