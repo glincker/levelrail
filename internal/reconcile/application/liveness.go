@@ -75,6 +75,8 @@ type LivenessTracker struct {
 	// flagged holds containers reported unhealthy, kept across reset so a restart does not hide the failure.
 	flagged map[string]string // container -> service
 	observe func(container, service string, unhealthy bool, failures int, at time.Time)
+	// history holds the newest probe results per app, in memory only.
+	history map[string][]ProbeSample
 	// startup holds liveness off per container until its startup probe passes.
 	startup *startupgate.Gate
 }
@@ -189,6 +191,10 @@ func (t *LivenessTracker) retain(serviceName string, names []string) {
 			gone = append(gone, name)
 		}
 	}
+	// No containers left means the app is gone or stopped: a later app with the same name starts clean.
+	if len(names) == 0 {
+		delete(t.history, serviceName)
+	}
 	t.mu.Unlock()
 	for _, name := range gone {
 		t.flag(name, serviceName, false, 0, time.Now())
@@ -276,7 +282,7 @@ func (c *Controller) checkReplicaLiveness(ctx context.Context, target string, de
 		return livenessOutcome{severity: livenessProbeUnavailable, err: fmt.Errorf("liveness probe: %w", err)}
 	}
 
-	probeErr := c.prober().Check(ctx, at, cfg.ProbeConfig())
+	probeErr := c.checkAndRecord(ctx, ProbeKindLiveness, target, at, cfg)
 	if probeErr == nil {
 		c.liveness.recordSuccess(target, now)
 		return livenessOutcome{}
@@ -295,7 +301,7 @@ func (c *Controller) handleLivenessFailure(ctx context.Context, target string, d
 		return livenessOutcome{severity: livenessDegraded, err: fmt.Errorf("liveness probe for %q failed (%d/%d): %w", target, failures, threshold, probeErr)}
 	}
 
-	if selfHealOff(desired) {
+	if c.selfHealOff(desired) {
 		c.noteRepairDisabled(ctx, target, healLivenessFailed, "restart the unresponsive container")
 		return livenessOutcome{severity: livenessRepairDisabled, err: fmt.Errorf("liveness probe for %q failed %d times; self-heal is off so the container was not restarted", target, failures)}
 	}

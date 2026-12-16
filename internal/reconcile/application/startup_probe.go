@@ -43,7 +43,7 @@ func (c *Controller) checkReplicaStartup(ctx context.Context, target string, des
 	if err != nil {
 		return true, livenessOutcome{severity: livenessProbeUnavailable, err: fmt.Errorf("startup probe: %w", err)}
 	}
-	probeErr := c.prober().Check(ctx, at, cfg.ProbeConfig())
+	probeErr := c.checkAndRecord(ctx, ProbeKindStartup, target, at, cfg)
 	budget := cfg.Failures
 	if budget <= 0 {
 		budget = defaults.StartupFailures

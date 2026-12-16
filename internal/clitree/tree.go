@@ -56,7 +56,7 @@ var Tree = map[string]*Node{
 		"groups":    {Subs: map[string]*Node{"list": nil, "teardown": nil}},
 		"pr-status": {Subs: map[string]*Node{"enable": nil, "disable": nil}},
 	}},
-	"apps": {Subs: map[string]*Node{"deploy-attempts": nil, "container-files": nil,
+	"apps": {Subs: map[string]*Node{"deploy-attempts": nil, "container-files": nil, "self-heal": nil,
 		"bundle": nil, "loadbalancer-import": nil, "status-link-create": nil, "status-link-revoke": nil, "upgrade-plan": nil, "attestation": nil,
 		"template-upgrade":        {Subs: map[string]*Node{"fleet": nil, "bulk": nil}},
 		"upgrade":                 {Subs: map[string]*Node{"status": nil, "enable": nil, "disable": nil, "channel": nil, "check": nil, "history": nil, "dismiss-notice": nil}},

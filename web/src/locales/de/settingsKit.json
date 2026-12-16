@@ -142,6 +142,29 @@
     "showAll": "Alle Phasen zeigen"
   },
   "healthPage": {
+    "selfHeal": {
+      "title": "Selbstheilung",
+      "enabled": "Ausgefallene Container werden automatisch repariert.",
+      "disabled": "Ausgefallene Container bleiben unangetastet.",
+      "source": {
+        "override": "Hier für diese App festgelegt.",
+        "app_spec": "In der App-Spezifikation festgelegt.",
+        "instance_default": "Folgt dem Instanzstandard."
+      },
+      "inherit": "Erben",
+      "on": "Ein",
+      "off": "Aus"
+    },
+    "probeStrip": {
+      "title": "Prüfverlauf",
+      "empty": "Noch keine Prüfergebnisse. Sie erscheinen, sobald eine Liveness- oder Startprüfung läuft.",
+      "sample": "{{outcome}} um {{time}}, {{latency}} ms",
+      "outcome": {
+        "pass": "Bestanden",
+        "fail": "Fehlgeschlagen",
+        "timeout": "Zeitüberschreitung"
+      }
+    },
     "state": {
       "asleep": "Schläft",
       "stopped": "Gestoppt",

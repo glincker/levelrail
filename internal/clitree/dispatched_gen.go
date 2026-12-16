@@ -967,6 +967,7 @@ var DispatchedVerbs = []string{
 	"secrets",
 	"security",
 	"select",
+	"self-heal",
 	"self-update",
 	"send",
 	"server",

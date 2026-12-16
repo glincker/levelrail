@@ -53,7 +53,7 @@ export interface Schemas {
   "ServiceEgressAllow": { "host": string; "port": number; "port_end"?: number };
   "ServiceEgressPolicy": { "allow"?: Array<Schemas["ServiceEgressAllow"]>; "mode": string };
   "ServiceGPU": { "count"?: number; "device_ids"?: Array<string> };
-  "ServiceHealth": { "depends_on_completed"?: Array<string>; "liveness"?: Schemas["ServiceProbe"]; "readiness"?: Schemas["ServiceProbe"]; "ready_timeout"?: number; "restart"?: string; "self_heal_off"?: boolean; "startup"?: Schemas["ServiceProbe"] };
+  "ServiceHealth": { "depends_on_completed"?: Array<string>; "liveness"?: Schemas["ServiceProbe"]; "readiness"?: Schemas["ServiceProbe"]; "ready_timeout"?: number; "restart"?: string; "self_heal_off"?: boolean; "self_heal_on"?: boolean; "self_heal_override"?: string; "startup"?: Schemas["ServiceProbe"] };
   "ServiceHooks": { "post_deploy"?: string; "pre_deploy"?: string };
   "ServiceProbe": { "exec"?: Array<string>; "expected_status"?: string; "failures"?: number; "follow_redirects"?: boolean; "host"?: string; "interval"?: number; "path": string; "platform"?: boolean; "scheme"?: string; "tcp"?: boolean; "timeout"?: number; "tls_skip_verify"?: boolean };
   "ServiceResources": { "cpuset_cpus"?: string; "gpu"?: Schemas["ServiceGPU"]; "io_read_bps"?: number; "io_write_bps"?: number; "memory_bytes"?: number; "nano_cpus"?: number; "net_mbit"?: number; "read_only_rootfs"?: boolean; "request_memory_bytes"?: number; "request_nano_cpus"?: number; "shm_size_bytes"?: number; "swap_memory_bytes"?: number };

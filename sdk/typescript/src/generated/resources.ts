@@ -653,6 +653,8 @@ export function createResources(op: Bind) {
       getAppRestartSchedule: op("handleGetAppRestartSchedule"),
       /** Scheduled deploys (app_schedule.go): a per-app cron schedule that redeploys the latest commit on a branch,... Requires `read`. GET /api/v1/apps/{name}/schedule */
       getAppSchedule: op("handleGetAppSchedule"),
+      /** Returns an app's self-heal override and what it resolves to. Requires `read`. GET /api/v1/apps/{name}/health/self-heal */
+      getAppSelfHeal: op("handleGetAppSelfHeal"),
       /** Get App Sleep Requires `read`. GET /api/v1/apps/{name}/sleep */
       getAppSleep: op("handleGetAppSleep"),
       /** Returns the apps and databases this app waits for, with their state. Requires `read`. GET /api/v1/apps/{name}/start-after */
@@ -917,6 +919,8 @@ export function createResources(op: Bind) {
       listAppModels: op("handleListAppModels"),
       /** Lists the env var names app keeps out of previews, never values. Requires `read`. GET /api/v1/apps/{name}/preview-env-exclude */
       listAppPreviewEnvExcludes: op("handleListAppPreviewEnvExcludes"),
+      /** Returns an app's recent liveness and startup probe results. Requires `read`. GET /api/v1/apps/{name}/health/probes */
+      listAppProbes: op("handleListAppProbes"),
       /** Read-only list of the app's release snapshots (app_releases.go), newest first, plus its current binding. Requires `read`. GET /api/v1/apps/{name}/releases */
       listAppReleases: op("handleListAppReleases"),
       /** Lists when the app's container restarted, its exit code and whether it ran out of memory. Requires `read`. GET /api/v1/apps/{name}/restarts */
@@ -1071,6 +1075,8 @@ export function createResources(op: Bind) {
       openAppLAN: op("handleOpenAppLAN"),
       /** Open Repair Requires `deploy`. POST /api/v1/apps/{name}/repairs */
       openRepair: op("handleOpenRepair"),
+      /** Sets an app's self-heal override to on, off or inherit. Requires `write`. PATCH /api/v1/apps/{name}/health/self-heal */
+      patchAppSelfHeal: op("handlePatchAppSelfHeal"),
       /** Patch Error Requires `write:sensitive`. PATCH /api/v1/apps/{name}/errors/{fingerprint} */
       patchError: op("handlePatchError"),
       /** Pause Compose DB Backup Schedule Requires `write:sensitive`. POST /api/v1/apps/{name}/compose-db-services/{service}/backup-schedule/pause */

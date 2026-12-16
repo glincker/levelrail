@@ -138,6 +138,29 @@
     "showAll": "すべての段階を表示"
   },
   "healthPage": {
+    "selfHeal": {
+      "title": "自動修復",
+      "enabled": "障害が起きたコンテナは自動で修復されます。",
+      "disabled": "障害が起きたコンテナはそのままになります。",
+      "source": {
+        "override": "このアプリ用にここで設定されています。",
+        "app_spec": "アプリ仕様で設定されています。",
+        "instance_default": "インスタンスの既定値に従います。"
+      },
+      "inherit": "継承",
+      "on": "オン",
+      "off": "オフ"
+    },
+    "probeStrip": {
+      "title": "プローブ履歴",
+      "empty": "プローブ結果はまだありません。死活または起動プローブが実行されると表示されます。",
+      "sample": "{{outcome}}（{{time}}、{{latency}} ms）",
+      "outcome": {
+        "pass": "成功",
+        "fail": "失敗",
+        "timeout": "タイムアウト"
+      }
+    },
     "state": {
       "asleep": "スリープ中",
       "stopped": "停止中",

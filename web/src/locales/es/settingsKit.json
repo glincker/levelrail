@@ -146,6 +146,29 @@
     "showAll": "Mostrar todas las etapas"
   },
   "healthPage": {
+    "selfHeal": {
+      "title": "Autorreparación",
+      "enabled": "Los contenedores que fallan se reparan automáticamente.",
+      "disabled": "Los contenedores que fallan no se tocan.",
+      "source": {
+        "override": "Definido aquí para esta aplicación.",
+        "app_spec": "Definido en la especificación de la aplicación.",
+        "instance_default": "Sigue el valor predeterminado de la instancia."
+      },
+      "inherit": "Heredar",
+      "on": "Activada",
+      "off": "Desactivada"
+    },
+    "probeStrip": {
+      "title": "Historial de sondas",
+      "empty": "Aún no hay resultados. Aparecen cuando se ejecuta una sonda de actividad o de arranque.",
+      "sample": "{{outcome}} a las {{time}}, {{latency}} ms",
+      "outcome": {
+        "pass": "Correcta",
+        "fail": "Fallida",
+        "timeout": "Tiempo agotado"
+      }
+    },
     "state": {
       "asleep": "Dormida",
       "stopped": "Detenida",

@@ -838,7 +838,9 @@ git.writeback_max_file_bytes
 git.writeback_max_files
 health.liveness_failures
 health.liveness_interval
+health.probe_history
 health.ready_budget
+health.self_heal
 health.startup_failures
 health.startup_interval
 heartbeat.job_backoff_base

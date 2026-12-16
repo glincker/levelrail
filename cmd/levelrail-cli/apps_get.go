@@ -24,9 +24,16 @@ func runAppsGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	}
 	notes := fetchAppNotes(context.Background(), client, name)
 	res := appGetResult{appResource: app, Description: notes.Description, Notes: notes.Notes}
+	// Best effort: an older server has no self-heal route.
+	if heal, herr := client.GetAppSelfHeal(context.Background(), name); herr == nil {
+		res.SelfHeal = &heal
+	}
 
 	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
 		printAppHuman(stdout, app)
+		if res.SelfHeal != nil {
+			printSelfHeal(stdout, *res.SelfHeal)
+		}
 		printAppHelpers(stdout, app)
 		printAppNotes(stdout, notes.Description, notes.Notes)
 	})

@@ -138,6 +138,29 @@
     "showAll": "显示全部阶段"
   },
   "healthPage": {
+    "selfHeal": {
+      "title": "自动修复",
+      "enabled": "出现故障的容器会自动修复。",
+      "disabled": "出现故障的容器将保持原样。",
+      "source": {
+        "override": "已在此处为该应用设置。",
+        "app_spec": "已在应用规格中设置。",
+        "instance_default": "遵循实例默认值。"
+      },
+      "inherit": "继承",
+      "on": "开启",
+      "off": "关闭"
+    },
+    "probeStrip": {
+      "title": "探测历史",
+      "empty": "暂无探测结果。存活或启动探测运行后会显示。",
+      "sample": "{{outcome}}，时间 {{time}}，{{latency}} 毫秒",
+      "outcome": {
+        "pass": "通过",
+        "fail": "失败",
+        "timeout": "超时"
+      }
+    },
     "state": {
       "asleep": "休眠中",
       "stopped": "已停止",

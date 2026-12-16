@@ -989,6 +989,9 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/container-files/download | AbilityRoot | handleContainerFilesDownload |
 | GET | /api/v1/deploys/{id}/ai-summary | AbilityRead | handleGetDeployAISummary |
 | POST | /api/v1/deploys/{id}/ai-summary | AbilityDeploy | handleCreateDeployAISummary |
+| GET | /api/v1/apps/{name}/health/self-heal | AbilityRead | handleGetAppSelfHeal |
+| PATCH | /api/v1/apps/{name}/health/self-heal | AbilityWrite | handlePatchAppSelfHeal |
+| GET | /api/v1/apps/{name}/health/probes | AbilityRead | handleListAppProbes |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

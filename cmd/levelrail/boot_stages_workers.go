@@ -196,6 +196,7 @@ func (s *bootState) startAlerting() {
 		return db.GetConditions(c, application.ControllerName(service))
 	}, diagnose.AlertCause))
 	canary.SetDefaultSignals(alerting.NewCanarySignals(appHealth, alertingDB))
+	apiRouter.SetProbeHistory(s.liveness())
 	s.liveness().SetObserver(func(container, service string, unhealthy bool, failures int, at time.Time) {
 		appHealth.Record(container, service, unhealthy, failures, at)
 	})

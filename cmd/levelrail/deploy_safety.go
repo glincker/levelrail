@@ -258,11 +258,13 @@ func healthDefaultsLive(get func() *runtimesettings.Service) func() application.
 		}
 		ctx := context.Background()
 		return application.HealthDefaults{
-			ReadyBudget:      svc.Duration(ctx, runtimesettings.KeyHealthReadyBudget),
-			LivenessInterval: svc.Duration(ctx, runtimesettings.KeyHealthLivenessInterval),
-			LivenessFailures: svc.Int(ctx, runtimesettings.KeyHealthLivenessFailures),
-			StartupInterval:  svc.Duration(ctx, runtimesettings.KeyHealthStartupInterval),
-			StartupFailures:  svc.Int(ctx, runtimesettings.KeyHealthStartupFailures),
+			SelfHealOffByDefault: !svc.Bool(ctx, runtimesettings.KeyHealthSelfHeal),
+			ProbeHistory:         svc.Int(ctx, runtimesettings.KeyHealthProbeHistory),
+			ReadyBudget:          svc.Duration(ctx, runtimesettings.KeyHealthReadyBudget),
+			LivenessInterval:     svc.Duration(ctx, runtimesettings.KeyHealthLivenessInterval),
+			LivenessFailures:     svc.Int(ctx, runtimesettings.KeyHealthLivenessFailures),
+			StartupInterval:      svc.Duration(ctx, runtimesettings.KeyHealthStartupInterval),
+			StartupFailures:      svc.Int(ctx, runtimesettings.KeyHealthStartupFailures),
 		}
 	}
 }

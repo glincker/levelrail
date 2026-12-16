@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3104 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3107 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -386,6 +386,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/health-explain", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppHealthExplain", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/health-score", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppHealthScore", Description: "Computes the score fresh on each call, with no cache."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/health/discover", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDiscoverAppHealth", Description: "Health check auto-detect (apps_health_discover.go): AbilityRead, the same tier GET .../diagnose already uses for an active probe against a running container (routes.go), since this changes nothing and only reads what the container's own HTTP port already exposes."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/health/probes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppProbes", Description: "Returns an app's recent liveness and startup probe results."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/health/self-heal", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppSelfHeal", Description: "Returns an app's self-heal override and what it resolves to."},
+	{Method: "PATCH", Path: "/api/v1/apps/{name}/health/self-heal", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePatchAppSelfHeal", Description: "Sets an app's self-heal override to on, off or inherit."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/hook-runs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppHookRuns", Description: "Latest pre/post-deploy hook outcome (apps_hooks.go, internal/reconcile/application's own HookRunRecorder). Read-only, same ability tier as the group route just above."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/iac/export", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppIaCGitExport", Description: "Exports one app as declarative documents, shows how the repository copy differs from live state, and commits the export to a branch as the bot identity."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/identity", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppWorkloadIdentity", Description: "Returns the app's identity setting, its issuer and subject, and trust setups per provider."},

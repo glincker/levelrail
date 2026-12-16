@@ -281,6 +281,9 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/health", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppHealth))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/health", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppHealth))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/health", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleClearAppHealth))
+	mux.HandleFunc("GET /api/v1/apps/{name}/health/self-heal", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppSelfHeal))
+	mux.HandleFunc("PATCH /api/v1/apps/{name}/health/self-heal", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handlePatchAppSelfHeal))
+	mux.HandleFunc("GET /api/v1/apps/{name}/health/probes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppProbes))
 	// Health check auto-detect (apps_health_discover.go): AbilityRead, the
 	// same tier GET .../diagnose already uses for an active probe against
 	// a running container (routes.go), since this changes nothing and

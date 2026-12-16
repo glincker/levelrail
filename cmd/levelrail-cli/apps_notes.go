@@ -74,6 +74,8 @@ type appGetResult struct {
 	appResource
 	Description string `json:"description,omitempty"`
 	Notes       string `json:"notes,omitempty"`
+	// SelfHeal is nil when the server did not report it.
+	SelfHeal *apiclient.AppSelfHealResource `json:"self_heal,omitempty"`
 }
 
 func fetchAppNotes(ctx context.Context, client *apiclient.Client, name string) apiclient.ResourceNotes {
