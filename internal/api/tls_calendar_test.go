@@ -10,6 +10,8 @@ import (
 	"github.com/glincker/levelrail/internal/tokenhash"
 )
 
+var testCalendarKey = []byte("test-key")
+
 func calendarTestEvents() []tlsExpiryEvent {
 	return []tlsExpiryEvent{{
 		Kind: "library", Key: "c1", Name: "Corp; wildcard, 2026 " + strings.Repeat("long name ", 12),
@@ -19,7 +21,7 @@ func calendarTestEvents() []tlsExpiryEvent {
 }
 
 func TestTLSCalendarICSIsValid(t *testing.T) {
-	out := renderTLSCalendar(calendarTestEvents(), tlsCalendarScopeNames, []int{14, 3}, time.Date(2026, 12, 16, 0, 0, 0, 0, time.UTC))
+	out := renderTLSCalendar(calendarTestEvents(), tlsCalendarScopeNames, []int{14, 3}, time.Date(2026, 12, 16, 0, 0, 0, 0, time.UTC), testCalendarKey)
 	if strings.Count(out, "\n") != strings.Count(out, "\r\n") {
 		t.Fatal("every line must end in CRLF")
 	}
@@ -40,14 +42,14 @@ func TestTLSCalendarICSIsValid(t *testing.T) {
 	if strings.Count(unfolded, "BEGIN:VALARM") != 2 {
 		t.Error("want one alarm per reminder day")
 	}
-	again := renderTLSCalendar(calendarTestEvents(), tlsCalendarScopeNames, nil, time.Now())
-	if !strings.Contains(again, "UID:"+calendarTestEvents()[0].uid()) {
+	again := renderTLSCalendar(calendarTestEvents(), tlsCalendarScopeNames, nil, time.Now(), testCalendarKey)
+	if !strings.Contains(again, "UID:"+calendarTestEvents()[0].uid(testCalendarKey)) {
 		t.Error("UID must be stable")
 	}
 }
 
 func TestTLSCalendarCountsScopeHidesNames(t *testing.T) {
-	out := renderTLSCalendar(calendarTestEvents(), tlsCalendarScopeCounts, []int{3}, time.Now())
+	out := renderTLSCalendar(calendarTestEvents(), tlsCalendarScopeCounts, []int{3}, time.Now(), testCalendarKey)
 	if strings.Contains(out, "internal.example") || strings.Contains(out, "Corp") {
 		t.Fatal("counts scope must not name hosts or certificates")
 	}
@@ -99,5 +101,15 @@ func TestTLSDigestOffByDefaultAndSchedule(t *testing.T) {
 	}
 	if tlsDigestDue(mon8.Add(24*time.Hour), time.Time{}, 1, 8) {
 		t.Error("not due on another weekday")
+	}
+}
+
+func TestTLSCalendarUIDIsKeyed(t *testing.T) {
+	e := calendarTestEvents()[0]
+	if e.uid([]byte("a")) == e.uid([]byte("b")) {
+		t.Fatal("the UID must depend on the server secret")
+	}
+	if strings.Contains(e.uid(testCalendarKey), e.Key) {
+		t.Fatal("the UID must not carry the key")
 	}
 }

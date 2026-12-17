@@ -27,7 +27,8 @@ const (
 // tlsDigestStore keeps when the last digest went out; reached by type assertion.
 type tlsDigestStore interface {
 	GetTLSDigestLastSent(ctx context.Context) (time.Time, error)
-	SetTLSDigestLastSent(ctx context.Context, at time.Time) error
+	ClaimTLSDigest(ctx context.Context, prev, now time.Time) (bool, error)
+	ReleaseTLSDigest(ctx context.Context, claimed, prev time.Time) error
 }
 
 // tlsDigestInput is everything one digest reports.
@@ -205,16 +206,30 @@ func (rt *Router) runTLSDigestTick(ctx context.Context, now time.Time) {
 	if !tlsDigestDue(now, last, rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSDigestWeekday), rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSDigestHour)) {
 		return
 	}
+	// The claim is one conditional write, so only one control plane sends this week's digest.
+	claimed, err := state.ClaimTLSDigest(ctx, last, now.UTC())
+	if err != nil || !claimed {
+		if err != nil {
+			rt.logger.Warn("api: certificate digest: claim failed", slog.String("error", err.Error()))
+		}
+		return
+	}
+	release := func() {
+		if err := state.ReleaseTLSDigest(ctx, now.UTC(), last); err != nil {
+			rt.logger.Warn("api: certificate digest: release failed", slog.String("error", err.Error()))
+		}
+	}
 	in, err := rt.buildTLSDigest(ctx, now.UTC())
 	if err != nil {
 		rt.logger.Warn("api: certificate digest: build failed", slog.String("error", err.Error()))
+		release()
 		return
 	}
-	if _, _, err := rt.sendTLSDigest(ctx, renderTLSDigest(in)); err != nil {
-		rt.logger.Warn("api: certificate digest: send failed", slog.String("error", err.Error()))
-		return
-	}
-	if err := state.SetTLSDigestLastSent(ctx, now.UTC()); err != nil {
-		rt.logger.Warn("api: certificate digest: save state failed", slog.String("error", err.Error()))
+	sent, _, err := rt.sendTLSDigest(ctx, renderTLSDigest(in))
+	if err != nil || sent == 0 {
+		if err != nil {
+			rt.logger.Warn("api: certificate digest: send failed", slog.String("error", err.Error()))
+		}
+		release()
 	}
 }

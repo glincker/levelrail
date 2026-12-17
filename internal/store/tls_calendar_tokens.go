@@ -94,3 +94,34 @@ func (db *DB) SetTLSDigestLastSent(ctx context.Context, at time.Time) error {
 	}
 	return nil
 }
+
+// ClaimTLSDigest moves the last-sent time from prev to now in one conditional write,
+// so of several control planes sharing a database only one gets true.
+func (db *DB) ClaimTLSDigest(ctx context.Context, prev, now time.Time) (bool, error) {
+	var res sql.Result
+	var err error
+	if prev.IsZero() {
+		res, err = db.ExecContext(ctx, `INSERT INTO tls_digest_state (id, last_sent_at) VALUES (1, ?) ON CONFLICT (id) DO NOTHING`, formatTime(now))
+	} else {
+		res, err = db.ExecContext(ctx, `UPDATE tls_digest_state SET last_sent_at = ? WHERE id = 1 AND last_sent_at = ?`, formatTime(now), formatTime(prev))
+	}
+	if err != nil {
+		return false, fmt.Errorf("store: claim tls digest: %w", err)
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
+// ReleaseTLSDigest undoes a claim when nothing was sent, so the next tick tries again.
+func (db *DB) ReleaseTLSDigest(ctx context.Context, claimed, prev time.Time) error {
+	var err error
+	if prev.IsZero() {
+		_, err = db.ExecContext(ctx, `DELETE FROM tls_digest_state WHERE id = 1 AND last_sent_at = ?`, formatTime(claimed))
+	} else {
+		_, err = db.ExecContext(ctx, `UPDATE tls_digest_state SET last_sent_at = ? WHERE id = 1 AND last_sent_at = ?`, formatTime(prev), formatTime(claimed))
+	}
+	if err != nil {
+		return fmt.Errorf("store: release tls digest: %w", err)
+	}
+	return nil
+}

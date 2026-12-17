@@ -2,6 +2,8 @@ package api
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/json"
 	"log/slog"
@@ -28,6 +30,7 @@ const (
 	maxTLSCalendarName     = 80
 	// A feed token is 32 random bytes in base64 plus the prefix; anything longer is junk.
 	maxTLSCalendarTokenLen = 128
+	tlsCalendarTouchEvery  = time.Hour
 )
 
 // tlsCalendarStore is reached by type assertion so the Store interface does not grow.
@@ -163,16 +166,30 @@ func (rt *Router) handleRevokeTLSCalendarToken(w http.ResponseWriter, r *http.Re
 		return
 	}
 	id := r.PathValue("id")
-	found, err := s.RevokeTLSCalendarToken(r.Context(), id, time.Now().UTC())
+	tokens, err := s.ListTLSCalendarTokens(r.Context())
 	if err != nil {
-		rt.internalError(w, "api: calendar token: revoke failed", err)
+		rt.internalError(w, "api: calendar token: read failed", err)
 		return
+	}
+	// Read the row first so the audit entry carries its name and scope.
+	var row store.TLSCalendarToken
+	for _, t := range tokens {
+		if t.ID == id {
+			row = t
+		}
+	}
+	found := false
+	if row.ID != "" {
+		if found, err = s.RevokeTLSCalendarToken(r.Context(), id, time.Now().UTC()); err != nil {
+			rt.internalError(w, "api: calendar token: revoke failed", err)
+			return
+		}
 	}
 	if !found {
 		writeError(w, http.StatusNotFound, "feed token not found")
 		return
 	}
-	rt.auditTLSCalendar(r, auditActionTLSCalendarTokenRevoke, store.TLSCalendarToken{ID: id}, http.StatusNoContent)
+	rt.auditTLSCalendar(r, auditActionTLSCalendarTokenRevoke, row, http.StatusNoContent)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -242,15 +259,18 @@ func (rt *Router) handleTLSCalendarFeed(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	now := time.Now().UTC()
-	if err := s.TouchTLSCalendarToken(context.WithoutCancel(r.Context()), tok.ID, now); err != nil {
-		rt.logger.Warn("api: calendar feed: touch token failed", slog.String("error", err.Error()))
+	// Polling calendars would otherwise write on every fetch.
+	if now.Sub(tok.LastUsedAt) >= tlsCalendarTouchEvery {
+		if err := s.TouchTLSCalendarToken(context.WithoutCancel(r.Context()), tok.ID, now); err != nil {
+			rt.logger.Warn("api: calendar feed: touch token failed", slog.String("error", err.Error()))
+		}
 	}
 	events, err := rt.tlsExpiryEvents(r.Context(), now)
 	if err != nil {
 		rt.internalError(w, "api: calendar feed: list expiries failed", err)
 		return
 	}
-	body := renderTLSCalendar(events, tok.Scope, rt.tlsCalendarAlarmDays(r.Context()), now)
+	body := renderTLSCalendar(events, tok.Scope, rt.tlsCalendarAlarmDays(r.Context()), now, rt.tlsCalendarUIDKey())
 	w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("Referrer-Policy", "no-referrer")
@@ -329,4 +349,11 @@ func (rt *Router) tlsExpiryEvents(ctx context.Context, now time.Time) ([]tlsExpi
 	out = slices.DeleteFunc(out, func(e tlsExpiryEvent) bool { return e.NotAfter.IsZero() })
 	sort.SliceStable(out, func(i, j int) bool { return out[i].NotAfter.Before(out[j].NotAfter) })
 	return out, nil
+}
+
+// tlsCalendarUIDKey derives the event id key from the control plane's own secret.
+func (rt *Router) tlsCalendarUIDKey() []byte {
+	m := hmac.New(sha256.New, rt.sec.alertKey)
+	m.Write([]byte("tls-calendar-uid-v1"))
+	return m.Sum(nil)
 }

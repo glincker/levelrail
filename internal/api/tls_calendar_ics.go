@@ -1,6 +1,7 @@
 package api
 
 import (
+	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
 	"strconv"
@@ -28,9 +29,11 @@ type tlsExpiryEvent struct {
 	Renew    string
 }
 
-func (e tlsExpiryEvent) uid() string {
-	sum := sha256.Sum256([]byte(e.Kind + "|" + e.Key))
-	return hex.EncodeToString(sum[:12]) + "@levelrail-tls"
+// uid is keyed with a server secret, so a feed holder cannot test whether a host has a certificate.
+func (e tlsExpiryEvent) uid(key []byte) string {
+	m := hmac.New(sha256.New, key)
+	m.Write([]byte(e.Kind + "|" + e.Key))
+	return hex.EncodeToString(m.Sum(nil)[:12]) + "@levelrail-tls"
 }
 
 // tlsICSEscape escapes TEXT values per RFC 5545.
@@ -71,7 +74,7 @@ var tlsICSKindLabel = map[string]string{
 }
 
 // renderTLSCalendar builds the feed; counts scope never names a host or certificate.
-func renderTLSCalendar(events []tlsExpiryEvent, scope string, alarmDays []int, now time.Time) string {
+func renderTLSCalendar(events []tlsExpiryEvent, scope string, alarmDays []int, now time.Time, uidKey []byte) string {
 	var b strings.Builder
 	tlsICSLine(&b, "BEGIN:VCALENDAR")
 	tlsICSLine(&b, "VERSION:2.0")
@@ -88,7 +91,7 @@ func renderTLSCalendar(events []tlsExpiryEvent, scope string, alarmDays []int, n
 			desc = "Hosts: " + strings.Join(e.Hosts, ", ") + "\n" + e.Renew
 		}
 		tlsICSLine(&b, "BEGIN:VEVENT")
-		tlsICSLine(&b, "UID:"+e.uid())
+		tlsICSLine(&b, "UID:"+e.uid(uidKey))
 		tlsICSLine(&b, "DTSTAMP:"+stamp)
 		tlsICSLine(&b, "DTSTART;VALUE=DATE:"+day.Format("20060102"))
 		tlsICSLine(&b, "DTEND;VALUE=DATE:"+day.AddDate(0, 0, 1).Format("20060102"))
