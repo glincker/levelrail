@@ -9,7 +9,6 @@ import { useSystemRestartInfo } from '@/queries/systemRestart'
 import { HelpLink } from '@/components/HelpLink'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
@@ -82,24 +81,20 @@ export function BetaFeatureCard({
     : t('state.off')
 
   return (
-    <Card
+    <div
       id={`feature-${feature.id}`}
       data-highlighted={highlighted ? 'true' : undefined}
       className={cn(
-        'scroll-mt-24',
-        highlighted && 'ring-2 ring-state-accent transition-shadow',
+        'scroll-mt-24 space-y-3 p-4',
+        highlighted && 'bg-state-accent/10 ring-2 ring-state-accent ring-inset',
       )}
     >
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2">
-          {feature.name}
-          <Badge variant="muted">{t(`groups.${feature.maturity}`)}</Badge>
-          <Badge variant={feature.enabled ? 'success' : 'outline'}>
-            {state}
-          </Badge>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+        {feature.name}
+        <Badge variant="muted">{t(`groups.${feature.maturity}`)}</Badge>
+        <Badge variant={feature.enabled ? 'success' : 'outline'}>{state}</Badge>
+      </div>
+      <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
           {detail ?? feature.summary}
         </p>
@@ -145,7 +140,7 @@ export function BetaFeatureCard({
             variant="inline"
           />
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }

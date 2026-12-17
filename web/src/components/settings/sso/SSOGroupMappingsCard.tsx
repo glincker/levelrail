@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { RemovableChip } from '@/components/ui/removable-chip'
 import { teamListQueryOptions } from '@/queries/teams'
-import { FormSection } from '@/components/ui/form-section'
+import { SSOBlock } from './SSOBlock'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -30,9 +30,11 @@ interface Row extends SSOGroupMapping {
 export function SSOGroupMappingsCard({
   mappings,
   roles,
+  embedded = false,
 }: {
   mappings: SSOGroupMapping[]
   roles: RoleResource[]
+  embedded?: boolean
 }) {
   const { t } = useTranslation('sso')
   const save = useSaveSSOMappings()
@@ -78,7 +80,8 @@ export function SSOGroupMappingsCard({
   }
 
   return (
-    <FormSection
+    <SSOBlock
+      embedded={embedded}
       title={t('mappings.title')}
       description={t('mappings.description')}
       error={save.isError ? save.error.message : undefined}
@@ -207,6 +210,6 @@ export function SSOGroupMappingsCard({
           {t('mappings.save')}
         </Button>
       </div>
-    </FormSection>
+    </SSOBlock>
   )
 }

@@ -10,6 +10,8 @@ import {
 import { BrandTile } from './BrandLogoBadge'
 import { OAuthProviderForm } from './OAuthProviderForm'
 import { Badge } from './ui/badge'
+import { SettingsSection } from './settingsKit/SettingsSection'
+import { SettingRow } from './settingsKit/SettingRow'
 import { Button } from './ui/button'
 import {
   Sheet,
@@ -26,13 +28,13 @@ const STATE_BADGE = {
   unconfigured: 'outline',
 } as const
 
-/** OAuthProviderRow is one provider in the sign-in list; Configure opens its form in a side sheet. */
+/** OAuthProviderRow is one provider section; Configure opens its form in a side sheet. */
 export function OAuthProviderRow({
   settings,
 }: {
   settings: OAuthProviderSettings
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const [open, setOpen] = useState(false)
   const state = connectionState(settings)
   const callback = callbackUrl(window.location.origin, settings.provider)
@@ -52,35 +54,59 @@ export function OAuthProviderRow({
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
-      <BrandTile name={brandKeyFor(settings.provider)} label={label} />
-      <span className="w-32 shrink-0 text-sm font-medium">{label}</span>
-      <Badge variant={STATE_BADGE[state]}>
-        {t(`oauthPage.state.${state}`)}
-      </Badge>
-      <div className="flex min-w-0 flex-1 basis-64 items-center gap-1">
-        <code className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-          {callback}
-        </code>
+    <SettingsSection
+      id={`provider-${settings.provider}`}
+      icon={
+        <BrandTile
+          name={brandKeyFor(settings.provider)}
+          label={label}
+          size="sm"
+        />
+      }
+      title={label}
+      summary={t(`oauthPage.state.${state}`)}
+      modified={state === 'connected'}
+      keywords={t('oauthPage.sections.providerKeywords', {
+        ns: 'settingsSections',
+        provider: label,
+      })}
+      status={
+        <Badge variant={STATE_BADGE[state]}>
+          {t(`oauthPage.state.${state}`)}
+        </Badge>
+      }
+      persistentActions
+      actions={
         <Button
           type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t('oauthPage.copyCallbackFor', { provider: label })}
-          onClick={copyCallback}
+          variant="outline"
+          size="sm"
+          onClick={() => setOpen(true)}
         >
-          <CopyGlassIcon size="1.4em" aria-hidden="true" />
+          <SettingsGlassIcon size="1.4em" aria-hidden="true" />
+          {t('oauthPage.configure')}
         </Button>
-      </div>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => setOpen(true)}
-      >
-        <SettingsGlassIcon size="1.4em" aria-hidden="true" />
-        {t('oauthPage.configure')}
-      </Button>
+      }
+    >
+      <SettingRow
+        label={t('oauthPage.rail.callbacks')}
+        control={
+          <div className="flex min-w-0 items-center gap-1">
+            <code className="min-w-0 truncate font-mono text-xs text-muted-foreground">
+              {callback}
+            </code>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('oauthPage.copyCallbackFor', { provider: label })}
+              onClick={copyCallback}
+            >
+              <CopyGlassIcon size="1.4em" aria-hidden="true" />
+            </Button>
+          </div>
+        }
+      />
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="data-[side=right]:sm:max-w-xl">
           <SheetHeader className="border-b border-border pr-12">
@@ -96,6 +122,6 @@ export function OAuthProviderRow({
           </div>
         </SheetContent>
       </Sheet>
-    </li>
+    </SettingsSection>
   )
 }

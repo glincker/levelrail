@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -25,7 +25,7 @@ import {
 import { formatDateTime } from '@/lib/formatDate'
 
 export function TrustedKeysCard() {
-  const { t } = useTranslation('plugins')
+  const { t } = useTranslation(['plugins', 'settingsSections'])
   const { data: keys = [] } = usePluginKeys()
   const add = useAddPluginKey()
   const remove = useRemovePluginKey()
@@ -34,12 +34,21 @@ export function TrustedKeysCard() {
   const [target, setTarget] = useState<PluginKey | null>(null)
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('keys.title')}</CardTitle>
-        <p className="text-sm text-muted-foreground">{t('keys.description')}</p>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <SettingsSection
+      id="plugin-trusted-keys"
+      icon={<KeyGlassIcon size="1.4em" aria-hidden="true" />}
+      title={t('keys.title')}
+      description={t('keys.description')}
+      summary={t('pluginsPage.sections.keysSummary', {
+        ns: 'settingsSections',
+        count: keys.length,
+      })}
+      modified={keys.length > 0}
+      keywords={t('pluginsPage.sections.keysKeywords', {
+        ns: 'settingsSections',
+      })}
+    >
+      <div className="space-y-4 p-4">
         {keys.length === 0 ? (
           <EmptyState
             className="gap-2 border-0 bg-transparent py-4"
@@ -128,7 +137,7 @@ export function TrustedKeysCard() {
             {add.error.message}
           </p>
         ) : null}
-      </CardContent>
+      </div>
       <ConfirmDialog
         open={target !== null}
         onOpenChange={(open) => {
@@ -150,6 +159,6 @@ export function TrustedKeysCard() {
           })
         }}
       />
-    </Card>
+    </SettingsSection>
   )
 }

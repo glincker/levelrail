@@ -4,16 +4,23 @@ import type { SSOSettings } from '@/queries/sso'
 import { useSetSSOEnforce } from '@/queries/sso'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Field, FieldLabel } from '@/components/ui/field'
-import { FormSection } from '@/components/ui/form-section'
+import { SSOBlock } from './SSOBlock'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 
 /** SSOEnforcementCard toggles "SSO required"; root keeps the password path. */
-export function SSOEnforcementCard({ settings }: { settings: SSOSettings }) {
+export function SSOEnforcementCard({
+  settings,
+  embedded = false,
+}: {
+  settings: SSOSettings
+  embedded?: boolean
+}) {
   const { t } = useTranslation('sso')
   const enforce = useSetSSOEnforce()
   return (
-    <FormSection
+    <SSOBlock
+      embedded={embedded}
       title={t('enforce.title')}
       description={t('enforce.description')}
       error={enforce.isError ? enforce.error.message : undefined}
@@ -43,6 +50,6 @@ export function SSOEnforcementCard({ settings }: { settings: SSOSettings }) {
         <ShieldAlertGlassIcon size="1.4em" />
         <AlertDescription>{t('enforce.breakGlass')}</AlertDescription>
       </Alert>
-    </FormSection>
+    </SSOBlock>
   )
 }
