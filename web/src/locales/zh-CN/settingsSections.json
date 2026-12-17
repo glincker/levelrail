@@ -235,6 +235,32 @@
       "standby": {
         "keywords": "备用 副本 同步 故障转移 第二台服务器"
       }
+    },
+    "title": "控制平面备份",
+    "description": "此实例自身数据库的快照、加密的异地备份、密钥托管和恢复演练。",
+    "helpLabel": "灾难恢复指南",
+    "backup": {
+      "neverVerified": "从未验证",
+      "verified": "已验证",
+      "verificationFailed": "验证失败",
+      "sha256": "sha256",
+      "verifiedToast": "备份已验证。",
+      "verifyFailedToast": "验证失败:{{detail}}",
+      "verifying": "正在验证...",
+      "verify": "验证",
+      "download": "下载",
+      "delete": "删除",
+      "deleteTitle": "删除备份?",
+      "deleteBody": "<name>{{name}}</name> 将从此服务器永久移除,此操作无法撤销。",
+      "cancel": "取消",
+      "deletedToast": "备份已删除。",
+      "deleting": "正在删除...",
+      "createdToast": "备份 {{name}} 已创建。",
+      "backingUp": "正在备份...",
+      "backUpNow": "立即备份",
+      "masterKeyTitle": "主密钥不包含在备份中",
+      "masterKeyBody": "快照中的密钥由它加密,因此没有相同主密钥的恢复将无法读取这些内容。请单独保存该密钥。",
+      "empty": "还没有备份。使用“立即备份”创建第一个。"
     }
   },
   "backupTargetsPage": {

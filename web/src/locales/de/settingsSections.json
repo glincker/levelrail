@@ -242,6 +242,32 @@
       "standby": {
         "keywords": "standby replikat synchronisieren failover zweiter server"
       }
+    },
+    "title": "Backup der Steuerungsebene",
+    "description": "Snapshots der eigenen Datenbank dieser Instanz, verschlüsselte Offsite-Backups, Schlüsselhinterlegung und Wiederherstellungsübungen.",
+    "helpLabel": "Leitfaden zur Notfallwiederherstellung",
+    "backup": {
+      "neverVerified": "nie geprüft",
+      "verified": "geprüft",
+      "verificationFailed": "Prüfung fehlgeschlagen",
+      "sha256": "sha256",
+      "verifiedToast": "Backup geprüft.",
+      "verifyFailedToast": "Prüfung fehlgeschlagen: {{detail}}",
+      "verifying": "Wird geprüft...",
+      "verify": "Prüfen",
+      "download": "Herunterladen",
+      "delete": "Löschen",
+      "deleteTitle": "Backup löschen?",
+      "deleteBody": "<name>{{name}}</name> wird dauerhaft von diesem Server entfernt. Das kann nicht rückgängig gemacht werden.",
+      "cancel": "Abbrechen",
+      "deletedToast": "Backup gelöscht.",
+      "deleting": "Wird gelöscht...",
+      "createdToast": "Backup {{name}} erstellt.",
+      "backingUp": "Sicherung läuft...",
+      "backUpNow": "Jetzt sichern",
+      "masterKeyTitle": "Der Hauptschlüssel ist nicht in einem Backup enthalten",
+      "masterKeyBody": "Geheimnisse im Snapshot sind damit verschlüsselt. Ohne denselben Hauptschlüssel bleiben sie nach einer Wiederherstellung unlesbar. Bewahre den Schlüssel getrennt auf.",
+      "empty": "Noch keine Backups. Mit „Jetzt sichern“ erstellst du das erste."
     }
   },
   "backupTargetsPage": {

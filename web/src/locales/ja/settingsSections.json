@@ -235,6 +235,32 @@
       "standby": {
         "keywords": "スタンバイ レプリカ 同期 フェイルオーバー 2台目のサーバー"
       }
+    },
+    "title": "コントロールプレーンのバックアップ",
+    "description": "このインスタンス自身のデータベースのスナップショット、暗号化されたオフボックスバックアップ、キーエスクロー、復元ドリル。",
+    "helpLabel": "災害復旧ガイド",
+    "backup": {
+      "neverVerified": "未検証",
+      "verified": "検証済み",
+      "verificationFailed": "検証に失敗",
+      "sha256": "sha256",
+      "verifiedToast": "バックアップを検証しました。",
+      "verifyFailedToast": "検証に失敗しました: {{detail}}",
+      "verifying": "検証中...",
+      "verify": "検証",
+      "download": "ダウンロード",
+      "delete": "削除",
+      "deleteTitle": "バックアップを削除しますか?",
+      "deleteBody": "<name>{{name}}</name> はこのサーバーから完全に削除されます。この操作は元に戻せません。",
+      "cancel": "キャンセル",
+      "deletedToast": "バックアップを削除しました。",
+      "deleting": "削除中...",
+      "createdToast": "バックアップ {{name}} を作成しました。",
+      "backingUp": "バックアップ中...",
+      "backUpNow": "今すぐバックアップ",
+      "masterKeyTitle": "マスターキーはバックアップに含まれません",
+      "masterKeyBody": "スナップショット内のシークレットはマスターキーで暗号化されているため、同じマスターキーなしで復元すると読み取れません。キーは別に保管してください。",
+      "empty": "バックアップはまだありません。「今すぐバックアップ」で最初の1件を作成できます。"
     }
   },
   "backupTargetsPage": {

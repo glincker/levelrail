@@ -242,6 +242,32 @@
       "standby": {
         "keywords": "standby réplique synchroniser basculement second serveur"
       }
+    },
+    "title": "Sauvegarde du plan de contrôle",
+    "description": "Snapshots de la base de données de cette instance, sauvegardes chiffrées hors machine, séquestre de clés et exercices de restauration.",
+    "helpLabel": "Guide de reprise après sinistre",
+    "backup": {
+      "neverVerified": "jamais vérifiée",
+      "verified": "vérifiée",
+      "verificationFailed": "échec de la vérification",
+      "sha256": "sha256",
+      "verifiedToast": "Sauvegarde vérifiée.",
+      "verifyFailedToast": "Échec de la vérification : {{detail}}",
+      "verifying": "Vérification...",
+      "verify": "Vérifier",
+      "download": "Télécharger",
+      "delete": "Supprimer",
+      "deleteTitle": "Supprimer la sauvegarde ?",
+      "deleteBody": "<name>{{name}}</name> est supprimée définitivement de ce serveur. Cette action est irréversible.",
+      "cancel": "Annuler",
+      "deletedToast": "Sauvegarde supprimée.",
+      "deleting": "Suppression...",
+      "createdToast": "Sauvegarde {{name}} créée.",
+      "backingUp": "Sauvegarde en cours...",
+      "backUpNow": "Sauvegarder maintenant",
+      "masterKeyTitle": "La clé maître n'est pas incluse dans une sauvegarde",
+      "masterKeyBody": "Les secrets du snapshot sont chiffrés avec elle : sans la même clé maître, une restauration les laisse illisibles. Conservez la clé séparément.",
+      "empty": "Aucune sauvegarde pour l'instant. Utilisez « Sauvegarder maintenant » pour créer la première."
     }
   },
   "backupTargetsPage": {

@@ -242,6 +242,32 @@
       "standby": {
         "keywords": "standby réplica sincronizar conmutación segundo servidor"
       }
+    },
+    "title": "Copia de seguridad del plano de control",
+    "description": "Snapshots de la base de datos de esta instancia, copias cifradas fuera del equipo, custodia de claves y simulacros de restauración.",
+    "helpLabel": "Guía de recuperación ante desastres",
+    "backup": {
+      "neverVerified": "nunca verificado",
+      "verified": "verificado",
+      "verificationFailed": "verificación fallida",
+      "sha256": "sha256",
+      "verifiedToast": "Copia verificada.",
+      "verifyFailedToast": "Verificación fallida: {{detail}}",
+      "verifying": "Verificando...",
+      "verify": "Verificar",
+      "download": "Descargar",
+      "delete": "Eliminar",
+      "deleteTitle": "¿Eliminar la copia?",
+      "deleteBody": "<name>{{name}}</name> se elimina de forma permanente de este servidor. Esta acción no se puede deshacer.",
+      "cancel": "Cancelar",
+      "deletedToast": "Copia eliminada.",
+      "deleting": "Eliminando...",
+      "createdToast": "Copia {{name}} creada.",
+      "backingUp": "Creando copia...",
+      "backUpNow": "Crear copia ahora",
+      "masterKeyTitle": "La clave maestra no se incluye en una copia",
+      "masterKeyBody": "Los secretos del snapshot están cifrados con ella, así que restaurar sin la misma clave maestra los deja ilegibles. Guarda la clave por separado.",
+      "empty": "Aún no hay copias. Usa “Crear copia ahora” para hacer la primera."
     }
   },
   "backupTargetsPage": {

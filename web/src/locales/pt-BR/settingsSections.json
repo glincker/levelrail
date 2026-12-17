@@ -242,6 +242,32 @@
       "standby": {
         "keywords": "standby réplica sincronizar failover segundo servidor"
       }
+    },
+    "title": "Backup do plano de controle",
+    "description": "Snapshots do banco de dados desta instância, backups criptografados fora da máquina, custódia de chaves e simulações de restauração.",
+    "helpLabel": "Guia de recuperação de desastres",
+    "backup": {
+      "neverVerified": "nunca verificado",
+      "verified": "verificado",
+      "verificationFailed": "falha na verificação",
+      "sha256": "sha256",
+      "verifiedToast": "Backup verificado.",
+      "verifyFailedToast": "Falha na verificação: {{detail}}",
+      "verifying": "Verificando...",
+      "verify": "Verificar",
+      "download": "Baixar",
+      "delete": "Excluir",
+      "deleteTitle": "Excluir backup?",
+      "deleteBody": "<name>{{name}}</name> será removido permanentemente deste servidor. Isso não pode ser desfeito.",
+      "cancel": "Cancelar",
+      "deletedToast": "Backup excluído.",
+      "deleting": "Excluindo...",
+      "createdToast": "Backup {{name}} criado.",
+      "backingUp": "Fazendo backup...",
+      "backUpNow": "Fazer backup agora",
+      "masterKeyTitle": "A chave mestra não está incluída em um backup",
+      "masterKeyBody": "Os segredos do snapshot são criptografados com ela, então restaurar sem a mesma chave mestra os deixa ilegíveis. Guarde a chave separadamente.",
+      "empty": "Ainda não há backups. Use “Fazer backup agora” para criar o primeiro."
     }
   },
   "backupTargetsPage": {

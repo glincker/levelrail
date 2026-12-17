@@ -242,6 +242,32 @@
       "standby": {
         "keywords": "standby replica sync failover second server"
       }
+    },
+    "title": "Control plane backup",
+    "description": "Snapshots of this instance's own database, off-box encrypted backups, key escrow, and restore drills.",
+    "helpLabel": "Disaster recovery guide",
+    "backup": {
+      "neverVerified": "never verified",
+      "verified": "verified",
+      "verificationFailed": "verification failed",
+      "sha256": "sha256",
+      "verifiedToast": "Backup verified.",
+      "verifyFailedToast": "Verification failed: {{detail}}",
+      "verifying": "Verifying...",
+      "verify": "Verify",
+      "download": "Download",
+      "delete": "Delete",
+      "deleteTitle": "Delete backup?",
+      "deleteBody": "<name>{{name}}</name> is permanently removed from this server. This cannot be undone.",
+      "cancel": "Cancel",
+      "deletedToast": "Backup deleted.",
+      "deleting": "Deleting...",
+      "createdToast": "Backup {{name}} created.",
+      "backingUp": "Backing up...",
+      "backUpNow": "Back up now",
+      "masterKeyTitle": "The master key is not included in a backup",
+      "masterKeyBody": "Secrets in the snapshot are encrypted with it, so a restore without the same master key leaves them unreadable. Store the key separately.",
+      "empty": "No backups yet. Use “Back up now” to take the first one."
     }
   },
   "backupTargetsPage": {
