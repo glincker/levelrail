@@ -46,7 +46,10 @@
     "outstanding": "未使用のリンク",
     "none": "未使用のリンクはありません。",
     "row": "{{email}}、期限 {{time}}",
-    "revoke": "取り消す"
+    "revoke": "取り消す",
+    "summaryOn": "有効、未使用 {{count}} 件",
+    "summaryOff": "無効",
+    "keywords": "ログインリンク ワンタイム 招待"
   },
   "ways": {
     "title": "その他のサインイン方法",
@@ -70,6 +73,8 @@
     "tokens": "API トークン",
     "tokensStatus": "スクリプトと CI 向けの認証情報",
     "cli": "CLI サインイン",
-    "cliStatus": "コマンドラインをこのインスタンスとペアリング"
+    "cliStatus": "コマンドラインをこのインスタンスとペアリング",
+    "summary": "パスワード、パスキー、2要素、OAuth、SSO、トークン、CLI",
+    "keywords": "他の方法 サインイン パスワード パスキー oauth sso トークン cli"
   }
 }

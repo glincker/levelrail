@@ -1,14 +1,12 @@
 import { EmptyState } from '@/components/ui/empty-state'
-import { MonitorGlassIcon } from '@thesvg/ui-react'
+import {
+  FingerprintPatternGlassIcon,
+  LockOpenGlassIcon,
+  MonitorGlassIcon,
+} from '@thesvg/ui-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { SettingRow, SettingRows } from '@/components/ui/setting-row'
@@ -39,19 +37,26 @@ export function SignInSecurityCards() {
 function SignInRequestsCard() {
   const { t } = useTranslation('signIn')
   const { data } = useQuery(signInRequestsQueryOptions())
+  const waiting = (data?.codes.length ?? 0) + (data?.approvals.length ?? 0)
   return (
-    <Card id="sign-in-requests">
-      <CardHeader>
-        <CardTitle>{t('requests.bannerTitle')}</CardTitle>
-        <CardDescription>{t('requests.warning')}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <SignInRequestsList
-          codes={data?.codes ?? []}
-          approvals={data?.approvals ?? []}
-        />
-      </CardContent>
-    </Card>
+    <SettingsSection
+      id="sign-in-requests"
+      icon={<LockOpenGlassIcon size="1.4em" aria-hidden="true" />}
+      title={t('requests.bannerTitle')}
+      description={t('requests.warning')}
+      summary={t('requests.summary', { count: waiting })}
+      attention={
+        waiting > 0
+          ? { label: t('requests.summary', { count: waiting }) }
+          : undefined
+      }
+      keywords={t('requests.keywords')}
+    >
+      <SignInRequestsList
+        codes={data?.codes ?? []}
+        approvals={data?.approvals ?? []}
+      />
+    </SettingsSection>
   )
 }
 
@@ -61,12 +66,15 @@ function TrustedDevicesCard() {
   const revoke = useRevokeTrustedDevice()
   const devices = data ?? []
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('devices.title')}</CardTitle>
-        <CardDescription>{t('devices.description')}</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <SettingsSection
+      id="trusted-devices"
+      icon={<MonitorGlassIcon size="1.4em" aria-hidden="true" />}
+      title={t('devices.title')}
+      description={t('devices.description')}
+      summary={t('devices.summary', { count: devices.length })}
+      keywords={t('devices.keywords')}
+    >
+      <>
         {devices.length === 0 ? (
           <EmptyState
             kind="no-results"
@@ -123,8 +131,8 @@ function TrustedDevicesCard() {
             ))}
           </ul>
         )}
-      </CardContent>
-    </Card>
+      </>
+    </SettingsSection>
   )
 }
 
@@ -148,48 +156,53 @@ function CodeLoginSettingsCard() {
     })
   }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('settings.title')}</CardTitle>
-        <CardDescription>{t('settings.description')}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <SettingRows>
-          <SettingRow
-            title={t('settings.admins')}
-            description={t('settings.adminsHint')}
-          >
-            <Switch
-              checked={data.admins}
-              disabled={!isRoot || update.isPending}
-              aria-label={t('settings.admins')}
-              onCheckedChange={(next) => save({ admins: next })}
-            />
-          </SettingRow>
-          <SettingRow title={t('settings.others')}>
-            <Switch
-              checked={data.others}
-              disabled={!isRoot || update.isPending}
-              aria-label={t('settings.others')}
-              onCheckedChange={(next) => save({ others: next })}
-            />
-          </SettingRow>
-          <SettingRow
-            title={t('settings.approvalTitle')}
-            description={
-              data.new_device_approval
-                ? t('settings.approvalOn')
-                : t('settings.approvalOff')
-            }
-          >
-            <span className="text-sm text-muted-foreground">
-              {data.new_device_approval
-                ? t('settings.approvalStateOn')
-                : t('settings.approvalStateOff')}
-            </span>
-          </SettingRow>
-        </SettingRows>
-      </CardContent>
-    </Card>
+    <SettingsSection
+      id="code-login"
+      icon={<FingerprintPatternGlassIcon size="1.4em" aria-hidden="true" />}
+      title={t('settings.title')}
+      description={t('settings.description')}
+      summary={
+        data.new_device_approval
+          ? t('settings.approvalOn')
+          : t('settings.approvalOff')
+      }
+      keywords={t('settings.keywords')}
+    >
+      <SettingRows>
+        <SettingRow
+          title={t('settings.admins')}
+          description={t('settings.adminsHint')}
+        >
+          <Switch
+            checked={data.admins}
+            disabled={!isRoot || update.isPending}
+            aria-label={t('settings.admins')}
+            onCheckedChange={(next) => save({ admins: next })}
+          />
+        </SettingRow>
+        <SettingRow title={t('settings.others')}>
+          <Switch
+            checked={data.others}
+            disabled={!isRoot || update.isPending}
+            aria-label={t('settings.others')}
+            onCheckedChange={(next) => save({ others: next })}
+          />
+        </SettingRow>
+        <SettingRow
+          title={t('settings.approvalTitle')}
+          description={
+            data.new_device_approval
+              ? t('settings.approvalOn')
+              : t('settings.approvalOff')
+          }
+        >
+          <span className="text-sm text-muted-foreground">
+            {data.new_device_approval
+              ? t('settings.approvalStateOn')
+              : t('settings.approvalStateOff')}
+          </span>
+        </SettingRow>
+      </SettingRows>
+    </SettingsSection>
   )
 }

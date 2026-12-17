@@ -17,5 +17,6 @@
   "reboundTitle": "Auf die private Adresse verschoben",
   "stale": "Adresse fehlt",
   "revert": "Zurücksetzen",
-  "reverted": "Vorherige Bindung wiederhergestellt"
+  "reverted": "Vorherige Bindung wiederhergestellt",
+  "keywords": "privater zugriff tailscale wireguard vpn tailnet öffentlich"
 }

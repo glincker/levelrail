@@ -66,7 +66,9 @@
     "actionFailed": "サインインのリクエストを更新できませんでした",
     "empty": "待機中のサインインはありません。",
     "matchGroup": "2桁の番号",
-    "matchDigit": "2桁中{{n}}桁目"
+    "matchDigit": "2桁中{{n}}桁目",
+    "summary": "待機中: {{count}}",
+    "keywords": "サインイン要求 コード 承認 待機 デバイス"
   },
   "devices": {
     "title": "信頼済みのブラウザー",
@@ -77,7 +79,9 @@
     "lastUsed": "最終使用 {{time}}、{{ip}}から",
     "revoke": "取り消し",
     "revoked": "ブラウザーの信頼を取り消しました",
-    "revokeFailed": "ブラウザーの信頼を取り消せませんでした"
+    "revokeFailed": "ブラウザーの信頼を取り消せませんでした",
+    "summary": "信頼済みブラウザ: {{count}}",
+    "keywords": "信頼済みデバイス ブラウザ 記憶 取り消し"
   },
   "settings": {
     "approvalTitle": "新しいデバイスの承認",
@@ -91,7 +95,8 @@
     "saved": "設定を保存しました",
     "saveFailed": "設定を保存できませんでした",
     "approvalOn": "パスワードでのサインインで、新しいブラウザーの承認がオンです。",
-    "approvalOff": "このコントロールプレーンでは、新しいブラウザーの承認がオフです。"
+    "approvalOff": "このコントロールプレーンでは、新しいブラウザーの承認がオフです。",
+    "keywords": "コードログイン 新しいデバイス 承認 管理者"
   },
   "attribution": {
     "poweredBy": "提供: {{name}}",

@@ -44,11 +44,19 @@ export interface SettingsSectionProps {
   children: ReactNode
 }
 
+// Component tests may mock the router module without useRouter, so a missing
+// export counts as no router.
+function useOptionalRouter() {
+  try {
+    return useRouter({ warn: false }) as ReturnType<typeof useRouter> | null
+  } catch {
+    return null
+  }
+}
+
 // Works with or without a router: hash links, router navigation and tests.
 function useLocationHash(): string {
-  const router = useRouter({ warn: false }) as ReturnType<
-    typeof useRouter
-  > | null
+  const router = useOptionalRouter()
   return useSyncExternalStore(
     (cb) => {
       window.addEventListener('hashchange', cb)

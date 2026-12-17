@@ -17,5 +17,6 @@
   "reboundTitle": "Déplacées vers l'adresse privée",
   "stale": "Adresse absente",
   "revert": "Annuler",
-  "reverted": "Liaison précédente rétablie"
+  "reverted": "Liaison précédente rétablie",
+  "keywords": "accès privé tailscale wireguard vpn tailnet public"
 }

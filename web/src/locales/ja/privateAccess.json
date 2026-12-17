@@ -17,5 +17,6 @@
   "reboundTitle": "プライベートアドレスへ移動済み",
   "stale": "アドレスなし",
   "revert": "元に戻す",
-  "reverted": "以前のバインドを復元しました"
+  "reverted": "以前のバインドを復元しました",
+  "keywords": "プライベートアクセス tailscale wireguard vpn 公開"
 }

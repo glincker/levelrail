@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from '../settingsKit/SettingsSection'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -69,18 +63,25 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
     })
   }
 
+  const stale = status.rebound.some((b) => b.stale)
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+    <SettingsSection
+      id="private-access"
+      icon={
+        <span className="flex items-center gap-1">
           <BrandTile name="tailscale" label={TAILSCALE} size="xs" />
           <BrandTile name="wireguard" label={WIREGUARD} size="xs" />
-          {t('title')}
-          {link ? <Badge variant="outline">{link.name}</Badge> : null}
-        </CardTitle>
-        <CardDescription>{t('description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4 text-sm">
+        </span>
+      }
+      title={t('title')}
+      description={t('description')}
+      status={link ? <Badge variant="outline">{link.name}</Badge> : undefined}
+      summary={t('publicNow', { count: status.public.length })}
+      attention={stale ? { label: t('stale') } : undefined}
+      keywords={t('keywords')}
+    >
+      <div className="space-y-4 text-sm">
         {!status.detected ? (
           <p className="text-muted-foreground">{t('none')}</p>
         ) : (
@@ -218,8 +219,8 @@ function PrivateAccessBody({ status }: { status: PrivateAccessStatus }) {
             },
           ]}
         />
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }
 

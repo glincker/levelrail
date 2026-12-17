@@ -68,7 +68,9 @@
     "actionFailed": "Impossible de mettre à jour la demande de connexion",
     "empty": "Aucune connexion ne vous attend.",
     "matchGroup": "Nombre à deux chiffres",
-    "matchDigit": "Chiffre {{n}} sur 2"
+    "matchDigit": "Chiffre {{n}} sur 2",
+    "summary": "En attente : {{count}}",
+    "keywords": "demandes de connexion codes approbations attente appareil"
   },
   "devices": {
     "title": "Navigateurs de confiance",
@@ -79,7 +81,9 @@
     "lastUsed": "Dernière utilisation {{time}} depuis {{ip}}",
     "revoke": "Révoquer",
     "revoked": "Confiance du navigateur révoquée",
-    "revokeFailed": "Impossible de révoquer le navigateur"
+    "revokeFailed": "Impossible de révoquer le navigateur",
+    "summary": "Navigateurs de confiance : {{count}}",
+    "keywords": "appareils de confiance navigateurs mémoriser révoquer"
   },
   "settings": {
     "approvalTitle": "Approbation des nouveaux appareils",
@@ -93,7 +97,8 @@
     "saved": "Paramètre enregistré",
     "saveFailed": "Impossible d'enregistrer le paramètre",
     "approvalOn": "L'approbation des nouveaux navigateurs est activée pour la connexion par mot de passe.",
-    "approvalOff": "L'approbation des nouveaux navigateurs est désactivée sur ce control plane."
+    "approvalOff": "L'approbation des nouveaux navigateurs est désactivée sur ce control plane.",
+    "keywords": "connexion par code approbation nouvel appareil admins autres"
   },
   "attribution": {
     "poweredBy": "Propulsé par {{name}}",

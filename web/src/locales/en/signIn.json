@@ -67,7 +67,9 @@
     "actionFailed": "Could not update the sign-in request",
     "empty": "No sign-in is waiting for you.",
     "matchGroup": "Two digit number",
-    "matchDigit": "Digit {{n}} of 2"
+    "matchDigit": "Digit {{n}} of 2",
+    "summary": "Waiting: {{count}}",
+    "keywords": "sign in requests codes approvals waiting pending device"
   },
   "devices": {
     "title": "Trusted browsers",
@@ -78,7 +80,9 @@
     "lastUsed": "Last used {{time}} from {{ip}}",
     "revoke": "Revoke",
     "revoked": "Browser trust revoked",
-    "revokeFailed": "Could not revoke the browser"
+    "revokeFailed": "Could not revoke the browser",
+    "summary": "Trusted browsers: {{count}}",
+    "keywords": "trusted devices browsers remember revoke"
   },
   "settings": {
     "approvalTitle": "New device approval",
@@ -92,7 +96,8 @@
     "saved": "Setting saved",
     "saveFailed": "Could not save the setting",
     "approvalOn": "New-browser approval is on for password sign-in.",
-    "approvalOff": "New-browser approval is off on this control plane."
+    "approvalOff": "New-browser approval is off on this control plane.",
+    "keywords": "code login new device approval admins others"
   },
   "attribution": {
     "poweredBy": "Powered by {{name}}",

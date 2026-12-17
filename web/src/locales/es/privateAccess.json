@@ -17,5 +17,6 @@
   "reboundTitle": "Movidas a la dirección privada",
   "stale": "Dirección ausente",
   "revert": "Revertir",
-  "reverted": "Enlace anterior restaurado"
+  "reverted": "Enlace anterior restaurado",
+  "keywords": "acceso privado tailscale wireguard vpn tailnet público"
 }

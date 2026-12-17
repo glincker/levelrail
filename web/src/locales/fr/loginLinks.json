@@ -46,7 +46,10 @@
     "outstanding": "Liens en attente",
     "none": "Aucun lien en attente.",
     "row": "{{email}}, expire {{time}}",
-    "revoke": "Révoquer"
+    "revoke": "Révoquer",
+    "summaryOn": "Activé, {{count}} en attente",
+    "summaryOff": "Désactivé",
+    "keywords": "lien de connexion usage unique invitation"
   },
   "ways": {
     "title": "Autres accès",
@@ -72,6 +75,8 @@
     "tokens": "Jetons API",
     "tokensStatus": "Identifiants pour scripts et CI",
     "cli": "Connexion CLI",
-    "cliStatus": "Associer une ligne de commande à cette instance"
+    "cliStatus": "Associer une ligne de commande à cette instance",
+    "summary": "Mot de passe, passkeys, double facteur, OAuth, SSO, jetons, CLI",
+    "keywords": "autres méthodes connexion mot de passe passkey oauth sso jeton cli"
   }
 }

@@ -17,5 +17,6 @@
   "reboundTitle": "Moved to the private address",
   "stale": "Address gone",
   "revert": "Revert",
-  "reverted": "Restored the previous bind"
+  "reverted": "Restored the previous bind",
+  "keywords": "private access tailscale wireguard vpn tailnet public exposure"
 }

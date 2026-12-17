@@ -17,5 +17,6 @@
   "reboundTitle": "已移至私有地址",
   "stale": "地址已消失",
   "revert": "还原",
-  "reverted": "已恢复之前的绑定"
+  "reverted": "已恢复之前的绑定",
+  "keywords": "私有访问 tailscale wireguard vpn 公开"
 }

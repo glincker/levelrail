@@ -67,7 +67,9 @@
     "actionFailed": "No se pudo actualizar la solicitud de inicio de sesión",
     "empty": "No hay ningún inicio de sesión esperando tu respuesta.",
     "matchGroup": "Número de dos dígitos",
-    "matchDigit": "Dígito {{n}} de 2"
+    "matchDigit": "Dígito {{n}} de 2",
+    "summary": "En espera: {{count}}",
+    "keywords": "solicitudes de acceso códigos aprobaciones espera dispositivo"
   },
   "devices": {
     "title": "Navegadores de confianza",
@@ -78,7 +80,9 @@
     "lastUsed": "Último uso {{time}} desde {{ip}}",
     "revoke": "Revocar",
     "revoked": "Confianza del navegador revocada",
-    "revokeFailed": "No se pudo revocar el navegador"
+    "revokeFailed": "No se pudo revocar el navegador",
+    "summary": "Navegadores de confianza: {{count}}",
+    "keywords": "dispositivos de confianza navegadores recordar revocar"
   },
   "settings": {
     "approvalTitle": "Aprobación de dispositivos nuevos",
@@ -92,7 +96,8 @@
     "saved": "Ajuste guardado",
     "saveFailed": "No se pudo guardar el ajuste",
     "approvalOn": "La aprobación de navegadores nuevos está activada para el inicio de sesión con contraseña.",
-    "approvalOff": "La aprobación de navegadores nuevos está desactivada en este control plane."
+    "approvalOff": "La aprobación de navegadores nuevos está desactivada en este control plane.",
+    "keywords": "inicio con código aprobación nuevo dispositivo admins otros"
   },
   "attribution": {
     "poweredBy": "Con tecnología de {{name}}",

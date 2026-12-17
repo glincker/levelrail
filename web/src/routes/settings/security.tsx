@@ -119,28 +119,12 @@ function SecuritySettingsPage() {
               </Link>
             </SettingsSection>
 
-            {/* Imported cards keep their own headers; the anchor makes #deep links work. */}
-            <div id="sign-in-access" className="scroll-mt-28">
-              <SignInAccessCard />
-            </div>
-
+            <SignInAccessCard />
             <SignInSecurityCards />
-
-            <div id="pending-pairings" className="scroll-mt-28">
-              <PendingPairingsCard />
-            </div>
-
-            <div id="auth-engine" className="scroll-mt-28">
-              <AuthEngineCard />
-            </div>
-
-            <div id="docker-guard" className="scroll-mt-28">
-              <DockerGuardCard />
-            </div>
-
-            <div id="private-access" className="scroll-mt-28">
-              <PrivateAccessCard />
-            </div>
+            <PendingPairingsCard />
+            <AuthEngineCard />
+            <DockerGuardCard />
+            <PrivateAccessCard />
 
             <SettingsSection
               id="login-protection"

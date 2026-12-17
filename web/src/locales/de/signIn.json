@@ -67,7 +67,9 @@
     "actionFailed": "Die Anmeldeanfrage konnte nicht aktualisiert werden",
     "empty": "Keine Anmeldung wartet auf Sie.",
     "matchGroup": "Zweistellige Zahl",
-    "matchDigit": "Ziffer {{n}} von 2"
+    "matchDigit": "Ziffer {{n}} von 2",
+    "summary": "Wartend: {{count}}",
+    "keywords": "anmeldeanfragen codes freigaben wartend gerät"
   },
   "devices": {
     "title": "Vertrauenswürdige Browser",
@@ -78,7 +80,9 @@
     "lastUsed": "Zuletzt verwendet {{time}} von {{ip}}",
     "revoke": "Widerrufen",
     "revoked": "Vertrauen in den Browser widerrufen",
-    "revokeFailed": "Der Browser konnte nicht widerrufen werden"
+    "revokeFailed": "Der Browser konnte nicht widerrufen werden",
+    "summary": "Vertraute Browser: {{count}}",
+    "keywords": "vertraute geräte browser merken widerrufen"
   },
   "settings": {
     "approvalTitle": "Freigabe neuer Geräte",
@@ -92,7 +96,8 @@
     "saved": "Einstellung gespeichert",
     "saveFailed": "Die Einstellung konnte nicht gespeichert werden",
     "approvalOn": "Die Freigabe neuer Browser ist für die Passwort-Anmeldung aktiv.",
-    "approvalOff": "Die Freigabe neuer Browser ist auf dieser Control Plane aus."
+    "approvalOff": "Die Freigabe neuer Browser ist auf dieser Control Plane aus.",
+    "keywords": "code anmeldung neues gerät freigabe admins andere"
   },
   "attribution": {
     "poweredBy": "Bereitgestellt von {{name}}",
