@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   DownloadGlassIcon,
+  FolderInputGlassIcon,
   PlusGlassIcon,
   UploadGlassIcon,
 } from '@thesvg/ui-react'
@@ -35,6 +36,13 @@ import { ServedCheckCard } from '../../components/certificates/ServedCheck'
 import { OwnCertUploadDialog } from '../../components/certificates/OwnCertUploadDialog'
 import { TrustedCaPanel } from '../../components/certificates/TrustedCaPanel'
 import { CliHints } from '../../components/cli/CliHints'
+
+// The wizard parses certificates in the browser, so it loads only when opened.
+const CertImportWizard = lazy(() =>
+  import('../../components/certificates/CertImportWizard').then((m) => ({
+    default: m.CertImportWizard,
+  })),
+)
 import { CertificatesEmptyState } from '../../components/empty/CertificatesEmptyState'
 import { EnableHttpsCard } from '../../components/EnableHttpsCard'
 import { PageTemplate } from '../../components/shell/PageTemplate'
@@ -274,10 +282,11 @@ function SettingsView() {
 function CertificatesHub() {
   const { t } = useTranslation('https')
   const { t: tc } = useTranslation('trustedCas')
+  const { t: ti } = useTranslation('certImport')
   const search = Route.useSearch()
   const view = search.view ?? 'domains'
   const navigate = Route.useNavigate()
-  const [dialog, setDialog] = useState<'upload' | 'addCa' | null>(null)
+  const [dialog, setDialog] = useState<'upload' | 'import' | 'addCa' | null>(null)
   const canDownload = useAbilities().can('read:sensitive')
   const setHealth = (h: HealthFilter | null) => {
     void navigate({
@@ -343,6 +352,20 @@ function CertificatesHub() {
               <span className="hidden sm:inline">{t('certHub.uploadOwn')}</span>
             </Button>
           )}
+          {view === 'library' ? (
+            <Button
+              size="sm"
+              variant="outline"
+              writeAction
+              aria-label={ti('open')}
+              onClick={() => {
+                setDialog('import')
+              }}
+            >
+              <FolderInputGlassIcon size="1.1em" aria-hidden="true" />
+              <span className="hidden sm:inline">{ti('open')}</span>
+            </Button>
+          ) : null}
           <CliHints
             title={t('certHub.cli.title')}
             info={t(`certHub.info.${view}`)}
@@ -381,6 +404,16 @@ function CertificatesHub() {
           setDialog(open ? 'upload' : null)
         }}
       />
+      {dialog === 'import' ? (
+        <Suspense fallback={null}>
+          <CertImportWizard
+            open
+            onOpenChange={(open) => {
+              setDialog(open ? 'import' : null)
+            }}
+          />
+        </Suspense>
+      ) : null}
       <AddTrustedCaDialog
         open={dialog === 'addCa'}
         onOpenChange={(open) => {

@@ -42,7 +42,6 @@ func (o certsRotateOpts) selection() apiclient.TLSRotateSelection {
 }
 
 func runCertsRotate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	// ref: 6a90d2f1c7e3
 	if len(args) == 0 {
 		_, _ = fmt.Fprintf(stderr, certsRotateUsage, prog)
 		return exitUsage

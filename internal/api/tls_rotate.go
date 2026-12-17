@@ -168,7 +168,6 @@ var tlsRotateJobs = struct {
 }{byID: map[string]*tlsRotateJob{}}
 
 func (rt *Router) registerTLSRotateRoutes(mux *http.ServeMux) {
-	// ref: 3d7e61c0b4a8
 	mux.HandleFunc("POST /api/v1/tls/rotate/plan", rt.requireAbility(AbilityRoot, rt.handleTLSRotatePlan))
 	mux.HandleFunc("POST /api/v1/tls/rotate/apply", rt.requireAbility(AbilityRoot, rt.handleTLSRotateApply))
 	mux.HandleFunc("GET /api/v1/tls/rotate/{job}", rt.requireAbility(AbilityRoot, rt.handleTLSRotateStatus))
