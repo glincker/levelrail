@@ -194,13 +194,15 @@ function StartView({
   }
   const grid = (ids: readonly WidgetId[], movable: boolean) => (
     <div className="@container">
-      <div className="grid gap-4 @4xl:grid-cols-2">
+      <div className="group/board grid gap-4 @4xl:grid-cols-2">
         {ids.map((id, index) => (
           <div
             key={id}
             className={cn(
               'min-w-0 space-y-2 empty:hidden',
-              HALF_WIDTH.includes(id) ? '@4xl:*:h-full' : '@4xl:col-span-2',
+              HALF_WIDTH.includes(id)
+                ? '@4xl:*:h-full @4xl:group-has-[[data-quiet]]/board:col-span-2'
+                : '@4xl:col-span-2',
             )}
           >
             <WidgetFrame
@@ -241,7 +243,13 @@ function StartView({
               }}
             >
               <SlidersHorizontalGlassIcon size="1.4em" />
-              {editing ? t('customize.done') : null}
+              {editing ? (
+                t('customize.done')
+              ) : (
+                <span aria-hidden="true" className="max-sm:hidden">
+                  {t('customize.edit')}
+                </span>
+              )}
             </Button>
           </span>
         }

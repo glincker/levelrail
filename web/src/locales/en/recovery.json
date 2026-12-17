@@ -27,6 +27,12 @@
   "more_one": "{{count}} more gap",
   "more_other": "{{count}} more gaps",
   "less": "Show fewer",
+  "showMore_one": "Show {{count}} more",
+  "showMore_other": "Show {{count}} more",
+  "gapsShort_one": "{{count}} gap",
+  "gapsShort_other": "{{count}} gaps",
+  "expand": "Show gaps",
+  "collapse": "Hide gaps",
   "extra": "+{{count}} more",
   "details": "All backups",
   "action": {

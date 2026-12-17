@@ -2,13 +2,19 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
+import {
+  ChevronDownGlassIcon,
+  PackageGlassIcon,
+  ServerGlassIcon,
+  ShieldCheckGlassIcon,
+} from '@thesvg/ui-react'
 import { EngineMark } from '@/components/EngineMark'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useIsRoot } from '../../hooks/useIsRoot'
+import { useAppListOptional } from '../../queries/apps'
 import { useBackupReadiness } from '../../queries/backupReadiness'
 import { useBackupTargetsOptional } from '../../queries/backupTargets'
 import { useControlPlaneDr } from '../../queries/controlPlaneDr'
@@ -18,6 +24,8 @@ import { useResilienceReport } from '../../queries/resilience'
 import { userListQueryOptions } from '../../queries/users'
 import type { ReadinessResource } from '../../types/backupReadiness'
 import { ProtectPlanDialog } from '../backups/ProtectPlanDialog'
+import { TemplateLogo } from '../TemplateLogo'
+import { logoIdForImage } from '../../lib/imageLogo'
 import { FLOATING_CARD } from './cardStyle'
 import {
   deriveRecovery,
@@ -29,6 +37,8 @@ import {
 } from './recoveryVerdict'
 
 const SHOWN_ROWS = 3
+// Few gaps are shown straight away; a long list starts collapsed.
+const AUTO_EXPAND_MAX = 3
 const SHOWN_NAMES = 3
 
 const STATE_BADGE = {
@@ -38,10 +48,8 @@ const STATE_BADGE = {
   unknown: 'muted',
 } as const satisfies Record<RecoveryState, string>
 
-const ACTION_CLASS = cn(
-  buttonVariants({ size: 'sm', variant: 'outline' }),
-  'ml-auto',
-)
+const ACTION_CLASS =
+  'ml-auto text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline'
 
 const DR_CODES = [
   'not_configured',
@@ -84,7 +92,7 @@ function ResourceAction({
   }
   if (fix === 'fix') {
     return (
-      <Button size="sm" variant="outline" className="ml-auto" onClick={onFix}>
+      <Button size="xs" variant="ghost" className="ml-auto" onClick={onFix}>
         {t('action.fix')}
       </Button>
     )
@@ -129,11 +137,13 @@ function resourceName(r: ReadinessResource) {
 function GapRow({
   row,
   engines,
+  images,
   noTarget,
   onFix,
 }: {
   row: RecoveryRow
   engines: Map<string, string>
+  images: Map<string, string>
   noTarget: boolean
   onFix: () => void
 }) {
@@ -141,12 +151,15 @@ function GapRow({
   const [gap] = row
   const names: string[] = []
   const logos = new Set<string>()
+  const appImages = new Set<string>()
   for (const g of row) {
     if (g.kind !== 'resource') continue
     names.push(resourceName(g.resource))
     const engine =
       g.resource.kind === 'database' ? engines.get(g.resource.name) : undefined
     if (engine) logos.add(engine)
+    // A volume borrows its app's logo; a database without a known engine gets the neutral one.
+    else appImages.add(images.get(g.resource.app_name ?? g.resource.name) ?? '')
   }
   let name = t('dr.label')
   let detail: string
@@ -190,12 +203,26 @@ function GapRow({
     )
   }
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-      {[...logos].map((engine) => (
-        <EngineMark key={engine} engine={engine} className="size-5" />
-      ))}
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-0.5 py-1.5">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-white/90 p-0.5 text-neutral-600">
+        {gap.kind !== 'resource' ? (
+          <ServerGlassIcon aria-hidden="true" className="size-5" />
+        ) : logos.size > 0 ? (
+          <EngineMark engine={[...logos][0] ?? ''} className="size-5" />
+        ) : (
+          <TemplateLogo
+            id={logoIdForImage([...appImages][0] ?? '') ?? ''}
+            className="size-5"
+            fallback={
+              <PackageGlassIcon aria-hidden="true" className="size-5" />
+            }
+          />
+        )}
+      </span>
       <span className="min-w-0 truncate text-sm font-medium">{name}</span>
-      <span className="min-w-0 text-xs text-muted-foreground">{detail}</span>
+      <span className="min-w-0 flex-1 text-xs text-muted-foreground">
+        {detail}
+      </span>
       {action}
     </li>
   )
@@ -214,7 +241,9 @@ export default function RecoveryCard() {
   const databases = useDatabases()
   const targets = useBackupTargetsOptional()
   const [fixing, setFixing] = useState(false)
-  const [expanded, setExpanded] = useState(false)
+  const [openChoice, setOpenChoice] = useState<boolean | null>(null)
+  const [showAll, setShowAll] = useState(false)
+  const apps = useAppListOptional()
 
   const pending =
     users.isPending ||
@@ -252,6 +281,13 @@ export default function RecoveryCard() {
     .slice(SHOWN_ROWS)
     .reduce((count, row) => count + row.length, 0)
   const engines = new Map(databases.data?.map((d) => [d.name, d.engine]))
+  const images = new Map(apps.data?.map((a) => [a.name, a.image]))
+  const noTarget = targets.data?.length === 0
+  const canFix = rows.some(
+    (row) => row[0]?.kind === 'resource' && row[0].fix === 'fix',
+  )
+  const listId = 'recovery-gaps'
+  const open = openChoice ?? rows.length <= AUTO_EXPAND_MAX
 
   let summary: string
   if (state === 'ready') summary = t('summary.ready', { count: total })
@@ -264,51 +300,115 @@ export default function RecoveryCard() {
   return (
     <section
       aria-labelledby="recovery-title"
-      className={cn(FLOATING_CARD, 'space-y-1 p-4')}
+      className={cn(FLOATING_CARD, 'px-4 py-2.5')}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <ShieldCheckGlassIcon aria-hidden="true" className="size-5" />
+        <ShieldCheckGlassIcon
+          aria-hidden="true"
+          className={cn(
+            'size-5 shrink-0',
+            state === 'ready' && 'text-tone-success',
+          )}
+        />
         <h2 id="recovery-title" className="text-sm font-semibold">
           {t('title')}
         </h2>
         <Badge variant={STATE_BADGE[state]}>{t(`state.${state}`)}</Badge>
-        <p className="text-xs text-muted-foreground">{summary}</p>
-        <Link
-          to="/backups"
-          className="ml-auto text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-        >
-          {t('details')}
-        </Link>
-      </div>
-      {rows.length > 0 ? (
-        <ul className="divide-y divide-border">
-          {rows.slice(0, expanded ? rows.length : SHOWN_ROWS).map((row, i) => (
-            <GapRow
-              key={i}
-              row={row}
-              engines={engines}
-              noTarget={targets.data?.length === 0}
-              onFix={() => {
+        <p className="min-w-0 text-xs text-muted-foreground">
+          {rows.length > 0 ? t('gapsShort', { count: gaps.length }) : summary}
+        </p>
+        <span className="ml-auto flex items-center gap-1">
+          {open ? null : canFix && noTarget ? (
+            <Link
+              to="/settings/backup-targets"
+              className={buttonVariants({ size: 'sm' })}
+            >
+              {t('action.addTarget')}
+            </Link>
+          ) : canFix ? (
+            <Button
+              size="sm"
+              onClick={() => {
                 setFixing(true)
               }}
-            />
-          ))}
-        </ul>
-      ) : null}
-      {hidden > 0 ? (
-        <Button
-          size="sm"
-          variant="ghost"
-          aria-expanded={expanded}
-          onClick={() => {
-            setExpanded((v) => !v)
-          }}
+            >
+              {t('action.fix')}
+            </Button>
+          ) : null}
+          {rows.length > 0 ? (
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-expanded={open}
+              aria-controls={listId}
+              aria-label={open ? t('collapse') : t('expand')}
+              onClick={() => {
+                setOpenChoice(!open)
+              }}
+            >
+              <ChevronDownGlassIcon
+                aria-hidden="true"
+                className={cn(
+                  'size-5 transition-transform motion-reduce:transition-none',
+                  open && 'rotate-180',
+                )}
+              />
+            </Button>
+          ) : (
+            <Link
+              to="/backups"
+              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t('details')}
+            </Link>
+          )}
+        </span>
+      </div>
+      {open && rows.length > 0 ? (
+        <div
+          id={listId}
+          className="mt-2 space-y-1 border-t border-border/50 pt-2"
         >
-          {expanded ? t('less') : t('more', { count: hidden })}
-        </Button>
+          <ul className="divide-y divide-border/40">
+            {rows.slice(0, showAll ? rows.length : SHOWN_ROWS).map((row, i) => (
+              <GapRow
+                key={i}
+                row={row}
+                engines={engines}
+                images={images}
+                noTarget={noTarget}
+                onFix={() => {
+                  setFixing(true)
+                }}
+              />
+            ))}
+          </ul>
+          <div className="flex items-center justify-between gap-2">
+            {hidden > 0 ? (
+              <Button
+                size="xs"
+                variant="ghost"
+                aria-expanded={showAll}
+                onClick={() => {
+                  setShowAll((v) => !v)
+                }}
+              >
+                {showAll ? t('less') : t('showMore', { count: hidden })}
+              </Button>
+            ) : (
+              <span />
+            )}
+            <Link
+              to="/backups"
+              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t('details')}
+            </Link>
+          </div>
+        </div>
       ) : null}
       {verdict.unchecked.length > 0 ? (
-        <p role="status" className="text-xs text-muted-foreground">
+        <p role="status" className="mt-1 text-xs text-muted-foreground/80">
           {t('unchecked', {
             sources: verdict.unchecked.map((s) => t(`source.${s}`)).join(', '),
           })}
