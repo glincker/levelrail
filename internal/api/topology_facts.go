@@ -1,9 +1,23 @@
 package api
 
 import (
+	"context"
 	"net/http"
+	"os"
+	"strconv"
 	"strings"
 )
+
+// defaultTopologyDNSLookupMax bounds per-request DNS reads, one query per
+// domain node; the env var lets an operator widen it without a rebuild.
+const defaultTopologyDNSLookupMax = 100
+
+func topologyDNSLookupMax() int {
+	if v, err := strconv.Atoi(os.Getenv("LEVELRAIL_TOPOLOGY_DNS_LOOKUP_MAX")); err == nil && v > 0 {
+		return v
+	}
+	return defaultTopologyDNSLookupMax
+}
 
 // TopologyKindIngress is the proxy box that fronts every domain node.
 const TopologyKindIngress = "ingress"
@@ -71,9 +85,11 @@ func applyTopologyFacts(g *topologyGraph, certs []certificateStatus, dnsCounts m
 			}
 		}
 		if dnsCounts != nil {
-			count := dnsCounts[strings.ToLower(n.Label)]
-			ok := count > 0
-			facts.DNSOK, facts.DNSRecords = &ok, &count
+			// Absent means not looked up (over the cap), so no fact is shown.
+			if count, found := dnsCounts[strings.ToLower(n.Label)]; found {
+				ok := count > 0
+				facts.DNSOK, facts.DNSRecords = &ok, &count
+			}
 		}
 		if facts != (topologyFacts{}) {
 			n.Facts = &facts
@@ -109,7 +125,17 @@ func worseCertStatus(cur, next string) string {
 
 // topologyFactSources reads certificates and DNS counts for the graph's
 // domains. Certificates are already filtered to what the caller can read.
+// A graph without domain nodes needs neither, so it does no store work.
 func (rt *Router) topologyFactSources(r *http.Request, g topologyGraph) ([]certificateStatus, map[string]int) {
+	var domains []string
+	for _, n := range g.Nodes {
+		if n.Kind == TopologyKindDomain {
+			domains = append(domains, n.Label)
+		}
+	}
+	if len(domains) == 0 {
+		return nil, nil
+	}
 	var certs []certificateStatus
 	if rt.certs != nil && rt.domainTLSCert != nil && rt.domains != nil {
 		if c, err := rt.certificateStatuses(r); err == nil {
@@ -120,16 +146,22 @@ func (rt *Router) topologyFactSources(r *http.Request, g topologyGraph) ([]certi
 	if ms == nil {
 		return certs, nil
 	}
+	return certs, topologyDNSCounts(r.Context(), ms, domains, topologyDNSLookupMax())
+}
+
+// topologyDNSCounts looks up at most limit domains, so one request cannot fan
+// out into a query per domain on a large fleet.
+func topologyDNSCounts(ctx context.Context, ms managedDNSStore, domains []string, limit int) map[string]int {
 	counts := map[string]int{}
-	for _, n := range g.Nodes {
-		if n.Kind != TopologyKindDomain {
-			continue
+	for i, d := range domains {
+		if i >= limit {
+			break
 		}
-		rows, err := ms.ListManagedDNSRecords(r.Context(), n.Label)
+		rows, err := ms.ListManagedDNSRecords(ctx, d)
 		if err != nil {
 			continue
 		}
-		counts[strings.ToLower(n.Label)] = len(rows)
+		counts[strings.ToLower(d)] = len(rows)
 	}
-	return certs, counts
+	return counts
 }

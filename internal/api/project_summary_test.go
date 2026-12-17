@@ -1,6 +1,9 @@
 package api
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"testing"
 	"time"
@@ -50,7 +53,7 @@ func TestApplyTopologyFacts(t *testing.T) {
 		{ID: "domain:b.example.com", Kind: TopologyKindDomain, Label: "b.example.com"},
 	}}
 	certs := []certificateStatus{{Domain: "a.example.com", Status: "expiring_soon", DaysLeft: 9, TLSOwner: "custom"}}
-	applyTopologyFacts(&g, certs, map[string]int{"a.example.com": 2})
+	applyTopologyFacts(&g, certs, map[string]int{"a.example.com": 2, "b.example.com": 0})
 
 	var a, b, ing *topologyNode
 	for i := range g.Nodes {
@@ -77,5 +80,32 @@ func TestApplyTopologyFacts(t *testing.T) {
 	applyTopologyFacts(&empty, certs, nil)
 	if len(empty.Nodes) != 1 {
 		t.Fatalf("no domains must add no ingress node, got %+v", empty.Nodes)
+	}
+}
+
+type countingDNSStore struct {
+	managedDNSStore
+	calls int
+}
+
+func (c *countingDNSStore) ListManagedDNSRecords(context.Context, string) ([]store.ManagedDNSRecord, error) {
+	c.calls++
+	return []store.ManagedDNSRecord{{}}, nil
+}
+
+func TestTopologyDNSCountsCap(t *testing.T) {
+	ms := &countingDNSStore{}
+	got := topologyDNSCounts(context.Background(), ms, []string{"a.io", "B.io", "c.io"}, 2)
+	if ms.calls != 2 || len(got) != 2 || got["b.io"] != 1 {
+		t.Fatalf("calls = %d counts = %v, want 2 lookups and none for c.io", ms.calls, got)
+	}
+}
+
+func TestTopologyFactSourcesNoDomains(t *testing.T) {
+	rt := &Router{}
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	certs, dns := rt.topologyFactSources(r, topologyGraph{Nodes: []topologyNode{{ID: "app:x", Kind: TopologyKindApp}}})
+	if certs != nil || dns != nil {
+		t.Fatalf("no domain nodes must skip cert and dns work, got %v %v", certs, dns)
 	}
 }
