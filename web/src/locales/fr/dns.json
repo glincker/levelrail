@@ -387,5 +387,42 @@
     "failedTitle": "Le token enregistré ne peut pas encore gérer le DNS",
     "missing": "Permissions manquantes :",
     "fix": "Corrigez le token : modifiez-le dans le tableau de bord de votre fournisseur, ajoutez les permissions ci-dessus, puis collez-le ici et enregistrez à nouveau."
+  },
+  "emptyState": {
+    "noProvider": {
+      "title": "Connecter un hébergeur DNS",
+      "body": "Gérez zones et enregistrements ici avec l'API de votre fournisseur.",
+      "action": "Connecter {{provider}}"
+    },
+    "noDomains": {
+      "title": "Ajoutez d'abord un domaine",
+      "body": "Le DNS commence par un domaine. Ajoutez-en un, puis connectez son hébergeur.",
+      "action": "Ajouter un domaine"
+    },
+    "noZones": {
+      "title": "Aucune zone",
+      "body": "Votre fournisseur est connecté. Ajoutez une zone pour gérer les enregistrements."
+    },
+    "benefits": {
+      "records": "Modifier les enregistrements au même endroit",
+      "propagation": "Voir quand les serveurs de noms sont propagés",
+      "goLive": "Enregistrements ajoutés à la mise en ligne"
+    },
+    "providersLabel": "Fournisseurs DNS",
+    "connectProvider": "Connecter {{provider}}",
+    "elsewhere": {
+      "title": "Je gère le DNS ailleurs",
+      "domainLabel": "Domaine",
+      "show": "Afficher les enregistrements",
+      "invalid": "Saisissez un domaine comme example.com.",
+      "loading": "Chargement des enregistrements",
+      "failed": "Impossible de charger les enregistrements.",
+      "none": "Aucune adresse publique connue pour l'instant, rien à ajouter.",
+      "listLabel": "Enregistrements pour {{domain}}",
+      "alternative": "ou",
+      "copy": "Copier l'enregistrement {{type}} de {{name}}",
+      "copied": "Copié",
+      "placeholder": "example.com"
+    }
   }
 }

@@ -369,5 +369,42 @@
     "failedTitle": "保存されているトークンでは、まだDNSを管理できません",
     "missing": "不足している権限:",
     "fix": "トークンを修正してください。プロバイダーのダッシュボードで編集し、上の権限を追加してから、ここに貼り付けて、もう一度保存します。"
+  },
+  "emptyState": {
+    "noProvider": {
+      "title": "DNS ホストを接続",
+      "body": "プロバイダーの API でゾーンとレコードをここで管理します。",
+      "action": "{{provider}} を接続"
+    },
+    "noDomains": {
+      "title": "まずドメインを追加",
+      "body": "DNS はドメインから始まります。追加してからホストを接続してください。",
+      "action": "ドメインを追加"
+    },
+    "noZones": {
+      "title": "ゾーンはまだありません",
+      "body": "プロバイダーは接続済みです。ゾーンを追加してレコードを管理しましょう。"
+    },
+    "benefits": {
+      "records": "レコードを一か所で編集",
+      "propagation": "ネームサーバーの反映を確認",
+      "goLive": "アプリ公開時にレコードを追加"
+    },
+    "providersLabel": "DNS プロバイダー",
+    "connectProvider": "{{provider}} を接続",
+    "elsewhere": {
+      "title": "DNS は別の場所で管理",
+      "domainLabel": "ドメイン",
+      "show": "レコードを表示",
+      "invalid": "example.com のようなドメインを入力してください。",
+      "loading": "レコードを読み込み中",
+      "failed": "レコードを読み込めませんでした。",
+      "none": "公開アドレスがまだ不明なため、追加するものはありません。",
+      "listLabel": "{{domain}} のレコード",
+      "alternative": "または",
+      "copy": "{{name}} の {{type}} レコードをコピー",
+      "copied": "コピーしました",
+      "placeholder": "example.com"
+    }
   }
 }

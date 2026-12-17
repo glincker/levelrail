@@ -378,5 +378,42 @@
     "failedTitle": "El token guardado aún no puede gestionar DNS",
     "missing": "Permisos que faltan:",
     "fix": "Corrige el token: edítalo en el panel de tu proveedor, añade los permisos indicados, pégalo aquí y guarda de nuevo."
+  },
+  "emptyState": {
+    "noProvider": {
+      "title": "Conecta un host DNS",
+      "body": "Gestiona zonas y registros aquí con la API de tu proveedor.",
+      "action": "Conectar {{provider}}"
+    },
+    "noDomains": {
+      "title": "Primero añade un dominio",
+      "body": "DNS empieza con un dominio. Añade uno y luego conecta su host.",
+      "action": "Añadir dominio"
+    },
+    "noZones": {
+      "title": "Aún no hay zonas",
+      "body": "Tu proveedor está conectado. Añade una zona para gestionar registros."
+    },
+    "benefits": {
+      "records": "Edita registros en un solo lugar",
+      "propagation": "Ve cuándo se propagan los servidores de nombres",
+      "goLive": "Registros añadidos al publicar apps"
+    },
+    "providersLabel": "Proveedores DNS",
+    "connectProvider": "Conectar {{provider}}",
+    "elsewhere": {
+      "title": "Gestiono DNS en otro sitio",
+      "domainLabel": "Dominio",
+      "show": "Mostrar registros",
+      "invalid": "Escribe un dominio como example.com.",
+      "loading": "Cargando registros",
+      "failed": "No se pudieron cargar los registros.",
+      "none": "Aún no se conoce una dirección pública, así que no hay nada que añadir.",
+      "listLabel": "Registros para {{domain}}",
+      "alternative": "o",
+      "copy": "Copiar registro {{type}} de {{name}}",
+      "copied": "Copiado",
+      "placeholder": "example.com"
+    }
   }
 }

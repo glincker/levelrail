@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ZonesBanner } from './ZonesBanner'
 import { dnsZonesQueryOptions } from '../../queries/dns'
+import { domainsQueryOptions } from '../../queries/domains'
 import type { DnsZone } from '../../types/dns'
 import { DelegationWizard } from './DelegationWizard'
 import { VirtualRows } from './VirtualRows'
@@ -17,6 +18,9 @@ import {
   usePendingRefetch,
   useSourceFilter,
 } from '../../hooks/useCloudflareSource'
+
+// Loaded only when there is nothing to list, so the zones chunk stays small.
+const DnsEmptyState = lazy(() => import('./DnsEmptyState'))
 
 const GRID =
   'grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,3fr)] items-center gap-3 px-4'
@@ -76,6 +80,17 @@ export function ZonesPage() {
   const connected = data.provider !== 'none'
 
   const empty = !connected || data.zones.length === 0
+  const domains = useQuery({ ...domainsQueryOptions(), enabled: empty })
+  const named = (domains.data ?? []).filter((d) => !d.automatic)
+  const emptyKind = connected
+    ? 'noZones'
+    : domains.isSuccess && named.length === 0
+      ? 'noDomains'
+      : 'noProvider'
+  const refetchZones = useCallback(
+    async () => (await refetch()).data?.zones,
+    [refetch],
+  )
   const addZone = (
     <Button size="sm" onClick={() => setWizard(true)}>
       <PlusGlassIcon size="1.4em" />
@@ -85,8 +100,9 @@ export function ZonesPage() {
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
+      {/* Compact always: the empty panel below carries its own art and next step. */}
       <ZonesBanner
-        empty={empty}
+        empty={false}
         helpLabel={t('page.help')}
         action={
           connected ? (
@@ -96,15 +112,7 @@ export function ZonesPage() {
               </Badge>
               {addZone}
             </>
-          ) : (
-            <Button
-              size="sm"
-              render={<Link to="/domains" />}
-              nativeButton={false}
-            >
-              {t('empty.action')}
-            </Button>
-          )
+          ) : null
         }
       />
       <ConnectNudge />
@@ -115,7 +123,16 @@ export function ZonesPage() {
         pending={pending}
         stale={data.meta?.cloudflare?.stale === true}
       />
-      {empty ? null : (
+      {empty ? (
+        <Suspense fallback={null}>
+          <DnsEmptyState
+            kind={emptyKind}
+            zones={data.zones}
+            firstDomain={named[0]?.domain ?? ''}
+            refetchZones={refetchZones}
+          />
+        </Suspense>
+      ) : (
         <VirtualRows
           items={data.zones}
           rowHeight={48}

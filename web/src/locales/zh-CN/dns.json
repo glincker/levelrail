@@ -369,5 +369,42 @@
     "failedTitle": "已保存的令牌目前还无法管理 DNS",
     "missing": "缺少的权限：",
     "fix": "修复令牌：请在你的提供商仪表盘中编辑它，添加上述权限，然后在此粘贴并再次保存。"
+  },
+  "emptyState": {
+    "noProvider": {
+      "title": "连接 DNS 托管商",
+      "body": "在这里通过提供商的 API 管理区域和记录。",
+      "action": "连接 {{provider}}"
+    },
+    "noDomains": {
+      "title": "请先添加域名",
+      "body": "DNS 从域名开始。先添加一个，再连接其托管商。",
+      "action": "添加域名"
+    },
+    "noZones": {
+      "title": "还没有区域",
+      "body": "提供商已连接。添加一个区域即可管理记录。"
+    },
+    "benefits": {
+      "records": "在一处编辑记录",
+      "propagation": "查看名称服务器何时生效",
+      "goLive": "应用上线时自动添加记录"
+    },
+    "providersLabel": "DNS 提供商",
+    "connectProvider": "连接 {{provider}}",
+    "elsewhere": {
+      "title": "我在别处管理 DNS",
+      "domainLabel": "域名",
+      "show": "显示记录",
+      "invalid": "请输入域名，例如 example.com。",
+      "loading": "正在加载记录",
+      "failed": "无法加载记录。",
+      "none": "尚不知道公网地址，暂无需要添加的记录。",
+      "listLabel": "{{domain}} 的记录",
+      "alternative": "或",
+      "copy": "复制 {{name}} 的 {{type}} 记录",
+      "copied": "已复制",
+      "placeholder": "example.com"
+    }
   }
 }
