@@ -237,7 +237,6 @@
     "mapError": "マップを表示できません",
     "loading": "読み込み中",
     "online": "{{total}} 件中 {{online}} 件オンライン",
-    "created": "作成 {{when}}",
     "empty": {
       "title": "プロジェクトがありません",
       "description": "最初のプロジェクトを作成すると、アプリとデータベースがここに表示されます。"
@@ -246,14 +245,18 @@
       "title": "一致するプロジェクトがありません",
       "description": "別の名前を試してください。",
       "clear": "検索をクリア"
-    }
+    },
+    "lastDeploy": "最終デプロイ {{when}}",
+    "noDeploys": "デプロイはまだありません"
   },
   "sheet": {
     "tabsLabel": "リソースのタブ",
     "openClassic": "クラシックページで開く",
     "tab": {
+      "overview": "概要",
       "deployments": "デプロイ",
       "variables": "変数",
+      "domains": "ドメイン",
       "metrics": "メトリクス",
       "console": "コンソール",
       "settings": "設定",

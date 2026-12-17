@@ -238,7 +238,6 @@
     "mapError": "Map unavailable",
     "loading": "Loading",
     "online": "{{online}} of {{total}} online",
-    "created": "Created {{when}}",
     "empty": {
       "title": "No projects yet",
       "description": "Create your first project to see its apps and databases on the wall."
@@ -247,14 +246,18 @@
       "title": "No project matches",
       "description": "Try another name.",
       "clear": "Clear search"
-    }
+    },
+    "lastDeploy": "Last deploy {{when}}",
+    "noDeploys": "No deploys yet"
   },
   "sheet": {
     "tabsLabel": "Resource tabs",
     "openClassic": "Open in classic page",
     "tab": {
+      "overview": "Overview",
       "deployments": "Deployments",
       "variables": "Variables",
+      "domains": "Domains",
       "metrics": "Metrics",
       "console": "Console",
       "settings": "Settings",

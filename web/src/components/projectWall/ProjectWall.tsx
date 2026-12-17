@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { FolderGlassIcon } from '@thesvg/ui-react'
-import { useDatabases } from '../../queries/databases'
 import { useProjects } from '../../queries/projects'
 import { CreateProjectDialog } from '../CreateProjectDialog'
 import { EmptyState } from '../ui/empty-state'
@@ -33,14 +32,9 @@ function loadLayout(): Layout {
 export default function ProjectWall() {
   const t = useUntypedNamespaceT('canvas')
   const { data: all } = useProjects()
-  const dbs = useDatabases().data
   const [sort, setSort] = useState<ProjectSort>(loadProjectSort)
   const [layout, setLayout] = useState<Layout>(loadLayout)
   const [query, setQuery] = useState('')
-  const engineByName = useMemo(
-    () => new Map((dbs ?? []).map((d) => [d.name, d.engine])),
-    [dbs],
-  )
   const projects = useMemo(() => {
     const q = query.trim().toLowerCase()
     return sortProjects(all, sort, loadProjectPins()).filter(
@@ -128,11 +122,7 @@ export default function ProjectWall() {
         >
           {projects.map((p) => (
             <li key={p.id} className="min-w-0">
-              <ProjectWallCard
-                project={p}
-                list={list}
-                engineByName={engineByName}
-              />
+              <ProjectWallCard project={p} list={list} />
             </li>
           ))}
         </ul>

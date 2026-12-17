@@ -239,7 +239,6 @@
     "mapError": "Mapa indisponível",
     "loading": "Carregando",
     "online": "{{online}} de {{total}} online",
-    "created": "Criado {{when}}",
     "empty": {
       "title": "Nenhum projeto ainda",
       "description": "Crie seu primeiro projeto para ver apps e bancos de dados aqui."
@@ -248,14 +247,18 @@
       "title": "Nenhum projeto encontrado",
       "description": "Tente outro nome.",
       "clear": "Limpar busca"
-    }
+    },
+    "lastDeploy": "Último deploy {{when}}",
+    "noDeploys": "Nenhum deploy ainda"
   },
   "sheet": {
     "tabsLabel": "Abas do recurso",
     "openClassic": "Abrir na página clássica",
     "tab": {
+      "overview": "Visão geral",
       "deployments": "Deploys",
       "variables": "Variáveis",
+      "domains": "Domínios",
       "metrics": "Métricas",
       "console": "Console",
       "settings": "Configurações",

@@ -15,27 +15,24 @@ const MAX_LOGOS = 3
 export function ProjectWallCard({
   project,
   list,
-  engineByName,
 }: {
   project: ProjectResource
   list: boolean
-  engineByName: ReadonlyMap<string, string>
 }) {
   const t = useUntypedNamespaceT('canvas')
   const { ref, seen } = useInViewOnce<HTMLAnchorElement>()
   const topo = useWallTopology(project.id, seen)
   const graph = topo.data
   const summary = graph ? summarize(graph) : null
-  const brands = summary
-    ? [
-        ...new Set(
-          summary.databases
-            .map((n) => engineByName.get(n))
-            .map((e) => (e ? engineBrand(e) : null))
-            .filter((b): b is NonNullable<typeof b> => b !== null),
-        ),
-      ].slice(0, MAX_LOGOS)
-    : []
+  const facts = project.summary
+  const brands = [
+    ...new Set(
+      (facts?.stack ?? [])
+        .map((k) => engineBrand(k))
+        .filter((b): b is NonNullable<typeof b> => b !== null),
+    ),
+  ].slice(0, MAX_LOGOS)
+  const envs = facts?.environments ?? []
   return (
     <Link
       ref={ref}
@@ -85,10 +82,13 @@ export function ProjectWallCard({
               : t('wall.loading')}
           </span>
           <span>
-            {t('wall.created', {
-              when: formatRelativeTime(project.created_at),
-            })}
+            {facts?.last_deploy_at
+              ? t('wall.lastDeploy', {
+                  when: formatRelativeTime(facts.last_deploy_at),
+                })
+              : t('wall.noDeploys')}
           </span>
+          {envs.length > 0 ? <span>{envs.join(', ')}</span> : null}
         </p>
       </div>
     </Link>

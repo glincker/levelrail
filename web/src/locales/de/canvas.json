@@ -238,7 +238,6 @@
     "mapError": "Karte nicht verfügbar",
     "loading": "Lädt",
     "online": "{{online}} von {{total}} online",
-    "created": "Erstellt {{when}}",
     "empty": {
       "title": "Noch keine Projekte",
       "description": "Erstelle dein erstes Projekt, um Apps und Datenbanken hier zu sehen."
@@ -247,14 +246,18 @@
       "title": "Kein Projekt gefunden",
       "description": "Versuche einen anderen Namen.",
       "clear": "Suche löschen"
-    }
+    },
+    "lastDeploy": "Letztes Deployment {{when}}",
+    "noDeploys": "Noch keine Deployments"
   },
   "sheet": {
     "tabsLabel": "Ressourcen-Tabs",
     "openClassic": "Auf der klassischen Seite öffnen",
     "tab": {
+      "overview": "Übersicht",
       "deployments": "Deployments",
       "variables": "Variablen",
+      "domains": "Domains",
       "metrics": "Metriken",
       "console": "Konsole",
       "settings": "Einstellungen",

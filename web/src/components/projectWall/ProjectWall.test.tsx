@@ -1,11 +1,22 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ProjectWall from './ProjectWall'
 
 const state = vi.hoisted(() => ({
-  list: [] as { id: string; name: string; created_at: string }[],
+  list: [] as {
+    id: string
+    name: string
+    created_at: string
+    summary?: {
+      environments?: string[]
+      last_deploy_at?: string
+      stack?: string[]
+    }
+  }[],
   seen: new Set<string>(),
+  next: 0,
+  visibleIdx: new Set<number>(),
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -19,9 +30,6 @@ vi.mock('@tanstack/react-router', () => ({
 }))
 vi.mock('../../queries/projects', () => ({
   useProjects: () => ({ data: state.list }),
-}))
-vi.mock('../../queries/databases', () => ({
-  useDatabases: () => ({ data: [] }),
 }))
 vi.mock('../CreateProjectDialog', () => ({
   CreateProjectDialog: () => <button type="button">New</button>,
@@ -37,7 +45,11 @@ vi.mock('./wallTopology', () => ({
   },
 }))
 vi.mock('./useInViewOnce', () => ({
-  useInViewOnce: () => ({ ref: { current: null }, seen: false }),
+  useInViewOnce: () => {
+    // Each card instance gets a stable index in render order.
+    const [index] = useState(() => state.next++)
+    return { ref: { current: null }, seen: state.visibleIdx.has(index) }
+  },
 }))
 
 const row = (id: string) => ({
@@ -49,6 +61,8 @@ const row = (id: string) => ({
 describe('ProjectWall', () => {
   beforeEach(() => {
     state.seen.clear()
+    state.next = 0
+    state.visibleIdx.clear()
     localStorage.clear()
     state.list = [row('alpha'), row('beta')]
   })
@@ -82,5 +96,32 @@ describe('ProjectWall', () => {
   it('does not fetch topology for cards that are not visible', () => {
     render(<ProjectWall />)
     expect(state.seen.size).toBe(0)
+  })
+
+  it('fetches topology only for cards marked in view', () => {
+    state.list = [row('alpha'), row('beta'), row('gamma')]
+    state.visibleIdx.add(1)
+    render(<ProjectWall />)
+    expect(state.seen.has('beta')).toBe(true)
+    expect(state.seen.size).toBe(1)
+  })
+
+  it('shows environments, last deploy and known stack logos only', () => {
+    state.list = [
+      {
+        ...row('alpha'),
+        summary: {
+          environments: ['prod', 'staging'],
+          last_deploy_at: '2026-01-02T00:00:00Z',
+          stack: ['postgres', 'unknown-kind'],
+        },
+      },
+      row('beta'),
+    ]
+    render(<ProjectWall />)
+    expect(screen.getByText('prod, staging')).toBeTruthy()
+    expect(screen.getByText('wall.lastDeploy')).toBeTruthy()
+    expect(screen.getByText('wall.noDeploys')).toBeTruthy()
+    expect(screen.queryByRole('img', { name: /unknown/i })).toBeNull()
   })
 })

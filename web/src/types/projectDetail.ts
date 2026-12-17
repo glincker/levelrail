@@ -17,6 +17,14 @@ export interface ProjectResource {
   // under any organization. Response-only, set via
   // PUT /api/v1/projects/{id}/organization (useSetProjectOrganization).
   org_id?: string
+  // Literal facts for the wall card (internal/api/project_summary.go).
+  summary?: ProjectSummary
+}
+
+export interface ProjectSummary {
+  environments?: string[]
+  last_deploy_at?: string
+  stack?: string[]
 }
 
 // Wire type for POST /api/v1/projects/{id}/stop and .../start
