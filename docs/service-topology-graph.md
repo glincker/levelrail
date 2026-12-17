@@ -42,6 +42,16 @@ When the project has domains, an **ingress** box (kind `ingress`) points at each
 | Ingress | `state` | The most urgent certificate status across the domains (`healthy`, `expiring_soon`, `expired`), or `no_certificate` |
 | Ingress | `days_left` | The fewest days to expiry across the domains |
 
+Scheduled tasks and app pipelines also appear, each with a `runs_for` edge to its app (nodes of kind `cron` and `pipeline`):
+
+| Node | Fact | Meaning |
+| --- | --- | --- |
+| Cron | `schedule`, `next_run_at` | The stored cron expression and the next time it fires (omitted when the task is disabled) |
+| Cron | `last_result`, `last_run_at` | The status and time of the last run |
+| Pipeline | `last_result`, `branch`, `last_run_at` | The status, ref and finish time of the latest run |
+
+At most `LEVELRAIL_TOPOLOGY_JOB_NODE_MAX` (default 200) cron and pipeline nodes are returned per request. Tasks and pipelines of apps you cannot read are left out.
+
 A fact is left out when nothing is stored for it, never guessed. Only domains and certificates you can read appear.
 
 The projects list (`GET /api/v1/projects`) also returns a `summary` per project: `environments` (names), `last_deploy_at` (latest deploy across its apps) and up to three `stack` kinds (app kinds or database engines), limited to the apps and databases you can read. `LEVELRAIL_PROJECT_SUMMARY_STACK_MAX` changes the cap of three.
@@ -54,7 +64,7 @@ The projects list (`GET /api/v1/projects`) also returns a `summary` per project:
 levelrail-cli apps projects topology <project-id>
 ```
 
-This prints the graph as nodes and edges (kinds `app`, `database`, `volume`, `domain`, `load_balancer`, `node`, `ingress`; edge kinds `database_binding`, `depends_on`, `volume_attachment`, `egress_allow`, `routing`, `load_balances`, `placed_on`); add `--json` for the raw response, the same JSON the canvas draws. The API is `GET /api/v1/projects/{id}/topology` (`read` ability). Whole-mesh data comes from `levelrail-cli nodes topology`, covered on [Network topology](/network-topology).
+This prints the graph as nodes and edges (kinds `app`, `database`, `volume`, `domain`, `load_balancer`, `node`, `ingress`, `cron`, `pipeline`; edge kinds `database_binding`, `depends_on`, `volume_attachment`, `egress_allow`, `routing`, `load_balances`, `placed_on`, `runs_for`); add `--json` for the raw response, the same JSON the canvas draws. The API is `GET /api/v1/projects/{id}/topology` (`read` ability). Whole-mesh data comes from `levelrail-cli nodes topology`, covered on [Network topology](/network-topology).
 
 For a text diagram, run `lrail apps projects topology <id>|--all --format mermaid|dot`.
 

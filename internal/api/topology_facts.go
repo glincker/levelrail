@@ -6,6 +6,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // defaultTopologyDNSLookupMax bounds per-request DNS reads, one query per
@@ -33,6 +34,12 @@ type topologyFacts struct {
 	DaysLeft   *int   `json:"days_left,omitempty"`
 	DNSOK      *bool  `json:"dns_ok,omitempty"`
 	DNSRecords *int   `json:"dns_records,omitempty"`
+	// Cron and pipeline nodes: literal stored schedule and last run values.
+	Schedule   string     `json:"schedule,omitempty"`
+	LastResult string     `json:"last_result,omitempty"`
+	LastRunAt  *time.Time `json:"last_run_at,omitempty"`
+	NextRunAt  *time.Time `json:"next_run_at,omitempty"`
+	Branch     string     `json:"branch,omitempty"`
 }
 
 // certSourceFact names who issued the certificate in the words the canvas

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -145,6 +146,8 @@ func (rt *Router) respondTopology(w http.ResponseWriter, r *http.Request, allSer
 		}
 	}
 	addInfraNodes(&graph, services, databases, lbServices, nodesByID, rt.localNodeID)
+	tasks, pipes, lastRun := rt.topologyJobSources(r, graph)
+	addJobNodes(&graph, tasks, pipes, lastRun, time.Now(), topologyJobNodeMax())
 	certs, dnsCounts := rt.topologyFactSources(r, graph)
 	applyTopologyFacts(&graph, certs, dnsCounts)
 
