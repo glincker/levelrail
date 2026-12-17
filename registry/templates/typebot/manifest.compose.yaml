@@ -30,7 +30,7 @@ services:
       HOSTNAME: 0.0.0.0
       DATABASE_URL: postgresql://typebot:${DB_PASSWORD}@db:5432/typebot
       ENCRYPTION_SECRET: ${ENCRYPTION_SECRET}
-      NEXTAUTH_URL: ${BUILDER_URL}
+      NEXTAUTH_URL: ${SERVICE_URL_TYPEBOT:-http://localhost:3000}
       NEXT_PUBLIC_VIEWER_URL: ${VIEWER_URL}
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT}
