@@ -29,13 +29,13 @@ Flags:
   --host string        host with an automatic certificate
   --format string      pem-bundle (default), pfx, jks (a PKCS#12 .p12 keystore, Java 9+) or k8s-secret
   --password-file string  file holding the pfx or jks password (or set LEVELRAIL_EXPORT_PASSWORD), 8 characters or more
-  --legacy             RC2 based encryption for Java 8 and old appliances
+  --legacy             weak RC2 or 3DES encryption with a SHA1 MAC, only for Java 8 or older tools
   --include-key        include the private key (needs --yes)
   --yes                confirm the private key export
   --namespace string   k8s-secret namespace (default: default)
   --name string        k8s-secret name (default: derived from the host)
   -o string            output file (default: the name the server suggests, never overwritten); written with mode 600
-  --force              overwrite the -o file if it already exists
+  --force              overwrite the -o file if it already exists, and follow a symlinked --password-file
 `
 
 type certsExportOpts struct {
@@ -92,7 +92,7 @@ func runCertsExport(prog string, args []string, stdout, stderr io.Writer, lookup
 	if o.includeKey && !o.yes {
 		return c.invalid("--include-key writes the private key to disk: add --yes to confirm")
 	}
-	password, err := exportPassword(o, lookupEnv)
+	password, err := exportPassword(o, lookupEnv, stderr)
 	if err != nil {
 		return c.invalid("%s", err.Error())
 	}
@@ -168,11 +168,21 @@ func writeCertExportFile(path string, data []byte, overwrite bool) error {
 }
 
 // exportPassword reads the pfx or jks password from a file or the environment, never from a flag value.
-func exportPassword(o certsExportOpts, lookupEnv func(string) (string, bool)) (string, error) {
+func exportPassword(o certsExportOpts, lookupEnv func(string) (string, bool), stderr io.Writer) (string, error) {
 	if o.format != "pfx" && o.format != "jks" {
 		return "", nil
 	}
 	if o.passwordFile != "" {
+		fi, err := os.Lstat(o.passwordFile)
+		if err != nil {
+			return "", fmt.Errorf("read --password-file: %w", err)
+		}
+		if fi.Mode()&os.ModeSymlink != 0 && !o.force {
+			return "", fmt.Errorf("--password-file %s is a symbolic link: add --force to follow it", o.passwordFile)
+		}
+		if st, serr := os.Stat(o.passwordFile); serr == nil && st.Mode().Perm()&0o077 != 0 {
+			_, _ = fmt.Fprintf(stderr, "warning: %s is readable by others, run chmod 600 on it\n", o.passwordFile)
+		}
 		b, err := os.ReadFile(o.passwordFile) //nolint:gosec // operator-supplied path
 		if err != nil {
 			return "", fmt.Errorf("read --password-file: %w", err)

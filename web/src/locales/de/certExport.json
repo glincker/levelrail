@@ -46,5 +46,5 @@
       "jks": "Wird zum Öffnen des Keystores gebraucht. Es wird nicht gespeichert."
     }
   },
-  "legacy": "Ältere Verschlüsselung für Java 8 und alte Appliances"
+  "legacy": "Ältere Verschlüsselung für Java 8 und alte Appliances. Sie nutzt schwaches RC2 oder 3DES mit SHA1-MAC, daher nur für Java 8 oder ältere Werkzeuge verwenden."
 }

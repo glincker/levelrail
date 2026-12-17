@@ -46,5 +46,5 @@
       "jks": "Nécessaire pour ouvrir le keystore. Il n'est pas conservé."
     }
   },
-  "legacy": "Chiffrement ancien pour Java 8 et les anciennes appliances"
+  "legacy": "Chiffrement ancien pour Java 8 et les anciennes appliances. Il repose sur RC2 ou 3DES, faibles, avec un MAC SHA1 : à réserver à Java 8 ou aux outils anciens."
 }

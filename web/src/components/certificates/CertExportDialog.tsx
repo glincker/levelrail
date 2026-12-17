@@ -117,6 +117,8 @@ function ExportForm({
   const keyOn = includeKey || withPassword
   const run = useMutation({
     mutationFn: exportCertificate,
+    // The request holds the password, so it must not linger in the mutation cache.
+    gcTime: 0,
     onSuccess: (file) => {
       saveBlob(file.blob, file.filename)
       toast.add({

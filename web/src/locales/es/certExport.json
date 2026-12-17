@@ -46,5 +46,5 @@
       "jks": "Hace falta para abrir el almacén. No se guarda."
     }
   },
-  "legacy": "Cifrado antiguo para Java 8 y appliances viejos"
+  "legacy": "Cifrado antiguo para Java 8 y appliances viejos. Usa RC2 o 3DES, que son débiles, con un MAC SHA1, así que úsalo solo con Java 8 o herramientas antiguas."
 }

@@ -46,5 +46,5 @@
       "jks": "Necessária para abrir o keystore. Não é armazenada."
     }
   },
-  "legacy": "Criptografia antiga para Java 8 e appliances antigos"
+  "legacy": "Criptografia antiga para Java 8 e appliances antigos. Usa RC2 ou 3DES, que são fracos, com MAC SHA1; use apenas com Java 8 ou ferramentas antigas."
 }

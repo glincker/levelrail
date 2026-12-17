@@ -46,5 +46,5 @@
       "jks": "Needed to open the keystore. It is not stored."
     }
   },
-  "legacy": "Older encryption for Java 8 and old appliances"
+  "legacy": "Older encryption for Java 8 and old appliances. It uses weak RC2 or 3DES with a SHA1 MAC, so use it only for Java 8 or older tools."
 }
