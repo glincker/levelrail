@@ -101,6 +101,22 @@
       "title": "Edge do ingress",
       "description": "O proxy embutido e as portas em que ele escuta."
     },
+    "ingressDomain": {
+      "title": "Endereço do painel",
+      "description": "Um domínio real para este painel."
+    },
+    "ingressCerts": {
+      "title": "Emissão de certificados",
+      "description": "Quem assina os certificados dos seus domínios."
+    },
+    "ingressVisitors": {
+      "title": "Endereços de visitantes e proxy",
+      "description": "Como o endereço real do cliente e o HTTPS chegam a este servidor."
+    },
+    "ingressHeaders": {
+      "title": "Cabeçalhos de segurança",
+      "description": "Cabeçalhos enviados nas respostas do painel."
+    },
     "connectivity": {
       "title": "Conectividade do ingress",
       "description": "Se as portas 80 e 443 respondem no endereço deste servidor."

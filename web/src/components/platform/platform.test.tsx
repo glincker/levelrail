@@ -53,7 +53,17 @@ vi.mock('../settings/CertificatesCard', () => ({
 // The DNS-01 switch lives inside the ingress card, so the card mock renders it.
 vi.mock('../IngressSettingsCard', async () => {
   const { IngressDns01Switch } = await import('../IngressDns01Switch')
-  return { IngressSettingsCard: () => <IngressDns01Switch /> }
+  return {
+    IngressSettingsCard: () => (
+      <>
+        <IngressDns01Switch />
+        <div id="ingress-domain" />
+        <div id="ingress-certs" />
+        <div id="ingress-visitors" />
+        <div id="ingress-headers" />
+      </>
+    ),
+  }
 })
 vi.mock('../IngressEdgeCard', () => ({ IngressEdgeCard: () => <div /> }))
 vi.mock('../IngressConnectivityCard', () => ({

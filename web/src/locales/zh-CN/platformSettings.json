@@ -99,6 +99,22 @@
       "title": "入口边缘",
       "description": "内置代理及其监听的端口。"
     },
+    "ingressDomain": {
+      "title": "控制台地址",
+      "description": "为此控制台使用真实域名。"
+    },
+    "ingressCerts": {
+      "title": "证书签发",
+      "description": "由谁为你的域名签发证书。"
+    },
+    "ingressVisitors": {
+      "title": "访客地址与代理",
+      "description": "真实客户端地址与 HTTPS 如何到达此服务器。"
+    },
+    "ingressHeaders": {
+      "title": "安全响应头",
+      "description": "控制台响应附带的头。"
+    },
     "connectivity": {
       "title": "入口连通性",
       "description": "80 和 443 端口在此服务器的地址上是否有响应。"

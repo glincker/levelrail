@@ -100,6 +100,22 @@
       "title": "Ingress edge",
       "description": "The built-in proxy and the ports it listens on."
     },
+    "ingressDomain": {
+      "title": "Dashboard address",
+      "description": "A real domain for this dashboard."
+    },
+    "ingressCerts": {
+      "title": "Certificate issuing",
+      "description": "Who signs the certificates your domains serve."
+    },
+    "ingressVisitors": {
+      "title": "Visitor addresses and proxy",
+      "description": "How the real client address and HTTPS reach this server."
+    },
+    "ingressHeaders": {
+      "title": "Security headers",
+      "description": "Headers sent with the dashboard's responses."
+    },
     "connectivity": {
       "title": "Ingress connectivity",
       "description": "Whether ports 80 and 443 answer on this server's address."

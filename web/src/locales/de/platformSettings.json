@@ -100,6 +100,22 @@
       "title": "Ingress-Edge",
       "description": "Der eingebaute Proxy und die Ports, auf denen er lauscht."
     },
+    "ingressDomain": {
+      "title": "Dashboard-Adresse",
+      "description": "Eine echte Domain für dieses Dashboard."
+    },
+    "ingressCerts": {
+      "title": "Zertifikatsausstellung",
+      "description": "Wer die Zertifikate deiner Domains signiert."
+    },
+    "ingressVisitors": {
+      "title": "Besucheradressen und Proxy",
+      "description": "Wie echte Client-Adresse und HTTPS diesen Server erreichen."
+    },
+    "ingressHeaders": {
+      "title": "Sicherheits-Header",
+      "description": "Header in den Antworten des Dashboards."
+    },
     "connectivity": {
       "title": "Ingress-Konnektivität",
       "description": "Ob die Ports 80 und 443 auf der Adresse dieses Servers antworten."
