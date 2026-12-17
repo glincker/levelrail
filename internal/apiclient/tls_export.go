@@ -28,6 +28,8 @@ type TLSExportRequest struct {
 	ConfirmPrivateKey bool            `json:"confirm_private_key,omitempty"`
 	Name              string          `json:"name,omitempty"`
 	Namespace         string          `json:"namespace,omitempty"`
+	Password          string          `json:"password,omitempty"`
+	Legacy            bool            `json:"legacy,omitempty"`
 }
 
 // ExportTLSCertificate calls POST /api/v1/tls/export and returns the file bytes and the server's suggested name.

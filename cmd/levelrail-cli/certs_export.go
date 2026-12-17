@@ -27,7 +27,9 @@ Flags:
   --version int        library certificate version (default: the served one)
   --domain string      app that owns a custom certificate; the host follows as an argument
   --host string        host with an automatic certificate
-  --format string      pem-bundle (default) or k8s-secret
+  --format string      pem-bundle (default), pfx, jks (a PKCS#12 .p12 keystore, Java 9+) or k8s-secret
+  --password-file string  file holding the pfx or jks password (or set LEVELRAIL_EXPORT_PASSWORD), 8 characters or more
+  --legacy             RC2 based encryption for Java 8 and old appliances
   --include-key        include the private key (needs --yes)
   --yes                confirm the private key export
   --namespace string   k8s-secret namespace (default: default)
@@ -39,7 +41,8 @@ Flags:
 type certsExportOpts struct {
 	library, domain, domainHost, host, format, namespace, name, out string
 	version                                                         int
-	includeKey, yes, force                                          bool
+	includeKey, yes, force, legacy                                  bool
+	passwordFile                                                    string
 }
 
 // splitDomainHost turns "--domain app host" into "--domain app --domain-host host" so flags may follow it.
@@ -66,12 +69,14 @@ func runCertsExport(prog string, args []string, stdout, stderr io.Writer, lookup
 		fs.StringVar(&o.domain, "domain", "", "app that owns a custom certificate")
 		fs.StringVar(&o.domainHost, "domain-host", "", "host of the custom certificate")
 		fs.StringVar(&o.host, "host", "", "host with an automatic certificate")
-		fs.StringVar(&o.format, "format", "pem-bundle", "pem-bundle or k8s-secret")
+		fs.StringVar(&o.format, "format", "pem-bundle", "pem-bundle, pfx, jks or k8s-secret")
 		fs.BoolVar(&o.includeKey, "include-key", false, "include the private key")
 		fs.BoolVar(&o.yes, "yes", false, "confirm the private key export")
 		fs.StringVar(&o.namespace, "namespace", "", "k8s-secret namespace")
 		fs.StringVar(&o.name, "name", "", "k8s-secret name")
 		fs.StringVar(&o.out, "o", "", "output file")
+		fs.StringVar(&o.passwordFile, "password-file", "", "file holding the pfx or jks password")
+		fs.BoolVar(&o.legacy, "legacy", false, "RC2 based encryption for old Java and appliances")
 		fs.BoolVar(&o.force, "force", false, "overwrite the -o file if it exists")
 	})
 	if !ok {
@@ -87,9 +92,13 @@ func runCertsExport(prog string, args []string, stdout, stderr io.Writer, lookup
 	if o.includeKey && !o.yes {
 		return c.invalid("--include-key writes the private key to disk: add --yes to confirm")
 	}
+	password, err := exportPassword(o, lookupEnv)
+	if err != nil {
+		return c.invalid("%s", err.Error())
+	}
 	data, name, err := c.client.ExportTLSCertificate(context.Background(), apiclient.TLSExportRequest{
 		Source: src, Format: o.format, IncludeKey: o.includeKey, ConfirmPrivateKey: o.yes && o.includeKey,
-		Name: o.name, Namespace: o.namespace,
+		Name: o.name, Namespace: o.namespace, Password: password, Legacy: o.legacy,
 	})
 	if err != nil {
 		return c.fail(fmt.Errorf("export certificate: %w", err))
@@ -156,4 +165,22 @@ func writeCertExportFile(path string, data []byte, overwrite bool) error {
 		return err
 	}
 	return f.Close()
+}
+
+// exportPassword reads the pfx or jks password from a file or the environment, never from a flag value.
+func exportPassword(o certsExportOpts, lookupEnv func(string) (string, bool)) (string, error) {
+	if o.format != "pfx" && o.format != "jks" {
+		return "", nil
+	}
+	if o.passwordFile != "" {
+		b, err := os.ReadFile(o.passwordFile) //nolint:gosec // operator-supplied path
+		if err != nil {
+			return "", fmt.Errorf("read --password-file: %w", err)
+		}
+		return strings.TrimRight(string(b), "\r\n"), nil
+	}
+	if v, ok := lookupEnv("LEVELRAIL_EXPORT_PASSWORD"); ok && v != "" {
+		return v, nil
+	}
+	return "", fmt.Errorf("%s needs a password: use --password-file or LEVELRAIL_EXPORT_PASSWORD", o.format)
 }

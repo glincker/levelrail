@@ -7,6 +7,14 @@
       "name": "PEM バンドル",
       "hint": "完全なチェーンを PEM ファイルで出力します。キーを含める場合は zip に入ります。"
     },
+    "pfx": {
+      "name": "PFX (PKCS#12)",
+      "hint": "鍵とチェーンを含むパスワード保護ファイルです。Windows、IIS、各種アプライアンス向けです。"
+    },
+    "jks": {
+      "name": "Java キーストア (PKCS#12)",
+      "hint": "Java 9 以降がそのまま読み込める .p12 キーストアです。"
+    },
     "k8s-secret": {
       "name": "Kubernetes シークレット",
       "hint": "kubernetes.io/tls 型の Secret マニフェストです。"
@@ -27,5 +35,16 @@
   "download": "ダウンロード",
   "preparing": "準備中...",
   "done": "{{file}} をエクスポートしました",
-  "button": "エクスポート"
+  "button": "エクスポート",
+  "password": {
+    "label": "パスワード",
+    "again": "パスワードを再入力",
+    "short": "{{count}} 文字以上にしてください。",
+    "mismatch": "パスワードが一致しません。",
+    "hint": {
+      "pfx": "ファイルを開くために必要です。保存されません。",
+      "jks": "キーストアを開くために必要です。保存されません。"
+    }
+  },
+  "legacy": "Java 8 や古い機器向けの旧式の暗号化"
 }

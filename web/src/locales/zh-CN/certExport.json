@@ -7,6 +7,14 @@
       "name": "PEM 包",
       "hint": "完整证书链为 PEM 文件,包含私钥时另附在 zip 中。"
     },
+    "pfx": {
+      "name": "PFX (PKCS#12)",
+      "hint": "带密码保护的单个文件,包含私钥和证书链,适用于 Windows、IIS 和各类设备。"
+    },
+    "jks": {
+      "name": "Java 密钥库 (PKCS#12)",
+      "hint": "Java 9 及更高版本可直接读取的 .p12 密钥库。"
+    },
     "k8s-secret": {
       "name": "Kubernetes 密钥",
       "hint": "kubernetes.io/tls 类型的 Secret 清单。"
@@ -27,5 +35,16 @@
   "download": "下载",
   "preparing": "准备中...",
   "done": "已导出 {{file}}",
-  "button": "导出"
+  "button": "导出",
+  "password": {
+    "label": "密码",
+    "again": "再次输入密码",
+    "short": "至少使用 {{count}} 个字符。",
+    "mismatch": "两次输入的密码不一致。",
+    "hint": {
+      "pfx": "打开文件时需要。不会被保存。",
+      "jks": "打开密钥库时需要。不会被保存。"
+    }
+  },
+  "legacy": "适用于 Java 8 和旧设备的旧式加密"
 }

@@ -31,7 +31,12 @@ interface Props {
   label: string
 }
 
-const FORMATS: CertExportFormat[] = ['pem-bundle', 'k8s-secret']
+const FORMATS: CertExportFormat[] = ['pem-bundle', 'pfx', 'jks', 'k8s-secret']
+const MIN_PASSWORD = 8
+
+function needsPassword(f: CertExportFormat): boolean {
+  return f === 'pfx' || f === 'jks'
+}
 
 function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
@@ -58,7 +63,7 @@ function FormatTile({
       aria-pressed={active}
       onClick={onPick}
       className={cn(
-        'flex min-w-0 flex-1 items-start gap-2 rounded-lg border p-3 text-left transition-colors',
+        'flex min-w-[10rem] flex-1 items-start gap-2 rounded-lg border p-3 text-left transition-colors',
         active
           ? 'border-(--glinr-accent-solid) bg-muted'
           : 'border-border hover:bg-muted/60',
@@ -66,6 +71,8 @@ function FormatTile({
     >
       {format === 'k8s-secret' ? (
         <BrandIcon name="kubernetes" className="mt-0.5 size-5 shrink-0" />
+      ) : format === 'jks' ? (
+        <BrandIcon name="java" className="mt-0.5 size-5 shrink-0" />
       ) : (
         <CertificateGlassIcon className="mt-0.5 size-5 shrink-0" />
       )}
@@ -103,6 +110,11 @@ function ExportForm({
   const [typed, setTyped] = useState('')
   const [name, setName] = useState(() => defaultSecretName(label, source.id))
   const [namespace, setNamespace] = useState('')
+  const [password, setPassword] = useState('')
+  const [again, setAgain] = useState('')
+  const [legacy, setLegacy] = useState(false)
+  const withPassword = needsPassword(format)
+  const keyOn = includeKey || withPassword
   const run = useMutation({
     mutationFn: exportCertificate,
     onSuccess: (file) => {
@@ -114,14 +126,18 @@ function ExportForm({
       onDone()
     },
   })
-  const confirmed = !includeKey || typed.trim() === label
+  const passwordOk =
+    !withPassword || (password.length >= MIN_PASSWORD && password === again)
+  const confirmed = (!keyOn || typed.trim() === label) && passwordOk
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!confirmed || run.isPending) return
     run.mutate({
       source,
       format,
-      includeKey,
+      includeKey: keyOn,
+      password: withPassword ? password : undefined,
+      legacy: withPassword && legacy ? true : undefined,
       name: name.trim() || undefined,
       namespace: namespace.trim() || undefined,
     })
@@ -129,7 +145,7 @@ function ExportForm({
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div role="group" aria-label={t('formatLabel')} className="flex gap-2">
+      <div role="group" aria-label={t('formatLabel')} className="flex flex-wrap gap-2">
         {FORMATS.map((f) => (
           <FormatTile
             key={f}
@@ -169,20 +185,69 @@ function ExportForm({
           </div>
         </div>
       ) : null}
+      {withPassword ? (
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="cert-export-pw">{t('password.label')}</Label>
+              <Input
+                id="cert-export-pw"
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                }}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="cert-export-pw2">{t('password.again')}</Label>
+              <Input
+                id="cert-export-pw2"
+                type="password"
+                autoComplete="new-password"
+                value={again}
+                onChange={(e) => {
+                  setAgain(e.target.value)
+                }}
+              />
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {password !== '' && password.length < MIN_PASSWORD
+              ? t('password.short', { count: MIN_PASSWORD })
+              : password !== '' && again !== '' && password !== again
+                ? t('password.mismatch')
+                : t(`password.hint.${format}`)}
+          </p>
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="cert-export-legacy" className="text-xs">
+              {t('legacy')}
+            </Label>
+            <Switch
+              id="cert-export-legacy"
+              size="sm"
+              checked={legacy}
+              onCheckedChange={setLegacy}
+            />
+          </div>
+        </div>
+      ) : null}
       <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
         <Label htmlFor="cert-export-key" className="text-sm">
           {t('key.toggle')}
         </Label>
         <Switch
           id="cert-export-key"
-          checked={includeKey}
+          checked={keyOn}
+          disabled={withPassword}
           onCheckedChange={(v) => {
             setIncludeKey(v)
             setTyped('')
           }}
         />
       </div>
-      {includeKey ? (
+      {keyOn ? (
         <div
           role="alert"
           className="space-y-2 rounded-lg border border-tone-danger-border bg-tone-danger-soft p-3 text-xs text-tone-danger"

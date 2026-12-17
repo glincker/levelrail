@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"crypto"
 	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
@@ -21,6 +22,7 @@ import (
 	"sync"
 	"time"
 
+	pkcs12 "software.sslmate.com/src/go-pkcs12"
 	"gopkg.in/yaml.v3"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -41,7 +43,8 @@ const (
 
 	auditActionTLSExport = "tls_export"
 
-	errCodeTLSExportFormat    = "tls_export_format_unavailable"
+	errCodeTLSExportKeyNeeded = "tls_export_key_required"
+	errCodeTLSExportPassword  = "tls_export_password_invalid"
 	errCodeTLSExportConfirm   = "tls_export_confirm_required"
 	errCodeTLSExportRateLimit = "tls_export_rate_limited"
 	errCodeTLSExportNoSource  = "tls_export_source_not_found"
@@ -71,7 +74,13 @@ type tlsExportRequest struct {
 	ConfirmPrivateKey bool            `json:"confirm_private_key"`
 	Name              string          `json:"name"`
 	Namespace         string          `json:"namespace"`
+	// Password protects pfx and jks files; it is input only and never stored, logged or audited.
+	Password string `json:"password"`
+	// Legacy switches pfx and jks to RC2 based encryption for Java 8 and old appliances.
+	Legacy bool `json:"legacy"`
 }
+
+const minTLSExportPasswordLen = 8
 
 // tlsExportError carries the status and code a failed export answers with.
 type tlsExportError struct {
@@ -131,10 +140,16 @@ func (rt *Router) handleTLSExport(w http.ResponseWriter, r *http.Request) {
 	switch req.Format {
 	case tlsExportPEMBundle, tlsExportK8sSecret:
 	case tlsExportPFX, tlsExportJKS:
-		refuse(http.StatusBadRequest, errCodeTLSExportFormat, "this build cannot encode PKCS#12 or Java keystores yet, export a PEM bundle and convert it with openssl or keytool")
-		return
+		if !req.IncludeKey {
+			refuse(http.StatusBadRequest, errCodeTLSExportKeyNeeded, "pfx and jks files always carry the private key: set include_key and confirm_private_key")
+			return
+		}
+		if len(req.Password) < minTLSExportPasswordLen {
+			refuse(http.StatusBadRequest, errCodeTLSExportPassword, "the password must be at least "+strconv.Itoa(minTLSExportPasswordLen)+" characters")
+			return
+		}
 	default:
-		refuse(http.StatusBadRequest, errCodeTLSExportInvalid, "format must be pem-bundle or k8s-secret")
+		refuse(http.StatusBadRequest, errCodeTLSExportInvalid, "format must be pem-bundle, pfx, jks or k8s-secret")
 		return
 	}
 	if req.IncludeKey && !req.ConfirmPrivateKey {
@@ -444,6 +459,8 @@ func buildTLSExport(req tlsExportRequest, m tlsExportMaterial) ([]byte, string, 
 	base := exportFileBase(m)
 	chain := strings.TrimSpace(m.chainPEM) + "\n"
 	switch req.Format {
+	case tlsExportPFX, tlsExportJKS:
+		return buildTLSExportPKCS12(req, m, base)
 	case tlsExportK8sSecret:
 		data := map[string]string{"tls.crt": base64.StdEncoding.EncodeToString([]byte(chain))}
 		note := "# Certificate only. Add tls.key before applying: a kubernetes.io/tls Secret needs both.\n"
@@ -492,6 +509,7 @@ func (rt *Router) auditTLSExport(r *http.Request, req tlsExportRequest, m tlsExp
 	detail, _ := json.Marshal(map[string]string{
 		"format": req.Format, "source": req.Source.Kind, "ref": m.ref, "version": strconv.Itoa(m.version),
 		"include_key": strconv.FormatBool(req.IncludeKey), "fingerprint": fp, "outcome": outcome,
+		"password_set": strconv.FormatBool(req.Password != ""), "legacy": strconv.FormatBool(req.Legacy),
 	})
 	entry := store.AuditEntry{
 		ID: id, ActorType: actorType, ActorID: actorID, ActorName: actorName, Ability: AbilityRoot,
@@ -507,4 +525,59 @@ func (rt *Router) auditTLSExport(r *http.Request, req tlsExportRequest, m tlsExp
 		return err
 	}
 	return nil
+}
+
+// buildTLSExportPKCS12 encodes key, leaf and chain; a jks request is the same PKCS#12 file
+// under .p12, which Java 9 and later read as a keystore.
+func buildTLSExportPKCS12(req tlsExportRequest, m tlsExportMaterial, base string) ([]byte, string, string, error) {
+	key, err := parseExportKey(m.keyPEM)
+	if err != nil {
+		return nil, "", "", err
+	}
+	var certs []*x509.Certificate
+	rest := []byte(m.chainPEM)
+	for {
+		var block *pem.Block
+		block, rest = pem.Decode(rest)
+		if block == nil {
+			break
+		}
+		if block.Type != "CERTIFICATE" {
+			continue
+		}
+		c, err := x509.ParseCertificate(block.Bytes)
+		if err != nil {
+			return nil, "", "", err
+		}
+		certs = append(certs, c)
+	}
+	if len(certs) == 0 {
+		return nil, "", "", errors.New("no certificate in the chain")
+	}
+	enc := pkcs12.Modern2023
+	if req.Legacy {
+		enc = pkcs12.LegacyRC2
+	}
+	out, err := enc.Encode(key, certs[0], certs[1:], req.Password)
+	if err != nil {
+		return nil, "", "", err
+	}
+	if req.Format == tlsExportJKS {
+		return out, "application/x-pkcs12", base + ".p12", nil
+	}
+	return out, "application/x-pkcs12", base + ".pfx", nil
+}
+
+func parseExportKey(keyPEM string) (crypto.PrivateKey, error) {
+	block, _ := pem.Decode([]byte(keyPEM))
+	if block == nil {
+		return nil, errors.New("no private key")
+	}
+	if k, err := x509.ParsePKCS8PrivateKey(block.Bytes); err == nil {
+		return k, nil
+	}
+	if k, err := x509.ParseECPrivateKey(block.Bytes); err == nil {
+		return k, nil
+	}
+	return x509.ParsePKCS1PrivateKey(block.Bytes)
 }

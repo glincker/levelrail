@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	pkcs12 "software.sslmate.com/src/go-pkcs12"
 	"gopkg.in/yaml.v3"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -127,9 +128,6 @@ func TestTLSExportKeyNeedsConfirmAndIsAuditedWithoutKey(t *testing.T) {
 	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), errCodeTLSExportConfirm) {
 		t.Fatalf("no confirm = %d %s", rec.Code, rec.Body.String())
 	}
-	if rec = f.post(t, map[string]any{"source": f.libSource(), "format": "pfx"}); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), errCodeTLSExportFormat) {
-		t.Fatalf("pfx = %d %s", rec.Code, rec.Body.String())
-	}
 	if rec = f.post(t, map[string]any{"source": f.libSource(), "format": "pem-bundle", "include_key": true, "confirm_private_key": true}); rec.Code != http.StatusOK {
 		t.Fatalf("key export = %d %s", rec.Code, rec.Body.String())
 	}
@@ -232,5 +230,59 @@ func TestTLSExportHonoursPerAppDeny(t *testing.T) {
 	body["source"] = map[string]any{"kind": "domain", "app": "web", "host": "app.example.com"}
 	if rec := f.post(t, body); rec.Code != http.StatusNotFound {
 		t.Fatalf("domain after deny = %d", rec.Code)
+	}
+}
+
+func TestTLSExportPKCS12RoundTrip(t *testing.T) {
+	f := newTLSExportFixture(t)
+	const pw = "s3cret-pass"
+	for _, tc := range []struct {
+		format, ext string
+		legacy      bool
+	}{{"pfx", ".pfx", false}, {"jks", ".p12", false}, {"pfx", ".pfx", true}} {
+		rec := f.post(t, map[string]any{"source": f.libSource(), "format": tc.format, "include_key": true, "confirm_private_key": true, "password": pw, "legacy": tc.legacy})
+		if rec.Code != http.StatusOK || !strings.HasSuffix(rec.Header().Get("Content-Disposition"), tc.ext+`"`) {
+			t.Fatalf("%s = %d %v %s", tc.format, rec.Code, rec.Header(), rec.Body.String())
+		}
+		key, leaf, _, err := pkcs12.DecodeChain(rec.Body.Bytes(), pw)
+		if err != nil {
+			t.Fatalf("decode %s: %v", tc.format, err)
+		}
+		want, _ := tls.X509KeyPair([]byte(f.cert), []byte(f.key))
+		if leaf == nil || !bytes.Equal(leaf.Raw, want.Certificate[0]) || key == nil {
+			t.Fatalf("%s round trip mismatch", tc.format)
+		}
+		if _, _, _, err := pkcs12.DecodeChain(rec.Body.Bytes(), "wrong-password"); err == nil {
+			t.Fatal("wrong password decoded")
+		}
+	}
+}
+
+func TestTLSExportPKCS12RulesAndAuditHasNoPassword(t *testing.T) {
+	f := newTLSExportFixture(t)
+	base := map[string]any{"source": f.libSource(), "format": "pfx", "include_key": true, "confirm_private_key": true}
+	short := map[string]any{"password": "short"}
+	for k, v := range base {
+		short[k] = v
+	}
+	if rec := f.post(t, short); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), errCodeTLSExportPassword) {
+		t.Fatalf("short password = %d %s", rec.Code, rec.Body.String())
+	}
+	nokey := map[string]any{"source": f.libSource(), "format": "jks", "password": "longenough1"}
+	if rec := f.post(t, nokey); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), errCodeTLSExportKeyNeeded) {
+		t.Fatalf("no key = %d %s", rec.Code, rec.Body.String())
+	}
+	base["password"] = "audit-pass-123"
+	if rec := f.post(t, base); rec.Code != http.StatusOK {
+		t.Fatalf("export = %d", rec.Code)
+	}
+	entries, err := f.db.ListAuditEntries(context.Background(), 100, nil, store.AuditEntryFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if strings.Contains(e.Detail, "audit-pass-123") || strings.Contains(e.Detail, "short") {
+			t.Fatalf("audit holds a password: %s", e.Detail)
+		}
 	}
 }

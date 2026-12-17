@@ -7,6 +7,14 @@
       "name": "PEM bundle",
       "hint": "Full chain as a PEM file, plus the key in a zip when included."
     },
+    "pfx": {
+      "name": "PFX (PKCS#12)",
+      "hint": "One password protected file with key and chain, for Windows, IIS and appliances."
+    },
+    "jks": {
+      "name": "Java keystore (PKCS#12)",
+      "hint": "A .p12 keystore that Java 9 and later read directly."
+    },
     "k8s-secret": {
       "name": "Kubernetes secret",
       "hint": "A kubernetes.io/tls Secret manifest."
@@ -27,5 +35,16 @@
   "download": "Download",
   "preparing": "Preparing...",
   "done": "Exported {{file}}",
-  "button": "Export"
+  "button": "Export",
+  "password": {
+    "label": "Password",
+    "again": "Repeat the password",
+    "short": "Use at least {{count}} characters.",
+    "mismatch": "The passwords do not match.",
+    "hint": {
+      "pfx": "Needed to open the file. It is not stored.",
+      "jks": "Needed to open the keystore. It is not stored."
+    }
+  },
+  "legacy": "Older encryption for Java 8 and old appliances"
 }

@@ -1,6 +1,6 @@
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
-export type CertExportFormat = 'pem-bundle' | 'k8s-secret'
+export type CertExportFormat = 'pem-bundle' | 'pfx' | 'jks' | 'k8s-secret'
 
 export interface CertExportSource {
   kind: 'library' | 'domain' | 'acme'
@@ -16,6 +16,8 @@ export interface CertExportRequest {
   includeKey: boolean
   name?: string
   namespace?: string
+  password?: string
+  legacy?: boolean
 }
 
 export interface CertExportFile {
@@ -41,6 +43,8 @@ export async function exportCertificate(
       confirm_private_key: req.includeKey,
       name: req.name,
       namespace: req.namespace,
+      password: req.password,
+      legacy: req.legacy,
     }),
   })
   if (!res.ok) {
