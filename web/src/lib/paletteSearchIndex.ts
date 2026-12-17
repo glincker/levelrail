@@ -19,11 +19,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-backup-targets': 'backup s3 bucket storage restore destination',
   'settings-storage': 's3 bucket object storage volume disk',
   'nav-domains': 'domain dns ssl tls cert certificate https hostname url',
-  'settings-certificates': 'certificate cert tls ssl expiry renew issue domain',
-  'settings-own-certificates':
-    'own certificate upload wildcard internal ca custom tls key pem offline',
-  'settings-trusted-cas':
-    'trusted ca root certificate authority private internal pem bundle offline',
+  'settings-certificates':
+    'certificate cert tls ssl expiry renew issue domain own upload wildcard pem trusted ca root authority private internal offline',
   'nav-dns': 'dns domain nameserver record zone cname',
   'nav-firewall': 'firewall ports security network ingress rules',
   'nav-private-networks': 'network vpc subnet wireguard mesh private',
@@ -182,8 +179,6 @@ export const SYNONYM_GROUPS: readonly SynonymGroup[] = [
     keys: [
       'nav-domains',
       'settings-certificates',
-      'settings-own-certificates',
-      'settings-trusted-cas',
       'nav-dns',
       'nav-firewall',
     ],
