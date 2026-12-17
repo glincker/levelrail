@@ -461,6 +461,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_IMAGE_KEEP` | [`app.image_keep`](/runtime-settings#deploys) | `0` |
 | `APP_APPROVALS_RISKY_PROJECTS` | [`approvals.risky_projects`](/runtime-settings#deploys) | empty |
 | `APP_ENV_APPLY_ON_SET` | [`apps.env_apply_on_set`](/runtime-settings#deploys) | `false` |
+| `APP_IMAGE_CHECK_TIMEOUT_SECONDS` | [`apps.image_check_timeout_seconds`](/runtime-settings#deploys) | `5` |
 | `APP_MAX_REPLICAS_PER_SERVICE` | [`apps.max_replicas_per_service`](/runtime-settings#deploys) | `100` |
 | `APP_RESOURCES_MAX_IO_BPS` | [`apps.resources_max_io_bps`](/runtime-settings#deploys) | `0` |
 | `APP_RESOURCES_MAX_NET_MBIT` | [`apps.resources_max_net_mbit`](/runtime-settings#deploys) | `0` |

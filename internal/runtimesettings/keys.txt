@@ -138,6 +138,7 @@ apps.bundle_import_max_entry_bytes
 apps.compose_import_max_bytes
 apps.containers_inspect_timeout
 apps.env_apply_on_set
+apps.image_check_timeout_seconds
 apps.max_replicas_per_service
 apps.resources_max_io_bps
 apps.resources_max_net_mbit

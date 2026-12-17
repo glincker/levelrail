@@ -383,6 +383,7 @@ type Router struct {
 	imageTagLister          imageupdate.TagLister    // nil reads tags straight from the registry over HTTP
 	databaseLatest          dbupgrade.LatestResolver // caches the newest stable version per database engine
 	imageResolver           docker.ImageResolver     // nil deploys image tags unresolved, see WithDeploySafety
+	imageManifests          ImageManifestChecker     // nil saves image changes unverified, see WithImageCheck
 	deployGate              DeployGateStore          // nil disables the gate timeline and rollback pins, see WithDeployGate
 	deployGateDefaults      deploysafety.Effective
 	reconcileNudger         ReconcileNudger      // nil is valid: a desired-state-changing handler just waits for the next resync tick instead of nudging, same "absence degrades, never errors" shape as dockerPinger above

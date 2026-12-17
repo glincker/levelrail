@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"fmt"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -18,6 +19,8 @@ type appUpdateResponse struct {
 	appResource
 	RebuildRequired bool     `json:"rebuild_required,omitempty"`
 	RebuildKeys     []string `json:"rebuild_keys,omitempty"`
+	// Warning says a new image could not be verified; the change is saved anyway.
+	Warning string `json:"warning,omitempty"`
 }
 
 // handleUpdateApp changes an app's settings such as image, port, resources and project.
@@ -181,6 +184,15 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		}
 		desired.RegistryCredentialID = credentialID
 	}
+	imageWarning := ""
+	if imageChanged {
+		var found bool
+		if imageWarning, found = rt.checkImageExists(r.Context(), *existing, desired); !found {
+			writeCodedError(w, http.StatusUnprocessableEntity, "image_not_found",
+				fmt.Sprintf("image %q was not found in its registry: check the name and tag", desired.Image))
+			return
+		}
+	}
 	contractDone, contractOK := rt.envContractWriteGuardService(w, r, existing, &desired)
 	if !contractOK {
 		return
@@ -261,7 +273,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	rt.attachSecretPolicy(r.Context(), &req, desired)
 	keys := buildTimeEnvChanges(existing.Env, desired.Env)
 	rt.changes.Publish(changeApps, name)
-	writeJSON(w, http.StatusOK, appUpdateResponse{appResource: req, RebuildRequired: len(keys) > 0, RebuildKeys: keys})
+	writeJSON(w, http.StatusOK, appUpdateResponse{appResource: req, RebuildRequired: len(keys) > 0, RebuildKeys: keys, Warning: imageWarning})
 }
 
 // addedEnvNames lists the env names req introduces; names the app already holds never block a save.
