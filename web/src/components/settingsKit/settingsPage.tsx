@@ -104,6 +104,15 @@ export function SettingsPage({
   return <PageContext.Provider value={value}>{children}</PageContext.Provider>
 }
 
+/** One bordered list holding a page's sections, divided evenly. */
+export function SettingsSectionList({ children }: { children: ReactNode }) {
+  return (
+    <div className="divide-y divide-border rounded-xl border border-border bg-card">
+      {children}
+    </div>
+  )
+}
+
 // Which registered section is in view, for the index highlight.
 function useScrollSpy(ids: readonly string[]): string | undefined {
   const [active, setActive] = useState<string>()
@@ -181,7 +190,10 @@ export function SettingsPageIndex({ label }: { label: string }) {
         aria-label={label}
         className="flex items-center gap-2 overflow-x-auto rounded-xl border border-border bg-popover/95 px-2 py-1.5 shadow-floating backdrop-blur"
       >
-        <div role="search" className="relative w-40 shrink-0">
+        <div
+          role="search"
+          className="relative w-36 shrink-0 border-r border-border pr-2 sm:w-44"
+        >
           <label htmlFor={inputId} className="sr-only">
             {t('page.filter')}
           </label>
@@ -197,7 +209,7 @@ export function SettingsPageIndex({ label }: { label: string }) {
             onChange={(e) => {
               setQuery(e.target.value)
             }}
-            className="h-8 pl-7 text-xs"
+            className="h-8 border-0 bg-transparent pl-7 text-xs shadow-none focus-visible:ring-1"
           />
         </div>
         <p role="status" className="sr-only">

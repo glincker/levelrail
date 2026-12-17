@@ -130,119 +130,145 @@ export function SettingsSection({
 
   if (query.trim() !== '' && !matched) return null
 
+  const list = Boolean(page)
+  const copyLink = id ? (
+    <Button
+      type="button"
+      size="icon-sm"
+      variant="ghost"
+      className="opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100"
+      aria-label={copied ? t('page.linkCopied') : t('page.copyLink', { title })}
+      onClick={(e) => {
+        e.stopPropagation()
+        copy(`${window.location.origin}${window.location.pathname}#${id}`)
+      }}
+    >
+      {copied ? (
+        <CheckGlassIcon className="size-4" />
+      ) : (
+        <LinkGlassIcon className="size-4" />
+      )}
+    </Button>
+  ) : null
+  const pin =
+    id && page ? (
+      <Button
+        type="button"
+        size="icon-sm"
+        variant="ghost"
+        aria-pressed={pinned}
+        aria-label={
+          pinned ? t('page.unpin', { title }) : t('page.pin', { title })
+        }
+        className={cn(
+          !pinned &&
+            'opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100',
+        )}
+        onClick={(e) => {
+          e.stopPropagation()
+          page.togglePin(id)
+        }}
+      >
+        <PinGlassIcon className={cn('size-4', pinned && 'text-primary')} />
+      </Button>
+    ) : null
+  const titleNode = collapsible ? (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={bodyId}
+      onClick={(e) => {
+        e.stopPropagation()
+        setUserOpen(!open)
+      }}
+      className="rounded-md text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      {title}
+    </button>
+  ) : (
+    title
+  )
+  // The state line replaces the pill when collapsed, so it is never said twice.
+  const line = !open && summary ? summary : description
+
   return (
     <section
       ref={ref}
       id={id}
       aria-labelledby={headingId}
       className={cn(
-        'group/section scroll-mt-28 space-y-2 rounded-xl',
+        'group/section scroll-mt-28 transition-shadow motion-reduce:transition-none',
+        list ? 'first:rounded-t-xl last:rounded-b-xl' : 'space-y-2 rounded-xl',
         className,
       )}
     >
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {/* Whole row toggles by pointer; the title button is the keyboard control. */}
+      <header
+        onClick={
+          collapsible
+            ? () => {
+                setUserOpen(!open)
+              }
+            : undefined
+        }
+        className={cn(
+          'flex items-center gap-3',
+          list && 'min-h-14 px-4 py-2.5',
+          collapsible && 'cursor-pointer',
+        )}
+      >
         <span
           aria-hidden="true"
-          className={cn(
-            'relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground',
-          )}
+          className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground"
         >
           {icon}
           {attention ? (
             <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-warning" />
           ) : null}
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-3">
           <h2
             id={headingId}
-            className="text-sm leading-tight font-semibold text-foreground"
+            className="shrink-0 text-sm leading-tight font-semibold text-foreground"
           >
-            {collapsible ? (
-              <button
-                type="button"
-                aria-expanded={open}
-                aria-controls={bodyId}
-                onClick={() => {
-                  setUserOpen(!open)
-                }}
-                className="inline-flex items-center gap-1.5 rounded-md text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <ChevronDownGlassIcon
-                  aria-hidden="true"
-                  className={cn(
-                    'size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
-                    !open && '-rotate-90',
-                  )}
-                />
-                {title}
-              </button>
-            ) : (
-              title
-            )}
+            {titleNode}
           </h2>
-          {!open && summary ? (
-            <div className="text-xs text-muted-foreground sm:truncate">
-              {summary}
+          {line ? (
+            <div className="min-w-0 truncate text-xs text-muted-foreground">
+              {line}
             </div>
-          ) : description ? (
-            <p className="text-xs text-muted-foreground sm:truncate">
-              {description}
-            </p>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {status}
+        <div
+          className="flex shrink-0 items-center gap-1"
+          onClick={(e) => {
+            e.stopPropagation()
+          }}
+        >
+          {open ? status : null}
           {open ? actions : null}
-          {id ? (
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              className="opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100"
-              aria-label={
-                copied ? t('page.linkCopied') : t('page.copyLink', { title })
-              }
-              onClick={() => {
-                copy(
-                  `${window.location.origin}${window.location.pathname}#${id}`,
-                )
-              }}
-            >
-              {copied ? (
-                <CheckGlassIcon className="size-4" />
-              ) : (
-                <LinkGlassIcon className="size-4" />
-              )}
-            </Button>
-          ) : null}
-          {id && page ? (
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              aria-pressed={pinned}
-              aria-label={
-                pinned ? t('page.unpin', { title }) : t('page.pin', { title })
-              }
-              className={cn(
-                !pinned &&
-                  'opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100',
-              )}
-              onClick={() => {
-                page.togglePin(id)
-              }}
-            >
-              <PinGlassIcon
-                className={cn('size-4', pinned && 'text-primary')}
-              />
-            </Button>
-          ) : null}
+          {copyLink}
+          {pin}
         </div>
+        {collapsible ? (
+          <ChevronDownGlassIcon
+            aria-hidden="true"
+            className={cn(
+              'size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
+              !open && '-rotate-90',
+            )}
+          />
+        ) : null}
       </header>
       <div
         id={bodyId}
         hidden={!open}
-        className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card"
+        className={cn(
+          'divide-y divide-border',
+          list
+            ? 'border-t border-border'
+            : 'overflow-hidden rounded-xl border border-border bg-card',
+        )}
       >
         {children}
       </div>
