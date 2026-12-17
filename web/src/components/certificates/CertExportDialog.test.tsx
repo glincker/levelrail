@@ -25,7 +25,9 @@ afterEach(() => {
 })
 
 function mount() {
-  const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+  const qc = new QueryClient({
+    defaultOptions: { mutations: { retry: false } },
+  })
   return render(
     <QueryClientProvider client={qc}>
       <AllI18n>
@@ -74,5 +76,13 @@ describe('CertExportDialog', () => {
       include_key: true,
       confirm_private_key: true,
     })
+  })
+
+  it('prefills the Kubernetes secret name from the display name', () => {
+    mount()
+    fireEvent.click(screen.getByRole('button', { name: /Kubernetes secret/ }))
+    expect(screen.getByLabelText<HTMLInputElement>('Secret name').value).toBe(
+      'wild-tls',
+    )
   })
 })

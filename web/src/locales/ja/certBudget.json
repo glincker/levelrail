@@ -41,19 +41,19 @@
     "more": "さらに表示"
   },
   "ctWatch": {
-    "title": "Certificate Transparency watch",
-    "on": "On",
-    "off": "Off",
-    "offHelp": "Off. Turning it on sends your managed domain names to a public search service.",
-    "lastRun": "Last run {{when}}, {{n}} domains checked",
-    "neverRun": "Waiting for the first run",
-    "lastError": "Last error: {{error}}",
-    "run": "Check now",
-    "running": "Checking",
-    "settings": "Settings",
-    "none": "No certificates found that this server did not issue.",
-    "unknown": "Not issued here",
-    "detail": "{{issuer}}, serial {{serial}}, from {{date}}",
-    "loadError": "Could not load the watch."
+    "title": "Certificate Transparency 監視",
+    "on": "オン",
+    "off": "オフ",
+    "offHelp": "オフです。オンにすると、管理中のドメイン名が公開の検索サービスに送信されます。",
+    "lastRun": "前回の実行 {{when}}、{{n}} 件のドメインを確認",
+    "neverRun": "最初の実行を待っています",
+    "lastError": "前回のエラー: {{error}}",
+    "run": "今すぐ確認",
+    "running": "確認中",
+    "settings": "設定",
+    "none": "このサーバーが発行していない証明書は見つかりませんでした。",
+    "unknown": "ここでは未発行",
+    "detail": "{{issuer}}、シリアル {{serial}}、{{date}} から",
+    "loadError": "監視を読み込めませんでした。"
   }
 }

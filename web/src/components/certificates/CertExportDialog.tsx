@@ -1,9 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import {
-  CertificateGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
+import { CertificateGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { BrandIcon } from '@/components/BrandIcon'
 import { Button } from '@/components/ui/button'
@@ -84,6 +81,17 @@ function FormatTile({
   )
 }
 
+// A DNS-1123 label is what Kubernetes accepts for a Secret name.
+function defaultSecretName(label: string, id?: string): string {
+  const slug = label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 63 - '-tls'.length)
+    .replace(/-+$/, '')
+  return slug ? `${slug}-tls` : (id ?? '')
+}
+
 function ExportForm({
   source,
   label,
@@ -93,7 +101,7 @@ function ExportForm({
   const [format, setFormat] = useState<CertExportFormat>('pem-bundle')
   const [includeKey, setIncludeKey] = useState(false)
   const [typed, setTyped] = useState('')
-  const [name, setName] = useState('')
+  const [name, setName] = useState(() => defaultSecretName(label, source.id))
   const [namespace, setNamespace] = useState('')
   const run = useMutation({
     mutationFn: exportCertificate,
