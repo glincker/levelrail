@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react'
+import { CheckGlassIcon, LinkGlassIcon } from '@thesvg/ui-react'
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { InfoTip } from '../kit/InfoTip'
+import { useSettingsPage } from './settingsPageContext'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 export interface SettingRowProps {
@@ -39,11 +43,37 @@ export function SettingRow({
   children,
   className,
 }: SettingRowProps) {
+  const page = useSettingsPage()
+  const { copied, copy } = useCopyToClipboard()
+  // Same copy link and labels as SettingsSection; outside a settings page there are none.
+  const copyLink =
+    id && page ? (
+      <Button
+        type="button"
+        size="icon-sm"
+        variant="ghost"
+        className="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100"
+        aria-label={
+          copied
+            ? page.labels.linkCopied
+            : page.labels.copyLink(typeof label === 'string' ? label : id)
+        }
+        onClick={() => {
+          copy(`${window.location.origin}${window.location.pathname}#${id}`)
+        }}
+      >
+        {copied ? (
+          <CheckGlassIcon className="size-4" />
+        ) : (
+          <LinkGlassIcon className="size-4" />
+        )}
+      </Button>
+    ) : null
   return (
     <div
       id={id}
       data-disabled={disabled || undefined}
-      className={cn('scroll-mt-20 px-4 py-3', className)}
+      className={cn('group/row scroll-mt-20 px-4 py-3', className)}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
         <div className="min-w-0 flex-1">
@@ -73,6 +103,7 @@ export function SettingRow({
                 {info}
               </InfoTip>
             ) : null}
+            {copyLink}
           </div>
           {hint ? (
             <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>
